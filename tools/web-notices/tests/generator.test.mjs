@@ -373,6 +373,28 @@ test('music MP3 notices include the pinned encoder and exclude the MIT wrapper',
   assert.equal(result.rustCrates, 1)
 })
 
+test('the bundled AAC encoder brings in the complete Fraunhofer licence', (t) => {
+  const root = fixture(t)
+  const without = generateWebNotices({
+    root: repo,
+    dist: join(root, 'dist'),
+    graph: { modules: { audio: ['packages/audio-core/src/encoders/opus.ts'] } },
+  })
+  assert.doesNotMatch(readFileSync(without.output, 'utf8'), /fdk-aac-free/)
+  // the hashed asset alone, as the web build copies it
+  put(root, 'dist/assets/fdk_aac-AbCd1234.wasm', 'wasm')
+  const result = generateWebNotices({
+    root: repo,
+    dist: join(root, 'dist'),
+    graph: { modules: { audio: ['packages/audio-core/src/encoders/opus.ts'] } },
+  })
+  const text = readFileSync(result.output, 'utf8')
+  assert.match(text, /\nfdk-aac-free 2\.0\.3 \(Third-Party Modified Version of the Fraunhofer/)
+  assert.match(text, /License: FDK-AAC\n/)
+  assert.ok(text.includes(readFileSync(join(repo, 'tools/aac-wasm/LICENSE-FDK-AAC.txt'), 'utf8')))
+  assert.match(text, /3\. {4}NO PATENT LICENSE/)
+})
+
 test('a content-hashed gzipped font is matched and listed', (t) => {
   const root = fixture(t)
   put(root, 'dist/assets/unknown.ttf-AbCd1234.gz', 'invalid font')

@@ -522,7 +522,7 @@ async function render(
       { supported: SUPPORTED },
       {
         reason: 'unsupported',
-        suggestion: 'use --format mp3, flac or wav',
+        suggestion: 'use --format mp3, m4a, flac or wav',
       },
     )
   if (format === 'pdf' || format === 'svg' || format === 'png') {
@@ -550,7 +550,7 @@ async function render(
       reason: 'invalid_argument',
     })
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
-  const result = await renderMusic(doc, format as 'wav' | 'mp3' | 'flac', {
+  const result = await renderMusic(doc, format as 'wav' | 'mp3' | 'm4a' | 'flac', {
     ...(bitsRaw ? { bits: bitsRaw as 16 | 24 } : {}),
     ...(start !== undefined ? { start } : {}),
     ...(end !== undefined ? { end } : {}),

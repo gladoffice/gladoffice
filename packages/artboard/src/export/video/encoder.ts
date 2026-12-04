@@ -5,8 +5,10 @@
 // How a video export encodes its frames (docs/spec/editors.md, Video and animated GIF
 // export): the browser's own WebCodecs encoders through Mediabunny (MPL-2.0, unmodified)
 // into MP4 or WebM, else the browser's MediaRecorder in real time, and GIFs with gifenc
-// (MIT). No encoder is bundled; Mediabunny is loaded only when a video is written.
+// (MIT). The one bundled encoder is AAC-LC (fdk-aac-free), for MP4 sound where the browser
+// has no AAC encoder; it and Mediabunny are loaded only when a video is written.
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
+import { aacWritable, nativeAac } from '@gladoffice/audio-core/encoders/aac-choice'
 
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
@@ -33,7 +35,10 @@ export interface EncoderEnv {
   canEncodeAt720?(codec: VideoCodecId): Promise<boolean>
   /** MediaRecorder.isTypeSupported; absent without MediaRecorder */
   recorder?: (mime: string) => boolean
-  /** AudioEncoder.isConfigSupported accepts the codec at 48 kHz stereo; absent without AudioEncoder */
+  /**
+   * AudioEncoder.isConfigSupported accepts the codec at 48 kHz stereo, or the codec is AAC and
+   * the bundled encoder runs; absent with neither AudioEncoder nor WebAssembly
+   */
   canEncodeAudio?(codec: AudioCodecId): Promise<boolean>
 }
 
@@ -113,6 +118,36 @@ export async function chooseAudioCodec(
 }
 
 /**
+ * Readies the chosen sound codec in the context that encodes (webCodecsSink's, often the
+ * export's Worker, whose Mediabunny is its own): AAC the browser's encoder refuses there is
+ * the bundled encoder's, loaded and registered only then (docs/spec/video.md, 4). Resolves the
+ * codec the sound is written in there: AAC that cannot be written there (its code not
+ * loadable offline) is Opus where that context encodes Opus, else there is no sound; Opus
+ * that context does not encode is no sound too, never a failed export.
+ */
+export async function readySoundCodec(codec: AudioCodecId): Promise<AudioCodecId | null> {
+  if (
+    codec === 'aac' &&
+    (await aacWritable(
+      () => nativeAac(RATE, 2),
+      () => import('@gladoffice/audio-core/encoders/aac-fallback'),
+    ))
+  )
+    return 'aac'
+  // Opus (chosen, or in AAC's place) only where this context encodes it
+  if (typeof AudioEncoder === 'undefined') return null
+  const opus = await AudioEncoder.isConfigSupported({
+    codec: 'opus',
+    sampleRate: RATE,
+    numberOfChannels: 2,
+  }).then(
+    (support) => support.supported === true,
+    () => false,
+  )
+  return opus ? 'opus' : null
+}
+
+/**
  * What the notice says of a document with sound written by `choice` with `audio`: an
  * animated GIF has none (`gif-no-sound`), and MediaRecorder or a browser without an audio
  * codec writes the video without it (`no-sound`); null when the sound is in the video.
@@ -147,6 +182,9 @@ export async function browserEncoders(
     'captureStream' in HTMLCanvasElement.prototype
       ? (mime: string) => MediaRecorder.isTypeSupported(mime)
       : undefined
+  const audioEncoder = typeof AudioEncoder !== 'undefined'
+  // the bundled AAC encoder needs only WebAssembly (docs/spec/video.md, 4)
+  const bundledAac = typeof WebAssembly !== 'undefined'
   return {
     webcodecs,
     canEncode: async (codec) => {
@@ -166,16 +204,23 @@ export async function browserEncoders(
       })
     },
     ...(recorder ? { recorder } : {}),
-    ...(typeof AudioEncoder !== 'undefined'
+    ...(audioEncoder || bundledAac
       ? {
           canEncodeAudio: async (codec: AudioCodecId) => {
-            wakeMediaStack()
-            const { canEncodeAudio, QUALITY_HIGH } = await import('./media')
-            return canEncodeAudio(codec, {
-              numberOfChannels: 2,
-              sampleRate: RATE,
-              quality: QUALITY_HIGH,
-            })
+            const native = async () => {
+              if (!audioEncoder) return false
+              wakeMediaStack()
+              const { canEncodeAudio, QUALITY_HIGH } = await import('./media')
+              return canEncodeAudio(codec, {
+                numberOfChannels: 2,
+                sampleRate: RATE,
+                quality: QUALITY_HIGH,
+              })
+            }
+            // AAC from the bundled encoder where the browser has none (webCodecsSink), once
+            // it loads: offline before it was ever fetched the sound is Opus
+            if (codec !== 'aac' || !bundledAac) return native()
+            return aacWritable(native, () => import('@gladoffice/audio-core/encoders/aac-fallback'))
           },
         }
       : {}),
@@ -202,6 +247,8 @@ export async function webCodecsSink(
   audio?: AudioJob,
   quality: VideoQuality = 'high',
   tags?: VideoTags,
+  /** hears a notice the sink adds (`opus-sound`, `no-sound`: AAC not writable here) */
+  onNote?: (note: string) => void,
 ): Promise<FrameSink> {
   const {
     AudioSample,
@@ -238,7 +285,11 @@ export async function webCodecsSink(
     latencyMode: 'quality',
   })
   output.addVideoTrack(source, { frameRate: fps })
-  const sound = audio ? new AudioSampleSource({ codec: audio.codec, quality: QUALITY_HIGH }) : null
+  // the codec this context writes the sound in, which says so when it is not the page's choice
+  const codec = audio ? await readySoundCodec(audio.codec) : null
+  // (AAC, an MP4's, becomes Opus or no sound; Opus becomes no sound)
+  if (audio && codec !== audio.codec) onNote?.(codec ? 'opus-sound' : 'no-sound')
+  const sound = audio && codec ? new AudioSampleSource({ codec, quality: QUALITY_HIGH }) : null
   if (sound) output.addAudioTrack(sound)
   const sources = new Map(audio?.sources)
   /** frames of the mix handed over */

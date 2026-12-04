@@ -368,6 +368,30 @@ only sanitizes PCM; upstream flushes the tail and writes gapless metadata. The
 LAME-style tag describes the metadata format; LAME is not included. Full
 dependency and Rust runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt.
 
+AAC encoder (fdk-aac-free)
+
+Where the browser cannot encode AAC, the sound of MP4 videos and M4A files is encoded with
+fdk-aac-free 2.0.3, the "Third-Party Modified Version of the Fraunhofer FDK AAC Codec
+Library for Android" that Fedora distributes, from which the HE-AAC parts were removed
+(https://src.fedoraproject.org/rpms/fdk-aac-free). GladOffice uses its AAC-LC encoder only,
+compiled unmodified to WebAssembly (packages/audio-core/src/encoders/fdk_aac.wasm) with
+GladOffice's own Apache-2.0 C interface and build script (tools/aac-wasm). It is
+Copyright 1995 - 2018 Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.,
+under the Software License for The Fraunhofer FDK AAC Codec Library for Android, whose
+complete text is in tools/aac-wasm/LICENSE-FDK-AAC.txt and in
+licenses/THIRD-PARTY-NOTICES.txt. That licence grants no patent licence. GladOffice charges
+no fee for it, and Fraunhofer does not endorse GladOffice.
+
+Source offer: the complete source code of the encoder is available free of charge as the
+unmodified release archive fdk-aac-free-2.0.3.tar.gz (SHA-512
+d5dcb11d95acd3671fe0d92f5a4954b3f25faf0937d7f94a02bec9d7e556b321f4e3205b91fe40b3475f04ee9f879609c6419a6c699f5d854658c9a6f8b524f1),
+from GladOffice at
+https://github.com/gladoffice/gladoffice/releases/download/source-fdk-aac-free-2.0.3/fdk-aac-free-2.0.3.tar.gz
+and from Fedora at
+https://src.fedoraproject.org/repo/pkgs/fdk-aac-free/fdk-aac-free-2.0.3.tar.gz/sha512/d5dcb11d95acd3671fe0d92f5a4954b3f25faf0937d7f94a02bec9d7e556b321f4e3205b91fe40b3475f04ee9f879609c6419a6c699f5d854658c9a6f8b524f1/fdk-aac-free-2.0.3.tar.gz.
+The interface and the build that make the WebAssembly file from it are in tools/aac-wasm in
+GladOffice's source (https://github.com/gladoffice/gladoffice/tree/main/tools/aac-wasm).
+
 Music library scores and synthesized sound
 
 The music library ships note data (.gladmusic), not recordings. The original

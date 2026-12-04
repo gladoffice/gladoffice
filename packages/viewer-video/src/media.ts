@@ -16,6 +16,7 @@ export {
   Mp4OutputFormat,
   Output,
   QTFF,
+  QUALITY_HIGH,
   VideoSample,
   VideoSampleSource,
   WEBM,

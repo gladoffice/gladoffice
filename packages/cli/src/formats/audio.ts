@@ -34,7 +34,7 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
-import { mp3WasmPath } from '../resources'
+import { aacWasmPath, mp3WasmPath } from '../resources'
 import { findBrowser } from './diagrams'
 import { CliError, EXIT } from '../result'
 
@@ -218,7 +218,7 @@ export function audioIssueDrafts(doc: AudioDoc, target?: number): IssueDraft[] {
 
 // ── writing ────────────────────────────────────────────────────────────
 
-export const RENDER_FORMATS = ['wav', 'flac', 'mp3'] as const
+export const RENDER_FORMATS = ['wav', 'flac', 'mp3', 'm4a'] as const
 export type AudioRenderFormat = (typeof RENDER_FORMATS)[number]
 
 /** the MPEG-1 layer III bitrates, kbit/s */
@@ -226,7 +226,8 @@ export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224
 
 /**
  * The mix in a format: WAV and FLAC at 16 or 24 bits, MP3 at `kbps` (default 192 kbit/s)
- * with the editor's encoder. A WAV keeps the labels as cue points.
+ * with the editor's encoder, M4A (AAC-LC at 192 kbit/s) with the bundled AAC encoder the app
+ * uses where the browser has none. A WAV keeps the labels as cue points.
  */
 export async function encodeMix(
   doc: AudioDoc,
@@ -266,8 +267,8 @@ export async function encodeLabelParts(
 }
 
 /**
- * audio-core's encodeAudio with the MP3 encoder read from disk (the editor fetches the same
- * file); an MP3 encoder failure is a conversion error
+ * audio-core's encodeAudio with the MP3 or AAC encoder read from disk (the editors fetch
+ * the same files); an encoder failure is a conversion error
  */
 export async function encodeSound(
   channels: Channels,
@@ -275,8 +276,8 @@ export async function encodeSound(
   format: AudioRenderFormat,
   options: { bits?: 16 | 24; kbps?: number; wasm?: BufferSource },
 ): Promise<Uint8Array> {
-  if (format !== 'mp3') return encodeAudio(channels, rate, format, options)
-  const wasm = options.wasm ?? mp3Wasm()
+  if (format !== 'mp3' && format !== 'm4a') return encodeAudio(channels, rate, format, options)
+  const wasm = options.wasm ?? encoderWasm(format)
   try {
     return await encodeAudio(channels, rate, format, { ...options, wasm })
   } catch (error) {
@@ -284,10 +285,13 @@ export async function encodeSound(
   }
 }
 
-function mp3Wasm(): BufferSource {
-  const path = mp3WasmPath()
+function encoderWasm(format: 'mp3' | 'm4a'): BufferSource {
+  const [path, name] =
+    format === 'mp3'
+      ? [mp3WasmPath(), 'MP3 encoder (rusty_mp3.wasm)']
+      : [aacWasmPath(), 'AAC encoder (fdk_aac.wasm)']
   if (!path)
-    throw new CliError(EXIT.file, 'the MP3 encoder (rusty_mp3.wasm) was not found', undefined, {
+    throw new CliError(EXIT.file, `the ${name} was not found`, undefined, {
       reason: 'file_not_found',
       suggestion: 'render WAV or FLAC, or reinstall gladoffice',
     })

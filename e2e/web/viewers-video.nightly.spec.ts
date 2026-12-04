@@ -12,8 +12,11 @@ import {
   repoRoot,
   saveDownload,
 } from './helpers'
+import { withoutNativeAac } from './helpers/without-native-aac'
 
 test.skip(!featureVideo, featureVideoOff)
+// the routes that refuse AAC in Workers see each Worker script (helpers/without-native-aac.ts)
+test.use({ serviceWorkers: 'block' })
 test.setTimeout(180_000)
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -63,43 +66,45 @@ test('Save As MP4 of a part plays back with that length and the picture', async 
   expect([played.width, played.height]).toEqual(size)
 })
 
-test('Save As MP4 writes AAC sound where the browser encodes AAC, else Opus', async ({
+test('Save As MP4 writes AAC sound, with the bundled encoder where the browser has none', async ({
   page,
 }, testInfo) => {
+  // the browser's AAC encoder refuses, as in Firefox and Chromium without proprietary codecs:
+  // the bundled one writes the sound (docs/spec/video.md, 4)
+  const aac = await withoutNativeAac(page)
   await page.goto('/')
   // VP9 and mono 48 kHz Opus (e2e/fixtures/conversion-matrix/make/viewers.sh)
   const clip = await readFile(resolve(repoRoot, 'e2e/fixtures/conversion-matrix/viewers/clip.webm'))
   await dropFile(page, 'sound.webm', clip, 'video/webm')
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="video"]')
   await expect(root.locator('video')).toBeVisible()
-  const can = await page.evaluate(async () => {
-    const yes = async (probe: () => Promise<{ supported?: boolean }>) =>
-      probe().then(
+  const mp4 = await page.evaluate(
+    async () =>
+      typeof VideoEncoder !== 'undefined' &&
+      VideoEncoder.isConfigSupported({ codec: 'avc1.42001f', width: 320, height: 240 }).then(
         (r) => r.supported === true,
         () => false,
-      )
-    return {
-      mp4:
-        typeof VideoEncoder !== 'undefined' &&
-        (await yes(() =>
-          VideoEncoder.isConfigSupported({ codec: 'avc1.42001f', width: 320, height: 240 }),
-        )),
-      aac:
-        typeof AudioEncoder !== 'undefined' &&
-        (await yes(() =>
-          AudioEncoder.isConfigSupported({
-            codec: 'mp4a.40.2',
-            sampleRate: 48000,
-            numberOfChannels: 1,
-            bitrate: 128000,
-          }),
-        )),
-    }
-  })
-  test.skip(!can.mp4, 'this browser encodes no MP4')
+      ),
+  )
+  test.skip(!mp4, 'this browser encodes no MP4')
+  // re-encoding needs the Opus decoded; a browser that cannot copies it as Opus (never drops it)
+  const decodes = await page.evaluate(
+    async () =>
+      typeof AudioDecoder !== 'undefined' &&
+      AudioDecoder.isConfigSupported({
+        codec: 'opus',
+        sampleRate: 48000,
+        numberOfChannels: 1,
+      }).then(
+        (r) => r.supported === true,
+        () => false,
+      ),
+  )
   const { bytes } = await saveDownload(page, testInfo, 'sound.mp4', 'mp4')
   expect(bytes.subarray(4, 8).toString('latin1')).toBe('ftyp')
-  // the sound track's sample entry: mp4a (AAC) or Opus
+  // the sound track's sample entry: mp4a (AAC) by the bundled encoder; Opus only when the
+  // browser cannot decode the source's Opus
   const entry = bytes.includes('mp4a') ? 'aac' : bytes.includes('Opus') ? 'opus' : 'none'
-  expect(entry).toBe(can.aac ? 'aac' : 'opus')
+  expect(entry).toBe(decodes ? 'aac' : 'opus')
+  expect(aac.bundledAacRan()).toBe(decodes)
 })

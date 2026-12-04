@@ -610,6 +610,7 @@
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
         "fflate": "^0.8.3",
+        "mediabunny": "1.61.6",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
@@ -1630,6 +1631,7 @@
       "name": "@gladoffice/viewer-video",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/audio-core": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",

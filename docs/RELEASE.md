@@ -75,6 +75,17 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    Windows packages once, smoke-tests them and attaches them to the GitHub Release, then
    `latest.json` and the apt repository; upload that to `apt.gladoffice.com`
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 9).
+   **Once, before the first public release** (and again only when `tools/aac-wasm/build.mjs`
+   pins another archive): publish the AAC encoder's source, which NOTICE offers (the
+   Fraunhofer licence asks it of every binary we hand out; tools/aac-wasm/README.md). The
+   archive is the one the build fetched, checked against its SHA-512:
+
+   ```bash
+   gh release create source-fdk-aac-free-2.0.3 -R gladoffice/gladoffice --title "Source: fdk-aac-free 2.0.3" \
+     --notes "Unmodified source of the AAC encoder GladOffice ships (NOTICE, tools/aac-wasm)." \
+     ../tmp/aac-wasm-build/fdk-aac-free-2.0.3.tar.gz
+   ```
+
 8. **After the release**: check the live sites against the release's manifest (below), the
    deploy smoke test (`node tools/smoke-deploy.mjs`,
    [spec/quality.md](spec/quality.md) › Release process), the after-launch checks

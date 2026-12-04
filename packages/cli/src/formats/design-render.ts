@@ -10,7 +10,13 @@
 import { mkdirSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import { assertAllowed, extension, readInput, writeChecked, type PathContext } from '../fs'
-import { designPageScript, hostedFontsDir, siteRuntime, subsetWasmPath } from '../resources'
+import {
+  aacWasmPath,
+  designPageScript,
+  hostedFontsDir,
+  siteRuntime,
+  subsetWasmPath,
+} from '../resources'
 import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import {
   codePoints,
@@ -298,9 +304,14 @@ export async function designFontAvailability(
 function pageFiles(env: NodeJS.ProcessEnv): PageFiles {
   const fonts = hostedFontsDir(env)
   const wasm = subsetWasmPath()
+  const aac = aacWasmPath()
   return (path) => {
     if (path === '/node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm')
       return wasm ? localFile(dirname(wasm), basename(wasm)) : undefined
+    // the bundled AAC encoder, which an MP4's sound needs where Chrome has no AAC encoder
+    // (fdk-aac.ts asks for it beside the page's script)
+    if (path.endsWith('/fdk_aac.wasm'))
+      return aac ? localFile(dirname(aac), basename(aac)) : undefined
     if (path.startsWith('/hosted/')) return localFile(fonts, path.slice('/hosted/'.length))
     if (path.startsWith('/runtimes/'))
       return siteRuntime(path.slice('/runtimes/'.length)).then(

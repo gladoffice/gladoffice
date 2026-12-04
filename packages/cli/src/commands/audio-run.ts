@@ -4,6 +4,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import { DEFAULT_LOUDNESS_TARGET, describeAudio } from '@gladoffice/audio-core/inspect'
 import { applyAudioOps } from '@gladoffice/audio-core/ops'
+import { AAC_RATES } from '@gladoffice/audio-core/encoders/aac-choice'
 import {
   AUDIO_CHECKS,
   audioIssueDrafts,
@@ -114,7 +115,7 @@ function bitrateFlag(args: ParsedArgs, format: string): number | undefined {
   if (format !== 'mp3')
     throw new CliError(EXIT.usage, '--bitrate is for MP3 only', undefined, {
       reason: 'invalid_argument',
-      suggestion: 'use --bits for WAV or FLAC',
+      suggestion: 'use --bits for WAV or FLAC; M4A is AAC-LC at 192 kbit/s, as the app writes it',
     })
   const kbps = Number(raw)
   if (!(MP3_BITRATES as readonly number[]).includes(kbps))
@@ -397,9 +398,11 @@ async function render(
     outputPath: output,
     detail: {
       format,
-      ...(format === 'mp3' ? { bitrate: kbps ?? 192 } : { bits: depth }),
+      // M4A: AAC-LC at 192 kbit/s, as the app writes it
+      ...(format === 'mp3' || format === 'm4a' ? { bitrate: kbps ?? 192 } : { bits: depth }),
       seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
-      sampleRate: doc.sampleRate,
+      // the file's rate: M4A takes 44.1 or 48 kHz and resamples others to 48 kHz
+      sampleRate: format === 'm4a' && !AAC_RATES.includes(doc.sampleRate) ? 48000 : doc.sampleRate,
     },
   }
 }

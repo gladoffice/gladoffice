@@ -22,7 +22,7 @@ it('Save As offers Ogg Opus only when the Opus encoder takes its settings', asyn
   expect((await availableFormats(48000, 2)).map((f) => f.id)).toContain('ogg')
 })
 
-it('Save As offers M4A only where the browser encodes AAC, and Ogg Opus without it', async () => {
+it('Save As offers M4A with or without the browser AAC encoder, and Ogg Opus without it', async () => {
   const browser = (codecs: string[]) => {
     vi.stubGlobal('AudioData', class {})
     vi.stubGlobal('AudioEncoder', {
@@ -35,10 +35,13 @@ it('Save As offers M4A only where the browser encodes AAC, and Ogg Opus without 
   expect((await availableFormats(48000, 2)).map((f) => f.id)).toEqual(
     expect.arrayContaining(['m4a', 'ogg']),
   )
+  // Firefox: no AAC encoder of its own; the bundled one writes M4A (m4a-fallback.test.ts)
   browser(['opus'])
   const ids = (await availableFormats(48000, 2)).map((f) => f.id)
-  expect(ids).not.toContain('m4a')
+  expect(ids).toContain('m4a')
   expect(ids).toContain('ogg')
+  vi.stubGlobal('WebAssembly', undefined)
+  expect((await availableFormats(48000, 2)).map((f) => f.id)).not.toContain('m4a')
 })
 
 it('an empty recording saves as a valid Ogg Opus of zero length', async () => {

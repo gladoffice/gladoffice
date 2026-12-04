@@ -114,6 +114,7 @@ describe('export front door', () => {
     expect(r.code, r.stdout).toBe(0)
     expect(formatsOf(r.json().detail)).toEqual({
       flac: 'convert',
+      m4a: 'convert',
       mp3: 'convert',
       wav: 'audio render',
     })
@@ -185,7 +186,7 @@ describe('export front door', () => {
     const nope = await cli(['export', wav, '--to', 'docx'], dir)
     expect(nope.json()).toMatchObject({
       code: 'unsupported',
-      detail: { supported: ['flac', 'mp3', 'wav'] },
+      detail: { supported: ['flac', 'mp3', 'm4a', 'wav'] },
     })
   })
 })
@@ -253,7 +254,7 @@ describe('convert: audio and music routes', () => {
     const wav = tone(dir, 'refuse.wav')
     const r = await cli(['convert', wav, '--to', 'docx'], dir)
     expect(r.code).toBe(1)
-    expect(r.json().detail.supported).toEqual(['flac', 'mp3'])
+    expect(r.json().detail.supported).toEqual(['flac', 'mp3', 'm4a'])
     const pdf = join(dir, 'pages.pdf')
     writeFileSync(pdf, '%PDF-1.4\n')
     const png = await cli(['convert', pdf, '--to', 'png'], dir)
@@ -276,7 +277,7 @@ describe('convert: audio and music routes', () => {
     const r = await cli(['guide', 'export'], dir)
     expect(r.code, r.stdout).toBe(0)
     const text: string = r.json().summary
-    expect(text).toContain('| wav | flac, mp3 | `gladoffice convert` |')
+    expect(text).toContain('| wav | flac, mp3, m4a | `gladoffice convert` |')
     expect(text).toContain('| wav | wav | `gladoffice audio render` |')
     expect(text).toContain('| pdf | png | `gladoffice render` (one PNG per page, in a folder) |')
     expect(text).toMatch(/- music: [^\n]*gladmusic/)

@@ -65,9 +65,11 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   Audio, 24-bit (.flac)", as it does for WAV: owner decision #39, 2026-11-14; test
   `Audio's 24-bit FLAC has its own label beside the 24-bit WAV`,
   `apps/web/tests/components/save-format-labels.test.ts`), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
-  As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
-  encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
-  muxer; a format the browser cannot encode is not listed; the Opus encoder takes the
+  As MP3; never an LGPL one), M4A/AAC (`m4a`: the browser's WebCodecs `AudioEncoder`, else
+  the bundled AAC-LC encoder, video.md 4 › The bundled AAC encoder, so it is listed wherever
+  WebAssembly runs; our own small MP4 writer either way, its edit list hiding the encoder's
+  priming) and OGG/Opus (`ogg`) where the browser encodes it (WebCodecs with the Ogg
+  muxer; a format that cannot be encoded is not listed; the Opus encoder takes the
   `ogg` bitstream format where the browser has it and the plain `opus` one otherwise, as
   Chromium does; Save As offers OGG only when that same check of the encoder's own settings,
   `@gladoffice/audio-core/encoders/opus-config`, passes).
@@ -92,8 +94,13 @@ kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bit
   encode in a Worker. M4A and Ogg Opus mix down and resample (Opus always to 48 kHz, AAC
   from a rate other than 44.1 or 48 kHz) in the same encode Worker, the mix's channel
   buffers moved there and back in a transfer list, never copied; the browser's WebCodecs
-  encoder then runs on the page, where every browser that lists the format has it. Without
-  a Worker (tests) the resample runs on the page. Acceptance
+  encoder then runs on the page. Where the browser has no AAC encoder, M4A is one job in
+  the encode Worker: mix, resample, the bundled encoder (with progress; Cancel terminates
+  the Worker) and the MP4 writer. Without a Worker (tests) all of it runs on the page.
+  Acceptance (`apps/audio/tests/m4a-fallback.test.ts`): `Save As offers M4A with the bundled
+AAC encoder where the browser has none`, `Save As M4A without the browser AAC encoder
+encodes in the encode Worker with the bundled one`, `Save As M4A uses the browser AAC
+encoder first`. Acceptance
   (`apps/audio/tests/encode-resample.test.ts`): `Save As Ogg Opus resamples in the encode
 Worker and moves the channel buffers there`, `Save As M4A at a rate AAC does not take
 resamples in the encode Worker`, `Cancel during the resample terminates the encode Worker`.
@@ -720,10 +727,23 @@ wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the
   the CLI hands the MP3 WASM's bytes in as `wasm` (`encodeSound`, `formats/audio.ts`, for
   `audio render` and `music render` alike), and an MP3 encoder failure there is
   `conversion_failed` (exit 3; `packages/cli/tests/audio.test.ts`: `an MP3 encoder failure
-exits with the conversion code`). Ogg Opus and M4A stay in the browser
-  (WebCodecs). The bytes are those of the earlier separate paths. Acceptance:
-  `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV, FLAC and
-MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`.
+exits with the conversion code`). M4A there is the bundled AAC encoder's (video.md, 4 › The
+  bundled AAC encoder; AI parity, 2026-12-03): `encodeAudio(…, 'm4a', { wasm })` mixes down
+  to at most two channels, resamples a rate other than 44.1 or 48 kHz to 48 kHz and writes
+  AAC-LC at 192 kbit/s with our own MP4 writer (`encoders/m4a.ts` with `mp4-mux.ts`, which
+  the editor's M4A uses too), no browser needed; the CLI hands in `fdk_aac.wasm` (`audio
+render` and `music render` write `.m4a`, also through `convert`; `--bitrate` stays MP3's).
+  The editor's own Save As M4A asks the browser's AAC encoder first. Ogg Opus stays in the
+  browser (WebCodecs). The WAV, FLAC and MP3 bytes are those of the earlier separate paths.
+  Acceptance: `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV,
+FLAC and MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`,
+  `encodeAudio writes M4A with the bundled AAC encoder, no browser needed`;
+  `packages/cli/tests/audio.test.ts`: `audio_render writes M4A (AAC-LC) with the bundled
+encoder, without a browser` (its `sampleRate` is the file's: an 8 kHz source is written at
+  48 kHz); `apps/audio/tests/muxers.test.ts`: `the M4A writer takes an hour of packets` (no
+  argument list per packet). An M4A carries no project meta as tags (only WAV, FLAC, MP3 and
+  Ogg do). The live tab's `document_export` lists the Audio and Music
+  editors' own formats, so it offers M4A wherever the app writes it.
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;

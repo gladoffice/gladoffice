@@ -90,6 +90,8 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
   const EVENTS = ['play', 'pause', 'ended', 'volumechange', 'seeked']
   for (const e of EVENTS) video.addEventListener(e, playing)
 
+  // closing the viewer cancels a Save As still converting (and the AAC encoder's Worker)
+  const closing = new AbortController()
   const formats = await videoFormats(browserEnv(video.videoWidth, video.videoHeight))
   const converters: Converter[] = formats.map(({ route, ...format }) => ({
     ...format,
@@ -103,6 +105,7 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
           route,
           rangeOf(ui.cut, video.duration),
           onProgress,
+          closing.signal,
         )
         // no sound, scaled down: the shell shows these once the file is written
         return { bytes, notices: notices.map((n) => text(ui.strings, ui.lang, n.key, n.params)) }
@@ -137,6 +140,7 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
         props: { video, ui, canEdit: Boolean(context.openNew), onFrame: (to) => void grab(to) },
       })
       return () => {
+        closing.abort()
         video.pause()
         for (const e of EVENTS) video.removeEventListener(e, playing)
         sound.dispose()

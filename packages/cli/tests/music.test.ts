@@ -2,6 +2,7 @@
 // The music domain of the CLI (docs/spec/music.md, Command line and MCP).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
 import {
   exportAbc,
@@ -395,6 +396,26 @@ describe('music command', () => {
     expect(m[0]).toBe(0xff)
     expect(m[1]! & 0xe0).toBe(0xe0)
     expect(m.length).toBeGreaterThan(20_000)
+  })
+
+  it('music render writes M4A (AAC-LC) with the bundled encoder, without a browser', async () => {
+    // docs/spec/music/interchange.md, M4A: the app's own M4A, by the same fdk-aac encoder
+    const dir = tempDir()
+    const path = await song(dir)
+    const r = await cli(['music', 'render', path, '--out', 'a.m4a', '--end', '2'], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({ format: 'm4a', bitrate: 192, sampleRate: 44100 })
+    expect(r.json().detail.peakDb).toBeGreaterThan(-30)
+    const bytes = readFileSync(join(dir, 'a.m4a'))
+    expect(bytes.subarray(4, 8).toString()).toBe('ftyp')
+    const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })
+    const track = (await input.getPrimaryAudioTrack())!
+    expect((await track.getDecoderConfig())?.codec).toBe('mp4a.40.2')
+    expect(await track.getSampleRate()).toBe(44100)
+    expect(await track.getNumberOfChannels()).toBe(2)
+    expect(await track.computeDuration()).toBeGreaterThanOrEqual(2)
+    expect(await track.computeDuration()).toBeLessThan(2 + 1024 / 44100)
+    input.dispose()
   })
 
   it('music render MP3 takes the given bitrate', async () => {

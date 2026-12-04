@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import {
+  COPY,
+  copyOptions,
   fitWithin,
+  mp4Audio,
+  videoTrackOptions,
   planAudio,
   planVideo,
   recorderNotices,
@@ -83,6 +87,111 @@ describe('Save As codecs', () => {
     expect(
       await planAudio('mp4', { codec: 'aac', sampleRate: 44100, channels: 2 }, env([], [])),
     ).toEqual({ codec: 'aac' })
+  })
+
+  test('an Opus track the browser cannot decode is copied into the MP4, never dropped for AAC', async () => {
+    // AAC is encodable (the bundled encoder), but re-encoding needs the Opus decoded first
+    const asked: string[] = []
+    const aac: PlanEnv = {
+      video: async () => true,
+      audio: async (codec) => (asked.push(codec), codec === 'aac'),
+    }
+    const opus = { codec: 'opus', sampleRate: 48000, channels: 1 }
+    expect(await planAudio('mp4', { ...opus, decodable: false }, aac)).toEqual({ codec: 'opus' })
+    // nothing is asked of the encoders, so the bundled one is not even loaded
+    expect(asked).toEqual([])
+    // decodable: it becomes AAC as before
+    expect(await planAudio('mp4', { ...opus, decodable: true }, aac)).toEqual({ codec: 'aac' })
+  })
+
+  test('an AAC track kept in the MP4 readies the AAC encoder for the writer, who may re-encode it', async () => {
+    // the writer re-encodes what it cannot copy (a priming packet before zero, a cut): the
+    // bundled encoder must be registered then, or the sound is lost
+    const asked: string[] = []
+    const env: PlanEnv = {
+      video: async () => true,
+      audio: async (codec) => (asked.push(codec), false),
+    }
+    const aac = { codec: 'aac', sampleRate: 44100, channels: 2 }
+    expect(await planAudio('mp4', aac, env)).toEqual({ codec: 'aac' })
+    expect(asked).toEqual(['aac'])
+  })
+
+  test('the writer copies sound from its warm-up packet and re-encodes the picture of a cut', () => {
+    // AAC and Opus copies start a packet early (the decoder's warm-up: an AAC priming packet
+    // 23 ms before zero, an Opus packet 39 ms before a cut at 0.2 s); a copy refused there
+    // needs a decoder, and sound the browser cannot decode would be lost
+    expect(COPY.boundaryTolerance).toBeGreaterThanOrEqual(2 * (1024 / 8000))
+    // the picture of a cut is re-encoded, never copied from a key frame before the cut
+    expect(videoTrackOptions({ codec: 'avc' }, false)).toEqual({
+      codec: 'avc',
+      forceTranscode: true,
+    })
+    expect(videoTrackOptions({ codec: 'avc' }, true)).toEqual({ codec: 'avc' })
+    expect(videoTrackOptions({ codec: 'vp9', width: 1920, height: 1080 }, true)).toEqual({
+      codec: 'vp9',
+      width: 1920,
+      height: 1080,
+      fit: 'contain',
+    })
+  })
+
+  test('a WebM cut copies sound it cannot decode from the first packet in the part', () => {
+    // a WebM takes no packet before the part (no negative times), and the browser cannot
+    // re-encode sound it cannot decode: the copy starts at the first packet in the part
+    expect(copyOptions('webm', false, false)).toEqual({ ...COPY, boundaryPolicy: 'shrink' })
+    // otherwise from the warm-up packet before it, as an MP4's edit list allows
+    expect(copyOptions('webm', false, true)).toEqual(COPY)
+    expect(copyOptions('webm', true, false)).toEqual(COPY)
+    expect(copyOptions('mp4', false, false)).toEqual(COPY)
+  })
+
+  test('surround sound the bundled AAC encoder cannot keep stays Opus', async () => {
+    // the bundled encoder writes mono and stereo at 44.1 and 48 kHz only: 5.1 Opus would be
+    // mixed down to stereo AAC, so it stays Opus (copied or encoded)
+    const load = vi.fn(async () => ({ registerAacFallback: async () => true }))
+    const audio = mp4Audio(async (codec) => codec === 'opus', load)
+    expect(await audio('aac', 48000, 6)).toBe(false)
+    expect(await audio('aac', 22050, 2)).toBe(false)
+    expect(load).not.toHaveBeenCalled()
+    expect(
+      await planAudio(
+        'mp4',
+        { codec: 'opus', sampleRate: 48000, channels: 6 },
+        {
+          video: async () => true,
+          audio,
+        },
+      ),
+    ).toEqual({ codec: 'opus' })
+    expect(await audio('aac', 48000, 2)).toBe(true)
+  })
+
+  test('MP4 Save As asks for the bundled AAC encoder only when a sound track is re-encoded as AAC', async () => {
+    const load = vi.fn(async () => ({ registerAacFallback: async () => true }))
+    const base = vi.fn(async (codec: string) => codec === 'opus')
+    const audio = mp4Audio(base, load)
+    // Opus and other codecs: the browser alone, nothing loaded
+    expect(await audio('opus', 48000, 2)).toBe(true)
+    expect(load).not.toHaveBeenCalled()
+    // AAC the browser refuses: the bundled encoder
+    expect(await audio('aac', 48000, 2)).toBe(true)
+    expect(load).toHaveBeenCalledOnce()
+    // its code cannot load (offline before it was ever fetched): no AAC, the plan goes on
+    const offline = mp4Audio(base, async () => {
+      throw new TypeError('Failed to fetch dynamically imported module')
+    })
+    expect(await offline('aac', 48000, 2)).toBe(false)
+    expect(
+      await planAudio(
+        'mp4',
+        { codec: 'opus', sampleRate: 48000, channels: 2 },
+        {
+          video: async () => true,
+          audio: offline,
+        },
+      ),
+    ).toEqual({ codec: 'opus' })
   })
 
   test('sound the browser cannot encode is dropped and said', async () => {

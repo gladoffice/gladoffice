@@ -157,17 +157,17 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'music',
     verb: 'render',
     description:
-      "Render a .gladmusic score to WAV, MP3 or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
+      "Render a .gladmusic score to WAV, MP3, M4A (AAC-LC, 192 kbit/s) or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
         key: 'out',
-        description: 'output .wav, .mp3, .flac, .pdf, .svg or .png path',
+        description: 'output .wav, .mp3, .m4a, .flac, .pdf, .svg or .png path',
         required: true,
       },
       {
         key: 'format',
-        choices: ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png'],
+        choices: ['wav', 'mp3', 'm4a', 'flac', 'pdf', 'svg', 'png'],
         description: 'default: the out extension',
       },
       {
@@ -475,11 +475,15 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'audio',
     verb: 'render',
     description:
-      'Write the mix of a sound file or .gladaudio project as WAV, FLAC or MP3 (project meta as tags).',
+      'Write the mix of a sound file or .gladaudio project as WAV, FLAC, MP3 (project meta as tags) or M4A (AAC-LC, 192 kbit/s).',
     positionals: [{ key: 'file', description: 'path' }],
     options: [
-      { key: 'out', description: 'output .wav, .flac or .mp3 path', required: true },
-      { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
+      { key: 'out', description: 'output .wav, .flac, .mp3 or .m4a path', required: true },
+      {
+        key: 'format',
+        choices: ['wav', 'flac', 'mp3', 'm4a'],
+        description: 'default: the out extension',
+      },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       {
         key: 'bitrate',

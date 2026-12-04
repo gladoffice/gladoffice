@@ -3316,8 +3316,10 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   module folder, its licences and patches left out), the OCR folder of all 21 languages
   (`pdf/tessdata/<hash>/`) and Remove Background's list and model (`cutout/<hash>/`) with
   the shared runtime's WebAssembly build (`ort/<hash>/`: `files.json`, `ort.wasm.min.mjs`
-  and its glue and binary pieces). Speech's files are not in the plan (they download on
-  first use). The WebGPU runtime is left out: without it the cut-out falls back to
+  and its glue and binary pieces), and the bundled AAC encoder's code, Worker and
+  WebAssembly with the M4A writers' chunks, on the page and in the Workers (found by their
+  modules in the Workers' graphs, with their static imports), where no editor's list holds
+  them (`aacCode`; video.md, 4 › The bundled AAC encoder). Speech's files are not in the plan (they download on first use). The WebGPU runtime is left out: without it the cut-out falls back to
   WebAssembly, so it works offline everywhere, and a device with a GPU still fetches it
   on first use. The dialog reads the plan when it opens and rounds each size: to the
   megabyte under 10 MB, to 5 MB under 100 MB, to 10 MB above (`roundedMegabytes`). A
@@ -3471,7 +3473,9 @@ Enhance runs offline on first use` (the cut-out's and the upscale's chunks and t
 flyout that reach Smart Upscale & Enhance` (each loads on use, `MODEL_ENTRIES`), `every module
 that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `every package
 module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
-  gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
+  gesture, `@gladoffice/ui/press-menu`), `the full web app keeps the bundled AAC encoder: its
+code, its Worker and its WebAssembly` (video.md, 4 › The bundled AAC encoder; no editor's
+  list holds it), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API
