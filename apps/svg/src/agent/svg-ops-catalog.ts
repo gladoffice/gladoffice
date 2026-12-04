@@ -216,6 +216,13 @@ const placement: Record<string, JsonSchema> = {
   scaleY: scale,
 }
 
+/** a gallery shape's yellow-handle values */
+const adjust: JsonSchema = {
+  type: 'object',
+  additionalProperties: { type: 'number' },
+  description: 'shape: its handles by name, PowerPoint units (1/100000), e.g. {"adj":25000}',
+}
+
 // ── the catalog ────────────────────────────────────────────────────────
 
 export type SvgOpGroup = 'shapes' | 'style' | 'arrange' | 'path' | 'animate' | 'bones' | 'document'
@@ -255,6 +262,21 @@ export const OPS = {
       ry: size(),
     },
     required: ['cx', 'cy', 'rx', 'ry'],
+  },
+  addShape: {
+    group: 'shapes',
+    note: 'Add a shape of the gallery (star, heart, arrow, callout, flowchart…), kept parametric; x, y is its top-left corner',
+    fields: {
+      ...placement,
+      shapeId: text('a gallery shape id, an everyday name or an OOXML preset (see How to)'),
+      x: px(),
+      y: px(),
+      width: size(),
+      height: size(),
+      adjust: adjust,
+    },
+    required: ['shapeId', 'x', 'y', 'width', 'height'],
+    examples: ['{"op":"addShape","shapeId":"star-5","x":100,"y":80,"width":200,"height":200}'],
   },
   addLine: {
     group: 'shapes',
@@ -321,8 +343,10 @@ export const OPS = {
     note: 'Change a layer’s geometry or text (the fields of its type)',
     fields: {
       id: ref('layer'),
-      width: size('rectangle, image'),
-      height: size('rectangle, image'),
+      width: size('rectangle, image, shape'),
+      height: size('rectangle, image, shape'),
+      adjust,
+      shapeId: text('shape: another gallery shape'),
       rx: size('rectangle corner radius, ellipse'),
       ry: size('ellipse'),
       x1: px('line start'),

@@ -4,6 +4,7 @@
  * catalog (each op with its fields as compact JSON schema) plus a few lines of how-to.
  * The CLI's `gladoffice guide svg [group]` and the in-app `guide {topic}` read the same.
  */
+import { SHAPE_ID_NOTE } from '@gladoffice/artboard/data/shape-id-note'
 import { opGroupTopics, type GuideTopic, type OpCatalogBody } from '@gladoffice/platform/op-catalog'
 
 /** The introduction of `guide svg`, before the groups. */
@@ -18,7 +19,8 @@ const HOW_TO: Record<string, string[]> = {
     'How to: x, y of a layer is its position in its parent group (the artboard at the top level): a rectangle’s or image’s top-left, an ellipse’s centre, a line’s start, a path’s origin (0,0 of its d), a text’s baseline start. A polygon’s points are in the parent’s space; it is placed at their box.',
     'Layers are drawn in order: later layers are on top. index counts from the back (0 = bottom).',
     'clip groups the layers; the top-most becomes the clipping shape (not drawn) and the others show only inside it. releaseClip draws the shape again; svg_read marks a clipping group clip: true.',
-    'Rotation and scale turn about the anchor: a rectangle’s or image’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
+    'Rotation and scale turn about the anchor: a rectangle’s, image’s or shape’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
+    `addShape draws a shape of the Design editor’s gallery and keeps it parametric: update its width, height, adjust or shapeId and the outline is drawn again; toPath makes it a plain path. ${SHAPE_ID_NOTE}. Stars are the star-<n> shapes and the presets prst:star4 to prst:star32; a heart is heart.`,
   ],
   style: [
     'How to: gradients use the shape’s own coordinates (px).',

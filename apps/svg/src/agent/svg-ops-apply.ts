@@ -73,6 +73,7 @@ import {
 } from '../store/track-commands'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
+import { shapeFromOp, updateShape } from './shape-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 
 export interface Context {
@@ -300,6 +301,7 @@ const UPDATE_FIELDS: Record<SceneNode['type'], string[]> = {
   polygon: ['points', 'closed'],
   text: ['text', 'fontSize', 'fontFamily', 'fontWeight', 'align'],
   path: [],
+  shape: ['width', 'height', 'adjust', 'shapeId'],
   group: [],
   foreign: [],
 }
@@ -455,6 +457,10 @@ export const APPLY: Record<SvgOpName, Apply> = {
         ry: n(op, 'ry')!,
       } as Parameters<typeof createEllipse>[0]),
     ),
+  addShape: (project, op, context) =>
+    addNode(project, op, context, (id) =>
+      shapeFromOp(op, id, common(op, { x: n(op, 'x'), y: n(op, 'y') })),
+    ),
   addLine: (project, op, context) =>
     addNode(project, op, context, (id) =>
       createLine({
@@ -533,6 +539,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
               : ''
         }`,
       )
+    if (node.type === 'shape') return updateShape(project, node, op)
     const patch: NodePropsPatch = defined({
       width: n(op, 'width'),
       height: n(op, 'height'),
