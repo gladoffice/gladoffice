@@ -7,6 +7,7 @@ import type { AgentContext, Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/ai/agent-surface'
+import { withLibrarySources } from '../src/renderer/ai/library-tools'
 import { addQueueAnchor, queueAnchorRange } from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { installListNumIdFill } from '../src/renderer/numbering-actions'
@@ -117,7 +118,8 @@ describe('Docs shared agent surface', () => {
     for (const tool of context.manifest.tools.slice(1)) {
       // the library searches are the image and SVG editors' own (library-tools.ts)
       if (tool.name === 'picture_search' || tool.name === 'svg_asset_search') continue
-      const canonical = AGENT_TOOLS.find((entry) => entry.name === tool.name)!
+      // the picture inserts take the library's name and asset too (library-tools.ts)
+      const canonical = withLibrarySources(AGENT_TOOLS.find((entry) => entry.name === tool.name)!)
       if (tool.description.includes('Fields and rules: guide ')) {
         expect(Object.keys(tool.inputSchema.properties as object)).toEqual(
           Object.keys(canonical.inputSchema.properties as object),

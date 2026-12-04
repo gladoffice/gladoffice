@@ -190,13 +190,11 @@ export function resolveFloat(value: unknown): { float: FloatSpec } | { error: st
 export const INSERT_PICTURE_TOOL: AgentToolDef = {
   name: 'insert_picture',
   description:
-    'Insert a picture (exactly one of url, name or asset) at a block position, at a given size, inline or floating (positioned on the page, with text wrapping around/behind/in front). insert_image is the simpler cursor-position variant.',
+    'Insert a picture from a direct image link at a block position, at a given size, inline or floating (positioned on the page, with text wrapping around/behind/in front). insert_image is the simpler cursor-position variant.',
   inputSchema: {
     type: 'object',
     properties: {
       url: { type: 'string', description: 'direct image link (png/jpg/gif)' },
-      name: { type: 'string', description: 'from picture_search' },
-      asset: { type: 'string', description: 'from svg_asset_search' },
       afterBlockIndex: {
         type: 'integer',
         description: 'insert after this block (-1 = start of document); default: end of document',
@@ -212,7 +210,7 @@ export const INSERT_PICTURE_TOOL: AgentToolDef = {
       float: FLOAT_SCHEMA,
       altText: { type: 'string', description: 'alternative text (accessibility)' },
     },
-    required: [],
+    required: ['url'],
   },
 }
 

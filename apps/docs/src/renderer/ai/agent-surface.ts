@@ -53,6 +53,7 @@ import {
   libraryPictureInput,
   pictureSource,
   runDocsLibraryTool,
+  withLibrarySources,
 } from './library-tools'
 import {
   buildQueueInstruction,
@@ -451,7 +452,9 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         WRITES.has(tool.name) ||
         (!!options.stores && STORE_WRITES.has(tool.name))
       )
-    }).concat(options.stores && available.references ? REFERENCE_TOOLS : [])
+    })
+      .map(withLibrarySources)
+      .concat(options.stores && available.references ? REFERENCE_TOOLS : [])
   }
   /** Convert the content and open it as a new unsaved tab; this document is unchanged. */
   async function createDocument(

@@ -6,7 +6,7 @@
  * of an attachment. The item is made as Insert › Picture's Image library… and SVG library…
  * make it (a WebP converted for Word; an SVG asset as an SVG picture over its PNG).
  */
-import type { AgentToolCapability, ToolExecution } from '@gladoffice/platform'
+import type { AgentToolCapability, AgentToolDef, ToolExecution } from '@gladoffice/platform'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { rasterPictureAttrs, svgPictureAttrsFor } from '@gladoffice/docs-core/editor/image-actions'
 import type { SvgRasterizer } from '@gladoffice/docs-core/editor/svg-picture'
@@ -45,6 +45,33 @@ export const DOCS_LIBRARY_TOOLS: AgentToolCapability[] = [
     'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language; for people prefer humaaans, open-peeps, kenney-toon, kenney-shape. Then insert_picture {asset}.',
   ),
 ]
+
+/**
+ * insert_picture and replace_picture as the app offers them: a library `name` (and for an
+ * insert an SVG `asset`) beside `url`, exactly one given. The command line's catalog keeps the
+ * editor's own definitions (it has no library here).
+ */
+export function withLibrarySources(tool: AgentToolDef): AgentToolDef {
+  if (tool.name !== 'insert_picture' && tool.name !== 'replace_picture') return tool
+  const schema = tool.inputSchema as { properties: Record<string, unknown>; required?: string[] }
+  const insert = tool.name === 'insert_picture'
+  return {
+    ...tool,
+    description: tool.description.replace(
+      /^([^.]+?)( at a block position|, like Picture)/,
+      `$1 (or a library picture: name${insert ? '; an SVG asset: asset' : ''})$2`,
+    ),
+    inputSchema: {
+      ...schema,
+      properties: {
+        ...schema.properties,
+        name: { type: 'string', description: 'from picture_search' },
+        ...(insert ? { asset: { type: 'string', description: 'from svg_asset_search' } } : {}),
+      },
+      required: (schema.required ?? []).filter((key) => key !== 'url'),
+    },
+  }
+}
 
 const NAMES = new Set(DOCS_LIBRARY_TOOLS.map(({ tool }) => tool.name))
 export const isDocsLibraryTool = (name: string): boolean => NAMES.has(name)
