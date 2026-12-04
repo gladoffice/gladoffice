@@ -17,6 +17,17 @@ async function declaring(bytes: number) {
 }
 
 describe('assertReopens', () => {
+  it('refuses a package above the 10,000-part limit', async () => {
+    const zip = new JSZip()
+    for (let i = 0; i <= 10_000; i++) zip.file(`p/${i}.xml`, '')
+    const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
+    expect(() => assertReopens(bytes)).toThrow(/10,000-part limit/)
+  })
+
+  it('checks only the length of a file that is not a ZIP (.xls)', () => {
+    expect(() => assertReopens(new Uint8Array(16), false)).not.toThrow()
+  })
+
   it('refuses a workbook above the 128 MiB file limit', () => {
     expect(() => assertReopens(new Uint8Array(128 * 1024 * 1024 + 1))).toThrow(
       /saved workbook would exceed the browser's 128 MiB input limit/,

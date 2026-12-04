@@ -834,17 +834,21 @@ export async function createSheetsBridge(
       }
       // the workbook as written must pass a fresh open, a recovery copy's too: else this
       // capture is refused with the reason and the previous recovery copy stays
-      ;(await import('./reopen-check')).assertReopens(repaired)
+      const { assertReopens } = await import('./reopen-check')
+      assertReopens(repaired)
       const file = { ...captured, bytes: repaired }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
       if (target === 'gladsheet') {
         // a save by the person marks the check's review issues as reviewed; a recovery
         // copy does not (docs/spec/gladsheet.md, The check on open)
         const { encodeGladsheet } = await import('./gladsheet-format')
+        const encoded = encodeGladsheet(file.bytes, gladsheetSaved, !options?.background)
+        // the bytes written are checked too (the xlsx above is what reopening rebuilds)
+        assertReopens(encoded)
         return {
           ...file,
           name: options?.format ? name : file.name,
-          bytes: encodeGladsheet(file.bytes, gladsheetSaved, !options?.background),
+          bytes: encoded,
           mimeType: GLADSHEET_MIMETYPE,
           lastModified: Date.now(),
         }
@@ -866,6 +870,8 @@ export async function createSheetsBridge(
         options?.onProgress,
       )
       if (!bytes) throw new Error(t('appSheetsConverterUnavailable'))
+      // the converted file as written: an .ods is a ZIP, an .xls only has a length to check
+      assertReopens(bytes, target === 'ods')
       return {
         ...file,
         name,

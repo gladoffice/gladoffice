@@ -29,9 +29,13 @@ let fileZip
 export async function readKit(zipPath, caps) {
   // the TypeScript reader through tsx, as the template importer loads it (Node 22.12 has no
   // module.registerHooks)
-  fileZip ??= import('tsx/esm/api').then(({ tsImport }) =>
-    tsImport('@gladoffice/platform/file-zip', import.meta.url),
-  )
+  fileZip ??= import('tsx/esm/api')
+    .then(({ tsImport }) => tsImport('@gladoffice/platform/file-zip', import.meta.url))
+    .catch((error) => {
+      // a failed load is tried again on the next call
+      fileZip = undefined
+      throw error
+    })
   const { readZipFile } = await fileZip
   const wanted = (name) =>
     /(^|\/)License\.txt$/i.test(name) ||

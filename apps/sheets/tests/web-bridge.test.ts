@@ -824,6 +824,17 @@ describe('the office converter', () => {
     })
   })
 
+  it('Save As ods checks the converted bytes', async () => {
+    const { bridge } = await mount({ converter: fakeConverter() })
+    const saved = await bridge.save({ format: 'ods' })
+    // the converter's own output is what a fresh open would read
+    expect(text(saved.bytes)).toBe('xlsx>ods')
+    expect(reopen.checked.at(-1)).toBe(saved.bytes)
+    reopen.refuse = true
+    await expect(bridge.save({ format: 'ods' })).rejects.toThrow(/could not be opened again/)
+    bridge.dispose()
+  })
+
   it('saving as xls converts the workbook and later saves keep xls', async () => {
     const converter = fakeConverter({
       run: async (options) => options?.onProgress?.('start'),

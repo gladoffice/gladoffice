@@ -221,8 +221,9 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     snapshot. Failed inspection reports an error. Sheets reads a generated workbook's
     session (a CSV's package) without the Office input limits, but every workbook it writes,
     recovery copies included, must pass the checks a fresh open applies (128 MiB file,
-    256 MiB declared expanded), checked on its final bytes after repair, macro removal and
-    Document Properties. A larger one is refused with that reason, never written: a
+    256 MiB declared expanded, 10,000 parts), checked on its xlsx after repair, macro removal
+    and Document Properties, and again on the bytes written for .gladsheet, .ods (the ZIP
+    checks) and .xls (its length). A larger one is refused with that reason, never written: a
     recovery capture keeps the previous recovery copy and the tab's notice gives the reason.
     An original XLSB, XLSX or ODS passes the same checks, every part decoded once to its
     declaration, before the converter reads it. Document Properties reads a generated
@@ -271,6 +272,8 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     - `bundles a dependency the monorepo patches, so the packed package keeps the patch`
     - `a patched dependency is bundled only when declared, and named for its licence`
     - `every save checks its final workbook against a fresh open, recovery copies included`
+    - `Save As ods checks the converted bytes`
+    - `refuses a package above the 10,000-part limit`
     - `a refused capture carries the editor's reason to the shell`
     - `Document Properties reads a generated workbook's parts without the Office input limits`
     - `browser_checks_an_xlsb_before_converting_it`
