@@ -8,7 +8,7 @@
 // another action or a save applies it without a question (Pending operations).
 import { Adjustments, type Pending } from '../pending'
 import { bounds } from '../selection'
-import { handleReach } from '../view'
+import { handleReach } from '../frame-reach'
 import type { ToolContext, ToolFactory, ToolHandler, ToolPointer } from './context'
 import CropOptions from './select/CropOptions.svelte'
 import { cropPixels, fitInside, reach, withRatio, type Frame } from './select/crop-frame'
@@ -72,7 +72,8 @@ const CURSORS = ['nwse-resize', 'ns-resize', 'nesw-resize', 'ew-resize']
 export const crop: ToolFactory = (ctx: ToolContext) => {
   const state = new CropState()
   const { doc } = ctx
-  let drag: { handle: number; from: [number, number]; frame: Frame; before: CropValues } | null = null
+  let drag: { handle: number; from: [number, number]; frame: Frame; before: CropValues } | null =
+    null
   let hover = 'default'
   let turned: { canvas: HTMLCanvasElement; version: number } | null = null
   /** the user's changes since the frame started (null before the first) */
@@ -149,7 +150,9 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     let best = -1
     let distance = handleReach(Math.min(x1 - x0, y1 - y0) * ctx.view.zoom)
     HANDLES.forEach(([hx, hy], i) => {
-      const d = Math.hypot(x - [x0, (x0 + x1) / 2, x1][hx + 1]!, y - [y0, (y0 + y1) / 2, y1][hy + 1]!) * ctx.view.zoom
+      const d =
+        Math.hypot(x - [x0, (x0 + x1) / 2, x1][hx + 1]!, y - [y0, (y0 + y1) / 2, y1][hy + 1]!) *
+        ctx.view.zoom
       if (d <= distance) [best, distance] = [i, d]
     })
     return best >= 0 ? best : x > x0 && x < x1 && y > y0 && y < y1 ? -2 : -1
@@ -163,8 +166,20 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     const W = doc.width
     const H = doc.height
     if (handle === -2) {
-      const across = reach(frame, [frame[0] + dx, frame[1], frame[2] + dx, frame[3]], W, H, state.angle)
-      return reach(across, [across[0], across[1] + dy, across[2], across[3] + dy], W, H, state.angle)
+      const across = reach(
+        frame,
+        [frame[0] + dx, frame[1], frame[2] + dx, frame[3]],
+        W,
+        H,
+        state.angle,
+      )
+      return reach(
+        across,
+        [across[0], across[1] + dy, across[2], across[3] + dy],
+        W,
+        H,
+        state.angle,
+      )
     }
     const [hx, hy] = HANDLES[handle]!
     let [x0, y0, x1, y1] = frame
@@ -196,7 +211,13 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
       const canvas = turned?.canvas ?? document.createElement('canvas')
       canvas.width = p.width
       canvas.height = p.height
-      canvas.getContext('2d')!.putImageData(new ImageData(p.data as Uint8ClampedArray<ArrayBuffer>, p.width, p.height), 0, 0)
+      canvas
+        .getContext('2d')!
+        .putImageData(
+          new ImageData(p.data as Uint8ClampedArray<ArrayBuffer>, p.width, p.height),
+          0,
+          0,
+        )
       turned = { canvas, version: ctx.version }
     }
     return turned.canvas
@@ -237,7 +258,8 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     down(p) {
       sync()
       const handle = hit(p.x, p.y)
-      drag = handle === -1 ? null : { handle, from: [p.x, p.y], frame: state.frame, before: values() }
+      drag =
+        handle === -1 ? null : { handle, from: [p.x, p.y], frame: state.frame, before: values() }
     },
     move(p) {
       if (drag && p.buttons) dragTo(p)
@@ -268,13 +290,19 @@ export const crop: ToolFactory = (ctx: ToolContext) => {
     },
     swap() {
       adjust(() => {
-        if (state.aspect === 'custom') [state.customWidth, state.customHeight] = [state.customHeight, state.customWidth]
+        if (state.aspect === 'custom')
+          [state.customWidth, state.customHeight] = [state.customHeight, state.customWidth]
         else state.swapped = !state.swapped
         if (state.aspect === 'free') {
           const [x0, y0, x1, y1] = state.frame
           const cx = (x0 + x1) / 2
           const cy = (y0 + y1) / 2
-          state.frame = fit([cx - (y1 - y0) / 2, cy - (x1 - x0) / 2, cx + (y1 - y0) / 2, cy + (x1 - x0) / 2])
+          state.frame = fit([
+            cx - (y1 - y0) / 2,
+            cy - (x1 - x0) / 2,
+            cx + (y1 - y0) / 2,
+            cy + (x1 - x0) / 2,
+          ])
         }
         applyRatio()
       })

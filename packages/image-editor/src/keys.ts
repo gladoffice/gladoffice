@@ -220,8 +220,3 @@ export function formatCombo(combo: string, mac: boolean, lang: Lang = 'en'): str
   const glyphs = `${c.alt ? '⌥' : ''}${c.shift ? '⇧' : ''}${c.mod ? '⌘' : ''}`
   return platformShortcuts(glyphs + (NAMES[c.key] ?? c.key), lang, mac)
 }
-
-/** what the shortcuts list shows for a row */
-export function shownKeys(row: KeyRow, mac: boolean, lang?: Lang): string[] {
-  return (row.show ?? row.keys).map((combo) => formatCombo(combo, mac, lang))
-}

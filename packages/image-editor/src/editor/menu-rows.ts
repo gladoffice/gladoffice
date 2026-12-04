@@ -12,7 +12,7 @@ import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import { copyFromMenu, pasteFromMenu } from './actions'
+import { copyPixels, pasteFromMenu } from './actions'
 import { contentAwareFill, fitCanvas, removeBackground, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
@@ -21,6 +21,12 @@ import type { EditorState } from './state.svelte'
 
 /** Select › Feather, the row with its radius field */
 export { default as FeatherRow } from './FeatherRow.svelte'
+
+/** Edit › Cut and Copy: the write starts inside the click; refused, the status bar names the keys */
+const copyFromMenu = (ed: EditorState, cut: boolean) =>
+  void ed.track(
+    copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') })),
+  )
 
 /**
  * Layer › Rasterize layer (docs/spec/image-editor.md, Layer model › Shape layers): the active

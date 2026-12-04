@@ -65,7 +65,14 @@ export function selectMode(e: { shiftKey: boolean; altKey: boolean }): SelectMod
 }
 
 /** the rectangle between two corners, in any order, rounded to whole pixels and clipped */
-export function rectMask(width: number, height: number, ax: number, ay: number, bx: number, by: number) {
+export function rectMask(
+  width: number,
+  height: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+) {
   const mask = new Uint8Array(width * height)
   const clip = (v: number, max: number) => Math.max(0, Math.min(max, Math.round(v)))
   const x0 = clip(Math.min(ax, bx), width)
@@ -80,7 +87,11 @@ export function rectMask(width: number, height: number, ax: number, ay: number, 
  * The inside of a freehand outline, closed by a straight line back to its start: non-zero
  * fill, with the edge antialiased (four scanlines a pixel row, exact cover along each).
  */
-export function lassoMask(width: number, height: number, points: readonly (readonly [number, number])[]) {
+export function lassoMask(
+  width: number,
+  height: number,
+  points: readonly (readonly [number, number])[],
+) {
   const mask = new Uint8Array(width * height)
   const n = points.length
   if (n < 3) return mask
@@ -112,7 +123,7 @@ export function lassoMask(width: number, height: number, points: readonly (reado
       for (let i = 0; i < n; i++) {
         const [ax, ay] = points[i]!
         const [bx, by] = points[(i + 1) % n]!
-        if ((ay <= sy) === (by <= sy)) continue
+        if (ay <= sy === by <= sy) continue
         crossings.push([ax + ((sy - ay) * (bx - ax)) / (by - ay), ay < by ? 1 : -1])
       }
       crossings.sort((a, b) => a[0] - b[0])
@@ -142,32 +153,6 @@ export function invert(mask: Uint8Array | null, size: number): Uint8Array {
   const out = new Uint8Array(size)
   for (let i = 0; i < size; i++) out[i] = 255 - (mask ? mask[i]! : 255)
   return out
-}
-
-/** softens the mask's edge by `radius` px: three box blurs, close to a Gaussian */
-export function feather(mask: Uint8Array, width: number, height: number, radius: number) {
-  const r = Math.max(0, Math.round(radius / 2))
-  if (!r) return new Uint8Array(mask)
-  const a = Float32Array.from(mask)
-  const b = new Float32Array(a.length)
-  const pass = (from: Float32Array, to: Float32Array, horizontal: boolean) => {
-    const n = horizontal ? width : height
-    const lines = horizontal ? height : width
-    const at = (line: number, i: number) => (horizontal ? line * width + i : i * width + line)
-    for (let line = 0; line < lines; line++) {
-      let sum = 0
-      for (let i = -r; i <= r; i++) sum += from[at(line, Math.min(n - 1, Math.max(0, i)))]!
-      for (let i = 0; i < n; i++) {
-        to[at(line, i)] = sum / (2 * r + 1)
-        sum += from[at(line, Math.min(n - 1, i + r + 1))]! - from[at(line, Math.max(0, i - r))]!
-      }
-    }
-  }
-  for (let k = 0; k < 3; k++) {
-    pass(a, b, true)
-    pass(b, a, false)
-  }
-  return Uint8Array.from(a, (v) => Math.round(v))
 }
 
 /** the smallest box holding every selected pixel, [x0, y0, x1, y1), or null when empty */
@@ -219,7 +204,8 @@ export function fillSelected(p: Pixels, mask: Uint8Array | null, rgb: readonly n
 /** a copy of the selected pixels, their alpha scaled by the mask (Layer via copy) */
 export function copySelected(p: Pixels, mask: Uint8Array | null): Pixels {
   const data = new Uint8ClampedArray(p.data)
-  if (mask) for (let q = 0; q < mask.length; q++) data[q * 4 + 3] = (data[q * 4 + 3]! * mask[q]!) / 255
+  if (mask)
+    for (let q = 0; q < mask.length; q++) data[q * 4 + 3] = (data[q * 4 + 3]! * mask[q]!) / 255
   return { width: p.width, height: p.height, data }
 }
 
@@ -288,7 +274,12 @@ export function outlinePaths(mask: Uint8Array, width: number, height: number): n
   for (let first = 0; first < count; first++) {
     if (used[first]) continue
     used[first] = 1
-    const path = [edges[first * 4]!, edges[first * 4 + 1]!, edges[first * 4 + 2]!, edges[first * 4 + 3]!]
+    const path = [
+      edges[first * 4]!,
+      edges[first * 4 + 1]!,
+      edges[first * 4 + 2]!,
+      edges[first * 4 + 3]!,
+    ]
     for (;;) {
       const x = path[path.length - 2]!
       const y = path[path.length - 1]!
@@ -303,22 +294,4 @@ export function outlinePaths(mask: Uint8Array, width: number, height: number): n
     paths.push(path)
   }
   return paths
-}
-
-/**
- * The ellipse in the box between two corners, in any order (Ellipse select): the outline as
- * a fine polygon through `lassoMask`, so its edge is antialiased the same way.
- */
-export function ellipseMask(width: number, height: number, ax: number, ay: number, bx: number, by: number) {
-  const cx = (ax + bx) / 2
-  const cy = (ay + by) / 2
-  const rx = Math.abs(bx - ax) / 2
-  const ry = Math.abs(by - ay) / 2
-  const n = Math.max(16, Math.min(1024, Math.ceil((rx + ry) * 2)))
-  const points: [number, number][] = []
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2
-    points.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)])
-  }
-  return lassoMask(width, height, points)
 }

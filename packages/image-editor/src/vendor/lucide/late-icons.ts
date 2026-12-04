@@ -2,7 +2,8 @@
 // Copyright (c) 2026 Lucide Icons and Contributors. See ./LICENSE.
 // Icon data copied verbatim from lucide 1.53.0: the icons of parts that load on use (the Text
 // tool's options, the shape layers' badge, the Move tool's Align, flip and turn buttons, the Layers
-// panel's groups, the Edit picture modal's Undo and Redo), apart from icons.ts, whose icons are in the image
+// panel's groups, the Edit picture modal's Undo and Redo, the frame strip's and Batch convert's
+// X), apart from icons.ts, whose icons are in the image
 // editor's first open (docs/spec/image-editor.md, Budgets).
 import type { IconNode } from './icons'
 
@@ -120,4 +121,10 @@ export const Redo2: IconNode = [
 export const Undo2: IconNode = [
   ['path', { d: 'M9 14 4 9l5-5' }],
   ['path', { d: 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11' }],
+]
+
+// the frame strip's Close and Batch convert's Remove
+export const X: IconNode = [
+  ['path', { d: 'M18 6 6 18' }],
+  ['path', { d: 'm6 6 12 12' }],
 ]

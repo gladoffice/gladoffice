@@ -315,6 +315,19 @@ export const upscaleParts =
   /\/packages\/(?:image-editor\/src\/size\/upscale(?:-command)?\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|UpscaleDialog\.svelte))(?:\?|$)/
 
 /**
+ * The image editor's long actions with the small parts several on-use parts share and its
+ * first open never runs (docs/spec/image-editor.md, Budgets): `editor/long-actions.ts` (Busy's
+ * landed and quiesce among them), the Ellipse and Feather masks (`selection-shapes.ts`: the
+ * Ellipse tool, the Feather row, the AI's ops), a frame handle's reach (`frame-reach.ts`: the
+ * Move frame's handles, the Crop tool) and the shortcuts list's sections and shown keys
+ * (`key-sections.ts`: the list, the command search): ONE chunk, `long-actions`, which the
+ * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
+ * two small modules would be chunks of their own, each a request on first use.
+ */
+export const imageOnUse =
+  /\/packages\/image-editor\/src\/(?:editor\/long-actions|selection-shapes|frame-reach|key-sections)\.ts$/
+
+/**
  * The models worker's page side that Remove Background and Smart Upscale & Enhance share
  * (`@gladoffice/cutout`: the one-click cut-out's client and the channel to the worker, under
  * 1 KB together): one chunk, `cutout-client`, instead of the channel being a chunk of its own.

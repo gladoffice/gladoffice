@@ -360,10 +360,6 @@ export const WandSparkles: IconNode = [
   ['path', { d: 'M11 3H9' }],
 ]
 
-export const X: IconNode = [
-  ['path', { d: 'M18 6 6 18' }],
-  ['path', { d: 'm6 6 12 12' }],
-]
 
 export const ZoomIn: IconNode = [
   ['circle', { cx: '11', cy: '11', r: '8' }],

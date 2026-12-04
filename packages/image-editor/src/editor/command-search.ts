@@ -11,7 +11,8 @@ import {
   type SearchCommand,
 } from '@gladoffice/ui/command-search'
 import { en, type Key } from '../i18n'
-import { formatCombo, shownKeys } from '../keys'
+import { shownKeys } from '../key-sections'
+import { formatCombo } from '../keys'
 import { lateText } from '../late/strings.svelte'
 import { en as lateEn } from '../late/locales/en'
 import { barMenus } from './HeadMenus.svelte'
