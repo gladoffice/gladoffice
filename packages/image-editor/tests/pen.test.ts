@@ -18,10 +18,7 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 4, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
-    track: <T>(work: Promise<T>) => work,
-    async quiesce(this: { busy: boolean }) {
-      this.busy = true
-    },
+    enqueue: (command) => Promise.resolve(command()),
     hold(this: { busy: boolean }) {
       this.busy = true
     },
@@ -208,23 +205,83 @@ describe('pen', () => {
 })
 
 describe('Make shape (Busy)', () => {
-  it('is under way until its layer is made: Apply and Save wait for it (ctx.track)', async () => {
+  it('Make shape creates its captured path before the following command reads the layer', async () => {
     const { render, fireEvent } = await import('@testing-library/svelte')
     const { default: PenOptions } = await import('../src/tools/pen/PenOptions.svelte')
-    const made = Promise.resolve()
-    const track = vi.fn((work: Promise<unknown>) => work)
-    const handler = {
-      state: { count: 3 },
-      makeShape: () => made,
-      makeSelection() {},
-      fill() {},
-      stroke() {},
-    }
-    const { container } = render(PenOptions, {
-      ctx: { t: (k: string) => k, track } as never,
-      handler: handler as never,
-    })
-    await fireEvent.click(container.querySelector('[data-pe-pen-shape]')!)
-    expect(track).toHaveBeenCalledWith(made)
+    const { CommandQueue } = await import('../src/editor/command-queue.svelte')
+    const queue = new CommandQueue()
+    const doc = new PictureDoc(40, 30)
+    const ctx = context(doc)
+    ctx.enqueue = (command) => queue.run(command)
+    const handler = pen(ctx) as PenHandler
+    click(handler, 3, 3)
+    click(handler, 23, 3)
+    click(handler, 10, 23)
+    click(handler, 3, 3)
+    const view = render(PenOptions, { ctx, handler })
+    let release!: () => void
+    void queue.run(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve
+        }),
+    )
+    await fireEvent.click(view.container.querySelector('[data-pe-pen-shape]')!)
+    const saved = queue.run(() => doc.flatten())
+    expect(doc.layers).toHaveLength(1)
+    release()
+    expect(at(await saved, 10, 10)).toEqual([255, 0, 0, 255])
+    expect(doc.history.top?.label).toBe('makeShape')
   })
+})
+
+it('Stroke Path rasterizes and paints an editable layer in one undo step', () => {
+  const doc = new PictureDoc(40, 30)
+  const shape = (doc.layer.shape = {
+    geometry: { kind: 'path', paths: [] },
+    fill: null,
+    stroke: null,
+  })
+  const handler = pen(context(doc)) as PenHandler
+  triangle(handler)
+  handler.stroke()
+  expect(at(doc.layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
+  expect(doc.layer.shape).toBeUndefined()
+  expect(doc.history.size).toBe(1)
+  doc.undo()
+  expect(doc.layer.shape).toBe(shape)
+  expect(at(doc.layer.pixels, 5, 5)[3]).toBe(0)
+})
+
+it('Make Selection cancels if the canvas turns before its turn', async () => {
+  const { CommandQueue } = await import('../src/editor/command-queue.svelte')
+  const { turnImage } = await import('../src/size/turn')
+  const doc = new PictureDoc(40, 30)
+  const ctx = context(doc)
+  const queue = new CommandQueue()
+  ctx.enqueue = (command) => queue.run(command)
+  const handler = pen(ctx) as PenHandler
+  triangle(handler)
+  void queue.run(async () => {
+    await Promise.resolve()
+    turnImage(doc, 'right')
+  })
+  handler.makeSelection('replace')
+  await queue.run(() => {})
+  expect([doc.width, doc.height]).toEqual([30, 40])
+  expect(doc.selection).toBeNull()
+})
+
+it('Make Shape retains a failed path for retry', async () => {
+  const doc = new PictureDoc(40, 30)
+  const handler = pen(context(doc)) as PenHandler
+  triangle(handler)
+  vi.spyOn(doc, 'addLayer').mockImplementationOnce(() => {
+    throw new Error('shape unavailable')
+  })
+  await handler.makeShape().catch(() => {})
+  expect(handler.state.count).toBe(3)
+  await handler.makeShape()
+  expect(doc.history.top?.label).toBe('makeShape')
+  expect(handler.state.path).toBeNull()
 })

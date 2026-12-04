@@ -74,14 +74,9 @@ describe('paste', () => {
       for (let x = 4; x < 10; x++) square.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
     doc.addLayer(square, 'red')
     const { $, root, component } = mountEditor({ doc })
-    const editor = component as {
-      held(): boolean
-      quiesce(owner: string): Promise<void>
-      context(): { release(owner: string): void }
-    }
+    const editor = component
     let decoded = () => {}
     decoding.gate = new Promise<void>((resolve) => (decoded = resolve))
-    expect(paste(root, [png(10, 6)]).defaultPrevented).toBe(true)
     root.focus()
     await fireEvent.keyDown(root, { key: 'v' })
     const canvas = $('[data-pe-canvas]')!
@@ -91,7 +86,8 @@ describe('paste', () => {
       expect(editor.held()).toBe(true)
     })
     await fireEvent.pointerMove(canvas, { ...from, clientX: 195 })
-    const starting = editor.quiesce('agent')
+    expect(paste(root, [png(10, 6)]).defaultPrevented).toBe(true)
+    const starting = editor.enqueue(() => editor.context().hold('agent'))
     await new Promise((resolve) => setTimeout(resolve, 20))
     decoded()
     await starting
@@ -104,18 +100,14 @@ describe('paste', () => {
   it('a paste still decoding when a run starts lands before it (Busy)', async () => {
     const { doc, root, component } = mountEditor()
     expect(paste(root, [png(10, 6)]).defaultPrevented).toBe(true)
-    const ctx = (
-      component as {
-        context(): { quiesce(owner: string): Promise<void>; release(owner: string): void }
-      }
-    ).context()
-    await ctx.quiesce('agent')
+    const ctx = component.context()
+    await component.enqueue(() => ctx.hold('agent'))
     expect(doc.layers).toHaveLength(2)
     ctx.release('agent')
   })
 
   it('a pasted picture becomes a new layer centred on the canvas in one undo step', async () => {
-    const { doc, root } = mountEditor()
+    const { edit, doc, root } = mountEditor()
     const steps = doc.history.steps.length
     expect(paste(root, [png(10, 6)]).defaultPrevented).toBe(true)
     await waitFor(() => expect(doc.layers).toHaveLength(2))
@@ -123,14 +115,14 @@ describe('paste', () => {
     expect(opaque(doc.layers[1]!.pixels)).toEqual([15, 12, 25, 18])
     expect(doc.history.steps).toHaveLength(steps + 1)
     expect(doc.history.steps.at(-1)!.label).toBe('paste')
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(1)
   })
 
   it("a pasted picture is centred in the selection's bounds", async () => {
-    const { doc, root } = mountEditor()
+    const { edit, doc, root } = mountEditor()
     const mask = boxMask(40, 30, [0, 0, 10, 10])
-    doc.selection = mask
+    await edit(() => (doc.selection = mask))
     paste(root, [png(4, 4)])
     await waitFor(() => expect(doc.layers).toHaveLength(2))
     expect(opaque(doc.layers[1]!.pixels)).toEqual([3, 3, 7, 7])
@@ -311,9 +303,9 @@ describe('where a paste lands', () => {
   })
 
   it('the pasted layer is the active one', async () => {
-    const { doc, root } = mountEditor()
-    doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'top')
-    doc.active = 0
+    const { edit, doc, root } = mountEditor()
+    await edit(() => doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'top'))
+    await edit(() => (doc.active = 0))
     paste(root, [png(7, 3)])
     await waitFor(() => expect(doc.layers).toHaveLength(3))
     expect(doc.active).toBe(1)
@@ -381,8 +373,8 @@ describe('cut and copy', () => {
 
   it('Ctrl+C puts the selected pixels on the clipboard as a PNG and changes nothing', async () => {
     const clipboard = stubClipboard()
-    const { doc, root } = mountEditor()
-    doc.selection = boxMask(40, 30, [2, 3, 6, 8])
+    const { edit, doc, root } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [2, 3, 6, 8])))
     expect(clip(root, 'copy').defaultPrevented).toBe(true)
     await waitFor(() => expect(clipboard.written).toHaveLength(1))
     expect(await clipboard.written[0]!.text()).toBe('4x5')
@@ -400,15 +392,15 @@ describe('cut and copy', () => {
 
   it('Ctrl+X copies and clears the selected pixels in one undo step', async () => {
     const clipboard = stubClipboard()
-    const { doc, root } = mountEditor()
-    doc.selection = boxMask(40, 30, [2, 3, 6, 8])
+    const { edit, doc, root } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [2, 3, 6, 8])))
     expect(clip(root, 'cut').defaultPrevented).toBe(true)
     await waitFor(() => expect(doc.history.steps).toHaveLength(1))
     expect(await clipboard.written[0]!.text()).toBe('4x5')
     expect(doc.history.steps[0]!.label).toBe('cut')
     expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(0)
     expect(at(doc.layers[0]!.pixels, 10, 10)[3]).toBe(255)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(255)
     // nothing is cleared when the copy fails
     stubClipboard(async () => {
@@ -445,8 +437,8 @@ describe('cut and copy', () => {
 
   it('Edit › Copy and Edit › Cut put the selected pixels on the clipboard, Cut clearing them in one undo step', async () => {
     const clipboard = stubClipboard()
-    const { doc, root, $ } = mountEditor()
-    doc.selection = boxMask(40, 30, [2, 3, 6, 8])
+    const { edit, doc, root, $ } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [2, 3, 6, 8])))
     await clickMenu($, 'edit')
     await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-copy]')!)
     await waitFor(() => expect(clipboard.written).toHaveLength(1))
@@ -460,7 +452,7 @@ describe('cut and copy', () => {
     expect(doc.history.steps[0]!.label).toBe('cut')
     expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(0)
     expect(at(doc.layers[0]!.pixels, 10, 10)[3]).toBe(255)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(255)
   })
 

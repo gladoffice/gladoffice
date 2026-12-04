@@ -6,7 +6,8 @@
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import AiFillOption from '../tools/ai-fill/AiFillOption.svelte'
   import { flipH, flipV, rotate } from '../transform'
-  import { contentAwareFill, removeBackground, transformBy } from './long-actions'
+  import { contentAwareFill } from './actions'
+  import { removeBackground, transformBy } from './long-actions'
   import type { EditorState } from './state.svelte'
   import { cancelTransform, commitTransform, startTransform } from './transform'
   // the Move tool's Rotate by angle… and Transform buttons
@@ -49,7 +50,7 @@
   async function rotateFrame() {
     const { default: dialog } = await import('../rotate/RotateAngle.svelte')
     ed.ctx.dialog(dialog, {
-      apply: (degrees: number) => transformBy(ed, (q) => rotate(q, degrees)),
+      apply: (degrees: number) => ed.interact(() => transformBy(ed, (q) => rotate(q, degrees))),
     })
   }
 </script>
@@ -60,7 +61,7 @@
       type="button"
       class="pe-text-button"
       title={`${lateText(ed.code, 'transform')} (${TRANSFORM_KEYS.map((k) => formatCombo(k, IS_MAC, ed.code)).join(', ')})`}
-      onclick={() => ed.moving || startTransform(ed)}
+      onclick={() => ed.interact(() => ed.moving || startTransform(ed))}
       disabled={ed.busy}
       data-pe-transform
       data-command="image.transform">{lateText(ed.code, 'transform')}</button
@@ -70,12 +71,12 @@
         ><button
           type="button"
           class="pe-text-button"
-          onclick={() => cancelTransform(ed)}
+          onclick={() => ed.interact(() => cancelTransform(ed))}
           data-pe-cancel>{ed.t('cancel')}</button
         ><button
           type="button"
           class="pe-text-button pe-primary"
-          onclick={() => commitTransform(ed)}
+          onclick={() => ed.interact(() => commitTransform(ed))}
           data-pe-transform-apply>{ed.t('apply')}</button
         ></span
       >
@@ -109,27 +110,29 @@
     type="button"
     title={ed.t('flipH')}
     aria-label={ed.t('flipH')}
-    onclick={() => transformBy(ed, flipH)}
+    onclick={() => ed.interact(() => transformBy(ed, flipH))}
     data-pe-flip-h><Icon icon={FlipHorizontal2} size={16} /></button
   >
   <button
     type="button"
     title={ed.t('flipV')}
     aria-label={ed.t('flipV')}
-    onclick={() => transformBy(ed, flipV)}><Icon icon={FlipVertical2} size={16} /></button
+    onclick={() => ed.interact(() => transformBy(ed, flipV))}
+    ><Icon icon={FlipVertical2} size={16} /></button
   >
   <button
     type="button"
     title={ed.t('rotateLeft')}
     aria-label={ed.t('rotateLeft')}
-    onclick={() => transformBy(ed, (q) => rotate(q, -90))}
+    onclick={() => ed.interact(() => transformBy(ed, (q) => rotate(q, -90)))}
     ><Icon icon={RotateCcw} size={16} /></button
   >
   <button
     type="button"
     title={ed.t('rotateRight')}
     aria-label={ed.t('rotateRight')}
-    onclick={() => transformBy(ed, (q) => rotate(q, 90))}><Icon icon={RotateCw} size={16} /></button
+    onclick={() => ed.interact(() => transformBy(ed, (q) => rotate(q, 90)))}
+    ><Icon icon={RotateCw} size={16} /></button
   >
   <button
     type="button"

@@ -3,7 +3,8 @@
 // colour, the pixels within the tolerance of the clicked colour, connected to it or everywhere,
 // inside the selection; All layers compares against the visible picture. Without Anti-alias
 // (Pixel art) the fill is hard: a pixel selected at 50 % or more is filled fully.
-import { fillSelected, selectByColor } from '../selection'
+import { capturePaintTarget } from '../editor/lock'
+import { bounds, fillSelected, selectByColor } from '../selection'
 import type { ToolFactory, ToolHandler } from './context'
 import BucketOptions from './paint/BucketOptions.svelte'
 
@@ -36,7 +37,9 @@ export const bucket: ToolFactory = (ctx): BucketHandler => {
     cursor: 'crosshair',
     options: BucketOptions,
     down(p) {
+      const target = capturePaintTarget(ctx)
       const { doc } = ctx
+      const color = ctx.rgb('foreground')
       const area = selectByColor(
         state.allLayers ? ctx.snapshot() : doc.layer.pixels,
         p.x,
@@ -45,14 +48,17 @@ export const bucket: ToolFactory = (ctx): BucketHandler => {
         state.contiguous,
       )
       const k = state.opacity / 100
-      let any = false
       for (let i = 0; i < area.length; i++) {
         if (!area[i]) continue
         const selected = doc.selection ? doc.selection[i]! / 255 : 1
         area[i] = Math.round(area[i]! * k * (state.antiAlias ? selected : selected >= 0.5 ? 1 : 0))
-        any ||= area[i]! > 0
       }
-      if (any) doc.edit('bucket', (pixels) => fillSelected(pixels, area, ctx.rgb('foreground')))
+      return ctx.enqueue(() => {
+        const layer = target()
+        if (!layer) return
+        const box = bounds(area, doc.width, doc.height)
+        if (box) doc.edit('bucket', (pixels) => fillSelected(pixels, area, color), layer, box)
+      })
     },
     move() {},
     up() {},

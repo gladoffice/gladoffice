@@ -3,11 +3,11 @@
 // Saving in the Image tab (docs/spec/image-editor.md, Full image editor → Formats;
 // usability review, 2026-11-13): the Quality card of a Save As sits in the middle of the
 // canvas, and a layered image saved to a flat format says once that the layers are not in it.
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
 import type { FormatRequest } from '../src/formats/formats.worker'
 import { mountEditor } from '../src/shell.svelte'
-import { press, stubBrowser } from './harness'
+import { found, press, stubBrowser } from './harness'
 
 // the format worker, without a worker: what it was asked
 const requests = vi.hoisted(() => [] as unknown[])
@@ -42,34 +42,45 @@ afterEach(() => {
 async function open() {
   const container = document.createElement('div')
   document.body.append(container)
-  const context = { platform: {} as Platform, lang: 'en', onDirty() {}, onTitle() {}, exportFile: async () => {} } as unknown as EditorContext
+  const context = {
+    platform: {} as Platform,
+    lang: 'en',
+    onDirty() {},
+    onTitle() {},
+    exportFile: async () => {},
+  } as unknown as EditorContext
   const handle = await mountEditor(container, context)
+  onTestFinished(() => handle.dispose())
   const notice = () => {
     const el = container.querySelector<HTMLElement>('.pe-notice')
     return el && !el.hidden ? (el.textContent ?? '') : ''
   }
   return { container, handle, notice }
 }
-const file = (name: string, mimeType: string): OfficeFile => ({ id: 'f', name, bytes: new Uint8Array([1]), mimeType, lastModified: 1 })
+const file = (name: string, mimeType: string): OfficeFile => ({
+  id: 'f',
+  name,
+  bytes: new Uint8Array([1]),
+  mimeType,
+  lastModified: 1,
+})
 
 describe('saving', () => {
   it('the Quality card of a Save As sits in the middle of the canvas', async () => {
     const { container, handle } = await open()
     const saving = handle.save({ format: 'jpeg' }).catch((error: Error) => error)
-    const card = await vi.waitFor(() => {
-      const found = container.querySelector<HTMLElement>('[data-pe-dialog]')
-      expect(found).not.toBeNull()
-      return found!
-    })
+    const card = await found((s) => container.querySelector(s), '[data-pe-dialog]', 10_000)
     expect(card.classList.contains('pe-dialog-centred')).toBe(true)
     await press('Escape')
     expect(((await saving) as Error).name).toBe('AbortError')
-    handle.dispose()
   })
 
   it('an AI Save As JPEG takes the last quality without the dialog', async () => {
     const { container, handle } = await open()
-    const convert = vi.spyOn(OffscreenCanvas.prototype as unknown as { convertToBlob(o?: object): Promise<Blob> }, 'convertToBlob')
+    const convert = vi.spyOn(
+      OffscreenCanvas.prototype as unknown as { convertToBlob(o?: object): Promise<Blob> },
+      'convertToBlob',
+    )
     // the default: no dialog, quality 90
     const first = await handle.save({ format: 'jpeg', agent: true })
     expect(first.name).toMatch(/\.jpg$/)
@@ -90,7 +101,6 @@ describe('saving', () => {
     await handle.save({ format: 'jpeg', agent: true })
     expect(container.querySelector('[data-pe-dialog]')).toBeNull()
     expect(convert).toHaveBeenLastCalledWith({ type: 'image/jpeg', quality: 0.4 })
-    handle.dispose()
   })
 
   it('the save options are remembered per type and an AI save takes them', async () => {
@@ -110,7 +120,11 @@ describe('saving', () => {
     })
     colors.value = '64'
     colors.dispatchEvent(new Event('change', { bubbles: true }))
-    await vi.waitFor(() => expect(container.querySelector<HTMLInputElement>('[data-pe-save-dither]')!.disabled).toBe(false))
+    await vi.waitFor(() =>
+      expect(container.querySelector<HTMLInputElement>('[data-pe-save-dither]')!.disabled).toBe(
+        false,
+      ),
+    )
     container.querySelector<HTMLInputElement>('[data-pe-save-dither]')!.click()
     container.querySelector<HTMLButtonElement>('[data-pe-quality-ok]')!.click()
     handle.saved!(await saving)
@@ -138,10 +152,11 @@ describe('saving', () => {
     ])
     // the card starts at them again
     const again = handle.save({ format: 'png' })
-    await vi.waitFor(() => expect(container.querySelector<HTMLSelectElement>('[data-pe-save-colors]')?.value).toBe('64'))
+    await vi.waitFor(() =>
+      expect(container.querySelector<HTMLSelectElement>('[data-pe-save-colors]')?.value).toBe('64'),
+    )
     await press('Escape')
     await again.catch(() => {})
-    handle.dispose()
   })
 
   it('a layered image saved to a flat format says the layers are not in the file', async () => {
@@ -161,6 +176,5 @@ describe('saving', () => {
     expect(notice()).toBe('')
     handle.saved!(file('two.png', 'image/png'))
     await vi.waitFor(() => expect(notice()).toMatch(/flat image.*PSD/))
-    handle.dispose()
   })
 })

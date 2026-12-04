@@ -5,29 +5,30 @@
 // save-options.ts, which the format workers read too.
 import type { SaveType } from '../codec'
 import type { PictureDoc } from '../doc'
-import type { OpenDialog } from '../tools/context'
+import { dialogAnswer, type OpenDialog } from '../tools/context'
 import Quality from './Quality.svelte'
 import { optionsFor, type SaveOptions } from './save-options'
 
 /**
- * The card with the file size the options make; null on Cancel. Without an editor, the
- * options it would start at.
+ * The card with the file size the options make; null on Cancel, and when `signal` aborts or
+ * the editor replaces the request (a second Save As, another dialog: Busy). Without an editor,
+ * the options it would start at.
  */
 export async function askOptions(
-  editor: { finishPending(): void; openDialog: OpenDialog } | undefined,
+  editor: { openDialog: OpenDialog } | undefined,
   chosen: ReadonlyMap<SaveType, SaveOptions>,
   doc: PictureDoc,
   type: SaveType,
   codec: () => Promise<typeof import('../codec')>,
+  signal: AbortSignal,
   onProgress?: () => void,
 ): Promise<SaveOptions | null> {
   const start = optionsFor(chosen, doc, type)
   if (!editor) return start
-  editor.finishPending()
   // the shell's capture waits for an answer: the card keeps it alive
   const alive = setInterval(() => onProgress?.(), 20_000)
   try {
-    return await new Promise<SaveOptions | null>((done) =>
+    return await dialogAnswer<SaveOptions>((done, replaced) =>
       editor.openDialog(
         Quality,
         {
@@ -39,7 +40,7 @@ export async function askOptions(
             (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, o)).size,
           done,
         },
-        { centred: true },
+        { centred: true, replaced, signal },
       ),
     )
   } finally {

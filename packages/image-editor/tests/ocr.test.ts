@@ -325,8 +325,8 @@ describe('Recognize text', () => {
 
   it('Add as text layers adds one text layer per line in one undo step', async () => {
     canvasStub()
-    const { doc, $ } = mountEditor()
-    doc.selection = boxMask(40, 30, [10, 5, 40, 30])
+    const { edit, doc, $ } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [10, 5, 40, 30])))
     await clickMenu($, 'image')
     await fireEvent.click($('[data-pe-recognise-text]')!)
     expect((await found($, '[data-pe-ocr-area]')).textContent).toBe('Selection')
@@ -343,7 +343,7 @@ describe('Recognize text', () => {
     expect(doc.history.steps.map((s) => s.label)).toEqual(['text'])
     // the dialog closes; one undo takes every line away
     await waitFor(() => expect($('[data-pe-ocr]')).toBeNull())
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(1)
   })
 })

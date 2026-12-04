@@ -7,10 +7,11 @@
 import type { FilterDef, FilterValues } from './def'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import type { Layer } from '../pixels'
 import { Session } from '../adjust/session.svelte'
 import type { AdjustSession } from '../adjust/registry'
 import { lateText } from '../late/strings.svelte'
-import type { ToolContext } from '../tools/context'
+import type { CommandSurface, ToolContext } from '../tools/context'
 import FilterDialog from './FilterDialog.svelte'
 import { filtered, inWorker } from './run'
 
@@ -18,10 +19,10 @@ export type { FilterDef, FilterValues } from './def'
 export { loadFilter } from './load'
 
 /** false (and a notice) when the active layer has no pixels: a group or an adjustment layer */
-function hasPixels(ctx: ToolContext): boolean {
+function hasPixels(ctx: ToolContext, layer: Layer = ctx.doc.layer): boolean {
   // a locked layer refuses, and says so (Layer model › Lock)
-  if (ctx.doc.lockedLayer()) return false
-  if (ctx.doc.layer.pixels.width) return true
+  if (ctx.doc.lockedLayer(layer)) return false
+  if (layer.pixels.width) return true
   ctx.notice(ctx.t('noPixels'))
   return false
 }
@@ -36,16 +37,17 @@ async function runOnLayer(
   def: FilterDef,
   values: FilterValues,
   session: Session,
-  held = false,
 ): Promise<void> {
-  if (!held) ctx.hold('filter')
+  const layer = session.surface.target()
+  if (!layer || !hasPixels(ctx, layer)) return
+  ctx.hold('filter')
   const signal = ctx.cancellable()
   const say = (share: number) =>
     ctx.notice(lateText(ctx.lang ?? 'en', 'applyingFilter', { percent: ctx.percent(share) }))
   try {
     say(0)
     await nextPaint()
-    const result = await filtered(def, values, ctx.doc.layer.pixels, signal, say)
+    const result = await filtered(def, values, layer.pixels, signal, say)
     session.ok((_, dst) => dst.data.set(result.data))
     remember(ctx, def, values)
   } catch (error) {
@@ -57,25 +59,24 @@ async function runOnLayer(
   }
 }
 
-/** each editor's Repeat Filter runs one after another: each filters what the one before left */
-const queues = new WeakMap<ToolContext, Promise<void>>()
-
-/** applies the filter as one undo step and remembers it for Ctrl/⌘+Alt+F */
-export function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
-  const run = (queues.get(ctx) ?? Promise.resolve()).then(() => applyNow(ctx, def, values))
-  queues.set(
-    ctx,
-    run.catch(() => {}),
-  )
-  return run
+/** Called within a reserved turn, including Find Edges from the Filter menu. */
+export function filterLayer(
+  ctx: ToolContext,
+  def: FilterDef,
+  values: FilterValues,
+  surface?: CommandSurface,
+): Promise<void> {
+  return runOnLayer(ctx, def, values, new Session(ctx, def.name, surface))
 }
 
-async function applyNow(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
-  if (!hasPixels(ctx)) return
-  // Repeat Filter (Ctrl/⌘+Alt+F) starts as every long action does: a stroke held, a text
-  // waiting for its font land first, so the filter's step never cuts into them
-  await ctx.quiesce('filter')
-  await runOnLayer(ctx, def, values, new Session(ctx, def.name), true)
+/** Repeat Filter reserves a turn before it reads the pixels. */
+export function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
+  // a pending crop or transform is applied first in the turn: the filter then reads the
+  // document it leaves (Busy)
+  const surface = ctx.doc.requestSurface(!!ctx.pending)
+  return ctx.enqueue(() => runOnLayer(ctx, def, values, new Session(ctx, def.name, surface())), {
+    finish: true,
+  })
 }
 
 function remember(ctx: ToolContext, def: FilterDef, values: FilterValues): void {
@@ -92,8 +93,9 @@ class FilterSession implements AdjustSession {
   constructor(
     private ctx: ToolContext,
     private def: FilterDef,
+    surface: CommandSurface,
   ) {
-    this.session = new Session(ctx, def.name)
+    this.session = new Session(ctx, def.name, surface)
   }
   get preview(): boolean {
     return this.session.preview
@@ -109,7 +111,7 @@ class FilterSession implements AdjustSession {
     return scaled
   }
   show(values: FilterValues): void {
-    if (!this.session.preview) {
+    if (!this.session.surface.target() || !this.session.preview) {
       this.stopRun()
       return this.session.show(null)
     }
@@ -153,7 +155,7 @@ class FilterSession implements AdjustSession {
   /** OK: the filter on the full layer, as one undo step */
   async ok(values: FilterValues): Promise<void> {
     this.stopRun()
-    await runOnLayer(this.ctx, this.def, values, this.session)
+    await this.ctx.enqueue(() => runOnLayer(this.ctx, this.def, values, this.session))
   }
   cancel(): void {
     this.stopRun()
@@ -162,7 +164,12 @@ class FilterSession implements AdjustSession {
 }
 
 /** opens the filter's dialog beside the canvas */
-export function openFilter(ctx: ToolContext, def: FilterDef): void {
-  if (!hasPixels(ctx)) return
-  ctx.dialog(FilterDialog, { def, session: new FilterSession(ctx, def) })
+export function openFilter(
+  ctx: ToolContext,
+  def: FilterDef,
+  surface = ctx.doc.captureSurface(),
+): void {
+  const layer = surface.target()
+  if (!layer || !hasPixels(ctx, layer)) return
+  ctx.dialog(FilterDialog, { def, session: new FilterSession(ctx, def, surface) })
 }

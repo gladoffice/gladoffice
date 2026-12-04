@@ -137,7 +137,9 @@ describe('pixel art', () => {
     const first = mountEditor({ doc: opened(16, 16, 'resized.png'), packs: [pixel] })
     await waitFor(() => expect(first.doc.pixelArt).toBe(true), { timeout: 10_000 })
     // resized before the mode is turned off
-    first.doc.resize(32, 32, (p) => resizePixels(p, 32, 32, 'nearest'), 'imageSize')
+    await first.edit(() =>
+      first.doc.resize(32, 32, (p) => resizePixels(p, 32, 32, 'nearest'), 'imageSize'),
+    )
     await toggleMode(first.$)
     await waitFor(() => expect(first.doc.pixelArt).toBe(false))
     first.unmount()
@@ -169,16 +171,19 @@ describe('pixel art', () => {
   }, 30_000)
 
   it("a rejected AI batch that turns the mode on leaves the tools' settings as they were", async () => {
-    const { doc, $ } = mountEditor({ packs: [pixel, paint] })
+    const { doc, $, edit } = mountEditor({ packs: [pixel, paint] })
     await fireEvent.keyDown(document.body, { key: 'g', bubbles: true })
     await fireEvent.keyDown(document.body, { key: 'G', shiftKey: true, bubbles: true })
     const tolerance = await found<HTMLInputElement>($, '[data-pe-tolerance]', 10_000)
     await fireEvent.input(tolerance, { target: { value: '42' } })
     const { applyImageOps } = await import('../src/agent')
-    const result = await applyImageOps(doc, [
-      { op: 'pixelArt', on: true },
-      { op: 'setPixels', pixels: [{ x: 99, y: 0, color: '#ffffff' }] },
-    ])
+    // an agent's batch runs in a turn of the document's queue (Busy)
+    const result = await edit(() =>
+      applyImageOps(doc, [
+        { op: 'pixelArt', on: true },
+        { op: 'setPixels', pixels: [{ x: 99, y: 0, color: '#ffffff' }] },
+      ]),
+    )
     expect('failure' in result).toBe(true)
     await new Promise((resolve) => setTimeout(resolve, 200))
     expect(doc.pixelArt).toBe(false)

@@ -12,8 +12,8 @@ import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import { copyPixels, pasteFromMenu } from './actions'
-import { contentAwareFill, fitCanvas, removeBackground, turnImage } from './long-actions'
+import { contentAwareFill, copyPixels, pasteFromMenu, smartUpscale } from './actions'
+import { fitCanvas, removeBackground, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
@@ -24,9 +24,7 @@ export { default as FeatherRow } from './FeatherRow.svelte'
 
 /** Edit › Cut and Copy: the write starts inside the click; refused, the status bar names the keys */
 const copyFromMenu = (ed: EditorState, cut: boolean) =>
-  void ed.track(
-    copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') })),
-  )
+  void copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') }))
 
 /**
  * Layer › Rasterize layer (docs/spec/image-editor.md, Layer model › Shape layers): the active
@@ -41,11 +39,9 @@ function rasterizeRow(ed: EditorState): Row {
     // the layer active at the click, after what is still landing (a restyle waiting for its
     // font), so it rasterizes that
     run: () => {
-      const target = ed.doc.layers[ed.doc.active]
-      void ed.track(
-        Promise.allSettled([...ed.pending])
-          .then(() => import('../shape/rasterize'))
-          .then((m) => m.rasterizeLayer(ed.doc, target)),
+      const target = ed.doc.captureTarget(ed.doc.layers[ed.doc.active])
+      void ed.enqueue(async () =>
+        (await import('../shape/rasterize')).rasterizeLayer(ed.doc, target),
       )
     },
     disabled: ed.busy || !(layer?.shape || layer?.text),
@@ -55,7 +51,14 @@ function rasterizeRow(ed: EditorState): Row {
 
 /** Recognize text's dialog beside the canvas (src/ocr/), loaded when the row is chosen */
 async function recogniseText(ed: EditorState) {
-  settle(ed)
+  // the pending transform or crop is applied in a turn of its own, as a step (Busy); during a
+  // long action the row does nothing, and an editor closing meanwhile opens no dialog
+  if (ed.busy) return
+  try {
+    await ed.enqueue(() => settle(ed))
+  } catch {
+    return
+  }
   const { default: dialog } = await import('../ocr/OcrDialog.svelte')
   ed.ctx.dialog(dialog, { style: { font: ed.font, bold: ed.bold, color: ed.colors.foreground } })
 }
@@ -139,7 +142,7 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
   const fit: Row = {
     id: 'fit-canvas',
     label: ed.t('fitCanvas'),
-    run: () => void fitCanvas(ed),
+    run: () => void ed.enqueue(() => fitCanvas(ed), { finish: true }),
     disabled: ed.busy,
     mark: 'data-pe-fit-canvas',
   }
@@ -147,11 +150,7 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
   const upscale: Row = {
     id: 'upscale',
     label: `${lateText(ed.code, 'upscaleEnhance')}…`,
-    run: () => {
-      // the layer active at the click, whatever is chosen while the command's code loads
-      const layer = ed.doc.layers[ed.doc.active]
-      void import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer))
-    },
+    run: () => void smartUpscale(ed),
     disabled: ed.busy || !!ed.doc.layers[ed.doc.active]?.kind,
     mark: 'data-pe-command-upscale',
   }
@@ -187,7 +186,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
   ): Row => ({
     id,
     label: ed.t(label),
-    run: () => void turnImage(ed, way),
+    run: () => void ed.enqueue(() => turnImage(ed, way), { finish: true }),
     disabled: ed.busy,
     mark,
   })
@@ -265,7 +264,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 label: ed.t('reselect'),
                 keys: ed.keyHint('reselect'),
                 run: () => reselect(ed),
-                disabled: !ed.dropped,
+                disabled: ed.dropped?.geometry !== ed.doc.geometry,
               },
               {
                 id: 'invert',

@@ -37,7 +37,10 @@
   }
 
   export function ok() {
-    canvasSize(ctx.doc, width, height, anchor)
+    const w = width
+    const h = height
+    const at = anchor
+    void ctx.enqueue(() => canvasSize(ctx.doc, w, h, at))
   }
   export function cancel() {}
 
@@ -52,36 +55,61 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-size" {onkeydown} data-pe-canvas-size>
-  <DialogHeader title={ctx.t('canvasSize')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <DialogHeader
+    title={ctx.t('canvasSize')}
+    close={ctx.t('close')}
+    onclose={() => (cancel(), close())}
+  />
   <div class="pe-size-body">
-  <label
-    ><span>{ctx.t('width')}</span>
-    <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={width} oninput={(e) => typed(e, (n) => (width = n))} data-pe-canvas-width /> px</label
-  >
-  <label
-    ><span>{ctx.t('height')}</span>
-    <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={height} oninput={(e) => typed(e, (n) => (height = n))} data-pe-canvas-height /> px</label
-  >
-  <div class="pe-anchor-row">
-    <span id="pe-anchor-label">{ctx.t('anchor')}</span>
-    <div class="pe-anchor" role="radiogroup" aria-labelledby="pe-anchor-label">
-      {#each ANCHORS as name, i (name)}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={anchor === i}
-          aria-label={ctx.t(name)}
-          title={ctx.t(name)}
-          onclick={() => (anchor = i as Anchor)}
-          data-pe-anchor={i}
-        ></button>
-      {/each}
+    <label
+      ><span>{ctx.t('width')}</span>
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={width}
+        oninput={(e) => typed(e, (n) => (width = n))}
+        data-pe-canvas-width
+      /> px</label
+    >
+    <label
+      ><span>{ctx.t('height')}</span>
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={height}
+        oninput={(e) => typed(e, (n) => (height = n))}
+        data-pe-canvas-height
+      /> px</label
+    >
+    <div class="pe-anchor-row">
+      <span id="pe-anchor-label">{ctx.t('anchor')}</span>
+      <div class="pe-anchor" role="radiogroup" aria-labelledby="pe-anchor-label">
+        {#each ANCHORS as name, i (name)}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={anchor === i}
+            aria-label={ctx.t(name)}
+            title={ctx.t(name)}
+            onclick={() => (anchor = i as Anchor)}
+            data-pe-anchor={i}
+          ></button>
+        {/each}
+      </div>
     </div>
-  </div>
   </div>
   <div class="gladoffice-dialog-actions">
     <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-canvas-ok>{ctx.t('ok')}</button>
+    <button
+      type="button"
+      class="gladoffice-dialog-primary"
+      onclick={() => (ok(), close())}
+      data-pe-canvas-ok>{ctx.t('ok')}</button
+    >
   </div>
 </div>
 

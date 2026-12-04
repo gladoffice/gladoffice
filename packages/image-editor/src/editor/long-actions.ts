@@ -2,80 +2,34 @@
 // The image editor's long actions, loaded on their first use (docs/spec/image-editor.md,
 // Budgets): Patch and Content-aware fill, the Image menu's turns and Fit canvas, and Remove
 // background, a pasted or dropped picture's new layer and the Move tool's double-click on a
-// text; and what every long action, Apply and Save wait for first (`landed`, `quiesce`: Busy).
-// The first open keeps only the calls (src/editor/actions.ts, src/editor/pointer.ts).
+// text, the Move options' flips and turns, and Content-aware fill's hint. The first open keeps
+// only the calls (src/editor/actions.ts, src/editor/pointer.ts).
+import { modalAnswer } from './context'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
+import { dialogAnswer } from '../tools/context'
 import type { Point, Quad } from '../transform'
-import { fitInto, type Pixels } from '../pixels'
+import { fitInto, type Layer } from '../pixels'
 import { lateText } from '../late/strings.svelte'
 import { bounds } from '../selection'
 import type { Turn } from '../size/turn'
 import { draw } from './canvas'
-import { choose, finishPending, selectLayer } from './commands'
-import { held, onPointerUp } from './pointer'
+import { choose } from './commands'
 import type { EditorState } from './state.svelte'
-import { commitText, textClick } from './text.svelte'
+import { textClick } from './text.svelte'
 import { renderTransform, startTransform } from './transform'
 
-/**
- * What is under way ends and lands (docs/spec/image-editor.md, Busy), in this order, again
- * until nothing is left: with `press`, the press held ends first, as its release would end it,
- * through the tool's own path (a stroke committed as painted so far, a tool's `up`, Move's
- * drag rendered before anything that lands can apply its frame, the press's selection step);
- * then every edit still landing (`pending`: a decode, a text commit waiting for its font) is
- * awaited; then what is open is applied (`finishPending`: a text box, the Move frame, a mode);
- * and with `holders`, no other long action holds the editor. Apply, Save and a long action's
- * start (`quiesce`) read the picture after it. `signal` stops the wait (a release already
- * started goes on, tracked).
- */
-export async function landed(
-  ed: EditorState,
-  {
-    press = true,
-    holders = false,
-    signal,
-  }: { press?: boolean; holders?: boolean; signal?: AbortSignal } = {},
-): Promise<void> {
-  for (;;) {
-    signal?.throwIfAborted()
-    if (press && ed.lastPointer && held(ed))
-      await untilAborted(onPointerUp(ed, ed.lastPointer), signal)
-    else if (ed.pending.size) await untilAborted(Promise.allSettled([...ed.pending]), signal)
-    else {
-      finishPending(ed)
-      if (ed.pending.size) continue
-      if (!holders || !ed.busy) return
-      await new Promise((resolve) => setTimeout(resolve, 100))
-    }
-  }
-}
-
-/**
- * A long action's start (an agent's batch, a filter): what is under way ends and lands and no
- * other long action holds the editor (`landed`); only then does `owner` hold it, so nothing
- * before joins what it does. Stopped by `signal` while it waits: nothing is held.
- */
-export async function quiesce(
-  ed: EditorState,
-  owner: string,
-  signal?: AbortSignal,
-  press = true,
-): Promise<void> {
-  // two starts waiting together: the first to resume holds, the other waits for it
-  do await landed(ed, { press, holders: true, signal })
-  while (ed.busy || ed.pending.size)
-  ed.hold(owner)
-}
-
 /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
-export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point } | null) {
+export async function finishPatch(
+  ed: EditorState,
+  layer: Layer,
+  mask: Uint8Array,
+  [dx, dy]: Point,
+) {
   const { doc } = ed
-  const mask = doc.selection
-  if (ed.busy || !drag || !mask || Math.hypot(drag.d[0], drag.d[1]) < 1) return draw(ed)
   const box = bounds(mask, doc.width, doc.height)
-  if (!box || doc.lockedLayer()) return draw(ed)
+  if (!box) return draw(ed)
   ed.hold('patch')
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()
@@ -83,13 +37,14 @@ export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point
     // the notice paints before the blend's module loads and the work starts
     const [{ patchSelection }] = await Promise.all([import('../patch'), nextPaint()])
     signal.throwIfAborted()
-    const edit = doc.begin('patch')
+    const edit = doc.begin('patch', layer)
+    if (!edit) return
     edit.touch(...box)
     await patchSelection(
-      doc.layer.pixels,
+      layer.pixels,
       mask,
-      drag.d[0],
-      drag.d[1],
+      dx,
+      dy,
       undefined,
       (share) => {
         ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
@@ -109,35 +64,39 @@ export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point
 }
 
 /**
- * Content-aware fill: the selection (or `mask`, the Content-aware fill tool's `outline`) filled
- * from the rest of the picture (PatchMatch). Nothing to fill says what to do instead: select an
- * area first, or (the tool) draw around the object.
+ * Content-aware fill with nothing to fill says what to do instead: select an area first, or
+ * (the tool's `outline`) draw around the object
+ */
+export function contentAwareFillHint(ed: EditorState, outline: boolean) {
+  ed.notice = lateText(ed.code, outline ? 'contentFillToolHint' : 'selectAreaFirst')
+}
+
+/**
+ * Content-aware fill: the selection (or `mask`, the Content-aware fill tool's outline) filled
+ * from the rest of the picture (PatchMatch), on the layer `target` requested
  */
 export async function contentAwareFill(
   ed: EditorState,
-  mask: Uint8Array | null = ed.doc.selection,
-  outline = false,
+  target: () => Layer | undefined,
+  mask: Uint8Array,
+  smart: boolean,
 ) {
   const { doc } = ed
-  // one long action at a time: the keys that would start another do nothing
-  if (ed.busy) return
-  const box = mask && bounds(mask, doc.width, doc.height)
-  if (!mask || !box) {
-    ed.notice = lateText(ed.code, outline ? 'contentFillToolHint' : 'selectAreaFirst')
-    return
-  }
-  if (doc.lockedLayer()) return
-  ed.hold('content-aware-fill')
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()
   try {
     // the notice paints before the fill's module loads and the work starts
     const [{ fillSelection }] = await Promise.all([import('../patch'), nextPaint()])
     signal.throwIfAborted()
-    const edit = doc.begin('contentAwareFill')
+    const layer = target()
+    if (!layer) return
+    const box = bounds(mask, doc.width, doc.height)
+    if (!box) return
+    const edit = doc.begin('contentAwareFill', layer)
+    if (!edit) return
     edit.touch(...box)
     await fillSelection(
-      doc.layer.pixels,
+      layer.pixels,
       mask,
       undefined,
       undefined,
@@ -145,6 +104,7 @@ export async function contentAwareFill(
         ed.notice = ed.t('patchingShare', { percent: ed.percent(share) })
       },
       signal,
+      smart,
     )
     // a cancelled fill records no step and leaves the layer as it was
     doc.commit(edit)
@@ -152,7 +112,7 @@ export async function contentAwareFill(
   } catch (error) {
     ed.notice = isPlatformCancellation(error) ? '' : ed.t('patchFailed')
   } finally {
-    ed.release('content-aware-fill')
+    if (ed.notice === ed.t('patching')) ed.notice = ''
     if (ed.longJob?.signal === signal) ed.longJob = null
     draw(ed)
   }
@@ -160,8 +120,6 @@ export async function contentAwareFill(
 
 /** Rotate and flip the image (Image menu): what is under way is applied first, as Enter would */
 export async function turnImage(ed: EditorState, turn: Turn) {
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
   ed.hold('turn-image')
   try {
     await nextPaint()
@@ -173,8 +131,6 @@ export async function turnImage(ed: EditorState, turn: Turn) {
 
 /** Fit canvas to content (Image menu), after what is under way is applied */
 export async function fitCanvas(ed: EditorState) {
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
   ed.hold('fit-canvas')
   try {
     await nextPaint()
@@ -186,7 +142,17 @@ export async function fitCanvas(ed: EditorState) {
 
 /** the cut-out dialog on the active layer; the notice shows (painted) while the layer is
  * prepared and while the result is applied, the dialog its own progress in between */
-export async function removeBackground(ed: EditorState) {
+export function removeBackground(ed: EditorState) {
+  const target = ed.doc.captureTarget()
+  return ed.enqueue(
+    () => {
+      const layer = target()
+      if (layer) return removeLayerBackground(ed, layer)
+    },
+    { finish: true },
+  )
+}
+async function removeLayerBackground(ed: EditorState, layer: Layer) {
   const { doc } = ed
   ed.hold('remove-background')
   ed.notice = ed.t('removingBackground')
@@ -195,7 +161,6 @@ export async function removeBackground(ed: EditorState) {
   try {
     await nextPaint()
     signal.throwIfAborted()
-    const layer = doc.layer
     const c = document.createElement('canvas')
     c.width = doc.width
     c.height = doc.height
@@ -214,12 +179,15 @@ export async function removeBackground(ed: EditorState) {
     // the dialog has its own Cancel
     ed.notice = ''
     ed.longJob = null
-    const result = await openRemoveBackground({
-      src: blob,
-      lang: ed.host.lang,
-      target: ed.root,
-      signal: ed.closed.signal,
-    })
+    // closed when the editor closes or another request replaces it (modalAnswer)
+    const result = await modalAnswer(ed, (signal) =>
+      openRemoveBackground({
+        src: blob,
+        lang: ed.host.lang,
+        target: ed.root,
+        signal,
+      }),
+    )
     if (!result) return
     ed.notice = ed.t('removingBackground')
     signal = ed.cancellable()
@@ -237,51 +205,59 @@ export async function removeBackground(ed: EditorState) {
   }
 }
 
-/** the picture as a new layer where it lands, the view then showing it (src/paste.ts) */
-export async function pastePicture(ed: EditorState, blob: Blob, inPlace = false) {
-  const { pastePicture: paste } = await import('../paste')
-  const view = await paste(
+/** Place a clipboard picture in its requested selection or explain an unsuccessful read. */
+export async function pasteFound(
+  ed: EditorState,
+  found: { blob: Blob; bytes: Uint8Array } | 'none' | 'refused' | 'unreadable',
+  inPlace: boolean,
+  geometry: number,
+  selection: Uint8Array | null,
+) {
+  if (found === 'refused')
+    return void (ed.notice = ed.t('pastePressKeys', {
+      keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste'),
+    }))
+  if (found === 'unreadable') return void (ed.notice = ed.t('cannotOpen'))
+  if (found === 'none') return void (ed.notice = ed.t('pasteNoPicture'))
+  const { pastePicture } = await import('../paste')
+  const view = await pastePicture(
     ed.doc,
-    blob,
+    found,
     ed.t('layerName', { n: ed.doc.layers.length + 1 }),
     ed.view,
     ed.vw,
     ed.vh,
     inPlace,
+    geometry,
+    selection,
   )
   if (view) ed.view = view
   else ed.notice = ed.t('cannotOpen')
 }
-/** Edit › Paste's clipboard read (src/editor/actions.ts); when refused, Ctrl/⌘+V (whose paste event needs no permission) */
-export async function pasteFound(
-  ed: EditorState,
-  read: Promise<Blob | 'none' | 'refused'>,
-  inPlace: boolean,
-) {
-  const found = await read
-  if (found === 'refused')
-    ed.notice = ed.t('pastePressKeys', { keys: ed.keyHint(inPlace ? 'pasteInPlace' : 'paste') })
-  else if (found === 'none') ed.notice = ed.t('pasteNoPicture')
-  else await pastePicture(ed, found, inPlace)
-}
 /** a dropped picture as Add picture as layer: centred, scaled down to fit, one undo step */
-export async function dropPicture(ed: EditorState, file: File) {
-  const { doc } = ed
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
+export async function dropPicture(ed: EditorState, file: File, signal: AbortSignal) {
   const { decode } = await import('../codec')
-  let picture: Pixels
   try {
-    picture = (await decode(file)).pixels
-  } catch {
-    ed.notice = ed.t('cannotOpen')
+    const picture = (
+      await decode(file, {
+        choosePage: async (pages) => {
+          const { default: PdfPage } = await import('../formats/PdfPage.svelte')
+          return dialogAnswer<number>((done, replaced) =>
+            ed.ctx.dialog(PdfPage, { pages, done }, { replaced, signal }),
+          )
+        },
+      })
+    ).pixels
+    if (!ed.lifetime.signal.aborted)
+      ed.doc.addLayer(
+        fitInto(picture, ed.doc.width, ed.doc.height),
+        ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+        'addPicture',
+      )
+  } catch (error) {
+    if (!isPlatformCancellation(error)) ed.notice = ed.t('cannotOpen')
     return
   }
-  doc.addLayer(
-    fitInto(picture, doc.width, doc.height),
-    ed.t('layerName', { n: doc.layers.length + 1 }),
-    'addPicture',
-  )
 }
 
 /**
@@ -299,7 +275,9 @@ export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
 
 /** the Move tool's double-click on text layer `i`: the Text tool opens its box (Tools › Move, Double-click on a text) */
 export async function editTextFromMove(ed: EditorState, i: number, px: number, py: number) {
-  if (i !== ed.doc.active || ed.doc.target !== 'pixels') selectLayer(ed, i)
+  ed.doc.active = i
+  ed.doc.target = 'pixels'
+  ed.version++
   await choose(ed, 'text')
   if (ed.tool !== 'text') return
   ed.backToMove = true

@@ -84,9 +84,12 @@
   /** one text layer a line, as one undo step named as the Text tool's */
   async function addLayers() {
     if (ctx.busy || !lines.length) return
-    const { commitText } = await import('../text/commit')
-    await ctx.doc.group('text', async () => {
-      for (const line of lines) await commitText(ctx, lineSpec(line, style))
+    const specs = lines.map((line) => lineSpec(line, style))
+    await ctx.enqueue(async () => {
+      const { commitText } = await import('../text/commit')
+      await ctx.doc.group('text', async () => {
+        for (const spec of specs) await commitText(ctx, spec)
+      })
     })
     close()
   }

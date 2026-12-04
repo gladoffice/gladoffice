@@ -5,8 +5,9 @@ import type { Pending } from '../pending'
 import type { ModeDef, ToolHandler } from '../tools/context'
 import type { ToolId } from '../tools/registry'
 import { step, zoomAbout } from '../view'
+import { enqueueLayer } from './command-queue.svelte'
 import { draw } from './canvas'
-import { dropGesture } from './pointer'
+import { dropGesture, releaseHeld } from './pointer'
 import type { EditorState } from './state.svelte'
 import { commitText } from './text.svelte'
 import { commitTransform, transformPending } from './transform'
@@ -34,10 +35,13 @@ export async function startMode(ed: EditorState, def: ModeDef) {
   if (ed.mode) return
   if (ed.tool !== def.tool) await choose(ed, def.tool)
   if (ed.tool !== def.tool) return
-  commitTransform(ed)
   ed.loadingTool = true
   try {
-    enterMode(ed, (await def.load())(ed.ctx))
+    const target = ed.doc.captureTarget()
+    await ed.enqueue(async () => {
+      const create = await def.load()
+      if (ed.tool === def.tool && target() === ed.doc.layer) enterMode(ed, create(ed.ctx))
+    })
   } finally {
     ed.loadingTool = false
   }
@@ -53,12 +57,19 @@ export async function layersModel(ed: EditorState) {
   return model
 }
 export function selectLayer(ed: EditorState, index: number, target: 'pixels' | 'mask' = 'pixels') {
-  settle(ed)
-  ed.doc.active = index
-  ed.doc.target = target
-  ed.version++
-  // the Move tool's outline follows the active layer
-  draw(ed)
+  const layer = ed.doc.layers[index]
+  const select = () => {
+    const at = layer ? ed.doc.layers.indexOf(layer) : -1
+    if (at < 0) return
+    ed.doc.active = at
+    ed.doc.target = target
+    ed.version++
+    draw(ed)
+  }
+  if (editing(ed) || ed.grab) {
+    releaseHeld(ed)
+    void ed.enqueue(select)
+  } else ed.interact(select)
 }
 
 // ---- commands ----
@@ -68,10 +79,11 @@ export function editing(ed: EditorState) {
 }
 /** applies what is under way (Save, Export, Apply in the modal) */
 export function finishPending(ed: EditorState) {
-  if (ed.text) void commitText(ed)
+  const text = ed.text ? commitText(ed, true) : undefined
   commitTransform(ed)
   if (!ed.handler?.pending || ed.handler.pending()) ed.handler?.commit?.()
   exitMode(ed)
+  return text
 }
 /**
  * Before any other step starts (`doc.settle`): the pending transform and the tool's
@@ -88,11 +100,22 @@ export function settle(ed: EditorState) {
   }
 }
 
+/** Close a selection outline in its own input turn before capturing the requested mask. */
+export function captureSelection(ed: EditorState) {
+  if (!ed.mode && (ed.tool === 'lassoPolygon' || ed.tool === 'lassoMagnetic')) {
+    ed.queue.input(() => ed.handler?.commit?.())
+  }
+  return ed.doc.selection
+}
+
 /** what Undo and Redo can do now: they follow a pending operation (the Edit menu, the hosts' buttons, the command search) */
 export function canStep(ed: EditorState): [undo: boolean, redo: boolean] {
   if (ed.busy) return [false, false]
   const pending = pendingOp(ed)
-  return [!!pending || ed.doc.history.canUndo, pending ? pending.canRedo : ed.doc.history.canRedo]
+  return [
+    !!pending || ed.queue.pending || ed.doc.history.canUndo,
+    pending ? pending.canRedo : ed.queue.pending || ed.doc.history.canRedo,
+  ]
 }
 
 /**
@@ -120,31 +143,26 @@ export function pendingOp(ed: EditorState): Pending | null {
 /** a pointer gesture under way (a stroke, an outline, a drag) */
 const gesture = (ed: EditorState) =>
   Boolean(ed.pointerTool || ed.stroke || ed.marquee || ed.lasso || ed.patchDrag)
-/** Ctrl/⌘+Z, Edit › Undo and the hosts' Undo: inside a pending operation its last adjustment, else the last step */
-export function undo(ed: EditorState) {
+/**
+ * Ctrl/⌘+Z (Shift+Z, Y), Edit › Undo and Redo and the hosts': inside a pending operation its
+ * last adjustment, else the last step, in the document's queue (Busy)
+ */
+function stepHistory(ed: EditorState, direction: 'undo' | 'redo') {
   // a long action is writing its step
   if (ed.busy) return
   const pending = pendingOp(ed)
   if (pending) {
-    pending.undo()
+    if (direction === 'undo' || pending.canRedo) ed.queue.input(() => pending[direction]())
     return draw(ed)
   }
-  if (gesture(ed)) return dropGesture(ed)
-  ed.handler?.cancel?.()
-  ed.doc.undo()
-}
-/** Ctrl/⌘+Shift+Z, Ctrl+Y: inside a pending operation its adjustment stepped back, else the step undone */
-export function redo(ed: EditorState) {
-  if (ed.busy) return
-  const pending = pendingOp(ed)
-  if (pending) {
-    if (pending.canRedo) pending.redo()
-    return draw(ed)
+  if (gesture(ed)) {
+    if (direction === 'undo') ed.queue.input(() => dropGesture(ed))
+    return
   }
-  if (gesture(ed)) return
-  ed.handler?.cancel?.()
-  ed.doc.redo()
+  return ed.enqueue(() => ed.doc[direction]())
 }
+export const undo = (ed: EditorState) => stepHistory(ed, 'undo')
+export const redo = (ed: EditorState) => stepHistory(ed, 'redo')
 
 // ---- choosing tools ----
 /** another tool: what is pending is applied first, without a question (Pending operations) */
@@ -153,11 +171,15 @@ export async function choose(ed: EditorState, next: ToolId) {
   if (!def || ed.mode) return
   ed.lastUsed[def.group] = next
   if (next === ed.tool) return
+  const release = releaseHeld(ed)
+  if (release) await release
   if (ed.text) void commitText(ed)
-  commitTransform(ed)
+  ed.queue.input(() => commitTransform(ed))
   if (ed.handler) {
     // a tool that says what it has pending is committed only when something is
-    if (!ed.handler.pending || ed.handler.pending()) ed.handler.commit?.()
+    ed.queue.input(() => {
+      if (!ed.handler?.pending || ed.handler.pending()) ed.handler?.commit?.()
+    })
     ed.handler.deactivate?.()
   }
   ed.patchDrag = ed.marquee = ed.lasso = null
@@ -199,7 +221,7 @@ export function setAmount(ed: EditorState, percent: number) {
   if (handler?.amount?.(percent)) return
   if (!handler && (tool === 'brush' || tool === 'eraser')) brush.opacity = percent
   else if (!handler && tool === 'smudge') brush.strength = percent
-  else doc.setLayer(doc.active, { opacity: percent / 100 })
+  else void enqueueLayer(ed.ctx, (i) => doc.setLayer(i, { opacity: percent / 100 }))
 }
 export const sizeStep = (size: number) => (size < 10 ? 1 : size < 50 ? 5 : size < 100 ? 10 : 25)
 export const zoomBy = (ed: EditorState, dir: 1 | -1) =>

@@ -48,6 +48,7 @@ export const pencil: ToolFactory = (ctx): PencilHandler => {
           : ([0, 0, 0, 0] as const)
         : ([...ctx.rgb('foreground'), 255] as const)
       const edit = doc.begin('pencil')
+      if (!edit) return
       const s = new PixelStroke(doc.layer.pixels, edit, state.size, color, doc.selection)
       if (p.shift && last) s.last = last
       s.to(p.x, p.y)

@@ -74,6 +74,7 @@ export function resizeUniform(
   label: Key,
   k = width / doc.width,
 ): void {
+  if (!doc.mayWrite()) return
   const sources = doc.layers.flatMap((layer) =>
     layer.text || layer.shape ? [{ layer, text: layer.text, shape: layer.shape }] : [],
   )

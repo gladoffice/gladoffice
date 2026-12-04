@@ -208,6 +208,7 @@ export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers):
     }
     if (!area.some((v) => v)) return `bucket on #${doc.active} at ${x}, ${y}: nothing to fill`
     const edit = doc.begin('bucket', layer)
+    if (!edit) return ''
     // only the tiles with a filled pixel are kept for undo (a sparse fill stays small)
     touchPixels(edit, W, nonZero(area))
     fillSelected(layer.pixels, area, h.rgb((raw.color as string | undefined) ?? 'foreground'))
@@ -227,6 +228,7 @@ export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers):
         'out_of_range',
       )
     const edit = doc.begin('pencil', layer)
+    if (!edit) return ''
     const stroke = new PixelStroke(
       layer.pixels,
       edit,
@@ -285,6 +287,7 @@ export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers):
   if (!kept.length) return `setPixels on #${doc.active}: no pixel changes`
   // only the tiles of the pixels set are kept for undo
   const edit = doc.begin('setPixels', layer)
+  if (!edit) return ''
   touchPixels(
     edit,
     W,

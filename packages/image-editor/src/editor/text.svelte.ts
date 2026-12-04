@@ -9,10 +9,15 @@ export async function textClick(ed: EditorState, px: number, py: number) {
   await (await open()).textClick(ed, px, py)
 }
 /** closes the text box without a change; a text layer being edited shows again */
-export function dropText(ed: EditorState) {
+export function dropText(ed: EditorState, inCommand = false) {
   if (ed.textLayer) {
-    ed.textLayer.visible = true
-    recomposite(ed)
+    const layer = ed.textLayer
+    const reveal = () => {
+      layer.visible = true
+      recomposite(ed)
+    }
+    if (inCommand) reveal()
+    else ed.interact(reveal)
   }
   ed.textLayer = null
   ed.text = null
@@ -22,13 +27,14 @@ export function dropText(ed: EditorState) {
     ed.tool = 'move'
   }
 }
-export async function commitText(ed: EditorState) {
+export function commitText(ed: EditorState, inCommand = false) {
   const current = ed.text
   const layer = ed.textLayer
-  dropText(ed)
+  dropText(ed, inCommand)
   if (!current || !current.value.trim()) return
-  // the edit is under way until its step is in (`pending`): a long action starts after it,
-  // and a job waiting for the layer (Smart Upscale & Enhance) finds the layer changed
+  // Capture the closed box now. Its turn includes loading the font and drawing the layer.
   const box = $state.snapshot(ed.textBox)
-  await ed.track(open().then((m) => m.commitBox(ed, $state.snapshot(current), box, layer)))
+  const text = $state.snapshot(current)
+  const commit = () => open().then((m) => m.commitBox(ed, text, box, layer))
+  return inCommand ? commit() : ed.enqueue(commit)
 }

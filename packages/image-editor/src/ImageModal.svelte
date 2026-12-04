@@ -83,8 +83,7 @@
   async function apply(newTab = false) {
     if (!doc) return
     // what is under way lands before the picture is read (a text waiting for its font)
-    await editor?.landed()
-    const flat = doc.flatten()
+    const flat = editor ? await editor.enqueue(() => doc!.flatten()) : doc.flatten()
     const jpeg = type === 'image/jpeg' && !hasTransparency(flat)
     const blob = await encode(flat, jpeg ? 'image/jpeg' : 'image/png')
     finish({

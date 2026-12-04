@@ -5,6 +5,7 @@
 import type { AdjustSession, Values } from '../adjust/registry'
 import type { Layer, LayerStyle } from '../pixels'
 import type { ToolContext } from '../tools/context'
+import { enqueueLayer } from '../editor/command-queue.svelte'
 import { install, setStyle } from './model'
 import { EFFECTS, STYLE_DEFAULTS, type EffectName } from './style'
 
@@ -14,7 +15,10 @@ export type StyleValues = { [K in EffectName]: NonNullable<LayerStyle[K]> & { on
 /** a style as the dialog's values (an effect that is off keeps its defaults) */
 export function valuesOf(style: LayerStyle | undefined): StyleValues {
   return Object.fromEntries(
-    EFFECTS.map((name) => [name, { ...STYLE_DEFAULTS[name], ...(style?.[name] ?? {}), on: !!style?.[name] }]),
+    EFFECTS.map((name) => [
+      name,
+      { ...STYLE_DEFAULTS[name], ...(style?.[name] ?? {}), on: !!style?.[name] },
+    ]),
   ) as StyleValues
 }
 
@@ -45,7 +49,8 @@ class StyleSession implements AdjustSession {
     else delete this.layer.style
   }
   show(values: Values): void {
-    this.set(this.preview ? styleOf(values as StyleValues) : this.original)
+    const style = this.preview ? styleOf(values as StyleValues) : this.original
+    void enqueueLayer(this.ctx, () => this.set(style), this.layer)
     if (this.frame) return
     this.frame = requestAnimationFrame(() => {
       this.frame = 0
@@ -54,15 +59,28 @@ class StyleSession implements AdjustSession {
   }
   ok(values: Values): void {
     this.stop()
-    this.set(this.original)
-    setStyle(this.ctx.doc, this.ctx.doc.layers.indexOf(this.layer), styleOf(values as StyleValues))
-    this.original = this.layer.style
-    this.ctx.recomposite()
+    const style = styleOf(values as StyleValues)
+    void enqueueLayer(
+      this.ctx,
+      (i) => {
+        this.set(this.original)
+        setStyle(this.ctx.doc, i, style)
+        this.original = this.layer.style
+        this.ctx.recomposite()
+      },
+      this.layer,
+    )
   }
   cancel(): void {
     this.stop()
-    this.set(this.original)
-    this.ctx.recomposite()
+    void enqueueLayer(
+      this.ctx,
+      () => {
+        this.set(this.original)
+        this.ctx.recomposite()
+      },
+      this.layer,
+    )
   }
   private stop(): void {
     if (this.frame) cancelAnimationFrame(this.frame)
@@ -76,5 +94,8 @@ export async function openLayerStyle(ctx: ToolContext): Promise<void> {
   if (!layer || layer.kind || ctx.doc.lockedLayer(layer)) return
   install(ctx.doc)
   const { default: Dialog } = await import('./LayerStyle.svelte')
-  ctx.dialog(Dialog, { values: valuesOf(layer.style), session: new StyleSession(ctx, layer) })
+  ctx.dialog(Dialog, () => ({
+    values: valuesOf(layer.style),
+    session: new StyleSession(ctx, layer),
+  }))
 }

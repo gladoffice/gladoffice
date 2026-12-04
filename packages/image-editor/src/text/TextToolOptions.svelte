@@ -59,8 +59,9 @@
    * a change: to the box's selection or caret, else the text layer's characters, else the
    * defaults; under way until drawn (a font loads), so a long action waits for it
    */
-  const apply = (patch: StylePatch, refocus = false) => ed.track(change(patch, refocus))
-  async function change(patch: StylePatch, refocus: boolean) {
+  let restyling:
+    { layer: NonNullable<typeof layer>; patch: StylePatch; turn: Promise<void> } | undefined
+  function apply(patch: StylePatch, refocus = false) {
     if (ed.text && ed.textEdit) {
       if (ed.textEdit.apply(patch)) setDefaults(patch)
       // a button takes no change event: the box takes the focus back here
@@ -69,10 +70,25 @@
     }
     const target = layer
     if (!target?.text) return setDefaults(patch)
-    const { textAt, restyleText } = await import('./commit')
-    const at = textAt(target)
-    const runs = applyStyle(runsOf(at), 0, at.value.length, patch)
-    await restyleText(ed.ctx, target, { ...at, ...fromRuns(runs, { ...baseStyle(at), ...patch }) })
+    const continuous = patch.size !== undefined || patch.color !== undefined
+    if (continuous && restyling?.layer === target && restyling.turn === ed.queue.lastTurn) {
+      Object.assign(restyling.patch, patch)
+      return
+    }
+    const work = ed.enqueue(async () => {
+      if (!target.text || !ed.doc.layers.includes(target)) return
+      const { textAt, restyleText } = await import('./commit')
+      const at = textAt(target)
+      await restyleText(ed.ctx, target, () => {
+        const runs = applyStyle(runsOf(at), 0, at.value.length, patch)
+        return { ...at, ...fromRuns(runs, { ...baseStyle(at), ...patch }) }
+      })
+    })
+    if (!continuous || !ed.queue.lastTurn) return work
+    restyling = { layer: target, patch, turn: ed.queue.lastTurn }
+    return work.finally(() => {
+      if (restyling?.patch === patch) restyling = undefined
+    })
   }
   const pressed = (on: boolean | undefined) => (on === undefined ? 'mixed' : on)
 </script>

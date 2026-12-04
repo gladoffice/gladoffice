@@ -327,8 +327,8 @@ export const upscaleParts =
 
 /**
  * The image editor's long actions with the small parts several on-use parts share and its
- * first open never runs (docs/spec/image-editor.md, Budgets): `editor/long-actions.ts` (Busy's
- * landed and quiesce among them), the Ellipse and Feather masks (`selection-shapes.ts`: the
+ * first open never runs (docs/spec/image-editor.md, Budgets): `editor/long-actions.ts` (the work the
+ * document queue runs: Patch, fills, paste and drop, turns), the Ellipse and Feather masks (`selection-shapes.ts`: the
  * Ellipse tool, the Feather row, the AI's ops), a frame handle's reach (`frame-reach.ts`: the
  * Move frame's handles, the Crop tool) and the shortcuts list's sections and shown keys
  * (`key-sections.ts`: the list, the command search): ONE chunk, `long-actions`, which the

@@ -52,6 +52,20 @@ export function armCaptureTimeout(requestId: string): void {
  */
 const captureIds = new WeakMap<Uint8Array, string>()
 
+/**
+ * The `saved` message for `written`, the file made from the capture `captured`: it names that
+ * capture when this shell took it, so the editor marks saved the revision it captured (an
+ * outside agent's `document_mark_saved`, a linked tab's save); otherwise the bytes go along,
+ * and an editor that did not capture them marks nothing saved (docs/spec/image-editor.md, Busy).
+ */
+export function savedMessage(captured: OfficeFile, written: OfficeFile, clean: boolean) {
+  const capture = captureIds.get(captured.bytes)
+  const { bytes: _bytes, ...meta } = written
+  return capture
+    ? ({ type: 'saved', file: meta, capture, clean } as const)
+    : ({ type: 'saved', file: written, clean } as const)
+}
+
 /** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
 export function serialize(
   tab: Tab,
@@ -60,6 +74,8 @@ export function serialize(
   agent = false,
   /** the font embedding Save As chose (docs/spec/font-embedding.md, 2) */
   fonts?: FontEmbedSetting,
+  /** bytes for elsewhere, not the tab's file: the editor leaves an open dialog alone */
+  copy = false,
 ): Promise<OfficeFile> {
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error(t('editorNotReady')))
@@ -78,6 +94,7 @@ export function serialize(
       ...(format ? { format } : {}),
       ...(agent ? { agent } : {}),
       ...(fonts ? { fonts } : {}),
+      ...(copy ? { copy } : {}),
     })
   })
 }
@@ -501,13 +518,7 @@ export async function saveTab(
     const result = platform.files.lastSaveResult(saved.id)
     tab.saveMethod = result?.method
     // the saved file holds the capture's bytes, which its editor still has
-    const capture = captureIds.get(file.bytes)
-    const { bytes: _bytes, ...meta } = saved
-    tab.send(
-      capture
-        ? { type: 'saved', file: meta, capture, clean: !tab.dirty }
-        : { type: 'saved', file: saved, clean: !tab.dirty },
-    )
+    tab.send(savedMessage(file, saved, !tab.dirty))
     notify(savedNotice(result, saved.name))
     for (const notice of notices) notify(notice)
     // in a git folder the version is a commit, not a copy on this device (git-folder.md):
@@ -582,7 +593,7 @@ export async function captureTab(tab: Tab, format?: string, agent = false): Prom
     throw new Error(t('editorNotReady'))
   await tab.recovery.pause()
   try {
-    return (await serialize(tab, false, format, agent)) as EditorCapture
+    return (await serialize(tab, false, format, agent, undefined, true)) as EditorCapture
   } finally {
     tab.recovery.resume()
   }
@@ -613,7 +624,8 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, generation: numbe
     tab.named = true
     if (unchanged) tab.dirty = false
     tab.saveMethod = 'file-system'
-    tab.send({ type: 'saved', file: stored, clean: !tab.dirty })
+    // the capture the tool wrote, named: the editor marks saved only what it captured
+    tab.send(savedMessage(file, stored, !tab.dirty))
     notify(t('savedName', { name: stored.name }))
     if (previous && previous !== stored.id) void platform.files.forget([previous])
     scheduleSession()

@@ -174,7 +174,7 @@ describe('menus beside File', () => {
 
 describe('drop', () => {
   it('a picture dropped on the canvas becomes a new layer in one undo step', async () => {
-    const { doc, $ } = mountEditor()
+    const { edit, doc, $ } = mountEditor()
     const zone = $('[data-file-drop]')!
     expect(zone.contains($('[data-pe-canvas]'))).toBe(true)
     const steps = doc.history.steps.length
@@ -192,10 +192,10 @@ describe('drop', () => {
     expect(p.data[(15 * 40 + 5) * 4 + 3]).toBe(0)
     // the composite shows it, and Undo takes it away again
     expect(at(doc.flatten(), 20, 15)).not.toEqual([255, 255, 255, 255])
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(1)
     expect(at(doc.flatten(), 20, 15)).toEqual([255, 255, 255, 255])
-    doc.redo()
+    await edit(() => doc.redo())
     expect(doc.layers).toHaveLength(2)
   })
 

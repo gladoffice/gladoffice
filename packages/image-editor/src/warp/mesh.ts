@@ -185,7 +185,13 @@ export const meshWarp: ToolFactory = (ctx) => {
   let grid = 3
   let home: Point[] = []
   let points: Point[] = []
-  let session: { from: Lifted; edit: TileEdit; scratch: Uint8ClampedArray; selection: Uint8Array | null } | null = null
+  let session: {
+    pixels: Pixels
+    from: Lifted
+    edit: TileEdit
+    scratch: Uint8ClampedArray
+    selection: Uint8Array | null
+  } | null = null
   let mesh: ReturnType<typeof fineMesh> | null = null
   let moved: Uint8Array | null = null
   let grab: { k: number; from: Point; start: Point } | null = null
@@ -199,7 +205,7 @@ export const meshWarp: ToolFactory = (ctx) => {
     pending = 0
     if (!session) return
     mesh = fineMesh(session.from.box, grid, home, points)
-    moved = render(doc.layer.pixels, session.from, mesh, session.scratch)
+    moved = render(session.pixels, session.from, mesh, session.scratch)
     ctx.recomposite()
     ctx.draw()
   }
@@ -207,7 +213,9 @@ export const meshWarp: ToolFactory = (ctx) => {
   function schedule() {
     if (pending) return
     if (typeof requestAnimationFrame !== 'function') return redraw()
-    pending = requestAnimationFrame(redraw)
+    pending = requestAnimationFrame(() => {
+      void ctx.enqueue(redraw, { finish: false, press: false })
+    })
   }
   function end() {
     if (pending && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(pending)
@@ -255,9 +263,16 @@ export const meshWarp: ToolFactory = (ctx) => {
       const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)
       if (!box) return ctx.exitMode?.()
       const edit = doc.begin('meshWarp')
+      if (!edit) return
       edit.touchAll()
       const p = doc.layer.pixels
-      session = { from: lift(p, doc.selection, box), edit, scratch: new Uint8ClampedArray(p.data.length), selection: doc.selection }
+      session = {
+        pixels: p,
+        from: lift(p, doc.selection, box),
+        edit,
+        scratch: new Uint8ClampedArray(p.data.length),
+        selection: doc.selection,
+      }
       home = gridPoints(box, grid)
       points = home.map((pt) => [...pt] as Point)
       steps = new Adjustments(copy(points))
@@ -308,15 +323,15 @@ export const meshWarp: ToolFactory = (ctx) => {
       const { edit, selection } = session
       if (changed()) {
         redraw()
-        doc.commit(edit)
         if (selection && moved) ctx.setSelection(moved)
-      } else doc.layer.pixels.data.set(session.from.base)
+        doc.commit(edit)
+      } else session.pixels.data.set(session.from.base)
       end()
       return true
     },
     cancel() {
       if (!session) return false
-      doc.layer.pixels.data.set(session.from.base)
+      session.pixels.data.set(session.from.base)
       end()
       ctx.recomposite()
       return true

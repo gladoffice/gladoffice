@@ -27,9 +27,13 @@ export async function prepareLibraryPicture(
   } finally {
     ctx.release('library')
   }
+  // a document command (Busy): at once when nothing is under way, else after what was asked
+  // before it, as every edit is
   return () => {
-    ctx.doc.addLayer(fitInto(pixels, ctx.doc.width, ctx.doc.height), title, 'libraryInsert')
-    ctx.chooseTool?.('move')
+    void ctx.enqueue(() => {
+      ctx.doc.addLayer(fitInto(pixels, ctx.doc.width, ctx.doc.height), title, 'libraryInsert')
+      ctx.chooseTool?.('move')
+    })
     return true
   }
 }

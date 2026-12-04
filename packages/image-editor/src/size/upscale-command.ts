@@ -6,15 +6,16 @@
 // working: the notice shows its progress and Cancel (Escape leaves it running), the tab asks
 // before closing, choosing the row again joins it, and closing the editor stops it. The result
 // waits until no edit is under way and goes into the picture as it then is (./upscale.ts).
+import { modalAnswer } from '../editor/context'
 import { jobTexts, upscale } from '@gladoffice/cutout/upscale'
 import type { UpscaleResult } from '@gladoffice/cutout/upscale-dialog'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { MAX_SIDE } from '../doc'
-import { editing, finishPending } from '../editor/commands'
+import { editing } from '../editor/commands'
+import { held } from '../editor/pointer'
 import type { EditorState } from '../editor/state.svelte'
-import { commitText } from '../editor/text.svelte'
 import { lateText } from '../late/strings.svelte'
 import type { Layer } from '../pixels'
 import { placeUpscale, type UpscaleBefore } from './upscale'
@@ -22,36 +23,23 @@ import { placeUpscale, type UpscaleBefore } from './upscale'
 /** a background job's Cancel: the notice's, never Escape's (keys.ts, `escape`) */
 type JobControl = AbortController & { keep: true }
 
-/** the running job of each editor: choosing the row again shows it */
-const jobs = new WeakMap<EditorState, { show(): void }>()
-/** the editors whose dialog is loading or open: choosing the row again changes nothing */
-const opening = new WeakSet<EditorState>()
-
-/** an abort when the editor goes (its tab or the Edit image modal closed) */
-function whileOpen(ed: EditorState, control: AbortController): () => void {
-  const timer = setInterval(() => {
-    if (!ed.root?.isConnected) control.abort()
-  }, 1000)
-  return () => clearInterval(timer)
-}
-
-/**
- * resolves once no edit is under way (a text box, an edit still landing while a font loads
- * (`pending`), a pending operation, a mode, a long action,
- * a press on the canvas: a stroke or a drag writes into the layer until its release)
- */
-async function idle(ed: EditorState, signal: AbortSignal) {
-  while (
-    ed.busy ||
-    editing(ed) ||
-    ed.pending.size ||
-    ed.dialog ||
-    ed.pressing ||
-    ed.stroke ||
-    ed.pointerTool
-  ) {
-    await new Promise((resolve) => setTimeout(resolve, 250))
+/** Queue the finished result. Only an interactive gesture or open dialog defers
+ * placement to a later turn, so its owner can finish it without blocking the queue. */
+async function placeWhenIdle(ed: EditorState, signal: AbortSignal, place: () => Promise<void>) {
+  for (;;) {
     signal.throwIfAborted()
+    const placed = await untilAborted(
+      ed.enqueue(
+        () => {
+          if (held(ed) || editing(ed) || ed.dialog) return false
+          return place().then(() => true)
+        },
+        { press: false, finish: false, signal },
+      ),
+      signal,
+    )
+    if (placed) return
+    await new Promise((resolve) => setTimeout(resolve, 250))
   }
 }
 
@@ -59,24 +47,7 @@ async function idle(ed: EditorState, signal: AbortSignal) {
  * `layer`: the stack's layer active when the row was chosen (never its mask when the mask is
  * the paint target), whatever is chosen while this code loads
  */
-export async function upscalePicture(
-  ed: EditorState,
-  layer = ed.doc.layers[ed.doc.active],
-): Promise<void> {
-  const running = jobs.get(ed)
-  if (running) return running.show()
-  if (opening.has(ed) || ed.busy || !layer || layer.kind) return
-  opening.add(ed)
-  try {
-    await openDialog(ed, layer)
-  } finally {
-    opening.delete(ed)
-  }
-}
-
-async function openDialog(ed: EditorState, layer: Layer) {
-  if (ed.text) await commitText(ed)
-  finishPending(ed)
+export async function upscalePicture(ed: EditorState, layer: Layer) {
   const { doc } = ed
   if (!doc.layers.includes(layer) || layer.kind || doc.lockedLayer(layer)) return
   const code = ed.code
@@ -90,8 +61,6 @@ async function openDialog(ed: EditorState, layer: Layer) {
   // the dialog loads: the notice shows at once, and its Cancel and Escape stop the loading
   ed.notice = lateText(code, 'upscaling')
   const loading = ed.cancellable()
-  const dialogClosed = new AbortController()
-  const stopWatching = whileOpen(ed, dialogClosed)
   let chosen: UpscaleResult | null
   // while it loads and is open, the editor is busy: no key, paste, drop or press edits the
   // picture behind it (the dialog takes its own keys)
@@ -104,21 +73,22 @@ async function openDialog(ed: EditorState, layer: Layer) {
     if (ed.longJob?.signal === loading) ed.longJob = null
     ed.notice = ''
     // the dialog reads the copy, never changes it
-    chosen = await openUpscale({
-      pixels: before,
-      lang: ed.host.lang,
-      maxSide: MAX_SIDE,
-      target: ed.root,
-      signal: dialogClosed.signal,
-    })
+    chosen = await modalAnswer(ed, (signal) =>
+      openUpscale({
+        pixels: before,
+        lang: ed.host.lang,
+        maxSide: MAX_SIDE,
+        target: ed.root,
+        signal,
+      }),
+    )
   } catch {
     // cancelled while the dialog loaded, or its code could not load: nothing changes
     return
   } finally {
     ed.release('upscale-dialog')
-    stopWatching()
     if (ed.longJob?.signal === loading) ed.longJob = null
-    if (!jobs.has(ed)) ed.notice = ''
+    ed.notice = ''
   }
   if (chosen) void runInBackground(ed, layer, before, chosen.scale, chosen.estimateMs)
 }
@@ -133,11 +103,12 @@ async function runInBackground(
 ) {
   const code = ed.code
   // the row joins the job from now on
-  jobs.set(ed, { show: () => {} })
+  ed.showUpscale = () => {}
   const texts = await jobTexts(code).catch(() => null)
-  if (!texts) return void jobs.delete(ed)
+  if (!texts || ed.lifetime.signal.aborted) return void (ed.showUpscale = null)
   const control = Object.assign(new AbortController(), { keep: true as const }) satisfies JobControl
-  const stopWatching = whileOpen(ed, control)
+  const closed = () => control.abort()
+  ed.lifetime.signal.addEventListener('abort', closed, { once: true })
   const started = performance.now()
   const total = { done: 0, tiles: 0 }
   // the notice and its Cancel are the job's while no other long action uses them
@@ -150,7 +121,7 @@ async function runInBackground(
     // before the first tiles (the model loading): the plain notice
     ed.notice = tiles ? texts.progress(done, tiles, Math.max(0, left)) : lateText(code, 'upscaling')
   }
-  jobs.set(ed, { show })
+  ed.showUpscale = show
   ed.host.onBusy?.(texts.closeStops)
   show()
   try {
@@ -162,28 +133,29 @@ async function runInBackground(
       },
       signal: control.signal,
     })
-    await idle(ed, control.signal)
-    // the editor may have closed since its last check (once a second): nothing goes into it
-    if (!ed.root?.isConnected) control.abort()
-    control.signal.throwIfAborted()
-    const label = lateText(code, scale === 1 ? 'enhance' : 'upscale')
-    // the editor is held while the result goes in
-    ed.hold('upscale')
-    let placed: 'replaced' | 'added'
-    try {
-      placed = await placeUpscale(ed.doc, layer, before, scale, result, label)
-    } finally {
-      ed.release('upscale')
-    }
-    if (placed === 'added') {
-      // why the result did not go into the layer; the line is free again after a while
-      const why = lateText(code, 'upscaleAsNewLayer')
-      if (ed.longJob === control) ed.longJob = null
-      ed.notice = why
-      setTimeout(() => {
-        if (ed.notice === why) ed.notice = ''
-      }, 8000)
-    }
+    await placeWhenIdle(ed, control.signal, async () => {
+      // A detached editor cannot receive the result.
+      if (!ed.root?.isConnected) control.abort()
+      control.signal.throwIfAborted()
+      const label = lateText(code, scale === 1 ? 'enhance' : 'upscale')
+      // the editor is held while the result goes in
+      ed.hold('upscale')
+      let placed: 'replaced' | 'added'
+      try {
+        placed = await placeUpscale(ed.doc, layer, before, scale, result, label)
+      } finally {
+        ed.release('upscale')
+      }
+      if (placed === 'added') {
+        // why the result did not go into the layer; the line is free again after a while
+        const why = lateText(code, 'upscaleAsNewLayer')
+        if (ed.longJob === control) ed.longJob = null
+        ed.notice = why
+        setTimeout(() => {
+          if (ed.notice === why) ed.notice = ''
+        }, 8000)
+      }
+    })
   } catch (error) {
     if (!isPlatformCancellation(error) && ed.root?.isConnected) {
       ed.notice = texts.failed(error)
@@ -196,8 +168,8 @@ async function runInBackground(
       return
     }
   } finally {
-    stopWatching()
-    jobs.delete(ed)
+    ed.lifetime.signal.removeEventListener('abort', closed)
+    ed.showUpscale = null
     ed.host.onBusy?.(null)
     if (ed.longJob === control) {
       ed.longJob = null

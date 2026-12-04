@@ -18,11 +18,14 @@
   const rt = (key: LateKey) => lateText(ctx.lang ?? 'en', key)
   let angle = $state(0)
 
-
   export function ok() {
     if (apply) apply(angle)
     // the step keeps the row's name in the language it was made in (not a main dictionary key)
-    else rotateByAngle(ctx.doc, angle, rt('rotateAngle') as Key)
+    else {
+      const degrees = angle
+      const label = rt('rotateAngle') as Key
+      void ctx.enqueue(() => rotateByAngle(ctx.doc, degrees, label))
+    }
   }
   export function cancel() {}
 
@@ -37,7 +40,11 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-rotate-angle" {onkeydown} data-pe-rotate-angle-dialog>
-  <DialogHeader title={rt('rotateAngle')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <DialogHeader
+    title={rt('rotateAngle')}
+    close={ctx.t('close')}
+    onclose={() => (cancel(), close())}
+  />
   <!-- a number typed or slid (an empty or half-typed field changes nothing) -->
   <SliderField
     class="pe-adjust-slider"
@@ -54,8 +61,11 @@
   <p id="pe-rotate-angle-hint" class="pe-rotate-angle-hint">{rt('rotateAngleHint')}</p>
   <div class="gladoffice-dialog-actions">
     <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-rotate-angle-ok
-      >{ctx.t('ok')}</button
+    <button
+      type="button"
+      class="gladoffice-dialog-primary"
+      onclick={() => (ok(), close())}
+      data-pe-rotate-angle-ok>{ctx.t('ok')}</button
     >
   </div>
 </div>

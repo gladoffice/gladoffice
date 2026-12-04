@@ -52,7 +52,12 @@
 
   export function ok() {
     // the factor only with Keep proportions; imageSize checks that it gives both sides
-    imageSize(ctx.doc, width, height, keep ? ratio : undefined, resample)
+    // the values at the click, applied in the command's own turn (Busy)
+    const w = width
+    const h = height
+    const factor = keep ? ratio : undefined
+    const way = resample
+    void ctx.enqueue(() => imageSize(ctx.doc, w, h, factor, way))
   }
   export function cancel() {}
 

@@ -18,7 +18,7 @@ function setup() {
   const doc = new PictureDoc(4, 4, solid(4, 4, [0, 0, 0, 255]))
   const mounted = mountEditor({ doc, packs: [adjust] })
   const paint = (label: 'brush' | 'stepFill' | 'curves', value: number) =>
-    doc.edit(label, (p) => p.data.fill(value))
+    mounted.edit(() => doc.edit(label, (p) => p.data.fill(value)))
   const rows = () => [...mounted.$('[data-pe-panel="history"]')!.querySelectorAll<HTMLButtonElement>('button')]
   const state = () =>
     rows().map((row) => `${row.textContent!.trim()}${row.getAttribute('aria-current') ? '*' : ''}${row.classList.contains('pe-undone') ? '-' : ''}`)

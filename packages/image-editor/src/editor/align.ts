@@ -67,15 +67,19 @@ export const canAlign = (ed: EditorState): boolean => !ed.moving && !ed.busy && 
 
 /** aligns the active layer's content (one undo step; none when it is aligned already) */
 export function alignLayer(ed: EditorState, how: Align): void {
-  const b = canAlign(ed) && activeBounds(ed)
-  if (!b) return
-  const [dx, dy] = alignOffset(how, b, target(ed))
-  if (!dx && !dy) return
-  // the layer's whole content, even with a selection (which stays as it is)
-  const started = startTransform(ed, 'move', false, false, true)
-  if (!started) return
-  ed.moving = { ...started, quad: started.quad.map(([x, y]) => [x + dx, y + dy]) as Quad }
-  renderTransform(ed)
-  commitTransform(ed)
-  draw(ed)
+  const surface = ed.doc.captureTarget()
+  const reference = target(ed)
+  void ed.enqueue(() => {
+    const layer = surface()
+    const b = layer?.visible && !layer.kind && contentBox(layer.pixels)
+    if (!layer || !b) return
+    const [dx, dy] = alignOffset(how, b, reference)
+    if (!dx && !dy) return
+    const started = startTransform(ed, 'move', false, false, layer, null)
+    if (!started) return
+    ed.moving = { ...started, quad: started.quad.map(([x, y]) => [x + dx, y + dy]) as Quad }
+    renderTransform(ed)
+    commitTransform(ed)
+    draw(ed)
+  })
 }

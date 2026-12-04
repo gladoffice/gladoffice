@@ -151,7 +151,7 @@ describe('Smart Upscale & Enhance', () => {
     dialog.scale = 2
     const doc = picture()
     const before = doc.layers.map((l) => [...l.pixels.data])
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await upscaleFromMenu($)
     await waitFor(() => expect(doc.width).toBe(8), slow)
     expect(dialog.given).toEqual({ width: 4, height: 3, maxSide: 4096 })
@@ -167,7 +167,7 @@ describe('Smart Upscale & Enhance', () => {
     expect([doc.layers[1]!.pixels.width, doc.layers[1]!.mask!.pixels.height]).toEqual([8, 6])
     expect(at(doc.layers[1]!.pixels, 5, 3)).toEqual([200, 200, 200, 200])
     // one undo brings back the size and every layer
-    doc.undo()
+    await edit(() => doc.undo())
     expect([doc.width, doc.height]).toEqual([4, 3])
     expect(doc.layers.map((l) => [...l.pixels.data])).toEqual(before)
   })
@@ -199,11 +199,11 @@ describe('Smart Upscale & Enhance', () => {
       pixels: blank(0, 0),
     })
     doc.active = 2
-    const { $ } = mountEditor({ doc, packs: [select] })
+    const { edit, $ } = mountEditor({ doc, packs: [select] })
     await clickMenu($, 'image')
     expect((await found<HTMLButtonElement>($, '[data-pe-command-upscale]')).disabled).toBe(true)
     await fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
-    doc.active = 0
+    await edit(() => (doc.active = 0))
     // the Crop group has a flyout for the command, which never becomes the shown tool
     const crop = $('[data-pe-group="crop"]')!
     expect(crop.getAttribute('aria-haspopup')).toBe('menu')
@@ -283,9 +283,9 @@ describe('Smart Upscale & Enhance', () => {
     modal.setAttribute('role', 'dialog')
     modal.setAttribute('aria-modal', 'true')
     document.body.append(modal)
-    const { root } = mountEditor({ doc, target: modal })
+    const { edit, root } = mountEditor({ doc, target: modal })
     const before = [...doc.layers[0]!.pixels.data]
-    doc.edit('brush', (p) => p.data.set([0, 0, 255, 255], 0), doc.layers[0])
+    await edit(() => doc.edit('brush', (p) => p.data.set([0, 0, 255, 255], 0), doc.layers[0]))
     root.focus()
     await fireEvent.keyDown(root, { key: 'z', ctrlKey: true })
     expect([...doc.layers[0]!.pixels.data]).toEqual(before)
@@ -337,6 +337,33 @@ describe('Smart Upscale & Enhance', () => {
     await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
   })
 
+  it('viewing running Upscale progress leaves a pending crop open', async () => {
+    const { select } = await import('../src/packs/select')
+    const doc = new PictureDoc(40, 30)
+    const { $, component } = mountEditor({ doc, packs: [select] })
+    model.hold = true
+    await upscaleFromMenu($)
+    await waitFor(() => expect(model.signals).toHaveLength(1), slow)
+    await fireEvent.click($('[data-pe-tool="crop"]')!)
+    await found($, '[data-pe-crop-apply]')
+    const canvas = $('[data-pe-canvas]')!
+    await fireEvent.pointerDown(canvas, {
+      clientX: 220,
+      clientY: 165,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
+    await fireEvent.pointerMove(canvas, { clientX: 209, clientY: 155, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerUp(canvas, { clientX: 209, clientY: 155, button: 0, pointerId: 1 })
+    expect(component.editing()).toBe(true)
+    await upscaleFromMenu($)
+    await vi.dynamicImportSettled()
+    expect([doc.width, doc.height]).toEqual([40, 30])
+    expect(component.editing()).toBe(true)
+    await fireEvent.click($('[data-pe-long-cancel]')!)
+  })
+
   it('choosing the row again while its dialog loads opens one dialog', async () => {
     dialog.scale = 1
     const doc = picture()
@@ -362,11 +389,11 @@ describe('Smart Upscale & Enhance', () => {
     dialog.scale = 2
     model.hold = true
     const doc = picture()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await upscaleFromMenu($)
     await waitFor(() => expect(model.signals).toHaveLength(1), slow)
     // the person paints on the layer meanwhile
-    doc.edit('brush', (p) => p.data.set([0, 0, 255, 255], 0), doc.layers[0])
+    await edit(() => doc.edit('brush', (p) => p.data.set([0, 0, 255, 255], 0), doc.layers[0]))
     const painted = [...doc.layers[0]!.pixels.data]
     model.release()
     await waitFor(() => expect(doc.history.steps).toHaveLength(2), slow)
@@ -377,7 +404,7 @@ describe('Smart Upscale & Enhance', () => {
     expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([0, 0, 255, 255])
     expect(at(doc.layers[1]!.pixels, 0, 0)).toEqual([0, 255, 0, 255])
     // one undo: the size, the layers and the painted pixels as they were
-    doc.undo()
+    await edit(() => doc.undo())
     expect([doc.width, doc.height]).toEqual([4, 3])
     expect(doc.layers).toHaveLength(2)
     expect([...doc.layers[0]!.pixels.data]).toEqual(painted)
@@ -413,11 +440,13 @@ describe('Smart Upscale & Enhance', () => {
     dialog.scale = 2
     model.hold = true
     const doc = picture()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await upscaleFromMenu($)
     await waitFor(() => expect(model.signals).toHaveLength(1), slow)
     // the person crops the picture meanwhile
-    doc.resize(2, 3, (p) => ({ ...blank(2, 3), data: p.data.slice(0, 2 * 3 * 4) }), 'crop')
+    await edit(() =>
+      doc.resize(2, 3, (p) => ({ ...blank(2, 3), data: p.data.slice(0, 2 * 3 * 4) }), 'crop'),
+    )
     model.release()
     await waitFor(() => expect(doc.history.steps).toHaveLength(2), slow)
     expect([doc.width, doc.height]).toEqual([2, 3])
@@ -442,12 +471,12 @@ describe('Smart Upscale & Enhance', () => {
     const doc = picture()
     const text = { value: 'Hi' } as unknown as NonNullable<(typeof doc.layers)[0]['text']>
     doc.layers[0]!.text = text
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await upscaleFromMenu($)
     await waitFor(() => expect(doc.width).toBe(8), slow)
     expect(doc.history.steps).toHaveLength(1)
     expect(doc.layers[0]!.text).toBeUndefined()
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers[0]!.text).toBe(text)
   })
 
@@ -455,7 +484,7 @@ describe('Smart Upscale & Enhance', () => {
     dialog.scale = 2
     model.hold = true
     const doc = picture()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await upscaleFromMenu($)
     await waitFor(() => expect(model.signals).toHaveLength(1), slow)
     // the 4 × 3 picture at 100 %, its top-left corner at (198, 148.5): the brush is down on it
@@ -471,7 +500,7 @@ describe('Smart Upscale & Enhance', () => {
     expect(doc.history.steps.map((s) => s.label)).toEqual(['brush', 'Smart Upscale'])
     expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Smart Upscale', 'Layer 2'])
     expect(doc.layers[0]!.pixels.width).toBe(8)
-    doc.undo()
+    await edit(() => doc.undo())
     expect([doc.width, doc.layers.length]).toEqual([4, 2])
   })
 
@@ -547,11 +576,7 @@ describe('Smart Upscale & Enhance', () => {
   it("a press held when an agent's edit starts ends as its release would: a stroke, Blur's, the wand's selection", async () => {
     const doc = picture()
     const { $, root, component } = mountEditor({ doc, packs: [paint, select] })
-    const editor = component as unknown as {
-      quiesce(owner: string): Promise<void>
-      held(): boolean
-    }
-    const start = editor.quiesce
+    const editor = component
     const canvas = $('[data-pe-canvas]')!
     const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
     root.focus()
@@ -578,7 +603,7 @@ describe('Smart Upscale & Enhance', () => {
       }, slow)
       await fireEvent.pointerMove(canvas, { ...point, clientX: 200, buttons: 1 })
       // the agent's surface: what is under way ends and lands, then the run holds the editor
-      await start('agent')
+      await editor.enqueue(() => editor.context().hold('agent'))
       expect(contextOf(component).busy).toBe(true)
       // a stroke and the wand's selection are one step each (Blur on flat colour changes nothing)
       if (label !== 'blur') expect(doc.history.steps.length, label).toBe(steps + 1)
@@ -629,13 +654,12 @@ describe('Smart Upscale & Enhance', () => {
     }, slow)
     await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
     await new Promise((resolve) => setTimeout(resolve, 50))
-    const editor = component as unknown as {
-      finishPending(): void
-      quiesce(owner: string): Promise<void>
-    }
-    editor.finishPending()
+    const editor = component
+    void editor.enqueue(() => {})
     let started = false
-    const starting = editor.quiesce('agent').then(() => (started = true))
+    const starting = editor
+      .enqueue(() => editor.context().hold('agent'))
+      .then(() => (started = true))
     await new Promise((resolve) => setTimeout(resolve, 200))
     expect(started).toBe(false)
     fontLoaded()
@@ -698,7 +722,7 @@ describe('Smart Upscale & Enhance', () => {
     }, slow)
     await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
     await new Promise((resolve) => setTimeout(resolve, 50))
-    ;(component as unknown as { finishPending(): void }).finishPending()
+    void component.enqueue(() => {})
     model.release()
     await new Promise((resolve) => setTimeout(resolve, 700))
     // Enhance waits for the commit
@@ -752,10 +776,10 @@ describe('Smart Upscale & Enhance', () => {
       pixels: blank(0, 0),
     })
     doc.active = 1
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await upscaleFromMenu($)
     await waitFor(() => expect(model.signals).toHaveLength(1), slow)
-    doc.edit('brush', (p) => p.data.set([1, 2, 3, 255], 0), doc.layers[1])
+    await edit(() => doc.edit('brush', (p) => p.data.set([1, 2, 3, 255], 0), doc.layers[1]))
     model.release()
     await waitFor(() => expect(doc.history.steps).toHaveLength(2), slow)
     expect(doc.layers.map((l) => [l.name, l.parent])).toEqual([
@@ -788,11 +812,11 @@ describe('Smart Upscale & Enhance', () => {
     dialog.scale = 1
     const doc = picture()
     const second = [...doc.layers[1]!.pixels.data]
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await clickMenu($, 'image')
     ;(await found($, '[data-pe-command-upscale]')).click()
     // another layer chosen before the command's code has loaded
-    doc.active = 1
+    await edit(() => (doc.active = 1))
     await waitFor(() => expect(doc.history.steps).toHaveLength(1), slow)
     expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([0, 255, 0, 255])
     expect([...doc.layers[1]!.pixels.data]).toEqual(second)
@@ -820,22 +844,17 @@ describe('Smart Upscale & Enhance', () => {
       box: [1, 1, 3, 2],
     } as unknown as Text
     doc.layers[1]!.text = caption
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await upscaleFromMenu($)
     await waitFor(() => expect(doc.width).toBe(8), slow)
     expect(doc.history.steps).toHaveLength(1)
     expect(doc.layers[1]!.text!.spec.size).toBe(24)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers[1]!.text).toBe(caption)
   })
 })
 
 describe('Busy: a long action starts after what is under way, and the editor waits while it runs', () => {
-  type Editor = {
-    quiesce(owner: string, signal?: AbortSignal): Promise<void>
-    landed(options?: { press?: boolean }): Promise<void>
-    finishPending(): void
-  }
   const point = { clientX: 199, clientY: 149, pointerId: 1, button: 0 }
 
   it('Apply and Save read the picture only after a text waiting for its font has landed (landed)', async () => {
@@ -855,7 +874,7 @@ describe('Busy: a long action starts after what is under way, and the editor wai
       box: [0, 0, 4, 3],
     } as unknown as Text
     const { $, root, component } = mountEditor({ doc })
-    const editor = component as unknown as Editor & { held(): boolean }
+    const editor = component
     let fontLoaded = () => {}
     text.gate = new Promise<void>((resolve) => (fontLoaded = resolve))
     text.edited = {
@@ -872,7 +891,7 @@ describe('Busy: a long action starts after what is under way, and the editor wai
     await fireEvent.pointerUp(canvas, { ...point, buttons: 0 })
     await new Promise((resolve) => setTimeout(resolve, 50))
     let done = false
-    const landing = editor.landed().then(() => (done = true))
+    const landing = editor.enqueue(() => {}).then(() => (done = true))
     await new Promise((resolve) => setTimeout(resolve, 200))
     expect(done).toBe(false)
     fontLoaded()
@@ -883,11 +902,11 @@ describe('Busy: a long action starts after what is under way, and the editor wai
 
   it('a run stopped while it waits for another long action applies nothing and holds nothing', async () => {
     const { component } = mountEditor({ doc: picture() })
-    const editor = component as unknown as Editor
+    const editor = component
     const ctx = contextOf(component)
     ctx.hold('upscale-dialog')
     const stop = new AbortController()
-    const starting = editor.quiesce('agent', stop.signal)
+    const starting = editor.enqueue(() => ctx.hold('agent'), true, stop.signal)
     stop.abort()
     await expect(starting).rejects.toBeDefined()
     ctx.release('upscale-dialog')
@@ -902,7 +921,7 @@ describe('Busy: a long action starts after what is under way, and the editor wai
       for (let x = 4; x < 10; x++) square.data.set([255, 0, 0, 255], (y * 40 + x) * 4)
     doc.addLayer(square, 'red')
     const { $, root, component } = mountEditor({ doc })
-    const editor = component as unknown as Editor & { held(): boolean }
+    const editor = component
     root.focus()
     await fireEvent.keyDown(root, { key: 'v' })
     const canvas = $('[data-pe-canvas]')!
@@ -914,7 +933,7 @@ describe('Busy: a long action starts after what is under way, and the editor wai
     }, slow)
     // dragged 10 px right, the button still down
     await fireEvent.pointerMove(canvas, { ...from, clientX: 195 })
-    await editor.quiesce('agent')
+    await editor.enqueue(() => editor.context().hold('agent'))
     expect(at(doc.layers[1]!.pixels, 15, 5)).toEqual([255, 0, 0, 255])
     expect(at(doc.layers[1]!.pixels, 5, 5)[3]).toBe(0)
     contextOf(component).release('agent')
@@ -1000,13 +1019,15 @@ describe('Busy: a long action starts after what is under way, and the editor wai
     doc.layers[0]!.shape = structuredClone(shape) as never
     doc.layers[1]!.shape = structuredClone(shape) as never
     doc.active = 0
-    const { $, component } = mountEditor({ doc })
-    const ctx = contextOf(component) as unknown as { track<T>(work: Promise<T>): Promise<T> }
+    const { edit, $, component } = mountEditor({ doc })
+    const ctx = contextOf(component) as unknown as {
+      enqueue<T>(work: () => Promise<T>): Promise<T>
+    }
     let landed = () => {}
-    ctx.track(new Promise<void>((resolve) => (landed = resolve)))
+    ctx.enqueue(() => new Promise<void>((resolve) => (landed = resolve)))
     await clickMenu($, 'layer')
     await fireEvent.click($('[data-pe-rasterize-layer]')!)
-    doc.active = 1
+    void edit(() => (doc.active = 1))
     landed()
     await waitFor(() => expect(doc.layers[0]!.shape).toBeUndefined(), slow)
     expect(doc.layers[1]!.shape).toBeDefined()

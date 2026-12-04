@@ -2,6 +2,9 @@
 // The image editor's state (docs/spec/image-editor.md, Code layout): what `ImageEditor.svelte`
 // keeps for its life, created once by the component. The modules beside it act on it.
 import { untrack, type Component } from 'svelte'
+import { dialogRequests } from '../tools/context'
+import { prepareCommand, type CommandOptions } from './pointer'
+import { CommandQueue } from './command-queue.svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { PictureDoc } from '../doc'
 import type { Step, TileEdit } from '../history'
@@ -9,7 +12,7 @@ import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
 import { formatCombo, keyTable } from '../keys'
 import type { Adjustments } from '../pending'
 import type { Smoother, Stroke } from '../paint'
-import type { Layer, Pixels } from '../pixels'
+import type { Layer } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { Affine } from '../text/affine'
 import type { TextBox } from '../text/commit'
@@ -45,13 +48,13 @@ interface Host {
   packs: readonly Pack[]
   lang: () => string
   onChange: () => void
-  openPicture: (() => Promise<Pixels | null>) | undefined
+  openPicture: (() => Promise<File | null>) | undefined
   zoomUpTo: number
   /** what closing the tab would stop (Smart Upscale & Enhance in the background), or null */
   onBusy: ((message: string | null) => void) | undefined
 }
 
-type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
+export type DialogComponent = Component<DialogProps & Record<string, unknown>, DialogExports>
 type LayersPanelComponent = Component<{
   ctx: ToolContext
   onSelect: (index: number, target: 'pixels' | 'mask') => void
@@ -104,13 +107,22 @@ export class EditorState {
   get busy(): boolean {
     return this.holders.size > 0
   }
+  free: Promise<void> | null = null
+  private notifyFree?: () => void
   hold = (owner: string) => {
+    this.free ??= new Promise((resolve) => {
+      this.notifyFree = resolve
+    })
     this.holders = new Set(this.holders).add(owner)
   }
   release = (owner: string) => {
     const next = new Set(this.holders)
     next.delete(owner)
     this.holders = next
+    if (!next.size) {
+      this.notifyFree?.()
+      this.free = null
+    }
   }
   /** a tool's or a mode's code loading: the canvas waits for it (not the busy lock) */
   loadingTool = $state(false)
@@ -119,10 +131,11 @@ export class EditorState {
   noticeClose = $state('')
   /** Pixel art (src/pixel/): the mode as the editor shows it, the grid, and the tools' pixel options */
   pixel = $state({ on: false, grid: true, antiAlias: true, snap: false, eraser: false })
+  showUpscale: (() => void) | null = null
+  /** aborted when the editor closes: a dialog it opened (Remove background) closes with it */
+  readonly lifetime = new AbortController()
   /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
   longJob = $state<AbortController | null>(null)
-  /** aborted when the editor closes: a dialog it opened (Remove background) closes with it */
-  readonly closed = new AbortController()
 
   /** bumps whenever the document changes, so the template reads fresh values */
   version = $state(0)
@@ -149,7 +162,7 @@ export class EditorState {
   /** Rectangle select's drag, in picture pixels */
   marquee: { mode: SelectMode; from: Point; to: Point } | null = null
   /** the outline Lasso, Patch and Content-aware fill are drawing */
-  lasso: { mode: SelectMode; points: Point[] } | null = null
+  lasso: { mode: SelectMode; points: Point[]; target?: () => Layer | undefined } | null = null
   /** Patch's drag from the selection to its source, and the offset so far */
   patchDrag: { from: Point; d: Point } | null = null
   frame = 0
@@ -173,24 +186,24 @@ export class EditorState {
 
   // ---- selection ----
   /** what Deselect or a replacing selection dropped last (Reselect) */
-  dropped = $state.raw<Uint8Array | null>(null)
+  dropped = $state.raw<{ mask: Uint8Array; geometry: number } | null>(null)
   /** the next paste event is Paste in place (Ctrl/⌘+Shift+V was pressed) */
   pasteInPlace = false
   /** a press on the canvas is under way (from pointerdown to pointerup) */
   pressing = false
+  /** A released tool is waiting for its worker. Further presses wait for it. */
+  releaseCommand = false
   /** the last pointer event on the canvas: a press a long action ends is released with it */
   lastPointer: PointerEvent | null = null
-  /**
-   * edits started and still landing (a text commit or restyle drawing while its font loads):
-   * a long action starts, and Smart Upscale & Enhance applies its result, after they are in
-   */
-  pending = new Set<Promise<unknown>>()
-  track = <T>(work: Promise<T>): Promise<T> => {
-    this.pending.add(work)
-    const done = () => void this.pending.delete(work)
-    work.then(done, done)
-    return work
+  /** Tool-local input may run between requests while their external input is outstanding. */
+  interact = (action: () => void) => {
+    if (this.queue.running) void this.enqueue(action, { finish: false })
+    else this.queue.input(action)
   }
+  readonly nextPageRequest = dialogRequests()
+  readonly queue = new CommandQueue()
+  enqueue = <T>(command: () => T | Promise<T>, options?: CommandOptions): Promise<T> =>
+    this.queue.run(() => prepareCommand(this, command, options), options?.ready)
   /** the name of the selection step the press under way made (recorded when it ends) */
   selectionLabel: Key | null = null
   /** the last run of outline nudges: one history step while they are less than a second apart */
@@ -198,11 +211,18 @@ export class EditorState {
 
   // ---- the context tools, commands and panels get ----
   dialog = $state.raw<{
-    component: DialogComponent
+    component?: DialogComponent
+    api?: DialogExports
     props: Record<string, unknown>
     replaced?: (() => void) | undefined
+    /** opened by a command in its turn, which waits for the answer (a PDF page chooser) */
+    holdsTurn?: boolean
   } | null>(null)
-  dialogApi = $state<DialogExports>()
+  dismissDialog(request = this.dialog) {
+    if (!request || this.dialog !== request) return
+    this.dialog = null
+    request.replaced?.()
+  }
   /** the dialog sits in the middle of the canvas (a save's questions) instead of beside it */
   dialogCentred = $state(false)
   /** the dialog is its own modal `<dialog>` (DialogOptions.modal) */
@@ -253,6 +273,7 @@ export class EditorState {
    * once from the original; `steps` holds the corners after each adjustment (Ctrl/⌘+Z).
    */
   moving = $state.raw<{
+    layer: Layer
     box: Box
     quad: Quad
     base: Uint8ClampedArray
@@ -281,7 +302,7 @@ export class EditorState {
   /** the active layer's bounds the Move tool outlines, found again when the picture changes */
   boundsOf: { version: number; layer: Layer; visible: boolean; box: Box | null } | null = null
   /** the last arrow-key nudge of the Move tool: when, and its undo step */
-  nudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
+  nudged: { time: number; step: Step | null; layer?: Layer } = { time: -Infinity, step: null }
   /** the last nudge of the free transform's frame (a run of them is one adjustment) */
   frameNudged = -Infinity
   /**
@@ -422,6 +443,7 @@ export class EditorState {
     )
     this.host = host
     this.doc = untrack(() => host.doc)
+    this.doc.inTurn = () => this.queue.ownsDocument
     this.added = untrack(() => host.packs)
     const added = this.added
     this.rail = railGroups([...BUILTIN, ...added.flatMap((pack) => pack.tools)])

@@ -62,6 +62,7 @@ function setup() {
     doc,
     version: 0,
     busy: false,
+    enqueue: <T>(command: () => T | Promise<T>) => Promise.resolve(command()),
     hold(this: { busy: boolean }) {
       this.busy = true
     },
