@@ -782,6 +782,16 @@ export const kindBuild = {
         module: /\/apps\/music\/src\/hum\/HumRecord\.svelte$/,
         why: 'Record melody: its dialog, capture and analysis, with the Worker its code names (music/hum.md), so a first offline use finds them',
       },
+      {
+        module: /\/apps\/music\/src\/import-score\.ts$/,
+        why: 'Open and Import of MusicXML, MXL, MIDI and ABC: the import Worker its code names (music/interchange.md), so a first offline import finds it',
+      },
+    ],
+    workerPartsOnUse: [
+      {
+        module: /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$/,
+        why: 'the ZIP checks the import Worker loads with the first compressed MusicXML (.mxl), so a first offline .mxl import finds them',
+      },
     ],
   },
   image: {

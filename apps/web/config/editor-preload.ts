@@ -6,6 +6,7 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './chunk-graph'
 import { chunksFor } from './bundle-files'
 import { editorSources } from './build-env'
+import { workerImportGraph, workerModuleGraph } from './capture-worker-graph'
 import {
   kindBuild,
   type AfterOpenRule,
@@ -23,6 +24,12 @@ const likelyAfterOpen: Record<string, AfterOpenRule[]> = Object.fromEntries(
 const workersOnUse: Record<string, WorkerOnUseRule[]> = Object.fromEntries(
   Object.entries(kindBuild as Record<string, KindBuild>).flatMap(([kind, build]) =>
     build.workersOnUse ? [[kind, build.workersOnUse]] : [],
+  ),
+)
+/** each kind's kept worker parts (src/shell-registry.ts, `workerPartsOnUse`) */
+const workerPartsOnUse: Record<string, AfterOpenRule[]> = Object.fromEntries(
+  Object.entries(kindBuild as Record<string, KindBuild>).flatMap(([kind, build]) =>
+    build.workerPartsOnUse ? [[kind, build.workerPartsOnUse]] : [],
   ),
 )
 /** each kind's parts loaded on first use (src/shell-registry.ts, `onUseAfterOpen`) */
@@ -196,11 +203,32 @@ export function editorPreload(
         if (!likelyAssets[kind]?.includes(file) && !parts.includes(file)) parts.push(file)
       }
   }
+  // A worker's own lazy parts (`workerPartsOnUse`, src/shell-registry.ts): of the workers in an
+  // editor's offline list, the parts holding a matching module, with their imports, join its
+  // offline list and its on-use parts (the worker build's graph, config/capture-worker-graph.ts).
+  for (const [kind, rules] of Object.entries(workerPartsOnUse)) {
+    const files = editorAssets[kind]
+    if (!files) continue
+    const matches = (file: string) =>
+      (workerModuleGraph[`worker:${file}`] ?? []).some((id) =>
+        rules.some(({ module }) => module.test(`/${id.replaceAll('\\', '/')}`)),
+      )
+    const keep = (file: string) => {
+      if (files.includes(file)) return
+      files.push(file)
+      const parts = (onUseAssets[kind] ??= [])
+      if (!parts.includes(file)) parts.push(file)
+      for (const imported of workerImportGraph[`worker:${file}`] ?? []) keep(imported)
+    }
+    for (const worker of files.filter((file) => workerScripts.includes(file)))
+      for (const lazy of workerImportGraph[`worker:${worker}`] ?? []) if (matches(lazy)) keep(lazy)
+  }
   // A worker's own lazy chunks are emitted assets as well, named only in the worker's code.
   // Sheets' engine worker loads its CSV import, save plan and repair on first use, which
   // were page chunks the prefetch list held, so a first offline use still finds them.
-  // Only Sheets: other editors' workers never had theirs prefetched (music's instruments
-  // alone are 75 files), and every entry makes editor-preload.json larger.
+  // Only Sheets keeps them all: other editors keep only the parts their `workerPartsOnUse`
+  // names (above; music's instruments alone are 75 files), and every entry makes
+  // editor-preload.json larger.
   const workerCode = (file: string) => {
     const entry = bundle[file]
     if (entry?.type !== 'asset' || !workerScripts.includes(file)) return ''
