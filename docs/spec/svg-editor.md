@@ -166,9 +166,21 @@ of a newer version; another path gets the result`, `packages/cli/tests/svg.test.
     when it is an SPDX expression, else `licenseText`, and without it a `cc:license`'s
     `rdf:resource` is `licenseText`; a language that is not a BCP 47 tag is dropped, and the
     common limits apply. Without a `dc:title` or `dc:description` the root's own `<title>`
-    and `<desc>` give them (those stay in the drawing as they were). That `<metadata>`
-    element is then left out of the drawing's kept head, so the next save writes the info's
-    block once, not the old one beside it.
+    and `<desc>` give them (those stay in the drawing as they were). The work read is the
+    one about the document: the first `cc:Work` with `rdf:about=""` (Inkscape's) or no
+    `rdf:about`, else the first `cc:Work`; other works (about an embedded picture, say) are
+    not read and stay as they were. Only what the info holds is taken out of the drawing's
+    kept head, so the next save writes the info's block once, not the old one beside it:
+    the work's `dc:title`, `dc:description`, `dc:subject`, `dc:creator`, `dc:rights`,
+    `dc:source` and `dc:language` (and its `cc:license` when it gave `licenseText`). The
+    work's other fields (`dc:format`, `dc:type`, `dc:date`, a `cc:license` beside
+    `dc:rights`, …) stay as an `rdf:Description` with the work's attributes, about the
+    same document, so the saved file has one `cc:Work` about it; everything else in that
+    `<metadata>` (a `cc:License` with its `cc:permits` and `cc:requires`, other RDF, other
+    namespaces' elements) is kept markup like any other (never rendered, kept by the rules
+    of Import safety). A `cc:Work`, `rdf:RDF` or `<metadata>` left with nothing in it goes.
+    Acceptance: `only the work's Dublin Core is taken; the rest of <metadata> is kept once`,
+    `of two works the one about the document is read and the other kept`.
   - **Editing:** the editor has no Info dialog, and its Artboard settings show none. The
     agent sets it, in the app and on the command line alike: `svg_apply`'s
     `setDocumentInfo` (group `document`, the shared op of document-info.md, Agents) is an

@@ -4,7 +4,7 @@
  * and reads (docs/format/README.md, Common metadata, In other formats; docs/spec/svg-editor.md,
  * File format, Info): the writer every SVG export shares and the reader of a parsed SVG root.
  * The reader takes text content only, so nothing of the markup reaches a page. DOM-free: the
- * reader walks an element the caller parsed.
+ * reader walks an element the caller parsed, and the import takes the work read out of it.
  */
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
@@ -103,20 +103,16 @@ function values(element: Element): { items: string[]; container: boolean } {
 }
 
 /**
- * The metadata of a parsed SVG root: its `<metadata>` › `rdf:RDF` › `cc:Work`, and a plain
- * `<title>` and `<desc>` for a title and description it lacks. `element` is the `<metadata>`
- * the work came from.
+ * The metadata of a parsed SVG root: its `<metadata>` › `rdf:RDF` › `cc:Work` about the
+ * document (`rdf:about=""` or none, else the first work), and a plain `<title>` and `<desc>`
+ * for a title and description it lacks. `work` is the `cc:Work` read (takeDublinCore).
  */
-export function readDublinCore(root: Element): { info?: Metadata; element?: Element } {
-  let work: Element | undefined
-  let element: Element | undefined
-  for (const metadata of childrenOf(root, SVG_NS, 'metadata')) {
-    work = childrenOf(metadata, RDF_NS, 'RDF').flatMap((rdf) => childrenOf(rdf, CC_NS, 'Work'))[0]
-    if (work) {
-      element = metadata
-      break
-    }
-  }
+export function readDublinCore(root: Element): { info?: Metadata; work?: Element } {
+  const works = childrenOf(root, SVG_NS, 'metadata')
+    .flatMap((metadata) => childrenOf(metadata, RDF_NS, 'RDF'))
+    .flatMap((rdf) => childrenOf(rdf, CC_NS, 'Work'))
+  const work: Element | undefined =
+    works.find((w) => !w.getAttributeNS(RDF_NS, 'about')) ?? works[0]
   const raw: Record<string, unknown> = {}
   const all = (name: string) => (work ? childrenOf(work, DC_NS, name).map(values) : [])
   const first = (name: string) => all(name).flatMap((v) => v.items)[0]
@@ -138,5 +134,54 @@ export function readDublinCore(root: Element): { info?: Metadata; element?: Elem
   // the common limits; a language that is not a tag is dropped
   const read = readMetadata(raw)
   const info = isEmptyMetadata(read) ? undefined : cleanMetadata(read)
-  return { ...(info ? { info } : {}), ...(element ? { element } : {}) }
+  return { ...(info ? { info } : {}), ...(work ? { work } : {}) }
+}
+
+/** The work's Dublin Core elements the reader takes (and the writer writes). */
+const READ_FIELDS = ['title', 'description', 'subject', 'creator', 'rights', 'source', 'language']
+
+/** `element` out of its parent, with the blank text before it (its line). */
+function cut(element: Element) {
+  const before = element.previousSibling
+  if (before?.nodeType === 3 && !before.textContent?.trim()) before.remove()
+  element.remove()
+}
+
+const isEmpty = (element: Element) => !element.children.length && !element.textContent?.trim()
+
+/**
+ * Takes a read work's Dublin Core out of its `<metadata>` (docs/spec/svg-editor.md, File
+ * format, Info): the elements the reader takes (a `cc:license` only when it gave the
+ * license text) go; the work's other fields stay as an `rdf:Description` with its
+ * attributes, about the same resource, so a writer's `cc:Work` is the only one about the
+ * document. A work, `rdf:RDF` or `<metadata>` left empty goes; everything else stays.
+ */
+export function takeWorkDublinCore(work: Element): void {
+  const rights = childrenOf(work, DC_NS, 'rights').length > 0
+  for (const child of Array.from(work.children))
+    if (
+      (child.namespaceURI === DC_NS && READ_FIELDS.includes(child.localName)) ||
+      (!rights && child.namespaceURI === CC_NS && child.localName === 'license')
+    )
+      cut(child)
+  if (!isEmpty(work)) {
+    const prefix = work.lookupPrefix(RDF_NS)
+    const rest = work.ownerDocument.createElementNS(
+      RDF_NS,
+      prefix ? `${prefix}:Description` : 'Description',
+    )
+    for (const attribute of Array.from(work.attributes))
+      rest.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value)
+    while (work.firstChild) rest.appendChild(work.firstChild)
+    work.replaceWith(rest)
+    return
+  }
+  // the work, then its rdf:RDF and <metadata> when nothing is left in them
+  const root = work.ownerDocument.documentElement
+  let element: Element | null = work
+  while (element && element !== root && isEmpty(element)) {
+    const parent: Element | null = element.parentElement
+    cut(element)
+    element = parent
+  }
 }

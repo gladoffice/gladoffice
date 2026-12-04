@@ -177,6 +177,82 @@ describe('SVG Info', () => {
     )
   })
 
+  it("only the work's Dublin Core is taken; the rest of <metadata> is kept once", () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/"
+  xmlns:x="https://example.com/x#" width="100" height="50" viewBox="0 0 100 50">
+  <metadata id="metadata1">
+    <rdf:RDF>
+      <cc:Work rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:title>Harbour at dusk</dc:title>
+        <dc:creator><cc:Agent><dc:title>Ann Lee</dc:title></cc:Agent></dc:creator>
+        <dc:date>2024-05-01</dc:date>
+        <cc:license rdf:resource="http://creativecommons.org/licenses/by-sa/4.0/"/>
+      </cc:Work>
+      <cc:License rdf:about="http://creativecommons.org/licenses/by-sa/4.0/">
+        <cc:permits rdf:resource="http://creativecommons.org/ns#Reproduction"/>
+        <cc:requires rdf:resource="http://creativecommons.org/ns#ShareAlike"/>
+      </cc:License>
+    </rdf:RDF>
+    <x:record x:id="r1">kept as is</x:record>
+  </metadata>
+  <rect width="40" height="20" fill="#f00"/>
+</svg>`
+    const opened = readSvgFile(svg, 'harbour.svg')
+    expect(opened.project.info).toEqual({
+      title: 'Harbour at dusk',
+      authors: [{ name: 'Ann Lee' }],
+      licenseText: 'http://creativecommons.org/licenses/by-sa/4.0/',
+    })
+    const head = opened.project.preserved?.head.join('') ?? ''
+    expect(head).toContain('cc:License')
+    expect(head).toContain('x:record')
+    expect(head).not.toContain('cc:Work')
+    expect(head).not.toContain('Harbour at dusk')
+    // the work's fields this editor does not read stay, about the same document
+    expect(head).toMatch(/<rdf:Description rdf:about="">\s*<dc:format>image\/svg\+xml<\/dc:format>/)
+    expect(head).toContain('<dc:date>2024-05-01</dc:date>')
+    const saved = serializeSvgFile(opened.project)
+    expect(saved.match(/<cc:Work/g)).toHaveLength(1)
+    expect(saved.match(/<dc:title>Harbour at dusk<\/dc:title>/g)).toHaveLength(1)
+    expect(saved).toMatch(
+      /<cc:permits rdf:resource="http:\/\/creativecommons.org\/ns#Reproduction"/,
+    )
+    expect(saved).toMatch(/<cc:requires rdf:resource="http:\/\/creativecommons.org\/ns#ShareAlike"/)
+    expect(saved).toContain('<x:record x:id="r1">kept as is</x:record>')
+    expect(readSvgFile(saved, 'harbour.svg').markupDiffers).toBe(false)
+    // the markup alone reads the same info and keeps the rest once
+    const again = readSvgFile(withoutModel(saved), 'harbour.svg').project
+    expect(again.info).toEqual(opened.project.info)
+    expect(again.preserved?.head.join('').match(/cc:License /g)).toHaveLength(1)
+  })
+
+  it('of two works the one about the document is read and the other kept', () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" viewBox="0 0 10 10">
+  <metadata>
+    <rdf:RDF>
+      <cc:Work rdf:about="photo.jpg"><dc:title>The photo</dc:title></cc:Work>
+      <cc:Work rdf:about=""><dc:title>The drawing</dc:title></cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <rect width="5" height="5"/>
+</svg>`
+    const opened = readSvgFile(svg, 'two.svg')
+    expect(opened.project.info).toEqual({ title: 'The drawing' })
+    const head = opened.project.preserved?.head.join('') ?? ''
+    expect(head).toMatch(/<cc:Work rdf:about="photo.jpg">\s*<dc:title>The photo<\/dc:title>/)
+    expect(head).not.toContain('The drawing')
+    const saved = serializeSvgFile(opened.project)
+    expect(saved.match(/<cc:Work/g)).toHaveLength(2)
+    expect(saved.match(/<dc:title>The drawing<\/dc:title>/g)).toHaveLength(1)
+    // re-read from the markup alone, the drawing's work is still the one read
+    expect(readSvgFile(withoutModel(saved), 'two.svg').project.info).toEqual({
+      title: 'The drawing',
+    })
+  })
+
   it('a plain title and desc give the title and description', () => {
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><title> Logo </title><desc>A red box</desc>' +

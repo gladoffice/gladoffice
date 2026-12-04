@@ -40,7 +40,8 @@ element right after the root's start tag. The JSON starts with `"format": "glad-
 `"schema": 1` and, above 0, `"minor"`; its optional `info` is the common metadata (Common
 metadata, below), which the markup also carries as
 Dublin Core RDF in a second `<metadata>`, the form Inkscape reads, and an imported plain SVG's
-Dublin Core is read into `info` (the model wins when both are there). A higher major opens the drawing from its markup
+Dublin Core is read into `info` (the model wins when both are there; only the fields read
+leave the kept markup, the rest of its `<metadata>` stays, docs/spec/svg-editor.md, Info). A higher major opens the drawing from its markup
 alone, read-only, with the shell's newer-file notice: the model is not read, so its first
 Save is a Save As and the newer model (bones, keyframes) is never written over. A higher
 minor opens from its model, read-only, ignoring the fields it does not know; when even that
