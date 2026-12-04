@@ -558,10 +558,13 @@ the interface language's names file names: editors/design.md, Templates › Name
    equivalents in the interface language and English) are never required words, but they
    count for the whole name and the prefix. A query of one character, or of function words
    alone, keeps the library's order and builds no index. Every library reads the lists of
-   the interface language (Portuguese "do" alone keeps the fonts' popularity order). The lists cover 12 of the 21
-   interface languages; Chinese (both), Japanese, Korean, Thai, Arabic, Hindi, Vietnamese
-   and Hebrew have none yet, so their function words are still required words (open: lists
-   from the translator, TODO.md).
+   the interface language (Portuguese "do" alone keeps the fonts' popularity order). The lists
+   cover all 21 interface languages. Chinese, Japanese, Korean, Thai, Arabic, Hindi,
+   Vietnamese and Hebrew were written by the translator (TR36, 2026-12-03): standalone
+   particles, prepositions and conjunctions, never command words, nouns or negation; Traditional
+   Chinese is generated from the Chinese list. A word is a stop word only when it stands alone
+   between spaces, so a Chinese or Japanese query without spaces is matched inside the name as
+   before.
 3. An item's names are its name, its English name and its name in the interface language
    (a template's base name may be in another language than English, so its English name in
    the metadata counts too). `namesIndex` and `namesFirst` (`@gladoffice/i18n/search-rank`)

@@ -9,8 +9,12 @@ import { buildDocx, IMAGE_PARAGRAPH_XML } from './helpers/build-docx'
 function patchCentralSizes(bytes: Uint8Array, size: number): Uint8Array {
   const out = bytes.slice()
   const dv = new DataView(out.buffer, out.byteOffset, out.byteLength)
-  for (let i = 0; i + 28 <= out.length; i++) {
+  for (let i = 0; i + 46 <= out.length; i++) {
     if (out[i] === 0x50 && out[i + 1] === 0x4b && out[i + 2] === 0x01 && out[i + 3] === 0x02) {
+      // file entries only: the gate refuses a directory entry that declares bytes before it
+      // adds up the total, which is what these tests measure
+      const nameLength = dv.getUint16(i + 28, true)
+      if (out[i + 46 + nameLength - 1] === 0x2f) continue
       dv.setUint32(i + 24, size, true)
     }
   }

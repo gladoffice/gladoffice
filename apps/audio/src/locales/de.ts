@@ -151,12 +151,12 @@ export default {
     'Marken bleiben nur in WAV-Dateien erhalten. Diese Datei wurde ohne Marken gespeichert.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, one {# Klang im Projekt wird von keinem Clip verwendet und beim nächsten Speichern weggelassen.} other {# Klänge im Projekt werden von keinem Clip verwendet und beim nächsten Speichern weggelassen.}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, one {# enthaltene Datei gehört nicht zum Projekt und wird beim nächsten Speichern weggelassen.} other {# enthaltene Dateien gehören nicht zum Projekt und werden beim nächsten Speichern weggelassen.}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, one {Bei # Klang wich die Länge nach dem Decodieren von der Projektangabe ab und wurde angepasst.} other {Bei # Klängen wich die Länge nach dem Decodieren von der Projektangabe ab und wurde angepasst.}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, one {Diese Version kann # Klang im Projekt nicht abspielen. Die zugehörigen Clips bleiben hier stumm.} other {Diese Version kann # Klänge im Projekt nicht abspielen. Die zugehörigen Clips bleiben hier stumm.}}',
+  mixTooLong: 'Dieses Projekt ist zu lang, um es im Arbeitsspeicher abzumischen.',
 } satisfies Record<keyof typeof en, string>

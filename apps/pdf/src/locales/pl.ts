@@ -180,7 +180,7 @@ export default {
   'panels.empty': 'Nic tu jeszcze nie ma',
   'panels.bookmarkDefault': 'Strona {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Ta lista zakładek jest za długa lub zbyt głęboko zagnieżdżona, by można ją było tutaj zmienić (maksymalnie 10 000 zakładek i 64 poziomy).',
   'panels.bookmarkAdd': 'Dodaj zakładkę dla bieżącej strony',
   'panels.bookmarkRename': 'Zmień nazwę',
   'panels.bookmarkExpand': 'Rozwiń „{name}”',

@@ -240,8 +240,9 @@ export default {
   countInOff: 'Bez odliczania',
   countInOne: 'Odliczanie 1 taktu',
   countInTwo: 'Odliczanie 2 taktów',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: 'Nagraj melodię',
+  recordMelodyTooltip:
+    'Zanuć lub zaśpiewaj melodię w rytm metronomu, aby zapisać ją od wybranego taktu',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klawiatura fortepianu',

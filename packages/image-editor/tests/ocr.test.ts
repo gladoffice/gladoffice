@@ -24,10 +24,22 @@ const word = (text: string, line: number, [x0, y0, x1, y1]: number[], block = 0)
   y1: y1!,
   confidence: 90,
 })
-const pass = (words: OcrWord[], rotation: OcrPass['rotation'] = 0): OcrPass => ({ png: new Uint8Array(), width: 40, height: 30, rotation, words, score: 90 })
+const pass = (words: OcrWord[], rotation: OcrPass['rotation'] = 0): OcrPass => ({
+  png: new Uint8Array(),
+  width: 40,
+  height: 30,
+  rotation,
+  words,
+  score: 90,
+})
 
 /** the stub engine: what it was asked, and the pass it answers with (or a hold until released or aborted) */
-const twoBlocks = () => pass([word('Hello', 0, [2, 3, 14, 15]), word('world', 0, [16, 3, 30, 15]), word('Next', 1, [2, 20, 14, 26], 1)])
+const twoBlocks = () =>
+  pass([
+    word('Hello', 0, [2, 3, 14, 15]),
+    word('world', 0, [16, 3, 30, 15]),
+    word('Next', 1, [2, 20, 14, 26], 1),
+  ])
 const engine = {
   calls: [] as { langs: string[]; width: number; height: number; signal: AbortSignal }[],
   answer: twoBlocks(),
@@ -36,7 +48,12 @@ const engine = {
   release: () => {},
 }
 vi.mock('../src/ocr/engine', () => ({
-  recognize: async (pixels: { width: number; height: number }, langs: string[], signal: AbortSignal, progress: (share: number) => void) => {
+  recognize: async (
+    pixels: { width: number; height: number },
+    langs: string[],
+    signal: AbortSignal,
+    progress: (share: number) => void,
+  ) => {
     engine.calls.push({ langs, width: pixels.width, height: pixels.height, signal })
     progress(0.4)
     if (engine.hold)
@@ -53,8 +70,20 @@ vi.mock('../src/ocr/engine', () => ({
 function canvasStub() {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function () {
     return new Proxy(
-      { getImageData: (_x: number, _y: number, w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }) },
-      { get: (target, key: string) => (key in target ? target[key as 'getImageData'] : () => ({ data: new Uint8ClampedArray(4) })), set: () => true },
+      {
+        getImageData: (_x: number, _y: number, w: number, h: number) => ({
+          width: w,
+          height: h,
+          data: new Uint8ClampedArray(w * h * 4),
+        }),
+      },
+      {
+        get: (target, key: string) =>
+          key in target
+            ? target[key as 'getImageData']
+            : () => ({ data: new Uint8ClampedArray(4) }),
+        set: () => true,
+      },
     ) as never
   } as never)
 }
@@ -81,8 +110,11 @@ function dialog(lang = 'en', doc = new PictureDoc(40, 30, solid(40, 30, [255, 25
     t: (key: string) => ({ close: 'Close', copy: 'Copy' })[key] ?? key,
   } as unknown as ToolContext
   const close = vi.fn()
-  const result = render(OcrDialog, { props: { ctx, close, style: { font: 'Arial', bold: false, color: '#000000' } } })
-  const $ = <T extends Element = HTMLElement>(selector: string) => result.container.querySelector<T>(selector)
+  const result = render(OcrDialog, {
+    props: { ctx, close, style: { font: 'Arial', bold: false, color: '#000000' } },
+  })
+  const $ = <T extends Element = HTMLElement>(selector: string) =>
+    result.container.querySelector<T>(selector)
   return { $, ctx, close, state, ...result }
 }
 
@@ -103,7 +135,9 @@ describe('Recognize text', () => {
   it('the Image menu has Recognize text after Remove background', async () => {
     const { $ } = mountEditor()
     await clickMenu($, 'image')
-    const rows = [...document.querySelectorAll<HTMLElement>('[data-pe-menu="image"] [data-command]')].map((r) => r.dataset.command)
+    const rows = [
+      ...document.querySelectorAll<HTMLElement>('[data-pe-menu="image"] [data-command]'),
+    ].map((r) => r.dataset.command)
     expect(rows.at(-1)).toBe('image.image.recognise-text')
     expect(rows.at(-2)).toBe('image.image.remove-background')
     expect($('[data-pe-recognise-text]')!.textContent).toContain('Recognize text (OCR)…')
@@ -164,7 +198,9 @@ describe('Recognize text', () => {
     expect(area.selection).toBe(true)
     expect(area.box).toEqual([2, 2, 6, 5])
     expect([area.pixels.width, area.pixels.height]).toEqual([4, 3])
-    const at = (x: number, y: number) => [...area.pixels.data.slice((y * 4 + x) * 4, (y * 4 + x) * 4 + 4)]
+    const at = (x: number, y: number) => [
+      ...area.pixels.data.slice((y * 4 + x) * 4, (y * 4 + x) * 4 + 4),
+    ]
     expect(at(0, 2)).toEqual([255, 127, 127, 255])
     expect(at(3, 2)).toEqual([255, 255, 255, 255])
     // an empty selection reads the whole picture
@@ -256,7 +292,12 @@ describe('Recognize text', () => {
 
   it("text layers sit at the lines' boxes with a size from their height", () => {
     const lines = linesOf(
-      [word('日本', 0, [10.4, 20.6, 40, 44]), word('語', 0, [42, 20, 54, 44]), word('Hi', 1, [10, 50, 20, 53]), word('there', 1, [22, 50, 40, 53])],
+      [
+        word('日本', 0, [10.4, 20.6, 40, 44]),
+        word('語', 0, [42, 20, 54, 44]),
+        word('Hi', 1, [10, 50, 20, 53]),
+        word('there', 1, [22, 50, 40, 53]),
+      ],
       0,
       100,
       100,

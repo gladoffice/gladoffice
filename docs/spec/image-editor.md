@@ -1247,7 +1247,9 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
   `commands.ts` pending operations, Undo, modes and tool choice, `actions.ts` the clipboard,
   the drop and the calls of the long actions, which `long-actions.ts` holds and which load on
   first use (Patch, Content-aware fill, the turns, Fit canvas, Remove background, a pasted
-  or dropped picture's layer, the Move tool's double-click on a text; Budgets), `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
+  or dropped picture's layer, the Move tool's double-click on a text, the Move options' flips
+  and turns, and `landed` and `quiesce` of Busy, whose calls `pointer.ts` keeps; fetched while
+  idle after the first open, `likelyAfterOpen`, never in it; Budgets), `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
   the tool rail, the Layers column, the status bar and the popup menus are child components
   there, each with the styles of its own elements (architecture refactor, 2026-11-15). No file
   of the editor is over about 800 lines.
@@ -2050,7 +2052,11 @@ one chunk on use; the worker side stays out`.
       Blur's, the press's selection step such as the wand's, Move's drag rendered before a
       paste landing can apply its frame); the tracked edits land; then what is open is applied
       (`finishPending`: a text box, the Move frame, a mode). Apply and Open in a new tab in Edit
-      image read the picture after it. _Save_ never runs during a long action, and is one
+      image read the picture after it. `landed` and `quiesce` are code of the long actions
+      (`src/editor/long-actions.ts`), out of the first open and fetched while idle after it
+      (build-24 tier move, 2026-12-04); every caller already awaits them, and a failed load
+      rejects as the action's own failure would (the editor stays usable). `inertExcept` stays
+      in the first open: the editor is inert in the same frame the lock is taken. _Save_ never runs during a long action, and is one
       itself: every Save (Ctrl/⌘+S, the menu, an AI's, a copy in another format) is landed
       first, before the picture is known to be unchanged, and waits while any long action
       holds the editor (an agent's batch until it ends or rolls back, Smart Upscale & Enhance's
@@ -2375,6 +2381,24 @@ with a permissive licence); load everything on use.
   status bar's own −, percentage, + and Fit buttons it replaces leave the first open,
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
+- **Build-24 tier move** (2026-12-04, after Smart Upscale & Enhance grew the first open):
+  Busy's `landed` and `quiesce` join the long actions (`src/editor/long-actions.ts`, fetched
+  while idle, `likelyAfterOpen`), and so does the Move options' `transformBy`; the icons only
+  parts loaded on use draw (the Layers panel's group chevrons and folder, the Move options'
+  flips and turn, the Edit picture modal's Undo and Redo) join `vendor/lucide/late-icons.ts`;
+  New adjustment layer's call moves into its menu (`PopupMenus.svelte`), Select › Feather's
+  into its row (`FeatherRow.svelte`), and the shortcuts list's sections into
+  `src/key-sections.ts` (the list and Help's keyboard page). No chunk is added.
+  Second round (2026-12-04, on the integration tip): the shortcuts list's shown keys join
+  `src/key-sections.ts` (the command search reads them too), the Ellipse and Feather masks
+  leave `src/selection.ts` for `src/selection-shapes.ts` (the Ellipse tool, the Feather row,
+  the AI's ops), a frame handle's reach leaves `src/view.ts` for `src/frame-reach.ts` (the Move
+  frame's handles, the Crop tool), and all three travel in the long actions' chunk
+  (`imageOnUse`, apps/web/config/shared-helpers.ts), fetched while idle; Edit › Cut and Copy's
+  call moves into the menu rows, where Save As's card starts into
+  `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
+  own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
+  `vendor/lucide/late-icons.ts`.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 96 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the

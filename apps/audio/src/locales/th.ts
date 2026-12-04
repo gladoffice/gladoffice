@@ -147,12 +147,12 @@ export default {
   labelsNotKept: 'เก็บป้ายกำกับได้เฉพาะในไฟล์ WAV เท่านั้น ไฟล์นี้บันทึกโดยไม่มีป้ายกำกับ',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, other {ในโปรเจกต์มีเสียง # รายการที่ไม่มีคลิปใดใช้ ระบบจะไม่รวมเสียงเหล่านี้เมื่อบันทึกครั้งถัดไป}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, other {มีไฟล์ # ไฟล์ที่ไม่ใช่ส่วนหนึ่งของโปรเจกต์ปะปนอยู่ ระบบจะไม่รวมไฟล์เหล่านี้เมื่อบันทึกครั้งถัดไป}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, other {เสียง # รายการมีความยาวหลังถอดรหัสไม่ตรงกับที่ระบุในโปรเจกต์ จึงปรับความยาวให้ตรงกันแล้ว}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, other {รุ่นนี้เล่นเสียง # รายการในโปรเจกต์ไม่ได้ คลิปที่ใช้เสียงเหล่านี้จึงไม่มีเสียงเมื่อเล่นที่นี่}}',
+  mixTooLong: 'โปรเจกต์นี้ยาวเกินกว่าจะมิกซ์เสียงในหน่วยความจำได้',
 } satisfies Record<keyof typeof en, string>

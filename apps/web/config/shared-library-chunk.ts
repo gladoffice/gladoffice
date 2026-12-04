@@ -25,6 +25,7 @@ import {
   synthPrng,
   uiShapes,
   upscaleParts,
+  imageOnUse,
   versionHistory,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -79,6 +80,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // Smart Upscale & Enhance, one chunk on first use, and the models worker's page side (config/shared-helpers.ts)
   if (upscaleParts.test(path)) return 'upscale'
   if (cutoutClient.test(path)) return 'cutout-client'
+  // the image editor's long actions and the small on-use parts with them (config/shared-helpers.ts)
+  if (imageOnUse.test(path)) return 'long-actions'
   // Audio's effect dialog with the effect runner, on the first effect opened (config/shared-helpers.ts)
   if (audioEffectParts.test(path)) return 'effect-run'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)

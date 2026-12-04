@@ -348,6 +348,15 @@ prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/mani
 version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
 tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
 
+The 30 style pictures of Dot's package STYLES14-P (2026-12-02: a still life and a landscape for
+each of the thirteen styles added that day, and a person picture for four of them) were
+generated for GladOffice by Dot with its own image tool (`image_gen`, model not reported), from
+the package's text prompts only: no reference picture, stock photo or third-party asset. They
+are copied unchanged, byte for byte, as `assets/img/img2-<style>--<theme>.webp` with their
+thumbnails. Licence CC0-1.0, recorded per picture in `assets/manifest.json` with its generator
+and prompt. Source: the delivery zip, checked against its SHA256SUMS and the package's
+validator (0 errors); its rows, measured here, are in the stimuli manifest.
+
 ### Typical pictures (image library)
 
 The 492 typical pictures of Dot's package PX1 (2026-11-18; `packages/templates/IMAGES.md`,
@@ -440,8 +449,8 @@ native-alpha cut-outs respectively, generated for GladOffice with OpenAI's built
 image generator and dedicated to CC0-1.0. The img2 WebPs retain the source canvas
 and alpha. PX-C03-019 was omitted because its clear tumbler retained a pale matte.
 
-Dot's 2026-12-02 PX-D01 to PX-D13 deliveries added 88, 94, 92, 100, 102, 101, 103, 97,
-100, 99, 99, 97 and 106 native-alpha cut-outs, and the PX-CR1 redo replaced the omitted PX-C03-019 with a clear tumbler that
+Dot's 2026-12-02 and 2026-12-03 PX-D01 to PX-D28 deliveries added 88, 94, 92, 100, 102, 101, 103, 97,
+100, 99, 99, 97, 106, 101, 106, 101, 105, 96, 104, 98, 102, 102, 94, 97, 102, 103, 107 and 102 native-alpha cut-outs, and the PX-CR1 redo replaced the omitted PX-C03-019 with a clear tumbler that
 shows the page through the glass, all generated for GladOffice with OpenAI's built-in image
 generator and dedicated to CC0-1.0. Each manifest record keeps the sidecar's `medium`
 (three labels were corrected after looking at the pictures: PX-D01-067, 070 and 076 are
@@ -449,6 +458,10 @@ photographs) and the subject tags of its brief. The img2 WebPs retain the source
 and alpha. PX-D02-050 and PX-D05-093 were omitted because their WebPs stayed over the
 400,000-byte limit at the lowest quality step, and PX-D13-058 and PX-D13-063 because the
 glass jar and the vacuum bag kept a blotchy white haze that shows as a grey cloud on a dark ground.
+PX-D14-024, PX-D14-083, PX-D18-009, PX-D18-060, PX-D20-019, PX-D20-022, PX-D20-026,
+PX-D20-027, PX-D26-104 and PX-D27-048 were omitted for the same haze in a glass jar, a
+glass, a printer hood, a pump bottle, a blister shell, an amber bottle, a gel pad cover, a
+clear cap, a water bottle and a recovery cone.
 
 ### Slot pictures (template frames)
 
@@ -469,6 +482,18 @@ Those 9 were redone in Dot's package R6B (2026-11-20, same tool, prompts only, C
 zip and sidecar SHA-256 checked) and are copied unchanged into the same 9 frames, recorded with
 `pack: TP1` like the rest.
 
+### STYLES14-T template pictures
+
+The 78 pictures of the 27 coverage templates of Dot's package STYLES14-T (2026-12-02; one website
+and one presentation for each of the thirteen styles of that day, and the Honeycomb website
+`website-fenwick-apiary-coop-g39826`) were generated for GladOffice by Dot with its own image tool
+("OpenAI built-in image generation"), from text prompts only; the high-water cove of the tide deck
+is an edit of Dot's own low-water picture. No reference picture, stock photo or third-party
+asset. They are copied unchanged, byte for byte, as `assets/img/img2-s14t-<style>-<subject>.webp`.
+Licence CC0-1.0, recorded per picture in `assets/manifest.json` with its generator, prompt, author
+`GPT 6.2 Astra xhigh` and `pack: STYLES14-T`. Source: the six delivery zips (B01 to B05 and HC1),
+each checked against its SHA256SUMS and the kit's verify.mjs, and every picture looked at.
+
 ## SVG asset library (apps/svg/library)
 
 The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the
@@ -486,8 +511,20 @@ The G01 through G08 imports added 211 drawings. The SVG-GR1 delivery replaced
 The SVG-GR2 delivery added 23 more previously rejected drawings and replaced 13
 earlier library drawings with thinner-line redraws. The SVG-H01 delivery added 40
 drawings of the H series, and the SVG-H02v2 through SVG-H07v2 deliveries (line weights
-checked by the role of each line) added 254 more. The library includes 315 drawings
-from the G series and 294 from the H series and preserves the accepted SVGs byte for byte.
+checked by the role of each line) added 254 more. The SVG-H08v2 through SVG-H65v2
+deliveries added 2,295 more. The SVG-H66v2 through SVG-H75v2 deliveries added 401 more
+and the SVG-H76v2 through SVG-H85v2 deliveries 411 more, all drawn by Duet (Claude Opus
+5.5, medium effort) for Dot's briefs. The H66v2 through H75v2 files said only
+`"author":"Claude"`, which the import refuses; the author was completed to
+`Claude Opus 5.5 medium` from Duet's other packs (the same worker signed the H76v2 through
+H85v2 files that way, and an unknown effort is written as medium; decision of 2026-12-03).
+That is the only change to those 401 SVGs. The storage the H76v2 through H85v2 files were
+saved to had added a C2PA provenance record to every SVG (an `xmlns:c2pa` declaration on the
+root and one `<c2pa:manifest>` element inside `<metadata>`); the stock checker refuses it, so
+a copy of each delivery without that record was gated and imported. Removing the record is
+the only change to those 411 SVGs. The library includes 315 drawings from the G series and
+3,401 from the H series and preserves the accepted SVGs byte for byte, except for those two
+changes.
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2

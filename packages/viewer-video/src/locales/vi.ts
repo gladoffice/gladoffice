@@ -30,5 +30,5 @@ export default {
     'Trình duyệt này không thể mã hóa {format} ở kích thước video này: đã lưu ở {width} × {height}',
   // English until translated
   opusSound:
-    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
+    'Âm thanh dùng Opus vì trình duyệt này không mã hóa được AAC. Một số trình phát và ứng dụng có thể không phát được âm thanh này',
 } satisfies Record<keyof typeof en, string>

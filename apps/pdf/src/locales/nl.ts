@@ -178,7 +178,7 @@ export default {
   'panels.empty': 'Nog niets aanwezig',
   'panels.bookmarkDefault': 'Pagina {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Deze lijst met bladwijzers is te lang of te diep genest om hier te bewerken (maximaal 10.000 bladwijzers en 64 niveaus).',
   'panels.bookmarkAdd': 'Bladwijzer voor de huidige pagina toevoegen',
   'panels.bookmarkRename': 'Naam wijzigen',
   'panels.bookmarkExpand': '‘{name}’ uitvouwen',

@@ -3352,24 +3352,24 @@ export default {
   'Hand-drawn, two passes': '손그림, 두 번 그리기',
   // ── missing codecs (English until translated)
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
-    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+    '이 브라우저는 AAC로 인코딩할 수 없어 오디오는 Opus 형식으로 저장됩니다. 일부 플레이어나 앱에서는 재생되지 않을 수 있습니다.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
-    'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
+    '이 브라우저에서는 현재 크기와 프레임 속도로 {format} 형식을 쓸 수 없어 비디오를 {other} 형식으로 저장했습니다. 해상도나 프레임 속도를 낮추면 {format} 형식으로 저장할 수도 있습니다.',
   'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
+    '이 컴퓨터의 GladOffice에서는 아직 {format} 형식으로 쓸 수 없어 비디오를 {other} 형식으로 저장했습니다.',
   'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
+    'MP4(H.264 및 AAC) 지원을 추가하려면 터미널에서 {command} 명령을 실행한 다음 GladOffice를 다시 시작하세요.',
   'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
+    'MP4(H.264 및 AAC) 지원을 추가하려면 배포판에서 제공하는 GStreamer Bad 플러그인을 설치한 다음 GladOffice를 다시 시작하세요.',
   'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'To add H.264 video, run {command} in a terminal, then restart GladOffice.',
+    'H.264 비디오 지원을 추가하려면 터미널에서 {command} 명령을 실행한 다음 GladOffice를 다시 시작하세요.',
   'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
-  'Copy command': 'Copy command',
+    'H.264 비디오 지원을 추가하려면 배포판에서 제공하는 GStreamer Bad 플러그인을 설치한 다음 GladOffice를 다시 시작하세요.',
+  'Copy command': '명령 복사',
   'Could not add {name}: this browser cannot play its video.':
-    'Could not add {name}: this browser cannot play its video.',
+    '“{name}” 파일을 추가할 수 없습니다. 이 브라우저에서는 해당 비디오를 재생할 수 없습니다.',
   'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'Could not add {name}: GladOffice cannot play its video on this computer yet.',
+    '“{name}” 파일을 추가할 수 없습니다. 이 컴퓨터의 GladOffice에서는 아직 해당 비디오를 재생할 수 없습니다.',
   'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'Could not add {name}: GladOffice cannot play its video on this computer.',
+    '“{name}” 파일을 추가할 수 없습니다. 이 컴퓨터의 GladOffice에서는 해당 비디오를 재생할 수 없습니다.',
 } satisfies Record<keyof typeof en, string>

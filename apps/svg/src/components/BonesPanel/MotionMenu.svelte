@@ -2,8 +2,7 @@
 <script lang="ts">
   import { on } from 'svelte/events'
   import { menuAt } from '@gladoffice/ui/menu-position'
-  import type { MotionEntry } from '../../library/motion'
-  import { ApplyMotionCommand } from '../../store/bone-commands'
+  import { ApplyMotionCommand, type MotionEntry } from '../../library/motion'
   import { getEditor } from '../../store/editor.svelte'
   import { enterMode } from '../../store/mode'
 

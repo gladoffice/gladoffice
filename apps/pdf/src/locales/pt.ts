@@ -178,7 +178,7 @@ export default {
   'panels.empty': 'Nada aqui ainda',
   'panels.bookmarkDefault': 'Página {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'Esta lista de marcadores é grande demais ou tem níveis demais para ser alterada aqui (máximo de 10.000 marcadores e 64 níveis).',
   'panels.bookmarkAdd': 'Adicionar marcador para a página atual',
   'panels.bookmarkRename': 'Renomear',
   'panels.bookmarkExpand': 'Expandir “{name}”',

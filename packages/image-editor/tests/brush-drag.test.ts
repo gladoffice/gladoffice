@@ -50,7 +50,13 @@ describe('painting drag', () => {
   afterEach(() => vi.restoreAllMocks())
 
   const grey = () => new PictureDoc(W, H, solid(W, H, [128, 128, 128, 255]))
-  const event = (x: number, buttons = 1) => ({ clientX: LEFT + x, clientY: TOP + Y, button: 0, buttons, pointerId: 1 })
+  const event = (x: number, buttons = 1) => ({
+    clientX: LEFT + x,
+    clientY: TOP + Y,
+    button: 0,
+    buttons,
+    pointerId: 1,
+  })
   /** a drag on the canvas: a press at A, a first move, the way to B, a release at B */
   async function dragCanvas(canvas: HTMLElement, seen: { right: number }) {
     await fireEvent.pointerDown(canvas, event(A))
@@ -91,7 +97,10 @@ describe('painting drag', () => {
     const seen = touched(doc)
     // the eraser (E)
     await fireEvent.keyDown(document.body, { key: 'e', bubbles: true })
-    await waitFor(() => expect($('[data-pe-group="eraser"]')!.getAttribute('aria-pressed')).toBe('true'), { timeout: 10_000 })
+    await waitFor(
+      () => expect($('[data-pe-group="eraser"]')!.getAttribute('aria-pressed')).toBe('true'),
+      { timeout: 10_000 },
+    )
     let drag = await dragCanvas(canvas, seen)
     expect(drag.first).toBeGreaterThan(drag.pressed)
     expect(drag.end).toBeGreaterThan(B + R / 2)
@@ -99,7 +108,9 @@ describe('painting drag', () => {
     seen.right = -Infinity
     await fireEvent.contextMenu($('[data-pe-group="blur"]')!)
     // the flyout's module loads when one first opens
-    await vi.waitFor(() => expect($('[data-pe-flyout-tool="smudge"]')).not.toBeNull(), { timeout: 10_000 })
+    await vi.waitFor(() => expect($('[data-pe-flyout-tool="smudge"]')).not.toBeNull(), {
+      timeout: 10_000,
+    })
     await fireEvent.click($('[data-pe-flyout-tool="smudge"]')!)
     drag = await dragCanvas(canvas, seen)
     expect(drag.first).toBeGreaterThan(drag.pressed)

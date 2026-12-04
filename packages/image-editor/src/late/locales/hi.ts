@@ -57,10 +57,10 @@ export default {
   alignVCenter: 'लंबवत केंद्र संरेखित करें',
   alignBottom: 'निचले किनारे संरेखित करें',
   applyingFilter: 'फ़िल्टर लागू किया जा रहा है… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'स्मार्ट अपस्केल और सुधार',
+  upscale: 'स्मार्ट अपस्केल',
+  enhance: 'स्मार्ट सुधार',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'स्मार्ट अपस्केल और सुधार के दौरान लेयर बदल गई, लॉक हो गई या हटा दी गई। नतीजा इसलिए नई लेयर पर है।',
   upscaling: 'बड़ा किया जा रहा है…',
 } satisfies Record<keyof typeof en, string>

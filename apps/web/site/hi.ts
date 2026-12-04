@@ -110,7 +110,7 @@ export default {
   builtOnPictures:
     'ONNX Runtime, U²-Net (इमेज का बैकग्राउंड हटाने के लिए) और MI-GAN (ऑब्जेक्ट और दाग हटाने के लिए; इसे Places2 डेटासेट पर ट्रेन किया गया था, जिसे उसके रचनाकार अकादमिक शोध और शिक्षा के लिए उपलब्ध कराते हैं);',
   builtOnUpscale:
-    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
+    'Real-ESRGAN (तस्वीरें बड़ी करने के लिए; इसके निर्माताओं ने इसे DF2K और OST चित्र संग्रहों पर प्रशिक्षित किया। DF2K का हिस्सा DIV2K “केवल अकादमिक शोध के लिए उपलब्ध है”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba और pypinyin (ऑफ़लाइन टेक्स्ट-टू-स्पीच; Kokoro की चीनी आवाज़ों का प्रशिक्षण डेटा LongMaoData से लाइसेंस पर लिया गया है).',
   enginesText:

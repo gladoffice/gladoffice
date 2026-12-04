@@ -232,8 +232,9 @@ export default {
   countInOff: '카운트인 없음',
   countInOne: '1마디 카운트인',
   countInTwo: '2마디 카운트인',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: '멜로디 녹음',
+  recordMelodyTooltip:
+    '메트로놈에 맞춰 멜로디를 흥얼거리거나 노래하면 선택한 마디에 음표가 입력됩니다.',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '피아노 건반',

@@ -149,12 +149,12 @@ export default {
   labelsNotKept: 'Метки сохраняются только в файлах WAV. Этот файл сохранён без меток.',
   // English until translated (docs/spec/audio.md, Project file)
   projectUnusedSources:
-    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+    '{count, plural, one {# звук в проекте не используется ни в одном клипе. При следующем сохранении он будет пропущен.} few {# звука в проекте не используются ни в одном клипе. При следующем сохранении они будут пропущены.} many {# звуков в проекте не используются ни в одном клипе. При следующем сохранении они будут пропущены.} other {Число звуков в проекте, не используемых ни в одном клипе: #. При следующем сохранении они будут пропущены.}}',
   projectUnknownEntries:
-    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+    '{count, plural, one {# файл в проекте не относится к нему. При следующем сохранении он будет пропущен.} few {# файла в проекте не относятся к нему. При следующем сохранении они будут пропущены.} many {# файлов в проекте не относятся к нему. При следующем сохранении они будут пропущены.} other {Число файлов в проекте, которые к нему не относятся: #. При следующем сохранении они будут пропущены.}}',
   projectSourceLength:
-    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+    '{count, plural, one {Длина # звука после декодирования отличалась от указанной в проекте и была скорректирована.} few {Длина # звуков после декодирования отличалась от указанной в проекте и была скорректирована.} many {Длина # звуков после декодирования отличалась от указанной в проекте и была скорректирована.} other {Число звуков, длина которых после декодирования отличалась от указанной в проекте: #. Их длина была скорректирована.}}',
   projectUnplayable:
-    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
-  mixTooLong: 'This project is too long to mix in memory.',
+    '{count, plural, one {Эта версия не может воспроизвести # звук в проекте. Клипы с ним здесь не звучат.} few {Эта версия не может воспроизвести # звука в проекте. Клипы с ними здесь не звучат.} many {Эта версия не может воспроизвести # звуков в проекте. Клипы с ними здесь не звучат.} other {Число звуков в проекте, которые эта версия не может воспроизвести: #. Клипы с ними здесь не звучат.}}',
+  mixTooLong: 'Проект слишком длинный для сведения в памяти.',
 } satisfies Record<keyof typeof en, string>

@@ -29,5 +29,5 @@ export default {
   scaledDown: 'דפדפן זה אינו יכול לקודד {format} בגודל סרטון זה: הוא נשמר בגודל {width} × {height}',
   // English until translated
   opusSound:
-    'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it',
+    'השמע נשמר ב-Opus כי דפדפן זה אינו יכול לקודד AAC. ייתכן שחלק מהנגנים והיישומים לא ישמיעו אותו',
 } satisfies Record<keyof typeof en, string>

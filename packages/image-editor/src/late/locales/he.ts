@@ -55,10 +55,10 @@ export default {
   alignVCenter: 'יישור המרכזים האנכיים',
   alignBottom: 'יישור הקצוות התחתונים',
   applyingFilter: 'מחיל את המסנן… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'הגדלה ושיפור חכמים',
+  upscale: 'הגדלה חכמה',
+  enhance: 'שיפור חכם',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'במהלך ההגדלה והשיפור החכמים השכבה השתנתה, ננעלה או נמחקה, ולכן התוצאה מופיעה בשכבה חדשה.',
   upscaling: 'מגדיל…',
 } satisfies Record<keyof typeof en, string>

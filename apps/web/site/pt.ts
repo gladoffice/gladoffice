@@ -111,7 +111,7 @@ export default {
   builtOnPictures:
     'ONNX Runtime, U²-Net (remoção do fundo de imagens) e MI-GAN (remoção de objetos e imperfeições; treinado com o conjunto de dados Places2, que seus autores disponibilizam para pesquisa acadêmica e educação);',
   builtOnUpscale:
-    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
+    'Real-ESRGAN (ampliação de imagens; os autores treinaram o modelo com os conjuntos de imagens DF2K e OST. O DIV2K, que faz parte do DF2K, é “disponibilizado apenas para fins de pesquisa acadêmica”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba e pypinyin (conversão de texto em fala offline; os dados de treinamento das vozes em chinês do Kokoro foram licenciados pela LongMaoData).',
   enginesText:

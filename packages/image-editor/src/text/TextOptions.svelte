@@ -9,7 +9,8 @@
   let { ctx, text }: ExtraOptionsProps = $props()
   // the settings stay in the editor's text box from one choice of the tool to the next
   $effect.pre(() => {
-    for (const [key, value] of Object.entries(textDefaults)) if (!(key in text.extra)) text.extra[key] = value
+    for (const [key, value] of Object.entries(textDefaults))
+      if (!(key in text.extra)) text.extra[key] = value
   })
   const extra = $derived(text.extra as unknown as TextExtra)
 
@@ -21,20 +22,78 @@
 
 <label
   >{ctx.t('textOrientation')}
-  <select value={extra.vertical ? 'vertical' : 'horizontal'} onchange={(e) => orient(e.currentTarget.value === 'vertical')} data-pe-text-orientation>
+  <select
+    value={extra.vertical ? 'vertical' : 'horizontal'}
+    onchange={(e) => orient(e.currentTarget.value === 'vertical')}
+    data-pe-text-orientation
+  >
     <option value="horizontal">{ctx.t('horizontal')}</option>
     <option value="vertical">{ctx.t('vertical')}</option>
   </select></label
 >
-<label>{ctx.t('stroke')} <input type="number" min="0" max="250" class="pe-number" bind:value={extra.strokeWidth} data-pe-text-stroke /></label>
-<input type="color" class="pe-text-color" title={ctx.t('strokeColor')} aria-label={ctx.t('strokeColor')} bind:value={extra.strokeColor} />
-<label><input type="checkbox" bind:checked={extra.shadow} data-pe-text-shadow /> {ctx.t('shadow')}</label>
+<label
+  >{ctx.t('stroke')}
+  <input
+    type="number"
+    min="0"
+    max="250"
+    class="pe-number"
+    bind:value={extra.strokeWidth}
+    data-pe-text-stroke
+  /></label
+>
+<input
+  type="color"
+  class="pe-text-color"
+  title={ctx.t('strokeColor')}
+  aria-label={ctx.t('strokeColor')}
+  bind:value={extra.strokeColor}
+/>
+<label
+  ><input type="checkbox" bind:checked={extra.shadow} data-pe-text-shadow />
+  {ctx.t('shadow')}</label
+>
 {#if extra.shadow}
-  <label>{ctx.t('offsetX')} <input type="number" min="-1000" max="1000" class="pe-number" bind:value={extra.shadowX} data-pe-text-shadow-x /></label>
-  <label>{ctx.t('offsetY')} <input type="number" min="-1000" max="1000" class="pe-number" bind:value={extra.shadowY} /></label>
-  <label>{ctx.t('blur')} <input type="number" min="0" max="250" class="pe-number" bind:value={extra.shadowBlur} /></label>
-  <input type="color" class="pe-text-color" title={ctx.t('shadowColor')} aria-label={ctx.t('shadowColor')} bind:value={extra.shadowColor} />
-  <SliderField label={ctx.t('opacity')} min={0} max={100} bind:value={extra.shadowOpacity} fieldClass="pe-number" fieldAttrs={{ 'data-pe-text-shadow-opacity': '' }} />
+  <label
+    >{ctx.t('offsetX')}
+    <input
+      type="number"
+      min="-1000"
+      max="1000"
+      class="pe-number"
+      bind:value={extra.shadowX}
+      data-pe-text-shadow-x
+    /></label
+  >
+  <label
+    >{ctx.t('offsetY')}
+    <input
+      type="number"
+      min="-1000"
+      max="1000"
+      class="pe-number"
+      bind:value={extra.shadowY}
+    /></label
+  >
+  <label
+    >{ctx.t('blur')}
+    <input type="number" min="0" max="250" class="pe-number" bind:value={extra.shadowBlur} /></label
+  >
+  <input
+    type="color"
+    class="pe-text-color"
+    title={ctx.t('shadowColor')}
+    aria-label={ctx.t('shadowColor')}
+    bind:value={extra.shadowColor}
+  />
+  <SliderField
+    label={ctx.t('opacity')}
+    min={0}
+    max={100}
+    bind:value={extra.shadowOpacity}
+    fieldClass="pe-number"
+    fieldAttrs={{ 'data-pe-text-shadow-opacity': '' }}
+  />
 {/if}
 
 <style>

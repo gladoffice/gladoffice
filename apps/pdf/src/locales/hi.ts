@@ -179,7 +179,7 @@ export default {
   'panels.empty': 'यहाँ अभी कुछ नहीं है',
   'panels.bookmarkDefault': 'पृष्ठ {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'बुकमार्क सूची बहुत बड़ी है या उसमें इतने स्तर हैं कि उसे यहाँ बदला नहीं जा सकता (अधिकतम 10,000 बुकमार्क और 64 स्तर)।',
   'panels.bookmarkAdd': 'वर्तमान पृष्ठ के लिए बुकमार्क जोड़ें',
   'panels.bookmarkRename': 'नाम बदलें',
   'panels.bookmarkExpand': '“{name}” बुकमार्क को विस्तृत करें',

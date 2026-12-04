@@ -653,13 +653,16 @@ export default {
   saveFormat_gladsheet_folder: 'GladOffice-Arbeitsmappenordner (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-Designordner (.glad)',
   // English until translated (docs/format/gladaudio.md)
-  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
-  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
-  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
-  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
-  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  saveFormat_gladaudio: 'GladOffice-Audioprojekt (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice-Audioprojektordner (.gladaudio)',
+  errorNewerPackage:
+    '„{name}“ wurde mit einer neueren Version von GladOffice erstellt. Speichern Sie es in einem anderen Ordner.',
+  errorNewerFile:
+    '„{name}“ wurde mit einer neueren Version von GladOffice erstellt. Speichern Sie es unter einem anderen Namen.',
+  errorOtherKind:
+    '„{name}“ enthält ein GladOffice-Dokument eines anderen Typs. Wählen Sie einen anderen Namen.',
   errorUncheckedTarget:
-    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
+    '„{name}“ konnte nicht gelesen werden. Daher lässt sich nicht prüfen, ob das Projekt mit einer neueren Version von GladOffice erstellt wurde. Speichern Sie es unter einem anderen Namen.',
   saveFormat_lottie: 'Lottie-Animation (.json)',
   saveFormat_dotlottie: 'dotLottie-Animation (.lottie)',
   saveFormat_svg_optimized: 'Optimiertes SVG (.svg)',

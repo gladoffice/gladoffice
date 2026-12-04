@@ -239,8 +239,9 @@ export default {
   countInOff: 'Geen inteller',
   countInOne: '1 maat intellen',
   countInTwo: '2 maten intellen',
-  recordMelody: 'Record melody',
-  recordMelodyTooltip: 'Hum or sing a melody to the metronome and write it at the selected bar',
+  recordMelody: 'Melodie opnemen',
+  recordMelodyTooltip:
+    'Neurie of zing een melodie op het ritme van de metronoom om de noten vanaf de geselecteerde maat te noteren',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Pianotoetsenbord',

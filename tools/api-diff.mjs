@@ -93,7 +93,7 @@ export function classify(prev, next) {
   const { api: _a, ...left } = prev
   const { api: _b, ...right } = next
   return differences(left, right).map((change) => {
-    const leaf = change.path.split('.').at(-1)
+    const leaf = change.path.split('.').at(-1) ?? ''
     let kind = 'additive'
     if (NEUTRAL.test(change.path)) kind = 'neutral'
     // an input no longer required, or an op that no longer needs the app, is an addition

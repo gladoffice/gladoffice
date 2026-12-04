@@ -3,6 +3,7 @@
 // Save options): what each format offers and where its card starts. Loaded with the first
 // Save As or save that needs them, never in the first open.
 import type { SaveType } from '../codec'
+import type { PictureDoc } from '../doc'
 import { QUALITY_START } from '../save-formats'
 
 export type TiffCompression = 'none' | 'lzw' | 'deflate'
@@ -64,3 +65,18 @@ export function startOptions(type: SaveType, timed = false): SaveOptions {
       return {}
   }
 }
+
+/**
+ * where the card starts for `type`: the options chosen last for this file and type
+ * (`chosen`), else the defaults
+ */
+export const optionsFor = (
+  chosen: ReadonlyMap<SaveType, SaveOptions>,
+  doc: PictureDoc,
+  type: SaveType,
+): SaveOptions =>
+  chosen.get(type) ??
+  startOptions(
+    type,
+    doc.layers.some((l) => l.delay !== undefined),
+  )

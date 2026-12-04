@@ -333,8 +333,8 @@ export function packageFolderOpeningErrors(preload, report) {
 
 /**
  * What the SVG editor loads on use, never at its opening (svg-editor.md, Export and Inspector
- * tabs; Trace image): the Embed fonts list, the inspector tabs other than Properties, and
- * Trace image.
+ * tabs; Trace image; svg-asset-library.md, 10): the Embed fonts list, the inspector tabs other
+ * than Properties, the motion library and Trace image.
  * @type {[RegExp, string][]}
  */
 const svgOnUse = [
@@ -343,6 +343,8 @@ const svgOnUse = [
     /apps\/svg\/src\/components\/(?:LayersPanel\/LayersPanel|BonesPanel\/BonesPanel|SwatchesPanel\/SwatchesPanel)\.svelte$/,
     'an inspector tab but Properties',
   ],
+  // the motion library's code, with the Bones panel (svg-asset-library.md, 10)
+  [/apps\/svg\/src\/library\/(?:motion|clips)\.ts$/, 'the motion library'],
   // Trace image: the dialog, its strings, client, worker and tracer (svg-editor.md, Trace image)
   [/(?:apps\/svg\/src\/(?:trace|i18n\/trace)\/|packages\/trace-wasm\/)/, 'the image tracer'],
 ]

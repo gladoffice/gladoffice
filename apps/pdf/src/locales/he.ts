@@ -178,7 +178,7 @@ export default {
   'panels.empty': 'אין כאן דבר עדיין',
   'panels.bookmarkDefault': 'עמוד {page}',
   'panels.bookmarkOutlineTooLarge':
-    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
+    'רשימת הסימניות גדולה מדי או כוללת יותר מדי רמות קינון מכדי לערוך אותה כאן (לכל היותר 10,000 סימניות ו-64 רמות).',
   'panels.bookmarkAdd': 'הוספת סימנייה לעמוד הנוכחי',
   'panels.bookmarkRename': 'שינוי שם',
   'panels.bookmarkExpand': 'הרחבת הסימנייה “{name}”',

@@ -165,4 +165,6 @@ it("editor-preload.json lists the website parts for design and not for slides, a
   expect(matches(kindBuild.svg.onUseAfterOpen, '/repo/apps/svg/src/anim-overlay/index.ts')).toBe(
     true,
   )
+  // and so does the Bones panel with the motion library (svg-asset-library.md, 10)
+  expect(matches(kindBuild.svg.onUseAfterOpen, '/repo/apps/svg/src/library/motion.ts')).toBe(true)
 })

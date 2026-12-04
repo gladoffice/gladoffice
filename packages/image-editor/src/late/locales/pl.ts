@@ -56,10 +56,10 @@ export default {
   alignVCenter: 'Wyrównaj środki w pionie',
   alignBottom: 'Wyrównaj dolne krawędzie',
   applyingFilter: 'Stosowanie filtra… {percent}',
-  upscaleEnhance: 'Smart Upscale & Enhance',
-  upscale: 'Smart Upscale',
-  enhance: 'Smart Enhance',
+  upscaleEnhance: 'Inteligentne powiększanie i ulepszanie',
+  upscale: 'Inteligentne powiększanie',
+  enhance: 'Inteligentne ulepszanie',
   upscaleAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
+    'Podczas inteligentnego powiększania i ulepszania warstwę zmieniono, zablokowano lub usunięto. Wynik umieszczono na nowej warstwie.',
   upscaling: 'Powiększanie…',
 } satisfies Record<keyof typeof en, string>

@@ -280,6 +280,22 @@ describe('Smart Upscale & Enhance', () => {
   })
 })
 
+describe('the image editor on use', () => {
+  it('the long actions, the Ellipse and Feather masks and the shortcuts list keys are one chunk; the first open keeps its own', () => {
+    for (const file of [
+      'editor/long-actions.ts',
+      'selection-shapes.ts',
+      'frame-reach.ts',
+      'key-sections.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBe(
+        'long-actions',
+      )
+    for (const file of ['selection.ts', 'keys.ts', 'editor/pointer.ts', 'shortcut-list.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBeUndefined()
+  })
+})
+
 describe("PDF's idle part", () => {
   it('the font subsetter and the PDFium worker client are one chunk, and nothing else joins it', () => {
     expect(sharedLibraryChunk('/repo/packages/pdf-text/src/subset.ts')).toBe('pdf-idle')
