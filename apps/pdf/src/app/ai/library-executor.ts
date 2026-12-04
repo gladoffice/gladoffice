@@ -43,7 +43,8 @@ function search(
 ): PdfOpDefinition {
   return {
     tool: closed(tool),
-    needs: [],
+    // only for a picture the PDF may take: a PDF that may not change offers no search
+    needs: ['modify'],
     effect: 'read',
     async execute(input) {
       const found = await run(input);

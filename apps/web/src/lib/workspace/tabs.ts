@@ -148,8 +148,9 @@ function finalizeRemovedTab(tab: Tab): void {
   tab.libraryPending.clear()
   tab.libraryTakenWhileClosing = []
   if (pending.length)
+    // in the background: the user is closing a tab, never taken elsewhere (review r8)
     void import('../library-fallback').then(({ libraryItemRefused }) =>
-      pending.forEach(libraryItemRefused),
+      pending.forEach((item) => libraryItemRefused(item, false)),
     )
   for (const [id, request] of requests) {
     if (request.tabId !== tab.id) continue

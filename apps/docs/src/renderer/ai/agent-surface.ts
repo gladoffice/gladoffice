@@ -602,6 +602,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     /** the document the block indexes were checked against */
     const checked = editor.state.doc
     const picture = call.name === 'insert_picture' || call.name === 'replace_picture'
+    // and the document's edits outside its body (page setup, notes…): a picture call waits
+    // for a download, so it is checked against both (review r8)
+    const indexed = BY_INDEX.test(JSON.stringify(call.input))
+    const storesChecked =
+      indexed && (picture || call.name === 'set_watermark') ? options.stores?.capture() : undefined
     // a library picture or SVG asset in place of an attachment (agent-editors.md)
     const source = picture ? pictureSource(call.name, call.input) : 'url'
     if (typeof source === 'object') throw new AgentSurfaceError('invalid', source.error)
@@ -647,10 +652,12 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     // an index named before a download (library picture, attachment) still names the same
     // block only when the document did not change meanwhile (review r6)
     if (
+      indexed &&
       // any change at all, pictures swapped included (their texts are empty; review r7)
-      editor.state.doc !== checked &&
-      BY_INDEX.test(JSON.stringify(call.input)) &&
-      !editor.state.doc.eq(checked)
+      ((editor.state.doc !== checked && !editor.state.doc.eq(checked)) ||
+        // page setup, notes, styles… changed meanwhile (review r8)
+        (!!storesChecked &&
+          storesChanged({ before: storesChecked, after: options.stores!.capture() })))
     )
       throw new AgentSurfaceError(
         'stale',

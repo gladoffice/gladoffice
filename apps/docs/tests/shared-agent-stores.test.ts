@@ -8,6 +8,52 @@ import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 import { captureDocsStores } from '../src/renderer/ai/document-stores'
 import { disposals, fixture, value } from './helpers/agent-controller-fixture'
 
+// a library picture whose download the test holds (its site, the network)
+const PNG_1PX =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+const download = vi.hoisted(() => ({ gate: undefined as Promise<void> | undefined }))
+vi.mock('@gladoffice/image-editor/picture-search-tool', async (original) => ({
+  ...(await original<typeof import('@gladoffice/image-editor/picture-search-tool')>()),
+  libraryPictureFile: async () => {
+    await download.gate
+    return {
+      bytes: Uint8Array.from(atob(PNG_1PX), (c) => c.charCodeAt(0)),
+      mimeType: 'image/png',
+      title: 'lake',
+    }
+  },
+}))
+
+it('a page setup changed while a library picture loads makes the indexed call stale', async () => {
+  // review r8 P2: an edit outside the body (page setup, notes…) is a change of the document
+  vi.stubGlobal(
+    'Image',
+    class {
+      naturalWidth = 1
+      naturalHeight = 1
+      onload: (() => void) | null = null
+      set src(_url: string) {
+        queueMicrotask(() => this.onload?.())
+      }
+    },
+  )
+  const f = await fixture()
+  let release!: () => void
+  download.gate = new Promise((done) => (release = done))
+  const body = f.controller.editor.state.doc
+  const pending = f.adapter.surface.execute({
+    runId: 'run',
+    call: { id: 'p', name: 'insert_picture', input: { name: 'lake.png', afterBlockIndex: 0 } },
+  })
+  await Promise.resolve()
+  f.stores.install({ ...f.stores.capture(), pageColor: 'FF0000', pageColorDirty: true })
+  release()
+  download.gate = undefined
+  expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+  expect(f.controller.editor.state.doc).toBe(body)
+  vi.unstubAllGlobals()
+}, 120_000)
+
 it('refreshes the existing table of contents in place and undoes the refresh', async () => {
   const f = await fixture('01-styles-headings.docx')
   const editor = f.controller.editor

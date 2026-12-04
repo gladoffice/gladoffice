@@ -62,7 +62,7 @@ export function openLibraryItem(item: LibraryInsertItem, show?: boolean): void {
 }
 
 /** An editor refused the item when it arrived: said so, and it opens as a new file. */
-export function libraryItemRefused(item: LibraryInsertItem): void {
+export function libraryItemRefused(item: LibraryInsertItem, show?: boolean): void {
   notify(() => t('libraryInsertUnavailable'))
-  openLibraryItem(item)
+  openLibraryItem(item, show)
 }

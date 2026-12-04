@@ -646,6 +646,13 @@ Docs `apps/docs/tests/svg-picture.test.ts`, PDF
 refuses the item`; (`apps/web/tests/workspace-file-menu.test.ts`) `a read-only tab refuses
 library items (libraries.md, 3)`.
 
+Review rounds 7 and 8: an item taken while a close is under way waits for the close's outcome:
+it opens apart, in the background, only if the tab goes, and is dropped if the close fails
+(the tab keeps the edit) (`apps/web/tests/workspace-tabs.test.ts` `an item taken during a
+close that fails stays only in the tab; a later close opens nothing`); a refused sound or
+template decides its tab after it has loaded; a cancelled template choice closes nothing and
+keeps the gallery's return address.
+
 Review round 6: an item an editor answers `library-taken` for while its tab's close is under
 way opens apart too (`apps/web/tests/workspace-file-menu.test.ts` `an item taken just as the
 tab’s close was decided still opens apart`); a late refusal is decided where history settles

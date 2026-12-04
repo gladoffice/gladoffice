@@ -301,7 +301,6 @@
     const closeOnto = async (tabId: string) => {
       closing = ticket()
       ownEntry = false
-      galleryEntry = false
       linked = undefined
       // the entries the gallery and the preview pushed, as the current entry records them
       // (once every pending traversal has landed): Back and Forward between them included
@@ -309,6 +308,9 @@
       await historyStep(() => (steps = templateDepth()))
       // a card chosen while that step waited (a newer opening): this choice touches nothing
       if (!ticket()) return
+      // the gallery's entry is gone only now: a cancelled choice leaves its return address
+      // (review r8)
+      galleryEntry = false
       if (steps) await historyBack(steps)
       else {
         // opened by its address: no entry of its own, the empty tab's address takes it

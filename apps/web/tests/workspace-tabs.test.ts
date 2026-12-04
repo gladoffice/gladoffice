@@ -67,6 +67,30 @@ it('records editor use when a tab is created, not when a session restores one', 
   localStorage.removeItem('gladoffice.shell.editorUse')
 })
 
+it('an item taken during a close that fails stays only in the tab; a later close opens nothing', async () => {
+  // review r8 P2: the recovery copy cannot be removed, the tab stays with the edit
+  const refused = vi.fn()
+  vi.doMock('../src/lib/library-fallback', () => ({ libraryItemRefused: refused }))
+  const tab = workspace.createTab('pdf', undefined, undefined, false)
+  tab.dirty = true
+  const taken = { library: 'sounds', sound: 'click', name: 'Click' } as const
+  let fail = true
+  vi.spyOn(tab.recovery, 'discard').mockImplementation(async () => {
+    // the editor answers library-taken while the recovery copy is removed
+    tab.libraryTakenWhileClosing.push(taken)
+    if (fail) throw new Error('disk full')
+  })
+  expect(await workspace.closeTab(tab, { discard: true })).toBeUndefined()
+  expect(tab.closed).toBeFalsy()
+  expect(tab.libraryTakenWhileClosing).toEqual([])
+  fail = false
+  vi.mocked(tab.recovery.discard).mockImplementation(async () => {})
+  expect(await workspace.closeTab(tab, { discard: true })).toBeDefined()
+  await new Promise((settle) => setTimeout(settle, 10))
+  expect(refused).not.toHaveBeenCalled()
+  vi.doUnmock('../src/lib/library-fallback')
+})
+
 it('a library item its editor never answered opens apart when the tab closes', async () => {
   // review r4 P2: a PDF closed while the picture decoded; its frame can no longer refuse
   const refused = vi.fn()
@@ -79,7 +103,11 @@ it('a library item its editor never answered opens apart when the tab closes', a
   tab.libraryTakenWhileClosing.push(taken)
   expect(await workspace.closeTab(tab)).toBeDefined()
   await vi.waitFor(() => expect(refused).toHaveBeenCalledTimes(2))
-  expect(refused.mock.calls.map((call) => call[0])).toEqual([item, taken])
+  // both in the background: a close never takes the user elsewhere (review r8)
+  expect(refused.mock.calls).toEqual([
+    [item, false],
+    [taken, false],
+  ])
   expect(tab.libraryPending.size).toBe(0)
   vi.doUnmock('../src/lib/library-fallback')
 })

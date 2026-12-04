@@ -1306,8 +1306,11 @@ subject and for a frame`, `picture_replace puts a library picture into a frame`)
     library files come from GladOffice's own sites (no third-party request). Each insert is
     one undoable edit, as before. The model never gives an SVG itself: only the library's
     asset becomes an SVG picture, at the menu's size when no size is given. A download
-    ends with the same check as an index named before it: a document edited meanwhile makes
-    the call stale. The searches keep all their fields (`kinds`, `type`), and an editor
+    ends with the same check as an index named before it: a document edited meanwhile (its
+    body in any way, pictures swapped included, or its page setup, notes, styles and other
+    stores; review rounds 7 and 8) makes the call stale. The PDF searches are offered only
+    where the PDF may change, and their 512-character query counts characters (code
+    points). The searches keep all their fields (`kinds`, `type`), and an editor
     frame provides the search lexicon, so a word in any language finds the assets (review
     round 6). Acceptance: Docs (`apps/docs/tests/shared-agent-surface.test.ts`)
     `the Docs agent offers picture_search and svg_asset_search and inserts a library

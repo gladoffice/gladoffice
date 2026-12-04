@@ -163,6 +163,11 @@ it('the PDF agent offers the library searches and places a library picture or SV
   ]);
   expect(pictures).toMatchObject({ ok: true });
   expect(textures).toMatchObject({ ok: true });
+  // review r8 P2: 512 characters, an emoji among them, is within the limit
+  const [emoji] = await send(agent, 'emoji', [
+    call('picture_search', { query: `${'a'.repeat(511)}🌊` }),
+  ]);
+  expect(emoji).toMatchObject({ ok: true });
   expect(JSON.parse((pictures as { value: { output: string } }).value.output)).toEqual({
     pictures: [{ name: 'lake.png' }],
   });
