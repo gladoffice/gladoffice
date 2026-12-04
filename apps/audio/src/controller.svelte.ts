@@ -502,9 +502,10 @@ export class AudioController {
     const prepared = await prepareAudioOps([this.#soundOp(id, name)])
     if ('failure' in prepared) return false
     return () => {
+      // the place first: stopping moves the playhead back to the selection
+      const ops = [this.#soundOp(id, name)]
       this.stop()
       this.message = ''
-      const ops = [this.#soundOp(id, name)]
       return !(
         'failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), prepared.modules))
       )

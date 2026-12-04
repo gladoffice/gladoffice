@@ -490,6 +490,24 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
     expect(steps()).toBe(before);
   });
 
+  it('a refused library picture leaves a PDF on its Home ribbon with its tool and tab', async () => {
+    // review r5 P2: the edit session entered for the picture is left again
+    await documentStore
+      .getState()
+      .openBytes({ name: 'objects.pdf', bytes: await makeFixture('blank') });
+    const { tool, tab } = viewStore.getState();
+    picking.decodeImageForEmbed.mockResolvedValue({
+      decoded: { width: 2, height: 1, rgba: new Uint8Array(8) },
+    });
+    let writable = true;
+    const taken = libraryInsert(new File(['<svg/>'], 'Star.svg'), () => writable);
+    writable = false;
+    expect(await taken).toBe(false);
+    expect(viewStore.getState().tool).toBe(tool);
+    expect(viewStore.getState().tab).toBe(tab);
+    expect(images()).toHaveLength(0);
+  });
+
   it('a library picture for a PDF outside edit mode enters the edit session first', async () => {
     // a PDF left on its Home ribbon: no edit session yet (pdf-image-tools.md, Insert image)
     await documentStore

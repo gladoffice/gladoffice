@@ -133,14 +133,25 @@ export function editActions() {
     } catch {
       return false;
     }
-    // always: an attached session left in the Hand tool (Escape) goes back to editing too
+    // a tab made read-only meanwhile (its file taken by another window) is left as it is
+    if (document.body.inert) return false;
+    // always: an attached session left in the Hand tool (Escape) goes back to editing too;
+    // a step that does not run or take the picture puts the tool and the tab back (`cancel`)
+    const view = viewStore.getState();
+    const before = { tool: view.tool, tab: view.tab };
     await enterEditMode();
+    const cancel = () => {
+      const now = viewStore.getState();
+      now.setTool(before.tool);
+      now.setTab(before.tab);
+    };
     // one synchronous step: the PDF open now, edited by the session, still changeable
-    return () => {
+    const step = () => {
       const doc = documentStore.getState().doc;
       if (!doc || editorStore.document?.hostDocument !== doc || !documentEditable()()) return false;
       return placeImage(picked.decoded, picked.jpegBytes);
     };
+    return Object.assign(step, { cancel });
   };
 
   const extractSelectedImage = async () => {

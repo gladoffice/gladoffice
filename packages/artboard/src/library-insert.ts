@@ -42,8 +42,11 @@ export async function insertLibraryItem(
   const { bytes, name, mimeType } = item.file
   const file = new File([bytes.slice()], name, { type: mimeType })
   try {
-    if (item.library === 'pictures' && item.into === 'background')
+    if (item.library === 'pictures' && item.into === 'background') {
+      // decoded first: a picture that cannot be read is refused, never a broken background
+      await importImageFile(file)
       return (await backgroundPictureStep(file)) ?? false
+    }
     // a library-format SVG asset goes in natively
     const text = await libraryAssetText(file)
     if (text) {

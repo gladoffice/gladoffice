@@ -131,6 +131,11 @@ export type ShellToEditor =
    * names it in the editor's answer (`library-taken` or `library-refused`)
    */
   | { type: 'library-insert'; item: LibraryInsertItem; id: string }
+  /**
+   * the shell's answer to `library-ready` `id` (libraries.md, 3, One write gate): `run` when
+   * the tab is writable now; the frame runs or cancels the prepared step in this handler
+   */
+  | { type: 'library-commit'; id: string; run: boolean }
 
 export type EditorToShell =
   | AgentRpcResponse
@@ -243,6 +248,8 @@ export type EditorToShell =
    */
   | { type: 'library-taken'; id: string }
   | { type: 'library-refused'; id: string }
+  /** an editor frame prepared item `id`: the shell checks its lock and answers `library-commit` */
+  | { type: 'library-ready'; id: string }
   /** a part of the document in a linked tab (docs/spec/shell.md, Linked tabs) */
   | { type: 'open-linked'; linkId: string; file: OfficeFile; label: string; unsaved?: boolean }
   /** the editor's answer to `linked-save` */

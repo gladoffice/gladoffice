@@ -5,15 +5,11 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 
 const state = vi.hoisted(() => ({
-  view: undefined as unknown,
   tabs: [] as { kind: string; shown: boolean; template?: string; lang?: string }[],
 }))
-vi.mock('../src/lib/libraries.svelte', () => ({
-  libraries: {
-    get view() {
-      return state.view
-    },
-  },
+// one open tab, `doc`
+vi.mock('../src/lib/workspace/state.svelte', () => ({
+  findTab: (id: string) => (id === 'doc' ? { id } : undefined),
 }))
 vi.mock('../src/lib/workspace/tabs', () => ({
   createTab: vi.fn((kind: string, _file: unknown, _saved: unknown, shown = true) => {
@@ -45,7 +41,7 @@ const picture = {
 } as const
 
 beforeEach(() => {
-  state.view = undefined
+  history.replaceState(null, '', '#/doc')
   state.tabs = []
 })
 
@@ -59,11 +55,22 @@ it('a refused template opens as a new document made from it, in the chosen langu
 })
 
 it('an item refused while a library is open opens in the background, the library left as it is', () => {
-  // review r4 P2: a late refusal never changes the address under a library opened since
-  state.view = { library: 'pictures' }
-  openLibraryItem(picture)
-  expect(state.tabs).toEqual([{ kind: 'image', shown: false, saveAsFirst: true }])
-  state.view = undefined
-  openLibraryItem(picture)
-  expect(state.tabs.at(-1)).toEqual({ kind: 'image', shown: true, saveAsFirst: true })
+  // review r4 and r5 P2: a late refusal never changes the address under a library opened
+  // since, the music library, a template preview or Settings included
+  const shown = () => state.tabs.at(-1)!.shown
+  for (const over of ['#/pictures', '#/music-library', '#/templates/t1', '#/settings']) {
+    history.replaceState(null, '', over)
+    openLibraryItem(picture)
+    expect(shown()).toBe(false)
+  }
+  for (const under of ['#/doc', '#/home']) {
+    history.replaceState(null, '', under)
+    openLibraryItem(picture)
+    expect(shown()).toBe(true)
+  }
+  // the library that chose it closing now: shown
+  history.replaceState(null, '', '#/pictures')
+  openLibraryItem(picture, true)
+  expect(shown()).toBe(true)
+  expect(state.tabs.every((tab) => (tab as { saveAsFirst?: boolean }).saveAsFirst)).toBe(true)
 })

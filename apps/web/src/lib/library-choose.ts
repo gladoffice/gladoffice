@@ -95,7 +95,8 @@ const workspaceHost: ChooseHost = {
     })
   },
   refused: () => notify(() => t('libraryInsertUnavailable')),
-  openItem: (item) => openLibraryItem(item),
+  // the library closing now: the item's tab is shown
+  openItem: (item) => openLibraryItem(item, true),
 }
 
 /**

@@ -358,8 +358,12 @@ export type LibraryInsertItem =
    */
   | { library: 'templates'; id: string; lang: string }
 
-/** The synchronous last step of a library insert (libraries.md, 3): true when it went in. */
-export type LibraryApply = () => boolean
+/**
+ * The synchronous last step of a library insert (libraries.md, 3): true when it went in.
+ * `cancel`, when the preparation changed editor state of its own (a PDF's edit session), puts
+ * it back when the step does not run or does not take the item.
+ */
+export type LibraryApply = (() => boolean) & { cancel?: () => void }
 
 export interface EditorHandle {
   /** Optional, guarded editor operations for the shared explicit-action agent. */

@@ -7,33 +7,42 @@
  */
 import type { LibraryInsertItem, OfficeFile } from '@gladoffice/platform'
 import { t } from '../i18n/runtime.svelte'
-import { libraries } from './libraries.svelte'
 import { notify } from './notices.svelte'
+import { findTab } from './workspace/state.svelte'
 import { createTab, createTemplateTab } from './workspace/tabs'
 
-/** whether the new tab is shown: not under a library open now (it keeps its address) */
-const shown = () => !libraries.view
+/**
+ * whether a late item's tab is shown: only while a tab or Home is what the page shows; over
+ * any library, the template gallery or a preview, Settings or a page it opens in the
+ * background and leaves that address as it is
+ */
+const nothingOver = (): boolean => {
+  const id = location.hash.replace(/^#\/?/, '')
+  return id === '' || id === 'home' || !!findTab(id)
+}
 
 /** A new tab, unsaved, whose first save asks where (as a library item's New file). */
-function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile): void {
-  const tab = createTab(kind, { ...file, id: crypto.randomUUID() }, undefined, shown())
+function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile, show: boolean): void {
+  const tab = createTab(kind, { ...file, id: crypto.randomUUID() }, undefined, show)
   tab.saveAsFirst = true
 }
 
 /**
  * Open an item already loaded as a new file: a picture, an SVG asset or a sound in a new tab
- * of its editor; a template as a new document made from it, in the preview's language. The
- * new tab is shown, except while a library is open over the page (one opened again since):
- * then it opens in the background and the library stays as it is.
+ * of its editor; a template as a new document made from it, in the preview's language. `show`
+ * (the library that chose it closing now): the new tab is shown; otherwise it is shown only
+ * while nothing is over the page (`nothingOver`), else it opens in the background.
  */
-export function openLibraryItem(item: LibraryInsertItem): void {
-  if (item.library === 'pictures') newDocument('image', item.file)
-  else if (item.library === 'svg-assets') newDocument('svg', item.file)
+export function openLibraryItem(item: LibraryInsertItem, show?: boolean): void {
+  const shown = () => show ?? nothingOver()
+  if (item.library === 'pictures') newDocument('image', item.file, shown())
+  else if (item.library === 'svg-assets') newDocument('svg', item.file, shown())
   else if (item.library === 'sounds')
     void import('@gladoffice/audio/sound-file').then(async ({ soundFile }) =>
       newDocument(
         'audio',
         await soundFile(item.sound as Parameters<typeof soundFile>[0], item.name),
+        shown(),
       ),
     )
   else

@@ -78,7 +78,20 @@ function applyTemplate(template: Template, mode: ApplyMode) {
  * slot goes to new pages (there are no notes to see). Every page takes the template's
  * style as the agent's apply_template does (keepInTemplate, The template's style).
  */
-async function keepContent(template: Template, only?: number) {
+/**
+ * The tab may still change: the shell makes an editor frame inert while its file is edited in
+ * another window (docs/spec/shell.md, Same file in several windows), as it blocks the user's
+ * own edits; a template whose slow part ends after that is not applied here.
+ */
+const writable = () => !document.body.inert
+
+/** a template the tab can no longer take: opened as a new file when the host can, else said */
+async function refusedHere(template: Template, openNew?: OpenNew) {
+  if (openNew) await openAsNew(template, openNew)
+  else toast(t('Could not load template'))
+}
+
+async function keepContent(template: Template, only?: number, openNew?: OpenNew) {
   const [keep, { keepFitted }] = await Promise.all([
     import('../../keep/apply'),
     import('../../keep/measure'),
@@ -94,6 +107,10 @@ async function keepContent(template: Template, only?: number) {
         }),
   )
   if (!result) return null
+  if (!writable()) {
+    await refusedHere(template, openNew)
+    return null
+  }
   editor.mapDocument((d) => {
     if (only === undefined) keepInTemplate(d, result.pages, template.id)
     else d.pages.splice(only, 1, ...result.pages)
@@ -265,11 +282,17 @@ async function applyMode(
       return
     }
     if (editor.masterView) return
+    // the file taken by another window while the language loaded: never applied here
+    if (!writable()) return refusedHere(chosen, openNew)
     applyTemplate(chosen, mode)
     toast(t('Template applied'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
     return
   }
-  const result = await keepContent(template, mode === 'keep-page' ? editor.pageIndex : undefined)
+  const result = await keepContent(
+    template,
+    mode === 'keep-page' ? editor.pageIndex : undefined,
+    openNew,
+  )
   if (!result) return
   toast(appliedMessage(result.moved, result.placed, result.added), {
     action: { label: t('Undo'), onClick: () => editor.undo() },

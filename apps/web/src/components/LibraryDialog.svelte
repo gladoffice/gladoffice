@@ -52,8 +52,8 @@
   }
   let views = $state<Partial<Record<OverlayLibrary, Component<any>>>>({})
   let dialog = $state<HTMLDialogElement>()
-  /** the item being fetched: its card shows busy, the others wait */
-  let busy = $state<string | null>(null)
+  /** the item being fetched and its opening's ticket: its card shows busy, the others wait */
+  let busy = $state<{ key: string; ticket: number } | null>(null)
 
   const view = $derived(libraries.view)
   const View = $derived(view && views[view.library])
@@ -64,6 +64,8 @@
     loaders[library]()
       .then((module) => (views[library] = module.default as Component))
       .catch((error: unknown) => {
+        // only while that library still shows: never closes one opened or switched to since
+        if (libraries.view?.library !== library) return
         libraryClosed()
         notify(() => t('libraryLoadFailed', { error: String(error) }), true)
       })
@@ -125,13 +127,15 @@
   }
 
   async function choose(key: string, choice: LibraryChoice): Promise<void> {
-    if (busy || !view) return
-    busy = key
+    // a choice of an opening left since (its ticket void) holds no card busy
+    if ((busy && busy.ticket === libraries.session) || !view) return
+    // the choice's ticket: a library left while the item loaded (even if opened again
+    // since) voids it, and a void choice does nothing at all (library-choose.ts)
+    const ticket = libraries.session
+    const valid = () => libraries.session === ticket
+    const mine = { key, ticket }
+    busy = mine
     try {
-      // the choice's ticket: a library left while the item loaded (even if opened again
-      // since) voids it, and a void choice does nothing at all (library-choose.ts)
-      const ticket = libraries.session
-      const valid = () => libraries.session === ticket
       await chooseLibraryItem(choice, view, libraryChosen, undefined, valid).catch(
         (error: unknown) => {
           // a failed download of a choice the user left says nothing (its ticket, 3)
@@ -141,7 +145,7 @@
     } catch {
       notify(() => t('libraryItemFailed', { name: choice.name }), true)
     } finally {
-      busy = null
+      if (busy === mine) busy = null
     }
   }
 
@@ -174,8 +178,18 @@
     query: view?.query,
     href,
     onView: libraryViewChanged,
-    busy,
+    busy: busy && busy.ticket === libraries.session ? busy.key : null,
   })
+
+  /**
+   * Close or the backdrop: the user left it at this moment, so a choice still loading is void
+   * now (its ticket), not when the dialog's `close` event comes later; Escape does the same
+   * in `cancel`
+   */
+  function close() {
+    libraryClosed()
+    dialog?.close()
+  }
 
   // a click on the backdrop closes it
   const outside = (event: MouseEvent) => {
@@ -227,9 +241,10 @@
   data-library={view?.library}
   aria-label={view ? names[view.library]() : undefined}
   bind:this={dialog}
+  oncancel={libraryClosed}
   onclose={libraryClosed}
   onclick={(event) => {
-    if (outside(event)) dialog?.close()
+    if (outside(event)) close()
   }}
 >
   <!-- the view's heading names it -->
@@ -238,7 +253,7 @@
     type="button"
     class="gladoffice-dialog-close gallery-dialog-close"
     aria-label={t('close')}
-    onclick={() => dialog?.close()}
+    onclick={close}
   ></button>
   <div class="gladoffice-artboard gallery-dialog-body" data-theme={theme.effective}>
     {#if view && View}

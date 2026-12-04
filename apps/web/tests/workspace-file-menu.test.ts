@@ -331,6 +331,33 @@ it('a read-only tab refuses library items (libraries.md, 3)', async () => {
   expect(inserted).toEqual([])
 })
 
+it('a tab whose close was decided while the item was prepared refuses it, and it opens apart', async () => {
+  // review r5 P2: the close already passed its unsaved-changes question; no edit may land
+  const image = workspace.createTab('image')
+  const inserted: unknown[] = []
+  let release: (() => void) | undefined
+  await workspace.mountInPage(image, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({
+      save: async () => csv,
+      dispose: vi.fn(),
+      insertLibraryItem: (item) =>
+        new Promise((ready) => (release = () => ready(() => inserted.push(item) > 0))),
+    }),
+  }))
+  const refused = vi.fn()
+  vi.doMock('../src/lib/library-fallback', () => ({ libraryItemRefused: refused }))
+  const pop = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
+  image.libraryPending.set('c1', pop)
+  image.send({ type: 'library-insert', item: pop, id: 'c1' })
+  await vi.waitFor(() => expect(release).toBeTypeOf('function'))
+  image.closing = true
+  release!()
+  await vi.waitFor(() => expect(refused).toHaveBeenCalledWith(pop))
+  expect(inserted).toEqual([])
+  image.closing = false
+  vi.doUnmock('../src/lib/library-fallback')
+})
+
 it('the File menu offers Open folder… only in the desktop app', async () => {
   // docs/spec/shell.md, New and Open with › Open folder…; gladdoc.md, Folder form
   const tab = workspace.createTab('code', csv)

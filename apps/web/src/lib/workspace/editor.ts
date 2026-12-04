@@ -215,6 +215,13 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
     openTabLibrary(tab, data.library, data)
+  } else if (data.type === 'library-ready') {
+    // the one write gate for a frame (libraries.md, 3): decided on the shell's own lock now
+    tab.send({
+      type: 'library-commit',
+      id: data.id,
+      run: tab.libraryPending.has(data.id) && writable(tab),
+    })
   } else if (data.type === 'library-taken' || data.type === 'library-refused') {
     // the editor's answer to an item: refused opens it apart (libraries.md, 3)
     const item = tab.libraryPending.get(data.id)
@@ -252,6 +259,13 @@ function keepNewerFile(tab: Tab): void {
   tab.saveAsFirst = true
   tab.link = undefined
 }
+
+/**
+ * The shell's file lock for library inserts (libraries.md, 3, One write gate): not edited in
+ * another window, not a read-only preview, not closing (a close already decided keeps no edit).
+ */
+const writable = (tab: Tab): boolean =>
+  !tab.openElsewhere && !tab.readOnly && !tab.closing && !tab.closed
 
 /** An editor could not take a library item: it opens as a new file, said so (libraries.md, 3). */
 function libraryRefused(item: LibraryInsertItem): void {
@@ -466,13 +480,12 @@ export async function mountInPage(
       else if (message.type === 'library-insert') {
         const { item, id } = message
         const editor = handle
-        const writable = () =>
-          !disposed && handle === editor && !tab.openElsewhere && !tab.readOnly && !container.inert
+        const gate = () => !disposed && handle === editor && writable(tab) && !container.inert
         // answered as a frame answers, whatever editor mounts meanwhile
         const answer = (taken: boolean) =>
           receive(tab, { type: taken ? 'library-taken' : 'library-refused', id })
         if (!editor) answer(false)
-        else void deliverLibraryItem(editor, item, writable).then(answer, () => answer(false))
+        else void deliverLibraryItem(editor, item, gate).then(answer, () => answer(false))
       } else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'compare') handle?.compareWith?.(message.file)
       else if (message.type === 'document-properties') handle?.documentProperties?.()

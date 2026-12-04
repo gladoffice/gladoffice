@@ -31,6 +31,7 @@ import {
   followMusicLibraryRoute,
   musicLibrary,
   musicLibraryClosed,
+  musicLibraryLeft,
   musicLibraryViewChanged,
   openLibraryPiece,
   openMusicLibrary,
@@ -71,7 +72,10 @@ it('opening the library adds its address, and closing it returns to where it was
 it('Open makes a new music tab from a copy, in place of the library in the history', async () => {
   openMusicLibrary()
   const length = history.length
-  await openLibraryPiece({ name: 'Copper Courtyard', text: '{"format":"gladmusic"}' })
+  await openLibraryPiece(
+    { name: 'Copper Courtyard', text: '{"format":"gladmusic"}' },
+    musicLibrary.session,
+  )
   expect(musicLibrary.open).toBe(false)
   expect(created.tabs).toHaveLength(1)
   const tab = created.tabs[0] as unknown as {
@@ -112,6 +116,16 @@ it("a piece from Home's Music strip never replaces the score an earlier opening 
   await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' })
   expect(created.replaced).not.toHaveBeenCalled()
   expect(created.tabs).toHaveLength(1)
+  // review r5 P2: a strip piece arriving after See all opened the library leaves it open
+  openMusicLibrary()
+  await openLibraryPiece({ name: 'Copper Courtyard', text: '{}' })
+  expect(musicLibrary.open).toBe(true)
+  expect(created.tabs).toHaveLength(2)
+  // and Settings (followed before the music library) ends an opening: its piece is void
+  const ticket = musicLibrary.session
+  musicLibraryLeft('#/settings')
+  expect(musicLibrary.open).toBe(false)
+  expect(musicLibrary.session).toBe(ticket + 1)
   back.mockRestore()
 })
 

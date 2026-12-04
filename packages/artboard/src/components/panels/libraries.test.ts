@@ -13,7 +13,7 @@ import type { EditorConfig } from '../config'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument, MediaElement, Template, TemplateMeta } from '../../types'
 import { createDocument, createPage, createText } from '../../utils/factory'
-import { finishDialog, overlays } from '../overlays.svelte'
+import { finishDialog, overlays, pickInDialog } from '../overlays.svelte'
 import TemplateTile from './TemplateTile.svelte'
 import { createMedia } from '../../media/media'
 import { insertLibraryItem as prepare } from '../../library-insert'
@@ -414,6 +414,38 @@ it("a template from the library offers the Templates panel's choices: a deck wit
   expect(editor.doc).toBe(before)
 })
 
+it('a template whose chosen language arrives after the file was taken opens as a new file', async () => {
+  // review r5 P1: Replace with the sample content waits for the template in the chosen
+  // language; the frame went inert (another window's Edit here) meanwhile
+  const opened: ArtboardDocument[] = []
+  const deck = oneTemplate('presentation', 1920, 1080, ['fr'])
+  let release!: () => void
+  const gate = new Promise<void>((done) => (release = done))
+  const load = deck.templates.load
+  deck.templates.load = async (id: string, lang?: string) => {
+    if (lang === 'fr') await gate
+    return load(id, lang)
+  }
+  const config = {
+    templates: deck.templates,
+    onCreateDocument: (d: ArtboardDocument) => void opened.push(d),
+  }
+  const slides = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  slides.pages[0]!.elements = [createText({ text: 'Quarterly results', placeholder: 'title' })]
+  editor.loadDoc(slides)
+  const before = editor.doc
+  const using = insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'en' }, config)
+  await vi.waitFor(() => expect(overlays.dialog).not.toBeNull())
+  pickInDialog('fr')
+  finishDialog('design')
+  expect(await using).toBe(true)
+  document.body.inert = true
+  release()
+  await vi.waitFor(() => expect(opened.map((d) => d.template)).toEqual([deck.meta.id]))
+  expect(editor.doc).toBe(before)
+  document.body.inert = false
+})
+
 it('a file taken by another window while the item was prepared gets nothing', async () => {
   // review r4 P1: picture, background, SVG asset, sound and template, none goes in
   editor.loadDoc(createDocument({ width: 800, height: 600 }))
@@ -448,4 +480,8 @@ it('an item that cannot be read is refused for the shell to open apart, never a 
     file: file('Broken.webp', 'RIFF', 'image/webp'),
   }
   expect(await insertLibraryItem(broken)).toBe(false)
+  // review r5 P2: as the page's background too, the background left as it was
+  const before = editor.page.backgroundImage
+  expect(await insertLibraryItem({ ...broken, into: 'background' })).toBe(false)
+  expect(editor.page.backgroundImage).toBe(before)
 })

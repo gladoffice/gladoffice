@@ -11,6 +11,7 @@ import {
   type EditorContext,
   type EditorHandle,
   type EditorKind,
+  type LibraryApply,
 } from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
@@ -46,7 +47,7 @@ import {
   type ErrorReport,
 } from '@gladoffice/platform/error-report'
 import type { FontEmbedState } from '@gladoffice/platform/font-embed'
-import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+import { prepareLibraryStep, runLibraryStep } from '@gladoffice/platform/library-insert'
 import { version } from './brand'
 import type {} from '@gladoffice/ui/file-menu-host'
 import type { DesignService } from '@gladoffice/artboard/style-service'
@@ -174,6 +175,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   let currentLang: Lang = isLang(message.lang) ? message.lang : 'en'
   /** the shell said the file is edited in another window: library items are refused */
   let readOnly = false
+  /** library items prepared and waiting for the shell's `library-commit`, by id */
+  const prepared = new Map<string, LibraryApply>()
   applyDocumentLanguage(currentLang)
   setTheme(currentTheme)
   const agentEndpoint = createEditorAgentEndpoint({
@@ -292,19 +295,34 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       // Version history's Compare with current (docs/spec/version-history.md)
       handle?.compareWith?.(data.file)
     } else if (data.type === 'library-insert') {
-      // an item an insert-mode library chose for this tab (libraries.md, 5): its insert runs
-      // only while the tab is writable (not edited in another window), else, or when the
-      // editor cannot take it, the shell opens it as a new file
+      // an item an insert-mode library chose for this tab (libraries.md, 3 and 5): prepared
+      // here, then the shell decides on its own file lock (`library-commit`); an item the
+      // editor cannot take is refused and the shell opens it as a new file
       const { item, id } = data
       const editor = handle
-      const answer = (taken: boolean) =>
-        send({ type: taken ? 'library-taken' : 'library-refused', id })
-      if (!editor) answer(false)
+      const refuse = () => send({ type: 'library-refused', id })
+      if (!editor || readOnly) refuse()
       else
-        void deliverLibraryItem(editor, item, () => !readOnly && handle === editor).then(
-          answer,
-          () => answer(false),
-        )
+        void prepareLibraryStep(editor, item).then((step) => {
+          if (!step || handle !== editor) {
+            step?.cancel?.()
+            return refuse()
+          }
+          prepared.set(id, step)
+          send({ type: 'library-ready', id })
+        })
+    } else if (data.type === 'library-commit') {
+      // the shell's lock, as it stood when it answered: its port delivers this before any
+      // later read-only message, so the step runs before the tab can become read-only here
+      const step = prepared.get(data.id)
+      prepared.delete(data.id)
+      if (step)
+        send({
+          type: runLibraryStep(step, data.run && handle !== undefined)
+            ? 'library-taken'
+            : 'library-refused',
+          id: data.id,
+        })
     } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)

@@ -85,10 +85,19 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
     musicLibrary.open = true
     return true
   }
+  musicLibraryLeft(hash)
+  return false
+}
+
+/**
+ * Back or another address left the music library (Settings and Install too, which the shell
+ * follows first): a piece still loading is void (its ticket; libraries.md, 3).
+ */
+export function musicLibraryLeft(hash: string): void {
+  if (musicLibraryParams(hash) !== undefined) return
   if (musicLibrary.open) musicLibrary.session += 1
   musicLibrary.open = false
   address.left()
-  return false
 }
 
 /** A library piece as a new file: its own id, so every Open is a separate copy. */
@@ -142,6 +151,12 @@ export async function openLibraryPiece(
     musicLibrary.open = false
     if (onto) return address.closedOn(`#/${onto}`)
     address.replaced()
+  }
+  // a piece from Home (no ticket) is no choice of the library: a library opened since stays,
+  // and the copy opens behind it
+  if (ticket === undefined) {
+    make(!musicLibrary.open)
+    return
   }
   if (!from) {
     if (!valid()) return

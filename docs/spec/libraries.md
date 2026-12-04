@@ -119,12 +119,17 @@ question with Overwrite current, New and Cancel is gone):
   (the other library is another opening) and any address the shell follows before the
   libraries (Settings, Install, a page); a download that fails after the user left says
   nothing. A piece chosen on Home's Music strip has no library origin: it never replaces the
-  score an earlier opening of the music library came from (review round 4).
+  score an earlier opening of the music library came from (review round 4), and one that
+  arrives after the music library opened leaves it open, its copy behind it; Settings and
+  Install end a music library opening too (review round 5).
 - **Answered or opened apart.** An item sent to a tab is kept by the shell until the
   editor answers (`library-taken` or `library-refused`, by the item's message id); a tab
-  closed before it answered opens the item as a new file too. An item refused while a
-  library is open again opens in the background, the library and its address left as they
-  are. A refused template opens as a new document made from it, in the language its preview
+  closed before it answered opens the item as a new file too. An item refused late opens in
+  the background whenever the page shows anything but a tab or Home (any library, the
+  template gallery or a preview, Settings, a page; review round 5), that address left as
+  it is. Closing a library (Close, the backdrop, Escape) voids its choices at that moment,
+  not when the dialog's `close` event comes; a card of an opening left since keeps no other
+  card waiting; a view that fails to load closes only the library it belongs to. A refused template opens as a new document made from it, in the language its preview
   chose. A refused item opens apart only once the library has closed, so Back never reopens
   the library over the new tab.
 - **All-or-nothing insert.** An editor does all slow work first (download, decode,
@@ -144,6 +149,18 @@ question with Overwrite current, New and Cancel is gone):
   Another window that takes the file while the item is prepared therefore always wins: the
   step never runs and the item opens as a new file. Anything else than a function (an
   `undefined`, a thrown error) and a step that answers anything but `true` count as refused.
+  Review round 5: an editor **frame** decides on the shell's lock, never on its own copy
+  (which a port message brings later): it prepares the item, sends `library-ready`, and the
+  shell answers `library-commit {run}` from its lock at that moment (not edited elsewhere,
+  not read-only, not closing); the frame runs or cancels the step in that message's handler,
+  and as the port delivers in order, a later read-only message comes after the step. A tab
+  whose close is already decided (`closing`) takes nothing; its item opens apart. A step
+  whose preparation changed editor state of its own carries `cancel` (a PDF's edit session
+  entered for the picture: its tool and tab are put back) and is cancelled when it does not
+  run or take the item. A template the Design and Slides editors ask about is the one
+  exception to a single step: its dialog's answer is the user's own edit, and the slow part
+  after it (the chosen language, keeping the content) applies nothing once the frame has
+  gone read-only; the template then opens as a new file.
 - **One history queue** (`apps/web/src/lib/history-queue.ts`). Every shell history step —
   Back, `replaceState`, the `pushState` of a tab, an overlay (Settings, Install, a library),
   the template gallery and preview — goes through one serial queue that waits for each Back
@@ -371,6 +388,8 @@ deliverLibraryItem(handle: EditorHandle, item: LibraryInsertItem, writable: () =
 // apps/web protocol
 EditorToShell: { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
 ShellToEditor: { type: 'library-insert'; item: LibraryInsertItem; id: string }
+EditorToShell: { type: 'library-ready'; id: string } // a frame prepared it: may it run?
+ShellToEditor: { type: 'library-commit'; id: string; run: boolean } // the shell's lock now
 EditorToShell: { type: 'library-taken' | 'library-refused'; id: string } // the editor's answer
 ```
 
@@ -623,6 +642,19 @@ Docs `apps/docs/tests/svg-picture.test.ts`, PDF
 (`apps/web/tests/editor-runtime-library.test.ts`) `a read-only message during the preparation
 refuses the item`; (`apps/web/tests/workspace-file-menu.test.ts`) `a read-only tab refuses
 library items (libraries.md, 3)`.
+
+Review round 5: (`packages/platform/tests/library-insert.test.ts`) `a step that is not run or
+does not take the item is cancelled, its preparation put back`;
+(`apps/web/tests/editor-runtime-library.test.ts`) `a frame runs a prepared item only on the
+shell's commit, decided on the shell's own lock`; (`apps/web/tests/workspace-file-menu.test.ts`)
+`a tab whose close was decided while the item was prepared refuses it, and it opens apart`;
+(`apps/web/tests/components/library-dialog.test.ts`) `Close voids a choice still loading at
+once, before the dialog’s close event; a switch never blocks the new library`;
+(`packages/artboard/src/components/panels/libraries.test.ts`) `a template whose chosen
+language arrives after the file was taken opens as a new file`;
+(`apps/audio/tests/sound-library.test.ts`) `a library sound chosen during playback goes in at
+the playhead, not the cursor`; (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`) `a
+refused library picture leaves a PDF on its Home ribbon with its tool and tab`.
 
 Review round 4 (the class of late completions): (`apps/web/tests/components/library-dialog.test.ts`)
 `leaving a library voids its choice: the switch, an address such as Settings, a failed

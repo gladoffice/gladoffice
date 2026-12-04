@@ -308,7 +308,7 @@ export async function mountEditor(
         (await editActions().insertLibraryImage(
           new File([file.bytes.slice()], file.name, { type: file.mimeType }),
         ));
-      return step && (() => !disposed && step());
+      return step && Object.assign(() => !disposed && step(), { cancel: () => step.cancel?.() });
     },
     async save(options) {
       const before = documentStore.getState();

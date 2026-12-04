@@ -223,6 +223,40 @@ describe('the sound effects library', () => {
     expect(handle.undo!()).toBe(false)
   })
 
+  it('a library sound chosen during playback goes in at the playhead, not the cursor', async () => {
+    // review r5 P2: stopping first moved the playhead back to the selection's start
+    const contexts: { currentTime: number }[] = []
+    const Base = globalThis.AudioContext as unknown as new () => { currentTime: number }
+    vi.stubGlobal(
+      'AudioContext',
+      class extends Base {
+        constructor() {
+          super()
+          contexts.push(this)
+        }
+      },
+    )
+    const rate = 8000
+    const left = new Float32Array(rate * 2).fill(0.25)
+    const { writeWav } = await import('@gladoffice/audio-core')
+    await open({
+      id: 'w',
+      name: 'tone.wav',
+      bytes: writeWav([left, left], rate),
+      mimeType: 'audio/wav',
+      lastModified: 1,
+    })
+    const handle = ui.handle!
+    ui.host.querySelector<HTMLButtonElement>('[data-command="transport.play"]')!.click()
+    flushSync()
+    await vi.waitFor(() => expect(contexts.length).toBeGreaterThan(0))
+    contexts.at(-1)!.currentTime += 1
+    expect(await deliverLibraryItem(handle, pop, () => true)).toBe(true)
+    flushSync()
+    // the pop (0.15 s) went in at 1 s, the playhead, selected; never at the cursor (0:00)
+    expect(ui.host.textContent).toContain('Selection 0:01.000 – 0:01.150')
+  })
+
   it('a file taken by another window while the item was prepared gets nothing', async () => {
     const ctx = await open()
     const handle = ui.handle!

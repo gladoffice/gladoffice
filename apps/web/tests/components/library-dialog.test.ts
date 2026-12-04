@@ -42,6 +42,10 @@ vi.mock('@gladoffice/svg/asset-picker', async () => ({
 vi.mock('@gladoffice/image-editor/library', async () => ({
   default: (await import('./AssetPickerStub.svelte')).default,
 }))
+// a picture's file, at once (the picture library's stand-in)
+vi.mock('@gladoffice/image-editor/library-file', () => ({
+  pictureFile: async (pick: { name: string }) => ({ name: `${pick.name}.webp` }),
+}))
 vi.mock('../../src/svg-assets', () => ({
   svgAssetFile: vi.fn(async (asset: { id: string }) => {
     await calls.gate
@@ -321,6 +325,37 @@ it('leaving a library voids its choice: the switch, an address such as Settings,
   release()
   await new Promise((done) => setTimeout(done, 20))
   expect(calls.notices).toEqual([])
+})
+
+it('Close voids a choice still loading at once, before the dialog’s close event; a switch never blocks the new library', async () => {
+  // review r5 P2: the browser delivers `close` later; the download may settle in between
+  let release!: () => void
+  calls.gate = new Promise((done) => (release = done))
+  HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+    this.removeAttribute('open')
+    setTimeout(() => this.dispatchEvent(new Event('close')), 30)
+  }
+  const { view, asset } = await open()
+  asset('Dog').click()
+  view.getByRole('button', { name: 'Close' }).click()
+  release()
+  await new Promise((done) => setTimeout(done, 10))
+  expect(calls.opened).toEqual([])
+  await new Promise((done) => setTimeout(done, 40))
+  expect(calls.opened).toEqual([])
+  // a slow SVG asset, then the switch to Pictures: the picture is chosen at once
+  openLibrary('svg-assets')
+  flushSync()
+  calls.gate = new Promise((done) => (release = done))
+  const again = await open()
+  again.asset('Dog').click()
+  again.dialog.querySelector<HTMLAnchorElement>('[data-library-switch] a')!.click()
+  await vi.waitFor(() => expect(again.dialog.dataset.library).toBe('pictures'))
+  calls.gate = undefined
+  await vi.waitFor(() => again.asset('Ball'))
+  again.asset('Ball').click()
+  await vi.waitFor(() => expect(calls.opened.length).toBe(1))
+  release()
 })
 
 it('a malformed insert address opens the library, never an error (review r2 P2-11)', () => {

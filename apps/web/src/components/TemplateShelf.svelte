@@ -218,13 +218,12 @@
 
   /**
    * Each time the user leaves the gallery or a preview (Close, Back, an edited address), a
-   * template choice still loading is void (its ticket; libraries.md, 3). The choice's own
-   * closing (`choosing`) is no leave.
+   * template choice still loading is void (its ticket; libraries.md, 3). Once a choice closes
+   * them itself, the leaves its own closing causes (events that come later) void nothing.
    */
   let templateSession = 0
-  let choosing = false
   const left = () => {
-    if (!choosing) templateSession += 1
+    templateSession += 1
   }
 
   /** Back, Forward or an edited address that leaves a preview or the gallery closes it. */
@@ -277,46 +276,40 @@
     let ownEntry = false
     // the choice's ticket: void once the user leaves the gallery or the preview (3)
     const session = templateSession
-    const ticket = () => templateSession === session
+    /** set when the choice closes the gallery and preview itself: from then on it holds */
+    let closing = false
+    const ticket = () => closing || templateSession === session
     /** `insertedInto`: the template went to that tab's editor, whose address takes the preview's */
     const close = (insertedInto?: string): Promise<void> | void => {
       // `insertedInto` is the empty tab the template replaces (New file from it): back over
       // the gallery's and the preview's entries onto that tab's, which the template's tab
       // then takes (libraries.md, 3): Back never reopens the gallery or the closed tab
       if (insertedInto && !origin.insert) return closeOnto(insertedInto)
-      choosing = true
-      try {
-        const named = !!templateRoute(readHashRoute(location.hash))?.id
-        ownEntry = named && ownPreviewEntry()
-        if (named && !ownEntry) historyReplace(galleryOpen ? galleryAddress() : '#/home', null)
-        else if (ownEntry && insertedInto) historyReplace(`#/${insertedInto}`, null)
-        dialog?.close()
-        linked = undefined
-      } finally {
-        choosing = false
-      }
+      closing = ticket()
+      const named = !!templateRoute(readHashRoute(location.hash))?.id
+      ownEntry = named && ownPreviewEntry()
+      if (named && !ownEntry) historyReplace(galleryOpen ? galleryAddress() : '#/home', null)
+      else if (ownEntry && insertedInto) historyReplace(`#/${insertedInto}`, null)
+      dialog?.close()
+      linked = undefined
     }
     const closeOnto = async (tabId: string) => {
-      choosing = true
-      try {
-        ownEntry = false
-        galleryEntry = false
-        linked = undefined
-        // the entries the gallery and the preview pushed, as the current entry records them
-        // (once every pending traversal has landed): Back and Forward between them included
-        let steps = 0
-        await historyStep(() => (steps = templateDepth()))
-        if (steps) await historyBack(steps)
-        else {
-          // opened by its address: no entry of its own, the empty tab's address takes it
-          historyReplace(`#/${tabId}`, null)
-          activate(tabId, false)
-        }
-        // landed off the gallery's address: closing it no longer touches the history
-        if (dialog?.open) dialog.close()
-      } finally {
-        choosing = false
+      closing = ticket()
+      ownEntry = false
+      galleryEntry = false
+      linked = undefined
+      // the entries the gallery and the preview pushed, as the current entry records them
+      // (once every pending traversal has landed): Back and Forward between them included
+      let steps = 0
+      await historyStep(() => (steps = templateDepth()))
+      if (steps) await historyBack(steps)
+      else {
+        // opened by its address: no entry of its own, the empty tab's address takes it
+        historyReplace(`#/${tabId}`, null)
+        activate(tabId, false)
       }
+      // landed off the gallery's address: closing it no longer touches the history
+      if (dialog?.open) dialog.close()
     }
     // `show` false: unshown, to take an empty tab's place and entry (libraries.md, 3)
     const make = (show = true) => {

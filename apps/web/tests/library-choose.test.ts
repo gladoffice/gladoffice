@@ -10,7 +10,6 @@ vi.mock('../src/lib/workspace/state.svelte', () => ({
   activate: vi.fn(),
 }))
 vi.mock('../src/lib/workspace/tabs', () => ({ replaceTab: vi.fn() }))
-vi.mock('../src/lib/libraries.svelte', () => ({ libraries: {} }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
 vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key }))
 
