@@ -34,7 +34,6 @@ export default {
   'svg.tool.rect': '사각형, 네모, 직사각형',
   'svg.tool.ellipse': '타원, 원, 동그라미',
   'svg.tool.line': '선 도구, 선 긋기, 직선',
-  'svg.tool.polygon': '다각형, 삼각형, 육각형, 별',
   'svg.tool.pen': '펜 도구, 패스 그리기, 베지어 곡선, 벡터 펜',
   'svg.tool.text': '텍스트 도구, 글자 넣기, 글씨 쓰기, 문자 도구',
   'svg.tool.bone': '뼈대 도구, 본, 리깅, 관절, 스켈레톤',

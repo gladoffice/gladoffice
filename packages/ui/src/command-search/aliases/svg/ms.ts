@@ -41,7 +41,6 @@ export default {
   'svg.tool.rect': 'tambah segi empat tepat, bentuk petak, tambah kotak',
   'svg.tool.ellipse': 'tambah bulatan, lukis elips, bentuk bujur',
   'svg.tool.line': 'lukis garisan, tambah garis lurus, strok lurus',
-  'svg.tool.polygon': 'lukis poligon, segi tiga, bintang, heksagon, bentuk',
   'svg.tool.pen': 'pen laluan, lengkung Bézier, pen vektor, lukis lengkung',
   'svg.tool.text': 'alat teks, tambah teks, taip, label, fon',
   'svg.tool.bone': 'alat tulang, sendi, rangka animasi, rig, bina rangka',

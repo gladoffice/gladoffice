@@ -35,7 +35,6 @@ export default {
   'svg.tool.rect': 'vẽ chữ nhật, thêm hình vuông, chèn hình chữ nhật',
   'svg.tool.ellipse': 'vẽ hình tròn, chèn elip, thêm hình bầu dục',
   'svg.tool.line': 'vẽ đoạn thẳng, thêm đường kẻ, đường thẳng',
-  'svg.tool.polygon': 'đa giác, tam giác, lục giác, ngũ giác, hình sao',
   'svg.tool.pen': 'bút vẽ đường dẫn, đường Bézier, vẽ đường cong, bút vectơ',
   'svg.tool.text': 'chèn văn bản, thêm chữ, hộp văn bản, thêm tiêu đề',
   'svg.tool.bone': 'công cụ xương, thêm xương, bộ xương, khớp, rig',

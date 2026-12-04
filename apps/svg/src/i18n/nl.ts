@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Rechthoek',
   'tool.ellipse': 'Ellips',
   'tool.line': 'Lijnsegment',
-  'tool.polygon': 'Veelhoek',
   'tool.pen': 'Pen',
   'tool.text': 'Tekst',
   'tool.pan': 'Verschuiven',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': 'Aanpassen aan breedte en hoogte',
   'canvas.hint.shape': 'Sleep om te tekenen. Shift behoudt de verhoudingen.',
   'canvas.hint.line': 'Sleep om een lijn te tekenen. Shift rondt de hoek af op 45°.',
-  'canvas.hint.polygon':
-    'Klik om punten toe te voegen. Klik op het eerste punt, dubbelklik of druk op Enter om af te ronden. Backspace verwijdert het laatste punt, Esc annuleert.',
   'canvas.hint.pen':
     'Klik voor een hoekpunt, sleep voor een curve. Klik op het eerste punt om te sluiten, druk op Enter of Esc om af te ronden. Backspace verwijdert het laatste punt.',
   'canvas.hint.text': 'Klik waar de tekst moet beginnen, typ en druk op Enter.',
@@ -439,7 +436,6 @@ export default {
   'shortcuts.rectangleTool': 'Gereedschap Rechthoek',
   'shortcuts.ellipseTool': 'Gereedschap Ellips',
   'shortcuts.lineTool': 'Gereedschap Lijnsegment',
-  'shortcuts.polygonTool': 'Gereedschap Veelhoek',
   'shortcuts.penTool': 'Gereedschap Pen',
   'shortcuts.textTool': 'Gereedschap Tekst',
   'shortcuts.handTool': 'Handgereedschap',
@@ -494,7 +490,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

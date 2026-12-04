@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'מלבן',
   'tool.ellipse': 'אליפסה',
   'tool.line': 'קו',
-  'tool.polygon': 'מצולע',
   'tool.pen': 'עט',
   'tool.text': 'טקסט',
   'tool.pan': 'הזזה',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': 'התאמה לרוחב ולגובה',
   'canvas.hint.shape': 'גרור כדי לצייר. Shift שומר על הפרופורציות.',
   'canvas.hint.line': 'גרור כדי לצייר קו. Shift מצמיד את הזווית ל-45°.',
-  'canvas.hint.polygon':
-    'לחץ כדי להוסיף נקודות. לחץ על הנקודה הראשונה, לחץ לחיצה כפולה או הקש Enter כדי לסיים. Backspace מסיר את הנקודה האחרונה, Esc מבטל.',
   'canvas.hint.pen':
     'לחץ ליצירת פינה, גרור ליצירת עקומה. לחץ על הנקודה הראשונה כדי לסגור, הקש Enter או Esc כדי לסיים. Backspace מסיר את הנקודה האחרונה.',
   'canvas.hint.text': 'לחץ במקום שבו הטקסט אמור להתחיל, הקלד, ואז הקש Enter.',
@@ -426,7 +423,6 @@ export default {
   'shortcuts.rectangleTool': 'כלי המלבן',
   'shortcuts.ellipseTool': 'כלי האליפסה',
   'shortcuts.lineTool': 'כלי הקו',
-  'shortcuts.polygonTool': 'כלי המצולע',
   'shortcuts.penTool': 'כלי העט',
   'shortcuts.textTool': 'כלי הטקסט',
   'shortcuts.handTool': 'כלי היד',
@@ -480,7 +476,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

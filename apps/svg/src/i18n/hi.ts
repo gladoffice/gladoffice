@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'आयत',
   'tool.ellipse': 'दीर्घवृत्त',
   'tool.line': 'रेखा',
-  'tool.polygon': 'बहुभुज',
   'tool.pen': 'पेन',
   'tool.text': 'टेक्स्ट',
   'tool.pan': 'पैन',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': 'चौड़ाई और ऊँचाई में फ़िट करें',
   'canvas.hint.shape': 'बनाने के लिए ड्रैग करें। Shift अनुपात बनाए रखता है।',
   'canvas.hint.line': 'रेखा बनाने के लिए ड्रैग करें। Shift कोण को 45° पर स्नैप करता है।',
-  'canvas.hint.polygon':
-    'बिंदु जोड़ने के लिए क्लिक करें। पूरा करने के लिए पहले बिंदु पर क्लिक करें, डबल-क्लिक करें या Enter दबाएँ। Backspace आख़िरी बिंदु हटाता है, Esc रद्द करता है।',
   'canvas.hint.pen':
     'कोना बनाने के लिए क्लिक करें, वक्र बनाने के लिए ड्रैग करें। बंद करने के लिए पहले बिंदु पर क्लिक करें, पूरा करने के लिए Enter या Esc दबाएँ। Backspace आख़िरी बिंदु हटाता है।',
   'canvas.hint.text': 'जहाँ से टेक्स्ट शुरू करना हो वहाँ क्लिक करें, टाइप करें, फिर Enter दबाएँ।',
@@ -434,7 +431,6 @@ export default {
   'shortcuts.rectangleTool': 'आयत टूल',
   'shortcuts.ellipseTool': 'दीर्घवृत्त टूल',
   'shortcuts.lineTool': 'रेखा टूल',
-  'shortcuts.polygonTool': 'बहुभुज टूल',
   'shortcuts.penTool': 'पेन टूल',
   'shortcuts.textTool': 'टेक्स्ट टूल',
   'shortcuts.handTool': 'हैंड टूल',
@@ -488,7 +484,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

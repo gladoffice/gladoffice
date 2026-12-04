@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Прямоугольник',
   'tool.ellipse': 'Эллипс',
   'tool.line': 'Линия',
-  'tool.polygon': 'Многоугольник',
   'tool.pen': 'Перо',
   'tool.text': 'Текст',
   'tool.pan': 'Рука',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': 'Вписать по ширине и высоте',
   'canvas.hint.shape': 'Перетащите, чтобы нарисовать. Shift сохраняет пропорции.',
   'canvas.hint.line': 'Перетащите, чтобы нарисовать линию. Shift привязывает угол к 45°.',
-  'canvas.hint.polygon':
-    'Щёлкайте, чтобы добавлять точки. Чтобы закончить, щёлкните первую точку, дважды щёлкните или нажмите Ввод. Backspace удаляет последнюю точку, Esc отменяет.',
   'canvas.hint.pen':
     'Щелчок создаёт угол, перетаскивание создаёт кривую. Чтобы замкнуть контур, щёлкните первую точку; чтобы закончить, нажмите Ввод или Esc. Backspace удаляет последнюю точку.',
   'canvas.hint.text': 'Щёлкните там, где должен начинаться текст, введите его и нажмите Ввод.',
@@ -438,7 +435,6 @@ export default {
   'shortcuts.rectangleTool': 'Инструмент «Прямоугольник»',
   'shortcuts.ellipseTool': 'Инструмент «Эллипс»',
   'shortcuts.lineTool': 'Инструмент «Линия»',
-  'shortcuts.polygonTool': 'Инструмент «Многоугольник»',
   'shortcuts.penTool': 'Инструмент «Перо»',
   'shortcuts.textTool': 'Инструмент «Текст»',
   'shortcuts.handTool': 'Инструмент «Рука»',
@@ -492,7 +488,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

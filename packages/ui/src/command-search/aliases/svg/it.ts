@@ -38,7 +38,6 @@ export default {
   'svg.tool.rect': 'rettangolo, quadrato, forma rettangolare',
   'svg.tool.ellipse': 'ellisse, cerchio, ovale',
   'svg.tool.line': 'linea, traccia linea, disegna linea retta',
-  'svg.tool.polygon': 'poligono, triangolo, esagono, stella',
   'svg.tool.pen': 'penna, disegna tracciato, curva Bézier, penna vettoriale',
   'svg.tool.text': 'strumento testo, scrivi testo, aggiungi scritta, inserisci caratteri',
   'svg.tool.bone': 'strumento ossa, aggiungi osso, scheletro, articolazione, rigging',

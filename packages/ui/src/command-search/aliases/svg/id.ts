@@ -41,7 +41,6 @@ export default {
   'svg.tool.rect': 'persegi panjang, kotak, gambar persegi',
   'svg.tool.ellipse': 'lingkaran, elips, oval, gambar bulatan',
   'svg.tool.line': 'garis lurus, ruas garis, garis pemisah, gambar garis',
-  'svg.tool.polygon': 'poligon, segitiga, segi enam, bintang',
   'svg.tool.pen': 'pena, jalur vektor, kurva Bézier, gambar jalur',
   'svg.tool.text': 'tambah teks, sisipkan teks, ketik tulisan, alat teks',
   'svg.tool.bone': 'alat tulang, tambah tulang, buat kerangka, rig, sendi',

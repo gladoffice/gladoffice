@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'สี่เหลี่ยมผืนผ้า',
   'tool.ellipse': 'วงรี',
   'tool.line': 'เส้น',
-  'tool.polygon': 'รูปหลายเหลี่ยม',
   'tool.pen': 'ปากกา',
   'tool.text': 'ข้อความ',
   'tool.pan': 'เลื่อนมุมมอง',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': 'ปรับให้พอดีทั้งความกว้างและความสูง',
   'canvas.hint.shape': 'ลากเพื่อวาด กด Shift ค้างไว้เพื่อคงสัดส่วน',
   'canvas.hint.line': 'ลากเพื่อวาดเส้น กด Shift ค้างไว้เพื่อให้มุมยึดติดทีละ 45°',
-  'canvas.hint.polygon':
-    'คลิกเพื่อเพิ่มจุด คลิกจุดแรก ดับเบิลคลิก หรือกด Enter เพื่อเสร็จสิ้น กด Backspace เพื่อลบจุดสุดท้าย กด Escape เพื่อยกเลิก',
   'canvas.hint.pen':
     'คลิกเพื่อสร้างมุม ลากเพื่อสร้างเส้นโค้ง คลิกจุดแรกเพื่อปิดเส้น กด Enter หรือ Escape เพื่อเสร็จสิ้น กด Backspace เพื่อลบจุดสุดท้าย',
   'canvas.hint.text': 'คลิกตรงที่ต้องการให้ข้อความเริ่ม พิมพ์ แล้วกด Enter',
@@ -427,7 +424,6 @@ export default {
   'shortcuts.rectangleTool': 'เครื่องมือสี่เหลี่ยมผืนผ้า',
   'shortcuts.ellipseTool': 'เครื่องมือวงรี',
   'shortcuts.lineTool': 'เครื่องมือเส้น',
-  'shortcuts.polygonTool': 'เครื่องมือรูปหลายเหลี่ยม',
   'shortcuts.penTool': 'เครื่องมือปากกา',
   'shortcuts.textTool': 'เครื่องมือข้อความ',
   'shortcuts.handTool': 'เครื่องมือมือ',
@@ -481,7 +477,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

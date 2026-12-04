@@ -4,7 +4,7 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import { NO_BACKGROUND } from '../../model/background'
-import { createBlankProject, createText } from '../../model/factories'
+import { createBlankProject, createRect, createText } from '../../model/factories'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { editorCss } from '../../styles/testing'
 import CanvasStage from './CanvasStage.svelte'
@@ -82,13 +82,98 @@ describe('canvas focus', () => {
     fireEvent.pointerDown(viewport, { button: 0 })
     flushSync()
     expect(viewport.classList.contains('is-pointer-focused')).toBe(true)
-    // a key shows the ring again, as on the timeline
-    fireEvent.keyDown(viewport, { key: 'Tab' })
-    flushSync()
-    expect(viewport.classList.contains('is-pointer-focused')).toBe(false)
     expect(editorCss()).toMatch(
       /\.canvas-viewport\.is-pointer-focused:focus-visible\s*\{\s*outline:\s*none;?\s*\}/,
     )
+  })
+
+  it('keys after a press keep the focus ring off and Tab focus shows it', () => {
+    const outside = document.body.appendChild(document.createElement('button'))
+    const editor = new Editor({ project: createBlankProject() })
+    const view = render(CanvasStage, { context: editorContext(editor) })
+    const viewport = view.container.querySelector('.canvas-viewport') as HTMLDivElement
+    viewport.setPointerCapture = () => {}
+    fireEvent.pointerDown(viewport, { button: 0 })
+    flushSync()
+    for (const key of ['Escape', 'v', 'ArrowLeft', 'Delete']) {
+      fireEvent.keyDown(viewport, { key })
+      flushSync()
+      expect(viewport.classList.contains('is-pointer-focused'), key).toBe(true)
+    }
+    // focus leaves, then comes back by keyboard: the ring shows
+    outside.focus()
+    flushSync()
+    expect(viewport.classList.contains('is-pointer-focused')).toBe(false)
+    viewport.focus()
+    flushSync()
+    expect(document.activeElement).toBe(viewport)
+    expect(viewport.classList.contains('is-pointer-focused')).toBe(false)
+  })
+
+  it('Tab to a control inside the canvas and Shift+Tab back shows the focus ring', () => {
+    const editor = new Editor({ project: createBlankProject() })
+    const view = render(CanvasStage, { context: editorContext(editor) })
+    const viewport = view.container.querySelector('.canvas-viewport') as HTMLDivElement
+    const inner = viewport.querySelector('.zoom-controls button') as HTMLButtonElement
+    viewport.setPointerCapture = () => {}
+    fireEvent.pointerDown(viewport, { button: 0 })
+    flushSync()
+    expect(viewport.classList.contains('is-pointer-focused')).toBe(true)
+    // the browser moves focus after the key: both moves stay inside the canvas
+    fireEvent.keyDown(viewport, { key: 'Tab' })
+    inner.focus()
+    fireEvent.keyDown(inner, { key: 'Tab', shiftKey: true })
+    viewport.focus()
+    flushSync()
+    expect(document.activeElement).toBe(viewport)
+    expect(viewport.classList.contains('is-pointer-focused')).toBe(false)
+  })
+})
+
+describe('the rotate handle', () => {
+  it('the rotate handle shows the rotate cursor', () => {
+    const shape = createRect({ id: 'box', width: 40, height: 20, transform: { x: 100, y: 200 } })
+    const editor = new Editor({
+      project: { ...createBlankProject(), nodes: { box: shape }, rootIds: ['box'] },
+    })
+    editor.selection.select(['box'])
+    const view = render(CanvasStage, { context: editorContext(editor) })
+    flushSync()
+    const viewport = view.container.querySelector('.canvas-viewport') as HTMLDivElement
+    const handle = view.container.querySelector('.canvas-hit.selection-rotate-handle')!
+    expect(handle.getAttribute('data-transform-handle')).toBe('rotate')
+    // one rule gives the handle and a rotating viewport the arc cursor (a theme.css token),
+    // grab as fallback
+    expect(editorCss()).toMatch(
+      /\.selection-rotate-handle,\s*\.gladoffice-svg \.canvas-viewport\.is-rotating\s*\{\s*cursor:\s*var\(--svg-rotate-cursor\);?\s*\}/,
+    )
+    const match = editorCss('./theme.css').match(
+      /--svg-rotate-cursor:\s*url\("data:image\/svg\+xml,([^"]+)"\)\s*12 12,\s*grab;/,
+    )
+    expect(match).not.toBeNull()
+    const svg = decodeURIComponent(match![1]!)
+    // a white outline under a black stroke: readable in both themes
+    expect(svg).toContain("stroke='white'")
+    expect(svg).toContain("stroke='black'")
+    expect(svg).toMatch(/a7 7 0 1 1/)
+    // while a rotate drags, the captured viewport wears it
+    viewport.setPointerCapture = () => {}
+    viewport.hasPointerCapture = () => false
+    viewport.getBoundingClientRect = () => new DOMRect(0, 0, 800, 600)
+    fireEvent.pointerDown(handle, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
+    flushSync()
+    expect(viewport.classList.contains('is-rotating')).toBe(true)
+    fireEvent.pointerUp(viewport, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
+    flushSync()
+    expect(viewport.classList.contains('is-rotating')).toBe(false)
+    // a second pointer that takes over the gesture does not leave the cursor behind
+    const again = view.container.querySelector('.canvas-hit.selection-rotate-handle')!
+    fireEvent.pointerDown(again, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
+    fireEvent.pointerDown(viewport, { button: 0, pointerId: 2, clientX: 5, clientY: 5 })
+    fireEvent.pointerUp(viewport, { button: 0, pointerId: 2, clientX: 5, clientY: 5 })
+    fireEvent.pointerUp(viewport, { button: 0, pointerId: 1, clientX: 0, clientY: 0 })
+    flushSync()
+    expect(viewport.classList.contains('is-rotating')).toBe(false)
   })
 })
 

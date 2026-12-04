@@ -34,7 +34,6 @@ export default {
   'svg.tool.rect': 'nakreslit obdélník, čtverec, rámeček',
   'svg.tool.ellipse': 'nakreslit kruh, elipsa, ovál, kolečko',
   'svg.tool.line': 'rovná čára, úsečka, tah',
-  'svg.tool.polygon': 'mnohoúhelník, trojúhelník, pětiúhelník, šestiúhelník, hvězda',
   'svg.tool.pen': 'Bézierova křivka, nakreslit cestu, vektorové pero, cesta',
   'svg.tool.text': 'napsat text, vložit text, popisek, přidat písmo',
   'svg.tool.bone': 'kostra, rig, vložit kost, kloub, animovat kostru',

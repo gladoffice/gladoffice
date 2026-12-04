@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Retângulo',
   'tool.ellipse': 'Elipse',
   'tool.line': 'Linha',
-  'tool.polygon': 'Polígono',
   'tool.pen': 'Caneta',
   'tool.text': 'Texto',
   'tool.pan': 'Mão',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': 'Ajustar à largura e à altura',
   'canvas.hint.shape': 'Arraste para desenhar. Shift mantém as proporções.',
   'canvas.hint.line': 'Arraste para desenhar uma linha. Shift ajusta o ângulo a 45°.',
-  'canvas.hint.polygon':
-    'Clique para adicionar pontos. Clique no primeiro ponto, dê um clique duplo ou pressione Enter para concluir. Backspace remove o último ponto; Esc cancela.',
   'canvas.hint.pen':
     'Clique para um canto, arraste para uma curva. Clique no primeiro ponto para fechar; pressione Enter ou Esc para concluir. Backspace remove o último ponto.',
   'canvas.hint.text': 'Clique onde o texto deve começar, digite e pressione Enter.',
@@ -438,7 +435,6 @@ export default {
   'shortcuts.rectangleTool': 'Ferramenta Retângulo',
   'shortcuts.ellipseTool': 'Ferramenta Elipse',
   'shortcuts.lineTool': 'Ferramenta Linha',
-  'shortcuts.polygonTool': 'Ferramenta Polígono',
   'shortcuts.penTool': 'Ferramenta Caneta',
   'shortcuts.textTool': 'Ferramenta Texto',
   'shortcuts.handTool': 'Ferramenta Mão',
@@ -492,7 +488,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

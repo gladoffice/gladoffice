@@ -27,17 +27,7 @@ import type { Command } from './commands'
  */
 
 export type ToolName =
-  | 'select'
-  | 'node'
-  | 'hand'
-  | 'zoom'
-  | 'rect'
-  | 'ellipse'
-  | 'line'
-  | 'polygon'
-  | 'pen'
-  | 'text'
-  | 'bone'
+  'select' | 'node' | 'hand' | 'zoom' | 'rect' | 'ellipse' | 'line' | 'pen' | 'text' | 'bone'
 export type EditorMode = 'design' | 'animate'
 
 /** One anchor of one path: the unit the Node tool selects. */
@@ -391,7 +381,7 @@ class ToolState {
   active = $state<ToolName>('select')
   /** the Zoom tool's mode, from the zoom bar's Zoom menu: a click zooms out (Alt: in) */
   zoomOut = $state(false)
-  /** Set by the canvas: drops the last point of a pen or polygon draft; false when there is none. */
+  /** Set by the canvas: drops the last point of a pen draft; false when there is none. */
   removeDraftPoint: () => boolean = () => false
 
   setTool(tool: ToolName): void {
