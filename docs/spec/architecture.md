@@ -218,8 +218,14 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     Properties through the workbook engine. Readers that unzip original Office files,
     including inspection and save-time repair, check the same bytes they open. CLI inspection
     reads checked parts once from one open file. Clean inspects and writes the same byte
-    snapshot. Failed inspection reports an error. Sheets plans, writes and repairs saves
-    of generated workbooks without applying Office input limits. Offline delivery checks
+    snapshot. Failed inspection reports an error. Sheets reads a generated workbook's
+    session (a CSV's package) without the Office input limits, but every workbook it writes,
+    recovery copies included, must pass the checks a fresh open applies (128 MiB file,
+    256 MiB declared expanded). A larger one is refused with that reason, never written: a
+    recovery capture keeps the previous recovery copy and the tab reports why. Restoring
+    lazy DOCX media charges a deflated part its compressed size, retained and written once
+    each. A packed package bundles any dependency the monorepo patches (npm cannot apply the
+    patch) and ships its licence beside its own. Offline delivery checks
     read from disk and use the split workflow budget for joined deliveries. The Dot importer
     writes and hashes one picture at a time. A delta without navigation changes can complete
     the navigation step on Node 22.12.
@@ -255,6 +261,9 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     - `reserves all restored parts and the output ZIP before reading media`
     - `writes and hashes delivery pictures on disk`
     - `Save As and recovery keep edits to a generated CSV workbook`
+    - `browser_refuses_to_write_a_workbook_a_fresh_open_would_refuse`
+    - `charges deflated restored media at their compressed size`
+    - `bundles a dependency the monorepo patches, so the packed package keeps the patch`
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the

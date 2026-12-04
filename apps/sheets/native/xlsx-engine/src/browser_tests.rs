@@ -303,6 +303,90 @@ fn browser_streaming_rejects_large_tokens_and_expanded_outputs() {
     assert!(browser::save_archive_patched(FIXTURE, &[], &[], &[], &[patch], false).is_err());
 }
 
+/// A generated session (a CSV's package) may be read past the Office input limits, but
+/// whatever the writer returns, recovery copies included, must pass a fresh open.
+#[test]
+fn browser_refuses_to_write_a_workbook_a_fresh_open_would_refuse() {
+    let total: u64 = browser::manifest(FIXTURE, false)
+        .unwrap()
+        .iter()
+        .map(|entry| entry.uncompressed_size)
+        .sum();
+    let declare_total = |wanted: u64| {
+        let mut bytes = FIXTURE.to_vec();
+        for i in 0..bytes.len().saturating_sub(46) {
+            if &bytes[i..i + 4] == b"PK\x01\x02" {
+                let size = u32::from_le_bytes(bytes[i + 24..i + 28].try_into().unwrap()) as u64;
+                let declared = size + wanted - total;
+                bytes[i + 24..i + 28].copy_from_slice(&(declared as u32).to_le_bytes());
+                break;
+            }
+        }
+        bytes
+    };
+    let extra = || BytesEntry {
+        name: "extra.xml".into(),
+        bytes: vec![0],
+    };
+    // an edit that takes a generated session past the expanded limit
+    let at_limit = declare_total(browser::MAX_TOTAL_UNCOMPRESSED_BYTES);
+    let error =
+        browser::save_archive_patched(&at_limit, &[], &[], &[extra()], &[], true).unwrap_err();
+    assert!(
+        error.to_string().contains("256 MiB expanded limit"),
+        "{error}"
+    );
+    // an unedited generated session already past it
+    let over = declare_total(browser::MAX_TOTAL_UNCOMPRESSED_BYTES + 1);
+    assert!(browser::manifest(&over, true).is_ok());
+    let error = browser::save_archive_patched(&over, &[], &[], &[], &[], true).unwrap_err();
+    assert!(
+        error.to_string().contains("256 MiB expanded limit"),
+        "{error}"
+    );
+    // an output past the 128 MiB file limit, from a session under it
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    writer
+        .start_file(
+            "xl/media/stored.bin",
+            zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Stored),
+        )
+        .unwrap();
+    let chunk = vec![0u8; 1 << 20];
+    for _ in 0..127 {
+        writer.write_all(&chunk).unwrap();
+    }
+    let near = writer.finish().unwrap().into_inner();
+    assert!(near.len() <= browser::MAX_WORKBOOK_BYTES);
+    let mut state = 0x2545_f491u32;
+    let noise = (0..2 << 20)
+        .map(|_| {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state as u8
+        })
+        .collect::<Vec<_>>();
+    for generated in [false, true] {
+        let error = browser::save_archive_patched(
+            &near,
+            &[],
+            &[],
+            &[BytesEntry {
+                name: "xl/media/noise.bin".into(),
+                bytes: noise.clone(),
+            }],
+            &[],
+            generated,
+        )
+        .unwrap_err();
+        assert!(error.to_string().contains("128 MiB"), "{error}");
+    }
+    // under both limits the generated session still saves
+    assert!(browser::save_archive_patched(FIXTURE, &[], &[], &[extra()], &[], true).is_ok());
+}
+
 #[test]
 fn browser_large_xml_allocation_guard_is_case_insensitive() {
     let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

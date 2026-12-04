@@ -240,6 +240,7 @@ pub fn save_archive_patched(
     let mut zip = archive_of(bytes, generated)?;
     if replacements.is_empty() && removals.is_empty() && additions.is_empty() && patches.is_empty()
     {
+        check_reopens(bytes)?;
         return Ok(bytes.to_vec());
     }
     let before = archive::manifest_of(&mut zip)?;
@@ -296,10 +297,10 @@ pub fn save_archive_patched(
             .checked_add(size)
             .ok_or_else(|| SidecarError::Workbook("Invalid archive size".into()))?;
     }
-    if !generated && total > MAX_TOTAL_UNCOMPRESSED_BYTES {
-        return Err(SidecarError::Workbook(
-            "Workbook exceeds the browser's 256 MiB expanded limit.".into(),
-        ));
+    // the output must pass a fresh open, a generated session's included (a recovery copy
+    // the app could not reopen would hide the edits it holds)
+    if total > MAX_TOTAL_UNCOMPRESSED_BYTES {
+        return Err(refused_save("256 MiB expanded limit"));
     }
     let names = archive::canonical_names(&zip);
     let mut writer = ZipWriter::new(Cursor::new(Vec::with_capacity(bytes.len())));
@@ -328,6 +329,26 @@ pub fn save_archive_patched(
     let output = writer.finish()?.into_inner();
     // Untouched entries are raw copies and edited ones are size-checked above,
     // so the output needs only the central-directory checks, not inflating.
-    archive_of(&output, generated)?;
+    check_reopens(&output)?;
     Ok(output)
+}
+
+/// A written workbook passes the checks a fresh open applies, whatever its session was.
+fn check_reopens(output: &[u8]) -> Result<(), SidecarError> {
+    if output.len() > MAX_WORKBOOK_BYTES {
+        return Err(refused_save("128 MiB input limit"));
+    }
+    let mut zip = ZipArchive::new(Cursor::new(output))?;
+    check_central_directory(&mut zip, false).map_err(|error| match error {
+        SidecarError::Workbook(message) if message.contains("expanded limit") => {
+            refused_save("256 MiB expanded limit")
+        }
+        other => other,
+    })
+}
+
+fn refused_save(limit: &str) -> SidecarError {
+    SidecarError::Workbook(format!(
+        "The saved workbook would exceed the browser's {limit}, so it could not be opened again."
+    ))
 }

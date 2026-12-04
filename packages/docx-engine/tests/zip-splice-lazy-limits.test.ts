@@ -233,6 +233,37 @@ it('accepts a payload-free DEFLATE directory', async () => {
   }
 })
 
+it('charges deflated restored media at their compressed size', async () => {
+  const { DEFAULT_ZIP_LIMITS } = await import('@gladoffice/zip-gate')
+  const hashes = ['c'.repeat(64), 'd'.repeat(64)]
+  const media = hashes.map((_, i) => {
+    const raw = Buffer.alloc(8000, `bitmap ${i} `)
+    const data = deflateRawSync(raw)
+    const part = entry(`word/media/p${i}.bmp`, data, { usize: raw.length })
+    return { data, meta: { ...part.meta, method: 8, crc: crc32(raw) } }
+  })
+  const saved = writeZip(
+    media.map(({ meta }, i) => entry(meta.name, Buffer.from(lazyMediaPlaceholder(hashes[i]!)))),
+  )
+  const paths = await Promise.all(media.map((part) => tempDocx(writeZip([part]))))
+  const limits: { maxTotalBytes: number } = DEFAULT_ZIP_LIMITS
+  const budget = limits.maxTotalBytes
+  const sourceFor = (hash: string) => openZipFile(paths[hashes.indexOf(hash)]!)
+  // the declarations fit exactly; restoring retains only the compressed payloads and
+  // the output ZIP, far less than the expanded size
+  const declared = media.reduce((sum, part) => sum + part.meta.usize, 0)
+  const retained = writeZip(media).length + media.reduce((sum, part) => sum + part.data.length, 0)
+  expect(retained).toBeLessThan(declared)
+  try {
+    limits.maxTotalBytes = declared
+    expect(await materializeDocx(saved, sourceFor)).toEqual(writeZip(media))
+    limits.maxTotalBytes = declared - 1
+    await expect(materializeDocx(saved, sourceFor)).rejects.toThrow(/limit/)
+  } finally {
+    limits.maxTotalBytes = budget
+  }
+})
+
 it('reserves all restored parts and the output ZIP before reading media', async () => {
   const { DEFAULT_ZIP_LIMITS } = await import('@gladoffice/zip-gate')
   const hashes = ['a'.repeat(64), 'b'.repeat(64)]

@@ -162,6 +162,33 @@ const packageOf = (path) =>
 const NODE_BUILTINS = new Set(builtinModules)
 
 /**
+ * Dependencies the monorepo patches (root `patchedDependencies`): npm cannot apply the patch
+ * for a consumer, so a packed package bundles the patched code (its ES module entry) and ships
+ * its licence as LICENSE-<name> instead of depending on it.
+ */
+const PATCHED = new Set(
+  Object.keys(readJson(join(repo, 'package.json')).patchedDependencies ?? {}).map((key) =>
+    key.slice(0, key.lastIndexOf('@')),
+  ),
+)
+const patchedDir = (name) => join(repo, 'node_modules', name)
+const bundlePatched = {
+  name: 'bundle-patched',
+  setup(b) {
+    b.onResolve({ filter: /^[^./]/ }, (args) => {
+      const name = packageOf(args.path)
+      if (!PATCHED.has(name)) return undefined
+      if (args.path !== name)
+        throw new Error(`${args.path}: only the main entry of ${name} is bundled`)
+      const { exports: exp, module } = readJson(join(patchedDir(name), 'package.json'))
+      const entry = exp?.['.']?.import?.default ?? module
+      if (!entry) throw new Error(`${name}: no ES module entry to bundle`)
+      return { path: join(patchedDir(name), entry) }
+    })
+  },
+}
+
+/**
  * bundles `entries` of the package `pkg` in `pkgDir` into `distDir`; refuses files of other
  * packages, bundler-only features and bare imports the package does not declare
  */
@@ -181,13 +208,14 @@ export async function bundle(pkg, pkgDir, entries, distDir) {
     packages: 'external',
     external: ['node:*'],
     chunkNames: 'chunks/[name]-[hash]',
-    plugins: [rawText],
+    plugins: [rawText, bundlePatched],
     metafile: true,
     logLevel: 'silent',
   })
   for (const input of Object.keys(result.metafile.inputs)) {
     const path = resolve(repo, input.replace(/^raw-text:/, ''))
-    if (!path.startsWith(pkgDir + sep))
+    const patched = [...PATCHED].some((name) => path.startsWith(patchedDir(name) + sep))
+    if (!patched && !path.startsWith(pkgDir + sep))
       throw new Error(`${pkg.name} imports ${relative(repo, path)}, a file of another package`)
   }
   for (const [file, output] of Object.entries(result.metafile.outputs)) {
@@ -277,10 +305,13 @@ function declarations(dir, pkgDir, distDir, out) {
 /** the package.json that goes to npm */
 export function publishedManifest(dir, pkg = manifest(dir)) {
   const version = (dep) => manifest(folderOf(dep)).version
+  // a patched dependency is bundled, not depended on
   const pinned = (deps) =>
     deps &&
     Object.fromEntries(
-      Object.entries(deps).map(([d, v]) => [d, d.startsWith(SCOPE) ? version(d) : v]),
+      Object.entries(deps)
+        .filter(([d]) => !PATCHED.has(d))
+        .map(([d, v]) => [d, d.startsWith(SCOPE) ? version(d) : v]),
     )
   const exp = exportsOf(dir, pkg)
   const out = {
@@ -315,6 +346,9 @@ function copyNotices(pkgDir, pkg, target) {
   if (apache) files.push([join(repo, 'NOTICE'), 'NOTICE'])
   if (files.length === (existsSync(join(pkgDir, 'README.md')) ? 1 : 0))
     throw new Error(`${pkg.name}: license ${pkg.license} has no licence text`)
+  // a bundled patched dependency's licence goes with its code
+  for (const name of Object.keys(pkg.dependencies ?? {}).filter((d) => PATCHED.has(d)))
+    files.push([join(patchedDir(name), 'LICENSE'), `LICENSE-${name.replace('/', '-')}`])
   for (const [from, name] of files) copyFileSync(from, join(target, name))
 }
 

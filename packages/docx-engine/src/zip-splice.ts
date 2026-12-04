@@ -352,8 +352,10 @@ export async function materializeDocx(
       const replacement = replacements.get(e)
       reserved += 30 + 46 + 2 * e.nameBytes.length
       if (replacement) {
-        const { usize, csize } = replacement.original
-        reserved += usize + Math.min(csize, usize)
+        // spliceEntry keeps a deflated part compressed (else its expanded bytes), and the
+        // output ZIP holds the same bytes once more
+        const { method, usize, csize } = replacement.original
+        reserved += 2 * (method === 8 && csize <= usize ? csize : usize)
       } else reserved += e.csize
     }
     if (reserved > DEFAULT_ZIP_LIMITS.maxTotalBytes)
