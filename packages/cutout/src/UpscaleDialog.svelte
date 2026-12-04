@@ -416,10 +416,6 @@
   .upscale-choices button:hover:not(:disabled) {
     color: var(--color-text-primary);
   }
-  .upscale-choices button:disabled {
-    cursor: default;
-    opacity: 0.45;
-  }
   .upscale-choices button[aria-checked='true'] {
     background: var(--surface);
     color: var(--color-text-primary);

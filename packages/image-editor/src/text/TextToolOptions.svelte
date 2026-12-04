@@ -11,7 +11,15 @@
   import { lateText } from '../late/strings.svelte'
   import { Bold, Italic, Underline } from '../vendor/lucide/late-icons'
   import FontButton from './FontButton.svelte'
-  import { applyStyle, baseStyle, fromRuns, rangeStyle, runsOf, type MixedStyle, type StylePatch } from './runs'
+  import {
+    applyStyle,
+    baseStyle,
+    fromRuns,
+    rangeStyle,
+    runsOf,
+    type MixedStyle,
+    type StylePatch,
+  } from './runs'
 
   let { ed }: { ed: EditorState } = $props()
 
@@ -28,7 +36,14 @@
       const spec = layer.text!.spec
       return rangeStyle(runsOf(spec), 0, spec.value.length, baseStyle(spec))
     }
-    return { font: ed.font, size: ed.fontSize, bold: ed.bold, italic: ed.italic, underline: ed.underline, color: ed.colors.foreground }
+    return {
+      font: ed.font,
+      size: ed.fontSize,
+      bold: ed.bold,
+      italic: ed.italic,
+      underline: ed.underline,
+      color: ed.colors.foreground,
+    }
   })
 
   /** the defaults of the next text (and the foreground colour) */
@@ -62,7 +77,12 @@
   const pressed = (on: boolean | undefined) => (on === undefined ? 'mixed' : on)
 </script>
 
-<FontButton value={shown.font ?? ''} label={ed.t('font')} code={ed.code} onPick={(family) => void apply({ font: family }, true)} />
+<FontButton
+  value={shown.font ?? ''}
+  label={ed.t('font')}
+  code={ed.code}
+  onPick={(family) => void apply({ font: family }, true)}
+/>
 <SliderField
   label={ed.t('fontSize')}
   min={4}
@@ -134,9 +154,17 @@
   }
   /* the selected characters have several colours: a striped swatch */
   .pe-text-swatch.pe-mixed::-webkit-color-swatch {
-    background: repeating-linear-gradient(45deg, var(--text-primary) 0 3px, var(--surface) 3px 6px) !important;
+    background: repeating-linear-gradient(
+      45deg,
+      var(--text-primary) 0 3px,
+      var(--surface) 3px 6px
+    ) !important;
   }
   .pe-text-swatch.pe-mixed::-moz-color-swatch {
-    background: repeating-linear-gradient(45deg, var(--text-primary) 0 3px, var(--surface) 3px 6px) !important;
+    background: repeating-linear-gradient(
+      45deg,
+      var(--text-primary) 0 3px,
+      var(--surface) 3px 6px
+    ) !important;
   }
 </style>

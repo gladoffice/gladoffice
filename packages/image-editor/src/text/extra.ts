@@ -31,11 +31,14 @@ export const textDefaults: TextExtra = {
 
 /** the live text box's style for vertical text: the box's right edge stays at the click (it
  * grows with its text, one column a line, as the horizontal box grows one line a line) */
-export const VERTICAL_CSS = 'writing-mode: vertical-rl; text-orientation: mixed; transform: translateX(-100%)'
+export const VERTICAL_CSS =
+  'writing-mode: vertical-rl; text-orientation: mixed; transform: translateX(-100%)'
 
 const num = (value: unknown, fallback: number, min: number, max: number): number => {
   const n = Number(value)
-  return Number.isFinite(n) && value !== null && value !== '' ? Math.min(max, Math.max(min, n)) : fallback
+  return Number.isFinite(n) && value !== null && value !== ''
+    ? Math.min(max, Math.max(min, n))
+    : fallback
 }
 
 /** the extra settings of a text box, with defaults for what is missing and numbers in range */

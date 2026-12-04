@@ -4,7 +4,12 @@
      notice shows the progress with its Cancel while the text is read. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { OCR_LANGUAGES, ocrLanguagesWith, rememberedOcrLanguage, rememberOcrLanguage } from '@gladoffice/i18n/ocr-languages'
+  import {
+    OCR_LANGUAGES,
+    ocrLanguagesWith,
+    rememberedOcrLanguage,
+    rememberOcrLanguage,
+  } from '@gladoffice/i18n/ocr-languages'
   import { isPlatformCancellation } from '@gladoffice/platform'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import DialogHeader from '../DialogHeader.svelte'
@@ -17,7 +22,8 @@
   let { ctx, close, style }: DialogProps & { style: LineStyle } = $props()
 
   /** the dialog's own strings, in the UI language as it is now */
-  const ot = (key: LateKey, params?: Record<string, string | number>) => lateText(ctx.lang ?? 'en', key, params)
+  const ot = (key: LateKey, params?: Record<string, string | number>) =>
+    lateText(ctx.lang ?? 'en', key, params)
 
   /** the last language chosen in either OCR dialog, else the UI language's */
   // svelte-ignore state_referenced_locally
@@ -50,7 +56,10 @@
       const pass = await read(area.pixels, ocrLanguagesWith(language), own.signal, (share) => {
         if (!own.signal.aborted) ctx.notice(ot('ocrRecognising', { percent: ctx.percent(share) }))
       })
-      lines = linesOf(pass.words, pass.rotation, area.pixels.width, area.pixels.height, [area.box[0], area.box[1]])
+      lines = linesOf(pass.words, pass.rotation, area.pixels.width, area.pixels.height, [
+        area.box[0],
+        area.box[1],
+      ])
       result = textOf(lines)
       phase = 'done'
     } catch (error) {
@@ -102,13 +111,22 @@
   <div class="pe-ocr-body">
     <label class="pe-ocr-row"
       ><span>{ot('ocrLanguage')}</span>
-      <select bind:value={language} onchange={() => rememberOcrLanguage(language)} disabled={phase === 'running'} data-pe-ocr-language>
+      <select
+        bind:value={language}
+        onchange={() => rememberOcrLanguage(language)}
+        disabled={phase === 'running'}
+        data-pe-ocr-language
+      >
         {#each OCR_LANGUAGES as option (option.code)}
           <option value={option.code}>{option.name}</option>
         {/each}
       </select></label
     >
-    <p class="pe-ocr-row"><span>{ot('ocrArea')}</span><span data-pe-ocr-area>{selection ? ot('ocrAreaSelection') : ot('ocrAreaWhole')}</span></p>
+    <p class="pe-ocr-row">
+      <span>{ot('ocrArea')}</span><span data-pe-ocr-area
+        >{selection ? ot('ocrAreaSelection') : ot('ocrAreaWhole')}</span
+      >
+    </p>
     {#if phase === 'failed'}
       <p role="alert" data-pe-ocr-failed>{ot('ocrFailed')}</p>
     {:else if phase === 'done' && !result}
@@ -116,17 +134,24 @@
     {:else if phase === 'done'}
       <label class="pe-ocr-result"
         ><span>{ot('ocrResult')}</span>
-        <textarea readonly rows="6" bind:this={box} value={result} data-pe-ocr-text></textarea></label
+        <textarea readonly rows="6" bind:this={box} value={result} data-pe-ocr-text
+        ></textarea></label
       >
     {/if}
   </div>
   <div class="gladoffice-dialog-actions">
     {#if phase === 'done' && result}
-      <button type="button" onclick={copy} data-pe-ocr-copy>{copied ? ot('ocrCopied') : ctx.t('copy')}</button>
+      <button type="button" onclick={copy} data-pe-ocr-copy
+        >{copied ? ot('ocrCopied') : ctx.t('copy')}</button
+      >
       <button type="button" onclick={addLayers} data-pe-ocr-add>{ot('ocrAddLayers')}</button>
     {/if}
-    <button type="button" class="gladoffice-dialog-primary" onclick={recognize} disabled={phase === 'running'} data-pe-ocr-recognise
-      >{ot('ocrRecognise')}</button
+    <button
+      type="button"
+      class="gladoffice-dialog-primary"
+      onclick={recognize}
+      disabled={phase === 'running'}
+      data-pe-ocr-recognise>{ot('ocrRecognise')}</button
     >
   </div>
 </div>

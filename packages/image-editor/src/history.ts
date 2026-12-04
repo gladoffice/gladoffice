@@ -193,7 +193,7 @@ export class TileEdit {
  */
 export function jump(history: History, position: number, undo: () => void, redo: () => void): void {
   const target = Math.max(0, Math.min(position, history.steps.length))
-  for (let last = -1; history.position !== target && history.position !== last; ) {
+  for (let last = -1; history.position !== target && history.position !== last;) {
     last = history.position
     if (history.position > target) undo()
     else redo()

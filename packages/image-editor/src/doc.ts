@@ -5,7 +5,16 @@
 import type { Decoded } from './codec'
 import { History, TileEdit, type Step } from './history'
 import type { Key } from './i18n'
-import { blank, clone, flatten, flattenBox, isAdvanced, over, type Layer, type Pixels } from './pixels'
+import {
+  blank,
+  clone,
+  flatten,
+  flattenBox,
+  isAdvanced,
+  over,
+  type Layer,
+  type Pixels,
+} from './pixels'
 import type { Quad } from './transform'
 import type { ShapeSource } from './shape/model'
 
@@ -63,7 +72,12 @@ export class LockedLayerError extends Error {}
  * layer's source, both back on undo (docs/spec/image-editor.md, Layer model › Shape layers: a
  * pixel edit rasterizes, a move maps; Tools › Text stays editable: a text layer holds only its text).
  */
-export function withShape(edit: TileEdit, layer: Layer, after?: ShapeSource, text?: Layer['text']): void {
+export function withShape(
+  edit: TileEdit,
+  layer: Layer,
+  after?: ShapeSource,
+  text?: Layer['text'],
+): void {
   const finish = edit.finish.bind(edit)
   const set = (shape?: ShapeSource, text?: Layer['text']) => {
     if (shape) layer.shape = shape
@@ -75,7 +89,13 @@ export function withShape(edit: TileEdit, layer: Layer, after?: ShapeSource, tex
     const before = [layer.shape, layer.text] as const
     const step = finish()
     if (step) set(after, text)
-    return step && { ...step, undo: () => (step.undo(), set(...before)), redo: () => (step.redo(), set(after, text)) }
+    return (
+      step && {
+        ...step,
+        undo: () => (step.undo(), set(...before)),
+        redo: () => (step.redo(), set(after, text)),
+      }
+    )
   }
 }
 
@@ -247,7 +267,11 @@ export class PictureDoc {
    * active layer come back, and the error is thrown on. The selection is not part of the step,
    * as for the editor's own selection tools.
    */
-  async group(label: Key, change: () => void | Promise<void>, prefix?: string): Promise<Step | null> {
+  async group(
+    label: Key,
+    change: () => void | Promise<void>,
+    prefix?: string,
+  ): Promise<Step | null> {
     if (this.grouped) throw new Error('one group at a time')
     this.settle()
     const steps: Step[] = (this.grouped = [])
@@ -428,10 +452,18 @@ export class PictureDoc {
       () => move(to, from),
     )
   }
-  setLayer(i: number, props: Partial<Pick<Layer, 'visible' | 'opacity' | 'name' | 'locked'>>): void {
+  setLayer(
+    i: number,
+    props: Partial<Pick<Layer, 'visible' | 'opacity' | 'name' | 'locked'>>,
+  ): void {
     const layer = this.layers[i]!
     if (props.opacity !== undefined && this.lockedLayer(layer)) return
-    const before = { visible: layer.visible, opacity: layer.opacity, name: layer.name, locked: layer.locked }
+    const before = {
+      visible: layer.visible,
+      opacity: layer.opacity,
+      name: layer.name,
+      locked: layer.locked,
+    }
     const label: Key =
       props.name !== undefined
         ? 'stepRename'
@@ -503,8 +535,14 @@ export class PictureDoc {
     }
     if (next.some((p) => p.width !== width || p.height !== height))
       throw new Error('resize needs one picture of the new size for every layer')
-    if (selection && selection.length !== width * height) throw new Error('the selection must be of the new size')
-    const before = { width: this.width, height: this.height, pixels: layers.map((l) => l.pixels), selection: this.selection }
+    if (selection && selection.length !== width * height)
+      throw new Error('the selection must be of the new size')
+    const before = {
+      width: this.width,
+      height: this.height,
+      pixels: layers.map((l) => l.pixels),
+      selection: this.selection,
+    }
     // the shape layers are rasterized in the step (Layer model › Shape layers)
     const shapes = this.layers.flatMap((l) => (l.shape ? [[l, l.shape] as const] : []))
     const set = (w: number, h: number, list: readonly Pixels[], mask: Uint8Array | null) => {
@@ -512,20 +550,28 @@ export class PictureDoc {
       this.height = h
       layers.forEach((layer, i) => (layer.pixels = list[i]!))
       this.selection = mask
-      for (const [l, shape] of shapes) if (list === before.pixels) l.shape = shape
-      else delete l.shape
+      for (const [l, shape] of shapes)
+        if (list === before.pixels) l.shape = shape
+        else delete l.shape
     }
     this.structural(
       label,
       () => set(width, height, next, selection ?? null),
-      () => set(before.width, before.height, before.pixels, selection !== undefined ? before.selection : null),
+      () =>
+        set(
+          before.width,
+          before.height,
+          before.pixels,
+          selection !== undefined ? before.selection : null,
+        ),
       [...before.pixels, ...next].reduce((sum, p) => sum + p.data.byteLength, 0),
     )
   }
 
   /** the visible picture, flattened */
   flatten(): Pixels {
-    if (this.full && this.advanced) return this.full.composite(this, [0, 0, this.width, this.height])
+    if (this.full && this.advanced)
+      return this.full.composite(this, [0, 0, this.width, this.height])
     return flatten(this.layers, this.width, this.height)
   }
   /**
@@ -537,7 +583,13 @@ export class PictureDoc {
   flattenBox(box: Box4): Pixels {
     const layers = this.view ? this.view(this.layers) : this.layers
     if (this.full && this.advanced)
-      return this.full.composite(layers === this.layers ? this : Object.assign(Object.create(this) as PictureDoc, { layers }), box, true)
+      return this.full.composite(
+        layers === this.layers
+          ? this
+          : Object.assign(Object.create(this) as PictureDoc, { layers }),
+        box,
+        true,
+      )
     return flattenBox(layers, this.width, box)
   }
 }
@@ -555,9 +607,22 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         opacity: layer.opacity,
       })
       if (layer.id !== undefined) ids.set(layer.id, made.id)
-      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim', 'style', 'locked', 'text', 'shape'] as const)
+      for (const key of [
+        'blend',
+        'kind',
+        'parent',
+        'folded',
+        'adjustment',
+        'delay',
+        'anim',
+        'style',
+        'locked',
+        'text',
+        'shape',
+      ] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
-      if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
+      if (layer.mask)
+        made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
       return made
     })
     const active = decoded.layers.findIndex((layer) => layer.active)

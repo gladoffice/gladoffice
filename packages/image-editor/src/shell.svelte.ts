@@ -361,13 +361,15 @@ export async function mountEditor(
       const choosing = format && !options?.background
       // the card's code loads beside the options' (an AI's save asks nothing: agent-rpc.md, No
       // editor dialog on an AI save)
-      const [cards, card] = await Promise.all([
+      const [cards, askOptions] = await Promise.all([
         choosing ? saveOptions() : null,
-        choosing && !options?.agent ? import('./formats/ask-options') : null,
+        choosing && !options?.agent
+          ? import('./formats/ask-options').then((m) => m.askOptions)
+          : null,
       ])
       if (cards?.hasOptions(type)) {
-        const answer = card
-          ? await card.askOptions(props.editor, chosen, doc, type, codec, options?.onProgress)
+        const answer = askOptions
+          ? await askOptions(props.editor, chosen, doc, type, codec, options?.onProgress)
           : cards.optionsFor(chosen, doc, type)
         if (answer === null) throw new DOMException('Save canceled', 'AbortError')
         if (!options?.agent) chosen.set(type, answer)
