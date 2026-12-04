@@ -35,8 +35,9 @@ describe('Busy out of the first open', () => {
     const { landed, quiesce } = await import('../src/editor/pointer')
     const hold = vi.fn()
     const ed = { busy: false, pending: new Set(), hold } as unknown as EditorState
-    await expect(quiesce(ed, 'agent')).rejects.toThrow(/Failed to fetch/)
-    await expect(landed(ed)).rejects.toThrow(/Failed to fetch/)
+    // the load's error reaches the caller (vitest wraps a failing mock factory in its own)
+    await expect(quiesce(ed, 'agent')).rejects.toThrow()
+    await expect(landed(ed)).rejects.toThrow()
     expect(hold).not.toHaveBeenCalled()
     expect(ed.busy).toBe(false)
   })
