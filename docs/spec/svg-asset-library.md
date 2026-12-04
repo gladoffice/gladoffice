@@ -258,12 +258,17 @@ line weights below. Name the object on that individual unfilled shape with
   around filled shapes (a stroke only where a thin line is the object: a bicycle tube, a
   stem, a cord, a spoke), no gradients, at most one flat darker tone for a fold or an
   underside. At most three line weights, capped at 14, 8 and 4 for tubes, inner lines and details.
+  New drawings take the thin end of each band (owner, 2026-12-04: thinner lines): about 10 for a
+  tube or a silhouette line, 6 for a line that outlines or separates a form, 3 or less for a fine
+  mark; the caps stay, so existing assets stay valid.
   Adult proportions. Reference: the five Astra pilot assets (the package's
   `reference/astra/`) and the Larkspur look. Do: big quiet shapes, two or three tones
   per material. Don't: outlines, textures, more than one shading tone, tiny details
   that vanish at 240 px.
-- **`mono-line` — mono-line.** Use one stroke weight for the whole drawing, 24 or 20 for a busy
-  scene, with a hard maximum of 28 (owner decision, 2026-12-01). Use round caps and
+- **`mono-line` — mono-line.** Use one stroke weight of 20 for the whole drawing (owner,
+  2026-12-04: thinner lines; 24, or 20 for a busy scene, before), with a hard maximum of 28
+  (owner decision, 2026-12-01): 24 is no longer offered for new assets, and existing assets at 24
+  stay valid. Use round caps and
   joins and the `outline` swatch for all lines; fill
   little or none: at most two flat fill swatches as colour patches behind the lines.
   **Paper under-fill on limbs** (owner, 2026-11-17, from the mono-line masters): each limb
@@ -279,8 +284,9 @@ line weights below. Name the object on that individual unfilled shape with
   (Astra A/B, 2026-11-17): arms and legs start under the jacket's or the hem's outline
   (the sleeve and trouser lines continue the body's contour); a limb root is never drawn
   as a circle (it reads as a shoulder pad and closes a loop between the thighs).
-- **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
-  for the silhouette, 8–10 inside, maximum 20) along the silhouette and every part edge (checker
+- **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14
+  for the silhouette and 8 inside for new drawings (owner, 2026-12-04: thinner lines; 14–18 and
+  8–10 before, so existing assets stay valid), maximum 20) along the silhouette and every part edge (checker
   `cartoon-outline`: a part whose visible edge is less than half outlined, or a figure
   under 90 %, warns; a stroke hidden under a fill drawn later does not count; a cast shadow on the
   ground, in a `shadow` or `ground` swatch or a flat ellipse on the lowest edge, needs no

@@ -167,7 +167,7 @@ export function checkStrokeWidths(style, strokes, longerSide, mayBeBlank, error,
   if (style === 'rounded-cartoon' && widths.size && Math.max(...widths) < 12)
     warn(
       'style',
-      `the thickest outline is ${Math.max(...widths)}; rounded-cartoon silhouettes are 14-18`,
+      `the thickest outline is ${Math.max(...widths)}; rounded-cartoon silhouettes are 14 (owner, 2026-12-04: thinner lines)`,
     )
   if (!limits) return
   const ranked = [...weights.keys()].sort((a, b) => b - a)
