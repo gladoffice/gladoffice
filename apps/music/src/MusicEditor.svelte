@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
   import { onDestroy, untrack } from 'svelte'
   import {
@@ -1110,25 +1111,26 @@
       event.stopPropagation()
       moreValues = false
     }
-    const press = (event: Event) => {
-      if (!(event.target as Element).closest('.music-more')) moreValues = false
-    }
     window.addEventListener('keydown', key, true)
-    window.addEventListener('pointerdown', press, true)
+    const offPress = onPressOutside(
+      () => null,
+      () => (moreValues = false),
+      { selector: '.music-more' },
+    )
     return () => {
       window.removeEventListener('keydown', key, true)
-      window.removeEventListener('pointerdown', press, true)
+      offPress()
     }
   })
 
   // a press outside the context menu closes it
   $effect(() => {
     if (!menu) return
-    const close = (event: Event) => {
-      if (!(event.target as Element).closest('.music-menu')) menu = null
-    }
-    window.addEventListener('pointerdown', close, true)
-    return () => window.removeEventListener('pointerdown', close, true)
+    return onPressOutside(
+      () => null,
+      () => (menu = null),
+      { selector: '.music-menu' },
+    )
   })
 
   const firstEvent = $derived.by(() => {

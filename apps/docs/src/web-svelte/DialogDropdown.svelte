@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { onMount, tick } from 'svelte'
   let {
     value,
@@ -86,13 +87,13 @@
           ?.scrollIntoView?.({ block: 'nearest' })
     })
   })
-  onMount(() => {
-    const outside = (event: MouseEvent) => {
-      if (!wrap.contains(event.target as Node)) open = false
-    }
-    wrap.ownerDocument.addEventListener('mousedown', outside, true)
-    return () => wrap.ownerDocument.removeEventListener('mousedown', outside, true)
-  })
+  onMount(() =>
+    onPressOutside(
+      () => wrap,
+      () => (open = false),
+      { event: 'mousedown', doc: wrap.ownerDocument },
+    ),
+  )
 </script>
 
 <span class="gs-dd" bind:this={wrap}>

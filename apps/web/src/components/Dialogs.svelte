@@ -8,6 +8,7 @@
   import type FontEmbedListComponent from '@gladoffice/fonts/FontEmbedList.svelte'
   import type { ShellKey } from '../i18n/en'
   import { dialogs, type CloseAnswer } from '../lib/dialogs.svelte'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
 
   let closeDialog = $state<HTMLDialogElement>()
   let saveDialog = $state<HTMLDialogElement>()
@@ -15,34 +16,13 @@
   let formatDialog = $state<HTMLDialogElement>()
   let bridgeDialog = $state<HTMLDialogElement>()
 
-  $effect(() => {
-    if (!dialogs.close || !closeDialog || closeDialog.open) return
-    // Escape closes without a value; treat it as Cancel, not the previous answer.
-    closeDialog.returnValue = 'cancel'
-    closeDialog.showModal()
-  })
-  $effect(() => {
-    if (dialogs.saveReady && !saveDialog?.open) saveDialog?.showModal()
-  })
-  $effect(() => {
-    if (!dialogs.confirm || !confirmDialog || confirmDialog.open) return
-    confirmDialog.returnValue = 'cancel'
-    confirmDialog.showModal()
-  })
-  $effect(() => {
-    if (!dialogs.saveFormat || !formatDialog || formatDialog.open) return
-    formatDialog.returnValue = 'cancel'
-    formatDialog.showModal()
-  })
-  $effect(() => {
-    if (!bridgeDialog) return
-    // closed unanswered when every client waiting for it left
-    if (!dialogs.bridge) return void (bridgeDialog.open && bridgeDialog.close())
-    if (bridgeDialog.open) return
-    // Escape closes without a value: Deny
-    bridgeDialog.returnValue = 'deny'
-    bridgeDialog.showModal()
-  })
+  // Escape closes without a value: it answers Cancel, never the previous answer
+  $effect(() => void showModalWhen(closeDialog, dialogs.close, { cancel: 'cancel' }))
+  $effect(() => void showModalWhen(saveDialog, dialogs.saveReady))
+  $effect(() => void showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' }))
+  $effect(() => void showModalWhen(formatDialog, dialogs.saveFormat, { cancel: 'cancel' }))
+  // Deny; closed unanswered when every client waiting for it left
+  $effect(() => void showModalWhen(bridgeDialog, dialogs.bridge, { cancel: 'deny', close: true }))
   const chosenFormat = $derived(
     dialogs.saveFormat?.formats.find((format) => format.id === dialogs.saveFormat?.selected),
   )

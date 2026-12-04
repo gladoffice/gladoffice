@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
@@ -301,13 +302,11 @@
   // menu button, such as another rail group's, closes it)
   $effect(() => {
     if (!ed.flyout && !ed.menu) return
-    const outside = (e: PointerEvent) => {
-      const target = e.target as HTMLElement | null
-      if (!target?.closest('.gladoffice-menu, [aria-haspopup][aria-expanded="true"]'))
-        closePopups(ed)
-    }
-    window.addEventListener('pointerdown', outside, true)
-    return () => window.removeEventListener('pointerdown', outside, true)
+    return onPressOutside(
+      () => null,
+      () => closePopups(ed),
+      { selector: '.gladoffice-menu, [aria-haspopup][aria-expanded="true"]' },
+    )
   })
 
   /** a rail group's flyout and the New adjustment layer menu: their module loads when one

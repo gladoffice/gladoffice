@@ -8,6 +8,7 @@
   import { tick } from 'svelte'
   import { menuBarStyles } from '../menu-bar-styles'
   import { menuAt } from '../menu-position'
+  import { onPressOutside } from '../popover-dismiss'
   import { startPress } from '../press-menu'
   import Icon from './Icon.svelte'
 
@@ -64,12 +65,10 @@
   // a press outside closes the menu
   $effect(() => {
     if (!at) return
-    const outside = (e: PointerEvent) => {
-      const target = e.target as Node | null
-      if (!menu?.contains(target) && !zoomButton?.contains(target)) close()
-    }
-    window.addEventListener('pointerdown', outside, true)
-    return () => window.removeEventListener('pointerdown', outside, true)
+    return onPressOutside(
+      () => [menu, zoomButton],
+      () => close(),
+    )
   })
 
   function menuKey(e: KeyboardEvent) {

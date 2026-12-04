@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { untrack } from 'svelte'
   import { clampCamera, type Model3dCamera } from '@gladoffice/scene3d-core/embed'
   import type { LiveView } from '@gladoffice/scene3d-core/embed/live'
@@ -73,13 +74,12 @@
   $effect(() => view?.setCamera(camera))
 
   // a press anywhere else ends the turn
-  $effect(() => {
-    const outside = (e: PointerEvent) => {
-      if (root && !root.contains(e.target as Node)) onEnd(camera)
-    }
-    window.addEventListener('pointerdown', outside, true)
-    return () => window.removeEventListener('pointerdown', outside, true)
-  })
+  $effect(() =>
+    onPressOutside(
+      () => root,
+      () => onEnd(camera),
+    ),
+  )
 
   let drag: { x: number; y: number } | null = null
   const down = (e: PointerEvent) => {

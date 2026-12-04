@@ -33,10 +33,10 @@
 </script>
 
 <script lang="ts">
-  import { on } from 'svelte/events'
   import { Ellipsis } from 'lucide'
   import Icon from './Icon.svelte'
   import { menuBarStyles } from '../menu-bar-styles'
+  import { onPressOutside } from '../popover-dismiss'
 
   let {
     groups,
@@ -94,9 +94,13 @@
     if (!open) return
     // the menu takes the keyboard when it opens (WAI-ARIA menu button)
     row?.querySelector<HTMLButtonElement>('.gladoffice-menu > button:not(:disabled)')?.focus()
-    return on(window, 'pointerdown', (event) => {
-      if (!moreButton?.parentElement?.contains(event.target as Node)) open = false
-    })
+    return onPressOutside(
+      () => moreButton?.parentElement,
+      () => (open = false),
+      {
+        capture: false,
+      },
+    )
   })
 
   function menuKey(event: KeyboardEvent) {

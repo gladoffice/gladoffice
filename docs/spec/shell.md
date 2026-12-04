@@ -3696,6 +3696,18 @@ dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.t
   `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
 transparent cells in a dark interface`). Univer draws the formula bar's text field
   through the same colour service, so it shows light as well.
+- **Shell dialogs open one way.** The shell dialogs opened by a state (the close, save,
+  confirm, format and bridge questions, Settings, Install, App updates, the
+  Library, the command palette and the template gallery) are native `<dialog>` elements
+  opened by `showModalWhen(dialog, wanted, { cancel, close })` (`@gladoffice/ui/show-modal`):
+  `showModal()` once while it is wanted, after setting `returnValue` to `cancel`, so
+  Escape (a close without a value) answers Cancel (Deny for the bridge) and never an
+  earlier answer; with `close`, a dialog no longer wanted closes (owner decisions,
+  2026-11-20 and 2026-12-03). Hidden data and Version history open from the same state that
+  reloads their content, so they keep their own `showModal()`. Acceptance
+  (`packages/ui/tests/show-modal-when.test.ts`): `a wanted dialog opens once with its
+cancel answer`, `an open dialog is left alone`, `a dialog no longer wanted closes only
+with close`.
 
 ## Stored settings keys
 

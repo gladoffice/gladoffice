@@ -24,6 +24,7 @@
   import { CLIP_MAX_BYTES, videoLength } from '../../../video/model'
   import { toast } from '../../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import {
     canRecordVoice,
     deniedMicrophone,
@@ -319,17 +320,17 @@
         first.focus()
       }
     }
-    const onDown = (e: PointerEvent) => {
-      const target = e.target as Node
-      // a recording is never lost to a stray click
-      if (panel?.contains(target) || anchor?.contains(target)) return
-      if (rec.state === 'idle') onclose()
-    }
     addEventListener('keydown', onKey, true)
-    addEventListener('pointerdown', onDown, true)
+    // a recording is never lost to a stray click
+    const offPress = onPressOutside(
+      () => [panel, anchor],
+      () => {
+        if (rec.state === 'idle') onclose()
+      },
+    )
     return () => {
       removeEventListener('keydown', onKey, true)
-      removeEventListener('pointerdown', onDown, true)
+      offPress()
       if (opener?.isConnected) opener.focus({ preventScroll: true })
     }
   })

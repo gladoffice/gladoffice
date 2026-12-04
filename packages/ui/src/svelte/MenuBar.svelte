@@ -64,6 +64,7 @@
 <script lang="ts">
   import { on } from 'svelte/events'
   import { menuAt } from '../menu-position'
+  import { onPressOutside } from '../popover-dismiss'
   import { menuBarStyles } from '../menu-bar-styles'
 
   let {
@@ -84,9 +85,11 @@
   // a press anywhere outside the bar closes the open menu
   $effect(() => {
     if (!open) return
-    return on(window, 'pointerdown', (event) => {
-      if (!bar?.contains(event.target as Node)) open = null
-    })
+    return onPressOutside(
+      () => bar,
+      () => (open = null),
+      { capture: false },
+    )
   })
 
   // Escape closes the open menu and nothing else: the editor's own Escape never sees it;
@@ -99,7 +102,8 @@
       'keydown',
       (event) => {
         // inside a submenu, Escape closes that submenu only (MenuBarSubmenu.svelte)
-        if (event.key !== 'Escape' || (event.target as Element).closest?.('[data-menubar-submenu]')) return
+        if (event.key !== 'Escape' || (event.target as Element).closest?.('[data-menubar-submenu]'))
+          return
         event.preventDefault()
         event.stopPropagation()
         open = null

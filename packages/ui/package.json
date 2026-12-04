@@ -46,6 +46,7 @@
     "./plain-click": "./src/plain-click.ts",
     "./region-keys": "./src/region-keys.ts",
     "./shortcut-types": "./src/shortcut-types.ts",
+    "./show-modal": "./src/show-modal.ts",
     "./user-name": "./src/user-name.ts",
     "./in-app-clicks": "./src/in-app-clicks.ts",
     "./popover-dismiss": "./src/popover-dismiss.ts",

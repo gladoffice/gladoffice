@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { tick } from 'svelte'
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import type { Lang } from '@gladoffice/i18n'
@@ -54,9 +55,13 @@
       alive = false
     }
   })
-  function outside(e: MouseEvent) {
-    if (!root?.contains(e.target as Node)) onClose()
-  }
+  $effect(() =>
+    onPressOutside(
+      () => root,
+      () => onClose(),
+      { event: 'mousedown', capture: false, blur: true },
+    ),
+  )
   function keydown(e: KeyboardEvent) {
     if (e.key === 'Escape') {
       e.preventDefault()
@@ -81,7 +86,7 @@
   }
 </script>
 
-<svelte:window onmousedown={outside} onkeydown={keydown} onblur={onClose} />
+<svelte:window onkeydown={keydown} />
 <div
   bind:this={root}
   class="ctx-menu nav-menu"

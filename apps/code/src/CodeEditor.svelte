@@ -31,6 +31,7 @@
   import { bracketMatching, indentOnInput, syntaxHighlighting } from '@codemirror/language'
   import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { contentFrame } from '@gladoffice/ui/content-frame'
   import MenuBar, { type MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
@@ -409,19 +410,18 @@
   // the status menus close on Escape or a press elsewhere; the first item takes focus
   $effect(() => {
     if (!statusMenu) return
-    const close = (event: Event) => {
-      if (
-        event instanceof KeyboardEvent
-          ? event.key === 'Escape'
-          : !(event.target as Element).closest('.code-status-menu, .code-status-picker')
-      )
-        statusMenu = null
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') statusMenu = null
     }
     window.addEventListener('keydown', close, true)
-    window.addEventListener('pointerdown', close, true)
+    const offPress = onPressOutside(
+      () => null,
+      () => (statusMenu = null),
+      { selector: '.code-status-menu, .code-status-picker' },
+    )
     return () => {
       window.removeEventListener('keydown', close, true)
-      window.removeEventListener('pointerdown', close, true)
+      offPress()
     }
   })
   const focusFirst = (menu: HTMLElement) => {

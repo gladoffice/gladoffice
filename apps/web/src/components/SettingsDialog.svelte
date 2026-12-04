@@ -3,6 +3,7 @@
      dialog's frame. Loaded the first time it opens; each change is stored and applies at once. -->
 <script lang="ts">
   import { platform } from '@gladoffice/platform'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
   import { t } from '../i18n/runtime.svelte'
   import { settingsClosed, ui } from '../lib/ui.svelte'
   import {
@@ -33,8 +34,7 @@
   let askNote = $state(readLocalPref(ASK_NOTE_KEY) === 'on')
 
   $effect(() => {
-    if (ui.settingsOpen && dialog && !dialog.open) dialog.showModal()
-    else if (!ui.settingsOpen && dialog?.open) dialog.close()
+    showModalWhen(dialog, ui.settingsOpen, { close: true })
   })
   $effect(() => {
     if (!ui.settingsOpen || !platform.gitFolder) return

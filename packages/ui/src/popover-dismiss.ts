@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice. Browser adaptation and branding; the React hook moved to
 // use-dismissable-popover.ts so this file stays React-free (@gladoffice/ui/popover-dismiss);
-// dismissPopover (from the Sheets chrome) added for the shared Svelte controls.
+// dismissPopover (from the Sheets chrome) added for the shared Svelte controls;
+// onPressOutside, the one press-outside listener every popover uses.
 /**
  * Unified dropdown/popover dismissal (the slides PR #505 model, generalized):
  *
@@ -17,6 +18,91 @@
  * `gladoffice-popover-open` class — suspend the drag region with
  * `html.gladoffice-popover-open .your-drag-row { -webkit-app-region: no-drag; }`.
  */
+
+/** The elements a press may land in without closing: the panel, its trigger, … */
+type PressInside = () => Element | null | undefined | ReadonlyArray<Element | null | undefined>
+
+interface PressOutsideOptions {
+  /** the press: `pointerdown` (default), `mousedown`, or `both` */
+  event?: 'pointerdown' | 'mousedown' | 'both'
+  /** listen in the capture phase (default): the grid and the canvases stop their presses */
+  capture?: boolean
+  /** start listening in the next task, so the press that opened it does not close it */
+  defer?: boolean
+  /** Escape (also while composing text) closes it too and goes no further */
+  escape?: boolean
+  /** window blur closes it too: a press inside an iframe only moves the focus */
+  blur?: boolean
+  /** a press on an element matching this counts as inside (a nested popover elsewhere) */
+  selector?: string
+  /** the document to listen in, for a popover inside an iframe (default: this window) */
+  doc?: Document
+}
+
+/**
+ * A press outside the `inside` elements calls `close` (docs/spec/architecture.md, Shared
+ * UI helpers). Inside is read from the event's composed path, so a target in a shadow root
+ * or one an earlier handler removed still counts. Returns the teardown.
+ */
+export function onPressOutside(
+  inside: PressInside,
+  close: (event: Event) => void,
+  options: PressOutsideOptions = {},
+): () => void {
+  const {
+    event = 'pointerdown',
+    capture = true,
+    defer = false,
+    escape,
+    blur,
+    selector,
+    doc,
+  } = options
+  const target: EventTarget = doc ?? window
+  const view: EventTarget = doc?.defaultView ?? window
+  const types = event === 'both' ? ['pointerdown', 'mousedown'] : [event]
+  const onPress = (e: Event): void => {
+    const found = inside()
+    const roots = Array.isArray(found) ? found : [found]
+    const path = e.composedPath()
+    const hit = path.length
+      ? path.some(
+          (node) =>
+            roots.includes(node as Element) ||
+            // no instanceof: an iframe's elements come from another realm
+            (!!selector &&
+              typeof (node as Element).matches === 'function' &&
+              (node as Element).matches(selector)),
+        )
+      : roots.some((root) => root?.contains(e.target as Node))
+    if (!hit) close(e)
+  }
+  const onKey = (e: Event): void => {
+    const key = e as KeyboardEvent
+    // while composing text too, as each caller did before (a nested font picker that closes on
+    // it leaves no Caption style open behind it)
+    if (key.key !== 'Escape') return
+    e.stopPropagation()
+    close(e)
+  }
+  const onBlur = (e: Event): void => close(e)
+  let listening = false
+  const listen = (): void => {
+    listening = true
+    for (const type of types) target.addEventListener(type, onPress, capture)
+    if (escape) target.addEventListener('keydown', onKey, true)
+    if (blur) view.addEventListener('blur', onBlur)
+  }
+  const timer = defer ? setTimeout(listen) : (listen(), undefined)
+  return () => {
+    clearTimeout(timer)
+    if (!listening) return
+    listening = false
+    for (const type of types) target.removeEventListener(type, onPress, capture)
+    target.removeEventListener('keydown', onKey, true)
+    view.removeEventListener('blur', onBlur)
+  }
+}
 
 type ChromePressedApi = { onChromePressed?: (handler: () => void) => () => void }
 
@@ -44,19 +130,11 @@ export function installPopoverDismiss(
   options?: PopoverDismissOptions,
 ): () => void {
   const inside = options?.inside
-  const onPress = (e: Event) => {
-    if (inside) {
-      const target = e.target as Node | null
-      if (target) {
-        for (const root of inside()) if (root && root.contains(target)) return
-      }
-    }
-    close()
-  }
-  const onBlur = () => close()
-  if (inside) window.addEventListener('pointerdown', onPress, true)
-  else window.addEventListener('mousedown', onPress)
-  window.addEventListener('blur', onBlur)
+  // without inside roots: bubble-phase mousedown, the popover stops its own presses
+  const shut = (): void => close()
+  const offPress = inside
+    ? onPressOutside(inside, shut, { blur: true })
+    : onPressOutside(() => null, shut, { event: 'mousedown', capture: false, blur: true })
   // Sheets' host API relays a press on the shell chrome outside this document
   const host = (window as { desktopApi?: ChromePressedApi }).desktopApi
   const offChrome = host?.onChromePressed?.(close)
@@ -65,9 +143,7 @@ export function installPopoverDismiss(
   return () => {
     if (tornDown) return
     tornDown = true
-    if (inside) window.removeEventListener('pointerdown', onPress, true)
-    else window.removeEventListener('mousedown', onPress)
-    window.removeEventListener('blur', onBlur)
+    offPress()
     offChrome?.()
     bumpOpenPopovers(-1)
   }
@@ -108,14 +184,10 @@ export function dismissPopover(
   }
   window.addEventListener('keydown', onKey)
   if (options.blur === false) {
-    const onDown = (event: Event): void => {
-      const target = event.target as Node
-      if (!inside().some((root) => root?.contains(target))) close()
-    }
-    window.addEventListener('pointerdown', onDown, true)
+    const offPress = onPressOutside(inside, () => close())
     return () => {
       window.removeEventListener('keydown', onKey)
-      window.removeEventListener('pointerdown', onDown, true)
+      offPress()
     }
   }
   const teardown = installPopoverDismiss(close, { inside })

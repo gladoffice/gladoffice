@@ -1,6 +1,7 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { placePopover, type PopoverPlace } from './popover-place'
 
   let {
@@ -69,11 +70,11 @@
   })
   $effect(() => {
     if (!open) return
-    const onDown = (e: PointerEvent) => {
-      // nested popovers render inside this panel, so their clicks keep it open
-      const t = e.target as Node
-      if (!panel?.contains(t) && !anchor?.contains(t)) close()
-    }
+    // nested popovers render inside this panel, so their clicks keep it open
+    const offPress = onPressOutside(
+      () => [panel, anchor],
+      () => close(),
+    )
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
@@ -84,10 +85,9 @@
         if (inside) (anchor?.firstElementChild as HTMLElement | null)?.focus()
       }
     }
-    window.addEventListener('pointerdown', onDown, true)
     window.addEventListener('keydown', onKey, true)
     return () => {
-      window.removeEventListener('pointerdown', onDown, true)
+      offPress()
       window.removeEventListener('keydown', onKey, true)
     }
   })
