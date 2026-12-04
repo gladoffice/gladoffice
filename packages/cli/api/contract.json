@@ -2337,6 +2337,62 @@
         },
         "group": "edit"
       },
+      "setDocumentInfo": {
+        "fields": {
+          "album": {
+            "type": "string"
+          },
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "date": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "info"
+      },
       "setLabel": {
         "fields": {
           "at": {
