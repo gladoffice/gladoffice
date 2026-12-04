@@ -369,6 +369,9 @@ export const en = {
   errorWrongExtension:
     'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
   errorNotAPackage: '{name} is not a GladOffice document folder.',
+  // a desktop save on Windows refused: a rename would drop the file's own permissions
+  // (docs/spec/desktop-atomic-save.md)
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',

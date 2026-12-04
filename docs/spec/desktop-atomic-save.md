@@ -29,9 +29,17 @@ effort (a file system without permission bits keeps its defaults); ownership is 
 copied. On Windows a file's permissions are its ACL, which a rename would replace with
 the folder's inherited entries: an existing destination is replaced with `ReplaceFileW`,
 which keeps its ACL, attributes and streams (owner decision, 2026-12-04). A new
-destination is renamed into place and gets the folder's defaults. When `ReplaceFileW`
-fails and leaves the destination untouched, the save falls back to the rename; when it
-fails after removing the destination (`ERROR_UNABLE_TO_MOVE_REPLACEMENT`) or moving it to
+destination is renamed into place and gets the folder's defaults. A failed `ReplaceFileW`
+falls back to the rename only where nothing can be lost: the destination is already gone
+(`ERROR_FILE_NOT_FOUND`, `ERROR_PATH_NOT_FOUND`). Where it is still there (access denied,
+`ERROR_UNABLE_TO_REMOVE_REPLACED`, a sharing violation, any other error) a rename would
+drop its ACL and streams, so the save is refused, the temporary file removed and the
+destination unchanged: "This file's permissions can't be kept — save under another name"
+(owner decision, 2026-12-04; the native error starts `permissions-not-kept:`, which the
+desktop adapter turns into the `permissions-not-kept` platform error and the shell into
+`errorPermissionsNotKept`: `a replace failure falls back only where nothing can be lost`;
+`a save whose file permissions cannot be kept is refused with its own code, the file
+unchanged`). When it fails after removing the destination (`ERROR_UNABLE_TO_MOVE_REPLACEMENT`) or moving it to
 another name (`ERROR_UNABLE_TO_MOVE_REPLACEMENT_2`), the complete temporary file is renamed
 into place, and if that fails too it is kept and named in the error, never removed (review
 r17). The destination is never truncated or rewritten in place. A
@@ -51,6 +59,7 @@ Acceptance criteria:
 - `replacement keeps the destination permissions`
 - `replacement keeps the destination's ACL` (Windows, in Windows CI)
 - `a temporary file that cannot be renamed in after the destination went is kept`
+- `a replace failure falls back only where nothing can be lost`
 - `a private file's bytes are written only into a private temporary file`
 - `missing destination parent reports a write failure`
 - `concurrent saves publish complete documents without shared temporary files`

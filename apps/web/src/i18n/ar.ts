@@ -435,6 +435,7 @@ export default {
   errorUnsupported: 'هذا المتصفح لا يدعم هذا الإجراء.',
   errorWrongExtension: 'اختر اسم ملف ينتهي بـ .{extension}. تغيير الامتداد لا يحوّل الملف.',
   errorNotAPackage: '«{name}» ليس مجلد مستند GladOffice.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
   starFile: 'تمييز «{name}» بنجمة',
   unstarFile: 'إزالة النجمة من «{name}»',
   removeRecent: 'إزالة «{name}» من القائمة',

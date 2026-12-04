@@ -7,7 +7,11 @@
 // keychain and fetch and opens files as a browser does; on Android it saves through the
 // system's document picker, with handles that write through native commands.
 import { mimeTypeForName } from './browser'
-import { UnsupportedCapabilityError } from './errors'
+import { PlatformError, UnsupportedCapabilityError } from './errors'
+
+/** How the native save starts its refusal of a file whose permissions it cannot keep
+ * (apps/desktop/src-tauri/src/atomic_save.rs, `PERMISSIONS_NOT_KEPT`). */
+const PERMISSIONS_NOT_KEPT = 'permissions-not-kept:'
 import { IndexedDbStorage } from './storage'
 import type {
   BrowserFileHandle,
@@ -169,8 +173,16 @@ function pathHandle(path: string): PathHandle {
           pending = bytes
         },
         // The native side writes a sibling file and renames it, so a failed
-        // save never truncates the original.
-        close: () => invoke<void>('write_file', pending, { path: encodeURIComponent(path) }),
+        // save never truncates the original; one whose permissions it cannot keep
+        // (Windows, docs/spec/desktop-atomic-save.md) is refused with its own code.
+        close: () =>
+          invoke<void>('write_file', pending, { path: encodeURIComponent(path) }).catch(
+            (error: unknown) => {
+              const text = String(error)
+              if (!text.startsWith(PERMISSIONS_NOT_KEPT)) throw error
+              throw new PlatformError(text, 'permissions-not-kept', 'Save file', { cause: error })
+            },
+          ),
       }
     },
   }

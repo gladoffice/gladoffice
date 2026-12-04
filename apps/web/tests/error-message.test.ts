@@ -20,6 +20,7 @@ describe('platform errors are shown in the shell language', () => {
     ['storage-unavailable', 'errorStorageUnavailable'],
     ['storage-blocked', 'errorStorageBlocked'],
     ['unsupported', 'errorUnsupported'],
+    ['permissions-not-kept', 'errorPermissionsNotKept'],
   ] as const)('%s', (code, key) => {
     expect(messageForError(failure(code))).toBe(en[key])
   })

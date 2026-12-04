@@ -64,15 +64,20 @@ impl TemporaryFile {
         #[cfg(windows)]
         if destination.is_file() {
             match windows_replace::replace_file(destination, &self.path) {
-                windows_replace::Outcome::Replaced => {
+                Ok(()) => {
                     self.owned = false;
                     return Ok(());
                 }
-                windows_replace::Outcome::DestinationRemoved => {
-                    return self.finish_after_removal(destination, |from, to| std::fs::rename(from, to));
+                Err((code, error)) => match after_replace_failure(code) {
+                    AfterReplaceFailure::PutInPlace => {
+                        return self.finish_after_removal(destination, |from, to| std::fs::rename(from, to));
+                    }
+                    // the destination is still there: a rename would drop its ACL and
+                    // streams, so the save is refused, the temporary file removed (Drop)
+                    AfterReplaceFailure::Refuse => return Err(format!("{PERMISSIONS_NOT_KEPT} ({error})")),
+                    // no destination left: the rename below loses nothing
+                    AfterReplaceFailure::Rename => {}
                 }
-                // the destination is untouched: today's rename below
-                windows_replace::Outcome::Untouched => {}
             }
         }
         // std::fs::rename replaces existing files on Unix and Windows. Never
@@ -105,32 +110,51 @@ impl TemporaryFile {
     }
 }
 
+/// The start of a save's refusal when the replaced file's permissions cannot be kept: the
+/// desktop adapter (packages/platform/src/tauri.ts) shows it in the user's language.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub const PERMISSIONS_NOT_KEPT: &str =
+    "permissions-not-kept: This file's permissions can't be kept — save under another name.";
+
+/// What a failed ReplaceFileW (Windows) leaves the save to do, by its Win32 error code.
+#[derive(Debug, PartialEq, Eq)]
+#[cfg_attr(not(windows), allow(dead_code))]
+enum AfterReplaceFailure {
+    /// no destination is left (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND): a plain rename
+    /// loses nothing
+    Rename,
+    /// ReplaceFileW removed the destination (ERROR_UNABLE_TO_MOVE_REPLACEMENT, no backup
+    /// name given) or moved it to another name (ERROR_UNABLE_TO_MOVE_REPLACEMENT_2): the
+    /// temporary file is put in its place (`finish_after_removal`)
+    PutInPlace,
+    /// the destination is still there (access denied, ERROR_UNABLE_TO_REMOVE_REPLACED, a
+    /// sharing violation, anything else): a rename would drop its ACL and streams
+    Refuse,
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+fn after_replace_failure(code: u32) -> AfterReplaceFailure {
+    match code {
+        2 | 3 => AfterReplaceFailure::Rename,
+        1176 | 1177 => AfterReplaceFailure::PutInPlace,
+        _ => AfterReplaceFailure::Refuse,
+    }
+}
+
 /// ReplaceFileW (Windows): the replaced file's ACL, attributes and streams are kept.
 #[cfg(windows)]
 mod windows_replace {
     use std::os::windows::ffi::OsStrExt;
     use std::path::Path;
-    use windows::core::{HRESULT, PCWSTR};
-    use windows::Win32::Foundation::{
-        ERROR_UNABLE_TO_MOVE_REPLACEMENT, ERROR_UNABLE_TO_MOVE_REPLACEMENT_2,
-    };
+    use windows::core::PCWSTR;
     use windows::Win32::Storage::FileSystem::{ReplaceFileW, REPLACE_FILE_FLAGS};
-
-    pub enum Outcome {
-        Replaced,
-        /// ReplaceFileW removed the destination (ERROR_UNABLE_TO_MOVE_REPLACEMENT, no backup
-        /// name given) or moved it to another name (ERROR_UNABLE_TO_MOVE_REPLACEMENT_2), but
-        /// could not move the replacement into its place
-        DestinationRemoved,
-        /// any other failure leaves the destination as it was
-        Untouched,
-    }
 
     fn wide(path: &Path) -> Vec<u16> {
         path.as_os_str().encode_wide().chain(std::iter::once(0)).collect()
     }
 
-    pub fn replace_file(destination: &Path, replacement: &Path) -> Outcome {
+    /// Ok, or the Win32 error code and its text
+    pub fn replace_file(destination: &Path, replacement: &Path) -> Result<(), (u32, String)> {
         let (replaced, with) = (wide(destination), wide(replacement));
         // SAFETY: both strings are NUL-terminated UTF-16 buffers that outlive the call; no
         // backup name, no flags, no reserved pointers
@@ -144,17 +168,8 @@ mod windows_replace {
                 None,
             )
         };
-        match result {
-            Ok(()) => Outcome::Replaced,
-            Err(error)
-                if [ERROR_UNABLE_TO_MOVE_REPLACEMENT, ERROR_UNABLE_TO_MOVE_REPLACEMENT_2]
-                    .iter()
-                    .any(|code| error.code() == HRESULT::from_win32(code.0)) =>
-            {
-                Outcome::DestinationRemoved
-            }
-            Err(_) => Outcome::Untouched,
-        }
+        // a Win32 failure is the HRESULT 0x8007xxxx: its low 16 bits are the error code
+        result.map_err(|error| ((error.code().0 as u32) & 0xffff, error.message()))
     }
 }
 
@@ -313,6 +328,25 @@ mod tests {
         let after = sddl(&path);
         assert!(explicit_everyone(&after), "{after}");
         assert_eq!(scratch.entries(), ["shared.txt"]);
+    }
+
+    /// a ReplaceFileW failure falls back to a plain rename only where nothing can be lost: the
+    /// destination is already gone; where it is still there with its own ACL and streams the
+    /// save is refused; where ReplaceFileW removed or moved it, the temporary file is put in
+    #[test]
+    fn a_replace_failure_falls_back_only_where_nothing_can_be_lost() {
+        // ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND: no destination left to keep anything of
+        assert_eq!(after_replace_failure(2), AfterReplaceFailure::Rename);
+        assert_eq!(after_replace_failure(3), AfterReplaceFailure::Rename);
+        // ERROR_UNABLE_TO_MOVE_REPLACEMENT(_2): removed or moved aside
+        assert_eq!(after_replace_failure(1176), AfterReplaceFailure::PutInPlace);
+        assert_eq!(after_replace_failure(1177), AfterReplaceFailure::PutInPlace);
+        // ERROR_ACCESS_DENIED, ERROR_UNABLE_TO_REMOVE_REPLACED, a sharing violation, anything
+        // else: the destination is still there, and a rename would drop its ACL and streams
+        for code in [5, 1175, 32, 87] {
+            assert_eq!(after_replace_failure(code), AfterReplaceFailure::Refuse, "{code}");
+        }
+        assert!(PERMISSIONS_NOT_KEPT.starts_with("permissions-not-kept:"));
     }
 
     /// Windows' ReplaceFileW may remove the destination, or move it aside, and still fail

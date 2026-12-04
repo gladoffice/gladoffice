@@ -83,6 +83,30 @@ afterEach(() => {
 })
 
 describe('desktop files', () => {
+  it('a save whose file permissions cannot be kept is refused with its own code, the file unchanged', async () => {
+    const files = { '/home/me/notes.md': '# Hello' }
+    fakeDesktop(files, { open: ['/home/me/notes.md'] })
+    type Invoke = (command: string, args?: unknown, options?: unknown) => Promise<unknown>
+    const internals = (globalThis as unknown as { __TAURI_INTERNALS__: { invoke: Invoke } })
+      .__TAURI_INTERNALS__
+    const invoke = internals.invoke
+    // the native refusal (src-tauri/src/atomic_save.rs, Windows): a stable token, then the text
+    internals.invoke = async (command, args, options) => {
+      if (command === 'write_file')
+        throw "permissions-not-kept: This file's permissions can't be kept — save under another name. (Access is denied.)"
+      return invoke(command, args, options)
+    }
+    const platform = createPlatform({
+      pickers: () => tauriPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const [opened] = await platform.files.open({ accept: ['.md'] })
+    await expect(
+      platform.files.save({ ...opened!, bytes: new TextEncoder().encode('# Changed') }),
+    ).rejects.toMatchObject({ code: 'permissions-not-kept' })
+    expect(files['/home/me/notes.md']).toBe('# Hello')
+  })
+
   it('opens a native file and saves it back in place', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
     fakeDesktop(files, { open: ['/home/me/notes.md'] })

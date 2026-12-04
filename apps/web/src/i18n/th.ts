@@ -437,6 +437,7 @@ export default {
   errorUnsupported: 'เบราว์เซอร์นี้ไม่รองรับการดำเนินการนี้',
   errorWrongExtension: 'เลือกชื่อไฟล์ที่ลงท้ายด้วย .{extension} การเปลี่ยนนามสกุลไม่ได้แปลงไฟล์',
   errorNotAPackage: '“{name}” ไม่ใช่โฟลเดอร์เอกสาร GladOffice',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
   starFile: 'ติดดาว “{name}”',
   unstarFile: 'นำดาวออกจาก “{name}”',
   removeRecent: 'นำ “{name}” ออกจากรายการ',
