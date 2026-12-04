@@ -828,9 +828,10 @@ button applies at once, as one undo step: the whole song runs `stretchRhythm {fa
 bars of the selected notes), every notes track together, one op per span, the last span
 first so the bar numbers of the others hold. The time signature and the tempo stay; the
 music is re-barred (`stretchRhythm` in format-ops.md, Song ops). The bar selection then
-follows the stretched bars (from the same bar, as many as were made; a note selection
-becomes the bars its notes are now in), so a following Delete never reaches bars after
-them. A refusal keeps the
+follows the stretched bars (from the same bar, as many as the stretch made or merged in
+the spans' sections), with the bar commands working on it; a note selection is cleared,
+as its notes have moved; and undoing the stretch clears the selection it made, so a
+following Delete never reaches bars the selection no longer means. A refusal keeps the
 dialog open and says why in it (`role="alert"`): "Some notes are already as short as
 they can be written (64ths), so the note values cannot be halved." (`noteValuesTooShort`),
 "A tuplet would cross a bar line. Change the tuplet first." (`noteValuesTuplet`), or
@@ -843,7 +844,8 @@ is in music-core's op path, which the first open loads. Tests
 for the whole song or the selection`, `music transpose dialog says why note values
 cannot be halved`; (`apps/music/tests/note-values.test.ts`): `music note values stretch
 the later spans of a section first, each span once`, `music note values keep the
-selection on the stretched bars`.
+selection on the stretched bars`; (`apps/music/tests/editor.test.ts`): `doubling the note
+values of selected notes leaves nothing selected`.
 
 ### Song settings: key, time, pickup and tempo
 

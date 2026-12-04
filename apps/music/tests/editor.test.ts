@@ -165,6 +165,29 @@ describe('music editor interaction fixes', () => {
     expect(host.querySelector('.music-message')).toBeNull()
   })
 
+  it('doubling the note values of selected notes leaves nothing selected', async () => {
+    const { controller, host, button } = await open()
+    const section = controller.doc.sections[0]!.id
+    // only the bar's last note, F: doubled it lands in the second new bar, C and D do not
+    controller.select({ section, bar: 1, note: 4 })
+    flushSync()
+    button(en.transpose).click()
+    flushSync()
+    const dialog = await vi.waitFor(
+      () => {
+        const found = host.querySelector<HTMLElement>('.music-transpose')
+        if (!found) throw new Error('the Transpose dialog is not open yet')
+        return found
+      },
+      { timeout: 15_000 },
+    )
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('[data-stretch="2"]')!.click())
+    // the selection's bar alone: one bar became two
+    expect(controller.doc.sections[0]!.bars).toHaveLength(4)
+    expect(controller.selection).toBeNull()
+    expect(host.querySelectorAll('.music-bar-number[aria-pressed="true"]')).toHaveLength(0)
+  })
+
   it("the tempo field scales the written tempos with the song's tempo as one undo step", async () => {
     const { controller, host } = await open()
     const section = controller.doc.sections[0]!.id

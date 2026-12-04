@@ -530,9 +530,16 @@ describe('music transpose, piano and song settings', () => {
     // the selection follows the bars: the merged bar 1 alone, not the old bars 1 and 2
     const pressed = (await ui.barNumbers()).map((b) => b.getAttribute('aria-pressed'))
     expect(pressed.slice(0, 3)).toEqual(['true', 'false', 'false'])
-    // one undo step brings the two bars back
+    // and the bar commands work on it
+    expect(
+      ui.host.querySelector<HTMLButtonElement>('[data-command="music.deleteBar"]')!.disabled,
+    ).toBe(false)
+    // one undo step brings the two bars back, and the selection that meant them goes
     await ui.handle.undo!()
+    flushSync()
     expect((await ui.saved()).sections[0]!.bars).toHaveLength(bars * 2)
+    const after = (await ui.barNumbers()).map((b) => b.getAttribute('aria-pressed'))
+    expect(after.filter((p) => p === 'true')).toEqual([])
     ui.handle.dispose()
   })
 

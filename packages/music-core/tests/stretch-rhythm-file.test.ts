@@ -2,7 +2,7 @@
 // stretchRhythm keeps every score a readable file and loses nothing (docs/spec/music/format-ops.md, Song ops).
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { newScore, parseMusicFile, serializeText, type MusicDoc } from '../src'
+import { applyMusicOps, newScore, parseMusicFile, serializeText, type MusicDoc } from '../src'
 import { writeEvents } from '../src/file-text'
 import { rejected, undoable } from './helpers'
 
@@ -66,14 +66,91 @@ describe('music ops stretchRhythm and the file', () => {
       w(60),
       { pitch: 62, dur: { base: 8 }, grace: 'acciaccatura' },
     ]
+    graced.sections[0]!.bars[1]!.notes.melody = [w(64)]
     const doubled = undoable(graced, [{ op: 'stretchRhythm', factor: 2, section: 'a', bar: 1 }])
     const all = doubled.sections[0]!.bars.flatMap((b) => b.notes.melody ?? [])
     expect(all.filter((e) => e.grace).map((e) => [e.pitch, e.dur.base])).toEqual([[62, 4]])
+    // where it was written: after the last note of the old bar, now the second new bar
+    expect(doubled.sections[0]!.bars[1]!.notes.melody!.at(-1)).toMatchObject({
+      pitch: 62,
+      grace: 'acciaccatura',
+    })
+    expect(doubled.sections[0]!.bars[2]!.notes.melody![0]!.pitch).toBe(64)
+    // halving merges it into the bar of the note after it, before that note
+    const halved = undoable(graced, [{ op: 'stretchRhythm', factor: 0.5 }])
+    expect(halved.sections[0]!.bars[0]!.notes.melody!.map((e) => e.pitch)).toEqual([60, 62, 64])
     const overfull = newScore()
     overfull.sections[0]!.bars[0]!.notes.melody = [w(60), q(62)]
     expect(rejected(overfull, [{ op: 'stretchRhythm', factor: 2 }]).error).toMatch(
       /fuller than its time signature/,
     )
+  })
+
+  it('music ops stretchRhythm keeps both notes of a two-note tremolo in one bar', () => {
+    // the pair's second note would be cut by the new bar line
+    expect(
+      rejected(score('r/8 C4/4;trem=2,pair D4/4 r/4.'), [{ op: 'stretchRhythm', factor: 2 }]).error,
+    ).toMatch(/two-note tremolo/)
+  })
+
+  it('music ops stretchRhythm keeps the written rests of every voice', () => {
+    const doc = newScore()
+    doc.sections[0]!.bars[0]!.notes.melody = [
+      w(60),
+      ...[0, 1, 2, 3].map(() => ({ ...q(null), voice: 2 as const })),
+    ]
+    const doubled = undoable(doc, [{ op: 'stretchRhythm', factor: 2, section: 'a', bar: 1 }])
+    for (const b of [0, 1])
+      expect(
+        doubled.sections[0]!.bars[b]!.notes.melody!.filter((e) => e.voice === 2).map(
+          (e) => e.dur.base,
+        ),
+      ).toEqual([2, 2])
+  })
+
+  it('music ops stretchRhythm refuses an underfull bar whose last note is tied', () => {
+    const doc = newScore()
+    doc.sections[0]!.bars[0]!.notes.melody = [{ ...q(60), tie: true }]
+    doc.sections[0]!.bars[1]!.notes.melody = [w(60)]
+    expect(
+      rejected(doc, [{ op: 'stretchRhythm', factor: 0.5, section: 'a', bar: 1, toBar: 1 }]).error,
+    ).toMatch(/tied/)
+  })
+
+  it('music ops stretchRhythm refuses, never throws, a bar it cannot split on the grid', () => {
+    // a readable 100-tick pickup: a new bar line would fall off the 64th grid
+    const doc = newScore()
+    doc.sections[0]!.bars[0]!.partial = 100
+    doc.sections[0]!.bars[0]!.notes.melody = [{ pitch: 60, dur: { base: 64 } }]
+    let result: ReturnType<typeof applyMusicOps> | undefined
+    expect(() => {
+      result = applyMusicOps(doc, [{ op: 'stretchRhythm', factor: 2, section: 'a', bar: 1 }])
+    }).not.toThrow()
+    const done = result as ReturnType<typeof applyMusicOps> | undefined
+    if (done && 'doc' in done) {
+      const written = serializeText(done.doc)
+      expect(() => parseMusicFile(written)).not.toThrow()
+    }
+  })
+
+  it('music ops stretchRhythm keeps a mid-bar tempo that ended a ramp mid-bar', () => {
+    const doc = undoable(newScore(), [
+      { op: 'setBar', section: 'a', bar: 1, tempo: 100, ramp: { bpm: 60, bars: 2 } },
+      { op: 'setBar', section: 'a', bar: 1, tempoAt: [{ at: 1, bpm: 120 }] },
+    ])
+    const bar = undoable(doc, [{ op: 'stretchRhythm', factor: 0.5 }]).sections[0]!.bars[0]!
+    expect(bar.tempo).toBe(100)
+    expect(bar.tempoAt).toEqual([{ at: 1, bpm: 120 }])
+  })
+
+  it('music ops stretchRhythm refuses a ramp that would pass 512 bars', () => {
+    const doc = undoable(newScore(), [
+      ...Array.from({ length: 508 }, () => ({ op: 'addBar', section: 'a' })),
+      { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 60, bars: 512 } },
+    ])
+    expect(
+      rejected(doc, [{ op: 'stretchRhythm', factor: 2, section: 'a', bar: 2, toBar: 2 }]).error,
+    ).toMatch(/more than 512 bars/)
   })
 
   it('music ops stretchRhythm keeps onsets when halving an underfull bar', () => {

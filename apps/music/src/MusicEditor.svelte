@@ -62,7 +62,7 @@
   import MusicBanners from './MusicBanners.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
-  import { stretchOps, stretchedSelection } from './note-values'
+  import { stretchFollower, stretchOps, stretchedSelection } from './note-values.svelte'
   import { isSilent, melodyIsEmpty } from './starter'
   import { durationKey, formatIssue, trackName } from './names'
   import { fitOverlay, showPopover } from './overlay'
@@ -350,10 +350,7 @@
     }
     pickValue(base.dots ? { base: base.base } : { base: base.base, dots: 1 })
   }
-  /**
-   * The selected notes become rests of the same length; a selected chord note goes alone.
-   * Selected bars are cleared as a cut clears them, without copying.
-   */
+  /** Selected notes become rests (a chord note goes alone); selected bars clear, uncopied. */
   function rest(): void {
     if (!selected.length && barSelection) {
       const spans = selectedSpans() ?? []
@@ -1215,17 +1212,22 @@
     }
   }
 
-  /** Note values ×2 or ×0.5 as one step, the bar selection following; the refusal, or null. */
+  /** Note values ×2 or ×0.5 as one step, selected bars following; the refusal, or null. */
   function stretch(scope: 'piece' | 'selection', factor: 2 | 0.5): string | null {
-    const range = scope === 'selection' ? selectedBars() : null
-    const before = displayBars(controller.doc).length
-    const result = controller.apply(stretchOps(range ? (selectedSpans() ?? []) : [], factor))
+    const [before, range] = [controller.doc, scope === 'selection' ? barsOf(barSelection) : null]
+    const spans = scope === 'selection' ? (selectedSpans() ?? []) : []
+    const result = controller.apply(stretchOps(spans, factor))
     if ('failure' in result) return result.failure.error
     ;[message, hint, summary, transposeAt] = [null, null, result.summary, null]
-    clearSelection()
-    if (range) barSelection = stretchedSelection(range, before, displayBars(controller.doc).length)
+    clearSelection() // selected notes have moved: they are not selected any more
+    if (!range) return null
+    barSelection = stretchedSelection(range, spans, before, controller.doc)
+    pickedBar = displayBars(controller.doc)[range.from] ?? null
+    stretched.hold(result.step, barSelection)
     return null
   }
+  // svelte-ignore state_referenced_locally
+  const stretched = stretchFollower(controller, () => barSelection, clearSelection)
 
   /** The on-screen piano: a key writes its note at the cursor; Shift adds it to the chord. */
   const PIANO_KEY = 'gladoffice.music.piano'

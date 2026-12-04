@@ -573,14 +573,17 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
     stay tied notes (a note that doubling split across a bar line comes back as tied
     halves, never merged).
   - Each old bar's voice is first filled with rests to its length (an underfull bar
-    keeps its notes' onsets); grace notes after a bar's last note go with the next
-    bar's first note and are never cut; written rests stay written (a track with no
-    events in a bar stays without them).
+    keeps its notes' onsets); grace notes after a bar's last note are never cut and stay
+    where they were written, after that music's last note (halving puts them before the
+    note that follows in the merged bar); written rests stay written, in every voice (a
+    track or voice with no events in a bar stays without them).
   - Bar marks travel with the music: changes at a bar's start go to the new bar where
     that bar now starts, the end of a repeat, a jump, Fine and To Coda to the new bar
     where it ends, an ending (volta) and accompaniment pattern overrides to every new bar
     it covers; mid-bar tempos move to their new place (halving one onto half a tick
-    moves it to the tick before, as the file keeps whole ticks); a chord symbol that
+    moves it to the tick before, as the file keeps whole ticks, but never onto the start
+    of a bar with a ramp, where it would no longer cut the ramp short: there it goes to
+    tick 1); a chord symbol that
     lands between beats moves to the next beat, past a bar's last beat to the next
     new bar's first; a ramp that covers any part of the range, from inside or before
     it, lasts as many bars as the music it covered (at least one); and the bars after
@@ -591,11 +594,15 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
     file's 256 events or 64 mid-bar tempos). It is refused as well when halving a value
     shorter than the shortest written one (a 64th, a dotted 32nd or a double-dotted
     16th: "… cannot be halved: the shortest value is a 64th"), when doubling a whole
-    note inside a tuplet or a grace note, when a tuplet group or a two-note tremolo
-    would cross a new bar line, when a bar is fuller than its time signature, when a
-    note tied over the bar line would be followed by the rests of a bar without a
-    partner, when two chord symbols would land on one beat, or when a section would
-    pass its bar limit. Tests
+    note inside a tuplet or a grace note, when a tuplet group or either note of a
+    two-note tremolo would cross a new bar line, when a bar is fuller than its time
+    signature, when a note tied over the bar line would be followed by rests (the
+    padding of an underfull bar, or of a bar without a partner), when two chord symbols
+    would land on one beat, when a ramp would pass 512 bars, when a new bar line would
+    fall off the 64th grid (an odd pickup), or when a section would pass its bar limit;
+    no failure of the re-barring leaves the op as an error. A range is read with its
+    section alone, so a selection over many sections does not read the whole score once
+    per section; the whole song is read once. Tests
     (`packages/music-core/tests/stretch-rhythm-file.test.ts`): `music ops stretchRhythm
 results always open as a .gladmusic file` (the library's Ravel Pavane bar 7 halved,
     Grieg Morning Mood bar 86 doubled), `music ops stretchRhythm refuses to split a
@@ -605,7 +612,12 @@ underfull bar`, `music ops stretchRhythm refuses to pad a bar inside a tied note
 ops stretchRhythm keeps written rests`, `music ops stretchRhythm refuses chords that
 round onto one beat across a bar line`, `music ops stretchRhythm scales a ramp that
 overlaps the range`, `music ops stretchRhythm keeps voltas and pattern overrides on every
-new bar`.
+new bar`, `music ops stretchRhythm keeps both notes of a two-note tremolo in one bar`,
+    `music ops stretchRhythm keeps the written rests of every voice`, `music ops
+stretchRhythm refuses an underfull bar whose last note is tied`, `music ops stretchRhythm
+refuses, never throws, a bar it cannot split on the grid`, `music ops stretchRhythm keeps
+a mid-bar tempo that ended a ramp mid-bar`, `music ops stretchRhythm refuses a ramp that
+would pass 512 bars`.
     Tests (`packages/music-core/tests/stretch-rhythm.test.ts`): `music ops stretchRhythm
 doubles every note value and re-bars the song`, `music ops stretchRhythm halves note
 values, merging bars in pairs`, `music ops stretchRhythm keeps ties, lyrics, chords and

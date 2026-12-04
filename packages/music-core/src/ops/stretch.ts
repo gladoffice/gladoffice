@@ -199,12 +199,20 @@ const tremoloAcross = (where: string) =>
 /** One voice of a group's old bars as one flow, every value scaled. */
 function scaleVoice(events: NoteEvent[], factor: Factor, where: string): NoteEvent[] {
   const timed = timeVoice(events)
+  // the second note of a two-note tremolo: the voice's next note after a pair's first
+  let partner = false
   return events.flatMap((source, i) => {
     const event = clone(source)
+    const second = partner && !event.grace
+    if (!event.grace) partner = !!event.trem?.pair
     if (event.pedalAt) event.pedalAt = event.pedalAt.map((p) => ({ ...p, at: p.at * factor }))
     const dur = scaledDuration(event.dur, factor)
     const fixed = event.grace || timed[i]!.group !== undefined || factor === 0.5
-    if (!fixed) return doubledPieces(event, where)
+    if (!fixed) {
+      const pieces = doubledPieces(event, where)
+      if (second && pieces.length > 1) throw tremoloAcross(where)
+      return pieces
+    }
     if (!dur)
       throw new OpError(
         factor === 0.5
@@ -283,12 +291,25 @@ function rebarTrack(
   for (const voice of voices) {
     const flow = olds.flatMap((bar, k) => {
       const own = voiceEvents(bar.notes[trackId] ?? [], voice)
-      if (voiceTicks(own) > lengths[k]!)
+      const ticks = voiceTicks(own)
+      if (ticks > lengths[k]!)
         throw new OpError(
           `${where(k)} is fuller than its time signature; fix the bar first`,
           'op_rejected',
         )
+      const last = splitTrailing(own)[0].at(-1)
+      if (ticks < lengths[k]! && last?.pitch != null && last.tie) throw tiedIntoRests(where(k))
       return padTo(scaleVoice(own, factor, where(k)), lengths[k]! * factor)
+    })
+    // both notes of a two-note tremolo stay in one new bar
+    const timed = timeVoice(flow)
+    const lines: number[] = []
+    group.ticks.slice(0, -1).reduce((at, ticks) => (lines.push(at + ticks), at + ticks), 0)
+    flow.forEach((event, i) => {
+      if (event.grace || !event.trem?.pair) return
+      const next = timed.slice(i + 1).find((t) => !t.event.grace)
+      const end = next ? next.start + next.ticks : timed[i]!.start + timed[i]!.ticks
+      if (lines.some((line) => line > timed[i]!.start && line < end)) throw tremoloAcross(where(0))
     })
     let rest = flow
     const chunks = group.ticks.map((room) => {
@@ -303,17 +324,14 @@ function rebarTrack(
       const last = body.at(-1)
       if (last?.trem?.pair) throw tremoloAcross(where(0))
       if (voiceTicks(body) < group.ticks[i]! && last?.pitch != null && last.tie)
-        throw new OpError(
-          `a note tied over the bar line in ${where(group.count - 1)} would be followed by rests (the bar has no partner to halve with)`,
-          'op_rejected',
-        )
+        throw tiedIntoRests(where(group.count - 1))
       return padTo(chunk, group.ticks[i]!)
     })
-    // what is left is grace notes after the last note: they stay at the end
+    // what is left is grace notes after the last note: they stay at the end, as written
     filled.at(-1)!.push(...rest)
     carryPedals(filled.flat())
+    // every voice an old bar had stays, its written rests too
     filled.forEach((events, i) => {
-      if (voice !== 1 && events.every(plainRest)) return
       for (const e of events) {
         if (voice === 1) delete e.voice
         else e.voice = voice
@@ -328,6 +346,12 @@ function rebarTrack(
     if (events.length && (written || !events.every(plainRest))) bar.notes[trackId] = events
   })
 }
+
+const tiedIntoRests = (where: string) =>
+  new OpError(
+    `a note tied over the bar line in ${where} would be followed by rests; change the tie first`,
+    'op_rejected',
+  )
 
 /** Where a tick of the group's flow lands: the new bar and the ticks into it. */
 function locate(group: Group, at: number): { bar: number; rel: number } {
@@ -352,8 +376,11 @@ function moveTempos(group: Group, olds: Bar[], contexts: BarContext[], factor: F
       ...(old.tempoAt ?? []),
     ]
     for (const tempo of tempos) {
-      const { bar, rel } = locate(group, Math.floor((start + tempo.at) * factor))
-      const target = group.bars[bar]!
+      const place = locate(group, Math.floor((start + tempo.at) * factor))
+      const target = group.bars[place.bar]!
+      // a mid-bar tempo snapped onto a bar's start stays mid-bar, at its first tick: as a
+      // bar tempo it would start a ramp of that bar the original change cut short
+      const rel = place.rel === 0 && tempo.at > 0 && target.ramp ? 1 : place.rel
       if (rel === 0) target.tempo = tempo.bpm
       else {
         target.tempoAt = (target.tempoAt ?? []).filter((t) => t.at !== rel)
@@ -381,10 +408,17 @@ function placeChords(
   chords: ChordAt[],
   where: (bar: number) => string,
 ): void {
-  const starts = ticks.map((_, i) => ticks.slice(0, i).reduce((a, b) => a + b, 0))
+  if (!chords.length) return
+  const starts: number[] = []
+  ticks.reduce((at, length) => (starts.push(at), at + length), 0)
   for (const { at, chord } of chords) {
+    // the last bar starting at or before `at`, by halves
     let bar = 0
-    while (bar < made.length - 1 && starts[bar + 1]! <= at) bar++
+    for (let high = made.length - 1; bar < high;) {
+      const mid = (bar + high + 1) >> 1
+      if (starts[mid]! <= at) bar = mid
+      else high = mid - 1
+    }
     const rel = at - starts[bar]!
     let beat = Math.ceil(rel / (TICKS_PER_WHOLE / sigs[bar]![1]) - 1e-9)
     const past = (b: number, n: number) =>
@@ -465,21 +499,43 @@ function stretchBars(
   for (const { i, ramp } of ramps) {
     const last = Math.min(i + ramp.bars - 1, length - 1)
     const bars = span(last)[1] - span(i)[0] + 1 + (i + ramp.bars - 1 - last)
-    section.bars[span(i)[0]]!.ramp = { bpm: ramp.bpm, bars: Math.min(512, Math.max(1, bars)) }
+    if (bars > 512)
+      throw new OpError(
+        `the ramp from ${section.name} bar ${span(i)[0] + 1} would last more than 512 bars`,
+        'op_rejected',
+      )
+    section.bars[span(i)[0]]!.ramp = { bpm: ramp.bpm, bars: Math.max(1, bars) }
   }
   return made.length
 }
 
 /** The score must still open as a file (format-ops.md, Song ops › stretchRhythm). */
-function mustOpen(doc: MusicDoc): void {
+function mustOpen(doc: MusicDoc, section?: Section): void {
   try {
-    parseMusicFile(serializeText(doc))
+    // a range is read with its section alone (the rest of the score did not change), so a
+    // selection over many sections does not read the whole score once per section
+    parseMusicFile(
+      serializeText(section ? { ...doc, sections: [section], form: [section.id] } : doc),
+    )
   } catch (err) {
     if (!(err instanceof MusicFileError)) throw err
     throw new OpError(
       `the result would not open as a score (${err.message}); nothing was changed`,
       'op_rejected',
     )
+  }
+}
+
+/**
+ * A failure of the re-barring itself (a bar length off the 64th grid that a split cannot
+ * write) is the op's refusal, never an error out of the batch.
+ */
+function refused<T>(work: () => T): T {
+  try {
+    return work()
+  } catch (err) {
+    if (err instanceof OpError || !(err instanceof Error)) throw err
+    throw new OpError(`the note values cannot be changed here (${err.message})`, 'op_rejected')
   }
 }
 
@@ -496,7 +552,7 @@ export function stretchRhythm(
     const before = doc.sections.reduce((n, s) => n + s.bars.length, 0)
     let after = 0
     for (const section of doc.sections)
-      after += stretchBars(doc, section, 1, section.bars.length, factor)
+      after += refused(() => stretchBars(doc, section, 1, section.bars.length, factor))
     mustOpen(doc)
     return `note values ${verb}: ${before} bars became ${after}`
   }
@@ -506,7 +562,7 @@ export function stretchRhythm(
   findBar(section, from)
   findBar(section, to)
   if (to < from) throw rejected('toBar comes before bar', op.op)
-  const count = stretchBars(doc, section, from, to, factor)
-  mustOpen(doc)
+  const count = refused(() => stretchBars(doc, section, from, to, factor))
+  mustOpen(doc, section)
   return `${section.name} bars ${from}-${to}: note values ${verb}, now bars ${from}-${from + count - 1}`
 }
