@@ -229,3 +229,11 @@ test('a small zip is read whole only within what its entries may declare', () =>
   expect(() => unzipCapped(many, { entry: 1024, total: 4096, count: 100 })).toThrow(/zip rejected/)
   expect(() => unzipCapped(many, { entry: 1024, total: 1 << 20, count: 8 })).toThrow(/zip rejected/)
 })
+
+test('two entries whose names decode alike (a leading U+FEFF dropped) are refused, never one kept', () => {
+  const marked = `${String.fromCharCode(0xfeff)}document.json`
+  const zip = zipSync({ 'document.json': strToU8('{"a":1}'), [marked]: strToU8('{"b":2}') })
+  expect(() => unzipCapped(zip, CAPS)).toThrow(
+    /two entries decode to the same name: document\.json/,
+  )
+})

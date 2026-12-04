@@ -31,9 +31,10 @@ the folder's inherited entries: an existing destination is replaced with `Replac
 which keeps its ACL, attributes and streams (owner decision, 2026-12-04). A new
 destination is renamed into place and gets the folder's defaults. When `ReplaceFileW`
 fails and leaves the destination untouched, the save falls back to the rename; when it
-fails after removing the destination (`ERROR_UNABLE_TO_MOVE_REPLACEMENT`), the complete
-temporary file is renamed into place, and if that fails too it is kept and named in the
-error, never removed. The destination is never truncated or rewritten in place. A
+fails after removing the destination (`ERROR_UNABLE_TO_MOVE_REPLACEMENT`) or moving it to
+another name (`ERROR_UNABLE_TO_MOVE_REPLACEMENT_2`), the complete temporary file is renamed
+into place, and if that fails too it is kept and named in the error, never removed (review
+r17). The destination is never truncated or rewritten in place. A
 read-only destination refuses the replacement, so the temporary file stays writable and
 can be removed. The Windows code needs the `windows` crate; the helper otherwise has no
 Tauri dependencies.
@@ -49,6 +50,7 @@ Acceptance criteria:
 - `failed replacement preserves the destination`
 - `replacement keeps the destination permissions`
 - `replacement keeps the destination's ACL` (Windows, in Windows CI)
+- `a temporary file that cannot be renamed in after the destination went is kept`
 - `a private file's bytes are written only into a private temporary file`
 - `missing destination parent reports a write failure`
 - `concurrent saves publish complete documents without shared temporary files`

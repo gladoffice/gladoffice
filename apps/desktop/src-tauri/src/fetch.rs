@@ -139,7 +139,8 @@ impl Fetches {
         self.open.lock().unwrap().remove(id);
     }
 
-    /// A POST with `body`: the AI providers' requests and PDF timestamps.
+    /// A POST with `body` (the tests' shorthand for `send`).
+    #[cfg(test)]
     pub async fn start(
         &self,
         id: &str,

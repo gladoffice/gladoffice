@@ -547,13 +547,13 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
             return false;
         }
         // below a committed file nothing stays, a tracked dot-entry neither
-        if under_a_file(&path) {
+        if under_a_file(path) {
             return true;
         }
-        if hidden_name(&below(rel, &path)) {
+        if hidden_name(&below(rel, path)) {
             return false;
         }
-        if taken(&path) {
+        if taken(path) {
             return true;
         }
         // a path the save does not own (a file or a link the disk still has) keeps its entry,

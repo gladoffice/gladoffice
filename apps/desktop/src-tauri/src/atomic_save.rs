@@ -68,23 +68,8 @@ impl TemporaryFile {
                     self.owned = false;
                     return Ok(());
                 }
-                // the destination is gone and the new bytes are complete in the temporary
-                // file: renaming it into place finishes the save; never removed on failure
                 windows_replace::Outcome::DestinationRemoved => {
-                    return match std::fs::rename(&self.path, destination) {
-                        Ok(()) => {
-                            self.owned = false;
-                            Ok(())
-                        }
-                        Err(error) => {
-                            self.owned = false;
-                            Err(format!(
-                                "Cannot replace {}: {error}; the saved document is in {}",
-                                destination.display(),
-                                self.path.display()
-                            ))
-                        }
-                    };
+                    return self.finish_after_removal(destination, |from, to| std::fs::rename(from, to));
                 }
                 // the destination is untouched: today's rename below
                 windows_replace::Outcome::Untouched => {}
@@ -97,6 +82,27 @@ impl TemporaryFile {
         self.owned = false;
         Ok(())
     }
+
+    /// The destination is gone, or moved aside, and the new bytes are complete in the
+    /// temporary file: renaming it into place finishes the save. The temporary file is no
+    /// longer removed whatever happens: if the rename fails it holds the only copy of the
+    /// saved document, so it is kept and named in the error.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    fn finish_after_removal(
+        mut self,
+        destination: &Path,
+        rename: impl FnOnce(&Path, &Path) -> io::Result<()>,
+    ) -> Result<(), String> {
+        drop(self.file.take());
+        self.owned = false;
+        rename(&self.path, destination).map_err(|error| {
+            format!(
+                "Cannot replace {}: {error}; the saved document is in {}",
+                destination.display(),
+                self.path.display()
+            )
+        })
+    }
 }
 
 /// ReplaceFileW (Windows): the replaced file's ACL, attributes and streams are kept.
@@ -105,13 +111,16 @@ mod windows_replace {
     use std::os::windows::ffi::OsStrExt;
     use std::path::Path;
     use windows::core::{HRESULT, PCWSTR};
-    use windows::Win32::Foundation::ERROR_UNABLE_TO_MOVE_REPLACEMENT;
+    use windows::Win32::Foundation::{
+        ERROR_UNABLE_TO_MOVE_REPLACEMENT, ERROR_UNABLE_TO_MOVE_REPLACEMENT_2,
+    };
     use windows::Win32::Storage::FileSystem::{ReplaceFileW, REPLACE_FILE_FLAGS};
 
     pub enum Outcome {
         Replaced,
-        /// ReplaceFileW removed the destination but could not move the replacement into
-        /// its place (ERROR_UNABLE_TO_MOVE_REPLACEMENT, no backup name given)
+        /// ReplaceFileW removed the destination (ERROR_UNABLE_TO_MOVE_REPLACEMENT, no backup
+        /// name given) or moved it to another name (ERROR_UNABLE_TO_MOVE_REPLACEMENT_2), but
+        /// could not move the replacement into its place
         DestinationRemoved,
         /// any other failure leaves the destination as it was
         Untouched,
@@ -138,7 +147,9 @@ mod windows_replace {
         match result {
             Ok(()) => Outcome::Replaced,
             Err(error)
-                if error.code() == HRESULT::from_win32(ERROR_UNABLE_TO_MOVE_REPLACEMENT.0) =>
+                if [ERROR_UNABLE_TO_MOVE_REPLACEMENT, ERROR_UNABLE_TO_MOVE_REPLACEMENT_2]
+                    .iter()
+                    .any(|code| error.code() == HRESULT::from_win32(code.0)) =>
             {
                 Outcome::DestinationRemoved
             }
@@ -302,6 +313,29 @@ mod tests {
         let after = sddl(&path);
         assert!(explicit_everyone(&after), "{after}");
         assert_eq!(scratch.entries(), ["shared.txt"]);
+    }
+
+    /// Windows' ReplaceFileW may remove the destination, or move it aside, and still fail
+    /// (errors 1176 and 1177): the complete temporary file is then renamed into place, and if
+    /// that fails too it is kept and named in the error, never removed
+    #[test]
+    fn a_temporary_file_that_cannot_be_renamed_in_after_the_destination_went_is_kept() {
+        let scratch = Scratch::new();
+        let path = scratch.path("document.txt");
+        let mut temporary = TemporaryFile::create(&path, &AtomicU64::new(0)).unwrap();
+        temporary.file.as_mut().unwrap().write_all(b"saved").unwrap();
+        let kept = temporary.path.clone();
+        let error = temporary
+            .finish_after_removal(&path, |_, _| Err(io::Error::other("injected rename failure")))
+            .unwrap_err();
+        assert!(error.contains("injected rename failure"), "{error}");
+        assert!(error.contains(&kept.display().to_string()), "{error}");
+        assert_eq!(std::fs::read(&kept).unwrap(), b"saved");
+        // and when the rename works, the save is complete with nothing left behind
+        let temporary = TemporaryFile::create(&path, &AtomicU64::new(0)).unwrap();
+        std::fs::write(&temporary.path, b"second").unwrap();
+        temporary.finish_after_removal(&path, |from, to| std::fs::rename(from, to)).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"second");
     }
 
     /// the bytes of a private file are never readable by others, not even in its temporary file

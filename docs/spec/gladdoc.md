@@ -479,7 +479,10 @@ name holds a real U+FFFD is the package’s like any other`). A name that starts
     (U+FEFF): A — rename it": a ZIP reader decodes file names with the mark dropped, so
     `body.gdt` after U+FEFF and `body.gdt` would be one entry once packed (review r16: `a name that
 starts with U+FEFF refuses open and save: a ZIP reader drops the mark`; the CLI's `a name that
-starts with U+FEFF refuses the read and the save: a ZIP reader drops the mark`). A browser lists
+starts with U+FEFF refuses the read and the save: a ZIP reader drops the mark`). The ZIP reader
+    itself (`unzipCapped`) refuses two entries whose names decode alike, so a ZIP-to-folder save
+    never keeps one entry's bytes under the other's name (review r17: `two entries whose names
+decode alike (a leading U+FEFF dropped) are refused, never one kept`). A browser lists
     no entry whose name is not UTF-8 (Chromium leaves it out of a folder's listing), so there
     the rule cannot see one: a known limit. One function holds the rule for the
     app and the CLI, on open, save planning and a save's own names alike (`classifyListing`,

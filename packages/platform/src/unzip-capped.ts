@@ -98,6 +98,9 @@ export function unzipCapped(bytes: Uint8Array, caps: UnzipCaps): Record<string, 
   const files: Record<string, Uint8Array> = {}
   for (const entry of entries) {
     const name = strFromU8(entry.rawName, !(entry.flags & 0x800))
+    // two entries that decode to one name (a leading U+FEFF is dropped in decoding): never
+    // one kept silently in the other's place
+    if (Object.hasOwn(files, name)) refuse(`two entries decode to the same name: ${name}`)
     const data = bytes.subarray(entry.dataStart, entry.dataStart + entry.csize)
     let out: Uint8Array
     if (entry.method === 0) out = data.slice()
