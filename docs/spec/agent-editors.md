@@ -1296,7 +1296,9 @@ subject and for a frame`, `picture_replace puts a library picture into a frame`)
     `name` (a name from `picture_search`; a WebP is converted for Word as the menu's insert
     converts it) or `asset` (an id from `svg_asset_search`). `insert_picture {asset}` is an
     SVG picture over its PNG fallback, as the SVG library inserts it; `replace_picture
-{asset}` is refused (the menu replaces with a picture, not an SVG).
+{asset}` is refused (the menu replaces with a picture, not an SVG). The app adds `name` and
+    `asset` to the editor's definitions (`withLibrarySources`); the command line's
+    `docs_apply` keeps `url`, as it has no picture library of its own.
   - PDF `pdf_image_insert` and `pdf_image_replace` take exactly one of `attachment`, `name`
     or `asset`; an SVG asset is rasterised as Insert image's SVG library does.
   - A name or an id that is not in the library is refused with the search tool to use; the
