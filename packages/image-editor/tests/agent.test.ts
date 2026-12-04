@@ -651,6 +651,21 @@ describe('the Image tab agent surface', () => {
     lazy.dispose()
   })
 
+  it('a second run the surface refuses leaves the first one running', async () => {
+    const doc = picture()
+    const lazy = createLazyPictureAgentSurface(host(doc), (command) => command())
+    const first = { runId: 'a', attachmentIds: [] }
+    expect(await lazy.beginRun(first)).toMatchObject({ ok: true })
+    expect(await lazy.beginRun({ runId: 'b', attachmentIds: [] })).toMatchObject({
+      ok: false,
+      code: 'busy',
+    })
+    const call = { id: 'c', name: 'image_apply', input: { ops: [{ op: 'invertColors' }] } }
+    expect(await lazy.execute({ ...first, call })).toMatchObject({ ok: true })
+    await lazy.endRun(first)
+    lazy.dispose()
+  })
+
   it('loads the surface on first use', async () => {
     const lazy = createLazyPictureAgentSurface(host())
     const inspected = await lazy.inspect({})

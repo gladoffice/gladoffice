@@ -19,22 +19,24 @@ export function createLazyPictureAgentSurface(
   // Reserve the editor turn at the public call, before even the lazy agent import.
   // Stop can decline a waiting call immediately. Once started, the agent owns cancellation
   // and its reply includes the completed rollback.
-  let activeRun: string | null = null
+  // the runs begun and not ended: taken at the call, so an endRun made while the surface loads
+  // ends a run for good, and a second run the surface refuses leaves the first one running
+  const activeRuns = new Set<string>()
   let disposed = false
   const waiting = new Map<AbortController, string>()
   return {
     ...surface,
     async beginRun(request) {
-      // taken at the call, so an endRun made while the surface loads ends it for good
-      activeRun = request.runId
+      const running = activeRuns.has(request.runId)
+      activeRuns.add(request.runId)
       const result = await surface.beginRun(request)
-      if (!result.ok && activeRun === request.runId) activeRun = null
+      if (!result.ok && !running) activeRuns.delete(request.runId)
       return result
     },
     inspect: (request) => enqueue(() => surface.inspect(request), undefined, true),
     execute(request, options) {
       if (disposed) return surface.execute(request, options)
-      if (request.runId !== activeRun)
+      if (!activeRuns.has(request.runId))
         return Promise.resolve({ ok: false, code: 'stale', message: 'The run has ended.' })
       // a picture search or the guide reads no document: no turn, so drawing and Save go on
       if (request.call.name === 'picture_search' || request.call.name === 'guide')
@@ -57,7 +59,7 @@ export function createLazyPictureAgentSurface(
       })
     },
     endRun(request) {
-      if (activeRun === request.runId) activeRun = null
+      activeRuns.delete(request.runId)
       for (const [stop, id] of waiting) {
         if (request.runId === id) {
           stop.abort()

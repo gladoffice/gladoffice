@@ -2060,7 +2060,8 @@ one chunk on use; the worker side stays out`.
       closes an open polygon before capturing its mask. Cancelling a new adjustment layer
       never removes the last layer. Undo run refuses before settling anything when the
       run's steps are not the latest. A run ended while the agent surface loads stays
-      ended. A picture search touches no document and takes no turn. Opening a layered
+      ended, and a second run the surface refuses as busy leaves the first one running. A
+      picture search touches no document and takes no turn. Opening a layered
       file starts loading its type layers' fonts and waits for them at most 1.5 s, so a
       transform redraws them in their own face; a slow or failing font site never holds
       the open.
@@ -2138,6 +2139,8 @@ one chunk on use; the worker side stays out`.
       - `a press in Mesh Warp over another layer keeps warping the selected one`
       - `a refused Undo run leaves the pending crop open`
       - `a run stopped while the agent loads is not accepted afterwards`
+      - `a second run the surface refuses leaves the first one running`
+        (`packages/image-editor/tests/agent.test.ts`)
       - `a picture search takes no document turn`
       - `opening a PSD loads its type layers' fonts before a transform can redraw them`
       - `Image Size replaces an unanswered PDF page chooser`
