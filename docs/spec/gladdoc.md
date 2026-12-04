@@ -265,6 +265,10 @@ and `writePackageFolder` does not rewrite a file for that alone (Package folders
   in the session as the encoder's `info`, so they survive editing. Save As `.gladdoc` from
   another format (a docx tab) passes it the same way (`apps/docs/src/web/capture-as.ts`), so
   the Info chosen there (Document properties or the agent's `setDocumentInfo`) is kept whole.
+  The opened Info is one value per Docs mount because Docs runs as an island, one tab per
+  iframe (`kindBuild.docs.mount`; the font embedding host, Document properties and the
+  page bridge rely on the same rule). Acceptance: `Docs runs as an island: its
+editor-wide state is one per tab` (`apps/web/tests/shell-registry.test.ts`).
 - **Save As.** Save as type lists "GladOffice document (.gladdoc)" always. It is a
   full-fidelity format: after the Save As the tab reopens on the saved file
   ([docs-format-entry.md](docs-format-entry.md)).

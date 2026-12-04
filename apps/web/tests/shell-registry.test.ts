@@ -166,3 +166,10 @@ it("editor-preload.json lists the website parts for design and not for slides, a
     true,
   )
 })
+
+it('Docs runs as an island: its editor-wide state is one per tab', () => {
+  // the opened .gladdoc Info, the font embedding host and Document properties are module
+  // values of apps/docs: one per iframe, never shared between tabs (docs/spec/gladdoc.md, Info)
+  expect(kindBuild.docs.mount).toBe('island')
+  expect(pageEditors).not.toHaveProperty('docs')
+})
