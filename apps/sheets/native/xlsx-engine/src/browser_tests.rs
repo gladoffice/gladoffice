@@ -390,6 +390,34 @@ fn browser_refuses_to_write_a_workbook_a_fresh_open_would_refuse() {
 /// An original XLSB passes the same directory checks as an XLSX before calamine reads it.
 #[test]
 fn browser_checks_an_xlsb_before_converting_it() {
+    let error = crate::convert::convert_to_xlsx_bytes(&oversized_xlsb()).unwrap_err();
+    assert!(
+        error.to_string().contains("256 MiB expanded limit"),
+        "{error}"
+    );
+}
+
+/// The gate does not depend on the first bytes: a ZIP reader accepts a preamble, so a byte
+/// before the archive must not skip the checks.
+#[test]
+fn browser_checks_an_xlsb_with_a_preamble_before_converting_it() {
+    let mut bytes = vec![0u8];
+    bytes.extend(oversized_xlsb());
+    let error = crate::convert::convert_to_xlsx_bytes(&bytes).unwrap_err();
+    assert!(
+        error.to_string().contains("256 MiB expanded limit"),
+        "{error}"
+    );
+}
+
+/// Input the converter refuses outright: neither an OLE2 .xls nor a ZIP the gate can read.
+#[test]
+fn browser_converter_refuses_input_that_is_neither_xls_nor_zip() {
+    assert!(crate::convert::convert_to_xlsx_bytes(b"not a workbook").is_err());
+}
+
+/// An XLSB whose shared strings declare 300 MiB in the central directory.
+fn oversized_xlsb() -> Vec<u8> {
     let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     let stored =
         zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
@@ -405,11 +433,7 @@ fn browser_checks_an_xlsb_before_converting_it() {
             bytes[i + 24..i + 28].copy_from_slice(&(300u32 << 20).to_le_bytes());
         }
     }
-    let error = crate::convert::convert_to_xlsx_bytes(&bytes).unwrap_err();
-    assert!(
-        error.to_string().contains("256 MiB expanded limit"),
-        "{error}"
-    );
+    bytes
 }
 
 #[test]
