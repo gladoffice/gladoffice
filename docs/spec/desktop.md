@@ -763,14 +763,25 @@ against the pin (Cisco's own published `.signed.sha256.txt` value), writes it th
 and never loaded. The library is loaded from the very bytes that passed the check: they go
 into a sealed in-memory file (`memfd_create`, sealed against writes, `dlopen` of
 `/proc/self/fd/N`), never from the path, which another program could replace in between.
-The file on disk is read only when it is a plain file of the pinned size (a larger one is
-never read). The folder, the mark and the files are never followed through a link: a link
-in their place is refused, and the app deletes only its own names in the folder (`on`,
-`failed`, `libopenh264-*.so`, `*.so.part`). Installs run one at a time, and a download
-that finishes after the switch was turned off installs nothing. **Turning it off**
-(`openh264_disable`) ends an encoding session, unloads the library and deletes the folder;
-Updates and storage → Clear app data does the same (consent and file deleted), and the
-switch then shows off.
+The folder is opened once as a directory handle (`O_DIRECTORY | O_NOFOLLOW`), and every
+file is created, read and deleted relative to it (`openat`, `fstatat`, `renameat`,
+`unlinkat`, never following a link). A file counts only when it is a regular file with one
+name (not a link, not a hard link to someone's document, not a pipe) of the app's own names
+(`on`, `failed`, `libopenh264-*.so`, and `<name>.part` while one is written); the library is
+read only when it has the pinned size (a larger file or a pipe is never opened for reading,
+and reads are non-blocking). A file is always written as a new `<name>.part` (`O_EXCL`) and
+renamed over the old one, so an existing file, the consent mark included, is never opened
+for writing. An empty answer from Cisco (a 204, an empty 200) is a failure. Installs run one
+at a time; a download that finishes after the switch was turned off installs nothing; a
+success forgets any failure, and a failure is kept only while no good file is installed, so
+an older failure never undoes a newer success. **Turning it off** (`openh264_disable`) ends
+an encoding session, unloads the library and deletes the app's own files and the folder;
+Updates and storage → Clear app data does the same (consent and file deleted) and reports a
+file it could not delete instead of claiming success; the switch then shows off. Only the
+user's own action (turning it on, Try again: `openh264_enable`) writes the consent mark: the
+download an export or Settings starts by itself after an update (`openh264_refresh`) runs
+only where the mark is on disk and no failure stands, and never makes it, so it cannot undo
+a turning off or Clear app data.
 
 **Pins and updates.** The pins live in `apps/desktop/src-tauri/src/openh264/mod.rs`
 (`PINS`): per architecture the file name, the `.bz2`'s SHA-256 (measured when pinned), the
@@ -793,8 +804,8 @@ the FFI checked against that version's headers.
 
 **Failures.** Offline, a refused or timed-out request, a hash mismatch, a missing libbz2 or
 a library that does not load leave the switch on with the status line naming the reason
-and **Try again**; nothing is retried by itself, also after a restart (the reason is kept as
-`failed` in the folder until Try again or turning it off). An export then writes WebM as before and
+and **Try again**; nothing is retried by itself, also after a restart (the reason of a failed
+download or load is kept as `failed` in the folder until Try again or turning it off). An export then writes WebM as before and
 its notice adds "OpenH264 from Cisco could not be downloaded or loaded, so it was not
 used; see Settings › Video export." When the switch is off and MP4 fell back to WebM, the
 Linux desktop app's notice adds "Or turn on “OpenH264 Video Codec provided by Cisco
@@ -807,16 +818,21 @@ frames go to native code:
   WebCodecs H.264 → OpenH264 (switch on and loaded; `openh264` in `EncoderEnv`) → WebM
   (VP9, AV1, VP8) with the fallback notice → MediaRecorder. WebM and GIF never use it.
   It needs no `VideoEncoder` (the frames reach it as I420 bytes), so it is offered also
-  where the webview has none; it is offered only for a size it encodes (even sides, neither
-  over 4096: `openH264Fits`), else the export writes WebM as without it. The SVG editor's
-  MP4 export takes it the same way (`nativeH264`, `useOpenH264` from
-  `@gladoffice/artboard/video-encoder`).
+  where the webview has none (also in Batch conversion, the AI's export and the SVG editor's
+  headless export, which ask `openH264On` from `@gladoffice/platform/desktop-openh264`); it
+  is offered only for a size OpenH264 2.7.0 encodes (even sides from 16 to 4096 px, at most
+  36,864 macroblocks: `openH264Fits`), else the export writes WebM as without it. The SVG
+  editor's MP4 export takes it the same way (`nativeH264`, `useOpenH264` from
+  `@gladoffice/artboard/video-encoder`) and says "Encoded with {credit}" in its notice
+  (`export.video.openh264`).
 - **Mediabunny's custom encoder.** The export keeps its pipeline: frames are drawn, turned
   into limited-range BT.709 I420 (`i420.ts`) and handed to Mediabunny's `VideoSampleSource`
   for codec `avc`. For an OpenH264 export the page registers a `CustomVideoEncoder`
   (`openh264.ts`, Mediabunny's `registerEncoder`; it answers `supports` only while that
   export runs, and only for Mediabunny's bitrate candidate, so the export's quality setting
-  is the encoder's bitrate), which sends each sample's I420 bytes to the app and hands Mediabunny the
+  is the encoder's bitrate, and only for a config carrying the export's content hint
+  `gladoffice-openh264`, so another export's capability probe, which Mediabunny caches, is
+  never answered by it), which sends each sample's I420 bytes to the app and hands Mediabunny the
   Annex B access unit it gets back; Mediabunny takes SPS and PPS from the first key frame
   for the `avcC` box and writes length-prefixed samples, the `colr` box from the
   sample's colour space, and the sound track as for every MP4.
@@ -884,11 +900,19 @@ Acceptance (test names). Rust (`cargo test`, `src/openh264/`; the hash and libbz
 `turning_it_off_during_a_download_wins`, `clear_app_data_turns_it_off_and_deletes_the_codec`,
 `a_second_export_is_refused_while_the_first_one_encodes`,
 `a_failed_download_is_remembered_and_not_retried_by_itself_after_a_restart`,
-`the_licence_link_opens_only_the_sites_licences_page`.
+`the_licence_link_opens_only_the_sites_licences_page`,
+`the_bytes_to_load_are_sealed_against_any_change`, `an_older_failure_never_overrides_a_newer_success`,
+`an_empty_answer_from_cisco_is_a_failure`, `the_exports_refresh_never_gives_consent`,
+`a_hard_linked_mark_is_not_consent_and_its_target_is_never_written`,
+`turning_off_through_a_linked_folder_deletes_nothing_it_points_to`,
+`a_named_pipe_in_place_of_the_library_does_not_hang`,
+`clear_app_data_reports_files_it_could_not_delete`,
+`a_library_that_fails_to_load_is_remembered_across_a_restart`.
 Platform (`packages/platform/tests/desktop-openh264.test.ts`): `offers OpenH264 only in the
 desktop app`, `sends a frame as the raw body and reads the key flag and the access unit`,
 `opens the Licences page's OpenH264 section through the app (the webview opens no window)`,
-`the credit is Cisco's exact text`.
+`an export's refresh is its own command, which never gives consent`, `tells whether the
+switch is on (and not failed) without downloading anything`, `the credit is Cisco's exact text`.
 Artboard (`packages/artboard`): `MP4 uses OpenH264 only when WebCodecs cannot write H.264`,
 `WebM never uses OpenH264`, `an OpenH264 export runs on the page and names Cisco in the
 notice`, `the custom encoder hands Mediabunny Annex B packets with the decoder config
@@ -896,14 +920,16 @@ first`, `the notice offers the switch when MP4 fell back and OpenH264 is off`, `
 says OpenH264 could not be used when it is on but failed`, `takes the bitrate candidate, so
 the quality setting reaches the encoder`, `MP4 uses a ready OpenH264 where the browser has
 no VideoEncoder`, `a size OpenH264 cannot encode is left to WebM`, `Cancel does not wait for
-a download from Cisco`.
+a download from Cisco`, `another export's capability probe never sees the encoder, so no
+answer is cached wrong`.
 SVG editor (`apps/svg/src/io/video-export.test.ts`): `an MP4 takes the desktop app's
 OpenH264 as the slides' export does, and gives it back`.
 Shell (`apps/web`): `Settings shows the OpenH264 switch only in the Linux desktop app`,
 `turning the switch on first asks to download from Cisco; Cancel makes no request`,
 `turning the switch on downloads and shows the version; off deletes`, `the Licence link
 opens the Licences page through the app`, `a first turning on that fails shows the reason
-and Try again`, `the Licences page links Cisco's licence text`.
+and Try again`, `the Licences page links Cisco's licence text`, `an MP4 target is converted
+without a VideoEncoder where the desktop app's OpenH264 is on` (`tests/convert-runner.test.ts`).
 
 ## Agent connector
 

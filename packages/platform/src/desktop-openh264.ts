@@ -35,6 +35,11 @@ export interface DesktopOpenH264 {
   status(): Promise<OpenH264Status>
   /** turns it on (or tries again): downloads the pinned file from Cisco when needed */
   enable(): Promise<OpenH264Status>
+  /**
+   * an export's (or Settings' own) refresh after an update pinned a new version: downloads
+   * only where the user's consent is on disk and no failure stands; never gives consent
+   */
+  refresh(): Promise<OpenH264Status>
   /** turns it off: deletes the downloaded file */
   disable(): Promise<OpenH264Status>
   /** opens an encoder; answers its session */
@@ -57,6 +62,7 @@ export function desktopOpenH264(): DesktopOpenH264 | null {
   return {
     status: () => invoke<OpenH264Status>('openh264_status', {}),
     enable: () => invoke<OpenH264Status>('openh264_enable', {}),
+    refresh: () => invoke<OpenH264Status>('openh264_refresh', {}),
     disable: () => invoke<OpenH264Status>('openh264_disable', {}),
     start: (settings) => invoke<number>('openh264_start', { ...settings }),
     async encode(session, i420, key, timestampMs) {
@@ -73,4 +79,14 @@ export function desktopOpenH264(): DesktopOpenH264 | null {
     finish: (session) => invoke<void>('openh264_finish', { session }),
     licence: (page) => invoke<void>('openh264_licence', { page }),
   }
+}
+
+/**
+ * Whether the user turned OpenH264 on and no failure stands: an MP4 can then be written
+ * without the webview's VideoEncoder (Batch, the SVG editor's headless export, the AI's
+ * export). Only asks; downloads nothing.
+ */
+export async function openH264On(host = desktopOpenH264()): Promise<boolean> {
+  const status = await host?.status().catch(() => null)
+  return !!status && status.available && status.on && !status.error
 }

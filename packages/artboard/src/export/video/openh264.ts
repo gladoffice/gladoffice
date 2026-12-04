@@ -41,7 +41,8 @@ export function openH264Env(
       untilAborted(
         (asked ??= (async () => {
           let s = await host.status()
-          if (s.available && s.on && !s.ready && !s.error) s = await host.enable()
+          // a refresh, never `enable`: an export cannot give consent back
+          if (s.available && s.on && !s.ready && !s.error) s = await host.refresh()
           status = s
           return s.ready
         })().catch(() => false)),
@@ -54,11 +55,27 @@ export function openH264Env(
 
 /** the largest side the app's encoder takes (src-tauri/src/openh264/ffi.rs, MAX_SIDE) */
 const MAX_SIDE = 4096
+/** OpenH264 2.7.0's limits: the smallest side, and the macroblocks (16 × 16) of a frame */
+const MIN_SIDE = 16
+const MAX_MACROBLOCKS = 36_864
 
-/** Whether the app's OpenH264 encodes this size: even sides, neither over 4096. */
+/**
+ * Whether the app's OpenH264 encodes this size: even sides from 16 to 4096 px and at most
+ * 36,864 macroblocks (4096 × 2304, 3840 × 2160 fit; 4096 × 4096 does not).
+ */
 export function openH264Fits(width: number, height: number): boolean {
-  return [width, height].every((side) => side > 0 && side <= MAX_SIDE && side % 2 === 0)
+  const sides = [width, height].every(
+    (side) => side >= MIN_SIDE && side <= MAX_SIDE && side % 2 === 0,
+  )
+  return sides && Math.ceil(width / 16) * Math.ceil(height / 16) <= MAX_MACROBLOCKS
 }
+
+/**
+ * The content hint the export that chose OpenH264 asks Mediabunny with. Only a config
+ * carrying it is this encoder's: another export's capability probe (which Mediabunny
+ * caches) never sees it, so a probe made while an export runs is not answered by it.
+ */
+export const OPENH264_HINT = 'gladoffice-openh264'
 
 /**
  * The switch for an export of this size; undefined outside the desktop app and for a size
@@ -126,7 +143,12 @@ export function encoderClass(
   }) {
     /** only Mediabunny's bitrate candidate: the encoder runs in bitrate mode, so the export's quality is its bitrate */
     static supports(codec: string, config?: VideoEncoderConfig): boolean {
-      return codec === 'avc' && host() !== null && typeof config?.bitrate === 'number'
+      return (
+        codec === 'avc' &&
+        host() !== null &&
+        typeof config?.bitrate === 'number' &&
+        config.contentHint === OPENH264_HINT
+      )
     }
     private app: DesktopOpenH264 | null = null
     private session = 0

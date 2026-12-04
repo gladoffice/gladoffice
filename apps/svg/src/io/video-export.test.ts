@@ -266,6 +266,8 @@ describe('exportVideo', () => {
       const options = { scale: 1, fps: 4, background: null, draw: recordingPainter([]) }
       const result = await exportVideo(movingProject(), { ...options, format: 'mp4' })
       expect(result.extension).toBe('mp4')
+      // the dialog then says Cisco's codec wrote it, as the slides' export does
+      expect(result.notice).toBe('export.video.openh264')
       expect(state.native).toEqual([
         'offered 200x100',
         'choose mp4: with OpenH264',

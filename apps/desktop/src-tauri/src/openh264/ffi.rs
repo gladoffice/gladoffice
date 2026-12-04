@@ -105,6 +105,27 @@ type Create = unsafe extern "C" fn(*mut *mut Encoder) -> c_int;
 type Destroy = unsafe extern "C" fn(*mut Encoder);
 type GetVersion = unsafe extern "C" fn(*mut Version);
 
+/// `bytes` in an in-memory file sealed against every change (writes, growing, shrinking and
+/// new seals): what `dlopen` maps is exactly what passed the checks.
+#[cfg(target_os = "linux")]
+pub fn sealed(bytes: &[u8]) -> std::io::Result<std::fs::File> {
+    use std::io::Write;
+    use std::os::fd::{AsRawFd, FromRawFd};
+    // SAFETY: a NUL-terminated name; the descriptor is owned by `file` from here on
+    let fd = unsafe { libc::memfd_create(c"openh264".as_ptr(), libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING) };
+    if fd < 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    let mut file = unsafe { std::fs::File::from_raw_fd(fd) };
+    file.write_all(bytes)?;
+    let seals = libc::F_SEAL_SEAL | libc::F_SEAL_SHRINK | libc::F_SEAL_GROW | libc::F_SEAL_WRITE;
+    // SAFETY: a memfd this function owns
+    if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_ADD_SEALS, seals) } != 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(file)
+}
+
 /// A library opened with `dlopen`, closed when dropped.
 #[cfg(unix)]
 pub struct Library(*mut c_void);
@@ -116,21 +137,8 @@ impl Library {
     /// path on disk, which another program could swap in between.
     #[cfg(target_os = "linux")]
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, String> {
-        use std::io::Write;
-        use std::os::fd::{AsRawFd, FromRawFd};
-        let failed = |e: std::io::Error| format!("OpenH264 could not be loaded: {e}");
-        // SAFETY: a NUL-terminated name; the descriptor is owned by `file` from here on
-        let fd = unsafe { libc::memfd_create(c"openh264".as_ptr(), libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING) };
-        if fd < 0 {
-            return Err(failed(std::io::Error::last_os_error()));
-        }
-        let mut file = unsafe { std::fs::File::from_raw_fd(fd) };
-        file.write_all(bytes).map_err(failed)?;
-        let seals = libc::F_SEAL_SEAL | libc::F_SEAL_SHRINK | libc::F_SEAL_GROW | libc::F_SEAL_WRITE;
-        // SAFETY: a memfd this function owns
-        if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_ADD_SEALS, seals) } != 0 {
-            return Err(failed(std::io::Error::last_os_error()));
-        }
+        use std::os::fd::AsRawFd;
+        let file = sealed(bytes).map_err(|e| format!("OpenH264 could not be loaded: {e}"))?;
         let name = std::ffi::CString::new(format!("/proc/self/fd/{}", file.as_raw_fd())).map_err(|_| "The path is not valid.")?;
         // the mapping stays once loaded; the descriptor closes with `file`
         Self::open_name(&name)
@@ -542,6 +550,19 @@ mod tests {
         assert!(encoder.encode(&frame, true, 66).unwrap().0);
         // ForceIntraFrame(bool bIDR, int iLayerId): -1, every layer, as 2.7.0's default
         assert_eq!(fake::take_log()[0], "intra true -1");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_bytes_to_load_are_sealed_against_any_change() {
+        use std::io::Write;
+        use std::os::fd::AsRawFd;
+        let mut file = sealed(b"checked bytes").unwrap();
+        let seals = unsafe { libc::fcntl(file.as_raw_fd(), libc::F_GET_SEALS) };
+        let wanted = libc::F_SEAL_SEAL | libc::F_SEAL_SHRINK | libc::F_SEAL_GROW | libc::F_SEAL_WRITE;
+        assert_eq!(seals & wanted, wanted, "sealed: {seals:#x}");
+        assert!(file.write_all(b"other").is_err(), "nothing can be written once sealed");
+        assert!(file.set_len(1).is_err(), "nor can it shrink");
     }
 
     #[cfg(target_os = "linux")]

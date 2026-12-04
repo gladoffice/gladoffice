@@ -6,6 +6,7 @@
  * on use.
  */
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { openH264On } from '@gladoffice/platform/desktop-openh264'
 import { pageShot } from '../fly-through/shot'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
@@ -244,10 +245,7 @@ export async function motionExport(
   if (
     !picture &&
     typeof VideoEncoder === 'undefined' &&
-    !(
-      format === 'mp4' &&
-      (await (await import('./video/openh264')).openH264Env(undefined, signal)?.ready())
-    )
+    !(format === 'mp4' && (await openH264On()))
   )
     throw new Error(NO_VIDEO_ENCODER)
   // WebP frames this browser writes as PNG (WebKitGTK's OffscreenCanvas): not offered, as

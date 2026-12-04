@@ -3,10 +3,11 @@
 import { describe, expect, it } from 'vitest'
 import { CustomVideoEncoder, EncodedPacket, VideoSample } from 'mediabunny'
 import type { DesktopOpenH264, OpenH264Status } from '@gladoffice/platform/desktop-openh264'
-import { chooseEncoder, type EncoderEnv, type VideoCodecId } from './encoder'
+import { chooseEncoder, videoSourceOptions, type EncoderEnv, type VideoCodecId } from './encoder'
 import {
   avcCodec,
   encoderClass,
+  OPENH264_HINT,
   nativeH264,
   openH264Env,
   openH264Fits,
@@ -38,6 +39,7 @@ function fakeHost(answers: OpenH264Status[] = []) {
   const host: DesktopOpenH264 = {
     status: async () => (calls.push('status'), answers.shift() ?? status({})),
     enable: async () => (calls.push('enable'), answers.shift() ?? status({})),
+    refresh: async () => (calls.push('refresh'), answers.shift() ?? status({})),
     disable: async () => status({}),
     start: async (s) => (calls.push(['start', s]), 3),
     encode: async (session, i420, key, ms) => {
@@ -97,7 +99,8 @@ describe('OpenH264 in the export', () => {
     const e = openH264Env(host)!
     expect(await e.ready()).toBe(true)
     expect(e.state()).toBe('ready')
-    expect(calls).toEqual(['status', 'enable'])
+    // the export's refresh, never `enable`: it cannot give consent back after a turning off
+    expect(calls).toEqual(['status', 'refresh'])
     const off = openH264Env(fakeHost([status({})]).host)!
     expect(await off.ready()).toBe(false)
     expect(off.state()).toBe('off')
@@ -113,7 +116,13 @@ describe('OpenH264 in the export', () => {
   it('the custom encoder hands Mediabunny Annex B packets with the decoder config first', async () => {
     const { host, calls } = fakeHost()
     const Encoder = encoderClass(CustomVideoEncoder, EncodedPacket, () => host)
-    const avc = { codec: 'avc1.640028', width: 4, height: 2, bitrate: 2_000_000 }
+    const avc = {
+      codec: 'avc1.640028',
+      width: 4,
+      height: 2,
+      bitrate: 2_000_000,
+      contentHint: OPENH264_HINT,
+    }
     expect(Encoder.supports('avc', avc)).toBe(true)
     expect(Encoder.supports('vp9', { ...avc, codec: 'vp09.00.10.08' })).toBe(false)
     expect(encoderClass(CustomVideoEncoder, EncodedPacket, () => null).supports('avc', avc)).toBe(
@@ -209,11 +218,34 @@ describe('OpenH264 in the export', () => {
 
   it('takes the bitrate candidate, so the quality setting reaches the encoder', () => {
     const Encoder = encoderClass(CustomVideoEncoder, EncodedPacket, () => fakeHost().host)
-    const base = { codec: 'avc1.640028', width: 4, height: 2 }
+    const base = { codec: 'avc1.640028', width: 4, height: 2, contentHint: OPENH264_HINT }
     // Mediabunny offers a quantizer candidate first (no bitrate), then the preset's bitrate
     expect(Encoder.supports('avc', { ...base, bitrateMode: 'quantizer' })).toBe(false)
     expect(Encoder.supports('avc', { ...base, bitrate: 6_000_000, bitrateMode: 'variable' })).toBe(
       true,
+    )
+  })
+
+  it("another export's capability probe never sees the encoder, so no answer is cached wrong", () => {
+    const Encoder = encoderClass(CustomVideoEncoder, EncodedPacket, () => fakeHost().host)
+    // what Mediabunny's canEncodeVideo asks (and caches): no hint, so not this export's encoder
+    const probe = { codec: 'avc1.42001f', width: 1280, height: 720, bitrate: 6_000_000 }
+    expect(Encoder.supports('avc', probe)).toBe(false)
+    expect(Encoder.supports('avc', { ...probe, contentHint: OPENH264_HINT })).toBe(true)
+    // and the export that chose OpenH264 asks with the hint; any other export without it
+    const native = {
+      kind: 'webcodecs',
+      container: 'mp4',
+      codec: 'avc',
+      fallback: false,
+      openh264: true,
+    } as const
+    expect(videoSourceOptions(native, 5)).toMatchObject({
+      codec: 'avc',
+      contentHint: OPENH264_HINT,
+    })
+    expect(videoSourceOptions({ ...native, openh264: undefined }, 5)).not.toHaveProperty(
+      'contentHint',
     )
   })
 
@@ -237,6 +269,11 @@ describe('OpenH264 in the export', () => {
     expect(openH264Fits(3840, 2160)).toBe(true)
     expect(openH264Fits(4320, 1080)).toBe(false)
     expect(openH264Fits(1281, 720)).toBe(false)
+    // OpenH264 2.7.0: at most 36,864 macroblocks, at least 16 px a side
+    expect(openH264Fits(4096, 2304)).toBe(true)
+    expect(openH264Fits(4096, 4096)).toBe(false)
+    expect(openH264Fits(128, 8)).toBe(false)
+    expect(openH264Fits(16, 16)).toBe(true)
     const { host } = fakeHost()
     expect(nativeH264(4320, 1080, undefined, host)).toBeUndefined()
     expect(nativeH264(1280, 720, undefined, host)).toBeDefined()

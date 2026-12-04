@@ -46,7 +46,9 @@ export function planFrames(
 export type FramePainter = (svgText: string, canvas: HTMLCanvasElement) => Promise<void>
 
 /** Translation keys of the export notice: the other container had to be written. */
-export type VideoNotice = 'export.video.fallbackWebm' | 'export.video.fallbackMp4'
+/** (`export.video.openh264`: Cisco's credit, its `{credit}` filled with OPENH264_CREDIT) */
+export type VideoNotice =
+  'export.video.fallbackWebm' | 'export.video.fallbackMp4' | 'export.video.openh264'
 
 export interface VideoExportOptions {
   format: VideoFormat
@@ -168,6 +170,8 @@ async function framesOf(
     if (choice.kind !== 'gif' && choice.fallback)
       result.notice =
         choice.container === 'webm' ? 'export.video.fallbackWebm' : 'export.video.fallbackMp4'
+    // OpenH264 from Cisco wrote it: its credit, as the slides' export says (desktop.md)
+    if (choice.kind === 'webcodecs' && choice.openh264) result.notice = 'export.video.openh264'
     return result
   } catch (err) {
     await sink.cancel().catch(() => undefined)

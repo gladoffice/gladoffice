@@ -362,6 +362,7 @@ export default {
     'Trình duyệt này không thể ghi MP4 nên video đã được lưu dưới dạng WebM.',
   'export.video.fallbackMp4':
     'Trình duyệt này không thể ghi WebM nên video đã được lưu dưới dạng MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Văn bản',
   'export.text.embed': 'Nhúng phông chữ',
   'export.text.embedHint': 'Văn bản vẫn là văn bản và hiển thị đúng ở mọi nơi.',

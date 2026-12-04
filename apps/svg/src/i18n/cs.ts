@@ -363,6 +363,7 @@ export default {
     'Tento prohlížeč neumí zapisovat MP4, proto bylo video uloženo jako WebM.',
   'export.video.fallbackMp4':
     'Tento prohlížeč neumí zapisovat WebM, proto bylo video uloženo jako MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Text',
   'export.text.embed': 'Vložit písma',
   'export.text.embedHint': 'Text zůstane textem a všude vypadá správně.',

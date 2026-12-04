@@ -7,6 +7,7 @@
  */
 import type { EditorCapture, OfficeFile } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { openH264On } from '@gladoffice/platform/desktop-openh264'
 import type { BatchFile, BatchTarget, Resize } from '@gladoffice/image-editor/batch'
 import { HiddenEditorError, openHidden, type HiddenEditor } from '../hidden-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
@@ -97,8 +98,13 @@ export async function convertFiles(
       })
       continue
     }
-    // a video in a browser without WebCodecs' encoder: skipped before its editor opens
-    if (choice.target.needs === 'video-encoder' && typeof VideoEncoder === 'undefined') {
+    // a video in a browser without WebCodecs' encoder: skipped before its editor opens,
+    // unless it is an MP4 the desktop app's OpenH264 writes (docs/spec/desktop.md)
+    if (
+      choice.target.needs === 'video-encoder' &&
+      typeof VideoEncoder === 'undefined' &&
+      !(choice.target.ext === 'mp4' && (await openH264On()))
+    ) {
       result.skipped.push({ name: job.file.name, reason: t('convertReasonNoVideo') })
       continue
     }

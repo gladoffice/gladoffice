@@ -32,6 +32,10 @@ function host(first: OpenH264Status, enabled: OpenH264Status[] = []) {
       enabled.shift() ?? status({ on: true, ready: true })
     ),
     disable: async () => (calls.push('disable'), status({})),
+    refresh: async () => (
+      calls.push('refresh'),
+      enabled.shift() ?? status({ on: true, ready: true })
+    ),
     start: async () => 1,
     encode: async () => ({ key: false, data: new Uint8Array() }),
     finish: async () => undefined,
@@ -164,6 +168,7 @@ it('a first turning on that fails shows the reason and Try again', async () => {
 it('downloads the pinned version by itself when the switch is on but the file is not', async () => {
   const calls = host(status({ on: true }))
   await show()
-  expect(calls).toEqual(['status', 'enable'])
+  // a refresh, never `enable`: it cannot give consent back (Clear app data, a turning off)
+  expect(calls).toEqual(['status', 'refresh'])
   expect(statusLine()).toBe('Ready · version 2.7.0')
 })

@@ -52,6 +52,7 @@ pub const COMMANDS: &[&str] = &[
     "linux_distro",
     "openh264_status",
     "openh264_enable",
+    "openh264_refresh",
     "openh264_disable",
     "openh264_start",
     "openh264_encode",

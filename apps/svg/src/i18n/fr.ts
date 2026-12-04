@@ -366,6 +366,7 @@ export default {
     'Ce navigateur ne peut pas écrire de MP4 ; la vidéo a donc été enregistrée au format WebM.',
   'export.video.fallbackMp4':
     'Ce navigateur ne peut pas écrire de WebM ; la vidéo a donc été enregistrée au format MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Texte',
   'export.text.embed': 'Intégrer les polices',
   'export.text.embedHint': 'Le texte reste du texte et s’affiche correctement partout.',

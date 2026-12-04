@@ -35,8 +35,8 @@
     void host.status().then((first) => {
       status = first
       // on, but the pinned file is not on disk (an app update pinned a newer one): the
-      // switch is the user's consent, so it downloads as on turning it on
-      if (first.available && first.on && !first.ready && !first.error) void run(host.enable)
+      // switch is the user's consent, so it downloads, as a refresh that never gives consent
+      if (first.available && first.on && !first.ready && !first.error) void run(host.refresh)
     })
   })
 

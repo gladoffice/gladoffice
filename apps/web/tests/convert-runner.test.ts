@@ -36,6 +36,12 @@ let behaviour: {
 } = { saveFormats: [], exportFormats: [] }
 const format = (id: string): SaveFormat => ({ id, extensions: [id], mimeType: 'x/y' })
 const openHidden = vi.hoisted(() => vi.fn())
+/** the desktop app's OpenH264 switch (docs/spec/desktop.md, OpenH264 from Cisco) */
+const openH264 = vi.hoisted(() => ({ on: false }))
+vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
+  ...(await original<typeof import('@gladoffice/platform/desktop-openh264')>()),
+  openH264On: async () => openH264.on,
+}))
 vi.mock('../src/hidden-editor', async (original) => ({
   ...(await original<typeof import('../src/hidden-editor')>()),
   openHidden,
@@ -413,6 +419,24 @@ it('a video target is skipped where the browser has no video encoder', async () 
   // skipped before its editor opened; GIF needs no encoder
   expect(openHidden).toHaveBeenCalledTimes(1)
   expect(result.files.map((file) => file.name)).toEqual(['wave.gif'])
+})
+
+it("an MP4 target is converted without a VideoEncoder where the desktop app's OpenH264 is on", async () => {
+  expect(typeof (globalThis as { VideoEncoder?: unknown }).VideoEncoder).toBe('undefined')
+  openH264.on = true
+  const mp4 = {
+    kind: 'svg' as const,
+    target: target({ id: 'mp4', options: 'video', needs: 'video-encoder' }),
+  }
+  const webm = {
+    kind: 'svg' as const,
+    target: target({ id: 'webm', options: 'video', needs: 'video-encoder' }),
+  }
+  const result = await convertFiles([job('wave.svg', mp4), job('wave.svg', webm)])
+  openH264.on = false
+  // the MP4 reaches its editor (OpenH264 writes it); WebM still needs the browser's encoder
+  expect(openHidden).toHaveBeenCalledTimes(1)
+  expect(result.skipped).toEqual([{ name: 'wave.svg', reason: 'This browser cannot write video' }])
 })
 
 it('a page-image zip keeps its .zip name', async () => {

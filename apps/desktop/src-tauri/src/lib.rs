@@ -697,6 +697,7 @@ pub fn run() {
             linux_webview::linux_distro,
             openh264::openh264_status,
             openh264::openh264_enable,
+            openh264::openh264_refresh,
             openh264::openh264_disable,
             openh264::openh264_start,
             openh264::openh264_encode,

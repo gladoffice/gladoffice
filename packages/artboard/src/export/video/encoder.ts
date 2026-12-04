@@ -11,7 +11,7 @@ import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
-import type { OpenH264Env } from './openh264'
+import { OPENH264_HINT, type OpenH264Env } from './openh264'
 // the desktop app's OpenH264, for every export that writes MP4 (the artboard's, the SVG editor's)
 export { nativeH264, runsOnPage, useOpenH264 } from './openh264'
 
@@ -208,6 +208,24 @@ export interface FrameSink {
 }
 
 /**
+ * The video track's encoding options; an export that chose OpenH264 carries its hint, so
+ * only that export's samples reach the app's encoder (openh264.ts, OPENH264_HINT).
+ */
+export function videoSourceOptions<Q>(
+  choice: Extract<EncoderChoice, { kind: 'webcodecs' }>,
+  bitrate: Q,
+) {
+  return {
+    codec: choice.codec,
+    bitrate,
+    // a key frame a second: players seek quickly, the file grows a little
+    keyFrameInterval: 1,
+    latencyMode: 'quality' as const,
+    ...(choice.openh264 ? { contentHint: OPENH264_HINT } : {}),
+  }
+}
+
+/**
  * WebCodecs through Mediabunny: frames from `canvas` at `fps` into MP4 or WebM, and with
  * `audio` its mix as the sound track, handed over a second ahead of the frames so the
  * two tracks interleave.
@@ -245,13 +263,7 @@ export async function webCodecsSink(
   // file is yuv420p as every player expects, not the yuvj420p Chrome writes from a canvas
   // (docs/spec/video.md, 4, Colour of the MP4)
   const pixels = (canvas as OffscreenCanvas).getContext('2d') as OffscreenCanvasRenderingContext2D
-  const source = new VideoSampleSource({
-    codec: choice.codec,
-    bitrate,
-    // a key frame a second: players seek quickly, the file grows a little
-    keyFrameInterval: 1,
-    latencyMode: 'quality',
-  })
+  const source = new VideoSampleSource(videoSourceOptions(choice, bitrate))
   output.addVideoTrack(source, { frameRate: fps })
   const sound = audio ? new AudioSampleSource({ codec: audio.codec, quality: QUALITY_HIGH }) : null
   if (sound) output.addAudioTrack(sound)

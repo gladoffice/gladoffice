@@ -356,6 +356,7 @@ export default {
     'דפדפן זה אינו תומך בייצוא וידאו. השתמש בגרסה עדכנית של Chrome, Edge, Firefox או Safari.',
   'export.video.fallbackWebm': 'דפדפן זה אינו יכול לכתוב MP4, ולכן הווידאו נשמר כ-WebM.',
   'export.video.fallbackMp4': 'דפדפן זה אינו יכול לכתוב WebM, ולכן הווידאו נשמר כ-MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'טקסט',
   'export.text.embed': 'הטמעת גופנים',
   'export.text.embedHint': 'הטקסט נשאר טקסט ומוצג נכון בכל מקום.',

@@ -61,6 +61,7 @@
     "allow-linux-distro",
     "allow-openh264-status",
     "allow-openh264-enable",
+    "allow-openh264-refresh",
     "allow-openh264-disable",
     "allow-openh264-start",
     "allow-openh264-encode",

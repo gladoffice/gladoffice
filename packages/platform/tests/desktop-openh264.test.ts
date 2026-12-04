@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // OpenH264 from Cisco in the desktop app (docs/spec/desktop.md, OpenH264 from Cisco).
 import { afterEach, describe, expect, it } from 'vitest'
-import { OPENH264_CREDIT, desktopOpenH264 } from '../src/desktop-openh264'
+import { OPENH264_CREDIT, desktopOpenH264, openH264On } from '../src/desktop-openh264'
 
 const g = globalThis as Record<string, unknown>
 afterEach(() => {
@@ -51,6 +51,40 @@ describe('desktopOpenH264', () => {
     }
     await desktopOpenH264()!.licence('zh/licenses')
     expect(calls).toEqual([['openh264_licence', { page: 'zh/licenses' }]])
+  })
+
+  it("an export's refresh is its own command, which never gives consent", async () => {
+    const calls: unknown[] = []
+    g.__TAURI_INTERNALS__ = {
+      async invoke(command: string) {
+        calls.push(command)
+        return { available: true, on: true, ready: true, version: '2.7.0', error: null }
+      },
+    }
+    await desktopOpenH264()!.refresh()
+    expect(calls).toEqual(['openh264_refresh'])
+  })
+
+  it('tells whether the switch is on (and not failed) without downloading anything', async () => {
+    expect(await openH264On()).toBe(false)
+    const answer = {
+      available: true,
+      on: true,
+      ready: false,
+      version: '2.7.0',
+      error: null as string | null,
+    }
+    const calls: string[] = []
+    g.__TAURI_INTERNALS__ = {
+      async invoke(command: string) {
+        calls.push(command)
+        return answer
+      },
+    }
+    expect(await openH264On()).toBe(true)
+    answer.error = 'offline'
+    expect(await openH264On()).toBe(false)
+    expect(calls).toEqual(['openh264_status', 'openh264_status'])
   })
 
   it("the credit is Cisco's exact text", () => {

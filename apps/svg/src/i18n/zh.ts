@@ -355,6 +355,7 @@ export default {
     '此浏览器不支持导出视频。请使用最新版的Chrome、Edge、Firefox或Safari。',
   'export.video.fallbackWebm': '此浏览器无法写入MP4，因此视频已保存为WebM。',
   'export.video.fallbackMp4': '此浏览器无法写入WebM，因此视频已保存为MP4。',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': '文本',
   'export.text.embed': '嵌入字体',
   'export.text.embedHint': '文本仍是文本，在任何地方都显示正确。',

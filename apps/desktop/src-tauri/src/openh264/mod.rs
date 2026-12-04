@@ -25,7 +25,7 @@ mod sha256 {
 }
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -98,109 +98,193 @@ const NOT_OFFERED: &str = "OpenH264 is not offered on this system.";
 #[derive(Clone)]
 pub struct Folder(PathBuf);
 
-const NOT_PLAIN: &str = "The OpenH264 folder is not a plain folder.";
-
-/// A file of the codec's own (its mark, its failure note, a library or a partial download):
-/// the only names the app ever deletes in the folder.
+/// A file of the codec's own (its mark, its failure note, a library, or one of these being
+/// written as `<name>.part`): the only names the app ever creates or deletes in the folder.
 fn own_file(name: &str) -> bool {
-    name == "on" || name == "failed" || (name.starts_with("libopenh264-") && (name.ends_with(".so") || name.ends_with(".so.part")))
+    let name = name.strip_suffix(".part").unwrap_or(name);
+    name == "on" || name == "failed" || (name.starts_with("libopenh264-") && name.ends_with(".so"))
 }
 
-/// Opens for writing without following a link (and without truncating one's target).
-#[cfg(unix)]
-fn create_plain(path: &Path) -> std::io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    fs::OpenOptions::new().write(true).create(true).truncate(true).custom_flags(libc::O_NOFOLLOW).open(path)
-}
+/// The codec folder through one directory handle (Linux, where the codec is offered): it is
+/// opened once with `O_DIRECTORY | O_NOFOLLOW`, and every file is created, read and deleted
+/// relative to that handle (`openat`, `fstatat`, `renameat`, `unlinkat`), never through a
+/// link. A file counts only when it is a regular file with one name (not a link, not a hard
+/// link to someone's document, not a pipe); a file is written as a new `<name>.part`
+/// (`O_EXCL`) and renamed over the old one, so an existing file is never opened for writing.
+#[cfg(target_os = "linux")]
+mod at {
+    use std::ffi::CString;
+    use std::fs::File;
+    use std::io::{self, Read, Write};
+    use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+    use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::fs::MetadataExt;
+    use std::path::Path;
 
-#[cfg(not(unix))]
-fn create_plain(path: &Path) -> std::io::Result<fs::File> {
-    fs::File::create(path)
-}
+    pub struct Dir(OwnedFd);
 
-/// Reads a regular file (never through a link) of exactly `size` bytes; a larger one is not read.
-#[cfg(unix)]
-fn read_exact_plain(path: &Path, size: usize) -> Option<Vec<u8>> {
-    use std::io::Read;
-    use std::os::unix::fs::OpenOptionsExt;
-    let file = fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW).open(path).ok()?;
-    let meta = file.metadata().ok()?;
-    if !meta.is_file() || meta.len() != size as u64 {
-        return None;
+    fn name(name: &str) -> io::Result<CString> {
+        if name.is_empty() || name.contains('/') {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        CString::new(name).map_err(|_| io::ErrorKind::InvalidInput.into())
     }
-    let mut bytes = Vec::with_capacity(size);
-    file.take(size as u64 + 1).read_to_end(&mut bytes).ok()?;
-    (bytes.len() == size).then_some(bytes)
-}
 
-#[cfg(not(unix))]
-fn read_exact_plain(path: &Path, size: usize) -> Option<Vec<u8>> {
-    fs::read(path).ok().filter(|bytes| bytes.len() == size)
+    fn check(result: libc::c_int) -> io::Result<libc::c_int> {
+        if result < 0 {
+            Err(io::Error::last_os_error())
+        } else {
+            Ok(result)
+        }
+    }
+
+    impl Dir {
+        /// The folder at `path`, never through a link; `create` makes it first when missing.
+        pub fn open(path: &Path, create: bool) -> io::Result<Dir> {
+            let c = CString::new(path.as_os_str().as_bytes()).map_err(|_| io::Error::from(io::ErrorKind::InvalidInput))?;
+            if create {
+                if let Some(parent) = path.parent() {
+                    std::fs::create_dir_all(parent)?;
+                }
+                // SAFETY: a NUL-terminated path
+                if unsafe { libc::mkdir(c.as_ptr(), 0o700) } != 0 {
+                    let error = io::Error::last_os_error();
+                    if error.kind() != io::ErrorKind::AlreadyExists {
+                        return Err(error);
+                    }
+                }
+            }
+            // SAFETY: a NUL-terminated path; the descriptor is owned from here on
+            let fd = check(unsafe {
+                libc::open(c.as_ptr(), libc::O_RDONLY | libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_CLOEXEC)
+            })?;
+            Ok(Dir(unsafe { OwnedFd::from_raw_fd(fd) }))
+        }
+
+        /// The size of `file` when it is a regular file with one name, looked at without following a link.
+        pub fn own(&self, file: &str) -> Option<u64> {
+            let c = name(file).ok()?;
+            // SAFETY: plain data, filled by fstatat
+            let mut st: libc::stat = unsafe { std::mem::zeroed() };
+            check(unsafe { libc::fstatat(self.0.as_raw_fd(), c.as_ptr(), &mut st, libc::AT_SYMLINK_NOFOLLOW) }).ok()?;
+            (st.st_mode & libc::S_IFMT == libc::S_IFREG && st.st_nlink == 1).then_some(st.st_size as u64)
+        }
+
+        /// `file`'s bytes when it is one of its own (above) and at most `max` long; a pipe or
+        /// a larger file is never read.
+        pub fn read(&self, file: &str, max: usize) -> Option<Vec<u8>> {
+            if self.own(file)? > max as u64 {
+                return None;
+            }
+            let c = name(file).ok()?;
+            // SAFETY: a NUL-terminated name; non-blocking, so a pipe swapped in cannot hang
+            let fd = check(unsafe {
+                libc::openat(self.0.as_raw_fd(), c.as_ptr(), libc::O_RDONLY | libc::O_NOFOLLOW | libc::O_NONBLOCK | libc::O_CLOEXEC)
+            })
+            .ok()?;
+            let opened = unsafe { File::from_raw_fd(fd) };
+            let meta = opened.metadata().ok()?;
+            if !meta.is_file() || meta.nlink() != 1 || meta.len() > max as u64 {
+                return None;
+            }
+            let mut bytes = Vec::with_capacity(meta.len() as usize);
+            opened.take(max as u64 + 1).read_to_end(&mut bytes).ok()?;
+            (bytes.len() <= max).then_some(bytes)
+        }
+
+        /// Writes `file` anew: a fresh `<file>.part` (never an existing file), then a rename over `file`.
+        pub fn write(&self, file: &str, bytes: &[u8]) -> io::Result<()> {
+            let part = format!("{file}.part");
+            self.remove(&part)?;
+            let (c_part, c_file) = (name(&part)?, name(file)?);
+            let flags = libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL | libc::O_NOFOLLOW | libc::O_CLOEXEC;
+            // SAFETY: a NUL-terminated name and the mode the variadic call takes
+            let fd = check(unsafe { libc::openat(self.0.as_raw_fd(), c_part.as_ptr(), flags, 0o600 as libc::c_uint) })?;
+            let mut opened = unsafe { File::from_raw_fd(fd) };
+            opened.write_all(bytes)?;
+            drop(opened);
+            let dir = self.0.as_raw_fd();
+            // SAFETY: two NUL-terminated names in this folder
+            check(unsafe { libc::renameat(dir, c_part.as_ptr(), dir, c_file.as_ptr()) }).map(|_| ())
+        }
+
+        /// Deletes the name `file` in this folder (the name only: a link is not followed); a missing one is fine.
+        pub fn remove(&self, file: &str) -> io::Result<()> {
+            let c = name(file)?;
+            // SAFETY: a NUL-terminated name
+            match check(unsafe { libc::unlinkat(self.0.as_raw_fd(), c.as_ptr(), 0) }) {
+                Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+                _ => Ok(()),
+            }
+        }
+
+        /// The names in this very folder (the handle's, wherever its path now points).
+        pub fn names(&self) -> io::Result<Vec<String>> {
+            let listed = std::fs::read_dir(format!("/proc/self/fd/{}", self.0.as_raw_fd()))?;
+            Ok(listed.flatten().filter_map(|entry| entry.file_name().to_str().map(str::to_string)).collect())
+        }
+    }
 }
 
 impl Folder {
+    #[cfg(test)]
     fn mark(&self) -> PathBuf {
         self.0.join("on")
-    }
-
-    fn failure_note(&self) -> PathBuf {
-        self.0.join("failed")
     }
 
     fn library(&self, pin: &Pin) -> PathBuf {
         self.0.join(pin.file)
     }
 
-    /// The folder itself, created when missing; an existing link or file in its place is refused.
-    fn plain(&self) -> Result<(), String> {
-        if let Some(parent) = self.0.parent() {
-            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    /// Checks the pinned download (its hash, then the unpacked library's size and hash).
+    fn checked(pin: &Pin, packed: &[u8], unpack: impl FnOnce(&[u8], usize) -> Result<Vec<u8>, String>) -> Result<Vec<u8>, String> {
+        if sha256::hex(packed) != pin.packed_sha256 {
+            return Err("The download from Cisco does not match the pinned file.".into());
         }
-        match fs::create_dir(&self.0) {
-            Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => return Err(e.to_string()),
-            _ => {}
+        let library = unpack(packed, pin.size)?;
+        if library.len() != pin.size || sha256::hex(&library) != pin.sha256 {
+            return Err("The unpacked library does not match Cisco's published checksum.".into());
         }
-        match fs::symlink_metadata(&self.0) {
-            Ok(meta) if meta.is_dir() => Ok(()),
-            _ => Err(NOT_PLAIN.into()),
-        }
+        Ok(library)
     }
+}
 
-    fn is_plain(&self) -> bool {
-        fs::symlink_metadata(&self.0).is_ok_and(|meta| meta.is_dir())
+#[cfg(target_os = "linux")]
+impl Folder {
+    fn dir(&self) -> Option<at::Dir> {
+        at::Dir::open(&self.0, false).ok()
     }
 
     pub fn is_on(&self) -> bool {
-        self.is_plain() && fs::symlink_metadata(self.mark()).is_ok_and(|meta| meta.is_file())
+        self.dir().is_some_and(|dir| dir.own("on").is_some())
     }
 
     /// The consent mark; also "Try again", so an earlier failure is forgotten.
     pub fn turn_on(&self) -> Result<(), String> {
-        self.plain()?;
-        let _ = fs::remove_file(self.failure_note());
-        create_plain(&self.mark()).map(|_| ()).map_err(|e| e.to_string())
+        let dir = at::Dir::open(&self.0, true).map_err(|_| NOT_PLAIN.to_string())?;
+        dir.remove("failed").and_then(|_| dir.write("on", b"")).map_err(|e| e.to_string())
     }
 
     /// Remembers why the download or load failed, until the user tries again or turns it off.
     pub fn fail(&self, reason: &str) {
-        use std::io::Write;
-        if self.is_plain() {
-            let _ = create_plain(&self.failure_note()).and_then(|mut file| file.write_all(reason.as_bytes()));
+        if let Some(dir) = self.dir() {
+            let _ = dir.write("failed", reason.as_bytes());
+        }
+    }
+
+    fn clear_failure(&self) {
+        if let Some(dir) = self.dir() {
+            let _ = dir.remove("failed");
         }
     }
 
     fn failure(&self) -> Option<String> {
-        use std::io::Read;
-        if !self.is_plain() || !fs::symlink_metadata(self.failure_note()).is_ok_and(|meta| meta.is_file()) {
-            return None;
-        }
-        let mut reason = String::new();
-        fs::File::open(self.failure_note()).ok()?.take(1024).read_to_string(&mut reason).ok()?;
-        Some(reason)
+        String::from_utf8(self.dir()?.read("failed", 1024)?).ok()
     }
 
-    /// Deletes the codec's own files and then the folder; a link in its place is removed
-    /// itself, never followed, and files of anyone else are left.
+    /// Deletes the codec's own files and then the folder. A link in the folder's place is
+    /// removed itself, never followed; files of anyone else are left; a file of its own that
+    /// cannot be deleted is an error (Clear app data says so).
     pub fn turn_off(&self) -> Result<(), String> {
         match fs::symlink_metadata(&self.0) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
@@ -208,7 +292,18 @@ impl Folder {
             Ok(meta) if !meta.is_dir() => return fs::remove_file(&self.0).map_err(|e| e.to_string()),
             Ok(_) => {}
         }
-        self.delete_own(|_| true)?;
+        let dir = at::Dir::open(&self.0, false).map_err(|e| e.to_string())?;
+        let mut failed = None;
+        for name in dir.names().map_err(|e| e.to_string())? {
+            if own_file(&name) {
+                if let Err(e) = dir.remove(&name) {
+                    failed.get_or_insert(format!("{name} could not be deleted: {e}"));
+                }
+            }
+        }
+        if let Some(e) = failed {
+            return Err(e);
+        }
         match fs::remove_dir(&self.0) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound && e.kind() != std::io::ErrorKind::DirectoryNotEmpty => {
                 Err(e.to_string())
@@ -217,60 +312,67 @@ impl Folder {
         }
     }
 
-    /// Deletes the codec's own files that `which` names, inside a plain folder.
-    fn delete_own(&self, which: impl Fn(&str) -> bool) -> Result<(), String> {
-        for entry in fs::read_dir(&self.0).map_err(|e| e.to_string())?.flatten() {
-            let name = entry.file_name();
-            if name.to_str().is_some_and(|name| own_file(name) && which(name)) {
-                let _ = fs::remove_file(entry.path());
-            }
-        }
-        Ok(())
-    }
-
-    /// Installs a download: its hash, then the unpacked library's size and hash, must match
-    /// the pin; any other library of the codec (an earlier version) is deleted.
+    /// Installs a download that passes its checks; any other library of the codec (an
+    /// earlier version) is deleted.
     pub fn install(
         &self,
         pin: &Pin,
         packed: &[u8],
         unpack: impl FnOnce(&[u8], usize) -> Result<Vec<u8>, String>,
     ) -> Result<PathBuf, String> {
-        use std::io::Write;
-        if sha256::hex(packed) != pin.packed_sha256 {
-            return Err("The download from Cisco does not match the pinned file.".into());
+        let library = Self::checked(pin, packed, unpack)?;
+        let dir = at::Dir::open(&self.0, true).map_err(|_| NOT_PLAIN.to_string())?;
+        for name in dir.names().map_err(|e| e.to_string())? {
+            if own_file(&name) && name.starts_with("libopenh264-") && name != pin.file {
+                dir.remove(&name).map_err(|e| e.to_string())?;
+            }
         }
-        let library = unpack(packed, pin.size)?;
-        if library.len() != pin.size || sha256::hex(&library) != pin.sha256 {
-            return Err("The unpacked library does not match Cisco's published checksum.".into());
-        }
-        self.plain()?;
-        self.delete_own(|name| name != "on" && name != "failed")?;
-        let path = self.library(pin);
-        let part = self.0.join(format!("{}.part", pin.file));
-        create_plain(&part)
-            .and_then(|mut file| file.write_all(&library))
-            .and_then(|_| fs::rename(&part, &path))
-            .map_err(|e| e.to_string())?;
-        Ok(path)
+        dir.write(pin.file, &library).map_err(|e| e.to_string())?;
+        Ok(self.library(pin))
     }
 
-    /// The pinned library's bytes when the file on disk is a plain file of the pinned size
-    /// and hash (a larger file is not read); a file that fails is deleted.
+    /// The pinned library's bytes when the file is its own (a regular file with one name),
+    /// of the pinned size and hash; a larger file or a pipe is never read, and a file that
+    /// fails is deleted.
     pub fn verified(&self, pin: &Pin) -> Option<Vec<u8>> {
-        if !self.is_plain() {
-            return None;
-        }
-        let path = self.library(pin);
-        match read_exact_plain(&path, pin.size) {
-            Some(bytes) if sha256::hex(&bytes) == pin.sha256 => Some(bytes),
+        let dir = self.dir()?;
+        match dir.read(pin.file, pin.size) {
+            Some(bytes) if bytes.len() == pin.size && sha256::hex(&bytes) == pin.sha256 => Some(bytes),
             _ => {
-                let _ = fs::remove_file(&path);
+                let _ = dir.remove(pin.file);
                 None
             }
         }
     }
 }
+
+/// Elsewhere the codec is not offered: nothing is on and nothing is kept.
+#[cfg(not(target_os = "linux"))]
+impl Folder {
+    pub fn is_on(&self) -> bool {
+        false
+    }
+    pub fn turn_on(&self) -> Result<(), String> {
+        Err(NOT_OFFERED.into())
+    }
+    pub fn fail(&self, _: &str) {}
+    fn clear_failure(&self) {}
+    fn failure(&self) -> Option<String> {
+        None
+    }
+    pub fn turn_off(&self) -> Result<(), String> {
+        Ok(())
+    }
+    pub fn install(&self, pin: &Pin, packed: &[u8], unpack: impl FnOnce(&[u8], usize) -> Result<Vec<u8>, String>) -> Result<PathBuf, String> {
+        Self::checked(pin, packed, unpack)?;
+        Err(NOT_OFFERED.into())
+    }
+    pub fn verified(&self, _: &Pin) -> Option<Vec<u8>> {
+        None
+    }
+}
+
+const NOT_PLAIN: &str = "The OpenH264 folder is not a plain folder.";
 
 /// What Settings and the export see.
 #[derive(Serialize, Debug, PartialEq)]
@@ -312,19 +414,54 @@ fn switch_off(inner: &mut Inner, folder: &Folder) -> Result<(), String> {
     folder.turn_off()
 }
 
-/// Installs a finished download unless the switch was turned off since it started.
-fn install_if_current(
-    inner: &Inner,
+/// A download's body: an empty answer (a 204, an empty 200) is a failure, never "nothing to do".
+fn answered(body: Vec<u8>) -> Result<Vec<u8>, String> {
+    if body.is_empty() {
+        Err("Cisco's download site answered with no file.".into())
+    } else {
+        Ok(body)
+    }
+}
+
+/// The export's (and Settings' own) refresh after an update pinned a new version: only
+/// where the user's consent is on disk already and no failure stands; it never makes the
+/// mark, so it cannot undo a turning off or Clear app data. Answers the generation the
+/// download belongs to.
+fn refresh_from(inner: &Inner, folder: &Folder) -> Option<u64> {
+    (folder.is_on() && inner.error.is_none() && folder.failure().is_none()).then_some(inner.generation)
+}
+
+/// Ends a download (`fetched`: the body, or None when the pinned file was on disk). Nothing
+/// happens when the switch was turned off since it started. A success wins: it installs and
+/// forgets any failure; a failure is kept (on disk too) only while no good file is installed,
+/// so an older failure never undoes a newer success.
+fn finish_download(
+    inner: &mut Inner,
     started: u64,
     folder: &Folder,
     pin: &Pin,
-    packed: &[u8],
+    fetched: Result<Option<Vec<u8>>, String>,
     unpack: impl FnOnce(&[u8], usize) -> Result<Vec<u8>, String>,
-) -> Result<(), String> {
+) {
     if inner.generation != started || !folder.is_on() {
-        return Ok(());
+        return;
     }
-    folder.install(pin, packed, unpack).map(|_| ())
+    let result = match fetched {
+        Ok(Some(bytes)) => folder.install(pin, &bytes, unpack).map(|_| ()),
+        Ok(None) => Ok(()),
+        Err(e) => Err(e),
+    };
+    match result {
+        Ok(()) => {
+            folder.clear_failure();
+            inner.error = None;
+        }
+        Err(e) if folder.verified(pin).is_none() => {
+            folder.fail(&e);
+            inner.error = Some(e);
+        }
+        Err(_) => {}
+    }
 }
 
 /// Opens the export's encoder; refused while another export's session is in use.
@@ -377,7 +514,11 @@ fn status(inner: &mut Inner, folder: &Folder, pin: Option<&Pin>, load: impl Fn(&
                 }
             }) {
                 Ok(api) => inner.api = Some(Arc::new(api)),
-                Err(e) => inner.error = Some(e),
+                Err(e) => {
+                    // kept on disk too: a restart does not try again by itself
+                    folder.fail(&e);
+                    inner.error = Some(e);
+                }
             }
         }
     }
@@ -423,7 +564,7 @@ async fn download(url: &str) -> Result<Vec<u8>, String> {
             return Err("The download from Cisco is larger than expected.".into());
         }
     }
-    Ok(body)
+    answered(body)
 }
 
 #[tauri::command]
@@ -439,35 +580,45 @@ pub async fn openh264_status(app: AppHandle, state: State<'_, OpenH264>) -> Resu
 /// already, then loading it. Also "Try again" and the download after an app update.
 #[tauri::command]
 pub async fn openh264_enable(app: AppHandle, state: State<'_, OpenH264>) -> Result<Status, String> {
+    fetch(app, state, true).await
+}
+
+/// The refresh an export (or Settings by itself) asks for: downloads the pinned version
+/// only where the user's consent is on disk and no failure stands; never gives consent.
+#[tauri::command]
+pub async fn openh264_refresh(app: AppHandle, state: State<'_, OpenH264>) -> Result<Status, String> {
+    fetch(app, state, false).await
+}
+
+/// `consent`: the user's own action (on, Try again), which writes the mark; else a refresh.
+async fn fetch(app: AppHandle, state: State<'_, OpenH264>, consent: bool) -> Result<Status, String> {
     let pin = this_pin().ok_or(NOT_OFFERED)?;
     let folder = folder(&app)?;
     let started = {
         let mut inner = lock(&state.0);
-        inner.error = None;
-        folder.turn_on()?;
-        inner.generation
+        if consent {
+            inner.error = None;
+            folder.turn_on()?;
+            Some(inner.generation)
+        } else {
+            refresh_from(&inner, &folder)
+        }
     };
-    // no bytes: the pinned file is on disk already
-    let installed: Result<Vec<u8>, String> = match folder.verified(pin) {
-        Some(_) => Ok(Vec::new()),
-        None => download(&url(pin)).await,
+    let Some(started) = started else {
+        let inner = state.0.clone();
+        return tauri::async_runtime::spawn_blocking(move || status(&mut lock(&inner), &folder, Some(pin), Api::load))
+            .await
+            .map_err(|e| e.to_string());
+    };
+    let fetched = match folder.verified(pin) {
+        Some(_) => Ok(None),
+        None => download(&url(pin)).await.map(Some),
     };
     let inner = state.0.clone();
     tauri::async_runtime::spawn_blocking(move || {
+        // under the lock: two downloads never write at once
         let mut inner = lock(&inner);
-        // installed under the lock, so two downloads never write at once, and only when
-        // the switch was not turned off meanwhile
-        let installed = installed.and_then(|bytes| {
-            if bytes.is_empty() {
-                Ok(())
-            } else {
-                install_if_current(&inner, started, &folder, pin, &bytes, bz2::unpack)
-            }
-        });
-        if let (Err(e), true) = (installed, inner.generation == started) {
-            folder.fail(&e);
-            inner.error = Some(e);
-        }
+        finish_download(&mut inner, started, &folder, pin, fetched, bz2::unpack);
         status(&mut inner, &folder, Some(pin), Api::load)
     })
     .await
@@ -739,12 +890,14 @@ mod tests {
         assert!(!linked.is_on());
         linked.turn_off().unwrap();
         assert_eq!(fs::read(outside.0.join("notes.txt")).unwrap(), b"keep");
-        // the mark is a link to another file: never written through
+        // the mark is a link to another file: not consent, and never written through (a new
+        // mark replaces the link itself)
         let folder = temp("marklink");
         fs::create_dir_all(&folder.0).unwrap();
         symlink(outside.0.join("notes.txt"), folder.mark()).unwrap();
         assert!(!folder.is_on());
-        assert!(folder.turn_on().is_err());
+        folder.turn_on().unwrap();
+        assert!(folder.is_on());
         assert_eq!(fs::read(outside.0.join("notes.txt")).unwrap(), b"keep");
         // installing deletes only the codec's own files
         let own = temp("own");
@@ -782,15 +935,144 @@ mod tests {
         // the download started, then the user turned it off
         let started = inner.generation;
         switch_off(&mut inner, &folder).unwrap();
-        install_if_current(&inner, started, &folder, &HELLO, &bz2::HELLO_BZ2, unpacked).unwrap();
+        finish_download(&mut inner, started, &folder, &HELLO, Ok(Some(bz2::HELLO_BZ2.to_vec())), unpacked);
         assert!(!folder.0.exists(), "a late download does not bring it back");
         let seen = status(&mut inner, &folder, Some(&HELLO), |_| unreachable!());
         assert_eq!((seen.on, seen.ready), (false, false));
         // a download that is still current installs
         folder.turn_on().unwrap();
         let now = inner.generation;
-        install_if_current(&inner, now, &folder, &HELLO, &bz2::HELLO_BZ2, unpacked).unwrap();
+        finish_download(&mut inner, now, &folder, &HELLO, Ok(Some(bz2::HELLO_BZ2.to_vec())), unpacked);
         assert!(folder.verified(&HELLO).is_some());
+        folder.turn_off().unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_older_failure_never_overrides_a_newer_success() {
+        let folder = temp("order");
+        folder.turn_on().unwrap();
+        let mut inner = Inner::default();
+        let started = inner.generation;
+        // two downloads at once (Settings and an export): the second one succeeds first
+        finish_download(&mut inner, started, &folder, &HELLO, Ok(Some(bz2::HELLO_BZ2.to_vec())), unpacked);
+        finish_download(&mut inner, started, &folder, &HELLO, Err("offline".into()), unpacked);
+        let seen = status(&mut inner, &folder, Some(&HELLO), |_| Ok(ffi::fake::plain()));
+        assert_eq!((seen.ready, seen.error), (true, None));
+        assert_eq!(folder.failure(), None);
+        // a failure, then a success: the success wins and forgets the failure
+        let other = temp("order2");
+        other.turn_on().unwrap();
+        let mut fresh = Inner::default();
+        finish_download(&mut fresh, 0, &other, &HELLO, Err("offline".into()), unpacked);
+        assert_eq!(other.failure().as_deref(), Some("offline"));
+        finish_download(&mut fresh, 0, &other, &HELLO, Ok(Some(bz2::HELLO_BZ2.to_vec())), unpacked);
+        assert_eq!((fresh.error.clone(), other.failure()), (None, None));
+        folder.turn_off().unwrap();
+        other.turn_off().unwrap();
+    }
+
+    #[test]
+    fn an_empty_answer_from_cisco_is_a_failure() {
+        assert!(answered(Vec::new()).is_err());
+        assert_eq!(answered(vec![1, 2]).unwrap(), [1, 2]);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_exports_refresh_never_gives_consent() {
+        let folder = temp("refresh");
+        let inner = Inner::default();
+        // off (or just cleared): nothing to refresh, and the mark is not made
+        assert_eq!(refresh_from(&inner, &folder), None);
+        assert!(!folder.0.exists());
+        // on, the file missing (an update pinned a new one): it may download
+        folder.turn_on().unwrap();
+        assert_eq!(refresh_from(&inner, &folder), Some(inner.generation));
+        // a failure stands until the user tries again
+        folder.fail("offline");
+        assert_eq!(refresh_from(&Inner::default(), &folder), None);
+        folder.turn_off().unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_hard_linked_mark_is_not_consent_and_its_target_is_never_written() {
+        let outside = temp("hard-outside");
+        fs::create_dir_all(&outside.0).unwrap();
+        let document = outside.0.join("letter.txt");
+        fs::write(&document, b"keep").unwrap();
+        let folder = temp("hard");
+        fs::create_dir_all(&folder.0).unwrap();
+        fs::hard_link(&document, folder.mark()).unwrap();
+        assert!(!folder.is_on(), "a file with another name elsewhere is not the app's mark");
+        folder.turn_on().unwrap();
+        assert!(folder.is_on());
+        assert_eq!(fs::read(&document).unwrap(), b"keep");
+        folder.turn_off().unwrap();
+        assert_eq!(fs::read(&document).unwrap(), b"keep");
+        let _ = fs::remove_dir_all(&outside.0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn turning_off_through_a_linked_folder_deletes_nothing_it_points_to() {
+        use std::os::unix::fs::symlink;
+        let outside = temp("swap-outside");
+        fs::create_dir_all(&outside.0).unwrap();
+        for name in ["on", "failed", HELLO.file] {
+            fs::write(outside.0.join(name), b"keep").unwrap();
+        }
+        let folder = temp("swap");
+        symlink(&outside.0, &folder.0).unwrap();
+        folder.turn_off().unwrap();
+        assert!(fs::symlink_metadata(&folder.0).is_err(), "the link itself is gone");
+        for name in ["on", "failed", HELLO.file] {
+            assert_eq!(fs::read(outside.0.join(name)).unwrap(), b"keep", "{name}");
+        }
+        let _ = fs::remove_dir_all(&outside.0);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_named_pipe_in_place_of_the_library_does_not_hang() {
+        let folder = temp("fifo");
+        folder.turn_on().unwrap();
+        let path = std::ffi::CString::new(folder.library(&HELLO).to_str().unwrap()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(path.as_ptr(), 0o600) }, 0);
+        let (send, answer) = std::sync::mpsc::channel();
+        let checking = folder.clone();
+        std::thread::spawn(move || send.send(checking.verified(&HELLO)).unwrap());
+        assert_eq!(answer.recv_timeout(Duration::from_secs(5)).expect("it hung on the pipe"), None);
+        assert!(fs::symlink_metadata(folder.library(&HELLO)).is_err(), "the pipe is removed");
+        folder.turn_off().unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn clear_app_data_reports_files_it_could_not_delete() {
+        use std::os::unix::fs::PermissionsExt;
+        let folder = temp("stuck");
+        folder.turn_on().unwrap();
+        fs::set_permissions(&folder.0, fs::Permissions::from_mode(0o500)).unwrap();
+        let mut inner = Inner::default();
+        let result = switch_off(&mut inner, &folder);
+        fs::set_permissions(&folder.0, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(result.is_err(), "the consent could not be deleted, and that is said");
+        folder.turn_off().unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_library_that_fails_to_load_is_remembered_across_a_restart() {
+        let folder = temp("load");
+        folder.turn_on().unwrap();
+        folder.install(&HELLO, &bz2::HELLO_BZ2, unpacked).unwrap();
+        let seen = status(&mut Inner::default(), &folder, Some(&HELLO), |_| Err("no memfd".into()));
+        assert_eq!(seen.error.as_deref(), Some("no memfd"));
+        // the app starts again: the reason stands and nothing is loaded by itself
+        let again = status(&mut Inner::default(), &folder, Some(&HELLO), |_| unreachable!());
+        assert_eq!((again.ready, again.error.as_deref()), (false, Some("no memfd")));
         folder.turn_off().unwrap();
     }
 
