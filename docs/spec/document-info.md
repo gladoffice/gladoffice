@@ -197,8 +197,10 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   `language` are refused (no PNG keyword holds them). A PNG save writes them as `iTXt`
   chunks (UTF-8, after `IHDR`): `Title` ← `title`, `Author` ← the names joined with `"; "`,
   `Description` ← `description`, `Copyright` ← `license`, else `licenseText`, `Source` ←
-  `source`. Opening a PNG reads them back (`tEXt`, `zTXt` and `iTXt`, a compressed text
-  inflated to a bounded size; `Author` split at `;`; `Copyright` is `license` when it is an
+  `source`. Opening a PNG reads them back (`tEXt`, `zTXt` and `iTXt`; the last chunk of a
+  keyword that holds a text, read from the end so an earlier one is never decoded; a
+  compressed text inflated to at most 256 KiB and all of a picture's to 2 MiB together, the
+  rest left unread; `Author` split at `;`; `Copyright` is `license` when it is an
   SPDX expression, else `licenseText`). A save replaces only the chunks of a keyword whose
   text changed; the chunks of an unchanged one (a compressed or a localized variant
   included) keep their bytes and place. `image apply` rewrites only the text chunks (every
@@ -286,7 +288,8 @@ stores nothing`)
 - `image_apply setDocumentInfo is one undo step and image_read shows it`, `a PNG save
 carries the Info and opening it reads it back`, `a zTXt is read, and a save keeps the
 chunks of the fields that did not change`, `a PNG whose Info is only in zTXt chunks opens
-with it` (`packages/image-editor`)
+with it`, `a picture's compressed text inflates to a bounded total, the last text of each
+keyword read` (`packages/image-editor`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (`apps/pdf/tests/app/`)
 

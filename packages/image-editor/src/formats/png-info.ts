@@ -67,15 +67,21 @@ function keywordOf(chunk: Chunk): string | undefined {
 
 /** the most a compressed text is inflated to (the longest Info string, in UTF-8) */
 const MAX_TEXT = 4 * 65_536
+/** the most all of a picture's compressed texts are inflated to, together */
+const MAX_INFLATED = 8 * MAX_TEXT
 
-/** zlib data inflated, or undefined when it is malformed or longer than MAX_TEXT */
-function inflated(data: Uint8Array): Uint8Array | undefined {
+/**
+ * zlib data inflated, or undefined when it is malformed or longer than MAX_TEXT or what is
+ * `left` of the picture's budget; every byte inflated, kept or not, is taken from the budget
+ */
+function inflated(data: Uint8Array, left: { bytes: number }): Uint8Array | undefined {
   const parts: Uint8Array[] = []
   let size = 0
+  const limit = Math.min(MAX_TEXT, left.bytes)
   try {
     const stream = new Unzlib((chunk) => {
       size += chunk.length
-      if (size > MAX_TEXT) throw new RangeError('too long')
+      if (size > limit) throw new RangeError('too long')
       parts.push(chunk)
     })
     // in small pieces, so that no one piece inflates to much more than the limit
@@ -83,6 +89,8 @@ function inflated(data: Uint8Array): Uint8Array | undefined {
       stream.push(data.subarray(at, at + 1024), at + 1024 >= data.length)
   } catch {
     return undefined
+  } finally {
+    left.bytes = Math.max(0, left.bytes - size)
   }
   return concat(parts)
 }
@@ -120,31 +128,36 @@ export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8
   return concat(parts)
 }
 
-/** the keyword and text of each tEXt, zTXt and iTXt chunk of the Info's keywords */
-function pngTexts(b: Uint8Array): [string, string][] {
-  const out: [string, string][] = []
-  for (const chunk of chunksOf(b)) {
+/**
+ * The text of each of the Info's keywords: the last tEXt, zTXt or iTXt chunk of the keyword
+ * that holds a text, read from the end, so no earlier chunk of a keyword already found is
+ * decoded; all compressed texts together inflate to at most MAX_INFLATED (the rest unread)
+ */
+function pngTexts(b: Uint8Array): Map<string, string> {
+  const out = new Map<string, string>()
+  const left = { bytes: MAX_INFLATED }
+  for (const chunk of chunksOf(b).reverse()) {
     const keyword = keywordOf(chunk)
-    if (!keyword || !INFO_KEYWORDS.has(keyword)) continue
+    if (!keyword || !INFO_KEYWORDS.has(keyword) || out.has(keyword)) continue
     const { data } = chunk
     const nul = keyword.length
-    if (chunk.type === 'tEXt') {
-      out.push([keyword, new TextDecoder('latin1').decode(data.subarray(nul + 1))])
-      continue
-    }
-    if (chunk.type === 'zTXt') {
+    let text: string | undefined
+    if (chunk.type === 'tEXt') text = new TextDecoder('latin1').decode(data.subarray(nul + 1))
+    else if (chunk.type === 'zTXt') {
       // compression method 0, then the zlib Latin-1 text
-      const bytes = data[nul + 1] === 0 ? inflated(data.subarray(nul + 2)) : undefined
-      if (bytes) out.push([keyword, new TextDecoder('latin1').decode(bytes)])
-      continue
+      const bytes = data[nul + 1] === 0 ? inflated(data.subarray(nul + 2), left) : undefined
+      if (bytes) text = new TextDecoder('latin1').decode(bytes)
+    } else {
+      // iTXt: compression flag and method, language tag, translated keyword, then the text
+      const lang = data.indexOf(0, nul + 3)
+      const translated = lang < 0 ? -1 : data.indexOf(0, lang + 1)
+      if (translated < 0) continue
+      const raw = data.subarray(translated + 1)
+      const bytes =
+        data[nul + 1] === 0 ? raw : data[nul + 2] === 0 ? inflated(raw, left) : undefined
+      if (bytes) text = new TextDecoder().decode(bytes)
     }
-    // iTXt: compression flag and method, language tag, translated keyword, then the text
-    const lang = data.indexOf(0, nul + 3)
-    const translated = lang < 0 ? -1 : data.indexOf(0, lang + 1)
-    if (translated < 0) continue
-    const text = data.subarray(translated + 1)
-    const bytes = data[nul + 1] === 0 ? text : data[nul + 2] === 0 ? inflated(text) : undefined
-    if (bytes) out.push([keyword, new TextDecoder().decode(bytes)])
+    if (text) out.set(keyword, text)
   }
   return out
 }
@@ -153,7 +166,6 @@ function pngTexts(b: Uint8Array): [string, string][] {
 export function readPngInfo(png: Uint8Array): ImageInfo | undefined {
   const raw: Record<string, unknown> = {}
   for (const [keyword, text] of pngTexts(png)) {
-    if (!text) continue
     if (keyword === 'Title') raw.title = text
     else if (keyword === 'Description') raw.description = text
     else if (keyword === 'Source') raw.source = text

@@ -158,4 +158,23 @@ describe('the picture Info', () => {
     expect(withPngInfo(saved, readPngInfo(saved))).toEqual(saved)
     expect(readPngInfo(withPngInfo(saved, undefined))).toBeUndefined()
   })
+
+  it("a picture's compressed text inflates to a bounded total, the last text of each keyword read", () => {
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const at = (...chunks: Uint8Array[]) =>
+      concat([png.subarray(0, 33), ...chunks, png.subarray(33)])
+    const utf8 = (s: string) => new TextEncoder().encode(s)
+    const ztxt = (keyword: string, text: Uint8Array) =>
+      pngChunk('zTXt', concat([utf8(keyword), [0, 0], zlibSync(text)]))
+    // many long descriptions: only the last is read (the one the Info keeps)
+    const long = ztxt('Description', new Uint8Array(200_000).fill(0x61))
+    const many = Array.from({ length: 800 }, () => long)
+    expect(readPngInfo(at(...many, ztxt('Description', utf8('last'))))).toEqual({
+      description: 'last',
+    })
+    // texts past the per-text limit use up the picture's whole budget: the rest is not read
+    const over = ztxt('Description', new Uint8Array(300_000).fill(0x61))
+    const spent = at(ztxt('Title', utf8('Early')), ...Array.from({ length: 40 }, () => over))
+    expect(readPngInfo(spent)).toBeUndefined()
+  })
 })
