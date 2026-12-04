@@ -234,7 +234,8 @@ by how well its subject and style match a slot. Besides the template pictures it
 **style pictures**: for every visual style a still life (`still`) and a landscape (`scene`),
 and for the styles that draw people a reader by a window (`person`), all 1200×800, made in
 byeskills (Codex and Dot) and reviewed one by one there. 2,549 were imported on 2026-10-20:
-1,085 still, 1,085 scene, 379 person.
+1,085 still, 1,085 scene, 379 person. Dot's STYLES14-P added 30 on 2026-12-02 for the
+thirteen new styles, on `img2` (13 still, 13 scene, 4 person; 2,640 stimuli rows in all).
 
 - **Files**: `assets/img/<style>--<theme>.webp`, the name the style picker uses
   (`<style>--<theme>`, with `.webp` for `pictureUrl`); no `img<N>-` prefix, so they are on
