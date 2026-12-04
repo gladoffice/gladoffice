@@ -5,13 +5,7 @@
   import { input, field } from './form';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import {
-    fromPdfDate,
-    readMetadata,
-    toPdfDate,
-    writeMetadata,
-    type Metadata,
-  } from '@/engine/pdfium/metadata';
+  import { fromPdfDate, readMetadata, writeMetadata, type Metadata } from '@/engine/pdfium/metadata';
   import { runDocumentOp } from '@/app/document/runDocumentOp';
   import { documentStore } from '@/app/stores/documentStore';
   let { onClose }: { onClose: () => void } = $props();
@@ -42,7 +36,7 @@
         subject: metadata.subject,
         keywords: metadata.keywords,
         creator: metadata.creator,
-        modDate: toPdfDate(new Date()),
+        // the dates stay as they were (docs/format/README.md, Common metadata)
       }),
     );
     onClose();

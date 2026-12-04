@@ -22,6 +22,15 @@ import type { FreeLicense, MusicMeta, Transcription } from './model'
 
 /** `title`'s longest value */
 export const TITLE_MAX = 200
+
+/** Whether `title` is a song's title: at most TITLE_MAX characters, all of them ones XML can hold. */
+export function isMusicTitle(title: unknown): title is string {
+  if (typeof title !== 'string' || title.length > TITLE_MAX) return false
+  // the common fields' character check (MusicXML and the score PDF write the title)
+  let ok = true
+  readMetadata({ title }, () => (ok = false))
+  return ok
+}
 /** the licence a free source takes in the common fields */
 const LICENSE_OF: Record<FreeLicense, Metadata> = {
   CC0: { license: 'CC0-1.0' },
@@ -92,8 +101,11 @@ export function fromSourceRecord({
 export function readMusicMeta(raw: unknown, newer: boolean): { meta: MusicMeta } | Problem {
   if (!isRecord(raw)) return { message: 'expected an object', at: 'meta' }
   const { title, transcription, ...rest } = raw
-  if (typeof title !== 'string' || title.length > TITLE_MAX)
-    return { message: `expected a string of at most ${TITLE_MAX} characters`, at: 'meta.title' }
+  if (!isMusicTitle(title))
+    return {
+      message: `expected a string of at most ${TITLE_MAX} characters XML can hold`,
+      at: 'meta.title',
+    }
   for (const key of Object.keys(rest))
     if (!(METADATA_FIELDS as readonly string[]).includes(key)) {
       if (!newer) return { message: 'unknown field', at: `meta.${key}` }

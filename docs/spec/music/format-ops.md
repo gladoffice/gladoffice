@@ -65,7 +65,9 @@ in `meta`, Song metadata below) and writes the lowest version that holds the son
 **Song metadata** (owner decision, 2026-12-03, Alpha). `meta` is the common metadata of
 every format (docs/format/README.md, Common metadata; read with `readMetadata` from
 `@gladoffice/gladformat/metadata`, every malformed value an error at `meta.<path>`) with
-`title` required, plus music's own `transcription` (docs/format/gladmusic.md, The song's
+`title` required (at most 200 characters; like every common field, none that XML 1.0 cannot
+hold, a control character or a lone surrogate, as MusicXML and the score PDF write it), plus
+music's own `transcription` (docs/format/gladmusic.md, The song's
 metadata). Nothing is released, so the reader reads only these fields: the earlier
 `meta.composer` and `meta.source` object are unknown fields (owner decision, 2026-12-03), and
 the repository's scores were rewritten. The metadata needs no `minor` of its own. The
@@ -73,7 +75,7 @@ model's `meta` is `MusicMeta` (`model.ts`); the reader and writer of `meta` are
 `packages/music-core/src/file-meta.ts`. Tests (`packages/music-core/tests/file-meta.test.ts`):
 `the common metadata round-trips in field order`, `the earlier composer and source object are
 refused`, `a malformed meta field is refused with its path`, `a newer minor's unknown meta key
-is ignored`.
+is ignored`, `a title XML cannot hold is refused`.
 
 The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
 `packages/music-core/src/file-schema.ts`, published at `gladoffice.com/schema/gladmusic.json`
@@ -512,9 +514,11 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
   (owner decision, 2026-12-03): sets the song's metadata with the common field names and the
   checks of every format's `setDocumentInfo` (`readMetadata`; docs/spec/document-info.md, CLI
   and MCP): a field given replaces its value, `""` or `[]` removes it, the others stay.
-  `transcription` is not an op field: only an import writes it. Tests
+  `title` is checked as the reader checks it (at most 200 characters, none that XML 1.0
+  cannot hold). `transcription` is not an op field: only an import writes it. Tests
   (`packages/music-core/tests/file-meta.test.ts`): `setMeta sets and removes the common
-metadata`, `setMeta refuses a malformed field as setDocumentInfo does`.
+metadata`, `setMeta refuses a malformed field as setDocumentInfo does` (a title with a
+  control character too).
 - `setMaster {keepSounds}` (owner decision, 2026-11-30; music.md, Instrument sounds as
   data): `true` gives every track whose preset this version has, and that keeps no voice
   yet, its preset's resolved voice and `engine`; `false` removes every track's kept voice.

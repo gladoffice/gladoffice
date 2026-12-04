@@ -11,6 +11,7 @@ import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
+import { unstampMp4 } from './mp4-times'
 import type { VideoTags } from './tags'
 
 export type Container = 'mp4' | 'webm'
@@ -288,8 +289,11 @@ export async function webCodecsSink(
     finish: async () => {
       await feed(Infinity)
       await output.finalize()
+      // no export time in the file (docs/spec/video.md, 4, No export time in the MP4)
+      const bytes = new Uint8Array(target.buffer!)
+      if (choice.container === 'mp4') unstampMp4(bytes)
       return {
-        blob: new Blob([target.buffer!], { type: format.mimeType }),
+        blob: new Blob([bytes], { type: format.mimeType }),
         ext: format.fileExtension.replace(/^\./, ''),
       }
     },

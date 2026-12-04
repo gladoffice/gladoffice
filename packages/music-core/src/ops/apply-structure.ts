@@ -17,6 +17,7 @@ import {
 import { knownPreset } from '../preset-compat'
 import { instrumentSpecs, keepSounds } from '../played-track'
 import { cleanMetadata, readMetadata } from '@gladoffice/gladformat/metadata'
+import { isMusicTitle } from '../file-meta'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
 import { keyName, parseKey } from '../theory'
 import type { MusicOp } from './schemas'
@@ -292,15 +293,17 @@ export function applyStructureOp(
     }
     case 'setMeta': {
       const { op: _op, title, ...fields } = op
-      if (title !== undefined) doc.meta.title = title
-      // the common metadata, checked as setDocumentInfo checks it (format-ops.md, Song metadata)
+      // the common metadata, checked as setDocumentInfo checks it, and the title as the
+      // reader checks it (format-ops.md, Song metadata)
       const bad: string[] = []
+      if (title !== undefined && !isMusicTitle(title)) bad.push('title')
       readMetadata(fields, (path) => bad.push(path))
       if (bad.length)
         throw rejected(
           `setMeta: ${bad.join(', ')} ${bad.length > 1 ? 'are' : 'is'} not valid (strings, lists of strings; authors [{name, role?}]; license an SPDX expression; language a list of BCP 47 tags)`,
           op.op,
         )
+      if (title !== undefined) doc.meta.title = title
       const { title: kept, transcription } = doc.meta
       doc.meta = {
         title: kept,

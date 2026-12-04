@@ -460,6 +460,7 @@ Decided by the owner, not built yet:
 - `music score PDF lays the systems out on pages with title and page numbers`
 - `music score PDF uses Letter where the locale does and A4 elsewhere`
 - `music score PDF packs systems with print spacing`
+- `music score PDF has no saved times: two exports give the same bytes`
 - `music score exports lay the score out as written, with or without accompaniment`
 - `music score PDF opens in pdf.js with its title in the text layer`
 - `music score image draws music glyphs as paths on white paper`

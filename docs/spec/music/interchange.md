@@ -336,7 +336,9 @@ written; `transcription` goes into none.
   (`@gladoffice/audio-core/tags`, the writer the Audio editor uses); M4A gets none, as in
   the Audio editor.
 - **Score PDF and image**: the byline at the top right is the `composer` authors' names,
-  else every author's, joined with `"; "`; the PDF's Author is every author's name.
+  else every author's, joined with `"; "`; the PDF's Author is every author's name. The PDF
+  has no CreationDate or ModDate (`pdf-lib`'s `updateMetadata: false`; docs/format/README.md,
+  Common metadata, no saved times): the same score exports to the same bytes.
 
 Acceptance: `musicxml writes the song metadata and reads it back`, `musicxml reads a
 creator without type as author and poet as lyricist`, `abc writes a C: line a composer and

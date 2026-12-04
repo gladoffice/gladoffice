@@ -133,6 +133,13 @@ describe('song metadata', () => {
     expect(valid(JSON.parse(fileWith({ title: 'A', license: 3 })))).toBe(false)
   })
 
+  it('a title XML cannot hold is refused', () => {
+    expect(fileError(fileWith({ title: 'Ode\u0001' }))).toMatch(/^meta\.title: /)
+    expect(fileError(fileWith({ title: 'Ode \ud83c' }))).toMatch(/^meta\.title: /)
+    expect(fileError(fileWith({ title: 'x'.repeat(201) }))).toMatch(/^meta\.title: /)
+    expect(parseMusicFile(fileWith({ title: 'Ode\tto joy 🎵' })).meta.title).toBe('Ode\tto joy 🎵')
+  })
+
   it("a newer minor's unknown meta key is ignored", () => {
     const { doc, newer } = readMusicFile(fileWith({ title: 'A', mood: 'calm', keywords: ['x'] }, 2))
     expect(newer).toEqual({ schema: 2, minor: 2 })
@@ -169,5 +176,12 @@ describe('setMeta', () => {
       ]),
     ).toMatch(/setMeta: authors\[1\]\.name, language\[0\] are not valid/)
     expect(refusal(newScore(), [{ op: 'setMeta', composer: 'Ann' }])).toMatch(/composer/)
+    // the title as the reader checks it: MusicXML cannot hold a control character
+    expect(refusal(newScore(), [{ op: 'setMeta', title: 'Ode\u0001' }])).toMatch(
+      /setMeta: title is not valid/,
+    )
+    expect(refusal(newScore(), [{ op: 'setMeta', title: 'Ode \udc00' }])).toMatch(
+      /setMeta: title is not valid/,
+    )
   })
 })

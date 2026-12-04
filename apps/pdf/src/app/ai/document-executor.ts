@@ -5,7 +5,7 @@ import { formActions } from '@/app/forms/formActions';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { decorationActions } from '@/app/document/decoration-actions';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
-import { readMetadata, toPdfDate, writeMetadata } from '@/engine/pdfium/metadata';
+import { readMetadata } from '@/engine/pdfium/metadata';
 import { readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
 import { PDF_INFO_OP, PDF_INFO_TOOL, pdfInfoPatch } from './info-op';
 import { searchPage } from '@/engine/pdfium/textsel';
@@ -411,11 +411,8 @@ export async function executePdfDocumentOperation(
       return edited(
         await runDocumentOp(
           'properties',
-          // as Properties' OK: the Info, and ModDate now
-          (target) => {
-            writePdfInfo(target, operation.values);
-            writeMetadata(target, { modDate: toPdfDate(new Date()) });
-          },
+          // as Properties' OK: the Info; the dates stay (docs/format/README.md, Common metadata)
+          (target) => writePdfInfo(target, operation.values),
           guard,
         ),
       );

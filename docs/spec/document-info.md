@@ -155,7 +155,7 @@ takes set_document_info, the op under its other casing`). The fields given
 | Design, Website & App, Video, decks (`.glad` and pptx) | `design_apply` op `setDocumentInfo` (group `document`)       | the document's `info`, in the batch's one undo step; unsaved                            | `design_read`'s `info`                |
 | SVG                                                    | `svg_apply` op `setDocumentInfo` (group `document`)          | the model's `info`, in the batch's one step of the editor's history; unsaved            | `svg_read`'s `info`                   |
 | Image                                                  | `image_apply` op `setDocumentInfo` (group `document`)        | the picture's `info`, in the batch's one undo step; unsaved                             | `image_read`'s `Info:` line           |
-| PDF                                                    | `pdf_metadata_set`                                           | `runDocumentOp('properties')`, as Properties' OK: one history entry, ModDate set to now | `pdf_metadata_read`                   |
+| PDF                                                    | `pdf_metadata_set`                                           | `runDocumentOp('properties')`, as Properties' OK: one history entry, ModDate left as is | `pdf_metadata_read`                   |
 
 Docs and Sheets keep Info out of the document's history (Editors, above), so a run that
 set it is not undone by the run's Undo; the dialog shows the new values and the next save
