@@ -137,7 +137,7 @@ export interface PixelHelpers {
 type Raw = Record<string, unknown>
 
 /** a `#rrggbb`, `#rrggbbaa` or "transparent" colour, or null */
-export function rgbaOf(text: string): Rgba | null {
+function rgbaOf(text: string): Rgba | null {
   if (text === 'transparent') return [0, 0, 0, 0]
   const m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(text)
   if (!m) return null

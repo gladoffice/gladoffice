@@ -14,9 +14,9 @@ import * as api from './mode'
 export { PixelStroke } from './stroke'
 
 /** the largest side of a picture that opens in pixel art mode by itself */
-export const AUTO_SIDE = 256
+const AUTO_SIDE = 256
 /** the zoom from which the grid shows: 800 % */
-export const GRID_ZOOM = 8
+const GRID_ZOOM = 8
 
 /** the pictures whose mode the person turned off, for the page's life */
 const turnedOff = new Set<string>()

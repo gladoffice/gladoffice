@@ -8,7 +8,7 @@ import type { Pixels } from '../pixels'
 export type Rgba = readonly [number, number, number, number]
 
 /** every pixel of the straight line from (x0, y0) to (x1, y1), both ends included (Bresenham) */
-export function pixelLine(
+function pixelLine(
   x0: number,
   y0: number,
   x1: number,
@@ -103,6 +103,3 @@ export function resizeNearest(p: Pixels, width: number, height: number): Pixels 
   }
   return { width, height, data }
 }
-
-/** a selection made hard: 50 % or more is in, fully; the rest is out */
-export const hardMask = (mask: Uint8Array): Uint8Array => mask.map((v) => (v < 128 ? 0 : 255))
