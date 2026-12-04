@@ -71,6 +71,7 @@ import {
   SetKeyframeEasingCommand,
   type TrackTarget,
 } from '../store/track-commands'
+import { arcOf } from './arc-op'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
@@ -293,9 +294,9 @@ const unchanged = (before: Project, after: Project, why: string): Project => {
 
 /** Fields of `update` that each layer type takes. */
 const UPDATE_FIELDS: Record<SceneNode['type'], string[]> = {
-  rect: ['width', 'height', 'rx'],
+  rect: ['width', 'height', 'rx', 'ry'],
   image: ['width', 'height', 'href'],
-  ellipse: ['rx', 'ry'],
+  ellipse: ['rx', 'ry', 'startAngle', 'endAngle', 'arcType'],
   line: ['x1', 'y1', 'x2', 'y2'],
   polygon: ['points', 'closed'],
   text: ['text', 'fontSize', 'fontFamily', 'fontWeight', 'align'],
@@ -443,18 +444,21 @@ export const APPLY: Record<SvgOpName, Apply> = {
         ...common(op, { x: n(op, 'x'), y: n(op, 'y') }),
         width: n(op, 'width')!,
         height: n(op, 'height')!,
-        ...defined({ rx: n(op, 'rx') }),
+        ...defined({ rx: n(op, 'rx'), ry: n(op, 'ry') }),
       } as Parameters<typeof createRect>[0]),
     ),
-  addEllipse: (project, op, context) =>
-    addNode(project, op, context, (id) =>
+  addEllipse: (project, op, context) => {
+    const arc = arcOf(op)
+    return addNode(project, op, context, (id) =>
       createEllipse({
         id,
         ...common(op, { x: n(op, 'cx'), y: n(op, 'cy') }),
         rx: n(op, 'rx')!,
         ry: n(op, 'ry')!,
+        ...arc,
       } as Parameters<typeof createEllipse>[0]),
-    ),
+    )
+  },
   addLine: (project, op, context) =>
     addNode(project, op, context, (id) =>
       createLine({
@@ -546,6 +550,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
       href: s(op, 'href'),
       closed: op.closed as boolean | undefined,
     })
+    if (node.type === 'ellipse') Object.assign(patch, arcOf(op, node))
     if (node.type === 'line') {
       const x = n(op, 'x1') ?? node.transform.x
       const y = n(op, 'y1') ?? node.transform.y

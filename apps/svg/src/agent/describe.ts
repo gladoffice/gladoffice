@@ -9,6 +9,7 @@
 import { didYouMean } from '@gladoffice/platform/op-catalog'
 import { orderedBoneIds, poseAt, validIk } from '../bones/pose'
 import { displayProjectAt } from '../engine/apply'
+import { isPartialEllipse } from '../model/arc'
 import { CHECKS_LISTED, checkAnimation, easingOp } from './animation-check'
 import type { KeyframeValue, NodeId, Paint, Project, SceneNode, Stroke } from '../model/types'
 
@@ -130,6 +131,7 @@ function geometry(node: SceneNode, full: boolean): Json {
         width: r(node.width),
         height: r(node.height),
         ...(node.rx ? { rx: r(node.rx) } : {}),
+        ...(node.ry !== undefined && node.ry !== node.rx ? { ry: r(node.ry) } : {}),
       }
     case 'image':
       return {
@@ -140,7 +142,19 @@ function geometry(node: SceneNode, full: boolean): Json {
         ...cut('href', node.href, HREF_CHARS),
       }
     case 'ellipse':
-      return { cx: r(x), cy: r(y), rx: r(node.rx), ry: r(node.ry) }
+      return {
+        cx: r(x),
+        cy: r(y),
+        rx: r(node.rx),
+        ry: r(node.ry),
+        ...(isPartialEllipse(node)
+          ? {
+              startAngle: r(node.startAngle),
+              endAngle: r(node.endAngle),
+              arcType: node.arcType ?? 'slice',
+            }
+          : {}),
+      }
     case 'line':
       return { x1: r(x), y1: r(y), x2: r(x + node.x2), y2: r(y + node.y2) }
     case 'polygon':

@@ -8,6 +8,7 @@ import {
   type OpCatalogBody,
 } from '@gladoffice/platform/op-catalog'
 import type { AnimatableProperty, EasingPresetName } from '../model/types'
+import { ARC_TYPES } from '../model/arc'
 import { BLEND_MODES } from '../model/effects'
 import { MARKER_KINDS } from '../model/markers'
 import { BOOLEAN_MODES } from './boolean'
@@ -200,6 +201,13 @@ const anchorRef: Record<string, JsonSchema> = {
   index: int('anchor index in the subpath, 0-based', { minimum: 0 }),
 }
 
+/** An ellipse's arc (docs/spec/svg-editor.md, Shape handles). */
+const arcSchema: Record<string, JsonSchema> = {
+  startAngle: num('ellipse arc start, degrees clockwise from the right'),
+  endAngle: num('ellipse arc end; equal angles: the whole ellipse'),
+  arcType: { enum: [...ARC_TYPES], description: 'ellipse arc: slice (default), arc or chord' },
+}
+
 /** Fields every add op takes besides its geometry. */
 const placement: Record<string, JsonSchema> = {
   id: newId,
@@ -240,21 +248,26 @@ export const OPS = {
       width: size(),
       height: size(),
       rx: size('corner radius'),
+      ry: size('vertical corner radius, default rx'),
     },
     required: ['x', 'y', 'width', 'height'],
     examples: ['{"op":"addRect","id":"sky","x":0,"y":0,"width":800,"height":600,"fill":"#bfe3ff"}'],
   },
   addEllipse: {
     group: 'shapes',
-    note: 'Add an ellipse or circle around its centre cx, cy',
+    note: 'Add an ellipse or circle around its centre cx, cy; with both angles an arc',
     fields: {
       ...placement,
       cx: px(),
       cy: px(),
       rx: size(),
       ry: size(),
+      ...arcSchema,
     },
     required: ['cx', 'cy', 'rx', 'ry'],
+    examples: [
+      '{"op":"addEllipse","cx":200,"cy":200,"rx":80,"ry":80,"startAngle":30,"endAngle":330,"arcType":"slice","fill":"#f5c400"}',
+    ],
   },
   addLine: {
     group: 'shapes',
@@ -324,7 +337,8 @@ export const OPS = {
       width: size('rectangle, image'),
       height: size('rectangle, image'),
       rx: size('rectangle corner radius, ellipse'),
-      ry: size('ellipse'),
+      ry: size('rectangle vertical corner radius, ellipse'),
+      ...arcSchema,
       x1: px('line start'),
       y1: px('line start'),
       x2: px('line end'),
