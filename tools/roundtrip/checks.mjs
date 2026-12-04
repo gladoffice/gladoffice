@@ -115,7 +115,6 @@ const PPTX_ELEMENTS = [
   'p:grpSp',
   'p:contentPart',
   'a:tbl',
-  'p:timing',
   'p:transition',
 ]
 
@@ -153,6 +152,9 @@ export function structure(format, parts) {
       else if (PPTX_SLIDE.test(name)) {
         const xml = primary(text(bytes))
         for (const el of PPTX_ELEMENTS) add(`slides ${el}`, count(xml, tag(el)))
+        // animation effects, not the timing element: PowerPoint writes an empty main
+        // sequence on slides without animations, which a save may leave out
+        add('slides animation effect', count(xml, /<(?:[\w.-]+:)?cTn\b[^>]*\bpresetClass=/g))
       } else if (/^ppt\/notesSlides\/[^/]+\.xml$/.test(name)) add('notesSlides part', 1)
       else if (/^ppt\/comments\/[^/]+\.xml$/.test(name))
         add('comments comment', count(text(bytes), /<p(?:188)?:cm[\s>]/g))

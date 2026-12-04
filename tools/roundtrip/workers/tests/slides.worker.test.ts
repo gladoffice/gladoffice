@@ -83,15 +83,25 @@ async function roundTrip(pptx: Any, file: string) {
     if (out) {
       const saved = normalizeParts(unzipSync(out))
       const part = pptxSlideParts(original)[target.page]
-      edited = packageCheck('pptx', original, saved, { edited: new Set(part ? [part] : []) }).map(
-        (problem) => {
+      // A grouped box on a slide with SmartArt and no box of its own is the diagram's
+      // text: the edited diagram saves as its shapes, like PowerPoint's Convert to Shapes
+      // (pptx-mapping.md, SmartArt), so its diagram parts and frame go.
+      const smartArt =
+        target.grouped &&
+        /dgm:relIds\b/.test(new TextDecoder().decode(original[part] ?? new Uint8Array()))
+      const SMARTART_GONE =
+        /^(part lost: ppt\/diagrams\/|count changed: slides p:(graphicFrame|sp) |untouched part rewritten: \[Content_Types\]\.xml$)/
+      edited = packageCheck('pptx', original, saved, { edited: new Set(part ? [part] : []) })
+        .map((problem) => {
           // a shape with text saves back as the shape and a text box (decision 6)
           const m = /^count changed: slides p:sp (\d+) → (\d+)$/.exec(problem)
+          if (smartArt && SMARTART_GONE.test(problem))
+            return 'by design: edited SmartArt saves as its shapes (pptx-mapping.md, SmartArt)'
           return target.grouped && m && Number(m[2]) === Number(m[1]) + 1
             ? 'by design: a shape with text saves as two shapes (pptx-mapping.md, decision 6)'
             : problem
-        },
-      )
+        })
+        .filter((problem, i, all) => all.indexOf(problem) === i)
       const xml = new TextDecoder().decode(saved[part] ?? new Uint8Array())
       if (!xml.includes(MARKER)) edited.push('edit missing: the slide part has no typed text')
       try {
