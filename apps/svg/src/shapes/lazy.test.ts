@@ -40,4 +40,15 @@ describe('lazy shape gallery', () => {
     )
     expect(document.querySelector('.shapes-flyout [data-shape="star-5"]')).not.toBeNull()
   }, 30_000)
+
+  it('the agent loads the gallery only for a batch or a guide that needs it', () => {
+    // svg_read and an apply without shapes never fetch the catalogue
+    const graph = staticGraph(join(SRC, 'agent/surface.ts'))
+    expect(graph.has('agent/svg-ops-apply.ts')).toBe(true)
+    expect(graph.has('shapes/shape-path.ts')).toBe(false)
+    const gallery = [...graph.packages].filter((spec) =>
+      spec.startsWith('@gladoffice/artboard/data'),
+    )
+    expect(gallery).toEqual([])
+  })
 })

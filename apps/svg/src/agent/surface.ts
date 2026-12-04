@@ -30,6 +30,7 @@ import type { Project } from '../model/types'
 import { AgentBatchCommand } from '../store/agent-commands'
 import type { Editor } from '../store/editor.svelte'
 import { describeSvg, UnknownIdError } from './describe'
+import { importShapeKit } from './shape-ops'
 import {
   applySvgOps,
   canonicalSvgOps,
@@ -129,7 +130,8 @@ export function createSvgAgentSurface(
   const pictures = () => options.pictures?.() ?? false
   const runs = new Map<string, Step[]>()
   const catalog = svgOpCatalogBody()
-  const topics = svgGuide()
+  // the topics' names and summaries; the shapes topic's names come with the gallery (guide)
+  const topics = svgGuide('')
   const applyTool: AgentToolCapability = {
     tool: {
       name: 'svg_apply',
@@ -157,6 +159,12 @@ export function createSvgAgentSurface(
     return selectedIds.length || selectedBoneId
       ? { layers: [...selectedIds], bone: selectedBoneId }
       : null
+  }
+
+  /** A guide topic; the shapes topic lists the gallery's names, which load with the gallery. */
+  async function readTopic(input: Record<string, unknown>): Promise<ToolExecution> {
+    const note = input.topic === 'shapes' ? (await importShapeKit()).SHAPE_ID_NOTE : ''
+    return { ...readGuide(note ? svgGuide(note) : topics, input), summary: said('agent.readGuide') }
   }
 
   async function read(input: Record<string, unknown>): Promise<ToolExecution> {
@@ -334,8 +342,7 @@ export function createSvgAgentSurface(
     execute(call, run) {
       if (call.name === 'svg_read') return read(call.input)
       if (call.name === 'svg_apply') return apply(call.input.ops, run)
-      if (call.name === 'guide')
-        return { ...readGuide(topics, call.input), summary: said('agent.readGuide') }
+      if (call.name === 'guide') return readTopic(call.input)
       if (call.name === 'svg_trace')
         return svgTrace(editor, call.input, options.trace ?? workerTracer, step(run.id))
       if (call.name === 'svg_asset_search') return svgAssetSearch(editor, call.input)

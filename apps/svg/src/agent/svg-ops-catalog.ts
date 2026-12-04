@@ -793,6 +793,6 @@ export function svgOpCatalogBody(): OpCatalogBody {
 }
 
 /** One guide topic per op group: its ops with their fields, and how to use them. */
-export function svgGuide(): GuideTopic[] {
-  return svgGuideTopics(svgOpCatalogBody())
+export function svgGuide(shapeNote: string): GuideTopic[] {
+  return svgGuideTopics(svgOpCatalogBody(), shapeNote)
 }

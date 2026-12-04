@@ -22,6 +22,7 @@ import { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics } from './guide'
 import { schemaError } from './schema'
 import { OPS, type SvgOpName, SVG_OP_NAMES, opSchema, svgOpCatalogBody } from './svg-ops-catalog'
 import { type Context, type Op, defined, APPLY } from './svg-ops-apply'
+import { importShapeKit, needsShapeKit, type ShapeKit } from './shape-ops'
 export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
 
@@ -89,11 +90,20 @@ export async function applySvgOps(project: Project, given: unknown[]): Promise<S
   const ops = canonicalSvgOps(given)
   let clip: Clipper | undefined
   if (needsClipper(ops)) clip = await loadClipper()
-  return applySvgOpsWith(project, ops, clip)
+  const shapes = needsShapeKit(project, ops) ? await importShapeKit() : undefined
+  return applySvgOpsWith(project, ops, clip, shapes)
 }
 
-/** The same, synchronous, with the clipper already loaded (or no boolean op in the batch). */
-export function applySvgOpsWith(project: Project, given: unknown[], clip?: Clipper): SvgOpsResult {
+/**
+ * The same, synchronous, with the clipper (for a boolean op) and the shape gallery (for a
+ * shape op) already loaded.
+ */
+export function applySvgOpsWith(
+  project: Project,
+  given: unknown[],
+  clip?: Clipper,
+  shapes?: ShapeKit,
+): SvgOpsResult {
   const ops = canonicalSvgOps(given)
   let next = project
   const records: SvgOpRecord[] = []
@@ -101,7 +111,12 @@ export function applySvgOpsWith(project: Project, given: unknown[], clip?: Clipp
     const name = String((ops[index] as { op?: unknown } | null)?.op ?? '?')
     try {
       const op = parseOp(ops[index])
-      const context: Context = { ...(clip ? { clip } : {}), created: [], warnings: [] }
+      const context: Context = {
+        ...(clip ? { clip } : {}),
+        ...(shapes ? { shapes } : {}),
+        created: [],
+        warnings: [],
+      }
       next = APPLY[op.op](next, op as never, context)
       records.push({
         op: op.op,

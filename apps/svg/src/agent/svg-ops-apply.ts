@@ -73,11 +73,13 @@ import {
 } from '../store/track-commands'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
-import { shapeFromOp, updateShape } from './shape-ops'
+import { shapeFromOp, updateShape, type ShapeKit } from './shape-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 
 export interface Context {
   clip?: Clipper
+  /** the shape gallery, when the batch has a shape op (shape-ops.ts, needsShapeKit) */
+  shapes?: ShapeKit
   created: string[]
   /** what the op did that the caller may not expect (the result lists them) */
   warnings: { code: string; message: string }[]
@@ -459,7 +461,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
     ),
   addShape: (project, op, context) =>
     addNode(project, op, context, (id) =>
-      shapeFromOp(op, id, common(op, { x: n(op, 'x'), y: n(op, 'y') })),
+      shapeFromOp(context.shapes, op, id, common(op, { x: n(op, 'x'), y: n(op, 'y') })),
     ),
   addLine: (project, op, context) =>
     addNode(project, op, context, (id) =>
@@ -523,7 +525,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
         ...common(op, { x: n(op, 'x') ?? 0, y: n(op, 'y') ?? 0 }),
       } as Parameters<typeof createGroup>[0]),
     ),
-  update(project, op) {
+  update(project, op, context) {
     const node = nodeOf(project, s(op, 'id')!)
     const allowed = UPDATE_FIELDS[node.type]
     const given = Object.keys(op).filter((key) => key !== 'op' && key !== 'id')
@@ -539,7 +541,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
               : ''
         }`,
       )
-    if (node.type === 'shape') return updateShape(project, node, op)
+    if (node.type === 'shape') return updateShape(context.shapes, project, node, op)
     const patch: NodePropsPatch = defined({
       width: n(op, 'width'),
       height: n(op, 'height'),
@@ -758,7 +760,7 @@ export const APPLY: Record<SvgOpName, Apply> = {
     const wrong = nodesOf(project, ids(op)).filter((node) => !isConvertibleToPath(node))
     if (wrong.length)
       throw new OpError(
-        `only rectangles, ellipses, lines and polygons become paths; ${wrong
+        `only rectangles, ellipses, lines, polygons and gallery shapes become paths; ${wrong
           .map((node) => `"${node.id}" is a ${node.type}`)
           .join(', ')}`,
       )

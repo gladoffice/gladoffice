@@ -5,7 +5,8 @@ import { readGuide } from '@gladoffice/platform/op-catalog'
 import { describe, expect, it } from 'vitest'
 import { createBlankProject } from '../model/factories'
 import type { Project, ShapeNode } from '../model/types'
-import { shapeOutline } from '../shapes/shape-path'
+import * as kit from '../shapes/shape-path'
+import { SHAPE_ID_NOTE, shapeOutline } from '../shapes/shape-path'
 import { describeSvgObject } from './describe'
 import { applySvgOpsWith, svgGuide, type SvgOpsResult } from './svg-ops'
 
@@ -13,7 +14,7 @@ function ok(result: SvgOpsResult): Project {
   if ('failure' in result) throw new Error(JSON.stringify(result.failure))
   return result.project
 }
-const run = (project: Project, ops: unknown[]) => ok(applySvgOpsWith(project, ops))
+const run = (project: Project, ops: unknown[]) => ok(applySvgOpsWith(project, ops, undefined, kit))
 
 describe('svg shape ops', () => {
   it('addShape adds a parametric shape', () => {
@@ -48,9 +49,12 @@ describe('svg shape ops', () => {
   })
 
   it('addShape refuses a name that is no shape and lists the names', () => {
-    const result = applySvgOpsWith(createBlankProject(), [
-      { op: 'addShape', shapeId: 'dodecahedron', x: 0, y: 0, width: 10, height: 10 },
-    ])
+    const result = applySvgOpsWith(
+      createBlankProject(),
+      [{ op: 'addShape', shapeId: 'dodecahedron', x: 0, y: 0, width: 10, height: 10 }],
+      undefined,
+      kit,
+    )
     expect('failure' in result && result.failure.error).toMatch(
       /unknown shape "dodecahedron".*star-5/,
     )
@@ -72,13 +76,18 @@ describe('svg shape ops', () => {
     const heart = run(project, [{ op: 'update', id: 'a', shapeId: 'heart' }]).nodes.a as ShapeNode
     expect(heart).toMatchObject({ shapeId: 'heart', width: 300 })
     expect(heart.adjust).toBeUndefined()
+    // another shape with its own adjustments keeps them
+    const rounded = run(project, [
+      { op: 'update', id: 'a', shapeId: 'rounded-rect', adjust: { adj: 50000 } },
+    ]).nodes.a as ShapeNode
+    expect(rounded).toMatchObject({ shapeId: 'rounded-rect', adjust: { adj: 50000 } })
     // toPath makes it a plain path with the same outline
     const path = run(project, [{ op: 'toPath', ids: ['a'] }]).nodes.a!
     expect(path).toMatchObject({ type: 'path', d: arrow.d })
   })
 
   it('the shapes guide lists the shape names', () => {
-    const text = readGuide(svgGuide(), { topic: 'shapes' }).output
+    const text = readGuide(svgGuide(SHAPE_ID_NOTE), { topic: 'shapes' }).output
     expect(text).toContain('addShape')
     expect(text).toMatch(/shapeId takes [^;]*star-5/)
   })
