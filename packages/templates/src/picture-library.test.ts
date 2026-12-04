@@ -37,8 +37,10 @@ import { buildLibrary, librarySources } from '../scripts/build-library.mjs'
 import type { PictureEntry } from './picture-rank'
 import {
   browseOrder,
+  choice,
   decode,
   isStyleSample,
+  searchPictures,
   keywordTokens,
   pictureTerms,
   queryTokens,
@@ -725,6 +727,61 @@ describe('the browser index', () => {
       }).subject,
     ).toBe('business/finance')
   })
+
+  it('a pixel picture is pixelated, never suggested, with its name and tags', () => {
+    const concepts = conceptSet(['fox', 'animal', 'forest'])
+    const pixel = asset({
+      kind: 'illustration',
+      prompt: undefined,
+      origin: 'pixel',
+      pixelated: true,
+      medium: 'pixel-art',
+      width: 16,
+      height: 16,
+      description: 'Small fox',
+      tags: ['fox', 'animal', 'sprite'],
+    })
+    // even a template that uses it as its picture does not make it suggested
+    const use = pictureUses([template('t', ['woodcut'], [image('p.png', { role: 'picture' })])])
+    const derived = derivedFields('p.png', pixel, use.get('p.png'), { concepts })
+    expect(derived).toMatchObject({
+      library: false,
+      reason: 'pixel',
+      kind: 'picture',
+      pixelated: true,
+      medium: 'pixel-art',
+      subjectSentence: 'Small fox',
+      keywords: ['fox', 'animal', 'sprite'],
+    })
+    // the medium alone (an AI-painted "pixel-art style" picture) is not pixelated
+    const painted = derivedFields('w.webp', asset({ medium: 'pixel-art' }), undefined, {})
+    expect(painted.pixelated).toBeUndefined()
+    expect(painted.medium).toBe('pixel-art')
+  })
+
+  it('the pixelated flag goes through the index rows to the browse hit', async () => {
+    const files = libraryIndex(
+      {
+        'p.png': record({ library: false, reason: 'pixel', pixelated: true, medium: 'pixel-art' }),
+        'w.webp': record({ library: false, reason: 'unused', medium: 'pixel-art' }),
+      },
+      styles,
+      undefined,
+      { manifest: { 'p.png': { kind: 'illustration', origin: 'pixel' } } },
+    )
+    const head = files['index.json'] as IndexHead
+    const rows = files['extra-1.json'] as IndexRow[]
+    expect(rows[0]![4] & INDEX_FLAGS.pixelated).toBe(256)
+    expect(rows[1]![4] & INDEX_FLAGS.pixelated).toBe(0)
+    const [p, w] = rows.map((row) => decode(row, head))
+    expect(p).toMatchObject({ name: 'p.png', pixelated: true, suggested: false, typical: false })
+    expect(w!.pixelated).toBeUndefined()
+    // every hit the library hands out carries it
+    expect(choice(p!)).toMatchObject({ name: 'p.png', pixelated: true })
+    expect('pixelated' in choice(w!)).toBe(false)
+    const hits = searchPictures([p!, w!], 'p.png', { n: 5, type: 'vector' })
+    expect(hits.find((h) => h.name === 'p.png')).toMatchObject({ pixelated: true })
+  })
 })
 
 describe('searching the library', () => {
@@ -990,6 +1047,22 @@ describe('every picture of the package index', () => {
     const kinds = ['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo'] as const
     const any = await pictureLibrary.search!('paper texture', { n: 20, kinds: [...kinds] })
     expect(any.some((hit) => hit.kind === 'texture')).toBe(true)
+  })
+
+  it('the pixel pictures are in the package index, pixelated, browsed and searched but never suggested', async () => {
+    const pixel = [...packageEntries().values()].filter((e) => e.name.startsWith('img2-pixel-'))
+    expect(pixel.length).toBe(394)
+    for (const e of pixel)
+      expect(e, e.name).toMatchObject({ pixelated: true, suggested: false, medium: 'pixel-art' })
+    const others = [...packageEntries().values()].filter((e) => !e.name.startsWith('img2-pixel-'))
+    expect(others.some((e) => e.pixelated)).toBe(false)
+    const { pictureLibrary } = await import('./picture-library')
+    const page = await pictureLibrary.browse!({ query: 'fox', type: 'vector', offset: 0, n: 50 })
+    expect(page.pictures.some((hit) => hit.name.startsWith('img2-pixel-'))).toBe(true)
+    const found = await pictureLibrary.search!('fox', { n: 50, type: 'vector' })
+    expect(found.find((hit) => hit.name.startsWith('img2-pixel-'))).toMatchObject({
+      pixelated: true,
+    })
   })
 
   it("the picture count is the image library's", async () => {

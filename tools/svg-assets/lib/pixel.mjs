@@ -38,7 +38,7 @@ const tileText = (t) =>
  * The frames of a pixel SVG as colour references (`null` transparent): `{ frames, problems }`.
  * Each frame is `{ name, pixels }`; problems are `pixel-source` and `pixel-palette` errors.
  */
-function readFrames(root, [W, H], palette) {
+export function readPixelFrames(root, [W, H], palette) {
   const problems = []
   const problem = (rule, message, line) => problems.push({ rule, message, line })
   const colours = palette ? paletteColours(palette) : new Map()
@@ -145,7 +145,7 @@ export function checkPixel({ root, meta, text, file, error, warn }) {
   }
   const palette = PALETTES[p.palette]
   if (!palette) error('pixel-palette', `unknown palette "${p.palette}"`)
-  const read = readFrames(root, p.grid, palette)
+  const read = readPixelFrames(root, p.grid, palette)
   for (const q of read.problems) error(q.rule, q.message, q.line)
   if (read.problems.length) return null
   const expectId = file
