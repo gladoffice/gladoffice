@@ -11,6 +11,7 @@ import {
   parseMusicFile,
   readMusicFile,
   serializeText,
+  soundTags,
   type MusicDoc,
 } from '../src'
 import { gladmusicSchema } from '../src/file-schema'
@@ -155,6 +156,12 @@ describe('song metadata', () => {
     expect(fileError(fileWith({ title: 'A', authors: [{ name: '' }] }, 2))).toMatch(
       /^meta\.authors\[0\]\.name: /,
     )
+  })
+})
+
+describe('soundTags', () => {
+  it("a render's tags are the song's whole metadata, without the transcription", () => {
+    expect(soundTags({ ...FULL, transcription: { deviations: [] } })).toEqual(FULL)
   })
 })
 

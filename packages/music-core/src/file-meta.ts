@@ -9,7 +9,6 @@ import { z } from 'zod'
 import {
   METADATA_FIELDS,
   METADATA_LIMITS,
-  artistNames,
   authorNames,
   cleanMetadata,
   cut,
@@ -190,17 +189,13 @@ export function byline(meta: MusicMeta): string {
 }
 
 /**
- * The tags of a rendered sound (`withTags`, `@gladoffice/audio-core/tags`): the title, the
- * artist tag's names (the artists, else every author) and the description, the fields its
- * writer takes today.
+ * The tags of a rendered sound (`withTags`, `@gladoffice/audio-core/tags`): the song's common
+ * metadata, which the tag writer maps by the README's rows (artist, composer, lyricist,
+ * license, language, …); the transcription has no tag.
  */
-export function soundTags(meta: MusicMeta): { title: string; artist?: string; comment?: string } {
-  const artist = joinList(artistNames(meta))
-  return {
-    title: meta.title,
-    ...(artist ? { artist } : {}),
-    ...(meta.description ? { comment: meta.description } : {}),
-  }
+export function soundTags(meta: MusicMeta): Metadata {
+  const { transcription: _transcription, ...common } = meta
+  return cleanMetadata(common)
 }
 
 /** The composers' names joined with `"; "` (the Song tab's Composer field). */
