@@ -2,15 +2,16 @@
 // The motion library applied to a rigged asset (docs/spec/svg-asset-library.md, 10): the
 // motion's keys are sampled with this character's own bone lengths (forward kinematics),
 // feet on the ground stay planted, and the result is written as bone and IK-target tracks.
-// Pure: project in, project out.
+// Pure: project in, project out; `ApplyMotionCommand` wraps it as one undo step.
 import { thinSamples, type BoneSample } from '../bones/bake'
 import { boneWorldMatrices, IDENTITY, poseAt, setupPose, validIk } from '../bones/pose'
 import type { Pose } from '../bones/types'
-import { flattenPathData } from '../engine/flatten'
+import { flattenPathData } from '../engine/region'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import { applyMatrix, invertMatrix, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { AnimatableProperty, Keyframe, NodeId, Project, Vec2 } from '../model/types'
+import type { Command } from '../store/commands'
 import { isTrackOf, newTrack } from '../store/track-commands'
 import { applyClip, clipsFor } from './clips'
 import { cycleKeys, motionAt, type CycleKey } from '@gladoffice/artboard/rig'
@@ -609,4 +610,24 @@ export function applyMotion(
     tracks = index >= 0 ? tracks.map((t, j) => (j === index ? track : t)) : [...tracks, track]
   }
   return { ...project, ik, tracks, duration: Math.max(project.duration, end) }
+}
+
+/**
+ * A motion of the asset's rig written at `atMs` (docs/spec/svg-asset-library.md, 10): bone
+ * and IK-target keys as one undo step. Ids are fixed when the command is made, so a redo
+ * writes the same keys. It lives here, not with the other bone commands, so the motion
+ * library loads with the Bones panel's Motion menu, not at the editor's first open.
+ */
+export function ApplyMotionCommand(motionId: string, atMs: number): Command {
+  const prefix = crypto.randomUUID()
+  return {
+    label: 'Apply motion',
+    apply(project) {
+      let count = 0
+      return applyMotion(project, motionId, atMs, () => `${prefix}-${(count += 1)}`)
+    },
+    invert(preApplyProject) {
+      return preApplyProject
+    },
+  }
 }

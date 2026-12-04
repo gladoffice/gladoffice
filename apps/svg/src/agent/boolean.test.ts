@@ -15,7 +15,7 @@ import {
 } from '../model/factories'
 import type { PathNode, Project } from '../model/types'
 import { booleanShapeIds } from '../store/boolean-actions'
-import { FLATTEN_TOLERANCE, flattenPathData } from '../engine/flatten'
+import { FLATTEN_TOLERANCE, flattenPathData } from '../engine/region'
 import { booleanRefusal } from './boolean'
 import { applySvgOps, applySvgOpsWith } from './svg-ops'
 
