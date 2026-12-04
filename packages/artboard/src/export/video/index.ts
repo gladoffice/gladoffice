@@ -390,8 +390,7 @@ async function onPage(
   else if (choice.kind === 'gif') sink = gifSink(canvas, job.fps)
   else if (choice.kind === 'image')
     sink = (await import('./animated-image')).animatedImageSink(canvas, choice.format, job.fps)
-  else
-    sink = await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality, job.tags, note)
+  else sink = await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality, job.tags, note)
   try {
     await runFrames(job, source, canvas, sink, {
       onProgress: (d, t) => hooks.onProgress(d, t, recorder),

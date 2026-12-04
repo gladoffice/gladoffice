@@ -24,7 +24,8 @@ const RED = [255, 0, 0, 255]
 const BLUE = [0, 0, 255, 255]
 const CLEAR = [0, 0, 0, 0]
 /** the steps after the picture was made */
-const labels = (doc: PictureDoc) => doc.history.steps.slice(2, doc.history.position).map((s) => s.label)
+const labels = (doc: PictureDoc) =>
+  doc.history.steps.slice(2, doc.history.position).map((s) => s.label)
 
 /** a white 40 × 30 picture, a blue block at 36–40 × 22–28, and a red block at 4–34 × 2–28 above it (active) */
 function picture() {
@@ -39,8 +40,19 @@ function picture() {
 }
 /** the 40 × 30 picture sits at (180, 135) at 100 % */
 const pt = (x: number, y: number) => ({ clientX: 180 + x, clientY: 135 + y })
-async function drag(canvas: HTMLElement, from: [number, number], to: [number, number], init: Record<string, unknown> = {}) {
-  await fireEvent.pointerDown(canvas, { ...pt(...from), button: 0, buttons: 1, pointerId: 1, ...init })
+async function drag(
+  canvas: HTMLElement,
+  from: [number, number],
+  to: [number, number],
+  init: Record<string, unknown> = {},
+) {
+  await fireEvent.pointerDown(canvas, {
+    ...pt(...from),
+    button: 0,
+    buttons: 1,
+    pointerId: 1,
+    ...init,
+  })
   await fireEvent.pointerMove(canvas, { ...pt(...to), buttons: 1, pointerId: 1, ...init })
   await fireEvent.pointerUp(canvas, { ...pt(...to), button: 0, pointerId: 1, ...init })
 }
@@ -89,18 +101,44 @@ describe('Move: transform handles', () => {
   })
 
   it('a side scales one way, Shift keeps the proportions, Alt scales about the centre', () => {
-    const grab = (corner: number, edge: number, from: [number, number]) => ({ corner, edge, rotate: false, from, quad: SQUARE })
+    const grab = (corner: number, edge: number, from: [number, number]) => ({
+      corner,
+      edge,
+      rotate: false,
+      from,
+      quad: SQUARE,
+    })
     // the right side out by 10: twice as wide
-    near(dragHandle(grab(-1, 1, [10, 5]), 20, 5, keys), [[0, 0], [20, 0], [20, 10], [0, 10]])
+    near(dragHandle(grab(-1, 1, [10, 5]), 20, 5, keys), [
+      [0, 0],
+      [20, 0],
+      [20, 10],
+      [0, 10],
+    ])
     // a corner without Shift: each way on its own
-    near(dragHandle(grab(2, -1, [10, 10]), 20, 15, keys), [[0, 0], [20, 0], [20, 15], [0, 15]])
+    near(dragHandle(grab(2, -1, [10, 10]), 20, 15, keys), [
+      [0, 0],
+      [20, 0],
+      [20, 15],
+      [0, 15],
+    ])
     // with Shift: evenly
     const even = dragHandle(grab(2, -1, [10, 10]), 20, 15, { ...keys, shiftKey: true })
     expect(even[2][0] - even[0][0]).toBeCloseTo(even[2][1] - even[0][1])
     // with Alt: about the centre (5, 5)
-    near(dragHandle(grab(2, -1, [10, 10]), 15, 15, { ...keys, altKey: true }), [[-5, -5], [15, -5], [15, 15], [-5, 15]])
+    near(dragHandle(grab(2, -1, [10, 10]), 15, 15, { ...keys, altKey: true }), [
+      [-5, -5],
+      [15, -5],
+      [15, 15],
+      [-5, 15],
+    ])
     // Ctrl/⌘ drags the corner alone (distort)
-    near(dragHandle(grab(2, -1, [10, 10]), 14, 12, { ...keys, ctrlKey: true }), [[0, 0], [10, 0], [14, 12], [0, 10]])
+    near(dragHandle(grab(2, -1, [10, 10]), 14, 12, { ...keys, ctrlKey: true }), [
+      [0, 0],
+      [10, 0],
+      [14, 12],
+      [0, 10],
+    ])
   })
 
   it('just outside a corner a drag turns the frame about its centre, Shift in 15° steps', () => {
@@ -110,9 +148,28 @@ describe('Move: transform handles', () => {
     expect(handleAt(SQUARE, 4, 20, 20)).toBeNull()
     expect(handleAt(SQUARE, 4, 5, 5)).toBeNull()
     // from right of the centre to below it: a quarter turn clockwise
-    const turn = { corner: 1, edge: -1, rotate: true, from: [15, 5] as [number, number], quad: SQUARE }
-    near(dragHandle(turn, 5, 15, keys), [[10, 0], [10, 10], [0, 10], [0, 0]])
-    near(dragHandle(turn, 5 + 10 * Math.cos(1.5), 5 + 10 * Math.sin(1.5), { ...keys, shiftKey: true }), [[10, 0], [10, 10], [0, 10], [0, 0]])
+    const turn = {
+      corner: 1,
+      edge: -1,
+      rotate: true,
+      from: [15, 5] as [number, number],
+      quad: SQUARE,
+    }
+    near(dragHandle(turn, 5, 15, keys), [
+      [10, 0],
+      [10, 10],
+      [0, 10],
+      [0, 0],
+    ])
+    near(
+      dragHandle(turn, 5 + 10 * Math.cos(1.5), 5 + 10 * Math.sin(1.5), { ...keys, shiftKey: true }),
+      [
+        [10, 0],
+        [10, 10],
+        [0, 10],
+        [0, 0],
+      ],
+    )
   })
 
   it('a press inside the bounds away from the handles still moves the layer', async () => {
@@ -132,7 +189,13 @@ describe('Move: hover outline', () => {
     await moveTool()
     const canvas = $('[data-pe-canvas]')!
     const hover = (x: number, y: number, init: Record<string, unknown> = {}) =>
-      fireEvent.pointerMove(canvas, { ...pt(x, y), buttons: 0, pointerId: 1, pointerType: 'mouse', ...init })
+      fireEvent.pointerMove(canvas, {
+        ...pt(x, y),
+        buttons: 0,
+        pointerId: 1,
+        pointerType: 'mouse',
+        ...init,
+      })
     // the blue square under the pointer (not the active layer)
     await hover(37, 25)
     expect(hovered()?.name).toBe('blue')

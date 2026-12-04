@@ -94,7 +94,10 @@ export async function docsInput(
  * The Info of a docs input (docs/spec/document-info.md): a `.gladdoc`'s with the roles, license
  * and every language it keeps (docs/spec/gladdoc.md, Info), else the docx's.
  */
-export function docsInfo(input: { docx: Uint8Array; gladdoc?: GladdocSource }, abs: string): DocInfo {
+export function docsInfo(
+  input: { docx: Uint8Array; gladdoc?: GladdocSource },
+  abs: string,
+): DocInfo {
   if (!input.gladdoc) return readDocInfo(input.docx)
   try {
     return readGladdocInfo(input.gladdoc.files)

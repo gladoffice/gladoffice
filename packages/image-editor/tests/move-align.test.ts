@@ -19,7 +19,8 @@ afterEach(() => {
 
 const RED = [255, 0, 0, 255]
 const CLEAR = [0, 0, 0, 0]
-const labels = (doc: PictureDoc) => doc.history.steps.slice(1, doc.history.position).map((s) => s.label)
+const labels = (doc: PictureDoc) =>
+  doc.history.steps.slice(1, doc.history.position).map((s) => s.label)
 
 /** a white 40 × 30 picture with a red 6 × 4 block at 4–10 × 4–8 on the layer above (active) */
 function picture() {

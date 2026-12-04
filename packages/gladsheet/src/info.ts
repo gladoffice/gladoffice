@@ -23,7 +23,8 @@ import { readWorkbookJson } from './workbook'
 import { parseXml } from './xml'
 import type { GladsheetFiles } from './index'
 
-const CORE_REL = 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties'
+const CORE_REL =
+  'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties'
 const CORE_TYPE = 'application/vnd.openxmlformats-package.core-properties+xml'
 
 const packageRels = (xml: string | undefined): Rel[] =>

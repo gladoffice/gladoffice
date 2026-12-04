@@ -32,8 +32,19 @@ function picture() {
 }
 /** the 40 × 30 picture sits at (180, 135) at 100 % */
 const pt = (x: number, y: number) => ({ clientX: 180 + x, clientY: 135 + y })
-async function drag(canvas: HTMLElement, from: [number, number], to: [number, number], init: Record<string, unknown> = {}) {
-  await fireEvent.pointerDown(canvas, { ...pt(...from), button: 0, buttons: 1, pointerId: 1, ...init })
+async function drag(
+  canvas: HTMLElement,
+  from: [number, number],
+  to: [number, number],
+  init: Record<string, unknown> = {},
+) {
+  await fireEvent.pointerDown(canvas, {
+    ...pt(...from),
+    button: 0,
+    buttons: 1,
+    pointerId: 1,
+    ...init,
+  })
   await fireEvent.pointerMove(canvas, { ...pt(...to), buttons: 1, pointerId: 1, ...init })
   await fireEvent.pointerUp(canvas, { ...pt(...to), button: 0, pointerId: 1, ...init })
 }
@@ -142,7 +153,16 @@ describe('Move: double-click on a text', () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const layer = doc.addLayer(solid(40, 30, CLEAR), 'Hello', 'text')
     layer.text = {
-      spec: { x: 10, y: 10, value: 'Hello', font: 'Georgia', size: 8, bold: false, color: '#00ff00', box: { extra: {}, css: '' } },
+      spec: {
+        x: 10,
+        y: 10,
+        value: 'Hello',
+        font: 'Georgia',
+        size: 8,
+        bold: false,
+        color: '#00ff00',
+        box: { extra: {}, css: '' },
+      },
       box: [10, 10, 30, 20],
     }
     doc.active = 0
@@ -156,11 +176,15 @@ describe('Move: double-click on a text', () => {
     const box = await found($, '[data-pe-text]', 3000)
     expect((box.textContent ?? '').replaceAll('​', '')).toBe('Hello')
     expect(doc.active).toBe(1)
-    expect($('[data-pe-tool="text"][aria-pressed="true"], [data-tool="text"][aria-pressed="true"]')).not.toBeNull()
+    expect(
+      $('[data-pe-tool="text"][aria-pressed="true"], [data-tool="text"][aria-pressed="true"]'),
+    ).not.toBeNull()
     await fireEvent.keyDown(box, { key: 'Escape' })
     await waitFor(() => expect($('[data-pe-text]')).toBeNull())
     expect(layer.text!.spec.value).toBe('Hello')
-    expect($('[data-pe-tool="move"][aria-pressed="true"], [data-tool="move"][aria-pressed="true"]')).not.toBeNull()
+    expect(
+      $('[data-pe-tool="move"][aria-pressed="true"], [data-tool="move"][aria-pressed="true"]'),
+    ).not.toBeNull()
     // a double-click right after the box closed opens it again: its clicks count anew
     for (let i = 0; i < 2; i++) {
       await fireEvent.pointerDown(canvas, { ...pt(15, 15), button: 0, buttons: 1, pointerId: 1 })

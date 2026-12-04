@@ -951,11 +951,7 @@ export async function writeFolderHandle(
   const dir = fsaDirectory(handle)
   // the folder as it is now, which another program may have changed since it opened
   await assertWritableTarget({ kind: 'folder', name: dir.name, dir })
-  const { entries } = await writePackageFolder(
-    dir,
-    unpackPackage(bytes),
-    lineEndsRead.get(handle),
-  )
+  const { entries } = await writePackageFolder(dir, unpackPackage(bytes), lineEndsRead.get(handle))
   lineEndsRead.set(handle, crlfEntries(entries))
   return entries
 }

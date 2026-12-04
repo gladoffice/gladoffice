@@ -108,7 +108,10 @@ describe('the .gladdoc JSON Schema', () => {
       ['an unknown field of info', mutate((j) => (j.info = { colour: 'red' }))],
       ['a language that is not a list', mutate((j) => (j.info = { language: 'en' }))],
       ['an author without a name', mutate((j) => (j.info = { authors: [{ role: 'editor' }] }))],
-      ['an unknown field of an author', mutate((j) => (j.info = { authors: [{ name: 'A', x: 1 }] }))],
+      [
+        'an unknown field of an author',
+        mutate((j) => (j.info = { authors: [{ name: 'A', x: 1 }] })),
+      ],
     ]
     for (const [what, json] of bad) {
       expect(validate(json), `the schema accepts ${what}`).toBe(false)
