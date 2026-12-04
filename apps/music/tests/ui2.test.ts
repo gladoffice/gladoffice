@@ -534,10 +534,17 @@ describe('music transpose, piano and song settings', () => {
     expect(
       ui.host.querySelector<HTMLButtonElement>('[data-command="music.deleteBar"]')!.disabled,
     ).toBe(false)
-    // one undo step brings the two bars back, and the selection that meant them goes
+    // one undo step, with the dialog open on Selection, brings the two bars back; the
+    // selection that meant them goes, and no button applies to the whole song instead
+    const shown = await transposeDialog(ui)
+    expect(shown.querySelector<HTMLInputElement>('input[value="selection"]')!.checked).toBe(true)
     await ui.handle.undo!()
     flushSync()
     expect((await ui.saved()).sections[0]!.bars).toHaveLength(bars * 2)
+    for (const button of shown.querySelectorAll<HTMLButtonElement>(
+      '[data-stretch], .gladoffice-dialog-primary',
+    ))
+      expect(button.disabled).toBe(true)
     const after = (await ui.barNumbers()).map((b) => b.getAttribute('aria-pressed'))
     expect(after.filter((p) => p === 'true')).toEqual([])
     ui.handle.dispose()

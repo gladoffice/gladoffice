@@ -831,7 +831,9 @@ music is re-barred (`stretchRhythm` in format-ops.md, Song ops). The bar selecti
 follows the stretched bars (from the same bar, as many as the stretch made or merged in
 the spans' sections), with the bar commands working on it; a note selection is cleared,
 as its notes have moved; and undoing the stretch clears the selection it made, so a
-following Delete never reaches bars the selection no longer means. A refusal keeps the
+following Delete never reaches bars the selection no longer means; with Selection
+checked and nothing selected any more (an Undo while the dialog is open), Apply, Double
+and Halve are disabled, never applied to the whole song instead. A refusal keeps the
 dialog open and says why in it (`role="alert"`): "Some notes are already as short as
 they can be written (64ths), so the note values cannot be halved." (`noteValuesTooShort`),
 "A tuplet would cross a bar line. Change the tuplet first." (`noteValuesTuplet`), or

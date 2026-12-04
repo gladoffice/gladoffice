@@ -18,8 +18,8 @@ import {
   timeVoice,
   validDuration,
   voiceEvents,
+  voiceOf,
   voiceTicks,
-  voicesIn,
   type Bar,
   type BarContext,
   type ChordSlot,
@@ -113,8 +113,18 @@ function pairs(a: Bar, b: Bar, ca: BarContext, cb: BarContext): boolean {
   )
 }
 
-/** The new bars of a range, in groups of the old bars they come from. */
-function plan(bars: Bar[], contexts: BarContext[], factor: Factor, atStart: boolean): Group[] {
+/**
+ * The new bars of a range, in groups of the old bars they come from. `rampEnds` holds the
+ * range's bars a ramp ends in: halving never pairs one with the next, so the ramp still
+ * ends at a bar line.
+ */
+function plan(
+  bars: Bar[],
+  contexts: BarContext[],
+  factor: Factor,
+  atStart: boolean,
+  rampEnds: Set<number>,
+): Group[] {
   const groups: Group[] = []
   for (let k = 0; k < bars.length;) {
     const bar = bars[k]!
@@ -132,7 +142,7 @@ function plan(bars: Bar[], contexts: BarContext[], factor: Factor, atStart: bool
       continue
     }
     const next = bars[k + 1]
-    const count = next && pairs(bar, next, context, contexts[k + 1]!) ? 2 : 1
+    const count = next && !rampEnds.has(k) && pairs(bar, next, context, contexts[k + 1]!) ? 2 : 1
     const last = bars[k + count - 1]!
     if (bar.partial !== undefined && context.ticks % 2)
       throw new OpError(`a pickup of ${context.ticks} ticks cannot be halved`, 'op_rejected')
@@ -286,7 +296,9 @@ function rebarTrack(
   factor: Factor,
   where: (k: number) => string,
 ): void {
-  const voices = new Set<VoiceNo>(olds.flatMap((bar) => voicesIn(bar.notes[trackId] ?? [])))
+  // the voices the old bars write (voice 1 too only when written: a track of voices 2 to
+  // 8 alone gets no padding voice that could pass the bar's event limit)
+  const voices = new Set<VoiceNo>(olds.flatMap((bar) => (bar.notes[trackId] ?? []).map(voiceOf)))
   const perBar: NoteEvent[][] = group.bars.map(() => [])
   for (const voice of voices) {
     const flow = olds.flatMap((bar, k) => {
@@ -309,7 +321,9 @@ function rebarTrack(
       if (event.grace || !event.trem?.pair) return
       const next = timed.slice(i + 1).find((t) => !t.event.grace)
       const end = next ? next.start + next.ticks : timed[i]!.start + timed[i]!.ticks
-      if (lines.some((line) => line > timed[i]!.start && line < end)) throw tremoloAcross(where(0))
+      // (a tuplet's ticks add up with rounding error: a hair's breadth is no crossing)
+      const within = (line: number) => line > timed[i]!.start + 1e-6 && line < end - 1e-6
+      if (lines.some(within)) throw tremoloAcross(where(0))
     })
     let rest = flow
     const chunks = group.ticks.map((room) => {
@@ -407,8 +421,11 @@ function placeChords(
   sigs: TimeSig[],
   chords: ChordAt[],
   where: (bar: number) => string,
+  /** the section's bar after the range: a chord past the range's last beat goes there */
+  after?: Bar,
 ): void {
   if (!chords.length) return
+  const targets = after ? [...made, after] : made
   const starts: number[] = []
   ticks.reduce((at, length) => (starts.push(at), at + length), 0)
   for (const { at, chord } of chords) {
@@ -424,12 +441,12 @@ function placeChords(
     const past = (b: number, n: number) =>
       n >= sigs[b]![0] || (n * TICKS_PER_WHOLE) / sigs[b]![1] >= ticks[b]!
     if (past(bar, beat)) {
-      if (bar < made.length - 1) {
+      if (bar < targets.length - 1) {
         bar++
         beat = 0
       } else beat = Math.min(sigs[bar]![0] - 1, Math.floor(rel / (TICKS_PER_WHOLE / sigs[bar]![1])))
     }
-    const list = (made[bar]!.chords ??= [])
+    const list = (targets[bar]!.chords ??= [])
     if (list.some((c) => c.beat === beat + 1))
       throw new OpError(
         `two chord symbols would land on beat ${beat + 1} of ${where(bar)}`,
@@ -450,7 +467,12 @@ function stretchBars(
 ): number {
   const contexts = sectionContexts(doc, section).slice(from - 1, to)
   const olds = section.bars.slice(from - 1, to)
-  const groups = plan(olds, contexts, factor, from === 1)
+  // the bars of the range a ramp ends in, the ramp started in the range or before it
+  const rampEnds = new Set<number>()
+  section.bars.forEach((bar, i) => {
+    if (bar.ramp) rampEnds.add(i + bar.ramp.bars - 1 - (from - 1))
+  })
+  const groups = plan(olds, contexts, factor, from === 1, rampEnds)
   const made = groups.flatMap((g) => g.bars)
   if (section.bars.length - olds.length + made.length > MAX_BARS)
     throw new OpError(`a section keeps at most ${MAX_BARS} bars`, 'op_rejected')
@@ -483,6 +505,7 @@ function stretchBars(
     groups.flatMap((g) => g.bars.map(() => contexts[g.from]!.timeSig)),
     chords,
     (bar) => `${section.name} bar ${from + bar}`,
+    section.bars[to],
   )
   // where each old bar of the section is now: its first and last new bar
   const delta = made.length - olds.length
@@ -509,14 +532,13 @@ function stretchBars(
   return made.length
 }
 
-/** The score must still open as a file (format-ops.md, Song ops › stretchRhythm). */
-function mustOpen(doc: MusicDoc, section?: Section): void {
+/**
+ * The score must still open as a file (format-ops.md, Song ops › stretchRhythm): read once
+ * at the end of a batch that stretched, the whole score, so one span or many cost one read.
+ */
+export function scoreOpens(doc: MusicDoc): void {
   try {
-    // a range is read with its section alone (the rest of the score did not change), so a
-    // selection over many sections does not read the whole score once per section
-    parseMusicFile(
-      serializeText(section ? { ...doc, sections: [section], form: [section.id] } : doc),
-    )
+    parseMusicFile(serializeText(doc))
   } catch (err) {
     if (!(err instanceof MusicFileError)) throw err
     throw new OpError(
@@ -553,7 +575,6 @@ export function stretchRhythm(
     let after = 0
     for (const section of doc.sections)
       after += refused(() => stretchBars(doc, section, 1, section.bars.length, factor))
-    mustOpen(doc)
     return `note values ${verb}: ${before} bars became ${after}`
   }
   const section = findSection(doc, op.section)
@@ -563,6 +584,5 @@ export function stretchRhythm(
   findBar(section, to)
   if (to < from) throw rejected('toBar comes before bar', op.op)
   const count = refused(() => stretchBars(doc, section, from, to, factor))
-  mustOpen(doc, section)
   return `${section.name} bars ${from}-${to}: note values ${verb}, now bars ${from}-${from + count - 1}`
 }

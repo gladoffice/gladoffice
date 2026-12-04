@@ -19,7 +19,7 @@ import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
 import { applyEditOp } from './ops/apply-edits'
 import { setBarNotes } from './ops/apply-bar-notes'
-import { stretchRhythm } from './ops/stretch'
+import { scoreOpens, stretchRhythm } from './ops/stretch'
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
 export { audioTranscribeOp, musicOpCatalogBody, scoreImportFile, usageOf } from './ops/catalog'
@@ -103,6 +103,7 @@ export function applyMusicOps(
   const copy = clone(doc)
   const summary: string[] = []
   const retired: string[] = []
+  let stretched = -1
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
     try {
@@ -125,10 +126,22 @@ export function applyMusicOps(
       summary.push(applyOne(copy, op))
       for (const id of tracks) if (!copy.tracks.some((t) => t.id === id)) retired.push(id)
       refillChanged(copy, sigs)
+      if (op.op === 'stretchRhythm') stretched = index
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }
     }
   }
+  // a batch with stretchRhythm must leave a score that opens, read once at its end
+  // (format-ops.md, Song ops › stretchRhythm): else the stretch is refused
+  if (stretched >= 0)
+    try {
+      scoreOpens(copy)
+    } catch (err) {
+      if (!(err instanceof OpError)) throw err
+      return {
+        failure: { index: stretched, op: 'stretchRhythm', error: err.message, reason: err.reason },
+      }
+    }
   return { doc: copy, summary, retired }
 }

@@ -38,7 +38,10 @@
   const name = (n: number) => t(`interval${Math.abs(n)}` as MusicKey)
   const titleId = $props.id()
   const valuesId = `${titleId}-values`
-  const chosen = () => (scope === 'selection' && hasSelection ? 'selection' : 'piece')
+  const chosen = () => scope
+  // Selection checked with nothing selected (an Undo while open): no button applies, never
+  // the whole song instead
+  const stale = $derived(scope === 'selection' && !hasSelection)
 
   /** why the last stretch was refused, in the dialog's words */
   let refusal = $state<LateKey | null>(null)
@@ -47,7 +50,7 @@
     refusal =
       reason === null
         ? null
-        : /cannot be halved/.test(reason)
+        : /cannot be halved: the shortest value/.test(reason)
           ? 'noteValuesTooShort'
           : /tuplet would cross/.test(reason)
             ? 'noteValuesTuplet'
@@ -105,10 +108,10 @@
   </label>
   <div class="music-note-values" role="group" aria-labelledby={valuesId}>
     <span id={valuesId}>{l('noteValues')}</span>
-    <button type="button" data-stretch="2" onclick={() => stretch(2)}
+    <button type="button" data-stretch="2" disabled={stale} onclick={() => stretch(2)}
       >{l('noteValuesDouble')}</button
     >
-    <button type="button" data-stretch="0.5" onclick={() => stretch(0.5)}
+    <button type="button" data-stretch="0.5" disabled={stale} onclick={() => stretch(0.5)}
       >{l('noteValuesHalve')}</button
     >
   </div>
@@ -118,6 +121,7 @@
     <button
       type="button"
       class="gladoffice-dialog-primary"
+      disabled={stale}
       onclick={() => onApply(chosen(), semitones)}>{t('apply')}</button
     >
   </div>

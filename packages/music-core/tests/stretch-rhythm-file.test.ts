@@ -127,10 +127,63 @@ describe('music ops stretchRhythm and the file', () => {
       result = applyMusicOps(doc, [{ op: 'stretchRhythm', factor: 2, section: 'a', bar: 1 }])
     }).not.toThrow()
     const done = result as ReturnType<typeof applyMusicOps> | undefined
-    if (done && 'doc' in done) {
-      const written = serializeText(done.doc)
-      expect(() => parseMusicFile(written)).not.toThrow()
-    }
+    expect(done && 'failure' in done && done.failure.op).toBe('stretchRhythm')
+  })
+
+  it('music ops stretchRhythm reads the whole score once at the end of its batch', () => {
+    // an op before it breaks a bar of another part of the score: the batch is refused
+    const doc = undoable(newScore(), [
+      { op: 'setBar', section: 'a', bar: 3, tempoAt: [{ at: 144, bpm: 90 }] },
+    ])
+    const failure = rejected(doc, [
+      { op: 'setBar', section: 'a', bar: 3, timeSig: [2, 4] },
+      { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
+    ])
+    expect(failure).toMatchObject({ index: 1, op: 'stretchRhythm' })
+    expect(failure.error).toMatch(/would not open as a score/)
+  })
+
+  it('music ops stretchRhythm keeps a tremolo after a tuplet that ends on the bar line', () => {
+    const doc = undoable(score('E4/8;7:4/8 E4/8 E4/8 E4/8 E4/8 E4/8 E4/8 D4/4;trem=2,pair E4/4'), [
+      { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
+    ])
+    expect(line(doc, 2)).toMatch(/^D4\/2;trem=2,pair E4\/2/)
+  })
+
+  it('music ops stretchRhythm never pairs the bar a ramp ends in', () => {
+    const doc = undoable(newScore(), [
+      { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 60, bars: 3 } },
+      { op: 'stretchRhythm', factor: 0.5 },
+    ])
+    const bars = doc.sections[0]!.bars
+    // bars 1 and 2 merge; bar 3, where the ramp ends, stays alone; bar 4 after it
+    expect(bars).toHaveLength(3)
+    expect(bars[0]!.ramp).toEqual({ bpm: 60, bars: 2 })
+  })
+
+  it('music ops stretchRhythm refuses a chord pushed onto the next bar of the range', () => {
+    // D at bar 2 beat 4 lands on beat 4½ of the merged bar: the next beat is bar 3's F
+    const doc = undoable(newScore(), [
+      { op: 'setChord', section: 'a', bar: 2, beat: 4, symbol: 'D' },
+    ])
+    expect(
+      rejected(doc, [{ op: 'stretchRhythm', factor: 0.5, section: 'a', bar: 1, toBar: 2 }]).error,
+    ).toMatch(/two chord symbols would land on beat 1 of A bar 2/)
+  })
+
+  it('music ops stretchRhythm adds no first voice a track does not write', () => {
+    // voices 2 to 5 alone, 32 thirty-seconds each: the merged bar holds 256 events, the limit
+    const busy = 'C4/32 '.repeat(32).trim()
+    const full = [2, 3, 4, 5].map((v) => `v${v}: ${busy}`).join(' ')
+    const doc = newScore()
+    const voices = score(`${full} | ${full}`).sections[0]!.bars
+    doc.sections[0]!.bars[0]!.notes.melody = voices[0]!.notes.melody!.filter((e) => e.voice)
+    doc.sections[0]!.bars[1]!.notes.melody = voices[1]!.notes.melody!.filter((e) => e.voice)
+    const merged = undoable(doc, [
+      { op: 'stretchRhythm', factor: 0.5, section: 'a', bar: 1, toBar: 2 },
+    ]).sections[0]!.bars[0]!.notes.melody!
+    expect(merged).toHaveLength(256)
+    expect(merged.some((e) => !e.voice)).toBe(false)
   })
 
   it('music ops stretchRhythm keeps a mid-bar tempo that ended a ramp mid-bar', () => {
