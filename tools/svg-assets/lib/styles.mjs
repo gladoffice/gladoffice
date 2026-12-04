@@ -133,7 +133,7 @@ const WEIGHT_LIMITS = {
 }
 
 /** Style weights in the authored drawing and their maximum thickness in a 1000-unit box. */
-export function checkStrokeWidths(style, strokes, longerSide, mayBeBlank, error, warn) {
+function checkStrokeWidths(style, strokes, longerSide, mayBeBlank, error, warn) {
   const limits = WEIGHT_LIMITS[style]
   const flatSet = SET_STYLES[style]?.base === 'flat-cut'
   if (!limits && !flatSet) return

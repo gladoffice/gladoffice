@@ -19,8 +19,7 @@ import {
   type InfoOpOptions,
 } from '@gladoffice/gladformat/metadata-op'
 import type { OpEntry } from '../op-catalog'
-import { reindex, type OpAttempt } from '../batch'
-import { classifyOpError, opFailure, type OpFailure } from '../op-errors'
+import { classifyOpError, type OpFailure } from '../op-errors'
 
 export const DOC_INFO_OP = INFO_OP
 
@@ -28,7 +27,7 @@ export const DOC_INFO_OP = INFO_OP
  * Which fields a domain's Info has: Office's (docs, sheet, slides, design: the common
  * metadata plus subject, category and company) or the common metadata only (svg).
  */
-export type InfoFields = 'office' | 'common'
+type InfoFields = 'office' | 'common'
 
 const OPTIONS: Record<InfoFields, InfoOpOptions> = {
   office: { extra: OFFICE_INFO_FIELDS },
@@ -133,20 +132,4 @@ export function warnInfoNotKept(
         ? `to keep them, ${GLAD_DECK_HINT}`
         : `save as .${KEEPS_INFO[kind]} to keep them`,
   })
-}
-
-/** An op batch attempt (batch.ts runApplyBatch) with its setDocumentInfo ops checked and left out of `attempt`. */
-export async function withoutDocInfo<R>(
-  ops: unknown[],
-  attempt: (ops: unknown[]) => Promise<OpAttempt<R>>,
-  fields: InfoFields = 'office',
-): Promise<OpAttempt<R>> {
-  const [refused] = docInfoFailures(ops, fields)
-  if (refused) return { failure: refused }
-  const at = ops.flatMap((op, index) => (isDocInfoOp(op) ? [] : [index]))
-  const r = await attempt(at.map((index) => ops[index]))
-  if (!r.failure) return r
-  const failure = opFailure(r.failure)
-  const index = at[failure.index]
-  return { failure: index === undefined ? failure : reindex(failure, failure.index, index) }
 }

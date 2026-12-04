@@ -457,10 +457,10 @@ export function barSigs(doc: MusicDoc): Map<Bar, BarContext> {
 const beatTicks = (timeSig: BarContext['timeSig']) => TICKS_PER_WHOLE / timeSig[1]
 const round = (n: number) => Math.round(n * 100) / 100
 /** A tick of a bar as a person reads it: "beat 4", "beat 3.5" (in the bar's time signature). */
-export const beatName = (at: number, timeSig: BarContext['timeSig']) =>
+const beatName = (at: number, timeSig: BarContext['timeSig']) =>
   `beat ${round(at / beatTicks(timeSig) + 1)}`
 /** A length in beats: "2 beats", "1 beat". */
-export const beatCount = (ticks: number, timeSig: BarContext['timeSig']) => {
+const beatCount = (ticks: number, timeSig: BarContext['timeSig']) => {
   const n = round(ticks / beatTicks(timeSig))
   return `${n} beat${n === 1 ? '' : 's'}`
 }

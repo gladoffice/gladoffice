@@ -28,9 +28,9 @@ import { MusicFileError, serializeReadable } from './file'
  * in the Transpose dialog's chunk. The dialog, the AI panel and the command line load it
  * before they send the op; an op sent before is refused, to be sent again.
  */
-let stretch: typeof import('./ops/stretch') | undefined
+let stretchRhythm: (typeof import('./ops/stretch'))['stretchRhythm'] | undefined
 export async function loadStretchRhythm(): Promise<void> {
-  stretch ??= await import('./ops/stretch')
+  stretchRhythm ??= (await import('./ops/stretch')).stretchRhythm
 }
 
 /** The score must still open as a file (format-ops.md, Song ops › stretchRhythm). */
@@ -109,9 +109,9 @@ function applyOne(
     case 'selectLyricVersion':
       return applyLyricsOp(doc, op)
     case 'stretchRhythm':
-      if (!stretch)
+      if (!stretchRhythm)
         throw new OpError('stretchRhythm is still loading; send it again.', 'op_rejected')
-      return stretch.stretchRhythm(doc, op)
+      return stretchRhythm(doc, op)
   }
 }
 

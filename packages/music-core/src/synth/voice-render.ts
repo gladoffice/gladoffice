@@ -155,7 +155,7 @@ const spread = (copies: number, detune: number, v: number) =>
 const valueOf = (v: VoiceValue, p: Params): number => (typeof v === 'number' ? v : p[v.param]!)
 
 /** How long an event sounds, in seconds, for a note held `hold` seconds. */
-export function voiceDataSeconds(voice: VoiceData, p: Params, hold: number, pizz = false): number {
+function voiceDataSeconds(voice: VoiceData, p: Params, hold: number, pizz = false): number {
   const model = modelNode(voice)
   if (model) return ((pizz && model.pizzicato) || model).seconds(p, hold)
   const s = voice.seconds!

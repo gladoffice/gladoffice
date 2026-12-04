@@ -33,7 +33,7 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v)
 
 /** What is wrong with one version, with its path under the version (`.lang`), or nothing. */
-export function lyricVersionProblem(version: unknown): { message: string; at: string } | undefined {
+function lyricVersionProblem(version: unknown): { message: string; at: string } | undefined {
   if (!isRecord(version)) return { message: 'expected {lang, name?}', at: '' }
   for (const field of Object.keys(version))
     if (field !== 'lang' && field !== 'name') return { message: 'unknown field', at: `.${field}` }

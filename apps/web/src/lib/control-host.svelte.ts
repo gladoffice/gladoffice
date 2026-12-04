@@ -51,7 +51,7 @@ function tabOf(tabId: string): Tab {
 }
 
 /** What a tab plays, as `tabs_list` shows it (docs/spec/shell.md, Playback control on the tab). */
-export function playbackOf(tab: Pick<Tab, 'playing' | 'playback'>): ControlPlayback {
+function playbackOf(tab: Pick<Tab, 'playing' | 'playback'>): ControlPlayback {
   const detail = tab.playback
   return {
     playing: tab.playing,
