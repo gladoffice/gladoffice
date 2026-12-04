@@ -3,11 +3,6 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
 import { unzipSync } from 'fflate'
 import { decodeText } from '@gladoffice/platform/text'
-import {
-  assertDeclaredSizesWithinLimits,
-  assertZipInflatesWithinLimits,
-} from '@gladoffice/zip-gate'
-import { assertXmlPartsWithinLimit } from '@gladoffice/platform/zip-parts'
 
 export interface Xml {
   name: string
@@ -98,6 +93,12 @@ const xmlFileText = (bytes: Uint8Array): string =>
 export async function musicXmlText(input: Uint8Array | string): Promise<string> {
   if (typeof input === 'string') return input
   if (input[0] !== 0x50 || input[1] !== 0x4b) return xmlFileText(input)
+  // the zip checks load with the first compressed MusicXML (.mxl), not with the editor's
+  // first open (quality.md, Budgets); a failed load rejects the open, it never skips a check
+  const [
+    { assertDeclaredSizesWithinLimits, assertZipInflatesWithinLimits },
+    { assertXmlPartsWithinLimit },
+  ] = await Promise.all([import('@gladoffice/zip-gate'), import('@gladoffice/platform/zip-parts')])
   // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
   assertXmlPartsWithinLimit(input)
   await assertZipInflatesWithinLimits(input)

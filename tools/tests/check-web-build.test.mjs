@@ -240,6 +240,13 @@ test("Audio's first open holds no effect Worker", () => {
     }).join(),
     /effect Worker/,
   )
+  // the effect runner's chunk, with the effect dialog (config/shared-helpers.ts, audioEffectParts)
+  assert.match(
+    audioEffectOpeningErrors({
+      opening: { audio: ['assets/index-ab12.js', 'assets/effect-run-Djm8EE2V.js'] },
+    }).join(),
+    /effect runner and dialog/,
+  )
 })
 
 test('SVG first open holds no font embedding list', () => {

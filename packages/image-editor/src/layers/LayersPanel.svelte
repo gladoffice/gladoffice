@@ -8,8 +8,8 @@
      mask for the active layer's mask; the eye, the lock and a 32 px thumbnail lead each row, and
      a shape layer's row has the shape badge. -->
 <script lang="ts">
-  import { ChevronDown, ChevronRight, Contrast, Eye, EyeOff, Folder, Lock, LockOpen } from '../vendor/lucide/icons'
-  import { Shapes } from '../vendor/lucide/late-icons'
+  import { Contrast, Eye, EyeOff, Lock, LockOpen } from '../vendor/lucide/icons'
+  import { ChevronDown, ChevronRight, Folder, Shapes } from '../vendor/lucide/late-icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import { lateText } from '../late/strings.svelte'
@@ -17,7 +17,16 @@
   import { layerThumb } from '../thumb'
   import type { ToolContext } from '../tools/context'
   import { editAdjustment } from './adjustment.svelte'
-  import { applyMask, deleteMask, depth, maskAlone, selectionOf, setFolded, showMaskAlone, toggleMask } from './model'
+  import {
+    applyMask,
+    deleteMask,
+    depth,
+    maskAlone,
+    selectionOf,
+    setFolded,
+    showMaskAlone,
+    toggleMask,
+  } from './model'
 
   let {
     ctx,
@@ -35,25 +44,28 @@
     const layers = doc.layers
     const folded = new Set(layers.filter((l) => l.kind === 'group' && l.folded).map((l) => l.id))
     const hidden = (l: Layer): boolean => {
-      for (let at = l.parent; at !== undefined; at = layers.find((g) => g.id === at)?.parent) if (folded.has(at)) return true
+      for (let at = l.parent; at !== undefined; at = layers.find((g) => g.id === at)?.parent)
+        if (folded.has(at)) return true
       return false
     }
-    return layers
-      // the fields the rows show, read here: the layers are plain objects
-      .map((layer, index) => ({
-        layer,
-        index,
-        depth: depth(layers, layer),
-        visible: layer.visible,
-        folded: Boolean(layer.folded),
-        mask: layer.mask,
-        name: layer.name,
-        styled: styled(layer),
-        locked: Boolean(layer.locked),
-        shape: Boolean(layer.shape),
-      }))
-      .filter((row) => !hidden(row.layer))
-      .reverse()
+    return (
+      layers
+        // the fields the rows show, read here: the layers are plain objects
+        .map((layer, index) => ({
+          layer,
+          index,
+          depth: depth(layers, layer),
+          visible: layer.visible,
+          folded: Boolean(layer.folded),
+          mask: layer.mask,
+          name: layer.name,
+          styled: styled(layer),
+          locked: Boolean(layer.locked),
+          shape: Boolean(layer.shape),
+        }))
+        .filter((row) => !hidden(row.layer))
+        .reverse()
+    )
   })
   const active = $derived.by(() => {
     void ctx.version
@@ -98,7 +110,8 @@
         class="pe-eye"
         aria-label={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
         title={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
-        onclick={() => doc.setLayer(row.index, { visible: !row.visible })}><Icon icon={row.visible ? Eye : EyeOff} size={14} /></button
+        onclick={() => doc.setLayer(row.index, { visible: !row.visible })}
+        ><Icon icon={row.visible ? Eye : EyeOff} size={14} /></button
       >
       <button
         type="button"
@@ -129,10 +142,12 @@
         onclick={(e) => clickLayer(e, row)}
         data-pe-layer-thumb
       >
-        {#if layer.kind === 'group'}<Icon icon={Folder} size={16} />{:else if layer.kind === 'adjustment'}<Icon
-            icon={Contrast}
+        {#if layer.kind === 'group'}<Icon
+            icon={Folder}
             size={16}
-          />{:else}<canvas {@attach thumb(() => layer.pixels)}></canvas>{/if}
+          />{:else if layer.kind === 'adjustment'}<Icon icon={Contrast} size={16} />{:else}<canvas
+            {@attach thumb(() => layer.pixels)}
+          ></canvas>{/if}
       </button>
       {#if row.mask}
         {@const mask = row.mask}
@@ -149,13 +164,21 @@
         >
       {/if}
       <LayerName
-        name={row.index === 0 && row.name === 'Background' ? ctx.t('background') : layer.anim && row.name === 'Frames' ? ctx.t('frames') : row.name}
+        name={row.index === 0 && row.name === 'Background'
+          ? ctx.t('background')
+          : layer.anim && row.name === 'Frames'
+            ? ctx.t('frames')
+            : row.name}
         pressed={row.index === active.index}
         onclick={(e) => clickLayer(e, row)}
         onrename={(name) => doc.setLayer(row.index, { name })}
       />
       {#if row.shape}
-        <span class="pe-shape-badge" title={lateText(ctx.lang ?? 'en', 'shapeLayer')} data-pe-shape-badge><Icon icon={Shapes} size={12} /></span>
+        <span
+          class="pe-shape-badge"
+          title={lateText(ctx.lang ?? 'en', 'shapeLayer')}
+          data-pe-shape-badge><Icon icon={Shapes} size={12} /></span
+        >
       {/if}
       {#if row.styled}
         <button
@@ -175,8 +198,12 @@
 </ul>
 {#if activeMask}
   <div class="pe-mask-actions">
-    <button type="button" class="pe-text-button" onclick={() => deleteMask(doc)} data-pe-delete-mask>{ctx.t('deleteMask')}</button>
-    <button type="button" class="pe-text-button" onclick={() => applyMask(doc)} data-pe-apply-mask>{ctx.t('applyMask')}</button>
+    <button type="button" class="pe-text-button" onclick={() => deleteMask(doc)} data-pe-delete-mask
+      >{ctx.t('deleteMask')}</button
+    >
+    <button type="button" class="pe-text-button" onclick={() => applyMask(doc)} data-pe-apply-mask
+      >{ctx.t('applyMask')}</button
+    >
   </div>
 {/if}
 

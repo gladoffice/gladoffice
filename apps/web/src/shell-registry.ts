@@ -741,6 +741,10 @@ export const kindBuild = {
         module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
         why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
       },
+      {
+        module: /\/packages\/i18n\/src\/search-rank\.ts$/,
+        why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
+      },
     ],
     onUseAfterOpen: [
       {
@@ -883,8 +887,8 @@ export const kindBuild = {
     firstOpenMs: 860,
     likelyAfterOpen: [
       {
-        module: /\/packages\/image-editor\/src\/codec\.ts$/,
-        why: 'the decoders and encoders: an opened file, every Save and export (image-editor.md, Budgets)',
+        module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
+        why: 'the decoders and encoders (an opened file, every Save and export) and the long actions with what Apply, Save and a batch wait for (landed, quiesce; image-editor.md, Busy and Budgets)',
       },
     ],
   },
@@ -906,6 +910,12 @@ export const kindBuild = {
     mount: 'page',
     // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
     firstOpenMs: 810,
+    likelyAfterOpen: [
+      {
+        module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
+        why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
+      },
+    ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },

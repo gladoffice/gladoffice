@@ -12,13 +12,17 @@ import { rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
 import type { EditorState } from './state.svelte'
 
-
 /**
  * The Move tool's Auto-select (docs/spec/image-editor.md, Tools › Move): the index of the
  * topmost visible pixel layer with a visible pixel at the picture point (x, y), its alpha
  * through the layer's opacity, its mask and its groups' opacity at least 8 of 255; -1 for none.
  */
-export function layerAt(doc: PictureDoc, x: number, y: number, boxOf = (l: Layer) => contentBox(l.pixels)): number {
+export function layerAt(
+  doc: PictureDoc,
+  x: number,
+  y: number,
+  boxOf = (l: Layer) => contentBox(l.pixels),
+): number {
   const px = Math.floor(x)
   const py = Math.floor(y)
   if (px < 0 || py < 0 || px >= doc.width || py >= doc.height) return -1
@@ -30,10 +34,15 @@ export function layerAt(doc: PictureDoc, x: number, y: number, boxOf = (l: Layer
     // a text layer by its lettering's box: its source's box moved with its content
     const b = layer.text?.box
     const at = b && (boxOf(layer) ?? b)
-    const lettering = at && x >= at[0] && y >= at[1] && x < at[0] + b[2] - b[0] && y < at[1] + b[3] - b[1]
+    const lettering =
+      at && x >= at[0] && y >= at[1] && x < at[0] + b[2] - b[0] && y < at[1] + b[3] - b[1]
     let alpha = (lettering ? 1 : layer.pixels.data[p * 4 + 3]! / 255) * layer.opacity
     if (layer.mask && layer.mask.visible) alpha *= layer.mask.pixels.data[p * 4]! / 255
-    for (let up = layer.parent === undefined ? undefined : byId.get(layer.parent); up && alpha > 0; up = up.parent === undefined ? undefined : byId.get(up.parent))
+    for (
+      let up = layer.parent === undefined ? undefined : byId.get(layer.parent);
+      up && alpha > 0;
+      up = up.parent === undefined ? undefined : byId.get(up.parent)
+    )
       alpha = up.visible ? alpha * up.opacity : 0
     if (alpha * 255 >= 8) return i
   }
@@ -44,7 +53,13 @@ export function layerAt(doc: PictureDoc, x: number, y: number, boxOf = (l: Layer
  * starts moving the selection's pixels (or, without one, the layer's content box); `copy`
  * leaves the selected pixels in place (Alt-drag); returns what `moving` became
  */
-export function startTransform(ed: EditorState, label: Key = 'freeTransform', framed = true, copy = false, whole = false) {
+export function startTransform(
+  ed: EditorState,
+  label: Key = 'freeTransform',
+  framed = true,
+  copy = false,
+  whole = false,
+) {
   const { doc } = ed
   // `whole`: the layer's content box even with a selection (Align)
   const mask = whole ? null : doc.selection
@@ -80,20 +95,12 @@ export function renderTransform(ed: EditorState) {
   }
   recomposite(ed)
 }
-/** a flip or a rotation of the Move tool's options: an adjustment of the free transform (started if need be) */
-export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
-  if (!ed.moving) startTransform(ed)
-  if (!ed.moving) return
-  ed.moving = { ...ed.moving, quad: change(ed.moving.quad) }
-  ed.moving.steps.push(ed.moving.quad)
-  ed.frameNudged = -Infinity
-  renderTransform(ed)
-}
 export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
   const { edit, quad, box, join, mask } = ed.moving
   // every adjustment stepped back: nothing to apply
-  if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1])) return cancelTransform(ed)
+  if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1]))
+    return cancelTransform(ed)
   ed.moving = null
   ed.grab = null
   mapShape(ed, edit, box, quad, mask)
@@ -144,7 +151,9 @@ export function transformPending(ed: EditorState): Pending | null {
 /** the arrow keys: the selection's outline, or with the Move tool its pixels (or the layer's) */
 export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
   const { doc } = ed
-  const d = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[e.key]
+  const d = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] }[
+    e.key
+  ]
   if (!d) return false
   const [dx, dy] = d as [number, number]
   if (ed.tool === 'move') {
@@ -179,6 +188,9 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
   setSelection(ed, shiftMask(doc.selection, doc.width, doc.height, dx, dy))
   // one step a run of nudges less than a second apart, counted from the end of the last
   const { time, step } = ed.outlineNudged
-  ed.outlineNudged = { time: performance.now(), step: doc.selectionStep('nudgeOutline', performance.now() - time < 1000 ? step : null) }
+  ed.outlineNudged = {
+    time: performance.now(),
+    step: doc.selectionStep('nudgeOutline', performance.now() - time < 1000 ? step : null),
+  }
   return true
 }

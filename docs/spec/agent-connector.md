@@ -524,7 +524,9 @@ field's description names); `errors`, each code with its exit code; `warning_cod
   required and an op that comes to need the app are **breaking**, and need `api` above the
   release's (`--released`, by default the base) and a new "Breaking" line in the
   CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
-  needs an "Added" line, including a new canonical op name. Moving the old name to
+  needs an "Added" line, including a new canonical op name. A bound (`minimum`, `maximum`,
+  `minItems`, `maxItems`) that is loosened or dropped is additive, one that is added or
+  tightened breaking. Moving the old name to
   `aliases` or `field_aliases`, annotations, the
   derived sections and a changed `usage` or `description` text (help that names a new option;
   coordinator decision, 2026-11-25) need nothing. It exits 1 with the reasons. `test:affected` runs it when
@@ -534,7 +536,7 @@ field's description names); `errors`, each code with its exit code; `warning_cod
 Acceptance: `the public API matches api/contract.json`, `the app control tools match
 api/live-tools.json`, and `tools/tests/api-diff.test.mjs` (`a name moved to aliases is
 neither breaking nor additive`, `a breaking change needs an api bump and a Breaking line; an
-addition an Added line`).
+addition an Added line`, `a dropped bound is additive, an added bound breaking`).
 
 ## Alpha scope
 
