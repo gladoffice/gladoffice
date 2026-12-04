@@ -124,10 +124,12 @@ describe('snapping while dragging', () => {
   it('a resize snaps the dragged edge', () => {
     const editor = editorOf(square('a', 100, 100), square('b', 300, 300))
     editor.selection.select(['a'])
-    // the right edge dragged to 297 lands on b's left edge at 300: twice as wide
+    // the right edge dragged to 297 lands on b's left edge at 300: twice as wide (one
+    // rectangle resizes, it does not stretch: Shape handles)
     const { during } = drag(editor, target('data-transform-handle', 'e'), [200, 150], [297, 150])
-    expect(rect(editor, 'a').transform.scaleX).toBeCloseTo(2)
-    expect(rect(editor, 'a').transform.scaleY).toBe(1)
+    expect(rect(editor, 'a').width).toBeCloseTo(200)
+    expect(rect(editor, 'a').height).toBe(100)
+    expect(rect(editor, 'a').transform.scaleX).toBe(1)
     expect(during).toContainEqual({ axis: 'x', position: 300, from: 100, to: 400 })
   })
 

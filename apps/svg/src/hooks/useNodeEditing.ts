@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isHandledShape } from '../model/shape-handles'
 import type { NodeId, Vec2 } from '../model/types'
 import type { AnchorSelection, Editor } from '../store/editor.svelte'
 import {
@@ -14,7 +15,10 @@ import { ConvertToPathCommand, NormalizePathCommand } from '../store/path-comman
  * activation, the hit-test attributes of the overlay and the keyboard.
  */
 
-/** Node types the Node tool can edit, directly or after an implicit conversion. */
+/**
+ * Node types the Node tool edits: paths, lines and polygons (after an implicit conversion),
+ * rectangles and ellipses by their own handles.
+ */
 export const EDITABLE_TYPES = new Set(['path', 'rect', 'ellipse', 'line', 'polygon'])
 
 /** Arrow key steps, in document units. */
@@ -53,12 +57,16 @@ export function parseSegmentAttribute(
 }
 
 /**
- * Turns the selected shapes into editable paths: convertible primitives become
- * paths and every selected path is normalised, both as undoable commands, so
- * every later edit is structure-preserving (spec §5.3, §5.5).
+ * Turns the selected shapes into editable paths: lines and polygons become paths and
+ * every selected path is normalised, both as undoable commands, so every later edit is
+ * structure-preserving (spec §5.3, §5.5). A rectangle or ellipse stays one: the Node tool
+ * shows its own handles (docs/spec/svg-editor.md, Shape handles).
  */
 export function activateNodeEditing(editor: Editor, ids: NodeId[]): void {
-  const editable = ids.filter((id) => isEditableNode(editor.document.project, id))
+  const project = editor.document.project
+  const editable = ids.filter(
+    (id) => isEditableNode(project, id) && !isHandledShape(project.nodes[id]),
+  )
   const conversion = ConvertToPathCommand(editor.document.project, editable)
   if (conversion) editor.document.execute(conversion)
   for (const id of editable) {

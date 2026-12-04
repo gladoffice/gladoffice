@@ -9,6 +9,7 @@ import {
   createText,
 } from '../model/factories'
 import {
+  applyMatrix,
   getNodeWorldBBox,
   getNodeWorldMatrix,
   normalizedBox,
@@ -59,7 +60,10 @@ import {
   scaleFixedPoint,
   scaledEdgeGuides,
   penPath,
+  resizableShape,
 } from './canvas-interaction-helpers'
+import { resizeShapePatch } from '../model/shape-handles'
+import { ShapeHandles } from './ShapeHandles.svelte'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
 
@@ -82,6 +86,8 @@ export class CanvasInteraction {
   spacePressed = $state(false)
   isPanning = $state(false)
   readonly nodeEditing: NodeEditing
+  /** A single rectangle's or ellipse's own handles (docs/spec/svg-editor.md, Shape handles). */
+  readonly shapeHandles: ShapeHandles
   /** Guide lines of the snap in force while a move or resize drags. */
   snapGuides = $state.raw<SnapGuide[]>([])
   #marquee = $state.raw<BBox | null>(null)
@@ -102,6 +108,7 @@ export class CanvasInteraction {
     this.#svg = svg
     this.#displayProject = displayProject
     this.nodeEditing = new NodeEditing(editor, displayProject, this.toProjectPoint)
+    this.shapeHandles = new ShapeHandles(editor, displayProject, this.toProjectPoint)
 
     // Keys reach this tab's editor only: another tab's editor has its own target.
     $effect(() => {
@@ -152,12 +159,14 @@ export class CanvasInteraction {
     return this.spacePressed ? 'hand' : this.#editor.tool.active
   }
 
-  // Paths under the Node tool wear anchors instead of a selection box.
+  // Paths under the Node tool wear anchors instead of a selection box, a rectangle or
+  // ellipse its own handles.
   selectionBBox = $derived.by(() => {
     const project = this.#displayProject()
+    const shape = this.shapeHandles.hidesSelectionBox
     return unionBBoxes(
       this.#editor.selection.selectedIds
-        .filter((id) => !this.nodeEditing.editedIds.has(id))
+        .filter((id) => !this.nodeEditing.editedIds.has(id) && id !== shape)
         .map((id) => getNodeWorldBBox(project, id)),
     )
   })
@@ -421,6 +430,7 @@ export class CanvasInteraction {
       )
       return
     }
+    if (this.shapeHandles.onPointerDown(event)) return
     if (activeTool === 'node' && this.nodeEditing.onPointerDown(event)) return
 
     const start = this.toProjectPoint(event.clientX, event.clientY)
@@ -500,6 +510,7 @@ export class CanvasInteraction {
           mergeKey: nextMergeKey('rotate'),
         }
       } else {
+        const resize = resizableShape(displayProject, nodes, this.#editor.timeline.autoKey)
         this.#gesture = {
           kind: 'scale',
           pointerId: event.pointerId,
@@ -508,6 +519,7 @@ export class CanvasInteraction {
           nodes,
           mergeKey: nextMergeKey('scale'),
           targets: null,
+          ...(resize ? { resize } : {}),
         }
       }
       return
@@ -554,6 +566,7 @@ export class CanvasInteraction {
   }
 
   onPointerMove = (event: CanvasPointerEvent): void => {
+    if (this.shapeHandles.onPointerMove(event)) return
     if (this.nodeEditing.onPointerMove(event)) return
     const current = this.#gesture
     // Between clicks the pen and polygon drafts follow the pointer with their next segment.
@@ -681,7 +694,14 @@ export class CanvasInteraction {
           x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * factors.x,
           y: fixed.y + (snapshot.anchorWorld.y - fixed.y) * factors.y,
         }
-        patches[snapshot.id] = {
+        const resized =
+          current.resize &&
+          resizeShapePatch(
+            current.resize,
+            factors,
+            applyMatrix(snapshot.parentInverse, anchorWorld),
+          )
+        patches[snapshot.id] = resized || {
           transform: {
             ...positionFromWorldAnchor(snapshot, anchorWorld),
             scaleX: snapshot.transform.scaleX * factors.x,
@@ -724,13 +744,16 @@ export class CanvasInteraction {
 
   /** Pointer up and pointer cancel both end the gesture. */
   onPointerUp = (event: CanvasPointerEvent): void => {
+    if (this.shapeHandles.onPointerUp(event)) return
     if (this.nodeEditing.onPointerUp(event)) return
     const current = this.#gesture
     if (!current || current.pointerId !== event.pointerId) return
 
     if (current.kind === 'move' && current.deselect) {
       const id = current.deselect
-      this.#editor.selection.select(this.#editor.selection.selectedIds.filter((selected) => selected !== id))
+      this.#editor.selection.select(
+        this.#editor.selection.selectedIds.filter((selected) => selected !== id),
+      )
     } else if (current.kind === 'marquee') {
       const box = normalizedBox(current.start, current.current)
       const threshold = 2 / this.#editor.viewport.zoom
