@@ -21,11 +21,21 @@ import { PdfAgentFailure } from './page-executor';
 
 const MAX_PIXELS = 16 * 1024 * 1024;
 
-/** a shared search's definition, every field kept, closed to them (the PDF catalog's rule) */
-const closed = (tool: AgentToolDef): AgentToolDef => ({
-  ...tool,
-  inputSchema: { ...tool.inputSchema, additionalProperties: false },
-});
+/**
+ * a shared search's definition, every field kept, closed to them (the PDF catalog's rule),
+ * its words at most 512 characters (no search work for a pasted page; review r7)
+ */
+const closed = (tool: AgentToolDef): AgentToolDef => {
+  const schema = tool.inputSchema as { properties: Record<string, object> };
+  return {
+    ...tool,
+    inputSchema: {
+      ...tool.inputSchema,
+      properties: { ...schema.properties, query: { type: 'string', maxLength: 512 } },
+      additionalProperties: false,
+    },
+  };
+};
 
 function search(
   tool: AgentToolDef,

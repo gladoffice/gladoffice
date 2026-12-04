@@ -75,7 +75,8 @@ it('an island editor opens a library through an open-library message', async () 
 })
 
 it("an editor frame provides the libraries' search lexicon to its agents", async () => {
-  // review r6 P2: svg_asset_search for 猫 in Docs or PDF finds the assets tagged cat
+  // review r6 P2: svg_asset_search for a Chinese word in Docs or PDF finds the assets
+  // tagged with its English concept
   await initialized()
   await vi.waitFor(() => expect(lexicon.provided).toHaveBeenCalled())
 })

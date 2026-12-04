@@ -647,9 +647,10 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     // an index named before a download (library picture, attachment) still names the same
     // block only when the document did not change meanwhile (review r6)
     if (
+      // any change at all, pictures swapped included (their texts are empty; review r7)
       editor.state.doc !== checked &&
       BY_INDEX.test(JSON.stringify(call.input)) &&
-      blockTexts(editor.state.doc) !== blockTexts(checked)
+      !editor.state.doc.eq(checked)
     )
       throw new AgentSurfaceError(
         'stale',

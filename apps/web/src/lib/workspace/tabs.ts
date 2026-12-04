@@ -104,6 +104,8 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
       } catch (error) {
         notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
         tab.closing = false
+        // the tab stays, with what its editor took meanwhile: nothing opens apart (review r7)
+        tab.libraryTakenWhileClosing = []
         return
       }
     }
@@ -140,9 +142,11 @@ function finalizeRemovedTab(tab: Tab): void {
   clearTimeout(tab.loadingTimer)
   safely(() => tab.send({ type: 'dispose' }))
   safely(() => tab.channel?.close())
-  // library items its editor never answered open as new files (libraries.md, 3)
-  const pending = [...tab.libraryPending.values()]
+  // library items its editor never answered, or took during the close, open as new files
+  // (libraries.md, 3)
+  const pending = [...tab.libraryPending.values(), ...tab.libraryTakenWhileClosing]
   tab.libraryPending.clear()
+  tab.libraryTakenWhileClosing = []
   if (pending.length)
     void import('../library-fallback').then(({ libraryItemRefused }) =>
       pending.forEach(libraryItemRefused),

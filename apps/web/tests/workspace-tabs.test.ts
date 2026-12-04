@@ -74,9 +74,12 @@ it('a library item its editor never answered opens apart when the tab closes', a
   const tab = workspace.createTab('pdf', undefined, undefined, false)
   const item = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
   tab.libraryPending.set('i1', item)
+  // and one its editor took while the close ran (review r7)
+  const taken = { library: 'sounds', sound: 'click', name: 'Click' } as const
+  tab.libraryTakenWhileClosing.push(taken)
   expect(await workspace.closeTab(tab)).toBeDefined()
-  await vi.waitFor(() => expect(refused).toHaveBeenCalledOnce())
-  expect(refused.mock.calls[0]![0]).toEqual(item)
+  await vi.waitFor(() => expect(refused).toHaveBeenCalledTimes(2))
+  expect(refused.mock.calls.map((call) => call[0])).toEqual([item, taken])
   expect(tab.libraryPending.size).toBe(0)
   vi.doUnmock('../src/lib/library-fallback')
 })

@@ -54,6 +54,15 @@ it('a refused template opens as a new document made from it, in the chosen langu
   )
 })
 
+it('a refused template decides its tab after its catalog loads: Settings opened meanwhile keeps it behind', async () => {
+  // review r7 P2: the decision used to come before the load
+  const id = templateLibrary.index[0]!.id
+  libraryItemRefused({ library: 'templates', id, lang: 'en' })
+  history.replaceState(null, '', '#/settings')
+  await vi.waitFor(() => expect(state.tabs).toHaveLength(1))
+  expect(state.tabs[0]!.shown).toBe(false)
+})
+
 it('a refusal that comes while the library’s Back is under way is decided where it lands', async () => {
   // review r6 P2: the library closed, its Back not landed yet: the address still reads #/pictures
   history.replaceState(null, '', '#/pictures')

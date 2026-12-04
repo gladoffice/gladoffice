@@ -183,6 +183,8 @@ it('exactly one picture source is accepted', async () => {
     call('pdf_image_insert', { name: 'lake.png', asset: 'star', page: 1, rect }),
     call('pdf_image_insert', { name: 'nope.webp', page: 1, rect }),
     call('pdf_image_insert', { asset: 'nope', page: 1, rect }),
+    // review r7 P2: a pasted page is no search
+    call('svg_asset_search', { query: 'word '.repeat(200) }),
   ]);
   for (const reply of replies) expect(reply).toMatchObject({ ok: false, code: 'invalid' });
   expect(JSON.stringify(replies[2])).toContain('picture_search');

@@ -44,23 +44,20 @@ function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile, show: bo
  * while nothing is over the page (`nothingOver`), else it opens in the background.
  */
 export function openLibraryItem(item: LibraryInsertItem, show?: boolean): void {
-  if (show === undefined) return openLate((late) => openLibraryItem(item, late))
-
-  const shown = () => show
-  if (item.library === 'pictures') newDocument('image', item.file, shown())
-  else if (item.library === 'svg-assets') newDocument('svg', item.file, shown())
+  // decided right before the tab is made, after anything it loads (review r7)
+  const place = (make: (shown: boolean) => void) =>
+    show === undefined ? openLate(make) : make(show)
+  if (item.library === 'pictures') place((shown) => newDocument('image', item.file, shown))
+  else if (item.library === 'svg-assets') place((shown) => newDocument('svg', item.file, shown))
   else if (item.library === 'sounds')
-    void import('@gladoffice/audio/sound-file').then(async ({ soundFile }) =>
-      newDocument(
-        'audio',
-        await soundFile(item.sound as Parameters<typeof soundFile>[0], item.name),
-        shown(),
-      ),
-    )
+    void import('@gladoffice/audio/sound-file').then(async ({ soundFile }) => {
+      const file = await soundFile(item.sound as Parameters<typeof soundFile>[0], item.name)
+      place((shown) => newDocument('audio', file, shown))
+    })
   else
     void import('@gladoffice/templates').then(({ templateLibrary }) => {
       const meta = templateLibrary.index.find((entry) => entry.id === item.id)
-      if (meta) createTemplateTab(meta, shown(), item.lang)
+      if (meta) place((shown) => createTemplateTab(meta, shown, item.lang))
     })
 }
 

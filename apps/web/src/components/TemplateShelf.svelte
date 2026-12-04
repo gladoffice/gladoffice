@@ -307,14 +307,17 @@
       // (once every pending traversal has landed): Back and Forward between them included
       let steps = 0
       await historyStep(() => (steps = templateDepth()))
+      // a card chosen while that step waited (a newer opening): this choice touches nothing
+      if (!ticket()) return
       if (steps) await historyBack(steps)
       else {
         // opened by its address: no entry of its own, the empty tab's address takes it
         historyReplace(`#/${tabId}`, null)
         activate(tabId, false)
       }
-      // landed off the gallery's address: closing it no longer touches the history
-      if (dialog?.open) dialog.close()
+      // landed off the gallery's address: closing it no longer touches the history, unless a
+      // newer opening came meanwhile (review r7)
+      if (ticket() && dialog?.open) dialog.close()
     }
     // `show` false: unshown, to take an empty tab's place and entry (libraries.md, 3)
     const make = (show = true) => {

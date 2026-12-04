@@ -914,6 +914,32 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
     expect(f.editor.state.doc).toBe(typed)
   })
 
+  it('two pictures swapped while the library picture loads: nothing replaced', async () => {
+    // review r7 P1: both blocks have empty text, so only the whole document tells them apart
+    const f = fixture()
+    await f.begin()
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0, altText: 'A' }))
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 1, altText: 'B' }))
+    let release!: () => void
+    library.gate = new Promise((done) => (release = done))
+    const pending = f.call('replace_picture', { blockIndex: 1, name: 'lake.png' })
+    await Promise.resolve()
+    // B moves before A
+    const { doc } = f.editor.state
+    const a = doc.child(1)
+    const b = doc.child(2)
+    const from = a.nodeSize + doc.child(0).nodeSize
+    f.editor.view.dispatch(
+      f.editor.state.tr.delete(from, from + b.nodeSize).insert(doc.child(0).nodeSize, b),
+    )
+    const swapped = f.editor.state.doc
+    expect(swapped.child(1).attrs.genImage.altText).toBe('B')
+    release()
+    library.gate = undefined
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.editor.state.doc).toBe(swapped)
+  })
+
   it('an unknown library name or asset id is refused with the search tool to use', async () => {
     const f = fixture()
     await f.begin()

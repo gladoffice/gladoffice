@@ -407,8 +407,11 @@ it('an item taken just as the tab’s close was decided still opens apart', asyn
   const pop = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
   image.libraryPending.set('t1', pop)
   image.send({ type: 'library-insert', item: pop, id: 't1' })
-  await vi.waitFor(() => expect(refused).toHaveBeenCalledWith(pop))
+  // kept until the close's outcome is known (review r7): it opens apart once the tab goes
+  // (workspace-tabs.test.ts), and is dropped if the close fails, the tab keeping the edit
+  await vi.waitFor(() => expect(image.libraryTakenWhileClosing).toEqual([pop]))
   expect(image.libraryPending.size).toBe(0)
+  expect(refused).not.toHaveBeenCalled()
   image.closing = false
   vi.doUnmock('../src/lib/library-fallback')
 })

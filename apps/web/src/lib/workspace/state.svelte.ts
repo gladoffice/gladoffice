@@ -208,6 +208,11 @@ export class Tab {
    * (libraries.md, 3): one still here when the tab closes opens as a new file
    */
   libraryPending = new Map<string, LibraryInsertItem>()
+  /**
+   * items its editor took while the tab's close was under way: they open apart once the tab
+   * is removed, and are forgotten when the close fails (the tab stays with them; review r7)
+   */
+  libraryTakenWhileClosing: LibraryInsertItem[] = []
   /** Restore reopened it on the version of this time: its next Save asks first (git-folder.md) */
   restoredFrom?: string
   /** name, time and size of the file as opened: a second pick of it is this tab */
