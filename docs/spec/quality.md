@@ -412,7 +412,11 @@ language. Acceptance: `an XML part over 64 MiB is refused before the engines`, `
 parts keep the engines' limits` (`packages/platform/tests/zip-parts.test.ts`); `a pptx
 with an oversized XML part is refused before import`
 (`packages/pptx-artboard/tests/xml-part-limit.test.ts`); `an mxl with an oversized XML part
-is refused` (`packages/music-core/tests/mxl-part-limit.test.ts`).
+is refused` (`packages/music-core/tests/mxl-part-limit.test.ts`). The `.mxl` reader loads
+both checks (zip-gate and the XML part limit) with the first `.mxl`, not with the Music
+editor's first open; a failed load refuses the file, it never opens it unchecked: `a failed
+load refuses the .mxl; a plain MusicXML file opens without them`
+(`packages/music-core/tests/mxl-zip-checks-on-use.test.ts`).
 
 ## Narrow screens
 
@@ -1956,7 +1960,7 @@ drafts of its own.
   Mesh warp, Liquify, a Move frame or a text box is open (a capture would apply it; acceptance:
   `a background capture waits while a picture warp is open`) or a press is held (a stroke, a
   drag: the capture never cuts it, however long it lasts; `a press held is a reason for a
-  recovery copy to wait: held() until its release`), or while a long action holds the editor
+recovery copy to wait: held() until its release`), or while a long action holds the editor
   (an agent's batch, Smart Upscale & Enhance's dialog: the copy would hold what may roll back).
   Design never
   waits. A text box being typed in on a slide or a design is captured as typed and stays
