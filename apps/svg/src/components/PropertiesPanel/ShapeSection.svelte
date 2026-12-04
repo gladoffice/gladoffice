@@ -47,11 +47,28 @@
     return Object.fromEntries(nodes.map((node) => [node.id, patch(node)]))
   }
 
+  /**
+   * The arcs as one typing in an angle field found them: each keystroke is computed from
+   * these, so an in-between value (End 3 on the way to 30, equal to Start) that makes the
+   * ellipse whole does not lose the other angle and the arc type.
+   */
+  let angleEdit: { mergeKey: string; arcs: Map<string, EllipseNode | null> } | null = null
+
   function setAngle(side: 'start' | 'end', value: number, mergeKey: string): void {
+    if (angleEdit?.mergeKey !== mergeKey)
+      angleEdit = {
+        mergeKey,
+        arcs: new Map(ellipses.map((node) => [node.id, isPartialEllipse(node) ? node : null])),
+      }
+    const before = angleEdit.arcs
     execute(
       Object.fromEntries(
         ellipses.map((node) => {
-          const arc = isPartialEllipse(node) ? node : null
+          const arc = before.has(node.id)
+            ? before.get(node.id)!
+            : isPartialEllipse(node)
+              ? node
+              : null
           const start = side === 'start' ? value : (arc?.startAngle ?? 0)
           const end = side === 'end' ? value : (arc?.endAngle ?? 0)
           return [node.id, arcFields(start, end, arc?.arcType ?? 'slice')]

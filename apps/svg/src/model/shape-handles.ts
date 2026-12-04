@@ -113,6 +113,9 @@ export function pickHandle(
 ): ShapeHandleName {
   const length = Math.hypot(move.x, move.y) || 1
   const unit = { x: move.x / length, y: move.y / length }
+  // the direction round the outline tells only two stacked arc handles apart; one arc
+  // handle goes either way
+  const bothEnds = candidates.includes('arc-start') && candidates.includes('arc-end')
   const score = (name: ShapeHandleName): number => {
     if (node.type === 'ellipse' && (name === 'arc-start' || name === 'arc-end')) {
       const arc = isPartialEllipse(node) ? node : null
@@ -122,6 +125,7 @@ export function pickHandle(
       const tangent = { x: -node.rx * Math.sin(radians), y: node.ry * Math.cos(radians) }
       const along =
         (unit.x * tangent.x + unit.y * tangent.y) / (Math.hypot(tangent.x, tangent.y) || 1)
+      if (!bothEnds) return Math.abs(along)
       return name === 'arc-start' ? along : -along
     }
     const horizontal = name === 'rect-rx' || name === 'ellipse-rx'
@@ -139,13 +143,15 @@ function angleAt(node: EllipseNode, local: Vec2, snap: boolean): number {
 /**
  * The change a drag of `handle` to `local` (the shape's own coordinates, as the drag
  * started) makes to `node` (the shape as the drag started). `ctrl`: equal radii, a circle,
- * or angles in 15° steps.
+ * or angles in 15° steps. `pointer`: where the pointer itself is (`local` less the offset
+ * at which the handle was grabbed), which decides inside or outside for an arc.
  */
 export function dragShapeHandle(
   node: HandledShape,
   handle: ShapeHandleName,
   local: Vec2,
   ctrl: boolean,
+  pointer: Vec2 = local,
 ): ShapePatch {
   if (node.type === 'rect') return dragRectHandle(node, handle, local, ctrl)
   switch (handle) {
@@ -164,7 +170,7 @@ export function dragShapeHandle(
       const start = handle === 'arc-start' ? angle : (arc?.startAngle ?? 0)
       const end = handle === 'arc-end' ? angle : (arc?.endAngle ?? 0)
       // dropped inside: a slice (a chord stays a chord); outside: an open arc
-      const inside = (local.x / node.rx) ** 2 + (local.y / node.ry) ** 2 < 1
+      const inside = (pointer.x / node.rx) ** 2 + (pointer.y / node.ry) ** 2 < 1
       const type = inside ? (arc?.arcType === 'chord' ? 'chord' : 'slice') : 'arc'
       return arcFields(start, end, type)
     }
@@ -217,7 +223,9 @@ function dragRectHandle(
           : Math.min(node.height / 2, Math.max(0, local.y))
       const other = handle === 'rect-rx' ? shown.ry : shown.rx
       // a square corner rounds on both axes, as SVG does with one radius given
-      if (ctrl || other === 0) return roundedCorners(radius, radius)
+      // equal radii stay within the smaller half-side, or SVG would draw them unequal
+      const equal = Math.min(radius, node.width / 2, node.height / 2)
+      if (ctrl || other === 0) return roundedCorners(equal, equal)
       return handle === 'rect-rx'
         ? roundedCorners(radius, node.ry ?? node.rx)
         : roundedCorners(node.rx, radius)

@@ -81,6 +81,12 @@ describe('the rectangle', () => {
       ry: undefined,
     })
     expect(SQUARE_CORNERS).toEqual({ rx: 0, ry: undefined })
+    // equal radii within the smaller half-side, so SVG draws them equal
+    const flat = rect({ width: 100, height: 20, rx: 5 })
+    expect(dragShapeHandle(flat, 'rect-rx', { x: 60, y: 0 }, true)).toEqual({
+      rx: 10,
+      ry: undefined,
+    })
   })
 
   it('a square corner rounds on both axes, its handles kept in from the corner', () => {
@@ -168,6 +174,19 @@ describe('the ellipse', () => {
     // round the outline: clockwise (down at the right) the start, anticlockwise the end
     expect(pickHandle(node, stacked, { x: 0, y: 6 })).toBe('arc-start')
     expect(pickHandle(node, stacked, { x: -1, y: -6 })).toBe('arc-end')
+    // one arc end on the radius handle goes round the outline either way
+    const quarter = ellipse({ startAngle: 0, endAngle: 90, arcType: 'arc' })
+    const one = ['ellipse-rx', 'arc-start'] as const
+    expect(pickHandle(quarter, one, { x: 0, y: -6 })).toBe('arc-start')
+    expect(pickHandle(quarter, one, { x: 0, y: 6 })).toBe('arc-start')
+    expect(pickHandle(quarter, one, { x: 6, y: 1 })).toBe('ellipse-rx')
+  })
+
+  it('inside or outside is where the pointer is, not where the grabbed handle is', () => {
+    const round = ellipse({ rx: 50, ry: 50 })
+    // the handle (grab offset taken off) is inside, the pointer itself outside
+    const patch = dragShapeHandle(round, 'arc-end', { x: 40, y: 27 }, false, { x: 40, y: 35 })
+    expect(patch.arcType).toBe('arc')
   })
 })
 

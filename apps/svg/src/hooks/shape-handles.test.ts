@@ -6,7 +6,7 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { rect } from '../bones/testing'
 import type { BoneNode } from '../bones/types'
-import { createEllipse } from '../model/factories'
+import { createEllipse, createRect } from '../model/factories'
 import type { EllipseNode, RectNode } from '../model/types'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
@@ -114,6 +114,29 @@ describe('shape handles on the canvas', { timeout: 30_000 }, () => {
     expect(view.node<RectNode>('a').height).toBeCloseTo(20)
   })
 
+  it('artwork carrying a shape-handle attribute is artwork, not a handle', () => {
+    const fake = {
+      ...rect('fake', { x: 200, y: 200 }),
+      attrs: { 'data-shape-handle': 'rect-size' },
+    } as RectNode
+    const view = app(rect('a', { x: 10, y: 10 }), fake)
+    view.editor.selection.select(['a'])
+    flushSync()
+    const decoy = view.viewport.querySelector(
+      '[data-node-id="fake"] [data-shape-handle], [data-node-id="fake"][data-shape-handle]',
+    )
+    expect(decoy).not.toBeNull()
+    view.drag(
+      [
+        [210, 210],
+        [230, 230],
+      ],
+      {},
+      decoy!,
+    )
+    expect(view.node<RectNode>('a')).toMatchObject({ width: 40, height: 20 })
+  })
+
   it('Ctrl+click on a rounding handle squares the corners', () => {
     const view = app({ ...rect('a', { x: 10, y: 10 }), rx: 6 } as RectNode)
     view.editor.selection.select(['a'])
@@ -161,34 +184,56 @@ describe('shape handles on the canvas', { timeout: 30_000 }, () => {
 })
 
 describe('the scale handles on one rectangle or ellipse', { timeout: 30_000 }, () => {
+  /**
+   * Drags the e scale handle of a 200 × 100 rectangle at 10, 10 from its spot (210, 60) to
+   * 410, 60: an exposed handle, no shape handle sits there.
+   */
   const scaleE = (mode?: 'animate') => {
-    const view = mountApp([rect('a', { x: 10, y: 10 })], mode)
+    const view = mountApp(
+      [createRect({ id: 'a', name: 'a', width: 200, height: 100, transform: { x: 10, y: 10 } })],
+      mode,
+    )
     view.editor.selection.select(['a'])
     flushSync()
-    // the corner: a 20 px high box has no e handle (Look: Hit areas)
-    const handle = view.viewport.querySelector('.selection-handle[data-transform-handle="se"]')!
+    const handles = [...view.viewport.querySelectorAll('[data-transform-handle="e"]')]
+    // the topmost element there: the scale handle, not a shape handle
+    const shapeThere = [...view.viewport.querySelectorAll('.shape-handle')].some((element) => {
+      const at = (name: string) => Number(element.getAttribute(name))
+      const [x, y] =
+        element.tagName === 'circle' ? [at('cx'), at('cy')] : [at('x') + 4.5, at('y') + 4.5]
+      return Math.hypot(x - 210, y - 60) < 24
+    })
+    expect(shapeThere).toBe(false)
     view.drag(
       [
-        [50, 30],
-        [90, 30],
+        [210, 60],
+        [410, 60],
       ],
       {},
-      handle,
+      handles.at(-1)!,
     )
-    return { node: view.project().nodes.a as RectNode, tracks: view.project().tracks }
+    const node = () => view.project().nodes.a as RectNode
+    const scaleKeys = () => view.project().tracks.filter((track) => track.property === 'scaleX')
+    return { view, node, scaleKeys }
   }
 
   it('a scale handle resizes a single rectangle or ellipse without stretching it', () => {
-    const { node } = scaleE()
-    expect(node.width).toBeCloseTo(80)
-    expect(node.transform.scaleX).toBe(1)
-    expect(node.transform.x).toBeCloseTo(10)
+    const { view, node, scaleKeys } = scaleE()
+    expect(node().width).toBeCloseTo(400)
+    expect(node().transform.scaleX).toBe(1)
+    expect(node().transform.x).toBeCloseTo(10)
+    expect(scaleKeys()).toEqual([])
+    view.key({ key: 'z', ctrlKey: true })
+    expect(node().width).toBe(200)
   })
 
   it('a skewed, keyed or recorded shape still scales', () => {
-    // Animate mode records: the resize keys the scale, as before
-    const { node, tracks } = scaleE('animate')
-    expect(node.width).toBe(40)
-    expect(tracks.some((track) => track.property === 'scaleX')).toBe(true)
+    // Animate mode records: the resize keys the scale and leaves the geometry, as before
+    const { view, node, scaleKeys } = scaleE('animate')
+    expect(node().width).toBe(200)
+    expect(scaleKeys()).toHaveLength(1)
+    view.key({ key: 'z', ctrlKey: true })
+    expect(node().width).toBe(200)
+    expect(scaleKeys()).toEqual([])
   })
 })

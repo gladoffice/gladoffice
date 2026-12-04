@@ -69,4 +69,28 @@ describe('Properties › Rectangle and Ellipse', () => {
     oval.editor.document.undo()
     expect(oval.current<EllipseNode>().arcType).toBe('chord')
   })
+
+  it('a layer whose id is a property name keeps its size when a radius changes', () => {
+    const box = setup({ ...rect('width', { x: 10, y: 10 }) })
+    box.type('Radius X', '5')
+    expect(box.current<RectNode>()).toMatchObject({ width: 40, height: 20, rx: 5 })
+  })
+
+  it('typing an angle digit by digit keeps the other angle and the arc type', () => {
+    const oval = setup(
+      createEllipse({ id: 'o', rx: 40, ry: 20, startAngle: 3, endAngle: 90, arcType: 'chord' }),
+    )
+    const input = oval.view.getByRole('spinbutton', { name: 'End' }) as HTMLInputElement
+    fireEvent.focus(input)
+    for (const value of ['3', '30']) {
+      input.value = value
+      fireEvent.input(input)
+      flushSync()
+    }
+    expect(oval.current<EllipseNode>()).toMatchObject({
+      startAngle: 3,
+      endAngle: 30,
+      arcType: 'chord',
+    })
+  })
 })

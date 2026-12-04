@@ -19,6 +19,7 @@ import {
 import {
   SNAP_PX,
   snapBox,
+  snapGuides,
   snapOffset,
   snapTargets,
   type SnapGuide,
@@ -108,7 +109,12 @@ export class CanvasInteraction {
     this.#svg = svg
     this.#displayProject = displayProject
     this.nodeEditing = new NodeEditing(editor, displayProject, this.toProjectPoint)
-    this.shapeHandles = new ShapeHandles(editor, displayProject, this.toProjectPoint)
+    this.shapeHandles = new ShapeHandles(
+      editor,
+      displayProject,
+      this.toProjectPoint,
+      this.#snapPoint,
+    )
 
     // Keys reach this tab's editor only: another tab's editor has its own target.
     $effect(() => {
@@ -199,6 +205,34 @@ export class CanvasInteraction {
       getNodeWorldBBox(project, id),
     )
     return snapTargets(boxes, project.width, project.height)
+  }
+
+  /** The targets of the shape-handle drag in progress (cleared when it ends). */
+  #pointTargets: { nodeId: NodeId; targets: SnapTargets } | null = null
+
+  /** A dragged corner snaps on each axis, as a resized edge does, and shows its guides. */
+  #snapPoint = (point: Vec2, nodeId: NodeId, event: CanvasPointerEvent): Vec2 => {
+    if (!this.#snapping(event)) {
+      this.snapGuides = []
+      return point
+    }
+    if (this.#pointTargets?.nodeId !== nodeId)
+      this.#pointTargets = { nodeId, targets: this.#snapTargets([nodeId]) }
+    const { targets } = this.#pointTargets
+    const threshold = SNAP_PX / (this.#editor.viewport.zoom || 1)
+    const snapped = {
+      x: point.x + (snapOffset([point.x], targets.x, threshold) ?? 0),
+      y: point.y + (snapOffset([point.y], targets.y, threshold) ?? 0),
+    }
+    const guides = snapGuides({ ...snapped, width: 0, height: 0 }, targets)
+    // a point's box repeats its edges: one guide each
+    this.snapGuides = guides.filter(
+      (guide, index) =>
+        guides.findIndex(
+          (other) => other.axis === guide.axis && other.position === guide.position,
+        ) === index,
+    )
+    return snapped
   }
 
   #removeDraftPoint = (): boolean => {
@@ -744,7 +778,11 @@ export class CanvasInteraction {
 
   /** Pointer up and pointer cancel both end the gesture. */
   onPointerUp = (event: CanvasPointerEvent): void => {
-    if (this.shapeHandles.onPointerUp(event)) return
+    if (this.shapeHandles.onPointerUp(event)) {
+      this.#pointTargets = null
+      this.snapGuides = []
+      return
+    }
     if (this.nodeEditing.onPointerUp(event)) return
     const current = this.#gesture
     if (!current || current.pointerId !== event.pointerId) return

@@ -32,6 +32,15 @@ const STACKED = 0.5
 /** How far in from the top-right corner (screen px) the rounding handles stay at least. */
 const ROUNDING_INSET = 16
 
+/**
+ * Snaps a dragged corner (an artboard point) as a resize snaps its edge, and shows the
+ * guides; the canvas's own snapping (View › Snap, Ctrl suspends it).
+ */
+export type SnapPoint = (point: Vec2, nodeId: NodeId, event: CanvasPointerEvent) => Vec2
+
+/** The handles that drag a rectangle's corner, which snap. */
+const CORNERS = new Set<ShapeHandleName>(['rect-origin', 'rect-size'])
+
 const LABELS: Record<ShapeHandleName, string> = {
   'rect-origin': 'Resize rectangle',
   'rect-size': 'Resize rectangle',
@@ -48,7 +57,8 @@ interface Gesture {
   nodeId: NodeId
   /** the shape as the drag started */
   node: HandledShape
-  /** world → the shape's own coordinates, as the drag started */
+  /** the shape's own coordinates → world, and back, as the drag started */
+  matrix: Matrix
   inverse: Matrix
   /** one handle, or several stacked ones until the first move picks */
   handles: ShapeHandleName[]
@@ -69,6 +79,7 @@ export class ShapeHandles {
   readonly #editor: Editor
   readonly #displayProject: () => Project
   readonly #toProjectPoint: (clientX: number, clientY: number) => Vec2
+  readonly #snap: SnapPoint
   #gesture: Gesture | null = null
 
   target = $derived.by((): ShapeHandleTarget | null => {
@@ -103,10 +114,12 @@ export class ShapeHandles {
     editor: Editor,
     displayProject: () => Project,
     toProjectPoint: (clientX: number, clientY: number) => Vec2,
+    snap: SnapPoint = (point) => point,
   ) {
     this.#editor = editor
     this.#displayProject = displayProject
     this.#toProjectPoint = toProjectPoint
+    this.#snap = snap
   }
 
   /** The Node tool shows only these handles on its shape, no scale box. */
@@ -122,12 +135,18 @@ export class ShapeHandles {
   onPointerDown(event: CanvasPointerEvent): boolean {
     const target = this.target
     const element = event.target instanceof Element ? event.target : null
-    const name = element?.closest('[data-shape-handle]')?.getAttribute('data-shape-handle')
+    // only the editor's own overlay: artwork may carry any attribute (its layers sit under a
+    // data-node-id)
+    const handle = element?.closest('[data-shape-handle]')
+    const name = handle?.closest('[data-node-id]')
+      ? null
+      : handle?.getAttribute('data-shape-handle')
     const pressed = target?.handles.find((handle) => handle.name === name)
     if (!target || !pressed || event.button !== 0) return false
     const project = this.#displayProject()
     const node = project.nodes[target.nodeId]
-    const inverse = invertMatrix(getNodeWorldMatrix(project, target.nodeId))
+    const matrix = getNodeWorldMatrix(project, target.nodeId)
+    const inverse = invertMatrix(matrix)
     if (!isHandledShape(node) || !inverse) return false
     event.preventDefault()
     event.stopPropagation()
@@ -143,6 +162,7 @@ export class ShapeHandles {
       pointerId: event.pointerId,
       nodeId: target.nodeId,
       node,
+      matrix,
       inverse,
       handles,
       startClient: { x: event.clientX, y: event.clientY },
@@ -176,11 +196,19 @@ export class ShapeHandles {
       gesture.handles = [pickHandle(gesture.node, gesture.handles, move)]
     }
     const local = this.#local(gesture, event)
+    const name = gesture.handles[0]!
+    let dragged = { x: local.x - gesture.grab.x, y: local.y - gesture.grab.y }
+    // a rectangle's corner snaps on the artboard, as a resized edge does
+    if (CORNERS.has(name)) {
+      const world = this.#snap(applyMatrix(gesture.matrix, dragged), gesture.nodeId, event)
+      dragged = applyMatrix(gesture.inverse, world)
+    }
     const patch = dragShapeHandle(
       gesture.node,
-      gesture.handles[0]!,
-      { x: local.x - gesture.grab.x, y: local.y - gesture.grab.y },
+      name,
+      dragged,
       event.ctrlKey || event.metaKey,
+      local,
     )
     this.#commit(gesture, patch)
     return true
