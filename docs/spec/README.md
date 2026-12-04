@@ -277,6 +277,25 @@ One line each; the details are in the spec named, and the open questions are in
   the owner has approved are listed in [assets-sources.md](assets-sources.md), and
   `bun run check:asset-sources` fails for a music, sound or picture record that names another.
 
+- 2026-12-02 (the coordinator, after the `.gladaudio` format review): the version is read
+  first and a newer minor's unknown entries, extensions, source shapes and values are
+  tolerated, the project read-only with no edit possible; one limits table for the reader and
+  the writer, 2 GiB an entry, a 24-hour timeline, the decoded size at the project's rate and
+  channels; `extensions` on sources and labels; a sound kept only when it reads back the same,
+  a video never; reader warnings shown on open; folder saves keep files they did not write;
+  existing git folders get new `.gitattributes` lines (docs/format/gladaudio.md).
+
+- 2026-12-03 (the coordinator, after the `.gladaudio` Codex review): in a 1.0 folder a file
+  outside `media/` the reader does not know (a note) is left alone with an `unknown_entry`
+  warning; the ZIP form stays strict (docs/format/gladaudio.md, The package). The length of
+  a mix is no format limit: the operations that mix the whole timeline refuse one past 4 GiB
+  ("This project is too long to mix in memory"), and the project still opens and edits.
+  Codex round 2: in a project folder GladOffice owns only `mimetype`, `project.json` and
+  `media/<hash>.<ext>`, and never reads, writes, removes or commits any other file (this
+  replaces the note warning); one check before every write refuses a newer project and one
+  whose version cannot be read, and passes only a target that is not there; one limits table
+  and one ZIP reader for every reader, which counts only the sounds `project.json` names.
+
 ### Decided by the agent (change if you disagree)
 
 - **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before

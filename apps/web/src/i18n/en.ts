@@ -369,6 +369,11 @@ export const en = {
   errorWrongExtension:
     'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
   errorNotAPackage: '{name} is not a GladOffice document folder.',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -650,6 +655,8 @@ export const en = {
   saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice Design Folder (.glad)',
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_lottie: 'Lottie Animation (.json)',
   saveFormat_dotlottie: 'dotLottie Animation (.lottie)',
   saveFormat_svg_optimized: 'Optimized SVG (.svg)',

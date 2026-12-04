@@ -280,9 +280,10 @@ export const kindRegistry = {
     feature: 'svg',
   },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
-  // the browser but not written back, Opus is (the Ogg Opus type)
+  // the browser but not written back, Opus is (the Ogg Opus type); .gladaudio is the
+  // editor's own project, a file or a folder (docs/format/gladaudio.md)
   audio: {
-    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
+    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'gladaudio'],
     typical: 3,
     saves: 'wav',
     openOnly: ['aac'],
@@ -299,6 +300,7 @@ export const kindRegistry = {
       'audio/x-flac',
       'audio/ogg',
       'audio/opus',
+      'application/vnd.gladoffice.audio+zip',
     ],
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers
@@ -739,6 +741,10 @@ export const kindBuild = {
         module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
         why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
       },
+      {
+        module: /\/packages\/i18n\/src\/search-rank\.ts$/,
+        why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
+      },
     ],
     onUseAfterOpen: [
       {
@@ -896,6 +902,12 @@ export const kindBuild = {
     mount: 'page',
     // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
     firstOpenMs: 810,
+    likelyAfterOpen: [
+      {
+        module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
+        why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
+      },
+    ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },

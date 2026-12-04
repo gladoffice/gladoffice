@@ -6,6 +6,7 @@ import { cleanup, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import FontPicker from '../src/FontPicker.svelte'
+import { FONT_CATALOG } from '../src/catalog'
 import { resetDeviceFonts } from '../src/device'
 import { serveOwnOrigin } from './helpers'
 
@@ -104,4 +105,26 @@ it('a symbol font is listed with its name in the UI font', async () => {
   await vi.waitFor(() => expect(name('Wingdings')).not.toBeNull())
   expect(name('Wingdings')!.style.fontFamily).toBe('')
   expect(name('Arial')!.style.fontFamily).toContain('Arial')
+})
+
+// docs/spec/fonts.md (the picker's search): the names-first code loads with the first search
+it("the host's search loads the names-first order and the list follows it", async () => {
+  vi.stubGlobal(
+    'FontFace',
+    class {
+      load() {
+        return Promise.reject(new Error('not installed'))
+      }
+    },
+  )
+  render(FontPicker, { value: 'Inter', onPick: () => {}, searchBox: false, query: 'noto sans' })
+  const hosted = () =>
+    [...document.querySelectorAll('[role="option"][data-group="gladoffice"]')].map((o) =>
+      o.getAttribute('data-font-family'),
+    )
+  // by popularity alone another family holding "noto sans" comes first
+  expect(FONT_CATALOG.find((font) => font.f.toLowerCase().includes('noto sans'))!.f).not.toBe(
+    'Noto Sans',
+  )
+  await vi.waitFor(() => expect(hosted()[0]).toBe('Noto Sans'))
 })

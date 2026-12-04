@@ -30,6 +30,7 @@ import { assertPackageWithinLimits } from './limits'
 import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
 import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
+import { assertWritable } from './write-guard'
 
 const MISSING: ErrorHints = { reason: 'missing_argument' }
 
@@ -134,6 +135,8 @@ export function resolveInput(
   const folder =
     ((office === 'docx' || office === 'any') && packageForm(abs, 'gladdoc') === 'folder') ||
     ((office === 'xlsx' || office === 'any') && packageForm(abs, 'gladsheet') === 'folder') ||
+    // a `.gladaudio` folder is a project wherever a file is (docs/format/gladaudio.md)
+    packageForm(abs, 'gladaudio') === 'folder' ||
     isGladFolder(abs)
   if (folder) {
     noteInput(realizedPath(abs))
@@ -161,6 +164,8 @@ export async function writeChecked(
   options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
   await assertNotOpen(realizedPath(abs), options)
+  // never over an audio project of a newer version, whatever is written (write-guard.ts)
+  await assertWritable(abs)
   writeOutput(abs, await officeRepaired(abs, bytes))
 }
 

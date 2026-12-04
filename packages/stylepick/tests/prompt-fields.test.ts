@@ -12,6 +12,7 @@ import {
 import { PROMPT_EN } from '../src/prompt/strings'
 import { composePrompt, type StylePromptData } from '../src/prompt/style-prompt'
 import { PROMPT_FR } from '../src/prompt/strings-fr'
+import { PROMPT_JA } from '../src/prompt/strings-ja'
 import { staticFiles } from '../tools/engine/build-static'
 import { readJson } from '../tools/lib/data'
 import { promptData } from '../tools/prompts/data'
@@ -114,17 +115,20 @@ describe('prompt fields', () => {
     const jaFaces = (ja.fonts.faces ?? []).filter((f) => f.roles.some((r) => r.startsWith('ja-')))
     expect(jaFaces.length).toBeGreaterThan(0)
     const jaText = await prompt(ja, { lang: 'ja', purpose: 'user', fonts: { source: 'google' } })
+    // the check's title is Japanese in a Japanese prompt (TR34)
     const fontsLine = jaText
-      .slice(jaText.indexOf(TITLE))
+      .slice(jaText.indexOf(`## ${PROMPT_JA.check!.title}\n`))
       .split('\n')
       .find((l) => /Syne/.test(l))!
     for (const f of jaFaces) expect(fontsLine).toContain(f.family)
     expect(fontsLine).not.toMatch(/Noto Sans KR|Noto Sans SC/)
-    // the template-authoring tool composes like the app: French data, English check words
+    // the template-authoring tool composes like the app: French data and, since TR34, French
+    // check words
     const fr = await toolPrompt('memphis', { lang: 'fr', purpose: 'template', kind: 'deck' })
-    expect(fr).toContain(TITLE)
-    expect(fr).toContain('(about 45 %)')
-    expect(fr).toContain('Type scale')
+    const frCheck = PROMPT_FR.check!
+    expect(fr).toContain(`## ${frCheck.title}\n`)
+    expect(fr).toContain(`(${frCheck.share.replace('{pct}', '45')})`)
+    expect(fr).toContain(frCheck.ratio.split('{ratio}')[0]!)
   })
 
   it('a DESIGN.md never forbids a pair its final check allows for large text', async () => {

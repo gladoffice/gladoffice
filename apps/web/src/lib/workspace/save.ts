@@ -16,6 +16,7 @@ import {
 } from '@gladoffice/platform'
 import { Tab, linkedTabs, requests, scheduleSession, workspace } from './state.svelte'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
+import { storedMimetype } from '@gladoffice/platform/zip-head'
 import { type SaveFontsChoice, askGesture, askSaveFormat, askSaveGesture } from '../dialogs.svelte'
 import {
   currentSaveFormat,
@@ -296,13 +297,28 @@ function keepVersion(tab: Tab, saved: OfficeFile, replaced?: Promise<OfficeFile 
 /** kinds whose Save As in another format writes a copy (owner decision, 2026-11-13) */
 const KEEPS_DOCUMENT = new Set<EditorKind>(['image', 'audio', 'music'])
 
+/**
+ * The format the tab's file is by its bytes: a package whose stored `mimetype` is a format's,
+ * whatever its name (an Audio project named `Interview.wav`, a project folder named
+ * `Interview`), so a name never makes a project count as a flat sound (docs/spec/shell.md,
+ * Save as type).
+ */
+function formatByContent(formats: SaveFormat[], file: OfficeFile | undefined) {
+  const mimetype = file?.bytes && storedMimetype(file.bytes)
+  if (!mimetype) return undefined
+  const matching = formats.filter((format) => format.mimeType === mimetype)
+  return matching.find((format) => !!format.folder === (file.form === 'folder')) ?? matching[0]
+}
+
 /** The tab's Save As format now: its file's, else the editor's first (default) one. */
 export function currentTabFormat(tab: Tab): SaveFormat | undefined {
-  // an unsaved document is in the editor's first (default) format; an editor that
-  // opened its file as a copy in another format (Sheets' .xlsx of an .xls) names it
+  // what the file's bytes are comes before any name; an unsaved document is in the editor's
+  // first (default) format; an editor that opened its file as a copy in another format
+  // (Sheets' .xlsx of an .xls) names it
   return (
     tab.saveFormats &&
-    (currentSaveFormat(tab.saveFormats, tab.title, tab.file?.form) ??
+    (formatByContent(tab.saveFormats, tab.file) ??
+      currentSaveFormat(tab.saveFormats, tab.title, tab.file?.form) ??
       currentSaveFormat(tab.saveFormats, tab.file?.name, tab.file?.form) ??
       tab.saveFormats[0])
   )
@@ -417,7 +433,13 @@ export async function saveTab(
       !!current &&
       !!target.folder !== !!current.folder &&
       target.extensions[0] === current.extensions[0]
-    const copy = viewer || target?.export || otherForm || (keeps && tab.file && !tab.saveAsFirst)
+    // the editor's own project holds the whole document: Save As in it makes the written file
+    // the tab's own, without reopening (owner decision, 2026-12-02; shell.md, Save as type)
+    const copy =
+      viewer ||
+      target?.export ||
+      otherForm ||
+      (keeps && tab.file && !tab.saveAsFirst && !target?.project)
     // a copy is stored under its own id, never over the tab's file (docs/spec/shell.md)
     const written = copy ? { ...file, id: crypto.randomUUID() } : file
     // a package folder's entries as its writer left them: this save's version holds them
@@ -456,6 +478,9 @@ export async function saveTab(
       return true
     }
     tab.saveAsFirst = false
+    // the editor's own project is the tab's file now: a linked tab's next Save writes it, never
+    // the project's ZIP into the host as the linked part (shell.md, Linked tabs)
+    if (target?.project) tab.link = undefined
     // a version Restore reopened is written: later saves are ordinary ones
     tab.restoredFrom = undefined
     // This tab's recovery copies predate this save (the queue is paused), so its last

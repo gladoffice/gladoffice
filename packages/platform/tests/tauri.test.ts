@@ -65,6 +65,16 @@ function fakeDesktop(
         if (text === undefined) throw new Error('missing')
         return new TextEncoder().encode(text).buffer
       }
+      // what a save checks before writing over a file (gladaudio.md, Versions)
+      if (command === 'file_size') {
+        const text = files[path]
+        return text === undefined ? null : new TextEncoder().encode(text).length
+      }
+      if (command === 'read_file_range') {
+        const { offset, length } = args as { offset: number; length: number }
+        const bytes = new TextEncoder().encode(files[path] ?? '')
+        return bytes.slice(offset, offset + length).buffer
+      }
       if (command === 'write_file') {
         const path = decodeURIComponent(options!.headers!.path!)
         files[path] = new TextDecoder().decode(args as Uint8Array)
@@ -146,6 +156,9 @@ describe('desktop files', () => {
     expect(calls.map((call) => call.command)).toEqual([
       'pick_open_files',
       'pick_save_file',
+      // the one check before a write: is the target there (a newer audio project is not
+      // written over; gladaudio.md, Versions)
+      'file_size',
       'write_file',
     ])
     expect(calls[0]!.args).toMatchObject({ multiple: true, filters: [{ extensions: ['md'] }] })

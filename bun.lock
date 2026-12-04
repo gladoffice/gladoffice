@@ -606,9 +606,11 @@
       "dependencies": {
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
+        "fflate": "^0.8.3",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
+        "ajv": "8.20.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },

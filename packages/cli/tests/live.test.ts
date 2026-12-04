@@ -8,6 +8,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { ToolListChangedNotificationSchema } from '@modelcontextprotocol/sdk/types.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import { writeEndpointManifest } from '@gladoffice/bridge-protocol/node'
+import { packPackage } from '@gladoffice/platform/package-folder'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { liveTiming } from '../src/mcp/live'
 import { createMcpServer } from '../src/mcp/server'
@@ -58,6 +59,23 @@ describe('gladoffice live', () => {
       tool: 'document_save_as',
       input: { tabId: 't1', format: 'odt', deliver: 'bytes' },
     })
+  })
+
+  it('live save never writes over a file holding an audio project of a newer version', async () => {
+    app = await startFakeApp()
+    const out = join(app.env.GLADOFFICE_HOME!, 'Final.docx')
+    const newer = packPackage(
+      new Map([
+        ['mimetype', new TextEncoder().encode('application/vnd.gladoffice.audio+zip')],
+        ['project.json', new TextEncoder().encode('{"format":"gladaudio","schema":1,"minor":3}')],
+      ]),
+    )
+    writeFileSync(out, newer)
+    const r = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
+    expect(r.code, r.stdout).not.toBe(0)
+    expect(r.json().message).toContain('was made by a newer GladOffice')
+    expect(new Uint8Array(readFileSync(out))).toEqual(newer)
+    expect(app.calls.map((c) => c.tool)).toEqual(['document_save'])
   })
 
   it("live save refuses a path whose extension is not the delivered file's", async () => {

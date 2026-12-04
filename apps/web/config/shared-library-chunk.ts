@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   artboardShared,
+  audioEffectParts,
   commandSearch,
   cutoutClient,
   dialogShared,
@@ -78,6 +79,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // Smart Upscale & Enhance, one chunk on first use, and the models worker's page side (config/shared-helpers.ts)
   if (upscaleParts.test(path)) return 'upscale'
   if (cutoutClient.test(path)) return 'cutout-client'
+  // Audio's effect dialog with the effect runner, on the first effect opened (config/shared-helpers.ts)
+  if (audioEffectParts.test(path)) return 'effect-run'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)

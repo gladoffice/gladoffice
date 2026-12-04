@@ -395,8 +395,8 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
 - **MCP.** The envelope is always the first content block (a partial batch's prose summary,
   download links and pictures follow it), and the same object is the result's
   `structuredContent`. No tool declares an `outputSchema`: one per tool would add about
-  9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget
-  (`packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
+  9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget of the time
+  (96 KiB since 2026-12-03; `packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
   `detail` stays open.
 - **Live errors.** A refusal from the open app is the same envelope with code
   `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,
@@ -524,7 +524,9 @@ field's description names); `errors`, each code with its exit code; `warning_cod
   required and an op that comes to need the app are **breaking**, and need `api` above the
   release's (`--released`, by default the base) and a new "Breaking" line in the
   CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
-  needs an "Added" line, including a new canonical op name. Moving the old name to
+  needs an "Added" line, including a new canonical op name. A bound (`minimum`, `maximum`,
+  `minItems`, `maxItems`) that is loosened or dropped is additive, one that is added or
+  tightened breaking. Moving the old name to
   `aliases` or `field_aliases`, annotations, the
   derived sections and a changed `usage` or `description` text (help that names a new option;
   coordinator decision, 2026-11-25) need nothing. It exits 1 with the reasons. `test:affected` runs it when
@@ -534,7 +536,7 @@ field's description names); `errors`, each code with its exit code; `warning_cod
 Acceptance: `the public API matches api/contract.json`, `the app control tools match
 api/live-tools.json`, and `tools/tests/api-diff.test.mjs` (`a name moved to aliases is
 neither breaking nor additive`, `a breaking change needs an api bump and a Breaking line; an
-addition an Added line`).
+addition an Added line`, `a dropped bound is additive, an added bound breaking`).
 
 ## Alpha scope
 

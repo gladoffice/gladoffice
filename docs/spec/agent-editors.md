@@ -136,7 +136,7 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   `design_apply`, `music_apply`, `model3d_apply`, `svg_apply`, `audio_apply`,
   `image_apply` and `create_pptx` advertise `ops` as `{op: string}` items, without the op
   names (owner decision, 2026-11-19): the names were the only part of the tool list that
-  grew with every new op (about 7.6 KB of the then 79 KiB cap; 80 KiB since 2026-11-25). Each tool's description says
+  grew with every new op (about 7.6 KB of the then 79 KiB cap; 80 KiB since 2026-11-25; 96 KiB since 2026-12-03, owner decision: about 4k more tokens, as trimming would invalidate 20 translated docs pages). Each tool's description says
   `guide("<domain>")` lists the ops; the MCP `guide` tool and
   `gladoffice guide <domain> [group|op]` list every group with its ops and fields (design
   prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.
@@ -156,6 +156,7 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   | with audio, viewers and image (2026-11-12)      |          | 69.5 KB | 71 KiB     |
   | MCP tool list on beta after next (2026-11-12)   |          | 78.3 KB | 79 KiB     |
   | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
+  | MCP tool list with the build-24 tools (12-03)   |          | 82.2 KB | 96 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | PDF with object, link and area tools (12-01)    |          | 26.0 KB | 26,000     |

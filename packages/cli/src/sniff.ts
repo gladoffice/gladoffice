@@ -16,7 +16,11 @@ import {
 import { basename, join } from 'node:path'
 import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
-import { isGladPackage } from '@gladoffice/platform/zip-head'
+import {
+  GLADAUDIO_MIMETYPE,
+  isGladaudioPackage,
+  isGladPackage,
+} from '@gladoffice/platform/zip-head'
 import { FAMILY, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
 
@@ -200,10 +204,11 @@ export type PackageForm = 'zip' | 'folder'
 const GIT_PACKAGES = {
   gladdoc: { mimetype: GLADDOC_MIMETYPE, isZip: isGladdocZip },
   gladsheet: { mimetype: GLADSHEET_MIMETYPE, isZip: isGladsheetZip },
+  gladaudio: { mimetype: GLADAUDIO_MIMETYPE, isZip: isGladaudioPackage },
 }
 
 /**
- * Whether `path` is a `.gladdoc` or `.gladsheet` (`kind`), whatever its name: a folder by
+ * Whether `path` is a `.gladdoc`, `.gladsheet` or `.gladaudio` (`kind`), whatever its name: a folder by
  * its `mimetype` file, a file by its stored `mimetype` entry.
  */
 export function packageForm(

@@ -7,7 +7,10 @@
  */
 import {
   type AudioDoc,
+  fitChannels,
+  isSilent,
   mix,
+  MixTooLongError,
   remap,
   resample,
   type Channels,
@@ -413,15 +416,30 @@ export class AudioController {
           bytes = new Uint8Array(await file.arrayBuffer())
           const decoded = await decodeAudio(bytes, { signal })
           signal.throwIfAborted()
-          return remap(
-            resample(decoded.channels, decoded.sampleRate, this.rate),
-            this.doc.channelCount,
+          // only the fewer channels are resampled: mixed down first, spread after
+          const channels = fitChannels(decoded.channels, this.doc.channelCount, (c) =>
+            resample(c, decoded.sampleRate, this.rate),
           )
+          // a project keeps the file's own bytes when its reader takes them back the same
+          // (docs/format/gladaudio.md, Media), judged by the bytes, never the name; a
+          // project's mix and a video's sound are written as render sources
+          const name = (file as File).name ?? ''
+          if (!decoded.mixed)
+            (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
+              bytes,
+              rate: decoded.sampleRate,
+              channels: decoded.channels.length,
+              frames: decoded.channels[0]?.length ?? 0,
+              ...(name ? { name } : { origin: 'recording' }),
+            })
+          return channels
         },
         cancellable,
       )
     } catch (error) {
-      if (!cancelled(error))
+      // a project imported as its mix may be too long to mix in memory
+      if (error instanceof MixTooLongError) this.message = this.t('mixTooLong')
+      else if (!cancelled(error))
         this.message = this.t(decodeFailure(bytes), { name: (file as File).name ?? '' })
       return undefined
     }
@@ -678,8 +696,14 @@ export class AudioController {
       track.clips.length !== 1 ||
       track.mute ||
       track.volume !== 1 ||
+      track.pan ||
       track.ducking ||
+      (clip.volume ?? 1) !== 1 ||
+      clip.fadeIn ||
+      clip.fadeOut ||
       clip.at !== 0 ||
+      // a silence holds no samples: mixed, as zeros
+      isSilent(clip.source) ||
       clip.source.length !== this.doc.channelCount
     )
       return undefined
@@ -724,16 +748,23 @@ export class AudioController {
     if (range && !loop && (from < range[0] || from >= range[1])) from = range[0]
     this.player.stop()
     const request = ++this.#request
-    if (!this.#ready()) {
-      this.busy = true
-      try {
-        await nextPaint()
+    try {
+      if (!this.#ready()) {
+        this.busy = true
+        try {
+          await nextPaint()
+          if (request !== this.#request) return
+          this.#mix()
+        } finally {
+          this.busy = false
+        }
         if (request !== this.#request) return
-        this.#mix()
-      } finally {
-        this.busy = false
       }
-      if (request !== this.#request) return
+    } catch (error) {
+      // a timeline longer than memory mixes: said, and the project stays open to edit
+      if (!(error instanceof MixTooLongError)) throw error
+      this.message = this.t('mixTooLong')
+      return
     }
     this.#play(
       this.#mix(),

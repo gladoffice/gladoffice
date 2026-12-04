@@ -3,6 +3,7 @@ import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browse
 import { IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
+import type { RangeReader } from './write-guard'
 import {
   isPlatformCancellation,
   PlatformError,
@@ -106,6 +107,31 @@ const spellings: Record<string, string[]> = {
   htm: ['html'],
   md: ['markdown'],
   markdown: ['md'],
+}
+
+/**
+ * A save target read for the check before writing over it: by ranges (the desktop app's), or
+ * as the browser's File; undefined when it is not there.
+ */
+async function openTarget(
+  handle: BrowserFileHandle,
+  blobReader: (blob: Blob) => RangeReader,
+  own: boolean,
+): Promise<RangeReader | undefined> {
+  // a platform that never reads a document back (Android's): the tab's own document, checked
+  // when it was read or written, and one its picker made in this save have nothing to check;
+  // any other is refused, unread (gladaudio.md, Versions)
+  if (handle.writeOnly) {
+    if (own || handle.created) return undefined
+    throw new UnsupportedCapabilityError('Reading a saved document')
+  }
+  if (handle.ranges) return handle.ranges()
+  try {
+    return blobReader(await handle.getFile())
+  } catch (error) {
+    if ((error as { name?: unknown } | null)?.name === 'NotFoundError') return undefined
+    throw error
+  }
 }
 
 function extensionOf(name: string): string {
@@ -330,12 +356,22 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   async function writeTarget(
     handle: BrowserFileHandle | DirectoryHandleLike,
     bytes: Uint8Array,
+    /** a plain Save to the tab's own document */
+    own = false,
   ): Promise<Map<string, Uint8Array> | undefined> {
     await ensureWritable(handle)
     // a package folder: only the entries that changed are written; its entries as it holds
     // them now come back
     if (isDirectoryHandle(handle))
       return (await import('./package-folder')).writeFolderHandle(handle, bytes)
+    // no file is written over an audio project of a newer version, in any format
+    // (gladaudio.md, Versions): only its project.json is read, by ranges
+    const guard = await import('./write-guard')
+    await guard.assertWritableTarget({
+      kind: 'file',
+      name: handle.name,
+      open: () => openTarget(handle, guard.blobReader, own),
+    })
     const writer = await handle.createWritable()
     try {
       await writer.write(new Uint8Array(bytes))
@@ -384,6 +420,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   async function saveFile(input: OfficeFile, saveOptions: SaveOptions): Promise<OfficeFile> {
     let handle: BrowserFileHandle | DirectoryHandleLike | undefined
+    let own = false
     const picker = pickers().showSaveFilePicker
     const selectTarget = () => {
       saveOptions.onPick?.()
@@ -405,6 +442,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       handle = handles.get(input.id) ?? undefined
       if (!handles.has(input.id))
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
+      // a plain Save to the document the tab opened or last saved: its version was checked
+      // when it was read or written
+      own = !!handle
       if (!handle && picker) handle = await pick()
     }
     // the target must carry the format's extension, in every editor (a folder is named by
@@ -422,7 +462,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     let method: SaveResult['method']
     saveOptions.onWrite?.()
     if (handle) {
-      const entries = await writeTarget(handle, file.bytes)
+      const entries = await writeTarget(handle, file.bytes, own)
       if (entries) saveOptions.onEntries?.(entries)
       handles.set(file.id, handle)
       method = 'file-system'

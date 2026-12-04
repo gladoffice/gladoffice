@@ -153,6 +153,7 @@
         "audio/flac": [".flac"],
         "audio/ogg": [".ogg"],
         "audio/opus": [".opus"],
+        "application/vnd.gladoffice.audio+zip": [".gladaudio"],
         "application/epub+zip": [".epub"],
         "application/x-mobipocket-ebook": [".mobi", ".azw3", ".azw"],
         "application/x-fictionbook+xml": [".fb2"],
