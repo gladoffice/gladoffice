@@ -379,6 +379,34 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'svg_asset_search',
+    command: 'svg',
+    verb: 'assets',
+    readOnly: true,
+    description:
+      "Find GladOffice SVG assets (icons, illustrations, animated characters, loaders, badges, patterns, maps, a chart kit) whose names or tags match every query word, in any language. Each hit: id, name, tags, style, animated, aspect, and path (a sample's .svg file) or bundle (a library asset's bundle JSON, its SVG text under assets[id]). Then svg_asset_insert. For people, use the four new sets first (humaaans, open-peeps, kenney-toon, kenney-shape); their hits come first.",
+    positionals: [{ key: 'query', description: 'what the asset shows, any language' }],
+    options: ['lang', 'limit'],
+  },
+  {
+    name: 'svg_asset_insert',
+    command: 'svg',
+    verb: 'insert-asset',
+    description:
+      'Insert an SVG asset (an id from svg_asset_search) into a file. An .svg drawing: one group of editable shapes, centred, at most 80 % of the artboard (detail.id is the group for svg_apply). A .glad design: an SVG picture into the image element id (cropped to its frame), else a new picture centred on page, width px wide (default 40 % of the page).',
+    positionals: [{ key: 'file', description: 'path of the .svg or the .glad (file or folder)' }],
+    options: [
+      { key: 'asset', description: 'an id from svg_asset_search', required: true },
+      { key: 'id', description: '.glad: an image element to put it in' },
+      { key: 'page', kind: 'integer', description: '.glad: 0-based page of a new picture' },
+      { key: 'width', kind: 'number', description: '.glad: px, a new picture only' },
+      'lang',
+      'dry-run',
+      { key: 'out', description: 'write here instead of in place' },
+      'force',
+    ],
+  },
+  {
     name: 'audio_read',
     command: 'audio',
     verb: 'read',

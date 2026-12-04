@@ -1062,8 +1062,12 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
     (`agent/svg-asset-tools.ts`), which both agents use. Here the insert is the Assets
     button's (`insertAsset`): one group of editable shapes, centred, at most 80 % of the
     artboard, selected; the answer gives the group's id for `svg_apply`.
-  - None of the three is an MCP tool: the trace needs the browser's worker and the assets
-    the editor's picker data (`packages/cli/tests/catalog-parity.ts`, in-app only).
+  - `svg_trace` is no MCP tool: the trace needs the browser's worker
+    (`packages/cli/tests/catalog-parity.ts`, in-app only). The asset tools are MCP tools
+    of the same names with their own input (2026-12-04): `svg_asset_search` reads the
+    library from disk and `svg_asset_insert` takes the file, an `.svg` (this Assets
+    button's insert, `withAsset`) or a `.glad` (the design agent's insert); ai.md,
+    Outside agents, Library SVG assets.
 - **Outside agents** (`packages/cli`): MCP tools
   `svg_read {file, ids?, time?}`, `svg_apply {file, ops, dry_run?, out?, force?}` and
   `svg_create {out, width, height, background?, force?}` (`out`, as every create tool

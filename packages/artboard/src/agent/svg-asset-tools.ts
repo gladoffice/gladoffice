@@ -8,6 +8,9 @@
 import type { AgentToolCapability } from '@gladoffice/platform'
 import { queryPositions } from '@gladoffice/platform/search-lexicon'
 import type { SvgAsset, SvgSamplesModule } from '../host/capabilities'
+import type { ArtboardDocument, ImageElement, Page } from '../types'
+import { createImage } from '../utils/factory'
+import { pageHeight } from '../utils/pages'
 
 type AssetSearch = Pick<SvgSamplesModule, 'loadSvgAssets' | 'searchSvgAssets' | 'prepareSvgNames'>
 
@@ -126,4 +129,52 @@ export async function findSvgAsset(
 ): Promise<SvgAsset | { error: string }> {
   const asset = (await assetsOf(samples, lang)).find((a) => a.id === id)
   return asset ?? { error: `no SVG asset "${String(id)}": use an id from svg_asset_search` }
+}
+
+/** An asset's file as a picture source: an SVG data URL and its width / height */
+interface SvgPicture {
+  src: string
+  aspect: number
+}
+
+/**
+ * `svg_asset_insert` into an image element: the asset becomes its picture, cropped to its
+ * frame as `picture_replace` crops (docs/spec/svg-editor.md, SVG assets). Changes `el`.
+ */
+export function fillWithSvgPicture(el: ImageElement, { src, aspect }: SvgPicture): void {
+  el.generated = undefined
+  el.src = src
+  delete el.picture
+  delete el.pictureOrigin
+  if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
+  el.naturalAspect = aspect
+  el.cropX = 0.5
+  el.cropY = 0.5
+  el.cropScale = 1
+  delete el.stretch
+}
+
+/**
+ * `svg_asset_insert` without an image element: a new picture named `name`, centred on
+ * `page`, `width` px wide (default 40 % of the document's width).
+ */
+export function svgPictureElement(
+  doc: Pick<ArtboardDocument, 'width' | 'height'>,
+  page: Page,
+  { src, aspect }: SvgPicture,
+  name: string,
+  width: unknown,
+): ImageElement {
+  const asked = typeof width === 'number' && width > 0 ? width : 0
+  const wide = Math.round(asked || doc.width * 0.4)
+  const tall = Math.round(wide / (aspect || 1))
+  return createImage({
+    src,
+    naturalAspect: aspect,
+    name,
+    width: wide,
+    height: tall,
+    x: Math.round((doc.width - wide) / 2),
+    y: Math.round((pageHeight(doc, page) - tall) / 2),
+  })
 }

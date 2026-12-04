@@ -1168,7 +1168,8 @@ Website & App or Video tab, as below there and as the Assets button in the SVG V
   Uploads as every picture is, and clicking it inserts it natively. The SVG assets that
   are the SVG Vector editor's own files (the current samples, without the metadata) are
   still placed as SVG pictures, as today (svg-editor.md, SVG assets); so is the AI's
-  `svg_asset_insert`, for now.
+  `svg_asset_insert`, for now, the CLI's and MCP's into a `.glad` too (ai.md, Outside
+  agents, Library SVG assets).
 - **Recolour:** every shape keeps its swatch references (`swatch`: `{ fill, stroke, stops }`,
   each a reference as `data-gladoffice-swatch` writes it, `primary` or `primary.shade`;
   `stops` one per gradient stop), and the asset group keeps the asset's swatches

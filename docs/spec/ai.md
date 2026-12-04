@@ -1565,6 +1565,39 @@ apply-template report partial when content found no slot`).
     itself; SVG pictures are not attached) as image content, as `render` attaches pages
     (`picture search lists library pictures with existing local paths`, `picture search
 finds pictures for a topic in another language`).
+  - **Library SVG assets** (owner rule, everything a user can do, AI can do; 2026-12-04):
+    `svg assets <query> [--lang code] [--limit n]` and MCP `svg_asset_search {query, lang?,
+limit?}` find the GladOffice SVG assets (icons, illustrations, characters, loaders,
+    badges, patterns, maps; the SVG Vector editor's samples and the SVG asset library)
+    with the in-app agents' search (`svgAssetHits` of `@gladoffice/artboard/agent/svg-asset-tools`
+    over `@gladoffice/svg/samples`: names and tags in `lang` or English, the template
+    lexicon for a word of any language, the set styles' assets first; svg-editor.md, SVG
+    assets). The files are read from disk, never fetched: the library from
+    `GLADOFFICE_SVG_LIBRARY` (a folder with `index.json`, `bundles/` and `translations/`),
+    else the checkout's `apps/svg/library/` (`bun run assets:fetch`), the samples from the
+    checkout's `apps/svg/samples/files/`, the lexicon from `packages/templates/src/search/`.
+    Without the library's `index.json` the command answers `unavailable` (`needs:
+"library:svg-assets"`), `features.libraries.svgAssets` is false and the MCP server
+    lists neither tool. Each hit is the in-app hit (`id`, `name` in `lang`, `tags`,
+    `style`, `animated`, `aspect`) with `path`, the sample's `.svg` file, or for a library
+    asset (kept in a bundle of its category and style, no file of its own) `bundle`, the
+    bundle's JSON whose `assets[id]` is the SVG text (`svg assets finds assets by words in
+another language`, `svg assets without the library answers unavailable`).
+    `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang
+code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file, asset, id?,
+page?, width?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
+    place or to `--out`, as the apply commands write: an `.svg` drawing gets the asset as
+    one group of editable shapes with fresh ids, centred on the artboard and at most 80 % of
+    it, as the SVG editor's Assets button inserts it (`withAsset`, `@gladoffice/svg/insert-asset`;
+    `--id`, `--page` and `--width` are refused there); a `.glad` design (file or folder)
+    gets it as the design agent's `svg_asset_insert` puts it, an SVG picture (its own
+    bytes as a data URL): into the image element `--id`, cropped to its frame, else as a
+    new picture centred on page `--page` (0-based, default 0), `--width` px wide (default
+    40 % of the page). Any other file is refused (`invalid_argument`), and so is an unknown
+    id, with a message that names `svg_asset_search` (`target_not_found`). `detail` names
+    the asset and the new group or the element (`svg insert-asset puts an asset into a
+drawing as one group`, `svg insert-asset puts an asset into a design as a picture`,
+    `svg insert-asset refuses an unknown asset and another kind of file`).
   - **Template pictures** (`asset:<file>`; bug found 2026-11-28 by the 3D space lead). A
     template names its pictures `asset:<file>` ([libraries.md](libraries.md); the validator
     reports one in a document, [agent-editors.md](agent-editors.md)), and a design the CLI
