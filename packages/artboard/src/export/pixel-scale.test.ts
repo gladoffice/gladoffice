@@ -112,6 +112,24 @@ describe('pixel-art pictures in Office', () => {
     expect(pixel(out, 'p').pixelated).toBe(true)
   })
 
+  it('only the pages exported are pre-scaled', async () => {
+    const src = pngUrl(sprite())
+    const doc = deck(
+      createImage({ id: 'p', src, naturalAspect: 1, width: 256, height: 256, pixelated: true }),
+    )
+    doc.pages.push({ ...doc.pages[0]!, id: 'second' })
+    let decoded = 0
+    const counting: PixelCodec = { ...codec, decode: (s) => (decoded++, codec.decode(s)) }
+    const out = await withPixelScaled(doc, counting, [1])
+    expect(out.pages[0]).toBe(doc.pages[0])
+    expect((out.pages[1]!.elements[0] as ImageElement).src).not.toBe(src)
+    expect(decoded).toBe(1)
+    // no page asked for: nothing is decoded
+    decoded = 0
+    expect(await withPixelScaled(doc, counting, [])).toBe(doc)
+    expect(decoded).toBe(0)
+  })
+
   it('a picture without the flag keeps its original bytes', async () => {
     const src = pngUrl(sprite())
     const doc = deck(

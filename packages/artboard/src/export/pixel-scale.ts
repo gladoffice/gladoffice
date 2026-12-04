@@ -64,12 +64,14 @@ const isSvg = (src: string) => src.startsWith('data:image/svg+xml')
 
 /**
  * The document with each pixelated picture's source pre-scaled for Office; a picture that is
- * large enough already, an SVG one or one the codec cannot read keeps its bytes. The document
- * itself is not changed (the same document when nothing was scaled).
+ * large enough already, an SVG one or one the codec cannot read keeps its bytes; with
+ * `pageIndexes`, only those pages (the ones exported). The document itself is not changed (the
+ * same document when nothing was scaled).
  */
 export async function withPixelScaled(
   doc: ArtboardDocument,
   codec: PixelCodec,
+  pageIndexes?: number[],
 ): Promise<ArtboardDocument> {
   const decoded = new Map<string, Promise<Pixels | null>>()
   const scaled = new Map<string, Promise<string | null>>()
@@ -105,7 +107,11 @@ export async function withPixelScaled(
   }
   let changed = false
   const pages = []
-  for (const page of doc.pages) {
+  for (const [index, page] of doc.pages.entries()) {
+    if (pageIndexes && !pageIndexes.includes(index)) {
+      pages.push(page)
+      continue
+    }
     const elements = await swap(page.elements)
     changed ||= elements !== page.elements
     pages.push(elements === page.elements ? page : { ...page, elements })

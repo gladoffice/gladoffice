@@ -14,7 +14,14 @@ import type {
   RawPath,
 } from '@gladoffice/pdf2docx/convert-pages'
 import type { Options } from 'modern-screenshot'
-import type { ArtboardDocument, CanvasElement, ImageElement, Page, TextElement } from '../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  Effects,
+  ImageElement,
+  Page,
+  TextElement,
+} from '../types'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight } from '../utils/pages'
 import { isGradient } from '../utils/fills'
@@ -102,13 +109,13 @@ export async function readDocxPages(
     import('modern-screenshot'),
     import('./filter-bake'),
   ])
-  // Word smooths every picture: pixel art goes pre-scaled by a whole factor
-  // (docs/spec/editors/design-styles.md, Pixel-art pictures)
-  const doc = await bake.withPixelScaled(original, bake.pixelCodecInBrowser)
   const scale = opts.scale ?? 2
-  const indexes = (opts.pageIndexes ?? doc.pages.map((_, i) => i)).filter(
-    (i) => i >= 0 && i < doc.pages.length,
+  const indexes = (opts.pageIndexes ?? original.pages.map((_, i) => i)).filter(
+    (i) => i >= 0 && i < original.pages.length,
   )
+  // Word smooths every picture: pixel art on the exported pages goes pre-scaled by a whole
+  // factor (docs/spec/editors/design-styles.md, Pixel-art pictures)
+  const doc = await bake.withPixelScaled(original, bake.pixelCodecInBrowser, indexes)
   // the font slices each picture draws, each file fetched once (docs/spec/fonts.md, Exports)
   const pictureFont = pictureFonts()
   const pages: ExtractedPage[] = []
@@ -183,6 +190,12 @@ async function readPage(
   return { page: out, render }
 }
 
+/** a group that draws its children as they are: no clip, blend or effect of its own */
+const openGroup = (g: CanvasElement) => {
+  const fx = g as Partial<Effects & { shadow: unknown }>
+  return !g.clipShape && !g.blend && !fx.shadow && !fx.glow && !fx.softEdge && !fx.reflection
+}
+
 /** The page colour panels and rules blend their opacity into. */
 function pageColor(page: Page): string {
   return typeof page.background === 'string' && !isGradient(page.background)
@@ -227,15 +240,23 @@ class PageReader {
     this.view = page.ownerDocument.defaultView!
   }
 
-  /** `scope`: the group the elements belong to (ids repeat across copied groups) */
-  async visit(elements: CanvasElement[], scope: HTMLElement = this.page): Promise<void> {
+  /**
+   * `scope`: the group the elements belong to (ids repeat across copied groups); `open`: no
+   * group around them clips, masks, blends or adds effects (a pixel sprite's own bytes would
+   * show what it hides)
+   */
+  async visit(
+    elements: CanvasElement[],
+    scope: HTMLElement = this.page,
+    open = true,
+  ): Promise<void> {
     for (const el of elements) {
       if (el.hidden) continue
       const node = this.nodeOf(el.id, scope)
       if (!node) continue
       if (el.type === 'group') {
         // a turned group turns its text too: one picture
-        if (el.rotation % 360 === 0) await this.visit(el.children, node)
+        if (el.rotation % 360 === 0) await this.visit(el.children, node, open && openGroup(el))
         else await this.picture(node, true)
         continue
       }
@@ -266,7 +287,7 @@ class PageReader {
         continue
       }
       // a plain pixel-art picture: its pre-scaled bytes at its box
-      if (el.type === 'image' && this.pixelImage(node, el)) continue
+      if (el.type === 'image' && open && this.pixelImage(node, el)) continue
       // pictures, other shapes, icons, charts, media: the rendered element
       await this.picture(node, el.type !== 'image')
     }
@@ -360,9 +381,21 @@ class PageReader {
 
   // ───────────────────────────── pictures
 
+  /** whether a node around `node` (below the page) clips, masks or filters what it draws */
+  private clippedAbove(node: Element): boolean {
+    for (let e = node.parentElement; e && e !== this.page; e = e.parentElement) {
+      const s = this.view.getComputedStyle(e)
+      const set = (v: string | undefined, plain = 'none') => !!v && v !== plain
+      if (set(s.clipPath) || set(s.maskImage) || set(s.filter) || set(s.mixBlendMode, 'normal'))
+        return true
+    }
+    return false
+  }
+
   /** a pixel-art picture with nothing drawn over it, as its own pre-scaled PNG; false: not one */
   private pixelImage(node: HTMLElement, el: ImageElement): boolean {
-    const picture = this.opacity(node) === 1 ? this.pixelPicture(el) : null
+    const shown = this.opacity(node) === 1 && !this.clippedAbove(node)
+    const picture = shown ? this.pixelPicture(el) : null
     if (!picture) return false
     this.images.push({
       box: boxToPt(this.box(node), this.heightPx),

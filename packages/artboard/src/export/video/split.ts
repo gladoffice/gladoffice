@@ -213,6 +213,8 @@ interface Unit {
   living?: true
   /** opted out of motion blur, itself or a group around it (motion/film-post.md, 11.1) */
   still?: true
+  /** a pixel-art picture: its layer is drawn without smoothing */
+  pixelated?: true
 }
 
 /** an animated SVG picture: one the SVG editor's sampler draws (`sampled`), or still */
@@ -385,7 +387,11 @@ export function splitLayers(
           frame: true,
         }
       }
-      const mark = still ? { still: true as const } : {}
+      const mark = {
+        ...(still ? { still: true as const } : {}),
+        // pixel art: a layer of its own, drawn without smoothing (design-styles.md)
+        ...(el.type === 'image' && el.pixelated ? { pixelated: true as const } : {}),
+      }
       if (paras.length || parts.length) {
         units.push({ chain: own, el, part: 'own', ...mark })
         for (const [key, p] of paras)
@@ -416,7 +422,8 @@ export function splitLayers(
       chains[last]!.join('\n') === u.chain.join('\n') &&
       !u.media &&
       !prev?.media &&
-      !u.still === !prev?.still
+      !u.still === !prev?.still &&
+      !u.pixelated === !prev?.pixelated
     if (same) groups[last]!.push(u)
     else {
       groups.push([u])
@@ -434,6 +441,7 @@ export function splitLayers(
     ...(g[0]?.artwork ? { artwork: true as const } : {}),
     ...(g[0]?.living ? { living: true as const } : {}),
     ...(g[0]?.still ? { still: true as const } : {}),
+    ...(g[0]?.pixelated ? { pixelated: true as const } : {}),
   }))
 
   // what each target's steps set once: its transform origin and a material mask

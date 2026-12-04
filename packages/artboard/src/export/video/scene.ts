@@ -122,6 +122,8 @@ export interface LayerMeta {
   tints?: string[]
   /** never motion-blurred: an element opted out (docs/spec/motion/film-post.md, 11.1) */
   still?: true
+  /** a pixel-art picture, drawn without smoothing (editors/design-styles.md, Pixel-art pictures) */
+  pixelated?: true
   /**
    * a plain shape whose stroke draws on: while its parts play, the compositor strokes it
    * itself in place of its picture (split.ts `vectorOf`, stroke-draw.ts)
