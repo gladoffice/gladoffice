@@ -7,8 +7,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeLayer, PictureDoc } from '../src/doc'
 import { mover } from '../src/editor/canvas'
 import { liveLimits } from '../src/editor/move-live'
+import type { Pixels } from '../src/pixels'
 import { addShapeLayer } from '../src/shape/layer'
 import { boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+
+// the pictures Cut and Copy put on the clipboard
+const copied = vi.hoisted(() => [] as { width: number; data: Uint8ClampedArray }[])
+vi.mock('../src/clipboard', async (original) => ({
+  ...(await original<typeof import('../src/clipboard')>()),
+  writePicture: async (p: Pixels) => {
+    copied.push({ width: p.width, data: new Uint8ClampedArray(p.data) })
+    return true
+  },
+}))
 
 // ---- a 2D context that keeps the pixels put into a canvas and the images drawn on it ----
 type Matrix = [number, number, number, number, number, number]
@@ -120,6 +131,7 @@ beforeEach(() => {
     return recorder(this) as unknown as CanvasRenderingContext2D
   } as never)
   frames = []
+  copied.length = 0
   vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f))
   vi.stubGlobal('cancelAnimationFrame', () => {})
 })
@@ -524,5 +536,46 @@ describe('Move live pixels', () => {
     expect(screen(canvas)).toEqual(mid)
     expect(doc.layers[1]!.pixels.data[(15 * 40 + 34) * 4]).toBe(255)
     expect(doc.layers[1]!.pixels.data[(15 * 40 + 22) * 4 + 3]).toBe(0)
+  })
+
+  it.each([
+    ['Copy', 'copy'],
+    ['Cut', 'cut'],
+    ['Ctrl+J', 'layerViaCopy'],
+  ] as const)('%s during a drag takes the pixels where they show', async (_, how) => {
+    /** the red channel and alpha at (x, 15) of a layer-sized picture */
+    const at15 = (p: { width: number; data: Uint8ClampedArray }, x: number) => [
+      p.data[(15 * p.width + x) * 4]!,
+      p.data[(15 * p.width + x) * 4 + 3]!,
+    ]
+    const clip = (root: Element, type: 'copy' | 'cut') => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: { setData: () => {}, types: [] } })
+      root.dispatchEvent(event)
+    }
+    {
+      const doc = picture()
+      const red = doc.layers[1]!
+      const { $, root } = mountEditor({ doc })
+      await moveTool()
+      const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+      // the red square at 20–30 dragged 8 px right, the button held
+      await pressAndMove(canvas, [25, 15], [29, 15], [33, 15])
+      if (how === 'layerViaCopy') await press('j', { ctrlKey: true })
+      else clip(root, how)
+      await waitFor(() => {
+        if (how === 'copy') expect(copied).toHaveLength(1)
+        else expect(doc.history.steps.map((st) => st.label)).toContain(how)
+      })
+      await fireEvent.pointerUp(canvas, { clientX: 213, clientY: 150, button: 0, pointerId: 1 })
+      flush()
+      const got =
+        how === 'layerViaCopy' ? doc.layers[doc.layers.indexOf(red) + 1]!.pixels : copied[0]!
+      expect(at15(got, 34), how).toEqual([255, 255])
+      expect(at15(got, 22)[1], how).toBe(0)
+      // Cut clears what it copied; the others leave the moved square where it shows
+      expect(at15(red.pixels, 34)[1], how).toBe(how === 'cut' ? 0 : 255)
+      expect(at15(red.pixels, 22)[1], how).toBe(0)
+    }
   })
 })

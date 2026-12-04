@@ -94,6 +94,8 @@ export async function copyPixels(ed: EditorState, cut: boolean, refused: string)
     ed.notice = ed.t('noPixels')
     return
   }
+  // a Move drag held: its live pixels are not in the layer yet; applied where they show first
+  if (ed.grab) doc.settle()
   const picture = selectedPixels(doc.layer.pixels, doc.selection)
   if (!picture) return
   const layer = doc.layer

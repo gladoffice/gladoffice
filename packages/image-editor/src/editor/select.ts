@@ -71,12 +71,15 @@ export const hexRgb = (hex: string): [number, number, number] => [
 /** Alt+Backspace and Ctrl+Backspace: the selection (or the layer) filled with a colour */
 export const fillWith = (ed: EditorState, which: 'foreground' | 'background') =>
   ed.doc.edit('stepFill', (p) => fillSelected(p, ed.doc.selection, ed.ctx.rgb(which)))
-export const layerViaCopy = (ed: EditorState) =>
+/** the pending transform (a Move drag held included) is applied before its pixels are copied */
+export const layerViaCopy = (ed: EditorState) => {
+  settle(ed)
   ed.doc.addLayer(
     copySelected(ed.doc.layer.pixels, ed.doc.selection),
     ed.t('layerName', { n: ed.doc.layers.length + 1 }),
     'layerViaCopy',
   )
+}
 
 /** Ctrl/⌘-click on a layer in the simple list: its alpha as the selection */
 export function layerSelection(ed: EditorState, index: number) {

@@ -435,7 +435,7 @@ stays editable`.
   layer model's way would touch more than 2 MP (the pixels then wait at their last place),
   or when the browser gives no canvas to draw on. The marching ants stay at the selection's
   place until the release. Enter, Apply or any step during a drag applies the pixels where
-  they show. The code loads with the Move tool (`src/editor/move-live.ts`), not with the
+  they show; so do Copy, Cut and Ctrl/⌘+J, before they read the layer. The code loads with the Move tool (`src/editor/move-live.ts`), not with the
   editor. Acceptance (`tests/move-live.test.ts`): `a Move drag shows the layer's pixels at
 the pointer before the release`, `a Move drag shows a selection's pixels at the pointer
 and what is beneath at their place`, `a drag of a layer under another keeps the upper
@@ -449,7 +449,9 @@ picture`, `a Move drag at 50 % opacity shows what the release gives`, `a Move dr
 layer with a drop shadow leaves no trail and cuts no shadow`, `the layer model's frames
 composite only the area they touch`, `above the limits a drag shows only its frame, as
 before`, `Escape during a drag puts the picture back`, `Enter during a drag applies the
-pixels where they show`.
+pixels where they show`, `Copy during a drag takes the pixels where they show`, `Cut
+during a drag takes the pixels where they show`, `Ctrl+J during a drag takes the pixels
+where they show`.
   **Auto-select** (owner, 2026-11-23; Photoshop's and Photopea's Auto-Select Layer, always
   on, no option): without a selection, a press on the canvas first makes the topmost visible
   layer with a visible pixel under the pointer (alpha of at least 8 of 255, through the
