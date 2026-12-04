@@ -165,6 +165,52 @@ describe('music editor interaction fixes', () => {
     expect(host.querySelector('.music-message')).toBeNull()
   })
 
+  it('doubling the note values of selected notes leaves nothing selected', async () => {
+    const { controller, host, button } = await open()
+    const section = controller.doc.sections[0]!.id
+    // only the bar's last note, F: doubled it lands in the second new bar, C and D do not
+    controller.select({ section, bar: 1, note: 4 })
+    flushSync()
+    button(en.transpose).click()
+    flushSync()
+    const dialog = await vi.waitFor(
+      () => {
+        const found = host.querySelector<HTMLElement>('.music-transpose')
+        if (!found?.querySelector('[data-stretch]:not([disabled])'))
+          throw new Error('the Transpose dialog is not ready yet')
+        return found
+      },
+      { timeout: 15_000 },
+    )
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('[data-stretch="2"]')!.click())
+    // the selection's bar alone: one bar became two
+    expect(controller.doc.sections[0]!.bars).toHaveLength(4)
+    expect(controller.selection).toBeNull()
+    expect(host.querySelectorAll('.music-bar-number[aria-pressed="true"]')).toHaveLength(0)
+  })
+
+  it("the tempo field scales the written tempos with the song's tempo as one undo step", async () => {
+    const { controller, host } = await open()
+    const section = controller.doc.sections[0]!.id
+    const bpm = controller.doc.global.bpm
+    controller.apply([
+      { op: 'setBar', section, bar: 2, tempo: Math.round(bpm / 2) },
+      { op: 'setBar', section, bar: 3, ramp: { bpm: bpm * 2, bars: 1 } },
+    ])
+    const field = host.querySelector<HTMLInputElement>(`input[aria-label="${en.tempo}"]`)!
+    field.value = String(bpm * 1.5)
+    field.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+    const bars = () => controller.doc.sections[0]!.bars
+    expect(controller.doc.global.bpm).toBe(bpm * 1.5)
+    expect(bars()[1]!.tempo).toBe(Math.round(Math.round(bpm / 2) * 1.5))
+    expect(bars()[2]!.ramp!.bpm).toBe(Math.min(300, bpm * 3))
+    controller.undo()
+    expect(controller.doc.global.bpm).toBe(bpm)
+    expect(bars()[1]!.tempo).toBe(Math.round(bpm / 2))
+    expect(bars()[2]!.ramp!.bpm).toBe(bpm * 2)
+  })
+
   it('bar toolbar actions use the selected bar and disable without a selection', async () => {
     for (const action of [en.deleteBar, en.duplicateBar, en.addBarAfter]) {
       const { controller, pick, button, key } = await open()

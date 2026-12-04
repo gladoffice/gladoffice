@@ -32,6 +32,8 @@ import {
   findSection,
   findBar,
   findTrack,
+  beatCount,
+  beatName,
   contextOf,
   voiceList,
   checkNote,
@@ -405,6 +407,20 @@ export function applyNoteOp(
       put('fine', op.fine)
       put('toCoda', op.toCoda)
       put('coda', op.coda)
+      // mid-bar tempos in order and inside the bar, as the file keeps them (its new length)
+      if (op.tempoAt) {
+        const context = contextOf(doc, section, op.bar)
+        const where = `${section.name} bar ${op.bar}`
+        op.tempoAt.forEach((t, i) => {
+          if (i > 0 && t.at <= op.tempoAt![i - 1]!.at)
+            throw rejected(`${where}: the tempo changes are not in order`, op.op)
+          if (t.at >= context.ticks)
+            throw rejected(
+              `${where}: a tempo change on ${beatName(t.at, context.timeSig)} lies past the bar's end (${beatCount(context.ticks, context.timeSig)})`,
+              op.op,
+            )
+        })
+      }
       const set = Object.keys(op).filter((k) => !['op', 'section', 'bar'].includes(k))
       return `${section.name} bar ${op.bar}: ${set.join(', ') || 'no change'}`
     }

@@ -336,6 +336,27 @@ Decided by the owner, not built yet:
 - `music ops transposePiece moves every note, chord symbol and key`
 - `music ops transposePiece spells the new key with the fewest accidentals`
 - `music ops transposePiece leaves drum-voice notes tracks and rejects pitches out of range`
+- `music ops setGlobal bpm scales every written tempo by the same ratio`
+- `music ops setGlobal bpm rounds scaled tempos and clamps them to 20-300`
+- `music ops setGlobal with keepTempos leaves the written tempos`
+- `music ops stretchRhythm doubles every note value and re-bars the song`
+- `music ops stretchRhythm halves note values, merging bars in pairs`
+- `music ops stretchRhythm keeps ties, lyrics, chords and tuplets consistent`
+- `music ops stretchRhythm on a bar range moves the bars after it`
+- `music ops stretchRhythm refuses to halve values shorter than a 64th`
+- `music ops stretchRhythm refuses a tuplet that would cross a bar line`
+- `music ops stretchRhythm halving after doubling gives the song back`
+- `music ops setGlobal bpm leaves the written tempos when the old tempo is not valid`
+- `music ops stretchRhythm results always open as a .gladmusic file`
+- `music ops stretchRhythm refuses to split a two-note tremolo across a bar line`
+- `music ops stretchRhythm never drops grace notes and refuses an overfull bar`
+- `music ops stretchRhythm keeps onsets when halving an underfull bar`
+- `music ops stretchRhythm refuses to pad a bar inside a tied note`
+- `music ops stretchRhythm keeps written rests`
+- `music ops stretchRhythm refuses chords that round onto one beat across a bar line`
+- `music ops stretchRhythm scales a ramp that overlaps the range`
+- `music ops stretchRhythm keeps voltas and pattern overrides on every new bar`
+- `music apply stretches the rhythm and scales the written tempos` (packages/cli/tests/music.test.ts)
 - `music metronome clicks each beat, accents beat 1 and follows tempo changes`
 - `music metronome counts in one or two bars at the opening tempo and meter`
 - `music metronome clicks dotted quarters in 6/8 and counts a pickup back from its end`

@@ -25,10 +25,11 @@ import {
   audioTranscribeOp,
   byline,
   importAbc,
+  loadStretchRhythm,
   secondsAt,
   scoreText,
   scoreImportFile,
-  serialize,
+  serializeReadable,
   suggestChords,
   type MusicDoc,
   type VoiceNo,
@@ -192,6 +193,8 @@ async function apply(
       suggest,
     )
   const importFile = scoreImportFile(ops)
+  // the stretchRhythm engine loads on use (music-core keeps it out of the editor's first open)
+  await loadStretchRhythm()
   const { path, doc } = load(file, ctx)
   // a transcribeAudio op stands for the ops of the melody it hears (music/hum.md)
   // the caller's one op stays the batch: the ops it stands for land together or not at all
@@ -269,7 +272,17 @@ async function apply(
     fresh: newFile ? 'required' : out !== undefined,
   })
   refuseNewerInPlace(doc, path, output)
-  await writeChecked(output, serialize(result.doc))
+  // never a file that does not open again, whatever ops made it (a best-effort retry too)
+  let bytes: Uint8Array
+  try {
+    bytes = serializeReadable(result.doc)
+  } catch (error) {
+    throw new CliError(
+      EXIT.usage,
+      `the result would not open as a score (${error instanceof Error ? error.message : String(error)}); nothing was written`,
+    )
+  }
+  await writeChecked(output, bytes)
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
     outputPath: output,
@@ -418,7 +431,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  await writeChecked(output, serialize(doc))
+  await writeChecked(output, serializeReadable(doc))
   const s = musicSummary(doc)
   return {
     summary: `created ${basename(output)} (${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.bars} bar(s), ${s.tracks} track(s))`,
@@ -463,7 +476,7 @@ async function createFromAbc(
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  await writeChecked(output, serialize(doc))
+  await writeChecked(output, serializeReadable(doc))
   if (report.length)
     ctx.warn({
       code: 'music_deviations',

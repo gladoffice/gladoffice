@@ -779,8 +779,8 @@ export const kindBuild = {
     ],
     onUseAfterOpen: [
       {
-        module: /\/apps\/music\/src\/hum\/HumRecord\.svelte$/,
-        why: 'Record melody: its dialog, capture and analysis, with the Worker its code names (music/hum.md), so a first offline use finds them',
+        module: /\/apps\/music\/src\/(hum\/HumRecord|Transpose)\.svelte$/,
+        why: 'Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md) and the Transpose dialog with Note values (music/editor.md), so a first offline use finds them',
       },
       {
         module: /\/apps\/music\/src\/import-score\.ts$/,

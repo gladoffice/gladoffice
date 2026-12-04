@@ -25,6 +25,7 @@ export {
   VoiceCheckNotLoaded,
   type NewerFile,
   serialize,
+  serializeReadable,
   serializeText,
   validateReferences,
 } from './file'
@@ -41,6 +42,7 @@ export {
 export {
   MUSIC_OP_NAMES,
   applyMusicOps,
+  loadStretchRhythm,
   audioTranscribeOp,
   chordNote,
   describeDuration,

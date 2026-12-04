@@ -29,4 +29,11 @@ export default {
   humUnsupported: 'דפדפן זה אינו יכול להקליט ממיקרופון.',
   humNothing: 'לא נשמעה מנגינה. שירו או זמזמו מעט חזק יותר, צליל אחד בכל פעם.',
   humFailed: 'לא ניתן להקליט את המנגינה: {reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

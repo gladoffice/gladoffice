@@ -30,4 +30,11 @@ export default {
   humUnsupported: '이 브라우저에서는 마이크로 녹음할 수 없습니다.',
   humNothing: '멜로디가 들리지 않습니다. 조금 더 크게, 한 번에 한 음씩 노래하거나 흥얼거리세요.',
   humFailed: '멜로디를 녹음할 수 없습니다: {reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

@@ -454,24 +454,45 @@ export function barSigs(doc: MusicDoc): Map<Bar, BarContext> {
   return out
 }
 
+const beatTicks = (timeSig: BarContext['timeSig']) => TICKS_PER_WHOLE / timeSig[1]
+const round = (n: number) => Math.round(n * 100) / 100
+/** A tick of a bar as a person reads it: "beat 4", "beat 3.5" (in the bar's time signature). */
+export const beatName = (at: number, timeSig: BarContext['timeSig']) =>
+  `beat ${round(at / beatTicks(timeSig) + 1)}`
+/** A length in beats: "2 beats", "1 beat". */
+export const beatCount = (ticks: number, timeSig: BarContext['timeSig']) => {
+  const n = round(ticks / beatTicks(timeSig))
+  return `${n} beat${n === 1 ? '' : 's'}`
+}
+
 /**
  * Bars whose length an op changed are re-filled to their new length, voice by voice,
- * and lose chords past their beats (docs/spec/music.md, Bar integrity).
+ * and lose chords past their beats (docs/spec/music.md, Bar integrity). A mid-bar tempo
+ * the new length leaves at or past the bar's end refuses the op: moving it would change
+ * where the music speeds up or slows down, and the file cannot hold it (format-ops.md).
  */
 export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void {
-  for (const [bar, context] of barSigs(doc)) {
-    const old = before.get(bar)
-    if (!old || (old.ticks === context.ticks && old.timeSig[0] === context.timeSig[0])) continue
-    for (const [trackId, events] of Object.entries(bar.notes))
-      bar.notes[trackId] = voicesIn(events).flatMap((v) =>
-        cutToBar(voiceEvents(events, v), context.ticks).map((e) => {
-          if (v !== 1) e.voice = v
-          return e
-        }),
-      )
-    if (bar.chords) {
-      bar.chords = bar.chords.filter((c) => c.beat <= context.timeSig[0])
-      if (!bar.chords.length) delete bar.chords
-    }
-  }
+  for (const section of doc.sections)
+    sectionContexts(doc, section).forEach((context, b) => {
+      const bar = section.bars[b]!
+      const old = before.get(bar)
+      if (!old || (old.ticks === context.ticks && old.timeSig[0] === context.timeSig[0])) return
+      const late = bar.tempoAt?.find((t) => t.at >= context.ticks)
+      if (late)
+        throw new OpError(
+          `${section.name} bar ${b + 1}: the tempo change on ${beatName(late.at, context.timeSig)} would lie past the bar's new length of ${beatCount(context.ticks, context.timeSig)}; move or remove it first`,
+          'op_rejected',
+        )
+      for (const [trackId, events] of Object.entries(bar.notes))
+        bar.notes[trackId] = voicesIn(events).flatMap((v) =>
+          cutToBar(voiceEvents(events, v), context.ticks).map((e) => {
+            if (v !== 1) e.voice = v
+            return e
+          }),
+        )
+      if (bar.chords) {
+        bar.chords = bar.chords.filter((c) => c.beat <= context.timeSig[0])
+        if (!bar.chords.length) delete bar.chords
+      }
+    })
 }

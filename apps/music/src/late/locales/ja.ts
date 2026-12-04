@@ -31,4 +31,11 @@ export default {
   humNothing:
     'メロディを聴き取れませんでした。もう少し大きな声で、一音ずつ歌うかハミングしてください。',
   humFailed: 'メロディを録音できませんでした：{reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

@@ -632,6 +632,9 @@ export const en = {
     'The sound kept for this track needs a newer GladOffice; the track plays as {fallback}.',
   sampledFile:
     'This song uses sampled instruments, which this version cannot play yet. It is read-only here; use Save As to keep a copy without the samples.',
+  // a Save refused, as the score would not open again (docs/spec/music/format-ops.md, setBar)
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 }
 export type MusicKey = keyof typeof en
 /** English keys still waiting for their translations: until then they show in English. */

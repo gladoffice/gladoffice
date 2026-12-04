@@ -601,4 +601,6 @@ export default {
   issueUnknownPreset:
     'כלי הנגינה “{preset}” אינו זמין בגרסה זו. הרצועה תתנגן באמצעות {fallback} במקומו.',
   issueUnusedParam: 'ההגדרה “{parameter}” של {preset} כבר אינה בשימוש.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

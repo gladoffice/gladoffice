@@ -29,7 +29,7 @@ import {
   importAbc,
   importMidi,
   importMusicXml,
-  serialize,
+  serializeReadable,
   type InterchangeNote,
 } from '@gladoffice/music-core'
 import { extension, readInput, resolveInput, resolveOutput, writeChecked, writeOutput } from '../fs'
@@ -506,7 +506,8 @@ async function convertMusic(
           : from === 'abc'
             ? importAbc(bytes, { title })
             : await importMusicXml(bytes, { title })
-      out = serialize(r.doc)
+      // read back before it is written: an import that would not open is a failed one
+      out = serializeReadable(r.doc)
       report = r.report
       extra.tracks = r.doc.tracks.length
       extra.bars = r.doc.sections.reduce((n, s) => n + s.bars.length, 0)

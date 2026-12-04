@@ -56,13 +56,13 @@
   let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
-  import Transpose from './Transpose.svelte'
   import NotePalette from './NotePalette.svelte'
   import BarMenu, { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './BarMenu.svelte'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
+  import { stretchFollower, stretchOps, stretchedSelection } from './note-values.svelte'
   import { isSilent, melodyIsEmpty } from './starter'
   import { durationKey, formatIssue, trackName } from './names'
   import { fitOverlay, showPopover } from './overlay'
@@ -351,10 +351,7 @@
     }
     pickValue(base.dots ? { base: base.base } : { base: base.base, dots: 1 })
   }
-  /**
-   * The selected notes become rests of the same length; a selected chord note goes alone.
-   * Selected bars are cleared as a cut clears them, without copying.
-   */
+  /** Selected notes become rests (a chord note goes alone); selected bars clear, uncopied. */
   function rest(): void {
     if (!selected.length && barSelection) {
       const spans = selectedSpans() ?? []
@@ -1216,6 +1213,23 @@
     }
   }
 
+  /** Note values ×2 or ×0.5 as one step, selected bars following; the refusal, or null. */
+  function stretch(scope: 'piece' | 'selection', factor: 2 | 0.5): string | null {
+    const [before, range] = [controller.doc, scope === 'selection' ? barsOf(barSelection) : null]
+    const spans = scope === 'selection' ? (selectedSpans() ?? []) : []
+    const result = controller.apply(stretchOps(spans, factor))
+    if ('failure' in result) return result.failure.error
+    ;[message, hint, summary, transposeAt] = [null, null, result.summary, null]
+    clearSelection() // selected notes have moved: they are not selected any more
+    if (!range) return null
+    barSelection = stretchedSelection(range, spans, before, controller.doc)
+    pickedBar = displayBars(controller.doc)[range.from] ?? null
+    stretched.hold(result.step, barSelection)
+    return null
+  }
+  // svelte-ignore state_referenced_locally
+  const stretched = stretchFollower(controller, () => barSelection, clearSelection)
+
   /** The on-screen piano: a key writes its note at the cursor; Shift adds it to the chord. */
   const PIANO_KEY = 'gladoffice.music.piano'
   let piano = $state(
@@ -1548,13 +1562,18 @@
   {/if}
 
   {#if transposeAt}
-    <Transpose
-      {strings}
-      hasSelection={selected.length > 0 || !!selectedSpans()}
-      at={transposeAt}
-      onApply={transpose}
-      onClose={() => (transposeAt = null)}
-    />
+    <!-- the dialog loads when first opened, never in the first open (quality.md, Budgets) -->
+    {#await import('./Transpose.svelte') then { default: Transpose }}
+      <Transpose
+        {strings}
+        {lang}
+        hasSelection={selected.length > 0 || !!selectedSpans()}
+        at={transposeAt}
+        onApply={transpose}
+        onStretch={stretch}
+        onClose={() => (transposeAt = null)}
+      />
+    {/await}
   {/if}
 
   {#if issuesAt}

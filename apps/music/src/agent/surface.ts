@@ -8,6 +8,7 @@ import {
   applyMusicOps,
   audioTranscribeOp,
   checkScore,
+  loadStretchRhythm,
   musicOpCatalogBody,
   scoreImportFile,
   scoreText,
@@ -187,6 +188,16 @@ function transcribeIndex(ops: unknown[]): number {
   )
 }
 
+/** Whether a batch holds stretchRhythm, by any casing or its snake_case alias. */
+const stretches = (ops: unknown): boolean =>
+  Array.isArray(ops) &&
+  ops.some(
+    (op) =>
+      String((op as { op?: unknown } | null)?.op ?? '')
+        .replaceAll('_', '')
+        .toLowerCase() === 'stretchrhythm',
+  )
+
 export const MUSIC_SYSTEM_PROMPT = [
   'You edit one music score open in the GladOffice music editor: sections of bars, a melody (notes tracks) and accompaniment generated from chord symbols (auto tracks), with synthesized instruments.',
   'Read with music_read before editing, then edit with music_apply. Before the first op of a group, read its fields with guide {topic}.',
@@ -353,6 +364,7 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
+    if (stretches(ops)) await loadStretchRhythm()
     const before = controller.doc
     // hum to score: an attached take, heard in Record melody's Worker (music/hum.md); with
     // other ops it is refused for that first, as the command line refuses it
@@ -482,7 +494,9 @@ export function createMusicAgentSurface(
         entry.tool.name === 'music_apply'
           ? {
               ...entry,
-              destructive: (input: Record<string, unknown>) => {
+              destructive: async (input: Record<string, unknown>) => {
+                // a stretch is assessed by running it: its engine loads first
+                if (stretches(input.ops)) await loadStretchRhythm()
                 // a transcription is allowed for the score as it is now (music/hum.md)
                 if (Array.isArray(input.ops) && audioTranscribeOp(input.ops))
                   assessed.set(JSON.stringify(input.ops), controller.revision)

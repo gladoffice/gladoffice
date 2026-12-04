@@ -31,4 +31,11 @@ export default {
   humUnsupported: 'Deze browser kan geen geluid opnemen via een microfoon.',
   humNothing: 'Geen melodie herkend. Zing of neurie iets harder, één noot tegelijk.',
   humFailed: 'Opnemen van de melodie mislukt: {reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

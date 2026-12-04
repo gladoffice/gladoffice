@@ -613,4 +613,6 @@ export default {
   issueUnknownPreset:
     'В этой версии нет инструмента «{preset}». Вместо него на дорожке звучит «{fallback}».',
   issueUnusedParam: 'Настройка «{parameter}» инструмента «{preset}» больше не используется.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings
