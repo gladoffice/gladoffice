@@ -362,8 +362,9 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
 /** a picture's own style: its filters, and nearest-neighbour pixels for pixel art */
 function imageStyle(el: ImageElement): string {
   const css = el.filters ? imageFilterCss(el.filters, n) : ''
-  const rules = [css && `filter:${css}`, el.pixelated && 'image-rendering:pixelated'].filter(Boolean)
-  return rules.length ? ` style="${rules.join(';')}"` : ''
+  const rules = [css && `filter:${css}`, el.pixelated && 'image-rendering:pixelated']
+  const style = rules.filter(Boolean).join(';')
+  return style ? ` style="${style}"` : ''
 }
 
 function imageSvg(el: ImageElement, defs: Defs): string {

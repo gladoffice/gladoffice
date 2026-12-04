@@ -10,6 +10,11 @@ import { imageFilterCss } from '../utils/image-filters'
 import { cropGeometry } from '../utils/crop'
 import { grainBlend, grainSvg, type Grain } from '../textures/grain'
 
+// the pixel-art pre-scale for PowerPoint and Word comes with this module, so it adds no
+// chunk of its own to the exports that load it (docs/spec/editors/design-styles.md,
+// Pixel-art pictures)
+export { docxPixelPicture, pixelCodecInBrowser, withPixelScaled } from './pixel-scale'
+
 /** a grain to draw over a baked picture: its size in the picture's own px per page px */
 export interface BakeGrain {
   grain: Grain

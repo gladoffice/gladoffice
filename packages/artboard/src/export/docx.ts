@@ -14,7 +14,7 @@ import type {
   RawPath,
 } from '@gladoffice/pdf2docx/convert-pages'
 import type { Options } from 'modern-screenshot'
-import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
+import type { ArtboardDocument, CanvasElement, ImageElement, Page, TextElement } from '../types'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight } from '../utils/pages'
 import { isGradient } from '../utils/fills'
@@ -43,6 +43,7 @@ import {
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 type Capture = (node: Node, options?: Options) => Promise<HTMLCanvasElement>
+type PixelPicture = typeof import('./pixel-scale').docxPixelPicture
 
 export interface DocxExportOptions {
   /** page indexes to include, default all */
@@ -94,10 +95,16 @@ export async function exportDocx(
  * with each page's whole picture for a page the analysis would rather ship as one.
  */
 export async function readDocxPages(
-  doc: ArtboardDocument,
+  original: ArtboardDocument,
   opts: Pick<DocxExportOptions, 'pageIndexes' | 'scale' | 'onProgress'> = {},
 ): Promise<{ pages: ExtractedPage[]; renders: (PageRender | null)[] }> {
-  const { domToCanvas } = await import('modern-screenshot')
+  const [{ domToCanvas }, bake] = await Promise.all([
+    import('modern-screenshot'),
+    import('./filter-bake'),
+  ])
+  // Word smooths every picture: pixel art goes pre-scaled by a whole factor
+  // (docs/spec/editors/design-styles.md, Pixel-art pictures)
+  const doc = await bake.withPixelScaled(original, bake.pixelCodecInBrowser)
   const scale = opts.scale ?? 2
   const indexes = (opts.pageIndexes ?? doc.pages.map((_, i) => i)).filter(
     (i) => i >= 0 && i < doc.pages.length,
@@ -117,7 +124,8 @@ export async function readDocxPages(
       async (node) => {
         const font = await pictureFont(node)
         const capture: Capture = (n, o) => domToCanvas(n, { ...o, font })
-        return readPage(node, page, pages.length, w, h, scale, capture)
+        const reader = { capture, pixelPicture: bake.docxPixelPicture }
+        return readPage(node, page, pages.length, w, h, scale, reader)
       },
       i + 1,
     )
@@ -140,9 +148,9 @@ async function readPage(
   width: number,
   height: number,
   scale: number,
-  capture: Capture,
+  { capture, pixelPicture }: { capture: Capture; pixelPicture: PixelPicture },
 ): Promise<{ page: ExtractedPage; render: PageRender | null }> {
-  const reader = new PageReader(node, height, scale, capture, pageColor(page))
+  const reader = new PageReader(node, height, scale, capture, pageColor(page), pixelPicture)
   const out: ExtractedPage = {
     index,
     widthPt: width * PX_TO_PT,
@@ -213,6 +221,7 @@ class PageReader {
     private readonly scale: number,
     private readonly capture: Capture,
     private readonly under: string,
+    private readonly pixelPicture: PixelPicture,
   ) {
     this.origin = page.getBoundingClientRect()
     this.view = page.ownerDocument.defaultView!
@@ -256,6 +265,8 @@ class PageReader {
         await this.picture(node, false, true)
         continue
       }
+      // a plain pixel-art picture: its pre-scaled bytes at its box
+      if (el.type === 'image' && this.pixelImage(node, el)) continue
       // pictures, other shapes, icons, charts, media: the rendered element
       await this.picture(node, el.type !== 'image')
     }
@@ -348,6 +359,21 @@ class PageReader {
   }
 
   // ───────────────────────────── pictures
+
+  /** a pixel-art picture with nothing drawn over it, as its own pre-scaled PNG; false: not one */
+  private pixelImage(node: HTMLElement, el: ImageElement): boolean {
+    const picture = this.opacity(node) === 1 ? this.pixelPicture(el) : null
+    if (!picture) return false
+    this.images.push({
+      box: boxToPt(this.box(node), this.heightPx),
+      data: picture.data,
+      mime: 'image/png',
+      pixelWidth: picture.width,
+      pixelHeight: picture.height,
+      z: this.z++,
+    })
+    return true
+  }
 
   /**
    * The rendered element as a picture: the page captured with only this element (and
