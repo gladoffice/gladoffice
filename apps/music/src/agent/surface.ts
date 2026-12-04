@@ -31,8 +31,15 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
 import { SCORE_IMPORT_EXTENSIONS } from '../formats'
-import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
-import type { MusicDoc } from '@gladoffice/music-core'
+import {
+  guideTool,
+  normalizeOps,
+  opAliasIndex,
+  opGroupTopics,
+  opNamesArray,
+  readGuide,
+} from '@gladoffice/platform/op-catalog'
+import type { MusicDoc, MusicOp } from '@gladoffice/music-core'
 import type { Address, MusicController } from '../controller.svelte'
 import { trackName } from '../names'
 import { en, translate, type MusicKey, type MusicStrings } from '../strings'
@@ -95,6 +102,8 @@ export function deletedBars(
 ): DestructiveNotice | null {
   if (!Array.isArray(input.ops)) return null
   if (scoreImportFile(input.ops)) return { kind: 'replace-document' }
+  const take = audioTranscribeOp(input.ops)
+  if (take) return takeOverNotes(doc, take)
   const result = applyMusicOps(doc, input.ops)
   // a batch the score refuses anyway (the only section, a bad op) is not asked about
   if ('failure' in result) return null
@@ -108,6 +117,31 @@ export function deletedBars(
   return count >= LARGE_BAR_COUNT || (count > 0 && count >= total - doc.sections.length)
     ? { kind: 'delete-content', count, unit: 'bars' }
     : null
+}
+
+/**
+ * A transcription's notice (music/hum.md, In the editor's AI panel): its length is known
+ * only once heard, so every bar of its track from its bar to the section's end that holds
+ * notes counts; any such bar asks.
+ */
+function takeOverNotes(
+  doc: MusicDoc,
+  take: Extract<MusicOp, { op: 'transcribeAudio' }>,
+): DestructiveNotice | null {
+  const section = doc.sections.find((s) => s.id === take.section)
+  const track = take.track ?? doc.tracks.find((t) => t.kind === 'notes')?.id
+  if (!section || !track) return null
+  const count = section.bars
+    .slice(take.bar - 1)
+    .filter((bar) => (bar.notes[track] ?? []).some((e) => e.pitch !== null)).length
+  return count ? { kind: 'delete-content', count, unit: 'bars' } : null
+}
+
+/** Where a batch holds a transcribeAudio op, by any of its names; -1 when it holds none. */
+function transcribeIndex(ops: unknown[]): number {
+  return normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops).findIndex(
+    (op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio',
+  )
 }
 
 export const MUSIC_SYSTEM_PROMPT = [
@@ -275,9 +309,24 @@ export function createMusicAgentSurface(
         summary: rejected,
       }
     const before = controller.doc
-    // hum to score: an attached take, heard in Record melody's Worker (music/hum.md); sent
-    // otherwise (not alone, invalid) the op is refused by applyMusicOps with its own message
+    // hum to score: an attached take, heard in Record melody's Worker (music/hum.md); with
+    // other ops it is refused for that first, as the command line refuses it
     const take = audioTranscribeOp(ops)
+    const sungAt = transcribeIndex(ops)
+    if (!take && sungAt >= 0 && ops.length > 1)
+      return {
+        output: JSON.stringify({
+          applied: false,
+          failure: {
+            index: sungAt,
+            op: 'transcribeAudio',
+            reason: 'op_rejected',
+            error: 'Send transcribeAudio alone with an audio file.',
+          },
+        }),
+        isError: true,
+        summary: rejected,
+      }
     let sung: object[] | undefined
     if (take && !controller.readOnly && !controller.lockedElsewhere) {
       const revision = controller.revision
@@ -285,7 +334,9 @@ export function createMusicAgentSurface(
         const { transcribeAttached } = await import('./transcribe')
         sung = await transcribeAttached(before, readAttachment, run, take)
         if (controller.revision !== revision)
-          throw new Error('The score changed while the take was heard. Read it again first.')
+          throw new Error(
+            'The score changed while the take was read or heard; nothing was written. Read it again first.',
+          )
       } catch (error) {
         return {
           isError: true,

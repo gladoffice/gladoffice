@@ -36,12 +36,25 @@ export function readHumAudio(
     return { samples: channels[0] ?? new Float32Array(0), sampleRate }
   }
   if (!isWav(bytes)) throw notHumAudio(name)
-  const { channels, sampleRate } = readWav(bytes)
-  const length = channels[0]?.length ?? 0
-  if (length * channels.length > maxSamples)
-    throw new RangeError(`${name} holds more than ${maxSamples} samples`)
-  const samples = new Float32Array(length)
-  for (const c of channels)
-    for (let i = 0; i < length; i++) samples[i] = samples[i]! + c[i]! / channels.length
+  // the header's length decides before a sample is held
+  const { channels, sampleRate } = readWav(bytes, ({ sampleRate, count, frames }) => {
+    if (frames > maxSeconds * sampleRate) throw tooLong(name, maxSeconds)
+    if (frames * count > maxSamples)
+      throw new RangeError(`${name} holds more than ${maxSamples} samples`)
+  })
+  // the channels mixed into the first: no second buffer
+  const [samples = new Float32Array(0), ...others] = channels
+  if (others.length)
+    for (let i = 0; i < samples.length; i++) {
+      let sum = samples[i]!
+      for (const c of others) sum += c[i]!
+      samples[i] = sum / channels.length
+    }
   return { samples, sampleRate }
 }
+
+/** the refusal of a take longer than `maxSeconds` */
+export const tooLong = (name: string, maxSeconds: number): RangeError =>
+  new RangeError(
+    `${name} is longer than ${maxSeconds / 60} minutes; hum to score hears one melody line at a time.`,
+  )

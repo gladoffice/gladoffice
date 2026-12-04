@@ -85,12 +85,22 @@ export function humInsertOps(doc: MusicDoc, bars: NoteEvent[][], target: HumTarg
   const events = bars.flat()
   while (events.length && events[events.length - 1]!.pitch === null) events.pop()
   if (!section || !events.length) return []
+  const contexts = sectionContexts(doc, section)
+  // silence before the first note: the score's whole bars of it are left as they are, and
+  // the paste starts at beat 1 of the bar the first note falls in
+  let start = target.bar
+  let silence = 0
+  while (events[0]?.pitch === null && !events[0].grace)
+    silence += durationTicks(events.shift()!.dur)
+  // (the section's last bar is the latest start: silence past it is written from there)
+  while (start < contexts.length && silence >= contexts[start - 1]!.ticks)
+    silence -= contexts[start++ - 1]!.ticks
+  events.unshift(...rests(silence))
   // the melody's length, then rests to the end of the score's bar it ends in (the bars from
   // the target may be shorter or longer than the take's): nothing past that bar is touched
   const melody = events.reduce((sum, e) => sum + durationTicks(e.dur), 0)
-  const contexts = sectionContexts(doc, section)
   let held = 0
-  for (const context of contexts.slice(target.bar - 1)) {
+  for (const context of contexts.slice(start - 1)) {
     if (held >= melody) break
     held += context.ticks
   }
@@ -105,7 +115,7 @@ export function humInsertOps(doc: MusicDoc, bars: NoteEvent[][], target: HumTarg
     {
       op: 'paste',
       section: target.section,
-      bar: target.bar,
+      bar: start,
       track: target.track,
       note: 1,
       clip: { format: CLIP_FORMAT, version: CLIP_VERSION, kind: 'notes', events },
