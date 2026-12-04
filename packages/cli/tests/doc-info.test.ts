@@ -6,6 +6,8 @@ import { join, resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import { createDocument } from '@gladoffice/artboard/utils/factory'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
+import { unpackGladdoc } from '@gladoffice/gladdoc'
+import { unpackGladsheet } from '@gladoffice/gladsheet'
 import { readGladFile, run, tempDir, writeGladFile } from './helpers'
 
 const FIXTURES = resolve(__dirname, '../../ooxml-repair/tests/fixtures')
@@ -180,6 +182,76 @@ it('a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes', async () 
       authors: [{ name: 'Jane Doe' }],
       language: ['fr'],
     })
+  }
+}, 300_000)
+
+it('docs and sheet apply write the Info of a .gladdoc and a .gladsheet as given', async () => {
+  const dir = tempDir()
+  const fields = {
+    keywords: ['Paris, France', 'x'],
+    authors: [{ name: 'Ann' }, { name: 'Bob', role: 'editor' }],
+    license: 'CC-BY-4.0',
+    source: 'https://example.org',
+    language: ['fr', 'en'],
+  }
+  for (const [command, ext, glad, json] of [
+    ['docs', 'docx', 'gladdoc', 'document.json'],
+    ['sheet', 'xlsx', 'gladsheet', 'workbook.json'],
+  ] as const) {
+    const path = join(dir, `exact.${glad}`)
+    expect((await run(['convert', fixture(dir, ext), path, '--json'])).code).toBe(0)
+    const set = { op: 'setDocumentInfo', ...fields }
+    const r = await run([command, 'apply', path, '--ops', opsFile(dir, [set]), '--json'])
+    expect(r.code, `${glad}: ${r.stdout}`).toBe(0)
+    const info = { ...SECRET, ...fields }
+    // reported as saved, read back exactly, and held natively in the package's JSON
+    expect(r.json().detail.info, glad).toEqual(info)
+    expect(r.json().warnings, glad).toBeUndefined()
+    expect((await run([command, 'read', path, '--json'])).json().detail.info, glad).toEqual(info)
+    const files = (glad === 'gladdoc' ? unpackGladdoc : unpackGladsheet)(
+      new Uint8Array(readFileSync(path)),
+    )
+    const { subject: _, company: __, ...common } = info
+    const stored = JSON.parse(new TextDecoder().decode(files.get(json)!)).info
+    expect(stored, glad).toEqual(common)
+    // a later batch without the op, and one that sets another field, keep it as it is
+    const edit =
+      command === 'docs'
+        ? { op: 'findReplace', find: 'Visible', replace: 'Shown' }
+        : { op: 'setCell', address: 'A1', value: 'x' }
+    for (const ops of [[edit], [{ op: 'setDocumentInfo', description: 'About' }]]) {
+      const again = await run([command, 'apply', path, '--ops', opsFile(dir, ops), '--json'])
+      expect(again.code, `${glad}: ${again.stdout}`).toBe(0)
+    }
+    expect((await run([command, 'read', path, '--json'])).json().detail.info, glad).toEqual({
+      ...info,
+      description: 'About',
+    })
+  }
+}, 300_000)
+
+it('apply on a .docx, an .xlsx and a .pptx reports what Office does not keep', async () => {
+  const dir = tempDir()
+  const set = {
+    op: 'setDocumentInfo',
+    title: 'Open plan',
+    license: 'MIT',
+    authors: [{ name: 'Jane Doe', role: 'editor' }],
+  }
+  for (const [command, ext] of OFFICE) {
+    const path = fixture(dir, ext)
+    const r = await run([command, 'apply', path, '--ops', opsFile(dir, [set]), '--json'])
+    expect(r.code, `${ext}: ${r.stdout}`).toBe(0)
+    const saved = readDocInfo(new Uint8Array(readFileSync(path)))
+    expect(saved.license, ext).toBeUndefined()
+    // the result reports what the file holds, and names the fields it does not keep
+    expect(r.json().detail.info, ext).toEqual(saved)
+    expect(r.json().detail.info.title, ext).toBe('Open plan')
+    const warnings = r.json().warnings as { code: string; message: string }[]
+    const notKept = warnings.filter((w) => w.code === 'info_not_kept')
+    expect(notKept, ext).toHaveLength(1)
+    expect(notKept[0]!.message, ext).toMatch(/license.*authors|authors.*license/)
+    expect(notKept[0]!.message, ext).not.toContain('title')
   }
 }, 300_000)
 

@@ -3,7 +3,11 @@
 // setDocumentInfo op of docs, sheet and slides apply, written into the file each command
 // saves. Its entry, check and patch are the shared ones (@gladoffice/gladformat/metadata-op)
 // that every domain's catalog and the in-app agents use.
-import { OFFICE_INFO_FIELDS, type DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import {
+  OFFICE_INFO_FIELDS,
+  cleanDocInfo,
+  type DocInfo,
+} from '@gladoffice/ooxml-repair/doc-info-fields'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 import { writeDocInfo } from '@gladoffice/ooxml-repair/doc-info-write'
 import {
@@ -90,6 +94,38 @@ export async function withInfoPatch(
   base: Uint8Array = bytes,
 ): Promise<Uint8Array> {
   return patch ? writeDocInfo(bytes, kind, patchedInfo(readDocInfo(base), patch)) : bytes
+}
+
+/** The warning codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DOC_INFO_WARNING_CODES = ['info_not_kept'] as const
+
+/** where each Office kind keeps the whole Info */
+const KEEPS_INFO = { docx: 'gladdoc', xlsx: 'gladsheet', pptx: 'glad' } as const
+
+/**
+ * The fields a setDocumentInfo `patch` set that the written file does not keep as set (`saved`,
+ * the Info read back from it; `info`, the Info the patch asked for), said as the warning
+ * `info_not_kept` (docs/spec/document-info.md, Agents): a docx, xlsx or pptx holds no license,
+ * licenseText, source, roles, further languages or keywords with a comma.
+ */
+export function warnInfoNotKept(
+  warn: (w: { code: string; message: string; suggestion?: string }) => void,
+  kind: keyof typeof KEEPS_INFO,
+  patch: DocInfo,
+  info: DocInfo,
+  saved: DocInfo,
+): void {
+  const wanted = cleanDocInfo(info) as Record<string, unknown>
+  const held = cleanDocInfo(saved) as Record<string, unknown>
+  const lost = Object.keys(patch).filter(
+    (key) => JSON.stringify(wanted[key]) !== JSON.stringify(held[key]),
+  )
+  if (!lost.length) return
+  warn({
+    code: 'info_not_kept',
+    message: `.${kind} does not keep the Info's ${lost.join(', ')} as set; detail.info is what it holds`,
+    suggestion: `save as .${KEEPS_INFO[kind]} to keep them`,
+  })
 }
 
 /** An op batch attempt (batch.ts runApplyBatch) with its setDocumentInfo ops checked and left out of `attempt`. */

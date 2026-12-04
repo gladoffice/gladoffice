@@ -153,7 +153,14 @@ set it is not undone by the run's Undo; the dialog shows the new values and the 
 writes them. A design, a drawing and a picture undo it with the run's other changes.
 
 - **On the command line** `docs apply`, `sheet apply` and `slides apply` write the fields
-  into the file they save (`withInfoPatch`, after the Office repair); `design apply`, `svg
+  into the file they save (`withInfoPatch`, after the Office repair). A `.gladdoc` or
+  `.gladsheet` target takes the Info as set through its codec's `info` option, the one writer
+  the app's save uses too (docs/format/gladdoc.md and gladsheet.md, Info): keywords stay a
+  list, and roles, license, licenseText, source and every language are kept. `detail.info`
+  is the Info the written file holds; on a `.docx`, `.xlsx` or `.pptx` the fields of the op
+  it does not keep as set (license, licenseText, source, roles, further languages, keywords
+  with a comma) are named in the warning `info_not_kept`, with the format that keeps them as
+  its suggestion. `design apply`, `svg
 apply` and `image apply` run the op on the document like any other; `pdf apply` runs it on
   the open PDF and leaves ModDate as it was (the same batch on the same file gives the same
   bytes).
@@ -213,6 +220,8 @@ Editors:
 
 CLI (`packages/cli/tests/doc-info.test.ts`): `read reports the Info of docx, xlsx, pptx and
 .glad`, `setDocumentInfo writes the Info and leaves the other fields`, `a .gladdoc and a .gladsheet keep the Info setDocumentInfo writes`,
+`docs and sheet apply write the Info of a .gladdoc and a .gladsheet as given`, `apply on a
+.docx, an .xlsx and a .pptx reports what Office does not keep`,
 `every domain's catalog lists the shared Info op`; `pdf apply sets the Info and pdf read
 reports it` (`pdf-info.test.ts`), `image apply sets the Info and a PNG keeps it through
 image read` (`image-info.test.ts`).
