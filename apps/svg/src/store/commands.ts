@@ -76,24 +76,32 @@ export interface NodePropsPatch {
   markerEnd?: MarkerKind
 }
 
+/** Only `forAll` and `byNode` make a `NodePropsPatches`: a plain object is a type error. */
+declare const PATCHES: unique symbol
+
 /**
- * A patch for each layer, kept apart from a shared patch by its `byNode` key, so a layer
- * whose id is a property name (`<rect id="width">`) never reads as that property.
+ * What `SetNodePropsCommand` writes: one patch for every layer (`forAll`) or a patch for
+ * each layer (`byNode`). The two never mix, so a layer whose id is a property name
+ * (`<rect id="width">`) never reads as that property.
  */
-export interface NodePatchMap {
-  byNode: Partial<Record<NodeId, NodePropsPatch>>
+export type NodePropsPatches = { readonly [PATCHES]: true } & (
+  | { readonly kind: 'all'; readonly patch: NodePropsPatch }
+  | { readonly kind: 'byNode'; readonly patches: Partial<Record<NodeId, NodePropsPatch>> }
+)
+
+/** The same patch for every layer of the command. */
+export function forAll(patch: NodePropsPatch): NodePropsPatches {
+  return { kind: 'all', patch } as NodePropsPatches
 }
 
-export type NodePropsPatches = NodePropsPatch | NodePatchMap
-
 /** One patch for each layer (`SetNodePropsCommand` with different values per layer). */
-export function byNode(patches: Partial<Record<NodeId, NodePropsPatch>>): NodePatchMap {
-  return { byNode: patches }
+export function byNode(patches: Partial<Record<NodeId, NodePropsPatch>>): NodePropsPatches {
+  return { kind: 'byNode', patches } as NodePropsPatches
 }
 
 /** The patch a command applies to one layer. */
 export function patchFor(patches: NodePropsPatches, nodeId: NodeId): NodePropsPatch | undefined {
-  return 'byNode' in patches ? patches.byNode[nodeId] : patches
+  return patches.kind === 'all' ? patches.patch : patches.patches[nodeId]
 }
 
 /**

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { createBlankProject, createGroup, createLine, createRect } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
-import { SetNodePropsCommand } from '../store/commands'
+import { forAll, SetNodePropsCommand } from '../store/commands'
 import { exportAnimatedSvg } from './animated-svg-export'
 import { exportLottie } from './lottie-export'
 import { importSvg } from './svg-import'
@@ -142,7 +142,7 @@ describe('blur and drop shadow in SVG', () => {
 
   it('setting a blur replaces a kept filter attribute', () => {
     const node = box({ attrs: { filter: 'url(#kept)' } })
-    const project = SetNodePropsCommand(['box'], { blur: 2 }).apply(drawing(node))
+    const project = SetNodePropsCommand(['box'], forAll({ blur: 2 })).apply(drawing(node))
     expect(project.nodes.box!.attrs?.filter).toBeUndefined()
     expect(exportStaticSvg(project)).not.toContain('url(#kept)')
   })

@@ -11,7 +11,7 @@
   import type { AnimatableProperty, Paint, Project, SceneNode, Stroke } from '../../model/types'
   import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
   import { valueOnNode } from '../../store/animation-interceptor'
-  import { byNode, SetNodePropsCommand } from '../../store/commands'
+  import { byNode, forAll, SetNodePropsCommand } from '../../store/commands'
   import { SetArtboardCommand } from '../../store/project-commands'
   import type { Command, NodePropsPatch, NodePropsPatches } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
@@ -208,6 +208,11 @@
     command.label = label
     command.mergeKey = mergeKey
     editor.document.execute(command)
+  }
+
+  /** The same patch for every selected layer. */
+  function executePatch(patch: NodePropsPatch, label: string, mergeKey?: string) {
+    executePatches(forAll(patch), label, mergeKey)
   }
 
   function changeField(field: FieldName, value: number, mergeKey: string) {
@@ -567,7 +572,7 @@
             box={paintBox}
             animated={hasAnimatedTrack('fillColor')}
             onChange={(paint: Paint, mergeKey) =>
-              executePatches({ fill: paint }, 'Change fill', mergeKey)}
+              executePatch({ fill: paint }, 'Change fill', mergeKey)}
           />
           <KeyframeButton
             {...keyframeControl(
@@ -588,7 +593,7 @@
             aria-label={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
             title={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
             onclick={() =>
-              executePatches(
+              executePatch(
                 { stroke: stroke ? null : DEFAULT_STROKE },
                 stroke ? 'Remove stroke' : 'Add stroke',
               )}><Icon name={stroke ? 'minus' : 'plus'} /></button
@@ -755,7 +760,7 @@
               placeholder={nodes.length > 1 ? t('props.mixed') : undefined}
               spellcheck={false}
               oninput={(event) =>
-                executePatches(
+                executePatch(
                   { d: event.currentTarget.value },
                   'Set path data',
                   'property-path-data',
@@ -776,7 +781,7 @@
             value={nodes.length === 1 ? nodes[0].text : ''}
             placeholder={nodes.length > 1 ? t('props.mixed') : undefined}
             oninput={(event) =>
-              executePatches(
+              executePatch(
                 { text: event.currentTarget.value },
                 'Edit text',
                 'property-text-content',
@@ -788,7 +793,7 @@
             value={nodes[0].fontFamily}
             documentFamilies={textFaces(project).map((face) => face.family)}
             onPick={(family) => {
-              executePatches({ fontFamily: familyValue(family) }, 'Set font family')
+              executePatch({ fontFamily: familyValue(family) }, 'Set font family')
               void loadTextFonts(editor.document.project)
             }}
           />
@@ -800,7 +805,7 @@
             value={sharedValue(nodes.map((node) => node.fontSize))}
             min={1}
             onChange={(value, mergeKey) =>
-              executePatches({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
+              executePatch({ fontSize: Math.max(1, value) }, 'Set font size', mergeKey)}
           />
         </div>
         <label class="wide-property-field">
@@ -808,7 +813,7 @@
           <select
             value={String(fontWeight)}
             onchange={(event) =>
-              executePatches({ fontWeight: Number(event.currentTarget.value) }, 'Set font weight')}
+              executePatch({ fontWeight: Number(event.currentTarget.value) }, 'Set font weight')}
           >
             {#if fontWeight === ''}<option value="" disabled>{t('props.mixed')}</option>{/if}
             <option value="400">{t('props.weight.regular')}</option>
@@ -827,7 +832,7 @@
                 type="button"
                 class={active ? 'is-active' : undefined}
                 aria-pressed={active}
-                onclick={() => executePatches({ textAnchor: anchor }, 'Set text alignment')}
+                onclick={() => executePatch({ textAnchor: anchor }, 'Set text alignment')}
                 >{t(labelKey)}</button
               >
             {/each}

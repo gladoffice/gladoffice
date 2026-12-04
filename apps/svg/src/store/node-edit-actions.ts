@@ -9,7 +9,7 @@ import type { AnchorKind, AnchorRef, EditablePath } from '../engine/path-edit'
 import { msg } from '../i18n'
 import { applyMatrix, findParentId, getNodeWorldMatrix, invertMatrix } from '../model/geometry'
 import type { NodeId, Project, Vec2 } from '../model/types'
-import { SetNodePropsCommand } from './commands'
+import { forAll, SetNodePropsCommand } from './commands'
 import type { AnchorSelection, Editor } from './editor.svelte'
 import { ApplyPathStructureCommand } from './path-commands'
 import type { PathStructureOp } from './path-commands'
@@ -97,7 +97,7 @@ function commitPathData(
   path: EditablePath,
   mergeKey: string,
 ): void {
-  const command = SetNodePropsCommand([nodeId], { d: serializeEditablePath(path) })
+  const command = SetNodePropsCommand([nodeId], forAll({ d: serializeEditablePath(path) }))
   command.label = 'Move anchors'
   command.mergeKey = mergeKey
   editor.document.execute(command)

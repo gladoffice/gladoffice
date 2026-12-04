@@ -6,7 +6,7 @@
   import { msg } from '../../i18n'
   import { sanitizeMarkup } from '../../io/svg-preserve'
   import type { ForeignNode } from '../../model/types'
-  import { SetNodePropsCommand } from '../../store/commands'
+  import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { measureMarkupBBox } from '../../utils/svg-measure'
   const editor = getEditor()
   const { t } = editor
@@ -34,10 +34,10 @@
       markup = safe.markup
       editor.showToast(msg('io.svg.scriptStripped'))
     }
-    const command = SetNodePropsCommand([node.id], {
-      markup: safe.markup,
-      bbox: measureMarkupBBox(safe.markup),
-    })
+    const command = SetNodePropsCommand(
+      [node.id],
+      forAll({ markup: safe.markup, bbox: measureMarkupBBox(safe.markup) }),
+    )
     command.label = 'Edit markup'
     editor.document.execute(command)
   }

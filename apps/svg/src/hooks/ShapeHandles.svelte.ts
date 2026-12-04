@@ -13,7 +13,7 @@ import {
   type ShapePatch,
 } from '../model/shape-handles'
 import type { NodeId, Project, Vec2 } from '../model/types'
-import { SetNodePropsCommand } from '../store/commands'
+import { forAll, SetNodePropsCommand } from '../store/commands'
 import type { Editor } from '../store/editor.svelte'
 import { isEditableNode } from '../store/node-edit-actions'
 import { nextMergeKey } from './canvas-interaction-helpers'
@@ -229,7 +229,7 @@ export class ShapeHandles {
 
   #commit(gesture: Gesture, patch: ShapePatch): void {
     if (Object.keys(patch).length === 0) return
-    const command = SetNodePropsCommand([gesture.nodeId], patch)
+    const command = SetNodePropsCommand([gesture.nodeId], forAll(patch))
     command.mergeKey = gesture.mergeKey
     command.label = LABELS[gesture.handles[0]!]
     this.#editor.document.execute(command)
