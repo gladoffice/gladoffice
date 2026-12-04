@@ -177,6 +177,7 @@ export default {
   'props.type.line': 'خط مستقيم',
   'props.type.polygon': 'مضلع',
   'props.type.path': 'مسار',
+  'props.type.shape': 'Shape',
   'props.type.text': 'نص',
   'props.type.image': 'صورة',
   'props.type.foreign': 'عنصر خارجي',

@@ -61,7 +61,14 @@
     aria-haspopup="true"
     aria-expanded={open}
     title={t('tool.shapes')}
-    onclick={toggle}><Icon name="shapes" /></button
+    onclick={toggle}
+    onkeydown={(event) => {
+      // the focus stays on the button when the keyboard opened the flyout
+      if (open && event.key === 'Escape') {
+        event.stopPropagation()
+        close()
+      }
+    }}><Icon name="shapes" /></button
   >
   {#if open}
     <div

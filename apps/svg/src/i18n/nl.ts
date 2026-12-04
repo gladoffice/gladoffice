@@ -179,6 +179,7 @@ export default {
   'props.type.line': 'Lijnsegment',
   'props.type.polygon': 'Veelhoek',
   'props.type.path': 'Pad',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Tekst',
   'props.type.image': 'Afbeelding',
   'props.type.foreign': 'Vreemd element',

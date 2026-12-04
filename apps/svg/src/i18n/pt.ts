@@ -180,6 +180,7 @@ export default {
   'props.type.line': 'Linha',
   'props.type.polygon': 'Polígono',
   'props.type.path': 'Traçado',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Texto',
   'props.type.image': 'Imagem',
   'props.type.foreign': 'Elemento externo',

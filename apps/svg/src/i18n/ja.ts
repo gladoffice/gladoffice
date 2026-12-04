@@ -178,6 +178,7 @@ export default {
   'props.type.line': '直線',
   'props.type.polygon': '多角形',
   'props.type.path': 'パス',
+  'props.type.shape': 'Shape',
   'props.type.text': 'テキスト',
   'props.type.image': '画像',
   'props.type.foreign': '外部要素',

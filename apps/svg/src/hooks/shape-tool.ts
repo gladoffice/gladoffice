@@ -52,12 +52,30 @@ export function shapeSnapshots(
 export function resizedShapePatch(shape: ShapeNode, transform: Transform): NodePropsPatch {
   const kit = shapeKit.current
   if (!kit) return { transform }
-  const baked = kit.bakeShapeScale({ ...shape, transform })
+  return redrawnPatch(kit.bakeShapeScale({ ...shape, transform }))
+}
+
+/**
+ * The Properties panel's W or H of a shape (its shown size, scale included): the outline drawn
+ * again at that size, as a handle resize does; null before the gallery has loaded.
+ */
+export function shapeSizePatch(
+  shape: ShapeNode,
+  axis: 'width' | 'height',
+  size: number,
+): NodePropsPatch | null {
+  const kit = shapeKit.current
+  if (!kit || !kit.isShapeId(shape.shapeId)) return null
+  const scale = Math.abs(axis === 'width' ? shape.transform.scaleX : shape.transform.scaleY) || 1
+  return redrawnPatch(kit.redrawShape(shape, { [axis]: size / scale }))
+}
+
+function redrawnPatch(shape: ShapeNode): NodePropsPatch {
   return {
-    transform: baked.transform,
-    width: baked.width,
-    height: baked.height,
-    d: baked.d,
-    ...(baked.attrs ? { attrs: baked.attrs } : {}),
+    transform: shape.transform,
+    width: shape.width,
+    height: shape.height,
+    d: shape.d,
+    ...(shape.attrs ? { attrs: shape.attrs } : {}),
   }
 }

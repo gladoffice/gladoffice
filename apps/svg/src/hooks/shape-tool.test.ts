@@ -4,8 +4,10 @@
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createGroup } from '../model/factories'
 import type { SceneNode, ShapeNode } from '../model/types'
 import { shapeKit } from '../shapes/lazy.svelte'
+import { enterMode } from '../store/mode'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
 beforeEach(stubCanvasLayout)
@@ -34,6 +36,16 @@ async function pick(app: ReturnType<typeof mountApp>, shapeId: string) {
   )
   document.querySelector<HTMLButtonElement>(`.shapes-flyout [data-shape="${shapeId}"]`)!.click()
   flushSync()
+}
+
+/** The selected shape's first yellow handle, once the gallery has drawn it. */
+function adjustHandle(app: ReturnType<typeof mountApp>): Promise<Element> {
+  return vi.waitFor(() => {
+    flushSync()
+    const found = app.viewport.querySelector('.shape-adjust-handle')
+    expect(found).not.toBeNull()
+    return found!
+  })
 }
 
 describe('basic shapes tool', { timeout: 30_000 }, () => {
@@ -158,6 +170,86 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     expect(moved.transform).toEqual(arrow.transform)
     app.key({ key: 'z', ctrlKey: true })
     expect(app.project().nodes[arrow.id]).toEqual(arrow)
+  })
+
+  it('in Animate mode a yellow handle drag keeps the outline with the handle', async () => {
+    const app = mountApp()
+    await pick(app, 'arrow-right')
+    app.drag([
+      [100, 100],
+      [300, 200],
+    ])
+    const arrow = added(app) as ShapeNode
+    enterMode(app.editor, 'animate')
+    flushSync()
+    const handle = await adjustHandle(app)
+    const x = Number(handle.getAttribute('x')) + Number(handle.getAttribute('width')) / 2
+    const y = Number(handle.getAttribute('y')) + Number(handle.getAttribute('height')) / 2
+    fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientX: x, clientY: y })
+    fireEvent.pointerMove(handle, { pointerId: 1, button: 0, clientX: x, clientY: y + 10 })
+    fireEvent.pointerMove(handle, { pointerId: 1, button: 0, clientX: x, clientY: y + 25 })
+    fireEvent.pointerUp(handle, { pointerId: 1, button: 0, clientX: x, clientY: y + 25 })
+    flushSync()
+    const moved = app.project().nodes[arrow.id] as ShapeNode
+    // the outline is the last adjustment's, and no path morph key was made
+    expect(moved.d).toBe(
+      shapeKit.current!.shapeOutline('arrow-right', moved.width, moved.height, moved.adjust).d,
+    )
+    expect(moved.d).not.toBe(arrow.d)
+    expect(app.project().tracks.filter((track) => track.nodeId === arrow.id)).toEqual([])
+  })
+
+  it('a shape in a locked or hidden group shows no yellow handles', async () => {
+    const app = mountApp()
+    await pick(app, 'arrow-right')
+    app.drag([
+      [100, 100],
+      [300, 200],
+    ])
+    const arrow = added(app) as ShapeNode
+    await adjustHandle(app)
+    for (const flags of [{ locked: true }, { visible: false }]) {
+      const group = createGroup({ id: 'g', children: [arrow.id], ...flags })
+      app.editor.document.replaceProject(
+        { ...app.project(), nodes: { ...app.project().nodes, g: group }, rootIds: ['g'] },
+        true,
+      )
+      app.editor.selection.select([arrow.id])
+      flushSync()
+      expect(app.viewport.querySelector('.shape-adjust-handle')).toBeNull()
+    }
+  })
+
+  it('the width in Properties draws the outline again, as the handles do', async () => {
+    const app = mountApp()
+    await pick(app, 'rounded-rect')
+    app.drag([
+      [100, 100],
+      [200, 200],
+    ])
+    const before = added(app) as ShapeNode
+    await adjustHandle(app).catch(() => null)
+    const width = app.view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '200'
+    fireEvent.input(width)
+    flushSync()
+    const after = app.project().nodes[before.id] as ShapeNode
+    expect(after).toMatchObject({ width: 200, height: 100 })
+    expect(after.transform).toMatchObject({ scaleX: 1, x: 100, y: 100 })
+    expect(after.d).toBe(shapeKit.current!.shapeOutline('rounded-rect', 200, 100).d)
+  })
+
+  it('Escape on the button closes the flyout it opened', async () => {
+    const app = mountApp()
+    await pick(app, 'star-5')
+    const button = app.view.getByRole('button', { name: 'Basic shapes' })
+    button.click()
+    flushSync()
+    expect(document.querySelector('.shapes-flyout')).not.toBeNull()
+    fireEvent.keyDown(button, { key: 'Escape' })
+    flushSync()
+    expect(document.querySelector('.shapes-flyout')).toBeNull()
   })
 
   it('convert to path keeps the outline and drops the parameters', async () => {

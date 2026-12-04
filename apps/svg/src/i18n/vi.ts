@@ -179,6 +179,7 @@ export default {
   'props.type.line': 'Đường thẳng',
   'props.type.polygon': 'Đa giác',
   'props.type.path': 'Đường dẫn',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Văn bản',
   'props.type.image': 'Hình ảnh',
   'props.type.foreign': 'Phần tử ngoại lai',

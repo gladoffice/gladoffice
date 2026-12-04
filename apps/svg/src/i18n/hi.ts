@@ -178,6 +178,7 @@ export default {
   'props.type.line': 'रेखा',
   'props.type.polygon': 'बहुभुज',
   'props.type.path': 'पाथ',
+  'props.type.shape': 'Shape',
   'props.type.text': 'टेक्स्ट',
   'props.type.image': 'इमेज',
   'props.type.foreign': 'बाहरी एलिमेंट',

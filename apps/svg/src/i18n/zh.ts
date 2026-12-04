@@ -177,6 +177,7 @@ export default {
   'props.type.line': '直线',
   'props.type.polygon': '多边形',
   'props.type.path': '路径',
+  'props.type.shape': 'Shape',
   'props.type.text': '文本',
   'props.type.image': '图片',
   'props.type.foreign': '外部元素',

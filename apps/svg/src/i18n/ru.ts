@@ -179,6 +179,7 @@ export default {
   'props.type.line': 'Линия',
   'props.type.polygon': 'Многоугольник',
   'props.type.path': 'Контур',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Текст',
   'props.type.image': 'Изображение',
   'props.type.foreign': 'Сторонний элемент',

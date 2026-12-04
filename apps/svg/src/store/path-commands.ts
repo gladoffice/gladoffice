@@ -14,6 +14,7 @@ import type { AnchorKind, AnchorRef, EditablePath } from '../engine/path-edit'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import type {
   AnimTrack,
+  BaseNode,
   EllipseNode,
   KeyframeValue,
   LineNode,
@@ -37,22 +38,39 @@ import { RemoveNodesCommand } from './structure-commands'
 
 type ConvertibleNode = RectNode | EllipseNode | LineNode | PolygonNode | ShapeNode
 
+/** The list itself, refused by the type checker when a base field is missing from it. */
+function everyBaseField<const T extends ReadonlyArray<keyof BaseNode>>(
+  fields: T & ([Exclude<keyof BaseNode, T[number]>] extends [never] ? unknown : never),
+): T {
+  return fields
+}
+
+/** Every field a layer has whatever its type; a path keeps them all. */
+const BASE_FIELDS = everyBaseField([
+  'id',
+  'name',
+  'visible',
+  'locked',
+  'opacity',
+  'transform',
+  'fill',
+  'stroke',
+  'attrs',
+  'preservedChildren',
+  'boneId',
+  'blur',
+  'shadow',
+  'blend',
+  'markerStart',
+  'markerEnd',
+])
+
 /** Drops the shape-specific fields and keeps everything a path also has. */
 function toPathNode(node: ConvertibleNode): PathNode {
-  return {
-    type: 'path',
-    d: shapeToPathData(node),
-    id: node.id,
-    name: node.name,
-    visible: node.visible,
-    locked: node.locked,
-    opacity: node.opacity,
-    transform: node.transform,
-    fill: node.fill,
-    stroke: node.stroke,
-    ...(node.attrs === undefined ? {} : { attrs: node.attrs }),
-    ...(node.preservedChildren === undefined ? {} : { preservedChildren: node.preservedChildren }),
-  }
+  const base = Object.fromEntries(
+    BASE_FIELDS.filter((field) => node[field] !== undefined).map((field) => [field, node[field]]),
+  ) as unknown as BaseNode
+  return { ...base, type: 'path', d: shapeToPathData(node) }
 }
 
 function convertibleIds(project: Project, nodeIds: NodeId[]): NodeId[] {

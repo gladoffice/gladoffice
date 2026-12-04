@@ -177,6 +177,7 @@ export default {
   'props.type.line': 'เส้น',
   'props.type.polygon': 'รูปหลายเหลี่ยม',
   'props.type.path': 'พาธ',
+  'props.type.shape': 'Shape',
   'props.type.text': 'ข้อความ',
   'props.type.image': 'รูปภาพ',
   'props.type.foreign': 'องค์ประกอบภายนอก',

@@ -179,6 +179,7 @@ export default {
   'props.type.line': 'Garis',
   'props.type.polygon': 'Poligon',
   'props.type.path': 'Laluan',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Teks',
   'props.type.image': 'Imej',
   'props.type.foreign': 'Elemen asing',

@@ -178,6 +178,7 @@ export default {
   'props.type.line': 'Úsečka',
   'props.type.polygon': 'Mnohoúhelník',
   'props.type.path': 'Cesta',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Text',
   'props.type.image': 'Obrázek',
   'props.type.foreign': 'Cizí prvek',

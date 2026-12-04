@@ -180,6 +180,7 @@ export default {
   'props.type.line': 'Linia',
   'props.type.polygon': 'Wielokąt',
   'props.type.path': 'Ścieżka',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Tekst',
   'props.type.image': 'Obraz',
   'props.type.foreign': 'Element obcy',

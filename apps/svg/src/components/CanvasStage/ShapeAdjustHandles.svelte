@@ -8,6 +8,7 @@
   import { loadShapeKit, shapeKit } from '../../shapes/lazy.svelte'
   import { SetNodePropsCommand } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
+  import { isEditableNode } from '../../store/node-edit-actions'
 
   /** A selected gallery shape's yellow handles (docs/spec/svg-editor.md, Basic shapes). */
   let {
@@ -25,7 +26,12 @@
   const shape = $derived.by(() => {
     const ids = editor.selection.selectedIds
     const node = ids.length === 1 ? project.nodes[ids[0]!] : undefined
-    return node?.type === 'shape' && !node.locked && editor.tool.active === 'select' ? node : null
+    // not in a locked or hidden group either (node-edit-actions.ts)
+    return node?.type === 'shape' &&
+      editor.tool.active === 'select' &&
+      isEditableNode(project, node.id)
+      ? node
+      : null
   })
   // a selected shape brings the gallery in, for its handles and its resize
   $effect(() => {

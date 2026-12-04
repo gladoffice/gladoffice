@@ -177,6 +177,7 @@ export default {
   'props.type.line': 'קו',
   'props.type.polygon': 'מצולע',
   'props.type.path': 'נתיב',
+  'props.type.shape': 'Shape',
   'props.type.text': 'טקסט',
   'props.type.image': 'תמונה',
   'props.type.foreign': 'רכיב זר',

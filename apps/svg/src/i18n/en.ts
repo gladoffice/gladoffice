@@ -220,6 +220,7 @@ export const en = {
   'props.type.line': 'Line',
   'props.type.polygon': 'Polygon',
   'props.type.path': 'Path',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Text',
   'props.type.image': 'Image',
   'props.type.foreign': 'Foreign element',

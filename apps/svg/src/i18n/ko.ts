@@ -177,6 +177,7 @@ export default {
   'props.type.line': '선',
   'props.type.polygon': '다각형',
   'props.type.path': '패스',
+  'props.type.shape': 'Shape',
   'props.type.text': '텍스트',
   'props.type.image': '이미지',
   'props.type.foreign': '외부 요소',
