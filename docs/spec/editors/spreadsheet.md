@@ -251,7 +251,9 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     #VALUE! past it (`LET(a,REPT("x",16384),a&a)`, `SUBSTITUTE(A1,"x",A2)` over two full
     cells; upstream's REPT counted UTF-8 bytes in 32 bits, so `REPT(UNICHAR(30028),12000)` was refused
     and `REPT("xx",2E9)` wrapped past the check), and any other function's text result past
-    it is #VALUE! too. TEXTJOIN takes a list of delimiters (a range or an array, at most
+    it is #VALUE! too; SUBSTITUTE of an instance the text does not hold is the text unchanged.
+    BASE's minimum length past 255 is #NUM!, as in Excel, before any padding is built
+    (`BASE(1,2,1E15)` aborted the engine). TEXTJOIN takes a list of delimiters (a range or an array, at most
     32,767 of them) and uses them in turn, as Excel does
     (`TEXTJOIN({",","/"},TRUE,"a","b","c")` is `a,b/c`); a value may use the names before it, a nested LET hides an outer name, and a
     name is visible only in its own formula. A nested LET's own names are renamed before an
@@ -367,7 +369,9 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
     Such a workbook gets no formula results cached at all on save (a formula over the array
     could still give a plausible value, `IFERROR(A1,42)`), and the save's fullCalcOnLoad
     leaves every result to Excel; the editor's fallback recalculation values are dropped
-    too (the save is planned again without them, in either phase of a split save), and the
+    too (the save is planned again without them, in either phase of a split save; the save
+    plan never writes a recalculated value onto an array or data-table formula cell, so an
+    array the file already holds without a result stays visible to that check), and the
     original workbook is still evaluated, so a save that removes the last such array keeps
     the stored values of the formulas it did not touch. An empty logical or error result (`t="b"` or `t="e"` with
     `<v/>`) is no stored result either; an empty text result (`t="str"`) is the formula's "".
@@ -470,7 +474,8 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
   `isref_of_a_computed_let_value_answers_as_its_expression`,
   `every_text_builder_counts_utf16_units_before_it_builds`,
   `textjoin_cycles_through_a_list_of_delimiters`,
-  `isref_in_a_let_is_true_only_for_a_reference_this_call_resolved`; (unit,
+  `isref_in_a_let_is_true_only_for_a_reference_this_call_resolved`,
+  `base_refuses_a_minimum_length_past_excels_255_before_it_pads`; (unit,
   `apps/sheets/tests/formula-excel-functions.test.ts`) `checking a pattern of many counted
 atoms takes linear time`; (unit, `apps/sheets/tests/future-functions.test.ts`) `reads TEXTJOIN
 as an array when its ignore_empty is one`;
@@ -489,7 +494,7 @@ when every formula in reach is cached`, `an empty stored logical of an array for
 result in read and CSV`, `a metadata-only apply on an array workbook still sets
 fullCalcOnLoad`, `a formula index too large to check counts as holding array formulas, never
 as a failure`, `a metadata-only apply on an array workbook writes one fullCalcOnLoad into a
-single-quoted calcPr` (and an `x:`-prefixed one), `a metadata-only apply on an array workbook
+single-quoted calcPr` (and an `x:`-prefixed one, also with a single-quoted `r:` binding), `a metadata-only apply on an array workbook
 keeps every part deflated`, `a metadata-only apply over a formula index too large to check
 still sets fullCalcOnLoad`, `a read of one sheet checks that sheet for array formulas, and
 every sheet only before it recomputes`; (unit, `apps/sheets/tests/formula-cache-save.test.ts`)
@@ -497,7 +502,8 @@ every sheet only before it recomputes`; (unit, `apps/sheets/tests/formula-cache-
 removes the last array formula without a result still keeps untouched results`, `an array
 formula's stored empty text is an empty text for the formulas that read it`;
   (`apps/sheets/tests/bridge-engine.test.ts`) `a save that leaves an array formula without a
-result writes no recalculated value`; (Rust,
+result writes no recalculated value`, `a save never writes a recalculated value over an array
+formula the file holds without a result`; (Rust,
   `apps/sheets/native/xlsx-engine/src/tests.rs`) `an_empty_logical_or_error_value_is_no_value`;
   (CLI, `packages/cli/tests/xlsx.test.ts`) `a workbook with a
 legacy array formula reads and converts, the array cell keeping its stored value`, `marks spill

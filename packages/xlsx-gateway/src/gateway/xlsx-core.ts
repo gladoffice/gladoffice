@@ -2166,6 +2166,9 @@ function patchFormulaCachedValue(
   if (!existing || existing[3] === undefined) return worksheetXml
   const body = existing[3] ?? ''
   if (!/<f[\s/>]/.test(body)) return worksheetXml
+  // GladOffice: array and data-table formulas keep what the file stores (a recalculated
+  // value there would hide an array saved without a result from the app's save guard)
+  if (/<f\b[^>]*\st\s*=\s*(["'])(?:array|dataTable)\1/.test(body)) return worksheetXml
   const attrs = `${existing[1] ?? ''}${existing[2] ?? ''}`
   // Formula results carry t="str" for text, t="e" for an engine-typed error,
   // no t (numeric default) otherwise; booleans use t="b" with 1/0. A null

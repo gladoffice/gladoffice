@@ -347,6 +347,13 @@ it.each([
     (xml: string) =>
       prefixed(xml.replace('</sheets>', '</sheets><calcPr calcId="191029" fullCalcOnLoad="0"/>')),
   ],
+  [
+    'x:-prefixed (single-quoted r: binding)',
+    (xml: string) =>
+      prefixed(
+        xml.replace('</sheets>', '</sheets><calcPr calcId="191029" fullCalcOnLoad="0"/>'),
+      ).replace(/\sxmlns:r="([^"]*)"/, " xmlns:r='$1'"),
+  ],
 ])(
   'a metadata-only apply on an array workbook writes one fullCalcOnLoad into a %s calcPr',
   async (_, calc) => {
@@ -354,9 +361,13 @@ it.each([
     await rewritePart(file, 'xl/workbook.xml', (xml) => calc(xml.replace(/<calcPr\b[^>]*\/>/, '')))
     const detail = await apply(file, [{ op: 'setDocumentInfo', title: 'Plan' }])
     expect(arrayWarnings(detail.warnings)).toHaveLength(1)
-    const { tag, flags } = calcPr(await part(file, 'xl/workbook.xml'))
+    const workbook = await part(file, 'xl/workbook.xml')
+    const { tag, flags } = calcPr(workbook)
     expect(tag).not.toBe('')
     expect(flags).toEqual(['"1"'])
+    // one binding of each prefix on the root, whatever quotes the input used
+    const root = /<(?:\w+:)?workbook\b[^>]*>/.exec(workbook)?.[0] ?? ''
+    expect(root.match(/\sxmlns:r\s*=/g)?.length ?? 0).toBeLessThanOrEqual(1)
     // the file still opens
     const read = await run(['sheet', 'read', file, '--range', 'A1:D1', '--json'])
     expect(read.code, read.stdout).toBe(0)

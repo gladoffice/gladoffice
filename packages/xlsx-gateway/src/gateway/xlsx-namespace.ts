@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// OpenXML SDK-family producers bind the spreadsheetml namespace to a prefix
 /// (<x:workbook><x:sheets>...), invisible to the text-based patch pipeline's
 /// unprefixed element patterns. Parts are normalized at read time instead:
@@ -67,9 +69,10 @@ export function normalizeOoxmlPartPrefix(xml: string): string {
   // so a root-level binding keeps such additions well-formed.
   if (
     uri === SPREADSHEETML_NAMESPACE &&
-    !new RegExp(`xmlns:r\\s*=\\s*"`).test(ROOT_START_TAG.exec(result)?.[0] ?? '') &&
-    [...result.matchAll(/\sxmlns:r\s*=\s*"([^"]*)"/g)].every(
-      (other) => other[1] === OFFICE_RELATIONSHIPS_NAMESPACE,
+    // GladOffice: a binding in either quote style counts (a single-quoted one was bound twice)
+    !new RegExp(`xmlns:r\\s*=\\s*["']`).test(ROOT_START_TAG.exec(result)?.[0] ?? '') &&
+    [...result.matchAll(/\sxmlns:r\s*=\s*(["'])(.*?)\1/g)].every(
+      (other) => other[2] === OFFICE_RELATIONSHIPS_NAMESPACE,
     )
   ) {
     result = result.replace(

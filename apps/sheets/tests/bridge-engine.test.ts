@@ -475,3 +475,52 @@ it('a save that leaves an array formula without a result writes no recalculated 
   // without an array the save computes B20 again, as before
   expect((await save('SUM(1,1)')).b20).toMatch(/<v>2<\/v>/)
 })
+
+it('a save never writes a recalculated value over an array formula the file holds without a result', async () => {
+  // A20 is a dynamic array saved without a result and B20 reads it, storing Excel's 1; the
+  // person edits C20 and the fallback recalculation (which does not compute SEQUENCE) sends
+  // 42 for both: written onto A20 it would hide the array from the save's own guard
+  const name = '31-distributed-alignment.xlsx'
+  const files = unzipSync(
+    new Uint8Array(await readFile(join(testDirectory, '../../../fixtures/sheets', name))),
+  )
+  const part = 'xl/worksheets/sheet1.xml'
+  const row =
+    '<row r="20"><c r="A20"><f t="array" ref="A20">IFERROR(_xlfn.SEQUENCE(2),42)</f><v/></c>' +
+    '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c></row>'
+  files[part] = strToU8(
+    new TextDecoder().decode(files[part]).replace('</sheetData>', `${row}</sheetData>`),
+  )
+  const bytes = zipSync(files)
+  const bridge = await createSheetsBridge({
+    file: { id: name, name, bytes, mimeType: '', lastModified: 0 },
+    platform: createPlatform(),
+    lang: 'en',
+    onDirty: () => {},
+    onTitle: () => {},
+    exportFile: async () => false,
+  })
+  bridges.push(bridge)
+  const api = window.desktopApi
+  const metadata = (await api.selectWorkbook())!
+  const sheet = metadata.sheets[0]!
+  const pending = bridge.save({ background: false })
+  const request = saveRequest(metadata.sessionId, [
+    { sheetId: sheet.id, row: 19, column: 2, writeValue: true, value: 'x' },
+  ])
+  request.formulaValues = [
+    { sheetId: sheet.id, row: 19, column: 0, value: 42 },
+    { sheetId: sheet.id, row: 19, column: 1, value: 42 },
+  ]
+  await api.saveWorkbookEdits(request)
+  api.reportCloseSaveResult(true)
+  const saved = unzipSync((await pending).bytes)
+  const xml = new TextDecoder().decode(saved[part])
+  expect(/<c r="A20"[^>]*>[\s\S]*?<\/c>/.exec(xml)?.[0]).not.toMatch(/<v>42<\/v>/)
+  expect(/<c r="B20"[^>]*>[\s\S]*?<\/c>/.exec(xml)?.[0]).toBe(
+    '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>',
+  )
+  expect(new TextDecoder().decode(saved['xl/workbook.xml'])).toMatch(
+    /<calcPr\b[^>]*\bfullCalcOnLoad="1"/,
+  )
+})
