@@ -328,24 +328,45 @@ export async function useLibraryTemplate(
   loaded?: Template | null,
 ) {
   if (editor.masterView) return
-  const inLanguage = (code: string) => fetchTemplate(meta.id, templateLang(meta, code), load)
-  let template: Template
+  let use: (() => Promise<void>) | null
   try {
-    template = loaded ?? (await inLanguage(lang))
+    use = await prepareLibraryTemplate(meta, load, openNew, lang, loaded)
   } catch (error) {
     errorToast(t('Could not load template'), error)
     return
   }
-  await chooseAndApply(
-    await inlineTemplateImages(template, fetch, missingPictures),
-    {
-      meta,
-      lang,
-      // another of the template's languages, chosen in the dialog
-      load: async (code) => inlineTemplateImages(await inLanguage(code), fetch, missingPictures),
-    },
-    openNew,
+  await use()
+}
+
+/**
+ * `useLibraryTemplate`'s slow part, changing nothing: the template in `lang` with its
+ * pictures inlined; then the call that asks how to use it (`chooseAndApply`). Throws when
+ * the template cannot be loaded.
+ */
+export async function prepareLibraryTemplate(
+  meta: TemplateMeta,
+  load: (id: string, lang?: string) => Promise<Template>,
+  openNew?: OpenNew,
+  lang = defaultTemplateLanguage(meta, locale.current),
+  loaded?: Template | null,
+): Promise<() => Promise<void>> {
+  const inLanguage = (code: string) => fetchTemplate(meta.id, templateLang(meta, code), load)
+  const template = await inlineTemplateImages(
+    loaded ?? (await inLanguage(lang)),
+    fetch,
+    missingPictures,
   )
+  return () =>
+    chooseAndApply(
+      template,
+      {
+        meta,
+        lang,
+        // another of the template's languages, chosen in the dialog
+        load: async (code) => inlineTemplateImages(await inLanguage(code), fetch, missingPictures),
+      },
+      openNew,
+    )
 }
 
 /**

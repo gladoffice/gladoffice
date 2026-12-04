@@ -168,9 +168,11 @@ item comes back as `insertLibraryItem` and goes the uploaded image's way
 own size; the PDF holds no vector SVG), placed on the current page centred at 40 % of its
 width, selected, one undo step (`InsertImageCommand`). A PDF that is not in edit mode (left
 on its Home ribbon, or chosen from the library's mode dropdown) first waits for its document
-to load and enters the edit session as the Edit tab does (`insertLibraryImage`; also from
-the Hand tool a session was left in). All or nothing: the image is decoded first; then one
-synchronous step checks the PDF open at that moment (edit preparation may have replaced the
+to load, decodes the image (an undecodable one leaves the ribbon, the tool and the PDF as
+they were, review round 4) and then enters the edit session as the Edit tab does
+(`insertLibraryImage`; also from the Hand tool a session was left in). All or nothing: the
+shell runs the last step only while the file is writable (libraries.md, 3, One write gate);
+that one synchronous step checks the PDF open at that moment (edit preparation may have replaced the
 object, which is no protection change) is the one the session edits and may be changed, and
 places it. A PDF whose permissions forbid changes (installed meanwhile too), no session, or
 an undecodable picture: `insertLibraryItem` answers `false` and the shell opens the item as a
@@ -187,6 +189,8 @@ Acceptance cases (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`):
 - `a PDF whose permissions forbid changes takes no library picture`
 - `a protection installed while the picture decodes: nothing placed, refused`
 - `a picture that cannot be decoded is refused, nothing placed`
+- `an undecodable picture leaves a PDF on its Home ribbon as it was`
+- `a file taken by another window while the item was prepared gets nothing`
 
 ## Object commands on the Edit tab
 

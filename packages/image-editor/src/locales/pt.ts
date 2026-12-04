@@ -212,7 +212,6 @@ export default {
   colorBlack: 'Preto',
   colorWhite: 'Branco',
   colorGray: 'Cinza',
-  libraryFailed: 'Não foi possível carregar a imagem.',
   // layer model
   blendMode: 'Modo de mesclagem',
   blendNormal: 'Normal',

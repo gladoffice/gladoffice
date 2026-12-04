@@ -58,10 +58,10 @@ export interface EditorHost {
   /** The document's tab name without the extension; undefined for a new drawing. */
   documentName?(): string | undefined
   /**
-   * The shell's SVG assets in insert mode (the Assets button): the picked asset's file,
-   * or null when the picker closed; absent when the host has none.
+   * The shell's SVG asset library in insert mode (the Assets button): the chosen asset comes
+   * back as the handle's `insertLibraryItem`; absent when the host has no libraries.
    */
-  pickAsset?(): Promise<{ name: string; bytes: Uint8Array } | null>
+  openAssets?(): void
 }
 
 const detachedHost: EditorHost = {

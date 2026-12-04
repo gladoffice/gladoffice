@@ -10,6 +10,11 @@ import SoundBrowser from '../src/sound-library/SoundBrowser.svelte'
 import { soundFile } from '../src/sound-library/sound-file'
 import { open, setup, sources, ui } from './harness'
 import { reactive } from './reactive.svelte'
+import type { LibraryInsertItem } from '@gladoffice/platform'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+
+/** a sound the shell's library sends */
+const pop: LibraryInsertItem = { library: 'sounds', sound: 'pop', name: 'Pop' }
 
 setup()
 
@@ -206,14 +211,27 @@ describe('the sound effects library', () => {
     const ctx = await open()
     const handle = ui.handle!
     // another library's item is not this editor's: nothing to undo
-    await handle.insertLibraryItem!({ library: 'templates', id: 'x', lang: 'en' })
+    const template = { library: 'templates', id: 'x', lang: 'en' } as const
+    expect(await deliverLibraryItem(handle, template, () => true)).toBe(false)
     expect(handle.undo!()).toBe(false)
-    await handle.insertLibraryItem!({ library: 'sounds', sound: 'pop', name: 'Pop' })
+    expect(await deliverLibraryItem(handle, pop, () => true)).toBe(true)
     // an edit of this document (the pop's 0.15 s), one undo step
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     flushSync()
     expect(ui.host.textContent).toContain('Length 0:00.150')
     expect(handle.undo!()).toBe(true)
+    expect(handle.undo!()).toBe(false)
+  })
+
+  it('a file taken by another window while the item was prepared gets nothing', async () => {
+    const ctx = await open()
+    const handle = ui.handle!
+    let writable = true
+    const taken = deliverLibraryItem(handle, pop, () => writable)
+    // the lock moves while the sound's code loads
+    writable = false
+    expect(await taken).toBe(false)
+    expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
     expect(handle.undo!()).toBe(false)
   })
 })

@@ -475,13 +475,14 @@ export async function mountEditor(
     setAi(_available, pictures) {
       readsPictures = pictures ?? true
     },
-    // a picture the shell's image library chose for this tab (libraries.md, 5); false when
-    // it cannot go in, for the shell to open it as a new file
+    // a picture the shell's image library chose for this tab (libraries.md, 5): decoded, then
+    // the step the shell runs while the file is writable; false when it cannot go in, for the
+    // shell to open it as a new file
     async insertLibraryItem(item) {
       const ctx = props.editor?.context()
       if (item.library !== 'pictures' || !ctx) return false
-      const { insertLibraryPicture } = await import('./library/actions')
-      return insertLibraryPicture(
+      const { prepareLibraryPicture } = await import('./library/actions')
+      return prepareLibraryPicture(
         ctx,
         item.file,
         item.name ?? item.file.name.replace(/\.[^.]+$/, ''),

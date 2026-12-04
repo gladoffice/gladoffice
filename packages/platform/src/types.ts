@@ -143,11 +143,6 @@ export interface EditorContext {
    */
   canOpen?(name: string, mimeType?: string): boolean
   /**
-   * The shell's SVG assets picker in insert mode (the SVG Vector editor's Assets button,
-   * docs/spec/svg-editor.md, SVG assets): the picked asset's file, or null when it closed.
-   */
-  pickSvgAsset?(): Promise<OfficeFile | null>
-  /**
    * Open one of the shell's libraries over this editor (docs/spec/libraries.md, 2, 3 and 5):
    * in its New file mode (`new` this tab: a chosen item takes an empty tab's place, else
    * opens in a new tab) or, with `insert`, to insert the chosen item here
@@ -363,6 +358,9 @@ export type LibraryInsertItem =
    */
   | { library: 'templates'; id: string; lang: string }
 
+/** The synchronous last step of a library insert (libraries.md, 3): true when it went in. */
+export type LibraryApply = () => boolean
+
 export interface EditorHandle {
   /** Optional, guarded editor operations for the shared explicit-action agent. */
   agent?: AgentSurface
@@ -410,12 +408,14 @@ export interface EditorHandle {
   dispose(): void
   focus?(): void
   /**
-   * Insert an item a library opened in insert mode chose, as one undoable step (libraries.md,
-   * 5): all slow work first, then in one synchronous step the editor checks it can still take
-   * it and inserts. `false`: it could not (Read Mode, permissions, an undecodable picture), and
-   * the shell opens the item as a new file with a notice, never dropping it.
+   * Prepare an item a library opened in insert mode chose (libraries.md, 3 and 5): all slow
+   * work, changing nothing, then answer the synchronous step that checks the editor can still
+   * take it (Read Mode, permissions, still open) and inserts it as one undoable step. The
+   * shell runs that step only while the file is writable (`deliverLibraryItem`,
+   * `@gladoffice/platform/library-insert`). `false`, or a step answering false: it could not,
+   * and the shell opens the item as a new file with a notice, never dropping it.
    */
-  insertLibraryItem?(item: LibraryInsertItem): void | boolean | Promise<void | boolean>
+  insertLibraryItem?(item: LibraryInsertItem): LibraryApply | false | Promise<LibraryApply | false>
   /** Live language switch (an @gladoffice/i18n code); the page is never reloaded. */
   setLang?(lang: string): void
   setTheme?(theme: 'light' | 'dark'): void

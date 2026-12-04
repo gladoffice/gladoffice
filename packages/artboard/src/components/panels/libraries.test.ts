@@ -16,7 +16,15 @@ import { createDocument, createPage, createText } from '../../utils/factory'
 import { finishDialog, overlays } from '../overlays.svelte'
 import TemplateTile from './TemplateTile.svelte'
 import { createMedia } from '../../media/media'
-import { insertLibraryItem } from '../../library-insert'
+import { insertLibraryItem as prepare } from '../../library-insert'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+
+/** an item prepared, then its step, as the shell's write gate runs it (`writable` the lock) */
+const insertLibraryItem = (
+  item: LibraryInsertItem,
+  config?: Parameters<typeof prepare>[1],
+  writable = () => true,
+) => deliverLibraryItem({ insertLibraryItem: (i) => prepare(i, config) }, item, writable)
 import { timeline } from '../video/state.svelte'
 import AddClipMenu from '../video/audio/AddClipMenu.svelte'
 import BackgroundPanel from '../toolbar/BackgroundPanel.svelte'
@@ -401,7 +409,43 @@ it("a template from the library offers the Templates panel's choices: a deck wit
   )
   await vi.waitFor(() => expect(overlays.dialog).not.toBeNull())
   finishDialog('new')
-  await using
+  expect(await using).toBe(true)
+  await vi.waitFor(() => expect(opened.map((doc) => doc.template)).toEqual([video.meta.id]))
   expect(editor.doc).toBe(before)
-  expect(opened.map((doc) => doc.template)).toEqual([video.meta.id])
+})
+
+it('a file taken by another window while the item was prepared gets nothing', async () => {
+  // review r4 P1: picture, background, SVG asset, sound and template, none goes in
+  editor.loadDoc(createDocument({ width: 800, height: 600 }))
+  const steps = editor.past.length
+  const crate = readFileSync(
+    resolve(process.cwd(), 'src/media/fixtures/objects-crate-shaded-game.svg'),
+    'utf8',
+  )
+  const { templates } = oneTemplate('social', 800, 600)
+  const items: LibraryInsertItem[] = [
+    { library: 'pictures', file: file('Lake.svg', PICTURE, 'image/svg+xml') },
+    { library: 'pictures', file: file('Sky.svg', PICTURE, 'image/svg+xml'), into: 'background' },
+    { library: 'svg-assets', file: file('crate.svg', crate, 'image/svg+xml') },
+    { library: 'sounds', sound: 'click', name: 'Click' },
+    { library: 'templates', id: 'library-social', lang: 'en' },
+  ]
+  for (const item of items) {
+    let writable = true
+    const taken = insertLibraryItem(item, { templates }, () => writable)
+    writable = false
+    expect(await taken).toBe(false)
+  }
+  expect(editor.past.length).toBe(steps)
+  expect(editor.doc.pages[0]!.elements).toEqual([])
+  expect(overlays.dialog).toBeNull()
+})
+
+it('an item that cannot be read is refused for the shell to open apart, never a toast alone', async () => {
+  // review r4 P2: a truncated picture used to toast and count as inserted
+  const broken: LibraryInsertItem = {
+    library: 'pictures',
+    file: file('Broken.webp', 'RIFF', 'image/webp'),
+  }
+  expect(await insertLibraryItem(broken)).toBe(false)
 })

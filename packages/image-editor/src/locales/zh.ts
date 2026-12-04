@@ -209,7 +209,6 @@ export default {
   colorBlack: '黑色',
   colorWhite: '白色',
   colorGray: '灰色',
-  libraryFailed: '无法加载该图片。',
   // layer model
   blendMode: '混合模式',
   blendNormal: '正常',

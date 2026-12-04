@@ -210,7 +210,6 @@ export default {
   colorBlack: 'Hitam',
   colorWhite: 'Putih',
   colorGray: 'Kelabu',
-  libraryFailed: 'Imej tidak dapat dimuatkan.',
   // layer model
   blendMode: 'Mod adunan',
   blendNormal: 'Normal',

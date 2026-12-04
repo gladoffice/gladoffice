@@ -211,7 +211,6 @@ export default {
   colorBlack: 'Zwart',
   colorWhite: 'Wit',
   colorGray: 'Grijs',
-  libraryFailed: 'De afbeelding kon niet worden geladen.',
   // layer model
   blendMode: 'Overvloeimodus',
   blendNormal: 'Normaal',

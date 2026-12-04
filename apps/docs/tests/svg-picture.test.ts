@@ -21,7 +21,21 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { openLinkedSvgPicture } from '../src/web-svelte/linked-picture'
 import { linkHost, svgEditing } from '../src/web-svelte/link-host'
-import { insertInto, insertLibraryItem } from '../src/web-svelte/library-insert'
+import { insertInto, prepareLibraryItem } from '../src/web-svelte/library-insert'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+import * as phased from '@gladoffice/docs-core/phased-content'
+
+// a document still streaming its later blocks, when a test says so
+vi.mock('@gladoffice/docs-core/phased-content', async (original) => {
+  const real = await original<typeof import('@gladoffice/docs-core/phased-content')>()
+  return { ...real, isPhasedContentPending: vi.fn(real.isPhasedContentPending) }
+})
+
+/** prepared, then its step at once, as the shell's write gate runs it on a writable file */
+async function insertLibraryItem(...args: Parameters<typeof prepareLibraryItem>) {
+  const step = await prepareLibraryItem(...args)
+  return step ? step() : false
+}
 
 // jsdom has no canvas: the PNG fallback is a stand-in that records what it was drawn from
 const PNG = 'iVBORw0KGgo='
@@ -331,9 +345,35 @@ it('a document that cannot take the item now refuses it, for the shell to open a
   const { editor } = await blankDocument()
   editor.setEditable(false)
   const item = { library: 'svg-assets', file: iconFile } as const
-  expect(await insertInto(() => editor, item, editor.state)).toBe(false)
+  const handle = { insertLibraryItem: () => insertInto(() => editor, item, editor.state) }
+  expect(await deliverLibraryItem(handle, item, () => true)).toBe(false)
   expect(pictures(editor)).toBe(0)
   editor.setEditable(true)
+})
+
+it('a file taken by another window while the item was prepared gets nothing', async () => {
+  // review r4 P1: the shell's file lock is checked right before the step, never inside it
+  const { editor } = await blankDocument()
+  const before = editor.state.doc
+  const item = { library: 'svg-assets', file: iconFile } as const
+  let writable = true
+  const handle = {
+    insertLibraryItem: () => prepareLibraryItem(editor, item, () => true, { rasterize }),
+  }
+  const taken = deliverLibraryItem(handle, item, () => writable)
+  writable = false
+  expect(await taken).toBe(false)
+  expect(editor.state.doc.eq(before)).toBe(true)
+})
+
+it('a document still loading its later blocks refuses the item, never reports a lost insert', async () => {
+  // review r4 P2: the streaming guard would filter the insert at its tail
+  const { editor } = await blankDocument()
+  const before = editor.state.doc
+  const item = { library: 'svg-assets', file: iconFile } as const
+  vi.mocked(phased.isPhasedContentPending).mockReturnValueOnce(true)
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize })).toBe(false)
+  expect(editor.state.doc.eq(before)).toBe(true)
 })
 
 it('the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and the SVG switch', async () => {

@@ -395,7 +395,6 @@ export default {
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',
   'toast.placeImageFailed': 'Không thể chèn hình ảnh đó.',
-  'toast.insertAssetFailed': 'Không thể chèn tài nguyên đó.',
 
   'io.importedLottieName': 'Lottie đã nhập',
 

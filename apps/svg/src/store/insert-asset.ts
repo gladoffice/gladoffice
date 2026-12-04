@@ -2,8 +2,7 @@
 // The Assets button (docs/spec/svg-editor.md, SVG assets): an SVG asset picked in the
 // shell's picker joins the drawing as one group of editable shapes, read as an opened
 // file is, centred on the artboard and selected, in one undo step.
-import type { LibraryInsertItem } from '@gladoffice/platform'
-import { msg } from '../i18n'
+import type { LibraryApply, LibraryInsertItem } from '@gladoffice/platform'
 import { readSvgFile } from '../io/svg-file'
 import { createGroup } from '../model/factories'
 import type { NodeId, SceneNode } from '../model/types'
@@ -54,28 +53,16 @@ export function insertAsset(editor: Editor, file: { name: string; bytes: Uint8Ar
 }
 
 /**
- * An item the shell's library sends this tab (its mode dropdown's Insert into this drawing;
- * docs/spec/libraries.md, 3 and 5): an SVG asset is inserted as the Assets button inserts it;
- * any other library's item is not this editor's.
+ * An item the shell's library sends this tab (the Assets button, or its mode dropdown's Insert
+ * into this drawing; docs/spec/libraries.md, 3 and 5): for an SVG asset, the step that inserts
+ * it, which the shell runs while the file is writable; any other library's item is not this
+ * editor's. An asset the drawing cannot read throws before anything changes: the shell then
+ * opens it as a new file and says so.
  */
-export function insertLibraryItem(editor: Editor, item: LibraryInsertItem): boolean {
+export function insertLibraryItem(editor: Editor, item: LibraryInsertItem): LibraryApply | false {
   if (item.library !== 'svg-assets') return false
-  try {
+  return () => {
     insertAsset(editor, item.file)
     return true
-  } catch {
-    // an asset the drawing cannot read: the shell opens it as a new file and says so
-    return false
-  }
-}
-
-/** The Assets button: the shell's picker in insert mode, then the picked asset inserted. */
-export async function insertAssetFromPicker(editor: Editor): Promise<void> {
-  if (!editor.host.pickAsset) return
-  try {
-    const file = await editor.host.pickAsset()
-    if (file) insertAsset(editor, file)
-  } catch {
-    editor.showToast(msg('toast.insertAssetFailed'), 'error')
   }
 }

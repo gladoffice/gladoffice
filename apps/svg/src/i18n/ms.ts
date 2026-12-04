@@ -395,7 +395,6 @@ export default {
   'toast.openFailed': 'Tidak dapat membuka fail itu.',
   'toast.importLottieFailed': 'Tidak dapat mengimport fail Lottie itu.',
   'toast.placeImageFailed': 'Tidak dapat menyisipkan imej itu.',
-  'toast.insertAssetFailed': 'Tidak dapat menyisipkan aset itu.',
 
   'io.importedLottieName': 'Lottie diimport',
 

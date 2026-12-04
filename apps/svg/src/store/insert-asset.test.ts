@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Assets in insert mode (docs/spec/svg-editor.md, SVG assets): the picked asset's shapes
 // join the drawing as one group, centred, selected, one undo step.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import type { LibraryInsertItem } from '@gladoffice/platform'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { exportStaticSvg } from '../io/svg-export'
 import { makeProject, rect } from '../bones/testing'
 import type { GroupNode } from '../model/types'
 import { Editor, type EditorHost } from './editor.svelte'
-import { insertAsset, insertAssetFromPicker, insertLibraryItem } from './insert-asset'
+import { insertAsset, insertLibraryItem } from './insert-asset'
 import { enterMode } from './mode'
+
+/** the editor's handle as the mount makes it, for the shell's one write gate */
+const handleOf = (editor: Editor) => ({
+  insertLibraryItem: (item: LibraryInsertItem) => insertLibraryItem(editor, item),
+})
 
 /** a library-style asset with a gradient `g-1` in the given colours */
 const shaded = (from: string, to: string) =>
@@ -23,6 +30,10 @@ const STAR = new TextEncoder().encode(
     '<rect id="a" x="0" y="0" width="40" height="50" fill="#ff0000"/>' +
     '<circle cx="75" cy="25" r="25" fill="#00ff00"/></svg>',
 )
+const star: LibraryInsertItem = {
+  library: 'svg-assets',
+  file: { id: 'star', name: 'Star.svg', bytes: STAR, mimeType: 'image/svg+xml', lastModified: 1 },
+}
 
 function editorWith(host: Partial<EditorHost> = {}) {
   const editor = new Editor({
@@ -40,10 +51,10 @@ function editorWith(host: Partial<EditorHost> = {}) {
 }
 
 describe('insert an SVG asset', () => {
-  it('an asset is inserted as one centred, selected group of editable shapes', async () => {
-    const editor = editorWith({ pickAsset: async () => ({ name: 'Star.svg', bytes: STAR }) })
+  it('an asset is inserted as one centred, selected group of editable shapes', () => {
+    const editor = editorWith()
     const before = editor.document.project
-    await insertAssetFromPicker(editor)
+    insertAsset(editor, { name: 'Star.svg', bytes: STAR })
     const project = editor.document.project
     expect(project.rootIds).toHaveLength(before.rootIds.length + 1)
     const group = project.nodes[project.rootIds.at(-1)!] as GroupNode
@@ -84,28 +95,11 @@ describe('insert an SVG asset', () => {
     ])
   })
 
-  it('a cancelled pick or a host without assets changes nothing', async () => {
-    const cancelled = editorWith({ pickAsset: async () => null })
-    const before = cancelled.document.project
-    await insertAssetFromPicker(cancelled)
-    expect(cancelled.document.project).toBe(before)
-    const none = editorWith()
-    await insertAssetFromPicker(none)
-    expect(none.document.canUndo()).toBe(false)
-  })
-
-  it('a library asset sent to the SVG editor joins the drawing as one group', () => {
+  it('a library asset sent to the SVG editor joins the drawing as one group', async () => {
     // the shell library's Insert into this drawing (docs/spec/libraries.md, 3 and 5)
     const editor = editorWith()
     const roots = editor.document.project.rootIds.length
-    const file = {
-      id: 'star',
-      name: 'Star.svg',
-      bytes: STAR,
-      mimeType: 'image/svg+xml',
-      lastModified: 1,
-    }
-    insertLibraryItem(editor, { library: 'svg-assets', file })
+    expect(await deliverLibraryItem(handleOf(editor), star, () => true)).toBe(true)
     const project = editor.document.project
     expect(project.rootIds).toHaveLength(roots + 1)
     const group = project.nodes[project.rootIds.at(-1)!] as GroupNode
@@ -114,7 +108,27 @@ describe('insert an SVG asset', () => {
     // one undo step; another library's item is not this editor's
     editor.document.undo()
     expect(editor.document.project.rootIds).toHaveLength(roots)
-    insertLibraryItem(editor, { library: 'sounds', sound: 'pop', name: 'Pop' })
+    const sound = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
+    expect(await deliverLibraryItem(handleOf(editor), sound, () => true)).toBe(false)
     expect(editor.document.canUndo()).toBe(false)
+  })
+
+  it('a file taken by another window while the item was prepared gets nothing', async () => {
+    const editor = editorWith()
+    const before = editor.document.project
+    let writable = true
+    const taken = deliverLibraryItem(handleOf(editor), star, () => writable)
+    writable = false
+    expect(await taken).toBe(false)
+    expect(editor.document.project).toBe(before)
+    // an asset the drawing cannot read is refused (the shell opens it apart), never a toast
+    const broken = { ...star, file: { ...star.file, bytes: new TextEncoder().encode('<svg') } }
+    expect(await deliverLibraryItem(handleOf(editor), broken, () => true)).toBe(false)
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
+  it('the Assets button opens the shell library to insert here', () => {
+    const openAssets = vi.fn()
+    expect(editorWith({ openAssets }).host.openAssets).toBe(openAssets)
   })
 })

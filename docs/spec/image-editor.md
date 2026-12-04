@@ -65,7 +65,8 @@ hint and no way to choose its size.
 - **Start card.** A new Image tab (File › New, Home's card, `#/new/image`: a tab without a
   file) shows a card in the middle of the canvas: **New image**, then **Open image…** (File ›
   Open into this tab: the shell's `open-here` request; the first file chosen takes this blank
-  tab's place, never a second tab beside it), **Image library** (the shell's image library in
+  tab's place, never a second tab beside it; Settings opened while the file is read closes
+  first, so the picture shows at its own address, review round 4), **Image library** (the shell's image library in
   its **New file** mode for this tab, `#/pictures?new=<tabId>`: the card means the tab is
   blank, so the chosen picture **replaces** this blank tab's document and becomes its image at
   the picture's own size, never a second tab and never a layer on the blank sheet; owner
@@ -1275,7 +1276,10 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
   image library and the library button open the shell's image library at
   `#/pictures?insert=<tabId>` (`EditorContext.openLibrary('pictures', { insert: true })`;
   libraries.md, 3 and 5), whose mode dropdown starts on Insert into this tab. The chosen
-  picture comes back as `insertLibraryItem` and is placed as below. Without the shell (the
+  picture comes back as `insertLibraryItem`, is decoded, and is placed as below by the step
+  the shell runs while the file is writable (libraries.md, 3, One write gate; acceptance `a
+file taken by another window while the item was prepared gets nothing`,
+  `packages/image-editor/tests/library.test.ts`). Without the shell (the
   Edit image modal of Docs, Sheets, PDF and the design editors) there is no Insert from
   image library: the command and the button exist only where the host can open the library
   (the Image tab).

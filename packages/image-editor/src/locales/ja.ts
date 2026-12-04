@@ -209,7 +209,6 @@ export default {
   colorBlack: '黒',
   colorWhite: '白',
   colorGray: 'グレー',
-  libraryFailed: '画像を読み込めませんでした。',
   // layer model
   blendMode: '描画モード',
   blendNormal: '通常',

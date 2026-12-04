@@ -403,10 +403,10 @@ export async function mountEditor(
       controller.lang = code
     },
     // a sound the shell's library chose for this tab: in at the cursor, as the Sound
-    // effects popover puts it (docs/spec/libraries.md, 3 and 5)
-    async insertLibraryItem(item) {
-      // false when it cannot go in: the shell opens it as a new file and says so
-      return item.library === 'sounds' && controller.insertSound(item.sound as SfxId, item.name)
+    // effects popover puts it (docs/spec/libraries.md, 3 and 5); the shell runs the step
+    // while the file is writable, and opens it as a new file when it cannot go in
+    insertLibraryItem(item) {
+      return item.library === 'sounds' && controller.prepareSound(item.sound as SfxId, item.name)
     },
     dispose() {
       agent?.dispose()

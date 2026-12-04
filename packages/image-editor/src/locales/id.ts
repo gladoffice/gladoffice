@@ -210,7 +210,6 @@ export default {
   colorBlack: 'Hitam',
   colorWhite: 'Putih',
   colorGray: 'Abu-abu',
-  libraryFailed: 'Gambar tidak dapat dimuat.',
   // layer model
   blendMode: 'Mode pencampuran',
   blendNormal: 'Normal',

@@ -213,7 +213,6 @@ export const en = {
   colorBlack: 'Black',
   colorWhite: 'White',
   colorGray: 'Gray',
-  libraryFailed: 'The image could not be loaded.',
   // layer model
   blendMode: 'Blend mode',
   blendNormal: 'Normal',

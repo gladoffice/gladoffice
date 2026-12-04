@@ -94,9 +94,9 @@ question with Overwrite current, New and Cancel is gone):
    stays where it is, now the item's document, named after it and saved nowhere yet; its
    first save asks where). A tab with content is left as it is (2). This is decided when the
    item is ready, not when it is chosen (review, 2026-12-03): a tab edited (or closed) while
-   the item loaded, or a library closed meanwhile (Escape), keeps its document and the item
-   opens beside it; nothing is ever discarded (`replaceTab` refuses a tab that is no longer
-   blank). The item also takes the empty tab's **history entry**, as the Image start card's
+   the item loaded keeps its document and the item opens beside it; nothing is ever
+   discarded (`replaceTab` refuses a tab that is no longer blank). A library the user left
+   meanwhile (Escape, Back) voids the choice: nothing opens (the ticket, below). The item also takes the empty tab's **history entry**, as the Image start card's
    Open image does: the library closes back onto that entry (Back, waited for, when the tab
    opened it), the item's tab is made unshown, takes the tab's place and then that entry
    (`replaceState`), so Back never shows the closed tab's address. The entry is rewritten
@@ -113,8 +113,20 @@ question with Overwrite current, New and Cancel is gone):
   it, and so does any later opening. Every side effect of a choice that completes late —
   handing the item to a tab, making or showing a tab, changing the address, closing the
   library — checks the ticket synchronously right before it; a void ticket does nothing at
-  all (no tab, no insert, the library opened since left as it is). This covers the SVG
-  Vector editor's Assets picker, pictures, sounds, music and the Image start card.
+  all (no tab, no insert, the library opened since left as it is). This covers pictures,
+  SVG assets, sounds, music, templates (the gallery and its preview: Close, Back or an edited
+  address leave them) and the Image start card. Leaving includes the Pictures | SVG switch
+  (the other library is another opening) and any address the shell follows before the
+  libraries (Settings, Install, a page); a download that fails after the user left says
+  nothing. A piece chosen on Home's Music strip has no library origin: it never replaces the
+  score an earlier opening of the music library came from (review round 4).
+- **Answered or opened apart.** An item sent to a tab is kept by the shell until the
+  editor answers (`library-taken` or `library-refused`, by the item's message id); a tab
+  closed before it answered opens the item as a new file too. An item refused while a
+  library is open again opens in the background, the library and its address left as they
+  are. A refused template opens as a new document made from it, in the language its preview
+  chose. A refused item opens apart only once the library has closed, so Back never reopens
+  the library over the new tab.
 - **All-or-nothing insert.** An editor does all slow work first (download, decode,
   rasterise), changing nothing, then in one synchronous step checks it can still take the
   item (still open, mounted, editable, Docs' Read Mode off, a PDF's permissions on the
@@ -123,6 +135,15 @@ question with Overwrite current, New and Cancel is gone):
   frame sends `library-refused`) and the shell opens the item as a new file with the notice
   (`apps/web/src/lib/library-fallback.ts`), never dropping it; an item already loaded is never
   fetched again.
+- **One write gate** (review round 4). The two steps are separate in the contract: the
+  editor's `insertLibraryItem` does the slow work and answers the synchronous step
+  (`LibraryApply`, a function), or `false`; it changes nothing itself. One shared delivery,
+  `deliverLibraryItem` (`@gladoffice/platform/library-insert`), used by the editor frame and
+  by in-page editors alike, checks the shell's file lock (the tab is writable: not edited in
+  another window, not read-only) right before it calls that step, with no await between.
+  Another window that takes the file while the item is prepared therefore always wins: the
+  step never runs and the item opens as a new file. Anything else than a function (an
+  `undefined`, a thrown error) and a step that answers anything but `true` count as refused.
 - **One history queue** (`apps/web/src/lib/history-queue.ts`). Every shell history step —
   Back, `replaceState`, the `pushState` of a tab, an overlay (Settings, Install, a library),
   the template gallery and preview — goes through one serial queue that waits for each Back
@@ -343,10 +364,14 @@ type LibraryInsertItem =
   | { library: 'sounds'; sound: string; name: string } // an SfxId and its name in the UI language
   | { library: 'templates'; id: string; lang: string } // a template and its preview's language
 EditorContext.openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
-EditorHandle.insertLibraryItem?(item: LibraryInsertItem): void | Promise<void>
+type LibraryApply = () => boolean // the synchronous insert; true when it went in
+EditorHandle.insertLibraryItem?(item: LibraryInsertItem): LibraryApply | false | Promise<LibraryApply | false>
+// @gladoffice/platform/library-insert: the one write gate
+deliverLibraryItem(handle: EditorHandle, item: LibraryInsertItem, writable: () => boolean): Promise<boolean>
 // apps/web protocol
 EditorToShell: { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
-ShellToEditor: { type: 'library-insert'; item: LibraryInsertItem }
+ShellToEditor: { type: 'library-insert'; item: LibraryInsertItem; id: string }
+EditorToShell: { type: 'library-taken' | 'library-refused'; id: string } // the editor's answer
 ```
 
 The shell's library code: `apps/web/src/libraries.ts` (addresses: parse and encode, pure),
@@ -587,13 +612,40 @@ joins the drawing as one group` (`apps/svg/src/store/insert-asset.test.ts`); `a 
 sent to the Audio editor goes in at the cursor` and `the Sound effects popover links to the
 sound library` (`apps/audio/tests/sound-library.test.ts`).
 
+One write gate (review round 4) (`packages/platform/tests/library-insert.test.ts`): `the step
+runs only while the file is writable, right after the preparation`, `anything but a step that
+answers true is refused`; per editor kind, `a file taken by another window while the item was
+prepared gets nothing` (Image `packages/image-editor/tests/library.test.ts`, SVG
+`apps/svg/src/store/insert-asset.test.ts`, Audio `apps/audio/tests/sound-library.test.ts`,
+Docs `apps/docs/tests/svg-picture.test.ts`, PDF
+`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`, Design and Slides
+`packages/artboard/src/components/panels/libraries.test.ts`); the shell's two deliveries
+(`apps/web/tests/editor-runtime-library.test.ts`) `a read-only message during the preparation
+refuses the item`; (`apps/web/tests/workspace-file-menu.test.ts`) `a read-only tab refuses
+library items (libraries.md, 3)`.
+
+Review round 4 (the class of late completions): (`apps/web/tests/components/library-dialog.test.ts`)
+`leaving a library voids its choice: the switch, an address such as Settings, a failed
+download says nothing`; (`apps/web/tests/library-choose.test.ts`) `a library opened again
+while the blank tab was replaced keeps its address`; (`apps/web/tests/library-fallback.test.ts`)
+`a refused template opens as a new document made from it, in the chosen language`, `an item
+refused while a library is open opens in the background, the library left as it is`;
+(`apps/web/tests/workspace-tabs.test.ts`) `a library item its editor never answered opens
+apart when the tab closes`; (`apps/web/tests/components/music-library.test.ts`) `a piece from
+Home's Music strip never replaces the score an earlier opening came from`;
+(`apps/web/tests/history-queue.test.ts`) `a push's computed state reads the entry it lands
+on, after a pending Back`; (`apps/web/tests/workspace-file-menu.test.ts`) `Settings opened
+while Open image reads the file closes, and the picture takes the blank tab's entry (review
+r4)`.
+
 Artboard (`packages/artboard/src/components/panels/libraries.test.ts`): `the Templates
 panel header has Open template library before Close`, `the Elements panel lists the image
 and SVG vector asset libraries`, `the sound effects library is where audio is added`,
 `Slides' template sizes are a dropdown`, `the Uploads panel no longer lists the SVG assets`,
 `Format Background offers the image library`, `a library insert is one undo step: picture,
 background, SVG asset, sound`, `a template from the library offers the Templates panel's
-choices: a deck with content and a video`.
+choices: a deck with content and a video`, `an item that cannot be read is refused for the
+shell to open apart, never a toast alone`.
 
 Search in any language (9) (`packages/platform/tests/search-lexicon.test.ts`): `a query
 without words or without a provider has no positions`, `a query's positions are its words

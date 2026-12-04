@@ -390,7 +390,6 @@ export default {
   'toast.openFailed': '해당 파일을 열 수 없습니다.',
   'toast.importLottieFailed': '해당 Lottie 파일을 가져올 수 없습니다.',
   'toast.placeImageFailed': '해당 이미지를 배치할 수 없습니다.',
-  'toast.insertAssetFailed': '해당 에셋을 삽입할 수 없습니다.',
 
   'io.importedLottieName': '가져온 Lottie',
 

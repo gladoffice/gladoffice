@@ -1370,21 +1370,24 @@ format: [svg-asset-library.md](svg-asset-library.md).
   The new link `#/new/svg?assets` opens the same dialog over Home.
 - **Since 2026-11-18** the dialog is the shell's SVG vector asset library at `#/svg-assets`
   (libraries.md); File › New from asset… opens it with `new=` this tab and a chosen asset
-  follows its rule (3). The Assets button keeps inserting through `pickSvgAsset`.
+  follows its rule (3).
 - **Since 2026-12-03** the library's mode dropdown (libraries.md, 3) can insert into any SVG
-  Vector tab: an asset that reaches a tab no Assets button is waiting in comes as
-  `insertLibraryItem` and is inserted as below (`insertAsset`). Acceptance: `a library asset
-sent to the SVG editor joins the drawing as one group` (`apps/svg/src/store/insert-asset.test.ts`).
+  Vector tab, and every inserted asset (the Assets button's too; review round 4, which
+  removed the `pickSvgAsset` promise) comes as `insertLibraryItem` through the shell's one
+  write gate (libraries.md, 3, One write gate) and is inserted as below (`insertAsset`); an
+  asset the drawing cannot read is refused and opens as a new file. Acceptance: `a library
+asset sent to the SVG editor joins the drawing as one group`, `a file taken by another
+window while the item was prepared gets nothing` (`apps/svg/src/store/insert-asset.test.ts`).
 - **The SVG Vector editor's Assets button** (owner decision, 2026-11-17; shell.md, Editor
   families › Library button): right after Quick access, **Assets** (tooltip "Insert from
-  SVG assets", `data-library-button`) opens the same dialog in insert mode (the editor
-  context's `pickSvgAsset`). The chosen asset is read as an opened `.svg` is
+  SVG assets", `data-library-button`) opens the same library in insert mode (the editor
+  context's `openLibrary('svg-assets', { insert: true })`). The chosen asset is read as an opened `.svg` is
   (`readSvgFile`, rigged assets included) and joins the drawing as **one group** of
   editable shapes named after the asset: fresh ids, its bones and animation left out,
   centred on the artboard, scaled down to at most 80 % of it, selected, one undo step
   (`apps/svg/src/store/insert-asset.ts`). Closing the dialog inserts nothing. Acceptance:
-  `an asset is inserted as one centred, selected group of editable shapes`, `a cancelled
-pick or a host without assets changes nothing` (`apps/svg/src/store/insert-asset.test.ts`);
+  `an asset is inserted as one centred, selected group of editable shapes`, `the Assets
+button opens the shell library to insert here` (`apps/svg/src/store/insert-asset.test.ts`);
   E2E `svg: the library button sits right after quick access`
   (`e2e/web/quick-access.spec.ts`).
 - **Home:** the SVG Vector card's count reads "{n} assets" (`assetCount`) and is a link to

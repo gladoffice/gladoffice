@@ -6,7 +6,8 @@
 // picture back) and New from image library (the shell's File menu offer).
 import { fireEvent, render } from '@testing-library/svelte'
 import type {} from '@gladoffice/ui/file-menu-host'
-import type { EditorContext, EditorHandle } from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, LibraryInsertItem } from '@gladoffice/platform'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PictureBrowser from '../src/library/PictureBrowser.svelte'
 import type { BrowseHit, BrowseOptions } from '../src/library/source'
@@ -99,11 +100,27 @@ vi.mock('../src/library/source', async (original) => ({
   loadLibrary: async () => fake,
 }))
 
-// the chosen picture, decoded: 80 × 60 red
+// the chosen picture, decoded: 80 × 60 red (fewer than 4 bytes: undecodable)
 vi.mock('../src/codec', async (original) => ({
   ...(await original<typeof import('../src/codec')>()),
-  decode: vi.fn(async () => ({ pixels: solid(80, 60, [255, 0, 0, 255]) })),
+  decode: vi.fn(async (file: Blob) => {
+    if (file.size < 4) throw new Error('undecodable')
+    return { pixels: solid(80, 60, [255, 0, 0, 255]) }
+  }),
 }))
+
+/** a library picture as the shell sends it */
+const picture: LibraryInsertItem & { library: 'pictures' } = {
+  library: 'pictures',
+  file: {
+    id: 'p001',
+    name: 'p001.webp',
+    bytes: new Uint8Array([82, 73, 70, 70]),
+    mimeType: 'image/webp',
+    lastModified: 1,
+  },
+  name: 'Drinks · Woodcut',
+}
 
 /** the grid's "load more" sentinels being watched (GalleryGrid, inView) */
 let sentinels: { callback: IntersectionObserverCallback; node?: Element; live: boolean }[] = []
@@ -462,17 +479,8 @@ describe('insert and open', () => {
     const { handle, $, container, openNew, done } = await imageTab(vi.fn())
     const layers = () => container.querySelectorAll('[data-pe-layer]')
     await vi.waitFor(() => expect(layers()).toHaveLength(1))
-    await handle.insertLibraryItem!({
-      library: 'pictures',
-      file: {
-        id: 'p001',
-        name: 'p001.webp',
-        bytes: new Uint8Array([82, 73, 70, 70]),
-        mimeType: 'image/webp',
-        lastModified: 1,
-      },
-      name: 'Drinks · Woodcut',
-    })
+    const taken = await deliverLibraryItem(handle, picture, () => true)
+    expect(taken).toBe(true)
     // a new layer of this image named after the picture, not a new tab
     await vi.waitFor(() => expect(layers()).toHaveLength(2))
     expect(container.querySelector('[data-pe-layer].pe-active')!.textContent).toContain(
@@ -485,6 +493,24 @@ describe('insert and open', () => {
     // one undo step takes it out again
     await fireEvent.click($('[data-command="quick.undo"]')!)
     await vi.waitFor(() => expect(layers()).toHaveLength(1))
+    done()
+  })
+
+  it('a file taken by another window while the item was prepared gets nothing', async () => {
+    const { handle, container, done } = await imageTab(vi.fn())
+    const layers = () => container.querySelectorAll('[data-pe-layer]')
+    await vi.waitFor(() => expect(layers()).toHaveLength(1))
+    let writable = true
+    const taken = deliverLibraryItem(handle, picture, () => writable)
+    // the lock moves while the picture decodes
+    writable = false
+    expect(await taken).toBe(false)
+    await new Promise((settle) => setTimeout(settle, 20))
+    expect(layers()).toHaveLength(1)
+    // an undecodable picture is no step at all
+    const broken = { ...picture, file: { ...picture.file, bytes: new Uint8Array([1, 2]) } }
+    expect(await deliverLibraryItem(handle, broken, () => true)).toBe(false)
+    expect(layers()).toHaveLength(1)
     done()
   })
 })

@@ -396,7 +396,6 @@ export default {
   'toast.openFailed': 'Não foi possível abrir esse arquivo.',
   'toast.importLottieFailed': 'Não foi possível importar esse arquivo do Lottie.',
   'toast.placeImageFailed': 'Não foi possível inserir essa imagem.',
-  'toast.insertAssetFailed': 'Não foi possível inserir esse recurso.',
 
   'io.importedLottieName': 'Lottie importado',
 

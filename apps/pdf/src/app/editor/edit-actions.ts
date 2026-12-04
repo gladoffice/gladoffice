@@ -2,6 +2,7 @@
 import { editorStore, enterEditMode } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
 import { documentEditable } from '@/app/editor/open-image-tools';
+import type { LibraryApply } from '@gladoffice/platform';
 import { AlignParagraphLinesCommand } from '@/engine/text/commands/AlignParagraphLinesCommand';
 import { MergeRunsCommand } from '@/engine/text/commands/MergeRunsCommand';
 import { UngroupParagraphCommand } from '@/engine/text/commands/UngroupParagraphCommand';
@@ -107,13 +108,14 @@ export function editActions() {
 
   /**
    * A library picture or SVG asset for this PDF (pdf-image-tools.md, Insert image): all or
-   * nothing. Once the document has loaded, the edit session is entered (as the Edit tab does)
-   * and the image decoded; then, in one synchronous step, the PDF open NOW (edit preparation
-   * may have replaced the object: that is no protection change) must be the one the session
-   * edits and may be changed, and the image goes in as an upload. False otherwise: the shell
-   * opens the item as a new file and says so.
+   * nothing. Once the document has loaded, the image is decoded (nothing changes when it
+   * cannot be), then the edit session is entered (as the Edit tab does); the answer is the one
+   * synchronous step, run by the shell while the file is writable, that checks the PDF open
+   * NOW (edit preparation may have replaced the object: that is no protection change) is the
+   * one the session edits and may be changed, and puts the image in as an upload. False
+   * otherwise: the shell opens the item as a new file and says so.
    */
-  const insertLibraryImage = async (file: File): Promise<boolean> => {
+  const insertLibraryImage = async (file: File): Promise<LibraryApply | false> => {
     if (documentStore.getState().loading)
       await new Promise<void>((done) => {
         const stop = documentStore.subscribe((state) => {
@@ -124,18 +126,21 @@ export function editActions() {
       });
     // a PDF whose permissions forbid changes takes nothing (as the image tools)
     if (!documentEditable()()) return false;
-    // always: an attached session left in the Hand tool (Escape) goes back to editing too
-    await enterEditMode();
+    // the picture first: an undecodable one leaves the ribbon, the tool and the PDF as they were
     let picked: Awaited<ReturnType<typeof decodeImageForEmbed>>;
     try {
       picked = await decodeImageForEmbed(file);
     } catch {
       return false;
     }
+    // always: an attached session left in the Hand tool (Escape) goes back to editing too
+    await enterEditMode();
     // one synchronous step: the PDF open now, edited by the session, still changeable
-    const doc = documentStore.getState().doc;
-    if (!doc || editorStore.document?.hostDocument !== doc || !documentEditable()()) return false;
-    return placeImage(picked.decoded, picked.jpegBytes);
+    return () => {
+      const doc = documentStore.getState().doc;
+      if (!doc || editorStore.document?.hostDocument !== doc || !documentEditable()()) return false;
+      return placeImage(picked.decoded, picked.jpegBytes);
+    };
   };
 
   const extractSelectedImage = async () => {

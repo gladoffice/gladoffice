@@ -300,15 +300,15 @@ export async function mountEditor(
       if (disposed || (item.library !== 'pictures' && item.library !== 'svg-assets')) return false;
       const { file } = item;
       const { editActions } = await import('@/app/editor/edit-actions');
-      // the edit session starts first (a PDF on its Home ribbon); false when the PDF cannot
-      // take it (permissions, no document, an undecodable picture): the shell opens it as a
-      // new file and says so (libraries.md, 3)
-      return (
+      // decoded, then the edit session (a PDF on its Home ribbon), then the step the shell
+      // runs while the file is writable; false when the PDF cannot take it (permissions, no
+      // document, an undecodable picture): the shell opens it as a new file (libraries.md, 3)
+      const step =
         !disposed &&
         (await editActions().insertLibraryImage(
           new File([file.bytes.slice()], file.name, { type: file.mimeType }),
-        ))
-      );
+        ));
+      return step && (() => !disposed && step());
     },
     async save(options) {
       const before = documentStore.getState();
