@@ -157,6 +157,8 @@ export interface ToolContext {
   readonly pending?: boolean
   /** the interface language (an `@gladoffice/i18n` code); the editor always gives it */
   readonly lang?: string
+  /** Pixel art's state and the tools' pixel options (docs/spec/image-editor.md, Pixel art); the editor always gives it */
+  readonly pixel?: PixelOptions
   /** chooses a tool, as its rail button does (Insert from image library chooses Move); the editor always gives it */
   chooseTool?(id: ToolId): void
   /**
@@ -169,6 +171,20 @@ export interface ToolContext {
   exitMode?(): void
   /** remembers the filter just applied, with its values: Ctrl/⌘+Alt+F runs `run` again; the editor always gives it */
   setLastFilter?(run: (ctx: ToolContext) => void | Promise<void>): void
+}
+
+/** Pixel art's state in an editor (reactive): the mode as shown, its grid, and the tools' pixel options */
+export interface PixelOptions {
+  /** the picture's Pixel art mode, as the editor shows it */
+  on: boolean
+  /** the pixel grid shows (from 800 %) */
+  grid: boolean
+  /** the selections are anti-aliased (off: hard, on whole pixels) */
+  antiAlias: boolean
+  /** Move and the free transform keep to whole pixels, sampled nearest */
+  snap: boolean
+  /** Eraser › Pixel: whole pixels, a square tip */
+  eraser: boolean
 }
 
 /**
@@ -203,6 +219,10 @@ export interface ToolHandler {
   cursor?: string | (() => string)
   /** the editor draws the brush outline (ctx.brush.size) round the pointer */
   brushOutline?: boolean
+  /** the right button's press goes to the tool too (the Pencil erases with it) */
+  rightButton?: boolean
+  /** Pixel art mode turned on or off: the tool sets its options as the mode wants them */
+  pixelArt?(on: boolean): void
   /** the digit keys (10–100 %): sets the tool's opacity, strength or exposure; false leaves it to the layer's opacity */
   amount?(percent: number): boolean
 }

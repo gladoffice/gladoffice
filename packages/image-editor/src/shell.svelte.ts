@@ -133,6 +133,8 @@ export async function mountEditor(
       )
     : null
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
+  // an opened picture: a small one opens in Pixel art mode (docs/spec/image-editor.md, Pixel art)
+  if (original) doc.openedAs = original.name
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)

@@ -6,9 +6,14 @@
   import { MAX_SIDE } from '../doc'
   import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
-  import { imageSize, ofRatio, type Ratio } from './resize'
+  import { lateText, type LateKey } from '../late/strings.svelte'
+  import { imageSize, ofRatio, type Ratio, type Resample } from './resize'
 
   let { ctx, close }: DialogProps = $props()
+  const rt = (key: LateKey) => lateText(ctx.lang ?? 'en', key)
+  // Resampling: nearest neighbour by default in Pixel art mode (docs/spec/image-editor.md, Pixel art)
+  // svelte-ignore state_referenced_locally
+  let resample = $state<Resample>(ctx.doc.pixelArt ? 'nearest' : 'smooth')
 
   // svelte-ignore state_referenced_locally
   const start = { width: ctx.doc.width, height: ctx.doc.height }
@@ -47,7 +52,7 @@
 
   export function ok() {
     // the factor only with Keep proportions; imageSize checks that it gives both sides
-    imageSize(ctx.doc, width, height, keep ? ratio : undefined)
+    imageSize(ctx.doc, width, height, keep ? ratio : undefined, resample)
   }
   export function cancel() {}
 
@@ -62,25 +67,68 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-size" {onkeydown} data-pe-image-size>
-  <DialogHeader title={ctx.t('imageSize')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <DialogHeader
+    title={ctx.t('imageSize')}
+    close={ctx.t('close')}
+    onclose={() => (cancel(), close())}
+  />
   <div class="pe-size-body">
-  <label
-    ><span>{ctx.t('width')}</span>
-    <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={width} oninput={(e) => typed(e, setWidth)} data-pe-size-width /> px</label
-  >
-  <label
-    ><span>{ctx.t('height')}</span>
-    <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={height} oninput={(e) => typed(e, setHeight)} data-pe-size-height /> px</label
-  >
-  <label
-    ><span>{ctx.t('percent')}</span>
-    <input type="number" class="pe-number" min="0.1" step="0.1" value={percent} oninput={(e) => typed(e, setPercent)} data-pe-size-percent /> %</label
-  >
-  <label><input type="checkbox" bind:checked={keep} data-pe-size-keep /> {ctx.t('keepProportions')}</label>
+    <label
+      ><span>{ctx.t('width')}</span>
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={width}
+        oninput={(e) => typed(e, setWidth)}
+        data-pe-size-width
+      /> px</label
+    >
+    <label
+      ><span>{ctx.t('height')}</span>
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={height}
+        oninput={(e) => typed(e, setHeight)}
+        data-pe-size-height
+      /> px</label
+    >
+    <label
+      ><span>{ctx.t('percent')}</span>
+      <input
+        type="number"
+        class="pe-number"
+        min="0.1"
+        step="0.1"
+        value={percent}
+        oninput={(e) => typed(e, setPercent)}
+        data-pe-size-percent
+      /> %</label
+    >
+    <label
+      ><input type="checkbox" bind:checked={keep} data-pe-size-keep />
+      {ctx.t('keepProportions')}</label
+    >
+    <label
+      ><span>{rt('resampling')}</span>
+      <select bind:value={resample} data-pe-size-resample>
+        <option value="smooth">{rt('resampleSmooth')}</option>
+        <option value="nearest">{rt('resampleNearest')}</option>
+      </select></label
+    >
   </div>
   <div class="gladoffice-dialog-actions">
     <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-size-ok>{ctx.t('ok')}</button>
+    <button
+      type="button"
+      class="gladoffice-dialog-primary"
+      onclick={() => (ok(), close())}
+      data-pe-size-ok>{ctx.t('ok')}</button
+    >
   </div>
 </div>
 

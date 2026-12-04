@@ -41,6 +41,8 @@ export function endPress(ed: EditorState) {
 /** a new selection from a selection tool (the step named after it, or `label`), met with the current one */
 export function select(ed: EditorState, mask: Uint8Array, mode: SelectMode, label: Key = ed.tool) {
   const { doc } = ed
+  // without Anti-alias (Pixel art) a new selection is hard, on whole pixels
+  if (!ed.pixel.antiAlias) mask = mask.map((v) => (v < 128 ? 0 : 255))
   const next = combine(doc.selection, mask, mode)
   setSelection(ed, bounds(next, doc.width, doc.height) ? next : null, mode === 'replace', label)
 }
@@ -55,7 +57,8 @@ export const deselect = (ed: EditorState) => {
 }
 export const reselect = (ed: EditorState) => {
   settle(ed)
-  if (ed.dropped && ed.dropped.length === ed.doc.width * ed.doc.height) setSelection(ed, ed.dropped, true, 'reselect')
+  if (ed.dropped && ed.dropped.length === ed.doc.width * ed.doc.height)
+    setSelection(ed, ed.dropped, true, 'reselect')
 }
 export const invert = (ed: EditorState) => {
   settle(ed)
@@ -63,9 +66,16 @@ export const invert = (ed: EditorState) => {
 }
 export const feather = (ed: EditorState) => {
   settle(ed)
-  if (ed.doc.selection) setSelection(ed, featherMask(ed.doc.selection, ed.doc.width, ed.doc.height, ed.featherRadius), false, 'feather')
+  if (ed.doc.selection)
+    setSelection(
+      ed,
+      featherMask(ed.doc.selection, ed.doc.width, ed.doc.height, ed.featherRadius),
+      false,
+      'feather',
+    )
 }
-export const deleteSelected = (ed: EditorState) => ed.doc.edit('stepDelete', (p) => clearSelected(p, ed.doc.selection))
+export const deleteSelected = (ed: EditorState) =>
+  ed.doc.edit('stepDelete', (p) => clearSelected(p, ed.doc.selection))
 export const hexRgb = (hex: string): [number, number, number] => [
   parseInt(hex.slice(1, 3), 16),
   parseInt(hex.slice(3, 5), 16),
@@ -75,7 +85,11 @@ export const hexRgb = (hex: string): [number, number, number] => [
 export const fillWith = (ed: EditorState, which: 'foreground' | 'background') =>
   ed.doc.edit('stepFill', (p) => fillSelected(p, ed.doc.selection, ed.ctx.rgb(which)))
 export const layerViaCopy = (ed: EditorState) =>
-  ed.doc.addLayer(copySelected(ed.doc.layer.pixels, ed.doc.selection), ed.t('layerName', { n: ed.doc.layers.length + 1 }), 'layerViaCopy')
+  ed.doc.addLayer(
+    copySelected(ed.doc.layer.pixels, ed.doc.selection),
+    ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+    'layerViaCopy',
+  )
 
 /** Ctrl/⌘-click on a layer in the simple list: its alpha as the selection */
 export function layerSelection(ed: EditorState, index: number) {
@@ -91,5 +105,12 @@ export function insideSelection(ed: EditorState, px: number, py: number) {
   const { doc } = ed
   const x = Math.floor(px)
   const y = Math.floor(py)
-  return Boolean(doc.selection && x >= 0 && y >= 0 && x < doc.width && y < doc.height && doc.selection[y * doc.width + x]! >= 128)
+  return Boolean(
+    doc.selection &&
+    x >= 0 &&
+    y >= 0 &&
+    x < doc.width &&
+    y < doc.height &&
+    doc.selection[y * doc.width + x]! >= 128,
+  )
 }

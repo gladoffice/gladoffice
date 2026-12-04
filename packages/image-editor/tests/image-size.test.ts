@@ -109,6 +109,7 @@ describe('Image size', () => {
       ['imageSize', 'upscale', 'canvasSize', 'fit-canvas'],
       ['image-rotation'],
       ['remove-background', 'recognise-text'],
+      ['pixel-art'],
       ['libraryInsert'],
     ])
     for (const id of ['adjustments', 'image-rotation']) {

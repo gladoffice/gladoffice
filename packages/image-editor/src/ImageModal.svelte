@@ -62,7 +62,10 @@
       (picture) => {
         if (!open) return
         type = picture.type
-        doc = docFrom(picture, en.background)
+        const opened = docFrom(picture, en.background)
+        // a small picture opens in Pixel art mode, remembered by its address (Pixel art)
+        opened.openedAs = typeof from === 'string' ? from : ''
+        doc = opened
       },
       (error) => {
         if (open) failed = error?.name === 'HeicUnsupported' ? 'heicUnsupported' : 'cannotOpen'

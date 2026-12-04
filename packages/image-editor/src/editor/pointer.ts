@@ -7,14 +7,20 @@ import type { ToolPointer } from '../tools/context'
 import { insideQuad, type Quad } from '../transform'
 import { pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
 import { contentAwareFill, finishPatch } from './actions'
-import { draw, marqueeQuad, mover, recomposite } from './canvas'
+import { draw, marqueeQuad, mover, pixelArt, recomposite } from './canvas'
 import { refusesLocked } from './lock'
 import { closePopups } from './popups'
 import { deselect, endPress, insideSelection, select } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
 import { finishPending, selectLayer } from './commands'
-import { cancelTransform, commitTransform, layerAt, renderTransform, startTransform } from './transform'
+import {
+  cancelTransform,
+  commitTransform,
+  layerAt,
+  renderTransform,
+  startTransform,
+} from './transform'
 
 function fingers(ed: EditorState): Fingers {
   const [[ax, ay], [bx, by]] = [...ed.touches.values()] as [[number, number], [number, number]]
@@ -46,12 +52,16 @@ export function dropGesture(ed: EditorState) {
 /** `work`, or `signal`'s abort, whichever comes first */
 const untilAborted = (work: Promise<unknown>, signal?: AbortSignal) =>
   signal
-    ? Promise.race([work, new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }))])
+    ? Promise.race([
+        work,
+        new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true })),
+      ])
     : work
 
 /** a press on the canvas is held (a stroke, a drag, a tool's own press) */
 export const held = (ed: EditorState) =>
-  ed.pressing || !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
+  ed.pressing ||
+  !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
 
 /**
  * What is under way ends and lands (docs/spec/image-editor.md, Busy), in this order, again
@@ -66,11 +76,16 @@ export const held = (ed: EditorState) =>
  */
 export async function landed(
   ed: EditorState,
-  { press = true, holders = false, signal }: { press?: boolean; holders?: boolean; signal?: AbortSignal } = {},
+  {
+    press = true,
+    holders = false,
+    signal,
+  }: { press?: boolean; holders?: boolean; signal?: AbortSignal } = {},
 ): Promise<void> {
   for (;;) {
     signal?.throwIfAborted()
-    if (press && ed.lastPointer && held(ed)) await untilAborted(onPointerUp(ed, ed.lastPointer), signal)
+    if (press && ed.lastPointer && held(ed))
+      await untilAborted(onPointerUp(ed, ed.lastPointer), signal)
     else if (ed.pending.size) await untilAborted(Promise.allSettled([...ed.pending]), signal)
     else {
       finishPending(ed)
@@ -86,7 +101,12 @@ export async function landed(
  * other long action holds the editor (`landed`); only then does `owner` hold it, so nothing
  * before joins what it does. Stopped by `signal` while it waits: nothing is held.
  */
-export async function quiesce(ed: EditorState, owner: string, signal?: AbortSignal, press = true): Promise<void> {
+export async function quiesce(
+  ed: EditorState,
+  owner: string,
+  signal?: AbortSignal,
+  press = true,
+): Promise<void> {
   // two starts waiting together: the first to resume holds, the other waits for it
   do await landed(ed, { press, holders: true, signal })
   while (ed.busy || ed.pending.size)
@@ -124,12 +144,18 @@ function pointerOf(ed: EditorState, e: PointerEvent, clicks = 0): ToolPointer {
 }
 
 /** the colour under the pointer, from the visible picture, into the foreground (or background) */
-function pick(ed: EditorState, px: number, py: number, which: 'foreground' | 'background' = 'foreground') {
+function pick(
+  ed: EditorState,
+  px: number,
+  py: number,
+  which: 'foreground' | 'background' = 'foreground',
+) {
   const x = Math.floor(px)
   const y = Math.floor(py)
   if (x < 0 || y < 0 || x >= ed.doc.width || y >= ed.doc.height) return
   const d = ed.compositeCtx.getImageData(x, y, 1, 1).data
-  ed.colors[which] = `#${[d[0]!, d[1]!, d[2]!].map((c) => c.toString(16).padStart(2, '0')).join('')}`
+  ed.colors[which] =
+    `#${[d[0]!, d[1]!, d[2]!].map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
 export function refreshCursor(ed: EditorState) {
@@ -179,7 +205,9 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const now = performance.now()
   const { lastDown } = ed
   const clicks =
-    now - lastDown.time < 400 && Math.hypot(sx - lastDown.x, sy - lastDown.y) < 6 ? lastDown.clicks + 1 : 1
+    now - lastDown.time < 400 && Math.hypot(sx - lastDown.x, sy - lastDown.y) < 6
+      ? lastDown.clicks + 1
+      : 1
   ed.lastDown = { time: now, x: sx, y: sy, clicks }
   const using = ed.held ?? ed.tool
   if (e.button === 1 || using === 'hand') {
@@ -188,7 +216,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     refreshCursor(ed)
     return
   }
-  if (e.button !== 0) return
+  if (e.button !== 0 && !(e.button === 2 && ed.handler?.rightButton)) return
   if (ed.text) commitText(ed)
   if (using === 'zoom' || using === 'zoomTool') {
     // the Zoom tool's Zoom out mode swaps a click and Alt-click; Ctrl+Space held zooms in
@@ -229,16 +257,24 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   }
   if (tool === 'brush' || tool === 'eraser' || tool === 'smudge') {
     const edit = doc.begin(tool)
-    const s = new Stroke(doc.layer.pixels, edit, {
-      mode: tool,
-      size: brush.size,
-      opacity: brush.opacity / 100,
-      hardness: brush.hardness / 100,
-      color: ed.ctx.rgb('foreground'),
-      strength: brush.strength / 100,
-      mask: doc.selection,
-    })
-    ed.stroke = { stroke: s, edit, smoother: new Smoother(brush.smoothing / 100, ed.view.zoom) }
+    // Eraser › Pixel (Pixel art): whole pixels under a square tip, no smoothing
+    const exact = tool === 'eraser' && ed.pixel.eraser && pixelArt.code
+    const s = exact
+      ? new exact.PixelStroke(doc.layer.pixels, edit, brush.size, [0, 0, 0, 0], doc.selection)
+      : new Stroke(doc.layer.pixels, edit, {
+          mode: tool,
+          size: brush.size,
+          opacity: brush.opacity / 100,
+          hardness: brush.hardness / 100,
+          color: ed.ctx.rgb('foreground'),
+          strength: brush.strength / 100,
+          mask: doc.selection,
+        })
+    ed.stroke = {
+      stroke: s,
+      edit,
+      smoother: new Smoother(exact ? 0 : brush.smoothing / 100, ed.view.zoom),
+    }
     const [x, y] = ed.stroke.smoother.push(px, py)
     s.to(x, y, pressureOf(e))
     recomposite(ed, s.box)
@@ -258,7 +294,8 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     ed.squareMarquee = false
     return
   }
-  if (tool === 'selectColor') return select(ed, selectByColor(doc.layer.pixels, px, py, ed.tolerance, ed.contiguous), mode)
+  if (tool === 'selectColor')
+    return select(ed, selectByColor(doc.layer.pixels, px, py, ed.tolerance, ed.contiguous), mode)
   if (tool === 'text') {
     // keep the focus from moving to the canvas, which would close the new text box; the box
     // is under way until it is open (`pending`), so what waits for edits finds and applies it
@@ -471,6 +508,12 @@ export function onWheel(ed: EditorState, e: WheelEvent) {
   e.preventDefault()
   const [sx, sy] = local(ed, e)
   const { view } = ed
-  if (e.ctrlKey || e.metaKey) ed.view = zoomAbout(view, view.zoom * Math.exp(-e.deltaY * 0.002), sx, sy)
-  else ed.view = { ...view, x: view.x - (e.shiftKey ? e.deltaY : e.deltaX), y: view.y - (e.shiftKey ? 0 : e.deltaY) }
+  if (e.ctrlKey || e.metaKey)
+    ed.view = zoomAbout(view, view.zoom * Math.exp(-e.deltaY * 0.002), sx, sy)
+  else
+    ed.view = {
+      ...view,
+      x: view.x - (e.shiftKey ? e.deltaY : e.deltaX),
+      y: view.y - (e.shiftKey ? 0 : e.deltaY),
+    }
 }

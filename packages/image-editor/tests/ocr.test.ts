@@ -104,8 +104,10 @@ describe('Recognize text', () => {
     const { $ } = mountEditor()
     await clickMenu($, 'image')
     const rows = [...document.querySelectorAll<HTMLElement>('[data-pe-menu="image"] [data-command]')].map((r) => r.dataset.command)
-    expect(rows.at(-1)).toBe('image.image.recognise-text')
-    expect(rows.at(-2)).toBe('image.image.remove-background')
+    // then Pixel art, in a group of its own (Pixel art)
+    expect(rows.at(-1)).toBe('image.image.pixel-art')
+    expect(rows.at(-2)).toBe('image.image.recognise-text')
+    expect(rows.at(-3)).toBe('image.image.remove-background')
     expect($('[data-pe-recognise-text]')!.textContent).toContain('Recognize text (OCR)…')
     await fireEvent.click($('[data-pe-recognise-text]')!)
     // the dialog sits beside the canvas, like the other Image-menu dialogs

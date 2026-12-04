@@ -154,7 +154,11 @@ describe('a text keeps a transform', () => {
     const edit = doc.begin('freeTransform', undefined, true)
     edit.touchAll()
     transformPixels(doc.layer.pixels, null, box, quad)
-    commitTransform({ doc, moving: { edit, box, quad, join: null } } as unknown as EditorState)
+    commitTransform({
+      doc,
+      moving: { edit, box, quad, join: null },
+      pixel: { snap: false },
+    } as unknown as EditorState)
     // the text drawn again from its source, crisp
     await new Promise((resolve) => setTimeout(resolve, 0))
   }

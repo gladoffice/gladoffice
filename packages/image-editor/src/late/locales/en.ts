@@ -72,4 +72,12 @@ export const en = {
   upscaleAsNewLayer:
     'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
   upscaling: 'Upscaling…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
 }

@@ -33,13 +33,20 @@ export function fit(
   return { zoom, x: (vw - width * zoom) / 2, y }
 }
 
+/** whether the canvas smooths the picture at `zoom`: above 100 % every pixel is a crisp square (Zoom and pan) */
+export const smooth = (zoom: number): boolean => zoom <= 1
+
 /** the most a fit zooms a small picture in: 800 % */
 export const FIT_UP_TO = 8
 
 /** zoomed to `zoom` about the viewport point (px, py), which stays where it is */
 export function zoomAbout(view: View, zoom: number, px: number, py: number): View {
   const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
-  return { zoom: z, x: px - ((px - view.x) / view.zoom) * z, y: py - ((py - view.y) / view.zoom) * z }
+  return {
+    zoom: z,
+    x: px - ((px - view.x) / view.zoom) * z,
+    y: py - ((py - view.y) / view.zoom) * z,
+  }
 }
 
 /** two fingers: their middle and their distance, in viewport pixels */

@@ -3,10 +3,13 @@
 // the marching ants and what is drawn over the picture.
 import { bounds, outlinePaths } from '../selection'
 import { edgeHandles, type Box, type Point } from '../transform'
+import { smooth } from '../view'
 import type { EditorState } from './state.svelte'
 
 /** the Move tool's handles and hover outline (./move-handles), loaded with the Move tool */
 export const mover: { code?: (typeof import('./move-handles'))['api'] } = {}
+/** Pixel art's code (src/pixel/mode.ts), once the mode, the Pencil or a pixel option loaded it */
+export const pixelArt: { code?: typeof import('../pixel/mode') } = {}
 
 export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.doc.height]) {
   const { doc } = ed
@@ -16,7 +19,11 @@ export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.
   const y1 = Math.min(doc.height, Math.ceil(box[3]))
   if (x0 >= x1 || y0 >= y1) return
   const part = doc.flattenBox([x0, y0, x1, y1])
-  ed.compositeCtx.putImageData(new ImageData(part.data as Uint8ClampedArray<ArrayBuffer>, part.width, part.height), x0, y0)
+  ed.compositeCtx.putImageData(
+    new ImageData(part.data as Uint8ClampedArray<ArrayBuffer>, part.width, part.height),
+    x0,
+    y0,
+  )
   draw(ed)
 }
 
@@ -26,6 +33,9 @@ export function docChanged(ed: EditorState) {
   // any change of the picture stops an animation's playback (Animation, Playback)
   ed.anim?.edited()
   ed.version++
+  // the AI's pixelArt op: the editor follows the picture's mode (Pixel art)
+  if (ed.pixel.on !== doc.pixelArt)
+    void import('../pixel/mode').then((m) => m.setPixelArt(ed, doc.pixelArt))
   // the start card goes for good at the first edit
   if (ed.starting && doc.history.steps.length) ed.starting = false
   // a step that changed the picture's size (Crop, or its undo)
@@ -89,16 +99,20 @@ function paint(ed: EditorState) {
     for (let cx = Math.max(0, Math.floor(-x / cell)); cx * cell + x < Math.min(vw, x + w); cx++)
       if ((cx + cy) % 2) ctx.fillRect(x + cx * cell, y + cy * cell, cell, cell)
   ctx.restore()
-  ctx.imageSmoothingEnabled = zoom < 2
+  ctx.imageSmoothingEnabled = smooth(zoom)
   // a playing animation's frame instead of the picture; else onion skin over it (display only)
   ctx.drawImage(ed.showing ?? ed.composite, x, y, w, h)
   if (!ed.showing) ed.anim?.onion(ctx, x, y, w, h)
+  if (ed.pixel.on && ed.pixel.grid) pixelArt.code?.drawGrid(ed, ctx)
   if (patchDrag) drawPatchPreview(ed, ctx)
   else ed.previewOf = null
   // marching ants (with Patch, they follow the pointer to the source)
   if (ants) {
     ctx.save()
-    ctx.translate(x + (patchDrag ? patchDrag.d[0] * zoom : 0), y + (patchDrag ? patchDrag.d[1] * zoom : 0))
+    ctx.translate(
+      x + (patchDrag ? patchDrag.d[0] * zoom : 0),
+      y + (patchDrag ? patchDrag.d[1] * zoom : 0),
+    )
     ctx.scale(zoom, zoom)
     ctx.lineWidth = 1 / zoom
     ctx.strokeStyle = '#000'
@@ -115,7 +129,9 @@ function paint(ed: EditorState) {
   if (shape && shape.length > 1) {
     ctx.save()
     ctx.beginPath()
-    shape.forEach(([px, py], i) => (i ? ctx.lineTo(x + px * zoom, y + py * zoom) : ctx.moveTo(x + px * zoom, y + py * zoom)))
+    shape.forEach(([px, py], i) =>
+      i ? ctx.lineTo(x + px * zoom, y + py * zoom) : ctx.moveTo(x + px * zoom, y + py * zoom),
+    )
     if (marquee) ctx.closePath()
     ctx.lineWidth = 1
     ctx.strokeStyle = '#000'
@@ -194,7 +210,8 @@ function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
     built.selection !== doc.selection ||
     built.pixels !== doc.layer.pixels
   ) {
-    const box = built?.selection === doc.selection ? built.box : bounds(doc.selection, doc.width, doc.height)
+    const box =
+      built?.selection === doc.selection ? built.box : bounds(doc.selection, doc.width, doc.height)
     if (!box) return
     // the preview's code loads with the Patch tool's (src/patch.ts), not at the editor's first open
     if (!patchCode) {
@@ -205,16 +222,33 @@ function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
       return
     }
     const { selectionRuns, patchPreviewPixels } = patchCode
-    const shape = built?.selection === doc.selection ? built : { box, ...selectionRuns(doc.selection, doc.width, box) }
+    const shape =
+      built?.selection === doc.selection
+        ? built
+        : { box, ...selectionRuns(doc.selection, doc.width, box) }
     const [x0, y0, x1, y1] = box
     const out = new Uint8ClampedArray((x1 - x0) * (y1 - y0) * 4)
     patchPreviewPixels(doc.layer.pixels, doc.selection, shape, dx, dy, out)
     preview.width = x1 - x0
     preview.height = y1 - y0
     preview.getContext('2d')!.putImageData(new ImageData(out, x1 - x0, y1 - y0), 0, 0)
-    built = ed.previewOf = { drag: patchDrag, dx, dy, selection: doc.selection, pixels: doc.layer.pixels, box, full: shape.full, partial: shape.partial }
+    built = ed.previewOf = {
+      drag: patchDrag,
+      dx,
+      dy,
+      selection: doc.selection,
+      pixels: doc.layer.pixels,
+      box,
+      full: shape.full,
+      partial: shape.partial,
+    }
   }
   const [x0, y0, x1, y1] = built.box
-  ctx.drawImage(preview, view.x + x0 * view.zoom, view.y + y0 * view.zoom, (x1 - x0) * view.zoom, (y1 - y0) * view.zoom)
+  ctx.drawImage(
+    preview,
+    view.x + x0 * view.zoom,
+    view.y + y0 * view.zoom,
+    (x1 - x0) * view.zoom,
+    (y1 - y0) * view.zoom,
+  )
 }
-

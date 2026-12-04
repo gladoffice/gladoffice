@@ -130,6 +130,7 @@ describe('picture agent ops', () => {
       'select',
       'layer',
       'paint',
+      'pixel',
       'retouch',
       'picture',
       'frames',
