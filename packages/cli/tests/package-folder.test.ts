@@ -371,16 +371,33 @@ describe('package folders with the production codecs', () => {
     },
   )
 
-  it('a name with a leading U+FEFF is its own name, never another file’s', async () => {
+  it('a name that starts with U+FEFF refuses the read and the save: a ZIP reader drops the mark', async () => {
     const dir = join(tempDir(), 'doc.gladdoc')
     const files = docxToGladdoc(fixture('fixtures/docs/02-lists.docx'))
     await writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat)
-    mkdirSync(join(dir, 'parts', 'customXml'), { recursive: true })
-    writeFileSync(join(dir, 'parts', 'customXml', 'invoice.bin'), 'plain')
-    writeFileSync(join(dir, 'parts', 'customXml', '﻿invoice.bin'), 'marked')
-    const owned = (await readOwnedFolder(dir, gladdocFolderFormat))!
-    expect(new TextDecoder().decode(owned.get('parts/customXml/invoice.bin'))).toBe('plain')
-    expect(new TextDecoder().decode(owned.get('parts/customXml/﻿invoice.bin'))).toBe('marked')
+    // beside body.gdt, the same name after U+FEFF: one name once a ZIP's file names are decoded
+    const marked = `${String.fromCharCode(0xfeff)}body.gdt`
+    writeFileSync(join(dir, 'body.gdt'), 'plain')
+    writeFileSync(join(dir, marked), 'marked')
+    await expect(readOwnedFolder(dir, gladdocFolderFormat)).rejects.toThrow(
+      `a name that starts with an invisible mark (U+FEFF): ${marked} — rename it`,
+    )
+    await expect(
+      writePackage(dir, files, 'folder', packGladdoc, gladdocFolderFormat),
+    ).rejects.toThrow(/starts with an invisible mark/)
+    expect(readFileSync(join(dir, marked), 'utf-8')).toBe('marked')
+    // and a save of such a name, into an empty folder: refused before anything is written
+    const empty = join(tempDir(), 'new.gladdoc')
+    await expect(
+      writePackage(
+        empty,
+        new Map(files).set(`parts/${marked}`, new TextEncoder().encode('n')),
+        'folder',
+        packGladdoc,
+        gladdocFolderFormat,
+      ),
+    ).rejects.toThrow(/starts with an invisible mark/)
+    expect(existsSync(join(empty, 'mimetype'))).toBe(false)
   })
 
   it.skipIf(!canChmod)('an emptied folder the save cannot list fails the save, named', async () => {

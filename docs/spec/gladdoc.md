@@ -473,9 +473,15 @@ the convert, nothing removed`).
 folder refuses open and save`; the CLI's `a link anywhere in the folder refuses the read and the
 save, nothing removed` and `a name that is not UTF-8 refuses the read and the save, nothing
 removed`). The CLI reads names as bytes and decodes them strictly with the byte-order mark kept
-    (`ignoreBOM`): a real U+FFFD in a UTF-8 name, or a leading U+FEFF, is a name like any other
-    (`a part whose UTF-8 name holds a real U+FFFD is the package’s like any other`; `a name with a
-leading U+FEFF is its own name, never another file’s`). One function holds the rule for the
+    (`ignoreBOM`): a real U+FFFD in a UTF-8 name is a name like any other (`a part whose UTF-8
+name holds a real U+FFFD is the package’s like any other`). A name that starts with U+FEFF, on
+    disk or in a save, refuses the open and the save, "a name that starts with an invisible mark
+    (U+FEFF): A — rename it": a ZIP reader decodes file names with the mark dropped, so
+    `body.gdt` after U+FEFF and `body.gdt` would be one entry once packed (review r16: `a name that
+starts with U+FEFF refuses open and save: a ZIP reader drops the mark`; the CLI's `a name that
+starts with U+FEFF refuses the read and the save: a ZIP reader drops the mark`). A browser lists
+    no entry whose name is not UTF-8 (Chromium leaves it out of a folder's listing), so there
+    the rule cannot see one: a known limit. One function holds the rule for the
     app and the CLI, on open, save planning and a save's own names alike (`classifyListing`,
     reviews r14 and r15): an `other` is refused, then the separator and twin rules apply to the
     rest and to every name a save writes and the folders it needs (`a save whose own name reads

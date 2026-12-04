@@ -410,6 +410,7 @@ async function listFolder(
   // "save under another name", `planWrite`)
   const problem = classifyListing(left.names) ?? classifyListing(namesOf(incoming))
   if (problem?.reason === 'other') throw notPackageFile(problem.path, operation)
+  if (problem?.reason === 'bom') throw markedName(problem.path, operation)
   if (problem?.reason === 'separator') throw separatorName(problem.path, operation)
   if (problem?.reason === 'twins') throw caseTwins(problem.twin, problem.path, operation)
   const listed = filesOf(root)
@@ -726,6 +727,18 @@ const notPackageFile = (path: string, operation: string) =>
     {
       params: {
         detail: `${path} is a link, a special file or has a name GladOffice can't read — move it out of the folder`,
+      },
+    },
+  )
+
+const markedName = (path: string, operation: string) =>
+  new PlatformError(
+    `A name starts with an invisible mark (U+FEFF): ${path}. Rename it.`,
+    'io-error',
+    operation,
+    {
+      params: {
+        detail: `a name that starts with an invisible mark (U+FEFF): ${path} — rename it`,
       },
     },
   )

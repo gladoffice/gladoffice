@@ -612,6 +612,18 @@ describe('package folders', () => {
     expect(dir.log()).toEqual({ writes: [], removes: [] })
   })
 
+  it('a name that starts with U+FEFF refuses open and save: a ZIP reader drops the mark', async () => {
+    const dir = new MemoryDirectory()
+    const marked = `${String.fromCharCode(0xfeff)}body.gdt`
+    await expect(writePackageFolder(dir, doc({ [`parts/${marked}`]: 'x' }))).rejects.toThrow(
+      /starts with an invisible mark/,
+    )
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    await writePackageFolder(dir, doc({ 'parts/body.gdt': 'a' }))
+    ;((await dir.directory('parts')) as MemoryDirectory).entries.set(marked, strToU8('b'))
+    await expect(openPackageFolder(dir, [DOC])).rejects.toThrow(/starts with an invisible mark/)
+  })
+
   it('a save whose own name reads as a path separator is refused, nothing written', async () => {
     const dir = new MemoryDirectory()
     await expect(

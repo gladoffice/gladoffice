@@ -87,6 +87,7 @@ export interface ListedName {
 /** Why a listing is no folder a package can be in (docs/spec/gladdoc.md, Names). */
 export type NameProblem =
   | { reason: 'other'; path: string }
+  | { reason: 'bom'; path: string }
   | { reason: 'separator'; path: string }
   | { reason: 'twins'; path: string; twin: string }
 
@@ -97,7 +98,8 @@ export const foldName = (name: string) => name.normalize('NFKC').toUpperCase().t
  * The one name rule of every listing, the app's and the CLI's, on open, save planning and the
  * save's own names alike (docs/spec/gladdoc.md, Names): a package folder holds only regular
  * files and folders with UTF-8 names (dot-entries apart, never listed here), so an `other` is
- * refused; a name whose NFKC form holds `/` or `\` reads as a path separator; two full paths
+ * refused; a name that starts with U+FEFF is one a ZIP reader decodes without it; a name
+ * whose NFKC form holds `/` or `\` reads as a path separator; two full paths
  * that fold alike are case twins (the same path twice is one entry). The first problem, or
  * none.
  */
@@ -105,8 +107,11 @@ export function classifyListing(entries: Iterable<ListedName>): NameProblem | un
   const folded = new Map<string, string>()
   for (const { path, kind } of entries) {
     if (kind === 'other') return { reason: 'other', path }
-    if (/[/\\]/.test(path.slice(path.lastIndexOf('/') + 1).normalize('NFKC')))
-      return { reason: 'separator', path }
+    const leaf = path.slice(path.lastIndexOf('/') + 1)
+    // a ZIP reader decodes a file name with the byte-order mark dropped: U+FEFF then `a`, and
+    // `a`, would be one entry there
+    if (leaf.charCodeAt(0) === 0xfeff) return { reason: 'bom', path }
+    if (/[/\\]/.test(leaf.normalize('NFKC'))) return { reason: 'separator', path }
     const key = foldName(path)
     const twin = folded.get(key)
     if (twin !== undefined && twin !== path) return { reason: 'twins', path, twin }

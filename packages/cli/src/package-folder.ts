@@ -116,6 +116,11 @@ function assertNames(dir: string, listing: Listing, incoming: Iterable<string> =
       dir,
       `${problem.path} is a link, a special file or has a name GladOffice can't read — move it out of the folder`,
     )
+  if (problem?.reason === 'bom')
+    throw notPackage(
+      dir,
+      `a name that starts with an invisible mark (U+FEFF): ${problem.path} — rename it`,
+    )
   if (problem?.reason === 'separator')
     throw notPackage(dir, `a name that reads as a path separator: ${problem.path} — rename it`)
   if (problem?.reason === 'twins')
