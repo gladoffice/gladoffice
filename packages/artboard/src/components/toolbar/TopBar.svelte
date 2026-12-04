@@ -32,6 +32,33 @@
   const saveDeckAsTemplate = () => {
     if (!editor.masterView) void saveAsTemplate(config, editor.documentNow, '')
   }
+
+  // the present menu's keys (docs/spec/accessibility.md, Keyboard): the first row takes the
+  // focus, the arrows, Home and End move it round the rows shown, Tab leaves and closes;
+  // no key reaches the editor's shortcuts (an arrow would nudge the selection). Escape is
+  // the popover's: it closes and gives the focus back to the arrow.
+  const rows = (menu: HTMLElement) =>
+    [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')].filter(
+      (row) => typeof row.checkVisibility !== 'function' || row.checkVisibility(),
+    )
+  const focusFirst = (menu: HTMLElement) => rows(menu)[0]?.focus()
+  function menuKeys(e: KeyboardEvent, close: () => void) {
+    e.stopPropagation()
+    if (e.key === 'Tab') return close()
+    const list = rows(e.currentTarget as HTMLElement)
+    const at = list.indexOf(document.activeElement as HTMLElement)
+    const n = list.length
+    const moves: Record<string, number> = {
+      ArrowDown: (at + 1) % n,
+      ArrowUp: (at - 1 + n) % n,
+      Home: 0,
+      End: n - 1,
+    }
+    const to = moves[e.key]
+    if (to === undefined || !n) return
+    e.preventDefault()
+    list[to]!.focus()
+  }
 </script>
 
 <!-- the File row (docs/spec/shell.md): its geometry is shared; buttons are 28 px (h-7); the
@@ -215,9 +242,18 @@
             </button>
           {/snippet}
           {#snippet children(close)}
-            <div class="show-menu" data-start-show>
+            <div
+              class="show-menu"
+              role="menu"
+              tabindex="-1"
+              aria-label={t('Slide show options')}
+              data-start-show
+              {@attach focusFirst}
+              onkeydown={(e) => menuKeys(e, close)}
+            >
               <button
                 type="button"
+                role="menuitem"
                 class="show-item"
                 data-command="toolbar.top.Normal"
                 onclick={() => {
@@ -228,6 +264,7 @@
               <!-- a second window: left out on a phone (quality.md) -->
               <button
                 type="button"
+                role="menuitem"
                 class="show-item presenter-item"
                 data-command="toolbar.top.Presenter view"
                 onclick={() => {
@@ -239,6 +276,7 @@
               {#each editor.doc.customShows ?? [] as show (show.id)}
                 <button
                   type="button"
+                  role="menuitem"
                   class="show-item"
                   data-play-show={show.name}
                   disabled={!show.pages.length}
@@ -251,6 +289,7 @@
               {/each}
               <button
                 type="button"
+                role="menuitem"
                 class="show-item"
                 data-custom-shows-open
                 data-command="toolbar.top.Custom slide show…"

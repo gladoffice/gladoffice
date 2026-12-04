@@ -3,7 +3,7 @@
 // presets, the page camera as motion paths per depth layer, and what PowerPoint has not.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createChart,
@@ -788,6 +788,54 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     if (xmllintAvailable()) expect(await validatePptx(looped)).toEqual([])
     expect(presProps(looped)).toContain('p14:discardImageEditData')
     expect((await importPptx(looped)).doc.show).toEqual({ loop: true })
+  })
+
+  /** the fixture deck with its presProps.xml body (inside `p:presentationPr`) replaced */
+  const withPresProps = (body: string) => {
+    const original = readFileSync(
+      resolve(import.meta.dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx'),
+    )
+    const files = unzipSync(new Uint8Array(original))
+    files['ppt/presProps.xml'] = strToU8(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<p:presentationPr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+        `${body}</p:presentationPr>`,
+    )
+    return zipSync(files)
+  }
+  const saveLoop = async (bytes: Uint8Array, loop: boolean) => {
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    return (await savePptxOnto({ ...doc, show: loop ? { loop: true } : undefined }, base)).bytes
+  }
+  /** the open tag of p:showPr */
+  const showPr = (bytes: Uint8Array) => /<p:showPr\b[^>]*>/.exec(presProps(bytes))?.[0] ?? ''
+
+  it('show loop is read and written in either quote style, once', async () => {
+    // single quotes are XML too: read, and replaced rather than written beside
+    expect((await importPptx(withPresProps("<p:showPr loop='1'/>"))).doc.show).toEqual({
+      loop: true,
+    })
+    const on = await saveLoop(withPresProps("<p:showPr loop='0' showNarration='1'/>"), true)
+    if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
+    expect(showPr(on).match(/\sloop\s*=/g)).toHaveLength(1)
+    expect(showPr(on)).toContain('loop="1"')
+    expect(showPr(on)).toContain("showNarration='1'")
+    expect((await importPptx(on)).doc.show).toEqual({ loop: true })
+    const off = await saveLoop(withPresProps("<p:showPr loop='1' showNarration='1'/>"), false)
+    expect(showPr(off)).not.toContain('loop')
+    expect(showPr(off)).toContain("showNarration='1'")
+  })
+
+  it('show loop puts p:showPr directly in p:presentationPr, before clrMru and extLst', async () => {
+    const on = await saveLoop(
+      withPresProps(
+        '<p:prnPr><p:extLst/></p:prnPr><p:clrMru><a:srgbClr val="FF0000"/></p:clrMru><p:extLst/>',
+      ),
+      true,
+    )
+    if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
+    expect(presProps(on)).toContain('<p:prnPr><p:extLst/></p:prnPr><p:showPr loop="1"/><p:clrMru>')
   })
 })
 

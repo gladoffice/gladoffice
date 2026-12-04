@@ -5,15 +5,29 @@
 //   choice can be undone in PowerPoint;
 // - Loop until Esc (docs/spec/editors/design-slide-tools.md, Present button and its menu):
 //   PowerPoint's "Loop continuously until 'Esc'", `loop="1"`.
+// The part is edited as an XML tree (@gladoffice/ooxml-repair/xml): attributes in either
+// quote style, `p:showPr` only as a direct child of `p:presentationPr`, and a part no edit
+// touches keeps its bytes.
 import type { OpenedPptx } from '@gladoffice/pptx-engine'
+import {
+  attr,
+  child,
+  insertChild,
+  make,
+  parse,
+  removeAttr,
+  serialize,
+  setAttr,
+  type El,
+} from '@gladoffice/ooxml-repair/xml'
 
 const PRES_RELS = 'ppt/_rels/presentation.xml.rels'
 const PRES_PROPS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps'
 const PRES_PROPS_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presProps+xml'
 const NS =
   'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
-const OFF = /\sshowAnimation="(?:0|false)"/
-const LOOP = /\sloop="(?:1|true)"/
+/** the children `p:showPr` comes before (after htmlPubPr, webPr and prnPr) */
+const AFTER_SHOW = new Set(['p:clrMru', 'p:extLst'])
 
 /** the presProps part, when the deck has one */
 function presPropsPath(opened: OpenedPptx): string | null {
@@ -22,21 +36,31 @@ function presPropsPath(opened: OpenedPptx): string | null {
   return null
 }
 
-/** the deck's `p:showPr` start tag, or '' */
-function showPr(opened: OpenedPptx): string {
+/** the part's tree, when it is a well-formed `p:presentationPr` */
+function presTree(xml: string): { head: string; root: El; tail: string } | null {
+  const tree = parse(xml)
+  if (tree?.root.name !== 'p:presentationPr') return null
+  return { ...tree, tail: xml.slice(tree.root.e) }
+}
+
+/** an attribute of the deck's `p:showPr`, when it has one */
+function showAttribute(opened: OpenedPptx, name: string): string | undefined {
   const path = presPropsPath(opened)
-  const props = (path && opened.archive.readText(path)) || ''
-  return /<p:showPr\b[^>]*>/.exec(props)?.[0] ?? ''
+  const tree = presTree((path && opened.archive.readText(path)) || '')
+  const show = tree && child(tree.root, 'p:showPr')
+  return show ? attr(show, name) : undefined
 }
 
 /** Does the deck's show play its animations (PowerPoint's "Show without animation" off)? */
 export function readShowAnimation(opened: OpenedPptx): boolean {
-  return !OFF.test(showPr(opened))
+  const value = showAttribute(opened, 'showAnimation')
+  return value !== '0' && value !== 'false'
 }
 
 /** Does the deck's show loop until Esc? */
 export function readShowLoop(opened: OpenedPptx): boolean {
-  return LOOP.test(showPr(opened))
+  const value = showAttribute(opened, 'loop')
+  return value === '1' || value === 'true'
 }
 
 /** Write whether the show plays its animations; a deck that does needs no presProps part. */
@@ -53,7 +77,6 @@ export function writeShowLoop(opened: OpenedPptx, loop: boolean): void {
 function writeShowAttribute(opened: OpenedPptx, name: string, value: string | null): void {
   const { archive } = opened
   const encode = (xml: string) => new TextEncoder().encode(xml)
-  const set = value === null ? '' : ` ${name}="${value}"`
   const path = presPropsPath(opened)
   if (!path) {
     if (value === null) return
@@ -61,7 +84,7 @@ function writeShowAttribute(opened: OpenedPptx, name: string, value: string | nu
       'ppt/presProps.xml',
       encode(
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-          `<p:presentationPr ${NS}><p:showPr${set}/></p:presentationPr>`,
+          `<p:presentationPr ${NS}><p:showPr ${name}="${value}"/></p:presentationPr>`,
       ),
     )
     const rels = archive.readText(PRES_RELS) ?? ''
@@ -88,22 +111,17 @@ function writeShowAttribute(opened: OpenedPptx, name: string, value: string | nu
       )
     return
   }
-  const props = archive.readText(path) ?? ''
-  const tag = /<p:showPr\b[^>]*>/.exec(props)?.[0]
-  let next: string
-  if (tag) {
-    const plain = tag.replace(new RegExp(`\\s${name}="[^"]*"`), '')
-    next = props.replace(tag, plain.replace(/^<p:showPr/, `<p:showPr${set}`))
-  } else if (value === null) return
-  else {
-    // after htmlPubPr, webPr and prnPr; before clrMru and extLst
-    const open = props.replace(
-      /<p:presentationPr\b([^>]*?)\/>/,
-      '<p:presentationPr$1></p:presentationPr>',
-    )
-    const before = /<p:(?:clrMru|extLst)\b|<\/p:presentationPr>/.exec(open)
-    if (!before) return
-    next = `${open.slice(0, before.index)}<p:showPr${set}/>${open.slice(before.index)}`
+  const tree = presTree(archive.readText(path) ?? '')
+  if (!tree) return
+  const { root } = tree
+  let show = child(root, 'p:showPr')
+  if (!show) {
+    if (value === null) return
+    show = make(root, '<p:showPr/>')
+    const before = root.kids.findIndex((k) => typeof k !== 'string' && AFTER_SHOW.has(k.name))
+    insertChild(root, show, before < 0 ? root.kids.length : before)
   }
-  if (next !== props) archive.entries.set(path, encode(next))
+  if (value === null) removeAttr(show, name)
+  else setAttr(show, name, value)
+  if (root.dirty) archive.entries.set(path, encode(tree.head + serialize(root) + tree.tail))
 }

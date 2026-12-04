@@ -28,6 +28,11 @@ and Slides and the CLI's `inspect` and `clean`
   then `repairPackage`).
 - `HIDDEN_DATA_CATEGORIES`, `HIDDEN_DATA_DEFAULTS`, `HIDDEN_DATA_DELETES_CONTENT`.
 
+`./xml` (`src/xml.ts`): the light XML tree the repairs edit parts with (`parse`,
+`serialize`, `child`, `attr`, `setAttr`, `removeAttr`, `make`, `insertChild`); a part keeps
+its bytes until an edit touches it. Slides' Set Up Slide Show settings use it
+(`packages/pptx-artboard/src/show-props.ts`).
+
 ## Layout
 
 - `src/rules.ts` (ids, order, spaces, Word tables), `formulas.ts`, `pictures.ts`,

@@ -156,11 +156,14 @@ export function stepShown(pages: Page[], from: number, dir: 1 | -1, order?: numb
 /**
  * The slide Next turns to in a show: `stepShown` forward, and from the last slide the
  * first again when the show loops until Esc (design-slide-tools.md, Present button and
- * its menu). `from` itself at the end of a show that does not loop.
+ * its menu). `from` itself at the end of a show that does not loop, and when no other slide
+ * is shown (one slide, or a custom show whose other slides are hidden).
  */
 export function nextShown(pages: Page[], from: number, loop: boolean, order?: number[]): number {
   const next = stepShown(pages, from, 1, order)
-  return next === from && loop ? stepShown(pages, -1, 1, order) : next
+  if (next !== from || !loop) return next
+  const first = stepShown(pages, -1, 1, order)
+  return first < 0 ? from : first
 }
 
 /** Loop until Esc on or off (a deck's `show.loop`; an empty `show` is left out). */

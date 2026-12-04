@@ -4,7 +4,7 @@
 // and its menu (design-slide-tools.md), Resize video, and File › Save as template.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument } from '../../types'
 import { createDocument, createShape } from '../../utils/factory'
@@ -152,6 +152,64 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     editor.undo()
     flushSync()
     expect(editor.doc.show).toBeUndefined()
+  })
+
+  it('Loop until Esc toggled in Slide Master view is kept when the view closes', async () => {
+    open('deck', 2)
+    editor.enterMasterView()
+    flushSync()
+    await showMenu()
+    await press(command('Loop until Esc'))
+    editor.closeMasterView()
+    flushSync()
+    expect(editor.doc.show).toEqual({ loop: true })
+  })
+
+  it('the present menu is a menu the keys move through, and the editor gets none of them', async () => {
+    open('deck', 2)
+    // the editor's shortcuts listen on the window (shortcuts.ts): nudging a selected shape
+    // with an arrow, Enter editing its text
+    const reached: string[] = []
+    const editorKeys = (e: KeyboardEvent) => reached.push(e.key)
+    window.addEventListener('keydown', editorKeys)
+    onTestFinished(() => window.removeEventListener('keydown', editorKeys))
+    const arrow = command('Slide show options')
+    arrow.focus()
+    await showMenu()
+    const menu = document.querySelector<HTMLElement>('[data-start-show]')!
+    expect(menu.getAttribute('role')).toBe('menu')
+    const items = [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]')]
+    expect(items.map((i) => i.textContent!.trim())).toEqual([
+      'Normal',
+      'Presenter view',
+      'Custom slide show…',
+      'Loop until Esc',
+    ])
+    // the first row takes the focus; the arrows, Home and End move it round
+    expect(document.activeElement).toBe(items[0])
+    const down = (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      document.activeElement!.dispatchEvent(event)
+      flushSync()
+      return event
+    }
+    const pressed = down('ArrowDown')
+    expect(document.activeElement).toBe(items[1])
+    expect(pressed.defaultPrevented).toBe(true)
+    down('End')
+    expect(document.activeElement).toBe(items[3])
+    down('ArrowDown')
+    expect(document.activeElement).toBe(items[0])
+    down('ArrowUp')
+    expect(document.activeElement).toBe(items[3])
+    down('Home')
+    expect(document.activeElement).toBe(items[0])
+    // the keys stayed in the menu
+    expect(reached).toEqual([])
+    // Escape closes it and gives the focus back to the arrow
+    down('Escape')
+    expect(document.querySelector('[data-start-show]')).toBeNull()
+    expect(document.activeElement).toBe(arrow)
   })
 
   it('Normal presents from the current slide and Presenter view opens the presenter view', async () => {

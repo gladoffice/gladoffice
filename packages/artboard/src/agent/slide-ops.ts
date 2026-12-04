@@ -35,6 +35,7 @@ import type {
 } from '../types'
 import { movePage } from '../utils/arrange'
 import { setShowLoop } from '../utils/pages'
+import { resolveKind } from '../export/html/kind'
 import {
   copyBackground,
   hideBackgroundGraphics,
@@ -609,7 +610,9 @@ export function applySlideOp(
       return { op: op.op, id: op.id }
     }
     case 'setShowSettings': {
-      if (doc.kind !== 'deck') throw new OpError('slide show settings are for a presentation')
+      // a deck as the editor sees it (several landscape pages without a kind too)
+      if (resolveKind(doc) !== 'deck')
+        throw new OpError('slide show settings are for a presentation')
       if (op.loop !== undefined) setShowLoop(doc, op.loop)
       // design_read shows the settings (`show`)
       return { op: op.op }

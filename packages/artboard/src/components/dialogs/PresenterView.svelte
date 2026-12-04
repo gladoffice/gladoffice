@@ -57,7 +57,10 @@
    * loops until Esc goes on from its last slide to its first */
   const nextIndex = $derived(nextShown(show.doc.pages, show.index, !!show.doc.show?.loop, order))
   const prevIndex = $derived(stepShown(show.doc.pages, show.index, -1, order))
-  const next = $derived(nextIndex === show.index ? undefined : show.doc.pages[nextIndex])
+  // a looping show never ends: one slide alone comes round again
+  const next = $derived(
+    nextIndex === show.index && !show.doc.show?.loop ? undefined : show.doc.pages[nextIndex],
+  )
   const timeline = $derived(showTimeline(show.doc, page, motion))
   const height = $derived(pageHeight(show.doc, page))
 

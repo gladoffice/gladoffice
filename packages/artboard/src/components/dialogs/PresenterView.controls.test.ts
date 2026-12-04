@@ -90,6 +90,21 @@ describe('presenter view controls', () => {
     expect(console_().textContent).toContain('Notes 1')
   })
 
+  it('a looping presenter view of one shown slide never says End of slides', () => {
+    editor.mapDocument(
+      (d) => {
+        d.show = { loop: true }
+        d.pages.slice(1).forEach((p) => (p.hidden = true))
+      },
+      { noHistory: true },
+    )
+    start()
+    const preview = console_().querySelector('[data-next-slide]')!
+    expect(preview.textContent).not.toContain('End of slides')
+    press(byLabel('Next page'))
+    expect(shownIndex()).toBe('0')
+  })
+
   it('a filmstrip slide shows that slide in both windows', () => {
     start()
     press(console_().querySelector('[data-filmstrip] [aria-label="Slide 4 of 4"]'))

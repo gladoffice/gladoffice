@@ -54,9 +54,10 @@
   /** a custom show plays only its slides, in its order, from its first */
   const order = untrack(() => showOrder(editor.doc, ui.customShow))
   let index = $state(order?.[0] ?? untrack(() => editor.pageIndex))
-  // however the show ends, the next one plays every slide again
+  // however the show ends, the next one plays every slide again (but the presenter view
+  // that Alt+F5 hands the show to plays the same custom show)
   $effect(() => () => {
-    ui.customShow = null
+    if (!ui.presenter) ui.customShow = null
   })
   let nav = $state<Nav>('forward')
   let size = $state({ w: window.innerWidth, h: window.innerHeight })
@@ -223,9 +224,11 @@
     go(i, 'forward')
     zooming = true
   }
+  /** Loop until Esc; Rehearse Timings goes round once, so each slide is timed once */
+  const looping = $derived(!rehearsing && !!doc.show?.loop)
   /** the next or previous page the talk shows (hidden slides are skipped); a show that
    * loops until Esc goes on from its last slide to its first, not to the end screen */
-  const nextIndex = $derived(nextShown(doc.pages, index, !!doc.show?.loop, order))
+  const nextIndex = $derived(nextShown(doc.pages, index, looping, order))
   const prevIndex = $derived(stepShown(doc.pages, index, -1, order))
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
@@ -241,7 +244,8 @@
       return go(back.to, 'back')
     }
     if (nextIndex !== index) go(nextIndex, 'forward')
-    else ended = true
+    // a looping show of one slide stays on it until Esc
+    else if (!looping) ended = true
   }
   const back = () => {
     if (ended) ended = false
@@ -356,7 +360,10 @@
       // Alt+F5: the presenter view of a deck, at the slide on show
       if (e.key === 'F5' && e.altKey && doc.kind === 'deck') {
         e.preventDefault()
+        // the custom show playing goes on in the presenter view
+        const show = ui.customShow
         exit()
+        ui.customShow = show
         ui.presenter = true
         return
       }

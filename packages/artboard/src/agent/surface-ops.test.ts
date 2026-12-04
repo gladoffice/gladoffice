@@ -968,6 +968,18 @@ describe('design ops through the artboard agent surface', () => {
     }
   })
 
+  // docs/spec/agent-editors.md, setShowSettings: a deck as the editor sees it
+  it('setShowSettings takes a deck without a kind and refuses a design', async () => {
+    const plain = deck()
+    delete plain.kind
+    const { output } = await apply('loop', [{ op: 'setShowSettings', loop: true }], plain)
+    expect(output.applied).toBe(true)
+    expect(doc().show).toEqual({ loop: true })
+    const design = createDocument({ width: 100, height: 100 })
+    const refused = await apply('design', [{ op: 'setShowSettings', loop: true }], design)
+    expect((refused.output.failure as { error: string }).error).toMatch(/presentation/)
+  })
+
   it('the fixture deck is valid', () => {
     expect(checkDesign(deck()).errors).toEqual([])
   })

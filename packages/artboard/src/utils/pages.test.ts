@@ -5,6 +5,7 @@ import {
   categoryOfKind,
   docKindFor,
   forEachDocumentElement,
+  nextShown,
   pageHeight,
   remapPageLinks,
   showOrder,
@@ -174,5 +175,18 @@ describe('custom slide shows', () => {
     expect(stepShown(pages, 0, 1, order)).toBe(0)
     expect(stepShown(pages, 0, -1, order)).toBe(3)
     expect(stepShown(pages, pages.length, -1, order)).toBe(0)
+  })
+
+  // docs/spec/editors/design-slide-tools.md, Present button and its menu
+  it('a looping show goes round its shown slides, and stays when no other is shown', () => {
+    const pages = [{ ...createPage(), hidden: true }, createPage(), createPage()]
+    expect(nextShown(pages, 2, true)).toBe(1)
+    expect(nextShown(pages, 2, false)).toBe(2)
+    expect(nextShown(pages, 1, true)).toBe(2)
+    // one slide shown: it stays
+    expect(nextShown([createPage()], 0, true)).toBe(0)
+    // a custom show of one shown slide, and one of hidden slides only
+    expect(nextShown(pages, 2, true, [2])).toBe(2)
+    expect(nextShown(pages, 0, true, [0])).toBe(0)
   })
 })

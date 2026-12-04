@@ -434,8 +434,10 @@ class EditorStore {
     this.#clearModes()
     const closed = this.#closedDoc()
     // only an edit counts: opening and closing the view leaves the deck as it was
+    // (Loop until Esc may be toggled in the view: the Present menu stays)
     const changed =
-      JSON.stringify([closed.pages, closed.masters]) !== JSON.stringify([view.slides, view.masters])
+      JSON.stringify([closed.pages, closed.masters, closed.show]) !==
+      JSON.stringify([view.slides, view.masters, view.before.show])
     this.masterView = null
     this.doc = changed ? closed : view.before
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past

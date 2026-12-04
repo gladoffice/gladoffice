@@ -248,16 +248,30 @@ Beginning and From Current Slide rows).
   one row per show (Custom slide shows, below); Custom Slide Show…, which opens the Custom
   Shows dialog; and last a divider and "Loop until Esc", a checkable row
   (`menuitemcheckbox`, checked while the deck loops).
+- **The menu's keys** (Codex review, 2026-12-04): the popup is a `role="menu"` of
+  `menuitem` rows; opened, its first row takes the focus; Down and Up move round the rows
+  shown, Home and End go to the first and last, Tab leaves and closes, and Escape closes
+  and gives the focus back to the arrow. No key pressed in the menu reaches the editor's
+  shortcuts (an arrow would nudge the selection, Enter edit its text).
 - **Loop until Esc** (owner request, 2026-12-03; PowerPoint's Set Up Slide Show › Loop
   continuously until 'Esc'): a deck setting, `ArtboardDocument.show.loop` (`true` or
   absent), saved in `.glad` and toggled as an undoable edit. Present, the presenter view
   and its audience window honour it: after the last slide (of the custom show, when one
   plays) the show goes on to the first instead of the black end screen, with that slide's
   transition and timings as usual, so a timed show runs until Esc ends it; the presenter
-  view's next-slide preview shows the first slide on the last. PowerPoint: `p:showPr
-loop="1"` in presProps.xml, read on import and written on export, and on save only when
-  it changed (the same part as Show without animation, motion.md 9.27). Agents set it with
-  the `setShowSettings` op (agent-editors.md).
+  view's next-slide preview shows the first slide on the last. A show with no other slide
+  to go to (one slide, or a custom show whose other slides are hidden) stays on its slide
+  until Esc, never on the end screen and never on a slide outside the custom show.
+  Rehearse Timings goes round once (each slide timed once), looping or not. Alt+F5 hands a
+  custom show on to the presenter view, which keeps its slides and order. Toggled in Slide
+  Master view, it is kept when the view closes. A `.glad` value other than `true` is
+  dropped on reading. PowerPoint: `p:showPr loop="1"` in presProps.xml, read on import
+  and written on export, and on save only when it changed (the same part as Show without
+  animation, motion.md 9.27); the part is edited as an XML tree, so an attribute in
+  either quote style is read and replaced (never written twice) and a new `p:showPr` goes
+  directly in `p:presentationPr`, before `p:clrMru` and `p:extLst`. Agents set it with
+  the `setShowSettings` op (agent-editors.md), which takes any document the editor reads
+  as a deck (several landscape pages without a kind too).
 - A design keeps its plain Present button and a video its Play full screen button; neither
   has the arrow.
 - AI parity: the button and menu are chrome; starting a show has no agent op, and none
@@ -266,11 +280,20 @@ loop="1"` in presProps.xml, read on import and written on export, and on save on
 Present split button starts the show from the current slide`, `the present menu lists
 Normal, Presenter view, then custom shows`, `Normal presents from the current slide and
 Presenter view opens the presenter view`, `a design has no present menu`, `Loop until Esc
-is a checkable row that toggles the deck's loop and undoes`; (`PresentMode.controls.test.ts`)
-  `a looping show goes from the last slide to the first`; (`PresenterView.controls.test.ts`)
-  `a looping presenter view goes from the last slide to the first`; (`pptx-artboard`
-  `motion.test.ts`) `show loop round-trips through PowerPoint`; (`surface-ops.test.ts`) the
-  `setShowSettings` row.
+is a checkable row that toggles the deck's loop and undoes`, `Loop until Esc toggled in
+Slide Master view is kept when the view closes`, `the present menu is a menu the keys move
+through, and the editor gets none of them`; (`PresentMode.controls.test.ts`) `a looping
+show goes from the last slide to the first`, `a looping show of one slide stays on it until
+Esc`, `Rehearse Timings goes round a looping show once`, `Alt+F5 hands a looping custom show
+to the presenter view`; (`PresenterView.controls.test.ts`) `a looping presenter view goes
+from the last slide to the first`, `a looping presenter view of one shown slide never says
+End of slides`; (`utils/pages.test.ts`) `a looping show goes round its shown slides, and
+stays when no other is shown`; (`glad-files.test.ts`) `show loop survives a save, and a
+malformed one is dropped`; (`pptx-artboard` `motion.test.ts`) `show loop round-trips
+through PowerPoint`, `show loop is read and written in either quote style, once`, `show
+loop puts p:showPr directly in p:presentationPr, before clrMru and extLst`;
+  (`surface-ops.test.ts`) the `setShowSettings` row and `setShowSettings takes a deck without
+a kind and refuses a design`.
 
 ### Custom slide shows (Slides P3)
 
