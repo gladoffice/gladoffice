@@ -71,6 +71,13 @@ describe('rectangle corner radii', () => {
       ).project,
     ) as RectNode
     expect(percent).toMatchObject({ rx: 4, ry: 40 })
+    // a physical or font unit becomes user units, never a bare number
+    const units = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="120" height="120" rx="4" ry="1cm"/><rect width="99" height="99" rx="1in" ry="1em"/></svg>',
+    ).project
+    const [cm, inch] = Object.values(units.nodes) as RectNode[]
+    expect(cm.ry).toBeCloseTo(96 / 2.54, 3)
+    expect(inch).toMatchObject({ rx: 96, ry: 16 })
     // an elliptical corner converts to a path with elliptical corners
     expect(shapeToPathData(createRect({ width: 100, height: 60, rx: 10, ry: 20 }))).toMatch(
       /^M\s*10 0/,

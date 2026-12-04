@@ -35,7 +35,7 @@ import {
 import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
-import { arcFromPath, viewportLength } from './svg-arc'
+import { arcFromPath, PX, viewportLength } from './svg-arc'
 import {
   SVG_NAMESPACE,
   collectRootAttributes,
@@ -740,8 +740,6 @@ function importElement(
 }
 
 /** CSS px per physical unit, 96 to the inch, as a browser draws them */
-const PX: Record<string, number> = { in: 96, cm: 96 / 2.54, mm: 96 / 25.4, pt: 96 / 72, pc: 16 }
-
 /** the root's width or height in CSS px: physical units converted, px and plain numbers as they are */
 function rootLength(
   value: string | null,

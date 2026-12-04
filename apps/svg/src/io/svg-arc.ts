@@ -48,9 +48,21 @@ export function arcAttributes(node: PartialEllipse, offset: Vec2): Record<string
   }
 }
 
+/** CSS px (user units) in one of each physical unit. */
+export const PX: Record<string, number> = {
+  in: 96,
+  cm: 96 / 2.54,
+  mm: 96 / 25.4,
+  pt: 96 / 72,
+  pc: 16,
+}
+/** px in a font unit at the initial font size (16 px): a corner radius rarely has one. */
+const FONT_PX: Record<string, number> = { em: 16, rem: 16, ex: 8 }
+
 /**
  * A length such as a `<rect>`'s `rx` or `ry` in user units: a percentage is of the
- * viewport's width (`horizontal`) or height, as SVG resolves it; anything else `parse` reads.
+ * viewport's width (`horizontal`) or height, as SVG resolves it; a physical or font unit
+ * is converted; `parse` reads the number.
  */
 export function viewportLength(
   value: string,
@@ -59,8 +71,9 @@ export function viewportLength(
   parse: (value: string) => number,
 ): number {
   const amount = parse(value)
-  if (!value.trim().endsWith('%')) return amount
-  return (amount / 100) * (horizontal ? viewport.width : viewport.height)
+  const unit = /(%|[a-z]+)$/i.exec(value.trim())?.[1]?.toLowerCase() ?? ''
+  if (unit === '%') return (amount / 100) * (horizontal ? viewport.width : viewport.height)
+  return amount * (PX[unit] ?? FONT_PX[unit] ?? 1)
 }
 
 /** `rx` unless 0, and `ry` only where it differs from `rx` (an absent `ry` equals it). */
