@@ -83,7 +83,15 @@ async function roundTrip(pptx: Any, file: string) {
     if (out) {
       const saved = normalizeParts(unzipSync(out))
       const part = pptxSlideParts(original)[target.page]
-      edited = packageCheck('pptx', original, saved, { edited: new Set(part ? [part] : []) })
+      edited = packageCheck('pptx', original, saved, { edited: new Set(part ? [part] : []) }).map(
+        (problem) => {
+          // a shape with text saves back as the shape and a text box (decision 6)
+          const m = /^count changed: slides p:sp (\d+) → (\d+)$/.exec(problem)
+          return target.grouped && m && Number(m[2]) === Number(m[1]) + 1
+            ? 'by design: a shape with text saves as two shapes (pptx-mapping.md, decision 6)'
+            : problem
+        },
+      )
       const xml = new TextDecoder().decode(saved[part] ?? new Uint8Array())
       if (!xml.includes(MARKER)) edited.push('edit missing: the slide part has no typed text')
       try {

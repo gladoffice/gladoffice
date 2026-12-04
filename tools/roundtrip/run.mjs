@@ -23,6 +23,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  statSync,
   writeFileSync,
 } from 'node:fs'
 import { loadavg } from 'node:os'
@@ -36,6 +37,8 @@ import {
 import { writeSummary } from './report.mjs'
 
 const HERE = import.meta.dirname
+/** The sources of the xlsx WebAssembly engine (packages/xlsx-wasm/README.md). */
+const ENGINE_SOURCES = ['apps/sheets/native', 'packages/xlsx-wasm/rust']
 const OWN_REPO = resolve(HERE, '../..')
 
 export const FORMATS = {
@@ -295,6 +298,22 @@ async function main() {
   }
   if (!meta.xmllint)
     console.warn('no xmllint on PATH: changed parts are not checked for well-formedness')
+  if (args.format === 'xlsx') {
+    // the engine is the checkout's own WebAssembly build (git-ignored): it must be newer
+    // than the checkout's last engine commit, or the run checks an older engine
+    const wasm = join(args.repo, 'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm')
+    const built = existsSync(wasm) ? statSync(wasm).mtimeMs : 0
+    const changed =
+      Number(git(args.repo, 'log', '-1', '--format=%ct', '--', ...ENGINE_SOURCES)) * 1000
+    meta.wasmBuilt = built ? new Date(built).toISOString() : null
+    meta.engineChanged = new Date(changed).toISOString()
+    if (built < changed) {
+      console.error(
+        `${wasm} is older than the last engine commit (${meta.engineChanged}): run \`bun run --filter @gladoffice/xlsx-wasm build\` in ${args.repo}`,
+      )
+      process.exit(1)
+    }
+  }
   const metaFile = join(out, 'run.json')
   const previous = existsSync(metaFile) ? JSON.parse(readFileSync(metaFile, 'utf8')) : null
   if (previous && previous.sha !== meta.sha)

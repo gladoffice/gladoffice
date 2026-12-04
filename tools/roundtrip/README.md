@@ -26,6 +26,11 @@ node tools/roundtrip/report.mjs ../tmp/roundtrip/<run>   # the summary again
 | xlsx, xlsm, xltx, xltm | `sheets.worker.test.ts` under `apps/sheets`' config            | the WebAssembly engine in a worker thread, the browser's save plan (`tests/helpers/browser-save.ts`) | one constant cell of the first worksheet                                                                     |
 | pptx, pptm, potx, potm | `slides.worker.test.ts` under `packages/pptx-artboard`' config | `importPptx`, `savePptxOnto`                                                                         | a word typed at the start of the first text box with text                                                    |
 
+The workbook engine is the checked checkout's own WebAssembly build, which git does not
+hold: `run.mjs --format xlsx` refuses to start when
+`packages/xlsx-wasm/generated/` is older than that checkout's last engine commit (build it
+with `bun run --filter @gladoffice/xlsx-wasm build`, under `../tmp/heavy.sh`).
+
 Each edit starts from the file as opened. A file the reader refuses is recorded as
 `refused` with its reason and gets no save.
 

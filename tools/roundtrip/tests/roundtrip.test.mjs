@@ -98,6 +98,24 @@ test('an edit that drops a content control, a bookmark end or reuses a revision 
   assert.equal(structure('docx', original)['word/document.xml w:tc'], 1)
 })
 
+test('a part rewritten only to spell ve: as mc: is named apart', () => {
+  const VE = 'xmlns:ve="http://schemas.openxmlformats.org/markup-compatibility/2006"'
+  const part = (prefix) =>
+    enc.encode(`<w:styles ${W} ${VE.replace('ve', prefix)} ${prefix}:Ignorable=""/>`)
+  const original = { ...docxParts(BODY), 'word/styles.xml': part('ve') }
+  assert.deepEqual(
+    packageCheck(
+      'docx',
+      original,
+      { ...original, 'word/styles.xml': part('mc') },
+      {
+        edited: new Set(['word/document.xml']),
+      },
+    ),
+    ['namespace prefix renamed: word/styles.xml'],
+  )
+})
+
 test('a malformed changed part is reported', { skip: !xmllintAvailable() }, () => {
   const original = docxParts(BODY)
   const saved = {

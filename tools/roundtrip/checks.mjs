@@ -298,7 +298,12 @@ export function packageCheck(format, original, saved, { edited = new Set(), lost
   const unedited = edited.size === 0
   for (const name of diff.changed) {
     if (edited.has(name)) continue
-    if (unedited) problems.push(`unedited save rewrote: ${name}`)
+    // a rewritten slide writes its relationships again (lost targets show as lost parts)
+    if (format === 'pptx' && edited.has(name.replace(/(^|\/)_rels\/([^/]*)\.rels$/, '$1$2')))
+      continue
+    if (prefixRenamedOnly(original[name], saved[name]))
+      problems.push(`namespace prefix renamed: ${name}`)
+    else if (unedited) problems.push(`unedited save rewrote: ${name}`)
     else if (!MAY_CHANGE[format].some((re) => re.test(name)))
       problems.push(`untouched part rewritten: ${name}`)
   }
@@ -319,6 +324,19 @@ export function packageCheck(format, original, saved, { edited = new Set(), lost
   problems.push(...idChanges(idProblems(format, original), idProblems(format, saved)))
   if (format === 'docx') problems.push(...bookmarksLost(original, saved))
   return problems
+}
+
+/**
+ * Whether a part differs only in Word 2007's `ve:` prefix for the markup-compatibility
+ * namespace written as `mc:`: same content, other bytes.
+ */
+function prefixRenamedOnly(before, after) {
+  if (!before || !after || Math.abs(before.length - after.length) > 64) return false
+  const was = text(before)
+  if (!was.includes('xmlns:ve=')) return false
+  return (
+    was.replace(/\bxmlns:ve=/g, 'xmlns:mc=').replace(/\bve:(?=[A-Za-z])/g, 'mc:') === text(after)
+  )
 }
 
 /** A bookmark name's kind: Word's own (_GoBack, _Toc, _Ref, _Hlk, other _) or the user's. */
@@ -385,6 +403,9 @@ export const SEVERITY = [
   'unedited save rewrote',
   'unedited save added',
   'orphan part dropped',
+  'namespace prefix renamed',
+  // a change the spec makes on purpose, listed so its count stays visible
+  'by design',
 ]
 
 /** The kind of a problem string: its text before the first colon or number. */
@@ -399,12 +420,15 @@ export function problemKind(problem) {
  * (header2.xml and header3.xml are one class). A failed run keeps only its message's head.
  */
 export function problemClass(problem) {
-  return String(problem)
-    .split('\n')[0]
-    .replace(/'[^']*'|"[^"]*"/g, '…')
-    .replace(/(?:\/[\w.-]+){3,}/g, '/…')
-    .replace(/\d+/g, 'N')
-    .slice(0, 160)
+  return (
+    String(problem)
+      .split('\n')[0]
+      .replace(/'[^']*'|"[^"]*"/g, '…')
+      // absolute file paths (a crash's stack), not part names
+      .replace(/(?<![\w.-])\/(?:[^\s/]+\/)+[^\s:]*/g, '/…')
+      .replace(/\d+/g, 'N')
+      .slice(0, 160)
+  )
 }
 
 /** Rank of a kind (lower is worse); unknown kinds sort after the known ones. */
