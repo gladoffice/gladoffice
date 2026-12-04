@@ -548,6 +548,90 @@ fn isref_in_a_let_is_true_only_for_a_reference_this_call_resolved() {
 }
 
 #[test]
+fn substitute_counts_instances_without_overlap() {
+    let mut model = new_empty_model();
+    model._set("A1", r#"=SUBSTITUTE("aaa","aa","X",2)"#);
+    model._set("A2", r#"=SUBSTITUTE("aaaa","aa","X",2)"#);
+    model._set("A3", r#"=SUBSTITUTE("aaaa","aa","X")"#);
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"aaa");
+    assert_eq!(model._get_text("A2"), *"aaX");
+    assert_eq!(model._get_text("A3"), *"XX");
+}
+
+#[test]
+fn textjoin_skips_empty_texts_and_builds_in_place() {
+    let mut model = new_empty_model();
+    model._set("B1", r#"=TEXTJOIN({",","/"},TRUE,"a","","b")"#);
+    model._set("B2", r#"=TEXTJOIN({",","/"},TRUE,"a","","b","c")"#);
+    model._set("B3", r#"=TEXTJOIN("-",FALSE,"a","","b")"#);
+    // blank cells joined with no delimiter: an empty text, never a list of empty texts
+    model._set("B4", r#"=LEN(TEXTJOIN("",FALSE,C1:Z20000))"#);
+    // 39,999 delimiters are past the limit
+    model._set("B5", r#"=TEXTJOIN(",",FALSE,C1:C40000)"#);
+    // a long delimiter that is never used costs nothing
+    model._set("A1", ",");
+    model._set("A2", &"x".repeat(32_767));
+    model._set("B6", r#"=TEXTJOIN(A1:A2,TRUE,"one","two")"#);
+    let start = Instant::now();
+    model.evaluate();
+    assert!(
+        start.elapsed() < Duration::from_secs(20),
+        "{:?}",
+        start.elapsed()
+    );
+    assert_eq!(model._get_text("B1"), *"a,b");
+    assert_eq!(model._get_text("B2"), *"a,b/c");
+    assert_eq!(model._get_text("B3"), *"a--b");
+    assert_eq!(model._get_text("B4"), *"0");
+    assert_eq!(model._get_text("B5"), *"#VALUE!");
+    assert_eq!(model._get_text("B6"), *"one,two");
+}
+
+#[test]
+fn upper_counts_its_result_before_it_builds() {
+    let mut model = new_empty_model();
+    model._set("A1", "=UPPER(REPT(\"\u{df}\",20000))");
+    model._set("A2", "=LEN(UPPER(REPT(\"\u{df}\",16000)))");
+    model._set("A3", r#"=UPPER("abc")"#);
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"#VALUE!");
+    assert_eq!(model._get_text("A2"), *"32000");
+    assert_eq!(model._get_text("A3"), *"ABC");
+}
+
+#[test]
+fn isref_evaluates_indirect_and_offset_and_indirect_takes_a1_true() {
+    let mut model = new_empty_model();
+    model._set("B1", "5");
+    model._set("A1", r#"=ISREF(INDIRECT("Missing!A1"))"#);
+    model._set("A2", r#"=LET(rg,INDIRECT("B1",TRUE),ISREF(rg))"#);
+    model._set("A3", r#"=INDIRECT("B1",TRUE)"#);
+    model._set("A4", r#"=ISREF(INDIRECT("B1"))"#);
+    model._set("A5", "=ISREF(OFFSET(B1,1,1))");
+    model._set("A6", r#"=LET(addr,"Missing!A1",ISREF(INDIRECT(addr)))"#);
+    model._set("A7", "=ISREF(B1)");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"FALSE");
+    assert_eq!(model._get_text("A2"), *"TRUE");
+    assert_eq!(model._get_text("A3"), *"5");
+    assert_eq!(model._get_text("A4"), *"TRUE");
+    assert_eq!(model._get_text("A5"), *"TRUE");
+    assert_eq!(model._get_text("A6"), *"FALSE");
+    assert_eq!(model._get_text("A7"), *"TRUE");
+}
+
+#[test]
+fn forecast_on_the_identity_line_keeps_tiny_values() {
+    let mut model = new_empty_model();
+    model._set("A1", "=FORECAST(1E-200,{-1E150,1E150},{-1E150,1E150})");
+    model._set("A2", "=FORECAST(1E-200,{-1E200,1E200},{-1E200,1E200})");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"1E-200");
+    assert_eq!(model._get_text("A2"), *"1E-200");
+}
+
+#[test]
 fn base_refuses_a_minimum_length_past_excels_255_before_it_pads() {
     let mut model = new_empty_model();
     model._set("A1", "1E15");

@@ -712,13 +712,13 @@ impl Model<'_> {
             sxy += dx * ((py - mean_y) / scale_y);
             sxx += dx * dx;
         }
-        // the distance from the mean in scaled units, then back to y's; only where that
-        // overflows (a far `x` over tiny steps, `FORECAST(1E300,{0,1E-10},{0,1E-10})`) is
-        // the slope taken to the lists' units first, which overflows instead for a steep
-        // line (`FORECAST(0,{0,1E300},{0,1E-10})`)
-        let mut value = mean_y + sxy / sxx * ((x - mean_x) / scale_x) * scale_y;
+        // the slope in the lists' own units first, then the distance from the mean (exact on
+        // the line `y=x`, `FORECAST(1E-200,{-1E200,1E200},{-1E200,1E200})`, where scaling the
+        // distance first underflows); only where that slope overflows (a steep line,
+        // `FORECAST(0,{0,1E300},{0,1E-10})`) is the distance scaled first
+        let mut value = mean_y + sxy / sxx * (scale_y / scale_x) * (x - mean_x);
         if !value.is_finite() {
-            value = mean_y + sxy / sxx * (scale_y / scale_x) * (x - mean_x);
+            value = mean_y + sxy / sxx * ((x - mean_x) / scale_x) * scale_y;
         }
         if !value.is_finite() {
             return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());

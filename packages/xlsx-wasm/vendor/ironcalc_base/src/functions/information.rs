@@ -6,7 +6,22 @@ use crate::{
     model::{Model, ParsedDefinedName},
 };
 
+use super::Function;
+
 impl<'a> Model<'a> {
+    /// GladOffice: ISREF of an expression evaluated: TRUE for a reference; a result the
+    /// engine does not compute (#N/IMPL!, `INDIRECT(…,FALSE)`) stays that error, never FALSE.
+    fn isref_of_value(&mut self, node: &Node, cell: CellReferenceIndex) -> CalcResult {
+        match self.evaluate_node_in_context(node, cell) {
+            CalcResult::Range { .. } => CalcResult::Boolean(true),
+            error @ CalcResult::Error {
+                error: Error::NIMPL,
+                ..
+            } => error,
+            _ => CalcResult::Boolean(false),
+        }
+    }
+
     pub(crate) fn fn_isnumber(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         if args.len() == 1 {
             match self.evaluate_node_in_context(&args[0], cell) {
@@ -118,14 +133,15 @@ impl<'a> Model<'a> {
             Node::ReferenceKind { .. } | Node::RangeKind { .. } | Node::OpRangeKind { .. } => {
                 CalcResult::Boolean(true)
             }
+            // GladOffice: INDIRECT and OFFSET are references only when this call resolves one
+            // (`INDIRECT("Missing!A1")` resolves none); so is a computed LET value
+            node @ Node::FunctionKind {
+                kind: Function::Indirect | Function::Offset,
+                ..
+            } => self.isref_of_value(node, cell),
             Node::FunctionKind { kind, args: _ } => CalcResult::Boolean(kind.returns_reference()),
-            // GladOffice: a computed LET value is a reference when its value is one (computed
-            // once anyway): `INDIRECT("Missing!A1")` resolved none
             node @ Node::WrongVariableKind(_) if super::gladoffice::is_let_value(node) => {
-                CalcResult::Boolean(matches!(
-                    self.evaluate_node_in_context(node, cell),
-                    CalcResult::Range { .. }
-                ))
+                self.isref_of_value(node, cell)
             }
             _ => CalcResult::Boolean(false),
         }

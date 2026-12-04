@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::constants::{LAST_COLUMN, LAST_ROW};
 use crate::expressions::types::CellReferenceIndex;
 use crate::{
@@ -687,7 +689,16 @@ impl<'a> Model<'a> {
         let value = self.get_string(&args[0], cell);
         match value {
             Ok(s) => {
-                if args.len() == 2 {
+                // GladOffice: a TRUE a1 argument is the A1 style read below; only R1C1 is
+                // not computed
+                let a1 = match args.get(1) {
+                    Some(arg) => match self.get_boolean(arg, cell) {
+                        Ok(a1) => a1,
+                        Err(error) => return error,
+                    },
+                    None => true,
+                };
+                if !a1 {
                     return CalcResult::Error {
                         error: Error::NIMPL,
                         origin: cell,

@@ -19,26 +19,24 @@ use super::{
     util::from_wildcard_to_regex,
 };
 
-/// GladOffice: counts the TEXTJOIN values collected since the last call, each with the
-/// delimiter before it, so the joined text is measured before it is built.
-fn joined_fits(
-    budget: &mut TextBudget,
-    values: &[String],
-    counted: &mut usize,
-    delimiters: &[String],
-) -> bool {
-    while *counted < values.len() {
-        let index = *counted;
-        let delimiter = match index {
-            0 => "",
-            _ => delimiters[(index - 1) % delimiters.len()].as_str(),
-        };
-        if !(budget.take_text(delimiter) && budget.take_text(&values[index])) {
-            return false;
-        }
-        *counted += 1;
-    }
-    true
+/// GladOffice: TEXTJOIN's delimiters: one text or an array's values, or a range read a cell
+/// at a time as each delimiter is used, so a long one never used costs nothing.
+enum Delimiters {
+    List(Vec<String>),
+    Range {
+        start: CellReferenceIndex,
+        columns: i32,
+        count: usize,
+    },
+}
+
+/// GladOffice: TEXTJOIN's text, built in place: every piece after the first takes the next
+/// delimiter, and each is counted (TextBudget) before it is appended.
+#[derive(Default)]
+struct Joined {
+    text: String,
+    pieces: usize,
+    budget: TextBudget,
 }
 
 /// Finds the first instance of 'search_for' in text starting at char index start
@@ -504,6 +502,14 @@ impl<'a> Model<'a> {
                     }
                 }
             };
+            // GladOffice: counted before it is built (`ß` becomes `SS`)
+            let units = s
+                .chars()
+                .map(|c| c.to_uppercase().map(char::len_utf16).sum::<usize>())
+                .sum();
+            if !TextBudget::default().take(units) {
+                return text_too_long(cell);
+            }
             return CalcResult::String(s.to_uppercase());
         }
         CalcResult::new_args_number_error(cell)
@@ -1033,75 +1039,93 @@ impl<'a> Model<'a> {
         }
     }
 
-    /// GladOffice: TEXTJOIN's delimiter: one text, or every value of a range or an array in
-    /// order (an empty cell is an empty delimiter), used in turn.
+    /// GladOffice: TEXTJOIN's delimiters: one text, or the values of a range (at most
+    /// 32,767 cells) or an array in order (an empty cell is an empty delimiter), used in turn.
     fn textjoin_delimiters(
         &mut self,
         node: &Node,
         cell: CellReferenceIndex,
-    ) -> Result<Vec<String>, CalcResult> {
-        let as_text = |value: CalcResult| -> Result<String, CalcResult> {
-            match value {
-                CalcResult::String(s) => Ok(s),
-                CalcResult::Number(f) => Ok(format!("{f}")),
-                CalcResult::Boolean(b) => Ok(if b { "TRUE" } else { "FALSE" }.to_string()),
-                error @ CalcResult::Error { .. } => Err(error),
-                _ => Ok(String::new()),
-            }
-        };
-        let mut list = Vec::new();
-        let mut budget = TextBudget::default();
-        let mut push = |list: &mut Vec<String>, text: String| {
-            let fits = budget.take_text(&text);
-            list.push(text);
-            fits
-        };
+    ) -> Result<Delimiters, CalcResult> {
         match self.evaluate_node_in_context(node, cell) {
             CalcResult::Range { left, right } => {
-                if left.sheet != right.sheet
-                    || (right.row - left.row + 1) as i64 * (right.column - left.column + 1) as i64
-                        > MAX_TEXT as i64
-                {
+                let count =
+                    (right.row - left.row + 1) as i64 * (right.column - left.column + 1) as i64;
+                if left.sheet != right.sheet || count > MAX_TEXT as i64 {
                     return Err(CalcResult::new_error(
                         Error::VALUE,
                         cell,
                         "Delimiter range too large".to_string(),
                     ));
                 }
-                for row in left.row..=right.row {
-                    for column in left.column..=right.column {
-                        let value = self.evaluate_cell(CellReferenceIndex {
-                            sheet: left.sheet,
-                            row,
-                            column,
-                        });
-                        if !push(&mut list, as_text(value)?) {
-                            return Err(text_too_long(cell));
-                        }
-                    }
-                }
+                Ok(Delimiters::Range {
+                    start: left,
+                    columns: right.column - left.column + 1,
+                    count: count as usize,
+                })
             }
             CalcResult::Array(rows) => {
+                let mut list = Vec::new();
                 for value in rows.into_iter().flatten() {
-                    let text = match value {
+                    list.push(match value {
                         ArrayNode::String(s) => s,
                         ArrayNode::Number(f) => format!("{f}"),
                         ArrayNode::Boolean(b) => if b { "TRUE" } else { "FALSE" }.to_string(),
                         ArrayNode::Error(error) => {
                             return Err(CalcResult::new_error(error, cell, String::new()))
                         }
-                    };
-                    if !push(&mut list, text) {
-                        return Err(text_too_long(cell));
+                    });
+                }
+                if list.is_empty() {
+                    list.push(String::new());
+                }
+                Ok(Delimiters::List(list))
+            }
+            value => Ok(Delimiters::List(vec![self.cast_to_string(value, cell)?])),
+        }
+    }
+
+    /// GladOffice: appends one TEXTJOIN piece after the next delimiter, both counted first.
+    fn textjoin_push(
+        &mut self,
+        joined: &mut Joined,
+        delimiters: &Delimiters,
+        piece: &str,
+        cell: CellReferenceIndex,
+    ) -> Result<(), CalcResult> {
+        if joined.pieces > 0 {
+            let index = joined.pieces - 1;
+            let delimiter = match delimiters {
+                Delimiters::List(list) => list[index % list.len()].clone(),
+                Delimiters::Range {
+                    start,
+                    columns,
+                    count,
+                } => {
+                    let at = (index % count) as i32;
+                    match self.evaluate_cell(CellReferenceIndex {
+                        sheet: start.sheet,
+                        row: start.row + at / columns,
+                        column: start.column + at % columns,
+                    }) {
+                        CalcResult::String(s) => s,
+                        CalcResult::Number(f) => format!("{f}"),
+                        CalcResult::Boolean(b) => if b { "TRUE" } else { "FALSE" }.to_string(),
+                        error @ CalcResult::Error { .. } => return Err(error),
+                        _ => String::new(),
                     }
                 }
+            };
+            if !joined.budget.take_text(&delimiter) {
+                return Err(text_too_long(cell));
             }
-            value => list.push(self.cast_to_string(value, cell)?),
+            joined.text.push_str(&delimiter);
         }
-        if list.is_empty() {
-            list.push(String::new());
+        if !joined.budget.take_text(piece) {
+            return Err(text_too_long(cell));
         }
-        Ok(list)
+        joined.text.push_str(piece);
+        joined.pieces += 1;
+        Ok(())
     }
 
     // TEXTJOIN(delimiter, ignore_empty, text1, [text2], …)
@@ -1120,12 +1144,12 @@ impl<'a> Model<'a> {
             Ok(b) => b,
             Err(error) => return error,
         };
-        let mut values = Vec::new();
-        let mut budget = TextBudget::default();
-        let mut counted = 0;
+        // GladOffice: built in place (Joined), an empty text skipped like an empty cell when
+        // ignore_empty is TRUE (`TEXTJOIN({",","/"},TRUE,"a","","b")` is `a,b`)
+        let mut joined = Joined::default();
         for arg in &args[2..] {
-            match self.evaluate_node_in_context(arg, cell) {
-                CalcResult::Number(value) => values.push(format!("{value}")),
+            let piece = match self.evaluate_node_in_context(arg, cell) {
+                CalcResult::Number(value) => Some(format!("{value}")),
                 CalcResult::Range { left, right } => {
                     if left.sheet != right.sheet {
                         return CalcResult::new_error(
@@ -1164,29 +1188,19 @@ impl<'a> Model<'a> {
                     }
                     for row in row1..row2 + 1 {
                         for column in column1..(column2 + 1) {
-                            match self.evaluate_cell(CellReferenceIndex {
+                            let piece = match self.evaluate_cell(CellReferenceIndex {
                                 sheet: left.sheet,
                                 row,
                                 column,
                             }) {
-                                CalcResult::Number(value) => {
-                                    values.push(format!("{value}"));
-                                }
-                                CalcResult::String(value) => values.push(value),
+                                CalcResult::Number(value) => format!("{value}"),
+                                CalcResult::String(value) => value,
                                 CalcResult::Boolean(value) => {
-                                    if value {
-                                        values.push("TRUE".to_string())
-                                    } else {
-                                        values.push("FALSE".to_string())
-                                    }
+                                    if value { "TRUE" } else { "FALSE" }.to_string()
                                 }
-                                CalcResult::EmptyCell => {
-                                    if !ignore_empty {
-                                        values.push("".to_string())
-                                    }
-                                }
+                                CalcResult::EmptyCell => String::new(),
                                 error @ CalcResult::Error { .. } => return error,
-                                CalcResult::EmptyArg | CalcResult::Range { .. } => {}
+                                CalcResult::EmptyArg | CalcResult::Range { .. } => continue,
                                 CalcResult::Array(_) => {
                                     return CalcResult::Error {
                                         error: Error::NIMPL,
@@ -1194,29 +1208,26 @@ impl<'a> Model<'a> {
                                         message: "Arrays not supported yet".to_string(),
                                     }
                                 }
+                            };
+                            if ignore_empty && piece.is_empty() {
+                                continue;
                             }
-                            // GladOffice: counted as each cell is read
-                            if !joined_fits(&mut budget, &values, &mut counted, &delimiters) {
-                                return text_too_long(cell);
+                            if let Err(error) =
+                                self.textjoin_push(&mut joined, &delimiters, &piece, cell)
+                            {
+                                return error;
                             }
                         }
                     }
+                    None
                 }
                 error @ CalcResult::Error { .. } => return error,
-                CalcResult::String(value) => values.push(value),
+                CalcResult::String(value) => Some(value),
                 CalcResult::Boolean(value) => {
-                    if value {
-                        values.push("TRUE".to_string())
-                    } else {
-                        values.push("FALSE".to_string())
-                    }
+                    Some(if value { "TRUE" } else { "FALSE" }.to_string())
                 }
-                CalcResult::EmptyCell => {
-                    if !ignore_empty {
-                        values.push("".to_string())
-                    }
-                }
-                CalcResult::EmptyArg => {}
+                CalcResult::EmptyCell => Some(String::new()),
+                CalcResult::EmptyArg => None,
                 CalcResult::Array(_) => {
                     return CalcResult::Error {
                         error: Error::NIMPL,
@@ -1225,18 +1236,15 @@ impl<'a> Model<'a> {
                     }
                 }
             };
-        }
-        if !joined_fits(&mut budget, &values, &mut counted, &delimiters) {
-            return text_too_long(cell);
-        }
-        let mut result = String::new();
-        for (index, value) in values.iter().enumerate() {
-            if index > 0 {
-                result.push_str(&delimiters[(index - 1) % delimiters.len()]);
+            let Some(piece) = piece else { continue };
+            if ignore_empty && piece.is_empty() {
+                continue;
             }
-            result.push_str(value);
+            if let Err(error) = self.textjoin_push(&mut joined, &delimiters, &piece, cell) {
+                return error;
+            }
         }
-        CalcResult::String(result)
+        CalcResult::String(joined.text)
     }
 
     // SUBSTITUTE(text, old_text, new_text, [instance_num])

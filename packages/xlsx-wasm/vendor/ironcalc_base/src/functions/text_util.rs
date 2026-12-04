@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 pub(crate) enum Case {
     Sensitive,
     Insensitive,
@@ -29,7 +31,14 @@ pub(crate) fn text_before(
 }
 
 pub(crate) fn substitute(text: &str, old_text: &str, new_text: &str, instance_num: i32) -> String {
-    if let Some((left, right)) = match_text(text, old_text, instance_num, Case::Sensitive) {
+    // GladOffice: instances are counted without overlap, as Excel does and as the length
+    // check in `fn_substitute` predicts (`SUBSTITUTE("aaa","aa","X",2)` is `aaa`)
+    let found = usize::try_from(instance_num)
+        .ok()
+        .and_then(|n| n.checked_sub(1))
+        .and_then(|n| text.match_indices(old_text).nth(n));
+    if let Some((left, _)) = found {
+        let right = left + old_text.len();
         return format!("{}{}{}", &text[..left], new_text, &text[right..]);
     };
     text.to_string()
