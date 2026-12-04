@@ -111,7 +111,9 @@ Alpha ships it on, with no Preview label. With it off:
   original bytes.
 - **Model version** (owner decision, 2026-11-27): the JSON starts with
   `"format": "glad-svg"` and `"schema": 1`. The optional `minor` follows them and is
-  written only above 0. The metadata element uses the namespace
+  written only above 0: a file writes the lowest minor its content needs. Minor 1
+  (2026-12-04) adds the gallery `shape` layer (Basic shapes); a file without one stays
+  minor 0. The metadata element uses the namespace
   `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
   no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
   A higher major does not read the model (the reader's `NewerFormatError`, format
@@ -303,8 +305,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   Equation shapes, Flowchart, Stars and banners, Callouts, Action buttons and the library's
   own, the shapes it shows and the same thumbnails). Stars of 4 to 32 points and hearts come
   from it; there is no star tool. The gallery data (about 170 KB of sources) is loaded with
-  `import()` the first time the flyout opens, or a shape layer is selected, or an agent adds
-  a shape (the `onUseAfterOpen` tier): never in the editor's first open. The flyout closes
+  `import()` the first time the flyout opens, or a shape layer is selected, or an agent's
+  batch adds or updates a shape, or an agent reads the guide's shapes topic (the
+  `onUseAfterOpen` tier): never in the editor's first open, and never for `svg_read` or a
+  batch without shapes. The flyout closes
   on Escape, on a click outside and when a shape is picked. Shape and group names are the
   gallery's English names (their translations are the Design editor's, not loaded here;
   TODO.md).
@@ -312,8 +316,8 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     on the canvas draws the shape in the dragged box, Shift keeps it square; a click inserts
     it at 100 × 100 centred on the click. The new layer is selected and the tool returns to
     Select, as after a rectangle.
-  - **Parametric**: the layer is a `shape` node `{shapeId, width, height, adjust?, d,
-fillRule?}`; `d` is the outline the gallery draws at width × height, in the layer's own
+  - **Parametric**: the layer is a `shape` node `{shapeId, width, height, adjust?, d}`
+    (an even-odd outline, a ring, keeps `fill-rule` in its `attrs`); `d` is the outline the gallery draws at width × height, in the layer's own
     coordinates (0,0 to width,height), and the canvas, every export and the booleans draw
     that `d`, so nothing but editing needs the gallery. A shape layer is not a clipping
     shape until it is converted to a path. A PowerPoint
@@ -321,14 +325,18 @@ fillRule?}`; `d` is the outline the gallery draws at width × height, in the lay
     outline shape (bracket, brace, arc) is inserted with a stroke and no fill.
   - **Resize** with the selection handles changes width and height and draws the outline
     again at the new size (round ends stay round where the gallery has an aspect-aware
-    outline); the scale stays ±1, a flip kept as its sign. Before the gallery has loaded (a
-    file just opened), a resize stretches the layer like any other.
+    outline); the scale stays ±1, a flip kept as its sign, and a skew turns with the ratio of
+    the two scales so the corners stay where the resize put them. The Properties panel's W
+    and H do the same. Before the gallery has loaded (a file just opened), and in Animate
+    mode, where the scale is keyed, a resize stretches the layer like any other.
   - **Yellow adjust handles** on a single selected shape layer whose shape has adjustments
     (the gallery's `ADJUSTABLE`, `@gladoffice/artboard/data/adjust`: a rounded rectangle's
     corner, an arrow's head, a star's inner radius…): a drag sets `adjust` with the Design
-    editor's own formulas, one undo step.
+    editor's own formulas, one undo step. None on a shape in a locked or hidden group. In
+    Animate mode the drag changes the base shape (an outline is never keyed).
   - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape
-    into a plain path with the same `d`: explicit, the only way the parameters are dropped.
+    into a plain path with the same `d` and every other field of the layer (effects, blend,
+    markers, its bone): explicit, the only way the parameters are dropped.
     Shape layers animate like any layer (position, rotation, scale, opacity, colours, stroke)
     but not their outline (`pathD` is a path's).
   - **File**: in the model, the `shape` node with its fields; in the markup, a plain
@@ -337,16 +345,35 @@ fillRule?}`; `d` is the outline the gallery draws at width × height, in the lay
     when set, `data-gladoffice-shape-adjust="adj=16667;adj2=50000"`. A `<path>` with a
     valid id and size opens as the shape (its `d` as written) when the file has no model
     (an SVG another tool kept them in); otherwise it is a plain path and the attributes stay
-    as unknown attributes. Optimized SVG leaves them out like every `data-gladoffice-*`.
-  - Acceptance (`shapes/shape-path.test.ts`, `hooks/shape-tool.test.ts`,
-    `io/shape-file.test.ts`, `agent/shape-ops.test.ts`, `shapes/lazy.test.ts`):
-    `the flyout lists the gallery's groups and shapes`, `picking a shape chooses the shape tool`,
-    `a drag draws the shape at the dragged size`, `shift keeps a dragged shape square`,
-    `a click inserts the shape at the default size`, `resizing draws the outline again at the new size`,
-    `a yellow handle sets the shape's adjustment`, `convert to path keeps the outline and drops the parameters`,
-    `a shape layer round-trips through the saved file`, `a shape path opens as the shape without the model`,
-    `addShape adds a parametric shape`, `update changes a shape's size and adjustments`,
-    `the gallery loads on the flyout's first open, not with the editor`.
+    as unknown attributes. A size must be two finite numbers above zero and every adjustment
+    a finite number; the adjustments are written in key order, as the model writes them. A
+    model whose shape has no size is refused like any broken model. Optimized SVG leaves them
+    out like every `data-gladoffice-*`. A file with a shape layer is model minor 1 (Model
+    version): an older editor opens it read-only, its first Save a Save As. A gallery id is
+    only ever looked up among the gallery's own entries. Lottie export writes one `sh` per
+    subpath, so a ring keeps its hole (the fill even-odd, as `fill-rule` says).
+  - Acceptance: `hooks/shape-tool.test.ts`: `the flyout lists the gallery groups and
+    shapes, and picking a shape chooses the shape tool`, `a drag draws the shape at the
+    dragged size and shift keeps a dragged shape square`, `a click inserts the shape at the
+    default size`, `resizing draws the outline again at the new size`, `a yellow handle sets
+    the shape's adjustment`, `in Animate mode a yellow handle drag keeps the outline with the
+    handle`, `a shape in a locked or hidden group shows no yellow handles`, `the width in
+    Properties draws the outline again, as the handles do`, `Escape on the button closes the
+    flyout it opened`, `convert to path keeps the outline and drops the parameters`;
+    `shapes/shape-path.test.ts`: `a handle resize turns the scale into the size, the layer
+    covering the same box`, `a skewed shape covers the same box once its scale is baked`,
+    `a name that is no entry of the gallery has no handles`, `another shape with its own
+    adjustments keeps them`; `io/shape-file.test.ts`: `a shape layer round-trips through
+    the saved file`, `a shape path opens as the shape without the model`, `a path whose
+    shape attributes are broken stays a plain path`, `a file with a shape layer is marked as
+    the newer model it is`, `a model shape with no size or a size beyond the numbers does not
+    open`, `a clean save of adjustments in any order matches its markup`;
+    `store/path-commands.test.ts`: `keeps effects, blend, markers and the bone a gallery
+    shape had`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
+    filled even-odd`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
+    `update changes a shape's size and adjustments`; `shapes/lazy.test.ts`: `the gallery
+    loads on the flyout's first open, not with the editor`, `the agent loads the gallery only
+    for a batch or a guide that needs it`.
 - **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in the
   Keyboard Shortcuts list): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
   (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
