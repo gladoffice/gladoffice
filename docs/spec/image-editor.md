@@ -2048,7 +2048,10 @@ one chunk on use; the worker side stays out`.
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
       preview (Layer Style, an adjustment) is ever written. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
-      and answers "not ready" while one is open; a recovery copy waits as before. A command requested while a dialog holds the
+      and answers "not ready" while one is open; a recovery copy waits as before. The same
+      check runs again when the capture's turn comes: a Save requested while the editor was
+      busy (an agent's batch) cancels the dialog then and captures in a new turn behind its
+      restoring step, and bytes for elsewhere refuse a dialog a command queued ahead opened. A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
       change the document only in a queue turn. A command requested over a pending crop or
@@ -2125,6 +2128,8 @@ one chunk on use; the worker side stays out`.
       - `a saved file the editor did not capture marks nothing saved`
       - `a saved file the editor did not capture still becomes the file the next Save writes`
       - `Save never writes the preview of an open Layer Style`
+      - `a Save requested while an agent batch holds the editor never writes the Layer Style preview`
+      - `bytes for elsewhere requested behind a command still refuse the dialog it opens`
       - `Save As never writes the preview of the Layer Style its options dismiss`
       - `Recognize Text applies a visible Free Transform as its own step first`
       - `cancelling a new adjustment layer never leaves the picture without layers`

@@ -1617,6 +1617,51 @@ it('Save never writes the preview of an open Layer Style', async () => {
   expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(white)
 })
 
+it('a Save requested while an agent batch holds the editor never writes the Layer Style preview', async () => {
+  const { handle, $, canvas } = await openTab()
+  clickPixel(canvas, 3, 5)
+  await nextPaint()
+  await fireEvent.click(await found($, '[data-pe-layer-style]'))
+  await fireEvent.click(await found($, '[data-pe-style-on="colorOverlay"]', slow.timeout))
+  const agent = handle.agent!
+  const run = { runId: 'batch', attachmentIds: [] }
+  await agent.beginRun(run)
+  const { pictureLibrary } = await import('@gladoffice/templates/picture-library')
+  let answer!: (hits: never[]) => void
+  vi.spyOn(pictureLibrary, 'search').mockImplementation(
+    () => new Promise((resolve) => (answer = resolve)),
+  )
+  const batch = agent.execute({
+    ...run,
+    call: {
+      id: 'b',
+      name: 'image_apply',
+      input: { ops: [{ op: 'insertPicture', name: 'x.webp' }] },
+    },
+  })
+  await vi.waitFor(() => expect(answer).toBeDefined())
+  const saving = handle.save()
+  answer([])
+  await batch
+  const saved = decodeTga((await saving).bytes)
+  expect(at(saved, 3, 5)).toEqual(black)
+  expect(at(saved, 20, 15)).toEqual(white)
+  await agent.endRun(run)
+})
+
+it('bytes for elsewhere requested behind a command still refuse the dialog it opens', async () => {
+  // Duplicate requested while a New Adjustment Layer command is loading its dialog
+  const { handle, $ } = await openTab()
+  await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
+  await fireEvent.click(await found($, '[data-pe-adjustment-levels]'))
+  const copying = handle.save({ copy: true, agent: true })
+  await expect(copying).rejects.toMatchObject({ name: 'EditorNotReadyError' })
+  expect($('[data-pe-adjust="levels"]')).not.toBeNull()
+  await press('Escape')
+  await handle.save()
+  await new Promise(requestAnimationFrame)
+})
+
 it('Save As never writes the preview of the Layer Style its options dismiss', async () => {
   const drawn: Uint8ClampedArray[] = []
   vi.stubGlobal(

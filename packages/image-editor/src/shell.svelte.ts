@@ -39,6 +39,8 @@ export const ACCEPT =
 /** the dictionary message of a format the browser or the file cannot give */
 /** the decoders and encoders load when a file opens or saves: a new image draws without them (image-editor.md, Budgets) */
 const codec = () => import('./codec')
+/** a Save's turn that cancelled a dialog: it captures in a new turn, behind the restoring step */
+const again = Symbol('again')
 
 const MESSAGES = {
   HeicUnsupported: 'heicUnsupported',
@@ -397,7 +399,15 @@ export async function mountEditor(
       if (!options?.background && !options?.copy) props.editor?.cancelDialog()
       const request =
         options?.format && !options.background && !options.agent ? nextSaveRequest() : undefined
-      const perform = async () => {
+      const perform = async (): Promise<OfficeFile | typeof again> => {
+        // at its turn a dialog may be open still (the Save was requested while the editor
+        // was busy) or again (a command queued ahead opened it): bytes for elsewhere refuse,
+        // a Save cancels it and takes a new turn behind its restoring step (Busy)
+        if (!options?.background && props.editor?.dialogOpen()) {
+          if (options?.copy) throw new EditorNotReadyError()
+          props.editor.cancelDialog()
+          return again
+        }
         const format = formats.find((f) => f.id === options?.format)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
         // a plain Save takes the options chosen last for the file's type (the codec's defaults
@@ -425,9 +435,16 @@ export async function mountEditor(
         return capture(type, named(name), picked)
       }
       if (options?.background && props.editor) {
-        return props.editor.context().enqueue(perform, { check: checkRecovery, finish: true })
+        return props.editor
+          .context()
+          .enqueue(perform, { check: checkRecovery, finish: true }) as Promise<OfficeFile>
       }
-      return props.editor ? props.editor.enqueue(perform) : perform()
+      // a few turns at most: a dialog opened again each time is a user racing the Save
+      for (let turn = 0; turn < 3; turn++) {
+        const file = props.editor ? await props.editor.enqueue(perform) : await perform()
+        if (file !== again) return file
+      }
+      throw new EditorNotReadyError()
     },
     saveFormats: () => formats,
     saved(file) {
