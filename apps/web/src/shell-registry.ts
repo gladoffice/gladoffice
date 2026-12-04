@@ -741,6 +741,10 @@ export const kindBuild = {
         module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
         why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
       },
+      {
+        module: /\/packages\/i18n\/src\/search-rank\.ts$/,
+        why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
+      },
     ],
     onUseAfterOpen: [
       {
