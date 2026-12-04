@@ -55,8 +55,9 @@ describe('music ops stretchRhythm and the file', () => {
       { op: 'setBar', section: 'a', bar: 1, tempoAt: tempos(0) },
       { op: 'setBar', section: 'a', bar: 2, tempoAt: tempos(1) },
     ])
+    // (refused by the check every op ends with, which names the bar)
     expect(rejected(busyTempo, [{ op: 'stretchRhythm', factor: 0.5 }]).error).toMatch(
-      /would not open as a score/,
+      /A bar 1: a bar keeps at most 64 tempo changes/,
     )
   })
 
@@ -144,18 +145,18 @@ describe('music ops stretchRhythm and the file', () => {
 
   it('music ops stretchRhythm reads the whole score once at the end of its batch', () => {
     // another section already broken (no op does that any more; a bug could): the batch is
-    // refused at the stretch, as the whole score is read, not only the stretched section
+    // refused at the stretch, as the whole score is checked, not only the stretched section
     const doc = undoable(newScore(), [{ op: 'addSection', name: 'B', id: 'b' }])
     doc.sections[1]!.bars[0]!.tempoAt = [{ at: 999, bpm: 90 }]
     const failure = rejected(doc, [
       { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
     ])
     expect(failure).toMatchObject({ index: 0, op: 'stretchRhythm' })
-    expect(failure.error).toMatch(/would not open as a score/)
-    // damage repaired after the last stretch is no damage: the score is read at the end
+    expect(failure.error).toMatch(/B bar 1: a tempo change .* lies past the bar's end/)
+    // every op leaves a score that opens: the damage is repaired before the stretch
     const repaired = undoable(doc, [
-      { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
       { op: 'setBar', section: 'b', bar: 1, tempoAt: null },
+      { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
     ])
     expect(repaired.sections[0]!.bars).toHaveLength(5)
     // of two stretches, the one after which the score no longer opens is named

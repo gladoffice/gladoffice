@@ -568,8 +568,12 @@ describe('music transpose, piano and song settings', () => {
       controller.apply([{ op: 'setMeta', title: 'Next step' }])
       controller.doc.sections[0]!.bars[0]!.tempoAt = [{ at: 9999, bpm: 90 }]
       await expect(ui.handle.save()).rejects.toThrow(en.scoreNotSaved)
-      // a background recovery copy is not read back (it runs whenever input rests)
+      // nor is a background recovery copy made of it: the shell keeps the last readable one
+      await expect(ui.handle.save({ background: true })).rejects.toThrow(en.scoreNotSaved)
+      // undone, the score is the one already read back: both are made again
+      controller.undo()
       await expect(ui.handle.save({ background: true })).resolves.toHaveProperty('bytes')
+      await expect(ui.handle.save()).resolves.toHaveProperty('bytes')
     } finally {
       apply.mockRestore()
       ui.handle.dispose()

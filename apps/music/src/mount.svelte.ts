@@ -518,12 +518,12 @@ export async function mountEditor(
       // a recovery copy of a read-only file is the file itself; a user's save is a Save As
       // (onSaveAsFirst) and writes this version's file
       if (original && (readOnly ? options?.background : !edited)) return original
-      // never a file that does not open again: a save the user asks for reads it back (once
-      // per state: a step's score is a new object); a background recovery copy, made
-      // whenever input rests, does not (format-ops.md, setBar)
+      // never a file that does not open again: a save, and a background recovery copy, read
+      // it back once per state (a step's score is a new object); a refused recovery copy
+      // leaves the shell's last one in place (format-ops.md, setBar)
       const doc = controller.doc
       let bytes: Uint8Array
-      if (options?.background || readBack.has(doc)) bytes = serialize(doc)
+      if (readBack.has(doc)) bytes = serialize(doc)
       else
         try {
           bytes = serializeReadable(doc)

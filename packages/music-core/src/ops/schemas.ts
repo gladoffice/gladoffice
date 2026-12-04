@@ -4,6 +4,7 @@ import { z } from 'zod'
 import {
   MAX_BARS,
   MAX_FORM,
+  MAX_TEMPO_AT,
   durationSchema,
   dynamicSchema,
   graceSchema,
@@ -401,9 +402,12 @@ export const OP_SCHEMAS = {
             bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max).describe('BPM'),
           }),
         )
+        .max(MAX_TEMPO_AT)
         .nullable()
         .optional()
-        .describe('tempo changes inside the bar: ticks from its start (192 a whole) and BPM'),
+        .describe(
+          'tempo changes inside the bar: ticks from its start (192 a whole) and BPM; [] or null removes them',
+        ),
       ramp: rampSchema
         .nullable()
         .optional()
