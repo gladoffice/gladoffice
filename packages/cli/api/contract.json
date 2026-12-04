@@ -4654,7 +4654,6 @@
             "type": "boolean"
           },
           "gap": {
-            "maximum": 2000,
             "minimum": 0,
             "type": "number",
             "unit": "px"
@@ -8917,6 +8916,14 @@
           }
         },
         "group": "video"
+      },
+      "setShowSettings": {
+        "fields": {
+          "loop": {
+            "type": "boolean"
+          }
+        },
+        "group": "document"
       },
       "setSiteSettings": {
         "fields": {

@@ -611,7 +611,8 @@ export function applySlideOp(
     case 'setShowSettings': {
       if (doc.kind !== 'deck') throw new OpError('slide show settings are for a presentation')
       if (op.loop !== undefined) setShowLoop(doc, op.loop)
-      return { op: op.op, show: { loop: !!doc.show?.loop } }
+      // design_read shows the settings (`show`)
+      return { op: op.op }
     }
   }
 }
