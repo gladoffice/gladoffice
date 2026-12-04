@@ -26,11 +26,20 @@ created owner-only, `0600`, when it replaces a file, so a private file's bytes a
 readable by others even for a moment), so a private
 `0600` file stays private and an executable script stays executable. This is best
 effort (a file system without permission bits keeps its defaults); ownership is not
-copied. On Windows, where the only permission is the read-only attribute, a
-read-only destination already refuses the replacement, so the temporary file stays
-writable and can be removed. A new destination gets the default permissions.
+copied. On Windows a file's permissions are its ACL, which a rename would replace with
+the folder's inherited entries: an existing destination is replaced with `ReplaceFileW`,
+which keeps its ACL, attributes and streams (owner decision, 2026-12-04). A new
+destination is renamed into place and gets the folder's defaults. When `ReplaceFileW`
+fails and leaves the destination untouched, the save falls back to the rename; when it
+fails after removing the destination (`ERROR_UNABLE_TO_MOVE_REPLACEMENT`), the complete
+temporary file is renamed into place, and if that fails too it is kept and named in the
+error, never removed. The destination is never truncated or rewritten in place. A
+read-only destination refuses the replacement, so the temporary file stays writable and
+can be removed. The Windows code needs the `windows` crate; the helper otherwise has no
+Tauri dependencies.
 
-The production helper has no Tauri dependencies and runs under `rustc --test`.
+The production helper has no Tauri dependencies and runs under `rustc --test` on Unix
+(on Windows it needs the `windows` crate: `cargo test`).
 Full Cargo tests, installed GUI save flows and macOS/Windows execution remain
 separate acceptance gates.
 
@@ -39,6 +48,7 @@ Acceptance criteria:
 - `creates and replaces complete documents`
 - `failed replacement preserves the destination`
 - `replacement keeps the destination permissions`
+- `replacement keeps the destination's ACL` (Windows, in Windows CI)
 - `a private file's bytes are written only into a private temporary file`
 - `missing destination parent reports a write failure`
 - `concurrent saves publish complete documents without shared temporary files`

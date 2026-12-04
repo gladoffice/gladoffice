@@ -59,12 +59,91 @@ impl TemporaryFile {
 
     fn replace(mut self, destination: &Path) -> Result<(), String> {
         drop(self.file.take());
+        // On Windows an existing file is replaced with ReplaceFileW, which keeps its ACL and
+        // attributes; a rename would give it the folder's inherited ones instead.
+        #[cfg(windows)]
+        if destination.is_file() {
+            match windows_replace::replace_file(destination, &self.path) {
+                windows_replace::Outcome::Replaced => {
+                    self.owned = false;
+                    return Ok(());
+                }
+                // the destination is gone and the new bytes are complete in the temporary
+                // file: renaming it into place finishes the save; never removed on failure
+                windows_replace::Outcome::DestinationRemoved => {
+                    return match std::fs::rename(&self.path, destination) {
+                        Ok(()) => {
+                            self.owned = false;
+                            Ok(())
+                        }
+                        Err(error) => {
+                            self.owned = false;
+                            Err(format!(
+                                "Cannot replace {}: {error}; the saved document is in {}",
+                                destination.display(),
+                                self.path.display()
+                            ))
+                        }
+                    };
+                }
+                // the destination is untouched: today's rename below
+                windows_replace::Outcome::Untouched => {}
+            }
+        }
         // std::fs::rename replaces existing files on Unix and Windows. Never
         // remove the destination first or fall back to a non-atomic copy.
         std::fs::rename(&self.path, destination)
             .map_err(|error| format!("Cannot replace {}: {error}", destination.display()))?;
         self.owned = false;
         Ok(())
+    }
+}
+
+/// ReplaceFileW (Windows): the replaced file's ACL, attributes and streams are kept.
+#[cfg(windows)]
+mod windows_replace {
+    use std::os::windows::ffi::OsStrExt;
+    use std::path::Path;
+    use windows::core::{HRESULT, PCWSTR};
+    use windows::Win32::Foundation::ERROR_UNABLE_TO_MOVE_REPLACEMENT;
+    use windows::Win32::Storage::FileSystem::{ReplaceFileW, REPLACE_FILE_FLAGS};
+
+    pub enum Outcome {
+        Replaced,
+        /// ReplaceFileW removed the destination but could not move the replacement into
+        /// its place (ERROR_UNABLE_TO_MOVE_REPLACEMENT, no backup name given)
+        DestinationRemoved,
+        /// any other failure leaves the destination as it was
+        Untouched,
+    }
+
+    fn wide(path: &Path) -> Vec<u16> {
+        path.as_os_str().encode_wide().chain(std::iter::once(0)).collect()
+    }
+
+    pub fn replace_file(destination: &Path, replacement: &Path) -> Outcome {
+        let (replaced, with) = (wide(destination), wide(replacement));
+        // SAFETY: both strings are NUL-terminated UTF-16 buffers that outlive the call; no
+        // backup name, no flags, no reserved pointers
+        let result = unsafe {
+            ReplaceFileW(
+                PCWSTR(replaced.as_ptr()),
+                PCWSTR(with.as_ptr()),
+                PCWSTR::null(),
+                REPLACE_FILE_FLAGS(0),
+                None,
+                None,
+            )
+        };
+        match result {
+            Ok(()) => Outcome::Replaced,
+            Err(error)
+                if error.code() == HRESULT::from_win32(ERROR_UNABLE_TO_MOVE_REPLACEMENT.0) =>
+            {
+                Outcome::DestinationRemoved
+            }
+            Err(_) => Outcome::Untouched,
+        }
     }
 }
 
@@ -186,6 +265,43 @@ mod tests {
             assert_eq!(std::fs::read(&path).unwrap(), b"saved");
             assert_eq!(mode(&path), original, "{name}");
         }
+    }
+
+    /// Windows: the destination's own ACL entries survive the replacement (ReplaceFileW), as a
+    /// rename would replace them with the folder's inherited ones
+    #[cfg(windows)]
+    #[test]
+    fn replacement_keeps_the_destinations_acl() {
+        use std::process::Command;
+        let scratch = Scratch::new();
+        let path = scratch.path("shared.txt");
+        std::fs::write(&path, b"original").unwrap();
+        // an explicit (not inherited) entry: Everyone (S-1-1-0) may read, by SID, any locale
+        let granted = Command::new("icacls").arg(&path).arg("/grant").arg("*S-1-1-0:(R)").status().unwrap();
+        assert!(granted.success());
+        let sddl = |path: &Path| {
+            let out = scratch.path("acl.txt");
+            let saved = Command::new("icacls").arg(path).arg("/save").arg(&out).status().unwrap();
+            assert!(saved.success());
+            let bytes = std::fs::read(&out).unwrap();
+            let _ = std::fs::remove_file(&out);
+            let units: Vec<u16> = bytes.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect();
+            String::from_utf16_lossy(&units)
+        };
+        // an allow entry for Everyone (WD) of the file's own, not inherited (no ID flag)
+        let explicit_everyone = |sddl: &str| {
+            sddl.split('(').filter_map(|ace| ace.split(')').next()).any(|ace| {
+                let fields: Vec<&str> = ace.split(';').collect();
+                fields.len() == 6 && fields[0] == "A" && !fields[1].contains("ID") && fields[5] == "WD"
+            })
+        };
+        let before = sddl(&path);
+        assert!(explicit_everyone(&before), "{before}");
+        write_atomically(&path, b"saved").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"saved");
+        let after = sddl(&path);
+        assert!(explicit_everyone(&after), "{after}");
+        assert_eq!(scratch.entries(), ["shared.txt"]);
     }
 
     /// the bytes of a private file are never readable by others, not even in its temporary file
