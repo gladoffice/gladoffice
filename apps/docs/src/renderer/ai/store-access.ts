@@ -303,7 +303,8 @@ function accesses(
         : {}),
       // File › Document properties' Info, read and stored as the dialog does
       // (DocumentProperties.svelte; docs/spec/document-info.md, Agents)
-      info: infoAccess(file),
+      // (live only: a staged draft never stores it; the surface runs the op on the live document)
+      ...(isolated ? {} : { info: infoAccess(file) }),
       // the Design tab's Page Color and Themes menus, by their English names
       design: {
         pageColor: () => file.pageColor,
