@@ -959,7 +959,8 @@ The code that applies them (`apps/svg/src/library/motion.ts` with its pixel clip
 and the `ApplyMotionCommand` the Motion menu runs) loads with the Bones panel, the frame
 sequence export or the agent's animation checks, never at the SVG Vector editor's first open
 (`SVG first open holds no motion library`, `tools/tests/check-web-build.test.mjs`). The Bones
-panel's chunk holds it, and it is one of the editor's on-use parts (`onUseAfterOpen` in
+panel's chunk holds it (the path flattener it shares with the boolean ops is in their `region`
+chunk), and it is one of the editor's on-use parts (`onUseAfterOpen` in
 `apps/web/src/shell-registry.ts`), so the installed app keeps it for a first use offline.
 
 ```json

@@ -9,6 +9,10 @@ import { applyMatrix, type Matrix } from '../model/geometry'
 import type { Vec2 } from '../model/types'
 import { flattenPathData } from './flatten'
 
+// The motion library takes the flattener through here, so both share the `region` chunk and
+// the flattener is no chunk of its own (svg-asset-library.md, 10).
+export { flattenPathData }
+
 type Pair = [number, number]
 type Ring = Pair[]
 type Polygon = Ring[]

@@ -6,7 +6,7 @@
 import { thinSamples, type BoneSample } from '../bones/bake'
 import { boneWorldMatrices, IDENTITY, poseAt, setupPose, validIk } from '../bones/pose'
 import type { Pose } from '../bones/types'
-import { flattenPathData } from '../engine/flatten'
+import { flattenPathData } from '../engine/region'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import { applyMatrix, invertMatrix, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
