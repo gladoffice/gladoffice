@@ -122,6 +122,7 @@ export const en = {
   convertRun: 'Convert',
   convertProgress: '{current} of {total}: {name}',
   convertSkipped: 'Skipped',
+  convertNotes: 'Notes',
   convertCanceled: 'Canceled: nothing was exported.',
   convertFailed: 'Batch convert failed: {error}',
   convertSettings: 'Settings',

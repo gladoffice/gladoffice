@@ -118,6 +118,7 @@ export default {
   convertRun: '변환',
   convertProgress: '{total}개 중 {current}번째: {name}',
   convertSkipped: '건너뛴 파일',
+  convertNotes: 'Notes',
   convertCanceled: '취소됨: 내보낸 항목이 없습니다.',
   convertFailed: '일괄 변환에 실패했습니다: {error}',
   convertSettings: '설정',

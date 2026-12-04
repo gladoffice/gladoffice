@@ -120,6 +120,7 @@ export default {
   convertRun: 'Converteren',
   convertProgress: '{current} van {total}: {name}',
   convertSkipped: 'Overgeslagen bestanden',
+  convertNotes: 'Notes',
   convertCanceled: 'Geannuleerd: er is niets geëxporteerd.',
   convertFailed: 'Bulkconversie mislukt: {error}',
   convertSettings: 'Instellingen',

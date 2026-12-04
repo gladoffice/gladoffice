@@ -765,10 +765,19 @@ notes, dispose() }`; a failure is a `HiddenEditorError` (`timeout`, or `failed` 
   container is gone. An island's Save As goes as the `serialize` message with `agent: true`
   and `settings`; exports go through the workspace control's `exportAs` for both.
 - The runner (`apps/web/src/convert/runner.ts`): `convertFiles(jobs, { signal, progress,
-settings })` → `{ files, skipped, canceled }`, each job a `File` and its chosen
+settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and its chosen
   `{ kind, target }`; `convertedOutput(files)` → the one file or `converted.zip`
   (`batchOutput` of the picture batch, with its `uniqueName`). Its outputs carry the
-  editor's notes (alerts, `notices`). A target an editor writes only through its own dialog
+  editor's notes (alerts, `notices`); `notes` (`noteList(files)`) is every note text once,
+  in the order first given, with how many times it was given. Once the output is ready and
+  the run was not canceled (Cancel while the zip is prepared shows Canceled and no notes) the
+  page lists them under the Skipped list, with the same markup and look, under the heading
+  "Notes" (`convertNotes`): each text once, and "×n" after it when it was given more than
+  once (sound saved as Opus, no H.264 so the video was saved as WebM, fallback fonts; owner
+  decision, 2026-12-04; `apps/web/tests/convert-runner.test.ts`:
+  `the files' notes reach the page once each, with how many times they were given`;
+  `apps/web/tests/components/convert-page.test.ts`:
+  `Cancel while the zip is prepared exports nothing and shows no notes`). A target an editor writes only through its own dialog
   (`via: 'ui'`) or does not offer is skipped as "{format} is not offered for this file". An
   export is asked for at once, without checking the export list first (the host asks again
   while the editor is not ready or busy; `unsupported` means not offered); a Save As is

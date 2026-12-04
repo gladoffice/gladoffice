@@ -119,6 +119,7 @@ export default {
   convertRun: 'تحويل',
   convertProgress: '{current} من {total}: {name}',
   convertSkipped: 'الملفات التي تم تخطيها',
+  convertNotes: 'Notes',
   convertCanceled: 'تم الإلغاء: لم يتم تصدير أي شيء.',
   convertFailed: 'فشل التحويل الدفعي: {error}',
   convertSettings: 'الإعدادات',

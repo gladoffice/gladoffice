@@ -119,6 +119,7 @@ export default {
   convertRun: 'Převést',
   convertProgress: '{current} z {total}: {name}',
   convertSkipped: 'Přeskočené soubory',
+  convertNotes: 'Notes',
   convertCanceled: 'Zrušeno: nic nebylo exportováno.',
   convertFailed: 'Hromadný převod se nezdařil: {error}',
   convertSettings: 'Nastavení',

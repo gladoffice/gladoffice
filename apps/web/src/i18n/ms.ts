@@ -120,6 +120,7 @@ export default {
   convertRun: 'Tukar',
   convertProgress: '{current} daripada {total}: {name}',
   convertSkipped: 'Fail yang dilangkau',
+  convertNotes: 'Notes',
   convertCanceled: 'Dibatalkan: tiada apa yang dieksport.',
   convertFailed: 'Penukaran kelompok gagal: {error}',
   convertSettings: 'Tetapan',

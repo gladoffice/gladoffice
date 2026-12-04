@@ -144,7 +144,8 @@ What the app does:
   terminal, then restart GladOffice." with a **Copy command** button on the toast. The same
   notice, without the button, goes with the file that Batch convert writes (the workspace
   control's `exportAs` returns it in `notices`, the runner's result keeps it in the file's
-  `notes`; the Convert page does not show notes yet, an open owner decision), and a video
+  `notes`, and the Convert page lists each note once under Notes, conversions.md 10.3;
+  owner decision, 2026-12-04), and a video
   that fell back to WebM is named `.webm` there. The Video viewer's Save As MP4 says its
   Opus sound without the install advice (an open owner decision). A video
   without sound, a clip shown as its poster and a sound left out can have other causes and

@@ -47,9 +47,17 @@ interface ConvertedFile extends BatchFile {
   notes?: string[]
 }
 
+/** a note the files' editors gave, once, with how many times it was given */
+interface ConvertNote {
+  text: string
+  count: number
+}
+
 interface ConvertResult {
   files: ConvertedFile[]
   skipped: { name: string; reason: string }[]
+  /** the converted files' notes, each text once (`noteList`) */
+  notes: ConvertNote[]
   /** Cancel was pressed: nothing is to be exported */
   canceled: boolean
 }
@@ -77,7 +85,7 @@ export async function convertFiles(
   options: ConvertOptions = {},
 ): Promise<ConvertResult> {
   const { signal, settings = {} } = options
-  const result: ConvertResult = { files: [], skipped: [], canceled: false }
+  const result: ConvertResult = { files: [], skipped: [], notes: [], canceled: false }
   const batch = await import('@gladoffice/image-editor/batch')
   const taken = new Set<string>()
   for (const [i, job] of jobs.entries()) {
@@ -125,7 +133,16 @@ export async function convertFiles(
   }
   // a Cancel during the last file exports nothing either
   result.canceled = !!signal?.aborted
+  result.notes = noteList(result.files)
   return result
+}
+
+/** The files' notes in the order first given, each text once with its count (conversions.md 10.3). */
+export function noteList(files: readonly ConvertedFile[]): ConvertNote[] {
+  const counts = new Map<string, number>()
+  for (const text of files.flatMap((file) => file.notes ?? []))
+    counts.set(text, (counts.get(text) ?? 0) + 1)
+  return [...counts].map(([text, count]) => ({ text, count }))
 }
 
 /** What is exported: one `converted.zip` (compressed outputs stored), one file as itself, or nothing. */

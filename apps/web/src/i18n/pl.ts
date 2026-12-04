@@ -119,6 +119,7 @@ export default {
   convertRun: 'Konwertuj',
   convertProgress: '{current} z {total}: {name}',
   convertSkipped: 'Pominięte pliki',
+  convertNotes: 'Notes',
   convertCanceled: 'Anulowano: nic nie wyeksportowano.',
   convertFailed: 'Konwersja zbiorcza nie powiodła się: {error}',
   convertSettings: 'Ustawienia',

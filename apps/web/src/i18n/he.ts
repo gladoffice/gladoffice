@@ -118,6 +118,7 @@ export default {
   convertRun: 'המרה',
   convertProgress: '{current} מתוך {total}: {name}',
   convertSkipped: 'קבצים שדולגו',
+  convertNotes: 'Notes',
   convertCanceled: 'בוטל: לא יוצא דבר.',
   convertFailed: 'ההמרה בכמות נכשלה: {error}',
   convertSettings: 'הגדרות',

@@ -120,6 +120,7 @@ export default {
   convertRun: 'Convertir',
   convertProgress: '{current} de {total}: {name}',
   convertSkipped: 'Archivos omitidos',
+  convertNotes: 'Notes',
   convertCanceled: 'Cancelado: no se exportó nada.',
   convertFailed: 'Error en la conversión por lotes: {error}',
   convertSettings: 'Ajustes',

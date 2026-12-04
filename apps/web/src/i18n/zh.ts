@@ -118,6 +118,7 @@ export default {
   convertRun: '转换',
   convertProgress: '第{current}个，共{total}个：{name}',
   convertSkipped: '已跳过的文件',
+  convertNotes: 'Notes',
   convertCanceled: '已取消：未导出任何内容。',
   convertFailed: '批量转换失败：{error}',
   convertSettings: '设置',

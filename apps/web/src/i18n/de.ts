@@ -120,6 +120,7 @@ export default {
   convertRun: 'Konvertieren',
   convertProgress: '{current} von {total}: {name}',
   convertSkipped: 'Übersprungene Dateien',
+  convertNotes: 'Notes',
   convertCanceled: 'Abgebrochen: Es wurde nichts exportiert.',
   convertFailed: 'Die Stapelkonvertierung ist fehlgeschlagen: {error}',
   convertSettings: 'Einstellungen',

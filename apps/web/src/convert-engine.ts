@@ -51,6 +51,8 @@ export interface ConvertEngine {
   ): Promise<{
     files: ConvertedFile[]
     skipped: { name: string; reason: string }[]
+    /** the files' notes, each text once with how many times it was given */
+    notes: { text: string; count: number }[]
     canceled: boolean
   }>
   /** one result as itself, several as `converted.zip`, none as null */

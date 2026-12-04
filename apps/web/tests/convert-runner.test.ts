@@ -52,7 +52,7 @@ vi.mock('@gladoffice/image-editor/batch', async (original) => ({
 const pictureToPdf = vi.hoisted(() => vi.fn(async () => new TextEncoder().encode('%PDF-1.7')))
 vi.mock('@gladoffice/pdf/picture-pdf', () => ({ pictureToPdf }))
 
-const { convertFiles, convertedOutput } = await import('../src/convert/runner')
+const { convertFiles, convertedOutput, noteList } = await import('../src/convert/runner')
 
 const target = (over: Partial<ConversionTarget> & { id: string }): ConversionTarget => ({
   ext: over.id,
@@ -230,6 +230,29 @@ it('an Export target calls exportAs', async () => {
     notes: ['an alert', 'Some fonts could not be downloaded'],
   })
   expect(new TextDecoder().decode(result.files[0]!.bytes)).toBe('deck.pptx→pdf')
+})
+
+it("the files' notes reach the page once each, with how many times they were given", async () => {
+  const result = await convertFiles([job('a.pptx', docsPdf), job('b.pptx', docsPdf)])
+  expect(result.notes).toEqual([
+    { text: 'an alert', count: 2 },
+    { text: 'Some fonts could not be downloaded', count: 2 },
+  ])
+  // no notes: an empty list
+  expect(
+    noteList([{ name: 'x.pdf', bytes: new Uint8Array(), mimeType: 'application/pdf' }]),
+  ).toEqual([])
+  // in the order first said; the same text twice in one file counts twice
+  expect(
+    noteList([
+      { name: 'a.ogg', bytes: new Uint8Array(), mimeType: 'audio/ogg', notes: ['Opus', 'Opus'] },
+      { name: 'b.webm', bytes: new Uint8Array(), mimeType: 'video/webm', notes: ['WebM'] },
+      { name: 'c.ogg', bytes: new Uint8Array(), mimeType: 'audio/ogg', notes: ['Opus'] },
+    ]),
+  ).toEqual([
+    { text: 'Opus', count: 3 },
+    { text: 'WebM', count: 1 },
+  ])
 })
 
 it('an Export target is asked for at once, whatever the export list says while opening', async () => {
