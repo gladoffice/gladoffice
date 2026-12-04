@@ -1095,6 +1095,11 @@ HyperFrames composition sits under For developers`).
 16)`, `averages each 2 × 2 block for the chroma and keeps every pixel in the luma`, `takes an
 odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-export.test.ts`
   with verify-mp4's `one H.264 yuv420p video stream`).
+- **No export time in the MP4** (docs/format/README.md, Common metadata, no saved times):
+  the creation and modification times of `mvhd`, `tkhd` and `mdhd`, which Mediabunny sets
+  to the clock and has no option for, are set to 0 ("unspecified") after muxing
+  (`export/video/mp4-times.ts`), so the same frames and tags give the same bytes at any
+  time (`mp4-times.test.ts`: `an MP4 muxed at two times gives the same bytes`).
 
 Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
 Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is
