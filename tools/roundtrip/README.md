@@ -78,7 +78,8 @@ sample and seed, wall time), `results.<job>.jsonl` (one line per file: status, t
 problems of the unedited save and of each edit, `null` for an edit with no place to go),
 `summary.json` and `summary.md` (outcomes, phases, failure kinds by file count, the top
 classes with an example each, the 20 worst examples, timings). A run started again with
-the same `--run` resumes after the files it has. Problems name parts and elements, never
+the same `--run` resumes after the files it has, and refuses to when the checked commit or
+the harness commit changed (start a new `--run` then). Problems name parts and elements, never
 document content; corpus files are never copied. With `--keep 1` every save with problems
 is written to `<run>/saved/<file name>.<phase>.<ext>` to open and compare (outside git).
 

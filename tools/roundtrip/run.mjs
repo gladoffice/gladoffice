@@ -317,8 +317,14 @@ async function main() {
   }
   const metaFile = join(out, 'run.json')
   const previous = existsSync(metaFile) ? JSON.parse(readFileSync(metaFile, 'utf8')) : null
-  if (previous && previous.sha !== meta.sha)
-    console.warn(`run ${run} was started at ${previous.sha}; the checkout is now at ${meta.sha}`)
+  // a resumed run mixes results: only with the same checked code and the same harness
+  for (const key of ['sha', 'harness'])
+    if (previous?.[key] && previous[key] !== meta[key]) {
+      console.error(
+        `run ${run} was started with ${key} ${previous[key]}, now ${meta[key]}: start a new --run`,
+      )
+      process.exit(1)
+    }
   writeFileSync(
     metaFile,
     JSON.stringify({ ...previous, ...meta, started: previous?.started ?? meta.started }, null, 2),
