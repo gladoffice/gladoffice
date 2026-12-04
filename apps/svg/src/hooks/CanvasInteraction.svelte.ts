@@ -31,7 +31,7 @@ import {
   moveBonePivot,
   rotateBoneToward,
 } from '../store/bone-actions'
-import { SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
+import { byNode, SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { duplicateSelection } from '../store/editor-actions'
 import { movePatches, transformSnapshots } from '../store/move'
 import { ZOOM_STEP } from './useKeyboardShortcuts.svelte'
@@ -724,7 +724,7 @@ export class CanvasInteraction {
       })
     }
 
-    const command = SetNodePropsCommand(Object.keys(patches), patches)
+    const command = SetNodePropsCommand(Object.keys(patches), byNode(patches))
     command.mergeKey = current.mergeKey
     command.label =
       current.kind === 'move'

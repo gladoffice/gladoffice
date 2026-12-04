@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { bone, boneTrack, expectPoint, makeProject, rect } from '../bones/testing'
 import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
 import type { Project } from '../model/types'
-import { SetNodePropsCommand } from './commands'
+import { byNode, SetNodePropsCommand } from './commands'
 import { nudgeSelection } from './editor-actions'
 import { Editor } from './editor.svelte'
 import { enterMode } from './mode'
@@ -41,7 +41,7 @@ describe('moving layers', () => {
     const dragged = posedEditor()
     const snapshots = transformSnapshots(dragged.displayProject, ['upper'])
     dragged.document.execute(
-      SetNodePropsCommand(['upper'], movePatches(snapshots, { x: 10, y: 0 })),
+      SetNodePropsCommand(['upper'], byNode(movePatches(snapshots, { x: 10, y: 0 }))),
     )
     expectPoint(at(dragged.displayProject, 'upper'), nudged)
     expect(dragged.document.project.nodes.upper.transform).toEqual(

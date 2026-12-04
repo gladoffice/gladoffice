@@ -12,9 +12,9 @@
   import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
   import { shapeSizePatch } from '../../hooks/shape-tool'
   import { valueOnNode } from '../../store/animation-interceptor'
-  import { SetNodePropsCommand } from '../../store/commands'
+  import { byNode, SetNodePropsCommand } from '../../store/commands'
   import { SetArtboardCommand } from '../../store/project-commands'
-  import type { Command, NodePropsPatch } from '../../store/commands'
+  import type { Command, NodePropsPatch, NodePropsPatches } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
   import { setNodesBone } from '../../store/bone-actions'
   import { BOOLEAN_MODES, booleanSelection, booleanShapeIds } from '../../store/boolean-actions'
@@ -220,11 +220,7 @@
     return ids.every((id) => id === ids[0]) ? (ids[0] ?? '') : null
   })
 
-  function executePatches(
-    patches: NodePropsPatch | Record<string, NodePropsPatch>,
-    label: string,
-    mergeKey?: string,
-  ) {
+  function executePatches(patches: NodePropsPatches, label: string, mergeKey?: string) {
     const command = SetNodePropsCommand(selectedIds, patches)
     command.label = label
     command.mergeKey = mergeKey
@@ -233,8 +229,10 @@
 
   function changeField(field: FieldName, value: number, mergeKey: string) {
     executePatches(
-      Object.fromEntries(
-        nodes.map((node) => [node.id, patchForField(sampledProject, node, field, value, editor.mode.mode === 'design')]),
+      byNode(
+        Object.fromEntries(
+          nodes.map((node) => [node.id, patchForField(sampledProject, node, field, value, editor.mode.mode === 'design')]),
+        ),
       ),
       `Set ${field}`,
       mergeKey,
@@ -243,25 +241,27 @@
 
   function changeAnchor(axis: 'x' | 'y', value: number, mergeKey: string) {
     executePatches(
-      Object.fromEntries(
-        nodes.map((node) => {
-          const compensated = compensateTransformForAnchor(
-            node.transform,
-            axis === 'x' ? value : node.transform.anchorX,
-            axis === 'y' ? value : node.transform.anchorY,
-          )
-          return [
-            node.id,
-            {
-              transform: {
-                x: compensated.x,
-                y: compensated.y,
-                anchorX: compensated.anchorX,
-                anchorY: compensated.anchorY,
+      byNode(
+        Object.fromEntries(
+          nodes.map((node) => {
+            const compensated = compensateTransformForAnchor(
+              node.transform,
+              axis === 'x' ? value : node.transform.anchorX,
+              axis === 'y' ? value : node.transform.anchorY,
+            )
+            return [
+              node.id,
+              {
+                transform: {
+                  x: compensated.x,
+                  y: compensated.y,
+                  anchorX: compensated.anchorX,
+                  anchorY: compensated.anchorY,
+                },
               },
-            },
-          ]
-        }),
+            ]
+          }),
+        ),
       ),
       `Set anchor ${axis.toUpperCase()}`,
       mergeKey,
@@ -270,8 +270,10 @@
 
   function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
     executePatches(
-      Object.fromEntries(
-        nodes.map((node) => [node.id, { stroke: update(node.stroke ?? DEFAULT_STROKE) }]),
+      byNode(
+        Object.fromEntries(
+          nodes.map((node) => [node.id, { stroke: update(node.stroke ?? DEFAULT_STROKE) }]),
+        ),
       ),
       label,
       mergeKey,
