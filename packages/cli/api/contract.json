@@ -11219,6 +11219,40 @@
         },
         "group": "paint"
       },
+      "bucket": {
+        "fields": {
+          "antiAlias": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string"
+          },
+          "contiguous": {
+            "type": "boolean"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tolerance": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "in"
+          },
+          "x": {
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "pixel"
+      },
       "canvasSize": {
         "fields": {
           "anchor": {
@@ -12145,6 +12179,12 @@
             "minimum": 1,
             "type": "number"
           },
+          "resample": {
+            "enum": [
+              "smooth",
+              "nearest"
+            ]
+          },
           "width": {
             "maximum": 4096,
             "minimum": 1,
@@ -12422,6 +12462,40 @@
         },
         "group": "layer"
       },
+      "pencil": {
+        "fields": {
+          "color": {
+            "type": "string"
+          },
+          "erase": {
+            "type": "boolean"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "size": {
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "group": "pixel"
+      },
       "photoFilter": {
         "fields": {
           "asLayer": {
@@ -12444,6 +12518,15 @@
           }
         },
         "group": "adjust"
+      },
+      "pixelArt": {
+        "fields": {
+          "on": {
+            "required": true,
+            "type": "boolean"
+          }
+        },
+        "group": "pixel"
       },
       "pixelate": {
         "fields": {
@@ -13091,6 +13174,56 @@
         },
         "group": "frames",
         "needs": "app"
+      },
+      "setPixels": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "palette": {
+            "type": "object"
+          },
+          "pixels": {
+            "items": {
+              "properties": {
+                "color": {
+                  "required": true,
+                  "type": "string"
+                },
+                "x": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "integer"
+                },
+                "y": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 65536,
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "x": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "pixel"
       },
       "shape": {
         "fields": {
