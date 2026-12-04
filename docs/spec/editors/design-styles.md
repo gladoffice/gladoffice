@@ -867,3 +867,62 @@ as radius, circle or mask`, `masks, circles and radii round-trip through PowerPo
   `the validator accepts a mask only on a picture and only as a library shape`,
   `updateElement sets and removes a picture's mask`, `crop to shape clips the picture and
 keeps the shape through a pptx round trip` (E2E).
+
+### Pixel-art pictures (Design, Slides, Video and Website & App)
+
+Owner decision, 2026-12-04 (Alpha). The image library holds native pixel-art pictures
+(16–256 px sprites, PNG and APNG); smoothed when they are scaled, they blur. A picture can
+say that it is pixel art, and every place that draws it keeps its pixels square and sharp.
+No new control: the flag comes with the library picture, and agents set it.
+
+- **Model (optional, no schema bump):** `ImageElement.pixelated?: boolean`, "draw this
+  picture with nearest-neighbour pixels at any size". Absent (or `false`): smooth, as
+  before; a reader without it draws the picture smooth. It is a core field of `.glad`
+  (docs/format/glad.md, Elements), checked as a boolean.
+- **Drawing:** the canvas (`ImageBody.svelte`) writes `image-rendering: pixelated` on the
+  picture's `<img>` (and on an infinite zoom's copies) only when the flag is set. The same
+  renderer draws the thumbnails, the Recent files picture, PNG, JPEG, PDF and print (the
+  DOM snapshot keeps the inline style), each layer of the video export (captured from the
+  page at the largest scale its frames show it), and the exported website (the `<img>`
+  keeps its inline style; the responsive CSS only adds to it, so no script lays it out).
+  The SVG export writes `style="image-rendering:pixelated"` on the picture's `<image>`.
+- **PowerPoint and Word** (`export/pixel-scale.ts`, loaded with the export): Office smooths
+  every picture, so a pixel-art picture is written **pre-scaled by a whole factor with
+  nearest-neighbour pixels**, every k × k block one source pixel. k is the smallest whole
+  number with k × the natural size at least the size the picture is drawn at
+  (`cropGeometry`, page px) times 2 (the export's 2 px per page px, as an SVG picture's PNG
+  fallback), in both directions; capped so the longer side stays at most 2,048 px; and 1
+  when the picture is already that large, when the original bytes are written. An APNG
+  goes as its first frame (Office shows an APNG as a still PNG of its first frame anyway).
+  An SVG picture is vector and is left alone. PowerPoint: before the filters are baked
+  (`withStills`, pptx-file.ts), so a filtered pixel picture is filtered at its pre-scaled
+  size. Word (design-docx-export.md): the same pre-scale before the pages render; an
+  upright pixel picture with nothing drawn over it (no mask, radius, border, shadow,
+  filter, recolour, grain, flip, crop or stretch, fully opaque) is written as the
+  pre-scaled PNG itself at its box, any other one as its rendered capture (which draws its
+  pixels sharp as well). The flag is not written into the Office file: a picture opened
+  again from PowerPoint is a plain picture (approx).
+- **Insert from the image library** (libraries.md, 5): a pick the browser marks
+  `pixelated` is placed with `pixelated: true` at a whole multiple of its pixel size, as a
+  pixel SVG asset is (svg-asset-library.md, 15): 4× its size (a 16 × 24 sprite is 64 × 96)
+  where a picture goes; into the selected empty frame at the largest whole multiple that
+  fits the frame (at least 1×), centred in it; one undo step either way. The scale rule is
+  one function for both (`pixelScale`, `utils/pixel-art.ts`).
+- **Agents** (AI parity): `updateElement` and `addElement` take `pixelated` (boolean) on a
+  picture (`false` removes it); `design read` shows `pixelated: true`; the `design` guide's
+  field list names it. `design_apply` on the CLI and the MCP server take it through the
+  same ops (slides_apply edits `.pptx` files, which have no such field).
+- **Acceptance** (test names): `a pixelated picture round-trips through .glad and the
+schema accepts it only as a boolean` (`export/pixel-art.test.ts`), `the canvas draws a
+pixelated picture with nearest-neighbour pixels, a plain one smooth`
+  (`components/canvas/ImageBody.test.ts`), `the SVG export writes image-rendering only for
+a pixelated picture` (`export/pixel-art.test.ts`), `the pre-scale factor is the smallest
+whole multiple that covers the drawn size, capped at 2048 px`, `a 16 x 16 pixelated
+picture placed at 256 x 256 px goes to PowerPoint as a whole-factor nearest-neighbour
+upscale`, `a picture without the flag keeps its original bytes`, `a plain pixelated
+picture goes to Word as its pre-scaled PNG at its box` (`export/pixel-scale.test.ts`),
+  `a pixelated library pick lands with the flag at a whole multiple of its size, in a frame
+at the largest that fits` (`library-insert-pixel.test.ts`), `updateElement and
+addElement set and remove pixelated, and design read shows it`
+  (`agent/pixel-art-ops.test.ts`), `a pixelated pick goes into the insert payload`
+  (`apps/web/tests/library-choose.test.ts`).

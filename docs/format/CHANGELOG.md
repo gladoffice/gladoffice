@@ -15,6 +15,8 @@ newest entry of each format is the version GladOffice reads and writes.
 The first released version (Alpha): the package, the folder form, pages, elements,
 animation and time, media and the `extensions` object, as [glad.md](glad.md) describes
 them. Earlier schemas were never released, and no reader converts them.
+An image's optional `pixelated` (2026-12-04, compatible): `true` draws the picture with
+nearest-neighbour pixels at any size; a reader without it draws it smooth.
 
 ## .gladdoc
 
