@@ -8,6 +8,7 @@ import {
   infoOpEntry,
   infoOpError,
   infoOpPatch,
+  isInfoOp,
   patchInfo,
 } from '@gladoffice/gladformat/metadata-op'
 import { OFFICE_INFO_FIELDS, sameDocInfo, type DocInfo } from './doc-info-fields'
@@ -35,10 +36,8 @@ const USAGE = `{ op: "${INFO_OP}", ${DOC_INFO_OP_ENTRY.signature.slice(1, -1)} }
 export const docInfoOpLine = (call: string, context: string): string =>
   `${USAGE}  // alone in its ${call} call; not an undo step (as the Document properties dialog). ${DOC_INFO_OP_ENTRY.note}; ${context} shows it as its Info line`
 
-/** `ops` hold a setDocumentInfo */
-export const hasDocInfoOp = (ops: unknown): boolean =>
-  Array.isArray(ops) &&
-  ops.some((op) => !!op && typeof op === 'object' && (op as { op?: unknown }).op === INFO_OP)
+/** `ops` hold a setDocumentInfo (or `set_document_info`) */
+export const hasDocInfoOp = (ops: unknown): boolean => Array.isArray(ops) && ops.some(isInfoOp)
 
 /** The context's line for the Info, nothing when it has no field. */
 export const docInfoContextLines = (info: DocInfo): string[] =>

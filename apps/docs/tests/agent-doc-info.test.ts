@@ -106,3 +106,9 @@ it('a queued edit cannot set the Info, and a stopped run stores none', async () 
   await pending
   expect(file().docInfo ?? null).toBeNull()
 })
+
+it('apply_ops takes set_document_info, the op under its other casing', async () => {
+  const f = await fixture('01-styles-headings.docx')
+  await f.call('apply_ops', { ops: [{ op: 'set_document_info', title: 'Under an alias' }] })
+  expect(f.controller.fileCtxRef.current.docInfo).toMatchObject({ title: 'Under an alias' })
+})

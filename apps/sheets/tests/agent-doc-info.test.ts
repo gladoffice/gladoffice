@@ -78,3 +78,25 @@ it("the agent's setDocumentInfo stores the Info as the dialog does and the conte
   await f.surface.undoRun({ runId: 'run' })
   expect(chosen).toMatchObject({ title: 'Budget' })
 })
+
+it('propose_operations takes set_document_info, the op under its other casing', async () => {
+  let chosen: DocInfo | undefined
+  const docInfo = {
+    read: async (): Promise<DocInfo> => chosen ?? {},
+    choose(info: DocInfo) {
+      chosen = info
+    },
+  }
+  const f = workbookFixture(true, false, undefined, undefined, undefined, { info: () => docInfo })
+  fixtures.push(f)
+  await f.begin()
+  const done = value(
+    await f.execute({
+      summary: 'Info',
+      operations: [{ op: 'set_document_info', title: 'Under an alias' }],
+    }),
+  )
+  expect(done.isError).not.toBe(true)
+  expect(chosen).toEqual({ title: 'Under an alias' })
+  f.end()
+})

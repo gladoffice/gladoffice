@@ -128,7 +128,10 @@ licenseText?, source?, language?, …}` is defined once, `@gladoffice/gladformat
   (`infoOpEntry`, `infoOpError`, `patchInfo`), and is an op of every domain's shared
   catalog, so `guide <domain>` and the in-app `guide` print the same entry. Docs and Sheets
   run it through `@gladoffice/ooxml-repair/doc-info-op` (Office's three fields, alone in its
-  call, stored through the host's `DocInfoAccess`, as the dialog's OK). The fields given
+  call, stored through the host's `DocInfoAccess`, as the dialog's OK), and take it under its
+  other casing `set_document_info` as every other catalog does (`isInfoOp`; acceptance:
+  `apply_ops takes set_document_info, the op under its other casing`, `propose_operations
+takes set_document_info, the op under its other casing`). The fields given
   are set (an empty string or list removes one), the others stay; `author` and `comments`
   are refused with the field's name (`authors`, `description`), a field the domain does not
   take with the reason, a malformed value with its path; a refused op changes nothing. A

@@ -12,7 +12,7 @@ import {
   readMetadata,
   type Metadata,
 } from '@gladoffice/gladformat/metadata'
-import { readDublinCore } from '@gladoffice/gladformat/metadata-dc'
+import { readDublinCore, takeWorkDublinCore } from '@gladoffice/gladformat/metadata-dc'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 
 const AUTHOR_KEY = /\.(?!name$|role$)[^.[\]]+$/
@@ -39,15 +39,16 @@ export const modelInfo = (info: Metadata | undefined): Metadata | undefined =>
   isEmptyMetadata(info) ? undefined : cleanMetadata(info!)
 
 /**
- * The SVG text and its Info for an import: the Dublin Core's `<metadata>` taken out of the
- * text (its info is the project's now), the text as it was when there is none.
+ * The SVG text and its Info for an import: the Dublin Core read taken out of the text (its
+ * info is the project's now; the rest of its `<metadata>` stays, takeWorkDublinCore), the
+ * text as it was when there is none.
  */
 export function takeDublinCore(text: string): { text: string; info?: Metadata } {
   const document = new DOMParser().parseFromString(trustedHtml(text), 'image/svg+xml')
   if (document.querySelector('parsererror')) return { text }
-  const { info, element } = readDublinCore(document.documentElement)
-  if (!element) return { text, ...(info ? { info } : {}) }
-  element.remove()
+  const { info, work } = readDublinCore(document.documentElement)
+  if (!work) return { text, ...(info ? { info } : {}) }
+  takeWorkDublinCore(work)
   return {
     text: new XMLSerializer().serializeToString(document),
     ...(info ? { info } : {}),
