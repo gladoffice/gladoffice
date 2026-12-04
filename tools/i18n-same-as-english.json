@@ -1371,7 +1371,6 @@
   "apps/svg/src/i18n|shortcuts.keys.paste": "*",
   "apps/svg/src/i18n|shortcuts.keys.pen": "*",
   "apps/svg/src/i18n|shortcuts.keys.playPause": ["ja", "ar", "hi", "th", "vi", "id", "ms"],
-  "apps/svg/src/i18n|shortcuts.keys.polygon": "*",
   "apps/svg/src/i18n|shortcuts.keys.rectangle": "*",
   "apps/svg/src/i18n|shortcuts.keys.redo": "*",
   "apps/svg/src/i18n|shortcuts.keys.redoY": "*",
@@ -1601,7 +1600,6 @@
   "apps/svg/src/i18n|tool.node": ["vi", "id"],
   "apps/svg/src/i18n|tool.pan": ["ms"],
   "apps/svg/src/i18n|tool.pen": ["nl", "ms"],
-  "apps/svg/src/i18n|tool.polygon": ["de"],
   "apps/svg/src/i18n|tool.rectangle": ["fr"],
   "apps/svg/src/i18n|tool.text": ["de", "cs"],
   "apps/web/site|connectorWindows": [

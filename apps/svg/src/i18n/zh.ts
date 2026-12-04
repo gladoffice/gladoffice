@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': '矩形',
   'tool.ellipse': '椭圆',
   'tool.line': '直线',
-  'tool.polygon': '多边形',
   'tool.pen': '钢笔',
   'tool.text': '文本',
   'tool.pan': '抓手',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': '适应宽高',
   'canvas.hint.shape': '拖动以绘制。按住Shift键可保持比例。',
   'canvas.hint.line': '拖动以绘制直线。按住Shift键可将角度吸附到45°。',
-  'canvas.hint.polygon':
-    '点击以添加点。点击第一个点、双击或按Enter键可完成。按Backspace键删除最后一个点，按Esc键取消。',
   'canvas.hint.pen':
     '点击创建尖角，拖动创建曲线。点击第一个点可闭合，按Enter键或Esc键可完成。按Backspace键删除最后一个点。',
   'canvas.hint.text': '点击文字的起始位置，输入文字，然后按Enter键。',
@@ -424,7 +421,6 @@ export default {
   'shortcuts.rectangleTool': '矩形工具',
   'shortcuts.ellipseTool': '椭圆工具',
   'shortcuts.lineTool': '直线工具',
-  'shortcuts.polygonTool': '多边形工具',
   'shortcuts.penTool': '钢笔工具',
   'shortcuts.textTool': '文本工具',
   'shortcuts.handTool': '抓手工具',
@@ -478,7 +474,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

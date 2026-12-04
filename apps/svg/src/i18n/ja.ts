@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': '長方形',
   'tool.ellipse': '楕円形',
   'tool.line': '直線',
-  'tool.polygon': '多角形',
   'tool.pen': 'ペン',
   'tool.text': 'テキスト',
   'tool.pan': '手のひら',
@@ -67,8 +66,6 @@ export default {
   'canvas.hint.shape': 'ドラッグして描画します。Shiftキーを押すと縦横比を維持します。',
   'canvas.hint.line':
     'ドラッグして直線を描画します。Shiftキーを押すと角度が45°刻みにスナップします。',
-  'canvas.hint.polygon':
-    'クリックしてポイントを追加します。最初のポイントをクリックするか、ダブルクリックするか、Enterキーを押すと完了します。Backspaceキーで最後のポイントを削除、Escキーでキャンセルします。',
   'canvas.hint.pen':
     'クリックでコーナー、ドラッグでカーブを作成します。最初のポイントをクリックすると閉じ、EnterキーまたはEscキーを押すと完了します。Backspaceキーで最後のポイントを削除します。',
   'canvas.hint.text': 'テキストを開始する位置をクリックし、入力してから、Enterキーを押します。',
@@ -434,7 +431,6 @@ export default {
   'shortcuts.rectangleTool': '長方形ツール',
   'shortcuts.ellipseTool': '楕円形ツール',
   'shortcuts.lineTool': '直線ツール',
-  'shortcuts.polygonTool': '多角形ツール',
   'shortcuts.penTool': 'ペンツール',
   'shortcuts.textTool': 'テキストツール',
   'shortcuts.handTool': '手のひらツール',
@@ -488,7 +484,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

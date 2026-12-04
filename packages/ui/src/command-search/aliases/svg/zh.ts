@@ -34,7 +34,6 @@ export default {
   'svg.tool.rect': '画矩形，方框，画正方形',
   'svg.tool.ellipse': '画椭圆，画圆形，画圆',
   'svg.tool.line': '画直线，线段工具',
-  'svg.tool.polygon': '画多边形，三角形，星形，六边形',
   'svg.tool.pen': '钢笔工具，贝塞尔曲线，描路径',
   'svg.tool.text': '文字工具，添加文字，输入文本',
   'svg.tool.bone': '骨架工具，添加骨骼，设关节',

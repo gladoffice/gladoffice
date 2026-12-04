@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': '사각형',
   'tool.ellipse': '타원',
   'tool.line': '선',
-  'tool.polygon': '다각형',
   'tool.pen': '펜',
   'tool.text': '텍스트',
   'tool.pan': '손',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': '너비와 높이에 맞추기',
   'canvas.hint.shape': '드래그하여 그립니다. Shift 키를 누르면 비율이 유지됩니다.',
   'canvas.hint.line': '드래그하여 선을 그립니다. Shift 키를 누르면 각도가 45° 단위로 스냅됩니다.',
-  'canvas.hint.polygon':
-    '클릭하여 점을 추가합니다. 첫 번째 점을 클릭하거나 두 번 클릭하거나 Enter 키를 누르면 완료됩니다. 백스페이스 키는 마지막 점을 제거하고, Esc 키는 취소합니다.',
   'canvas.hint.pen':
     '클릭하면 코너, 드래그하면 곡선이 만들어집니다. 첫 번째 점을 클릭하면 닫히고, Enter 키 또는 Esc 키를 누르면 완료됩니다. 백스페이스 키는 마지막 점을 제거합니다.',
   'canvas.hint.text': '텍스트를 시작할 위치를 클릭하고 입력한 다음 Enter 키를 누르세요.',
@@ -430,7 +427,6 @@ export default {
   'shortcuts.rectangleTool': '사각형 도구',
   'shortcuts.ellipseTool': '타원 도구',
   'shortcuts.lineTool': '선 도구',
-  'shortcuts.polygonTool': '다각형 도구',
   'shortcuts.penTool': '펜 도구',
   'shortcuts.textTool': '텍스트 도구',
   'shortcuts.handTool': '손 도구',
@@ -484,7 +480,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

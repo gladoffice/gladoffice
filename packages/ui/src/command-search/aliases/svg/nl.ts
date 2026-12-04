@@ -34,7 +34,6 @@ export default {
   'svg.tool.rect': 'vierkant tekenen, rechthoek invoegen, rechthoekig kader',
   'svg.tool.ellipse': 'cirkel tekenen, ovaal invoegen, ellips',
   'svg.tool.line': 'rechte lijn tekenen, lijnstuk',
-  'svg.tool.polygon': 'veelhoek invoegen, driehoek, ster, zeshoek',
   'svg.tool.pen': 'Béziercurve tekenen, pen, pad tekenen',
   'svg.tool.text': 'tekst invoegen, tekstgereedschap, woorden typen',
   'svg.tool.bone': 'botten toevoegen, skeletgereedschap, gewricht maken',

@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Segi Empat Tepat',
   'tool.ellipse': 'Elips',
   'tool.line': 'Garis',
-  'tool.polygon': 'Poligon',
   'tool.pen': 'Pen',
   'tool.text': 'Teks',
   'tool.pan': 'Pan',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': 'Suaikan mengikut lebar dan tinggi',
   'canvas.hint.shape': 'Seret untuk melukis. Shift mengekalkan perkadaran.',
   'canvas.hint.line': 'Seret untuk melukis garis. Shift melekapkan sudut pada 45°.',
-  'canvas.hint.polygon':
-    'Klik untuk menambah titik. Klik titik pertama, klik dua kali atau tekan Enter untuk selesai. Backspace memadam titik terakhir, Escape membatalkan.',
   'canvas.hint.pen':
     'Klik untuk sudut, seret untuk lengkung. Klik titik pertama untuk menutup, tekan Enter atau Escape untuk selesai. Backspace memadam titik terakhir.',
   'canvas.hint.text': 'Klik di tempat teks patut bermula, taip, kemudian tekan Enter.',
@@ -436,7 +433,6 @@ export default {
   'shortcuts.rectangleTool': 'Alat Segi Empat Tepat',
   'shortcuts.ellipseTool': 'Alat Elips',
   'shortcuts.lineTool': 'Alat Garis',
-  'shortcuts.polygonTool': 'Alat Poligon',
   'shortcuts.penTool': 'Alat Pen',
   'shortcuts.textTool': 'Alat Teks',
   'shortcuts.handTool': 'Alat Tangan',
@@ -490,7 +486,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

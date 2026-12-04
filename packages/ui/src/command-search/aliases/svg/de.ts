@@ -34,7 +34,6 @@ export default {
   'svg.tool.rect': 'rechteck einfügen, quadrat zeichnen, kasten',
   'svg.tool.ellipse': 'kreis einfügen, ellipse zeichnen, oval',
   'svg.tool.line': 'linie einfügen, gerade linie, strich',
-  'svg.tool.polygon': 'vieleck, polygon, dreieck, fünfeck, sechseck',
   'svg.tool.pen': 'zeichenstift, pfad zeichnen, bézierkurve, vektorpfad',
   'svg.tool.text': 'textwerkzeug, text schreiben, beschriftung einfügen, schrift',
   'svg.tool.bone': 'knochenwerkzeug, gelenk, skelett, rig anlegen',

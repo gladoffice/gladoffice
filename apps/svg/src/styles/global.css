@@ -93,7 +93,6 @@
 .gladoffice-svg .canvas-viewport.is-tool-rect,
 .gladoffice-svg .canvas-viewport.is-tool-ellipse,
 .gladoffice-svg .canvas-viewport.is-tool-line,
-.gladoffice-svg .canvas-viewport.is-tool-polygon,
 .gladoffice-svg .canvas-viewport.is-tool-pen,
 .gladoffice-svg .canvas-viewport.is-tool-bone {
   cursor: crosshair;
@@ -128,8 +127,9 @@
   stroke-width: 1.25;
 }
 
-.gladoffice-svg .selection-rotate-handle {
-  cursor: crosshair;
+.gladoffice-svg .selection-rotate-handle,
+.gladoffice-svg .canvas-viewport.is-rotating {
+  cursor: var(--svg-rotate-cursor);
 }
 
 .gladoffice-svg .drawing-preview > :where(rect, ellipse) {

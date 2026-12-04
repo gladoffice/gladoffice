@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Rectangle',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Ligne',
-  'tool.polygon': 'Polygone',
   'tool.pen': 'Plume',
   'tool.text': 'Texte',
   'tool.pan': 'Main',
@@ -66,8 +65,6 @@ export default {
   'canvas.fitPage': 'Ajuster à la page',
   'canvas.hint.shape': 'Faites glisser pour dessiner. Maj conserve les proportions.',
   'canvas.hint.line': 'Faites glisser pour tracer une ligne. Maj aligne l’angle sur 45°.',
-  'canvas.hint.polygon':
-    'Cliquez pour ajouter des points. Cliquez sur le premier point, double-cliquez ou appuyez sur Entrée pour terminer. Retour arrière supprime le dernier point, Échap annule.',
   'canvas.hint.pen':
     'Cliquez pour un angle, faites glisser pour une courbe. Cliquez sur le premier point pour fermer, appuyez sur Entrée ou Échap pour terminer. Retour arrière supprime le dernier point.',
   'canvas.hint.text':
@@ -442,7 +439,6 @@ export default {
   'shortcuts.rectangleTool': 'Outil Rectangle',
   'shortcuts.ellipseTool': 'Outil Ellipse',
   'shortcuts.lineTool': 'Outil Ligne',
-  'shortcuts.polygonTool': 'Outil Polygone',
   'shortcuts.penTool': 'Outil Plume',
   'shortcuts.textTool': 'Outil Texte',
   'shortcuts.handTool': 'Outil Main',
@@ -496,7 +492,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
