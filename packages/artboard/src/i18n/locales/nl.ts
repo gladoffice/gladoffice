@@ -1192,6 +1192,7 @@ export default {
   'Return to zoom': 'Terug naar zoom',
   'Slide show options': 'Opties voor diavoorstelling',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Vanaf begin',
   'From current slide': 'Vanaf huidige dia',
   'Next placeholder': 'Volgende tijdelijke aanduiding',

@@ -1190,6 +1190,7 @@ export default {
   'Return to zoom': 'Zurück zum Zoom',
   'Slide show options': 'Optionen für Bildschirmpräsentation',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Von Anfang an',
   'From current slide': 'Ab aktueller Folie',
   'Next placeholder': 'Nächster Platzhalter',

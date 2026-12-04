@@ -131,6 +131,46 @@ describe('the show keys', () => {
   })
 })
 
+// docs/spec/editors/design-slide-tools.md, Present button and its menu
+describe('Loop until Esc', () => {
+  const loop = () => editor.mapDocument((d) => (d.show = { loop: true }), { noHistory: true })
+
+  it('a looping show goes from the last slide to the first', async () => {
+    vi.useFakeTimers()
+    try {
+      // the first slide is hidden: the loop starts again at the first one shown
+      present(4, 2, [0])
+      loop()
+      key('ArrowRight')
+      expect(shown()).toBe('4 / 4')
+      key('ArrowRight')
+      expect(shown()).toBe('2 / 4')
+      expect(document.querySelector('[data-show-ended]')).toBeNull()
+      // a timed show goes round by itself (a slide reads its timing as it comes in)
+      editor.mapDocument((d) => d.pages.forEach((p) => (p.advanceAfter = 1_000)), {
+        noHistory: true,
+      })
+      key('ArrowRight')
+      expect(shown()).toBe('3 / 4')
+      await vi.advanceTimersByTimeAsync(1_100)
+      expect(shown()).toBe('4 / 4')
+      await vi.advanceTimersByTimeAsync(1_100)
+      expect(shown()).toBe('2 / 4')
+      // Esc ends it
+      key('Escape')
+      expect(ui.presenting).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a show that does not loop ends on the black screen after the last slide', () => {
+    present(2, 1)
+    key('ArrowRight')
+    expect(document.querySelector('[data-show-ended]')).not.toBeNull()
+  })
+})
+
 describe('the mouse wheel', () => {
   /** one wheel event on the show, `gap` ms after the one before (a new gesture when 250 or more) */
   let clock = 0

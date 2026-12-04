@@ -1185,6 +1185,7 @@ export default {
   'Return to zoom': '확대/축소로 돌아가기',
   'Slide show options': '슬라이드 쇼 옵션',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': '처음부터',
   'From current slide': '현재 슬라이드부터',
   'Next placeholder': '다음 자리 표시자',

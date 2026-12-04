@@ -1193,6 +1193,7 @@ export default {
   'Return to zoom': 'Retour au zoom',
   'Slide show options': 'Options du diaporama',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Depuis le début',
   'From current slide': 'À partir de la diapositive actuelle',
   'Next placeholder': 'Espace réservé suivant',

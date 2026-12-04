@@ -1190,6 +1190,7 @@ export default {
   'Return to zoom': 'Wróć do powiększenia',
   'Slide show options': 'Opcje pokazu slajdów',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Od początku',
   'From current slide': 'Od bieżącego slajdu',
   'Next placeholder': 'Następny symbol zastępczy',

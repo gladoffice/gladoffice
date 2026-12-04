@@ -1181,6 +1181,7 @@ export default {
   'Return to zoom': 'กลับไปยังซูม',
   'Slide show options': 'ตัวเลือกการนำเสนอสไลด์',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'จากต้น',
   'From current slide': 'จากสไลด์ปัจจุบัน',
   'Next placeholder': 'พื้นที่ที่สำรองไว้ถัดไป',

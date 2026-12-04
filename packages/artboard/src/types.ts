@@ -35,6 +35,8 @@ import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types
 export * from './types-image'
 import type { SketchFill } from './types-sketch'
 export * from './types-sketch'
+import type { CustomShow, ShowSettings } from './types-show'
+export type * from './types-show'
 
 export type Fill = string | GradientFill
 
@@ -1133,13 +1135,6 @@ export interface ShapeElement extends ElementBase, Effects, PlateMarks {
   swatch?: SwatchRefs
 }
 
-/** a custom slide show: its slides as page ids, in play order */
-export interface CustomShow {
-  id: string
-  name: string
-  pages: string[]
-}
-
 /** a ruler guide: a vertical line at x = `pos`, or a horizontal one at y = `pos` (page px) */
 export interface Guide {
   orient: 'v' | 'h'
@@ -1609,6 +1604,8 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   guides?: Guide[]
   /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
   customShows?: CustomShow[]
+  /** a deck's Set Up Slide Show settings (design-slide-tools.md, Present button and its menu) */
+  show?: ShowSettings
   kind?: DocKind
   /** a video's audio clips, any number (docs/spec/video.md, Audio tracks) */
   audio?: AudioClip[]

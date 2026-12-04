@@ -6,7 +6,7 @@
   import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
+  import { hiddenNext, nextShown, pageHeight, showOrder, stepShown } from '../../utils/pages'
   import { safeLinkUrl, slideStep } from '../../utils/links'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
@@ -223,8 +223,9 @@
     go(i, 'forward')
     zooming = true
   }
-  /** the next or previous page the talk shows (hidden slides are skipped) */
-  const nextIndex = $derived(stepShown(doc.pages, index, 1, order))
+  /** the next or previous page the talk shows (hidden slides are skipped); a show that
+   * loops until Esc goes on from its last slide to its first, not to the end screen */
+  const nextIndex = $derived(nextShown(doc.pages, index, !!doc.show?.loop, order))
   const prevIndex = $derived(stepShown(doc.pages, index, -1, order))
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {

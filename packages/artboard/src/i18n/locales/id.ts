@@ -1188,6 +1188,7 @@ export default {
   'Return to zoom': 'Kembali ke zoom',
   'Slide show options': 'Opsi tayangan slide',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Dari awal',
   'From current slide': 'Dari slide saat ini',
   'Next placeholder': 'Tempat penampung berikutnya',

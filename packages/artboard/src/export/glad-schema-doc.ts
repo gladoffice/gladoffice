@@ -444,6 +444,7 @@ export const DOC_VALUES: Record<string, Schema> = {
     true,
   ),
   customShows: list(obj({ id: str, name: str, pages: list(str) }, ['id', 'name', 'pages'])),
+  show: obj({ loop: { const: true } }),
   film: object,
   fonts: obj(
     {

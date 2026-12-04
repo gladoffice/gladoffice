@@ -1189,6 +1189,7 @@ export default {
   'Return to zoom': 'Вернуться к масштабу',
   'Slide show options': 'Параметры показа слайдов',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'С начала',
   'From current slide': 'С текущего слайда',
   'Next placeholder': 'Следующий заполнитель',

@@ -1176,6 +1176,7 @@ export default {
   'Return to zoom': '返回缩放定位',
   'Slide show options': '幻灯片放映选项',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': '从头开始',
   'From current slide': '从当前幻灯片开始',
   'Next placeholder': '下一个占位符',

@@ -245,15 +245,32 @@ Beginning and From Current Slide rows).
 - **The arrow's menu**, in order: Normal (the same as Present: the current slide, full
   screen); Presenter view (notes and the next slide here, the slides in a second window;
   left out below 640 px, quality.md); a divider; then, when the deck has custom shows,
-  one row per show (Custom slide shows, below); and last Custom Slide Show…, which opens
-  the Custom Shows dialog.
+  one row per show (Custom slide shows, below); Custom Slide Show…, which opens the Custom
+  Shows dialog; and last a divider and "Loop until Esc", a checkable row
+  (`menuitemcheckbox`, checked while the deck loops).
+- **Loop until Esc** (owner request, 2026-12-03; PowerPoint's Set Up Slide Show › Loop
+  continuously until 'Esc'): a deck setting, `ArtboardDocument.show.loop` (`true` or
+  absent), saved in `.glad` and toggled as an undoable edit. Present, the presenter view
+  and its audience window honour it: after the last slide (of the custom show, when one
+  plays) the show goes on to the first instead of the black end screen, with that slide's
+  transition and timings as usual, so a timed show runs until Esc ends it; the presenter
+  view's next-slide preview shows the first slide on the last. PowerPoint: `p:showPr
+loop="1"` in presProps.xml, read on import and written on export, and on save only when
+  it changed (the same part as Show without animation, motion.md 9.27). Agents set it with
+  the `setShowSettings` op (agent-editors.md).
 - A design keeps its plain Present button and a video its Play full screen button; neither
   has the arrow.
-- AI parity: this is chrome only; starting a show has no agent op, and none changes.
+- AI parity: the button and menu are chrome; starting a show has no agent op, and none
+  changes. Loop until Esc has `setShowSettings`.
 - **Acceptance** (`packages/artboard/src/components/toolbar/top-bar.test.ts`): `the
 Present split button starts the show from the current slide`, `the present menu lists
 Normal, Presenter view, then custom shows`, `Normal presents from the current slide and
-Presenter view opens the presenter view`, `a design has no present menu`.
+Presenter view opens the presenter view`, `a design has no present menu`, `Loop until Esc
+is a checkable row that toggles the deck's loop and undoes`; (`PresentMode.controls.test.ts`)
+  `a looping show goes from the last slide to the first`; (`PresenterView.controls.test.ts`)
+  `a looping presenter view goes from the last slide to the first`; (`pptx-artboard`
+  `motion.test.ts`) `show loop round-trips through PowerPoint`; (`surface-ops.test.ts`) the
+  `setShowSettings` row.
 
 ### Custom slide shows (Slides P3)
 

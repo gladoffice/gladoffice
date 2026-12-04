@@ -1184,6 +1184,7 @@ export default {
   'Return to zoom': 'Quay lại thu phóng',
   'Slide show options': 'Tùy chọn trình chiếu',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Từ đầu',
   'From current slide': 'Từ trang chiếu hiện tại',
   'Next placeholder': 'Chỗ dành sẵn tiếp theo',

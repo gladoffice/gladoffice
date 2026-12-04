@@ -4750,6 +4750,17 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.top.Loop until Esc",
+      "label": "Loop until Esc",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › Loop until Esc is a checkable row that toggles the deck's loop and undoes",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a looping show goes from the last slide to the first"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.top.Presenter view",
       "label": "Presenter view",
       "surface": "toolbar",

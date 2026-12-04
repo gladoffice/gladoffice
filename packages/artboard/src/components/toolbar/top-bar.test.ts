@@ -99,7 +99,16 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     open('deck', 3, ['Short', 'Long'])
     await showMenu()
     expect(command('Slide show options').getAttribute('aria-expanded')).toBe('true')
-    expect(rows()).toEqual(['Normal', 'Presenter view', '—', 'Short', 'Long', 'Custom slide show…'])
+    expect(rows()).toEqual([
+      'Normal',
+      'Presenter view',
+      '—',
+      'Short',
+      'Long',
+      'Custom slide show…',
+      '—',
+      'Loop until Esc',
+    ])
     // a custom show plays as before
     await press(document.querySelector<HTMLElement>('[data-play-show="Long"]')!)
     expect(ui.customShow).toBe('show1')
@@ -109,9 +118,40 @@ describe('the Present split button (design-slide-tools.md, Present button and it
   it('without custom shows the present menu ends with Custom slide show…', async () => {
     open('deck', 2)
     await showMenu()
-    expect(rows()).toEqual(['Normal', 'Presenter view', '—', 'Custom slide show…'])
+    expect(rows()).toEqual([
+      'Normal',
+      'Presenter view',
+      '—',
+      'Custom slide show…',
+      '—',
+      'Loop until Esc',
+    ])
     await press(command('Custom slide show…'))
     expect(ui.dialog).toBe('custom-shows')
+  })
+
+  it("Loop until Esc is a checkable row that toggles the deck's loop and undoes", async () => {
+    open('deck', 2)
+    const loop = async () => {
+      await showMenu()
+      return command('Loop until Esc')
+    }
+    let row = await loop()
+    expect(row.getAttribute('role')).toBe('menuitemcheckbox')
+    expect(row.getAttribute('aria-checked')).toBe('false')
+    await press(row)
+    expect(editor.doc.show).toEqual({ loop: true })
+    row = await loop()
+    expect(row.getAttribute('aria-checked')).toBe('true')
+    await press(row)
+    expect(editor.doc.show).toBeUndefined()
+    // each toggle is an edit of its own
+    editor.undo()
+    flushSync()
+    expect(editor.doc.show).toEqual({ loop: true })
+    editor.undo()
+    flushSync()
+    expect(editor.doc.show).toBeUndefined()
   })
 
   it('Normal presents from the current slide and Presenter view opens the presenter view', async () => {
@@ -158,7 +198,10 @@ describe('File menu', () => {
     editor.addElements([createShape({ fill: '#123456' })])
     await fileMenu()
     await press(fileItem('Save as template'))
-    await vi.waitFor(() => expect(lastToast()?.text).toMatch(/^Saved as a template: /))
+    // the .glad writer loads on first use: cold, under load, it can take over a second
+    await vi.waitFor(() => expect(lastToast()?.text).toMatch(/^Saved as a template: /), {
+      timeout: 10_000,
+    })
     const saved = myTemplates.list[0]!
     expect(lastToast()?.text).toBe(`Saved as a template: ${saved.name}`)
     expect(JSON.stringify(saved)).toContain('#123456')

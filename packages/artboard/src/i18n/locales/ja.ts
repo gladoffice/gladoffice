@@ -1185,6 +1185,7 @@ export default {
   'Return to zoom': 'ズームに戻る',
   'Slide show options': 'スライドショーのオプション',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': '最初から',
   'From current slide': '現在のスライドから',
   'Next placeholder': '次のプレースホルダー',

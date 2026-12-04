@@ -1187,6 +1187,7 @@ export default {
   'Return to zoom': 'Zpět na přiblížení',
   'Slide show options': 'Možnosti prezentace',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Od začátku',
   'From current slide': 'Od aktuálního snímku',
   'Next placeholder': 'Další zástupný symbol',

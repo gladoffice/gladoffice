@@ -749,6 +749,46 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     expect(presProps(saved)).toContain('p14:discardImageEditData')
     expect((await importPptx(saved)).doc.motion?.policy).toBe('never')
   })
+
+  // docs/spec/editors/design-slide-tools.md, Present button and its menu
+  it('show loop round-trips through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Kiosk' })
+    doc.kind = 'deck'
+    doc.show = { loop: true }
+    doc.motion = { policy: 'never' }
+    const { bytes, source } = await exportPptx(doc, { loadImage: async () => null })
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    expect(presProps(bytes)).toMatch(/<p:showPr (?=[^>]*loop="1")(?=[^>]*showAnimation="0")/)
+    const back = (await importPptx(bytes)).doc
+    expect(back.show).toEqual({ loop: true })
+    // a deck that does not loop writes no loop
+    delete doc.show
+    expect(presProps((await exportPptx(doc, { loadImage: async () => null })).bytes)).not.toContain(
+      'loop=',
+    )
+    // saved with the loop off, the attribute goes and the other setting stays
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(back) }
+    const saved = (await savePptxOnto({ ...back, show: undefined }, base)).bytes
+    expect(presProps(saved)).not.toContain('loop=')
+    expect(presProps(saved)).toContain('showAnimation="0"')
+    expect((await importPptx(saved)).doc.show).toBeUndefined()
+    // and on again onto a file whose presProps part has other settings
+    const original = new Uint8Array(
+      readFileSync(
+        resolve(import.meta.dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx'),
+      ),
+    )
+    const opened = await importPptx(original)
+    const onto: PptxBase = {
+      bytes: original,
+      source: opened.source,
+      snapshot: structuredClone(opened.doc),
+    }
+    const looped = (await savePptxOnto({ ...opened.doc, show: { loop: true } }, onto)).bytes
+    if (xmllintAvailable()) expect(await validatePptx(looped)).toEqual([])
+    expect(presProps(looped)).toContain('p14:discardImageEditData')
+    expect((await importPptx(looped)).doc.show).toEqual({ loop: true })
+  })
 })
 
 describe('a group effect in PowerPoint (docs/spec/pptx-mapping.md, Export)', () => {
@@ -757,7 +797,14 @@ describe('a group effect in PowerPoint (docs/spec/pptx-mapping.md, Export)', () 
     const doc = createDocument({ width: 1920, height: 1080, name: 'Lower third' })
     const plate = createShape({ id: 'plate', x: 0, y: 0, width: 1100, height: 200 })
     plate.animation = fx('wipe', { order: 0, params: { from: 'left' } })
-    const name = createText({ id: 'name', text: 'Living room', x: 40, y: 26, width: 1000, height: 84 })
+    const name = createText({
+      id: 'name',
+      text: 'Living room',
+      x: 40,
+      y: 26,
+      width: 1000,
+      height: 84,
+    })
     name.animation = fx('wipe', { order: 1, delay: 150, params: { from: 'left' } })
     const edge = createShape({ id: 'edge', x: -12, y: 0, width: 12, height: 200 })
     doc.pages[0]!.elements.push({
@@ -786,6 +833,11 @@ describe('a group effect in PowerPoint (docs/spec/pptx-mapping.md, Export)', () 
     expect(result.notice.map((n) => n.element)).toContain('wipe-out')
     const { doc } = await importPptx(result.bytes, { name: 'Back' })
     for (const el of doc.pages[0]!.elements)
-      expect(effectsOf(el).map((a) => a.effect).at(-1), el.name).toBe('wipe-out')
+      expect(
+        effectsOf(el)
+          .map((a) => a.effect)
+          .at(-1),
+        el.name,
+      ).toBe('wipe-out')
   })
 })

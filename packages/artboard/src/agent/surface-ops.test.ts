@@ -697,6 +697,11 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(doc().pages[0]!.id).toBe('p2'),
   ],
   [
+    'setShowSettings',
+    [{ op: 'setShowSettings', loop: true }],
+    () => expect(doc().show).toEqual({ loop: true }),
+  ],
+  [
     'arrange places elements in a row, a column and a grid inside a box',
     [
       {

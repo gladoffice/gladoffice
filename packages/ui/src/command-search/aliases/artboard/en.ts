@@ -134,7 +134,7 @@ export default {
   'toolbar.text.Line height & letter spacing':
     'line height, line spacing, leading, letter spacing, tracking, kerning, space before, space after, paragraph spacing',
   'toolbar.top.Slide show options':
-    'normal, presenter view, speaker view, custom slide show, custom show, start show, slideshow, present, f5',
+    'normal, presenter view, speaker view, custom slide show, custom show, loop until esc, loop continuously, kiosk, start show, slideshow, present, f5',
   'panel.tab.templates': 'layouts, starter, designs, presets, start, open template library',
   'panel.tab.elements':
     'insert, shapes, lines, arrows, table, insert table, grid, icons, symbols, qr code, charts, graph, smartart, diagram, equation, math, embed, video, audio, background music, sound effects, screen recording, image library, stock photos, svg library, illustrations, slide zoom, section zoom, summary zoom, form controls, calculated result, light field, glow, light, ambient, hero background',

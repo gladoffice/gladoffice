@@ -205,6 +205,8 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
           })),
         }
       : {}),
+    // Set Up Slide Show (setShowSettings)
+    ...(doc.show?.loop ? { show: { loop: true } } : {}),
     ...Object.assign({}, ...loadedGroups(doc).map((g) => g.describe?.(doc, only) ?? {})),
   }
 }
@@ -470,7 +472,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'document',
-    summary: 'name, theme, find and replace, header and footer, sections',
+    summary: 'name, theme, find and replace, header and footer, sections, slide show settings',
     ops: [
       'renameDocument',
       'setSiteSettings',
@@ -482,6 +484,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'renameSection',
       'removeSection',
       'moveSection',
+      'setShowSettings',
     ],
   },
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },

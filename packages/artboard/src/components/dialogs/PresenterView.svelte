@@ -9,7 +9,7 @@
   import { policyMotionLevel } from '../../animation/reduce'
   import { createSoundPlayer, type AudioLike } from '../../sound/player'
   import { documentSounds, nearSounds } from '../../sound/sounds'
-  import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
+  import { hiddenNext, nextShown, pageHeight, showOrder, stepShown } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { pageShot } from '../../fly-through/shot'
@@ -53,8 +53,9 @@
   })
   const count = $derived(show.doc.pages.length)
   const page = $derived(show.doc.pages[show.index]!)
-  /** the next and previous slides the talk shows (hidden ones are skipped) */
-  const nextIndex = $derived(stepShown(show.doc.pages, show.index, 1, order))
+  /** the next and previous slides the talk shows (hidden ones are skipped); a show that
+   * loops until Esc goes on from its last slide to its first */
+  const nextIndex = $derived(nextShown(show.doc.pages, show.index, !!show.doc.show?.loop, order))
   const prevIndex = $derived(stepShown(show.doc.pages, show.index, -1, order))
   const next = $derived(nextIndex === show.index ? undefined : show.doc.pages[nextIndex])
   const timeline = $derived(showTimeline(show.doc, page, motion))

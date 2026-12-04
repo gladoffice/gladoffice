@@ -1182,6 +1182,7 @@ export default {
   'Return to zoom': 'العودة إلى التكبير/التصغير',
   'Slide show options': 'خيارات عرض الشرائح',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'من البداية',
   'From current slide': 'من الشريحة الحالية',
   'Next placeholder': 'العنصر النائب التالي',

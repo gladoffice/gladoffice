@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ChevronDown, Download, Play, SquarePen } from 'lucide'
+  import { Check, ChevronDown, Download, Play, SquarePen } from 'lucide'
+  import { setShowLoop } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
   import { canResize } from '../../data/presets'
   import { canBulk } from '../../utils/bulk'
@@ -258,6 +259,23 @@
                   ui.dialog = 'custom-shows'
                 }}>{t('Custom slide show…')}</button
               >
+              <div class="menu-divider" role="separator"></div>
+              <!-- PowerPoint's Loop continuously until 'Esc': a deck setting, undoable -->
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={!!editor.doc.show?.loop}
+                class="show-item show-check"
+                data-show-loop
+                data-command="toolbar.top.Loop until Esc"
+                onclick={() => {
+                  close()
+                  editor.mapDocument((d) => setShowLoop(d, !d.show?.loop))
+                }}
+                ><span class="check" aria-hidden="true"
+                  >{#if editor.doc.show?.loop}<Icon icon={Check} size={14} />{/if}</span
+                >{t('Loop until Esc')}</button
+              >
             </div>
           {/snippet}
         </Popover>
@@ -454,6 +472,19 @@
     .show-item:hover {
       background-color: var(--ab-hover);
     }
+  }
+
+  /* a checkable row: the tick in a column of its own, so the label does not move */
+  .show-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .check {
+    display: inline-flex;
+    width: 14px;
+    flex-shrink: 0;
   }
 
   .menu-divider {

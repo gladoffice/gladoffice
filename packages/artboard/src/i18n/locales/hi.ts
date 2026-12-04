@@ -1189,6 +1189,7 @@ export default {
   'Return to zoom': 'ज़ूम पर लौटें',
   'Slide show options': 'स्लाइड शो विकल्प',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'शुरुआत से',
   'From current slide': 'वर्तमान स्लाइड से',
   'Next placeholder': 'अगला प्लेसहोल्डर',

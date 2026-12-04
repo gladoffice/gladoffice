@@ -1191,6 +1191,7 @@ export default {
   'Return to zoom': 'Torna allo zoom',
   'Slide show options': 'Opzioni presentazione',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Dall’inizio',
   'From current slide': 'Dalla diapositiva corrente',
   'Next placeholder': 'Segnaposto successivo',

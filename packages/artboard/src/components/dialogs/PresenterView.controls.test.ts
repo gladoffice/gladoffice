@@ -77,6 +77,19 @@ describe('presenter view controls', () => {
     expect(console_().textContent).toContain('Notes 2')
   })
 
+  // docs/spec/editors/design-slide-tools.md, Present button and its menu
+  it('a looping presenter view goes from the last slide to the first', () => {
+    editor.mapDocument((d) => (d.show = { loop: true }), { noHistory: true })
+    editor.setPageIndex(3)
+    start()
+    expect(shownIndex()).toBe('3')
+    // the next-slide preview is the first slide, and Next goes there in both windows
+    expect(byLabel('Next page').disabled).toBe(false)
+    press(byLabel('Next page'))
+    expect(shownIndex()).toBe('0')
+    expect(console_().textContent).toContain('Notes 1')
+  })
+
   it('a filmstrip slide shows that slide in both windows', () => {
     start()
     press(console_().querySelector('[data-filmstrip] [aria-label="Slide 4 of 4"]'))

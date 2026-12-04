@@ -1181,6 +1181,7 @@ export default {
   'Return to zoom': 'חזרה לזום',
   'Slide show options': 'אפשרויות מצגת',
   'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'מההתחלה',
   'From current slide': 'מהשקופית הנוכחית',
   'Next placeholder': 'מציין המיקום הבא',

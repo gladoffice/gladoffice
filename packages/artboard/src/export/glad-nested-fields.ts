@@ -84,6 +84,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'doc.motion': 'family palette policy seed version',
   'doc.ramps[]': 'base colors',
   'doc.sections[]': 'collapsed id name start',
+  'doc.show': 'loop',
   'doc.site': 'description favicon form lang shareImage standardPages title url',
   'doc.site.form': 'action method',
   'doc.site.standardPages': 'article lists',

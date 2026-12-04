@@ -688,6 +688,8 @@ export const en = {
   'Slide show options': 'Slide show options',
   // the present menu's normal full-screen show (not the Normal view)
   'Normal|slide show': 'Normal|slide show',
+  // PowerPoint's Set Up Slide Show › Loop continuously until 'Esc'
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'From beginning',
   'From current slide': 'From current slide',
   'Next placeholder': 'Next placeholder',
