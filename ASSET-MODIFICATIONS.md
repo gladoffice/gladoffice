@@ -209,8 +209,12 @@ RTL PDF export reuses these faces without changing the stored assets. Shaping us
 the existing MIT `@pdf-lib/fontkit` 1.1.1 and `bidi-js` 1.1.0; font subsetting keeps
 the existing `harfbuzzjs` 1.5.0. Their licenses are included by the browser notice
 generator (`tools/web-notices/`, including HarfBuzz's native COPYING). The RTL unit
-tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no font copies or
-new runtime downloads are added.
+tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no new runtime
+downloads are added. The CLI's npm package (`packages/cli/build.mjs`) copies the hosted
+WOFF2 slices of Heebo, Noto Sans Arabic, Noto Sans SC and Source Serif 4 unchanged into
+`pdf-fonts/<slug>/`, each with its OFL.txt; Source Serif 4's OFL.txt is replaced by the
+complete text with Adobe's copyright line and Reserved Font Name
+(`packages/cli/licenses/sourceserif4-OFL.txt`).
 
 ## STIX Two Math (the math font)
 

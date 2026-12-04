@@ -492,13 +492,17 @@ interface Lyric {
   as its widest syllable over all verses (as drawn, tatweels included), plus a gap of
   8 px, and a hyphen after it adds its own width and a little room (a beat that several
   voices or staves sing needs its widest syllable's room once): the bar's natural
-  width counts this room, and the drawing gives each note that room on both sides of its
+  width counts this room beat by beat over all its staves and voices (each beat as wide
+  as its widest note or syllable there), and the drawing gives each note that room on both sides of its
   notehead (VexFlow spaces notes by their modifiers' widths), so short notes under long
   syllables spread out. Systems break on these widths. A single bar whose syllables need
-  more than a whole system gets the room scaled down to the bar: its notes stay inside
-  the barlines, and only then may its words touch. Tests: `music notation spaces short
-notes so no two syllables of a verse touch, in any script`, `music notation keeps every
-note inside its bar when a bar of long syllables cannot fit the system`.
+  more than a whole system gets the room scaled down to the bar, after a notehead's room
+  for every beat without words (of any voice, sung or not) and VexFlow's padding of every
+  column: its notes stay inside the barlines, and only then may its words touch. Tests:
+  `music notation spaces short notes so no two syllables of a verse touch, in any script`,
+  `music notation keeps each staff’s syllables apart when the staves sing different words on
+the same beats`, `music notation keeps every note inside its bar when a bar of long
+syllables cannot fit the system`.
 - **Right-to-left lyrics** (owner request, 2026-12-03, Alpha): Hebrew, Arabic, Persian and
   other right-to-left lyrics follow the engraving of right-to-left vocal scores in Western
   notation. Time still runs left to right, so syllables stay under their notes in score
@@ -507,7 +511,9 @@ note inside its bar when a bar of long syllables cannot fit the system`.
   (`text-anchor="middle"`), so its punctuation lands on the correct side; the editor, the
   SVG and PNG images and the PDF draw the same text. The PDF shapes these words in the
   GladOffice fonts of their scripts: each character goes to the face slice that has it
-  (marks, tatweels and spaces with the character before them), each piece of one slice is
+  (marks, tatweels and spaces with the character before them, else their own script's; a
+  character of no script, such as U+061F, its own family's, else the letter's before it),
+  each piece of one slice is
   shaped, and the pieces are laid out in visual order, kept as real text. The CLI
   (`music render`) does the same with the fonts read from disk (the checkout's or
   `GLADOFFICE_FONTS_DIR`'s, else the Hebrew, Arabic and CJK faces its package carries);
@@ -532,7 +538,8 @@ note inside its bar when a bar of long syllables cannot fit the system`.
 with tatweels after a dual-joining letter`, `music lyrics: a word split across a system
 break joins as its whole verse reads`, `music notation joins a voice’s syllables among
 themselves and across a system break`, `music score PDF keeps every character a
-GladOffice face draws, spaces and second faces too`, `music score PDF names the
+GladOffice face draws, spaces and second faces too`, `music score PDF keeps Arabic
+punctuation, digits and marks that only the script’s face draws`, `music score PDF names the
 characters no font can draw instead of dropping them silently`, `music render PDF
 refuses to leave out characters no font draws, unless told to`.
 - **Blended chords** (`blend`): a note with a `chord` whose pitches the arranger plays as
