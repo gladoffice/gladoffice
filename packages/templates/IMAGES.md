@@ -702,7 +702,7 @@ grey cloud on a dark ground and as a solid white fill on a light one. A PX-D or 
 carries (`transparent background`, `isolated subject`, `wide composition`, `vertical composition`,
 `square composition`, `photograph`, `illustration`); a medium label that the picture contradicts is corrected in
 the record, not in the sidecar. A PX-E record keeps the sidecar's tags instead (minus the meta tags): its brief asks Dot to keep the
-suggested tags that are visible and add the missing ones, five to ten in all (PX-E briefs, 2026-12-04; to be confirmed by the owner). Each keyword shard keeps its own gzip budget (section 12) and the builder adds a
+suggested tags that are visible and add the missing ones, five to ten in all (PX-E briefs; approved by the coordinator, 2026-12-04). Each keyword shard keeps its own gzip budget (section 12) and the builder adds a
 shard when one would pass it: a search reads only the shard of each query token (coordinator decision, 2026-12-02).
 Review the whole subject on light and dark backgrounds and its edges at native size.
 At least 8 % of the pixels must have alpha below 16, with fully transparent padding on
