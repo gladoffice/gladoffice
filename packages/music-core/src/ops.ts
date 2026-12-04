@@ -100,16 +100,51 @@ export function applyMusicOps(
 ): MusicOpsResult {
   // another casing or an alias is read as the canonical op (docs/spec/agent-editors.md, Op aliases)
   const rawOps = normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops)
+  const result = runOps(doc, rawOps, ops.length, imported)
+  if ('failure' in result) return result
+  const done = { doc: result.doc, summary: result.summary, retired: result.retired }
+  if (!result.stretches.length) return done
+  // a batch with stretchRhythm must leave a score that opens, read once at its end
+  // (format-ops.md, Song ops › stretchRhythm); else the stretch after which it no longer
+  // opens is refused (only on that rare path is each stretch's result read)
+  const opens = (score: MusicDoc) => {
+    try {
+      scoreOpens(score)
+      return null
+    } catch (err) {
+      if (!(err instanceof OpError)) throw err
+      return err
+    }
+  }
+  const error = opens(result.doc)
+  if (!error) return done
+  const blamed =
+    result.stretches.find((at) => {
+      const prefix = runOps(doc, rawOps.slice(0, at + 1), ops.length, imported)
+      return 'doc' in prefix && opens(prefix.doc) !== null
+    }) ?? result.stretches.at(-1)!
+  return {
+    failure: { index: blamed, op: 'stretchRhythm', error: error.message, reason: error.reason },
+  }
+}
+
+/** The batch's ops one by one on a copy; where each stretchRhythm was, for the file check. */
+function runOps(
+  doc: MusicDoc,
+  rawOps: unknown[],
+  sent: number,
+  imported?: ImportResult,
+): (MusicOpsResult & { stretches: number[] }) | { failure: OpFailure } {
   const copy = clone(doc)
   const summary: string[] = []
   const retired: string[] = []
-  let stretched = -1
+  const stretches: number[] = []
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
     try {
       const op = parseOp(rawOps[index])
       if (op.op === 'importScore') {
-        if (ops.length !== 1 || !imported)
+        if (sent !== 1 || !imported)
           throw new OpError('Send importScore alone with a score file.', 'op_rejected')
         return {
           doc: imported.doc,
@@ -117,6 +152,7 @@ export function applyMusicOps(
             `Imported ${imported.doc.tracks.length} track(s), ${imported.report.length} import note(s).`,
           ],
           retired: doc.tracks.map((t) => t.id),
+          stretches,
         }
       }
       if (op.op === 'transcribeAudio')
@@ -126,22 +162,11 @@ export function applyMusicOps(
       summary.push(applyOne(copy, op))
       for (const id of tracks) if (!copy.tracks.some((t) => t.id === id)) retired.push(id)
       refillChanged(copy, sigs)
-      if (op.op === 'stretchRhythm') stretched = index
+      if (op.op === 'stretchRhythm') stretches.push(index)
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }
     }
   }
-  // a batch with stretchRhythm must leave a score that opens, read once at its end
-  // (format-ops.md, Song ops › stretchRhythm): else the stretch is refused
-  if (stretched >= 0)
-    try {
-      scoreOpens(copy)
-    } catch (err) {
-      if (!(err instanceof OpError)) throw err
-      return {
-        failure: { index: stretched, op: 'stretchRhythm', error: err.message, reason: err.reason },
-      }
-    }
-  return { doc: copy, summary, retired }
+  return { doc: copy, summary, retired, stretches }
 }

@@ -596,3 +596,14 @@ export const serializeText = writeMusicText
 export function serialize(doc: MusicDoc): Uint8Array {
   return new TextEncoder().encode(writeMusicText(doc))
 }
+
+/**
+ * The file's bytes, read back once before they are written anywhere: a score that would
+ * not open again throws its `MusicFileError` instead (the editor's Save and the command
+ * line's writes; format-ops.md, File format).
+ */
+export function serializeReadable(doc: MusicDoc): Uint8Array {
+  const bytes = serialize(doc)
+  readMusicFile(bytes)
+  return bytes
+}

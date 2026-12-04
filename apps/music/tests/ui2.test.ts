@@ -8,6 +8,7 @@ import { flushSync } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { parseMusicFile, rests, serializeText, type MusicDoc } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
+import { MusicController } from '../src/controller.svelte'
 import { layoutScore } from '../src/full-score'
 import { starterScore } from '../src/starter'
 import { previewChords, suggestOps } from '../src/suggest'
@@ -548,6 +549,25 @@ describe('music transpose, piano and song settings', () => {
     const after = (await ui.barNumbers()).map((b) => b.getAttribute('aria-pressed'))
     expect(after.filter((p) => p === 'true')).toEqual([])
     ui.handle.dispose()
+  })
+
+  it('music editor refuses to save a score that would not open', async () => {
+    const apply = vi.spyOn(MusicController.prototype, 'apply')
+    const ui = await open(twinkle())
+    try {
+      // an edit, to reach the controller and make the score unsaved
+      const dialog = await transposeDialog(ui)
+      flushSync(() => dialog.querySelector<HTMLButtonElement>('[data-stretch="2"]')!.click())
+      const controller = apply.mock.contexts[0] as MusicController
+      const good = await ui.handle.save()
+      expect(parseMusicFile(good.bytes).sections[0]!.bars).toHaveLength(16)
+      // a score no op makes, as a bug could: the save is refused, nothing is written
+      controller.doc.sections[0]!.bars[0]!.tempoAt = [{ at: 9999, bpm: 90 }]
+      await expect(ui.handle.save()).rejects.toThrow(/The score would not open again.*not saved/)
+    } finally {
+      apply.mockRestore()
+      ui.handle.dispose()
+    }
   })
 
   it('music transpose dialog says why note values cannot be halved', async () => {

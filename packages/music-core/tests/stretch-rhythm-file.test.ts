@@ -131,16 +131,67 @@ describe('music ops stretchRhythm and the file', () => {
   })
 
   it('music ops stretchRhythm reads the whole score once at the end of its batch', () => {
-    // an op before it breaks a bar of another part of the score: the batch is refused
-    const doc = undoable(newScore(), [
-      { op: 'setBar', section: 'a', bar: 3, tempoAt: [{ at: 144, bpm: 90 }] },
-    ])
+    // another section already broken (no op does that any more; a bug could): the batch is
+    // refused at the stretch, as the whole score is read, not only the stretched section
+    const doc = undoable(newScore(), [{ op: 'addSection', name: 'B', id: 'b' }])
+    doc.sections[1]!.bars[0]!.tempoAt = [{ at: 999, bpm: 90 }]
     const failure = rejected(doc, [
-      { op: 'setBar', section: 'a', bar: 3, timeSig: [2, 4] },
       { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
     ])
-    expect(failure).toMatchObject({ index: 1, op: 'stretchRhythm' })
+    expect(failure).toMatchObject({ index: 0, op: 'stretchRhythm' })
     expect(failure.error).toMatch(/would not open as a score/)
+    // damage repaired after the last stretch is no damage: the score is read at the end
+    const repaired = undoable(doc, [
+      { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
+      { op: 'setBar', section: 'b', bar: 1, tempoAt: null },
+    ])
+    expect(repaired.sections[0]!.bars).toHaveLength(5)
+    // of two stretches, the one after which the score no longer opens is named
+    const tempos = (odd: number) =>
+      Array.from({ length: 33 }, (_, i) => ({ at: 2 + i * 4 + odd * 2, bpm: 60 + i }))
+    const busy = undoable(newScore(), [
+      { op: 'setBar', section: 'a', bar: 1, tempoAt: tempos(0) },
+      { op: 'setBar', section: 'a', bar: 2, tempoAt: tempos(1) },
+    ])
+    expect(
+      rejected(busy, [
+        { op: 'stretchRhythm', factor: 0.5, section: 'a', bar: 1, toBar: 2 },
+        { op: 'stretchRhythm', factor: 2, section: 'a', bar: 3, toBar: 3 },
+      ]).index,
+    ).toBe(0)
+  })
+
+  it('music ops stretchRhythm halves the bar a ramp ends in to its music alone', () => {
+    // a 3-bar ramp over 4 bars of whole notes: bar 3, where it ends, keeps no rests after it
+    const doc = score('C4/1 | D4/1 | E4/1 | F4/1', [
+      { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 60, bars: 3 } },
+    ])
+    const halved = undoable(doc, [{ op: 'stretchRhythm', factor: 0.5 }])
+    const bars = halved.sections[0]!.bars
+    expect(bars).toHaveLength(3)
+    expect(bars[1]!.partial).toBe(96)
+    expect(line(halved, 2)).toBe('E4/2')
+    expect(bars[0]!.ramp).toEqual({ bpm: 60, bars: 2 })
+    // a ramp a bar tempo cut short ends before it: bars after it still pair
+    const cut = score('C4/1 | D4/1 | E4/1~ | E4/1', [
+      { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 60, bars: 3 } },
+      { op: 'setBar', section: 'a', bar: 2, tempo: 110 },
+    ])
+    const tied = undoable(cut, [
+      { op: 'stretchRhythm', factor: 0.5, section: 'a', bar: 3, toBar: 4 },
+    ])
+    expect(line(tied, 3)).toBe('E4/2~ E4/2')
+  })
+
+  it('music ops stretchRhythm refuses a chord that would fall between the last beats', () => {
+    const doc = undoable(newScore(), [
+      { op: 'deleteBar', section: 'a', bar: 4 },
+      { op: 'deleteBar', section: 'a', bar: 3 },
+      { op: 'setChord', section: 'a', bar: 2, beat: 4, symbol: 'D' },
+    ])
+    expect(rejected(doc, [{ op: 'stretchRhythm', factor: 0.5 }]).error).toMatch(
+      /chord symbol D would fall between beats/,
+    )
   })
 
   it('music ops stretchRhythm keeps a tremolo after a tuplet that ends on the bar line', () => {

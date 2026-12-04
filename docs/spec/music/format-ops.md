@@ -444,7 +444,18 @@ option`, `music score text round-trips through setBarNotes over library pieces`.
 - `setBar {section, bar, key?, timeSig?, partial?, tempo?, ramp?, repeatStart?,
 repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (or `false`)
   removes a field. A change of a bar's length re-fills the bars it now governs, as
-  `setGlobal` does.
+  `setGlobal` does. A length change (time signature, here or in `setGlobal`, or `partial`)
+  that would leave a mid-bar tempo (`tempoAt`) at or past a bar's new end is refused
+  (coordinator, 2026-12-04; until then it wrote a score that no longer opened): "A bar 2:
+  the tempo change at tick 144 lies past the bar's new length (96 ticks); move or remove
+  it first". Moving the mark would change where the music speeds up or slows down. The
+  editor's Save and every write of the command line read the file back first
+  (`serializeReadable`) and refuse, writing nothing, a score that would not open again
+  ("The score would not open again (…); it was not saved."). Tests
+  (`packages/music-core/tests/bar-length-tempo.test.ts`): `music ops a bar length change
+refuses a mid-bar tempo past the bar's new end`, `serializeReadable refuses a score that
+would not open`; (`apps/music/tests/ui2.test.ts`): `music editor refuses to save a score
+that would not open`.
 - `addTuplet {section, bar, note, n?, m?}` turns an event of length D into a group of n
   events of `D / m` (the first keeps the pitch, the others are rests); `n` defaults to 3,
   `m` to the largest power of two below `n` (3 for a duplet). `D / m` must be a plain duration. The event
@@ -567,8 +578,11 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
   - **Halving** merges bars in pairs. A pair never spans a change that only a bar's
     start can hold (key, time signature, pickup, ramp, start of a repeat, segno, coda,
     another ending or another accompaniment pattern) nor a bar that ends a repeat, jumps
-    or ends a ramp (so the ramp still ends at a bar line); a bar left without a partner becomes a bar of the same length whose second
-    half is rests, and a pickup becomes a pickup of half its length. A tempo change at
+    or ends a ramp at its bar line (a later bar tempo or ramp ends a ramp at the bar
+    before it; a mid-bar tempo that cuts it moves with the music and asks nothing); a bar
+    left without a partner becomes a bar of the same length whose second half is rests,
+    except a bar a ramp ends in, which becomes a bar of half its length (no rests, so the
+    ramp ends with the music it slows), and a pickup becomes a pickup of half its length. A tempo change at
     the start of a pair's second bar becomes a mid-bar tempo (`tempoAt`). Tied notes
     stay tied notes (a note that doubling split across a bar line comes back as tied
     halves, never merged).
@@ -586,7 +600,8 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
     of a bar with a ramp, where it would no longer cut the ramp short: there it goes to
     tick 1); a chord symbol that
     lands between beats moves to the next beat, past a bar's last beat to the next
-    bar's first (past the range's last bar, the section's bar after the range); a ramp that covers any part of the range, from inside or before
+    bar's first (past the range's last bar, the section's bar after the range; past the
+    section's last beat it is refused, never moved back); a ramp that covers any part of the range, from inside or before
     it, lasts as many bars as the music it covered (at least one); and the bars after
     the range move along.
   - Nothing is silently lost, and the result always opens as a file: the op reads its
@@ -604,7 +619,11 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
     no failure of the re-barring leaves the op as an error. The whole score is read once,
     at the end of the batch that stretched (`applyMusicOps`), so many spans cost one read
     and a batch whose other ops left any part of the score unreadable is refused at the
-    stretch, with nothing changed. Tests
+    stretch, with nothing changed (the first stretch after which it no longer opens is
+    named; damage an op after the last stretch repairs is none). The command line writes
+    no file that does not open again, whatever ops made it (`music apply`, a best-effort
+    retry included): "the result would not open as a score (…); nothing was written".
+    Tests
     (`packages/music-core/tests/stretch-rhythm-file.test.ts`): `music ops stretchRhythm
 results always open as a .gladmusic file` (the library's Ravel Pavane bar 7 halved,
     Grieg Morning Mood bar 86 doubled), `music ops stretchRhythm refuses to split a
@@ -623,7 +642,10 @@ would pass 512 bars`, `music ops stretchRhythm reads the whole score once at the
 batch`, `music ops stretchRhythm keeps a tremolo after a tuplet that ends on the bar line`,
     `music ops stretchRhythm never pairs the bar a ramp ends in`, `music ops stretchRhythm
 refuses a chord pushed onto the next bar of the range`, `music ops stretchRhythm adds no
-first voice a track does not write`.
+first voice a track does not write`, `music ops stretchRhythm halves the bar a ramp ends in
+to its music alone`, `music ops stretchRhythm refuses a chord that would fall between the
+last beats`; (`packages/cli/tests/music.test.ts`): `music apply never writes a score that
+does not open`.
     Tests (`packages/music-core/tests/stretch-rhythm.test.ts`): `music ops stretchRhythm
 doubles every note value and re-bars the song`, `music ops stretchRhythm halves note
 values, merging bars in pairs`, `music ops stretchRhythm keeps ties, lyrics, chords and

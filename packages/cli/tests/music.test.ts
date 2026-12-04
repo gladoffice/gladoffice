@@ -292,6 +292,26 @@ describe('music command', () => {
     expect(written.sections[0].bars[0].glow).toBeUndefined()
   })
 
+  it('music apply never writes a score that does not open', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const setup = writeOps(dir, [
+      { op: 'setBar', section: 'a', bar: 2, tempoAt: [{ at: 144, bpm: 90 }] },
+    ])
+    expect((await cli(['music', 'apply', path, '--ops', setup], dir)).code).toBe(0)
+    const before = readFileSync(path, 'utf8')
+    // the bar change would leave tick 144 in a 96-tick bar: it is refused, in best-effort
+    // too, and nothing is written
+    const ops = writeOps(dir, [
+      { op: 'setBar', section: 'a', bar: 2, timeSig: [2, 4] },
+      { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
+    ])
+    const r = await cli(['music', 'apply', path, '--ops', ops, '--mode', 'best-effort'], dir)
+    expect(r.stdout).toContain("lies past the bar's new length")
+    if (r.code === 0) expect(parseMusicFile(readFileSync(path))).toBeTruthy()
+    else expect(readFileSync(path, 'utf8')).toBe(before)
+  })
+
   it('music apply stretches the rhythm and scales the written tempos', async () => {
     const dir = tempDir()
     const path = await song(dir)

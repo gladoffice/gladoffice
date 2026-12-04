@@ -4,7 +4,7 @@
  * signature and the tempo kept (docs/spec/music/format-ops.md, Song ops; Bar integrity).
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { MAX_BARS, MusicFileError, parseMusicFile, serializeText } from '../file'
+import { MAX_BARS, MusicFileError, serializeReadable } from '../file'
 import {
   DURATION_BASES,
   TICKS_PER_WHOLE,
@@ -146,7 +146,10 @@ function plan(
     const last = bars[k + count - 1]!
     if (bar.partial !== undefined && context.ticks % 2)
       throw new OpError(`a pickup of ${context.ticks} ticks cannot be halved`, 'op_rejected')
-    const length = bar.partial !== undefined ? context.ticks / 2 : context.ticks
+    // a pickup halves; so does a bar a ramp ends in, left alone: no rests after its music,
+    // so the ramp still ends where the music it slowed ends
+    const half = bar.partial !== undefined || (count === 1 && rampEnds.has(k))
+    const length = half ? context.ticks / 2 : context.ticks
     groups.push({
       from: k,
       count,
@@ -444,7 +447,12 @@ function placeChords(
       if (bar < targets.length - 1) {
         bar++
         beat = 0
-      } else beat = Math.min(sigs[bar]![0] - 1, Math.floor(rel / (TICKS_PER_WHOLE / sigs[bar]![1])))
+      } else
+        // past the section's last beat there is no next beat to move it to
+        throw new OpError(
+          `the chord symbol ${chord.symbol} would fall between beats at the end of ${where(bar)}`,
+          'op_rejected',
+        )
     }
     const list = (targets[bar]!.chords ??= [])
     if (list.some((c) => c.beat === beat + 1))
@@ -467,10 +475,19 @@ function stretchBars(
 ): number {
   const contexts = sectionContexts(doc, section).slice(from - 1, to)
   const olds = section.bars.slice(from - 1, to)
-  // the bars of the range a ramp ends in, the ramp started in the range or before it
+  // the bars of the range a ramp ends in at its bar line, the ramp started in the range or
+  // before it: a later bar tempo or ramp ends it at the bar before; one cut inside a bar
+  // (tempoAt) moves with the music and asks nothing
   const rampEnds = new Set<number>()
   section.bars.forEach((bar, i) => {
-    if (bar.ramp) rampEnds.add(i + bar.ramp.bars - 1 - (from - 1))
+    if (!bar.ramp) return
+    let end = Math.min(i + bar.ramp.bars - 1, section.bars.length - 1)
+    for (let j = i; j <= end; j++) {
+      const at = section.bars[j]!
+      if (at.tempoAt?.length) return
+      if (j > i && (at.tempo !== undefined || at.ramp)) end = j - 1
+    }
+    rampEnds.add(end - (from - 1))
   })
   const groups = plan(olds, contexts, factor, from === 1, rampEnds)
   const made = groups.flatMap((g) => g.bars)
@@ -538,7 +555,7 @@ function stretchBars(
  */
 export function scoreOpens(doc: MusicDoc): void {
   try {
-    parseMusicFile(serializeText(doc))
+    serializeReadable(doc)
   } catch (err) {
     if (!(err instanceof MusicFileError)) throw err
     throw new OpError(

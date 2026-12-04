@@ -14,6 +14,7 @@ import {
   parseMusicFile,
   readMusicFile,
   serialize,
+  serializeReadable,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import {
@@ -479,10 +480,20 @@ export async function mountEditor(
       // a recovery copy of a read-only file is the file itself; a user's save is a Save As
       // (onSaveAsFirst) and writes this version's file
       if (original && (readOnly ? options?.background : !edited)) return original
+      // never a file that does not open again: the save is refused, the score stays open
+      let bytes: Uint8Array
+      try {
+        bytes = serializeReadable(controller.doc)
+      } catch (error) {
+        throw new Error(
+          `The score would not open again (${error instanceof Error ? error.message : String(error)}); it was not saved.`,
+          { cause: error },
+        )
+      }
       return {
         id: original?.id ?? untitledId,
         name,
-        bytes: serialize(controller.doc),
+        bytes,
         mimeType: MUSIC_MIME,
         lastModified: Date.now(),
       }

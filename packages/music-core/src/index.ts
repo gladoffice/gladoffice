@@ -13,6 +13,7 @@ export {
   readMusicFile,
   type NewerFile,
   serialize,
+  serializeReadable,
   serializeText,
   validateReferences,
 } from './file'

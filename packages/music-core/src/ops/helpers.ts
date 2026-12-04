@@ -453,22 +453,32 @@ export function barSigs(doc: MusicDoc): Map<Bar, BarContext> {
 
 /**
  * Bars whose length an op changed are re-filled to their new length, voice by voice,
- * and lose chords past their beats (docs/spec/music.md, Bar integrity).
+ * and lose chords past their beats (docs/spec/music.md, Bar integrity). A mid-bar tempo
+ * the new length leaves at or past the bar's end refuses the op: moving it would change
+ * where the music speeds up or slows down, and the file cannot hold it (format-ops.md).
  */
 export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void {
-  for (const [bar, context] of barSigs(doc)) {
-    const old = before.get(bar)
-    if (!old || (old.ticks === context.ticks && old.timeSig[0] === context.timeSig[0])) continue
-    for (const [trackId, events] of Object.entries(bar.notes))
-      bar.notes[trackId] = voicesIn(events).flatMap((v) =>
-        cutToBar(voiceEvents(events, v), context.ticks).map((e) => {
-          if (v !== 1) e.voice = v
-          return e
-        }),
-      )
-    if (bar.chords) {
-      bar.chords = bar.chords.filter((c) => c.beat <= context.timeSig[0])
-      if (!bar.chords.length) delete bar.chords
-    }
-  }
+  for (const section of doc.sections)
+    sectionContexts(doc, section).forEach((context, b) => {
+      const bar = section.bars[b]!
+      const old = before.get(bar)
+      if (!old || (old.ticks === context.ticks && old.timeSig[0] === context.timeSig[0])) return
+      const late = bar.tempoAt?.find((t) => t.at >= context.ticks)
+      if (late)
+        throw new OpError(
+          `${section.name} bar ${b + 1}: the tempo change at tick ${late.at} lies past the bar's new length (${context.ticks} ticks); move or remove it first`,
+          'op_rejected',
+        )
+      for (const [trackId, events] of Object.entries(bar.notes))
+        bar.notes[trackId] = voicesIn(events).flatMap((v) =>
+          cutToBar(voiceEvents(events, v), context.ticks).map((e) => {
+            if (v !== 1) e.voice = v
+            return e
+          }),
+        )
+      if (bar.chords) {
+        bar.chords = bar.chords.filter((c) => c.beat <= context.timeSig[0])
+        if (!bar.chords.length) delete bar.chords
+      }
+    })
 }
