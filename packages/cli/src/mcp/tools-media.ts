@@ -176,6 +176,12 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         kind: 'boolean',
         description: 'pdf, svg, png: the notes tracks only',
       },
+      {
+        key: 'allow_missing_fonts',
+        option: 'allow-missing-fonts',
+        kind: 'boolean',
+        description: 'pdf: write it even when no font here draws some characters (detail.missing)',
+      },
       { key: 'bits', kind: 'integer', description: 'WAV 16 or 24 (default 16); FLAC (default 24)' },
       { key: 'start', kind: 'number', description: 'seconds' },
       {

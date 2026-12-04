@@ -2,7 +2,13 @@
 // The text each lyric syllable is drawn with (docs/spec/music/score-model.md, Right-to-left
 // lyrics): its direction, the hyphen after it, and the joining tatweels of Arabic script.
 import { describe, expect, it } from 'vitest'
-import { drawnSyllables, isRtlText } from '../src/lyric-text'
+import {
+  drawnSyllables,
+  isRtlText,
+  lyricWidth,
+  settleLyrics,
+  shownSyllables,
+} from '../src/lyric-text'
 
 type Syllabic = 'begin' | 'middle' | 'end'
 const words = (line: string) => {
@@ -108,5 +114,40 @@ describe('music lyric tatweels', () => {
     expect(drawnSyllables([{ text: 'حل', syllabic: 'begin' }])[0]!.text).toBe(`حل${T}`)
     expect(drawnSyllables([{ text: 'وة', syllabic: 'end' }])[0]!.text).toBe(`${T}وة`)
     expect(drawnSyllables([{ text: 'Hap', syllabic: 'begin' }])[0]!.text).toBe('Hap')
+  })
+
+  it('music lyrics: a word split across a system break joins as its whole verse reads', () => {
+    const sa = { text: 'سا', syllabic: 'begin' as const }
+    const mi = { text: 'مي', syllabic: 'end' as const }
+    const hal = { text: 'حل', syllabic: 'begin' as const }
+    const wa = { text: 'وة', syllabic: 'end' as const }
+    settleLyrics([{ lyric: [sa] }, { lyric: [mi] }, { lyric: [hal] }, { lyric: [wa] }])
+    // alone on the next line, مي would get a leading tatweel; after سا it joins nothing
+    expect(shownSyllables([mi]).map((s) => s.text)).toEqual(['مي'])
+    expect(shownSyllables([wa]).map((s) => s.text)).toEqual([`${T}وة`])
+    expect(shownSyllables([hal]).map((s) => s.text)).toEqual([`حل${T}`])
+    // a syllable no layout settled is drawn from its line
+    expect(shownSyllables([{ text: 'نة', syllabic: 'end' }])[0]!.text).toBe(`${T}نة`)
+  })
+
+  it('music lyrics: letters that join only backwards get no tatweel after them, rarer ones too', () => {
+    expect(texts('\u{8AC}- ب')).toEqual(['\u{8AC}', 'ب'])
+    expect(texts('\u{870}- ب')).toEqual(['\u{870}', 'ب'])
+  })
+})
+
+describe('music lyric widths', () => {
+  it('music lyrics measure each text once, however often the score reflows', () => {
+    let calls = 0
+    HTMLCanvasElement.prototype.getContext = (() => ({
+      font: '',
+      measureText: (text: string) => {
+        calls++
+        return { width: 8 * text.length }
+      },
+    })) as unknown as HTMLCanvasElement['getContext']
+    const first = lyricWidth('wonderful')
+    for (let i = 0; i < 50; i++) expect(lyricWidth('wonderful')).toBe(first)
+    expect(calls).toBe(1)
   })
 })

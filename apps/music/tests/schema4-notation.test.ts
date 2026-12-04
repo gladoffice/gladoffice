@@ -299,6 +299,36 @@ describe('a click on a drum staff', () => {
     }
   })
 
+  it('music notation joins a voice’s syllables among themselves and across a system break', () => {
+    const doc = score([
+      bar([
+        n(72, 2, { lyric: [{ text: 'حل', syllabic: 'begin' }] }),
+        n(74, 2, { lyric: [{ text: 'وة', syllabic: 'end' }] }),
+        n(55, 2, { voice: 2, lyric: [{ text: 'سا', syllabic: 'begin' }] }),
+        n(57, 2, { voice: 2, lyric: [{ text: 'مي', syllabic: 'end' }] }),
+      ]),
+    ])
+    views(doc, (r) => {
+      const words = all(r.target.querySelector('.vf-music-lyrics')!, 'text').map(
+        (t) => t.textContent,
+      )
+      expect(words).toEqual(expect.arrayContaining(['حل\u{640}', '\u{640}وة', 'سا', 'مي']))
+    })
+    // one bar a system: the second line starts with the end of a word from the first
+    const split = score([
+      bar([n(72, 1, { lyric: [{ text: 'سا', syllabic: 'begin' }] })]),
+      bar([n(74, 1, { lyric: [{ text: 'مي', syllabic: 'end' }] })]),
+      bar([n(72, 1, { lyric: [{ text: 'حل', syllabic: 'begin' }] })]),
+      bar([n(74, 1, { lyric: [{ text: 'وة', syllabic: 'end' }] })]),
+    ])
+    const r = render(split, false, 200)
+    expect(r.results.length).toBe(4)
+    const lines = r.results.map((s) =>
+      all(s.target.querySelector('.vf-music-lyrics')!, 'text').map((t) => t.textContent),
+    )
+    expect(lines).toEqual([['سا'], ['مي'], ['حل\u{640}'], ['\u{640}وة']])
+  })
+
   it('music notation keeps every note inside its bar when a bar of long syllables cannot fit the system', () => {
     const doc = score([
       bar(Array.from({ length: 16 }, () => n(72, 16, { lyric: [{ text: 'wonderful' }] }))),

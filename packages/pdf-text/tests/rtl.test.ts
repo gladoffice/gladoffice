@@ -75,7 +75,7 @@ it('letters that share an outline keep their own Unicode, whichever was shaped f
   // Noto Sans Arabic draws jeem and khah as hah's outline plus a dot: the text of each
   // shaped glyph comes from the word, not from the first letter that used the outline
   const fresh = fontkit.create(arabic)
-  for (const text of ['حلـ', 'جـ', 'خـ', 'حلوة', 'جميل']) {
+  for (const text of ['حلـ', 'جـ', 'خـ', 'حلوة', 'جميل', 'محجوب', 'حجخ']) {
     const shaped = shapeText(fresh, text, 'rtl')
     expect(
       [...shaped.glyphs]

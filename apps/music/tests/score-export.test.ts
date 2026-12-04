@@ -246,6 +246,40 @@ it('music score PDF and image set right-to-left lyrics as the editor draws them,
   for (const text of ['יום', 'מח', 'نة']) expect(pdf).toContain(text)
 })
 
+/** The sample's melody with these syllables on its first sung notes. */
+const sung = (texts: string[]) => {
+  const score = doc()
+  score.tracks = score.tracks.filter((t) => t.id === 'melody')
+  let i = 0
+  for (const event of score.sections.flatMap((s) => s.bars.flatMap((b) => b.notes.melody ?? [])))
+    if (texts[i] !== undefined && event.pitch !== null && !event.grace)
+      event.lyric = [{ text: texts[i++]! }]
+  return score
+}
+
+it('music score PDF keeps every character a GladOffice face draws, spaces and second faces too', async () => {
+  let missing = ''
+  const pdf = await pdfToText(
+    await exportScore(sung(['שלום עולם', 'שלוםAŁ', 'جميل']), 'pdf', {
+      ...options(undefined, false),
+      missing: (chars) => (missing = chars),
+    }),
+  )
+  expect(missing).toBe('')
+  expect(pdf).toMatch(/שלום\s+עולם|עולם\s+שלום/)
+  expect(pdf).toContain('Ł')
+  expect(pdf).toContain('A')
+})
+
+it('music score PDF names the characters no font can draw instead of dropping them silently', async () => {
+  let missing = ''
+  await exportScore(sung(['ܫܠܡ', 'יום']), 'pdf', {
+    ...options(undefined, false),
+    missing: (chars) => (missing = chars),
+  })
+  expect([...missing].sort()).toEqual([...'ܫܠܡ'].sort())
+})
+
 it('music score image draws music glyphs as paths on white paper', async () => {
   const svg = new TextDecoder().decode(await exportScore(doc(), 'svg', options()))
   expect(svg).toMatch(/^<\?xml[^>]*>\n<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)

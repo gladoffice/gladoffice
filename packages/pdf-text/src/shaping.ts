@@ -58,10 +58,16 @@ export function shapeText(font: Font, text: string, direction: Direction): Shape
   ) => GlyphRun
   // fontkit keeps one glyph object per id, with the characters of its first use: letters
   // drawn with a shared outline (jeem and khah as hah plus a dot) would read back as the
-  // first of them. A fresh cache for the layout gives each glyph this word's characters.
-  const cache = font as unknown as { _glyphs: unknown }
-  const kept = cache._glyphs
-  cache._glyphs = {}
+  // first of them, in this word or an earlier one. During the layout each glyph it hands
+  // out carries its own characters, on a view of the cached glyph.
+  const cached = font as unknown as {
+    getGlyph(id: number, codePoints?: number[]): { codePoints: number[] } | null
+  }
+  const getGlyph = cached.getGlyph
+  cached.getGlyph = function (id, codePoints = []) {
+    const glyph = getGlyph.call(this, id, codePoints)
+    return glyph && Object.create(glyph, { codePoints: { value: codePoints } })
+  }
   let run: GlyphRun
   try {
     run = layout(
@@ -72,7 +78,8 @@ export function shapeText(font: Font, text: string, direction: Direction): Shape
       direction,
     )
   } finally {
-    cache._glyphs = kept
+    delete (cached as { getGlyph?: unknown }).getGlyph
+    if (cached.getGlyph !== getGlyph) cached.getGlyph = getGlyph
   }
   const texts = run.glyphs.map((glyph) => {
     const unicode = String.fromCodePoint(...glyph.codePoints)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A rebuild under a running MCP server (docs/spec/agent-connector.md, Startup): the modules the
 // entry loads with import() have fixed file names, and the previous build's chunks stay.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { tempDir } from './helpers'
@@ -17,6 +17,14 @@ describe('a rebuild under a running server', () => {
     const paths = assets(hosted).map(([, to]: string[]) => to)
     expect(paths).toContain('pdf-fonts/NotoSans-Regular.ttf')
     expect(paths.some((to: string) => to.startsWith('pdf-fonts/notosanssc/'))).toBe(false)
+    // the Hebrew and Arabic faces travel with the bundle for score PDFs offline
+    for (const slug of ['heebo', 'notosansarabic']) {
+      mkdirSync(join(hosted, slug))
+      writeFileSync(join(hosted, slug, 'faces.json'), '{}')
+    }
+    const withScripts = assets(hosted).map(([, to]: string[]) => to)
+    expect(withScripts).toContain('pdf-fonts/heebo/faces.json')
+    expect(withScripts).toContain('pdf-fonts/notosansarabic/faces.json')
   })
 
   it('every module the entry loads lazily is an entry with a fixed name', () => {

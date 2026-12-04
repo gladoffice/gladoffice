@@ -505,18 +505,35 @@ note inside its bar when a bar of long syllables cannot fit the system`.
   letter is right-to-left is drawn with `direction="rtl"`, centred on its notehead
   (`text-anchor="middle"`), so its punctuation lands on the correct side; the editor, the
   SVG and PNG images and the PDF draw the same text. The PDF shapes these words in the
-  GladOffice font of their script (each run of one face shaped, runs laid right to left)
-  and keeps them as real text, also from the CLI (`music render`), which reads the fonts
-  from disk; its other words stay in the standard Times faces. No hyphen follows a right-to-left
-  syllable. An Arabic-script word split over notes keeps its joined letters: when a
+  GladOffice fonts of their scripts: each character goes to the face slice that has it
+  (marks, tatweels and spaces with the character before them), each piece of one slice is
+  shaped, and the pieces are laid out in visual order, kept as real text. The CLI
+  (`music render`) does the same with the fonts read from disk (the checkout's or
+  `GLADOFFICE_FONTS_DIR`'s, else the Hebrew, Arabic and CJK faces its package carries);
+  its other words stay in the standard Times faces, and a word those cannot draw (CJK)
+  goes the shaped way too. Nothing is left out silently: a character no font draws is
+  listed (the editor's export report; the CLI refuses, code `unsupported` naming the
+  characters, unless
+  `--allow-missing-fonts`, then `detail.missing`), and the CLI's `detail.warnings` says
+  that the extraction order of mixed-direction text is approximate (Beta). No hyphen
+  follows a right-to-left syllable. An Arabic-script word split over notes keeps its
+  joined letters: when a
   syllable continues (`begin` or `middle`) into the next and its last letter joins on to
   the next letter (a dual-joining letter, such as س or ل, not ا, د, ر or و) and the next
   syllable starts with an Arabic-script letter, the drawn syllable ends with a tatweel
   (U+0640) and the next one starts with one (سـ ـنة), so the letters take their medial
   and final forms. The tatweels are added at drawing time only: the stored text stays as
   typed, a tatweel already typed at that edge is not doubled, and a Latin, Hebrew or
-  other syllable next to an Arabic one gets none. Extender lines run to the right, as in
-  every score.
+  other syllable next to an Arabic one gets none. Joining is decided over each voice's
+  whole verse in score order (the layout settles it before drawing), so a word split across
+  a system break, or with another voice's syllable between, joins as it reads. Extender
+  lines run to the right, as in every score. Tests: `music lyrics join a split Arabic word
+with tatweels after a dual-joining letter`, `music lyrics: a word split across a system
+break joins as its whole verse reads`, `music notation joins a voice’s syllables among
+themselves and across a system break`, `music score PDF keeps every character a
+GladOffice face draws, spaces and second faces too`, `music score PDF names the
+characters no font can draw instead of dropping them silently`, `music render PDF
+refuses to leave out characters no font draws, unless told to`.
 - **Blended chords** (`blend`): a note with a `chord` whose pitches the arranger plays as
   one event of all its pitches (`pitch` first, then `chord`) at the event's velocity, as
   an auto pad's chord is: the synthesizer renders it as one voice, dividing the chord by

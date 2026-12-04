@@ -358,15 +358,22 @@ async function standardFaces(pdf: PDFDocument, all: Words[]): Promise<Faces> {
   return faces
 }
 
-/** Text in runs of one font; a character with no face is left out. */
-function runs(text: string, fonts: Map<string, PDFFont>): { text: string; font: PDFFont }[] {
+/** Text in runs of one font; a character with no face is left out, and noted in `missing`. */
+function runs(
+  text: string,
+  fonts: Map<string, PDFFont>,
+  missing: Set<string>,
+): { text: string; font: PDFFont }[] {
   const out: { text: string; font: PDFFont }[] = []
   let space: PDFFont | undefined
   for (const char of text) {
     const font = /\s/.test(char)
       ? (out.at(-1)?.font ?? space ?? fonts.values().next().value)
       : fonts.get(char)
-    if (!font) continue
+    if (!font) {
+      if (!/\s/.test(char)) missing.add(char)
+      continue
+    }
     space = font
     const last = out.at(-1)
     if (last && last.font === font) last.text += char
@@ -375,8 +382,8 @@ function runs(text: string, fonts: Map<string, PDFFont>): { text: string; font: 
   return out
 }
 
-function setText(page: PDFPage, words: Words, faces: Faces): void {
-  const pieces = runs(words.text, faces.get(styleKey(words.style)) ?? new Map())
+function setText(page: PDFPage, words: Words, faces: Faces, missing: Set<string>): void {
+  const pieces = runs(words.text, faces.get(styleKey(words.style)) ?? new Map(), missing)
   const widths = pieces.map((piece) => safeWidth(piece.font, piece.text, words.size))
   const total = widths.reduce((a, b) => a + b, 0)
   let x =
@@ -517,7 +524,7 @@ export async function scorePdf(
   meta: ScoreMeta,
   width: number,
   paper: Paper,
-  options: { standardText?: boolean } = {},
+  options: { standardText?: boolean; missing?: (chars: string) => void } = {},
 ): Promise<Uint8Array> {
   const { PDFDocument } = await import('pdf-lib')
   const pdf = await PDFDocument.create()
@@ -596,131 +603,190 @@ export async function scorePdf(
     })
   for (const item of placed)
     for (const w of systemWords(item)) words.push({ page: item.page, words: w })
-  // right-to-left words are shaped in the GladOffice faces, with the standard Times faces
-  // too (those have no Hebrew or Arabic letters); without the font files they are left out
-  const rtl = words.filter((w) => w.words.rtl)
-  const ltr = words.filter((w) => !rtl.includes(w))
-  const all = ltr.map((w) => w.words)
-  const faces = options.standardText ? await standardFaces(pdf, all) : await embedFaces(pdf, all)
+  // right-to-left words are shaped in the GladOffice faces of their script, and so are, with
+  // the standard Times faces (the CLI's), words those faces cannot draw (CJK, Hebrew, Arabic)
+  const ltrFirst = words.filter((w) => !w.words.rtl)
+  const faces = options.standardText
+    ? await standardFaces(
+        pdf,
+        ltrFirst.map((w) => w.words),
+      )
+    : await embedFaces(
+        pdf,
+        ltrFirst.map((w) => w.words),
+      )
+  const drawsAll = (w: Words) => {
+    const own = faces.get(styleKey(w.style))
+    return [...w.text].every((c) => /\s/.test(c) || own?.has(c))
+  }
+  const shapes = new Set(
+    words.filter((w) => w.words.rtl || (options.standardText && !drawsAll(w.words))),
+  )
+  const shaped = [...shapes]
+  const plain = words.filter((w) => !shapes.has(w))
   const pages = Array.from({ length: count }, () => pdf.addPage([pageWidth, pageHeight]))
   for (const item of placed) await drawShapes(pages[item.page]!, item)
-  for (const item of ltr) setText(pages[item.page]!, item.words, faces)
-  if (rtl.length) await setRtlText(pdf, pages, rtl)
+  // characters no font here can draw: never left out without the caller hearing of them
+  const missing = new Set<string>()
+  for (const item of plain) setText(pages[item.page]!, item.words, faces, missing)
+  if (shaped.length) await setShapedText(pdf, pages, shaped, missing)
+  if (missing.size) options.missing?.([...missing].join(''))
   return pdf.save()
 }
 
 /**
- * Right-to-left words (docs/spec/music/score-model.md, Right-to-left lyrics): each run of
- * one GladOffice face (the letters' script face, punctuation in the text face) shaped so
- * Arabic letters join, the runs laid right to left, and kept as real text (pdf-text's
- * shaped faces). A character no face has is left out.
+ * Words in the GladOffice fonts of their scripts (docs/spec/music/score-model.md,
+ * Right-to-left lyrics): right-to-left words, and the words the standard Times faces cannot
+ * draw. Each character goes to the face slice that has it (marks, tatweels and spaces with
+ * the character before them); each piece of one slice is shaped (Arabic letters join) and
+ * kept as real text (pdf-text's shaped faces), the pieces laid out in visual order. A
+ * character no face has is left out and noted in `missing`.
  */
-async function setRtlText(
+async function setShapedText(
   pdf: PDFDocument,
   pages: PDFPage[],
   items: { page: number; words: Words }[],
+  missing: Set<string>,
 ): Promise<void> {
   const [{ sfntBytes, fallbackRuns }, { drawWords, embedShapedFont, loadFontkit }] =
     await Promise.all([import('@gladoffice/fonts'), import('@gladoffice/pdf-text')])
   pdf.registerFontkit(await loadFontkit())
   const familyOf = (c: string) => fallbackRuns(TEXT_FAMILY, c)[0]?.family ?? TEXT_FAMILY
-  /** a word's runs of one family, in logical order; tatweels and marks stay with their letter */
-  const runs = (text: string) => {
-    const out: { family: string; text: string }[] = []
-    const chars = [...text]
-    const sticky = (c: string) => c === TATWEEL || /\p{M}/u.test(c)
-    for (const c of chars) {
-      const family = sticky(c)
-        ? (out.at(-1)?.family ?? familyOf(chars.find((d) => !sticky(d)) ?? c))
-        : familyOf(c)
-      const last = out.at(-1)
-      if (last?.family === family) last.text += c
-      else out.push({ family, text: c })
-    }
-    return out
+  /** goes with the character before it: a tatweel, a mark, a space */
+  const sticky = (c: string) => c === TATWEEL || /[\p{M}\s]/u.test(c)
+  /** each character's family, in logical order; sticky ones take their letter's */
+  const families = (chars: string[]) => {
+    const own = chars.map((c) => (sticky(c) ? null : familyOf(c)))
+    const first = own.find((f) => f) ?? TEXT_FAMILY
+    let last = first
+    return own.map((f) => (last = f ?? last))
+  }
+  const styles = new Map<string, { family: string; style: TextStyle; text: string }>()
+  const words = items.map(({ page, words }) => {
+    const chars = [...words.text]
+    const keys = families(chars).map((family) => `${family}|${styleKey(words.style)}`)
+    keys.forEach((key, i) => {
+      const entry = styles.get(key)
+      if (entry) entry.text += chars[i]
+      else styles.set(key, { family: key.split('|')[0]!, style: words.style, text: chars[i]! })
+    })
+    return { page, words, chars, keys }
+  })
+  // each family's faces (one per unicode-range slice), the space requested in each
+  const slices = new Map<string, { url: string; bytes: Uint8Array; text: string }[]>()
+  for (const [key, { family, style, text }] of styles) {
+    const result = await sfntBytes(family, style.weight, `${text} `, { italic: style.italic })
+    if (!result.ok) continue
+    slices.set(
+      key,
+      result.faces.map((face, n) => ({ url: `${key}|${n}`, bytes: face.bytes, text: face.text })),
+    )
   }
   interface Piece {
-    page: number
-    family: string
-    style: TextStyle
-    word: Word | null
+    url: string
     text: string
-    size: number
-    top: number
+    /** its word's direction, which its neutral characters (spaces, signs) follow */
+    base: 'rtl' | 'ltr'
+    word?: Word
   }
-  const words = items.map(({ page, words }) => ({
-    words,
-    pieces: runs(words.text).map((run): Piece => ({
-      page,
-      ...run,
-      style: words.style,
-      word: null,
-      size: words.size,
-      top: pages[page]!.getHeight() - words.y,
-    })),
-  }))
-  const groups = new Map<string, Piece[]>()
-  for (const piece of words.flatMap((w) => w.pieces)) {
-    const key = `${piece.family}|${styleKey(piece.style)}`
-    groups.set(key, [...(groups.get(key) ?? []), piece])
-  }
+  /** a word's pieces of one face slice, in logical order; characters no slice has are missing */
+  const placed = words.map(({ page, words: item, chars, keys }) => {
+    const pieces: Piece[] = []
+    chars.forEach((c, i) => {
+      const own = slices.get(keys[i]!) ?? []
+      const last = pieces.at(-1)
+      const slice =
+        (sticky(c) && last && own.find((s) => s.url === last.url && s.text.includes(c))) ||
+        own.find((s) => s.text.includes(c))
+      if (!slice) {
+        if (!/\s/.test(c)) missing.add(c)
+        return
+      }
+      if (last?.url === slice.url) last.text += c
+      else pieces.push({ url: slice.url, text: c, base: item.rtl ? 'rtl' : 'ltr' })
+    })
+    return { page, item, pieces }
+  })
+  const byUrl = new Map<string, Piece[]>()
+  for (const { pieces } of placed)
+    for (const piece of pieces) {
+      const list = byUrl.get(piece.url)
+      if (list) list.push(piece)
+      else byUrl.set(piece.url, [piece])
+    }
   const faces = new Map<string, EmbeddedFace>()
-  for (const [key, pieces] of groups) {
-    const { family, style } = pieces[0]!
-    const text = pieces.map((piece) => piece.text).join('')
-    const result = await sfntBytes(family, style.weight, text, { italic: style.italic })
-    if (!result.ok) continue
-    for (const [n, face] of result.faces.entries()) {
-      const url = `${key}|${n}`
-      const own = pieces.filter((piece) => {
-        const first = [...piece.text].find((c) => !/\s/.test(c))
-        return !piece.word && first && face.text.includes(first)
-      })
-      for (const piece of own)
+  for (const list of slices.values())
+    for (const slice of list) {
+      const pieces = byUrl.get(slice.url)
+      if (!pieces) continue
+      for (const piece of pieces)
         piece.word = {
-          text: [...piece.text].filter((c) => /\s/.test(c) || face.text.includes(c)).join(''),
-          // a run of digits or Latin letters reads left to right inside the word
-          direction: isRtlText(piece.text) || !/[\p{L}\p{N}]/u.test(piece.text) ? 'rtl' : 'ltr',
+          text: piece.text,
+          // letters set their piece's direction; digits run left to right; signs and spaces
+          // alone follow their word
+          direction: isRtlText(piece.text)
+            ? 'rtl'
+            : /[\p{L}\p{N}]/u.test(piece.text)
+              ? 'ltr'
+              : piece.base,
           x: 0,
-          top: piece.top,
+          top: 0,
           height: 0,
           width: 0,
-          size: piece.size,
+          size: 0,
           color: [0, 0, 0, 1],
-          face: { url, bold: false, italic: false },
+          face: { url: slice.url, bold: false, italic: false },
           fakeBold: false,
           clip: null,
         }
-      if (!own.length) continue
-      const font = await pdf.embedFont(face.bytes, { subset: false })
+      const font = await pdf.embedFont(slice.bytes, { subset: false })
       const shapes = await embedShapedFont(
         pdf,
         font,
-        face.bytes,
-        own.map((piece) => piece.word!),
+        slice.bytes,
+        pieces.map((piece) => piece.word!),
       )
-      faces.set(url, { font, baseline: 0, shapes })
-      for (const { word } of own) {
-        const shape = shapes.get(word!)!
-        word!.width = (shape.advance * word!.size) / shape.unitsPerEm
-      }
+      faces.set(slice.url, { font, baseline: 0, shapes })
     }
-  }
-  // each word's runs right to left from its anchor (in right-to-left text, start is the right end)
+  // each word's pieces from its anchor in visual order: the word's own direction runs its
+  // pieces one way, a stretch of the other direction keeps its pieces' order the other way
+  // (in right-to-left text, start is the right end)
   const drawn: { page: number; word: Word }[] = []
-  for (const { words: placed, pieces } of words) {
-    const kept = pieces.filter((piece) => piece.word)
-    const total = kept.reduce((sum, piece) => sum + piece.word!.width, 0)
-    let right =
-      placed.anchor === 'middle'
-        ? placed.x + total / 2
-        : placed.anchor === 'end'
-          ? placed.x + total
-          : placed.x
+  for (const { page, item, pieces } of placed) {
+    const shapes = (piece: Piece) => faces.get(piece.url)?.shapes?.get(piece.word!)
+    const kept = pieces.filter((piece) => piece.word && shapes(piece))
     for (const piece of kept) {
-      right -= piece.word!.width
-      piece.word!.x = right
-      drawn.push({ page: piece.page, word: piece.word! })
+      const shape = shapes(piece)!
+      piece.word!.size = item.size
+      piece.word!.top = pages[page]!.getHeight() - item.y
+      piece.word!.width = (shape.advance * item.size) / shape.unitsPerEm
+    }
+    const base = item.rtl ? 'rtl' : 'ltr'
+    const stretches: Piece[][] = []
+    for (const piece of kept) {
+      const other = piece.word!.direction !== base
+      const last = stretches.at(-1)
+      if (other && last && last[0]!.word!.direction !== base) last.push(piece)
+      else stretches.push([piece])
+    }
+    // left to right: an rtl word's stretches reversed, an rtl stretch's pieces reversed
+    const visual = (base === 'rtl' ? stretches.reverse() : stretches).flatMap((s) =>
+      s[0]!.word!.direction === 'rtl' && base === 'ltr' ? s.reverse() : s,
+    )
+    const total = kept.reduce((sum, piece) => sum + piece.word!.width, 0)
+    const start = base === 'rtl' ? item.x - total : item.x
+    let x =
+      item.anchor === 'middle'
+        ? item.x - total / 2
+        : item.anchor === 'end'
+          ? base === 'rtl'
+            ? item.x
+            : item.x - total
+          : start
+    for (const piece of visual) {
+      piece.word!.x = x
+      x += piece.word!.width
+      drawn.push({ page, word: piece.word! })
     }
   }
   for (const [at, page] of pages.entries()) {

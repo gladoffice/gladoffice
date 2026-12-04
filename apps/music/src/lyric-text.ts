@@ -12,7 +12,7 @@ const RTL_LETTER =
 const ARABIC_LETTER = /^(?=\p{L})\p{Script=Arabic}$/u
 /** Arabic-script letters that join only the letter before them (Unicode Joining_Type R). */
 const RIGHT_JOINING =
-  /[\u{622}-\u{625}\u{627}\u{629}\u{62F}-\u{632}\u{648}\u{671}-\u{673}\u{675}-\u{677}\u{688}-\u{699}\u{6C0}\u{6C3}-\u{6CB}\u{6CD}\u{6CF}\u{6D2}\u{6D3}\u{6D5}\u{6EE}\u{6EF}\u{759}-\u{75B}\u{76B}\u{76C}\u{771}\u{773}\u{774}\u{778}\u{779}]/u
+  /[\u{622}-\u{625}\u{627}\u{629}\u{62F}-\u{632}\u{648}\u{671}-\u{673}\u{675}-\u{677}\u{688}-\u{699}\u{6C0}\u{6C3}-\u{6CB}\u{6CD}\u{6CF}\u{6D2}\u{6D3}\u{6D5}\u{6EE}\u{6EF}\u{759}-\u{75B}\u{76B}\u{76C}\u{771}\u{773}\u{774}\u{778}\u{779}\u{870}-\u{882}\u{8AA}-\u{8AC}\u{8AE}\u{8B1}\u{8B2}\u{8B9}]/u
 /** Arabic-script letters that join neither side (Joining_Type U). */
 const NON_JOINING = /[\u{621}\u{674}]/u
 
@@ -83,6 +83,27 @@ export function drawnSyllables(syllables: readonly LyricSyllable[]): DrawnSyllab
   })
 }
 
+/** Each syllable's drawn text as its whole verse decides it (`settleLyrics`). */
+const settled = new WeakMap<LyricSyllable, DrawnSyllable>()
+
+/**
+ * Decides every syllable's drawn text over one voice's whole verses, in score order, so a
+ * word split across a system break joins as it reads (a syllable after one that cannot
+ * join forward gets no tatweel). The layout settles them before the systems are drawn.
+ */
+export function settleLyrics(voice: readonly Lyrical[]): void {
+  const verses = new Set(voice.flatMap((n) => (n.lyric ?? []).map((l) => l.verse ?? 1)))
+  for (const verse of verses) {
+    const sung = voice.flatMap((n) => n.lyric?.filter((l) => (l.verse ?? 1) === verse) ?? [])
+    drawnSyllables(sung).forEach((shown, i) => settled.set(sung[i]!, shown))
+  }
+}
+
+/** One voice's syllables of a verse on a line, as drawn: settled over the verse when known. */
+export function shownSyllables(syllables: readonly LyricSyllable[]): DrawnSyllable[] {
+  return drawnSyllables(syllables).map((own, i) => settled.get(syllables[i]!) ?? own)
+}
+
 /** The lyrics' font size (VexFlow's points, as drawn: `12pt serif`). */
 export const LYRIC_SIZE = 12
 /** The least space between two syllables of a verse, and around a hyphen, in px. */
@@ -90,13 +111,23 @@ export const SYLLABLE_GAP = 8
 const HYPHEN_PAD = 3
 
 let measuring: { measureText(text: string): { width: number }; font: string } | null | undefined
-/** A lyric's drawn width: measured where the score is drawn, estimated without a canvas. */
+const widths = new Map<string, number>()
+/**
+ * A lyric's drawn width: measured where the score is drawn, estimated without a canvas.
+ * Measured once per text (the font is fixed); the cache starts over past a few thousand.
+ */
 export function lyricWidth(text: string): number {
+  let width = widths.get(text)
+  if (width !== undefined) return width
   measuring ??=
     typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')
-  if (!measuring) return text.length * LYRIC_SIZE * 0.75
-  measuring.font = `${LYRIC_SIZE}pt serif`
-  return measuring.measureText(text).width
+  if (measuring) {
+    measuring.font = `${LYRIC_SIZE}pt serif`
+    width = measuring.measureText(text).width
+  } else width = text.length * LYRIC_SIZE * 0.75
+  if (widths.size >= 4096) widths.clear()
+  widths.set(text, width)
+  return width
 }
 
 interface Lyrical {
@@ -115,7 +146,7 @@ export function lyricRoom(notes: readonly Lyrical[]): { left: number; right: num
       const lyric = n.lyric?.find((l) => (l.verse ?? 1) === verse)
       return lyric ? [{ i, lyric }] : []
     })
-    const shown = drawnSyllables(sung.map((s) => s.lyric))
+    const shown = shownSyllables(sung.map((s) => s.lyric))
     sung.forEach(({ i }, k) => {
       const half = lyricWidth(shown[k]!.text) / 2 + SYLLABLE_GAP / 2
       const dash = shown[k]!.hyphen ? lyricWidth('-') + 2 * HYPHEN_PAD : 0

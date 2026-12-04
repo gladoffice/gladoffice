@@ -220,6 +220,8 @@ export async function mountEditor(
       await showReport(result.report)
     } else if (SCORE_EXPORTS.has(format)) {
       const { exportScore } = await import('./score-export')
+      // characters no font could draw are never left out silently: the report lists them
+      let missing = ''
       bytes = await untilAborted(
         exportScore($state.snapshot(controller.doc), format as 'pdf', {
           lang: props.lang,
@@ -229,10 +231,12 @@ export async function mountEditor(
           tempo: props.showTempo,
           // the share of the systems drawn, a new whole percent only
           progress: wholePercents((share) => step?.({ progress: share })),
+          missing: (chars) => (missing = chars),
           ...(signal ? { signal } : {}),
         }),
         signal,
       )
+      if (missing) await showReport([{ kind: 'dropped', what: [...missing].join(' ') }])
     } else {
       // a new whole percent only
       const buffer = await player.current(

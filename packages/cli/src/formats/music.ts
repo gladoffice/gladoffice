@@ -468,7 +468,7 @@ export async function renderMusic(
 export async function renderScoreFile(
   doc: MusicDoc,
   format: 'pdf' | 'svg' | 'png',
-  options: { accompaniment: boolean },
+  options: { accompaniment: boolean; allowMissingFonts?: boolean },
 ): Promise<{ bytes: Uint8Array; detail: Record<string, unknown> }> {
   const font = bravuraPath()
   if (!font)
@@ -482,8 +482,17 @@ export async function renderScoreFile(
   await measureTextWithoutCanvas(fontBytes)
   // Hebrew, Arabic and Persian lyrics: the GladOffice faces of their script, read from disk
   if (format === 'pdf') configureLocalFontFiles()
-  const { exportScore } = await import('@gladoffice/music/score-export')
+  const { exportScore, isRtlText } = await import('@gladoffice/music/score-export')
   const { en } = await import('@gladoffice/music/strings')
+  const hasRtlLyrics = (score: MusicDoc) =>
+    score.sections.some((section) =>
+      section.bars.some((bar) =>
+        Object.values(bar.notes).some((events) =>
+          events.some((e) => e.lyric?.some((l) => isRtlText(l.text))),
+        ),
+      ),
+    )
+  let missing = ''
   const svgOrPdf = await exportScore(doc, format === 'png' ? 'svg' : format, {
     lang: 'en',
     strings: en,
@@ -491,11 +500,34 @@ export async function renderScoreFile(
     accompaniment: options.accompaniment,
     musicFont: async () => fontBytes,
     standardText: true,
+    missing: (chars) => (missing = chars),
   })
   const detail: Record<string, unknown> = { format, accompaniment: options.accompaniment }
   if (format === 'pdf') {
+    // never a PDF that silently leaves words out
+    if (missing && !options.allowMissingFonts)
+      throw new CliError(
+        EXIT.usage,
+        `the PDF would leave out characters no font here can draw: ${[...missing].join(' ')}`,
+        { missing },
+        {
+          reason: 'unsupported',
+          suggestion:
+            'set GLADOFFICE_FONTS_DIR to the GladOffice fonts (packages/fonts/hosted), render --format svg or png, or pass --allow-missing-fonts to write the PDF without them',
+        },
+      )
     const { PDFDocument } = await import('pdf-lib')
     detail.pages = (await PDFDocument.load(svgOrPdf)).getPageCount()
+    const warnings: string[] = []
+    if (missing) {
+      detail.missing = missing
+      warnings.push(`characters left out (no font for them here): ${[...missing].join(' ')}`)
+    }
+    if (hasRtlLyrics(doc))
+      warnings.push(
+        'right-to-left lyrics are drawn shaped and in order; the order in which PDF readers extract mixed-direction text from them is approximate',
+      )
+    if (warnings.length) detail.warnings = warnings
     return { bytes: svgOrPdf, detail }
   }
   if (format === 'svg') return { bytes: svgOrPdf, detail }

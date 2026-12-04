@@ -141,6 +141,13 @@ export function subsetWasmPath(): string | null {
   ])
 }
 
+/**
+ * The GladOffice families the bundle carries in pdf-fonts/ (build.mjs), read there when no
+ * hosted fonts are installed: the CJK fallback, and the Hebrew and Arabic faces the music
+ * score PDF draws right-to-left lyrics in.
+ */
+const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic']
+
 let localFiles = false
 /**
  * The font core, reading the GladOffice fonts and the subsetter from disk: it fetches
@@ -166,8 +173,8 @@ export function configureLocalFontFiles(): void {
       try {
         return new Response(await readFile(local ?? path))
       } catch {
-        if (hosted?.[1] === 'notosanssc') {
-          const bytes = await readFile(join(pdfFallbackFontsDir(), 'notosanssc', hosted[2]!)).catch(
+        if (hosted && PDF_FALLBACK_FAMILIES.includes(hosted[1]!)) {
+          const bytes = await readFile(join(pdfFallbackFontsDir(), hosted[1]!, hosted[2]!)).catch(
             () => null,
           )
           if (bytes) return new Response(bytes)

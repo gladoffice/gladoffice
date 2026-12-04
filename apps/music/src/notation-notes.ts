@@ -232,3 +232,38 @@ export const timeX = (line: Placed[], p: Placed, tick: number) => {
   }
   return grid.at(-1)![1]
 }
+
+/** What a note without words takes in a bar at the least: its notehead and some space. */
+const NOTE_ROOM = 24
+
+/**
+ * Keeps room for one voice's syllables beside their noteheads (Lyrics on the score):
+ * VexFlow's formatter never sets notes closer than their modifiers' widths, so the widths
+ * take the syllables' room once the real modifiers (accidentals, dots, marks) have been
+ * placed. A bar too narrow for its syllables even alone on a system (`width`, its notes'
+ * room) gets the room scaled down, so the notes stay inside it and only the words may touch.
+ */
+export function reserveLyricRooms(
+  notes: StaveNote[],
+  rooms: { left: number; right: number }[],
+  width: number,
+): void {
+  const need = rooms.reduce((sum, r) => sum + (r.left ? r.left + r.right : NOTE_ROOM), 0)
+  const fit = Math.max(0, Math.min(1, (width - NOTE_ROOM) / need))
+  notes.forEach((note, i) => {
+    const room = rooms[i]!
+    if (!room.left) return
+    const preFormat = note.preFormat.bind(note)
+    note.preFormat = () => {
+      preFormat()
+      const context = note.getModifierContext()
+      if (!context) return
+      const state = context.getState()
+      const half = note.getGlyphWidth() / 2
+      state.leftShift = Math.max(state.leftShift, room.left * fit - half)
+      state.rightShift = Math.max(state.rightShift, room.right * fit - half)
+      // the context's width is the sum of both, read as part of the note's width
+      ;(context as unknown as { width: number }).width = state.leftShift + state.rightShift
+    }
+  })
+}

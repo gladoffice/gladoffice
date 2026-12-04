@@ -3,6 +3,7 @@
 import {
   barEvents,
   TICKS_PER_QUARTER,
+  VOICE_NUMBERS,
   parseKey,
   sectionContexts,
   spell,
@@ -15,7 +16,7 @@ import {
   type TimeSig,
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
-import { lyricRoom } from './lyric-text'
+import { lyricRoom, settleLyrics } from './lyric-text'
 import {
   CLEF_TOP,
   drumStroke,
@@ -178,6 +179,19 @@ export function flowSystems(
   fillLast = FILL_LAST,
 ): LaidSystem[] {
   const usable = Math.max(160, Math.floor(width) - 2 * MARGIN)
+  // each voice's verses decide their syllables' drawn text across system breaks
+  staves.forEach((_, s) => {
+    for (const v of VOICE_NUMBERS)
+      settleLyrics(
+        bars.flatMap((bar) =>
+          (bar.events[s] ?? []).some((e) => e.lyric && (e.voice ?? 1) === v)
+            ? timeStaff(bar.events[s]!, v)
+                .map((t) => t.event)
+                .filter((e) => !isRest(e) && !e.grace)
+            : [],
+        ),
+      )
+  })
   const keyAt = (b: FlowBar) => parseKey(b.key) ?? parseKey('C major')!
   const changedKey = (i: number) => i > 0 && bars[i]!.key !== bars[i - 1]!.key
   let shownTime = ''
