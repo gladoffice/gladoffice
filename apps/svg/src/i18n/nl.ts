@@ -363,6 +363,7 @@ export default {
     'Deze browser kan geen MP4 schrijven, dus de video is opgeslagen als WebM.',
   'export.video.fallbackMp4':
     'Deze browser kan geen WebM schrijven, dus de video is opgeslagen als MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Tekst',
   'export.text.embed': 'Lettertypen insluiten',
   'export.text.embedHint': 'Tekst blijft tekst en ziet er overal goed uit.',

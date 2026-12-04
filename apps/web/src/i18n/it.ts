@@ -557,6 +557,7 @@ export default {
   installClearAllUnsaved:
     'Alcune schede aperte contengono modifiche non salvate. Salvale o chiudile prima.',
   installClearAllConfirm: 'Cancella tutti i dati',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Come disinstallare',
   installUninstallIntro:
     'Un’app web non può rimuoversi da sola; se ne occupano il browser o il sistema:',

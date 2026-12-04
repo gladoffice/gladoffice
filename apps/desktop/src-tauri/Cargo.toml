@@ -56,6 +56,9 @@ libc = "0.2"
 # webview crates as wry's.
 [target.'cfg(target_os = "linux")'.dependencies]
 webkit2gtk = { version = "=2.0.2", features = ["v2_38"] }
+# OpenH264 from Cisco's pins (docs/spec/desktop.md): the version already in the Linux graph
+# through keyring (owner decision, 2026-12-02)
+sha2 = "0.10.9"
 keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
 
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]

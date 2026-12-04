@@ -556,6 +556,7 @@ export default {
   installClearAllUnsaved:
     'В некоторых открытых вкладках есть несохранённые изменения. Сначала сохраните или закройте их.',
   installClearAllConfirm: 'Очистить все данные',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Как удалить приложение',
   installUninstallIntro:
     'Веб-приложение не может удалить себя само; это делает браузер или система:',

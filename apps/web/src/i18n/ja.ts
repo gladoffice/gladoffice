@@ -552,6 +552,7 @@ export default {
   installClearAllKept: 'お使いのコンピューターに保存したファイルには影響しません。',
   installClearAllUnsaved: '未保存の変更があるタブがあります。先に保存するか閉じてください。',
   installClearAllConfirm: 'すべてのデータを消去',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'アンインストールの方法',
   installUninstallIntro:
     'ウェブアプリは自分自身を削除できません。ブラウザーまたはシステムから削除します：',

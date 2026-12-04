@@ -50,6 +50,14 @@ pub const COMMANDS: &[&str] = &[
     "agent_settings_set",
     "font_file",
     "linux_distro",
+    "openh264_status",
+    "openh264_enable",
+    "openh264_refresh",
+    "openh264_disable",
+    "openh264_start",
+    "openh264_encode",
+    "openh264_finish",
+    "openh264_licence",
 ];
 
 /// The content origin's pages (docs/spec/architecture.md, Outside content), built by the web

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The desktop app's main window with its own content: its file commands (which run the native dialogs) and package folder commands, its own window buttons and drag region (the tab row is the title bar), the bridge endpoint, the keychain entries for remembered AI settings the outgoing requests (AI, PDF timestamps), and Updates and storage (update checks, the storage it measures and clears), and the agent host for the AI panel's local agent with its settings, and the Linux distribution's ids (the media notices' install command)",
+  "description": "The desktop app's main window with its own content: its file commands (which run the native dialogs) and package folder commands, its own window buttons and drag region (the tab row is the title bar), the bridge endpoint, the keychain entries for remembered AI settings the outgoing requests (AI, PDF timestamps), and Updates and storage (update checks, the storage it measures and clears), and the agent host for the AI panel's local agent with its settings, the Linux distribution's ids (the media notices' install command), and OpenH264 from Cisco (the user's switch, its download and the MP4 export's encoder; Linux only)",
   "windows": ["main"],
   "platforms": ["linux", "macOS", "windows"],
   "permissions": [
@@ -58,6 +58,14 @@
     "allow-agent-settings-get",
     "allow-agent-settings-set",
     "allow-font-file",
-    "allow-linux-distro"
+    "allow-linux-distro",
+    "allow-openh264-status",
+    "allow-openh264-enable",
+    "allow-openh264-refresh",
+    "allow-openh264-disable",
+    "allow-openh264-start",
+    "allow-openh264-encode",
+    "allow-openh264-finish",
+    "allow-openh264-licence"
   ]
 }

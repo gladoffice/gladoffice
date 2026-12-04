@@ -359,6 +359,7 @@ export default {
   'export.video.fallbackWebm':
     'このブラウザーはMP4を書き出せないため、ビデオをWebMで保存しました。',
   'export.video.fallbackMp4': 'このブラウザーはWebMを書き出せないため、ビデオをMP4で保存しました。',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'テキスト',
   'export.text.embed': 'フォントを埋め込む',
   'export.text.embedHint': 'テキストのままで、どこでも正しく表示されます。',

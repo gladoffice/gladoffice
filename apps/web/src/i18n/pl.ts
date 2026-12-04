@@ -554,6 +554,7 @@ export default {
   installClearAllUnsaved:
     'Niektóre otwarte karty mają niezapisane zmiany. Najpierw je zapisz lub zamknij.',
   installClearAllConfirm: 'Wyczyść wszystkie dane',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Jak odinstalować',
   installUninstallIntro:
     'Aplikacja internetowa nie może sama się usunąć; robi to przeglądarka lub system:',

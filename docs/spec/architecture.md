@@ -1001,6 +1001,12 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     ([editors/design-objects.md](editors/design-objects.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
     besides the user's AI provider these are the only third-party requests, and only
     after the user presses Preview; nothing in the editor loads them by default.
+    One more, in the Linux desktop app only (owner-approved exception, 2026-12-02): after
+    the user turns on Settings › Video export › "OpenH264 Video Codec provided by Cisco
+    Systems, Inc.", the app's Rust code downloads Cisco's pinned OpenH264 binary from
+    `https://ciscobinary.openh264.org/` (Cisco's patent licence requires that Cisco's own
+    file reach the user's device directly), and nothing else from there
+    ([desktop.md](desktop.md#openh264-from-cisco)).
   - **Outside content** (owner decision, 2026-11-23; audit of opened files,
     `../tmp/sec-open-files/`). Rule: never insert outside HTML or SVG markup into an app
     page: either parse it into our own model and render from data, or sanitise it with an

@@ -21,6 +21,7 @@
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
   import SettingsBackup from './SettingsBackup.svelte'
+  import SettingsOpenH264 from './SettingsOpenH264.svelte'
 
   let dialog = $state<HTMLDialogElement>()
   /** read from storage on each click, so it lives here, not in the shell's state */
@@ -162,6 +163,8 @@
         {/each}
       </select>
     </section>
+    <!-- OpenH264 from Cisco, the Linux desktop app only (desktop.md) -->
+    <SettingsOpenH264 />
     <SettingsBackup />
   </div>
 </dialog>

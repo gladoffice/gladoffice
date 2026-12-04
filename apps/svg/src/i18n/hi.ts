@@ -358,6 +358,7 @@ export default {
     'यह ब्राउज़र MP4 नहीं लिख सकता, इसलिए वीडियो WebM के रूप में सहेजा गया।',
   'export.video.fallbackMp4':
     'यह ब्राउज़र WebM नहीं लिख सकता, इसलिए वीडियो MP4 के रूप में सहेजा गया।',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'टेक्स्ट',
   'export.text.embed': 'फ़ॉन्ट एम्बेड करें',
   'export.text.embedHint': 'टेक्स्ट टेक्स्ट ही रहता है और हर जगह सही दिखता है।',

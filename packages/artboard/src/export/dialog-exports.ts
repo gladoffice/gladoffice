@@ -6,6 +6,7 @@
  * on use.
  */
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { openH264On } from '@gladoffice/platform/desktop-openh264'
 import { pageShot } from '../fly-through/shot'
 import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
@@ -240,7 +241,13 @@ export async function motionExport(
 > {
   // an animated picture (GIF, APNG, WebP) is the dialog's Animated GIF: its size, no sound
   const picture = format === 'gif' || format === 'apng' || format === 'webp'
-  if (!picture && typeof VideoEncoder === 'undefined') throw new Error(NO_VIDEO_ENCODER)
+  // an MP4 the desktop app's OpenH264 writes needs no VideoEncoder (desktop.md, OpenH264)
+  if (
+    !picture &&
+    typeof VideoEncoder === 'undefined' &&
+    !(format === 'mp4' && (await openH264On()))
+  )
+    throw new Error(NO_VIDEO_ENCODER)
   // WebP frames this browser writes as PNG (WebKitGTK's OffscreenCanvas): not offered, as
   // the dialog does not offer it, instead of failing on the first frame
   if (format === 'webp' && !(await (await import('./video/webp-probe')).canEncodeWebpFrames()))

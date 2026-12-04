@@ -363,6 +363,7 @@ export default {
     'Ta przeglądarka nie może zapisać MP4, więc wideo zapisano jako WebM.',
   'export.video.fallbackMp4':
     'Ta przeglądarka nie może zapisać WebM, więc wideo zapisano jako MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Tekst',
   'export.text.embed': 'Osadź czcionki',
   'export.text.embedHint': 'Tekst pozostaje tekstem i wszędzie wygląda poprawnie.',

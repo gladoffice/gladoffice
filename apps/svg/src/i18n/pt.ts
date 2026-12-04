@@ -361,6 +361,7 @@ export default {
     'Este navegador não consegue gravar MP4, por isso o vídeo foi salvo como WebM.',
   'export.video.fallbackMp4':
     'Este navegador não consegue gravar WebM, por isso o vídeo foi salvo como MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Texto',
   'export.text.embed': 'Incorporar fontes',
   'export.text.embedHint': 'O texto continua a ser texto e aparece corretamente em qualquer lugar.',

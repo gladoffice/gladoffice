@@ -126,6 +126,14 @@ reads it through `AgentHostPort.readAttachment` within a tool's extensions, and
 `attachmentPicture` checks a picture by its signature (PNG, JPEG or WebP, never SVG),
 decodes it and returns its bytes as a data URL with its size.
 
+## OpenH264 from Cisco
+
+`./desktop-openh264` is the Linux desktop app's opt-in OpenH264 (docs/spec/desktop.md,
+OpenH264 from Cisco): `desktopOpenH264()` (null in a browser and the mobile app) gives the
+switch's `status`, `enable` and `disable`, and the export's encoder session (`start`,
+`encode` with the I420 frame as the raw invoke body, `finish`). `OPENH264_CREDIT` is
+Cisco's required text, never translated.
+
 ## Dialogs
 
 Dialog methods return the browser's actual confirm decision and complete only after alert dismissal.

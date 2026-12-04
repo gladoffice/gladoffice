@@ -564,6 +564,7 @@ export default {
   installClearAllUnsaved:
     'Einige geöffnete Tabs enthalten ungespeicherte Änderungen. Speichere oder schließe sie zuerst.',
   installClearAllConfirm: 'Alle Daten löschen',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'So deinstallierst du die App',
   installUninstallIntro:
     'Eine Web-App kann sich nicht selbst entfernen; das übernehmen dein Browser oder dein System:',

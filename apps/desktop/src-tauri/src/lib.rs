@@ -56,6 +56,7 @@ mod fonts;
 mod keychain;
 // the Linux webview's environment and distribution (docs/spec/desktop.md, Linux media)
 pub mod linux_webview;
+mod openh264; // OpenH264 from Cisco, opt-in, Linux (docs/spec/desktop.md)
 mod storage;
 mod usercontent;
 pub mod updates;
@@ -604,7 +605,8 @@ pub fn run() {
     let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())
-        .manage(Fetches::default());
+        .manage(Fetches::default())
+        .manage(openh264::OpenH264::default());
     #[cfg(not(target_os = "android"))]
     let builder = builder.manage(Keychain(Arc::new(keychain::SystemKeychain)));
     #[cfg(desktop)]
@@ -692,7 +694,15 @@ pub fn run() {
             agents::agent_settings_get,
             agents::agent_settings_set,
             fonts::font_file,
-            linux_webview::linux_distro
+            linux_webview::linux_distro,
+            openh264::openh264_status,
+            openh264::openh264_enable,
+            openh264::openh264_refresh,
+            openh264::openh264_disable,
+            openh264::openh264_start,
+            openh264::openh264_encode,
+            openh264::openh264_finish,
+            openh264::openh264_licence
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document

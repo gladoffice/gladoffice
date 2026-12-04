@@ -362,6 +362,7 @@ export default {
     'Этот браузер не умеет записывать MP4, поэтому видео сохранено как WebM.',
   'export.video.fallbackMp4':
     'Этот браузер не умеет записывать WebM, поэтому видео сохранено как MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Текст',
   'export.text.embed': 'Встроить шрифты',
   'export.text.embedHint': 'Текст остаётся текстом и везде выглядит правильно.',

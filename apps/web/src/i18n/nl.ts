@@ -561,6 +561,7 @@ export default {
   installClearAllUnsaved:
     'Sommige geopende tabbladen hebben niet-opgeslagen wijzigingen. Sla ze eerst op of sluit ze.',
   installClearAllConfirm: 'Alle gegevens wissen',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Hoe deïnstalleer je de app',
   installUninstallIntro:
     'Een web-app kan zichzelf niet verwijderen; dat doet je browser of je systeem:',

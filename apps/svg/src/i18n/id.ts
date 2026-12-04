@@ -359,6 +359,7 @@ export default {
     'Browser ini tidak dapat menulis MP4, sehingga video disimpan sebagai WebM.',
   'export.video.fallbackMp4':
     'Browser ini tidak dapat menulis WebM, sehingga video disimpan sebagai MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Teks',
   'export.text.embed': 'Sematkan font',
   'export.text.embedHint': 'Teks tetap berupa teks dan tampil benar di mana saja.',

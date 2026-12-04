@@ -17,6 +17,7 @@ import {
 } from 'lucide'
 import { playsAsVideo } from '../../export/formats'
 import type { MediaHelp } from '@gladoffice/platform/desktop-media'
+import { OPENH264_CREDIT } from '@gladoffice/platform/desktop-openh264'
 import { t } from '../../i18n'
 import { codecHelpText } from '../../media/codec-help'
 import type { DocKind } from '../../types'
@@ -189,6 +190,15 @@ export const videoNotice = (
       )
     else if (n === 'artwork-still')
       lines.push(t('An animated picture from another app is shown still in the video.'))
+    // OpenH264 from Cisco in the Linux desktop app (docs/spec/desktop.md)
+    // the credit ends in "Inc.", so the sentence adds no full stop
+    else if (n === 'openh264') lines.push(t('Encoded with {credit}', { credit: OPENH264_CREDIT }))
+    else if (n === 'openh264-unavailable')
+      lines.push(
+        t(
+          'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+        ),
+      )
     else if (n === 'living-still')
       lines.push(t('Living photos are shown still: this browser cannot draw them (no WebGL).'))
     else if (n === 'sound-skipped')
@@ -203,5 +213,12 @@ export const videoNotice = (
       )
   }
   if (advise) lines.push(codecHelpText(help!))
+  // the alternative to the install advice, so it comes after it
+  if (notes.includes('openh264-offer'))
+    lines.push(
+      t('Or turn on “{credit}” in Settings › Video export to write MP4.', {
+        credit: OPENH264_CREDIT,
+      }),
+    )
   return lines.length ? t('Exported. {notes}', { notes: lines.join(' ') }) : t('Exported')
 }

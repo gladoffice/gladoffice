@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-openh264-refresh"
+description = "Enables the openh264_refresh command without any pre-configured scope."
+commands.allow = ["openh264_refresh"]
+
+[[permission]]
+identifier = "deny-openh264-refresh"
+description = "Denies the openh264_refresh command without any pre-configured scope."
+commands.deny = ["openh264_refresh"]

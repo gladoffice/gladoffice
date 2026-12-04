@@ -558,6 +558,7 @@ export default {
   installClearAllUnsaved:
     'Algumas guias abertas têm alterações não salvas. Salve ou feche essas guias primeiro.',
   installClearAllConfirm: 'Limpar todos os dados',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Como desinstalar',
   installUninstallIntro:
     'Um aplicativo web não consegue se remover sozinho; o navegador ou o sistema faz isso:',

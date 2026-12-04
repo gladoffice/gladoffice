@@ -46,7 +46,9 @@ export function planFrames(
 export type FramePainter = (svgText: string, canvas: HTMLCanvasElement) => Promise<void>
 
 /** Translation keys of the export notice: the other container had to be written. */
-export type VideoNotice = 'export.video.fallbackWebm' | 'export.video.fallbackMp4'
+/** (`export.video.openh264`: Cisco's credit, its `{credit}` filled with OPENH264_CREDIT) */
+export type VideoNotice =
+  'export.video.fallbackWebm' | 'export.video.fallbackMp4' | 'export.video.openh264'
 
 export interface VideoExportOptions {
   format: VideoFormat
@@ -99,12 +101,35 @@ export async function exportVideo(
     ...(options.fps ? { fps: options.fps } : {}),
   })
   const encoder = await import('@gladoffice/artboard/video-encoder')
+  // an MP4 the browser cannot write in H.264 takes the Linux desktop app's OpenH264, as the
+  // slides' export does (docs/spec/desktop.md, OpenH264 from Cisco)
+  const native =
+    options.format === 'mp4' ? encoder.nativeH264(plan.width, plan.height, signal) : undefined
+  const env = await encoder.browserEncoders(plan.width, plan.height, plan.fps)
   const choice = await encoder.chooseEncoder(
     options.format,
-    await encoder.browserEncoders(plan.width, plan.height, plan.fps),
+    native ? { ...env, openh264: native } : env,
   )
   if (!choice) throw new VideoUnsupportedError()
   if (signal?.aborted) throw abortError()
+  // it encodes on this page, for this export only
+  const release =
+    choice.kind === 'webcodecs' && choice.openh264 ? await encoder.useOpenH264() : null
+  try {
+    return await framesOf(project, options, encoder, plan, choice)
+  } finally {
+    release?.()
+  }
+}
+
+async function framesOf(
+  project: Project,
+  options: VideoExportOptions,
+  encoder: typeof import('@gladoffice/artboard/video-encoder'),
+  plan: FramePlan,
+  choice: EncoderChoice,
+): Promise<VideoExportResult> {
+  const { signal } = options
 
   // one canvas for every frame; MediaRecorder records a page canvas
   const canvas = document.createElement('canvas')
@@ -145,6 +170,8 @@ export async function exportVideo(
     if (choice.kind !== 'gif' && choice.fallback)
       result.notice =
         choice.container === 'webm' ? 'export.video.fallbackWebm' : 'export.video.fallbackMp4'
+    // OpenH264 from Cisco wrote it: its credit, as the slides' export says (desktop.md)
+    if (choice.kind === 'webcodecs' && choice.openh264) result.notice = 'export.video.openh264'
     return result
   } catch (err) {
     await sink.cancel().catch(() => undefined)

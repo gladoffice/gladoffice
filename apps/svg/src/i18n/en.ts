@@ -394,6 +394,8 @@ export const en = {
     'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
   'export.video.fallbackWebm': 'This browser cannot write MP4, so the video was saved as WebM.',
   'export.video.fallbackMp4': 'This browser cannot write WebM, so the video was saved as MP4.',
+  // OpenH264 from Cisco wrote the MP4 (Linux desktop app); {credit} is Cisco's text, never translated
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Text',
   'export.text.embed': 'Embed fonts',
   'export.text.embedHint': 'Text stays text and looks right everywhere.',

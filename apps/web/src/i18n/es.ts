@@ -559,6 +559,7 @@ export default {
   installClearAllUnsaved:
     'Algunas pestañas abiertas tienen cambios sin guardar. Guárdalas o ciérralas primero.',
   installClearAllConfirm: 'Borrar todos los datos',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Cómo desinstalar',
   installUninstallIntro:
     'Una aplicación web no puede eliminarse a sí misma; lo hace tu navegador o tu sistema:',

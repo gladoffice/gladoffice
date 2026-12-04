@@ -360,6 +360,7 @@ export default {
     'Pelayar ini tidak dapat menulis MP4, jadi video disimpan sebagai WebM.',
   'export.video.fallbackMp4':
     'Pelayar ini tidak dapat menulis WebM, jadi video disimpan sebagai MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Teks',
   'export.text.embed': 'Benamkan fon',
   'export.text.embedHint': 'Teks kekal sebagai teks dan kelihatan betul di mana-mana.',
