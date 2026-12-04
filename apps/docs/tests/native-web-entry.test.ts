@@ -786,7 +786,8 @@ it('Docs browser entry exposes guarded real tools and revokes before controller 
   expect(context.value.document).toContain('Original document.')
   const names = context.value.manifest.tools.map((tool) => tool.name)
   expect(names).toContain('set_header_footer')
-  expect(names).not.toContain('insert_picture')
+  // library pictures need no attachment reader (agent-editors.md, Library pictures in Docs)
+  expect(names).toEqual(expect.arrayContaining(['insert_picture', 'picture_search']))
   expect(names).not.toContain('write_document')
   handle.setAi?.(true)
   expect(await surface.beginRun({ runId: 'native-run', attachmentIds: [] })).toMatchObject({

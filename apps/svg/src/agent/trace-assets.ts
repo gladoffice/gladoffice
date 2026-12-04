@@ -10,9 +10,9 @@ import type { AgentToolCapability, ToolExecution } from '@gladoffice/platform'
 import {
   findSvgAsset,
   SVG_ASSET_SEARCH_TOOL,
-  svgAssetHits,
   svgAssetInsertTool,
 } from '@gladoffice/artboard/agent/svg-asset-tools'
+import { searchSvgAssetHits } from './asset-tools'
 import { DEFAULTS, presetSettings, type ImageKind, type TraceResult } from '@gladoffice/trace-wasm'
 import type { NodeId, Project } from '../model/types'
 import type { Editor } from '../store/editor.svelte'
@@ -167,13 +167,8 @@ export async function svgAssetSearch(
   editor: Editor,
   input: Record<string, unknown>,
 ): Promise<ToolExecution> {
-  const found = await svgAssetHits(
-    await import('../samples'),
-    input.query,
-    input.limit,
-    editor.locale,
-  )
-  if (!found) return rejected(editor, 'give query')
+  const found = await searchSvgAssetHits(input, editor.locale)
+  if ('error' in found) return rejected(editor, found.error)
   return {
     output: JSON.stringify(found),
     summary: editor.t('agent.foundAssets', { count: found.assets.length }),

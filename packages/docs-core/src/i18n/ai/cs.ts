@@ -82,6 +82,9 @@ export const cs = {
   aiSumInsertSectionBreak: 'Vložen konec oddílu',
   aiSumApplyCommands: 'Použít příkazy formátování',
   aiSumFindText: 'Dokument prohledán',
+  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  aiSumPictureSearch: 'Searched the picture library for “{query}”',
+  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
   aiSumReadGuide: 'Průvodce úpravami přečten',
   aiSumRenderedPage: 'Vykreslena stránka {pages}',
   aiSumRenderedPages: 'Vykresleny stránky {pages}',

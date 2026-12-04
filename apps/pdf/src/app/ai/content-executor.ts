@@ -14,7 +14,8 @@ import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand'
 import { SetColourCommand } from '@/engine/text/commands/SetColourCommand';
 import { SetFontSizeCommand } from '@/engine/text/commands/SetFontSizeCommand';
 import { openForEditing, readPage, serialize, type EditSession } from '@/engine/text/session';
-import { attachedImage, fitRect } from './image-attachment';
+import { fitRect } from './image-attachment';
+import { PICTURE_SOURCE, sourceImage } from './library-executor';
 import {
   edited,
   hexColor,
@@ -114,16 +115,16 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_image_insert',
-      'Add an attached picture to the page content. A picture the user attached to this Send (png, jpg or webp) goes inside rect, kept to its proportions, as Insert image in edit mode does.',
-      { attachment: schema.attachment, page: schema.page, rect: schema.rect },
+      'Add a picture to the page content. Exactly one of: one the user attached to this Send (attachment; png, jpg or webp), a GladOffice library picture (name from picture_search) or an SVG asset (asset from svg_asset_search). It goes inside rect, kept to its proportions, as Insert image in edit mode does. Give exactly one of attachment, name or asset.',
+      { attachment: schema.attachment, ...PICTURE_SOURCE, page: schema.page, rect: schema.rect },
+      ['attachment', 'name', 'asset'],
     ),
     needs: ['modify'],
     effect: 'source-edit',
-    attachments: true,
     async execute(input, context) {
       const index = pageIndex(input.page, context.pageCount);
       const rect = validRect(input.rect as Rect);
-      const image = await attachedImage(context, input.attachment as number);
+      const image = await sourceImage(context, input);
       const box = fitRect(rect, image.width, image.height);
       return edited(
         await editContent('editImage', context, (session) => {
@@ -154,19 +155,20 @@ export const PDF_CONTENT_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_image_replace',
-      'Replace a page image with an attached picture. The image (imageIndex from pdf_images_list) gets the pixels of a picture the user attached to this Send, keeping its place and size, as Replace image in edit mode does.',
+      'Replace a page image with another picture. Exactly one of: one the user attached to this Send (attachment), a GladOffice library picture (name from picture_search) or an SVG asset (asset from svg_asset_search). The image (imageIndex from pdf_images_list) gets its pixels, keeping its place and size, as Replace image in edit mode does. Give exactly one of attachment, name or asset.',
       {
         attachment: schema.attachment,
+        ...PICTURE_SOURCE,
         page: schema.page,
         imageIndex: { type: 'integer', minimum: 0 },
       },
+      ['attachment', 'name', 'asset'],
     ),
     needs: ['modify'],
     effect: 'source-edit',
-    attachments: true,
     async execute(input, context) {
       const index = pageIndex(input.page, context.pageCount);
-      const image = await attachedImage(context, input.attachment as number);
+      const image = await sourceImage(context, input);
       return edited(
         await editContent('editImage', context, (session) => {
           readPage(session.store, index);

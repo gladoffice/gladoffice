@@ -13,6 +13,7 @@ import {
 } from '@gladoffice/docx-engine'
 import type { AgentToolDef } from '../shared/ipc'
 import { blockRangePositions } from './doc-utils'
+import { svgBase64, svgDataUrl } from '../editor/svg-picture'
 import { emuToPx, parseEmu, parsePoints } from './lengths'
 import { MAX_FONT_SIZE_PT, MIN_FONT_SIZE_PT } from './ops'
 
@@ -189,11 +190,13 @@ export function resolveFloat(value: unknown): { float: FloatSpec } | { error: st
 export const INSERT_PICTURE_TOOL: AgentToolDef = {
   name: 'insert_picture',
   description:
-    'Insert a picture from a direct image link at a block position, at a given size, inline or floating (positioned on the page, with text wrapping around/behind/in front). insert_image is the simpler cursor-position variant.',
+    'Insert a picture (exactly one of url, name or asset) at a block position, at a given size, inline or floating (positioned on the page, with text wrapping around/behind/in front). insert_image is the simpler cursor-position variant.',
   inputSchema: {
     type: 'object',
     properties: {
       url: { type: 'string', description: 'direct image link (png/jpg/gif)' },
+      name: { type: 'string', description: 'from picture_search' },
+      asset: { type: 'string', description: 'from svg_asset_search' },
       afterBlockIndex: {
         type: 'integer',
         description: 'insert after this block (-1 = start of document); default: end of document',
@@ -209,7 +212,7 @@ export const INSERT_PICTURE_TOOL: AgentToolDef = {
       float: FLOAT_SCHEMA,
       altText: { type: 'string', description: 'alternative text (accessibility)' },
     },
-    required: ['url'],
+    required: [],
   },
 }
 
@@ -223,6 +226,8 @@ export interface PictureInput {
   float?: FloatSpec
   altText?: string
   label?: string
+  /** an SVG picture's own SVG; `base64` is then its PNG fallback (docs-insert-ui.md, SVG pictures) */
+  svg?: string
 }
 
 /** The protected image block for a new picture: inline, or anchored when `float` is given. */
@@ -282,6 +287,10 @@ export function pictureNode(
       attrs.imageRelV = anchor
       attrs.imageRelH = anchor
     }
+  }
+  if (input.svg !== undefined) {
+    attrs.imageSvg = svgDataUrl(input.svg)
+    genImage.svg = svgBase64(input.svg)
   }
   attrs.genImage = genImage
   return { node: { type: 'docProtected', attrs }, widthPx, heightPx }

@@ -160,8 +160,9 @@ it('the Docs manifest stays within its byte budget', async () => {
   for (const name of ['set_page_setup', 'define_style', 'insert_picture', 'create_document'])
     expect(manifest.tools.map((tool) => tool.name)).toContain(name)
   const bytes = JSON.stringify(manifest).length
-  // 32.7 KB (57.1 KB before the guide, 2026-10-17)
-  expect(bytes).toBeLessThanOrEqual(36_000)
+  // 32.7 KB (57.1 KB before the guide, 2026-10-17); 36.2 KB with the library searches and
+  // insert_picture's name and asset (2026-12-04, agent-editors.md), their texts kept brief
+  expect(bytes).toBeLessThanOrEqual(36_500)
 })
 
 it('external store tools commit real controller state and one normal undo group', async () => {

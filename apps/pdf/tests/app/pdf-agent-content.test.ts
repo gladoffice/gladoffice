@@ -8,7 +8,25 @@ import { historyStore } from '@/app/stores/historyStore';
 import { extractPageText } from '@/engine/pdfium/text';
 import { openForEditing, readPage } from '@/engine/text/session';
 import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
-import { call, openAgent, saved, send, textPdf } from './helpers/agent-ops';
+import { call, openAgent, saved, send, textPdf, toolNames } from './helpers/agent-ops';
+
+// the picture and SVG libraries (their sites): one picture, its bytes 30, and one asset
+vi.mock('@gladoffice/image-editor/picture-search-tool', async (original) => ({
+  ...(await original<typeof import('@gladoffice/image-editor/picture-search-tool')>()),
+  searchLibraryPictures: async () => ({ pictures: [{ name: 'lake.png' }] }),
+  libraryPictureFile: async (name: unknown) =>
+    name === 'lake.png'
+      ? { bytes: new Uint8Array(8).fill(30), mimeType: 'image/png', title: 'lake' }
+      : { error: `no library picture "${String(name)}": use a name from picture_search` },
+}));
+vi.mock('@gladoffice/svg/asset-tools', async (original) => ({
+  ...(await original<typeof import('@gladoffice/svg/asset-tools')>()),
+  searchSvgAssetHits: async () => ({ assets: [{ id: 'star' }] }),
+  svgAssetById: async (id: unknown) =>
+    id === 'star'
+      ? { id: 'star', name: 'Star.svg', text: '<svg xmlns="http://www.w3.org/2000/svg"/>' }
+      : { error: `no SVG asset "${String(id)}": use an id from svg_asset_search` },
+}));
 
 // The browser decoder of the image picker; jsdom has no canvas.
 vi.mock('@/engine/text/util/imagePicking', () => ({
@@ -123,4 +141,48 @@ it('PDF agent inserts and replaces pictures from attachments', async () => {
   expect(await savedImages()).toEqual([]);
   await agent.beginRun({ runId: 'read', attachmentIds: [] });
   expect(await images(1)).toEqual([]);
+});
+
+it('the PDF agent offers the library searches and places a library picture or SVG asset', async () => {
+  // agent-editors.md, Library pictures and SVG assets in Docs and PDF; no attachment reader
+  agent = await openAgent(await textPdf());
+  expect(await toolNames(agent)).toEqual(
+    expect.arrayContaining(['picture_search', 'svg_asset_search', 'pdf_image_insert']),
+  );
+  const [pictures, assets, picture, asset] = await send(agent, 'library', [
+    call('picture_search', { query: 'lake' }),
+    call('svg_asset_search', { query: 'star' }),
+    call('pdf_image_insert', {
+      name: 'lake.png',
+      page: 1,
+      rect: { left: 100, bottom: 100, right: 300, top: 300 },
+    }),
+    call('pdf_image_replace', { asset: 'star', page: 1, imageIndex: 0 }),
+  ]);
+  expect(pictures).toMatchObject({ ok: true });
+  expect(JSON.parse((pictures as { value: { output: string } }).value.output)).toEqual({
+    pictures: [{ name: 'lake.png' }],
+  });
+  expect(JSON.parse((assets as { value: { output: string } }).value.output)).toEqual({
+    assets: [{ id: 'star' }],
+  });
+  expect(picture).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(asset).toMatchObject({ ok: true, value: { mutated: true } });
+  // the library picture (its first byte 30), then the SVG asset ('<', 60) in its place
+  expect((await savedImages()).map((image) => image.red)).toEqual([60]);
+});
+
+it('exactly one picture source is accepted', async () => {
+  agent = await openAgent(await textPdf());
+  const rect = { left: 100, bottom: 100, right: 300, top: 300 };
+  const replies = await send(agent, 'none', [
+    call('pdf_image_insert', { page: 1, rect }),
+    call('pdf_image_insert', { name: 'lake.png', asset: 'star', page: 1, rect }),
+    call('pdf_image_insert', { name: 'nope.webp', page: 1, rect }),
+    call('pdf_image_insert', { asset: 'nope', page: 1, rect }),
+  ]);
+  for (const reply of replies) expect(reply).toMatchObject({ ok: false, code: 'invalid' });
+  expect(JSON.stringify(replies[2])).toContain('picture_search');
+  expect(JSON.stringify(replies[3])).toContain('svg_asset_search');
+  expect(await savedImages()).toEqual([]);
 });

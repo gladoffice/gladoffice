@@ -7,14 +7,15 @@ import type { CropRect } from '../editor/image-actions'
 export const REPLACE_PICTURE_TOOL: AgentToolDef = {
   name: 'replace_picture',
   description:
-    'Replace the image of an existing picture block, like Picture › Change Picture: the picture keeps its width, alignment, wrapping and position; the height follows the new image. Use when the user asks to swap a picture for another one they attached.',
+    'Replace the image of an existing picture block, like Picture › Change Picture: the picture keeps its width, alignment, wrapping and position; the height follows the new image. Use when the user asks to swap a picture for another one they attached, or a library picture (name). Give url or name.',
   inputSchema: {
     type: 'object',
     properties: {
       blockIndex: { type: 'integer', description: 'block index of the picture (an image block)' },
       url: { type: 'string', description: 'the new image (png/jpg/gif)' },
+      name: { type: 'string', description: 'from picture_search' },
     },
-    required: ['blockIndex', 'url'],
+    required: ['blockIndex'],
   },
 }
 

@@ -3,6 +3,7 @@
 import { PDF_CONTENT_OPS } from './content-executor';
 import { PDF_DECORATION_OPS } from './decoration-executor';
 import { PDF_FILE_OPS } from './file-executor';
+import { PDF_LIBRARY_OPS } from './library-executor';
 import { PDF_FORM_FIELD_OPS } from './form-field-executor';
 import { PDF_MARKUP_OPS } from './markup-executor';
 import { PDF_OBJECT_OPS } from './object-executor';
@@ -54,8 +55,8 @@ export const PDF_OP_TOPICS: readonly {
   },
   {
     name: 'content',
-    summary: 'add page text and pictures, change page images',
-    ops: PDF_CONTENT_OPS,
+    summary: 'add page text and pictures (attached or from the library), change page images',
+    ops: [...PDF_LIBRARY_OPS, ...PDF_CONTENT_OPS],
   },
   {
     name: 'decoration',

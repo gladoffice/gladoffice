@@ -82,6 +82,8 @@ export const en = {
   aiSumInsertSectionBreak: 'Inserted section break',
   aiSumApplyCommands: 'Apply formatting commands',
   aiSumFindText: 'Searched the document',
+  aiSumPictureSearch: 'Searched the picture library for “{query}”',
+  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
   aiSumReadGuide: 'Read the editing guide',
   aiSumRenderedPage: 'Rendered page {pages}',
   aiSumRenderedPages: 'Rendered pages {pages}',

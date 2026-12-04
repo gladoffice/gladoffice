@@ -82,6 +82,9 @@ export const vi = {
   aiSumInsertSectionBreak: 'Đã chèn dấu ngắt phần',
   aiSumApplyCommands: 'Áp dụng các lệnh định dạng',
   aiSumFindText: 'Đã tìm trong tài liệu',
+  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  aiSumPictureSearch: 'Searched the picture library for “{query}”',
+  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
   aiSumReadGuide: 'Đã đọc hướng dẫn chỉnh sửa',
   aiSumRenderedPage: 'Đã kết xuất trang {pages}',
   aiSumRenderedPages: 'Đã kết xuất trang {pages}',

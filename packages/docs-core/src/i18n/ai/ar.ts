@@ -81,6 +81,9 @@ export const ar = {
   aiSumInsertSectionBreak: 'تم إدراج فاصل مقطعي',
   aiSumApplyCommands: 'تنفيذ أوامر التنسيق',
   aiSumFindText: 'تم البحث في المستند',
+  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  aiSumPictureSearch: 'Searched the picture library for “{query}”',
+  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
   aiSumReadGuide: 'تمت قراءة دليل التحرير',
   aiSumRenderedPage: 'تم تصيير الصفحة {pages}',
   aiSumRenderedPages: 'تم تصيير الصفحات {pages}',

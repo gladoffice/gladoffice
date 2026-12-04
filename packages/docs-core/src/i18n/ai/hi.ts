@@ -81,6 +81,9 @@ export const hi = {
   aiSumInsertSectionBreak: 'अनुभाग विराम डाला गया',
   aiSumApplyCommands: 'स्वरूपण आदेश लागू करें',
   aiSumFindText: 'दस्तावेज़ में खोजा गया',
+  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  aiSumPictureSearch: 'Searched the picture library for “{query}”',
+  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
   aiSumReadGuide: 'संपादन गाइड पढ़ी गई',
   aiSumRenderedPage: 'पृष्ठ {pages} रेंडर किया गया',
   aiSumRenderedPages: 'पृष्ठ {pages} रेंडर किए गए',
