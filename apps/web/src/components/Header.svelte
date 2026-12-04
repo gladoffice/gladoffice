@@ -24,6 +24,8 @@
   import { openSettings, SETTINGS_ROUTE, ui } from '../lib/ui.svelte'
   import { kindKey, tabTooltip } from '../doc-name'
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
+  import TabPlayback from './TabPlayback.svelte'
+  import { playbackShare } from '../lib/tab-playback'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { disconnectPageBridge, pageBridge } from '../lib/page-bridge.svelte'
   import TopBar from './TopBar.svelte'
@@ -358,10 +360,17 @@
           onkeydown={(event) => tabKeydown(event, tab)}
           >{@html trustedHtml(fileTile(tileKind(tab.kind, tab.docKind)))}<span class="tab-title"
             >{tab.title}</span
-          >{#if tab.playing}<span class="tab-playing" role="img" aria-label={t('playingAudio')}
-              >{@html trustedHtml(icon('playing'))}</span
-            >{/if}{#if tab.saving}<span class="tab-saving" role="img" aria-label={t('statusSaving')}
+          >{#if tab.saving}<span class="tab-saving" role="img" aria-label={t('statusSaving')}
             ></span>{:else}<span class="dirty-dot" aria-label={t('unsavedChanges')}
+            ></span>{/if}{#if tab.playback}<span class="tab-playback-slot" aria-hidden="true"
+            ></span>{:else if tab.playing}<span
+              class="tab-playing"
+              role="img"
+              aria-label={t('playingAudio')}>{@html trustedHtml(icon('playing'))}</span
+            >{/if}{#if playbackShare(tab.playback) !== undefined}<span
+              class="tab-progress"
+              aria-hidden="true"
+              style:inline-size="{playbackShare(tab.playback)! * 100}%"
             ></span>{/if}<span
             class="tab-close"
             aria-hidden="true"
@@ -372,6 +381,7 @@
               ><span class="download-fill" style:inline-size="{tab.download * 100}%"></span></span
             >{/if}</button
         >
+        {#if tab.playback}<TabPlayback {tab} />{/if}
       {/if}
     {/each}
   {/snippet}

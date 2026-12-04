@@ -26,6 +26,7 @@ import {
 } from './formats'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { playbackReporter } from '@gladoffice/platform/playback'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
 
 function pickFile(): Promise<File | null> {
@@ -214,9 +215,25 @@ export async function mountEditor(
       props.unsaved ||= doc.dirty || converted
       context.onDirty(props.unsaved)
     },
-    (playing) => context.onPlaying?.(playing),
+    () => sound.update(),
     pickFile,
   )
+  // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the tab)
+  const sound = playbackReporter(context.onPlaying, () => ({
+    playing: controller.playing,
+    // an effect's preview is a plain sound for the tab
+    controls: !controller.previewing,
+    paused: controller.paused,
+    position: controller.playhead / controller.rate,
+    length: controller.doc.length / controller.rate,
+    seekable: true,
+  }))
+  const stopSound = $effect.root(() => {
+    $effect(() => {
+      void [controller.playing, controller.paused, controller.playhead]
+      sound.update()
+    })
+  })
   controller.strings = strings
   controller.lang = context.lang
   // Export label ranges: a ZIP of one WAV per range label (docs/spec/audio.md, Labels)
@@ -526,9 +543,18 @@ export async function mountEditor(
       controller.strings = await stringsFor(uiLang(code))
       controller.lang = code
     },
+    // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
+    playback(command) {
+      if (command.action === 'pause') controller.pause()
+      else if (command.action === 'stop') controller.stop()
+      else if (command.action === 'seek') controller.seekTo(command.position * controller.rate)
+      else if (!controller.playing) void controller.play()
+    },
     dispose() {
       agent?.dispose()
+      stopSound()
       controller.dispose()
+      sound.dispose()
       void unmount(app)
     },
   }

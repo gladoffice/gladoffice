@@ -396,7 +396,11 @@ describe('music editor', () => {
       expect(ctx.onPlaying).not.toHaveBeenCalled()
       player.waiting = false
       flushSync()
-      expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+      // with what the tab's control shows (docs/spec/shell.md, Playback control on the tab)
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false, length: player.duration }),
+      )
       player.playing = false
       flushSync()
       expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
@@ -408,6 +412,72 @@ describe('music editor', () => {
     // disposed while it sounds: the tab hears it stop
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
     expect(ctx.onPlaying).toHaveBeenCalledTimes(4)
+  })
+
+  it("music takes the tab's playback commands", async () => {
+    const players: Player[] = []
+    const render = Player.prototype.render
+    const spy = vi.spyOn(Player.prototype, 'render').mockImplementation(function (
+      this: Player,
+      ...args: Parameters<Player['render']>
+    ) {
+      players.push(this)
+      return render.apply(this, args)
+    })
+    const ctx = context()
+    const handle = await mountEditor(document.body.appendChild(document.createElement('div')), ctx)
+    spy.mockRestore()
+    const player = players[0]!
+    // jsdom has no audio: the real transport runs, and what sounds is set by hand as above
+    const play = vi.spyOn(player, 'play')
+    try {
+      player.duration = 20
+      player.playing = true
+      flushSync()
+      handle.playback!({ action: 'pause' })
+      flushSync()
+      expect(player.playing).toBe(false)
+      expect(player.paused).toBe(true)
+      // a paused song keeps the tab's paused speaker, with its place
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        false,
+        expect.objectContaining({ paused: true, length: 20, seekable: true }),
+      )
+      // a second pause changes nothing: still paused, at the same place
+      const at = player.at
+      handle.playback!({ action: 'pause' })
+      flushSync()
+      expect(player.paused).toBe(true)
+      expect(player.at).toBe(at)
+      handle.playback!({ action: 'seek', position: 7 })
+      expect(player.at).toBe(7)
+      expect(player.paused).toBe(true)
+      handle.playback!({ action: 'play' })
+      expect(play).toHaveBeenCalledTimes(1)
+      // a Play from where it paused (jsdom cannot start Web Audio: the sound is set by hand)
+      expect(play.mock.calls[0]).toEqual([])
+      // the resumed song waits for its audio: the tab keeps its control, as playing
+      player.playing = true
+      player.waiting = true
+      player.paused = false
+      flushSync()
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false }),
+      )
+      player.waiting = false
+      flushSync()
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false }),
+      )
+      handle.playback!({ action: 'stop' })
+      flushSync()
+      expect(player.paused).toBe(false)
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+    } finally {
+      handle.dispose()
+    }
   })
 })
 

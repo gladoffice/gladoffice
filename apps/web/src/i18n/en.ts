@@ -298,6 +298,18 @@ export const en = {
   unsavedChanges: 'Unsaved changes',
   /** the speaker on a tab whose document makes sound (docs/spec/shell.md, Tabs › Playing) */
   playingAudio: 'Playing audio',
+  /** the tab's playback control (docs/spec/shell.md, Playback control on the tab); {name}: the tab */
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  /** the popover's name */
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  /** the position slider */
+  playbackPosition: 'Position',
+  /** the slider's spoken value: two times such as 0:42 and 3:15 */
+  playbackPositionOf: '{position} of {length}',
   closeTab: 'Close {name}',
   openingWorkspace: 'Opening your workspace…',
   downloadingEditor: 'Downloading the {name} editor…',

@@ -3,7 +3,13 @@
 // The workspace control over the real shell workspace (docs/spec/agent-rpc.md,
 // Workspace control): saving, closing, creating and the editor's own history.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { EditorHandle, EditorSaveOptions, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import type {
+  EditorContext,
+  EditorHandle,
+  EditorSaveOptions,
+  OfficeFile,
+  SaveFormat,
+} from '@gladoffice/platform'
 
 const f = vi.hoisted(() => ({
   settings: {
@@ -245,6 +251,51 @@ it("the shell control reaches an in-page editor's own undo and navigation", asyn
   })
   expect(navigateAgentLink).toHaveBeenCalledWith('sheetnav://Data!B2')
   expect(await control.call('navigate', { tabId: tab.id, page: 2 })).toMatchObject({
+    ok: false,
+    code: 'unsupported',
+  })
+})
+
+it("the shell control lists a tab's playback and drives the editor's own transport", async () => {
+  // docs/spec/shell.md, Playback control on the tab: what the speaker does, the AI does
+  let onPlaying: ((playing: boolean, detail?: object) => void) | undefined
+  const playback = vi.fn()
+  const tab = workspace.createTab('docs', source)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_root: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      onPlaying = context.onPlaying
+      return { save: vi.fn(), saveFormats: () => formats, dispose: vi.fn(), playback }
+    },
+  }))
+  const control = host.createShellControl({ caller: 'bridge' })
+  const listed = async () =>
+    (
+      (await control.call('tabs_list', {})) as unknown as {
+        value: { tabs: { playback?: unknown }[] }
+      }
+    ).value.tabs[0]!.playback
+  expect(await listed()).toBeUndefined()
+  onPlaying!(true, { paused: false, position: 2, length: 8, seekable: true })
+  expect(await listed()).toEqual({
+    playing: true,
+    paused: false,
+    position: 2,
+    length: 8,
+    seekable: true,
+    controls: true,
+  })
+  expect(await control.call('tab_playback', { tabId: tab.id, action: 'pause' })).toEqual({
+    ok: true,
+    value: { action: 'pause' },
+  })
+  expect(playback).toHaveBeenLastCalledWith({ action: 'pause' })
+  await control.call('tab_playback', { tabId: tab.id, action: 'seek', position: 20 })
+  // a seek past the length goes to its end
+  expect(playback).toHaveBeenLastCalledWith({ action: 'seek', position: 8 })
+  // a plain sound (an effect alone) is listed, but not controlled
+  onPlaying!(true)
+  expect(await listed()).toEqual({ playing: true, paused: false, seekable: false, controls: false })
+  expect(await control.call('tab_playback', { tabId: tab.id, action: 'pause' })).toMatchObject({
     ok: false,
     code: 'unsupported',
   })

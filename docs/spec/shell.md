@@ -520,18 +520,127 @@ moves the focused tab and the order survives a reload`. Test:
 full strip without moving the page`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
-    stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the
-    13 px close icon, in the tab's text colour, with the label "Playing audio" (`playingAudio`);
-    it is not a button. Editors report it through `EditorContext.onPlaying`, the
-    `playing` message for an editor in a frame, sent only when it changes. Sources:
-    Music's playback while it sounds (not while Play still prepares
-    the audio, nor the short sound of an entered note); in Slides and
-    Design, a video or audio clip playing unmuted, while editing or in Present, and
-    transition and effect sounds (in Present, and their ▶ preview). A remounted or
-    reloaded editor starts silent. Tests: `an editor's playing report shows and hides
-the tab's speaker` (`apps/web/tests/workspace-playing.test.ts`), `music reports
-playback to the shell's tab` (`apps/music/tests/mount.test.ts`), `an unmuted clip
-playing and an effect sound make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
+    stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, just before the
+    13 px close icon, in the tab's text colour. Editors report it through
+    `EditorContext.onPlaying`, the `playing` message for an editor in a frame, sent only
+    when it changes. Sources: Music's playback while it sounds (not while Play still
+    prepares the audio, nor the short sound of an entered note); Audio's playback; the
+    video viewer's video while it plays unmuted; in Slides, Design and Video, a video or
+    audio clip playing unmuted, while editing or in Present, and transition and effect
+    sounds (in Present, and their ▶ preview). A remounted or reloaded editor starts
+    silent. Tests: `an editor's playing report shows and hides the tab's speaker`
+    (`apps/web/tests/workspace-playing.test.ts`), `music reports playback to the shell's
+tab` (`apps/music/tests/mount.test.ts`), `an unmuted clip playing and an effect sound
+make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
+  - **Playback control on the tab** (owner decision, 2026-12-03, Alpha). An editor that
+    can control what it plays reports more than "it sounds": `onPlaying(playing, detail)`
+    with `detail` = `{ paused, position, length, seekable }` (seconds; `paused`: stopped
+    part-way and Play goes on from there), the same fields in the `playing` message. It
+    reports a change of `playing`, `paused`, `seekable` or `length` at once and the moving
+    position at most 4 times a second (`playbackReporter`, `@gladoffice/platform/playback`).
+    It takes the shell's commands `play`, `pause`, `stop` and `seek` (to a position in
+    seconds) through `EditorHandle.playback`, the `playback` message for an editor in a
+    frame. A report without `detail` (an effect sound alone, an Audio effect's Preview)
+    keeps the plain speaker of above, with the label "Playing audio" (`playingAudio`),
+    which is not a button.
+    - The speaker is a button (a sibling of the tab in the strip, drawn over its own slot
+      in the tab, so no control nests inside the tab): a click pauses; on a paused tab it
+      shows the speaker without waves (Lucide `volume`) and a click plays on. The click
+      never activates or switches the tab. Its name is "Pause playback in ‹tab›"
+      (`pausePlaybackIn`) or "Resume playback in ‹tab›" (`resumePlaybackIn`). On a touch
+      screen it is a 44 px target, the tab's height, covering only its slot; a playing
+      tab is then at least 160 px wide, so a crowded strip never puts the slot over the
+      tab's tile. Between Play and the sound starting the tab stays paused (or, in Music,
+      playing while the resumed song waits for its audio), so the speaker and the popover
+      keep the focus.
+    - A 2 px line along the tab's bottom edge, in the accent token (on the selected tab
+      just above its accent border), shows the position as
+      a share of the length (0–100 %), growing from the inline start (mirrored in
+      right-to-left languages); the tab grows no taller. No length, no line.
+    - Hovering or focusing the speaker opens, after a short rest, a small popover below
+      it ("Playback in ‹tab›", `playbackIn`): Play or Pause (`playbackPlay`,
+      `playbackPause`), Stop (`playbackStop`), a position slider (`playbackPosition`,
+      spoken as "‹position› of ‹length›", `playbackPositionOf`) that seeks, and the time
+      as `m:ss / m:ss`. The slider is disabled where the editor cannot seek; a drag sends
+      at most 10 seeks a second, the latest value winning; its last value goes on release,
+      within the same limit, and a value still waiting when the popover closes goes then.
+      The popover is in the top layer (the strip's scrolling never clips it), Tab moves
+      from the speaker into it, and it closes when the pointer and the focus have left
+      both, or on Escape wherever the focus is while it is open (the focus goes back to
+      the speaker only from inside the popover), an editor frame's too: the frame tells the
+      shell of an Escape (the `escape` message) and keeps the key. Its code is a chunk of its own, loaded on
+      the first hover or focus of a speaker, never with the shell or a file's opening; the
+      service worker precaches that chunk with the shell, so the popover opens offline too
+      (coordinator, 2026-12-03; `tools/check-web-build.mjs` checks it).
+    - Sources with a transport take the commands:
+      - Music (`seek` within the score). A first Play still preparing its audio is
+        silent; a later wait for audio (a resume, a seek) keeps the tab playing.
+      - Audio: a seek while playing goes on with the same sound, loop and end (no new mix
+        or copy of it, one animation loop at most), and the selection stays; in a selection
+        played once the seek stays inside the range that started playing (a selection
+        changed since does not move it), playing or paused, and a seek past its end ends
+        playback there as its natural end does. Stop and the end let the sound's buffer go.
+        Play after a
+        pause goes on from the paused position, inside a loop too. An effect's Preview is
+        not resumable: the tab shows the plain speaker.
+      - The video viewer.
+      - The Video editor's timeline while it plays or is paused part-way: the commands
+        drive the timeline, which drives its clips and audio tracks (a timeline that plays
+        only an audio track shows the speaker too). A seek to the end stops there, and a
+        timeline played to its end is over, not paused. The timeline counts as sounding only
+        when the video has something to hear (`documentHasSound`: an audio track, a shown
+        clip neither muted nor at volume 0, or a transition or effect sound, on scenes and
+        elements that are not hidden; or a template's music still on its way); a text-only
+        video plays without a speaker. Whether there is a sound is read without reading its
+        bytes.
+      - Otherwise the artboard's clips (Slides, Design): the heard clips pause, play on and
+        stop together; `seek`, `stop` and the position follow the clip heard latest (it
+        started, or was unmuted or turned up), never a muted one. A paused clip plays on only while it is still on the page; a play the
+        browser refuses leaves the tab paused, to try again.
+    - The AI does what the speaker does (everything a user can do, AI can do): the
+      workspace control's `tab_playback` sends the same commands, and `tabs_list` shows each
+      tab's `playback` ([agent-rpc.md](agent-rpc.md), Workspace control; outside agents
+      reach it as `live_tab_playback`). The dock asks before it controls another tab's
+      playback (`use-other-tab`, as for the other cross-tab tools), and a command that is
+      already so (a pause while paused, a play while playing) changes nothing. Tests: `tab_playback controls a tab's playback as
+its speaker does, and tabs_list shows it` (`apps/web/tests/control.test.ts`), `the shell
+control lists a tab's playback and drives the editor's own transport`
+      (`apps/web/tests/control-host.test.ts`), `the dock asks before controlling another
+tab's playback, and a no leaves it playing` (`apps/web/tests/control.test.ts`),
+      `live_tab_playback forwards a seek in seconds to the app's tab_playback`
+      (`packages/cli/tests/mcp-coverage.test.ts`).
+    - Tests: `a playback report keeps its detail and a command reaches the editor`
+      (`apps/web/tests/workspace-playing.test.ts`), `an editor frame sends the playback
+detail and passes the tab's commands` (`apps/web/tests/editor-runtime-playback.test.ts`),
+      `the video reports its playback to the tab and takes the tab's commands`
+      (`packages/viewer-video/tests/open.test.ts`), `the tab's seek keeps the loop and the
+buffer, and resume goes on from the pause`, `the tab's seek stays inside a selection
+played once, and stops at its end`, `the played range is the one that started, whatever
+is selected since; a paused seek past it ends playback`, `an effect's preview is a plain sound for
+the tab, which cannot resume it` (`apps/audio/tests/editor.test.ts`), `the tab stays
+paused until a clip plays on, a refused play can be retried, a removed clip never plays`,
+      `seek and stop follow the audible clip, not a muted one`, `a clip unmuted while
+another plays becomes the one the tab follows`, `a transport (the video
+timeline) takes the commands, not the clips under it`, `the video timeline is the tab's
+transport: pause, seek, play and stop` (`packages/artboard/src/media/audible.test.ts`),
+      `the timeline is audible for the shell's tab only with something to hear, a template's
+music on its way included` (`packages/artboard/src/components/video/Timeline-transport.test.ts`),
+      `Play waits, not sounds, while the audio context resumes`
+      (`apps/music/tests/player.test.ts`),
+      `a video has sound from an unmuted clip, an audio track or an effect sound, and none
+from text` (`packages/artboard/src/sound/sounds.test.ts`), `the tab's playback popover
+chunk is in the shell precache, so it opens offline`
+      (`tools/tests/check-web-build-lazy.test.mjs`),
+      `the speaker button pauses and
+resumes without switching the tab`, `the tab's progress line follows the position`,
+      `the playback popover opens on hover and focus and closes on Escape`, `the slider is
+disabled when the editor cannot seek` (`apps/web/tests/components/tab-playback.test.ts`),
+      `a reporter sends state changes at once and the position at most 4 times a second`
+      (`packages/platform/tests/playback.test.ts`), `music takes the tab's playback commands`
+      (`apps/music/tests/mount.test.ts`), `the tab's commands pause, resume and seek the
+heard clips` (`packages/artboard/src/media/audible.test.ts`). Acceptance
+      (`e2e/web/tab-playback.spec.ts`): `a playing tab's speaker pauses and resumes the
+music without switching tabs`.
   - **Names** (owner decisions, 2026-11-10). A document has one name, its tab's: the
     editors show no name field of their own (Design, Website & App and Slides lost theirs
     from the top bar). A new document is "Untitled …" in the interface language; an

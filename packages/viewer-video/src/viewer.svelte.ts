@@ -2,6 +2,7 @@
 /** The video viewer (docs/spec/viewers.md, Video): the file in the browser's own <video>. */
 import { mount, unmount } from 'svelte'
 import { BrowserLimitError, type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import { playbackReporter } from '@gladoffice/platform/playback'
 import { baseName, type Converter, type Viewer } from '@gladoffice/viewer-kit'
 import { rangeOf, type Cut } from './cut'
 import { browserEnv, videoFormats } from './formats'
@@ -70,9 +71,24 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
       ui.note = pictureNote(await readTracks(blob))
     })
 
-  const playing = () =>
-    context.onPlaying?.(!video.paused && !video.ended && !video.muted && video.volume > 0)
-  for (const e of ['play', 'pause', 'ended', 'volumechange']) video.addEventListener(e, playing)
+  // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the
+  // tab): paused once it was heard, until it ends or the tab stops it
+  let heard = false
+  const sound = playbackReporter(context.onPlaying, () => {
+    const playing = !video.paused && !video.ended && !video.muted && video.volume > 0
+    if (playing) heard = true
+    else if (video.ended) heard = false
+    return {
+      playing,
+      paused: heard && video.paused,
+      position: video.currentTime,
+      length: video.duration,
+      seekable: true,
+    }
+  })
+  const playing = () => sound.update()
+  const EVENTS = ['play', 'pause', 'ended', 'volumechange', 'seeked']
+  for (const e of EVENTS) video.addEventListener(e, playing)
 
   const formats = await videoFormats(browserEnv(video.videoWidth, video.videoHeight))
   const converters: Converter[] = formats.map(({ route, ...format }) => ({
@@ -122,9 +138,8 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
       })
       return () => {
         video.pause()
-        for (const e of ['play', 'pause', 'ended', 'volumechange'])
-          video.removeEventListener(e, playing)
-        context.onPlaying?.(false)
+        for (const e of EVENTS) video.removeEventListener(e, playing)
+        sound.dispose()
         void unmount(app)
         video.removeAttribute('src')
         video.load()
@@ -138,6 +153,18 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
       ui.lang = next
     },
     focus: () => root?.querySelector<HTMLElement>('[data-vv-play]')?.focus(),
+    playback(command) {
+      if (command.action === 'play') void video.play().catch(() => sound.update())
+      else if (command.action === 'pause') video.pause()
+      else if (command.action === 'seek')
+        video.currentTime = Math.max(0, Math.min(command.position, video.duration))
+      else {
+        heard = false
+        video.pause()
+        video.currentTime = 0
+        sound.update()
+      }
+    },
     reader: () =>
       import('./reader').then((m) =>
         m.videoReader(

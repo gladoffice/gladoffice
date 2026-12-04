@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // What editors tell the shell, and their connection: an island's channel or an in-page mount.
 import { focusTopBar } from '../../skip-link'
+import { FRAME_ESCAPE } from '../tab-playback'
 import { BackgroundCaptureDeferred } from '../../capture-state'
 import {
   type EditorContext,
   type EditorHandle,
+  type PlaybackCommand,
   isBrowserLimit,
   platform,
 } from '@gladoffice/platform'
@@ -135,6 +137,10 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.docKind = data.kind
   } else if (data.type === 'playing') {
     tab.playing = data.playing
+    tab.playback = data.detail
+  } else if (data.type === 'escape') {
+    // Escape in an editor frame closes the tab's playback popover (shell.md)
+    window.dispatchEvent(new CustomEvent(FRAME_ESCAPE))
   } else if (data.type === 'busy') {
     tab.busy = data.message
   } else if (data.type === 'serialized' || data.type === 'failed') {
@@ -315,11 +321,20 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
   return tab.agentMount
 }
 
+/**
+ * The tab's playback control: a command for an editor that reported what it plays
+ * (docs/spec/shell.md, Playback control on the tab).
+ */
+export function controlPlayback(tab: Tab, command: PlaybackCommand): void {
+  if (tab.playback) tab.send({ type: 'playback', command })
+}
+
 /** An island editor finished loading in its iframe: give it its own channel. */
 export function connect(tab: Tab): void {
   const channel = new MessageChannel()
   tab.channel = channel.port1
   tab.playing = false
+  tab.playback = undefined
   tab.busy = null
   attachAgent(tab)
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
@@ -396,6 +411,7 @@ export async function mountInPage(
   tab.agentSessionId = sessionId
   // a new editor starts silent and idle (docs/spec/shell.md, Tabs › Playing; Long actions)
   tab.playing = false
+  tab.playback = undefined
   tab.busy = null
   if (previousMount) {
     await previousMount.dispose()
@@ -454,6 +470,7 @@ export async function mountInPage(
       else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'compare') handle?.compareWith?.(message.file)
       else if (message.type === 'document-properties') handle?.documentProperties?.()
+      else if (message.type === 'playback') handle?.playback?.(message.command)
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
@@ -494,7 +511,8 @@ export async function mountInPage(
       onTitle: (title, named) =>
         receiveMounted({ type: 'title', title, ...(named ? { named: true } : {}) }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
-      onPlaying: (playing) => receiveMounted({ type: 'playing', playing }),
+      onPlaying: (playing, detail) =>
+        receiveMounted({ type: 'playing', playing, ...(detail ? { detail } : {}) }),
       onBusy: (message) => receiveMounted({ type: 'busy', message }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       onOpenFailed: (message, limit) =>

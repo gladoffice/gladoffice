@@ -30,6 +30,7 @@
 
 ### Added
 
+- `live_tab_playback` (`tabId`, `action`: `play`, `pause`, `stop` or `seek`, `position` in seconds) plays, pauses, stops or seeks what an open tab plays, as the tab's speaker does; `live_tabs_list` shows each sounding or paused tab's `playback` (`playing`, `paused`, `position`, `length`, `seekable`, `controls`).
 - `design search --lang <code>` (MCP `design_templates.lang`): the query's language; templates named in it come first (default `en`).
 - The music op `transcribeAudio` (alias `transcribe_audio`, group clipboard) writes a hummed or sung melody from an audio file into a section, bar and track (docs/spec/music/hum.md).
 - `svg read` (MCP `svg_read`) of a whole drawing lists animation `checks` (`bone_spin`, `ik_out_of_reach`, `foot_slide`, `redundant_keys`, each with a `fix` op where one op fixes it) and a next-step `hint` for a half-made rig; `svg apply` puts the checks a batch brought in into `detail.checks`. Bone and key errors end with `Try: {…}`, a correct op to copy. Warnings only: nothing is refused because of them (docs/spec/svg-bones.md, Checks for agents).

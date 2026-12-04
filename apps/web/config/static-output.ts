@@ -43,6 +43,7 @@ export function staticOutput(): Plugin {
   let initialAssets: string[] = []
   let runtimeAssets: string[] = []
   let homeAssets: string[] = []
+  let playbackAssets: string[] = []
   let moduleGraph: Record<string, string[]> = {}
   let editorAssets: Record<string, string[]> = {}
   let firstOpenAssets: Record<string, string[]> = {}
@@ -69,6 +70,11 @@ export function staticOutput(): Plugin {
         const shelf = findSourceChunk(chunks, '/apps/web/src/components/TemplateShelf.svelte')
         if (!shelf) this.error('The lazy template shelf entry is missing.')
         homeAssets = [...chunksFor(bundle, shelf.fileName)].filter((file) =>
+          /\.(?:js|css)$/.test(file),
+        )
+        const playback = findSourceChunk(chunks, '/apps/web/src/components/TabPlaybackPanel.svelte')
+        if (!playback) this.error("The tab's lazy playback popover is missing.")
+        playbackAssets = [...chunksFor(bundle, playback.fileName)].filter((file) =>
           /\.(?:js|css)$/.test(file),
         )
         moduleGraph = {
@@ -143,6 +149,9 @@ export function staticOutput(): Plugin {
           ...runtimeAssets,
           // Home may load the shelf before the first worker controls the page.
           ...homeAssets,
+          // the tab's playback popover loads on first hover, online; precached, it opens
+          // offline too (docs/spec/shell.md, Playback control on the tab)
+          ...playbackAssets,
         ]),
       ]
       const allAssets = files

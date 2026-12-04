@@ -67,6 +67,8 @@ describe("the editors' shared helpers", () => {
       // the AI mark's loader, which must survive a failed load of the mark's own chunk
       'packages/ui/src/ai-mark-load.ts',
       'packages/ui/src/optional-load.ts',
+      // the playback report of Music, Audio, the video viewer and the artboard (shell.md)
+      'packages/platform/src/playback.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)

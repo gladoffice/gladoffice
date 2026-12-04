@@ -96,9 +96,11 @@ export interface EditorContext {
   onDocKind?(kind: NonNullable<DesignBlank['kind']>): void
   /**
    * Whether the document makes sound in the page now, reported when it changes: the
-   * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing).
+   * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing). With `detail`, the
+   * editor takes the tab's commands (`EditorHandle.playback`; shell.md, Playback control
+   * on the tab); report through `playbackReporter` (`@gladoffice/platform/playback`).
    */
-  onPlaying?(playing: boolean): void
+  onPlaying?(playing: boolean, detail?: PlaybackDetail): void
   /**
    * A long action runs that closing the tab would stop (an export): what closing stops,
    * as a sentence in the user's language; null when it ends. Closing the tab then asks
@@ -359,7 +361,30 @@ export type LibraryInsertItem =
    */
   | { library: 'templates'; id: string; lang: string }
 
+/**
+ * What an editor that controls its playback reports with `onPlaying` (docs/spec/shell.md,
+ * Playback control on the tab). Times are in seconds.
+ */
+export interface PlaybackDetail {
+  /** stopped part-way: Play goes on from `position` */
+  paused?: boolean
+  position?: number
+  /** the whole length; absent when unknown */
+  length?: number
+  /** whether the `seek` command works */
+  seekable?: boolean
+}
+
+/** A command from the tab's playback control (`EditorHandle.playback`). */
+export type PlaybackCommand =
+  { action: 'play' | 'pause' | 'stop' } | { action: 'seek'; /** seconds */ position: number }
+
 export interface EditorHandle {
+  /**
+   * The tab's playback control (docs/spec/shell.md, Playback control on the tab): only
+   * editors that report `onPlaying` with a detail get commands.
+   */
+  playback?(command: PlaybackCommand): void
   /** Optional, guarded editor operations for the shared explicit-action agent. */
   agent?: AgentSurface
   /** The editor's batch edit queue for the shared agent panel (Docs). */

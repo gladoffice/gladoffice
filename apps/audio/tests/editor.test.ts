@@ -309,7 +309,7 @@ describe('audio editor', () => {
     const [start, end] = [source.loopStart as number, source.loopEnd as number]
     expect(end).toBeGreaterThan(start)
     expect((source.started as number[])[1]).toBeCloseTo(start, 6)
-    expect(ctx.onPlaying).toHaveBeenCalledWith(true)
+    expect(ctx.onPlaying).toHaveBeenCalledWith(true, expect.objectContaining({ paused: false }))
     expect(button('Pause')).toBeTruthy()
     button('Stop').click()
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
@@ -815,6 +815,103 @@ describe('audio editor usability', () => {
     expect((sources.at(-1)!.started as number[])[1]).toBe(0)
   })
 
+  it("the tab's seek keeps the loop and the buffer, and resume goes on from the pause", async () => {
+    // one animation loop at a time, and none once the tab closes
+    const frames = new Set<number>()
+    let next = 0
+    vi.stubGlobal('requestAnimationFrame', () => (frames.add(++next), next))
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id))
+    const ctx = await open(wavFile())
+    selectFrames(1000, 3000)
+    button('Loop the selection').click()
+    button('Play').click()
+    flushSync()
+    const made = buffers.length
+    for (const frame of [1500, 1800, 2000, 2200, 2500]) {
+      handle!.playback!({ action: 'seek', position: frame / RATE })
+      expect(frames.size).toBe(1)
+    }
+    // no new copy of the sound per seek, and the loop stays
+    expect(buffers.length).toBe(made)
+    let source = sources.at(-1)!
+    expect(source.loop).toBe(true)
+    expect(source.loopStart).toBeCloseTo(1000 / RATE, 6)
+    expect((source.started as number[])[1]).toBeCloseTo(2500 / RATE, 6)
+    // the loop is still the selection: a seek outside it lands at its start
+    handle!.playback!({ action: 'seek', position: 3500 / RATE })
+    expect((sources.at(-1)!.started as number[])[1]).toBeCloseTo(1000 / RATE, 6)
+    handle!.playback!({ action: 'seek', position: 2500 / RATE })
+
+    handle!.playback!({ action: 'pause' })
+    flushSync()
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false, expect.objectContaining({ paused: true }))
+    handle!.playback!({ action: 'play' })
+    await vi.waitFor(() => expect(button('Pause')).toBeTruthy())
+    source = sources.at(-1)!
+    expect(source.loop).toBe(true)
+    expect((source.started as number[])[1]).toBeCloseTo(2500 / RATE, 6)
+    expect(buffers.length).toBe(made)
+    handle!.dispose()
+    handle = undefined
+    expect(frames.size).toBe(0)
+  })
+
+  it("the tab's seek stays inside a selection played once, and stops at its end", async () => {
+    const ctx = await open(wavFile())
+    selectFrames(1000, 3000)
+    button('Play').click()
+    flushSync()
+    // before the selection: from its start, still ending at its end
+    handle!.playback!({ action: 'seek', position: 500 / RATE })
+    let started = sources.at(-1)!.started as number[]
+    expect(started[1]).toBeCloseTo(1000 / RATE, 6)
+    expect(started[2]).toBeCloseTo(2000 / RATE, 6)
+    handle!.playback!({ action: 'seek', position: 2000 / RATE })
+    started = sources.at(-1)!.started as number[]
+    expect(started[1]).toBeCloseTo(2000 / RATE, 6)
+    expect(started[2]).toBeCloseTo(1000 / RATE, 6)
+    // past its end: it stops there, never plays on to the file's end
+    const count = sources.length
+    handle!.playback!({ action: 'seek', position: 3500 / RATE })
+    flushSync()
+    expect(sources.length).toBe(count)
+    expect(button('Play')).toBeTruthy()
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+  })
+
+  it('the played range is the one that started, whatever is selected since; a paused seek past it ends playback', async () => {
+    const ctx = await open(wavFile())
+    selectFrames(1000, 3000)
+    button('Play').click()
+    flushSync()
+    // everything selected while it plays: the seek still stays inside 1000–3000
+    press('a', { ctrlKey: true })
+    handle!.playback!({ action: 'seek', position: 500 / RATE })
+    const started = sources.at(-1)!.started as number[]
+    expect(started[1]).toBeCloseTo(1000 / RATE, 6)
+    expect(started[2]).toBeCloseTo(2000 / RATE, 6)
+    // paused, a seek inside moves where Play goes on; past the end it is over, not paused
+    handle!.playback!({ action: 'pause' })
+    flushSync()
+    handle!.playback!({ action: 'seek', position: 2500 / RATE })
+    flushSync()
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false, expect.objectContaining({ paused: true }))
+    const count = sources.length
+    handle!.playback!({ action: 'seek', position: 3500 / RATE })
+    flushSync()
+    expect(sources.length).toBe(count)
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+  })
+
+  it("an effect's preview is a plain sound for the tab, which cannot resume it", async () => {
+    const ctx = await open(wavFile())
+    selectFrames(RATE, RATE + RATE / 2)
+    openEffect('Gain')
+    button('Preview').click()
+    await vi.waitFor(() => expect(ctx.onPlaying).toHaveBeenCalled())
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+  })
+
   it('focus returns to the editor when a command disables the focused button', async () => {
     await open(wavFile())
     press('a', { ctrlKey: true })
@@ -849,7 +946,8 @@ describe('audio editor usability', () => {
     play.click()
     flushSync()
     expect(play.getAttribute('aria-label')).toBe('Play')
-    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+    // paused: the tab keeps a paused speaker (docs/spec/shell.md, Playback control on the tab)
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false, expect.objectContaining({ paused: true }))
   })
 
   it('an effect shows its step before its work starts', async () => {
@@ -880,7 +978,7 @@ describe('audio editor usability', () => {
     expect(sources).toHaveLength(1)
     expect(host.querySelector('.au-status')?.textContent).toBe('Working…')
     await vi.waitFor(() => expect(sources).toHaveLength(2))
-    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true, expect.anything())
     // a Stop while mixing wins
     button('Stop').click()
     button('Remove track').click()

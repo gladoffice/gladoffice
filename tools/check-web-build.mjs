@@ -70,6 +70,7 @@ import {
   aiMarkErrors,
   versionHistoryErrors,
   fileLockErrors,
+  playbackPrecacheErrors,
   videoFirstOpenErrors,
   viewerChecks,
 } from './check-web-build/viewers.mjs'
@@ -165,6 +166,7 @@ export {
   aiMarkErrors,
   versionHistoryErrors,
   fileLockErrors,
+  playbackPrecacheErrors,
 } from './check-web-build/viewers.mjs'
 export {
   hostLimitErrors,
@@ -320,9 +322,12 @@ async function main() {
   const worker = readFileSync(resolve(dist, 'sw.js'), 'utf8')
   const shellList = /const SHELL = (\[[^\]]*\])/.exec(worker)
   if (!shellList) errors.push('Service worker shell precache list not found')
-  else
-    for (const file of JSON.parse(shellList[1]))
+  else {
+    const shellFiles = JSON.parse(shellList[1])
+    for (const file of shellFiles)
       if (!existsSync(resolve(dist, file))) errors.push(`Shell precache names missing ${file}`)
+    errors.push(...playbackPrecacheErrors(report, shellFiles))
+  }
   for (const requirement of [
     'request.method',
     'url.origin',
