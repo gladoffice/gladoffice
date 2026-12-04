@@ -129,6 +129,7 @@ export async function mountEditor(
           redo(): void
           editing(): boolean
           held(): boolean
+          cancelDialog(): void
           finishPending(): void | Promise<void>
           enqueue<T>(
             command: () => T | Promise<T>,
@@ -387,6 +388,8 @@ export async function mountEditor(
         }
       }
       checkRecovery()
+      // its restoring step queues ahead of the capture: no preview is written (Busy)
+      if (!options?.background) props.editor?.cancelDialog()
       const request =
         options?.format && !options.background && !options.agent ? nextSaveRequest() : undefined
       const perform = async () => {
@@ -423,13 +426,17 @@ export async function mountEditor(
     },
     saveFormats: () => formats,
     saved(file) {
-      const point = written.get(file.bytes) ?? doc.savePoint()
+      // only this editor's own capture marks a revision saved; bytes it did not capture (an
+      // outside agent's write rebuilt by the shell) take the name and mark nothing saved
+      // (image-editor.md, Busy)
+      const point = written.get(file.bytes)
       const adopt = () => {
-        original = file
         name = file.name
+        context.onTitle(name)
+        if (!point) return
+        original = file
         converted = false
         doc.markSaved(point)
-        context.onTitle(name)
       }
       if (props.editor) void props.editor.enqueue(adopt, false)
       else adopt()

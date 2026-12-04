@@ -203,6 +203,10 @@
   export function editing() {
     return editingNow(ed)
   }
+  /** a Save's first step: an open dialog is cancelled, so its preview never reaches the file (Busy) */
+  export function cancelDialog() {
+    if (!ed.busy) closeDialog(ed, 'cancel')
+  }
   /** a press on the canvas is held (a stroke, a drag): a recovery capture waits for its release */
   export function held() {
     return heldNow(ed)

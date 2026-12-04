@@ -122,6 +122,8 @@ export async function newAdjustmentLayer(
     if (ctx.doc.history.cancelLast(creation)) return ctx.doc.changed()
     const active = ctx.doc.layers[ctx.doc.active]
     const at = ctx.doc.layers.indexOf(layer)
+    // gone already, or the last layer left: a picture always keeps a layer (Busy)
+    if (at < 0 || ctx.doc.layers.length < 2) return
     restructure(ctx.doc, 'deleteLayer', () => {
       ctx.doc.layers.splice(at, 1)
       if (active && active !== layer) ctx.doc.active = ctx.doc.layers.indexOf(active)

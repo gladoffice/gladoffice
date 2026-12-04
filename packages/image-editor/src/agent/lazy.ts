@@ -25,8 +25,10 @@ export function createLazyPictureAgentSurface(
   return {
     ...surface,
     async beginRun(request) {
+      // taken at the call, so an endRun made while the surface loads ends it for good
+      activeRun = request.runId
       const result = await surface.beginRun(request)
-      if (result.ok) activeRun = request.runId
+      if (!result.ok && activeRun === request.runId) activeRun = null
       return result
     },
     inspect: (request) => enqueue(() => surface.inspect(request), undefined, true),
@@ -34,6 +36,9 @@ export function createLazyPictureAgentSurface(
       if (disposed) return surface.execute(request, options)
       if (request.runId !== activeRun)
         return Promise.resolve({ ok: false, code: 'stale', message: 'The run has ended.' })
+      // a picture search or the guide reads no document: no turn, so drawing and Save go on
+      if (request.call.name === 'picture_search' || request.call.name === 'guide')
+        return surface.execute(request, options)
       const stop = new AbortController()
       waiting.set(stop, request.runId)
       const stopped = { ok: false, code: 'stale', message: 'The run was stopped.' } as const

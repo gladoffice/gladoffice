@@ -8,6 +8,7 @@ import { contentAwareFill, newLayer } from './actions'
 import { enqueueLayer } from './command-queue.svelte'
 import { draw } from './canvas'
 import {
+  captureSelection,
   choose,
   exitMode,
   redo,
@@ -112,7 +113,11 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
     repeatFilter: () => {
       if (!ed.lastFilter) return false
       // a long action is under way: the filter waits (the key is still used)
-      if (!ed.busy) void ed.lastFilter(ed.ctx)
+      // an open polygon closes first: the filter captures its mask (Busy)
+      if (!ed.busy) {
+        captureSelection(ed)
+        void ed.lastFilter(ed.ctx)
+      }
     },
   }
 }

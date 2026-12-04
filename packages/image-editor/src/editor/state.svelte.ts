@@ -210,6 +210,8 @@ export class EditorState {
     api?: DialogExports
     props: Record<string, unknown>
     replaced?: (() => void) | undefined
+    /** opened by a command in its turn, which waits for the answer (a PDF page chooser) */
+    holdsTurn?: boolean
   } | null>(null)
   dismissDialog(request = this.dialog) {
     if (!request || this.dialog !== request) return

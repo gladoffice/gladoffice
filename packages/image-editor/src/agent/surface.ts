@@ -312,12 +312,16 @@ export function createPictureAgentSurface(
     async undoRun(runId): Promise<UndoStatus> {
       const steps = runs.get(runId)
       if (!steps) return 'gone'
+      const isLatest = () => {
+        const { history } = host.doc()
+        const latest = history.steps.slice(0, history.position).slice(-steps.length)
+        return latest.length === steps.length && latest.every((step, i) => step === steps[i])
+      }
+      // refused before anything is settled: a pending crop or transform stays open (Busy)
+      if (!isLatest()) return 'not-latest'
       await host.finishPending?.()
-      const { history } = host.doc()
-      const done = history.steps.slice(0, history.position)
-      const latest = done.slice(-steps.length)
-      if (latest.length !== steps.length || latest.some((step, i) => step !== steps[i]))
-        return 'not-latest'
+      // what the settling applied is the user's latest step now
+      if (!isLatest()) return 'not-latest'
       for (let i = 0; i < steps.length; i++) host.undo()
       runs.delete(runId)
       return 'undone'

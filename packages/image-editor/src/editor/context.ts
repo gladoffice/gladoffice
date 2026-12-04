@@ -3,7 +3,16 @@
 // (docs/spec/image-editor.md, Code layout).
 import type { CommandDef, ToolContext } from '../tools/context'
 import { draw, recomposite } from './canvas'
-import { captureSelection, choose, enterMode, exitMode, pendingOp, redo, undo } from './commands'
+import {
+  captureSelection,
+  choose,
+  editing,
+  enterMode,
+  exitMode,
+  pendingOp,
+  redo,
+  undo,
+} from './commands'
 import { hexRgb, select, setSelection } from './select'
 import type { DialogComponent, EditorState } from './state.svelte'
 
@@ -57,6 +66,7 @@ export function makeContext(ed: EditorState): ToolContext {
       }
       const request = {
         component: component as unknown as DialogComponent,
+        holdsTurn: ed.queue.running,
         props: typeof props === 'function' ? props() : props,
         replaced: () => {
           signal?.removeEventListener('abort', cancel)
@@ -108,7 +118,7 @@ export async function modalAnswer<T>(
   if (ed.lifetime.signal.aborted) return null
   closeDialog(ed, 'cancel')
   const stop = new AbortController()
-  const request = { props: {}, replaced: () => stop.abort() }
+  const request = { props: {}, holdsTurn: ed.queue.running, replaced: () => stop.abort() }
   ed.dialog = request
   try {
     return await open(stop.signal)
@@ -118,7 +128,24 @@ export async function modalAnswer<T>(
 }
 export function runCommand(ed: EditorState, command: CommandDef) {
   if (command.enabled && !command.enabled(ed.ctx)) return
+  // a dialog an earlier command waits on in its turn is replaced, not waited for (Busy)
+  if (ed.dialog?.holdsTurn && !ed.busy) closeDialog(ed, 'cancel')
   captureSelection(ed)
+  // what is under way (a crop, a transform) is applied first in the command's own turn; the
+  // command then acts on its requested layer in the document that leaves (Busy)
+  const settles = editing(ed)
+  const requested = ed.doc.layer
   const surface = ed.doc.captureSurface()
-  void ed.enqueue(() => command.run(ed.ctx, surface))
+  void ed.enqueue(() =>
+    command.run(
+      ed.ctx,
+      settles
+        ? {
+            selection: ed.doc.selection,
+            target: ed.doc.captureTarget(requested),
+            stackLayer: surface.stackLayer,
+          }
+        : surface,
+    ),
+  )
 }

@@ -47,7 +47,8 @@ function rasterizeRow(ed: EditorState): Row {
 
 /** Recognize text's dialog beside the canvas (src/ocr/), loaded when the row is chosen */
 async function recogniseText(ed: EditorState) {
-  settle(ed)
+  // the pending transform or crop is applied in a turn of its own, as a step (Busy)
+  await ed.enqueue(() => settle(ed))
   const { default: dialog } = await import('../ocr/OcrDialog.svelte')
   ed.ctx.dialog(dialog, { style: { font: ed.font, bold: ed.bold, color: ed.colors.foreground } })
 }

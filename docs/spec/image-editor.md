@@ -2038,6 +2038,23 @@ one chunk on use; the worker side stays out`.
       or size changes render the latest waiting style before the following command.
       Save compares document revisions. Undo to the oldest retained state still includes
       evicted edits and requires encoding when that revision differs from the saved one.
+      Every capture carries the revision it was read at, and only the editor's own capture
+      can mark that revision saved: a saved file whose bytes the editor did not capture (an
+      outside agent's write rebuilt by the shell, a capture its host no longer keeps) marks
+      nothing saved. The shell names the capture in every `saved` message it can (a Save,
+      a linked tab's Save, `document_mark_saved`).
+      A Save other than a recovery copy first cancels an open dialog, so no preview (Layer
+      Style, an adjustment) is ever written. A command requested while a dialog holds the
+      turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
+      that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
+      change the document only in a queue turn. A command requested over a pending crop or
+      other pending operation acts on the document that operation leaves. Repeat Filter
+      closes an open polygon before capturing its mask. Cancelling a new adjustment layer
+      never removes the last layer. Undo run refuses before settling anything when the
+      run's steps are not the latest. A run ended while the agent surface loads stays
+      ended. A picture search touches no document and takes no turn. Opening a layered
+      file loads its type layers' fonts, so a transform redraws them in their own face.
+      The Move tool's auto-select does not run inside a mode (Mesh Warp keeps its layer).
 
       Pointer gestures stay interactive between commands. Before a command needs settled pixels, a held
       press ends through the tool's own release, including rendering a Move drag and
@@ -2098,6 +2115,21 @@ one chunk on use; the worker side stays out`.
       - `selecting another layer ends Liquify on its original layer`
       - `selecting another layer ends Mesh Warp on its original layer`
       - `two queued Move arrows move the selection twice`
+      - `a saved file the editor did not capture marks nothing saved`
+      - `Save never writes the preview of an open Layer Style`
+      - `Save As never writes the preview of the Layer Style its options dismiss`
+      - `Recognize Text applies a visible Free Transform as its own step first`
+      - `cancelling a new adjustment layer never leaves the picture without layers`
+      - `Repeat Filter closes an open polygon and filters only its inside`
+      - `Invert Colors after a pending crop runs on the cropped canvas`
+      - `a press in Mesh Warp over another layer keeps warping the selected one`
+      - `a refused Undo run leaves the pending crop open`
+      - `a run stopped while the agent loads is not accepted afterwards`
+      - `a picture search takes no document turn`
+      - `opening a PSD loads its type layers' fonts before a transform can redraw them`
+      - `Image Size replaces an unanswered PDF page chooser`
+      - `an outside tool's save of a capture hands the editor that capture's own bytes`
+        (`apps/web/tests/workspace-saving.test.ts`)
       - `two queued Marquee arrows move the selection twice`
       - `a stale Apply leaves the pending crop open and cancellable`
       - `a displaced adjustment dialog removes only its own layer`

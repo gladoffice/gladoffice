@@ -16,6 +16,9 @@ import type { PatchRequest } from '../src/patch.worker'
 import { inpaint } from '../src/patchmatch'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import { commitText } from '../src/text/commit'
+import { enqueueLayer } from '../src/editor/command-queue.svelte'
+import { applyFilter, type FilterValues } from '../src/filters/filter'
+import gaussianBlur from '../src/filters/gaussian-blur'
 import {
   at,
   boxes,
@@ -29,6 +32,11 @@ import {
 } from './harness'
 
 vi.mock('@gladoffice/fonts', () => ({ ensureFont: vi.fn() }))
+// the format worker's answers, on the page (jsdom has no Worker)
+vi.mock('../src/formats/run', () => ({
+  runFormat: async (request: never) =>
+    (await import('../src/formats/formats.worker')).answer(request),
+}))
 
 const blue = [0, 0, 255, 255]
 const red = [255, 0, 0, 255]
@@ -1299,6 +1307,24 @@ it.each(['Liquify', 'Mesh Warp'])(
   },
 )
 
+it('a press in Mesh Warp over another layer keeps warping the selected one', async () => {
+  const { doc, $, component, canvas, settled } = pictureEditor()
+  await component.enqueue(() => doc.addLayer(solid(40, 30, red), 'Red'))
+  await fireEvent.click(await found($, '[data-pe-layer="0"] [data-pe-layer-thumb]'))
+  await press('v')
+  await settled()
+  expect(doc.active).toBe(0)
+  await press('r', { ctrlKey: true, shiftKey: true })
+  await found($, '[data-pe-warp-apply]')
+  pointer(canvas, 'pointerdown', 20, 15, 1)
+  pointer(canvas, 'pointerup', 20, 15, 1)
+  // (no queued command here: one would end the mode by its own rule)
+  await nextPaint()
+  await nextPaint()
+  expect(doc.active).toBe(0)
+  expect($('[data-pe-warp-apply]')).not.toBeNull()
+})
+
 it.each(['Move', 'Marquee'])('two queued %s arrows move the selection twice', async (tool) => {
   const { doc, component, canvas, settled } = pictureEditor()
   await component.enqueue(() => {
@@ -1379,6 +1405,76 @@ it('the second PDF page chooser replaces the first and imports its chosen page',
   expect(at(doc.layer.pixels, 20, 15)).toEqual(blue)
 })
 
+it("opening a PSD loads its type layers' fonts before a transform can redraw them", async () => {
+  const { encodePsd } = await import('../src/formats/psd')
+  const style = { font: 'Noto Sans', size: 20, bold: false, italic: false, underline: false }
+  const lettering = solid(40, 30, [0, 0, 0, 0])
+  lettering.data.set([17, 34, 51, 255], (10 * 40 + 10) * 4)
+  const psd = encodePsd(
+    [
+      { name: 'Background', visible: true, opacity: 1, pixels: solid(40, 30, white) },
+      {
+        name: 'Hi',
+        visible: true,
+        opacity: 1,
+        pixels: lettering,
+        text: {
+          spec: {
+            x: 4,
+            y: 5,
+            value: 'Hi',
+            ...style,
+            color: '#112233',
+            box: { extra: { vertical: false }, css: '' },
+          },
+          box: [10, 10, 11, 11],
+        },
+      },
+    ],
+    40,
+    30,
+    solid(40, 30, white),
+  )
+  vi.mocked(ensureFont).mockClear()
+  const container = document.body.appendChild(document.createElement('div'))
+  const handle = await mountTab(container, {
+    file: {
+      id: 'p',
+      name: 'type.psd',
+      mimeType: 'image/vnd.adobe.photoshop',
+      bytes: psd,
+      lastModified: 1,
+    },
+    lang: 'en',
+    platform: {},
+    onDirty() {},
+    onTitle() {},
+  } as never)
+  onTestFinished(() => handle.dispose())
+  expect(ensureFont).toHaveBeenCalledWith('Noto Sans', 400, 'Hi', false)
+})
+
+it('Image Size replaces an unanswered PDF page chooser', async () => {
+  const { colourPdf } = await import('./pdf-fixture')
+  const pdf = colourPdf(
+    [0, 1].map(() => ({ width: 20, height: 15, rgb: [1, 0, 0] as [number, number, number] })),
+  )
+  const { openPdf } = await import('../src/formats/pdf-page')
+  const wasm = readFileSync(
+    createRequire(resolve('package.json')).resolve('@embedpdf/pdfium/pdfium.wasm'),
+  )
+  ;(await openPdf(pdf, wasm)).close()
+  const file = new File([pdf.slice()], 'pages.pdf', { type: 'application/pdf' })
+  const { $, doc } = mountEditor({ openPicture: async () => file, packs: PACKS })
+  await fireEvent.click(await found($, '[data-command="image.layers.add-picture"]'))
+  await found($, '[data-pe-pdf-page-number]', slow.timeout)
+  await clickMenu($, 'image')
+  await fireEvent.click(await found($, '[data-pe-command-imageSize]'))
+  await found($, '[data-pe-size-width]', slow.timeout)
+  expect($('[data-pe-pdf-page-number]')).toBeNull()
+  expect(doc.layers).toHaveLength(1)
+})
+
 it('Save at the oldest retained history row encodes the evicted stroke', async () => {
   const { handle, $, canvas } = await openTab()
   for (let i = 0; i < 101; i++) {
@@ -1402,6 +1498,192 @@ it('a later capture cannot mark an earlier saved file at its revision', async ()
   const saved = decodeTga((await handle.save()).bytes)
   expect(at(saved, 3, 5)).toEqual(black)
   expect(at(saved, 30, 5)).toEqual(black)
+})
+
+it('a saved file the editor did not capture marks nothing saved', async () => {
+  // an outside agent's save of an earlier capture, its bytes rebuilt by the shell
+  const { handle, canvas } = await openTab()
+  clickPixel(canvas, 3, 5)
+  const first = await handle.save()
+  clickPixel(canvas, 30, 5)
+  await nextPaint()
+  handle.saved!({ ...first, bytes: first.bytes.slice() })
+  const saved = decodeTga((await handle.save()).bytes)
+  expect(at(saved, 3, 5)).toEqual(black)
+  expect(at(saved, 30, 5)).toEqual(black)
+})
+
+it('Save never writes the preview of an open Layer Style', async () => {
+  const { handle, $ } = await openTab()
+  await fireEvent.click(await found($, '[data-pe-layer-style]'))
+  await fireEvent.click(await found($, '[data-pe-style-on="colorOverlay"]', slow.timeout))
+  expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(white)
+})
+
+it('Save As never writes the preview of the Layer Style its options dismiss', async () => {
+  const drawn: Uint8ClampedArray[] = []
+  vi.stubGlobal(
+    'OffscreenCanvas',
+    class {
+      getContext() {
+        return {
+          putImageData: (image: ImageData) => drawn.push(image.data.slice()),
+          fillRect() {},
+          drawImage() {},
+        }
+      }
+      async convertToBlob(options?: { type?: string }) {
+        return new Blob([new Uint8Array([1])], { type: options?.type ?? 'image/png' })
+      }
+    },
+  )
+  const { handle, $ } = await openTab()
+  await fireEvent.click(await found($, '[data-pe-layer-style]'))
+  await fireEvent.click(await found($, '[data-pe-style-on="colorOverlay"]', slow.timeout))
+  const saving = handle.save({ format: 'png' })
+  await fireEvent.click(await found($, '[data-pe-quality-ok]', slow.timeout))
+  const file = await saving
+  expect(drawn.length).toBeGreaterThan(0)
+  expect([...drawn.at(-1)!.subarray((15 * 40 + 20) * 4, (15 * 40 + 20) * 4 + 4)]).toEqual(white)
+  handle.saved!(file)
+  expect(at(decodeTga((await handle.save({ format: 'tga' })).bytes), 20, 15)).toEqual(white)
+})
+
+it('Recognize Text applies a visible Free Transform as its own step first', async () => {
+  const { handle, $, canvas } = await openTab(speck())
+  await press('t', { ctrlKey: true })
+  await found($, '[data-pe-transform-apply]', slow.timeout)
+  pointer(canvas, 'pointerdown', 20, 15)
+  pointer(canvas, 'pointermove', 25, 15)
+  pointer(canvas, 'pointerup', 25, 15)
+  await nextPaint()
+  await clickMenu($, 'image')
+  await fireEvent.click(await found($, '[data-pe-recognise-text]'))
+  await vi.waitFor(() => expect($('[data-pe-transform-apply]')).toBeNull())
+  const saved = decodeTga((await handle.save()).bytes)
+  expect(at(saved, 25, 15)).toEqual(red)
+  expect(handle.undo!()).toBe(true)
+  await nextPaint()
+  expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(red)
+})
+
+it('cancelling a new adjustment layer never leaves the picture without layers', async () => {
+  const { doc, $, settled, component } = pictureEditor()
+  await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
+  await fireEvent.click(await found($, '[data-pe-adjustment-levels]'))
+  await found($, '[data-pe-adjust="levels"]')
+  await settled()
+  const background = doc.layers.find((l) => !l.adjustment)!
+  // the Layers panel's Delete for the background, while the dialog is still open
+  await enqueueLayer(component.context(), (i) => doc.removeLayer(i), background)
+  expect(doc.layers).toHaveLength(1)
+  await press('Escape')
+  await settled()
+  expect(doc.layers.length).toBeGreaterThan(0)
+  expect(doc.layers[doc.active]).toBeDefined()
+})
+
+it('Repeat Filter closes an open polygon and filters only its inside', async () => {
+  const tab = pictureEditor()
+  const { doc, canvas, settled, component } = tab
+  const ctx = component.context()
+  ctx.setLastFilter?.((c) => applyFilter(c, gaussianBlur, { radius: 3 } as FilterValues))
+  await choose(tab, 'lasso', 'lassoPolygon')
+  await vi.dynamicImportSettled()
+  for (const [x, y] of [
+    [4, 4],
+    [30, 4],
+    [4, 24],
+  ] as const) {
+    pointer(canvas, 'pointerdown', x, y, 1)
+    pointer(canvas, 'pointerup', x, y, 1)
+    await nextPaint()
+  }
+  // the speck at (20, 15) lies outside the triangle: the blur leaves it and its neighbours
+  await press('f', { ctrlKey: true, altKey: true })
+  await settled()
+  expect(doc.selection).not.toBeNull()
+  expect(doc.history.steps.length).toBeGreaterThan(0)
+  expect(at(doc.layer.pixels, 20, 15)).toEqual(red)
+  expect(at(doc.layer.pixels, 21, 15)).toEqual(blue)
+})
+
+it('Invert Colors after a pending crop runs on the cropped canvas', async () => {
+  const { handle, canvas, $ } = await openTab(speck())
+  await press('c')
+  await found($, '[data-pe-crop-apply]')
+  pointer(canvas, 'pointerdown', 40, 30)
+  pointer(canvas, 'pointermove', 25, 20)
+  pointer(canvas, 'pointerup', 25, 20)
+  await nextPaint()
+  await press('i', { ctrlKey: true })
+  const saved = decodeTga((await handle.save()).bytes)
+  expect(saved.width).toBe(25)
+  expect(at(saved, 20, 15)).toEqual([0, 255, 255, 255])
+})
+
+it('a refused Undo run leaves the pending crop open', async () => {
+  const { handle, canvas, $ } = await openTab()
+  const agent = handle.agent!
+  const run = { runId: 'paint', attachmentIds: [] }
+  await agent.beginRun(run)
+  const fill = { id: 'f', name: 'image_apply', input: { ops: [{ op: 'fill', color: '#ff0000' }] } }
+  expect(await agent.execute({ ...run, call: fill })).toMatchObject({ ok: true })
+  await agent.endRun(run)
+  await fireEvent.click(await found($, '[data-command="image.layers.new"]', slow.timeout))
+  await press('c')
+  await found($, '[data-pe-crop-apply]')
+  pointer(canvas, 'pointerdown', 40, 30)
+  pointer(canvas, 'pointermove', 25, 20)
+  pointer(canvas, 'pointerup', 25, 20)
+  await nextPaint()
+  expect(await agent.undoRun(run)).toMatchObject({ ok: true, value: 'not-latest' })
+  expect($('[data-pe-crop-apply]')).not.toBeNull()
+  await press('Escape')
+  expect(decodeTga((await handle.save()).bytes).width).toBe(40)
+})
+
+it('a run stopped while the agent loads is not accepted afterwards', async () => {
+  const { handle, canvas, $ } = await openTab()
+  const agent = handle.agent!
+  const run = { runId: 'early', attachmentIds: [] }
+  await Promise.all([agent.beginRun(run), agent.endRun(run)])
+  // a crop opened since: a late Apply of the ended run must not settle it
+  await press('c')
+  await found($, '[data-pe-crop-apply]')
+  pointer(canvas, 'pointerdown', 40, 30)
+  pointer(canvas, 'pointermove', 25, 20)
+  pointer(canvas, 'pointerup', 25, 20)
+  await nextPaint()
+  const call = { id: 'late', name: 'image_apply', input: { ops: [{ op: 'fill', color: '#f00' }] } }
+  expect(await agent.execute({ ...run, call })).toMatchObject({ ok: false, code: 'stale' })
+  expect($('[data-pe-crop-apply]')).not.toBeNull()
+  await press('Escape')
+  const saved = decodeTga((await handle.save()).bytes)
+  expect([saved.width, ...at(saved, 20, 15)]).toEqual([40, ...white])
+})
+
+it('a picture search takes no document turn', async () => {
+  const { handle, canvas } = await openTab()
+  const agent = handle.agent!
+  const run = { runId: 'search', attachmentIds: [] }
+  await agent.beginRun(run)
+  const { pictureLibrary } = await import('@gladoffice/templates/picture-library')
+  let answer!: (hits: never[]) => void
+  vi.spyOn(pictureLibrary, 'search').mockImplementation(
+    () => new Promise((resolve) => (answer = resolve)),
+  )
+  const searching = agent.execute({
+    ...run,
+    call: { id: 's', name: 'picture_search', input: { query: 'cat' } },
+  })
+  await vi.waitFor(() => expect(answer).toBeDefined())
+  clickPixel(canvas, 3, 5)
+  await nextPaint()
+  expect(at(decodeTga((await handle.save()).bytes), 3, 5)).toEqual(black)
+  answer([])
+  expect(await searching).toMatchObject({ ok: true })
+  await agent.endRun(run)
 })
 
 it('a shape fill changed after Save enters the next save', async () => {

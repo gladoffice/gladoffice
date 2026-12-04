@@ -128,7 +128,12 @@ async function layered(file: Omit<LayeredReply, 'from'> & Partial<Pick<LayeredRe
   const [w, h] = [fitted.width, fitted.height]
   let sized = fitted.layers
   // a text layer's side of Move and the free transform loads with it (src/text/commit.ts)
-  if (sized.some((l) => l.text)) await import('./text/commit')
+  // and in a page its fonts load now: a transform redraws the text at once, in its own face
+  if (sized.some((l) => l.text)) {
+    const { loadTextFonts } = await import('./text/commit')
+    if (typeof document !== 'undefined')
+      await Promise.all(sized.flatMap((l) => (l.text ? [loadTextFonts(l.text.spec)] : [])))
+  }
   // the texts of type layers scale with the picture (src/formats/psd-text.ts)
   if (w !== width && sized.some((l) => l.text)) {
     const { scaleSource } = await import('./formats/psd-text')

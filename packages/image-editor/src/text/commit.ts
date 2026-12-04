@@ -120,6 +120,9 @@ function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
   return pixels
 }
 
+/** an opened text's fonts loaded, so a transform redraws it in its own face (image-editor.md, Busy) */
+export const loadTextFonts = (spec: TextSpec): Promise<void> => loadFonts(runsOf(spec))
+
 /** every run's font, weight and style loaded: a GladOffice font from our own font site first (docs/spec/fonts.md) */
 async function loadFonts(runs: readonly Run[]): Promise<void> {
   const faces = new Map<string, { style: Run['style']; text: string }>()

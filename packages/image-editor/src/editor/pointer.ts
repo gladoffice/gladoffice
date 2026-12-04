@@ -214,7 +214,15 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   // Move without a selection: the layer under the pointer becomes the active one and the
   // same drag moves it (Auto-select); Ctrl/⌘ moves the active layer instead;
   // a locked layer picked so is refused below
-  if (ed.tool === 'move' && !h && !ed.moving && !doc.selection && !(e.ctrlKey || e.metaKey)) {
+  // (not inside a mode: Mesh Warp keeps the layer it opened on)
+  if (
+    ed.tool === 'move' &&
+    !h &&
+    !ed.mode &&
+    !ed.moving &&
+    !doc.selection &&
+    !(e.ctrlKey || e.metaKey)
+  ) {
     const hit = layerAt(doc, px, py)
     if (hit >= 0 && (hit !== doc.active || doc.target !== 'pixels')) selectLayer(ed, hit)
   }

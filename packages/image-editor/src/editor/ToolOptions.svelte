@@ -49,7 +49,7 @@
   async function rotateFrame() {
     const { default: dialog } = await import('../rotate/RotateAngle.svelte')
     ed.ctx.dialog(dialog, {
-      apply: (degrees: number) => transformBy(ed, (q) => rotate(q, degrees)),
+      apply: (degrees: number) => ed.interact(() => transformBy(ed, (q) => rotate(q, degrees))),
     })
   }
 </script>

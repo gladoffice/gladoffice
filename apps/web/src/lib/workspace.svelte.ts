@@ -25,6 +25,7 @@ export {
   saveTab,
   captureTab,
   markTabSaved,
+  savedMessage,
 } from './workspace/save'
 export {
   closeTab,
