@@ -121,6 +121,25 @@ describe('the Info of a .gladdoc', () => {
     expect(readGladdocInfo(files)).toMatchObject({ title: 'T', language: ['en_US'] })
   })
 
+  it('an untouched over-limit keyword list does not block a save of another Info edit', async () => {
+    const odd = await writeDocInfo(docx, 'docx', { title: 'T', ...OWN })
+    const many = Array.from({ length: 101 }, (_, i) => `k${i}`).join(',')
+    const entries = unzipSync(odd)
+    entries['docProps/core.xml'] = strToU8(
+      coreOfDocx(odd).replace(
+        '</cp:coreProperties>',
+        `<cp:keywords>${many}</cp:keywords></cp:coreProperties>`,
+      ),
+    )
+    const opened = docxToGladdoc(zipSync(entries))
+    expect(core(opened)).toContain(`<cp:keywords>${many}</cp:keywords>`)
+    // the dialog gives back the whole Info as it read it, only the description changed
+    const chosen = { ...readGladdocInfo(opened), description: 'About' }
+    const files = docxToGladdoc(gladdocToDocx(opened), { info: chosen, previous: opened })
+    expect(json(files).info).toEqual({ title: 'T', description: 'About' })
+    expect(core(files)).toContain(`<cp:keywords>${many}</cp:keywords>`)
+  })
+
   it('an author whose name holds ";" keeps the name and role on a resave', async () => {
     const info = { authors: [{ name: 'Doe;Jane', role: 'editor' }] }
     const files = docxToGladdoc(await writeDocInfo(docx, 'docx', { ...info, ...OWN }), { info })

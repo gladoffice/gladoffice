@@ -12,6 +12,7 @@
     isSpdxExpression,
     joinList,
     splitKeywords,
+    writableText,
   } from '@gladoffice/gladformat/metadata'
   import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
   import { docInfoText } from '../doc-info-strings/index.svelte'
@@ -83,22 +84,29 @@
       (!isSpdxExpression(text.license) || text.license.trim().length > METADATA_LIMITS.text),
   )
 
+  // characters XML cannot hold (pasted from a PDF, say) are dropped: no file can store them
+  const w = writableText
   function info(): DocInfo {
     return {
       ...opened,
-      title: text.title,
-      description: text.description,
+      title: w(text.title),
+      description: w(text.description),
       // an unedited field keeps keywords that hold a comma
-      keywords: text.keywords === openedKeywords || keywordsError ? opened.keywords : keywordList,
+      keywords: (text.keywords === openedKeywords || keywordsError ? opened.keywords : keywordList)
+        ?.map(w)
+        .filter(Boolean),
       authors: authors
+        .map((a) => ({ name: w(a.name), role: a.role }))
         .filter((a) => a.name)
         .map((a) => (a.role === 'author' ? { name: a.name } : { name: a.name, role: a.role })),
       // a license of spaces only is none (a strict reader refuses it)
       license: licenseError ? opened.license : text.license.trim(),
-      licenseText: text.licenseText,
-      source: text.source,
+      licenseText: w(text.licenseText),
+      source: w(text.source),
       language: languageError ? opened.language : tags,
-      ...(office ? { subject: text.subject, category: text.category, company: text.company } : {}),
+      ...(office
+        ? { subject: w(text.subject), category: w(text.category), company: w(text.company) }
+        : {}),
     }
   }
   const changed = () => onChange(info())

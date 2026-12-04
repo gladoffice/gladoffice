@@ -80,6 +80,15 @@ describe('.glad Info', () => {
     expect(await read({ title: '' })).toBeUndefined()
   })
 
+  it("Office's three: a value XML cannot hold is dropped, a long one cut at a whole character", async () => {
+    const read = async (info: unknown) => (await readGlad(packageOf(plain(info)), newNotes())).info
+    // 4,095 characters, then an emoji whose halves would be split at 4,096
+    const long = `${'x'.repeat(4095)}😀`
+    expect(
+      await read({ title: 'T', subject: 'a\u0002b', category: 'c\ud800', company: long }),
+    ).toEqual({ title: 'T', company: 'x'.repeat(4095) })
+  })
+
   it('names that are not Info fields are dropped, and a file with info stays minor 0', async () => {
     const notes = newNotes()
     const doc = await readGlad(

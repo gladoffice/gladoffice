@@ -102,6 +102,24 @@ describe('document Info', () => {
     })
   })
 
+  it('characters XML cannot hold are dropped, and a CR is written as a reference', async () => {
+    const info: DocInfo = {
+      title: 'A\u0002B',
+      description: 'one\r\ntwo',
+      company: 'Acme\u000b',
+      authors: [{ name: 'Ann\ud800' }],
+    }
+    const out = await writeDocInfo(cleanDocx(), 'docx', info)
+    const core = text(out, 'docProps/core.xml')!
+    expect(core).toContain('<dc:title>AB</dc:title>')
+    expect(core).toContain('<dc:creator>Ann</dc:creator>')
+    expect(core).toContain('<dc:description>one&#13;\ntwo</dc:description>')
+    expect(text(out, 'docProps/app.xml')).toContain('<Company>Acme</Company>')
+    // a CR LF reads back as it was written, so the same Info gives the same bytes
+    expect(readDocInfo(out).description).toBe('one\r\ntwo')
+    expect(await writeDocInfo(out, 'docx', info)).toBe(out)
+  })
+
   it('an emptied field removes its element', async () => {
     const out = await writeDocInfo(hiddenXlsx(), 'xlsx', { title: 'Secret plan' })
     expect(readDocInfo(out)).toEqual({ title: 'Secret plan' })

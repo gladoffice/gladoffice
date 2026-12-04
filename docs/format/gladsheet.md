@@ -127,7 +127,8 @@ stay in `parts/docProps/core.xml` and its company in `parts/docProps/app.xml`.
   fields go into `info` as they are, never through Excel's strings (a keyword `Paris, France`
   stays one keyword), and `core.xml`'s elements of those fields are dropped (the reader writes
   them back); a field it does not give is lifted as above. A field it gives with the string
-  `core.xml` already holds is not a change: it is lifted as above too, so a value Excel holds
+  `core.xml` already holds, or with the value that string reads as (keywords `a,b` for
+  `["a", "b"]`), is not a change: it is lifted as above too, so a value Excel holds
   its own way (a `dc:title` with `xml:lang`, a language `en_US`) stays in `core.xml`
   untouched when only another field changed. A field it changes must be valid common
   metadata: else the save is refused with its path (`Info: language[0] is not valid`). The

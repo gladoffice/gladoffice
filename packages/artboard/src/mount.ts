@@ -25,6 +25,7 @@ import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import { annotate } from './annotate/state.svelte'
 import { safeFileName } from './export/gladoffice-file'
+import { withFontsAndInfo } from './export/pptx-write'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import type { GladMediaCache } from './export/glad-package'
@@ -517,23 +518,13 @@ export async function mountEditor(
         return { ...written, bytes: await macroFree(written.bytes) }
       }
     : context.toPptx
-  // every PowerPoint write embeds the fonts the document's setting chooses (font-embedding.md)
-  // and carries the document's Info (document-info.md; the same bytes when the file holds it)
-  const withFontsAndInfo =
-    (write: NonNullable<EditorConfig['toPptx']>): NonNullable<EditorConfig['toPptx']> =>
-    async (doc) => {
-      let written = await write(doc)
-      if (doc.fonts) {
-        const { pptxWithFonts } = await import('./fonts/embedding')
-        written = { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
-      }
-      if (!doc.info) return written
-      const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
-      return { ...written, bytes: await writeDocInfo(written.bytes, 'pptx', doc.info) }
-    }
-  const toPptx: EditorConfig['toPptx'] = writePptx ? withFontsAndInfo(writePptx) : undefined
+  // every PowerPoint write embeds the fonts and carries the Info (a write onto the opened
+  // file clears the Info the deck no longer has)
+  const toPptx: EditorConfig['toPptx'] = writePptx
+    ? withFontsAndInfo(writePptx, !!source)
+    : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
-  const savePptx = source ? withFontsAndInfo((doc) => source.save(doc)) : undefined
+  const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
   /** the document as a .glad file, with the faces its setting chooses */
   const gladBytes = async (doc: ArtboardDocument) => {
     const [{ writeGlad }, embedding] = await Promise.all([

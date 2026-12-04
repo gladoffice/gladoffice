@@ -175,6 +175,24 @@ describe('the core.xml metadata in info', () => {
     )
   })
 
+  it('a given field that splits to what the part holds is unchanged, and not checked', () => {
+    // 101 comma-separated keywords: over the limit, and joined with "; " by the dialog
+    const many = Array.from({ length: 101 }, (_, i) => `k${i}`)
+    const held = `<cp:keywords>${many.join(',')}</cp:keywords>`
+    const root = core(`${held}<dc:description>Old</dc:description>`)
+    const given = { keywords: many, description: 'New' }
+    expect(liftCoreInfo(root, given, true)).toEqual({ description: 'New' })
+    expect(kids(root)).toBe(held)
+  })
+
+  it('a CR is written back as a character reference and reads back the same', () => {
+    const root = core('')
+    putCoreInfo(root, { description: 'one\r\ntwo' })
+    const xml = serializeXml(root)
+    expect(xml).toContain('one&#13;\ntwo')
+    expect(liftCoreInfo(parseXml(xml))).toEqual({ description: 'one\r\ntwo' })
+  })
+
   it('an author whose name holds ";" keeps the name and role on a resave', () => {
     const rich = { authors: [{ name: 'Doe;Jane', role: 'editor' }] }
     for (const given of [false, true]) {

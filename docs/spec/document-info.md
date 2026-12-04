@@ -54,6 +54,8 @@ part of Info and are never changed by it.
   (an element's text is replaced, a missing element is added, an emptied field's element is
   removed); a missing part is added with its package relationship and content type. Every
   other part keeps its bytes, through the hidden-data package (`Pkg`) and the Office repair.
+  Characters XML cannot hold (`unwritable`) are dropped from every value, and a CR is written
+  as `&#13;`, so a CR LF reads back as it was written.
 
 ## Editors
 
@@ -78,7 +80,8 @@ part of Info and are never changed by it.
   holds for a value over the limits of Common metadata, which the strict readers refuse:
   a license, a keyword or a language tag over 4,096 characters, or more than 100 keywords
   or language tags. Every other text field takes no more than its limit (`maxlength`), and
-  Add author is disabled at 100 authors. OK stores
+  Add author is disabled at 100 authors. Characters XML cannot hold (text pasted from a PDF
+  often has U+0002) are dropped from every text the rows give back (`writableText`). OK stores
   the section when a value changed; Cancel and Escape store nothing. The field labels of
   Title, Keywords, Subject, Category and Company are the host's own; every other word (the
   new labels, the roles, Add author, Remove and the errors) is one shared dictionary,
@@ -100,7 +103,9 @@ part of Info and are never changed by it.
   `app.xml`'s `Company`, `Manager` and `HyperlinkBase` (the values a person types) as its
   `parts/docProps/app.xml`; the rest of `app.xml` stays derived and is not stored.
 - **Slides** (pptx): a deck opened from PowerPoint reads its Info into the document (`info`);
-  every PowerPoint save or export writes the document's `info` (nothing when it has none).
+  every PowerPoint save or export writes the document's `info`. A write onto the file the
+  deck was opened from (Save, and Export › PowerPoint of such a deck) clears the Info the deck
+  no longer has; a new PowerPoint file gets nothing when it has none.
 - **Design, Website & App, Video, and decks kept as `.glad`:** `info` in `document.json`.
   The artboard's dialog shows the common fields for every kind and Office's three for a
   deck. An OK that changes Info is one undo step and marks the document unsaved.
@@ -108,7 +113,8 @@ part of Info and are never changed by it.
   written only when one of its fields is not empty. It is read through `readMetadata`
   (`@gladoffice/gladformat/metadata`; `glad-info.ts`), tolerantly: a malformed `info` (not an
   object) is dropped, a value of the wrong shape or empty and a key that is not a field are
-  dropped, a string is cut at its limit.
+  dropped, a string is cut at its limit at a whole character. Office's three follow the same
+  rule: one with a character XML cannot hold is dropped.
 - **Exports.** A deck's PowerPoint export writes `core.xml` (Fields, above); a design's SVG
   export writes Dublin Core RDF in `<metadata>` (`dublinCoreMarkup`,
   `@gladoffice/gladformat/metadata-dc`; acceptance: `an SVG export carries the Info as Dublin
@@ -222,6 +228,7 @@ Core (`packages/ooxml-repair/tests/doc-info.test.ts`):
 - `an emptied field removes its element`
 - `a package without core.xml or app.xml gets them with relationships and content types`
 - `values with markup characters are escaped and read back`
+- `characters XML cannot hold are dropped, and a CR is written as a reference`
 - `the written package passes the Office schema check`
 
 Editors:
@@ -236,12 +243,19 @@ Editors:
   (`packages/ui/tests/doc-info-fields.test.ts`)
 - `values over the metadata limits show an error and keep the value they opened with`
   (`packages/ui/tests/doc-info-fields.test.ts`)
+- `characters XML cannot hold are dropped from every text it gives back`
+  (`packages/ui/tests/doc-info-fields.test.ts`)
 - `File lists Document properties and opens the Info dialog` (Sheets)
 - `a save writes the chosen Info and leaves an unchanged file as it was` (Docs, Sheets)
 - `a deck's Info is read from PowerPoint and written back` (`packages/pptx-artboard`)
+- `an untouched over-limit keyword list does not block a save of another Info edit`
+  (`packages/gladdoc`)
+- `a save onto the file clears the Info a deck no longer has` (`packages/artboard`)
 - `a .glad with info writes it and reads it back` (`packages/artboard`)
 - `a .glad with an empty info writes none` (`packages/artboard`)
 - `a malformed info is dropped` (`packages/artboard`)
+- `Office's three: a value XML cannot hold is dropped, a long one cut at a whole character`
+  (`packages/artboard`)
 - `names that are not Info fields are dropped, and a file with info stays minor 0` (`packages/artboard`)
 - `a workbook's company survives the gladsheet round trip` (`packages/gladsheet`)
 - `Edit… opens Document properties in the tab` (`apps/web/tests/components/hidden-data-dialog.test.ts`)
@@ -271,7 +285,8 @@ stores nothing`)
   (`apps/svg/src/agent/surface.test.ts`)
 - `image_apply setDocumentInfo is one undo step and image_read shows it`, `a PNG save
 carries the Info and opening it reads it back`, `a zTXt is read, and a save keeps the
-chunks of the fields that did not change` (`packages/image-editor`)
+chunks of the fields that did not change`, `a PNG whose Info is only in zTXt chunks opens
+with it` (`packages/image-editor`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (`apps/pdf/tests/app/`)
 

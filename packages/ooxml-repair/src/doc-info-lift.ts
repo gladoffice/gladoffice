@@ -105,15 +105,23 @@ export function liftCoreInfo(core: XEl | undefined, rich?: Metadata, given = fal
 
 /**
  * The fields of a given Info that change what `core` holds: a field whose Office string the
- * part already holds is inherited, not set. Throws when a changed field is malformed.
+ * part already holds, or that reads the same from it, is inherited, not set. Throws when a
+ * changed field is malformed.
  */
 function changedFields(core: XEl | undefined, rich: Metadata): Metadata {
   const held = core ? officeValues(core, undefined) : {}
+  const read = fromOfficeValues(held) as Record<string, unknown>
   const office = toOfficeValues(rich)
   const set: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(cleanMetadata(rich))) {
     const field = LIFTED_FIELDS.find((f) => META_FIELD[f] === key)
-    if (field && (held[field] ?? '') === (office[field] ?? '')) continue
+    // the same string, or the same once split ("a,b" holds the keywords "a; b" gives)
+    if (
+      field &&
+      ((held[field] ?? '') === (office[field] ?? '') ||
+        JSON.stringify(read[key]) === JSON.stringify(value))
+    )
+      continue
     set[key] = value
   }
   const bad: string[] = []
