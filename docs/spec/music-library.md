@@ -49,7 +49,8 @@ gives the same bytes, and prints what it took, dropped and renamed.
    (format-ops.md, Renamed and removed instruments) and is refused here by its check
    (`unknown-preset`, `unused-param`): `import refuses a delivery with a preset or a
 parameter this version does not have` (`packages/music-library/tests/import.test.ts`).
-2. **Author.** `meta.composer` is the model and effort that wrote the piece, written as
+2. **Author.** The piece's `composer` author (`meta.authors`, role `composer`:
+   docs/format/gladmusic.md, The song's metadata) is the model and effort that wrote the piece, written as
    templates write `author`: `gpt-6-astra high` → "GPT 6 Astra high", `gpt-6.1-sol
 xhigh` → "GPT 6.1 Sol xhigh", `opus-5.5 medium` → "Claude Opus 5.5 medium"; a Claude model
    without its effort (`fable-5.2`) is refused (docs/spec/author-names.md; acceptance: `the
@@ -173,11 +174,12 @@ classical`), which the import also runs at its end, so a re-import keeps them.
 moods, uses) and `from`, the path of its finished `.gladmusic` under the classical
 source folder (default `classical/` in that import source folder,
 outside the repository; `--source <dir>`); `classical/<id>.repairs.json` is its repair
-record, the file `meta.source.record` links to. Ids start with `classical-`
+record, the file `meta.transcription.record` links to. Ids start with `classical-`
 (`classical-pachelbel-canon`).
 
 - **Gate.** The score passes `parseMusicFile` and `checkScore` with no issue, has
-  `meta.source` with CC0 or public-domain licences only, and has no deviation without
+  a source (`meta.source`) under CC0 or in the public domain, as are its other sources
+  (`meta.transcription.others`), and has no deviation without
   `explained`; otherwise the script fails and writes nothing.
 - **Ready-encoding batches (owner, 2026-10-26).** Import now the 144 `top200`
   entries marked `needs review`, excluding the already imported Canon and the three OMR
@@ -222,7 +224,7 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   have popularity 0; an absent catalogue field also means 0.
   Report titles match the current catalogue names, including non-Latin titles;
   the reasons and other report prose remain English.
-- **Author** is the composer (`meta.composer`, "Johann Pachelbel"), not a model. It is
+- **Author** is the composer (the `composer` author, "Johann Pachelbel"), not a model. It is
   a registry name (Composer names, below); the script refuses a composer the registry
   does not list.
 - **Key** (2026-10-28, MCP test pass). The ready encodings name a key signature's major
@@ -283,7 +285,28 @@ names changed (owner, 2026-11-02)`). The editor shows the standard part names in
   edition credits or publication details in list names; source records retain them.
   The catalogue, opened score title and popularity report use the same name.
 - The script replaces the piece's entry in `library/` (file, catalogue, search text)
-  and leaves every other piece as it is.
+  and leaves every other piece as it is. `--only <id>[,<id>…]` adds or replaces only the
+  named pieces; every other piece, classical or not, keeps its file and entry (the way to add
+  one piece while the older ready encodings in the source folder no longer read under the
+  current format).
+- **Happy Birthday to You (owner decision, 2026-12-03).** `classical-hill-happy-birthday`,
+  "Happy Birthday to You", composer Mildred J. Hill (died 1916), Folk and traditional,
+  popularity 99. Melody and piano part are transcribed by hand, note for note, from her
+  Good-Morning to All in _Song Stories for the Kindergarten_ (Chicago: Clayton F. Summy Co.,
+  1896, p. 3; first edition 1893), the public-domain scan at the Internet Archive; no modern
+  engraving or arrangement. It is the one piece read by eye rather than converted or OMR-read
+  (music/interchange.md, Which pieces), by the owner's order; the repair record lists the print
+  bar by bar. As the song is sung, and only there: the four upbeats
+  are two eighths instead of a quarter (voice and the right hand that doubles it), the name
+  (bar 6, beat 2) has a fermata, and the voice carries the traditional birthday words (its
+  English lyric version) with the neutral name "friend" held over two notes; each change is a `corrected` deviation that
+  names the owner decision. Key G major (the print's), 112 BPM for "Brightly". The words are
+  traditional (Marya v. Warner/Chappell, 2015, settled 2016); a few countries with terms longer
+  than life plus 70 years (Mexico, life plus 100) may protect the melody until about 2046, which
+  the owner accepted. Tags `birthday` and `party`. Its name, description and composer name show in
+  English until the translators' next package (`tests/awaiting-translators.ts`). Acceptance
+  (`tests/classical.test.ts`): `Happy Birthday is the 1896 print's melody and piano part, split
+only at the upbeats (owner, 2026-12-03)`.
 - **The Canon's structure** is checked in the tests: Violin II repeats Violin I four
   bars later and Violin III eight bars later, and the cello repeats the four-bar ground,
   in every bar except the **final cadence** (bars 113–114). The cadence is exempt because
@@ -299,7 +322,7 @@ names changed (owner, 2026-11-02)`). The editor shows the standard part names in
 Owner, 2026-10-31. The library shows a classical composer in the interface language.
 
 - **Registry.** `composers/composers.json` lists every composer of a classical piece
-  once: `id`, `name` (the canonical English or original name `meta.composer` holds,
+  once: `id`, `name` (the canonical English or original name the `composer` author holds,
   "Ludwig van Beethoven"), `short` (the name where space is tight, "Beethoven",
   "J. S. Bach", "Strauss II"), `born` and `died` when a repair record gives them, and
   `aliases`, other spellings that name the same person. One person has one spelling in
@@ -319,13 +342,13 @@ Owner, 2026-10-31. The library shows a classical composer in the interface langu
   name, the author unchanged when it is not a registry name (a model) or before the
   names load. Lists and cards show the short name with the full name as the native
   tooltip and accessible name; a detail view shows the full name. The music editor
-  shows `meta.composer` as document content (the score's title block, exports) and
+  shows the `composer` authors as document content (the score's title block, exports) and
   does not localize it.
 
 ### Classical masterpieces
 
 A top-level category of its own (owner, 2026-10-26): every piece whose `meta.source` is a
-classical import with CC0 or public-domain licences only (the Classical pieces gate)
+classical import's with CC0 or public-domain licences only (the Classical pieces gate)
 is in it; the import writes `collection: "classical"` on its catalogue entry. Pieces
 composed by models in a classical or baroque style are not. A piece of the collection
 uses a style belonging only to the `classical` group, with its own id
@@ -878,6 +901,38 @@ or movement information may make it longer. Names remain short, without surround
 quotation marks; internal quotes around a nickname or subtitle are allowed. The 231
 ready-encoded additions have names and descriptions in
 zh, fr, es, ja and ko; zh-TW is generated from zh.
+
+### Lyrics in the interface language
+
+Owner, 2026-12-03 (Happy Birthday to You; lyric versions replace the per-language lyrics files
+of the same day): a library song opens with its words in the interface language. The song
+keeps all its words in its own file as lyric versions (docs/format/gladmusic.md, Lyric
+versions); the library serves no other lyrics file and its catalogue lists no languages.
+
+- **The songs.** The seven library songs with words have a version per language: Happy
+  Birthday to You `en` (the default in the file) and the twelve owner-approved languages
+  (`zh`, `de`, `fr`, `es`, `it`, `ru`, `cs`, `ms`, `vi`, `ko`, `ar`, `pt`; source
+  `../tmp/birthday-lyrics/final.json`, 6, 6, 7 and 6 notes a phrase, `_` a held note) and
+  `zh-hant` (`zh-Hant`) made from `zh` with `tools/zh-tw.mjs` (祝你生日快樂), never
+  translated; Aloha ʻOe `haw` (the default) and `en` (its English words); the Schubert and
+  Schumann Lieder `de`; Zadok the Priest and Dido's Lament `en`. Words in more languages are
+  added to the song's own file, as a version (from the translators, AGENTS.md).
+- **Opening.** `LibraryFiles.piece(id, lang)` gives the piece with its version in `lang`
+  (`lyricVersionFor`: that language, else its language alone, Traditional Chinese for `zh-TW`
+  and never Simplified for it) as the default; otherwise, and for previews (no `lang`), the
+  piece as stored. Only a song with lyric versions loads the score reader for it
+  (`src/lyrics.ts`, `withLyricsIn`); a file of a newer minor version (which this version would
+  rewrite without what it cannot read) stays as stored. Every way a library piece opens passes
+  the interface language: the library view and Home's music strip and links
+  (`openMusicPiece`), the agent's `music_library_open` (control host; its `lang` names another
+  language), and the command line's `music open` / `music_library_open` with `--lang`.
+- Acceptance (`tests/lyrics.test.ts`): `a song opens with its version in the interface language
+as the default`, `Happy Birthday keeps fourteen versions, each with a syllable or a hold on all
+25 notes`, `a song without versions and a newer file open as stored`, `a song that keeps its
+sounds opens in the interface language too` (it loads their check first, `openMusicFile`),
+  `no library piece keeps its instrument sounds (the previews render the served text)`: the
+  library serves its first-party pieces without kept sounds, so its previews (hover and Play)
+  render the served text without the check of kept voices.
 
 ## Re-orchestration
 

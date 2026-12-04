@@ -124,7 +124,7 @@ const button = (which: 'ok' | 'cancel') => {
 
 it("Info is the first section and shows the document's values", async () => {
   const doc = createDocument({ width: 1080, height: 1080 })
-  doc.info = { title: 'Menu', author: 'Ann' }
+  doc.info = { title: 'Menu', authors: [{ name: 'Ann' }], description: 'Lunch' }
   editor.loadDoc(doc)
   const pane = render(DocumentPropertiesDialog)
   await open()
@@ -134,18 +134,30 @@ it("Info is the first section and shows the document's values", async () => {
   expect(sections).toEqual(['info', 'fonts'])
   expect(document.querySelector('[data-section="info"] h3')!.textContent).toBe('Info')
   expect(infoField('title')!.value).toBe('Menu')
-  expect(infoField('author')!.value).toBe('Ann')
+  expect(document.querySelector<HTMLInputElement>('[data-author-name]')!.value).toBe('Ann')
+  expect(infoField('description')!.value).toBe('Lunch')
   expect(document.querySelector(`label[for="${infoField('title')!.id}"]`)!.textContent).toBe(
     'Title',
   )
   pane.unmount()
 })
 
-it('Design shows title and author, Slides all seven fields', async () => {
+const COMMON = [
+  'title',
+  'authors',
+  'description',
+  'keywords',
+  'language',
+  'license',
+  'licenseText',
+  'source',
+]
+
+it("Design shows the common fields, Slides also Office's three", async () => {
   editor.loadDoc(createDocument({ width: 1080, height: 1080 }))
   let pane = render(DocumentPropertiesDialog)
   await open()
-  expect(fieldIds()).toEqual(['title', 'author'])
+  expect(fieldIds()).toEqual(COMMON)
   pane.unmount()
   ui.dialog = null
   const deck = createDocument({ width: 1920, height: 1080 })
@@ -153,15 +165,7 @@ it('Design shows title and author, Slides all seven fields', async () => {
   editor.loadDoc(deck)
   pane = render(DocumentPropertiesDialog)
   await open()
-  expect(fieldIds()).toEqual([
-    'title',
-    'author',
-    'subject',
-    'keywords',
-    'category',
-    'comments',
-    'company',
-  ])
+  expect(fieldIds()).toEqual([...COMMON, 'subject', 'category', 'company'])
   pane.unmount()
 })
 
@@ -188,8 +192,9 @@ it('OK stores a changed Info and marks the document unsaved; Cancel stores nothi
   await open()
   type('subject', 'Spring')
   type('company', '')
+  type('license', 'CC0-1.0')
   button('ok')
-  expect(editor.doc.info).toEqual({ title: 'Plan', subject: 'Spring' })
+  expect(editor.doc.info).toEqual({ title: 'Plan', license: 'CC0-1.0', subject: 'Spring' })
   expect(editor.dirty).toBe(true)
   editor.undo()
   expect(editor.doc.info).toEqual({ title: 'Plan', company: 'Acme' })

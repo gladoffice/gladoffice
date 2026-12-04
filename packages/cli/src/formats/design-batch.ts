@@ -5,6 +5,7 @@
 // every rejected op at once.
 import { classifyOpError, unknownFieldError, type OpFailure } from '../op-errors'
 import { designOpCatalog } from './design'
+import { DOC_INFO_OP } from './doc-info'
 
 let fieldsCache: Map<string, string[]> | undefined
 
@@ -12,7 +13,10 @@ let fieldsCache: Map<string, string[]> | undefined
 export function designFieldFailure(ops: readonly unknown[]): OpFailure | undefined {
   fieldsCache ??= new Map(
     designOpCatalog().ops.flatMap((e) =>
-      e.schema?.properties ? [[e.op, Object.keys(e.schema.properties)] as const] : [],
+      // the Info op checks its own fields, naming the older ones' successors (doc-info.ts)
+      e.schema?.properties && e.op !== DOC_INFO_OP
+        ? [[e.op, Object.keys(e.schema.properties)] as const]
+        : [],
     ),
   )
   const fields = fieldsCache

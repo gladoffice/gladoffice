@@ -124,10 +124,17 @@ export class LibraryFiles {
   terms(lang: string): Promise<LibraryTerms | null> {
     return this.json<LibraryTerms>(`terms/${lang}.json`).catch(() => null)
   }
-  /** a piece's `.gladmusic` text (not cached here: the service worker keeps it) */
-  async piece(id: string): Promise<string> {
+  /**
+   * a piece's `.gladmusic` text (not cached here: the service worker keeps it); with `lang`,
+   * its lyric version in that language is the default when it has one (Lyrics)
+   */
+  async piece(id: string, lang?: string): Promise<string> {
     const response = await this.fetcher(musicLibraryUrl(pieceFile(encodeURIComponent(id))))
     if (!response.ok) throw new Error(`${id}: HTTP ${response.status}`)
-    return response.text()
+    const text = await response.text()
+    // only a song with lyric versions loads the score reader here
+    if (!lang || !text.includes('"lyrics"')) return text
+    const { withLyricsIn } = await import('./lyrics')
+    return await withLyricsIn(text, lang)
   }
 }

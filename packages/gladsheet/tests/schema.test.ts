@@ -39,10 +39,16 @@ describe('the .gladsheet JSON Schema', () => {
       minimal,
       realJson,
       { ...realJson, name: 'Book', extensions: { 'com.x': 1 } },
-    ])
+      {
+        ...realJson,
+        minor: 0,
+        info: { title: 'T', authors: [{ name: 'Ann', role: 'editor' }], language: ['fr', 'en'] },
+      },
+    ]) {
       expect(validate(json), ajv.errorsText(validate.errors)).toBe(true)
+      expect(opens(json)).toBe(true)
+    }
     expect(realJson.minor).toBe(0)
-    expect(opens(realJson)).toBe(true)
   })
 
   it('rejects what the reader refuses', () => {
@@ -57,6 +63,10 @@ describe('the .gladsheet JSON Schema', () => {
       ['a minor that is not a whole number', mutate((j) => (j.minor = 'one'))],
       ['a name that is not text', mutate((j) => (j.name = 7))],
       ['extensions that are not an object', mutate((j) => (j.extensions = []))],
+      ['info that is not an object', mutate((j) => (j.info = 'T'))],
+      ['an unknown field of info', mutate((j) => (j.info = { colour: 'red' }))],
+      ['a language that is not a list', mutate((j) => (j.info = { language: 'en' }))],
+      ['an author without a name', mutate((j) => (j.info = { authors: [{ role: 'editor' }] }))],
     ]
     for (const [what, json] of bad) {
       expect(validate(json), `the schema accepts ${what}`).toBe(false)

@@ -40,6 +40,12 @@ editor yet" state disappears for these editors because the handle now has a surf
   geometry, including rounded rectangles, polygons, stars, lines and arrows. For
   `editText`, the file-based CLI and MCP guide direct the agent to an open Image
   tab. See [Image editor AI](image-editor.md#ai-owner-delegated-decision-2026-11-12).
+- The document's Info (title, authors, description, keywords, license, source, language and
+  a domain's own fields) is one op in every domain's catalog, the app's and the CLI's alike:
+  `setDocumentInfo` (`pdf_metadata_set` in PDF), defined once in
+  `@gladoffice/gladformat/metadata-op` and run through the path of the editor's Document
+  properties OK ([document-info.md](document-info.md), Agents). Each domain's read gives
+  the Info.
 - Generic catalog helpers (`signatureOf`, `didYouMean`, `compactSchema`,
   `opsSchemaFromCatalog` for schema catalogs, the op failure shape) live in
   `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does

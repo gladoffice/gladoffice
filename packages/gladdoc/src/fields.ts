@@ -13,6 +13,7 @@ export const DOCUMENT_FIELDS = [
   'schema',
   'minor',
   'name',
+  'info',
   'wrap',
   'parts',
   'relTypes',

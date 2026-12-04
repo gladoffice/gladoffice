@@ -15,7 +15,8 @@ large classical piece 1.77 MB). It stays plain text, so a person, an AI and git 
 and every JSON tool still opens it. It is not a `.glad` kind: `.glad` belongs to the
 artboard. It is in `textFormats` (`packages/platform/src/platform.ts`), so it is never
 offered as plain text to rename. A score holds no binary media (samples are synthesized
-from the instrument tables), so there is no container.
+from the instrument tables), so there is no container yet: a ZIP package for sampled
+instruments is reserved for Beta (Kept instrument sounds, below).
 
 **Schema 2: organised by bar** (owner decision, 2026-11-25, before the Alpha release). A
 section's `bars` is a list of bar objects, one per bar, each holding its tracks' strings
@@ -37,7 +38,11 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 
 **Versions.** Like `.gladdoc`, `.gladsheet` and the SVG editor, `.gladmusic` uses
 `readVersion` from `@gladoffice/gladformat` ([Versions and extensions](../../format/README.md)).
-`schema` is the major version. This version writes **2.0** and omits `minor`.
+`schema` is the major version. This version reads **2.1** (`FILE_MINOR` 1: a track's kept
+sound, `instrument.engine` and `instrument.voice`, below; lyric versions; the common metadata
+in `meta`, Song metadata below) and writes the lowest version that holds the song: 2.1
+(`"minor": 1`) when a track keeps its sound or the song has `lyrics`, else 2.0 with
+`minor` omitted.
 
 - A higher major version is refused with the newer-file error every format gives
   (`NewerFormatError`, `format: "gladmusic"`; the shell words it, shell.md, A file of a newer
@@ -57,9 +62,24 @@ file, the CLI, MCP and the in-app AI (owner decision, 2026-11-25).
 - The title is the file's own (`meta.title`); it is never taken from the file name, so
   renaming a file changes none of its bytes.
 
+**Song metadata** (owner decision, 2026-12-03, Alpha). `meta` is the common metadata of
+every format (docs/format/README.md, Common metadata; read with `readMetadata` from
+`@gladoffice/gladformat/metadata`, every malformed value an error at `meta.<path>`) with
+`title` required (at most 200 characters; like every common field, none that XML 1.0 cannot
+hold, a control character or a lone surrogate, as MusicXML and the score PDF write it), plus
+music's own `transcription` (docs/format/gladmusic.md, The song's
+metadata). Nothing is released, so the reader reads only these fields: the earlier
+`meta.composer` and `meta.source` object are unknown fields (owner decision, 2026-12-03), and
+the repository's scores were rewritten. The metadata needs no `minor` of its own. The
+model's `meta` is `MusicMeta` (`model.ts`); the reader and writer of `meta` are
+`packages/music-core/src/file-meta.ts`. Tests (`packages/music-core/tests/file-meta.test.ts`):
+`the common metadata round-trips in field order`, `the earlier composer and source object are
+refused`, `a malformed meta field is refused with its path`, `a newer minor's unknown meta key
+is ignored`, `a title XML cannot hold is refused`.
+
 The envelope has a JSON Schema (2020-12), `gladmusicSchema()` in
 `packages/music-core/src/file-schema.ts`, published at `gladoffice.com/schema/gladmusic.json`
-(the current version) and `schema/gladmusic-2.0.json` (pinned). It checks the envelope's
+(the current version) and `schema/gladmusic-2.1.json` (pinned). It checks the envelope's
 structure and value types; the strings inside are checked by the grammar and the gate. The
 schema is also kept as data in `packages/music-core/src/file-schema.json`
 (`bun run gen:gladmusic-schema`), which the site build publishes: the schema's code reaches
@@ -81,7 +101,7 @@ track added on another merge in git into a valid file`; (`tools/tests/gladmusic-
   `readMusicText(writeMusicText(doc))` deep-equals `doc` for every score the gate accepts,
   and `parseMusicFile` then `serializeText` gives the same bytes. Empty containers that
   mean the same as none (a bar's `chords: []`, an empty `patterns` or section `mix`, an
-  empty `slur`) and a lyric's `verse: 1` are written as absent.
+  empty `slur`) and a lyric's `verse: 1` are written as absent (its `version` never is).
 - `parseMusicFile` is the strict gate: text that does not follow the grammar below,
   unknown keys (outside `extensions`, below), wrong types, an unknown `format`, a `schema` other than 2 (Versions), a bar key
   that is not a track or `bar`, a section `patterns` id that is not an auto track, duplicate ids, `form` naming an unknown section, a duration
@@ -90,7 +110,8 @@ track added on another merge in git into a valid file`; (`tools/tests/gladmusic-
   `hairpinText` without a starting hairpin, a two-note tremolo with no following
   event in its voice, `tempoAt` positions that are not increasing inside the bar, a
   `chordVel` whose length differs from `chord`'s, `pedalAt` positions that are not
-  increasing inside their event, a lyric on a rest or two lyrics of one verse on a note,
+  increasing inside their event, a lyric on a rest, two lyrics of one version and verse on a
+  note, a note's lyrics out of order, a lyric of a version not in `lyrics`,
   a `blend` on a rest, a grace note, a single pitch or with `chordVel`, a chord beat
   past its bar's time signature, or a pattern
   that does not fit its role, all throw
@@ -166,6 +187,80 @@ notes`, `setTrackInstrument stays strict for new writes`;
   (`apps/music/tests/names.test.ts`): `the issue list explains an unknown preset and an
 unused parameter`.
 
+- **Lyric versions** (owner decision, 2026-12-03, replacing the lyric lines of 2026-12-01;
+  docs/format/gladmusic.md, Lyric versions). A song's words come in versions: the song's
+  optional `lyrics` (`MusicDoc.lyrics`, written after `global`) is `{default, versions}`,
+  each version `{lang, name?}` under a short stable id, and every `Lyric` names its
+  `version`. Each version has its own verses 1 to 8. `lyricVersionsProblem`
+  (`lyric-versions.ts`) checks `lyrics` in the reader and in the version ops alike: 1 to 32
+  versions, an id of 1 to 24 letters, digits and hyphens, a short BCP-47 `lang`, an
+  optional `name` of 1 to 64 characters, known fields, and a `default` that is one of the
+  versions; a bad one refuses the file with its path (`lyrics.default: "fr" is not one of
+the versions`). The reader also refuses a lyric whose version is not in `lyrics` (and a
+  lyric in a file without `lyrics`), two lyrics of one version and verse on a note, and a
+  note's lyrics out of order (by version in `versions` order, then verse), so a file reads
+  and writes back byte for byte. It is 2.1: written with `"minor": 1`, refused below it
+  (and by the JSON Schema). Nothing was released before, so there is no `lyric=` without a
+  version and no converter: the repository's seven library songs with words were regenerated
+  once (2026-12-03, a job script, not kept): `classical-liliuokalani-aloha` has `haw` (its
+  verse 1, the default) and `en` (its old verse 2, the translation), the German Lieder `de`,
+  the English songs `en`, and `classical-hill-happy-birthday` its 14 versions
+  (music-library.md, Lyrics in the interface language). Exports write the default version
+  (MusicXML with `xml:lang` on each `<text>`, ABC, the score's PDF and images; MIDI carries no
+  words, as before, and says so); the MusicXML import makes one version per `xml:lang` (`und`
+  for lines without one) and the ABC import one `und` version. Tests (`packages/music-core/tests/lyric-versions.test.ts`):
+  `a song without lyrics has no lyrics and stays 2.0`, `lyric versions round-trip and make
+the file 2.1`, `bad lyrics refuse the file with their path`, `a lyric of an unknown version
+is refused`, `two versions of one note keep their order`, `MusicXML writes the default
+version with its language and reads each language as a version`.
+- **Kept instrument sounds** (owner decision, 2026-11-30; music.md, Instrument sounds as
+  data). A track's `instrument` may hold `engine` (the voice engine version, a whole number
+  1 to 1000) and `voice` (the full voice description); both or neither. The model keeps
+  them as written (`Track.instrument.engine`, `.voice`); `writeMusicText` writes them after
+  `params`, the voice's numbers and that track's `params` exactly as JSON writes them (not
+  rounded to six decimals: a kept voice's step may be finer), and the file's
+  `"minor": 1` when any track has them.
+  - _Reading_ (`readMusicFile`, after the zod gate): a kept voice in a file below
+    `"minor": 1` is refused (`a kept instrument sound needs "minor": 1`), as the JSON Schema
+    refuses it, and the schema also requires `engine` and `voice` together. `validateVoice`
+    (`synth/voice-check.ts`) checks a voice of this engine strictly and throws
+    `MusicFileError` with the path (`tracks[2].instrument.voice.nodes[1].cutoff: 30000 is
+outside 1-24000`). A voice of a newer `engine` is checked only for its size (an object
+    of at most 64 KiB of JSON, nested at most 8 deep). A voice with an unknown node type or
+    a `sampler` node is checked for its structure (ids, inputs, sizes) but not that node's
+    fields. The check loads on use (pitfall 9, first-open budgets): a score with no kept
+    voice, every 2.0 file and every library piece, never loads it. `readMusicFile` of a score
+    that keeps one throws `VoiceCheckNotLoaded` until `loadVoiceCheck()` has run;
+    `openMusicFile` (what the editor opens with) loads it when the score needs it and reads
+    again; the CLI and `readMusicPackage` import it. Test
+    (`packages/music-core/tests/voice-check-lazy.test.ts`): `a file without kept sounds never
+loads the voice check; one with them loads it on open`.
+  - _Playing_ (`trackVoice`, `synth/voice-render.ts`): a playable kept voice plays with the
+    track's `params`, defaults from the voice's specs, each value clamped to its spec's
+    range; else the track's preset plays as before (`playedTrack`, `effectiveParams`). A
+    playable kept voice also plays for a preset name this version does not know, so no
+    `unknown-preset` is reported for it. A segment's and an event's cache keys hold the
+    kept voice, so two tracks of one preset with different voices never share a render;
+    the random seeds still come from the preset name, so a kept voice sounds exactly as
+    its preset did.
+  - _Check_: `voice-unplayable` (warning; `value` the reason `sampler`, `node` or `engine`,
+    `preset` the preset that plays instead): "this file uses sampled instruments, which
+    this version cannot play yet; the track plays as Y", "the kept sound uses “X”, which
+    this version does not have; the track plays as Y", "the kept sound needs a newer
+    GladOffice (engine N); the track plays as Y".
+  - _The package_ (reserved for Beta): bytes that start with the ZIP local header `PK\3\4`
+    are a package (`isMusicPackage`). `readMusicFile` refuses it; `readMusicPackage`
+    (`@gladoffice/music-core/package`, its own module, so the unzipper loads only when a
+    package is opened) finds exactly one `score.gladmusic` in the central directory (two
+    are refused), at most 64 MiB stored and declared, and inflates it alone in 64 KiB slices,
+    stopping as soon as it passes its declared size (nothing else is opened, the samples
+    included), then reads it through the same gate and says so (`packaged: true`); the
+    editor opens it read-only until Save As with the notice "This song uses sampled
+    instruments, which this version cannot play yet…", and the CLI refuses to write it back
+    in place, as for a newer minor version. A package without that entry is refused ("not
+    a .gladmusic package: it has no score.gladmusic").
+  - Tests: music.md, Instrument sounds as data.
+
 - **Unknown fields and `extensions`** (owner decision, 2026-11-24; the same rule as
   `.glad`). A key the format does not define is refused, and the error names its path
   (`sections[1].extra: unknown field`), except inside an `extensions` object, which the
@@ -204,7 +299,7 @@ byte what the writer writes for a tiny song built in the test (`envelopeSong` in
   "format": "gladmusic",
   "schema": 2,
   "synth": 1,
-  "meta": {"title": "Ode", "composer": "L. van Beethoven"},
+  "meta": {"title": "Ode", "authors": [{"name": "L. van Beethoven", "role": "composer"}]},
   "global": {"bpm": 112, "key": "D major", "timeSig": [4, 4]},
   "seed": 7,
   "form": ["a", "a"],
@@ -320,11 +415,12 @@ ending) is the same syntax without fraction or exponent, so it has no leading ze
 | `arp=up` `arp=down`                                                        | `arp`                                            |
 | `chordVel=0.5,0.62`                                                        | `chordVel`                                       |
 | `pedalAt=48:up,96:down`                                                    | `pedalAt` (ticks into the event : pedal, …)      |
-| `lyric=Twin-`, `lyric2=-kle_`, one per verse, in order                     | `lyric` (below)                                  |
+| `lyric[en]=Twin-`, `lyric[en]2=-kle_`, one per version and verse, in order | `lyric` (below)                                  |
 | `blend`                                                                    | `blend`                                          |
 
-A lyric is `lyric=` (verse 1) or `lyricN=` (verse N, 2 or more), then the syllable;
-verse 1 has the one spelling, so `lyric1=` (or `lyric02=`) is not a mark: a leading `-`
+A lyric is `lyric[ID]=` (verse 1 of version `ID`) or `lyric[ID]N=` (verse N, 2 or more),
+then the syllable; verse 1 has the one spelling, so `lyric[en]1=` (or `lyric[en]02=`) is not
+a mark, and neither is `lyric=` without a version: a leading `-`
 for `middle` and `end`, a trailing `-` for `begin` and `middle`, then `_` for `extend`
 (`Twin-` begin, `-kle-` middle, `-kle` end, `star` a whole word, `star_` a held word).
 
@@ -354,7 +450,7 @@ drums steps=0.9,0,0.4,0 pitch=42      ; pitch only when stored
 "C4+E4+G4/2;arp=up r/4 G3/4~"                a rolled chord, a rest, a tied G
 "D5/16;acciaccatura C5/4 r/2."               a grace note before C5
 "E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4"  a triplet; voice 2 under it
-"A4/2;lyric=Hal-;lyric2=Glo- A4/2;lyric=-le-;lyric2=-ry"   two verses
+"A4/2;lyric[en]=Hal-;lyric[en]2=Glo- A4/2;lyric[en]=-le-;lyric[en]2=-ry"   two verses
 "r/1;words={Allegro, ma non troppo}"         a tempo word on a whole rest
 ```
 
@@ -365,8 +461,8 @@ strings round-trip every role and silent`, `text with spaces, braces and backsla
 braced and escaped`, `a grammar error names the bar string and the token`, `pitches are
 spelled in the bar's key and any spelling reads`, `a JSON score of the old layout is
 refused`, `the spec's envelope example is exactly what the writer writes`, `numbers are
-JSON numbers and other number text is refused`, `a lyric of verse 1 is lyric=, and lyric1=
-is refused`, `a tie on a rest is refused`;
+JSON numbers and other number text is refused`, `a lyric of verse 1 is lyric[en]=, and
+lyric[en]1= and lyric= are refused`, `a tie on a rest is refused`;
 (`packages/music-library/tests/compact-format.test.ts`): `every library piece and fixture
 reads back deep-equal from its own text`.
 
@@ -396,7 +492,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | notes      | `setBarNotes`, `setNote`, `insertNote`, `deleteNote`, `transpose`, `moveNotes`, `addTuplet`, `removeTuplet`, `insertGrace`, `deleteVoice`                                |
 | expression | `setExpression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                     |
-| lyrics     | `setLyric`, `setLyrics`                                                                                                                                                  |
+| lyrics     | `setLyric`, `setLyrics`, `addLyricVersion`, `renameLyricVersion`, `deleteLyricVersion`, `selectLyricVersion`                                                             |
 | clipboard  | `paste`, `deleteNotes`, `clearBars`                                                                                                                                      |
 | harmony    | `setChord` (validated with tonal, root and slash bass written in upper case: "am" is stored as "Am"; `null` removes), `harmonize`                                        |
 | structure  | `setBar` (key, time, tempo, ramp, repeats, ending), `addBar`, `deleteBar`, `duplicateBar`, `addSection`, `renameSection`, `deleteSection`, `duplicateSection`, `setForm` |
@@ -404,6 +500,35 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | sound      | `setTrackInstrument`, `setTrackMix`, `setSectionMix`, `setTrackPattern`, `setMaster`                                                                                     |
 | song       | `setGlobal` (bpm, key, time signature), `setMeta`, `transposePiece`                                                                                                      |
 
+- Lyric versions (owner decision, 2026-12-03; File format › Lyric versions):
+  `addLyricVersion {lang, name?, id?, copyFrom?}` adds a version (its id `id`, else its
+  language in lower case, `de`, then `de-2` … when taken), copying every syllable of
+  `copyFrom` when given; the song's first version becomes its default. `renameLyricVersion
+{version, name?, lang?}` changes a version's label (`name: null` removes it) or language.
+  `deleteLyricVersion {version}` removes a version and all its syllables; when it was the
+  default, the first one left becomes the default, and the song without versions has no
+  `lyrics`. `selectLyricVersion {version}` makes a version the default: the one the score
+  shows and exports write. Each is checked as the reader checks `lyrics`; the id never
+  changes.
+- `setMeta {title, description, keywords, authors, license, licenseText, source, language}`
+  (owner decision, 2026-12-03): sets the song's metadata with the common field names and the
+  checks of every format's `setDocumentInfo` (`readMetadata`; docs/spec/document-info.md, CLI
+  and MCP): a field given replaces its value, `""` or `[]` removes it, the others stay.
+  `title` is checked as the reader checks it (at most 200 characters, none that XML 1.0
+  cannot hold). `transcription` is not an op field: only an import writes it. Tests
+  (`packages/music-core/tests/file-meta.test.ts`): `setMeta sets and removes the common
+metadata`, `setMeta refuses a malformed field as setDocumentInfo does` (a title with a
+  control character too).
+- `setMaster {keepSounds}` (owner decision, 2026-11-30; music.md, Instrument sounds as
+  data): `true` gives every track whose preset this version has, and that keeps no voice
+  yet, its preset's resolved voice and `engine`; `false` removes every track's kept voice.
+  When the song kept its sounds before a batch (a track kept a voice) and the batch does not
+  turn it off, the batch ends by giving the same to every track that keeps none (a new
+  track, a track with a new preset, the only track's new preset included), so the song keeps
+  all its sounds or none. `setTrackInstrument` with a `preset` replaces the instrument and so
+  its kept voice, and takes that preset's parameters; with `params` alone it takes those of
+  the track's playable kept voice, else of its preset (`instrumentSpecs`, which the panel's
+  sliders show too).
 - `setBarNotes {section, bar, track?, voice?, notes}` writes whole bars from the text
   `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
   text after `t1: ` on a bar's line, and `|` starts the next bar (a `|` inside braced
@@ -415,8 +540,8 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
   `setBarNotes` → read gives the same text and the same events. For example
   `"C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1)"`, `"D5/16;acciaccatura C5/4 r/2."`,
   `"E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4"`. Pitches are note names only (any
-  spelling reads); a lyric's hyphens are written as the file writes them (`lyric=Twin-`,
-  `lyric=-kle`). Spaces between events may be repeated.
+  spelling reads); a lyric's hyphens are written as the file writes them (`lyric[en]=Twin-`,
+  `lyric[en]=-kle`), and its version must be one of the song's. Spaces between events may be repeated.
   Without `voice`, a bar's text replaces every voice of the track in that bar (events
   after `v2:`… go to their voice, as read prints them); with `voice`, only that voice is
   replaced and the text has no `v2:` segment (one is refused). Each voice must fit its
@@ -523,16 +648,33 @@ ticks?}` is the drag of selected notes: `steps` moves each note diatonically in 
   is what the editor previews while dragging. A ref's `pitch` moves only that pitch of
   the chord (owner, 2026-10-25): its tie entry and velocity go with it, the other
   pitches stay, and a move onto another pitch of the same chord is refused.
-- `setLyric {section, bar, note, track?, voice?, verse?, text, syllabic?, extend?}` sets
-  one note's syllable of a verse (default 1; `text: null` removes it; `syllabic`
-  `single` is stored as no `syllabic`). `setLyrics {section, bar, note?, track?, voice?,
-verse?, text}` writes a phrase from text over successive notes of the voice from
+- `setLyric {section, bar, note, track?, voice?, version?, lang?, verse?, text, syllabic?,
+extend?}` sets one note's syllable of a verse (default 1) of a lyric version (default the
+  song's default version; `text: null` removes it; `syllabic` `single` is stored as no
+  `syllabic`). `lang` (a short BCP-47 tag; owner decision, 2026-12-03) lets one call write
+  words in a language: without `version` it takes the song's first version in that
+  language, else adds one (named after the language, as `addLyricVersion` does); with a
+  `version` the song does not have, it adds that version in `lang`; a `version` the song has
+  must be of that language. A version added so becomes the default when it is the song's
+  first. A song without versions refuses the op without `lang` ("the song has no lyric
+  versions: give lang, or add one with addLyricVersion"). `setLyrics {section, bar, note?,
+track?, voice?, version?, lang?, verse?, text}` (`version` and `lang` as for `setLyric`) writes a phrase from text over successive notes of the voice from
   `note` (default 1), across bars: spaces end words, hyphens split syllables
   (`Twin-kle`), and each `_` (alone or ending a syllable, `star__`) holds the syllable
   before it over one more note, setting its `extend`. Rests, grace notes and notes that
   continue a tie get no syllable; the syllables of the verse already on the written
   notes are replaced, others are kept. More syllables than notes left in the section is
-  rejected. `splitLyrics(text)` is the pure split.
+  rejected. `splitLyrics(text)` is the pure split. Pasting notes keeps the syllables of
+  the versions the song has; a syllable of another version (copied from another song or
+  application), or of none (a `paste` clip's lyric may leave out `version`), goes to the song's default version when the note has none of that verse
+  there, and is dropped otherwise or in a song without versions. Tests
+  (`packages/music-core/tests/lyric-versions.test.ts`): `setLyric and setLyrics write into
+the default version or the one named`, `pasted syllables of another song's version or of
+none go to the default version`, `a song without versions refuses setLyrics`,
+  `setLyrics with lang finds or adds the version of that language`,
+  `addLyricVersion names the version after its language and copies another`, `deleting the
+default version moves the default and the last one removes lyrics`, `renameLyricVersion and
+selectLyricVersion are checked as the file is`.
 - `harmonize {section, bar?, toBar?, track?, voice?}` replaces the chord symbols of the
   bars (default the whole section) with the harmonizer's suggestions (Harmonizer).
 - `transposePiece {semitones}` (−24 to 24) transposes the whole piece chromatically: every
@@ -739,7 +881,8 @@ time signature (`bar-underfull`, `bar-overfull`), notes outside the instrument's
 key change (`unknown-key`), parameters out of range, also a bar's tempo or ramp
 (`param-range`: a warning, the value plays clamped; an error only for a value that is not a finite number), an instrument preset this version does not know (`unknown-preset`,
 warning) and a parameter its preset no longer has (`unused-param`, warning; File format,
-Renamed and removed instruments), a form that is empty, a grace note with no note after it
+Renamed and removed instruments), a kept instrument sound this version cannot play
+(`voice-unplayable`, warning; File format, Kept instrument sounds), a form that is empty, a grace note with no note after it
 (`grace-dangling`, warning), a hairpin with no end (`hairpin-open`, warning) and a
 slur with no end (`slur-open`, warning).
 

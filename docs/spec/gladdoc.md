@@ -162,7 +162,7 @@ package folder only by a small regular mimetype file`).
 | Extension    | `.gladdoc` (a ZIP file, or a folder conventionally named `<name>.gladdoc`) |
 | Media type   | `application/vnd.gladoffice.document+zip` (the `mimetype` entry)           |
 | `kind` entry | none: a `.gladdoc` has one kind, and `mimetype` identifies it              |
-| Version      | `"schema": 1`, `"minor": 0` in `document.json` (`"format": "gladdoc"`)     |
+| Version      | `"schema": 1`, `"minor": 1` in `document.json` (`"format": "gladdoc"`)     |
 
 The media type follows `.glad`'s `application/vnd.gladoffice.design+zip`; the proof of
 concept's `…doc+zip` is not used.
@@ -173,9 +173,14 @@ concept's `…doc+zip` is not used.
 ported from the proof of concept. It reads and writes OOXML itself and calls no engine
 function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for untrusted input.
 
-- `docxToGladdoc(docx: Uint8Array, options?: { previous?: GladdocFiles; wrap?: boolean; name?: string }): GladdocFiles`
+- `docxToGladdoc(docx: Uint8Array, options?: { previous?: GladdocFiles; wrap?: boolean; name?: string; info?: Metadata }): GladdocFiles`
   — `previous` is the document the file held before this save; blocks that survive keep their
-  ids (alignment by exact lines, then similarity, in order).
+  ids (alignment by exact lines, then similarity, in order). `info` is the document's Info as
+  the editor or the CLI holds it; without it the previous version's `info` gives the values
+  Word cannot hold (Info, below).
+- `readGladdocInfo(files: GladdocFiles): DocInfo` — the document's Info
+  (docs/spec/document-info.md): `info` over the values `parts/docProps/core.xml` still holds,
+  and Word's subject, category and company. Throws as the reader does on a bad `document.json`.
 - `gladdocToDocx(files: GladdocFiles): Uint8Array` — a valid docx; counters allocated here.
 - `packGladdoc(files): Uint8Array` / `unpackGladdoc(zip): GladdocFiles` — the ZIP form
   (`mimetype` first and stored, other entries sorted, media in compressed formats stored).
@@ -213,6 +218,20 @@ entries read as LF whatever their line ends (a checkout may have converted them)
 that have one (`docxToGladdoc`'s `name` option, carried from the previous version). The CLI no
 longer derives it from the file or folder name, so renaming a file or folder changes no byte.
 
+**Info** (owner decision, 2026-12-03, Alpha; part of 1.0, as nothing was released). `document.json`'s `info` is the common
+metadata (docs/format/README.md, Common metadata; docs/format/gladdoc.md, Info), read with
+`readMetadata` from `@gladoffice/gladformat/metadata` (a malformed value refused with its
+path, an unknown key too at the reader's own minor) and written with `cleanMetadata`. The
+encoder lifts `dc:title`, `dc:creator`, `cp:keywords`, `dc:description` and `dc:language` out of
+`docProps/core.xml` into it, each only when `info` gives back exactly its text, so the metadata
+lives in one place; the decoder writes them back first in `core.xml` (a declared
+normalisation) and creates the part when there is none. What Word cannot hold (roles, license,
+license text, source, further languages) comes from `keepRicherMetadata(flat, rich)`, `rich`
+being the `info` option or else the previous version's `info`. A value that cannot be lifted
+exactly stays in `core.xml` and is read from there. The lifting and
+writing back is `@gladoffice/ooxml-repair/doc-info-lift`, shared with `.gladsheet`. No created or
+modified time is stored.
+
 **Line ends in git** (2026-11-25). The writer writes LF. The format page's Git section gives the
 `.gitattributes` that keeps the text files LF on every machine and leaves binaries alone:
 
@@ -240,6 +259,16 @@ and `writePackageFolder` does not rewrite a file for that alone (Package folders
 - **Save.** A tab whose format is `gladdoc` saves `.gladdoc`: the editor's docx bytes are
   encoded with the bytes it opened (or last saved) as `previous`, so an edit changes only the
   lines it touched and no ids.
+- **Info.** On open the editor reads the file's Info with `readGladdocInfo` and offers it to
+  File › Document properties (`openedGitFileInfo()`, `apps/docs/src/web/git-file-info.ts`), so
+  the dialog shows the roles, license, source and every language; a save passes the Info chosen
+  in the session as the encoder's `info`, so they survive editing. Save As `.gladdoc` from
+  another format (a docx tab) passes it the same way (`apps/docs/src/web/capture-as.ts`), so
+  the Info chosen there (Document properties or the agent's `setDocumentInfo`) is kept whole.
+  The opened Info is one value per Docs mount because Docs runs as an island, one tab per
+  iframe (`kindBuild.docs.mount`; the font embedding host, Document properties and the
+  page bridge rely on the same rule). Acceptance: `Docs runs as an island: its
+editor-wide state is one per tab` (`apps/web/tests/shell-registry.test.ts`).
 - **Save As.** Save as type lists "GladOffice document (.gladdoc)" always. It is a
   full-fidelity format: after the Save As the tab reopens on the saved file
   ([docs-format-entry.md](docs-format-entry.md)).
@@ -342,7 +371,9 @@ read` and every conversion out of it work, and every write over it (`docs apply`
   writes the copy at minor 0.
 - `docs read` / `docs apply` and the MCP tools `docs_read`, `docs_apply`, `docs_check` and
   `convert` accept a `.gladdoc` file or folder; `docs apply` writes back in the same form,
-  carrying ids.
+  carrying ids. On a `.gladdoc`, `docs read`'s `detail.info` is `readGladdocInfo` (roles,
+  license, every language), and `setDocumentInfo` patches that Info, which the save keeps as
+  `info`; a conversion from a `.gladdoc` to another `.gladdoc` keeps it as well.
 - `gladoffice gladdoc check <path>` runs `checkGladdoc` and names each issue with its file and
   line; any issue exits non-zero. `docs check` (the MCP `docs_check`) on a `.gladdoc` reports
   those issues first, as errors, and the docx checks once there are none.
@@ -373,7 +404,12 @@ Unit (`packages/gladdoc/tests`):
 `a minor newer than the reader's opens with unknown fields ignored, read-only`,
 `an unknown field at the reader's own minor stays an error, and a newer schema is refused`,
 `a file with conflict markers is refused with the file and line`,
-`the inline codec under 4,000 random paragraphs is exact or raw, never wrong`, and the
+`the inline codec under 4,000 random paragraphs is exact or raw, never wrong`, and the Info
+tests (`tests/info.test.ts`): `info round-trips every field and the docx holds what Word can`,
+`a docx's core.xml metadata is lifted into info and written back`, `a value info cannot give
+back exactly stays in core.xml`, `a docx without metadata has no info`, `a bad or unknown info field is
+refused with its path`, `the previous version's or the given info keeps what Word cannot hold`,
+`a decoded file without core.xml gets one with its relationship and content type`, and the
 corpus regressions (`tests/regressions.test.ts`). In `packages/cli/tests/gladdoc-merge.test.ts`, because
 the edits go through the CLI's real Docs engine save path:
 `git merge of two branches merges cleanly in at least the scenarios the proof of concept merged, and every clean merge reopens valid`
@@ -407,8 +443,9 @@ package-folder tests with an in-memory directory), `a folder save never writes i
 folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`, `a text file
 given CRLF line ends by a checkout is left as it is, and one that changes keeps them`
 (`packages/platform/tests/package-folder.test.ts`), `a .gladdoc of a newer minor opens read-only
-with a notice`, `an unedited .gladdoc of a newer minor saves as a copy of this minor` and `a
-.gladdoc of this minor asks for no Save As` (`apps/docs/tests/native-web-entry.test.ts`),
+with a notice`, `an unedited .gladdoc of a newer minor saves as a copy of this minor`, `a
+.gladdoc of this minor asks for no Save As` and `Save As .gladdoc from a docx keeps the Info
+chosen in the session` (`apps/docs/tests/native-web-entry.test.ts`),
 `an editor that reports save-as-first makes the first Save a Save As`, `a tab reopened after a
 cross-format Save As ignores save-as-first` (`apps/web/tests/workspace-save-as.test.ts`) and `an
 editor frame sends save-as-first to the shell` (`apps/web/tests/editor-runtime-save-as-first.test.ts`).
@@ -418,7 +455,8 @@ gladdoc of a newer minor opens read-only: check warns, info says so, no write go
 folder a checkout gave CRLF line ends is read, left alone by a save that changes nothing, and
 keeps them`, `convert docx to gladdoc and back`, `convert to a gladdoc folder`, `docs read and apply
 accept a gladdoc file and folder`, `gladdoc check names a conflict marker`, `info describes a
-gladdoc file and folder`, `info says a gladdoc with a conflict marker does not verify`.
+gladdoc file and folder`, `info says a gladdoc with a conflict marker does not verify`, `a
+.gladdoc and a .gladsheet keep the Info setDocumentInfo writes` (`packages/cli/tests/doc-info.test.ts`).
 
 Engine: `an edited paragraph keeps its w14:paraId`.
 

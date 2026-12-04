@@ -902,6 +902,9 @@
         "required": true,
         "type": "string"
       },
+      "lang": {
+        "type": "string"
+      },
       "out": {
         "type": "string"
       }
@@ -1149,7 +1152,8 @@
     "video_caption_fast",
     "video_clip",
     "video_silent",
-    "video_time"
+    "video_time",
+    "voice-unplayable"
   ],
   "ops": {
     "audio": {
@@ -2337,6 +2341,62 @@
           }
         },
         "group": "edit"
+      },
+      "setDocumentInfo": {
+        "fields": {
+          "album": {
+            "type": "string"
+          },
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "date": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "info"
       },
       "setLabel": {
         "fields": {
@@ -6495,19 +6555,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -10628,19 +10721,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -13024,6 +13150,42 @@
         },
         "group": "adjust"
       },
+      "setDocumentInfo": {
+        "fields": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "setFrameDelay": {
         "fields": {
           "frames": {
@@ -13530,6 +13692,27 @@
         },
         "group": "structure"
       },
+      "addLyricVersion": {
+        "aliases": [
+          "add_lyric_version"
+        ],
+        "fields": {
+          "copyFrom": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
+      },
       "addSection": {
         "aliases": [
           "add_section"
@@ -13820,6 +14003,18 @@
           }
         },
         "group": "structure"
+      },
+      "deleteLyricVersion": {
+        "aliases": [
+          "delete_lyric_version"
+        ],
+        "fields": {
+          "version": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
       },
       "deleteNote": {
         "aliases": [
@@ -14794,11 +14989,14 @@
                                 "maximum": 8,
                                 "minimum": 1,
                                 "type": "integer"
+                              },
+                              "version": {
+                                "type": "string"
                               }
                             },
                             "type": "object"
                           },
-                          "maxItems": 8,
+                          "maxItems": 256,
                           "minItems": 1,
                           "type": "array"
                         },
@@ -15332,11 +15530,14 @@
                                         "maximum": 8,
                                         "minimum": 1,
                                         "type": "integer"
+                                      },
+                                      "version": {
+                                        "type": "string"
                                       }
                                     },
                                     "type": "object"
                                   },
-                                  "maxItems": 8,
+                                  "maxItems": 256,
                                   "minItems": 1,
                                   "type": "array"
                                 },
@@ -15920,6 +16121,31 @@
         },
         "group": "notes"
       },
+      "renameLyricVersion": {
+        "aliases": [
+          "rename_lyric_version"
+        ],
+        "fields": {
+          "lang": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
+      },
       "renameSection": {
         "aliases": [
           "rename_section"
@@ -15935,6 +16161,18 @@
           }
         },
         "group": "structure"
+      },
+      "selectLyricVersion": {
+        "aliases": [
+          "select_lyric_version"
+        ],
+        "fields": {
+          "version": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
       },
       "setBar": {
         "aliases": [
@@ -16648,6 +16886,9 @@
           "extend": {
             "type": "boolean"
           },
+          "lang": {
+            "type": "string"
+          },
           "note": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -16687,6 +16928,9 @@
             "minimum": 1,
             "type": "integer",
             "unit": "1-based"
+          },
+          "version": {
+            "type": "string"
           },
           "voice": {
             "anyOf": [
@@ -16739,6 +16983,9 @@
             "type": "integer",
             "unit": "1-based"
           },
+          "lang": {
+            "type": "string"
+          },
           "note": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -16760,6 +17007,9 @@
             "minimum": 1,
             "type": "integer",
             "unit": "1-based"
+          },
+          "version": {
+            "type": "string"
           },
           "voice": {
             "anyOf": [
@@ -16823,6 +17073,9 @@
             "type": "number",
             "unit": "dB"
           },
+          "keepSounds": {
+            "type": "boolean"
+          },
           "limiter": {
             "type": "boolean"
           },
@@ -16859,7 +17112,43 @@
           "set_meta"
         ],
         "fields": {
-          "composer": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "title": {
@@ -17638,6 +17927,47 @@
           }
         },
         "group": "forms"
+      },
+      "pdf_metadata_set": {
+        "fields": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
       },
       "pdf_pages_add_numbers": {
         "fields": {
@@ -20369,19 +20699,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -21301,19 +21664,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -25208,6 +25604,56 @@
         },
         "group": "bones"
       },
+      "setDocumentInfo": {
+        "fields": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "setHidden": {
         "fields": {
           "hidden": {
@@ -27613,6 +28059,9 @@
           "required": true,
           "type": "string"
         },
+        "lang": {
+          "type": "string"
+        },
         "out": {
           "required": true,
           "type": "string"
@@ -28616,6 +29065,7 @@
     "formulas_not_cached",
     "html_folder",
     "images_missing",
+    "info_not_kept",
     "lengthened",
     "lottie_export",
     "macros_removed",

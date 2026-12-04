@@ -2876,11 +2876,9 @@ export default {
   'Used characters': '仅嵌入所用字符',
   'Info|document properties': '信息',
   'Title|document properties': '标题',
-  'Author|document properties': '作者',
   'Subject|document properties': '主题',
   'Keywords|document properties': '关键字',
   'Category|document properties': '类别',
-  'Comments|document properties': '备注',
   'Company|document properties': '公司',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '需要更高版本的GladOffice',

@@ -1974,11 +1974,13 @@ the picture site`, `a picture's name gives its picture site`).
     `schema/gladsheet-1.0.json` (`application/schema+json`, JSON Schema 2020-12), generated at build time
     by `gladdocSchema()` and `gladsheetSchema()` (`packages/gladdoc/src/schema.ts`,
     `packages/gladsheet/src/schema.ts`, from the tables in each package's `fields.ts`, which has no
-    imports so the site build can load it). They describe the fields of the reader's minor: a field
+    imports so the site build can load it, and the `info` block's schema from
+    `@gladoffice/gladformat/metadata`, a module without imports that Node loads as it is). They
+    describe the fields of the reader's minor: a field
     a newer minor added is rejected by the schema and still opens, read-only
     (docs/spec/gladdoc.md, one forward-compatibility rule).
   - **The `.gladmusic` JSON Schema** of the envelope: `schema/gladmusic.json` and
-    `schema/gladmusic-2.0.json` (`application/schema+json`, JSON Schema 2020-12), made by
+    `schema/gladmusic-2.1.json` (`application/schema+json`, JSON Schema 2020-12), made by
     `gladmusicSchema()` (`packages/music-core/src/file-schema.ts`) and kept as data in
     `file-schema.json` (`bun run gen:gladmusic-schema`; a test keeps it current), which the build
     publishes (the schema's code reaches packages Node cannot load with the Vite config; the

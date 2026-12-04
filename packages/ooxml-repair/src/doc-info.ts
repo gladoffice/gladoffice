@@ -1,20 +1,66 @@
 // SPDX-License-Identifier: Apache-2.0
-// Document properties: Info (docs/spec/document-info.md): the title, author, subject,
-// keywords, category and comments of `docProps/core.xml` and the company of `app.xml`, read
-// from a Word, Excel or PowerPoint package. DOM-free and light: the editors read it on open;
-// the writer (doc-info-write.ts) loads on use.
+// Document properties: Info (docs/spec/document-info.md): the title, creator, subject,
+// keywords, category, description and language of `docProps/core.xml` and the company of
+// `app.xml`, read from a Word, Excel or PowerPoint package. DOM-free and light: the editors
+// read it on open; the writer (doc-info-write.ts) loads on use.
 import { unzipSync } from 'fflate'
+import { joinList, splitKeywords, splitNames } from '@gladoffice/gladformat/metadata'
 import { resolveTarget } from './package'
 import { attr, children, localName, parse, textOf, type El } from './xml'
-import { DOC_INFO_FIELDS, type DocInfo, type DocInfoField } from './doc-info-fields'
+import { cleanDocInfo, type DocInfo } from './doc-info-fields'
 
 export {
   DOC_INFO_FIELDS,
+  OFFICE_INFO_FIELDS,
   cleanDocInfo,
   sameDocInfo,
   type DocInfo,
   type DocInfoField,
 } from './doc-info-fields'
+
+/** the elements Info lives in, each one string */
+export const OFFICE_FIELDS = [
+  'title',
+  'creator',
+  'subject',
+  'keywords',
+  'category',
+  'description',
+  'language',
+  'company',
+] as const
+export type OfficeField = (typeof OFFICE_FIELDS)[number]
+export type OfficeValues = Partial<Record<OfficeField, string>>
+
+/**
+ * Info as Office holds it (docs/format/README.md, In other formats): the authors' names and
+ * the keywords joined with "; ", the primary language; license and source have no place.
+ */
+export function toOfficeValues(info: DocInfo): OfficeValues {
+  const out: Partial<Record<OfficeField, string | undefined>> = {
+    title: info.title,
+    creator: joinList((info.authors ?? []).map((a) => a.name)),
+    subject: info.subject,
+    keywords: joinList(info.keywords ?? []),
+    category: info.category,
+    description: info.description,
+    language: info.language?.[0],
+    company: info.company,
+  }
+  for (const field of OFFICE_FIELDS) if (!out[field]) delete out[field]
+  return out as OfficeValues
+}
+
+/** Info from Office's strings: `dc:creator` split at `;` into authors, keywords at `;` or `,`. */
+export function fromOfficeValues(values: OfficeValues): DocInfo {
+  const { creator, keywords, language, ...rest } = values
+  return cleanDocInfo({
+    ...rest,
+    ...(creator ? { authors: splitNames(creator).map((name) => ({ name })) } : {}),
+    ...(keywords ? { keywords: splitKeywords(keywords) } : {}),
+    ...(language?.trim() ? { language: [language.trim()] } : {}),
+  })
+}
 const DC = 'http://purl.org/dc/elements/1.1/'
 const CP = 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties'
 const EP = 'http://schemas.openxmlformats.org/officeDocument/2006/extended-properties'
@@ -29,13 +75,14 @@ export interface DocInfoPlace {
 }
 
 /** where each field lives */
-export const DOC_INFO_PLACES: Record<DocInfoField, DocInfoPlace> = {
+export const DOC_INFO_PLACES: Record<OfficeField, DocInfoPlace> = {
   title: { part: 'core', ns: DC, name: 'title', prefix: 'dc' },
-  author: { part: 'core', ns: DC, name: 'creator', prefix: 'dc' },
+  creator: { part: 'core', ns: DC, name: 'creator', prefix: 'dc' },
   subject: { part: 'core', ns: DC, name: 'subject', prefix: 'dc' },
   keywords: { part: 'core', ns: CP, name: 'keywords', prefix: 'cp' },
   category: { part: 'core', ns: CP, name: 'category', prefix: 'cp' },
-  comments: { part: 'core', ns: DC, name: 'description', prefix: 'dc' },
+  description: { part: 'core', ns: DC, name: 'description', prefix: 'dc' },
+  language: { part: 'core', ns: DC, name: 'language', prefix: 'dc' },
   company: { part: 'app', ns: EP, name: 'Company', prefix: 'ep' },
 }
 
@@ -86,6 +133,13 @@ function entries(bytes: Uint8Array, names: Set<string>): Parts {
  * `{}` for a package without properties or bytes that are not a package.
  */
 export function readDocInfo(source: Uint8Array | Parts | Map<string, Uint8Array>): DocInfo {
+  return fromOfficeValues(readOfficeValues(source))
+}
+
+/** Info's elements as Office holds them (one string each), from a package or its parts. */
+export function readOfficeValues(
+  source: Uint8Array | Parts | Map<string, Uint8Array>,
+): OfficeValues {
   const get =
     source instanceof Uint8Array
       ? (names: string[]) => entries(source, new Set(names))
@@ -100,13 +154,13 @@ export function readDocInfo(source: Uint8Array | Parts | Map<string, Uint8Array>
     core: places.core ? parse(text(parts[places.core]) ?? '')?.root : undefined,
     app: places.app ? parse(text(parts[places.app]) ?? '')?.root : undefined,
   }
-  const info: DocInfo = {}
-  for (const field of DOC_INFO_FIELDS) {
+  const values: OfficeValues = {}
+  for (const field of OFFICE_FIELDS) {
     const place = DOC_INFO_PLACES[field]
     const root = roots[place.part]
     const el = root && fieldElements(root, place)[0]
     const value = el ? textOf(el) : ''
-    if (value) info[field] = value
+    if (value) values[field] = value
   }
-  return info
+  return values
 }

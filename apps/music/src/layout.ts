@@ -5,6 +5,7 @@ import {
   TICKS_PER_QUARTER,
   parseKey,
   sectionContexts,
+  shownLyrics,
   spell,
   trackClef,
   type Bar,
@@ -145,7 +146,14 @@ function natural(bar: FlowBar): number {
 
 /** A notes track's staff events in one bar; a drum voice's notes become kit strokes. */
 export function trackBarEvents(doc: MusicDoc, bar: Bar, track: string, ticks: number) {
-  const events = barEvents(doc, bar, track, ticks).map(fromNote)
+  const events = barEvents(doc, bar, track, ticks).map((note) => {
+    const event = fromNote(note)
+    // the score shows the default lyric version alone (format-ops.md, Lyric versions)
+    if (!event.lyric) return event
+    const { lyric: _, ...rest } = event
+    const shown = shownLyrics(note, doc)
+    return shown.length ? { ...rest, lyric: shown } : rest
+  })
   const preset = doc.tracks.find((t) => t.id === track)?.instrument.preset
   return preset && isDrumPreset(preset) ? events.map(drumStroke(preset)) : events
 }

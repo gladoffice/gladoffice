@@ -47,6 +47,12 @@ import { SHEETS_RENDER, renderSheet } from './render'
 import { attachmentImagePaths, readAttachmentImages } from './attachment-images'
 import { t } from '../i18n/locale'
 import { sheetOperationsForEngine } from './op-aliases'
+import {
+  docInfoContextLines,
+  hasDocInfoOp,
+  runDocInfoOps,
+  type DocInfoAccess,
+} from '@gladoffice/ooxml-repair/doc-info-op'
 import basePrompt from './prompts/base.md?raw'
 
 /** The workbook guidance (prompts/base.md) and the dock's own limits. */
@@ -114,6 +120,8 @@ export interface SheetsAgentOptions {
   readAttachment?: AgentHostPort['readAttachment']
   /** Opens an unsaved document in a new tab (create_document). */
   openNew?: EditorContext['openNew']
+  /** File › Document properties' Info, the bridge's (docs/spec/document-info.md, Agents) */
+  info?(): DocInfoAccess | undefined
 }
 interface HistoryItem {
   unitID: string
@@ -265,6 +273,26 @@ export function createSheetsAgentSurface(
       if (!editable()) throw new AgentSurfaceError('forbidden', 'The workbook is busy.')
     }
     if (call.name === OUTPUT_TOOL.name) return createDocument(call.input, edits)
+    // the workbook's Info: the Document properties dialog's path (docs/spec/document-info.md, Agents)
+    if (call.name === 'propose_operations' && hasDocInfoOp(call.input.operations)) {
+      assertCurrent()
+      const access = options.info?.()
+      // checked again right before storing: the run may stop while the Info loads
+      const guarded = access && {
+        read: () => access.read(),
+        choose(next: Parameters<typeof access.choose>[0]) {
+          assertCurrent()
+          access.choose(next)
+        },
+      }
+      const done = await runDocInfoOps(call.input.operations as unknown[], guarded, {
+        call: 'propose_operations',
+      })
+      const summary = t('dlgDocPropsTitle')
+      return 'error' in done
+        ? { output: done.error, isError: true, mutated: false, summary }
+        : { output: done.output, mutated: false, summary }
+    }
     if (call.name === MERGE_TOOL.name) return merge(call.input, run, edits, assertCurrent)
     const deps: SheetsSkillDeps = {
       ...readers(run.selection, edits.sheetId),
@@ -312,7 +340,11 @@ export function createSheetsAgentSurface(
     }
     const before = edits.items.length
     const execution = await executeWorkbookTool(call, deps)
-    return { ...execution, mutated: edits.items.length > before }
+    const info = call.name === 'get_workbook_context' ? options.info?.() : undefined
+    const output = info
+      ? [execution.output, ...docInfoContextLines(await info.read())].join('\n')
+      : execution.output
+    return { ...execution, output, mutated: edits.items.length > before }
   }
 
   /** Import the run's spreadsheet attachments through the Data > Merge Workbooks core. */

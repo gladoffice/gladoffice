@@ -220,6 +220,10 @@
             "maxLength": 256,
             "minLength": 1,
             "type": "string"
+          },
+          "lang": {
+            "maxLength": 15,
+            "type": "string"
           }
         },
         "required": [

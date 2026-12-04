@@ -786,6 +786,14 @@ export const kindBuild = {
         module: /\/apps\/music\/src\/import-score\.ts$/,
         why: 'Open and Import of MusicXML, MXL, MIDI and ABC: the import Worker its code names (music/interchange.md), so a first offline import finds it',
       },
+      {
+        module: /\/packages\/music-core\/src\/synth\/voice-check\.ts$/,
+        why: 'the check of kept instrument sounds, which opening a song that keeps them loads (music.md, Instrument sounds as data), so a first offline open finds it',
+      },
+      {
+        module: /\/packages\/music-core\/src\/file-package\.ts$/,
+        why: 'the reader of a .gladmusic package with samples (format-ops.md, Kept instrument sounds), so a first offline open finds it',
+      },
     ],
     workerPartsOnUse: [
       {

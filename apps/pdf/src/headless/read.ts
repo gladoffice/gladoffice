@@ -6,6 +6,7 @@
 import { PdfDocument } from '../engine/pdfium/document';
 import { FIELD, FIELD_FLAG, readFields, type FormField } from '../engine/pdfium/forms';
 import { FIELD_TYPES } from '../app/ai/form-fill';
+import { readPdfInfo, type PdfInfo } from '../engine/pdfium/info';
 
 export interface PdfFieldEntry {
   page: number;
@@ -49,6 +50,16 @@ function entry(page: number, field: FormField): PdfFieldEntry {
     ...(field.maxLen ? { maxLength: field.maxLen } : {}),
     ...(field.alternateName ? { tooltip: field.alternateName } : {}),
   };
+}
+
+/** The Info of a PDF file (docs/spec/pdf-agent.md, Info), its empty fields left out. */
+export async function readPdfFileInfo(bytes: Uint8Array, password?: string): Promise<PdfInfo> {
+  const doc = await PdfDocument.open(bytes, password);
+  try {
+    return readPdfInfo(doc);
+  } finally {
+    doc.dispose();
+  }
 }
 
 /** The form fields on one-based `pages`, in page and widget order. */

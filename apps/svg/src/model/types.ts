@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { Metadata } from '@gladoffice/gladformat/metadata'
+
 export type NodeId = string
 export interface Vec2 {
   x: number
@@ -318,4 +320,6 @@ export interface Project {
   /** the swatches of an opened library asset; elements name them in `data-gladoffice-swatch` */
   swatches?: Swatch[]
   asset?: AssetInfo
+  /** the common metadata (docs/spec/svg-editor.md, File format, Info; glad-svg 1.1) */
+  info?: Metadata
 }

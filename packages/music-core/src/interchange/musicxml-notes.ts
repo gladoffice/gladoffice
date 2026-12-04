@@ -20,6 +20,7 @@ import {
 } from '../model'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import { readDynamics } from './musicxml-directions'
+import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 
 export type Report = (kind: 'dropped' | 'approximated', what: string) => void
 export const TYPES = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th']
@@ -386,7 +387,10 @@ function readLyrics(node: Xml, pitched: boolean, report: Report): Lyric[] | unde
     const n = Number(l.attrs.number)
     const verse = Number.isInteger(n) && n >= 1 ? n : i + 1
     if (verse > LYRIC_VERSES) return report('dropped', `lyric verse above ${LYRIC_VERSES}`)
-    if (out.some((x) => (x.verse ?? 1) === verse))
+    // the language is the version for now; finishImportedLyrics makes the versions
+    // (format-ops.md, Lyric versions)
+    const version = l.attrs['xml:lang'] ?? child(l, 'text')?.attrs['xml:lang'] ?? UNKNOWN_LYRIC_LANG
+    if (out.some((x) => x.version === version && (x.verse ?? 1) === verse))
       return report('dropped', 'second lyric of a verse')
     let text = ''
     for (const c of l.children) {
@@ -403,12 +407,12 @@ function readLyrics(node: Xml, pitched: boolean, report: Report): Lyric[] | unde
     const syllabic = value(l, 'syllabic')
     out.push({
       text,
+      version,
       ...(verse !== 1 ? { verse } : {}),
       ...(syllabic === 'begin' || syllabic === 'middle' || syllabic === 'end' ? { syllabic } : {}),
       ...(extend && (extend.attrs.type ?? 'start') === 'start' ? { extend: true as const } : {}),
     })
   })
-  out.sort((a, b) => (a.verse ?? 1) - (b.verse ?? 1))
   return out.length ? out : undefined
 }
 
@@ -437,12 +441,14 @@ export function appendChord(previous: RawNote | undefined, note: RawNote, report
   if (chordVel.some((v) => v !== first)) previous.event.chordVel = chordVel
   else delete previous.event.chordVel
   if (note.event.arp) previous.event.arp ??= note.event.arp
-  // a chord member's lyrics go to the chord when it has none for that verse
+  // a chord member's lyrics go to the chord when it has none for that version and verse
   for (const l of note.event.lyric ?? [])
-    if (!previous.event.lyric?.some((p) => (p.verse ?? 1) === (l.verse ?? 1)))
-      previous.event.lyric = [...(previous.event.lyric ?? []), l].sort(
-        (a, b) => (a.verse ?? 1) - (b.verse ?? 1),
+    if (
+      !previous.event.lyric?.some(
+        (p) => p.version === l.version && (p.verse ?? 1) === (l.verse ?? 1),
       )
+    )
+      previous.event.lyric = [...(previous.event.lyric ?? []), l]
   previous.tied.push(...note.tied)
   // a tie on every pitch is `true`, on some of them the list of those pitches
   if (previous.tied.length === pitches.length + 1) previous.event.tie = true

@@ -449,4 +449,5 @@ export default {
   rasterizeLayer: 'Rasterizza livello',
   editShape: 'Modifica forma',
   makeShape: 'Crea forma',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

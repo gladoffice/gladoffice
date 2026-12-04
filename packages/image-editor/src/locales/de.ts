@@ -451,4 +451,5 @@ export default {
   rasterizeLayer: 'Ebene rastern',
   editShape: 'Form bearbeiten',
   makeShape: 'Form erstellen',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

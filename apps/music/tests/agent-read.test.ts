@@ -11,6 +11,8 @@ describe('music agent read', () => {
   })
   it('music surface reads lyrics and blended chords', () => {
     const result = applyMusicOps(newScore(), [
+      { op: 'addLyricVersion', lang: 'en' },
+      { op: 'addLyricVersion', lang: 'de', name: 'Fest' },
       { op: 'setNote', section: 'a', bar: 1, note: 1, pitch: 'C4', dur: '2' },
       { op: 'setNote', section: 'a', bar: 1, note: 2, pitch: 'D4', dur: '2' },
       { op: 'setLyrics', section: 'a', bar: 1, text: 'Hel-lo_' },
@@ -27,8 +29,12 @@ describe('music agent read', () => {
     ])
     if ('failure' in result) throw new Error(JSON.stringify(result.failure))
     const text = scoreText(result.doc)
-    expect(text).toContain('C4/2;lyric=Hel-;lyric2=Oh')
-    expect(text).toContain('D4/2;lyric=-lo_')
+    expect(text).toContain('C4/2;lyric[en]=Hel-;lyric[en]2=Oh')
+    expect(text).toContain('D4/2;lyric[en]=-lo_')
+    // the lyric versions and the kept sounds (music_read lists them for the model)
+    expect(text).toContain('Lyric versions (default en): en (en), de (de, "Fest")')
+    expect(text).toContain("Instrument sounds: the app's presets")
+    expect(scoreText(newScore())).toContain('Lyric versions: none (setLyrics with lang adds one')
     expect(text).toContain('C4+E4+G4/1;blend')
   })
 })

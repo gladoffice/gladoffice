@@ -11,7 +11,9 @@ runs in the browser, Workers and Node, with no DOM and no Web Audio. The editor 
 
 - `.`: the model, `parseMusicFile`, `serialize`, `readMusicText`, `writeMusicText`, `MUSIC_OP_NAMES`, `applyMusicOps`,
   `checkScore`, `ACCOMPANIMENT_STYLES`, `renderScore`, `MusicRenderer`, `encodeWav`, and
-  `importMusicXml`, `importMidi`, `importAbc` with their `export*` pairs.
+  `importMusicXml`, `importMidi`, `importAbc` with their `export*` pairs; the song's metadata
+  helpers `byline`, `composersText`, `withComposers`, `freeLicenseOf`, `fromSourceRecord` and
+  `soundTags` (`src/file-meta.ts`).
 - `./file-text`: `readMusicText` and `writeMusicText` without the zod gate (the file's grammar).
 - `./engine`: the synthesizer engine. `./data`: loading its data files on demand.
 - `./conform`: film timing, `conformPlan(anchors, options)` (a bar plan and its ops from a film's
@@ -20,8 +22,9 @@ runs in the browser, Workers and Node, with no DOM and no Web Audio. The editor 
 
 ## Layout
 
-- `src/`: `model.ts`, `file-text.ts` (the grammar), `file.ts` (the strict gate), `file-version.ts` (the version, no imports), `preset-compat.ts` (renamed and removed presets and parameters: the alias tables, the fallback preset, `effectiveParams`), `file-schema.ts` (the JSON Schema; `file-schema.json` is its generated copy, `bun run gen:gladmusic-schema`), `ops.ts`, `check.ts`, `arrange.ts`, `harmonize.ts`, `styles.ts`, …
+- `src/`: `model.ts`, `file-text.ts` (the grammar), `file.ts` (the strict gate), `file-version.ts` (the version, no imports), `file-meta.ts` (`meta`: the common metadata and `transcription`), `preset-compat.ts` (renamed and removed presets and parameters: the alias tables, the fallback preset, `effectiveParams`), `file-schema.ts` (the JSON Schema; `file-schema.json` is its generated copy, `bun run gen:gladmusic-schema`), `ops.ts`, `check.ts`, `arrange.ts`, `harmonize.ts`, `styles.ts`, …
 - `src/interchange/`: MusicXML, MIDI, ABC. `src/synth/`: engine, instruments, master. `src/sfx/`.
+- Instrument sounds as data (docs/spec/music.md): `src/synth/voice-data.ts` (the voice format, engine 1's node vocabulary, `presetVoice`), `src/synth/voice-check.ts` (the strict check of a kept voice, loaded on use: `openMusicFile`, `loadVoiceCheck`; `@gladoffice/music-core/voice-check`), `src/synth/voice-render.ts` (the engine that plays a voice; `renderVoice` by preset), `src/synth/core-voices.ts` (the eight original presets as graphs), `src/played-track.ts` (`trackVoice`: a kept voice or the preset's; `keepSounds`). `scripts/voice-render-check.ts` renders the music library with a baseline music-core and this one and compares the samples.
 - `models/`: per-preset data files (`.bin` spectral models, `.json` body responses), fetched on use.
 - `tests/`: unit tests.
 - `scripts/`: MusicXML import, demos, bench. `tools/analyze/`, `tools/lilypond/`: model building.

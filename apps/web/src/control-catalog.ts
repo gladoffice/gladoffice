@@ -224,6 +224,12 @@ export const TOOLS: ToolSpec[] = [
       'Open a copy of a music library piece in a new music tab and wait until its editor has started; then tab_inspect and tab_execute (music_read, music_apply) edit it.',
     properties: {
       id: id('A piece id from music_library_search.'),
+      lang: {
+        type: 'string',
+        maxLength: 15,
+        description:
+          "A language tag such as de or zh-TW: the piece's lyric version in that language becomes the default (default: the interface language).",
+      },
       activate: { type: 'boolean', description: 'Show the new tab (default true).' },
     },
     required: ['id'],

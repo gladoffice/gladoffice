@@ -25,6 +25,7 @@ const codec = vi.hoisted(() => ({
     xlsx: Uint8Array
     previous: string | undefined
     reviewed: boolean | undefined
+    info?: unknown
   }[],
 }))
 
@@ -55,10 +56,10 @@ vi.mock('@gladoffice/gladsheet', async (importOriginal) => {
     // a stand-in: a first import names its rows "fresh"; a save carries the previous ids
     xlsxToGladsheet: (
       xlsx: Uint8Array,
-      options: { previous?: Files; reviewed?: boolean } = {},
+      options: { previous?: Files; reviewed?: boolean; info?: unknown } = {},
     ): Files => {
       const previous = options.previous && strFromU8(options.previous.get('ids.txt')!)
-      codec.encoded.push({ xlsx, previous, reviewed: options.reviewed })
+      codec.encoded.push({ xlsx, previous, reviewed: options.reviewed, info: options.info })
       return new Map([
         ['mimetype', strToU8(MIME)],
         ['ids.txt', strToU8(previous ?? 'fresh')],
@@ -315,6 +316,32 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
     expect(current.metadata.newerMinor).toBeUndefined()
     expect(plain).not.toHaveBeenCalled()
     current.bridge.dispose()
+  })
+
+  it("a .gladsheet's Info is read in full and the session's choice is saved with it", async () => {
+    const real =
+      await vi.importActual<typeof import('@gladoffice/gladsheet')>('@gladoffice/gladsheet')
+    const xlsx = new Uint8Array(
+      readFileSync(join(__dirname, '../fixtures/compatibility-basic.xlsx')),
+    )
+    const files = real.xlsxToGladsheet(xlsx)
+    const json = JSON.parse(strFromU8(files.get('workbook.json')!))
+    const info = {
+      title: 'Budget',
+      authors: [{ name: 'Ann', role: 'editor' }],
+      license: 'CC0-1.0',
+      language: ['fr', 'en'],
+    }
+    files.set('workbook.json', strToU8(JSON.stringify({ ...json, info })))
+    const { bridge } = await mount({ ...gladsheet(), bytes: real.packGladsheet(files) })
+    // File › Document properties gets what Excel cannot hold (docs/spec/gladsheet.md, Info)
+    expect(await bridge.docInfo.read()).toMatchObject(info)
+    // the Info chosen in the session goes to the encoder with the save
+    const chosen = { ...info, title: 'Budget 2027' }
+    bridge.docInfo.choose(chosen)
+    await bridge.save()
+    expect(codec.encoded.at(-1)).toMatchObject({ info: chosen })
+    bridge.dispose()
   })
 })
 

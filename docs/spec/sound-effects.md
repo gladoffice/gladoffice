@@ -15,7 +15,7 @@ AI use; the label's artboard dictionary key is the label with the `|sound` conte
 (`Push|sound`: "Push" is also a transition), listed in `sound/labels.ts` `SOUND_LABELS`; the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
 menu shows them by their usual name). Every sound has an author (`author` in the list, as
-templates have `author` and pieces `meta.composer`): the recipe's writer: "GPT 6.1 Sol xhigh" for Applause, "Claude Opus 5.5" for the others.
+templates have `author` and pieces a `composer` author): the recipe's writer: "GPT 6.1 Sol xhigh" for Applause, "Claude Opus 5.5" for the others.
 Every sound is synthesized; five are analysed from reference recordings (Analysed recipes).
 
 | `id`             | Label          | File name        | Length | What it is                                                                                    |

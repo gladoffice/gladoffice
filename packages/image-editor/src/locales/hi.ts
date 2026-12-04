@@ -449,4 +449,5 @@ export default {
   rasterizeLayer: 'लेयर को रास्टराइज़ करें',
   editShape: 'आकृति संपादित करें',
   makeShape: 'आकृति बनाएँ',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

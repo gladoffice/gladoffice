@@ -124,7 +124,9 @@ Alpha ships it on, with no Preview label. With it off:
   so (a later version's node type) opens from its markup in the same read-only way, never as
   an editable plain SVG. At minor 0 the reader warns about unknown fields and ignores them:
   the one exception to the strict rule of the formats (docs/format/README.md), since a model
-  refused there would open as its plain markup. The command line refuses a drawing of a
+  refused there would open as its plain markup. The optional `info` (Info, below) is part of
+  glad-svg 1.0: nothing was released before it, so it needs no minor (owner rule,
+  2026-12-03). The command line refuses a drawing of a
   higher major (`newer_format`), and never writes one of a newer minor over itself (`svg
 apply` without `--out` is `unsupported`; acceptance: `svg apply never writes over a drawing
 of a newer version; another path gets the result`, `packages/cli/tests/svg.test.ts`).
@@ -136,6 +138,74 @@ of a newer version; another path gets the result`, `packages/cli/tests/svg.test.
   `opens a legacy schema 1 drawing`, `a newer minor opens and asks the shell for Save As`,
   `a newer major opens its drawing read-only and asks the shell for the newer-file notice`,
   and `has the metadata JSON that the writer produces` for each sample.
+- **Info** (the common metadata, docs/format/README.md, Common metadata; owner decision,
+  2026-12-03): the model's optional `info` holds `title`, `description`, `keywords`,
+  `authors`, `license`, `licenseText`, `source` and `language`, read by
+  `@gladoffice/gladformat/metadata` (`io/svg-info.ts`); the Dublin Core below is written
+  and read by `@gladoffice/gladformat/metadata-dc`. It is written only when one field
+  is set, a field per line in the order of that table (`keep`), so the same info gives the
+  same bytes; nothing records a time. A malformed value refuses the model like any other
+  field; a key `info` does not define is warned about and ignored (Model version, above).
+  - **In the markup:** the saved file, the static and animated SVG exports and the
+    Optimized SVG with **Remove metadata** off also carry the info as Dublin Core RDF, the
+    form Inkscape writes and reads, so other programs show it: a second `<metadata>` right
+    after the model's, holding `rdf:RDF` › `cc:Work` with `dc:title`, `dc:description`,
+    `dc:subject` (an `rdf:Bag` of the keywords), `dc:creator` (an `rdf:Seq`, a `cc:Agent`
+    with its `dc:title` per author name), `dc:rights` (a `cc:Agent` with `license`, else
+    `licenseText`), `dc:source` and one `dc:language` per tag, an element per line. Roles
+    are not written there. Nothing is written without info.
+  - **The model wins:** a file with the model takes its info from the model and never
+    reads the Dublin Core block; a block changed in another program makes the markup differ
+    from the model (When the markup and the model disagree, below), and **Open the markup
+    instead** reads it.
+  - **Import** of an SVG without the model (Inkscape's, or the markup of the notice's
+    action) reads the root's `<metadata>` › `rdf:RDF` › `cc:Work` into `info`, as data:
+    the same elements, each value plain text or a `cc:Agent`'s `dc:title`, a list an
+    `rdf:Bag`, `rdf:Seq` or `rdf:Alt` of `rdf:li` (a plain `dc:subject` split at `;` or `,`,
+    a plain `dc:creator` at `;`); every author has role `author`; `dc:rights` is `license`
+    when it is an SPDX expression, else `licenseText`, and without it a `cc:license`'s
+    `rdf:resource` is `licenseText`; a language that is not a BCP 47 tag is dropped, and the
+    common limits apply. A field of one value (`dc:title`, `dc:description`, `dc:rights`,
+    `dc:source`) takes the first element's value; of an `rdf:Alt` (or other list) that is
+    the item with `xml:lang="x-default"`, else the first item.
+    Without a `dc:title` or `dc:description` the root's own `<title>`
+    and `<desc>` give them (those stay in the drawing as they were). The work read is the
+    one about the document: the first `cc:Work` with `rdf:about=""` (Inkscape's) or no
+    `rdf:about`, else the first `cc:Work`; other works (about an embedded picture, say) are
+    not read and stay as they were. Only what the info holds is taken out of the drawing's
+    kept head, so the next save writes the info's block once, not the old one beside it:
+    the values read from the work's `dc:title`, `dc:description`, `dc:subject`,
+    `dc:creator`, `dc:rights`, `dc:source` and `dc:language` (and its `cc:license` when it
+    gave `licenseText`); such an element goes when nothing is left in it (an empty one goes
+    too, unless it has an attribute other than `xml:lang`). What was not read stays: the
+    other alternatives of an `rdf:Alt` (a German title beside the English one read) with
+    their `xml:lang`, in the same container, a second `dc:title`, a `dc:source` given only
+    by `rdf:resource`. The work's other fields (`dc:format`, `dc:type`, `dc:date`, a
+    `cc:license` beside `dc:rights`, …) and what was not read stay as an `rdf:Description`
+    with the work's attributes, about the same document, so the saved file has one
+    `cc:Work` about it; a work left with an attribute of its own (any but `rdf:about` and
+    namespace declarations) stays too, as such a description. Acceptance: `a title's other
+alternatives stay with their language`, `a work's own attribute stays` (`io/svg-info.test.ts`).
+    Everything else in that
+    `<metadata>` (a `cc:License` with its `cc:permits` and `cc:requires`, other RDF, other
+    namespaces' elements) is kept markup like any other (never rendered, kept by the rules
+    of Import safety). A `cc:Work`, `rdf:RDF` or `<metadata>` left with nothing in it goes.
+    Acceptance: `only the work's Dublin Core is taken; the rest of <metadata> is kept once`,
+    `of two works the one about the document is read and the other kept`.
+  - **Editing:** the editor has no Info dialog, and its Artboard settings show none. The
+    agent sets it, in the app and on the command line alike: `svg_apply`'s
+    `setDocumentInfo` (group `document`, the shared op of document-info.md, Agents) is an
+    op of the editor's catalog, so in the app it is part of the batch's one step of the
+    editor's history (undone with it, the drawing unsaved), and `svg_read` gives `info`.
+    Acceptance: `svg_apply setDocumentInfo is one history step and svg_read shows it`
+    (`agent/surface.test.ts`).
+  - Acceptance (`io/svg-info.test.ts`): `a model without info writes no info and no Dublin
+Core`, `info round-trips through the model in field order`, `a malformed
+info value refuses the model and an unknown info key is ignored`, `the saved file
+carries the info as Dublin Core that reads back the same`, `an Inkscape drawing's Dublin
+Core becomes info and is not kept twice`, `a plain title and desc give the title and
+description`, `the model wins over a changed Dublin Core block`, `the static and animated
+exports carry the Dublin Core block and the optimized one follows Remove metadata`.
 - **Structure check:** a model whose group contains itself, directly or through its
   descendants, is refused like any unreadable model (no walk up a layer's groups could
   end); the drawing then opens from its markup. Acceptance: `refuses a group that contains
@@ -224,6 +294,12 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
     read first; a `<style>` inside a `<foreignObject>` stays in the file but is never
     drawn on the canvas or mounted for measuring, where it would style the editor's own
     controls (`a foreign label's stylesheet never reaches the editor's page`);
+  - the off-screen copy measured on import (the whole document, or a kept fragment on its
+    own) is built detached and carries only drawn geometry: every `<metadata>` and every
+    element outside the SVG namespace (but inert HTML inside a `<foreignObject>`) becomes an
+    empty `<g>` before it is attached, so the RDF a file keeps and other programs' private
+    elements never reach the editor's page (`an import with RDF metadata and a switch
+attaches no metadata or foreign element to the page`, `io/svg-import-safety.test.ts`);
   - the import says "Scripts and event handlers were removed" when anything went.
     `<script>` at the top level stays in the file's kept head, never run in the editor
     (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
@@ -1076,7 +1152,12 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
   project in `<metadata>`, the artwork playable in any browser), importing plain SVG
   files as the editor does (the CLI's DOM). Repeated reads of an unchanged plain SVG
   return the same layer IDs for use in `svg_apply`. `svg_read` returns `describeSvg` (path data
-  in full for the `ids` asked); a rejected op names its index, reason and usage and
+  in full for the `ids` asked) and the drawing's `info` when it has one (File format, Info);
+  `svg_apply`'s `setDocumentInfo` (group `document`) sets it, the same op as the other
+  domains' (`@gladoffice/gladformat/metadata-op`) with the common fields only, no
+  `subject`, `category` or `company` (acceptance: `svg apply setDocumentInfo sets the info
+and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
+  `packages/cli/tests/svg-info.test.ts`); a rejected op names its index, reason and usage and
   leaves the file's bytes alone. `info` describes an `.svg` (size, layers, bones,
   tracks, and whether the editor's model was in it); `render` and `convert` take no
   `.svg` and say to open it in a browser or edit it with `svg_apply`.

@@ -77,7 +77,7 @@ afterEach(() => {
 const doc = () => {
   const score = parseMusicFile(sample)
   score.meta.title = 'Morning Light Étude'
-  score.meta.composer = 'Ada Composer'
+  score.meta.authors = [{ name: 'Ada Composer', role: 'composer' }]
   return score
 }
 const options = (locale = 'de-DE', accompaniment = true) => ({
@@ -120,6 +120,25 @@ it('music score PDF lays the systems out on pages with title and page numbers', 
   expect(fetched.every((url) => !/^https?:/.test(url) || url.startsWith(location.origin))).toBe(
     true,
   )
+})
+
+it('music score PDF has no saved times: two exports give the same bytes', async () => {
+  // docs/format/README.md, Common metadata: no created or modified time anywhere
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date('2026-01-02T03:04:05Z'))
+    const first = await exportScore(doc(), 'pdf', options())
+    vi.setSystemTime(new Date('2027-06-07T08:09:10Z'))
+    const second = await exportScore(doc(), 'pdf', options())
+    expect(Buffer.from(second).equals(Buffer.from(first))).toBe(true)
+    const pdf = await PDFDocument.load(first, { updateMetadata: false })
+    expect(pdf.getCreationDate()).toBeUndefined()
+    expect(pdf.getModificationDate()).toBeUndefined()
+    expect(pdf.getTitle()).toBe('Morning Light Étude')
+    expect(pdf.getAuthor()).toBe('Ada Composer')
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it('music score export reports the share of systems drawn and stops when cancelled', async () => {

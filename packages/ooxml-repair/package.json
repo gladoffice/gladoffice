@@ -12,7 +12,9 @@
     "./hidden-data": "./src/hidden-data/index.ts",
     "./doc-info": "./src/doc-info.ts",
     "./doc-info-fields": "./src/doc-info-fields.ts",
-    "./doc-info-write": "./src/doc-info-write.ts"
+    "./doc-info-write": "./src/doc-info-write.ts",
+    "./doc-info-lift": "./src/doc-info-lift.ts",
+    "./doc-info-op": "./src/doc-info-op.ts"
   },
   "scripts": {
     "generate": "node tools/gen-order.mjs",
@@ -21,6 +23,7 @@
     "generate:hidden": "bun tools/gen-hidden-fixtures.ts"
   },
   "dependencies": {
+    "@gladoffice/gladformat": "*",
     "@gladoffice/zip-gate": "*",
     "fflate": "^0.8.3"
   },

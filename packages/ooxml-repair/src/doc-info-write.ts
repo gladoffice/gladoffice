@@ -3,15 +3,17 @@
 // `docProps/core.xml` and `app.xml` change, every other part keeps its bytes (the hidden-data
 // package's minimal save, then the Office repair). Loaded on use by the saves and the CLI.
 import {
-  DOC_INFO_FIELDS,
   DOC_INFO_PLACES,
+  OFFICE_FIELDS,
   PROPERTY_PARTS,
   fieldElements,
-  readDocInfo,
-  sameDocInfo,
+  readOfficeValues,
+  toOfficeValues,
   type DocInfo,
   type DocInfoPlace,
+  type OfficeValues,
 } from './doc-info'
+import { writableText } from '@gladoffice/gladformat/metadata'
 import { Pkg, removeEl } from './hidden-data/pkg'
 import type { Kind } from './package'
 import { append, attr, children, escapeText, make, textOf, touch, type El } from './xml'
@@ -51,6 +53,9 @@ function addPart(pkg: Pkg, part: 'core' | 'app'): string {
   return add.name
 }
 
+/** `text` as element content, a CR as a reference so that it reads back (XML 1.0 2.11) */
+const content = (text: string) => escapeText(text).replaceAll('\r', '&#13;')
+
 /** `root`'s field at `place` set to `value`; an empty value removes its element. */
 function setField(root: El, place: DocInfoPlace, value: string): void {
   const [first, ...rest] = fieldElements(root, place)
@@ -59,7 +64,7 @@ function setField(root: El, place: DocInfoPlace, value: string): void {
   if (!value) {
     if (first) removeEl(first)
   } else if (first) {
-    first.kids = [escapeText(value)]
+    first.kids = [content(value)]
     touch(first)
   } else {
     const prefix = [...root.scope].find(([, ns]) => ns === place.ns)?.[0]
@@ -70,29 +75,36 @@ function setField(root: El, place: DocInfoPlace, value: string): void {
           ? `${prefix}:${place.name}`
           : place.name
     const decl = prefix === undefined ? ` xmlns:${place.prefix}="${place.ns}"` : ''
-    append(root, make(root, `<${tag}${decl}>${escapeText(value)}</${tag}>`))
+    append(root, make(root, `<${tag}${decl}>${content(value)}</${tag}>`))
   }
 }
 
 /**
- * The package with exactly `info` as its Info (docs/spec/document-info.md); the same bytes
- * when it holds it already or is not a readable package.
+ * The package with exactly `info` as its Info (docs/spec/document-info.md), as far as Office
+ * holds it (lists joined, the primary language; no license or source); the same bytes when
+ * it holds it already or is not a readable package.
  */
 export async function writeDocInfo(
   bytes: Uint8Array,
   kind: Kind,
   info: DocInfo,
 ): Promise<Uint8Array> {
-  if (sameDocInfo(readDocInfo(bytes), info)) return bytes
+  // the last line of defence: what XML cannot hold would make the part malformed
+  const values: OfficeValues = Object.fromEntries(
+    Object.entries(toOfficeValues(info)).map(([field, value]) => [field, writableText(value)]),
+  )
+  const held = readOfficeValues(bytes)
+  if (OFFICE_FIELDS.every((field) => (held[field] ?? '') === (values[field] ?? ''))) return bytes
   const pkg = Pkg.open(bytes)
   if (!pkg) return bytes
   for (const part of ['core', 'app'] as const) {
-    const fields = DOC_INFO_FIELDS.filter((field) => DOC_INFO_PLACES[field].part === part)
+    const fields = OFFICE_FIELDS.filter((field) => DOC_INFO_PLACES[field].part === part)
     const name =
       pkg.targets('', PROPERTY_PARTS[part])[0] ??
-      (fields.some((field) => info[field]) ? addPart(pkg, part) : undefined)
+      (fields.some((field) => values[field]) ? addPart(pkg, part) : undefined)
     const root = name ? pkg.xml(name) : null
-    if (root) for (const field of fields) setField(root, DOC_INFO_PLACES[field], info[field] ?? '')
+    if (root)
+      for (const field of fields) setField(root, DOC_INFO_PLACES[field], values[field] ?? '')
   }
   return pkg.save(kind)
 }

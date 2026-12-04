@@ -2977,11 +2977,9 @@ export default {
   'Used characters': 'Chỉ ký tự đã dùng',
   'Info|document properties': 'Thông tin',
   'Title|document properties': 'Tiêu đề',
-  'Author|document properties': 'Tác giả',
   'Subject|document properties': 'Chủ đề',
   'Keywords|document properties': 'Từ khóa',
   'Category|document properties': 'Thể loại',
-  'Comments|document properties': 'Chú thích',
   'Company|document properties': 'Công ty',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Cần phiên bản GladOffice mới hơn',

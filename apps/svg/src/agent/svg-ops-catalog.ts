@@ -12,6 +12,7 @@ import { BLEND_MODES } from '../model/effects'
 import { MARKER_KINDS } from '../model/markers'
 import { BOOLEAN_MODES } from './boolean'
 import { svgGuideTopics } from './guide'
+import { SVG_INFO_DEF, SVG_INFO_OP, svgInfoEntry } from './info-op'
 
 // ── value schemas ──────────────────────────────────────────────────────
 
@@ -709,6 +710,8 @@ export const OPS = {
     },
     examples: ['{"op":"setArtboard","width":1080,"height":1080,"background":"#fff8ec"}'],
   },
+  // the shared Info op (info-op.ts)
+  [SVG_INFO_OP]: SVG_INFO_DEF,
 } satisfies Record<string, OpDef>
 
 export type SvgOpName = keyof typeof OPS
@@ -724,7 +727,7 @@ const GROUPS: { name: SvgOpGroup; summary: string }[] = [
   },
   { name: 'animate', summary: 'duration, fps, keyframes and easing' },
   { name: 'bones', summary: 'bones, attached parts, IK' },
-  { name: 'document', summary: 'artboard size and background' },
+  { name: 'document', summary: 'artboard size and background, Info' },
 ]
 
 export function opSchema(name: SvgOpName): JsonSchema {
@@ -753,6 +756,7 @@ export function svgOpCatalogBody(): OpCatalogBody {
       ops: SVG_OP_NAMES.filter((name) => OPS[name].group === group.name),
     })),
     ops: SVG_OP_NAMES.map((name) => {
+      if (name === SVG_INFO_OP) return svgInfoEntry()
       const def: OpDef = OPS[name]
       const schema = opSchema(name)
       return {

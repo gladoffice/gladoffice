@@ -241,6 +241,7 @@
         "@gladoffice/ai-web": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
@@ -553,6 +554,7 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/living-photo": "*",
         "@gladoffice/math-latex": "*",
@@ -604,6 +606,7 @@
       "name": "@gladoffice/audio-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
         "fflate": "^0.8.3",
@@ -647,6 +650,7 @@
         "@gladoffice/file-parse": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/gladdoc": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/gladsheet": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/markdown-docx": "*",
@@ -887,6 +891,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/gladformat": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
       },
       "devDependencies": {
@@ -940,6 +945,7 @@
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/ocr": "*",
@@ -1100,6 +1106,7 @@
       "name": "@gladoffice/ooxml-repair",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
@@ -1370,7 +1377,9 @@
       "name": "@gladoffice/ui",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
         "lucide": "^1.48.0",

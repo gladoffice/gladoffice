@@ -12,12 +12,14 @@ import {
 } from '@gladoffice/platform/op-catalog'
 import type { ImportResult } from './interchange/report'
 import { clone, type MusicDoc } from './model'
+import { keepSounds, keepsSounds } from './played-track'
 import type { MusicOp } from './ops/schemas'
 import { musicOpCatalogBody, parseOp } from './ops/catalog'
 import { barSigs, refillChanged } from './ops/helpers'
 import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
 import { applyEditOp } from './ops/apply-edits'
+import { applyLyricsOp } from './ops/apply-lyrics'
 import { setBarNotes } from './ops/apply-bar-notes'
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
@@ -72,11 +74,16 @@ function applyOne(
     case 'deleteNotes':
     case 'clearBars':
     case 'paste':
-    case 'setLyric':
-    case 'setLyrics':
     case 'harmonize':
     case 'transposePiece':
       return applyEditOp(doc, op)
+    case 'setLyric':
+    case 'setLyrics':
+    case 'addLyricVersion':
+    case 'renameLyricVersion':
+    case 'deleteLyricVersion':
+    case 'selectLyricVersion':
+      return applyLyricsOp(doc, op)
   }
 }
 
@@ -99,6 +106,8 @@ export function applyMusicOps(
   const rawOps = normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops)
   const copy = clone(doc)
   const summary: string[] = []
+  // whether the song keeps its sounds: as before the batch, unless setMaster says otherwise
+  let keep = keepsSounds(copy)
   const retired: string[] = []
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
@@ -120,6 +129,7 @@ export function applyMusicOps(
       const sigs = barSigs(copy)
       const tracks = copy.tracks.map((t) => t.id)
       summary.push(applyOne(copy, op))
+      if (op.op === 'setMaster' && op.keepSounds !== undefined) keep = op.keepSounds
       for (const id of tracks) if (!copy.tracks.some((t) => t.id === id)) retired.push(id)
       refillChanged(copy, sigs)
     } catch (err) {
@@ -127,5 +137,7 @@ export function applyMusicOps(
       return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }
     }
   }
+  // a song that keeps its sounds keeps every track's: a new track's, a new preset's (format-ops.md, Op catalog)
+  if (keep) keepSounds(copy, true)
   return { doc: copy, summary, retired }
 }

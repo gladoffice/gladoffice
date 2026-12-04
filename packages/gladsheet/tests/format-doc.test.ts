@@ -2,7 +2,7 @@
 // docs/format/gladsheet.md is read by the real reader: its examples are put in packages and
 // decoded, and its tables are compared with the code, so the page cannot drift from it.
 import { readFileSync } from 'node:fs'
-import { strToU8 } from 'fflate'
+import { strToU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { GLADSHEET_ISSUE_CODES } from '../src/errors'
 import { SHEET_KEYS } from '../src/gst'
@@ -102,6 +102,13 @@ describe('docs/format/gladsheet.md', () => {
     for (const e of ['sheets/3zja6m.gst', 'sheets/6bme9k.gst', 'names.txt'])
       expect(again.has(e), e).toBe(true)
     expect(new TextDecoder().decode(again.get('workbook.json'))).toContain('com.example.planner')
+    // the metadata Excel holds went into core.xml, and the rest stays in info
+    const core = new TextDecoder().decode(unzipSync(gladsheetToXlsx(f))['docProps/core.xml'])
+    expect(core).toContain('<dc:creator>Lena Fischer; Ravi Shah</dc:creator>')
+    expect(core).toContain('<dc:language>de-DE</dc:language>')
+    expect(JSON.parse(new TextDecoder().decode(again.get('workbook.json'))).info).toEqual(
+      JSON.parse(block('workbook.json', worked)).info,
+    )
     expect(new TextDecoder().decode(again.get('sheets/3zja6m.gst'))).toContain(
       'row zdkhit\n  A "Item 1b"',
     )

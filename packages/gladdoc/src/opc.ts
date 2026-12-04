@@ -42,3 +42,12 @@ export const readZip = (bytes: Uint8Array, code: GladdocErrorCode): Entries =>
   readZipWith(bytes, (message) => new GladdocError(code, message))
 
 export const parseRels = (xml: string, where: string): Rel[] => parseRelsWith(xml, where, xmlFail)
+
+/**
+ * The part a package relationship of the short type `short` points to, from `rels.txt`'s
+ * lines (`owner`, short type, target, `ext`): `docProps/core.xml` for `core-properties`.
+ */
+export const packagePart = (lines: readonly string[], short: string): string | undefined =>
+  lines
+    .map((line) => line.split('\t'))
+    .find(([owner, type, , ext]) => owner === '' && type === short && ext !== 'ext')?.[2]

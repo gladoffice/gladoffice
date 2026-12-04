@@ -2984,11 +2984,9 @@ export default {
   'Used characters': 'इस्तेमाल किए गए वर्ण',
   'Info|document properties': 'जानकारी',
   'Title|document properties': 'शीर्षक',
-  'Author|document properties': 'लेखक',
   'Subject|document properties': 'विषय',
   'Keywords|document properties': 'कीवर्ड',
   'Category|document properties': 'श्रेणी',
-  'Comments|document properties': 'टिप्पणियाँ',
   'Company|document properties': 'कंपनी',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'GladOffice का नया वर्शन चाहिए',

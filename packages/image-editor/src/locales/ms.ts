@@ -447,4 +447,5 @@ export default {
   rasterizeLayer: 'Rasterkan lapisan',
   editShape: 'Sunting bentuk',
   makeShape: 'Cipta bentuk',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

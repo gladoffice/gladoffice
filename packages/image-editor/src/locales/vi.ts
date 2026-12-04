@@ -446,4 +446,5 @@ export default {
   rasterizeLayer: 'Chuyển lớp thành điểm ảnh',
   editShape: 'Chỉnh sửa hình dạng',
   makeShape: 'Tạo hình dạng',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

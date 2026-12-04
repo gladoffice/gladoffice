@@ -346,7 +346,8 @@ export const en = {
   exportingFrames: 'Exporting frames…',
   pdfPage: 'Page',
   pageOf: 'of {count}',
-  jxlUnsupported: 'This browser cannot open JPEG XL images. Open the image in a recent Safari, Chrome or Firefox.',
+  jxlUnsupported:
+    'This browser cannot open JPEG XL images. Open the image in a recent Safari, Chrome or Firefox.',
   rawPreview: "This is the camera's preview image, not the full RAW data.",
   scaledDown:
     'This image ({width} × {height} px) opened scaled down to {scaledWidth} × {scaledHeight} px, the largest size this editor edits; saving writes the smaller image.',
@@ -476,4 +477,6 @@ export const en = {
   rasterizeLayer: 'Rasterize layer',
   editShape: 'Edit shape',
   makeShape: 'Make shape',
+  // a history step: the agent's setDocumentInfo (docs/spec/image-editor.md, AI › document)
+  documentInfo: 'Document info',
 }

@@ -70,11 +70,11 @@ test('music lyrics: type words under a melody with space, hyphen and tab, see th
     await expect(words.filter({ hasText: text }).first()).toBeVisible()
   const saved = barsOfA((await saveDownload(page, testInfo, 'lyrics.gladmusic')).bytes)
   expect(saved[0]!.slice(0, 3).map((e) => e.lyric)).toEqual([
-    [{ text: 'Morn', syllabic: 'begin' }],
-    [{ text: 'ing', syllabic: 'end' }],
-    [{ text: 'light' }],
+    [{ text: 'Morn', version: 'en', syllabic: 'begin' }],
+    [{ text: 'ing', version: 'en', syllabic: 'end' }],
+    [{ text: 'light', version: 'en' }],
   ])
-  expect(saved[1]![0]!.lyric).toEqual([{ text: 'sun' }])
+  expect(saved[1]![0]!.lyric).toEqual([{ text: 'sun', version: 'en' }])
 
   // four syllables, four undo steps; redo brings them back
   await music.locator('.music-score').focus()

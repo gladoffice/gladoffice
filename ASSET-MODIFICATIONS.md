@@ -978,6 +978,23 @@ and [license statement](https://github.com/OpenScore/Lieder#license-and-acknowle
 The adjacent hand-written MusicXML files are Apache-2.0 format-feature unit fixtures,
 not classical library content.
 
+## Happy Birthday to You (music library)
+
+`packages/music-library/library/pieces/classical-hill-happy-birthday.gladmusic` (CC0, as every
+library score) was transcribed by hand on 2026-12-03 from **Good-Morning to All**, music by
+Mildred J. Hill (1859–1916), words by Patty Smith Hill (1868–1946), in _Song Stories for the
+Kindergarten_, new edition, revised (Chicago: Clayton F. Summy Co., 1896), p. 3, voice and piano:
+the public-domain page image `ss015.gif` of <https://archive.org/details/SongStoriesForTheKindergarten>
+(also on IMSLP as `PMLP98489-song-stories-for-the-kindergarten.pdf`; the 1893 first edition is
+`PMLP98386-Hill-GoodMorningtoAll1893.pdf`). No modern engraving or arrangement was used.
+Changes (owner decision, 2026-12-03): the four upbeats are two eighths instead of a quarter in
+the voice and in the right hand that doubles it; a fermata on the name (bar 6, beat 2); the
+traditional birthday words, with the name "friend"; 112 BPM for "Brightly". Every other note of
+the melody and the piano part is the print's. The repair record
+`packages/music-library/classical/classical-hill-happy-birthday.repairs.json` lists the print
+bar by bar. A few countries with terms longer than life plus 70 years (Mexico, life plus 100)
+may protect the melody until about 2046; the owner accepted this.
+
 ## Instrument models fitted to recordings
 
 GladOffice ships no recorded audio. The data files in `packages/music-core/models/` are

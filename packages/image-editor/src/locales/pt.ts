@@ -450,4 +450,5 @@ export default {
   rasterizeLayer: 'Rasterizar camada',
   editShape: 'Editar forma',
   makeShape: 'Criar forma',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

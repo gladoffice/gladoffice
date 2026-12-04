@@ -133,13 +133,12 @@ it('PDF agent pdf_metadata_read returns the document properties without custom e
   const metadata = output(reply);
   expect(metadata).toMatchObject({
     title: 'Annual report',
-    author: 'Ada Lovelace',
-    subject: 'Finance',
-    keywords: 'budget, 2026',
+    authors: [{ name: 'Ada Lovelace' }],
+    description: 'Finance',
+    keywords: ['budget', '2026'],
     creator: 'Writer',
   });
   expect(metadata).not.toHaveProperty('custom');
-  for (const value of Object.values(metadata)) expect(typeof value).toBe('string');
   expect(extra).toMatchObject({ ok: false, code: 'invalid' });
 });
 

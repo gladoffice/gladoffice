@@ -18,8 +18,8 @@ a file of a newer minor version opens read-only ([README.md](README.md), Status)
 | Extension     | `.gladmusic`                             |
 | Media type    | `application/vnd.gladoffice.music+json`  |
 | Encoding      | UTF-8 JSON (a leading byte order mark is ignored) |
-| Version field | `"schema": 2` (this version is 2.0; Versions and extensions) |
-| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.0.json](https://gladoffice.com/schema/gladmusic-2.0.json)) |
+| Version field | `"schema": 2` and, for a file with lyrics or whose tracks keep their sounds, `"minor": 1` (this version is 2.1; Versions and extensions) |
+| JSON Schema   | [gladoffice.com/schema/gladmusic.json](https://gladoffice.com/schema/gladmusic.json) (pinned: [gladmusic-2.1.json](https://gladoffice.com/schema/gladmusic-2.1.json)) |
 | Reader        | `readMusicFile` / `parseMusicFile` (`packages/music-core/src/file.ts`) |
 | Writer        | `serializeText` / `writeMusicText` (`packages/music-core/src/file-text.ts`) |
 
@@ -80,16 +80,36 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | ---------- | ----- |
 | `format`   | always `"gladmusic"` |
 | `schema`   | the major version, `2` |
-| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice 2.0 writes none |
+| `minor`    | optional; the minor version, a whole number (absent: 0); GladOffice writes `1` when a track keeps its sound (`instrument.voice`) or the song has `lyrics`, and none otherwise |
 | `synth`    | the synth version the file was made for, a whole number 1 or more; GladOffice writes `1` (absent: 1). A later GladOffice whose instruments sound different raises it and keeps a file of an older `synth` sounding as it did, or says that it plays it differently; a file of a higher `synth` than the reader has plays with the reader's own synth, which may sound different, and is written back with its number |
-| `meta`     | `title` (string; the file's own, never taken from the file name), optional `composer`, optional `source` (where a library piece was transcribed from: `url`, `edition?`, `license` `"CC0"` or `"public-domain"`, `deviations` (a list), `others?`, `record?`) |
+| `meta`     | `title` (a string of at most 200 characters; the file's own, never taken from the file name), then, all optional, the common metadata (`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and `transcription` (The song's metadata, below) |
 | `global`   | `bpm` (number), `key` (`"D major"`, `"B minor"`), `timeSig` (`[upper, lower]`, upper 1 to 16, lower 2, 4 or 8) |
+| `lyrics`   | optional (2.1): the song's lyric versions and the default one (Lyric versions, below); required when an event has a lyric |
 | `seed`     | an integer 0 to 4294967295; every random value of a render derives from it, so a file sounds the same everywhere |
 | `form`     | section ids in play order (1 to 256 entries); a section may repeat |
 | `tracks`   | 1 to 64 tracks (below) |
 | `master`   | `reverb` (`decay` seconds, `preDelayMs`, `damping` 0 to 1, `wet`), `driveDb`, `gainDb`, `limiter` (boolean), optional `compression` (0 off to 2; 1 when absent) |
 | `sections` | 1 to 64 sections (below), in the order the score shows them |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
+
+### The song's metadata
+
+`meta` holds the common metadata of every GladOffice format ([README.md](README.md), Common
+metadata) and one field of music's own, `transcription` (owner decision, 2026-12-03). `title`
+is required, a string of at most 200 characters; every other field is optional. The roles a song's `authors` usually
+take are `composer`, `lyricist` and `arranger`. GladOffice writes the fields in this order:
+`title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`,
+`language`, `transcription`, laid out as the rest of the envelope (Layout, below): `meta` is
+one line when it fits, and otherwise a field a line, each laid out the same way.
+
+`transcription` is the record of a piece transcribed from a public-domain or CC0 score (the
+library's classical pieces): `edition` (optional, the edition transcribed), `deviations` (a
+list of what the transcription had to drop, approximate, repair or correct: `kind` one of
+`dropped`, `approximated`, `repaired`, `differs`, `corrected`, optional `part` and `measure`,
+`what`, optional `explained`), `others` (optional, up to 16 other sources of a piece restored
+from several: `url`, optional `edition`, `license` `"CC0"` or `"public-domain"`) and `record`
+(optional, the URL of the repair record). The piece's own source is `source` (its URL), and
+its licence `license` `"CC0-1.0"`, or `licenseText` `"Public domain"`.
 
 ### Tracks
 
@@ -100,7 +120,7 @@ refused anywhere, except inside an `extensions` object (Versions and extensions,
 | `kind`       | `"notes"` (written notes) or `"auto"` (plays a pattern from the chord symbols) |
 | `role`       | auto tracks only, required there: `pad`, `arp`, `bass` or `drums` |
 | `pattern`    | auto tracks only, required there: a pattern string of the track's role (below) |
-| `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a renamed preset opens under its new name; a name this version does not know is kept with its `params` and plays as a fallback: the nearest preset for a removed one, else its role's preset for an auto track, else the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults; a name the preset no longer has is kept but does not play) |
+| `instrument` | `preset` (an instrument name such as `piano`, `violin`, `flute`, `fingerBass`, `kick`; the list is `PRESET_NAMES` in `packages/music-core/src/model.ts`; a renamed preset opens under its new name; a name this version does not know is kept with its `params` and plays as a fallback: the nearest preset for a removed one, else its role's preset for an auto track, else the piano: README, Names from a growing list) and `params` (an object of that preset's parameter names to numbers; `{}` keeps the preset's defaults; a name the preset no longer has is kept but does not play); optional, both or neither (2.1): `engine` (the voice engine version, a whole number 1 to 1000; GladOffice writes `1`) and `voice` (the track's sound itself, below: Kept instrument sounds) |
 | `mix`        | `gainDb`, `pan`, `reverbSend` (numbers), `mute`, `solo` (booleans); all five are written |
 | `clef`       | notes tracks only, optional: `treble`, `bass`, `alto` or `tenor`; absent, the app chooses |
 | `extensions` | optional; data of other programs, kept verbatim and never interpreted |
@@ -204,8 +224,9 @@ name-mark   = "hairpin=" ( "cresc" | "dim" | "end" )
             | "arp=" ( "up" | "down" )
             | "chordVel=" number { "," number }
             | "pedalAt=" number ":" pedal { "," number ":" pedal }
-            | "lyric" [ verse ] "=" syllable ;  (* verse 1 is "lyric=" only *)
+            | "lyric[" version-id "]" [ verse ] "=" syllable ;  (* verse 1 has no number *)
 verse       = "2" | "3" | "4" | "5" | "6" | "7" | "8" ;
+version-id  = ? 1 to 24 letters, digits and hyphens, starting with a letter or digit ? ;
 pedal       = "down" | "up" | "change" ;
 ornament    = "trill" | "turn" | "delayedTurn" | "invertedTurn" | "delayedInvertedTurn"
             | "mordent" | "invertedMordent" ;
@@ -248,7 +269,7 @@ tremolo, an ending) has no fraction, exponent or leading zero.
 | `rehearsal=TEXT` | a rehearsal mark |
 | `arp=up`, `arp=down` | a rolled chord |
 | `chordVel=0.5,0.62` | one velocity per chord pitch after the first |
-| `lyric=Twin-`, `lyric2=-kle_` | a lyric syllable of verse 1, 2 … 8, one per verse, verses increasing |
+| `lyric[en]=Twin-`, `lyric[en]2=-kle_` | a lyric syllable of lyric version `en`, verse 1, 2 … 8; one per version and verse, versions in the order of `lyrics.versions`, verses increasing |
 | `blend` | a chord that takes time, without `chordVel`, plays as one sound |
 
 Ornament auxiliaries: a `trill` has `upper` and no `lower`; a `mordent` has `lower` and no
@@ -256,7 +277,9 @@ Ornament auxiliaries: a `trill` has `upper` and no `lower`; a `mordent` has `low
 trill has `line`. `accUpper` and `accLower` (−2 to 2, 0 a natural) are the accidentals
 written above or below the sign.
 
-Verse 1 is written `lyric=` and nothing else; `lyric1=` is not a mark. A lyric syllable is `begin` with a trailing `-` (`Twin-`), `middle` with both (`-kle-`),
+A lyric names its version in brackets: `lyric[en]=` is verse 1 of version `en` and nothing
+else spells it (`lyric[en]1=` is not a mark, and a lyric without a version, `lyric=`, is
+not one either); the version must be one of `lyrics.versions`. A lyric syllable is `begin` with a trailing `-` (`Twin-`), `middle` with both (`-kle-`),
 `end` with a leading `-` (`-kle`) and a whole word with none (`star`); a final `_` holds
 the syllable over the following notes (`star_`). A syllable that starts with `-` or ends
 with `-` or `_` is braced.
@@ -273,7 +296,8 @@ decimals.
 | `C4+E4+G4/2;arp=up r/4 G3/4~` | a rolled chord, a rest, a G tied into the next bar |
 | `D5/16;acciaccatura C5/4 r/2.` | a grace note before C5 |
 | `E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4` | a triplet, with voice 2 under it |
-| `A4/2;lyric=Hal-;lyric2=Glo- A4/2;lyric=-le-;lyric2=-ry` | two verses of lyrics |
+| `A4/2;lyric[en]=Hal-;lyric[en]2=Glo- A4/2;lyric[en]=-le-;lyric[en]2=-ry` | two verses of lyric version `en` |
+| `G4/4;lyric[en]=Hap-;lyric[de]=Zum` | the same note in two lyric versions |
 | `r/1;words={Allegro, ma non troppo}` | a tempo word on a whole rest |
 | `C4/4@0.6 C4/4@0.8 C4/2;fermata` | velocities, then a held note |
 
@@ -302,15 +326,140 @@ drums steps=0.9,0,0.4,0 pitch=42
 
 A pattern must fit its track's role.
 
+## Lyric versions
+
+A song's words come in **versions** (version 2.1; owner decision, 2026-12-03): the same
+song sung in several languages, or two sets of words in one language. Each version has its
+own verses 1 to 8, and every lyric mark names its version (`lyric[de]=Zum`). `lyrics` lists
+the versions and says which one is the default:
+
+```jsonc
+"lyrics": {
+  "default": "en",
+  "versions": {
+    "en": {"lang": "en"},
+    "de": {"lang": "de"},
+    "zh-hant": {"lang": "zh-Hant"},
+    "en-2": {"lang": "en", "name": "Party words"}
+  }
+}
+```
+
+- `versions` holds 1 to 32 versions, in the order the editor lists them. A version's id is
+  1 to 24 letters, digits and hyphens, starting with a letter or a digit; ids are short and
+  stable (GladOffice names a new one after its language: `de`, then `de-2`). `lang` is a
+  short BCP-47 tag: a language of two or three letters, then an optional four-letter script
+  and an optional region (`zh`, `en`, `pt-BR`, `zh-Hant`; `und` when the language is not
+  known, as for words imported from ABC or MIDI). `name` is optional, 1 to 64 characters, a
+  label for a version that its language alone does not tell apart. Several versions may
+  share a language.
+- `default` names one of `versions`: the version the score shows, and the one exports
+  write (MusicXML, PDF, images, ABC; MIDI carries no words). Saving in the editor makes the version shown
+  the default.
+- A version may have no syllables yet (just made). A lyric mark that names a version not in
+  `versions`, and a lyric mark in a file without `lyrics`, are errors.
+- A file with `lyrics` says `"minor": 1` or more; a song without words has no `lyrics`.
+
+## Kept instrument sounds
+
+A track's sound is normally its preset, as the GladOffice that plays the file makes it:
+a later version that improves a preset changes how the file sounds. A file can instead
+**keep its sounds** (version 2.1; docs/spec/music.md, Instrument sounds as data): the
+track's `instrument` then also holds `engine` and `voice`, the full description of the
+sound in data, and every GladOffice that has that engine plays it the same.
+
+```jsonc
+{
+  "preset": "pluck",
+  "params": {"release": 0.4},
+  "engine": 1,
+  "voice": {
+    "params": {
+      "harmonics": {"default": 8, "min": 1, "max": 32, "step": 1},
+      "baseDecay": {"default": 3, "min": 0, "max": 40, "step": 0.1},
+      "decaySlope": {"default": 2.5, "min": 0, "max": 20, "step": 0.1},
+      "release": {"default": 0.25, "min": 0.01, "max": 5, "step": 0.01, "unit": "s"}
+    },
+    "pitches": "each",
+    "seconds": {"hold": 1, "plus": {"param": "release"}},
+    "nodes": [
+      {"id": "tone", "type": "partials", "count": {"param": "harmonics"}, "slope": {"param": "decaySlope"}},
+      {"id": "out", "type": "envelope", "in": "tone", "attack": 0.002, "release": {"param": "release"}, "decay": {"param": "baseDecay"}}
+    ]
+  }
+}
+```
+
+A voice is an object of:
+
+| Key       | Value |
+| --------- | ----- |
+| `params`  | 0 to 64 parameters: a name (a letter, then up to 39 letters, digits or `_`) → `default`, `min`, `max` (numbers, min ≤ default ≤ max, at most 10⁶ in size), optional `step` (above 0) and `unit` (`s`, `Hz`, `cents` or `""`). The track's `params` give the values; a value is clamped to its range, a missing one is the default |
+| `pitches` | how a chord plays: `each` (every pitch through the graph, summed), `chord` (all pitches through one graph run) or `once` (a drum: one run, at the first pitch); a graph with a `model:` node has none (the model decides) |
+| `seconds` | how long one note sounds, from the time it is held: `hold` (a factor, 0 to 4) × the held time, plus `plus` (0 to 30 s), plus `ring` (0 to 60) / `per` (0.05 to 1000; at most 30 s); `ring` and `per` come together. A graph with a `model:` node has none |
+| `nodes`   | 1 to 32 nodes, run in order; the last one is the sound, and every other one is read by a later node; at most 8 nodes' samples are needed at once |
+
+A node is `id` (a lower-case letter, then up to 23 letters or digits; unique), `type`, `in`
+for a processor (the id of an earlier node; a list of 2 to 16 for `mix`), and its fields.
+A field is a number or `{"param": "name"}`, one of the voice's parameters, allowed only
+when the parameter's whole range lies within the field's bounds. A field with a default
+may be left out. A whole JSON voice is at most 64 KiB. The node types of engine 1:
+
+| Type | Kind | Fields |
+| ---- | ---- | ------ |
+| `partials` | source | `count` (1 to 64 harmonics, rounded), `slope` (0 to 100: harmonic k fades as e^(−slope·k·t)), `rolloff` (0 to 8, default 1: harmonic k's level is k^−rolloff) |
+| `table` | source | `count`, `rolloff` (as `partials`, without fading), `unison` (1 to 16 copies, rounded), `detune` (0 to 100 cents: the copies spread evenly over ±detune); each copy starts at a random phase |
+| `saw` | source | `unison`, `detune` (as `table`): band-limited sawtooth copies, each at 1/unison, at random phases |
+| `pulse` | source | `width` (0.01 to 0.99), `vibratoDepth` (0 to 1200 cents), `vibratoRate` (0 to 50 Hz): a band-limited pulse |
+| `sine` | source | `ratio` (0.125 to 32 times the pitch), `gain` (0 to 16, default 1), `fall` (0 to 1000, default 0: the gain fades as e^(−fall·t)); silent at or above half the sample rate |
+| `sweep` | source | `freq`, `sweep` (0 to 20000 Hz), `sweepDecay` (0 to 1000): a sine at freq + sweep·e^(−sweepDecay·t), whatever the pitch |
+| `partial` | source | `freq` (0 to 20000 Hz), `gain` (0 to 16), `decay` (0 to 1000): a sine at a fixed frequency fading as e^(−decay·t) |
+| `noise` | source | `diff` (0, 1 or 2, a plain number: Gaussian noise differenced that often), `gain` (0 to 16, default 1) |
+| `model:NAME` | source | none: GladOffice's built-in model `NAME` (one of the presets other than the eight above, such as `model:violin`) plays the note with all the voice's parameters; at most one in a voice |
+| `envelope` | processor | `attack` (0 to 30 s, a linear rise), `hold` (0 to 4, default 1: × the held time), `release` (0 to 30 s, a linear fall after it), `decay` (0 to 1000, default 0: × e^(−decay·t)) |
+| `decay` | processor | `rate` (0 to 1000), `gain` (0 to 16, default 1): × gain·e^(−rate·t) |
+| `lowpass` | processor | `cutoff` (1 to 24000 Hz): a one-pole low-pass filter |
+| `gain` | processor | `gain` (0 to 16) |
+| `mix` | processor | none: the sum of its inputs, in order |
+| `sampler` | source | reserved (Sampled instruments, below) |
+
+The eight presets `pluck`, `pad`, `bass`, `squareLead`, `stringPad`, `kick`, `snare` and
+`hat` are graphs of these nodes; every other preset is a `model:` node with its
+parameters. An `engine` above the reader's, or a node type it does not know, keeps the
+voice as written (and writes it back), and the track plays its preset instead, with a
+notice; malformed voice data refuses the file (Validation).
+
+### Sampled instruments
+
+Reserved for a later version; GladOffice 2.1 cannot play them yet. A `sampler` node plays
+recordings:
+
+```jsonc
+{"id": "out", "type": "sampler", "zones": [{"sample": "samples/c4.flac", "root": 60, "keys": [55, 66], "velocities": [0, 1], "loop": [44100, 88200]}]}
+```
+
+`zones` lists key ranges (MIDI, inclusive) and velocity ranges (0 to 1), each with the
+sample file it plays, its root pitch and optional loop points (in samples). The samples
+travel in a **package**: a ZIP file with the `.gladmusic` extension and the media type
+`application/vnd.gladoffice.music+zip`, holding `score.gladmusic` (the score, a JSON file
+as on this page) and a `samples/` folder. A reader tells it from a JSON file by its first
+four bytes, the ZIP signature `PK` 03 04 (a JSON file starts with `{`, white space or a
+byte order mark). GladOffice 2.1 opens a package's score read-only, plays a sampler track
+as its preset and says "this file uses sampled instruments, which this version cannot play
+yet"; saving a copy with Save As writes the score alone. GladOffice ships no recordings:
+the samples in a file are the user's own, and their licence is the user's responsibility.
+
 ## A worked example
 
 ```json
 {
   "format": "gladmusic",
   "schema": 2,
+  "minor": 1,
   "synth": 1,
-  "meta": {"title": "Harbour Song", "composer": "A. Writer"},
+  "meta": {"title": "Harbour Song", "authors": [{"name": "A. Writer", "role": "composer"}]},
   "global": {"bpm": 96, "key": "G major", "timeSig": [4, 4]},
+  "lyrics": {"default": "en", "versions": {"en": {"lang": "en"}}},
   "seed": 42,
   "form": ["verse", "chorus", "verse", "chorus"],
   "tracks": [
@@ -332,7 +481,7 @@ A pattern must fit its track's role.
       "mix": {"pad": {"gainDb": -6}},
       "bars": [
         {
-          "voice": "D4/4;mp;(1;lyric=Down B4/4;lyric=by A4/4;lyric=the G4/4;1);lyric=sea",
+          "voice": "D4/4;mp;(1;lyric[en]=Down B4/4;lyric[en]=by A4/4;lyric[en]=the G4/4;1);lyric[en]=sea",
           "kick": "silent",
           "bar": "G"
         },
@@ -380,6 +529,7 @@ A pattern must fit its track's role.
 - Four tracks: a flute that plays written notes, and three auto tracks (a string pad, a
   bass line and a kick drum) that play from the chord symbols in `bars`.
 - `form` plays the verse, the chorus, the verse and the chorus again.
+- The song has one lyric version, English (`lyrics`), so the file is 2.1 (`"minor": 1`).
 - The verse's first bar sets mp, starts slur 1 and carries one lyric syllable a note; bar 2
   starts with a triplet of eighths; bar 3 starts a crescendo; bar 4 ends it on a held A
   with a fermata, voice 2 below it, and `repeatEnd=2` plays the verse twice.
@@ -432,16 +582,22 @@ version ([docs/spec/git-folder.md](../spec/git-folder.md)).
 
 ## Versions and extensions
 
-`schema` is the major version and the optional `minor` the minor one; this version is 2.0
-(`"schema": 2`, no `minor`). Following the rule of [README.md](README.md) (Versions and
-extensions):
+`schema` is the major version and the optional `minor` the minor one; this version is 2.1.
+Version 2.1 added a track's kept sound (`instrument.engine` and `instrument.voice`: Kept
+instrument sounds), lyric versions (`lyrics` and the `lyric[id]` marks: Lyric versions) and
+the common metadata in `meta` with music's `transcription` (The song's metadata); a 2.0
+reader opens a file with kept sounds or lyrics read-only and plays the presets. Nothing was
+released before 2.1, so 2.0 never had a lyric mark or metadata field of its own: words are
+always in versions, and authors in `authors`. GladOffice writes the lowest version that holds
+the song: `"minor": 1` when the song has `lyrics` or a track keeps its sound, and no `minor`
+(2.0) otherwise. Following the rule of [README.md](README.md) (Versions and extensions):
 
 - A file of a **newer major** version (`"schema": 3`) is refused with the `newer_format`
   error of every format: "This song was made with a newer GladOffice (file schema 3; this
   version reads 2). Update GladOffice to open it." (the app shows its newer-file notice, the
   command line the `newer_format` code). An older schema gives "schema is not 2". A missing
   or non-integer schema gives "schema is not a number".
-- A file of the same major and a **newer minor** version (`"schema": 2, "minor": 1`) opens:
+- A file of the same major and a **newer minor** version (`"schema": 2, "minor": 2`) opens:
   keys this version does not define and marks its grammar does not have (an unknown `;mark`
   or `;name=value` in an event string, an unknown `name=value` in a bar string, an unknown
   field of a pattern) are ignored. GladOffice says the file was made by a newer GladOffice
@@ -496,11 +652,26 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   without a starting hairpin, a tremolo on a rest or a grace note, a two-note tremolo with
   no following note in its voice, a tie naming a pitch the event does not have, a chord on
   a rest, a `chordVel` whose length differs from the chord's, `pedalAt` positions that do
-  not increase, `tempoAt` positions that do not increase or lie past the bar's end, a lyric on a rest or two lyrics of
-  one verse on a note, a `blend` that is not a chord taking time without `chordVel`, and a
+  not increase, `tempoAt` positions that do not increase or lie past the bar's end, a lyric on a rest, two lyrics of
+  one version and verse on a note, a note's lyrics out of order, a `blend` that is not a chord taking time without `chordVel`, and a
   chord symbol past the bar's beats;
 - more than 64 sections, 4096 bars a section, 256 `form` entries, 64 tracks or 256 events
-  a track in one bar, and values outside the ranges in `packages/music-core/src/file.ts`.
+  a track in one bar, and values outside the ranges in `packages/music-core/src/file.ts`;
+- an `engine` without a `voice` or a `voice` without an `engine`, and voice data that
+  breaks the rules of Kept instrument sounds: a key a node or the voice does not have, a
+  number outside its field's bounds, a parameter whose range does not fit the field that
+  uses it, an unknown parameter, an `in` that does not name an earlier node, a duplicate
+  id, a node no later node reads (but the last), more than 8 nodes' samples needed at once
+  (a node's samples are needed from it to its last reader), more than 32 nodes or 64
+  parameters, more than 64 KiB of JSON (`tracks[0].instrument.voice.nodes[1].cutoff: 30000 is outside 1-24000`),
+  and a kept voice in a file without `"minor": 1` or more;
+- `lyrics` that break the rules of Lyric versions (`lyrics.default: "fr" is not one of the
+  versions`, `lyrics.versions.de.lang: expected a short BCP-47 language tag`), `lyrics` in a
+  file without `"minor": 1` or more, and a lyric mark whose version is not in `lyrics`
+  (`sections[0].bars[0].voice: lyric version "fr" is not in lyrics`);
+- a `meta` field that breaks the rules of the common metadata ([README.md](README.md),
+  Common metadata: `meta.authors[0].name`, `meta.license`, `meta.language[1]`), and a
+  `transcription` that breaks the rules above.
 
 Values that are well-formed but questionable open: a bar that is not full, a note out of
 an instrument's range, an unknown chord symbol, a parameter out of range. The score check

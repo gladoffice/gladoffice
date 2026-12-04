@@ -515,9 +515,11 @@ export async function scorePdf(
   options: { standardText?: boolean } = {},
 ): Promise<Uint8Array> {
   const { PDFDocument } = await import('pdf-lib')
-  const pdf = await PDFDocument.create()
+  // no CreationDate or ModDate: the same score gives the same bytes (docs/format/README.md,
+  // Common metadata); the Producer is set below
+  const pdf = await PDFDocument.create({ updateMetadata: false })
   pdf.setTitle(meta.title || 'Score', { showInWindowTitleBar: true })
-  if (meta.composer) pdf.setAuthor(meta.composer)
+  if (meta.author) pdf.setAuthor(meta.author)
   pdf.setCreator('GladOffice Music')
   pdf.setProducer('GladOffice')
   const [pageWidth, pageHeight] = PAPERS[paper]

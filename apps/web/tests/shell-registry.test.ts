@@ -168,3 +168,10 @@ it("editor-preload.json lists the website parts for design and not for slides, a
   // and so does the Bones panel with the motion library (svg-asset-library.md, 10)
   expect(matches(kindBuild.svg.onUseAfterOpen, '/repo/apps/svg/src/library/motion.ts')).toBe(true)
 })
+
+it('Docs runs as an island: its editor-wide state is one per tab', () => {
+  // the opened .gladdoc Info, the font embedding host and Document properties are module
+  // values of apps/docs: one per iframe, never shared between tabs (docs/spec/gladdoc.md, Info)
+  expect(kindBuild.docs.mount).toBe('island')
+  expect(pageEditors).not.toHaveProperty('docs')
+})

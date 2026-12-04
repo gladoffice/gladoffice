@@ -2935,11 +2935,9 @@ export default {
   'Used characters': 'الأحرف المستخدمة',
   'Info|document properties': 'معلومات',
   'Title|document properties': 'العنوان',
-  'Author|document properties': 'الكاتب',
   'Subject|document properties': 'الموضوع',
   'Keywords|document properties': 'الكلمات الأساسية',
   'Category|document properties': 'الفئة',
-  'Comments|document properties': 'التعليقات',
   'Company|document properties': 'الشركة',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'يتطلب إصدارًا أحدث من GladOffice',

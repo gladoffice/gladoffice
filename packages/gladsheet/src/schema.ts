@@ -3,6 +3,8 @@
 // made from the table of `fields.ts`. It describes the fields of this reader's minor: a file of
 // a newer minor may have more and still open (read-only), so the schema never rejects a file
 // this reader opens, and what it rejects the reader refuses, except a field a newer minor added.
+// `info` is the common metadata's schema (a module without imports: Node loads it as it is).
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import { GLADSHEET_MINOR, GLADSHEET_SCHEMA, WORKBOOK_FIELDS } from './fields'
 
 const STRING = { type: 'string' }
@@ -12,6 +14,7 @@ const WORKBOOK: Record<(typeof WORKBOOK_FIELDS)[number], object> = {
   schema: { const: GLADSHEET_SCHEMA },
   minor: { type: 'integer', minimum: 0 },
   name: STRING,
+  info: { ...METADATA_JSON_SCHEMA, additionalProperties: false },
   // an entry path: relative, no `..` or `.` segment, no empty segment, no backslash
   workbookPart: {
     type: 'string',

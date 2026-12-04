@@ -41,6 +41,7 @@ import {
   type AiHeaderFooterAccess,
   type AiDocExtras,
 } from '@gladoffice/docs-core/ai/tools'
+import { hasInfoOp } from '@gladoffice/docs-core/ai/info-tool'
 import type { AiPageSetupAccess } from '@gladoffice/docs-core/ai/page-setup'
 import { buildNotesContext, type AiNotesAccess } from '@gladoffice/docs-core/ai/note-ops'
 import { deletedBlockCount } from '@gladoffice/docs-core/ai/ops'
@@ -588,6 +589,44 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       return { ...execution, mutated: false }
     }
     if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
+    // the file's Info: the Document properties path on the live document, never staged; stored
+    // only while the run is live and the document editable (document-info.md, Agents)
+    if (call.name === 'apply_ops' && hasInfoOp(call.input.ops)) {
+      if (edits.ranges)
+        throw new AgentSurfaceError(
+          'forbidden',
+          'A queued edit changes only its targets: set the document Info in a run of its own.',
+        )
+      const live = reads().extras
+      const info = live?.info && {
+        read: live.info.read,
+        choose(next: Parameters<NonNullable<AiDocExtras['info']>['choose']>[0]) {
+          gate()
+          if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
+          live.info!.choose(next)
+        },
+      }
+      const execution = await whileActive(
+        Promise.resolve(
+          executeTool(
+            editor,
+            call,
+            options.getNumIds(),
+            undefined,
+            run.signal,
+            null,
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            { info },
+          ),
+        ),
+        run.signal,
+      )
+      if (!execution) throw new AgentSurfaceError('stale', 'The run was stopped.')
+      return { ...execution, mutated: false }
+    }
     // The user typed or inserted blocks since the model last saw them: an index may now
     // name another paragraph, or the edit would overwrite the user's words.
     if (

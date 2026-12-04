@@ -64,8 +64,7 @@ import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { fontsEntry, sanitizeFonts } from './glad-fonts'
-import { isEmptyInfo, sanitizeInfo } from './glad-info'
-import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { infoEntry, sanitizeInfo } from './glad-info'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
@@ -93,7 +92,7 @@ export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
     ...(layouts && !hasLayoutPages(doc) ? { layouts } : {}),
     ...prunedFlyThroughs(doc),
     ...fontsEntry(fonts),
-    ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
+    ...infoEntry(info),
     format: GLAD_FORMAT,
     schema: GLAD_SCHEMA_VERSION,
   })

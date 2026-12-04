@@ -137,7 +137,7 @@ describe('music ABC import', () => {
     const { doc, report } = importAbc(
       'X:7\nT:The Tune\nT:Second title\nC:Trad.\nO:Ireland\nR:reel\nM:6/8\nQ:"Lively" 3/8=100\nK:Ador\nABc d2e|\n',
     )
-    expect(doc.meta).toEqual({ title: 'The Tune', composer: 'Trad.' })
+    expect(doc.meta).toEqual({ title: 'The Tune', authors: [{ name: 'Trad.', role: 'composer' }] })
     expect(doc.global).toEqual({ bpm: 150, key: 'E minor', timeSig: [6, 8] })
     // 6/8 has 1/8 units; F is F# in A dorian? No: A dorian has F#
     expect(pitches(track(doc, 0))).toEqual([69, 71, 72, 74, 76])
@@ -441,7 +441,12 @@ describe('music ABC import', () => {
         'C2 D2 E2- E2|F2 z2 G2 A2|B8|\nw:Hap-py birth day_ to * you\nw:Sec-ond verse~one | here\nw:a b c d e f g h',
       ),
     )
-    const lyrics = (bar: number) => track(doc, bar).map((e) => e.lyric)
+    // ABC's words are one version of an unknown language (format-ops.md, Lyric versions)
+    expect(doc.lyrics).toEqual({ default: 'und', versions: { und: { lang: 'und' } } })
+    const lyrics = (bar: number) =>
+      track(doc, bar).map((e) =>
+        e.lyric?.map(({ version, ...l }) => (version === 'und' ? l : { version, ...l })),
+      )
     expect(lyrics(0)).toEqual([
       [
         { text: 'Hap', syllabic: 'begin' },

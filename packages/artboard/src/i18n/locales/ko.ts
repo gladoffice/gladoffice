@@ -2973,11 +2973,9 @@ export default {
   'Used characters': '사용한 문자만',
   'Info|document properties': '정보',
   'Title|document properties': '제목',
-  'Author|document properties': '만든 이',
   'Subject|document properties': '주제',
   'Keywords|document properties': '키워드',
   'Category|document properties': '범주',
-  'Comments|document properties': '메모',
   'Company|document properties': '회사',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '더 최신 버전의 GladOffice 필요',

@@ -15,6 +15,7 @@ import {
   type OpenedDrawing,
   type SvgProject,
 } from '../formats/svg'
+import { isDocInfoOp } from '../formats/doc-info'
 import {
   extension,
   isGladFolder,
@@ -196,6 +197,8 @@ async function apply(
     ...(created.length ? { created } : {}),
     ...(checks.length ? { checks } : {}),
     changes: svgChanges(drawing.project, project),
+    // the drawing's Info after a batch that set it (setDocumentInfo, svg-editor.md, Info)
+    ...(ops.some(isDocInfoOp) ? { info: project.info ?? {} } : {}),
     ...(drawing.fromMetadata ? {} : { imported: true }),
   }
   const warned = warnings.length ? { warnings } : {}

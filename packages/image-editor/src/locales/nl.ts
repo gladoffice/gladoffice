@@ -449,4 +449,5 @@ export default {
   rasterizeLayer: 'Laag rasteren',
   editShape: 'Vorm bewerken',
   makeShape: 'Vorm maken',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

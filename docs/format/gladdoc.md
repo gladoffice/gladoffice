@@ -83,6 +83,7 @@ Pretty JSON, two-space indent, one array element per line.
 | `schema`     | yes | `1`: the major version |
 | `minor`      | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
 | `name`       | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
+| `info`       | no  | the document's metadata: the common metadata of every GladOffice format ([README.md](README.md), Common metadata), see [Info](#info) |
 | `wrap`       | no  | `true` (the default) when the writer put a long paragraph one sentence per line; a reader accepts both |
 | `parts`      | yes | the package parts the codec reads, and where each one is (below) |
 | `relTypes`   | no  | short relationship names to their type URIs, for the names a reader does not know (`officeDocument`, `styles`, `numbering`, `settings`, `webSettings`, `fontTable`, `theme`, `comments`, `commentsExtended`, `footnotes`, `endnotes`, `header`, `footer`, `hyperlink`, `image`, `core-properties` and `extended-properties` are known) |
@@ -100,6 +101,47 @@ An entry of `parts`:
 | `root`     | text, set, derived | `{"name": …, "attrs": [[name, value], …]}`: the root element with its namespace declarations, so a part a merge creates is still a valid XML part |
 | `absent`   | no  | set: the part is not in the package while its folder is empty (so the first comment on two branches adds two files) |
 | `rule`     | derived | `"commentsExtended"`: the comment threads and their resolved state, rebuilt from the comments' `parent` and `done` |
+
+### Info
+
+`info` holds the common metadata (`title`, `description`, `keywords`, `authors`, `license`,
+`licenseText`, `source`, `language`; [README.md](README.md), Common metadata), its fields in
+that order, each left out when empty. It holds no other field: Word's subject and category
+stay in `parts/docProps/core.xml` and its company in `parts/docProps/app.xml`.
+
+- **One place.** The writer lifts the metadata Word keeps in `docProps/core.xml` out of
+  that part into `info`: `dc:title` (`title`), `dc:creator` (`authors`, the names joined with
+  `"; "`), `cp:keywords` (`keywords`, joined with `"; "`), `dc:description` (`description`)
+  and `dc:language` (the primary `language`). `parts/docProps/core.xml` keeps the rest. The
+  reader writes them back into `core.xml`, before its other elements and in that order, and
+  creates the part, with its relationship and content type, when the package has none.
+- **Only what reads back the same.** An element is lifted when it is the field's only element,
+  has no attributes and no child elements, is not empty, and `info` gives back exactly its
+  text: a `dc:creator` of `Ann;Bob` (which would come back as `Ann; Bob`), keywords separated
+  by commas, a language that is not a BCP 47 tag or a text over the field's limit stays in
+  `core.xml`. Reading the Info (`readGladdocInfo(files)`) takes a field from `info` and, where
+  `info` has none, from `core.xml`.
+- **What Word cannot hold.** `license`, `licenseText`, `source`, the authors' roles and the
+  further languages have no place in a `.docx`: the `.docx` the file decodes to leaves them
+  out. Word holds lists as one string, so a save keeps the richer values of the version it
+  saves over (`docxToGladdoc(docx, {previous})`) where Word's say the same: the roles when
+  the names read the same in Word's one string (so an author `Doe;Jane` keeps its name and
+  role), the keywords, the further languages when the primary one is the
+  same, and `license`, `licenseText` and `source`. A value the `.docx` changed wins
+  ([README.md](README.md), Common metadata, In other formats).
+- **The Info as set.** The `info` option (`docxToGladdoc(docx, {info})`: the Info the
+  editor's Document properties or a `setDocumentInfo` set) is the one writer of the Info: its
+  fields go into `info` as they are, never through Word's strings (a keyword `Paris, France`
+  stays one keyword), and `core.xml`'s elements of those fields are dropped (the reader writes
+  them back); a field it does not give is lifted as above. A field it gives with the string
+  `core.xml` already holds, or with the value that string reads as (keywords `a,b` for
+  `["a", "b"]`), is not a change: it is lifted as above too, so a value Word holds
+  its own way (a `dc:title` with `xml:lang`, a language `en_US`) stays in `core.xml`
+  untouched when only another field changed. A field it changes must be valid common
+  metadata: else the save is refused with its path (`Info: language[0] is not valid`). The
+  app's save and the CLI's `docs apply` both write through it.
+- **No times.** `info` has no created or modified time; `core.xml`'s created time stays where
+  it is, and its modified time is not stored (normalisation 6).
 
 ## The text format `.gdt`
 
@@ -310,6 +352,11 @@ These change the bytes, not the document:
    added where missing.
 9. The XML declaration is rewritten, comments and processing instructions in XML parts are
    dropped, and `>` is escaped in attributes.
+10. The elements of `docProps/core.xml` that `info` holds ([Info](#info)) are written before
+    the part's other elements, in the order `dc:title`, `dc:creator`, `cp:keywords`,
+    `dc:description`, `dc:language`, with the prefixes the part declares for their namespaces;
+    a namespace the part does not declare gets its usual prefix (`dc`, `cp`), or the first of
+    `dc1`, `dc2`… the part does not bind when that one stands for another namespace.
 
 A `.gladdoc` is not byte-identical to the `.docx` it came from, so a digital signature does
 not survive; encrypted documents cannot be read.
@@ -357,6 +404,16 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
   "schema": 1,
   "minor": 0,
   "name": "Quarterly report",
+  "info": {
+    "title": "Quarterly report",
+    "keywords": ["finance", "Q3"],
+    "authors": [
+      {"name": "Maria Lopez"},
+      {"name": "Tom Berg", "role": "editor"}
+    ],
+    "license": "CC-BY-4.0",
+    "language": ["en-GB", "de"]
+  },
   "wrap": true,
   "parts": [
     {
@@ -430,6 +487,9 @@ A report with a heading, a paragraph with a link and a footnote, a comment and a
 - The footnote reference carries the `FootnoteReference` style without saying so; the
   link text `Hyperlink`.
 - The comment's file name is its id; `⟦cm:…⟧` and `⟦/cm:…⟧` mark the commented text.
+- `info` is the report's metadata. Its `.docx` has the title, the authors `Maria
+  Lopez; Tom Berg`, the keywords `finance; Q3` and the language `en-GB` in
+  `docProps/core.xml`; the editor's role, the license and the second language stay here.
 - `extensions` carries another program's data, kept and written back unchanged.
 
 ## Versions and extensions
@@ -454,8 +514,12 @@ share ([README.md](README.md)):
   (README.md, Versions and extensions).
 - **At the reader's own minor or lower**, a field of `document.json` or of an entry of
   `parts` that this version does not define is refused, with its path (`unknown field
-  "parts[2].shade"`). So are a block kind, an attribute, a run key or an atom the grammar
-  does not have, with the file and line, at every minor.
+  "parts[2].shade"`), and so is a key of `info` (`unknown field "info.colour"`). So are a block
+  kind, an attribute, a run key or an atom the grammar does not have, with the file and line,
+  at every minor.
+- **At every minor**, a value of `info` the common metadata does not allow is refused with its
+  path (`info.authors[0].role is not valid`); a newer minor may add keys to `info`, which a
+  reader of a lower minor ignores.
 
 The one place for other data is `extensions` in `document.json`: an object GladOffice keeps
 verbatim, writes back when it saves and never reads.

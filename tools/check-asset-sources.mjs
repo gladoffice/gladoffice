@@ -6,7 +6,8 @@
 //   node tools/check-asset-sources.mjs    check (exit 1 on a problem)
 //
 // The records read:
-//   music    meta.source (and meta.source.others) of packages/music-library/library/pieces/*.gladmusic
+//   music    meta.source with its licence (and meta.transcription.others) of
+//            packages/music-library/library/pieces/*.gladmusic
 //   sound    every `source:` string of packages/music-core/src/**/*.ts (instruments, sound effects)
 //   picture  every record of packages/templates/assets/manifest.json
 import { readFileSync, readdirSync } from 'node:fs'
@@ -85,19 +86,31 @@ export function bannedLicence(text) {
 
 const clip = (text) => (text.length > 110 ? `${text.slice(0, 107)}...` : text)
 
-/** Problems of one `meta.source`-shaped record ({ url, license, edition }) of a score. */
-export function checkScoreSource(src, sources, where) {
+/**
+ * Problems of one `meta.source`-shaped record ({ url, license, edition }) of a score, of the
+ * piece `piece`. A "Recorded as" token that is a whole `https://` URL matches only that URL;
+ * `piece:<id>` tokens limit the row to those pieces (a one-item approval).
+ */
+export function checkScoreSource(src, sources, where, piece = where) {
   if (!src || typeof src !== 'object') return [`${where}: no source record`]
   const problems = []
   const url = typeof src.url === 'string' ? src.url : ''
-  const lowerUrl = url.toLowerCase()
-  const found = sources
-    .filter((s) => s.kind === 'music')
-    .find((s) => s.recordedAs.some((token) => lowerUrl.includes(token.toLowerCase())))
+  // a host-and-path token is looked for before any query or fragment, so text there cannot
+  // make another row match
+  const lowerUrl = url.split(/[?#]/)[0].toLowerCase()
+  const exact = sources.some((s) => s.recordedAs.includes(url))
+  const matches = (token) =>
+    token.startsWith('https://')
+      ? url === token
+      : !exact && !token.startsWith('piece:') && lowerUrl.includes(token.toLowerCase())
+  const found = sources.filter((s) => s.kind === 'music').find((s) => s.recordedAs.some(matches))
+  const only = found?.recordedAs.filter((t) => t.startsWith('piece:')).map((t) => t.slice(6))
   if (!found) {
     problems.push(
       `${where}: source ${clip(url || '(no url)')} is not on the approved list (${SPEC}).`,
     )
+  } else if (only.length && !only.includes(piece)) {
+    problems.push(`${where}: source ${found.id} is approved only for ${only.join(', ')}.`)
   } else {
     if (!found.licences.includes(normaliseLicence(src.license))) {
       problems.push(
@@ -115,14 +128,24 @@ export function checkScoreSource(src, sources, where) {
 
 /** Problems of one library piece: its source, and each further source of `others`. */
 export function checkPiece(id, meta, sources) {
-  const source = meta?.source
-  if (source === undefined || source === null) {
+  // the source's URL, its licence and the transcription record beside them
+  // (docs/format/gladmusic.md, The song's metadata)
+  const source =
+    typeof meta?.source === 'string'
+      ? {
+          url: meta.source,
+          license: meta.license ?? meta.licenseText,
+          edition: meta.transcription?.edition,
+          others: meta.transcription?.others,
+        }
+      : undefined
+  if (source === undefined) {
     return id.startsWith('classical-') ? [`${id}: a classical piece has no meta.source.`] : []
   }
   const problems = checkScoreSource(source, sources, id)
   const others = Array.isArray(source.others) ? source.others : []
   others.forEach((other, i) => {
-    problems.push(...checkScoreSource(other, sources, `${id} (others[${i}])`))
+    problems.push(...checkScoreSource(other, sources, `${id} (others[${i}])`, id))
   })
   return problems
 }

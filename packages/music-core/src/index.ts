@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 export * from './model'
 export * from './played-track'
+export {
+  LYRIC_LANG,
+  lyricVersionFor,
+  lyricVersionId,
+  shownLyrics,
+  type LyricVersion,
+  type LyricVersions,
+} from './lyric-versions'
 export * from './preset-compat'
 export * from './theory'
 export {
@@ -9,14 +17,27 @@ export {
   MAX_SECTIONS,
   MAX_TRACKS,
   MusicFileError,
+  isMusicPackage,
+  loadVoiceCheck,
+  openMusicFile,
   parseMusicFile,
   readMusicFile,
+  VoiceCheckNotLoaded,
   type NewerFile,
   serialize,
   serializeText,
   validateReferences,
 } from './file'
 export { readMusicText, writeMusicText } from './file-text'
+export {
+  byline,
+  composersText,
+  freeLicenseOf,
+  fromSourceRecord,
+  soundTags,
+  withComposers,
+  type SourceRecord,
+} from './file-meta'
 export {
   MUSIC_OP_NAMES,
   applyMusicOps,
@@ -56,7 +77,8 @@ export {
   type TempoSegment,
   type TimelineBar,
 } from './arrange'
-export { SAMPLE_RATE, renderScore, type RenderOptions, type StereoBuffer } from './synth/render'
+export { renderScore, type RenderOptions, type StereoBuffer } from './synth/render'
+export { SAMPLE_RATE } from './synth/sample-rate'
 export { MusicRenderer, type RenderStats } from './synth/engine'
 export { encodeWav } from './wav'
 export { importMusicXml, exportMusicXml } from './interchange/musicxml'

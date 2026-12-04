@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: Apache-2.0
+// A picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info): written as iTXt
+// chunks right after IHDR, read back from tEXt, zTXt and iTXt. Loaded on use (a PNG save of a
+// picture with Info, a PNG open that has text chunks).
+import { Unzlib } from 'fflate'
+import { concat, pngChunk } from '@gladoffice/platform/png'
+import {
+  cleanMetadata,
+  isSpdxExpression,
+  joinList,
+  readMetadata,
+  splitNames,
+} from '@gladoffice/gladformat/metadata'
+import type { ImageInfo } from '../agent/info'
+
+/** the PNG keywords and their text, in the order written */
+function keywordsOf(info: ImageInfo): [string, string][] {
+  const out: [string, string | undefined][] = [
+    ['Title', info.title],
+    ['Author', info.authors?.length ? joinList(info.authors.map((a) => a.name)) : undefined],
+    ['Description', info.description],
+    ['Copyright', info.license ?? info.licenseText],
+    ['Source', info.source],
+  ]
+  return out.filter((e): e is [string, string] => !!e[1])
+}
+
+const utf8 = new TextEncoder()
+const latin1 = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
+
+/** the keywords the Info is written under; their text chunks are the picture's Info */
+const INFO_KEYWORDS = new Set(['Title', 'Author', 'Description', 'Copyright', 'Source'])
+
+const isPng = (b: Uint8Array) =>
+  b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47
+
+interface Chunk {
+  type: string
+  data: Uint8Array
+  /** the chunk's bytes, length to CRC */
+  start: number
+  end: number
+}
+
+/** the PNG's chunks, in order, up to IEND */
+function chunksOf(b: Uint8Array): Chunk[] {
+  if (!isPng(b)) return []
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  const out: Chunk[] = []
+  for (let at = 8; at + 12 <= b.length;) {
+    const length = view.getUint32(at)
+    const type = String.fromCharCode(b[at + 4]!, b[at + 5]!, b[at + 6]!, b[at + 7]!)
+    const end = Math.min(b.length, at + 12 + length)
+    out.push({ type, data: b.subarray(at + 8, Math.max(at + 8, end - 4)), start: at, end })
+    at = end
+    if (type === 'IEND') break
+  }
+  return out
+}
+
+/** a text chunk's keyword (1 to 79 Latin-1 bytes before a NUL, as PNG says), or undefined */
+function keywordOf(chunk: Chunk): string | undefined {
+  if (chunk.type !== 'tEXt' && chunk.type !== 'iTXt' && chunk.type !== 'zTXt') return undefined
+  const nul = chunk.data.subarray(0, 80).indexOf(0)
+  return nul < 1 ? undefined : new TextDecoder('latin1').decode(chunk.data.subarray(0, nul))
+}
+
+/** the most a compressed text is inflated to (the longest Info string, in UTF-8) */
+const MAX_TEXT = 4 * 65_536
+
+/** zlib data inflated, or undefined when it is malformed or longer than MAX_TEXT */
+function inflated(data: Uint8Array): Uint8Array | undefined {
+  const parts: Uint8Array[] = []
+  let size = 0
+  try {
+    const stream = new Unzlib((chunk) => {
+      size += chunk.length
+      if (size > MAX_TEXT) throw new RangeError('too long')
+      parts.push(chunk)
+    })
+    // in small pieces, so that no one piece inflates to much more than the limit
+    for (let at = 0; at < data.length; at += 1024)
+      stream.push(data.subarray(at, at + 1024), at + 1024 >= data.length)
+  } catch {
+    return undefined
+  }
+  return concat(parts)
+}
+
+/**
+ * `png` with `info` as iTXt chunks after IHDR, in place of the Info chunks of the keywords
+ * whose text changed; the chunks of an unchanged keyword (a compressed or a localized
+ * variant included) keep their bytes and place
+ */
+export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8Array {
+  const had = new Map(keywordsOf(readPngInfo(png) ?? {}))
+  const kept = (keyword: string, text: string | undefined) =>
+    text !== undefined && had.get(keyword) === text
+  const all = info ? keywordsOf(cleanMetadata(info)) : []
+  const wanted = new Map(all)
+  const entries = all.filter(([keyword, text]) => !kept(keyword, text))
+  const chunks = chunksOf(png)
+  const old = chunks.filter((c) => {
+    const keyword = keywordOf(c) ?? ''
+    return INFO_KEYWORDS.has(keyword) && !kept(keyword, wanted.get(keyword))
+  })
+  if (!entries.length && !old.length) return png
+  const written = entries.map(([keyword, text]) =>
+    // keyword, NUL, not compressed, method 0, no language tag, no translated keyword
+    pngChunk('iTXt', concat([latin1(keyword), [0, 0, 0, 0, 0], utf8.encode(text)])),
+  )
+  // IHDR is the first chunk: the Info follows it; the other chunks keep their bytes
+  const parts: Uint8Array[] = [png.subarray(0, chunks[0]?.end ?? 8), ...written]
+  let at = chunks[0]?.end ?? 8
+  for (const c of old) {
+    parts.push(png.subarray(at, c.start))
+    at = c.end
+  }
+  parts.push(png.subarray(at))
+  return concat(parts)
+}
+
+/** the keyword and text of each tEXt, zTXt and iTXt chunk of the Info's keywords */
+function pngTexts(b: Uint8Array): [string, string][] {
+  const out: [string, string][] = []
+  for (const chunk of chunksOf(b)) {
+    const keyword = keywordOf(chunk)
+    if (!keyword || !INFO_KEYWORDS.has(keyword)) continue
+    const { data } = chunk
+    const nul = keyword.length
+    if (chunk.type === 'tEXt') {
+      out.push([keyword, new TextDecoder('latin1').decode(data.subarray(nul + 1))])
+      continue
+    }
+    if (chunk.type === 'zTXt') {
+      // compression method 0, then the zlib Latin-1 text
+      const bytes = data[nul + 1] === 0 ? inflated(data.subarray(nul + 2)) : undefined
+      if (bytes) out.push([keyword, new TextDecoder('latin1').decode(bytes)])
+      continue
+    }
+    // iTXt: compression flag and method, language tag, translated keyword, then the text
+    const lang = data.indexOf(0, nul + 3)
+    const translated = lang < 0 ? -1 : data.indexOf(0, lang + 1)
+    if (translated < 0) continue
+    const text = data.subarray(translated + 1)
+    const bytes = data[nul + 1] === 0 ? text : data[nul + 2] === 0 ? inflated(text) : undefined
+    if (bytes) out.push([keyword, new TextDecoder().decode(bytes)])
+  }
+  return out
+}
+
+/** the Info a PNG's text chunks hold, or undefined */
+export function readPngInfo(png: Uint8Array): ImageInfo | undefined {
+  const raw: Record<string, unknown> = {}
+  for (const [keyword, text] of pngTexts(png)) {
+    if (!text) continue
+    if (keyword === 'Title') raw.title = text
+    else if (keyword === 'Description') raw.description = text
+    else if (keyword === 'Source') raw.source = text
+    else if (keyword === 'Author') raw.authors = splitNames(text).map((name) => ({ name }))
+    else if (keyword === 'Copyright') raw[isSpdxExpression(text) ? 'license' : 'licenseText'] = text
+  }
+  const info = cleanMetadata(readMetadata(raw))
+  return Object.keys(info).length ? info : undefined
+}

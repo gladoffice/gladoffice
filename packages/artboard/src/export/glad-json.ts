@@ -5,7 +5,7 @@
  * `formatJsonLines`. Keys in a fixed order, a small object or list on one line (120 columns),
  * and the document, each page and every list of pages or elements always one per line, so
  * adding an element adds lines and changing one changes only its own. The contents of
- * `extensions` keep their own key order. LF line ends and a final newline.
+ * `extensions` and `info` keep their own key order. LF line ends and a final newline.
  */
 import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
 
@@ -16,7 +16,8 @@ const LAYOUT: JsonLinesLayout = {
   tail: ['app', 'extensions', 'masters', 'page', 'pages', 'elements', 'children'],
   spread: ['masters', 'page', 'pages', 'elements', 'children'],
   items: ['pages'],
-  keep: ['extensions'],
+  // `info` in the order of docs/format/glad.md, Info (cleanDocInfo writes it so)
+  keep: ['extensions', 'info'],
   keepObject: isOpaque,
   width: 120,
 }

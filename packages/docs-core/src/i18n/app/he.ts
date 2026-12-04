@@ -564,10 +564,8 @@ export const he = {
   appFontEmbedScopeCharacters: 'תווים בשימוש',
   appDocInfo: 'מידע',
   appDocInfoTitle: 'כותרת',
-  appDocInfoAuthor: 'מחבר',
   appDocInfoSubject: 'נושא',
   appDocInfoKeywords: 'מילות מפתח',
   appDocInfoCategory: 'קטגוריה',
-  appDocInfoComments: 'הערות',
   appDocInfoCompany: 'חברה',
 } satisfies Record<keyof typeof zh, string>

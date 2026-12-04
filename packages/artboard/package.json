@@ -73,6 +73,7 @@
     "@gladoffice/cutout": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",
+    "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/living-photo": "*",
     "@gladoffice/math-latex": "*",

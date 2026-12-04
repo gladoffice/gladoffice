@@ -106,7 +106,10 @@ describe('import', () => {
     expect(authorName('gpt-6-astra xhigh')).toBe('GPT 6 Astra xhigh')
     expect(authorName('gpt-6.1-sol xhigh\n')).toBe('GPT 6.1 Sol xhigh')
     const bytes = libraryFile(score(tune), 'Morning', 'GPT 6.1 Sol xhigh')
-    expect(parseMusicFile(bytes).meta).toEqual({ title: 'Morning', composer: 'GPT 6.1 Sol xhigh' })
+    expect(parseMusicFile(bytes).meta).toEqual({
+      title: 'Morning',
+      authors: [{ name: 'GPT 6.1 Sol xhigh', role: 'composer' }],
+    })
   })
 
   it('the import refuses a Claude name without its effort', () => {
@@ -274,7 +277,10 @@ describe('import', () => {
     // a transposed copy of a library piece of its style is dropped
     expect(result.dropped).toEqual([expect.objectContaining({ id: 'lofi-03', like: 'lofi-01' })])
     expect(result.files.map((file) => file.id)).toEqual(['kids-01'])
-    expect(parseMusicFile(result.files[0]!.bytes).meta).toEqual({ title: 'Hop', composer: author })
+    expect(parseMusicFile(result.files[0]!.bytes).meta).toEqual({
+      title: 'Hop',
+      authors: [{ name: author, role: 'composer' }],
+    })
     // the authors list grows in sort order; every other piece keeps its entry and author
     const { authors, styles, pieces } = result.catalog
     expect(authors).toEqual([author, 'GPT 6 Astra high', 'Johann Pachelbel'])
@@ -322,10 +328,13 @@ describe('import', () => {
     // any model name is taken; the delivery's own composer never reaches the library
     expect(authorName('opus-5.5 medium\n')).toBe('Claude Opus 5.5 medium')
     expect(authorName('claude-fable-5.2 medium')).toBe('Claude Fable 5.2 medium')
-    const doc = { ...score(tune), meta: { title: 'Song', composer: 'Fable 5.2' } }
+    const doc = {
+      ...score(tune),
+      meta: { title: 'Song', authors: [{ name: 'Fable 5.2', role: 'composer' }] },
+    }
     expect(
-      parseMusicFile(libraryFile(doc, 'Song', authorName('opus-5.5 medium'))).meta.composer,
-    ).toBe('Claude Opus 5.5 medium')
+      parseMusicFile(libraryFile(doc, 'Song', authorName('opus-5.5 medium'))).meta.authors,
+    ).toEqual([{ name: 'Claude Opus 5.5 medium', role: 'composer' }])
     // a piece of the same id replaces the library's: its name stays free for it, and the
     // author list follows
     const lofi = { id: 'lofi', name: 'Lo-fi', group: 'background' }

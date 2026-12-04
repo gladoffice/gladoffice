@@ -3013,11 +3013,9 @@ export default {
   'Used characters': 'Hanya karakter yang digunakan',
   'Info|document properties': 'Info',
   'Title|document properties': 'Judul',
-  'Author|document properties': 'Penulis',
   'Subject|document properties': 'Subjek',
   'Keywords|document properties': 'Kata Kunci',
   'Category|document properties': 'Kategori',
-  'Comments|document properties': 'Komentar',
   'Company|document properties': 'Perusahaan',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Perlu versi GladOffice yang lebih baru',

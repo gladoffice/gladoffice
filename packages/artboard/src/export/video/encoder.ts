@@ -11,6 +11,8 @@ import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
+import { unstampMp4 } from './mp4-times'
+import type { VideoTags } from './tags'
 
 export type Container = 'mp4' | 'webm'
 export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'
@@ -191,7 +193,7 @@ export interface FrameSink {
 /**
  * WebCodecs through Mediabunny: frames from `canvas` at `fps` into MP4 or WebM, and with
  * `audio` its mix as the sound track, handed over a second ahead of the frames so the
- * two tracks interleave.
+ * two tracks interleave; an MP4 carries `tags`, the document's Info (tags.ts).
  */
 export async function webCodecsSink(
   canvas: HTMLCanvasElement | OffscreenCanvas,
@@ -199,6 +201,7 @@ export async function webCodecsSink(
   fps: number,
   audio?: AudioJob,
   quality: VideoQuality = 'high',
+  tags?: VideoTags,
 ): Promise<FrameSink> {
   const {
     AudioSample,
@@ -222,6 +225,7 @@ export async function webCodecsSink(
       : new WebMOutputFormat()
   const target = new BufferTarget()
   const output = new Output({ format, target })
+  if (tags && choice.container === 'mp4') output.setMetadataTags(tags)
   // the canvas's full-range sRGB pixels handed over as limited-range BT.709 I420, so the
   // file is yuv420p as every player expects, not the yuvj420p Chrome writes from a canvas
   // (docs/spec/video.md, 4, Colour of the MP4)
@@ -285,8 +289,11 @@ export async function webCodecsSink(
     finish: async () => {
       await feed(Infinity)
       await output.finalize()
+      // no export time in the file (docs/spec/video.md, 4, No export time in the MP4)
+      const bytes = new Uint8Array(target.buffer!)
+      if (choice.container === 'mp4') unstampMp4(bytes)
       return {
-        blob: new Blob([target.buffer!], { type: format.mimeType }),
+        blob: new Blob([bytes], { type: format.mimeType }),
         ext: format.fileExtension.replace(/^\./, ''),
       }
     },

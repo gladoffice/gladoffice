@@ -8,6 +8,7 @@ export type GladsheetFiles = Map<string, Uint8Array>
 
 export { xlsxToGladsheet, type EncodeOptions } from './encode'
 export { gladsheetToXlsx } from './decode'
+export { readGladsheetInfo } from './info'
 export { packGladsheet, unpackGladsheet } from './container'
 export { isGladsheetZip, GLADSHEET_MIMETYPE } from './sniff'
 export { checkGladsheet, gladsheetListedEntries, hasNewerMinor } from './check'

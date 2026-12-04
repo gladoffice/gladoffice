@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-hill-happy-birthday",
+  "name": "Happy Birthday to You",
+  "popularity": 99,
+  "composer": "Mildred J. Hill",
+  "description": "Voice and piano sing the familiar birthday song in a bright, simple 3/4, with the words on the score. Short and festive, it fits birthday videos, party slides and children's celebrations.",
+  "sourceNote": "Good-Morning to All for voice and piano, from the public-domain Song Stories for the Kindergarten (Chicago: Clayton F. Summy Co., 1896, p. 3), sung to the traditional birthday words; the four upbeats split into two eighths and a pause on the name, as the song is sung.",
+  "style": "folk-traditional",
+  "moods": ["happy", "bright", "festive", "playful"],
+  "uses": ["event", "kids", "video", "slides", "social-media", "outro"],
+  "tags": ["birthday", "party"],
+  "loopable": false,
+  "from": "hill/hill-happy-birthday.gladmusic"
+}

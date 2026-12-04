@@ -130,7 +130,7 @@ function deletedSeconds(
 ): DestructiveNotice | null {
   if (!Array.isArray(input.ops)) return null
   const { doc } = controller
-  const copy = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels)
+  const copy = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels, doc.meta)
   const same = (c: Channels) => c
   const silent = () => [new Float32Array(0)]
   const files = new Map(

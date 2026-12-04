@@ -5,6 +5,8 @@
  * bytes for the same project and keeps an edit to a few lines. DOM-free.
  */
 import { NewerFormatError } from '@gladoffice/platform/newer-format'
+import { readMetadata } from '@gladoffice/gladformat/metadata'
+import { cleanProjectMeta, type ProjectMeta } from './project-meta'
 import {
   CLIP_FIELDS,
   DUCKING_FIELDS,
@@ -31,7 +33,7 @@ export interface ProjectDucking {
   attack: number
   release: number
 }
-export type ProjectMeta = Partial<Record<(typeof META_FIELDS)[number], string>>
+export type { ProjectMeta }
 export type ProjectExtensions = Record<string, unknown>
 
 export interface ProjectSource {
@@ -224,6 +226,22 @@ class Reader {
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
+/**
+ * `meta` (The project's tags): the common metadata by the shared reader, strict at this minor
+ * (a newer one's malformed values are left out), then `album` and `date`.
+ */
+function readMeta(r: Reader, v: unknown): ProjectMeta {
+  const m = r.object(v, 'meta', META_FIELDS)
+  const meta: ProjectMeta = readMetadata(m, (path) => {
+    if (!r.newer) fail(`meta.${path}: not valid`)
+  })
+  for (const key of ['album', 'date'] as const) {
+    const text = r.optString(m, key, 'meta', LIMITS.text)
+    if (text) meta[key] = text
+  }
+  return cleanProjectMeta(meta)
+}
+
 /** a parsed `project.json` */
 interface ParsedProject {
   project: ProjectJson
@@ -279,15 +297,7 @@ export function parseProjectJson(text: string): ParsedProject {
   const timeline = LIMITS.timelineSeconds * sampleRate
   const unplayable = new Set<string>()
   const name = r.optString(p, 'name', 'project', LIMITS.text)
-  let meta: ProjectMeta | undefined
-  if (p.meta !== undefined) {
-    const m = r.object(p.meta, 'meta', META_FIELDS)
-    meta = {}
-    for (const key of META_FIELDS) {
-      const v = r.optString(m, key, 'meta', LIMITS.text)
-      if (v !== undefined) meta[key] = v
-    }
-  }
+  const meta = p.meta === undefined ? undefined : readMeta(r, p.meta)
 
   const sources: ProjectSource[] = []
   const files = new Map<string, ProjectSource>()
@@ -460,7 +470,7 @@ function inline(v: unknown): string {
 /**
  * Layout's rules: the project and each track one field a line; `sources`, `tracks`, `clips`
  * and `labels` one item a line; any other object on one line when it fits in 160 columns,
- * else one field a line; `extensions` and `meta` keep their own key order.
+ * else one field a line; `extensions` keeps its own key order.
  */
 function pretty(v: unknown, indent: string, spread: boolean): string {
   const next = `${indent}  `
@@ -486,9 +496,10 @@ export function projectJsonText(project: ProjectJson): string {
       fields.filter((k) => (o as Obj)[k] !== undefined).map((k) => [k, (o as Obj)[k]]),
     ) as T
   const fade = (f?: ProjectFade) => f && order(f, FADE_FIELDS)
+  const meta = project.meta && cleanProjectMeta(project.meta)
   const body = {
     ...order(project, PROJECT_FIELDS),
-    ...(project.meta ? { meta: project.meta } : {}),
+    meta: meta && Object.keys(meta).length ? meta : undefined,
     sources: project.sources.map((s) => order(s, SOURCE_FIELDS)),
     tracks: project.tracks.map((t) =>
       order(

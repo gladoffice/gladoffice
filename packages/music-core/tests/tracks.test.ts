@@ -279,6 +279,7 @@ describe('music editing ops', () => {
       { op: 'freezeTrack', track: 'arp' },
       { op: 'paste', section: 'a', bar: 1, track: 'lead', clip },
       { op: 'moveNotes', section: 'a', track: 'lead', notes: [{ bar: 1, note: 1 }], steps: 2 },
+      { op: 'addLyricVersion', lang: 'en' },
       { op: 'setLyrics', section: 'a', bar: 1, track: 'lead', text: 'la' },
       { op: 'harmonize', section: 'a', track: 'lead' },
       { op: 'deleteNotes', section: 'a', bar: 1, track: 'lead' },
@@ -305,7 +306,11 @@ describe('music editing ops', () => {
     // and their examples apply to the sample score
     for (const entry of catalog.ops.filter((o) => added.includes(o.op)))
       for (const example of entry.examples ?? []) {
-        const result = applyMusicOps(sample(), [JSON.parse(example)])
+        // lyrics go into a lyric version (format-ops.md, Lyric versions)
+        const result = applyMusicOps(sample(), [
+          { op: 'addLyricVersion', lang: 'en' },
+          JSON.parse(example),
+        ])
         expect('failure' in result ? `${example}: ${result.failure.error}` : 'ok').toBe('ok')
       }
   })

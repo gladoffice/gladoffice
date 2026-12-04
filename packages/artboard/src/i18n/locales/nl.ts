@@ -3015,11 +3015,9 @@ export default {
   'Used characters': 'Gebruikte tekens',
   'Info|document properties': 'Info',
   'Title|document properties': 'Titel',
-  'Author|document properties': 'Auteur',
   'Subject|document properties': 'Onderwerp',
   'Keywords|document properties': 'Trefwoorden',
   'Category|document properties': 'Categorie',
-  'Comments|document properties': 'Opmerkingen',
   'Company|document properties': 'Bedrijf',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Nieuwere GladOffice-versie vereist',

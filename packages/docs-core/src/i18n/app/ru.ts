@@ -584,10 +584,8 @@ export const ru = {
   appFontEmbedScopeCharacters: 'Используемые символы',
   appDocInfo: 'Сведения',
   appDocInfoTitle: 'Название',
-  appDocInfoAuthor: 'Автор',
   appDocInfoSubject: 'Тема',
   appDocInfoKeywords: 'Ключевые слова',
   appDocInfoCategory: 'Категории',
-  appDocInfoComments: 'Примечания',
   appDocInfoCompany: 'Организация',
 } satisfies Record<keyof typeof zh, string>

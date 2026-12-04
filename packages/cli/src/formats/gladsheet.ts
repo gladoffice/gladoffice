@@ -15,11 +15,13 @@ import {
   gladsheetListedEntries,
   hasNewerMinor,
   packGladsheet,
+  readGladsheetInfo,
   unpackGladsheet,
   xlsxToGladsheet,
   type GladsheetFiles,
   type GladsheetIssue,
 } from '@gladoffice/gladsheet'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { writeOutput } from '../fs'
 import {
   isPackagePath,
@@ -57,6 +59,15 @@ export function readGladsheet(abs: string): GladsheetSource | undefined {
 export function gladsheetXlsx(source: GladsheetSource, abs: string): Uint8Array {
   try {
     return gladsheetToXlsx(source.files)
+  } catch (err) {
+    return codecError(err, abs)
+  }
+}
+
+/** The Info a `.gladsheet` holds: roles, license, every language (docs/spec/gladsheet.md, Info). */
+export function gladsheetInfo(source: GladsheetSource, abs: string): DocInfo {
+  try {
+    return readGladsheetInfo(source.files)
   } catch (err) {
     return codecError(err, abs)
   }
@@ -115,13 +126,14 @@ const reviewIssues = (files: GladsheetFiles): GladsheetIssue[] =>
 /**
  * Write `xlsx` as a `.gladsheet` at `abs` in `form`; `previous` is what the file held before,
  * so sheets and rows that survive keep their ids and the save writes its layout marks;
- * `reviewed` collapses the marks a check flagged. A folder gets only its changed files. The
- * result names the review issues the written files still have.
+ * `reviewed` collapses the marks a check flagged; `info` is the Info a setDocumentInfo set,
+ * kept with what Excel cannot hold. A folder gets only its changed files. The result names
+ * the review issues the written files still have.
  */
 export async function writeGladsheet(
   abs: string,
   xlsx: Uint8Array,
-  options: { form: PackageForm; previous?: GladsheetFiles; reviewed?: boolean },
+  options: { form: PackageForm; previous?: GladsheetFiles; reviewed?: boolean; info?: DocInfo },
 ): Promise<Record<string, unknown>> {
   // a file of a newer minor is read-only: a copy goes to another path
   const existing = readGladsheet(abs)
@@ -131,6 +143,7 @@ export async function writeGladsheet(
     files = xlsxToGladsheet(xlsx, {
       previous: options.previous,
       ...(options.reviewed ? { reviewed: true } : {}),
+      ...(options.info ? { info: options.info } : {}),
     })
   } catch (err) {
     return codecError(err, abs)

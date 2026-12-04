@@ -593,10 +593,8 @@ export const nl = {
   appFontEmbedScopeCharacters: 'Gebruikte tekens',
   appDocInfo: 'Info',
   appDocInfoTitle: 'Titel',
-  appDocInfoAuthor: 'Auteur',
   appDocInfoSubject: 'Onderwerp',
   appDocInfoKeywords: 'Trefwoorden',
   appDocInfoCategory: 'Categorie',
-  appDocInfoComments: 'Opmerkingen',
   appDocInfoCompany: 'Bedrijf',
 } satisfies Record<keyof typeof zh, string>

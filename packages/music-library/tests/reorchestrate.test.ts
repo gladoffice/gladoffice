@@ -189,7 +189,9 @@ describe('re-orchestration', () => {
 
   it('re-orchestration leaves source-tagged classical imports untouched', () => {
     const doc = score()
-    doc.meta.source = { url: 'https://example.org/score', license: 'public-domain', deviations: [] }
+    doc.meta.source = 'https://example.org/score'
+    doc.meta.licenseText = 'Public domain'
+    doc.meta.transcription = { deviations: [] }
     expect(reorchestrate(doc, 'classical-01', 'baroque')).toEqual({
       doc,
       changes: [],

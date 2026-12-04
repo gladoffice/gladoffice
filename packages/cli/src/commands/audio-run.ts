@@ -16,6 +16,7 @@ import {
   type AudioRenderFormat,
   type OpenedAudio,
 } from '../formats/audio'
+import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
@@ -150,7 +151,6 @@ async function read(file: string | undefined, ctx: CommandContext): Promise<Comm
       form: project.form,
       bits: project.info.bits,
       ...(project.info.name !== undefined ? { name: project.info.name } : {}),
-      ...(project.info.meta ? { meta: project.info.meta } : {}),
       ...(project.info.newer ? { newer: project.info.newer, readOnly: true } : {}),
       ...(project.warnings.length
         ? { warnings: project.warnings.map((w) => `${w.code}: ${w.message}`) }
@@ -330,7 +330,7 @@ async function apply(
     )
   await writeChecked(
     output,
-    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, project?.info.meta),
+    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta),
   )
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,
@@ -367,8 +367,8 @@ async function render(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, bits, project } = await load(file, ctx)
-  const tags = project?.info.meta
+  const { path, doc, bits } = await load(file, ctx)
+  const tags = doc.meta
   const out = flagString(args, 'out')
   if (!out)
     throw new CliError(EXIT.usage, 'missing --out <path>', undefined, {
@@ -424,7 +424,7 @@ async function renderLabels(
     format: string
     depth: 16 | 24
     kbps?: number
-    tags?: Record<string, string>
+    tags?: SoundTags
   },
 ): Promise<CommandResult> {
   const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags)

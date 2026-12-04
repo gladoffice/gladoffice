@@ -38,8 +38,6 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
-import type { OpCatalogBody } from '@gladoffice/platform/op-catalog'
-import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 import { modelLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-rules/model-sources'
 import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
@@ -593,19 +591,8 @@ let designCatalogCache: OpCatalog | undefined
 
 /** `guide design`: one entry per op with its JSON schema (the shared catalog, fingerprinted). */
 export function designOpCatalog(): OpCatalog {
-  // the file's Info, written by design apply itself (docs/spec/document-info.md, CLI and MCP)
-  designCatalogCache ??= withFingerprint(withDocInfoOp(designOpCatalogBody()))
+  designCatalogCache ??= withFingerprint(designOpCatalogBody())
   return designCatalogCache
-}
-
-function withDocInfoOp(body: OpCatalogBody): OpCatalogBody {
-  return {
-    ...body,
-    groups: body.groups.map((g) =>
-      g.name === 'document' ? { ...g, ops: [...g.ops, DOC_INFO_OP] } : g,
-    ),
-    ops: [...body.ops, docInfoEntry('document')],
-  }
 }
 
 /**

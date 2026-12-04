@@ -195,7 +195,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const found = await queryLibrary(files, currentLang(), request)
       return { total: found.total, pieces: found.pieces as unknown as Json[] }
     },
-    async openMusicPiece(id, show) {
+    async openMusicPiece(id, show, lang = currentLang()) {
       const files = await musicLibraryFiles()
       const piece = (await files.find(id))?.piece
       if (!piece)
@@ -205,7 +205,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         )
       const tab = createTab(
         'music',
-        libraryPieceFile(piece.name, await files.piece(id)),
+        libraryPieceFile(piece.name, await files.piece(id, lang)),
         undefined,
         show,
       )

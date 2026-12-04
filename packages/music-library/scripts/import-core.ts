@@ -10,9 +10,11 @@ import {
   DRUM_PRESETS,
   arrange,
   checkScore,
+  freeLicenseOf,
   parseMusicFile,
   secondsAt,
   serialize,
+  withComposers,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibraryPiece, LibraryStyle, StyleGroup } from '../src/catalog'
@@ -343,10 +345,10 @@ export function bpmOf(doc: MusicDoc): number {
  * all CC0 or public domain. Pieces composed in a period style have no `meta.source`.
  */
 export function collectionOf(doc: MusicDoc): 'classical' | undefined {
-  const source = doc.meta.source
-  if (!source) return undefined
-  const licences = [source.license, ...(source.others ?? []).map((other) => other.license)]
-  return licences.every((licence) => licence === 'CC0' || licence === 'public-domain')
+  if (!doc.meta.source) return undefined
+  const others = doc.meta.transcription?.others ?? []
+  return freeLicenseOf(doc.meta) &&
+    others.every((other) => other.license === 'CC0' || other.license === 'public-domain')
     ? 'classical'
     : undefined
 }
@@ -492,9 +494,12 @@ export function addPieces(
   }
 }
 
-/** The score as the library serves it: its title and composer set, normalised. */
+/** The score as the library serves it: its title and composer author set, normalised. */
 export function libraryFile(doc: MusicDoc, name: string, author: string): Uint8Array {
-  return serialize({ ...doc, meta: { ...doc.meta, title: name, composer: author } })
+  return serialize({
+    ...doc,
+    meta: { ...doc.meta, title: name, authors: withComposers(doc.meta, author) },
+  })
 }
 
 /** A style for the catalogue; group and region from its definition, places from `STYLE_PLACES`. */
