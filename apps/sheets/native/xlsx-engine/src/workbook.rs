@@ -95,8 +95,11 @@ pub(crate) fn read_workbook_relationships(
                     attribute_value(&reader, &element, b"Id")?,
                     attribute_value(&reader, &element, b"Target")?,
                 ) {
-                    let chart_sheet = attribute_value(&reader, &element, b"Type")?
-                        .is_some_and(|kind| kind.ends_with("/chartsheet"));
+                    // a chart sheet or an Excel 5 dialog sheet: no cells, no cell edits
+                    let chart_sheet =
+                        attribute_value(&reader, &element, b"Type")?.is_some_and(|kind| {
+                            kind.ends_with("/chartsheet") || kind.ends_with("/dialogsheet")
+                        });
                     relationships.insert(id, (target, chart_sheet));
                 }
             }

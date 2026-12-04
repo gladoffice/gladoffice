@@ -490,8 +490,14 @@ mod tests {
                 "<sheet><hyperlinks><hyperlink ref=\"A1\" location=\"Data!A1\"/></hyperlinks></sheet>",
             ),
             ("none.xml", "<sheet><f>Other!A1</f></sheet>"),
-            ("cdata.xml", "<sheet><xm:f><![CDATA[Data!A2:C2]]></xm:f></sheet>"),
-            ("single.xml", "<sheet><cfvo type=\"formula\" val='&#68;ata!A1'/></sheet>"),
+            (
+                "cdata.xml",
+                "<sheet><xm:f><![CDATA[Data!A2:C2]]></xm:f></sheet>",
+            ),
+            (
+                "single.xml",
+                "<sheet><cfvo type=\"formula\" val='&#68;ata!A1'/></sheet>",
+            ),
         ]);
         let matches = browser::scan_entries(
             &source,

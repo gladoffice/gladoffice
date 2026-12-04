@@ -874,6 +874,10 @@ export async function planCellEditsToXlsx(
     if (/<(?:\w+:)?chartsheet[\s>/]/.test(worksheetXml)) {
       throw new SheetEditError(`"${sheetName}" is a chart sheet; its cells cannot be edited.`)
     }
+    // An Excel 5 dialog sheet has no cells either; it is kept as the part it is.
+    if (/<(?:\w+:)?dialogsheet[\s>/]/.test(worksheetXml)) {
+      throw new SheetEditError(`"${sheetName}" is a dialog sheet; its cells cannot be edited.`)
+    }
     // Every later anchor lookup would report a bare "no sheetData"; name the
     // part and what was read so an empty or truncated extraction is visible.
     if (!worksheetXml.includes('<sheetData')) {

@@ -4043,8 +4043,14 @@ fn parses_distributed_alignment_with_justify_last_line() {
     assert!(!metadata.styles[0].justify_last_line);
     let distributed = &metadata.styles[1];
     assert!(distributed.justify_last_line);
-    assert_eq!(distributed.horizontal_alignment.as_deref(), Some("distributed"));
-    assert_eq!(distributed.vertical_alignment.as_deref(), Some("distributed"));
+    assert_eq!(
+        distributed.horizontal_alignment.as_deref(),
+        Some("distributed")
+    );
+    assert_eq!(
+        distributed.vertical_alignment.as_deref(),
+        Some("distributed")
+    );
     assert_eq!(distributed.indent, Some(2));
     assert!(!metadata.styles[2].justify_last_line);
 }
@@ -4543,4 +4549,38 @@ fn linked_pictures_with_embedded_copies_use_package_media() {
         r#"r:link="remote" r:embed="local""#,
         Some("xl/media/image1.png"),
     );
+}
+
+/// An Excel 5 dialog sheet has no cells: it keeps its tab and is marked like a chart
+/// sheet, so the grid refuses cell edits there and the save keeps the part as it was.
+#[test]
+fn dialog_sheet_keeps_its_tab_without_cells() {
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Dialog1" sheetId="4" r:id="rId1"/><sheet name="Sheet1" sheetId="1" r:id="rId2"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/dialogsheet" Target="dialogsheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/dialogsheets/sheet1.xml",
+            r#"<dialogsheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetFormatPr defaultRowHeight="5.25"/><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></dialogsheet>"#,
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>8</v></c></row></sheetData></worksheet>"#,
+        ),
+    ]);
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    let names: Vec<&str> = metadata
+        .sheets
+        .iter()
+        .map(|sheet| sheet.name.as_str())
+        .collect();
+    assert_eq!(names, ["Dialog1", "Sheet1"]);
+    assert!(metadata.sheets[0].chart_sheet);
+    assert!(!metadata.sheets[1].chart_sheet);
 }

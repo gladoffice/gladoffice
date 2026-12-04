@@ -23,6 +23,8 @@ export const CONTENT_TYPES_NAMESPACES = [
 export const SPREADSHEETML_NAMESPACES = [
   'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
   'http://purl.oclc.org/ooxml/spreadsheetml/main',
+  // Excel 2007's beta wrote this main namespace, and files from it are still around
+  'http://schemas.microsoft.com/office/excel/2006/2',
 ] as const
 
 /** The Office relationships namespace (`r:id`), transitional and strict. */
