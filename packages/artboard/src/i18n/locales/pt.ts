@@ -279,8 +279,6 @@ export default {
   'Show notes': 'Mostrar notas',
   'Hide notes': 'Ocultar notas',
   'Presenter view': 'Modo de exibição do apresentador',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Modo de exibição do apresentador: notas e próximo slide aqui, slides em uma segunda janela',
   'Slide {n} of {count}': 'Slide {n} de {count}',
   'Elapsed time': 'Tempo decorrido',
   'Restart timer': 'Reiniciar temporizador',
@@ -1194,6 +1192,8 @@ export default {
   Summary: 'Resumo',
   'Return to zoom': 'Voltar ao zoom',
   'Slide show options': 'Opções da apresentação de slides',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Do começo',
   'From current slide': 'Do slide atual',
   'Next placeholder': 'Próximo espaço reservado',

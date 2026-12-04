@@ -131,6 +131,118 @@ describe('the show keys', () => {
   })
 })
 
+// docs/spec/editors/design-slide-tools.md, Present button and its menu
+describe('Loop until Esc', () => {
+  const loop = () => editor.mapDocument((d) => (d.show = { loop: true }), { noHistory: true })
+
+  it('a looping show goes from the last slide to the first', async () => {
+    vi.useFakeTimers()
+    try {
+      // the first slide is hidden: the loop starts again at the first one shown
+      present(4, 2, [0])
+      loop()
+      key('ArrowRight')
+      expect(shown()).toBe('4 / 4')
+      key('ArrowRight')
+      expect(shown()).toBe('2 / 4')
+      expect(document.querySelector('[data-show-ended]')).toBeNull()
+      // a timed show goes round by itself (a slide reads its timing as it comes in)
+      editor.mapDocument((d) => d.pages.forEach((p) => (p.advanceAfter = 1_000)), {
+        noHistory: true,
+      })
+      key('ArrowRight')
+      expect(shown()).toBe('3 / 4')
+      await vi.advanceTimersByTimeAsync(1_100)
+      expect(shown()).toBe('4 / 4')
+      await vi.advanceTimersByTimeAsync(1_100)
+      expect(shown()).toBe('2 / 4')
+      // Esc ends it
+      key('Escape')
+      expect(ui.presenting).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a show that does not loop ends on the black screen after the last slide', () => {
+    present(2, 1)
+    key('ArrowRight')
+    expect(document.querySelector('[data-show-ended]')).not.toBeNull()
+  })
+
+  it('a looping show of one slide stays on it until Esc', async () => {
+    vi.useFakeTimers()
+    try {
+      present(1)
+      loop()
+      editor.mapDocument((d) => (d.pages[0]!.advanceAfter = 1_000), { noHistory: true })
+      key('ArrowRight')
+      await vi.advanceTimersByTimeAsync(3_000)
+      expect(shown()).toBe('1 / 1')
+      expect(document.querySelector('[data-show-ended]')).toBeNull()
+      expect(ui.presenting).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('a looping show of one slide timed at 0 s waits without polling', async () => {
+    vi.useFakeTimers()
+    try {
+      present(1)
+      loop()
+      editor.mapDocument((d) => (d.pages[0]!.advanceAfter = 0), { noHistory: true })
+      key('ArrowRight')
+      const timers = vi.spyOn(window, 'setTimeout')
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(timers.mock.calls.filter(([, ms]) => !ms).length).toBeLessThan(5)
+      expect(shown()).toBe('1 / 1')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('Alt+F5 opens the presenter view of a deck without a kind', () => {
+    present(3, 1)
+    editor.mapDocument((d) => delete d.kind, { noHistory: true })
+    flushSync()
+    key('F5', { altKey: true })
+    expect(ui.presenter).toBe(true)
+    ui.presenter = false
+  })
+
+  it('Rehearse Timings goes round a looping show once', () => {
+    ui.rehearse = true
+    present(2, 1)
+    loop()
+    key('ArrowRight')
+    expect(document.querySelector('[data-show-ended]')).not.toBeNull()
+  })
+
+  it('Alt+F5 hands a looping custom show to the presenter view', () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+    doc.pages = [0, 1, 2, 3].map(() => createPage())
+    doc.customShows = [{ id: 'cs', name: 'Two', pages: [doc.pages[1]!.id, doc.pages[3]!.id] }]
+    doc.show = { loop: true }
+    editor.loadDoc(doc)
+    ui.customShow = 'cs'
+    ui.presenting = true
+    app = mount(PresentMode, { target: document.body.appendChild(document.createElement('div')) })
+    flushSync()
+    // the show's second slide: the deck's fourth
+    key('ArrowRight')
+    key('F5', { altKey: true })
+    void unmount(app)
+    app = null
+    flushSync()
+    expect(ui.presenter).toBe(true)
+    expect(ui.customShow).toBe('cs')
+    expect(editor.pageIndex).toBe(3)
+    ui.presenter = false
+    ui.customShow = null
+  })
+})
+
 describe('the mouse wheel', () => {
   /** one wheel event on the show, `gap` ms after the one before (a new gesture when 250 or more) */
   let clock = 0

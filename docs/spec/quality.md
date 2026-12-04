@@ -443,7 +443,8 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
   fluid widths and wrap long text, including licence links and connector commands.
 - An editor's top bar fits 320 px: on a phone the right-hand cluster of the design
   editor (Slides, Design, Web) shrinks and slides inside its own row instead of pushing
-  the page sideways, and Presenter view (a second window) is left out below 640 px.
+  the page sideways, and the present menu's Presenter view (a second window) is left out
+  below 640 px.
   Acceptance (`e2e/web/narrow.spec.ts`): `<editor> fits a 320 px phone and its File menu
 opens inside the window`, for every editor.
 - Acceptance (`e2e/web/narrow-site-pages.spec.ts`): `Home and the template library have

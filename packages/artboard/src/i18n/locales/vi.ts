@@ -278,8 +278,6 @@ export default {
   'Show notes': 'Hiện ghi chú',
   'Hide notes': 'Ẩn ghi chú',
   'Presenter view': 'Chế độ xem Người thuyết trình',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Chế độ xem Người thuyết trình: ghi chú và trang chiếu tiếp theo ở đây, trang chiếu ở cửa sổ thứ hai',
   'Slide {n} of {count}': 'Trang chiếu {n} trên {count}',
   'Elapsed time': 'Thời gian đã trôi qua',
   'Restart timer': 'Đặt lại bộ đếm giờ',
@@ -1185,6 +1183,8 @@ export default {
   Summary: 'Tóm tắt',
   'Return to zoom': 'Quay lại thu phóng',
   'Slide show options': 'Tùy chọn trình chiếu',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Từ đầu',
   'From current slide': 'Từ trang chiếu hiện tại',
   'Next placeholder': 'Chỗ dành sẵn tiếp theo',

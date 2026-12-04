@@ -1124,7 +1124,10 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     overrides; the app has no Themes button since 2026-11-21), `findReplace` (Replace All, optionally one page; case
     counts unless `matchCase: false`),
     `applyHeaderFooter` (the dialog; unset fields keep what the slide shows),
-    `addSection`, `renameSection`, `removeSection`, `moveSection`.
+    `addSection`, `renameSection`, `removeSection`, `moveSection`, `setShowSettings`
+    (a deck's Set Up Slide Show: `loop`, Loop until Esc; unset fields keep the setting;
+    a design, website or video is refused; owner request, 2026-12-03,
+    editors/design-slide-tools.md, Present button and its menu).
   - `design_read` shows what these change: each page's transition, advance timing,
     background picture and animation play order (`animationSteps`, the steps
     `reorderAnimation` counts), each element's animations, effects, picture fill,

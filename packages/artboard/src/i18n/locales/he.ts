@@ -277,8 +277,6 @@ export default {
   'Show notes': 'הצגת הערות',
   'Hide notes': 'הסתרת הערות',
   'Presenter view': 'תצוגת מציג',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'תצוגת מציג: הערות והשקופית הבאה כאן, השקופיות בחלון שני',
   'Slide {n} of {count}': 'שקופית {n} מתוך {count}',
   'Elapsed time': 'זמן שחלף',
   'Restart timer': 'הפעלה מחדש של הטיימר',
@@ -1182,6 +1180,8 @@ export default {
   Summary: 'סיכום',
   'Return to zoom': 'חזרה לזום',
   'Slide show options': 'אפשרויות מצגת',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'מההתחלה',
   'From current slide': 'מהשקופית הנוכחית',
   'Next placeholder': 'מציין המיקום הבא',

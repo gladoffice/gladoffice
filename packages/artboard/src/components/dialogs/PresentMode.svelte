@@ -6,8 +6,9 @@
   import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
+  import { hiddenNext, nextShown, pageHeight, showOrder, stepShown } from '../../utils/pages'
   import { safeLinkUrl, slideStep } from '../../utils/links'
+  import { resolveKind } from '../../export/html/kind'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
@@ -54,9 +55,10 @@
   /** a custom show plays only its slides, in its order, from its first */
   const order = untrack(() => showOrder(editor.doc, ui.customShow))
   let index = $state(order?.[0] ?? untrack(() => editor.pageIndex))
-  // however the show ends, the next one plays every slide again
+  // however the show ends, the next one plays every slide again (but the presenter view
+  // that Alt+F5 hands the show to plays the same custom show)
   $effect(() => () => {
-    ui.customShow = null
+    if (!ui.presenter) ui.customShow = null
   })
   let nav = $state<Nav>('forward')
   let size = $state({ w: window.innerWidth, h: window.innerHeight })
@@ -223,8 +225,11 @@
     go(i, 'forward')
     zooming = true
   }
-  /** the next or previous page the talk shows (hidden slides are skipped) */
-  const nextIndex = $derived(stepShown(doc.pages, index, 1, order))
+  /** Loop until Esc; Rehearse Timings goes round once, so each slide is timed once */
+  const looping = $derived(!rehearsing && !!doc.show?.loop)
+  /** the next or previous page the talk shows (hidden slides are skipped); a show that
+   * loops until Esc goes on from its last slide to its first, not to the end screen */
+  const nextIndex = $derived(nextShown(doc.pages, index, looping, order))
   const prevIndex = $derived(stepShown(doc.pages, index, -1, order))
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
@@ -240,7 +245,8 @@
       return go(back.to, 'back')
     }
     if (nextIndex !== index) go(nextIndex, 'forward')
-    else ended = true
+    // a looping show of one slide stays on it until Esc
+    else if (!looping) ended = true
   }
   const back = () => {
     if (ended) ended = false
@@ -353,9 +359,12 @@
       // on a long page the up/down arrows scroll it instead of turning pages
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       // Alt+F5: the presenter view of a deck, at the slide on show
-      if (e.key === 'F5' && e.altKey && doc.kind === 'deck') {
+      if (e.key === 'F5' && e.altKey && resolveKind(doc) === 'deck') {
         e.preventDefault()
+        // the custom show playing goes on in the presenter view
+        const show = ui.customShow
         exit()
+        ui.customShow = show
         ui.presenter = true
         return
       }
@@ -430,9 +439,12 @@
           if (stopped || index !== shown) return
           if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid)
             return tick()
+          const builds = clickAt
           forward()
-          // still on this slide (a build played): wait again
-          if (index === shown && !ended) tick()
+          // still on this slide (a build played): wait again; a looping show of one slide
+          // with nothing left to play stays put without polling
+          if (index === shown && !ended && !(looping && nextIndex === index && clickAt === builds))
+            tick()
         }, ms)
       }
       if (nav === 'back') {

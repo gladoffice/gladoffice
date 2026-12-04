@@ -87,7 +87,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'document',
-    summary: 'name, theme, find and replace, header and footer, sections',
+    summary: 'name, theme, find and replace, header and footer, sections, slide show settings',
     ops: [
       'renameDocument',
       'setSiteSettings',
@@ -99,6 +99,7 @@ export const DESIGN_OP_GROUPS = [
       'renameSection',
       'removeSection',
       'moveSection',
+      'setShowSettings',
     ],
   },
   { name: 'content', summary: 'template placeholders', ops: ['fillFields'] },

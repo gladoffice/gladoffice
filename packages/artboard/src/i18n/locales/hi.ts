@@ -277,8 +277,6 @@ export default {
   'Show notes': 'नोट्स दिखाएँ',
   'Hide notes': 'नोट्स छिपाएँ',
   'Presenter view': 'प्रस्तुतकर्ता दृश्य',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'प्रस्तुतकर्ता दृश्य: नोट्स और अगली स्लाइड यहाँ, स्लाइड दूसरी विंडो में',
   'Slide {n} of {count}': '{count} में से स्लाइड {n}',
   'Elapsed time': 'बीता हुआ समय',
   'Restart timer': 'टाइमर फिर से शुरू करें',
@@ -1190,6 +1188,8 @@ export default {
   Summary: 'सारांश',
   'Return to zoom': 'ज़ूम पर लौटें',
   'Slide show options': 'स्लाइड शो विकल्प',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'शुरुआत से',
   'From current slide': 'वर्तमान स्लाइड से',
   'Next placeholder': 'अगला प्लेसहोल्डर',

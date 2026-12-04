@@ -697,6 +697,11 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(doc().pages[0]!.id).toBe('p2'),
   ],
   [
+    'setShowSettings',
+    [{ op: 'setShowSettings', loop: true }],
+    () => expect(doc().show).toEqual({ loop: true }),
+  ],
+  [
     'arrange places elements in a row, a column and a grid inside a box',
     [
       {
@@ -1004,6 +1009,18 @@ describe('design ops through the artboard agent surface', () => {
     expect(bad.result.isError).toBe(true)
     expect(bad.result.output).toContain('use authors')
     expect(serializeDoc(editor.doc)).toBe(bad.before)
+  })
+
+  // docs/spec/agent-editors.md, setShowSettings: a deck as the editor sees it
+  it('setShowSettings takes a deck without a kind and refuses a design', async () => {
+    const plain = deck()
+    delete plain.kind
+    const { output } = await apply('loop', [{ op: 'setShowSettings', loop: true }], plain)
+    expect(output.applied).toBe(true)
+    expect(doc().show).toEqual({ loop: true })
+    const design = createDocument({ width: 100, height: 100 })
+    const refused = await apply('design', [{ op: 'setShowSettings', loop: true }], design)
+    expect((refused.output.failure as { error: string }).error).toMatch(/presentation/)
   })
 
   it('the fixture deck is valid', () => {

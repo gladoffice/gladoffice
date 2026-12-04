@@ -210,6 +210,8 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
           })),
         }
       : {}),
+    // Set Up Slide Show (setShowSettings)
+    ...(doc.show?.loop ? { show: { loop: true } } : {}),
     ...Object.assign({}, ...loadedGroups(doc).map((g) => g.describe?.(doc, only) ?? {})),
   }
 }

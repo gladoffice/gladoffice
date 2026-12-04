@@ -67,7 +67,7 @@ import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
-import { writeShowAnimation } from './show-props'
+import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu, hexColor } from './units'
 import {
   EXTENSIONS,
@@ -499,6 +499,7 @@ export async function exportPptx(
   // without animation (motion.md, 9.27)
   if (doc.motion?.policy === 'never' || doc.motion?.policy === 'hover-only')
     writeShowAnimation(opened, false)
+  if (doc.show?.loop) writeShowLoop(opened, true)
   return { bytes: await savePptx(opened), notice, source }
 }
 

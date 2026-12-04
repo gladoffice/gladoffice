@@ -1,6 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. Modified by GladOffice. -->
+<script lang="ts" module>
+  /** the width the preview picture is drawn at, in px; the frame around it may be wider */
+  export const TILE_PICTURE_WIDTH = 132
+</script>
+
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { untrack, type Snippet } from 'svelte'
   import { editor } from '../../store/editorStore.svelte'
   import type { Page, Template, TemplateMeta } from '../../types'
   import { locale, localized, t } from '../../i18n'
@@ -26,7 +31,17 @@
     meta,
     template: own,
     withContent = false,
-  }: { meta: TemplateMeta; template?: Template; withContent?: boolean } = $props()
+    corner,
+  }: {
+    meta: TemplateMeta
+    template?: Template
+    withContent?: boolean
+    /**
+     * a control at the top-right corner of the preview picture (My templates' delete):
+     * drawn over the tile, outside its button, in a box the picture's size and place
+     */
+    corner?: Snippet
+  } = $props()
 
   /** one of the user's own templates comes whole; the library's load on demand */
   const { templates, onCreateDocument } = getEditorConfig()
@@ -86,6 +101,9 @@
         ? { page: template.pages[0]!, width: template.width, height: template.height }
         : null,
   )
+  /** the frame's shape: the page shown, else the template's size */
+  const ratio = $derived(`${shown?.width ?? meta.width} / ${shown?.height ?? meta.height}`)
+  const FRAME_MAX_HEIGHT = '220px'
 
   // the fonts of the first page shown, loaded with the other tiles' (see tileFonts.ts)
   let fontsIn = $state(false)
@@ -135,18 +153,14 @@
   class="template-tile"
   data-command="panel.templates.apply"
 >
-  <div
-    class="frame"
-    style:aspect-ratio="{shown?.width ?? meta.width} / {shown?.height ?? meta.height}"
-    style:max-height="220px"
-  >
+  <div class="frame" style:aspect-ratio={ratio} style:max-height={FRAME_MAX_HEIGHT}>
     <div class="tile-render">
       {#if shown && near && fontsIn}
         <PageThumbnail
           page={shown.page}
           width={shown.width}
           height={shown.height}
-          targetWidth={132}
+          targetWidth={TILE_PICTURE_WIDTH}
           defer
         />
       {:else}
@@ -162,6 +176,19 @@
   </div>
   <div class="name">{loc.name}</div>
 </button>
+{#if corner}
+  <!-- the frame's box, and in its centre the picture's (as .tile-render centres it) -->
+  <div class="corner-frame" style:aspect-ratio={ratio} style:max-height={FRAME_MAX_HEIGHT}>
+    <div
+      class="corner-picture"
+      data-tile-picture
+      style:--picture-width="{TILE_PICTURE_WIDTH}px"
+      style:aspect-ratio={ratio}
+    >
+      {@render corner()}
+    </div>
+  </div>
+{/if}
 
 <style>
   .template-tile {
@@ -191,6 +218,30 @@
         0 0 0 1px var(--color-brand-300),
         0 4px 16px -4px var(--ab-drop-25);
     }
+  }
+
+  /* over the frame, in the tile's positioned box (My templates' .template): the corner
+     control's box is the picture's, not the frame's, which is wider in a wide panel */
+  .corner-frame {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .corner-picture {
+    position: relative;
+    flex-shrink: 0;
+    width: min(var(--picture-width), 100%);
+    max-height: 100%;
+  }
+
+  .corner-picture > :global(*) {
+    pointer-events: auto;
   }
 
   .tile-render {

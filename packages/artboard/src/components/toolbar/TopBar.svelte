@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ChevronDown, Download, Play, Presentation, SquarePen } from 'lucide'
+  import { Check, ChevronDown, Download, Play, SquarePen } from 'lucide'
+  import { setShowLoop } from '../../utils/pages'
   import { resolveKind } from '../../export/html/kind'
   import { canResize } from '../../data/presets'
   import { canBulk } from '../../utils/bulk'
@@ -12,7 +13,6 @@
   import { locale } from '../../i18n/locale.svelte'
   import { getEditorConfig } from '../config'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
   import { preview } from '../responsive/preview.svelte'
@@ -31,6 +31,40 @@
   // the browser copy and the template file (design-slides-more.md, My templates)
   const saveDeckAsTemplate = () => {
     if (!editor.masterView) void saveAsTemplate(config, editor.documentNow, '')
+  }
+
+  // the present menu's keys (docs/spec/accessibility.md, Keyboard): the first row takes the
+  // focus, the arrows, Home and End move it round the rows shown, Tab leaves and closes;
+  // no key reaches the editor's shortcuts (an arrow would nudge the selection). Escape is
+  // the popover's: it closes and gives the focus back to the arrow.
+  const rows = (menu: HTMLElement) =>
+    [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)')].filter(
+      (row) => typeof row.checkVisibility !== 'function' || row.checkVisibility(),
+    )
+  const focusFirst = (menu: HTMLElement) => rows(menu)[0]?.focus()
+  /** the arrow again: a row that leaves the editor in front, or Tab, gives the focus back */
+  const toArrow = () => bar?.querySelector<HTMLElement>('[data-show-menu-button]')?.focus()
+  function menuKeys(e: KeyboardEvent, close: () => void) {
+    e.stopPropagation()
+    // Tab goes on from the arrow, as from a closed menu
+    if (e.key === 'Tab') {
+      toArrow()
+      return close()
+    }
+    const list = rows(e.currentTarget as HTMLElement)
+    const at = list.indexOf(document.activeElement as HTMLElement)
+    const n = list.length
+    const moves: Record<string, number> = {
+      ArrowDown: (at + 1) % n,
+      // from the menu box itself (a click on a divider focuses it): the last row
+      ArrowUp: at < 0 ? n - 1 : (at - 1 + n) % n,
+      Home: 0,
+      End: n - 1,
+    }
+    const to = moves[e.key]
+    if (to === undefined || !n) return
+    e.preventDefault()
+    list[to]!.focus()
   }
 </script>
 
@@ -182,89 +216,121 @@
       </button>
     {/if}
 
-    <button
-      type="button"
-      title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
-      aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
-      data-command={isVideo(editor.doc) ? 'toolbar.top.Play full screen' : 'toolbar.top.Present'}
-      onclick={() => (ui.presenting = true)}
-      class="present"
-    >
-      <Icon icon={Play} size={13} />
-      <!-- a video plays full screen, not as a slide show (docs/spec/video.md, 2) -->
-      <span class="label-lg">{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span>
-    </button>
-    {#if resolveKind(editor.doc) === 'deck'}
-      <!-- Slide Show › Start: from the beginning, from here, or a custom show -->
-      <Popover align="end" width={220}>
-        {#snippet trigger(open)}
-          <IconBtn
-            small
-            data-show-menu-button
-            data-command="toolbar.top.Slide show options"
-            label={t('Slide show options')}
-            active={open}
-          >
-            <Icon icon={ChevronDown} size={14} />
-          </IconBtn>
-        {/snippet}
-        {#snippet children(close)}
-          <div class="show-menu" data-start-show>
-            <button
-              type="button"
-              class="show-item"
-              data-command="toolbar.top.From beginning"
-              onclick={() => {
-                close()
-                startShow('beginning')
-              }}>{t('From beginning')}</button
-            >
-            <button
-              type="button"
-              class="show-item"
-              data-command="toolbar.top.From current slide"
-              onclick={() => {
-                close()
-                startShow('current')
-              }}>{t('From current slide')}</button
-            >
-            {#each editor.doc.customShows ?? [] as show (show.id)}
-              <button
-                type="button"
-                class="show-item"
-                data-play-show={show.name}
-                disabled={!show.pages.length}
-                onclick={() => {
-                  close()
-                  ui.customShow = show.id
-                  ui.presenting = true
-                }}>{show.name}</button
-              >
-            {/each}
-            <div class="menu-divider"></div>
-            <button
-              type="button"
-              class="show-item"
-              data-custom-shows-open
-              data-command="toolbar.top.Custom slide show…"
-              onclick={() => {
-                close()
-                ui.dialog = 'custom-shows'
-              }}>{t('Custom slide show…')}</button
-            >
-          </div>
-        {/snippet}
-      </Popover>
+    <!-- full screen from the current slide (design-slide-tools.md, Present button and its
+         menu); a video plays full screen, not as a slide show (docs/spec/video.md, 2) -->
+    {#snippet present(split: boolean)}
       <button
         type="button"
-        title={t('Presenter view: notes and the next slide here, slides in a second window')}
-        aria-label={t('Presenter view')}
-        data-command="toolbar.top.Presenter view"
-        onclick={() => (ui.presenter = true)}
-        class="presenter"
+        title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
+        aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
+        data-command={isVideo(editor.doc) ? 'toolbar.top.Play full screen' : 'toolbar.top.Present'}
+        onclick={() => startShow('current')}
+        class="present {split ? 'split-main' : ''}"
       >
-        <Icon icon={Presentation} size={14} />
+        <Icon icon={Play} size={13} />
+        <span class="label-lg">{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span>
       </button>
+    {/snippet}
+    <!-- Slide Master view is a deck's, whatever its master pages make resolveKind say -->
+    {#if editor.masterView || resolveKind(editor.doc) === 'deck'}
+      <!-- one split button: Present, and the arrow for the other ways to start the show -->
+      <div class="present-split" data-present-split>
+        {@render present(true)}
+        <Popover align="end" width={220}>
+          {#snippet trigger(open)}
+            <button
+              type="button"
+              title={t('Slide show options')}
+              aria-label={t('Slide show options')}
+              data-show-menu-button
+              data-command="toolbar.top.Slide show options"
+              class="split-arrow {open ? 'open' : ''}"
+            >
+              <Icon icon={ChevronDown} size={14} />
+            </button>
+          {/snippet}
+          {#snippet children(close)}
+            <div
+              class="show-menu"
+              role="menu"
+              tabindex="-1"
+              aria-label={t('Slide show options')}
+              data-start-show
+              {@attach focusFirst}
+              onkeydown={(e) => menuKeys(e, close)}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                class="show-item"
+                data-command="toolbar.top.Normal"
+                onclick={() => {
+                  close()
+                  startShow('current')
+                }}>{t('Normal|slide show')}</button
+              >
+              <!-- a second window: left out on a phone (quality.md) -->
+              <button
+                type="button"
+                role="menuitem"
+                class="show-item presenter-item"
+                data-command="toolbar.top.Presenter view"
+                onclick={() => {
+                  close()
+                  ui.presenter = true
+                }}>{t('Presenter view')}</button
+              >
+              <div class="menu-divider" role="separator"></div>
+              {#each editor.doc.customShows ?? [] as show (show.id)}
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="show-item"
+                  data-play-show={show.name}
+                  disabled={!show.pages.length}
+                  onclick={() => {
+                    close()
+                    ui.customShow = show.id
+                    ui.presenting = true
+                  }}>{show.name}</button
+                >
+              {/each}
+              <button
+                type="button"
+                role="menuitem"
+                class="show-item"
+                data-custom-shows-open
+                data-command="toolbar.top.Custom slide show…"
+                onclick={() => {
+                  close()
+                  toArrow()
+                  ui.dialog = 'custom-shows'
+                }}>{t('Custom slide show…')}</button
+              >
+              <div class="menu-divider" role="separator"></div>
+              <!-- PowerPoint's Loop continuously until 'Esc': a deck setting, undoable -->
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={!!editor.doc.show?.loop}
+                class="show-item show-check"
+                data-show-loop
+                data-command="toolbar.top.Loop until Esc"
+                onclick={() => {
+                  close()
+                  toArrow()
+                  editor.mapDocument((d) => setShowLoop(d, !d.show?.loop))
+                }}
+                ><span class="check" aria-hidden="true"
+                  >{#if editor.doc.show?.loop}<Icon icon={Check} size={14} />{/if}</span
+                >{t('Loop until Esc')}</button
+              >
+            </div>
+          {/snippet}
+        </Popover>
+      </div>
+    {:else}
+      {@render present(false)}
     {/if}
 
     <button
@@ -367,6 +433,7 @@
     line-height: calc(1 / 0.75);
     font-weight: 600;
     color: var(--color-ink-700);
+    cursor: pointer;
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -456,6 +523,19 @@
     }
   }
 
+  /* a checkable row: the tick in a column of its own, so the label does not move */
+  .show-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .check {
+    display: inline-flex;
+    width: 14px;
+    flex-shrink: 0;
+  }
+
   .menu-divider {
     margin-block: 0.25rem;
     border-top-style: solid;
@@ -463,32 +543,61 @@
     border-color: var(--color-ink-100);
   }
 
-  .presenter {
+  /* the presenter view opens a second window: not on a phone (quality.md) */
+  .presenter-item {
     display: none;
+  }
+
+  @media (width >= 40rem) {
+    .presenter-item {
+      display: block;
+    }
+  }
+
+  /* Present and its arrow: one rounded box, the divider in the border's colour; each half
+     keeps its own focus ring (the editor's, editor.css) */
+  .present-split {
+    display: flex;
     height: 1.75rem;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
     border-radius: 0.5rem;
     border-style: solid;
     border-width: 1px;
     border-color: var(--color-ink-200);
-    padding-inline: 0.5rem;
+  }
+
+  .present.split-main {
+    height: 100%;
+    border-style: none;
+    border-radius: 0;
+    border-start-start-radius: calc(0.5rem - 1px);
+    border-end-start-radius: calc(0.5rem - 1px);
+  }
+
+  .split-arrow {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-inline-start: 1px solid var(--color-ink-200);
+    border-start-end-radius: calc(0.5rem - 1px);
+    border-end-end-radius: calc(0.5rem - 1px);
+    padding-inline: 0.375rem;
     color: var(--color-ink-700);
+    cursor: pointer;
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
   }
 
-  @media (width >= 40rem) {
-    .presenter {
-      display: flex;
-    }
+  .split-arrow.open {
+    background-color: var(--color-ink-50);
   }
 
   @media (hover: hover) {
-    .presenter:hover {
+    .split-arrow:hover {
       background-color: var(--color-ink-50);
     }
   }

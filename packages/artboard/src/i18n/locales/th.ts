@@ -277,8 +277,6 @@ export default {
   'Show notes': 'แสดงบันทึกย่อ',
   'Hide notes': 'ซ่อนบันทึกย่อ',
   'Presenter view': 'มุมมองผู้นำเสนอ',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'มุมมองผู้นำเสนอ: บันทึกย่อและสไลด์ถัดไปอยู่ที่นี่ สไลด์แสดงในหน้าต่างที่สอง',
   'Slide {n} of {count}': 'สไลด์ {n} จาก {count}',
   'Elapsed time': 'เวลาที่ผ่านไป',
   'Restart timer': 'เริ่มตัวจับเวลาใหม่',
@@ -1182,6 +1180,8 @@ export default {
   Summary: 'สรุป',
   'Return to zoom': 'กลับไปยังซูม',
   'Slide show options': 'ตัวเลือกการนำเสนอสไลด์',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'จากต้น',
   'From current slide': 'จากสไลด์ปัจจุบัน',
   'Next placeholder': 'พื้นที่ที่สำรองไว้ถัดไป',

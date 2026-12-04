@@ -481,8 +481,6 @@ export const en = {
   'Show notes': 'Show notes',
   'Hide notes': 'Hide notes',
   'Presenter view': 'Presenter view',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Presenter view: notes and the next slide here, slides in a second window',
   'Slide {n} of {count}': 'Slide {n} of {count}',
   'Elapsed time': 'Elapsed time',
   'Restart timer': 'Restart timer',
@@ -688,6 +686,10 @@ export const en = {
   Summary: 'Summary',
   'Return to zoom': 'Return to zoom',
   'Slide show options': 'Slide show options',
+  // the present menu's normal full-screen show (not the Normal view)
+  'Normal|slide show': 'Normal|slide show',
+  // PowerPoint's Set Up Slide Show › Loop continuously until 'Esc'
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'From beginning',
   'From current slide': 'From current slide',
   'Next placeholder': 'Next placeholder',

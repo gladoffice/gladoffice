@@ -6,7 +6,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, openPresenterView } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 const fx = (trigger: 'auto' | 'click', extra: Partial<ElementAnimation> = {}) =>
@@ -88,7 +88,7 @@ test("the presenter's slide plays each build with the audience window", async ({
 }) => {
   const frame = await open(page)
   const audience = context.waitForEvent('page')
-  await frame.getByRole('button', { name: 'Presenter view' }).click()
+  await openPresenterView(frame)
   const popup = await audience
   const presenter = frame.locator('[data-presenter]')
   const mine = presenter.locator('[data-presenter-slide] [data-el-id="build"]')
@@ -119,7 +119,7 @@ test('a sound plays once whichever window is open', async ({ page, context }) =>
   const frame = await open(page)
   // the audience window open: the sounds play there only
   const audience = context.waitForEvent('page')
-  await frame.getByRole('button', { name: 'Presenter view' }).click()
+  await openPresenterView(frame)
   const popup = await audience
   await popup.evaluate(countSounds)
   const presenter = frame.locator('[data-presenter]')
@@ -137,7 +137,7 @@ test('a sound plays once whichever window is open', async ({ page, context }) =>
   await frame.locator('body').evaluate(() => {
     window.open = () => null
   })
-  await frame.getByRole('button', { name: 'Presenter view' }).click()
+  await openPresenterView(frame)
   await expect(presenter).toBeVisible()
   // it opens on the slide the last talk ended on, which comes in with its coin
   await expect.poll(() => starts(page)).toBe(1)
@@ -152,7 +152,7 @@ test('a sound plays once whichever window is open', async ({ page, context }) =>
 test('the next-slide preview stays still', async ({ page, context }) => {
   const frame = await open(page)
   const audience = context.waitForEvent('page')
-  await frame.getByRole('button', { name: 'Presenter view' }).click()
+  await openPresenterView(frame)
   await audience
   const preview = frame.locator('[data-presenter] [data-next-slide]')
   const rise = preview.locator('[data-el-id="rise"]')

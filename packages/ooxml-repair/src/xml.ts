@@ -170,6 +170,13 @@ export function setAttr(el: El, name: string, value: string): void {
     : el.open.replace(/\s*(\/?>)$/, ` ${name}="${value}"$1`)
   touch(el)
 }
+/** Take attribute `name` off `el`'s open tag, in either quote style. */
+export function removeAttr(el: El, name: string): void {
+  const re = new RegExp(`\\s+${name.replace(/[.:]/g, '\\$&')}\\s*=\\s*(?:"[^"]*"|'[^']*')`)
+  if (!re.test(el.open)) return
+  el.open = el.open.replace(re, '')
+  touch(el)
+}
 
 /** The prefix bound to canonical prefix `p`'s namespace where `el` is (a declaration when none). */
 function prefixed(el: El, p: string, local: string): { tag: string; decl: string } {
@@ -198,11 +205,16 @@ export function make(parent: El, markup: string): El {
 
 /** Insert `el` among `parent`'s children (at the end; ordering rules put it in place). */
 export function append(parent: El, el: El): void {
+  insertChild(parent, el, parent.kids.length)
+}
+
+/** Insert `el` among `parent`'s children at `at` (an index into `parent.kids`). */
+export function insertChild(parent: El, el: El, at: number): void {
   el.parent = parent
   if (parent.open.endsWith('/>')) {
     parent.open = parent.open.slice(0, -2).trimEnd() + '>'
     parent.close = `</${tagName(parent)}>`
   }
-  parent.kids.push(el)
+  parent.kids.splice(at, 0, el)
   touch(parent)
 }

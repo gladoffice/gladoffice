@@ -5,7 +5,7 @@ export default {
   'toolbar.top.Export': 'ดาวน์โหลด, บันทึกเป็น, เผยแพร่, png, jpg, pdf, pptx, mp4, gif, html',
   'toolbar.top.Present': 'ฉายสไลด์, เริ่มนำเสนอ, สไลด์โชว์, นำเสนอเต็มจอ',
   'toolbar.top.Play full screen': 'ดูตัวอย่างวิดีโอ, เล่นวิดีโอ, เล่นเต็มจอ',
-  'toolbar.top.Presenter view': 'มุมมองผู้นำเสนอ, หน้าจอที่สอง, โน้ตผู้นำเสนอ',
+  'shortcut.Presenter view': 'มุมมองผู้นำเสนอ, หน้าจอที่สอง, โน้ตผู้นำเสนอ',
   'toolbar.top.Resize video': 'ขนาดวิดีโอ, ปรับขนาดวิดีโอ, อัตราส่วนภาพ, สัดส่วนวิดีโอ',
   'toolbar.page.Format background': 'เปลี่ยนพื้นหลัง, รูปพื้นหลัง, พื้นหลังสไลด์',
   'toolbar.page.Colors': 'จานสี, ชุดสี, สีธีม, เปลี่ยนสี',

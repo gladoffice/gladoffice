@@ -3,7 +3,7 @@
 // presets, the page camera as motion paths per depth layer, and what PowerPoint has not.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createChart,
@@ -749,6 +749,112 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     expect(presProps(saved)).toContain('p14:discardImageEditData')
     expect((await importPptx(saved)).doc.motion?.policy).toBe('never')
   })
+
+  // docs/spec/editors/design-slide-tools.md, Present button and its menu
+  it('show loop round-trips through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Kiosk' })
+    doc.kind = 'deck'
+    doc.show = { loop: true }
+    doc.motion = { policy: 'never' }
+    const { bytes, source } = await exportPptx(doc, { loadImage: async () => null })
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    expect(presProps(bytes)).toMatch(/<p:showPr (?=[^>]*loop="1")(?=[^>]*showAnimation="0")/)
+    const back = (await importPptx(bytes)).doc
+    expect(back.show).toEqual({ loop: true })
+    // a deck that does not loop writes no loop
+    delete doc.show
+    expect(presProps((await exportPptx(doc, { loadImage: async () => null })).bytes)).not.toContain(
+      'loop=',
+    )
+    // saved with the loop off, the attribute goes and the other setting stays
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(back) }
+    const saved = (await savePptxOnto({ ...back, show: undefined }, base)).bytes
+    expect(presProps(saved)).not.toContain('loop=')
+    expect(presProps(saved)).toContain('showAnimation="0"')
+    expect((await importPptx(saved)).doc.show).toBeUndefined()
+    // and on again onto a file whose presProps part has other settings
+    const original = new Uint8Array(
+      readFileSync(
+        resolve(import.meta.dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx'),
+      ),
+    )
+    const opened = await importPptx(original)
+    const onto: PptxBase = {
+      bytes: original,
+      source: opened.source,
+      snapshot: structuredClone(opened.doc),
+    }
+    const looped = (await savePptxOnto({ ...opened.doc, show: { loop: true } }, onto)).bytes
+    if (xmllintAvailable()) expect(await validatePptx(looped)).toEqual([])
+    expect(presProps(looped)).toContain('p14:discardImageEditData')
+    expect((await importPptx(looped)).doc.show).toEqual({ loop: true })
+  })
+
+  /** the fixture deck with its presProps.xml body (inside `p:presentationPr`) replaced */
+  const withPresProps = (body: string) => {
+    const original = readFileSync(
+      resolve(import.meta.dirname, '../../pptx-engine/tests/fixtures/01_standard_business.pptx'),
+    )
+    const files = unzipSync(new Uint8Array(original))
+    files['ppt/presProps.xml'] = strToU8(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<p:presentationPr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+        `${body}</p:presentationPr>`,
+    )
+    return zipSync(files)
+  }
+  const saveLoop = async (bytes: Uint8Array, loop: boolean) => {
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    return (await savePptxOnto({ ...doc, show: loop ? { loop: true } : undefined }, base)).bytes
+  }
+  /** the open tag of p:showPr */
+  const showPr = (bytes: Uint8Array) => /<p:showPr\b[^>]*>/.exec(presProps(bytes))?.[0] ?? ''
+
+  it('show loop is read and written in either quote style, once', async () => {
+    // single quotes are XML too: read, and replaced rather than written beside
+    expect((await importPptx(withPresProps("<p:showPr loop='1'/>"))).doc.show).toEqual({
+      loop: true,
+    })
+    const on = await saveLoop(withPresProps("<p:showPr loop='0' showNarration='1'/>"), true)
+    if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
+    expect(showPr(on).match(/\sloop\s*=/g)).toHaveLength(1)
+    expect(showPr(on)).toContain('loop="1"')
+    expect(showPr(on)).toContain("showNarration='1'")
+    expect((await importPptx(on)).doc.show).toEqual({ loop: true })
+    const off = await saveLoop(withPresProps("<p:showPr loop='1' showNarration='1'/>"), false)
+    expect(showPr(off)).not.toContain('loop')
+    expect(showPr(off)).toContain("showNarration='1'")
+  })
+
+  it('show loop leaves a Strict part alone and writes a missing part where its link points', async () => {
+    const strict = withPresProps('<p:clrMru/>')
+    const files = unzipSync(strict)
+    const part = strFromU8(files['ppt/presProps.xml']!).replace(
+      'http://schemas.openxmlformats.org/presentationml/2006/main',
+      'http://purl.oclc.org/ooxml/presentationml/main',
+    )
+    files['ppt/presProps.xml'] = strToU8(part)
+    expect(presProps(await saveLoop(zipSync(files), true))).toBe(part)
+    // the relationship is there, the part is not: the part is written at its target
+    const missing = unzipSync(withPresProps(''))
+    delete missing['ppt/presProps.xml']
+    const on = await saveLoop(zipSync(missing), true)
+    if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
+    expect(showPr(on)).toContain('loop="1"')
+    expect((await importPptx(on)).doc.show).toEqual({ loop: true })
+  })
+
+  it('show loop puts p:showPr directly in p:presentationPr, before clrMru and extLst', async () => {
+    const on = await saveLoop(
+      withPresProps(
+        '<p:prnPr><p:extLst/></p:prnPr><p:clrMru><a:srgbClr val="FF0000"/></p:clrMru><p:extLst/>',
+      ),
+      true,
+    )
+    if (xmllintAvailable()) expect(await validatePptx(on)).toEqual([])
+    expect(presProps(on)).toContain('<p:prnPr><p:extLst/></p:prnPr><p:showPr loop="1"/><p:clrMru>')
+  })
 })
 
 describe('a group effect in PowerPoint (docs/spec/pptx-mapping.md, Export)', () => {
@@ -757,7 +863,14 @@ describe('a group effect in PowerPoint (docs/spec/pptx-mapping.md, Export)', () 
     const doc = createDocument({ width: 1920, height: 1080, name: 'Lower third' })
     const plate = createShape({ id: 'plate', x: 0, y: 0, width: 1100, height: 200 })
     plate.animation = fx('wipe', { order: 0, params: { from: 'left' } })
-    const name = createText({ id: 'name', text: 'Living room', x: 40, y: 26, width: 1000, height: 84 })
+    const name = createText({
+      id: 'name',
+      text: 'Living room',
+      x: 40,
+      y: 26,
+      width: 1000,
+      height: 84,
+    })
     name.animation = fx('wipe', { order: 1, delay: 150, params: { from: 'left' } })
     const edge = createShape({ id: 'edge', x: -12, y: 0, width: 12, height: 200 })
     doc.pages[0]!.elements.push({
@@ -786,6 +899,11 @@ describe('a group effect in PowerPoint (docs/spec/pptx-mapping.md, Export)', () 
     expect(result.notice.map((n) => n.element)).toContain('wipe-out')
     const { doc } = await importPptx(result.bytes, { name: 'Back' })
     for (const el of doc.pages[0]!.elements)
-      expect(effectsOf(el).map((a) => a.effect).at(-1), el.name).toBe('wipe-out')
+      expect(
+        effectsOf(el)
+          .map((a) => a.effect)
+          .at(-1),
+        el.name,
+      ).toBe('wipe-out')
   })
 })

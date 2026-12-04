@@ -278,8 +278,6 @@ export default {
   'Show notes': 'Tunjukkan nota',
   'Hide notes': 'Sembunyikan nota',
   'Presenter view': 'Paparan Penyampai',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Paparan Penyampai: nota dan slaid seterusnya di sini, slaid dalam tetingkap kedua',
   'Slide {n} of {count}': 'Slaid {n} daripada {count}',
   'Elapsed time': 'Masa berlalu',
   'Restart timer': 'Mulakan semula pemasa',
@@ -1191,6 +1189,8 @@ export default {
   Summary: 'Ringkasan',
   'Return to zoom': 'Kembali ke zum',
   'Slide show options': 'Pilihan tayangan slaid',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Dari awal',
   'From current slide': 'Dari slaid semasa',
   'Next placeholder': 'Ruang letak seterusnya',

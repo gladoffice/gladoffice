@@ -27,6 +27,7 @@ export const DOC_FIELDS: readonly string[] = [
   'ramps',
   'schema',
   'sections',
+  'show',
   'site',
   'template',
   'theme',

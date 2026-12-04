@@ -14,7 +14,8 @@
     "./doc-info-fields": "./src/doc-info-fields.ts",
     "./doc-info-write": "./src/doc-info-write.ts",
     "./doc-info-lift": "./src/doc-info-lift.ts",
-    "./doc-info-op": "./src/doc-info-op.ts"
+    "./doc-info-op": "./src/doc-info-op.ts",
+    "./xml": "./src/xml.ts"
   },
   "scripts": {
     "generate": "node tools/gen-order.mjs",

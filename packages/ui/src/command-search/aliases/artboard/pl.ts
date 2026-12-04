@@ -6,8 +6,7 @@ export default {
     'pobierz, zapisz w innym formacie, eksport, PNG, JPG, PDF, PPTX, MP4, GIF, HTML',
   'toolbar.top.Present': 'pokaz slajdów, uruchom prezentację, tryb prezentacji, pełny ekran',
   'toolbar.top.Play full screen': 'podgląd wideo, odtwórz film, obejrzyj film, pełny ekran',
-  'toolbar.top.Presenter view':
-    'widok prezentera, tryb prezentera, drugi ekran, notatki prezentera',
+  'shortcut.Presenter view': 'widok prezentera, tryb prezentera, drugi ekran, notatki prezentera',
   'toolbar.top.Resize video': 'zmień rozmiar filmu, wymiary wideo, proporcje obrazu, format wideo',
   'toolbar.page.Format background': 'zmień tło, tło strony, obraz tła, tapeta',
   'toolbar.page.Colors': 'paleta kolorów, kolory motywu, zestaw kolorów, zmień kolory',

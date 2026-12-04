@@ -16,6 +16,7 @@ import {
   featureVideo,
   keepColorScheme,
   openFile,
+  openPresenterView,
   repoRoot,
   saveDownload,
   useTemplate,
@@ -598,7 +599,7 @@ test('a deck shows a slide rail and speaker notes, and notes survive save', asyn
 
   // presenter view: notes here, the slide in a second window that follows
   const audience = context.waitForEvent('page')
-  await frame.getByRole('button', { name: 'Presenter view' }).click()
+  await openPresenterView(frame)
   const popup = await audience
   await expect(popup.locator('[data-audience-slide]')).toHaveAttribute('data-index', '0')
   const presenter = frame.locator('[data-presenter]')

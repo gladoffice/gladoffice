@@ -42,7 +42,7 @@ import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
 import { writeCustomShows } from './custom-shows'
-import { writeShowAnimation } from './show-props'
+import { writeShowAnimation, writeShowLoop } from './show-props'
 import { emu } from './units'
 import {
   canonicalMediaTargetXml,
@@ -387,5 +387,7 @@ export async function savePptxOnto(
   const never = (d: ArtboardDocument) =>
     d.motion?.policy === 'never' || d.motion?.policy === 'hover-only'
   if (never(doc) !== never(base.snapshot)) writeShowAnimation(opened, !never(doc))
+  // Loop until Esc, only when it changed
+  if (!!doc.show?.loop !== !!base.snapshot.show?.loop) writeShowLoop(opened, !!doc.show?.loop)
   return { bytes: await savePptx(opened), notice, source }
 }

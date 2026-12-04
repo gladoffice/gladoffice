@@ -3614,6 +3614,14 @@
       },
       "minItems": 1
     },
+    "show": {
+      "type": "object",
+      "properties": {
+        "loop": {
+          "const": true
+        }
+      }
+    },
     "site": {
       "type": "object",
       "properties": {

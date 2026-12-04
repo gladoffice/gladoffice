@@ -277,8 +277,6 @@ export default {
   'Show notes': 'Notizen anzeigen',
   'Hide notes': 'Notizen ausblenden',
   'Presenter view': 'Referentenansicht',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Referentenansicht: Notizen und nächste Folie hier, Folien in einem zweiten Fenster',
   'Slide {n} of {count}': 'Folie {n} von {count}',
   'Elapsed time': 'Verstrichene Zeit',
   'Restart timer': 'Timer neu starten',
@@ -1191,6 +1189,8 @@ export default {
   Summary: 'Zusammenfassung',
   'Return to zoom': 'Zurück zum Zoom',
   'Slide show options': 'Optionen für Bildschirmpräsentation',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Von Anfang an',
   'From current slide': 'Ab aktueller Folie',
   'Next placeholder': 'Nächster Platzhalter',

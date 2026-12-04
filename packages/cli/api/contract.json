@@ -9015,6 +9015,14 @@
         },
         "group": "video"
       },
+      "setShowSettings": {
+        "fields": {
+          "loop": {
+            "type": "boolean"
+          }
+        },
+        "group": "document"
+      },
       "setSiteSettings": {
         "fields": {
           "description": {

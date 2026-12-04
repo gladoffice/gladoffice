@@ -5,7 +5,7 @@ export default {
   'toolbar.top.Export': 'تصدير, تنزيل, حفظ باسم, نشر, PNG, JPG, PDF, PPTX, MP4, GIF, HTML',
   'toolbar.top.Present': 'عرض الشرائح, بدء العرض, تشغيل الشرائح, ملء الشاشة, وضع العرض',
   'toolbar.top.Play full screen': 'تشغيل الفيديو, معاينة بملء الشاشة, مشاهدة الفيديو',
-  'toolbar.top.Presenter view': 'طريقة عرض مقدم العرض, وضع المقدم, شاشة ثانية, ملاحظات المقدم',
+  'shortcut.Presenter view': 'طريقة عرض مقدم العرض, وضع المقدم, شاشة ثانية, ملاحظات المقدم',
   'toolbar.top.Resize video':
     'تغيير حجم الفيديو, أبعاد الفيديو, نسبة العرض إلى الارتفاع, صيغة العرض',
   'toolbar.page.Format background': 'صورة الخلفية, تنسيق الخلفية, خلفية الصفحة',
