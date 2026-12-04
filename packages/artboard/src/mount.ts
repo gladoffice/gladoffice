@@ -36,7 +36,6 @@ import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, AudioClip, DocKind } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
 import { startTemplateMusic } from './components/template-taken'
-import { timeline } from './components/video/state.svelte'
 import { templateMusicReady } from './components/template-music-wait.svelte'
 import {
   createDocument,
@@ -642,9 +641,6 @@ export async function mountEditor(
     !!context.template || !!context.blank?.style || (!!opened && opened.id !== context.file?.id)
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
   const stopSound = watchSound(container, (playing) => context.onPlaying?.(playing))
-  // behind another tab a playing video's preview rests (docs/spec/shell.md, Background tabs rest)
-  timeline.setFront(context.front?.front ?? true)
-  const unwatchFront = context.front?.watch((front) => timeline.setFront(front))
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
   // a template's library music joins the document as the template made it (video.md, 1)
@@ -668,7 +664,6 @@ export async function mountEditor(
     if (disposed) return
     disposed = true
     stopSound()
-    unwatchFront?.()
     agent?.dispose()
     if (active === entry) active = null
     void unmount(app)

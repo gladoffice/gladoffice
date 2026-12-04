@@ -101,11 +101,10 @@ melody keeps recording when its tab goes behind` (`apps/music/tests/hum-record.t
 stops while the sound plays on`, `audio that ends behind shows the playhead where it
 stopped` (`apps/audio/tests/front.test.ts`), `a recording goes on behind another tab and
 is kept as a track on return` (`apps/audio/tests/editor.test.ts`).
-- **Video, playing** (not measured playing at first): the playhead's frame loop drove the
-  preview, the scene shown and the timeline's scroll. Behind, the playhead waits and a
-  timer stops the video at its end; the clips sound on, and the playhead catches up in
-  front. Test: `a playing video rests behind: the playhead waits, the clock and its end go
-on` (`packages/artboard/src/components/video/state.test.ts`).
+- **Video, playing** (not measured playing): the playhead's frame loop drives the preview,
+  the scene shown and the timeline's scroll, and through the scene shown the scene clips
+  and effect sounds too, so freezing the playhead behind would cut sound that should play.
+  It is left running behind for now (TODO.md).
 - **E-book**: the page poll (selection, links and focus in the book's frames, 300 ms) runs
   only in front. Test: `the reader rests behind: its page poll stops and comes back in
 front` (`packages/ebook/tests/reader-ui.test.ts`).

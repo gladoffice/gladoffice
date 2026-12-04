@@ -109,9 +109,10 @@ the controller (`recordTarget`), so the toolbar imports no hum or microphone mod
 The dialog (a popover by the button) closes, dropping the take, on **Cancel**, Escape or a
 press elsewhere in the editor. The shell's own controls (Home, another tab) lie outside the
 editor: leaving the tab never closes it, the take goes on behind and the dialog is there on
-return, in whatever state it reached (shell.md, Background tabs rest). Acceptance:
+return, in whatever state it reached (shell.md, Background tabs rest). A press on Record
+melody itself is left to the button, whose click closes the dialog. Acceptance:
 `Record melody keeps recording when its tab goes behind`, `Record melody closes on Escape
-in the editor`.
+in the editor`, `Record melody leaves a press on its own button to that button`.
 
 The dialog goes through these states:
 

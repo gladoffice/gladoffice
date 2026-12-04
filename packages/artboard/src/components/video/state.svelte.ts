@@ -151,34 +151,13 @@ class TimelineState {
     this.previewing = true
     this.playing = true
     this.#origin = performance.now() - this.playhead
-    this.#run()
-  }
-  #front = true
-  #end: ReturnType<typeof setTimeout> | undefined
-  /**
-   * Behind another tab the playhead waits, so the preview, the scene shown and the timeline's
-   * scroll stay still while the clips sound on; the video still stops at its end. In front
-   * again the playhead catches up with the clock (docs/spec/shell.md, Background tabs rest).
-   */
-  setFront(front: boolean) {
-    this.#front = front
-    if (this.playing) this.#run()
-  }
-  #run() {
-    if (this.#frame) cancelAnimationFrame(this.#frame)
-    this.#frame = 0
-    clearTimeout(this.#end)
-    const end = () => {
-      this.playhead = this.length
-      this.pause()
-    }
-    if (!this.#front) {
-      this.#end = setTimeout(end, Math.max(0, this.length - (performance.now() - this.#origin)))
-      return
-    }
     const tick = () => {
       const at = performance.now() - this.#origin
-      if (at >= this.length) return end()
+      if (at >= this.length) {
+        this.playhead = this.length
+        this.pause()
+        return
+      }
       this.playhead = at
       this.#frame = requestAnimationFrame(tick)
     }
@@ -187,7 +166,6 @@ class TimelineState {
   pause() {
     if (this.#frame) cancelAnimationFrame(this.#frame)
     this.#frame = 0
-    clearTimeout(this.#end)
     this.playing = false
     this.muted = false
   }

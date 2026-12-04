@@ -479,6 +479,22 @@ async function openInEditor(cancel: () => void) {
   return { app, score, state, dialog: document.querySelector<HTMLElement>('.music-hum')! }
 }
 
+it('Record melody leaves a press on its own button to that button', async () => {
+  // the button toggles the dialog on its click: a press on it closing the dialog first
+  // would let that click open a new take at once
+  const cancel = vi.fn()
+  const { app, score, state } = await openInEditor(cancel)
+  const button = score.appendChild(document.createElement('button'))
+  button.className = 'music-record-melody'
+  button
+    .appendChild(document.createElement('svg'))
+    .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+  flushSync()
+  expect(cancel).not.toHaveBeenCalled()
+  expect(state.closed).toBe(0)
+  unmount(app)
+})
+
 it('Record melody keeps recording when its tab goes behind', async () => {
   // the shell's controls (Home, the tab strip) lie outside the editor: a press there leaves
   // the tab, and leaving a tab never drops the take (docs/spec/shell.md, Background tabs rest)

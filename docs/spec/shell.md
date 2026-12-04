@@ -543,11 +543,11 @@ playing and an effect sound make the editor audible` (`packages/artboard/src/med
     re-layout driven by resize or intersection observers, live previews, meters and idle
     prefetch; in front again it resumes and draws what changed meanwhile. It keeps what
     the user is waiting for: autosave and recovery, running exports and other long
-    actions, and sound that is playing (Music, Audio, a video or clip keep sounding while
-    the score scroll, playhead, waveform and meters stop; a sound that ends behind leaves
-    its playhead where it stopped; a playing video's preview, scene and timeline wait while
-    its clips sound on and it still stops at its end, and the scenes' effect sounds wait
-    with the preview). Leaving a tab never discards the user's work: a recording in
+    actions, and sound that is playing (Music and Audio keep sounding while the score
+    scroll, playhead, waveform and meters stop; an Audio sound that ends behind leaves its
+    playhead where it stopped). A playing video is not rested yet: its preview drives the
+    scene clips and effect sounds, so it keeps following the playhead behind (an open item
+    in `TODO.md`). Leaving a tab never discards the user's work: a recording in
     progress (Audio's Record, Music's Record melody) goes on recording behind, and its
     dialog or take is there on return. The measurements behind this
     and their results are in `docs/testing/background-tabs.md`. Tests: `the shell tells

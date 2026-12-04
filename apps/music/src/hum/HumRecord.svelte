@@ -241,7 +241,9 @@
     const within = (event: Event, element: Node) =>
       event.target instanceof Node && element.contains(event.target)
     const press = (event: Event) => {
-      if (within(event, editor) && !within(event, node)) close()
+      // Record melody's own button closes it on its click (MusicToolbar)
+      const trigger = (event.target as Element | null)?.closest?.('.music-record-melody')
+      if (within(event, editor) && !within(event, node) && !trigger) close()
     }
     const key = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return
