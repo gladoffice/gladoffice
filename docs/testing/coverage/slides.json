@@ -441,19 +441,34 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
       "tests": [
-        "packages/artboard/src/components/panels/deck.test.ts › shows the notes and the next slide here, and the slide in the audience window",
-        "e2e/web/presenter-view.spec.ts › the presenter's slide plays each build"
+        "packages/artboard/src/components/panels/deck.test.ts › shows the slide here, and the notes and the next slide in the presenter window",
+        "packages/artboard/src/components/show/presenter-launch.test.ts › Presenter view asks for full screen first and then opens the presenter window, in one gesture",
+        "e2e/web/presenter-view.spec.ts › the presenter window opens and the page shows the slides"
       ],
       "status": "covered",
       "manual": true
     },
     {
+      "id": "presenter.reopen",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/dialogs/AudienceSlide.svelte",
+      "tests": [
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › with the pop-up blocked the show runs and Open presenter view opens it",
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › closing the presenter window leaves the show running, and Open presenter view brings it back",
+        "e2e/web/presenter-view.spec.ts › a blocked pop-up leaves Open presenter view on the page"
+      ],
+      "status": "covered",
+      "manual": true,
+      "label": "Open presenter view"
+    },
+    {
       "id": "presenter.keys",
       "surface": "shortcut",
-      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "defined": "packages/artboard/src/components/show/presenter-session.svelte.ts",
       "tests": [
-        "packages/artboard/src/components/panels/deck.test.ts › shows the notes and the next slide here",
-        "packages/artboard/src/components/dialogs/PresenterView.test.ts › the presenter's slide plays each build with the audience window"
+        "packages/artboard/src/components/panels/deck.test.ts › shows the slide here, and the notes and the next slide in the presenter window",
+        "packages/artboard/src/components/dialogs/PresenterView.test.ts › the presenter's slide plays each build with the audience window",
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › Esc on the audience page ends the show and closes the presenter window"
       ],
       "status": "covered",
       "manual": true
@@ -461,7 +476,7 @@
     {
       "id": "presenter.previous-next",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "defined": "packages/artboard/src/components/dialogs/PresenterPanel.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › Previous page and Next page move both windows"
       ],
@@ -472,7 +487,7 @@
     {
       "id": "presenter.filmstrip-jump",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "defined": "packages/artboard/src/components/dialogs/PresenterPanel.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › a filmstrip slide shows that slide in both windows"
       ],
@@ -483,7 +498,7 @@
     {
       "id": "presenter.restart-timer",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "defined": "packages/artboard/src/components/dialogs/PresenterPanel.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › the timer counts, pauses and restarts from 0:00"
       ],
@@ -494,7 +509,7 @@
     {
       "id": "presenter.notes-text-size",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "defined": "packages/artboard/src/components/dialogs/PresenterPanel.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › Smaller text and Larger text change the notes' size"
       ],
@@ -505,9 +520,9 @@
     {
       "id": "presenter.mute",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "defined": "packages/artboard/src/components/dialogs/PresenterPanel.svelte",
       "tests": [
-        "packages/artboard/src/components/dialogs/PresenterView.test.ts › a sound plays once whichever window is open"
+        "packages/artboard/src/components/dialogs/PresenterView.test.ts › the sounds play once, on the audience page"
       ],
       "status": "covered",
       "manual": true,
@@ -516,7 +531,7 @@
     {
       "id": "presenter.tools",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "defined": "packages/artboard/src/components/dialogs/PresenterPanel.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › the tools' buttons blank the audience's screen and arm the pen there"
       ],
@@ -5455,7 +5470,7 @@
     {
       "id": "presenter.end-show",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "defined": "packages/artboard/src/components/dialogs/PresenterPanel.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › End show leaves presenter view on the slide shown"
       ],
@@ -5466,7 +5481,7 @@
     {
       "id": "presenter.timer-pause",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
+      "defined": "packages/artboard/src/components/dialogs/PresenterPanel.svelte",
       "tests": [
         "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › the timer counts, pauses and restarts from 0:00"
       ],

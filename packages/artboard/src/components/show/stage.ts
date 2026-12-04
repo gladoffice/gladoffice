@@ -30,13 +30,6 @@ export type ShowStep = {
 }
 
 /**
- * The window whose audio plays the show's sounds: the audience window while it is open,
- * else the presenter's own; only one window ever plays them.
- */
-export const soundWindow = (audience: Window | null | undefined, presenter: Window): Window =>
-  audience && !audience.closed ? audience : presenter
-
-/**
  * Schedules the effect sounds of the steps a show starts: each sounding step once, at its
  * delays summed (`stepSounds`); `quiet` drops what is still waiting (a new page, the end).
  * With motion off nothing animates and no effect sound plays.

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Presenter view's own controls (docs/spec/editors.md, Presenter view): the slide buttons,
-// the filmstrip, the timer, the notes' text size, the show tools reaching the audience
-// window, F for full screen there, and End show.
+// Presenter view's own controls (docs/spec/editors/presentation.md, Presenter view): the
+// presenter window's slide buttons, filmstrip, timer, notes' text size and show tools; the
+// audience page's keys, F for full screen there, Esc, End show, and the presenter window
+// closed or blocked.
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
@@ -20,7 +21,17 @@ vi.mock('../../sound/player', () => ({
 }))
 
 let app: ReturnType<typeof mount> | null = null
-let audience: Window
+let presenter: Window
+let closed: ReturnType<typeof vi.fn>
+let open: ReturnType<typeof vi.spyOn>
+
+const presenterWindow = () => {
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  const win = frame.contentWindow!
+  closed = vi.fn()
+  Object.assign(win, { close: closed })
+  return win
+}
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -36,10 +47,8 @@ beforeEach(() => {
   editor.loadDoc(doc)
   editor.setPageIndex(0)
   ui.presenter = true
-  const frame = document.body.appendChild(document.createElement('iframe'))
-  audience = frame.contentWindow!
-  Object.assign(audience, { close: () => undefined })
-  vi.spyOn(window, 'open').mockReturnValue(audience)
+  presenter = presenterWindow()
+  open = vi.spyOn(window, 'open').mockReturnValue(presenter)
 })
 afterEach(() => {
   if (app) void unmount(app)
@@ -47,26 +56,43 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   ui.presenter = false
+  Reflect.deleteProperty(document, 'fullscreenElement')
   document.body.replaceChildren()
 })
 
-const start = () => {
-  app = mount(PresenterView, { target: document.body.appendChild(document.createElement('div')) })
+const settle = async () => {
+  await Promise.resolve()
+  await Promise.resolve()
   flushSync()
 }
-const console_ = () => document.querySelector<HTMLElement>('[data-presenter]')!
-const shownIndex = () =>
-  audience.document.querySelector('[data-audience-slide]')!.getAttribute('data-index')
+const start = async () => {
+  app = mount(PresenterView, { target: document.body.appendChild(document.createElement('div')) })
+  flushSync()
+  await settle()
+}
+const console_ = () => presenter.document.querySelector<HTMLElement>('[data-presenter]')!
+const shownIndex = () => document.querySelector('[data-audience-slide]')!.getAttribute('data-index')
 const press = (el: Element | null) => {
   ;(el as HTMLElement).click()
   flushSync()
 }
 const byLabel = (label: string) =>
   console_().querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!
+const reopen = () => document.querySelector<HTMLButtonElement>('[data-open-presenter]')
 
 describe('presenter view controls', () => {
-  it('Previous page and Next page move both windows', () => {
-    start()
+  it('the audience page shows the slides and the presenter window the notes', async () => {
+    await start()
+    expect(document.querySelector('[data-presenter-audience] [data-audience-slide]')).not.toBeNull()
+    expect(document.querySelector('[data-presenter]')).toBeNull()
+    expect(console_().textContent).toContain('Notes 1')
+    expect(presenter.document.querySelector('[data-audience-slide]')).toBeNull()
+    // the presenter window is there: no button to open it
+    expect(reopen()).toBeNull()
+  })
+
+  it('Previous page and Next page move both windows', async () => {
+    await start()
     expect(byLabel('Previous page').disabled).toBe(true)
     press(byLabel('Next page'))
     press(byLabel('Next page'))
@@ -78,10 +104,10 @@ describe('presenter view controls', () => {
   })
 
   // docs/spec/editors/design-slide-tools.md, Present button and its menu
-  it('a looping presenter view goes from the last slide to the first', () => {
+  it('a looping presenter view goes from the last slide to the first', async () => {
     editor.mapDocument((d) => (d.show = { loop: true }), { noHistory: true })
     editor.setPageIndex(3)
-    start()
+    await start()
     expect(shownIndex()).toBe('3')
     // the next-slide preview is the first slide, and Next goes there in both windows
     expect(byLabel('Next page').disabled).toBe(false)
@@ -90,7 +116,7 @@ describe('presenter view controls', () => {
     expect(console_().textContent).toContain('Notes 1')
   })
 
-  it('a looping presenter view of one shown slide never says End of slides', () => {
+  it('a looping presenter view of one shown slide never says End of slides', async () => {
     editor.mapDocument(
       (d) => {
         d.show = { loop: true }
@@ -98,15 +124,15 @@ describe('presenter view controls', () => {
       },
       { noHistory: true },
     )
-    start()
+    await start()
     const preview = console_().querySelector('[data-next-slide]')!
     expect(preview.textContent).not.toContain('End of slides')
     press(byLabel('Next page'))
     expect(shownIndex()).toBe('0')
   })
 
-  it('a filmstrip slide shows that slide in both windows', () => {
-    start()
+  it('a filmstrip slide shows that slide in both windows', async () => {
+    await start()
     press(console_().querySelector('[data-filmstrip] [aria-label="Slide 4 of 4"]'))
     expect(shownIndex()).toBe('3')
     expect(console_().textContent).toContain('Slide 4 of 4')
@@ -119,10 +145,10 @@ describe('presenter view controls', () => {
     expect(shownIndex()).toBe('1')
   })
 
-  it('the timer counts, pauses and restarts from 0:00', () => {
+  it('the timer counts, pauses and restarts from 0:00', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
     try {
-      start()
+      await start()
       const elapsed = () => console_().querySelector('[aria-label="Elapsed time"]')!.textContent
       vi.advanceTimersByTime(65_000)
       flushSync()
@@ -145,8 +171,8 @@ describe('presenter view controls', () => {
     }
   })
 
-  it("Smaller text and Larger text change the notes' size within 12 to 48 px", () => {
-    start()
+  it("Smaller text and Larger text change the notes' size within 12 to 48 px", async () => {
+    await start()
     const notes = () => console_().querySelector<HTMLElement>('.notes')!.style.fontSize
     expect(notes()).toBe('20px')
     press(byLabel('Larger text'))
@@ -157,39 +183,95 @@ describe('presenter view controls', () => {
     expect(notes()).toBe('12px')
   })
 
-  it("the tools' buttons blank the audience's screen and arm the pen there", () => {
-    start()
+  it("the tools' buttons blank the audience's screen and arm the pen there", async () => {
+    await start()
     press(byLabel('Black screen'))
     expect(console_().querySelector('[data-show-screen="black"]')).not.toBeNull()
-    expect(audience.document.querySelector('[data-show-screen="black"]')).not.toBeNull()
+    expect(document.querySelector('[data-show-screen="black"]')).not.toBeNull()
     press(byLabel('Black screen'))
-    expect(audience.document.querySelector('[data-show-screen]')).toBeNull()
+    expect(document.querySelector('[data-show-screen]')).toBeNull()
     press(byLabel('Pen'))
     expect(byLabel('Pen').getAttribute('aria-pressed')).toBe('true')
     // the pen does not turn the page with a key either; E is the pen's
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }))
+    presenter.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }))
     flushSync()
     expect(shownIndex()).toBe('0')
     press(byLabel('Laser pointer'))
     expect(byLabel('Laser pointer').getAttribute('aria-pressed')).toBe('true')
     expect(byLabel('Pen').getAttribute('aria-pressed')).toBe('false')
+    // B and W on the audience page blank it too
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w' }))
+    flushSync()
+    expect(document.querySelector('[data-show-screen="white"]')).not.toBeNull()
   })
 
-  it('F in the audience window asks for full screen there; other keys move the show', () => {
-    start()
+  it('F in the audience window asks for full screen there; other keys move the show', async () => {
+    await start()
     const full = vi.fn(() => Promise.resolve())
-    audience.document.documentElement.requestFullscreen = full
-    audience.dispatchEvent(new KeyboardEvent('keydown', { key: 'f' }))
+    document.documentElement.requestFullscreen = full
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'f' }))
     flushSync()
     expect(full).toHaveBeenCalledTimes(1)
     expect(shownIndex()).toBe('0')
-    audience.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
     flushSync()
     expect(shownIndex()).toBe('1')
+    Reflect.deleteProperty(document.documentElement, 'requestFullscreen')
   })
 
-  it('End show leaves presenter view on the slide shown', () => {
-    start()
+  it('Esc on the audience page ends the show and closes the presenter window', async () => {
+    await start()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    flushSync()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    flushSync()
+    expect(ui.presenter).toBe(false)
+    expect(editor.pageIndex).toBe(1)
+    void unmount(app!)
+    app = null
+    expect(closed).toHaveBeenCalled()
+  })
+
+  it('closing the presenter window leaves the show running, and Open presenter view brings it back', async () => {
+    await start()
+    presenter.dispatchEvent(new Event('pagehide'))
+    flushSync()
+    expect(ui.presenter).toBe(true)
+    // the page's keys still drive the show
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    flushSync()
+    expect(shownIndex()).toBe('1')
+    const button = reopen()!
+    expect(button.textContent?.trim()).toBe('Open presenter view')
+    const again = presenterWindow()
+    open.mockReturnValue(again)
+    presenter = again
+    press(button)
+    expect(console_().textContent).toContain('Notes 2')
+    expect(reopen()).toBeNull()
+  })
+
+  it('with the pop-up blocked the show runs and Open presenter view opens it', async () => {
+    open.mockReturnValue(null)
+    await start()
+    expect(shownIndex()).toBe('0')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    flushSync()
+    expect(shownIndex()).toBe('1')
+    // a click on the button, which the browser lets open a pop-up
+    open.mockReturnValue(presenter)
+    press(reopen())
+    expect(console_().textContent).toContain('Notes 2')
+  })
+
+  it('End show leaves presenter view on the slide shown', async () => {
+    const exit = vi.fn(() => Promise.resolve())
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: document.documentElement,
+    })
+    document.exitFullscreen = exit
+    await start()
     press(byLabel('Next page'))
     press(byLabel('Next page'))
     const end = [...console_().querySelectorAll('button')].find(
@@ -198,5 +280,8 @@ describe('presenter view controls', () => {
     press(end)
     expect(ui.presenter).toBe(false)
     expect(editor.pageIndex).toBe(2)
+    // and the page leaves full screen
+    expect(exit).toHaveBeenCalledTimes(1)
+    Reflect.deleteProperty(document, 'exitFullscreen')
   })
 })

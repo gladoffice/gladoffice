@@ -282,8 +282,7 @@ export default {
   'Slide {n} of {count}': 'Slajd {n} z {count}',
   'Elapsed time': 'Czas, który upłynął',
   'Restart timer': 'Uruchom licznik ponownie',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Przeciągnij okno dla publiczności na projektor i naciśnij tam F, aby przejść na pełny ekran',
+  'Open presenter view': 'Open presenter view',
   'Press F for full screen': 'Naciśnij F, aby przejść na pełny ekran',
   'End show': 'Zakończ pokaz',
   'Next slide': 'Następny slajd',
@@ -291,8 +290,6 @@ export default {
   'Smaller text': 'Mniejszy tekst',
   'Larger text': 'Większy tekst',
   'No notes for this slide': 'Brak notatek do tego slajdu',
-  'Allow pop-ups to show the slides to your audience':
-    'Zezwól na wyskakujące okna, aby pokazać slajdy publiczności',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Edytowalne slajdy (.pptx)',
   '{count} elements could not be exported to PowerPoint':

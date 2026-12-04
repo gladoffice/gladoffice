@@ -281,8 +281,7 @@ export default {
   'Slide {n} of {count}': 'الشريحة {n} من {count}',
   'Elapsed time': 'الوقت المنقضي',
   'Restart timer': 'إعادة تشغيل المؤقت',
-  'Drag the audience window to the projector and press F there for full screen':
-    'اسحب نافذة الجمهور إلى جهاز العرض ثم اضغط F هناك للعرض بملء الشاشة',
+  'Open presenter view': 'Open presenter view',
   'Press F for full screen': 'اضغط F للعرض بملء الشاشة',
   'End show': 'إنهاء العرض',
   'Next slide': 'الشريحة التالية',
@@ -290,8 +289,6 @@ export default {
   'Smaller text': 'تصغير النص',
   'Larger text': 'تكبير النص',
   'No notes for this slide': 'لا توجد ملاحظات لهذه الشريحة',
-  'Allow pop-ups to show the slides to your audience':
-    'اسمح بالنوافذ المنبثقة لعرض الشرائح على الجمهور',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'شرائح قابلة للتحرير (.pptx)',
   '{count} elements could not be exported to PowerPoint':

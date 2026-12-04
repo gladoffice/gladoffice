@@ -484,17 +484,14 @@ export const en = {
   'Slide {n} of {count}': 'Slide {n} of {count}',
   'Elapsed time': 'Elapsed time',
   'Restart timer': 'Restart timer',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Drag the audience window to the projector and press F there for full screen',
   'Press F for full screen': 'Press F for full screen',
+  'Open presenter view': 'Open presenter view',
   'End show': 'End show',
   'Next slide': 'Next slide',
   'End of slides': 'End of slides',
   'Smaller text': 'Smaller text',
   'Larger text': 'Larger text',
   'No notes for this slide': 'No notes for this slide',
-  'Allow pop-ups to show the slides to your audience':
-    'Allow pop-ups to show the slides to your audience',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Editable slides (.pptx)',
   '{count} elements could not be exported to PowerPoint':

@@ -280,8 +280,7 @@ export default {
   'Slide {n} of {count}': '슬라이드 {n} / {count}',
   'Elapsed time': '경과 시간',
   'Restart timer': '타이머 다시 시작',
-  'Drag the audience window to the projector and press F there for full screen':
-    '청중 창을 프로젝터로 끌어다 놓고 그 창에서 F를 눌러 전체 화면으로 전환하세요',
+  'Open presenter view': 'Open presenter view',
   'Press F for full screen': 'F를 눌러 전체 화면으로 보기',
   'End show': '슬라이드 쇼 끝내기',
   'Next slide': '다음 슬라이드',
@@ -289,8 +288,6 @@ export default {
   'Smaller text': '텍스트 작게',
   'Larger text': '텍스트 크게',
   'No notes for this slide': '이 슬라이드에는 노트가 없습니다',
-  'Allow pop-ups to show the slides to your audience':
-    '청중에게 슬라이드를 표시하려면 팝업을 허용하세요',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '편집 가능한 슬라이드 (.pptx)',
   '{count} elements could not be exported to PowerPoint':

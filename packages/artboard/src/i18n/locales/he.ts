@@ -280,8 +280,7 @@ export default {
   'Slide {n} of {count}': 'שקופית {n} מתוך {count}',
   'Elapsed time': 'זמן שחלף',
   'Restart timer': 'הפעלה מחדש של הטיימר',
-  'Drag the audience window to the projector and press F there for full screen':
-    'גררו את חלון הקהל אל המקרן ולחצו שם על F למסך מלא',
+  'Open presenter view': 'Open presenter view',
   'Press F for full screen': 'לחצו על F למסך מלא',
   'End show': 'סיום המצגת',
   'Next slide': 'השקופית הבאה',
@@ -289,8 +288,6 @@ export default {
   'Smaller text': 'טקסט קטן יותר',
   'Larger text': 'טקסט גדול יותר',
   'No notes for this slide': 'אין הערות לשקופית זו',
-  'Allow pop-ups to show the slides to your audience':
-    'אפשרו חלונות קופצים כדי להציג את השקופיות לקהל',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'שקופיות הניתנות לעריכה (.pptx)',
   '{count} elements could not be exported to PowerPoint':

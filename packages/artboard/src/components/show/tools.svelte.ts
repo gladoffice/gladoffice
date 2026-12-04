@@ -4,7 +4,7 @@
 
 type ShowTool = 'arrow' | 'pen' | 'laser'
 
-type ShowMove = 'next' | 'previous' | 'first' | 'last' | 'end' | 'pause' | 'hidden'
+export type ShowMove = 'next' | 'previous' | 'first' | 'last' | 'end' | 'pause' | 'hidden'
 /** the letter keys, only without Ctrl, ⌘ or Alt: N and P move, S and + pause, H a hidden slide */
 const LETTERS: Record<string, ShowMove> = {
   n: 'next',

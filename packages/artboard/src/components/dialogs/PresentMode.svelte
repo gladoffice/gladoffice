@@ -38,6 +38,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { choiceDialog } from '../overlays.svelte'
+  import { startPresenter } from '../actions'
 
   /**
    * Full-screen presenter: one page at a time, scaled to fit.
@@ -126,10 +127,13 @@
     untrack(() => sounds.prepare(near))
   })
 
+  /** Alt+F5 hands the show to presenter view, which keeps the screen full */
+  let handOff = false
   const exit = () => {
     // once: leaving full screen after the page's own Esc comes back here
     if (!ui.presenting) return
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+    if (document.fullscreenElement && !handOff)
+      void document.exitFullscreen().catch(() => undefined)
     if (rehearsing) {
       record()
       ui.rehearse = false
@@ -363,9 +367,10 @@
         e.preventDefault()
         // the custom show playing goes on in the presenter view
         const show = ui.customShow
+        handOff = true
         exit()
         ui.customShow = show
-        ui.presenter = true
+        startPresenter()
         return
       }
       const move = showMove(e.key, !(e.ctrlKey || e.metaKey || e.altKey))

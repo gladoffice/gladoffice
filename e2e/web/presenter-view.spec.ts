@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Presenter view plays the show (docs/spec/editors.md, Presenter view): the presenter's
-// slide plays each build with the audience window, the sounds play once, and the
-// next-slide preview stays still. Audio is counted, not heard: AudioBufferSourceNode.start
-// is wrapped in each window.
+// Presenter view plays the show (docs/spec/editors/presentation.md, Presenter view): the
+// editor's page shows the slides to the audience, the presenter view opens in a new window
+// and drives them; both play each build together, the sounds play once on the audience page,
+// and the next-slide preview stays still. Audio is counted, not heard:
+// AudioBufferSourceNode.start is wrapped in each window.
 import { expect, test, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
@@ -20,6 +21,7 @@ function deck(): ArtboardDocument {
   doc.pages = [
     {
       ...createPage(),
+      notes: 'Say hello',
       elements: [
         createShape({
           id: 'build',
@@ -82,84 +84,121 @@ async function open(page: Page) {
   return editor(page, 'slides')
 }
 
+test('the presenter window opens and the page shows the slides', async ({ page, context }) => {
+  const frame = await open(page)
+  const opened = context.waitForEvent('page')
+  await openPresenterView(frame)
+  const popup = await opened
+  await expect(frame.locator('[data-presenter-audience] [data-audience-slide]')).toBeVisible()
+  await expect(popup.locator('[data-presenter]')).toContainText('Say hello')
+  await expect(frame.locator('[data-presenter]')).toHaveCount(0)
+  // the page's own keys drive the show; Esc there ends it and closes the presenter window
+  await frame.locator('[data-audience-slide]').click()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(frame.locator('[data-audience-slide]')).toHaveAttribute('data-index', '1')
+  await page.keyboard.press('Escape')
+  await expect(frame.locator('[data-audience-slide]')).toHaveCount(0)
+  await expect.poll(() => popup.isClosed()).toBe(true)
+})
+
 test("the presenter's slide plays each build with the audience window", async ({
   page,
   context,
 }) => {
   const frame = await open(page)
-  const audience = context.waitForEvent('page')
+  const opened = context.waitForEvent('page')
   await openPresenterView(frame)
-  const popup = await audience
-  const presenter = frame.locator('[data-presenter]')
+  const popup = await opened
+  const presenter = popup.locator('[data-presenter]')
   const mine = presenter.locator('[data-presenter-slide] [data-el-id="build"]')
-  const theirs = popup.locator('[data-audience-slide] [data-el-id="build"]')
-  // the click build waits in both windows
+  const theirs = frame.locator('[data-audience-slide] [data-el-id="build"]')
+  // the click build waits on both
   await expect(mine).toHaveClass(/artboard-anim-hidden/)
   await expect(theirs).toHaveClass(/artboard-anim-hidden/)
   await presenter.press('ArrowRight')
   await expect(mine).not.toHaveClass(/artboard-anim-hidden/)
   await expect(theirs).not.toHaveClass(/artboard-anim-hidden/)
-  await expect(popup.locator('[data-audience-slide]')).toHaveAttribute('data-index', '0')
-  // the next slide plays in in both windows at once
+  await expect(frame.locator('[data-audience-slide]')).toHaveAttribute('data-index', '0')
+  // the next slide plays in on both at once
   await presenter.press('ArrowRight')
-  await expect(popup.locator('[data-audience-slide]')).toHaveAttribute('data-index', '1')
+  await expect(frame.locator('[data-audience-slide]')).toHaveAttribute('data-index', '1')
   const running = (el: Element) =>
     el.getAnimations().filter((a) => a.playState === 'running').length
   await expect
     .poll(() => presenter.locator('[data-presenter-slide] [data-el-id="rise"]').evaluate(running))
     .toBeGreaterThan(0)
   await expect
-    .poll(() => popup.locator('[data-audience-slide] [data-el-id="rise"]').evaluate(running))
+    .poll(() => frame.locator('[data-audience-slide] [data-el-id="rise"]').evaluate(running))
     .toBeGreaterThan(0)
   await presenter.press('Escape')
   await expect.poll(() => popup.isClosed()).toBe(true)
+  await expect(frame.locator('[data-audience-slide]')).toHaveCount(0)
 })
 
-test('a sound plays once whichever window is open', async ({ page, context }) => {
+test('the sounds play once, on the audience page', async ({ page, context }) => {
   const frame = await open(page)
-  // the audience window open: the sounds play there only
-  const audience = context.waitForEvent('page')
+  const opened = context.waitForEvent('page')
   await openPresenterView(frame)
-  const popup = await audience
+  const popup = await opened
   await popup.evaluate(countSounds)
-  const presenter = frame.locator('[data-presenter]')
+  const presenter = popup.locator('[data-presenter]')
   await presenter.press('ArrowRight')
-  await expect.poll(() => starts(popup)).toBe(1)
-  await presenter.press('ArrowRight')
-  await expect.poll(() => starts(popup)).toBe(2)
-  expect(await starts(page)).toBe(0)
-  await page.waitForTimeout(500)
-  expect(await starts(popup)).toBe(2)
-  await presenter.press('Escape')
-  await expect(presenter).toHaveCount(0)
-
-  // no audience window (pop-ups blocked): the presenter view plays them, once
-  await frame.locator('body').evaluate(() => {
-    window.open = () => null
-  })
-  await openPresenterView(frame)
-  await expect(presenter).toBeVisible()
-  // it opens on the slide the last talk ended on, which comes in with its coin
   await expect.poll(() => starts(page)).toBe(1)
-  // back to the first slide (silent, finished), then forward again: the coin once more
-  await presenter.press('Home')
   await presenter.press('ArrowRight')
   await expect.poll(() => starts(page)).toBe(2)
   await page.waitForTimeout(500)
   expect(await starts(page)).toBe(2)
+  expect(await starts(popup)).toBe(0)
+  await presenter.press('Escape')
+  await expect.poll(() => popup.isClosed()).toBe(true)
+})
+
+test('a blocked pop-up leaves Open presenter view on the page', async ({ page, context }) => {
+  const frame = await open(page)
+  // the browser blocks the pop-up the first time
+  await frame.locator('body').evaluate(() => {
+    const open = window.open.bind(window)
+    window.open = () => {
+      window.open = open
+      return null
+    }
+  })
+  await openPresenterView(frame)
+  const slide = frame.locator('[data-audience-slide]')
+  await expect(slide).toBeVisible()
+  // the show runs without it: the page's keys play the click build, with its pop, once
+  await page.keyboard.press('ArrowRight')
+  await expect(slide).toHaveAttribute('data-index', '0')
+  await expect.poll(() => starts(page)).toBe(1)
+  // a click opens the presenter window, which then drives the show
+  const button = frame.locator('[data-open-presenter]')
+  await expect(button).toHaveText('Open presenter view')
+  const opened = context.waitForEvent('page')
+  await button.click()
+  const popup = await opened
+  await expect(button).toHaveCount(0)
+  await popup.locator('[data-presenter]').press('ArrowRight')
+  await expect(slide).toHaveAttribute('data-index', '1')
+  // closing it leaves the show running, and the button comes back
+  await popup.close()
+  await expect(slide).toBeVisible()
+  await expect(button).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(slide).toHaveCount(0)
 })
 
 test('the next-slide preview stays still', async ({ page, context }) => {
   const frame = await open(page)
-  const audience = context.waitForEvent('page')
+  const opened = context.waitForEvent('page')
   await openPresenterView(frame)
-  await audience
-  const preview = frame.locator('[data-presenter] [data-next-slide]')
+  const popup = await opened
+  const preview = popup.locator('[data-presenter] [data-next-slide]')
   const rise = preview.locator('[data-el-id="rise"]')
   await expect(rise).toBeVisible()
   await expect(rise).not.toHaveClass(/artboard-anim-hidden/)
   // while the current slide plays its build, the preview runs no animation
-  await frame.locator('[data-presenter]').press('ArrowRight')
+  await popup.locator('[data-presenter]').press('ArrowRight')
   for (let i = 0; i < 3; i++) {
     expect(await preview.evaluate((n) => n.getAnimations({ subtree: true }).length)).toBe(0)
     await page.waitForTimeout(150)

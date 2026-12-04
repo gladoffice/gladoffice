@@ -281,8 +281,7 @@ export default {
   'Slide {n} of {count}': 'Snímek {n} z {count}',
   'Elapsed time': 'Uplynulý čas',
   'Restart timer': 'Restartovat časovač',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Přetáhněte okno pro publikum na projektor a stisknutím F tam přepněte na celou obrazovku',
+  'Open presenter view': 'Open presenter view',
   'Press F for full screen': 'Stiskněte F pro celou obrazovku',
   'End show': 'Ukončit prezentaci',
   'Next slide': 'Další snímek',
@@ -290,8 +289,6 @@ export default {
   'Smaller text': 'Menší text',
   'Larger text': 'Větší text',
   'No notes for this slide': 'K tomuto snímku nejsou žádné poznámky',
-  'Allow pop-ups to show the slides to your audience':
-    'Povolte vyskakovací okna, aby se snímky zobrazily publiku',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Upravitelné snímky (.pptx)',
   '{count} elements could not be exported to PowerPoint':

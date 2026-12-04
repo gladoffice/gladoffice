@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Presenter view plays the show (docs/spec/editors.md, Presenter view): the presenter's
-// slide and the audience's play each build together; the sounds play once.
+// Presenter view plays the show (docs/spec/editors/presentation.md, Presenter view): the
+// editor's page shows the slides to the audience, the presenter window the notes; both play
+// each build together; the sounds play once, on the audience page.
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
@@ -13,10 +14,11 @@ import PresenterView from './PresenterView.svelte'
 const played = vi.hoisted(() => [] as { sound: unknown; where: string }[])
 vi.mock('../../sound/player', () => ({
   createSoundPlayer: (options: { context?: () => { where: string } } = {}) => {
+    const context = options.context ?? (() => new AudioContext() as unknown as { where: string })
     const player = {
       muted: false,
       play: (sound: unknown) => {
-        if (!player.muted && sound) played.push({ sound, where: options.context!().where })
+        if (!player.muted && sound) played.push({ sound, where: context().where })
       },
       prepare: () => undefined,
       close: () => undefined,
@@ -41,24 +43,26 @@ function deck() {
   return doc
 }
 
-/** the audience's window: a frame's window, as `window.open` would give */
-function audienceWindow() {
+/** the presenter's window: a frame's window, as `window.open` would give */
+function presenterWindow() {
   const frame = document.body.appendChild(document.createElement('iframe'))
   const win = frame.contentWindow!
   Object.assign(win, {
     AudioContext: class {
-      where = 'audience'
+      where = 'presenter'
     },
     close: () => undefined,
   })
   return win
 }
 
-const key = (k: string) => {
-  window.dispatchEvent(new KeyboardEvent('keydown', { key: k }))
+/** a key in the presenter's window */
+const key = (win: Window, k: string) => {
+  win.dispatchEvent(new KeyboardEvent('keydown', { key: k }))
   flushSync()
 }
 const hidden = (el: Element | null | undefined) => el?.classList.contains('artboard-anim-hidden')
+const shown = () => document.querySelector('[data-audience-slide]')?.getAttribute('data-index')
 
 beforeEach(() => {
   played.length = 0
@@ -73,7 +77,7 @@ beforeEach(() => {
   vi.stubGlobal(
     'AudioContext',
     class {
-      where = 'presenter'
+      where = 'audience'
     },
   )
   editor.loadDoc(deck())
@@ -87,97 +91,99 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-const start = (win: Window | null) => {
+const start = async (win: Window | null) => {
   vi.spyOn(window, 'open').mockReturnValue(win)
   const app = mount(PresenterView, {
     target: document.body.appendChild(document.createElement('div')),
   })
   flushSync()
+  // the presenter window comes from the launch's promise
+  await Promise.resolve()
+  await Promise.resolve()
+  flushSync()
   return app
 }
 
 describe('presenter view plays the show', () => {
-  it('the presenter view takes N, P and H', () => {
+  it('the presenter view takes N, P and H', async () => {
     const doc = deck()
     doc.pages.push({ ...createPage(), hidden: true }, createPage())
     editor.loadDoc(doc)
-    const win = audienceWindow()
-    const app = start(win)
-    const at = () => win.document.querySelector('[data-audience-slide]')?.getAttribute('data-index')
+    const win = presenterWindow()
+    const app = await start(win)
     // the first slide's click build, then the second slide
-    key('n')
-    key('n')
-    expect(at()).toBe('1')
+    key(win, 'n')
+    key(win, 'n')
+    expect(shown()).toBe('1')
     // the next slide is hidden: H shows it, N would skip it
-    key('h')
-    expect(at()).toBe('2')
-    key('p')
-    expect(at()).toBe('1')
+    key(win, 'h')
+    expect(shown()).toBe('2')
+    key(win, 'p')
+    expect(shown()).toBe('1')
     void unmount(app)
   })
 
-  it("the presenter's slide plays each build with the audience window", () => {
-    const win = audienceWindow()
-    const app = start(win)
-    const mine = () => document.querySelector('[data-presenter-slide] [data-el-id="build"]')
-    const theirs = () => win.document.querySelector('[data-el-id="build"]')
+  it("the presenter's slide plays each build with the audience window", async () => {
+    const win = presenterWindow()
+    const app = await start(win)
+    const mine = () => win.document.querySelector('[data-presenter-slide] [data-el-id="build"]')
+    const theirs = () => document.querySelector('[data-audience-slide] [data-el-id="build"]')
     expect(mine()).not.toBeNull()
     expect(theirs()).not.toBeNull()
-    // the click build waits in both windows
+    // the click build waits on both
     expect(hidden(mine())).toBe(true)
     expect(hidden(theirs())).toBe(true)
-    key('ArrowRight')
+    key(win, 'ArrowRight')
     expect(hidden(mine())).toBe(false)
     expect(hidden(theirs())).toBe(false)
-    expect(win.document.querySelector('[data-audience-slide]')?.getAttribute('data-index')).toBe(
-      '0',
-    )
-    // the builds used up, the next key turns the page in both
-    key('ArrowRight')
-    expect(win.document.querySelector('[data-audience-slide]')?.getAttribute('data-index')).toBe(
-      '1',
-    )
-    // back shows the slide finished in both
-    key('ArrowLeft')
+    expect(shown()).toBe('0')
+    // the builds used up, the next key turns the page on both
+    key(win, 'ArrowRight')
+    expect(shown()).toBe('1')
+    // back shows the slide finished on both
+    key(win, 'ArrowLeft')
     expect(hidden(mine())).toBe(false)
     expect(hidden(theirs())).toBe(false)
     void unmount(app)
   })
 
-  it('a sound plays once whichever window is open', async () => {
-    for (const win of [audienceWindow(), null]) {
+  it('the sounds play once, on the audience page', async () => {
+    for (const win of [presenterWindow(), null]) {
       played.length = 0
-      const app = start(win)
-      key('ArrowRight')
+      const app = await start(win)
+      // the audience page's own keys drive the show too
+      key(window, 'ArrowRight')
       await new Promise((r) => setTimeout(r, 20))
-      key('ArrowRight')
-      const where = win ? 'audience' : 'presenter'
+      key(win ?? window, 'ArrowRight')
       expect(played).toEqual([
-        { sound: 'pop', where },
-        { sound: 'coin', where },
+        { sound: 'pop', where: 'audience' },
+        { sound: 'coin', where: 'audience' },
       ])
       // going back is silent; Mute silences the show
-      key('ArrowLeft')
-      const mute = document.querySelector<HTMLButtonElement>('[data-show-mute]')!
-      mute.click()
-      flushSync()
-      key('ArrowRight')
-      key('ArrowRight')
-      expect(played).toHaveLength(2)
-      mute.click()
-      flushSync()
+      key(window, 'ArrowLeft')
+      if (win) {
+        const mute = win.document.querySelector<HTMLButtonElement>('[data-show-mute]')!
+        mute.click()
+        flushSync()
+        key(window, 'ArrowRight')
+        key(window, 'ArrowRight')
+        expect(played).toHaveLength(2)
+        mute.click()
+        flushSync()
+      }
       void unmount(app)
       vi.restoreAllMocks()
     }
   })
 
   it('the next-slide preview stays still', async () => {
-    const app = start(audienceWindow())
-    const preview = document.querySelector('[data-next-slide]')!
+    const win = presenterWindow()
+    const app = await start(win)
+    const preview = win.document.querySelector('[data-next-slide]')!
     expect(preview.querySelector('[data-el-id="rise"]')).not.toBeNull()
     expect(hidden(preview.querySelector('[data-el-id="rise"]'))).toBe(false)
     expect(preview.querySelector('.artboard-tr')).toBeNull()
-    key('ArrowRight')
+    key(win, 'ArrowRight')
     await new Promise((r) => setTimeout(r, 20))
     expect(hidden(preview.querySelector('[data-el-id="rise"]'))).toBe(false)
     void unmount(app)
@@ -190,36 +196,34 @@ describe('the mouse wheel in presenter view', () => {
   const wheel = (on: Window | Element, deltaY: number, gap = 400) => {
     const win = ('document' in on ? on : on.ownerDocument.defaultView!) as Window &
       typeof globalThis
-    // the show's clock is the presenter's window's, whichever window the wheel turns in
+    // the show's clock is the page's, whichever window the wheel turns in
     vi.spyOn(performance, 'now').mockReturnValue((clock += gap))
     on.dispatchEvent(new win.WheelEvent('wheel', { deltaY, bubbles: true }))
     flushSync()
   }
-  const slide = (win: Window) =>
-    win.document.querySelector('[data-audience-slide]')?.getAttribute('data-index')
 
-  it('steps both windows like the keys, from either window', () => {
-    const win = audienceWindow()
-    const app = start(win)
-    const mine = () => document.querySelector('[data-presenter-slide] [data-el-id="build"]')
+  it('steps both windows like the keys, from either window', async () => {
+    const win = presenterWindow()
+    const app = await start(win)
+    const mine = () => win.document.querySelector('[data-presenter-slide] [data-el-id="build"]')
     expect(hidden(mine())).toBe(true)
     // wheel down in the presenter's window: the click build, then the next slide
-    wheel(window, 100)
+    wheel(win, 100)
     expect(hidden(mine())).toBe(false)
-    expect(slide(win)).toBe('0')
-    wheel(window, 100)
-    expect(slide(win)).toBe('1')
-    // wheel up in the audience's window goes back, and a fast spin is one step
-    wheel(win, -100)
-    for (let i = 0; i < 10; i++) wheel(win, -100, 30)
-    expect(slide(win)).toBe('0')
+    expect(shown()).toBe('0')
+    wheel(win, 100)
+    expect(shown()).toBe('1')
+    // wheel up on the audience page goes back, and a fast spin is one step
+    wheel(window, -100)
+    for (let i = 0; i < 10; i++) wheel(window, -100, 30)
+    expect(shown()).toBe('0')
     void unmount(app)
   })
 
-  it('the wheel over the notes scrolls them and does not step', () => {
-    const win = audienceWindow()
-    const app = start(win)
-    const notes = document.querySelector<HTMLElement>('.notes')!
+  it('the wheel over the notes scrolls them and does not step', async () => {
+    const win = presenterWindow()
+    const app = await start(win)
+    const notes = win.document.querySelector<HTMLElement>('.notes')!
     notes.style.overflowY = 'auto'
     for (const [prop, value] of [
       ['clientHeight', 100],
@@ -228,12 +232,12 @@ describe('the mouse wheel in presenter view', () => {
     ] as const)
       Object.defineProperty(notes, prop, { value, configurable: true })
     wheel(notes, 100)
-    expect(slide(win)).toBe('0')
+    expect(shown()).toBe('0')
     // at the notes' bottom the wheel steps again: the click build, then the next slide
     Object.defineProperty(notes, 'scrollTop', { value: 400, configurable: true })
     wheel(notes, 100)
     wheel(notes, 100)
-    expect(slide(win)).toBe('1')
+    expect(shown()).toBe('1')
     void unmount(app)
   })
 })

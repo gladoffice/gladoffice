@@ -243,8 +243,9 @@ Beginning and From Current Slide rows).
   The keys stay as they were (Starting the show, design-slides-more.md): F5 from the first
   slide, Shift+F5 from the current one, Alt+F5 the presenter view.
 - **The arrow's menu**, in order: Normal (the same as Present: the current slide, full
-  screen); Presenter view (notes and the next slide here, the slides in a second window;
-  left out below 640 px, quality.md); a divider; then, when the deck has custom shows,
+  screen); Presenter view (the slides full screen on this page, on the other screen
+  when there are two, and the notes and the next slide in a new window; presentation.md,
+  Presenter view; left out below 640 px, quality.md); a divider; then, when the deck has custom shows,
   one row per show (Custom slide shows, below); Custom Slide Show…, which opens the Custom
   Shows dialog; and last a divider and "Loop until Esc", a checkable row
   (`menuitemcheckbox`, checked while the deck loops).
@@ -362,8 +363,9 @@ presenter view takes N, P and H`.
 - **Moving around:** type a slide number and press Enter; right-click for the show menu
   (Next, Previous, Last Viewed, See All Slides, black or white screen, End Show); after
   the last slide a black screen says the show has ended, and one more click or key leaves.
-- **Presenter view:** the same tools on the presenter's slide; the audience window shows
-  the ink, the laser and the blank screen. Both windows play the builds together, and the
+- **Presenter view:** the same tools on the presenter's slide (in the presenter window);
+  the audience page (the editor's page, full screen) shows the ink, the laser and the blank
+  screen, and its own keys work as in the show (B, W, the pen and laser keys, Esc ends). Both windows play the builds together, and the
   sounds play once (Presentation › presenter view). The timer pauses, resumes and restarts; the
   time of day shows next to it; a filmstrip of every slide jumps to one.
 - **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,

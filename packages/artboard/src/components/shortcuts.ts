@@ -17,6 +17,7 @@ import {
   newPageAfter,
   nextPlaceholder,
   pasteStyleAction,
+  startPresenter,
   startShow,
   textBoxWidth,
   textSize,
@@ -97,7 +98,7 @@ export function bindShortcuts(
     // Alt+F5: the presenter view (a deck's), as PowerPoint
     if (deck && e.key === 'F5' && e.altKey) {
       e.preventDefault()
-      ui.presenter = true
+      startPresenter()
       return
     }
     if (deck && e.key === 'F5' && !e.altKey) {

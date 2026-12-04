@@ -562,9 +562,9 @@ sound`, `guide audio sound lists the recipes and the built-ins' metadata` (cli
   show never renders every sound of a deck at once when it starts, so a page's first
   sound meets the 500 ms rule. A document without sounds loads none of it.
 - **Presenter view** (editors/presentation.md, Presentation › presenter view) plays the same sounds,
-  each once: in the audience window while it is open (the `AudioContext` is made in that
-  window), else in the presenter view, never in both; its toolbar has the same Mute
-  toggle. Media play commands sound only in the audience window while it is open.
+  each once, on the audience page (the editor's own page, full screen; the `AudioContext`
+  is made there), never in the presenter window; its toolbar has the same Mute toggle.
+  Media play commands sound only on the audience page.
 
 ## PowerPoint
 

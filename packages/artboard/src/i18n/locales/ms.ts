@@ -281,8 +281,7 @@ export default {
   'Slide {n} of {count}': 'Slaid {n} daripada {count}',
   'Elapsed time': 'Masa berlalu',
   'Restart timer': 'Mulakan semula pemasa',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Seret tetingkap khalayak ke projektor dan tekan F di sana untuk skrin penuh',
+  'Open presenter view': 'Open presenter view',
   'Press F for full screen': 'Tekan F untuk skrin penuh',
   'End show': 'Tamatkan tayangan slaid',
   'Next slide': 'Slaid seterusnya',
@@ -290,8 +289,6 @@ export default {
   'Smaller text': 'Teks lebih kecil',
   'Larger text': 'Teks lebih besar',
   'No notes for this slide': 'Tiada nota untuk slaid ini',
-  'Allow pop-ups to show the slides to your audience':
-    'Benarkan pop timbul untuk menunjukkan slaid kepada khalayak',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Slaid boleh diedit (.pptx)',
   '{count} elements could not be exported to PowerPoint':

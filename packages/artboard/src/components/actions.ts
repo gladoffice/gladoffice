@@ -11,6 +11,7 @@ import { errorToast, toast } from './overlays.svelte'
 import { pickPicture } from './picture'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
+import { beginPresenter } from './show/presenter-launch'
 import { preview } from './responsive/preview.svelte'
 import { isVideo, videoFull } from '../video/model'
 import { resolveKind } from '../export/html/kind'
@@ -217,6 +218,16 @@ export function fitCanvas(mode: FitMode): void {
 export function startShow(from: 'beginning' | 'current'): void {
   if (from === 'beginning') editor.setPageIndex(0)
   ui.presenting = true
+}
+
+/**
+ * Presenter view (the Present menu, Alt+F5; docs/spec/editors/presentation.md, Presenter
+ * view): in the same gesture this page asks for full screen for the audience and opens the
+ * presenter window, before the view's code loads.
+ */
+export function startPresenter(): void {
+  beginPresenter()
+  ui.presenter = true
 }
 
 /**

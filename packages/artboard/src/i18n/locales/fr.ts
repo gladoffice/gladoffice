@@ -283,8 +283,7 @@ export default {
   'Slide {n} of {count}': 'Diapositive {n} sur {count}',
   'Elapsed time': 'Temps écoulé',
   'Restart timer': 'Réinitialiser le chronomètre',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Faites glisser la fenêtre du public vers le projecteur, puis appuyez sur F dans cette fenêtre pour passer en plein écran',
+  'Open presenter view': 'Open presenter view',
   'Press F for full screen': 'Appuyez sur F pour le plein écran',
   'End show': 'Terminer le diaporama',
   'Next slide': 'Diapositive suivante',
@@ -292,8 +291,6 @@ export default {
   'Smaller text': 'Texte plus petit',
   'Larger text': 'Texte plus grand',
   'No notes for this slide': 'Aucune note pour cette diapositive',
-  'Allow pop-ups to show the slides to your audience':
-    'Autorisez les fenêtres contextuelles pour montrer les diapositives à votre public',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Diapositives modifiables (.pptx)',
   '{count} elements could not be exported to PowerPoint':
