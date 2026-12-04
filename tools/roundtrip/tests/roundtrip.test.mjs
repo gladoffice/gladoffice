@@ -19,7 +19,7 @@ import {
   xlsxSheetPart,
 } from '../checks.mjs'
 import { sample } from '../run.mjs'
-import { readRecords, summarize } from '../report.mjs'
+import { compareRuns, readRecords, summarize } from '../report.mjs'
 
 const enc = new TextEncoder()
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
@@ -163,6 +163,22 @@ test('a sample is seeded and sorted; problem kinds group their messages', () => 
   assert.equal(s.phases['edit cell'].notApplicable, 1)
   assert.equal(s.kinds[0].kind, 'part lost')
   assert.equal(s.examples[0].example, 'b')
+  // a branch against its base: what each file gained and lost
+  const diff = compareRuns(
+    [{ file: 'b', status: 'opened', unchanged: ['part lost: x'], edits: {} }],
+    [
+      {
+        file: 'b',
+        status: 'opened',
+        unchanged: ['ids: revision id used twice (0 → 1)'],
+        edits: {},
+      },
+    ],
+  )
+  assert.deepEqual(
+    [diff.files, diff.fixed[0].class, diff.added[0].class],
+    [1, 'unedited | part lost: x', 'unedited | ids: revision id used twice (N → N)'],
+  )
 })
 
 test(

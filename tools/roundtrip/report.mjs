@@ -5,6 +5,10 @@
  * run folder's results.*.jsonl and run.json; writes summary.json and summary.md.
  *
  *   node tools/roundtrip/report.mjs <run folder>
+ *   node tools/roundtrip/report.mjs <run folder> --against <base run folder>
+ *
+ * The second form compares two runs over the same files (another branch against its
+ * base) and writes compare.json: the problem classes each file gained and lost.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -185,11 +189,56 @@ export function writeSummary(out, expected = []) {
   }
 }
 
+/**
+ * Two runs over the same files (two branches): per file, the problem classes only the
+ * second run has (new) and only the first has (fixed), counted by kind, with examples.
+ */
+export function compareRuns(before, after) {
+  const classes = (record) =>
+    new Set(problemsOf(record).map((p) => `${p.phase} | ${problemClass(p.problem)}`))
+  const old = new Map(before.map((r) => [r.file, r]))
+  const added = new Map()
+  const fixed = new Map()
+  const note = (map, cls, file) => {
+    const entry = map.get(cls) ?? []
+    entry.push(file)
+    map.set(cls, entry)
+  }
+  let both = 0
+  for (const record of after) {
+    const was = old.get(record.file)
+    if (!was) continue
+    both++
+    const a = classes(was)
+    const b = classes(record)
+    for (const cls of b) if (!a.has(cls)) note(added, cls, record.file)
+    for (const cls of a) if (!b.has(cls)) note(fixed, cls, record.file)
+  }
+  const rows = (map) =>
+    [...map]
+      .map(([cls, files]) => ({ class: cls, files: files.length, examples: files.slice(0, 3) }))
+      .sort((x, y) => y.files - x.files)
+  return { files: both, added: rows(added), fixed: rows(fixed) }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
-  const out = process.argv[2]
-  if (!out) {
-    console.error('usage: node tools/roundtrip/report.mjs <run folder>')
+  const [out, flag, other] = process.argv.slice(2)
+  if (!out || (flag && flag !== '--against')) {
+    console.error(
+      'usage: node tools/roundtrip/report.mjs <run folder> [--against <base run folder>]',
+    )
     process.exit(2)
   }
-  console.log(writeSummary(resolve(out)).markdown)
+  if (flag) {
+    const diff = compareRuns(readRecords(resolve(other)), readRecords(resolve(out)))
+    writeFileSync(join(resolve(out), `compare.json`), JSON.stringify(diff, null, 2))
+    console.log(`${diff.files} files in both runs`)
+    for (const [title, rows] of [
+      ['only in this run', diff.added],
+      ['only in the base run', diff.fixed],
+    ]) {
+      console.log(`\n${title}:`)
+      for (const row of rows) console.log(`  ${row.files}  ${row.class}  e.g. ${row.examples[0]}`)
+    }
+  } else console.log(writeSummary(resolve(out)).markdown)
 }

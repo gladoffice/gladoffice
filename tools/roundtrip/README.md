@@ -16,6 +16,8 @@ LD_LIBRARY_PATH=~/.local/share/gladoffice-sysdeps/root/usr/lib/x86_64-linux-gnu 
 # another branch's code, checked with this harness
 node tools/roundtrip/run.mjs --format pptx --repo ../worktrees/<branch> --run pptx-<branch>
 node tools/roundtrip/report.mjs ../tmp/roundtrip/<run>   # the summary again
+# what a branch's run gained and lost against the base run (writes compare.json)
+node tools/roundtrip/report.mjs ../tmp/roundtrip/pptx-<branch> --against ../tmp/roundtrip/<base run>
 ```
 
 ## What runs
