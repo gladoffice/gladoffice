@@ -168,6 +168,23 @@ describe('common metadata', () => {
     expect(sameMetadata({ title: 'a' }, { title: 'b' })).toBe(false)
   })
 
+  it('a string XML cannot hold and an author name over its limit are reported', () => {
+    const bad: string[] = []
+    const meta = readMetadata(
+      {
+        title: 'Bell\u0007',
+        keywords: ['ok', 'tab\tand\nline', 'nul\u0000'],
+        authors: [{ name: 'A'.repeat(4097) }],
+      },
+      (path) => bad.push(path),
+    )
+    expect(bad).toEqual(['title', 'keywords[2]', 'authors[0].name'])
+    expect(meta).toEqual({
+      keywords: ['ok', 'tab\tand\nline'],
+      authors: [{ name: 'A'.repeat(4096) }],
+    })
+  })
+
   it('publishes a JSON Schema of the block', () => {
     expect(Object.keys(METADATA_JSON_SCHEMA.properties)).toEqual([...METADATA_FIELDS])
     expect(METADATA_JSON_SCHEMA.properties.language.type).toBe('array')
