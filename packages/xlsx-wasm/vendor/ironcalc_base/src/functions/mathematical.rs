@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use crate::cast::NumberOrArray;
 use crate::constants::{EXCEL_PRECISION, LAST_COLUMN, LAST_ROW};
 use crate::expressions::parser::ArrayNode;
@@ -154,11 +156,13 @@ impl<'a> Model<'a> {
         let min_length = if arg_count == 3 {
             match self.get_number(&args[2], cell) {
                 Ok(f) => {
-                    if f < 0.0 {
+                    // GladOffice: past Excel's 255 is #NUM! as in Excel, before any padding
+                    // is allocated (`BASE(1,2,1E15)` aborted the engine)
+                    if !(0.0..256.0).contains(&f) {
                         return CalcResult::Error {
                             error: Error::NUM,
                             origin: cell,
-                            message: "Minimum length must be non-negative".to_string(),
+                            message: "Minimum length must be between 0 and 255".to_string(),
                         };
                     }
                     f.trunc() as usize

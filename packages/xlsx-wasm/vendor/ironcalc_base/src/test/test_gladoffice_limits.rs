@@ -500,6 +500,9 @@ fn every_text_builder_counts_utf16_units_before_it_builds() {
     model._set("B6", "=LEN(TEXTJOIN(\",\",TRUE,A1,A2))");
     model._set("B7", "=LEN(SUBSTITUTE(\"abc\",\"b\",\"界界\"))");
     model._set("B8", "=LEN(CONCAT(A2:A3))");
+    // the requested instance does not exist: the text is unchanged
+    model._set("B9", "=LEN(SUBSTITUTE(A1,\"x\",\"zz\",32768))");
+    model._set("B10", "=LEN(SUBSTITUTE(A1,\"x\",\"zz\",32767))");
     let start = Instant::now();
     model.evaluate();
     assert!(
@@ -516,6 +519,8 @@ fn every_text_builder_counts_utf16_units_before_it_builds() {
     assert_eq!(model._get_text("B6"), *"#VALUE!");
     assert_eq!(model._get_text("B7"), *"4");
     assert_eq!(model._get_text("B8"), *"#VALUE!");
+    assert_eq!(model._get_text("B9"), *"32767");
+    assert_eq!(model._get_text("B10"), *"#VALUE!");
 }
 
 #[test]
@@ -540,6 +545,23 @@ fn isref_in_a_let_is_true_only_for_a_reference_this_call_resolved() {
     model.evaluate();
     assert_eq!(model._get_text("A1"), *"FALSE");
     assert_eq!(model._get_text("A2"), *"TRUE");
+}
+
+#[test]
+fn base_refuses_a_minimum_length_past_excels_255_before_it_pads() {
+    let mut model = new_empty_model();
+    model._set("A1", "1E15");
+    model._set("B1", "=BASE(1,2,A1)");
+    model._set("B2", "=BASE(1,2,32768)");
+    model._set("B3", "=BASE(1,2,256)");
+    model._set("B4", "=LEN(BASE(1,2,255))");
+    model._set("B5", "=BASE(5,2,4)");
+    model.evaluate();
+    assert_eq!(model._get_text("B1"), *"#NUM!");
+    assert_eq!(model._get_text("B2"), *"#NUM!");
+    assert_eq!(model._get_text("B3"), *"#NUM!");
+    assert_eq!(model._get_text("B4"), *"255");
+    assert_eq!(model._get_text("B5"), *"0101");
 }
 
 #[test]

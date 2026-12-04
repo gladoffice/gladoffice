@@ -1271,7 +1271,7 @@ impl<'a> Model<'a> {
         if !old_text.is_empty() {
             let found = text.matches(old_text.as_str()).count();
             let replaced = match instance_num {
-                Some(_) => found.min(1),
+                Some(num) => usize::from(num >= 1 && found >= num as usize),
                 None => found,
             };
             let length = text_units(&text) - replaced * text_units(&old_text);
