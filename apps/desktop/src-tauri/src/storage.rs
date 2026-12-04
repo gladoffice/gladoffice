@@ -136,6 +136,10 @@ mod run {
             updates.forget();
         }
         app.state::<crate::Grants>().forget();
+        // OpenH264 from Cisco: off, its file and the user's consent deleted (desktop.md)
+        if let Some(codec) = app.try_state::<crate::openh264::OpenH264>() {
+            codec.forget(app)?;
+        }
         // the folders with history are forgotten; their repositories stay (git-folder.md)
         if let Some(git) = app.try_state::<crate::git_folder::GitFolders>() {
             git.forget();

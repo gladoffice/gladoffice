@@ -64,6 +64,7 @@
     "allow-openh264-disable",
     "allow-openh264-start",
     "allow-openh264-encode",
-    "allow-openh264-finish"
+    "allow-openh264-finish",
+    "allow-openh264-licence"
   ]
 }

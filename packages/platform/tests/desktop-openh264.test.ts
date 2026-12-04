@@ -42,6 +42,17 @@ describe('desktopOpenH264', () => {
     ])
   })
 
+  it("opens the Licences page's OpenH264 section through the app (the webview opens no window)", async () => {
+    const calls: unknown[] = []
+    g.__TAURI_INTERNALS__ = {
+      async invoke(command: string, args: unknown) {
+        calls.push([command, args])
+      },
+    }
+    await desktopOpenH264()!.licence('zh/licenses')
+    expect(calls).toEqual([['openh264_licence', { page: 'zh/licenses' }]])
+  })
+
   it("the credit is Cisco's exact text", () => {
     expect(OPENH264_CREDIT).toBe('OpenH264 Video Codec provided by Cisco Systems, Inc.')
   })

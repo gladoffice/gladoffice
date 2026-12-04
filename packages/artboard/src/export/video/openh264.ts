@@ -10,6 +10,7 @@ import {
   type DesktopOpenH264,
   type OpenH264Status,
 } from '@gladoffice/platform/desktop-openh264'
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import type { CustomVideoEncoder, EncodedPacket } from 'mediabunny'
 import { BT709_LIMITED } from './i420'
 import type { EncoderChoice } from './encoder'
@@ -24,24 +25,58 @@ export interface OpenH264Env {
   state(): OpenH264State
 }
 
-/** The switch as the export sees it; undefined outside the desktop app. */
+/**
+ * The switch as the export sees it; undefined outside the desktop app. With `signal`, a
+ * Cancel stops waiting for a download from Cisco at once.
+ */
 export function openH264Env(
   host: DesktopOpenH264 | null = desktopOpenH264(),
+  signal?: AbortSignal,
 ): OpenH264Env | undefined {
   if (!host) return undefined
   let status: OpenH264Status | null = null
   let asked: Promise<boolean> | null = null
   return {
     ready: () =>
-      (asked ??= (async () => {
-        let s = await host.status()
-        if (s.available && s.on && !s.ready && !s.error) s = await host.enable()
-        status = s
-        return s.ready
-      })().catch(() => false)),
+      untilAborted(
+        (asked ??= (async () => {
+          let s = await host.status()
+          if (s.available && s.on && !s.ready && !s.error) s = await host.enable()
+          status = s
+          return s.ready
+        })().catch(() => false)),
+        signal,
+      ),
     state: () =>
       !status?.available ? 'unknown' : !status.on ? 'off' : status.ready ? 'ready' : 'failed',
   }
+}
+
+/** the largest side the app's encoder takes (src-tauri/src/openh264/ffi.rs, MAX_SIDE) */
+const MAX_SIDE = 4096
+
+/** Whether the app's OpenH264 encodes this size: even sides, neither over 4096. */
+export function openH264Fits(width: number, height: number): boolean {
+  return [width, height].every((side) => side > 0 && side <= MAX_SIDE && side % 2 === 0)
+}
+
+/**
+ * The switch for an export of this size; undefined outside the desktop app and for a size
+ * it cannot encode (the export then writes WebM, as without it). The artboard's and the SVG
+ * editor's exports both take it.
+ */
+export function nativeH264(
+  width: number,
+  height: number,
+  signal?: AbortSignal,
+  host: DesktopOpenH264 | null = desktopOpenH264(),
+): OpenH264Env | undefined {
+  return openH264Fits(width, height) ? openH264Env(host, signal) : undefined
+}
+
+/** Whether an export with `choice` encodes on the page: MediaRecorder, and OpenH264 (a worker has no IPC to the app). */
+export function runsOnPage(choice: EncoderChoice): boolean {
+  return choice.kind === 'recorder' || (choice.kind === 'webcodecs' && !!choice.openh264)
 }
 
 /**
@@ -89,8 +124,9 @@ export function encoderClass(
     config: VideoEncoderConfig
     onPacket: (packet: EncodedPacket, meta?: EncodedVideoChunkMetadata) => unknown
   }) {
-    static supports(codec: string, _config?: VideoEncoderConfig): boolean {
-      return codec === 'avc' && host() !== null
+    /** only Mediabunny's bitrate candidate: the encoder runs in bitrate mode, so the export's quality is its bitrate */
+    static supports(codec: string, config?: VideoEncoderConfig): boolean {
+      return codec === 'avc' && host() !== null && typeof config?.bitrate === 'number'
     }
     private app: DesktopOpenH264 | null = null
     private session = 0

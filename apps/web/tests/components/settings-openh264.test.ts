@@ -35,6 +35,7 @@ function host(first: OpenH264Status, enabled: OpenH264Status[] = []) {
     start: async () => 1,
     encode: async () => ({ key: false, data: new Uint8Array() }),
     finish: async () => undefined,
+    licence: async () => undefined,
   }
   return calls
 }
@@ -131,6 +132,33 @@ it('a failed download names the reason and offers Try again', async () => {
   await settle()
   expect(calls).toEqual(['status', 'enable'])
   expect(statusLine()).toBe('Ready · version 2.7.0')
+})
+
+it('the Licence link opens the Licences page through the app', async () => {
+  host(status({}))
+  const opened: string[] = []
+  fake.host!.licence = async (page) => void opened.push(page)
+  await show()
+  const licence = document.querySelector<HTMLAnchorElement>('a[data-openh264-licence]')!
+  const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })
+  licence.dispatchEvent(click)
+  expect(click.defaultPrevented).toBe(true)
+  expect(opened).toEqual(['licenses'])
+})
+
+it('a first turning on that fails shows the reason and Try again', async () => {
+  const calls = host(status({}))
+  fake.host!.enable = async () => {
+    calls.push('enable')
+    throw new Error('No space left on device')
+  }
+  await show()
+  fireEvent.click(box()!)
+  await settle()
+  dialogs.confirm!.answer(true)
+  await settle()
+  expect(statusLine()).toContain('Could not download or load it: Error: No space left on device')
+  expect(document.querySelector('[data-openh264-retry]')).not.toBeNull()
 })
 
 it('downloads the pinned version by itself when the switch is on but the file is not', async () => {

@@ -4,7 +4,15 @@ import { describe, expect, it } from 'vitest'
 import { CustomVideoEncoder, EncodedPacket, VideoSample } from 'mediabunny'
 import type { DesktopOpenH264, OpenH264Status } from '@gladoffice/platform/desktop-openh264'
 import { chooseEncoder, type EncoderEnv, type VideoCodecId } from './encoder'
-import { avcCodec, encoderClass, openH264Env, openH264Note } from './openh264'
+import {
+  avcCodec,
+  encoderClass,
+  nativeH264,
+  openH264Env,
+  openH264Fits,
+  openH264Note,
+  runsOnPage,
+} from './openh264'
 import { videoNotice } from '../../components/dialogs/export-formats'
 
 const env = (codecs: VideoCodecId[], openh264: boolean | undefined): EncoderEnv => ({
@@ -45,6 +53,7 @@ function fakeHost(answers: OpenH264Status[] = []) {
         : { key: false, data: new Uint8Array([0, 0, 0, 1, 0x41, 0x9a]) }
     },
     finish: async (session) => void calls.push(['finish', session]),
+    licence: async () => undefined,
   }
   return { host, calls }
 }
@@ -104,15 +113,12 @@ describe('OpenH264 in the export', () => {
   it('the custom encoder hands Mediabunny Annex B packets with the decoder config first', async () => {
     const { host, calls } = fakeHost()
     const Encoder = encoderClass(CustomVideoEncoder, EncodedPacket, () => host)
-    expect(Encoder.supports('avc', { codec: 'avc1.640028', width: 4, height: 2 })).toBe(true)
-    expect(Encoder.supports('vp9', { codec: 'vp09.00.10.08', width: 4, height: 2 })).toBe(false)
-    expect(
-      encoderClass(CustomVideoEncoder, EncodedPacket, () => null).supports('avc', {
-        codec: 'avc1.640028',
-        width: 4,
-        height: 2,
-      }),
-    ).toBe(false)
+    const avc = { codec: 'avc1.640028', width: 4, height: 2, bitrate: 2_000_000 }
+    expect(Encoder.supports('avc', avc)).toBe(true)
+    expect(Encoder.supports('vp9', { ...avc, codec: 'vp09.00.10.08' })).toBe(false)
+    expect(encoderClass(CustomVideoEncoder, EncodedPacket, () => null).supports('avc', avc)).toBe(
+      false,
+    )
     const encoder = new Encoder() as unknown as {
       config: VideoEncoderConfig
       onPacket: (p: EncodedPacket, meta?: EncodedVideoChunkMetadata) => void
@@ -198,6 +204,68 @@ describe('OpenH264 in the export', () => {
     expect(openH264Note('mp4', webm, 'failed')).toBe('openh264-unavailable')
     expect(videoNotice(['openh264-unavailable'], [], [], 'webm', 'mp4')).toContain(
       'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
+    )
+  })
+
+  it('takes the bitrate candidate, so the quality setting reaches the encoder', () => {
+    const Encoder = encoderClass(CustomVideoEncoder, EncodedPacket, () => fakeHost().host)
+    const base = { codec: 'avc1.640028', width: 4, height: 2 }
+    // Mediabunny offers a quantizer candidate first (no bitrate), then the preset's bitrate
+    expect(Encoder.supports('avc', { ...base, bitrateMode: 'quantizer' })).toBe(false)
+    expect(Encoder.supports('avc', { ...base, bitrate: 6_000_000, bitrateMode: 'variable' })).toBe(
+      true,
+    )
+  })
+
+  it('MP4 uses a ready OpenH264 where the browser has no VideoEncoder', async () => {
+    const e: EncoderEnv = {
+      webcodecs: false,
+      canEncode: async () => false,
+      openh264: { ready: async () => true, state: () => 'ready' },
+    }
+    expect(await chooseEncoder('mp4', e)).toEqual({
+      kind: 'webcodecs',
+      container: 'mp4',
+      codec: 'avc',
+      fallback: false,
+      openh264: true,
+    })
+  })
+
+  it('a size OpenH264 cannot encode is left to WebM', () => {
+    expect(openH264Fits(1920, 1080)).toBe(true)
+    expect(openH264Fits(3840, 2160)).toBe(true)
+    expect(openH264Fits(4320, 1080)).toBe(false)
+    expect(openH264Fits(1281, 720)).toBe(false)
+    const { host } = fakeHost()
+    expect(nativeH264(4320, 1080, undefined, host)).toBeUndefined()
+    expect(nativeH264(1280, 720, undefined, host)).toBeDefined()
+  })
+
+  it('Cancel does not wait for a download from Cisco', async () => {
+    const host = { ...fakeHost().host, status: () => new Promise<OpenH264Status>(() => {}) }
+    const controller = new AbortController()
+    const waiting = openH264Env(host, controller.signal)!.ready()
+    controller.abort()
+    await expect(waiting).rejects.toMatchObject({ name: 'AbortError' })
+  })
+
+  it('an OpenH264 export runs on the page and names Cisco in the notice', () => {
+    const native = {
+      kind: 'webcodecs',
+      container: 'mp4',
+      codec: 'avc',
+      fallback: false,
+      openh264: true,
+    } as const
+    // a worker has no IPC to the app
+    expect(runsOnPage(native)).toBe(true)
+    expect(runsOnPage({ ...native, openh264: undefined })).toBe(false)
+    expect(
+      runsOnPage({ kind: 'recorder', container: 'webm', mime: 'video/webm', fallback: false }),
+    ).toBe(true)
+    expect(videoNotice([openH264Note('mp4', native, 'ready')!], [], [], 'mp4', 'mp4')).toBe(
+      'Exported. Encoded with OpenH264 Video Codec provided by Cisco Systems, Inc.',
     )
   })
 })

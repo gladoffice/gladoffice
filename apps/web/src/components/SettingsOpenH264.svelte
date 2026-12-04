@@ -10,6 +10,7 @@
     type OpenH264Status,
   } from '@gladoffice/platform/desktop-openh264'
   import { currentLang } from '../i18n/runtime.svelte'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { askConfirm } from '../lib/dialogs.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
   import { appSitePath } from '../site-links'
@@ -71,10 +72,17 @@
         data-openh264-licence
         href={`${appSitePath('licenses', currentLang())}#openh264`}
         target="_blank"
-        rel="noopener noreferrer">{s('settingsOpenH264Licence')}</a
+        rel="noopener noreferrer"
+        onclick={(event) => {
+          // the webview opens no window of its own: the app opens the page in the browser
+          if (!plainClick(event)) return
+          event.preventDefault()
+          void host?.licence(appSitePath('licenses', currentLang())).catch(() => undefined)
+        }}>{s('settingsOpenH264Licence')}</a
       >
     </p>
-    {#if status.on || busy}
+    <!-- an error shows even when the switch could not be turned on at all -->
+    {#if status.on || busy || status.error}
       <p class="settings-note" data-openh264-status aria-live="polite">
         {#if busy}
           {s('settingsOpenH264Downloading')}

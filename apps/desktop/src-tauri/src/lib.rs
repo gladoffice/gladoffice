@@ -700,7 +700,8 @@ pub fn run() {
             openh264::openh264_disable,
             openh264::openh264_start,
             openh264::openh264_encode,
-            openh264::openh264_finish
+            openh264::openh264_finish,
+            openh264::openh264_licence
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document

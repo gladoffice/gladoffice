@@ -47,6 +47,8 @@ export interface DesktopOpenH264 {
     timestampMs: number,
   ): Promise<{ key: boolean; data: Uint8Array }>
   finish(session: number): Promise<void>
+  /** the site's Licences page (`licenses`, `zh/licenses`) at its OpenH264 section, in the system's browser */
+  licence(page: string): Promise<void>
 }
 
 /** The desktop app's OpenH264 commands; null in a browser and in the mobile app. */
@@ -69,5 +71,6 @@ export function desktopOpenH264(): DesktopOpenH264 | null {
       return { key: out[0] === 1, data: out.subarray(1) }
     },
     finish: (session) => invoke<void>('openh264_finish', { session }),
+    licence: (page) => invoke<void>('openh264_licence', { page }),
   }
 }

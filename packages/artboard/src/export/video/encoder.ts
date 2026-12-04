@@ -12,6 +12,8 @@ import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
 import type { OpenH264Env } from './openh264'
+// the desktop app's OpenH264, for every export that writes MP4 (the artboard's, the SVG editor's)
+export { nativeH264, runsOnPage, useOpenH264 } from './openh264'
 
 export type Container = 'mp4' | 'webm'
 export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'
@@ -69,11 +71,13 @@ export async function chooseEncoder(
 ): Promise<EncoderChoice | null> {
   if (want === 'gif') return { kind: 'gif' }
   const order: Container[] = want === 'mp4' ? ['mp4', 'webm'] : ['webm', 'mp4']
-  if (env.webcodecs)
+  // OpenH264 needs no VideoEncoder: the frames reach it as I420 bytes
+  if (env.webcodecs || env.openh264)
     for (const container of order) {
-      for (const codec of CODECS[container])
-        if (await env.canEncode(codec).catch(() => false))
-          return { kind: 'webcodecs', container, codec, fallback: container !== want }
+      if (env.webcodecs)
+        for (const codec of CODECS[container])
+          if (await env.canEncode(codec).catch(() => false))
+            return { kind: 'webcodecs', container, codec, fallback: container !== want }
       if (want === 'mp4' && container === 'mp4' && (await env.openh264?.ready()))
         return { kind: 'webcodecs', container, codec: 'avc', fallback: false, openh264: true }
     }

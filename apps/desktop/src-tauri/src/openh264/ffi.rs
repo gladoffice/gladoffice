@@ -95,7 +95,8 @@ pub struct Vtbl {
     uninitialize: unsafe extern "C" fn(*mut Encoder) -> c_int,
     encode_frame: unsafe extern "C" fn(*mut Encoder, *const SourcePicture, *mut FrameBsInfo) -> c_int,
     encode_parameter_sets: usize,
-    force_intra_frame: unsafe extern "C" fn(*mut Encoder, bool) -> c_int,
+    /// `ForceIntraFrame(bool bIDR, int iLayerId)`; -1 is every layer (2.x's default)
+    force_intra_frame: unsafe extern "C" fn(*mut Encoder, bool, c_int) -> c_int,
     set_option: unsafe extern "C" fn(*mut Encoder, c_int, *mut c_void) -> c_int,
     get_option: usize,
 }
@@ -110,10 +111,34 @@ pub struct Library(*mut c_void);
 
 #[cfg(unix)]
 impl Library {
-    pub fn open(path: &std::path::Path) -> Result<Self, String> {
-        use std::os::unix::ffi::OsStrExt;
-        let name = std::ffi::CString::new(path.as_os_str().as_bytes()).map_err(|_| "The path is not valid.")?;
+    /// Loads exactly `bytes` (the file that passed its checks): they go into a sealed
+    /// in-memory file that nothing can change or replace, and `dlopen` opens that, never the
+    /// path on disk, which another program could swap in between.
+    #[cfg(target_os = "linux")]
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, String> {
+        use std::io::Write;
+        use std::os::fd::{AsRawFd, FromRawFd};
+        let failed = |e: std::io::Error| format!("OpenH264 could not be loaded: {e}");
+        // SAFETY: a NUL-terminated name; the descriptor is owned by `file` from here on
+        let fd = unsafe { libc::memfd_create(c"openh264".as_ptr(), libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING) };
+        if fd < 0 {
+            return Err(failed(std::io::Error::last_os_error()));
+        }
+        let mut file = unsafe { std::fs::File::from_raw_fd(fd) };
+        file.write_all(bytes).map_err(failed)?;
+        let seals = libc::F_SEAL_SEAL | libc::F_SEAL_SHRINK | libc::F_SEAL_GROW | libc::F_SEAL_WRITE;
+        // SAFETY: a memfd this function owns
+        if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_ADD_SEALS, seals) } != 0 {
+            return Err(failed(std::io::Error::last_os_error()));
+        }
+        let name = std::ffi::CString::new(format!("/proc/self/fd/{}", file.as_raw_fd())).map_err(|_| "The path is not valid.")?;
+        // the mapping stays once loaded; the descriptor closes with `file`
         Self::open_name(&name)
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    pub fn from_bytes(_: &[u8]) -> Result<Self, String> {
+        Err("OpenH264 is not offered on this system.".into())
     }
 
     pub fn open_name(name: &std::ffi::CStr) -> Result<Self, String> {
@@ -175,10 +200,10 @@ pub struct Api {
 }
 
 impl Api {
-    /// Opens the library at `path` and finds its entry points.
+    /// Loads the library from its checked bytes and finds its entry points.
     #[cfg(unix)]
-    pub fn load(path: &std::path::Path) -> Result<Self, String> {
-        let library = Library::open(path)?;
+    pub fn load(bytes: &[u8]) -> Result<Self, String> {
+        let library = Library::from_bytes(bytes)?;
         // SAFETY: the symbols are OpenH264's exported C functions with these signatures
         let (create, destroy, version) = unsafe {
             (
@@ -191,7 +216,7 @@ impl Api {
     }
 
     #[cfg(not(unix))]
-    pub fn load(_: &std::path::Path) -> Result<Self, String> {
+    pub fn load(_: &[u8]) -> Result<Self, String> {
         Err("OpenH264 is not offered on this system.".into())
     }
 
@@ -297,7 +322,7 @@ impl H264 {
         }
         if key {
             // SAFETY: a live encoder
-            unsafe { ((**self.encoder).force_intra_frame)(self.encoder, true) };
+            unsafe { ((**self.encoder).force_intra_frame)(self.encoder, true, -1) };
         }
         let (w, h) = (self.width, self.height);
         let base = i420.as_ptr() as *mut u8;
@@ -421,9 +446,9 @@ pub(crate) mod fake {
         log(format!("option {id}={shown}"));
         0
     }
-    unsafe extern "C" fn force_intra_frame(encoder: *mut Encoder, idr: bool) -> c_int {
+    unsafe extern "C" fn force_intra_frame(encoder: *mut Encoder, idr: bool, layer: c_int) -> c_int {
         unsafe { (*(encoder as *mut Fake)).intra = idr };
-        log(format!("intra {idr}"));
+        log(format!("intra {idr} {layer}"));
         0
     }
     /// An IDR (two layers: SPS + PPS, then the slice) for the first frame and a forced one,
@@ -515,7 +540,21 @@ mod tests {
         assert!(!encoder.encode(&frame, false, 33).unwrap().0);
         fake::take_log();
         assert!(encoder.encode(&frame, true, 66).unwrap().0);
-        assert_eq!(fake::take_log()[0], "intra true");
+        // ForceIntraFrame(bool bIDR, int iLayerId): -1, every layer, as 2.7.0's default
+        assert_eq!(fake::take_log()[0], "intra true -1");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_library_is_loaded_from_sealed_memory_not_from_its_path() {
+        let Some(bytes) = ["/lib/x86_64-linux-gnu/libbz2.so.1.0", "/lib/aarch64-linux-gnu/libbz2.so.1.0", "/usr/lib64/libbz2.so.1"]
+            .iter()
+            .find_map(|path| std::fs::read(path).ok())
+        else {
+            return; // no libbz2 to load here
+        };
+        let library = Library::from_bytes(&bytes).unwrap();
+        assert!(library.symbol(c"BZ2_bzlibVersion").is_ok());
     }
 
     #[test]

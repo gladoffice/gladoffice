@@ -25,7 +25,7 @@ import {
   type FrameSink,
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
-import { openH264Env, openH264Note, useOpenH264 } from './openh264'
+import { nativeH264, openH264Note, runsOnPage, useOpenH264 } from './openh264'
 import { simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
@@ -192,7 +192,8 @@ export async function exportVideo(
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
   // the Linux desktop app's OpenH264 from Cisco, for an MP4 WebCodecs cannot write (desktop.md)
-  const openh264 = openH264Env()
+  // (only for a size it can encode; a Cancel stops waiting for its download)
+  const openh264 = nativeH264(size.width, size.height, hooks.signal)
   const env = {
     ...(await browserEncoders(size.width, size.height, opts.fps)),
     ...(openh264 ? { openh264 } : {}),
@@ -342,10 +343,14 @@ export async function exportVideo(
 
   // a Cancel during the awaits above (the caption font) came before the frames listen for it
   if (hooks.signal?.aborted) throw abortError()
-  // OpenH264 runs on the page: a worker has no IPC to the app
+  // OpenH264 and MediaRecorder run on the page: a worker has no IPC to the app
   let release: (() => void) | null = null
   try {
-    if (choice.kind !== 'recorder' && !native && workerCanRun()) {
+    if (
+      choice.kind !== 'recorder' &&
+      !(choice.kind !== 'image' && runsOnPage(choice)) &&
+      workerCanRun()
+    ) {
       const fromWorker = await inWorker(job, choice, source, hooks, (n) =>
         notes.add(n as VideoNote),
       )
