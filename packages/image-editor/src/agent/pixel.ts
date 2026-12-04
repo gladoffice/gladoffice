@@ -127,7 +127,7 @@ export const PIXEL_OPS: OpDef[] = [
   },
 ]
 
-export interface PixelHelpers {
+interface PixelHelpers {
   /** the layer the op names becomes the active one */
   pick(): void
   needPixels(): void
