@@ -37,6 +37,7 @@ import { readableLink } from '../utils/links'
 import { sanitizeComments } from '../utils/comments'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
+import { keepDecor } from './glad-decor'
 import { keepWebsite } from './glad-semantics'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { isInteractionStates } from '../utils/states'
@@ -1034,6 +1035,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     if (p.role !== undefined && !isCatalogName(p.role)) delete p.role
     sanitizeCustom(p)
+    keepDecor(p)
     keepGrain(page)
     if (
       p.advanceAfter !== undefined &&

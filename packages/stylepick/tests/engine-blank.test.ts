@@ -57,6 +57,10 @@ describe('start blank in a style', () => {
     expect(page.background).not.toBe('#ffffff')
     expect(doc.design?.items.colour).toBe(style.items.colour)
     expect(doc.design?.items.fonts).toBe(style.items.fonts)
+    expect(page.decor).toEqual({
+      texture: style.items.texture,
+      ornaments: style.items.ornaments,
+    })
     expect(doc.colorScheme?.light).toBeTruthy()
     // the texture and the ornaments, under the text
     expect(els.some((el) => el.deco === 'texture')).toBe(true)

@@ -88,7 +88,8 @@ describe('applyItems', () => {
       if (flat(doc.pages.flatMap((p) => p.elements)).some(decor)) continue
       const style = applyStyle(doc, A).doc
       const items = applyItems(doc, all).doc
-      expect(items.pages, doc.id).toEqual(style.pages)
+      // the record of the texture and ornaments (page.decor) is a whole style's only
+      expect(items.pages, doc.id).toEqual(style.pages.map(({ decor: _decor, ...page }) => page))
       expect(items.theme, doc.id).toEqual(style.theme)
       compared++
     }
@@ -271,5 +272,8 @@ describe('applyItems', () => {
       ...Object.fromEntries(DESIGN_ITEMS.map((i) => [i, A.items[i]])),
       fonts: B.items.fonts,
     })
+    // the texture and ornaments a whole style wrote stay recorded: the item writes neither
+    expect(out.pages.map((p) => p.decor)).toEqual(doc.pages.map((p) => p.decor))
+    expect(out.pages[0]!.decor?.ornaments).toBe(A.items.ornaments)
   })
 })

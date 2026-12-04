@@ -169,6 +169,7 @@ export const NESTED_FIELDS: Readonly<Record<string, string>> = {
   'page.backgroundImage.tile': 'height width',
   'page.camera': 'amount direction duration move',
   'page.comments[]': 'at author id parent resolved text x y',
+  'page.decor': 'ornaments texture',
   'page.flyThrough':
     'assets backdrop boards bounds card decorations depth environment field follow foreground ground hero items kind layers name objects plane scale seed show slides src stops theme tiltAtRest unknownItems width',
   'page.flyThrough.bounds': 'center radius',

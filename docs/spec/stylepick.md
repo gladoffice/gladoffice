@@ -1128,8 +1128,15 @@ applyItems(doc, choice: { [item]: { id, values } }, options?: {
   pages?, previousColour?, current?: { [item]: values }, photoColour? })
   → { doc, refit, reicon }
 doc.design = { items: { [item]: id }, version, photoColour? }   // no style id
+page.decor = { texture?, ornaments? }   // what the last whole style wrote on the page
 designOf(doc)   // the record (an older file's style becomes design at .glad load)
 ```
+
+`page.decor` holds the texture and ornaments options a whole style wrote on that page
+(`applyStyle`, Start blank; only the pages it styled, never a master; no `texture` when the user
+set the page's own, which the style leaves). `applyItems` writes neither and keeps it, so
+`design_check`'s style check finds, page by page, a texture or ornament set kept from an earlier
+style (owner decision, 2026-12-04; agent-editors.md, Design critic).
 
 - **Ownership.** Every property the 5.8 write maps touch has one owner item (`ownerOf` in
   `src/engine/items.ts`):

@@ -1577,8 +1577,9 @@ every tool below is hidden with the rest of the AI until a provider is configure
 every edit is the same undoable operation the Design panel runs.
 
 - **`restyle_design {items}`** takes design items (`colour`, `fonts`, `lines`, `shapes`,
-  `icons`, `charts`, `photos`, `motion`) → option ids. `design_read` shows the document's
-  recorded items (`design`). An unknown item is rejected with the list of items; an
+  `icons`, `charts`, `photos`, `motion`) → option ids. `design_read` (in the app, the CLI's
+  `--json` and MCP) shows the document's recorded items (`design`) and on each page the
+  texture and ornaments of the last whole style applied to it (`pages[].decor`). An unknown item is rejected with the list of items; an
   unknown option is rejected with the engine's message and, when the host has the picker
   data, up to 16 of that item's options (`optionsFor`, `{id, name}`), so the model can
   pick one. There is no style search and no style brief in the system prompt any more.
@@ -2052,9 +2053,14 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     the host cannot read (offline before they were cached) leave the check out with
     `styleCheck: "not run: …"` in the output, never a clean result; when only the style's own
     options cannot be read, every finding's fix says they could not be loaded, so the style's
-    alternative is not named (the page background's gradient finding included). The record holds no texture or ornaments option (`design.items` is the
-    eight design items), so a texture or ornament set kept from an earlier style is not found
-    yet (owner decision pending, 2026-12-02 retro review). The fix
+    alternative is not named (the page background's gradient finding included). Besides the
+    eight design items (`design.items`) each page records `decor {texture?, ornaments?}`, the
+    option ids of the texture and ornaments the last whole style wrote on that page
+    (`applyStyle`, Start blank; no `texture` when the user set the page's own); a change of one
+    design item keeps it, and a style applied to some pages rewrites only theirs, so each
+    page's texture or ornament set kept from an earlier style that the current style never uses
+    is found on that page (owner decision, 2026-12-04; docs/format/glad.md, App fields).
+    `design_read` shows it on each page (`pages[].decor`). The fix
     names the style's allowed alternative: its own option of that item as a `restyle_design`
     call, or for a flag the plain edit (a solid fill, no shadow, a hard offset shadow, the
     radius in px, a colour of the style's palette). The in-app agent fixes them in its usual

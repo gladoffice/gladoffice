@@ -490,9 +490,8 @@ export function createArtboardAgentSurface(
   }
   const describe = (page?: number) => {
     const doc = store.documentNow
-    const described = describeDesign(doc, page)
-    // the recorded design items (agent-editors.md, Design items and the AI)
-    const summary = doc.design ? { ...described, design: doc.design.items } : described
+    // with the recorded design items and decor (agent-editors.md, Design items and the AI)
+    const summary = describeDesign(doc, page)
     if (doc.kind !== 'deck') return summary
     return {
       ...summary,

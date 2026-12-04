@@ -169,7 +169,15 @@ function stylePage(
     const original = byId.get(originalId) as TextElement | undefined
     if (copy && original && writeCopy(copy, original, ctx)) out.refit.add(copy.id)
   }
-  if (decor) writeTexture(page, doc, ctx, master)
+  if (decor && !master) {
+    // the texture and ornaments options it wrote, for the style check (5.9); a texture the
+    // user set is not the style's
+    const textured = writeTexture(page, doc, ctx)
+    page.decor = {
+      ...(textured ? { texture: ctx.style.items.texture } : {}),
+      ornaments: ctx.style.items.ornaments,
+    }
+  }
   writeMotion(page, ctx)
   return out
 }

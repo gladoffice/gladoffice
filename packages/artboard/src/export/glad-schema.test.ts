@@ -141,6 +141,8 @@ const DAMAGE: Damage[] = [
     (d) => (d.theme = { colors: { dk1: 'red' }, fonts: { major: 'Inter', minor: 'Inter' } }),
   ],
   ['a guide "diagonal"', (d) => (d.app = { guides: [{ orient: 'd', pos: 4 }] })],
+  ['a page decor texture 7', (d) => (page(d).app = { decor: { texture: 7 } })],
+  ['a page decor "layout"', (d) => (page(d).app = { decor: { layout: 'grid' } })],
 ]
 
 describe('.glad JSON Schema values', () => {

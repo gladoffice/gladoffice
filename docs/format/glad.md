@@ -474,6 +474,7 @@ it, is refused. The list is `APP_FIELDS` (`packages/artboard/src/export/glad-sch
 | document | `defaultShape` | the look new shapes take: `fill`, `stroke`, `strokeWidth`, `strokeStyle`, `shadow` |
 | page | `role` | what the page is for ([docs/spec/template-semantics.md](../spec/template-semantics.md), Roles; a website's roles are `home`, `about`, `services`, `work`, `contact`, `events`, `article`, `archive`, `not-found`, `other`) |
 | page | `custom` | what the user set by hand, which a visual style leaves |
+| page | `decor` | `{texture?, ornaments?}`: the option ids of the texture and ornaments the last whole visual style wrote on the page (no `texture` when the user set the page's own); a change of one design item keeps it; a malformed one is dropped |
 | element | `role`, `section` | what the element is for, which keeps content when a template or a style is applied; `section` names a web page's band ([docs/spec/template-semantics.md](../spec/template-semantics.md)). The website text roles include `tag`, `author`, `lead` and `legal`; the band kinds include `intro`, `posts`, `article` and `newsletter` |
 | element | `deco`, `ornamentKind` | what a decoration is for a visual style |
 | element | `plateCorners` | a button's or badge's plate as its template drew it: `{shapeId, adj?}` with `shapeId` `rect`, `rounded-rect` or `pill` and `adj` 0–50000, which a visual style without its own corners gives back ([docs/spec/stylepick.md](../spec/stylepick.md), 5.8.5) |

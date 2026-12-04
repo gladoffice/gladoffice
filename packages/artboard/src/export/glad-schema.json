@@ -14459,6 +14459,15 @@
               "maxItems": 64,
               "uniqueItems": true
             },
+            "decor": {
+              "type": "object",
+              "propertyNames": {
+                "enum": ["texture", "ornaments"]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
             "role": {
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
