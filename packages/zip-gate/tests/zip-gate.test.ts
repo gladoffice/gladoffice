@@ -242,6 +242,26 @@ describe('directory entries', () => {
   })
 })
 
+describe('empty entries', () => {
+  it('accepts a payload-free DEFLATE file entry as empty', async () => {
+    const zip = new JSZip()
+    zip.file('word/document.xml', '<w:document/>')
+    zip.file('word/empty.bin', new Uint8Array(0))
+    const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
+    // both headers of the empty part say DEFLATE, with no compressed bytes (Word writes this)
+    const view = Buffer.from(bytes)
+    const name = Buffer.from('word/empty.bin')
+    for (const [signature, method, nameAt] of [
+      [0x04034b50, 8, 30],
+      [0x02014b50, 10, 46],
+    ] as const)
+      for (let at = 0; at < view.length - 4; at++)
+        if (view.readUInt32LE(at) === signature && view.subarray(at + nameAt).indexOf(name) === 0)
+          view.writeUInt16LE(8, at + method)
+    await expect(assertZipInflatesWithinLimits(view, LIMITS)).resolves.toBeUndefined()
+  })
+})
+
 describe('assertDeclaredSizesWithinLimits', () => {
   it('rejects too many parts by declared count alone', () => {
     const parts: DeclaredPart[] = Array.from({ length: LIMITS.maxParts + 1 }, (_, i) => ({

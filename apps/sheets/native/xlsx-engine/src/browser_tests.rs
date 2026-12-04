@@ -387,6 +387,31 @@ fn browser_refuses_to_write_a_workbook_a_fresh_open_would_refuse() {
     assert!(browser::save_archive_patched(FIXTURE, &[], &[], &[extra()], &[], true).is_ok());
 }
 
+/// An original XLSB passes the same directory checks as an XLSX before calamine reads it.
+#[test]
+fn browser_checks_an_xlsb_before_converting_it() {
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let stored =
+        zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+    for name in ["xl/workbook.bin", "xl/sharedStrings.bin"] {
+        writer.start_file(name, stored).unwrap();
+        writer.write_all(b"x").unwrap();
+    }
+    let mut bytes = writer.finish().unwrap().into_inner();
+    // the shared strings declare 300 MiB in the central directory
+    let name = b"xl/sharedStrings.bin";
+    for i in 0..bytes.len() - 46 {
+        if &bytes[i..i + 4] == b"PK\x01\x02" && bytes[i + 46..].starts_with(name) {
+            bytes[i + 24..i + 28].copy_from_slice(&(300u32 << 20).to_le_bytes());
+        }
+    }
+    let error = crate::convert::convert_to_xlsx_bytes(&bytes).unwrap_err();
+    assert!(
+        error.to_string().contains("256 MiB expanded limit"),
+        "{error}"
+    );
+}
+
 #[test]
 fn browser_large_xml_allocation_guard_is_case_insensitive() {
     let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

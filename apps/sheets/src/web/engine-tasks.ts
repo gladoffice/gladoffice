@@ -93,6 +93,23 @@ export const sheetsTasks = {
     return { ...opened, sha256: await contentDigest(opened.bytes) }
   },
   digest: (_context: EngineTaskContext, bytes: Uint8Array) => contentDigest(bytes),
+  /** The root relationships and the Document Properties parts they name (document-info.md). */
+  async docInfoParts(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    generated: boolean,
+  ): Promise<BytesEntry[]> {
+    const { propertyParts } = await import('@gladoffice/ooxml-repair/doc-info')
+    const client = archiveClient(context, generated)
+    const names = new Set((await client.archiveManifest(bytes)).map((entry) => entry.name))
+    const rels = '_rels/.rels'
+    if (!names.has(rels)) return []
+    const [root] = await client.readEntries(bytes, [rels])
+    const wanted = Object.values(propertyParts(new TextDecoder().decode(root!.bytes))).filter(
+      (name) => names.has(name),
+    )
+    return [root!, ...(wanted.length ? await client.readEntries(bytes, wanted) : [])]
+  },
   /** A save request planned and written against the session's archive. */
   async planSave(
     context: EngineTaskContext,

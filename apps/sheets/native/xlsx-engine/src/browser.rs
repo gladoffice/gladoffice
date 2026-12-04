@@ -93,6 +93,23 @@ fn archive_of(bytes: &[u8], generated: bool) -> Result<ZipArchive<Cursor<&[u8]>>
     Ok(zip)
 }
 
+/// An original Office ZIP: the input checks of a fresh open, then every part decoded once to
+/// its declared size (an under-declared DEFLATE part is refused before a converter reads it).
+pub(crate) fn check_office_zip(bytes: &[u8]) -> Result<(), SidecarError> {
+    let mut zip = archive_of(bytes, false)?;
+    for i in 0..zip.len() {
+        let mut entry = zip.by_index(i)?;
+        let declared = entry.size();
+        crate::xml_util::copy_entry_bounded(
+            &mut entry,
+            declared,
+            MAX_TOTAL_UNCOMPRESSED_BYTES,
+            &mut std::io::sink(),
+        )?;
+    }
+    Ok(())
+}
+
 fn check_input_size(length: usize) -> Result<(), SidecarError> {
     if length > MAX_WORKBOOK_BYTES {
         return Err(SidecarError::Workbook(

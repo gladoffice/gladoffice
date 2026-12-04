@@ -24,13 +24,15 @@ export async function downloadKit(kit, dir) {
   return dest
 }
 
+let fileZip
 /** The zip's entries we may read: the licence and the GLB/glTF models and their files. */
 export async function readKit(zipPath, caps) {
-  const { registerHooks } = await import('node:module')
-  if (typeof registerHooks !== 'function')
-    throw new Error('Opening a Kenney ZIP needs Node.js 22.15 or later for module.registerHooks.')
-  await import('../../../packages/templates/tools/lib/ts-imports.mjs')
-  const { readZipFile } = await import('@gladoffice/platform/file-zip')
+  // the TypeScript reader through tsx, as the template importer loads it (Node 22.12 has no
+  // module.registerHooks)
+  fileZip ??= import('tsx/esm/api').then(({ tsImport }) =>
+    tsImport('@gladoffice/platform/file-zip', import.meta.url),
+  )
+  const { readZipFile } = await fileZip
   const wanted = (name) =>
     /(^|\/)License\.txt$/i.test(name) ||
     /\/(GLB|GLTF) format\//i.test(name) ||

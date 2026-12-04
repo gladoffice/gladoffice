@@ -761,9 +761,12 @@ export function App({
       window.desktopApi?.reportCloseSaveResult?.(false)
       return
     }
-    const result = await web.runSave(() => handleSaveImpl(saveContext(), background))
+    let reason: string | undefined
+    const result = await web.runSave(() =>
+      handleSaveImpl(saveContext(), background, (message) => (reason = message)),
+    )
     if (result === 'unchanged') web.useOriginalBytes()
-    window.desktopApi?.reportCloseSaveResult?.(result !== 'failed')
+    window.desktopApi?.reportCloseSaveResult?.(result !== 'failed', reason)
   }
   function sortColumnOptions(): { label: string; colIndex: number }[] {
     const range = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveRange()

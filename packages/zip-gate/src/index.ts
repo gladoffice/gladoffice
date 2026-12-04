@@ -152,6 +152,8 @@ async function verifiedSize(bytes: Uint8Array, part: CentralEntry): Promise<numb
   if (part.method !== 8) {
     throw new Error(`zip: unsupported compression method ${part.method} for ${part.name}`)
   }
+  // a DEFLATE entry with both sizes zero is empty, as for a directory (no stream to inflate)
+  if (!part.csize && !part.usize) return 0
   return inflateRawBounded(raw, part)
 }
 

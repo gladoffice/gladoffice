@@ -4,7 +4,6 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import Module from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -20,13 +19,9 @@ test('reserves the total before extracting a delivery or model kit', async (t) =
   writeFileSync(file, zip)
   const caps = { count: 2, entry: 2, total: 4 }
   assert.deepEqual([...readFileSync((await readZip(file, dir)).files['REPORT.md'].path)], [3, 4])
-  if (typeof Module.registerHooks === 'function') {
-    assert.deepEqual([...(await readKit(file, caps)).get('License.txt')], [1, 2])
-    caps.total--
-    await assert.rejects(readKit(file, caps), /limit/)
-  } else {
-    await assert.rejects(readKit(file, caps), /Kenney ZIP needs Node.js 22.15/)
-  }
+  assert.deepEqual([...(await readKit(file, caps)).get('License.txt')], [1, 2])
+  caps.total--
+  await assert.rejects(readKit(file, caps), /limit/)
   const oversized = zipSync({ 'REPORT.md': Uint8Array.of(1) })
   const view = Buffer.from(oversized)
   view.writeUInt32LE(257 * 1024 ** 2, view.indexOf(Buffer.from([0x50, 0x4b, 1, 2])) + 24)
@@ -56,8 +51,7 @@ test('checks and extracts an on-disk delivery without reading the whole ZIP', as
       [...readFileSync((await readZip(file, dir)).files['REPORT.md'].path)],
       [1, 2, 3],
     )
-    if (typeof Module.registerHooks === 'function')
-      assert.deepEqual([...(await readKit(file)).keys()], [])
+    assert.deepEqual([...(await readKit(file)).keys()], [])
   } finally {
     spy.mock.restore()
     syncBuiltinESMExports()
@@ -117,7 +111,11 @@ test('split deliveries reserve the batch total before reading picture payloads',
   }
 })
 
-test('only opening a Kenney ZIP needs module.registerHooks', async () => {
+test('opens a Kenney ZIP without module.registerHooks (Node 22.12)', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'kenney-hooks-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const file = join(dir, 'kit.zip')
+  writeFileSync(file, zipSync({ 'License.txt': Uint8Array.of(7, 8) }))
   const dot = new URL('../lib/delivery.mjs', import.meta.url)
   const kenney = new URL('../../model-library/sources/kenney.mjs', import.meta.url)
   const result = spawnSync(
@@ -131,11 +129,8 @@ test('only opening a Kenney ZIP needs module.registerHooks', async () => {
     syncBuiltinESMExports()
     await import(${JSON.stringify(dot.href)})
     const { readKit } = await import(${JSON.stringify(kenney.href)})
-    try { await readKit('unused.zip') } catch (error) {
-      if (/Kenney ZIP needs Node.js 22.15/.test(error.message)) process.exit(0)
-      throw error
-    }
-    process.exit(1)
+    const licence = (await readKit(${JSON.stringify(file)})).get('License.txt')
+    process.exit(licence?.length === 2 && licence[0] === 7 ? 0 : 1)
   `,
     ],
     { encoding: 'utf8' },

@@ -169,6 +169,25 @@ describe('pack-packages manifests', () => {
     }
   })
 
+  it('a patched dependency is bundled only when declared, and named for its licence', async () => {
+    const pkgDir = mkdtempSync(join(tmpdir(), 'pack-packages-patched-'))
+    try {
+      mkdirSync(join(pkgDir, 'src'))
+      const entry = join(pkgDir, 'src', 'index.ts')
+      writeFileSync(entry, "import { zipSync } from 'fflate'\nexport const used = zipSync\n")
+      const dist = join(pkgDir, 'dist')
+      await assert.rejects(
+        bundle({ name: '@gladoffice/fixture' }, pkgDir, [entry], dist),
+        /imports fflate but does not depend on fflate/,
+      )
+      const pkg = { name: '@gladoffice/fixture', peerDependencies: { fflate: '0.8.3' } }
+      assert.deepEqual([...(await bundle(pkg, pkgDir, [entry], dist))], ['fflate'])
+      assert.doesNotMatch(readFileSync(join(dist, 'index.js'), 'utf8'), /from\s*['"]fflate['"]/)
+    } finally {
+      rmSync(pkgDir, { recursive: true, force: true })
+    }
+  })
+
   it('dependencies are packed before the packages that use them', () => {
     const order = packOrder(['pptx-ops'])
     assert.deepEqual(order.slice(-1), ['pptx-ops'])

@@ -27,6 +27,11 @@ pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
             "Legacy workbook exceeds the browser input limit".into(),
         ));
     }
+    // an original ZIP (XLSB, XLSX, ODS) passes a fresh open's directory checks before calamine
+    // reads any part of it
+    if source.starts_with(b"PK") {
+        crate::browser::check_office_zip(source)?;
+    }
     let mut workbook = open_by_content(source)
         .map_err(|error| SidecarError::Workbook(format!("Unable to read workbook: {error}")))?;
     Ok(convert_workbook(&mut workbook, Cursor::new(Vec::new()))?.into_inner())

@@ -615,12 +615,14 @@ export async function createSheetsBridge(
     notifyPendingEdits: (count: number) => {
       if (count > 0) context.onDirty(true)
     },
-    reportCloseSaveResult: (ok: boolean) => {
+    reportCloseSaveResult: (ok: boolean, reason?: string) => {
       if (!exporting) return
       if (ok) {
         capturedFrom = (useOriginal ? current.file : serializedFile).bytes
         saveResolve?.(selectWorkbookSnapshot(current.file, serializedFile, useOriginal))
-      } else saveReject?.(new Error(t('appSaveSerializeFailed')))
+      }
+      // the editor's reason reaches the shell (a recovery copy's notice says why)
+      else saveReject?.(new Error(reason || t('appSaveSerializeFailed')))
     },
     readLocalImage: async ({ path }: { path: string }) => {
       const image = await services.readImage(path)
@@ -830,6 +832,9 @@ export async function createSheetsBridge(
         const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
         repaired = await writeDocInfo(repaired, 'xlsx', chosenInfo, true)
       }
+      // the workbook as written must pass a fresh open, a recovery copy's too: else this
+      // capture is refused with the reason and the previous recovery copy stays
+      ;(await import('./reopen-check')).assertReopens(repaired)
       const file = { ...captured, bytes: repaired }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
       if (target === 'gladsheet') {
@@ -873,17 +878,13 @@ export async function createSheetsBridge(
     docInfo: {
       read: async (): Promise<DocInfo> => {
         if (chosenInfo) return chosenInfo
-        const { propertyParts, readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
-        const bytes = current.file.bytes
-        const names = new Set((await client.archiveManifest(bytes)).map((entry) => entry.name))
-        const rels = '_rels/.rels'
-        if (!names.has(rels)) return {}
-        const [root] = await client.readEntries(bytes, [rels])
-        const wanted = Object.values(propertyParts(new TextDecoder().decode(root!.bytes))).filter(
-          (name) => names.has(name),
-        )
-        const parts = wanted.length ? await client.readEntries(bytes, wanted) : []
-        return readDocInfo(new Map([root!, ...parts].map((entry) => [entry.name, entry.bytes])))
+        const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
+        // in the engine worker, with the session's own limits (a large CSV's package)
+        const parts = await client.run<{ name: string; bytes: Uint8Array }[]>('docInfoParts', [
+          client.hold(current.file.bytes),
+          current.officeInput === null,
+        ])
+        return readDocInfo(new Map(parts.map((entry) => [entry.name, entry.bytes])))
       },
       choose(info: DocInfo): void {
         chosenInfo = info

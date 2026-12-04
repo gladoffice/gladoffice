@@ -221,8 +221,14 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     snapshot. Failed inspection reports an error. Sheets reads a generated workbook's
     session (a CSV's package) without the Office input limits, but every workbook it writes,
     recovery copies included, must pass the checks a fresh open applies (128 MiB file,
-    256 MiB declared expanded). A larger one is refused with that reason, never written: a
-    recovery capture keeps the previous recovery copy and the tab reports why. Restoring
+    256 MiB declared expanded), checked on its final bytes after repair, macro removal and
+    Document Properties. A larger one is refused with that reason, never written: a
+    recovery capture keeps the previous recovery copy and the tab's notice gives the reason.
+    An original XLSB, XLSX or ODS passes the same checks, every part decoded once to its
+    declaration, before the converter reads it. Document Properties reads a generated
+    workbook's parts with the session's own limits. A DEFLATE file entry with both sizes
+    zero is empty, as a directory is. The Kenney importer loads its ZIP reader through tsx,
+    so it runs on Node 22.12. Restoring
     lazy DOCX media charges a deflated part its compressed size, retained and written once
     each. A packed package bundles any dependency the monorepo patches (npm cannot apply the
     patch) and ships its licence beside its own. Offline delivery checks
@@ -252,7 +258,6 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     - `checks the package budget before unpacking a template delta`
     - `checks and extracts an on-disk delivery without reading the whole ZIP`
     - `split deliveries reserve the batch total before reading picture payloads`
-    - `only opening a Kenney ZIP needs module.registerHooks`
     - `accepts a payload-free DEFLATE directory`
     - `refuses a DEFLATE block with an invalid length complement`
     - `preflights stored media without reading its payload`
@@ -264,6 +269,13 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
     - `browser_refuses_to_write_a_workbook_a_fresh_open_would_refuse`
     - `charges deflated restored media at their compressed size`
     - `bundles a dependency the monorepo patches, so the packed package keeps the patch`
+    - `a patched dependency is bundled only when declared, and named for its licence`
+    - `every save checks its final workbook against a fresh open, recovery copies included`
+    - `a refused capture carries the editor's reason to the shell`
+    - `Document Properties reads a generated workbook's parts without the Office input limits`
+    - `browser_checks_an_xlsb_before_converting_it`
+    - `accepts a payload-free DEFLATE file entry as empty`
+    - `opens a Kenney ZIP without module.registerHooks (Node 22.12)`
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the

@@ -39,9 +39,20 @@ const worker = vi.hoisted(() => ({
   /** heavy work that ran on the page instead */
   onPage: [] as string[],
   tasks: [] as string[],
+  /** the generated flag of each archive read in a worker task */
+  generated: [] as boolean[],
   /** Records `name` as page work unless a worker task is running. */
   offPage(name: string) {
     if (!this.inTask) this.onPage.push(name)
+  },
+}))
+
+/** the final bytes each save checked against a fresh open's limits, and whether to refuse */
+const reopen = vi.hoisted(() => ({ refuse: false, checked: [] as Uint8Array[] }))
+vi.mock('../src/web/reopen-check', () => ({
+  assertReopens(bytes: Uint8Array) {
+    reopen.checked.push(bytes)
+    if (reopen.refuse) throw new Error('refused: could not be opened again')
   },
 }))
 
@@ -55,6 +66,14 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       const { sheetsTasks } = await import('../src/web/engine-tasks')
       const context = {
         call: (command: string, ...values: unknown[]) => {
+          // the archive reads, with the session's generated flag recorded
+          if (command === 'archiveManifest' || command === 'readEntries') {
+            worker.generated.push(values.at(-1) === true)
+            const [bytes, names] = values as [Uint8Array, string[]]
+            return command === 'readEntries'
+              ? checkedEntries(bytes, names)
+              : archive.archive().then((engine) => engine.archiveManifest(bytes))
+          }
           if (command !== 'openCsv') throw new Error(`no fake for ${command}`)
           const [text, skeleton, name, , delimiter] = values as [
             Uint8Array,
@@ -210,9 +229,12 @@ async function mount({
   onOpeningProgress = vi.fn(),
   delimited,
   unchanged = false,
+  fails,
 }: {
   file?: OfficeFile
   unchanged?: boolean
+  /** the editor's save fails with this reason */
+  fails?: string
   delimited?: import('../src/web/bridge').SheetsBridgeOptions['delimited']
   converter?: Converter
   container?: HTMLElement
@@ -246,6 +268,7 @@ async function mount({
   let edits = 0
   api.onCloseSaveRequest(async (request: { background?: boolean }) => {
     requests.push(request)
+    if (fails !== undefined) return api.reportCloseSaveResult(false, fails)
     const web = (window as any).gladofficeWeb
     if (unchanged) web.useOriginalBytes()
     else
@@ -278,6 +301,9 @@ beforeEach(() => {
   worker.calamine.length = 0
   worker.csv.length = 0
   worker.csvWorkbook = new Uint8Array([7, 7])
+  worker.generated.length = 0
+  reopen.refuse = false
+  reopen.checked.length = 0
   worker.failOpen.clear()
   worker.planned = new Uint8Array([9, 9])
   worker.writes = 0
@@ -373,6 +399,38 @@ describe('saving through the shell', () => {
       Object.assign(DEFAULT_ZIP_LIMITS, { maxPartBytes: before })
       bridge.dispose()
     }
+  })
+
+  it('every save checks its final workbook against a fresh open, recovery copies included', async () => {
+    const { bridge } = await mount({
+      file: { ...book('Data.csv'), bytes: new Uint8Array([1]) },
+      unchanged: true,
+    })
+    for (const options of [{ background: true }, { format: 'xlsx' }]) {
+      reopen.checked.length = 0
+      const saved = await bridge.save(options)
+      // the bytes checked are the ones returned, after every step that can change them
+      expect(reopen.checked.at(-1)).toBe(saved.bytes)
+    }
+    reopen.refuse = true
+    await expect(bridge.save({ background: true })).rejects.toThrow(/could not be opened again/)
+    bridge.dispose()
+  })
+
+  it("a refused capture carries the editor's reason to the shell", async () => {
+    const reason = "The saved workbook would exceed the browser's 256 MiB expanded limit."
+    const { bridge } = await mount({ fails: reason })
+    await expect(bridge.save({ background: true })).rejects.toThrow(reason)
+    bridge.dispose()
+  })
+
+  it("Document Properties reads a generated workbook's parts without the Office input limits", async () => {
+    const { bridge } = await mount({ file: { ...book('Data.csv'), bytes: new Uint8Array([1]) } })
+    worker.generated.length = 0
+    await bridge.docInfo.read().catch(() => undefined)
+    expect(worker.generated.length).toBeGreaterThan(0)
+    expect(worker.generated.every(Boolean)).toBe(true)
+    bridge.dispose()
   })
 
   it('a save opens no worker session unless it is the first phase of a split save', async () => {

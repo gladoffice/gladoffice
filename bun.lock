@@ -321,6 +321,7 @@
         "@gladoffice/ui": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/xlsx-wasm": "*",
+        "@gladoffice/zip-gate": "*",
         "@univerjs/core": "^0.25.1",
         "@univerjs/data-validation": "^0.25.1",
         "@univerjs/design": "^0.25.1",
