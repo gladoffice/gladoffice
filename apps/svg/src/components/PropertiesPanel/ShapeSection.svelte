@@ -7,7 +7,7 @@
   import { ARC_TYPES, arcFields, isPartialEllipse } from '../../model/arc'
   import { roundedCorners } from '../../model/shape-handles'
   import type { ArcType, EllipseNode, RectNode } from '../../model/types'
-  import { SetNodePropsCommand, type NodePropsPatch } from '../../store/commands'
+  import { byNode, SetNodePropsCommand, type NodePropsPatch } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
   import { sharedValue } from './fields'
   import NumericProperty from './NumericProperty.svelte'
@@ -35,7 +35,8 @@
     label: string,
     mergeKey?: string,
   ): void {
-    const command = SetNodePropsCommand(Object.keys(patches), patches)
+    // keyed by layer structurally: a layer id is never read as a property name
+    const command = SetNodePropsCommand(Object.keys(patches), byNode(patches))
     command.label = label
     command.mergeKey = mergeKey
     editor.document.execute(command)

@@ -3,7 +3,7 @@ import { isConvertibleToPath } from '../engine/to-path'
 import { createGroup } from '../model/factories'
 import { findParentId } from '../model/geometry'
 import type { NodeId, Project, SceneNode, Vec2 } from '../model/types'
-import { SetNodePropsCommand } from './commands'
+import { byNode, SetNodePropsCommand } from './commands'
 import type { Command } from './commands'
 import type { ClipboardSnapshot, Editor } from './editor.svelte'
 import { movePatches, transformSnapshots } from './move'
@@ -226,7 +226,7 @@ export function nudgeSelection(editor: Editor, delta: Vec2): void {
   if (snapshots.length === 0) return
   const command = SetNodePropsCommand(
     snapshots.map((snapshot) => snapshot.id),
-    movePatches(snapshots, delta),
+    byNode(movePatches(snapshots, delta)),
   )
   command.label = 'Nudge selection'
   editor.document.execute(command)

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { createRect } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
-import { SetNodePropsCommand } from './commands'
+import { byNode, patchFor, SetNodePropsCommand } from './commands'
 
 function projectWith(nodes: SceneNode[]): Project {
   return {
@@ -50,5 +50,23 @@ describe('SetNodePropsCommand', () => {
     const moved = SetNodePropsCommand([node.id], { transform: { x: 5 } }).apply(project)
     expect(moved.nodes.card.attrs).toEqual({ id: 'source', fill: 'url(#radialGrad)' })
     expect(SetNodePropsCommand([node.id], { transform: { x: 0 } }).apply(project)).toBe(project)
+  })
+
+  it('patches per layer never read a layer id as a property name', () => {
+    // ids that are also patch fields: `width`, `transform`
+    const width = createRect({ id: 'width', width: 40, height: 20 })
+    const transform = createRect({ id: 'transform', width: 40, height: 20 })
+    const project = projectWith([width, transform])
+    const patched = SetNodePropsCommand(
+      ['width', 'transform'],
+      byNode({ width: { rx: 5 }, transform: { transform: { x: 7 } } }),
+    ).apply(project)
+    expect(patched.nodes.width).toMatchObject({ width: 40, rx: 5 })
+    expect(patched.nodes.transform).toMatchObject({ width: 40, transform: { x: 7 } })
+    // a shared patch still reaches every layer
+    const shared = SetNodePropsCommand(['width', 'transform'], { rx: 3 }).apply(project)
+    expect([shared.nodes.width!.type === 'rect' && shared.nodes.width.rx]).toEqual([3])
+    expect(patchFor({ rx: 3 }, 'width')).toEqual({ rx: 3 })
+    expect(patchFor(byNode({ width: { rx: 3 } }), 'transform')).toBeUndefined()
   })
 })

@@ -76,47 +76,24 @@ export interface NodePropsPatch {
   markerEnd?: MarkerKind
 }
 
-export type NodePropsPatches = NodePropsPatch | Partial<Record<NodeId, NodePropsPatch>>
+/**
+ * A patch for each layer, kept apart from a shared patch by its `byNode` key, so a layer
+ * whose id is a property name (`<rect id="width">`) never reads as that property.
+ */
+export interface NodePatchMap {
+  byNode: Partial<Record<NodeId, NodePropsPatch>>
+}
 
-const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
-  'name',
-  'visible',
-  'locked',
-  'opacity',
-  'transform',
-  'fill',
-  'stroke',
-  'width',
-  'height',
-  'rx',
-  'ry',
-  'startAngle',
-  'endAngle',
-  'arcType',
-  'x2',
-  'y2',
-  'points',
-  'closed',
-  'd',
-  'text',
-  'fontFamily',
-  'fontSize',
-  'fontWeight',
-  'textAnchor',
-  'href',
-  'attrs',
-  'preservedChildren',
-  'markup',
-  'bbox',
-  'blur',
-  'shadow',
-  'blend',
-  'markerStart',
-  'markerEnd',
-])
+export type NodePropsPatches = NodePropsPatch | NodePatchMap
 
-function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
-  return Object.keys(patches).some((key) => PATCH_FIELDS.has(key as keyof NodePropsPatch))
+/** One patch for each layer (`SetNodePropsCommand` with different values per layer). */
+export function byNode(patches: Partial<Record<NodeId, NodePropsPatch>>): NodePatchMap {
+  return { byNode: patches }
+}
+
+/** The patch a command applies to one layer. */
+export function patchFor(patches: NodePropsPatches, nodeId: NodeId): NodePropsPatch | undefined {
+  return 'byNode' in patches ? patches.byNode[nodeId] : patches
 }
 
 /**
@@ -170,12 +147,10 @@ export function SetNodePropsCommand(nodeIds: NodeId[], patches: NodePropsPatches
     apply(project) {
       let changed = false
       const nodes = { ...project.nodes }
-      const sharedPatch = isSharedPatch(patches) ? patches : null
-      const patchMap = sharedPatch ? {} : (patches as Partial<Record<NodeId, NodePropsPatch>>)
 
       for (const id of nodeIds) {
         const node = project.nodes[id]
-        const patch = sharedPatch ?? patchMap[id]
+        const patch = patchFor(patches, id)
         if (!node || !patch || Object.keys(patch).length === 0) continue
         const updated = keepSwatchRefs(project.swatches, node, patchNode(node, patch))
         if (updated === node) continue
