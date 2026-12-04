@@ -13,6 +13,7 @@
 const ARRAY_TYPE = /\st\s*=\s*(["'])(?:array|dataTable)\1/
 const CM = /\scm\s*=\s*(["'])[^"']*\1/
 const TYPE = /\st\s*=\s*(["'])[^"']*\1/
+const TEXT_TYPE = /\st\s*=\s*(["'])str\1/
 /** What a formula with no stored result becomes: an error the app's save never
  * cache, so the cells that read it are left for Excel too (never read as a blank 0). */
 const NO_RESULT = ' t="e"><v>#NAME?</v></c>'
@@ -27,10 +28,12 @@ function tagStart(xml: string, name: string, from: number): number {
 }
 
 /** Whether a cell's content past its formula stores a value: a `<v>` that is neither
- * absent, self-closing (`<v/>`) nor empty (`<v></v>`). */
-function storesValue(rest: string): boolean {
+ * absent, self-closing (`<v/>`) nor empty (`<v></v>`), except that an empty text
+ * (`t="str"`) is a formula's real "" result. */
+function storesValue(open: string, rest: string): boolean {
   const v = tagStart(rest, 'v', 0)
   if (v < 0) return false
+  if (TEXT_TYPE.test(open)) return true
   const openEnd = rest.indexOf('>', v)
   if (openEnd < 0 || rest[openEnd - 1] === '/') return false
   return !rest.startsWith('</v>', openEnd + 1)
@@ -47,7 +50,7 @@ function valueOnly(cell: string, openEnd: number): string {
   if (fEnd < 4) return cell
   const open = cell.slice(0, openEnd).replace(CM, '')
   const rest = cell.slice(openEnd, f) + cell.slice(fEnd)
-  return storesValue(rest) ? open + rest : open.replace(TYPE, '') + NO_RESULT
+  return storesValue(open, rest) ? open + rest : open.replace(TYPE, '') + NO_RESULT
 }
 
 /** A worksheet whose array and data-table formula cells hold only their stored values. */

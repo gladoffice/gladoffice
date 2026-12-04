@@ -440,6 +440,20 @@ export async function createSheetsBridge(
       )
       lastWrite = key === undefined ? undefined : { from, request: key, bytes }
     }
+    // The fallback recalculation's values are for formulas the person did not touch; over
+    // an array formula left without a result none can be trusted, so a user save (either
+    // phase of a split save: the first carries them) is planned again without them (stored
+    // values kept, fullCalcOnLoad set).
+    if (!backgroundCapture && request.formulaValues.length > 0) {
+      const { holdsUncachedArray } = await import('./formula-cache')
+      if (await holdsUncachedArray(client, bytes, sourceSession.file.name)) {
+        bytes = await client.run<Uint8Array>(
+          'planSave',
+          [client.hold(from), [...sourceSession.sheetNames], { ...request, formulaValues: [] }],
+          { keep: true, onProgress: () => saveProgress() },
+        )
+      }
+    }
     // The last phase of a user save writes every formula's result into the file
     // (editors.md, Formula results in the saved file); a recovery capture skips it.
     // The first phase of a split save starts from the live session's bytes.

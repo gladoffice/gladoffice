@@ -130,7 +130,7 @@ export async function computeFormulaResults(
   options: FormulaCacheOptions,
 ): Promise<SheetFormulaValues[]> {
   if (options.date1904 || bytes.byteLength > FORMULA_CACHE_MAX_BYTES) return []
-  const saved = await evaluateWorkbook(client, bytes, options)
+  const saved = await evaluateWorkbook(client, bytes, options, true)
   if (saved === null) return []
   // The bytes the save started from matter only where a stored value would be replaced.
   const replaces = [...saved.values()].some((cells) =>
@@ -145,7 +145,7 @@ export async function computeFormulaResults(
   const original =
     options.original === undefined || !replaces
       ? null
-      : await evaluateWorkbook(client, options.original, options).catch(() => null)
+      : await evaluateWorkbook(client, options.original, options, false).catch(() => null)
   const out: SheetFormulaValues[] = []
   for (const [sheetName, cells] of saved) {
     const before = original?.get(sheetName)
@@ -175,11 +175,50 @@ type Evaluated = Map<
   Map<number, { stored: StoredFormula; value: FormulaCachedValue | undefined }>
 >
 
-/** Every formula cell the engine evaluates, by sheet name; null when out of scope. */
+/**
+ * Whether the saved workbook may hold an array formula without a result: then no formula
+ * it feeds has a result anyone can trust (`IFERROR(A1,42)` over a `SEQUENCE` the
+ * engine does not compute), so the save writes none of the fallback recalculation's values
+ * (bridge.ts). A sheet whose formulas cannot all be listed may hold one.
+ */
+export async function holdsUncachedArray(
+  client: Client,
+  bytes: Uint8Array,
+  name: string,
+): Promise<boolean> {
+  type Opened = { sessionId: string; sheets: { id: string; chartSheet?: boolean }[] }
+  let opened: Opened
+  try {
+    opened = await client.open<Opened>(bytes, name, 'en')
+  } catch {
+    return true
+  }
+  try {
+    for (const sheet of opened.sheets) {
+      if (sheet.chartSheet) continue
+      const formulas = await storedFormulas(client, opened.sessionId, sheet.id)
+      if (formulas === null || formulas.some(uncachedArray)) return true
+    }
+    return false
+  } catch {
+    return true
+  } finally {
+    await client.close(opened.sessionId).catch(() => undefined)
+  }
+}
+
+/** An array formula saved without a result (the index reads `<v/>` of a non-text type and
+ * an absent `<v>` alike as no value). */
+const uncachedArray = (cell: StoredFormula) =>
+  cell.arrayRef !== undefined && (cell.value === null || cell.value === undefined)
+
+/** Every formula cell the engine evaluates, by sheet name; null when out of scope, or with
+ * `refuseUncachedArrays` when an array formula holds no result. */
 async function evaluateWorkbook(
   client: Client,
   bytes: Uint8Array,
   options: FormulaCacheOptions,
+  refuseUncachedArrays: boolean,
 ): Promise<Evaluated | null> {
   type Opened = { sessionId: string; sheets: { id: string; name: string; chartSheet?: boolean }[] }
   const sessions: string[] = []
@@ -202,10 +241,10 @@ async function evaluateWorkbook(
     if (sheets.length === 0) return out
     // An array formula saved without a result would read as #NAME?, and a formula over it
     // could still give a plausible value (`IFERROR(A1,42)`): no result is cached, and the
-    // save's fullCalcOnLoad leaves every one to Excel.
-    const uncachedArray = (cell: StoredFormula) =>
-      cell.arrayRef !== undefined && (cell.value === null || cell.value === undefined)
-    if (sheets.some((sheet) => sheet.formulas.some(uncachedArray))) return null
+    // save's fullCalcOnLoad leaves every one to Excel. The original is still evaluated: its
+    // results are what keep untouched formulas' stored values.
+    if (refuseUncachedArrays && sheets.some((sheet) => sheet.formulas.some(uncachedArray)))
+      return null
     options.progress?.()
     // Array formulas keep what they have; the engine reads them as their stored values.
     const arraySheets = sheets.filter((sheet) => sheet.formulas.some((cell) => cell.arrayRef))

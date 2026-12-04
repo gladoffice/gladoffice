@@ -142,6 +142,7 @@ vi.mock('../src/web/save-plan', () => ({
 // the formula-result pass has its own tests (formula-cache-save.test.ts, bridge-engine.test.ts)
 vi.mock('../src/web/formula-cache', () => ({
   cacheFormulaResults: async (_client: unknown, bytes: Uint8Array) => bytes,
+  holdsUncachedArray: async () => false,
 }))
 vi.mock('../src/web/print-pages', () => ({
   pagesToPdf: vi.fn(),
@@ -230,7 +231,12 @@ async function mount({
     requests.push(request)
     const web = (window as any).gladofficeWeb
     await web.runSave(() =>
-      api.saveWorkbookEdits({ sessionId: metadata.sessionId, reopen, edits: [edits] }),
+      api.saveWorkbookEdits({
+        sessionId: metadata.sessionId,
+        reopen,
+        edits: [edits],
+        formulaValues: [],
+      }),
     )
     api.reportCloseSaveResult(true)
   })

@@ -416,3 +416,62 @@ it("a workbook's archive crosses to the engine worker once per session, not per 
   // opened, hashed, planned, written and repaired twice: the original crossed once
   expect(sentArchives.slice(before)).toEqual([bytes.byteLength])
 })
+
+it('a save that leaves an array formula without a result writes no recalculated value', async () => {
+  // B20 reads A20 under IFERROR and stores Excel's 1; the person types =SEQUENCE(2) in A20,
+  // which the save writes as a dynamic array with no result, and the fallback recalculation
+  // (which does not compute SEQUENCE) had shown 42 in B20
+  const name = '31-distributed-alignment.xlsx'
+  const files = unzipSync(
+    new Uint8Array(await readFile(join(testDirectory, '../../../fixtures/sheets', name))),
+  )
+  const part = 'xl/worksheets/sheet1.xml'
+  const row = '<row r="20"><c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c></row>'
+  files[part] = strToU8(
+    new TextDecoder().decode(files[part]).replace('</sheetData>', `${row}</sheetData>`),
+  )
+  const bytes = zipSync(files)
+  const bridge = await createSheetsBridge({
+    file: { id: name, name, bytes, mimeType: '', lastModified: 0 },
+    platform: createPlatform(),
+    lang: 'en',
+    onDirty: () => {},
+    onTitle: () => {},
+    exportFile: async () => false,
+  })
+  bridges.push(bridge)
+  const api = window.desktopApi
+  const metadata = (await api.selectWorkbook())!
+  const sheet = metadata.sheets[0]!
+  const save = async (a20: string, split = false) => {
+    const pending = bridge.save({ background: false })
+    const request = saveRequest(metadata.sessionId, [
+      { sheetId: sheet.id, row: 19, column: 0, writeValue: true, value: null, formula: a20 },
+    ])
+    request.formulaValues = [{ sheetId: sheet.id, row: 19, column: 1, value: 42 }]
+    if (split) {
+      // a split save (held tables, pivots or names): the first phase carries the values
+      const first = await api.saveWorkbookEdits({ ...request, reopen: true })
+      const second = first.file!
+      await api.saveWorkbookEdits(
+        saveRequest(second.sessionId, [
+          { sheetId: second.sheets[0]!.id, row: 29, column: 3, writeValue: true, value: 'x' },
+        ]),
+      )
+    } else await api.saveWorkbookEdits(request)
+    api.reportCloseSaveResult(true)
+    const saved = unzipSync((await pending).bytes)
+    return {
+      b20: /<c r="B20"[^>]*>[\s\S]*?<\/c>/.exec(new TextDecoder().decode(saved[part]))?.[0],
+      workbook: new TextDecoder().decode(saved['xl/workbook.xml']),
+    }
+  }
+  const array = await save('SEQUENCE(2)')
+  expect(array.b20).toBe('<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>')
+  expect(array.workbook).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
+  expect((await save('SEQUENCE(2)', true)).b20).toBe(
+    '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>',
+  )
+  // without an array the save computes B20 again, as before
+  expect((await save('SUM(1,1)')).b20).toMatch(/<v>2<\/v>/)
+})

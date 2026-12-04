@@ -240,6 +240,41 @@ describe('formula results in the saved file', () => {
     ])
   }, 60_000)
 
+  it('a save that removes the last array formula without a result still keeps untouched results', async () => {
+    // the original holds an uncached array on Dates; the save replaced it with a value and
+    // typed a formula on Text. C12 (TEXTJOIN, which the engine gets wrong) is untouched.
+    const name = '10-text-date-functions.xlsx'
+    const withRow = (part: string, row: string) => {
+      const files = unzipSync(fixture(name))
+      files[part] = strToU8(strFromU8(files[part]!).replace('</sheetData>', `${row}</sheetData>`))
+      return zipSync(files)
+    }
+    const original = withRow(
+      'xl/worksheets/sheet2.xml',
+      '<row r="40"><c r="A40"><f t="array" ref="A40">SUM(1,2)</f><v/></c></row>',
+    )
+    const saved = withRow(
+      'xl/worksheets/sheet1.xml',
+      '<row r="40"><c r="A40"><f>LEN("abc")</f></c></row>',
+    )
+    const results = await computeFormulaResults(client, saved, { name, original })
+    const text = results.find((sheet) => sheet.sheetName === 'Text')!.cells
+    expect(text).toContainEqual({ row: 39, column: 0, value: 3 })
+    expect(text.find((c) => c.row === 11 && c.column === 2)).toBeUndefined()
+  }, 60_000)
+
+  it("an array formula's stored empty text is an empty text for the formulas that read it", async () => {
+    const name = '31-distributed-alignment.xlsx'
+    const files = unzipSync(fixture(name))
+    const sheet = 'xl/worksheets/sheet1.xml'
+    const row =
+      '<row r="20"><c r="A20" t="str"><f t="array" ref="A20">""&amp;""</f><v/></c>' +
+      '<c r="B20"><f>IFERROR(LEN(A20),42)</f></c></row>'
+    files[sheet] = strToU8(strFromU8(files[sheet]!).replace('</sheetData>', `${row}</sheetData>`))
+    const results = await computeFormulaResults(client, zipSync(files), { name })
+    expect(results[0]?.cells).toEqual([{ row: 19, column: 1, value: 0 }])
+  }, 60_000)
+
   it('a worksheet relationships part with whitespace between its elements, as LibreOffice writes it, still evaluates', async () => {
     const name = '17-tables.xlsx'
     const original = fixture(name)

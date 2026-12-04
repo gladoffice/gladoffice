@@ -36,17 +36,22 @@ describe('arrayFormulasAsValues', () => {
     ).toBe("<c r='A1'><v>1</v></c>" + '<c r="A2" t="e"><v>#NAME?</v></c>')
   })
 
-  it('counts an empty stored value as no result', () => {
+  it('counts an empty stored value as no result, except an empty text', () => {
     expect(
       arrayFormulasAsValues(
         '<c r="A1" cm="1"><f t="array" ref="A1">_xlfn.SEQUENCE(1)</f><v/></c>' +
-          '<c r="A2" t="str"><f t="array" ref="A2">X</f><v></v></c>' +
-          '<c r="A3"><f t="array" ref="A3">X</f><v />  </c>',
+          '<c r="A2" t="b"><f t="array" ref="A2">X</f><v></v></c>' +
+          '<c r="A3"><f t="array" ref="A3">X</f><v />  </c>' +
+          // a formula's "" result is stored as an empty text: its dependents read ""
+          '<c r="A4" t="str"><f t="array" ref="A4">X</f><v/></c>' +
+          '<c r=\'A5\' t = \'str\'><f t="array" ref="A5">X</f><v></v></c>',
       ),
     ).toBe(
       '<c r="A1" t="e"><v>#NAME?</v></c>' +
         '<c r="A2" t="e"><v>#NAME?</v></c>' +
-        '<c r="A3" t="e"><v>#NAME?</v></c>',
+        '<c r="A3" t="e"><v>#NAME?</v></c>' +
+        '<c r="A4" t="str"><v/></c>' +
+        "<c r='A5' t = 'str'><v></v></c>",
     )
   })
 
