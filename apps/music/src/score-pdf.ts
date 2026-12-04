@@ -656,21 +656,33 @@ async function setShapedText(
   /** goes with the character before it: a tatweel, a mark, a space, a joiner or a mark of direction */
   const sticky = (c: string) =>
     c === TATWEEL || /[\p{M}\s\p{Default_Ignorable_Code_Point}]/u.test(c)
-  /** each character's family, in logical order; sticky ones take their letter's */
+  /**
+   * each character's families to try, in logical order: a sticky one its letter's, then its
+   * own; another its own, then its letter's when it belongs to no script of its own
+   * (punctuation and digits such as U+061F, which only the Arabic face may draw)
+   */
   const families = (chars: string[]) => {
-    const own = chars.map((c) => (sticky(c) ? null : familyOf(c)))
-    const first = own.find((f) => f) ?? TEXT_FAMILY
-    let last = first
-    return own.map((f) => (last = f ?? last))
+    const own = chars.map((c) => familyOf(c))
+    let last = own.find((_, i) => !sticky(chars[i]!)) ?? TEXT_FAMILY
+    return chars.map((c, i) => {
+      if (sticky(c)) return [...new Set([last, own[i]!])]
+      const tries = /\p{Script=Common}/u.test(c) ? [own[i]!, last] : [own[i]!]
+      last = own[i]!
+      return [...new Set(tries)]
+    })
   }
   const styles = new Map<string, { family: string; style: TextStyle; text: string }>()
   const words = items.map(({ page, words }) => {
     const chars = [...words.text]
-    const keys = families(chars).map((family) => `${family}|${styleKey(words.style)}`)
-    keys.forEach((key, i) => {
-      const entry = styles.get(key)
-      if (entry) entry.text += chars[i]
-      else styles.set(key, { family: key.split('|')[0]!, style: words.style, text: chars[i]! })
+    const keys = families(chars).map((list) =>
+      list.map((family) => `${family}|${styleKey(words.style)}`),
+    )
+    keys.forEach((list, i) => {
+      for (const key of list) {
+        const entry = styles.get(key)
+        if (entry) entry.text += chars[i]
+        else styles.set(key, { family: key.split('|')[0]!, style: words.style, text: chars[i]! })
+      }
     })
     return { page, words, chars, keys }
   })
@@ -704,7 +716,7 @@ async function setShapedText(
       const own: Piece[] = []
       chars.forEach((c, i) => {
         if (offsets[i]! < run.start || offsets[i]! >= run.end) return
-        const choices = slices.get(keys[i]!) ?? []
+        const choices = keys[i]!.flatMap((key) => slices.get(key) ?? [])
         const last = own.at(-1)
         const slice =
           (sticky(c) && last && choices.find((s) => s.url === last.url && s.text.includes(c))) ||

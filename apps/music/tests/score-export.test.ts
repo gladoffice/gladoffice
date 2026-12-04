@@ -273,6 +273,20 @@ it('music score PDF keeps every character a GladOffice face draws, spaces and se
   expect(pdf).toMatch(/A.*!|!.*A/)
 })
 
+it('music score PDF keeps Arabic punctuation, digits and marks that only the script’s face draws', async () => {
+  let missing = ''
+  // U+061F, U+060C, U+061B: common script, drawn by the Arabic face, not the text face;
+  // U+061C after Hebrew: the Arabic face draws it
+  const pdf = await pdfToText(
+    await exportScore(sung(['سلام؟', 'نعم،', 'لا؛', 'שלום \u{61C}١٢']), 'pdf', {
+      ...options(undefined, false),
+      missing: (chars) => (missing = chars),
+    }),
+  )
+  expect(missing).toBe('')
+  for (const text of ['؟', '،', '؛']) expect(pdf).toContain(text)
+})
+
 it('music score PDF names the characters no font can draw instead of dropping them silently', async () => {
   let missing = ''
   // Syriac: no GladOffice face; U+0591: in Heebo's range, not in its font
