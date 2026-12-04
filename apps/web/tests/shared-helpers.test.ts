@@ -128,6 +128,20 @@ describe("the editors' shared helpers", () => {
   })
 })
 
+describe("Audio's effect chunk", () => {
+  it('the effect dialog joins the effect runner, one chunk on the first effect opened', () => {
+    for (const file of [
+      'apps/audio/src/EffectDialog.svelte',
+      'apps/audio/src/EffectDialog.svelte?svelte&type=style&lang.css',
+      'apps/audio/src/effect-run.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('effect-run')
+    // the Effects menu's list stays in the first open; the Worker is bundled on its own
+    expect(sharedLibraryChunk('/repo/apps/audio/src/effects.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/apps/audio/src/effect.worker.ts')).toBeUndefined()
+  })
+})
+
 describe('the shapes chunk', () => {
   it('the shape gallery and its clip paths are one chunk, and nothing else joins it', () => {
     expect(uiShapes.test('/repo/packages/ui/src/shape-clip.ts')).toBe(true)

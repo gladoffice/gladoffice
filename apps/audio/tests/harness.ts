@@ -168,10 +168,20 @@ export function selectFrames(a: number, b: number, index = 0) {
   flushSync()
 }
 
+/**
+ * Effects › the effect (`effect.<id>`): its dialog, once there (its code loads with the first
+ * effect opened, docs/spec/audio.md, Budgets)
+ */
+export async function effectDialog(command: string): Promise<HTMLElement> {
+  click(command)
+  await vi.waitFor(() => expect(ui.host.querySelector('[role="dialog"]')).not.toBeNull())
+  flushSync()
+  return ui.host.querySelector<HTMLElement>('[role="dialog"]')!
+}
+
 /** Effects › the effect (`effect.<id>`), its fields filled in order, then Apply; resolves when it closed */
 export async function applyEffect(command: string, values: number[] = []) {
-  click(command)
-  const dialog = ui.host.querySelector<HTMLElement>('[role="dialog"]')!
+  const dialog = await effectDialog(command)
   const inputs = [
     ...dialog.querySelectorAll<HTMLInputElement>('[data-command^="dialog.effect.param."]'),
   ]

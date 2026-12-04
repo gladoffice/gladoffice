@@ -898,6 +898,12 @@ export const kindBuild = {
     mount: 'page',
     // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
     firstOpenMs: 810,
+    likelyAfterOpen: [
+      {
+        module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
+        why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
+      },
+    ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import editor from '../src/AudioEditor.svelte?raw'
 import bitrate from '../src/BitrateDialog.svelte?raw'
 import effect from '../src/EffectDialog.svelte?raw'
-import { click, open, setup, sine, soundFile, ui } from './harness'
+import { effectDialog, open, setup, sine, soundFile, ui } from './harness'
 
 setup()
 
@@ -68,8 +68,7 @@ describe('Audio dialog frame', () => {
 
   it("the effect dialog's close button is Cancel: the sound stays as it was", async () => {
     const ctx = await open(soundFile([sine(440, 2, 0.2)]))
-    click('effect.gain')
-    const dialog = ui.host.querySelector<HTMLElement>('[role="dialog"]')!
+    const dialog = await effectDialog('effect.gain')
     expect(dialog.classList.contains('gladoffice-dialog')).toBe(true)
     // the title bar: the effect's name, then the close button, both before the body
     const header = dialog.querySelector('.gladoffice-dialog-header')!

@@ -311,3 +311,13 @@ export const upscaleParts =
  * 1 KB together): one chunk, `cutout-client`, instead of the channel being a chunk of its own.
  */
 export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
+
+/**
+ * Audio's effect parts (docs/spec/audio.md, Budgets): an effect's dialog (`EffectDialog.svelte`,
+ * about 2 KB Brotli) and the runner of its Preview and Apply (`effect-run.ts`) as ONE chunk,
+ * `effect-run`, loaded when the first effect is opened (and fetched while idle after the
+ * opening, kindBuild `likelyAfterOpen`); in no first open. The dialog was in Audio's first
+ * open; the runner was a chunk of its own. Neither imports more than the editor opens with.
+ */
+export const audioEffectParts =
+  /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/
