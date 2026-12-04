@@ -131,6 +131,10 @@ html {
   --surface: #ffffff;
   --surface-subtle: #f6f7f9;
   --chrome-bg: #ffffff;
+  /* the app's tab strip, a shade darker than the toolbars; a hovered tab is lighter, the
+     active tab takes the toolbars' --chrome-bg (docs/spec/shell.md, Header › Tabs › Look) */
+  --tab-strip-bg: #eceef1;
+  --tab-hover-bg: #f5f6f8;
   --canvas: #e6e6e6;
   --border: #e3e6ea;
   --border-subtle: #efefef;
@@ -391,6 +395,8 @@ html {
   --surface: #1e1e1e;
   --surface-subtle: #2a2a2a;
   --chrome-bg: #252525;
+  --tab-strip-bg: #1a1a1a;
+  --tab-hover-bg: #202020;
   --canvas: #2b2b2b;
   --border: #3a3a3a;
   --border-subtle: #3a3a3a;
@@ -543,6 +549,8 @@ html {
     --surface: #1e1e1e;
     --surface-subtle: #2a2a2a;
     --chrome-bg: #252525;
+    --tab-strip-bg: #1a1a1a;
+    --tab-hover-bg: #202020;
     --canvas: #2b2b2b;
     --border: #3a3a3a;
     --border-subtle: #3a3a3a;

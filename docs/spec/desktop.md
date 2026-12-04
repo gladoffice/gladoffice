@@ -329,7 +329,7 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
   in `tauri-runtime-wry`). No resize handles of our own.
 - **macOS** (Beta) keeps its traffic lights: `tauri.macos.conf.json` gives the same
   window `decorations: true`, `titleBarStyle: "Overlay"`, `hiddenTitle: true` and
-  `trafficLightPosition` centred on the app's 50 px bar (shell.md, Header › Height); the page leaves them room.
+  `trafficLightPosition` centred on the 45 px bar (shell.md, Header › Height); the page leaves them room.
 - **Restored state** never brings the native title bar back: the window-state plugin
   saves and restores size, position, maximised, visible and full screen, not decorations
   (`window_state_flags`).

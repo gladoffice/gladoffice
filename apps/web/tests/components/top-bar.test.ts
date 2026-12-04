@@ -159,8 +159,28 @@ it('the static top bar has the Download link and no Information menu', async () 
   expect(document.querySelector('.bar-menu [data-theme-item]')).not.toBeNull()
 })
 
-it("the app's bar is compact and the static pages keep the taller bar", async () => {
-  // the app's bar carries the class that makes it compact (docs/spec/shell.md, Header › Height)
+const css = (file: string) => readFileSync(resolve(file), 'utf8').replace(/\s+/g, ' ')
+
+it("every bar has one compact height, read from the root, and the app's bar is the tab strip", async () => {
+  // docs/spec/shell.md, Header › Height: 45 px, 39 px at 650 px and narrower, 46 px on touch
+  const bar = css('src/topbar.css')
+  expect(bar).toContain(':root { --shell-bar-height: 45px; }')
+  expect(bar).toMatch(/max-width: 650px\) \{ :root \{ --shell-bar-height: 39px; \} \}/)
+  expect(bar).toMatch(/pointer: coarse\) \{ :root \{ --shell-bar-height: 46px; \} \}/)
+  // set once: no bar sets a height of its own
+  expect(bar.match(/--shell-bar-height:/g)).toHaveLength(3)
+  // the tabs start 2 px below the top and reach over the bar's bottom line
+  expect(bar).toMatch(/\.tab-strip \{[^}]*margin-block-end: -1px;[^}]*padding: 2px 8px 0;/)
+  expect(bar).toContain('.shell-bar.is-app { background: var(--tab-strip-bg); }')
+  // what sits under the bar reads the variable
+  expect(css('../../packages/ui/src/svelte/ToastHost.svelte')).toContain(
+    'inset: var(--shell-bar-height, 0px) auto auto 50%;',
+  )
+  expect(css('../styles-site/src/styles/site.css')).toContain(
+    '--bar-height: var(--shell-bar-height);',
+  )
+  expect(css('../styles-site/src/styles/site.css')).not.toMatch(/--bar-height: \d/)
+  // the app's bar is the tab strip; a static page's is not
   expect(document.querySelector('header.shell-bar')!.classList.contains('is-app')).toBe(true)
   if (component) await unmount(component)
   document.body.replaceChildren()
@@ -177,11 +197,26 @@ it("the app's bar is compact and the static pages keep the taller bar", async ()
   })
   flushSync()
   expect(document.querySelector('header.shell-bar')!.classList.contains('is-app')).toBe(false)
-  // every bar: 64 px, 56 px at 650 px and narrower; the app's: 50 px, 44 px, 52 px on touch
-  const css = readFileSync(resolve('src/topbar.css'), 'utf8').replace(/\s+/g, ' ')
-  expect(css).toContain('.shell-bar { --shell-bar-height: 64px;')
-  expect(css).toMatch(/max-width: 650px\) \{ \.shell-bar \{ --shell-bar-height: 56px;/)
-  expect(css).toContain('.shell-bar.is-app { --shell-bar-height: 50px; }')
-  expect(css).toMatch(/max-width: 650px\) \{ \.shell-bar\.is-app \{ --shell-bar-height: 44px; \}/)
-  expect(css).toMatch(/pointer: coarse\) \{ \.shell-bar\.is-app \{ --shell-bar-height: 52px; \}/)
+})
+
+it("a tab's fill, curves and separators come from tokens and mirror in right-to-left text", () => {
+  // docs/spec/shell.md, Header › Tabs › Look
+  const tabs = css('src/styles.css')
+  expect(tabs).toMatch(/\.tab \{ --tab-fill: transparent; --tab-curve: 8px;/)
+  expect(tabs).toContain('background: var(--tab-fill);')
+  expect(tabs).toContain('border-radius: var(--tab-curve) var(--tab-curve) 0 0;')
+  // the foot curves: one on each side, cut by a circle at their top outer corner
+  expect(tabs).toMatch(/\.tab::before \{ left: calc\(-1 \* var\(--tab-curve\)\);[^}]*circle at 0 0/)
+  expect(tabs).toMatch(
+    /\.tab::after \{ right: calc\(-1 \* var\(--tab-curve\)\);[^}]*circle at 100% 0/,
+  )
+  expect(tabs).toMatch(/\.tab:hover \{ --tab-fill: var\(--tab-hover-bg\); \}/)
+  expect(tabs).toMatch(/\.tab\[aria-selected='true'\] \{ --tab-fill: var\(--chrome-bg\);/)
+  expect(tabs).toContain("[dir='rtl'] .tab + .tab { background-position: right center; }")
+  // no underline any more
+  expect(tabs).not.toMatch(/\.tab[^{]*\{[^}]*border-bottom/)
+  // both themes define the strip and hover colours
+  const tokens = css('../../packages/ui/src/tokens.css')
+  for (const token of ['--tab-strip-bg', '--tab-hover-bg'])
+    expect(tokens.match(new RegExp(`${token}: #`, 'g')), token).toHaveLength(3)
 })

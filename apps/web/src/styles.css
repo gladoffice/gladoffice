@@ -89,27 +89,74 @@ input {
   height: 100dvh;
   min-height: 360px;
 }
+/* A tab is shaped like a browser's (docs/spec/shell.md, Header › Tabs › Look): rounded top
+   corners and, at its foot, curves outward into the bar's bottom line. Its fill is one
+   property, so the curves (::before and ::after, which mirror themselves) follow every state:
+   none at rest, the lighter tone on hover, the toolbars' colour when active. Resting tabs are
+   parted by a short line, hidden beside a filled tab. */
 .tab {
+  --tab-fill: transparent;
+  --tab-curve: 8px;
   position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 100px;
   max-width: 230px;
-  background: transparent;
+  background: var(--tab-fill);
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--tab-curve) var(--tab-curve) 0 0;
   padding: 0 12px;
   font-size: 14px;
   color: var(--text-secondary);
+  outline-offset: -2px;
 }
-.tab[aria-selected='true'] {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-  background: var(--surface-subtle);
+.tab::before,
+.tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: var(--tab-curve);
+  height: var(--tab-curve);
+  pointer-events: none;
+}
+.tab::before {
+  left: calc(-1 * var(--tab-curve));
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--tab-curve) - 0.5px),
+    var(--tab-fill) var(--tab-curve)
+  );
+}
+.tab::after {
+  right: calc(-1 * var(--tab-curve));
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--tab-curve) - 0.5px),
+    var(--tab-fill) var(--tab-curve)
+  );
+}
+.tab + .tab {
+  background-image: linear-gradient(var(--border), var(--border));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 1px 18px;
+}
+[dir='rtl'] .tab + .tab {
+  background-position: right center;
+}
+.tab:is(:hover, [aria-selected='true'], .is-dragged),
+.tab:is(:hover, [aria-selected='true'], .is-dragged) + .tab {
+  background-image: none;
 }
 .tab:hover {
-  background: var(--hover);
+  --tab-fill: var(--tab-hover-bg);
+}
+.tab[aria-selected='true'] {
+  --tab-fill: var(--chrome-bg);
+  /* over its neighbours' curves */
+  z-index: 1;
+  color: var(--text);
 }
 .tab .icon {
   width: 20px;

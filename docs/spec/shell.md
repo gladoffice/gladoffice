@@ -133,17 +133,32 @@ the language menu's links and opens its submenus like the app`; (`e2e/web/site-p
   (`pointer: coarse`) the bar's icon buttons are 44 px tall and up to 44 px wide,
   narrowing only as far as the bar needs and never below the 32 px of a mouse screen from
   320 px up; no page scrolls sideways from 320 px (280 px best effort).
-- **Height** (owner request, 2026-12-04: the app's bar takes less room). The app's bar
-  (`.shell-bar.is-app`, Home and the editors alike; TopBar without `staticPage`) is 50 px
-  tall, 44 px at 650 px and narrower, and 52 px on touch screens (`pointer: coarse`) at
-  every width, so the 44 px touch targets (icon buttons, a tab's close button) fit inside it.
-  The logo is 22 px tall (20 px at 650 px and narrower) and the tab strip starts 6 px below
-  the bar's top, so a tab is at least 28 px tall with a mouse. The static pages, the style
-  site and the Help site keep the taller bar: 64 px, 56 px at 650 px and narrower, with a
-  28 px logo (24 px). Everything under the bar reads its height from `--shell-bar-height`,
-  never a number; the macOS traffic lights are centred on the 50 px bar (desktop.md).
-  Acceptance (`apps/web/tests/components/top-bar.test.ts`): `the app's bar is compact and
-the static pages keep the taller bar`.
+- **Height** (owner decisions, 2026-12-04: the bar takes less room, and one height on every
+  bar, so it never jumps between the app, the static pages, the style site and the Help
+  site). The bar is 45 px tall, 39 px at 650 px and narrower, and 46 px on touch screens
+  (`pointer: coarse`) at every width, so the 44 px touch targets (icon buttons, a tab's
+  close button) fit inside it. The tab strip starts 2 px below the bar's top and reaches
+  over the bar's 1 px bottom line, so a tab is the bar's height less 2 px: 43 px, 37 px, and
+  44 px on touch screens. The logo is 22 px tall (20 px at 650 px and narrower; its mark
+  alone, where it shows only the mark, clipped at 18 px). The height is one variable on the
+  root, `--shell-bar-height` (`apps/web/src/topbar.css`), and everything under the bar reads
+  it, never a number: the menus' max heights, the toast (One editor toast, below), the style
+  site's `--bar-height` and the developer docs' sticky contents. The macOS traffic lights are
+  centred on the 45 px bar (desktop.md).
+  Acceptance (`apps/web/tests/components/top-bar.test.ts`): `every bar has one compact height,
+read from the root, and the app's bar is the tab strip`.
+- **Tabs › Look** (owner decision, 2026-12-04: like a browser's tabs). In the app the bar is
+  the tab strip, `--tab-strip-bg`, a shade darker than the toolbars below it; the static
+  pages keep `--chrome-bg`. A tab has rounded top corners (8 px) and at its foot two curves
+  turning outward into the bar's bottom line, drawn by its `::before` and `::after` from one
+  fill, `--tab-fill`, so they follow every state and mirror themselves in right-to-left
+  text: a resting tab has no fill; a hovered tab is the lighter `--tab-hover-bg`; the active
+  tab, and a tab being dragged, are `--chrome-bg`, the toolbars' colour, and cover the
+  bar's bottom line, so the active tab and the toolbar below are one surface. Resting tabs
+  are parted by a short 1 px line in `--border` on their start side, hidden beside a filled
+  tab. There is no underline; the focus ring is drawn inset. Colours are tokens
+  (`packages/ui/src/tokens.css`), light and dark. Acceptance (`apps/web/tests/components/top-bar.test.ts`):
+  `a tab's fill, curves and separators come from tokens and mirror in right-to-left text`.
 - **Phones with documents open** (owner decision, 2026-11-05). Below 640 px, while at
   least one document tab is open, the logo shows its mark only (no wordmark), and the
   bar's icons are in the Menu (Narrow bar, above), so that at 320 and 390 px the tab strip has room
@@ -2977,7 +2992,8 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   (`lazyToastHost`, `@gladoffice/ui/svelte/lazy-part`), so no editor's first open holds it; that
   toast waits for it and shows, also one sent before the editor mounted (a template's pictures
   that did not download are reported while it opens). It is a
-  pill at the top centre of the editor's frame; one toast shows at a time and a new one
+  pill at the top centre, right under the top bar (`--shell-bar-height`, Header › Height; in
+  an editor frame, which has no bar, at the frame's top); one toast shows at a time and a new one
   replaces it. Its kind is success (a tick), info or error (an exclamation mark); an
   error toast is announced at once (role `alert`), the others politely (role `status`).
   It is a manual popover, so it shows over an open modal dialog. Notices raised together
