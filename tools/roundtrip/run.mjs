@@ -185,7 +185,7 @@ function runWorker(args, spec, out, job, files) {
       join(OWN_REPO, 'node_modules/vitest/vitest.mjs'),
       'run',
       '--config',
-      'vitest.config.ts',
+      join(HERE, 'workers/vitest.config.mjs'),
       '--dir',
       join(HERE, 'workers'),
       spec.worker,
@@ -199,6 +199,7 @@ function runWorker(args, spec, out, job, files) {
       env: {
         ...process.env,
         RT_REPO: args.repo,
+        RT_APP: spec.app,
         RT_LIST: list,
         RT_OUT: join(out, `results.${job}.jsonl`),
         RT_PROGRESS: progress,
