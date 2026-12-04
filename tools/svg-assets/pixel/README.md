@@ -106,12 +106,14 @@ section 15, Pictures; `packages/templates/IMAGES.md` section 11c) from the same 
 
 - A still is an RGBA PNG at the grid size, one image pixel per art pixel: `.` fully
   transparent, every other letter its palette colour, opaque.
-- An animated asset is an APNG at the grid size that plays its **first clip** forever
-  (`num_plays` 0): one APNG frame per slot, consecutive repeats of a frame merged into one
+- An animated asset is always an APNG at the grid size. It plays its **first clip that
+  moves** forever (`num_plays` 0): the first clip, or, when that one holds a single frame
+  (`idle = closed`), the next clip with two frames or more; with no such clip, every frame
+  once in file order. One APNG frame per slot, consecutive repeats of a frame merged into one
   frame with the summed delay, a slot lasting `1000 / fps` ms (written exactly: `delay_num`
   the slots, `delay_den` the fps). The first APNG frame, the clip's first frame, is also the
   default image a reader without APNG shows. Each frame covers the grid and replaces the one
-  before (`dispose_op` 0, `blend_op` 0). A first clip with one frame only gives a still PNG.
+  before (`dispose_op` 0, `blend_op` 0).
 - The bytes are deterministic: filter 0 on every row, zlib level 9, no time or text chunks.
 
 `png.mjs` is the PNG and APNG writer (CRC-32 and chunks of its own; `node:zlib` deflates),

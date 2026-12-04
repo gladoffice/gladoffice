@@ -15,15 +15,11 @@ import { gridRgba } from './compose.mjs'
 import { encodeApng, encodePng } from './png.mjs'
 import { collectPx, compilePx, loadPalettes, paletteColours } from './px.mjs'
 
-/**
- * The APNG frames of an animated asset: its first clip's slots in play order, consecutive
- * repeats of a frame merged, as `{ name, slots }`.
- * @param {{ clips: Record<string, string[]> }} asset
- */
-export function clipFrames(asset) {
+/** A clip's slots as `{ name, slots }`, consecutive repeats of a frame merged. */
+function merged(names) {
   /** @type {{ name: string, slots: number }[]} */
   const out = []
-  for (const name of Object.values(asset.clips)[0] ?? []) {
+  for (const name of names) {
     const last = out.at(-1)
     if (last?.name === name) last.slots++
     else out.push({ name, slots: 1 })
@@ -32,9 +28,24 @@ export function clipFrames(asset) {
 }
 
 /**
- * The picture of a compiled asset (`compilePx(...).asset`) in its palette: a PNG, or an APNG
- * when its first clip shows more than one frame. Returns `{ png, frames }`, `frames` the
- * APNG frames (`clipFrames`), or one for a still.
+ * The APNG frames of an animated asset (`{ name, slots }`): the slots of the first clip in
+ * play order that shows two frames or more (a first clip that holds one frame, `idle =
+ * closed`, is passed over for the next), consecutive repeats of a frame merged; when no clip
+ * moves, every frame once in file order.
+ * @param {{ clips: Record<string, string[]>, frames: { name: string }[] }} asset
+ */
+export function clipFrames(asset) {
+  for (const names of Object.values(asset.clips)) {
+    const frames = merged(names)
+    if (frames.length > 1) return frames
+  }
+  return merged(asset.frames.map((f) => f.name))
+}
+
+/**
+ * The picture of a compiled asset (`compilePx(...).asset`) in its palette: a PNG for a still,
+ * an APNG for an animated asset (`clipFrames`). Returns `{ png, frames }`, `frames` the APNG
+ * frames, or one for a still.
  */
 export function assetPicture(asset, palette) {
   const colours = paletteColours(palette)
@@ -48,7 +59,7 @@ export function assetPicture(asset, palette) {
   const byName = new Map(asset.frames.map((f) => [f.name, f]))
   const frames = asset.frames.length > 1 ? clipFrames(asset) : []
   if (frames.length < 2) {
-    const frame = byName.get(frames[0]?.name) ?? asset.frames[0]
+    const frame = asset.frames[0]
     return {
       png: encodePng(rgbaOf(frame), width, height),
       frames: [{ name: frame.name, slots: 1 }],

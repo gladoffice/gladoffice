@@ -127,11 +127,16 @@ function svgFrames(svg, paletteId, [w, h]) {
 
 /** The APNG frames an asset's first clip should give: [frame name, slots]. */
 function expectedSlots(asset) {
-  const out = []
-  for (const name of Object.values(asset.clips)[0] ?? [])
-    if (out.at(-1)?.[0] === name) out.at(-1)[1]++
-    else out.push([name, 1])
-  return out
+  const merge = (names) => {
+    const out = []
+    for (const name of names)
+      if (out.at(-1)?.[0] === name) out.at(-1)[1]++
+      else out.push([name, 1])
+    return out
+  }
+  // the first clip that moves, else every frame once
+  for (const names of Object.values(asset.clips)) if (merge(names).length > 1) return merge(names)
+  return merge(asset.frames.map((f) => f.name))
 }
 
 /** Checks a `.px` text's raster against its SVG; returns the decoded picture. */
@@ -144,7 +149,8 @@ function checkAgainstSvg(text) {
   const frames = svgFrames(svg, asset.palette, asset.grid)
   const slots = asset.frames.length > 1 ? expectedSlots(asset) : [[null, 1]]
   if (slots.length === 1) {
-    assert.equal(png.plays, null, `${asset.id}: one frame shown is a still PNG`)
+    assert.equal(asset.frames.length, 1, `${asset.id}: every animated asset is an APNG`)
+    assert.equal(png.plays, null, `${asset.id}: a still is a PNG`)
     assert.ok(png.frames[0].rgba.equals(frames.get(slots[0][0])), `${asset.id}: pixels`)
   } else {
     assert.equal(png.plays, 0, `${asset.id}: loops forever`)
@@ -201,14 +207,27 @@ test('consecutive repeats of a frame merge into one APNG frame', () => {
       [1, 8],
     ],
   )
-  // a first clip of one frame is a still of that frame
-  const still = checkAgainstSvg(
-    animated('idle = b\nclip: walk = a b', [
-      ['a', 'K..\n...'],
-      ['b', '.K.\n...'],
-    ]),
+})
+
+test('a first clip that holds one frame is passed over for the next clip that moves', () => {
+  const frames = [
+    ['a', 'K..\n...'],
+    ['b', '.K.\n...'],
+    ['c', '..K\n...'],
+  ]
+  const next = checkAgainstSvg(animated('idle = b\nclip: open = b c a', frames))
+  assert.equal(next.plays, 0)
+  assert.equal(next.frames.length, 3)
+  // no clip moves: every frame once, in file order
+  const all = checkAgainstSvg(animated('idle = b\nclip: rest = c c', frames))
+  assert.deepEqual(
+    all.frames.map((f) => f.delay),
+    [
+      [1, 8],
+      [1, 8],
+      [1, 8],
+    ],
   )
-  assert.equal(still.plays, null)
 })
 
 test('the transparent pixels stay transparent', () => {

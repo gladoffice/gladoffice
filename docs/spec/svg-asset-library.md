@@ -1844,15 +1844,17 @@ fps` ms), each slot's frame at opacity 1 and the others at 0, every keyframe eas
   `tools/svg-assets/pixel/raster.mjs` makes its picture from the same `.px` (the `.px` stays
   the one source; the SVG and the picture both derive from it). A still is a **PNG** at its
   native grid size (one image pixel per art pixel), RGBA, `.` fully transparent, every other
-  pixel its palette colour, opaque. An animated asset is an **APNG** at its native size that
-  plays its **first clip** (as the hosts' native insert does, Hosts above), looping forever
-  (`num_plays` 0): one APNG frame per slot of the clip, consecutive repeats of one frame
+  pixel its palette colour, opaque. Every animated asset (`rig: frames`, 144 of the 394) is an
+  **APNG** at its native size (owner, 2026-12-04) that plays its **first clip that moves**:
+  the first clip in play order (as the hosts' native insert does, Hosts above) unless that
+  clip holds one frame only (`idle = closed`, 28 assets), then the next clip in order that
+  shows two frames or more (`open = closed opening open`); when no clip moves, every frame
+  once in file order. It loops forever (`num_plays` 0): one APNG frame per slot of the clip, consecutive repeats of one frame
   merged into one APNG frame with the summed delay, each slot `1000 / fps` ms (the delay is
   written exactly as `slots / fps` seconds: `delay_num` the slots, `delay_den` the fps). The
   first APNG frame is the default image (what a reader without APNG shows and the library's
   thumbnail draws): the clip's first frame. Every APNG frame covers the whole grid and
-  replaces the one before (`dispose_op` none, `blend_op` source). A first clip that shows
-  only one frame gives a still PNG of that frame. The bytes are deterministic (filter 0 on
+  replaces the one before (`dispose_op` none, `blend_op` source). The bytes are deterministic (filter 0 on
   every row, zlib level 9, no time or text chunk): the same `.px` gives the same file.
   `node tools/svg-assets/pixel/raster.mjs <file.px | folder>... [--out dir]` writes
   `<id>.png`; the picture import (IMAGES.md, section 11c) calls the same function. The PNG
@@ -1860,7 +1862,8 @@ fps` ms), each slot's frame at opacity 1 and the others at 0, every keyframe eas
   (`tools/svg-assets/pixel/tests/raster.test.mjs`): `a still pixel asset becomes a PNG at
 its grid size whose pixels are the SVG's`, `an animated pixel asset becomes a looping APNG
 of its first clip, each frame the SVG's frame group, delays from the fps`, `consecutive
-repeats of a frame merge into one APNG frame`, `the transparent pixels stay transparent`,
+repeats of a frame merge into one APNG frame`, `a first clip that holds one frame is passed
+over for the next clip that moves`, `the transparent pixels stay transparent`,
   `every library pixel asset rasterises to the pixels of its SVG`, `a second run gives the
 same bytes`.
 - **Originality.** Our own designs only: no known game's characters, items, blocks, pipes,
