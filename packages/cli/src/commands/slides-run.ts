@@ -34,7 +34,13 @@ import { opSuggestion, type OpFailure } from '../op-errors'
 import { emuPer, isReadUnit, READ_UNITS, type ReadUnit } from '../length-units'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
-import { docInfoPatch, patchedInfo, warnInfoNotKept, withInfoPatch } from '../formats/doc-info'
+import {
+  GLAD_DECK_HINT,
+  docInfoPatch,
+  patchedInfo,
+  warnInfoNotKept,
+  withInfoPatch,
+} from '../formats/doc-info'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -154,6 +160,12 @@ async function apply(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'pptx')
+  // the deck is saved as PowerPoint: a .glad is the design editor's (document-info.md, Agents)
+  if (/\.glad$/i.test(flagString(args, 'out') ?? ''))
+    throw new CliError(EXIT.usage, 'slides apply writes PowerPoint (.pptx), not .glad', undefined, {
+      reason: 'invalid_argument',
+      suggestion: GLAD_DECK_HINT,
+    })
   const mode = batchMode(args)
   const { text, source } = readOpsInput(args, ctx)
   const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')

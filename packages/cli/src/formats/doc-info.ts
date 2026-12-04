@@ -102,6 +102,10 @@ export const DOC_INFO_WARNING_CODES = ['info_not_kept'] as const
 /** where each Office kind keeps the whole Info */
 const KEEPS_INFO = { docx: 'gladdoc', xlsx: 'gladsheet', pptx: 'glad' } as const
 
+/** how a deck gets to `.glad`: the CLI's slides commands write PowerPoint only */
+export const GLAD_DECK_HINT =
+  'open the deck in GladOffice Slides, save it as .glad, then set the Info there (or with `gladoffice design apply` on the .glad)'
+
 /**
  * The fields a setDocumentInfo `patch` set that the written file does not keep as set (`saved`,
  * the Info read back from it; `info`, the Info the patch asked for), said as the warning
@@ -124,7 +128,10 @@ export function warnInfoNotKept(
   warn({
     code: 'info_not_kept',
     message: `.${kind} does not keep the Info's ${lost.join(', ')} as set; detail.info is what it holds`,
-    suggestion: `save as .${KEEPS_INFO[kind]} to keep them`,
+    suggestion:
+      kind === 'pptx'
+        ? `to keep them, ${GLAD_DECK_HINT}`
+        : `save as .${KEEPS_INFO[kind]} to keep them`,
   })
 }
 

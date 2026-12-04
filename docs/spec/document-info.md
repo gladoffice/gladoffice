@@ -134,7 +134,9 @@ licenseText?, source?, language?, …}` is defined once, `@gladoffice/gladformat
 takes set_document_info, the op under its other casing`). The fields given
   are set (an empty string or list removes one), the others stay; `author` and `comments`
   are refused with the field's name (`authors`, `description`), a field the domain does not
-  take with the reason, a malformed value with its path; a refused op changes nothing. A
+  take with the reason, a malformed value with its path (a domain's own string too: Office's
+  `subject`, `category` and `company` with a character XML cannot hold); a refused op
+  changes nothing. A
   domain takes the fields its file can hold: Office's three (`subject`, `category`,
   `company`) in Docs, Sheets, Slides and Design; the common metadata only in SVG; the PDF
   and image fields below.
@@ -165,7 +167,9 @@ writes them. A design, a drawing and a picture undo it with the run's other chan
   is the Info the written file holds; on a `.docx`, `.xlsx` or `.pptx` the fields of the op
   it does not keep as set (license, licenseText, source, roles, further languages, keywords
   with a comma) are named in the warning `info_not_kept`, with the format that keeps them as
-  its suggestion. `design apply`, `svg
+  its suggestion. `slides apply` writes PowerPoint only: it refuses an `--out` ending in
+  `.glad` (`invalid_argument`), and its suggestion is to open the deck in GladOffice Slides,
+  save it as `.glad` and set the fields there (`design apply` on the `.glad`). `design apply`, `svg
 apply` and `image apply` run the op on the document like any other; `pdf apply` runs it on
   the open PDF and leaves ModDate as it was (the same batch on the same file gives the same
   bytes).
@@ -188,7 +192,8 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   formats save without Info (no metadata writer); the info stays with the open picture, and
   `image apply` refuses the op for any output but a PNG (image-editor.md, Formats, Info).
 - **Queued edits.** A Docs run from the edit queue changes only its captured targets, so it
-  refuses `setDocumentInfo`; a run stopped before the Info is stored stores none.
+  refuses `setDocumentInfo`; a run stopped before the Info is stored stores none (Docs and
+  Sheets check the run again right before storing, after the Info has loaded).
 
 ## Acceptance
 
@@ -239,7 +244,8 @@ fields given, removes the emptied ones and keeps the others`
 - `the agent's setDocumentInfo stores the Info as the dialog does and the context shows it`
   (Docs: `apps/docs/tests/agent-doc-info.test.ts`, with `a queued edit cannot set the Info,
 and a stopped run stores none`; Sheets:
-  `apps/sheets/tests/agent-doc-info.test.ts`)
+  `apps/sheets/tests/agent-doc-info.test.ts`, with `a run stopped while the Info loads
+stores nothing`)
 - `setDocumentInfo is one undo step and design_read shows the Info`
   (`packages/artboard/src/agent/surface-ops.test.ts`)
 - `svg_apply setDocumentInfo is one history step and svg_read shows it`
