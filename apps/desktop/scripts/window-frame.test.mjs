@@ -22,8 +22,8 @@ test('the Linux and Windows window has no native title bar and macOS keeps its t
   assert.equal(decorations, true)
   assert.equal(titleBarStyle, 'Overlay')
   assert.equal(hiddenTitle, true)
-  // the traffic lights (about 14 px tall) sit centred on the 64 px bar
-  assert.equal(trafficLightPosition.y, 25)
+  // the traffic lights (about 14 px tall) sit centred on the app's 50 px bar
+  assert.equal(trafficLightPosition.y, 18)
   assert.ok(trafficLightPosition.x >= 12 && trafficLightPosition.x <= 24)
   // Linux and Windows take the main configuration's window as it is
   for (const name of ['tauri.linux.conf.json'])

@@ -57,7 +57,12 @@
 
 <!-- the desktop app drags its window by the bar's empty parts (shell.md, Header, The bar is
      the title bar); Tauri's own script reads the attribute -->
-<header class="shell-bar" data-tauri-drag-region={dragRegion ? 'deep' : undefined}>
+<!-- the app's bar is compact; the static pages keep the taller one (shell.md, Header › Height) -->
+<header
+  class="shell-bar"
+  class:is-app={!staticPage}
+  data-tauri-drag-region={dragRegion ? 'deep' : undefined}
+>
   {#if section}
     <!-- the style site: logo, slash and section are one link to the section's home, without
          the app's version tooltip -->

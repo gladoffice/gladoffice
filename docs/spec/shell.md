@@ -133,6 +133,17 @@ the language menu's links and opens its submenus like the app`; (`e2e/web/site-p
   (`pointer: coarse`) the bar's icon buttons are 44 px tall and up to 44 px wide,
   narrowing only as far as the bar needs and never below the 32 px of a mouse screen from
   320 px up; no page scrolls sideways from 320 px (280 px best effort).
+- **Height** (owner request, 2026-12-04: the app's bar takes less room). The app's bar
+  (`.shell-bar.is-app`, Home and the editors alike; TopBar without `staticPage`) is 50 px
+  tall, 44 px at 650 px and narrower, and 52 px on touch screens (`pointer: coarse`) at
+  every width, so the 44 px touch targets (icon buttons, a tab's close button) fit inside it.
+  The logo is 22 px tall (20 px at 650 px and narrower) and the tab strip starts 6 px below
+  the bar's top, so a tab is at least 28 px tall with a mouse. The static pages, the style
+  site and the Help site keep the taller bar: 64 px, 56 px at 650 px and narrower, with a
+  28 px logo (24 px). Everything under the bar reads its height from `--shell-bar-height`,
+  never a number; the macOS traffic lights are centred on the 50 px bar (desktop.md).
+  Acceptance (`apps/web/tests/components/top-bar.test.ts`): `the app's bar is compact and
+the static pages keep the taller bar`.
 - **Phones with documents open** (owner decision, 2026-11-05). Below 640 px, while at
   least one document tab is open, the logo shows its mark only (no wordmark), and the
   bar's icons are in the Menu (Narrow bar, above), so that at 320 and 390 px the tab strip has room

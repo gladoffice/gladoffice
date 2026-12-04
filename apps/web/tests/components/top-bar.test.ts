@@ -4,6 +4,8 @@
 // click on them (docs/spec/shell.md, Header).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { topBarLabels } from '../../src/topbar'
 
 const { default: TopBar } = await import('../../src/components/TopBar.svelte')
@@ -155,4 +157,31 @@ it('the static top bar has the Download link and no Information menu', async () 
   // the site links' menu holds the links only; the narrow bar's icons are in the Menu
   expect(document.querySelectorAll('.site-nav > :not(a)')).toHaveLength(0)
   expect(document.querySelector('.bar-menu [data-theme-item]')).not.toBeNull()
+})
+
+it("the app's bar is compact and the static pages keep the taller bar", async () => {
+  // the app's bar carries the class that makes it compact (docs/spec/shell.md, Header › Height)
+  expect(document.querySelector('header.shell-bar')!.classList.contains('is-app')).toBe(true)
+  if (component) await unmount(component)
+  document.body.replaceChildren()
+  component = mount(TopBar, {
+    target: document.body,
+    props: {
+      labels: topBarLabels((key) => key),
+      version: '1.0.0',
+      lang: 'en',
+      languages: [{ code: 'en', href: 'about.html' }],
+      staticPage: true,
+      homeHref: './',
+    },
+  })
+  flushSync()
+  expect(document.querySelector('header.shell-bar')!.classList.contains('is-app')).toBe(false)
+  // every bar: 64 px, 56 px at 650 px and narrower; the app's: 50 px, 44 px, 52 px on touch
+  const css = readFileSync(resolve('src/topbar.css'), 'utf8').replace(/\s+/g, ' ')
+  expect(css).toContain('.shell-bar { --shell-bar-height: 64px;')
+  expect(css).toMatch(/max-width: 650px\) \{ \.shell-bar \{ --shell-bar-height: 56px;/)
+  expect(css).toContain('.shell-bar.is-app { --shell-bar-height: 50px; }')
+  expect(css).toMatch(/max-width: 650px\) \{ \.shell-bar\.is-app \{ --shell-bar-height: 44px; \}/)
+  expect(css).toMatch(/pointer: coarse\) \{ \.shell-bar\.is-app \{ --shell-bar-height: 52px; \}/)
 })
