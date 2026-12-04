@@ -2,7 +2,12 @@
 // The op that sets a document's Info (docs/spec/document-info.md, Agents): one entry, one
 // check and one patch for every domain's catalog, so the in-app agents, the live tab and the
 // CLI and MCP take the same fields. DOM-free and Node-free.
-import { closestField, type JsonSchema, type OpEntry } from '@gladoffice/platform/op-catalog'
+import {
+  camelCase,
+  closestField,
+  type JsonSchema,
+  type OpEntry,
+} from '@gladoffice/platform/op-catalog'
 import {
   METADATA_FIELDS,
   METADATA_JSON_SCHEMA,
@@ -13,6 +18,12 @@ import {
 } from './metadata'
 
 export const INFO_OP = 'setDocumentInfo'
+
+/** `op` is the Info op under its name or its other casing (`set_document_info`, Op aliases). */
+export const isInfoOp = (op: unknown): boolean => {
+  const name = !!op && typeof op === 'object' ? (op as { op?: unknown }).op : undefined
+  return typeof name === 'string' && camelCase(name) === INFO_OP
+}
 
 /** Info: the common metadata and the string fields of a domain's own (Office's subject…) */
 export type InfoValues = Metadata & { [field: string]: unknown }
