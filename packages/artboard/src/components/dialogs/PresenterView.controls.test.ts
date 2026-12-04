@@ -8,6 +8,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createPage } from '../../utils/factory'
+import { locale } from '../../i18n/locale.svelte'
 import { ui } from '../uiState.svelte'
 import PresenterView from './PresenterView.svelte'
 
@@ -272,6 +273,87 @@ describe('presenter view controls', () => {
     fullScreen(true)
     fullScreen(false)
     expect(ui.presenter).toBe(false)
+  })
+
+  it('a text being edited when presenter view starts keeps the presenter window open', async () => {
+    editor.startTextEdit('typing')
+    await start()
+    expect(editor.editingTextId).toBeNull()
+    expect(closed).not.toHaveBeenCalled()
+    expect(console_().textContent).toContain('Notes 1')
+    expect(reopen()).toBeNull()
+  })
+
+  it('a language switch keeps the presenter window open', async () => {
+    await start()
+    try {
+      locale.current = 'fr'
+      flushSync()
+      await settle()
+    } finally {
+      locale.current = 'en'
+      flushSync()
+    }
+    expect(closed).not.toHaveBeenCalled()
+    expect(reopen()).toBeNull()
+    press(byLabel('Next page'))
+    expect(shownIndex()).toBe('1')
+  })
+
+  /** the page full screen, the browser lending it Escape (Keyboard Lock) */
+  const lockedFullScreen = async () => {
+    const kb = { lock: vi.fn(() => Promise.resolve()), unlock: vi.fn() }
+    Object.defineProperty(navigator, 'keyboard', { configurable: true, value: kb })
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: document.documentElement,
+    })
+    document.exitFullscreen = () => Promise.resolve()
+    await start()
+    await settle()
+    return kb
+  }
+  const esc = (type: 'keydown' | 'keyup', repeat = false) => {
+    window.dispatchEvent(new KeyboardEvent(type, { key: 'Escape', repeat, cancelable: true }))
+    flushSync()
+  }
+  const cleanLock = () => {
+    Reflect.deleteProperty(navigator, 'keyboard')
+    Reflect.deleteProperty(document, 'exitFullscreen')
+  }
+
+  it('with Keyboard Lock a held Esc leaves full screen and the show goes on', async () => {
+    try {
+      const kb = await lockedFullScreen()
+      // already full screen (Alt+F5 from Present): the lock is asked for at once
+      expect(kb.lock).toHaveBeenCalledWith(['Escape'])
+      vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+      vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 10_000)
+      esc('keydown')
+      esc('keydown', true)
+      expect(ui.presenter).toBe(true)
+      // the browser leaves full screen while the key is held
+      Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null })
+      document.dispatchEvent(new Event('fullscreenchange'))
+      flushSync()
+      esc('keyup')
+      expect(ui.presenter).toBe(true)
+      expect(closed).not.toHaveBeenCalled()
+    } finally {
+      cleanLock()
+    }
+  })
+
+  it('a short Esc under Keyboard Lock ends the show on its release', async () => {
+    try {
+      await lockedFullScreen()
+      esc('keydown')
+      expect(ui.presenter).toBe(true)
+      esc('keyup')
+      expect(ui.presenter).toBe(false)
+    } finally {
+      cleanLock()
+    }
   })
 
   it('Esc on the audience page ends the show and closes the presenter window', async () => {

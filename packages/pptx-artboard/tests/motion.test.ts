@@ -836,6 +836,16 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     )
     files['ppt/presProps.xml'] = strToU8(part)
     expect(presProps(await saveLoop(zipSync(files), true))).toBe(part)
+    // a Strict relationship too: the part is found, kept, and not linked a second time
+    const relsPath = 'ppt/_rels/presentation.xml.rels'
+    const rels = strFromU8(files[relsPath]!).replace(
+      'http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps',
+      'http://purl.oclc.org/ooxml/officeDocument/relationships/presProps',
+    )
+    files[relsPath] = strToU8(rels)
+    const saved = unzipSync(await saveLoop(zipSync(files), true))
+    expect(strFromU8(saved['ppt/presProps.xml']!)).toBe(part)
+    expect(strFromU8(saved[relsPath]!)).toBe(rels)
     // the relationship is there, the part is not: the part is written at its target
     const missing = unzipSync(withPresProps(''))
     delete missing['ppt/presProps.xml']

@@ -142,6 +142,31 @@ describe('starting presenter view', () => {
     ])
   })
 
+  it('reopened while the slides are full screen on the projector, the presenter window stays on the laptop', async () => {
+    let current = laptop
+    const page = host({
+      extended: true,
+      details: () =>
+        Promise.resolve({
+          screens: [laptop, projector],
+          get currentScreen() {
+            return current
+          },
+        }),
+    })
+    await audienceFullScreen(page.win)
+    // the page is full screen on the projector now: the browser's current screen is that one
+    current = projector
+    ;(page.win.document as { fullscreenElement: unknown }).fullscreenElement = page.root
+    openPresenterWindow(page.win)
+    expect(page.calls.at(-1)).toEqual([
+      'open',
+      '',
+      'gladoffice-presenter',
+      'popup=yes,left=0,top=25,width=1920,height=1055',
+    ])
+  })
+
   it('placeShow puts the audience on an external screen and the presenter on the current one', () => {
     const side = screen(-1920, { isInternal: true })
     expect(placeShow([side, laptop, projector], laptop)).toEqual({

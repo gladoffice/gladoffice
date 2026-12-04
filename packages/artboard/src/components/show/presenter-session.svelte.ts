@@ -12,6 +12,7 @@ import { CalcLive, fieldKey } from '../../calc/live.svelte'
 import { ui } from '../uiState.svelte'
 import { ShowTools, showMove, type ShowMove } from './tools.svelte'
 import { ShowWheel } from './wheel'
+import { showEscapeDown, showEscapeUp } from './escape-lock'
 import { showSession, showSounds, showTimeline, type ShowStep } from './stage'
 
 export class PresenterSession {
@@ -165,8 +166,14 @@ export class PresenterSession {
     },
   }
 
-  /** a key in either window */
-  onKey = (e: KeyboardEvent) => {
+  /** a short Escape ends the show on its release (Keyboard Lock on the audience page only) */
+  #escWaiting = false
+
+  /**
+   * a key in either window; `escapeLocked`: the audience page holds Escape through Keyboard
+   * Lock, so Escape waits for its release (`escapeUp`) and a held one never ends the show
+   */
+  onKey = (e: KeyboardEvent, escapeLocked = false) => {
     // a key typed into a number input on a slide is the input's
     if (fieldKey(e)) return
     if ((e.target as HTMLElement).closest?.('button') && (e.key === ' ' || e.key === 'Enter'))
@@ -178,9 +185,33 @@ export class PresenterSession {
     }
     const move = showMove(e.key, !(e.ctrlKey || e.metaKey || e.altKey))
     if (!move) return
+    if (e.key === 'Escape') {
+      const esc = showEscapeDown(escapeLocked, e.repeat)
+      if (esc !== 'end') {
+        if (esc === 'wait') this.#escWaiting = true
+        e.preventDefault()
+        e.stopPropagation()
+        return
+      }
+    }
     this.moves[move]()
     e.preventDefault()
     e.stopPropagation()
+  }
+  /** Escape released on the audience page: a short press (still full screen) ends the show */
+  escapeUp = (e: KeyboardEvent, fullScreen: boolean) => {
+    if (e.key !== 'Escape') return
+    const end = showEscapeUp(this.#escWaiting, fullScreen)
+    if (this.#escWaiting) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    this.#escWaiting = false
+    if (end) this.end()
+  }
+  /** full screen left: a held Escape that left it ends nothing */
+  escapeCancel = () => {
+    this.#escWaiting = false
   }
   /**
    * the mouse wheel steps the show as PowerPoint's does (docs/spec/editors/design-slide-tools.md,
