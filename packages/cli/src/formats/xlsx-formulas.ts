@@ -65,7 +65,7 @@ export async function storedFormulaCells(
     const formulas: StoredFormulaCell[] = []
     const arrays: string[] = []
     for (const sheet of wb.sheets) {
-      for (const cell of await sheetFormulaCells(client, wb.sessionId, sheet)) {
+      for (const cell of await checkedFormulaCells(client, wb.sessionId, sheet, arrays)) {
         if (cell.arrayRef) arrays.push(a1(sheet.name, cell))
         if (cell.formula)
           formulas.push({
@@ -123,20 +123,31 @@ async function sheetFormulaCells(
 export async function arrayFormulaCells(
   client: XlsxEngineClient,
   wb: { sessionId: string; sheets: readonly { id: string; name: string }[] },
+  sheets: readonly { id: string; name: string }[] = wb.sheets,
 ): Promise<string[]> {
   const out: string[] = []
-  for (const sheet of wb.sheets) {
-    let cells: FormulaCellsResult['cells']
-    try {
-      cells = await sheetFormulaCells(client, wb.sessionId, sheet)
-    } catch {
-      // an index too large or too slow to read may hold arrays: no recompute, never a failure
-      out.push(`${sheet.name} (its formulas could not all be checked)`)
-      continue
-    }
-    for (const cell of cells) if (cell.arrayRef) out.push(a1(sheet.name, cell))
-  }
+  for (const sheet of sheets)
+    for (const cell of await checkedFormulaCells(client, wb.sessionId, sheet, out))
+      if (cell.arrayRef) out.push(a1(sheet.name, cell))
   return out
+}
+
+/**
+ * A sheet's formula cells; an index too large or too slow to read may hold array formulas,
+ * so it is listed in `arrays` (no recompute, the stored values, the warning), never a failure.
+ */
+async function checkedFormulaCells(
+  client: XlsxEngineClient,
+  sessionId: string,
+  sheet: { id: string; name: string },
+  arrays: string[],
+): Promise<FormulaCellsResult['cells']> {
+  try {
+    return await sheetFormulaCells(client, sessionId, sheet)
+  } catch {
+    arrays.push(`${sheet.name} (its formulas could not all be checked)`)
+    return []
+  }
 }
 
 /** The one warning a read or write of a workbook with array formulas gives (arrayFormulaCells). */

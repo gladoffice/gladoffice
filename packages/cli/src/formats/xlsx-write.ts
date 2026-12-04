@@ -421,10 +421,10 @@ export async function writeWorkbook(
   }
   try {
     const { cells: formulaCells, date1904, arrays } = await storedFormulaCells(outputPath, renames)
-    if (formulaCells.length === 0) return { ...base, cachedValues: true }
-    // no recomputed result in a workbook with array formulas: the first write keeps what the
-    // file stores, leaves the formulas it wrote without one and sets fullCalcOnLoad (here
-    // too when the save touched no part the gateway marks, a metadata-only batch)
+    // no recomputed result in a workbook with array formulas (or a sheet whose formulas could
+    // not all be checked): the first write keeps what the file stores, leaves the formulas it
+    // wrote without one and sets fullCalcOnLoad (here too when the save touched no part the
+    // gateway marks, a metadata-only batch)
     if (arrays.length) {
       await askFullCalcOnLoad(outputPath)
       return {
@@ -433,6 +433,7 @@ export async function writeWorkbook(
         notes: [...notes, arrayFormulasWarning(arrays, 'write')],
       }
     }
+    if (formulaCells.length === 0) return { ...base, cachedValues: true }
     const evaluated = await evaluateFormulas(outputPath, formulaCells, renames)
     if (evaluated.values.length === 0) {
       return {
@@ -533,6 +534,8 @@ export async function writeWorkbook(
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
+    // the results are uncertain: Excel recalculates on open, as the warning says
+    await askFullCalcOnLoad(outputPath).catch(() => undefined)
     return {
       ...base,
       cachedValues: false,
@@ -541,16 +544,28 @@ export async function writeWorkbook(
   }
 }
 
-/** The written file asks Excel to recalculate on open, whatever parts the save touched. */
+/**
+ * The written file asks Excel to recalculate on open, whatever parts the save touched: the
+ * workbook part read and written as the gateway's own save does it (prefixes normalised, one
+ * attribute writer, every entry deflated as the first write left it).
+ */
 async function askFullCalcOnLoad(outputPath: string): Promise<void> {
-  const zip = await JSZip.loadAsync(await readFile(outputPath))
-  const entry = zip.file('xl/workbook.xml')
-  if (!entry) return
-  const before = await entry.async('string')
+  const bytes = await readFile(outputPath)
+  const source = await createBufferEntrySource(bytes)
+  const workbook = 'xl/workbook.xml'
+  if (!(await source.has(workbook))) return
+  const before = await source.readText(workbook)
   const after = ensureFullCalcOnLoad(before)
   if (after === before) return
-  zip.file('xl/workbook.xml', after)
-  await writeChecked(outputPath, await zip.generateAsync({ type: 'uint8array' }))
+  const plan = {
+    replaced: new Map([[workbook, after]]),
+    added: new Map<string, string>(),
+    addedBinary: new Map<string, Uint8Array>(),
+    removedEntries: [],
+    addedEntries: [],
+    touchedEntries: [workbook],
+  }
+  await writeChecked(outputPath, (await assembleWithJsZip(bytes, plan)).buffer)
 }
 
 /** An error result Excel can store (a text result that spells one is rare enough to count). */

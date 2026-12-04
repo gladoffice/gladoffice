@@ -2831,15 +2831,14 @@ function serializeRunProperties(run: WorkbookRichRun): string {
 /** `xl/workbook.xml` asking Excel to recalculate every formula on open (also the CLI's, for a
  * save that touched no part: a workbook with array formulas, xlsx-write.ts). */
 export function ensureFullCalcOnLoad(workbookXml: string): string {
-  if (/<calcPr\b[^>]*\bfullCalcOnLoad="1"/.test(workbookXml)) return workbookXml
-  if (/<calcPr\b/.test(workbookXml)) {
-    return workbookXml.replace(
-      /<calcPr\b([^>]*?)(\/?>)/,
-      (_full, attributes: string, close: string) => {
-        const cleaned = attributes.replace(/\s*fullCalcOnLoad="[^"]*"/, '')
-        return `<calcPr${cleaned} fullCalcOnLoad="1"${close}`
-      },
-    )
+  // GladOffice: an existing flag in either quote style is replaced, never written twice
+  // (`fullCalcOnLoad='0'` became `fullCalcOnLoad='0' fullCalcOnLoad="1"`)
+  const calcPr = /<calcPr\b((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?>)/.exec(workbookXml)
+  if (calcPr) {
+    const attributes = calcPr[1] ?? ''
+    if (/\sfullCalcOnLoad\s*=\s*(["'])1\1/.test(attributes)) return workbookXml
+    const cleaned = attributes.replace(/\s+fullCalcOnLoad\s*=\s*(?:"[^"]*"|'[^']*')/g, '')
+    return workbookXml.replace(calcPr[0], () => `<calcPr${cleaned} fullCalcOnLoad="1"${calcPr[2]}`)
   }
   // Schema order places calcPr after definedNames (or after sheets).
   const anchor = workbookXml.includes('</definedNames>') ? '</definedNames>' : '</sheets>'

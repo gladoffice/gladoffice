@@ -301,6 +301,186 @@ it('a formula index too large to check counts as holding array formulas, never a
   expect(arrayWarnings(read.json().warnings)).toHaveLength(1)
 }, 120_000)
 
+/** The workbook part rewritten by `edit`, saved with DEFLATE as Excel saves it. */
+async function rewritePart(file: string, name: string, edit: (xml: string) => string) {
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  zip.file(name, edit(await zip.file(name)!.async('string')))
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
+}
+
+/** The compression method (0 STORE, 8 DEFLATE) the ZIP's central directory gives `name`. */
+function compressionOf(file: string, name: string): number | undefined {
+  const bytes = readFileSync(file)
+  for (let at = bytes.indexOf('PK\x01\x02'); at >= 0; at = bytes.indexOf('PK\x01\x02', at + 4)) {
+    const length = bytes.readUInt16LE(at + 28)
+    if (bytes.toString('utf8', at + 46, at + 46 + length) === name)
+      return bytes.readUInt16LE(at + 10)
+  }
+  return undefined
+}
+
+/** The calcPr start tag of a workbook part, whatever its prefix, and its fullCalcOnLoad attributes. */
+function calcPr(workbook: string): { tag: string; flags: string[] } {
+  const tag = /<(?:\w+:)?calcPr\b(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(workbook)?.[0] ?? ''
+  return {
+    tag,
+    flags: [...tag.matchAll(/\bfullCalcOnLoad\s*=\s*("[^"]*"|'[^']*')/g)].map((m) => m[1]!),
+  }
+}
+
+/** `xl/workbook.xml` with every unprefixed element in the `x:` prefix, as some writers save it. */
+const prefixed = (xml: string) =>
+  xml
+    .replace(/\sxmlns="/, ' xmlns:x="')
+    .replace(/<(\/?)([A-Za-z][\w.-]*)(?=[\s/>])/g, (tag, slash: string, name: string) =>
+      name.includes(':') ? tag : `<${slash}x:${name}`,
+    )
+
+it.each([
+  [
+    'single-quoted',
+    (xml: string) =>
+      xml.replace('</sheets>', `</sheets><calcPr calcId="191029" fullCalcOnLoad='0'/>`),
+  ],
+  [
+    'x:-prefixed',
+    (xml: string) =>
+      prefixed(xml.replace('</sheets>', '</sheets><calcPr calcId="191029" fullCalcOnLoad="0"/>')),
+  ],
+])(
+  'a metadata-only apply on an array workbook writes one fullCalcOnLoad into a %s calcPr',
+  async (_, calc) => {
+    const file = await b1Book(DYNAMIC_ARRAY)
+    await rewritePart(file, 'xl/workbook.xml', (xml) => calc(xml.replace(/<calcPr\b[^>]*\/>/, '')))
+    const detail = await apply(file, [{ op: 'setDocumentInfo', title: 'Plan' }])
+    expect(arrayWarnings(detail.warnings)).toHaveLength(1)
+    const { tag, flags } = calcPr(await part(file, 'xl/workbook.xml'))
+    expect(tag).not.toBe('')
+    expect(flags).toEqual(['"1"'])
+    // the file still opens
+    const read = await run(['sheet', 'read', file, '--range', 'A1:D1', '--json'])
+    expect(read.code, read.stdout).toBe(0)
+  },
+)
+
+it('a metadata-only apply on an array workbook keeps every part deflated', async () => {
+  const file = await b1Book(DYNAMIC_ARRAY)
+  await apply(file, [{ op: 'setDocumentInfo', title: 'Plan' }])
+  // the title set again to the same value: the document-information part is not rewritten
+  await rewritePart(file, 'xl/workbook.xml', (xml) =>
+    xml
+      .replace(/<calcPr\b[^>]*\/>/, '')
+      .replace('</sheets>', '</sheets><calcPr fullCalcOnLoad="0"/>'),
+  )
+  expect(compressionOf(file, 'xl/worksheets/sheet1.xml')).toBe(8)
+  await apply(file, [{ op: 'setDocumentInfo', title: 'Plan' }])
+  expect(calcPr(await part(file, 'xl/workbook.xml')).flags).toEqual(['"1"'])
+  expect(compressionOf(file, 'xl/worksheets/sheet1.xml')).toBe(8)
+  expect(compressionOf(file, 'xl/workbook.xml')).toBe(8)
+})
+
+it('a metadata-only apply over a formula index too large to check still sets fullCalcOnLoad', async () => {
+  const file = await b1Book('<c r="B1"><f>A2</f><v>2</v></c>')
+  const rows = Array.from(
+    { length: 100_001 },
+    (_, i) => `<row r="${i + 10}"><c r="A${i + 10}"><f>1+1</f><v>2</v></c></row>`,
+  ).join('')
+  await rewritePart(file, 'xl/worksheets/sheet1.xml', (xml) =>
+    xml.replace('</sheetData>', `${rows}</sheetData>`).replace(/<dimension [^>]*\/>/, ''),
+  )
+  await rewritePart(file, 'xl/workbook.xml', (xml) =>
+    xml
+      .replace(/<calcPr\b[^>]*\/>/, '')
+      .replace('</sheets>', '</sheets><calcPr fullCalcOnLoad="0"/>'),
+  )
+  const detail = await apply(file, [{ op: 'setDocumentInfo', title: 'Plan' }])
+  expect(detail.cached_values).toBe(false)
+  expect(arrayWarnings(detail.warnings)).toHaveLength(1)
+  expect(calcPr(await part(file, 'xl/workbook.xml')).flags).toEqual(['"1"'])
+  expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('B1')).toEqual({
+    formula: 'A2',
+    value: 2,
+  })
+}, 120_000)
+
+it('a read of one sheet checks that sheet for array formulas, and every sheet only before it recomputes', async () => {
+  const dir = tempDir()
+  const input = join(dir, 'input.json')
+  const file = join(dir, 'book.xlsx')
+  writeFileSync(
+    input,
+    JSON.stringify({
+      sheets: [
+        { name: 'Summary', rows: [[1, '=A1+1']] },
+        { name: 'Archive', rows: [[5, '=A1*2']] },
+      ],
+    }),
+  )
+  expect((await run(['create', '--type', 'xlsx', '--from', input, '--out', file])).code).toBe(0)
+  await rewritePart(file, 'xl/worksheets/sheet2.xml', (xml) =>
+    xml.replace(
+      /<c r="B1"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/,
+      '<c r="B1" cm="1"><f t="array" ref="B1">A1*2</f><v>10</v></c>',
+    ),
+  )
+  // every formula of Summary is stored: Archive is never indexed for its array
+  const summary = await run([
+    'sheet',
+    'read',
+    file,
+    '--sheet',
+    'Summary',
+    '--range',
+    'A1:B1',
+    '--json',
+  ])
+  expect(summary.code, summary.stdout).toBe(0)
+  expect(summary.json().detail.rows[0]).toEqual([1, 2])
+  expect(arrayWarnings(summary.json().warnings)).toHaveLength(0)
+  const csv = join(dir, 'summary.csv')
+  const converted = await run([
+    'convert',
+    file,
+    '--to',
+    'csv',
+    '--sheet',
+    'Summary',
+    '--out',
+    csv,
+    '--json',
+  ])
+  expect(converted.code, converted.stdout).toBe(0)
+  expect(arrayWarnings(converted.json().warnings)).toHaveLength(0)
+  const archive = await run([
+    'sheet',
+    'read',
+    file,
+    '--sheet',
+    'Archive',
+    '--range',
+    'A1:B1',
+    '--json',
+  ])
+  expect(arrayWarnings(archive.json().warnings)).toHaveLength(1)
+  // a formula of Summary without a stored result: nothing is recomputed in a workbook with an
+  // array anywhere, and the warning names it
+  await rewritePart(file, 'xl/worksheets/sheet1.xml', (xml) =>
+    xml.replace(/(<c r="B1"[^>]*>[\s\S]*?)<v>[\s\S]*?<\/v>/, '$1'),
+  )
+  const pending = await run([
+    'sheet',
+    'read',
+    file,
+    '--sheet',
+    'Summary',
+    '--range',
+    'A1:B1',
+    '--json',
+  ])
+  expect(pending.json().detail.rows[0]).toEqual([1, null])
+  expect(arrayWarnings(pending.json().warnings)[0]?.message).toContain('Archive!B1')
+})
+
 it('a workbook without array formulas still recomputes on read and apply', async () => {
   const file = await b1Book('<c r="B1"><f>A2</f><v>2</v></c>')
   const read = await run(['sheet', 'read', file, '--range', 'A1:D1', '--json'])

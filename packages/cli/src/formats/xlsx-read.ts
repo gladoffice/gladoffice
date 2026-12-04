@@ -293,9 +293,13 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
     // formulas written without a cached value (e.g. by gladoffice itself) are evaluated on the fly
     let notEvaluated: NotEvaluated | undefined
     let warnings: Warning[] | undefined
-    // a workbook with array formulas gets no recomputed result: its formulas show what it stores
-    // (always: a stored value may be stale after an edit even where every formula has one)
-    const arrays = await arrayFormulaCells(client, wb)
+    // a workbook with array formulas gets no recomputed result: its formulas show what it
+    // stores. The read's own sheet is always checked (a stored value may be stale after an
+    // edit even where every formula has one); every sheet only before something is
+    // recomputed, so a read of stored values indexes no other tab
+    let arrays = await arrayFormulaCells(client, wb, [meta])
+    if (pending.length && !arrays.length && wb.sheets.length > 1)
+      arrays = await arrayFormulaCells(client, wb)
     if (arrays.length) warnings = [arrayFormulasWarning(arrays, 'read')]
     else if (pending.length) {
       const box = boundingBox(pending)
