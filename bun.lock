@@ -605,6 +605,7 @@
       "name": "@gladoffice/audio-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
         "fflate": "^0.8.3",

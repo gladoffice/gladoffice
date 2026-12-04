@@ -39,7 +39,8 @@ the `.gst` sheet files, styles, names, the layout marks and the declared normali
 
 The first released version (Alpha): the package and its folder form, `project.json` with
 sources, tracks (gain, pan, colour, ducking), clips (gain, fades with curves), labels and the
-project's tags, sounds kept as their bytes under `media/`, as [gladaudio.md](gladaudio.md)
+project's tags (`meta`: the common metadata of [README.md](README.md), with `album` and
+`date`), sounds kept as their bytes under `media/`, as [gladaudio.md](gladaudio.md)
 describes them. The 2026-11-19 JSON draft was never released, and no reader converts it.
 
 ## .gladmusic

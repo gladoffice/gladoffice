@@ -204,6 +204,12 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
 - **Queued edits.** A Docs run from the edit queue changes only its captured targets, so it
   refuses `setDocumentInfo`; a run stopped before the Info is stored stores none (Docs and
   Sheets check the run again right before storing, after the Info has loaded).
+- **Audio.** `audio apply` takes the same `setDocumentInfo` with `album` and `date` in place of Office's
+  subject, category and company: it sets a `.gladaudio`'s `meta`, and on a sound file the
+  tags of the file it writes (docs/format/gladaudio.md, The project's tags). It is an op of
+  the Audio editor's own catalogue (`packages/audio-core/src/ops-meta.ts`), so the in-app AI
+  and a live tab set the tags the same way, as an undoable edit (docs/spec/audio.md, AI).
+  `audio read` gives them as `detail.meta`.
 
 ## Acceptance
 

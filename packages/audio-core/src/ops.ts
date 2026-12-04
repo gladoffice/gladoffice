@@ -44,6 +44,7 @@ import {
   type TrackPatch,
 } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
+import { applyMetaOp, META_OP, metaOpFault } from './ops-meta'
 import { isSoundOp, type SoundGuide, soundNote } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
@@ -211,7 +212,10 @@ export function parseAudioOp(raw: unknown): AudioOp {
     throw new OpError('an op must be an object', 'op_rejected', {
       usage: usageOf(name as AudioOpName),
     })
-  const fault = checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>)
+  const fault =
+    name === META_OP
+      ? metaOpFault(raw as Record<string, unknown>)
+      : checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>)
   if (fault) throw rejectedOp(fault, { usage: usageOf(name as AudioOpName) })
   return raw as AudioOp
 }
@@ -718,6 +722,7 @@ function applyOne(state: State, op: AudioOp): string {
     default: {
       if (isLabelOp(op.op))
         return applyLabelOp(doc, { ...op, op: op.op }, state.selection, usageOf(op.op))
+      if (op.op === META_OP) return applyMetaOp(doc, op)
       const name = op.op as LazyEffectName
       const run = need(state.modules.effects?.[name], op)
       return effect(state, op, LAZY_EFFECTS[name].label(op), (c, r) => run(c, r, op))
@@ -773,7 +778,7 @@ export function applyAudioOpsSync(
 ): AudioOpsResult {
   const rawOps = canonicalAudioOps(ops)
   if (doc.readOnly) return readOnly(rawOps)
-  const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels)
+  const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels, doc.meta)
   const selection = env.selection ?? { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
   const state: State = {
     doc: scratch,
@@ -795,8 +800,9 @@ export function applyAudioOpsSync(
       return failure(index, rawOps[index], err)
     }
   }
-  const changed = scratch.tracks !== doc.tracks || scratch.labels !== doc.labels
-  if (changed) doc.commit(scratch.tracks, scratch.labels)
+  const changed =
+    scratch.tracks !== doc.tracks || scratch.labels !== doc.labels || scratch.meta !== doc.meta
+  if (changed) doc.commit(scratch.tracks, scratch.labels, scratch.meta)
   const after = doc.length
   const sized = rawOps.some((op) => (op as { op?: unknown } | null)?.op === 'setLength')
   const lengthened =

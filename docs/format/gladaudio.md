@@ -192,7 +192,7 @@ A worked example, two tracks, a label and the project's tags:
   "sampleRate": 48000,
   "channels": 2,
   "bits": 24,
-  "meta": {"title": "Interview", "artist": "Ana", "date": "2026-12-02"},
+  "meta": {"title": "Interview", "authors": [{"name": "Ana", "role": "artist"}], "date": "2026-12-02"},
   "sources": [
     {"file": "media/8fd2d22126a2a835.wav", "rate": 44100, "channels": 1, "frames": 88200, "name": "music.wav"},
     {"file": "media/bfb1a5f08f15fa00.flac", "rate": 48000, "channels": 2, "frames": 48000, "origin": "render"}
@@ -236,11 +236,38 @@ A worked example, two tracks, a label and the project's tags:
 | `channels`   | yes | the project's channel count, 1 to 8; the mix has this many |
 | `bits`       | no  | `16` (default) or `24`: the depth the mix is written at when the project is rendered to WAV or FLAC with no depth asked (the depth of the file the project was made from) |
 | `name`       | no  | a label for people, never taken from the file or folder name (renaming changes no byte); kept and written back |
-| `meta`       | no  | `{title, artist, album, date, comment}`, all optional strings of at most 1 000 characters: written into the tags of a rendered file where its format has tags (ID3v2.4 in MP3, Vorbis comments in FLAC and Ogg Opus, `LIST INFO` in WAV; M4A gets none in this version). This version keeps and writes it; no dialog edits it yet |
+| `meta`       | no  | the common metadata ([README.md](README.md), Common metadata: `title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and two fields of a sound's own, `album` and `date` (the recording's date, content and not a save time), strings of at most 1 000 characters; in that order (The project's tags, below). Written into the tags of a rendered file where its format has tags. This version keeps and writes it; no dialog edits it yet |
 | `sources`    | yes | every sound a clip plays, once each, sorted by `file` (Sources) |
 | `tracks`     | yes | the tracks in their order on screen, top first (Tracks); may be empty |
 | `labels`     | no  | the timeline's labels, in time order (Labels) |
 | `extensions` | no  | data of other programs, kept verbatim and never interpreted (reverse domain keys) |
+
+### The project's tags
+
+`meta` is the common metadata block of [README.md](README.md) (Common metadata), read by the
+shared reader with its rules (lengths, lists, `authors` and their roles, `license` as an SPDX
+expression, `language` as a list of BCP 47 tags), and two fields of a sound's own:
+
+| Field   | Meaning |
+| ------- | ------- |
+| `album` | the album or collection the sound belongs to |
+| `date`  | the recording's date, as the user writes it (`"2026-12-02"`, `"1999"`); content, not a save time |
+
+No other key is a field of `meta` (owner decision, 2026-12-03: nothing was released, so the
+format keeps no older fields; the draft's `artist` and `comment` are refused as unknown).
+
+A rendered file gets the tags of its own format, by the README's mapping (In other formats):
+
+| Format | Tags |
+| ------ | ---- |
+| MP3 (ID3v2.4, UTF-8 frames) | `TIT2` title; `TPE1` the `artist` names, else every author's; `TCOM` the `composer` names; `TEXT` the `lyricist` names; `COMM` description; `TCOP` license, else licenseText; `TALB` album; `TDRC` date |
+| FLAC, Ogg Opus (Vorbis comments) | `TITLE`; `ARTIST` (as `TPE1`); `COMPOSER`; `LYRICIST`; `DESCRIPTION`; `LICENSE` (as `TCOP`); `LANGUAGE`, one a tag; `ALBUM`; `DATE` |
+| WAV (`LIST INFO`) | `INAM` title; `IART` (as `TPE1`); `ICMT` description; `IKEY` the keywords; `ICOP` (as `TCOP`); `IPRD` album; `ICRD` date |
+| M4A | none in this version |
+
+A list in one tag is joined with `"; "`. A field the format has no tag for (`source`, and
+`keywords` outside WAV) is not written. No tag is read back: importing a sound into a project
+takes its samples only.
 
 ### Sources
 
@@ -507,8 +534,9 @@ changes to different tracks merge with plain `git merge`:
 
 - LF line ends, two spaces of indent, no trailing whitespace, a final newline, UTF-8 without a
   byte order mark (a reader accepts one, and CR LF).
-- Keys in the order of the tables above at every level; the contents of `extensions` and
-  `meta` keep their own order.
+- Keys in the order of the tables above at every level (`meta` in the order of its field list:
+  the common fields, then `album` and `date`); the contents of `extensions` keep their own
+  order.
 - `sources`, `tracks`, `clips` and `labels` are always one item per line; the project and each
   track one field per line; any other object (a source, a clip, a label, a fade, `ducking`,
   `meta`, `extensions`) on one line when that line, indent included, is at most 160
@@ -606,7 +634,9 @@ of the version:
   path (`tracks[1].clips[4].gain: unknown field`).
 - **A lower major**: refused (there is none: schema 1 is the first).
 
-Strict levels: the project, a source, a track, a clip, a fade, `ducking`, a label and `meta`.
+Strict levels: the project, a source, a track, a clip, a fade, `ducking`, a label, `meta` and
+an author of `meta` (a malformed value of a common field, such as a `license` that is not an
+SPDX expression, is refused too, naming its path: `meta.authors[0].name: not valid`).
 The one place for data of your own is `extensions` on the project, a source, a track, a clip
 or a label, kept verbatim, written back and never interpreted; a split clip gives both halves a copy, a pasted
 clip keeps its own.
@@ -711,7 +741,11 @@ Malformed files).
   `mimetype` file, as for `.glad`, `.gladdoc` and `.gladsheet`.
 - **Command line and MCP.** `gladoffice audio read`, `apply`, `check` and `render` (and MCP
   `audio_read`, `audio_apply`, `audio_check`, `audio_render`) take a `.gladaudio` file or
-  folder. `read` lists the tracks with their clips; `apply` writes a project back in its own
+  folder. `read` lists the tracks with their clips and gives `meta` as `detail.meta`;
+  the editor's op `setDocumentInfo` (docs/spec/audio.md, AI; the in-app AI's and a live
+  tab's too) sets `meta` with the fields and checks of the other domains' `setDocumentInfo`
+  (the common metadata, `""` or `[]` removes one) and `album` and `date` instead of Office's
+  three (on a sound file it tags the file `apply` writes); `apply` writes a project back in its own
   form (file or folder) and makes one from a sound file with `--out x.gladaudio` (`--folder`
   for the folder form); `render` writes the mix (or `--labels`, one file per range label) with
   the project's `meta` as tags; `check` runs the strict reader and the warnings above.
@@ -745,6 +779,11 @@ Malformed files).
 - `a media file whose bytes do not match its name, or its extension, is refused`
 - `a clip past the end of its source, duplicate ids and a src not in sources are refused`
 - `a decoded source of another length is fitted to frames with a source_length warning`
+
+`packages/audio-core/tests/project-meta.test.ts`:
+
+- `meta keeps the common metadata, album and date through a save and an open`
+- `a malformed common field or an unknown key of meta or of an author is refused with its path`
 
 `packages/audio-core/tests/project-limits.test.ts`:
 
@@ -886,7 +925,19 @@ the zip, not a copy`; `apps/desktop/src-tauri/src/git_gix_tests.rs`:
 `a_file_is_measured_and_read_in_ranges_clamped_to_its_end`.
 
 `packages/audio-core/tests/tags.test.ts`: `tags are written into WAV, FLAC, Ogg Opus and MP3,
-and the sound still reads`, `no meta writes the file as it was`.
+and the sound still reads`, `no meta writes the file as it was`, `each format gets the common
+metadata in its own tags, names by role and lists joined with "; "`, `the artist tag falls back
+to every author`.
+
+`packages/cli/tests/audio-meta.test.ts`: `audio read gives the project's meta`,
+`setDocumentInfo sets a project's meta and keeps the fields it does not name`,
+`setDocumentInfo refuses a malformed field and Office's fields in audio`, `setDocumentInfo on
+a sound file tags the file apply writes`.
+
+`packages/audio-core/tests/ops-meta.test.ts`: `setDocumentInfo sets the tags as one undo step
+the editor undoes and redoes`, `setDocumentInfo refuses what every domain's setDocumentInfo
+refuses`, `the agent's view of the document gives the tags`, `a read-only project refuses
+setDocumentInfo`.
 
 `packages/audio-core/tests/format-doc.test.ts`: `every example on the gladaudio page reads with
 the real reader`, `the JSON Schema accepts what the reader reads and names every field of the

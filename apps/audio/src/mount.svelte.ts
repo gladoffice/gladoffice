@@ -309,7 +309,13 @@ export async function mountEditor(
       // written stays unsaved (docs/spec/audio.md, Long actions)
       const write = async () => {
         const state = doc.state
-        const frozen = new AudioDoc(doc.sampleRate, doc.channelCount, state.tracks, state.labels)
+        const frozen = new AudioDoc(
+          doc.sampleRate,
+          doc.channelCount,
+          state.tracks,
+          state.labels,
+          state.meta,
+        )
         const bytes = await (await import('./project')).saveProject(frozen, info ?? { bits })
         return { bytes, state }
       }
@@ -331,8 +337,8 @@ export async function mountEditor(
       (id === 'wav' || id === 'wav24') && state.labels.length
         ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, state.labels)
         : sound
-    const bytes = info?.meta
-      ? (await import('@gladoffice/audio-core/tags')).withTags(labelled, info.meta)
+    const bytes = Object.keys(state.meta).length
+      ? (await import('@gladoffice/audio-core/tags')).withTags(labelled, state.meta)
       : labelled
     return { bytes, state }
   }

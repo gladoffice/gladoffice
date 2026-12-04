@@ -22,6 +22,7 @@ import { GLAD_MINOR, GLAD_SCHEMA_VERSION } from '../../../packages/artboard/src/
 import { gladsheetSchema } from '../../../packages/gladsheet/src/schema'
 import { GLADAUDIO_MINOR, GLADAUDIO_SCHEMA } from '../../../packages/audio-core/src/project-fields'
 import { gladaudioSchema } from '../../../packages/audio-core/src/project-schema'
+import { METADATA_JSON_SCHEMA } from '../../../packages/gladformat/src/metadata'
 import { sitePagePath } from '../src/site-links'
 import { headTags, hreflang, OG_IMAGE, SITE_PAGES, siteLangs } from './site-pages'
 import { sitemapIndexXml } from './sitemap-index'
@@ -55,7 +56,12 @@ export const GLADMUSIC_SCHEMA_FILES = schemaFiles('gladmusic', FILE_SCHEMA, FILE
 const ENVELOPE_SCHEMAS = [
   ['gladdoc', GLADDOC_SCHEMA, GLADDOC_MINOR, gladdocSchema],
   ['gladsheet', GLADSHEET_SCHEMA, GLADSHEET_MINOR, gladsheetSchema],
-  ['gladaudio', GLADAUDIO_SCHEMA, GLADAUDIO_MINOR, gladaudioSchema],
+  [
+    'gladaudio',
+    GLADAUDIO_SCHEMA,
+    GLADAUDIO_MINOR,
+    (id: string) => gladaudioSchema(id, METADATA_JSON_SCHEMA),
+  ],
 ] as const
 export const ENVELOPE_SCHEMA_FILES = ENVELOPE_SCHEMAS.flatMap(([name, major, minor]) =>
   schemaFiles(name, major, minor),

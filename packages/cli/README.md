@@ -88,7 +88,7 @@ gladoffice create --type docx --from report.md --out report.docx   # or --from f
 gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json
 gladoffice docs apply report.docx --ops ops.json [--dry-run]   # target: {"id":"1A2B3C4D"} (docs read's id), blockIndexes, nodeType…
 gladoffice docs check report.docx --json                    # also fake_heading (bold or large body lines), with a setHeadingLevel fix
-echo '[{"op":"setDocumentInfo","title":"Q3 report","author":""}]' | gladoffice docs apply report.docx --ops -   # the file's Info (also sheet, slides, design); read gives detail.info
+echo '[{"op":"setDocumentInfo","title":"Q3 report","authors":[]}]' | gladoffice docs apply report.docx --ops -   # the file's Info (also sheet, slides, design; audio: a project's meta and a sound's tags, with album and date); read gives detail.info
 gladoffice convert report.docx --to gladdoc --out report.gladdoc [--folder]   # a document kept in git (also: convert report.docx report.gladdoc/)
 gladoffice gladdoc check report.gladdoc   # after a git merge: conflict markers, unknown fields, ids, with file and line
 gladoffice convert book.xlsx --to gladsheet --out book.gladsheet [--folder]   # a workbook kept in git (also: convert book.xlsx book.gladsheet/)

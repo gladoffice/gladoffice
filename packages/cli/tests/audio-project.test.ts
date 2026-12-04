@@ -124,7 +124,7 @@ describe('audio projects in the CLI', () => {
     )
     expect(existsSync(join(folder, 'project.json'))).toBe(true)
     const json = JSON.parse(readFileSync(join(folder, 'project.json'), 'utf8'))
-    json.meta = { title: 'Session', artist: 'Ana' }
+    json.meta = { title: 'Session', authors: [{ name: 'Ana', role: 'artist' }] }
     writeFileSync(join(folder, 'project.json'), `${JSON.stringify(json, null, 2)}\n`)
     const inFolder = await cli(
       [
