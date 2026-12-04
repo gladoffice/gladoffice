@@ -76,4 +76,37 @@ describe('image Info', () => {
     expect(bad.stdout).toContain('setDocumentInfo')
     expect(existsSync(jpeg)).toBe(false)
   })
+
+  it('a plain conversion encodes the output’s format, and a rejected pixel op leaves an Info-only rewrite', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'anim.png')
+    const p = new PNG({ width: 4, height: 4 })
+    p.data.fill(90)
+    const png = new Uint8Array(PNG.sync.write(p))
+    const actl = Buffer.from(pngChunk('acTL', [0, 0, 0, 1, 0, 0, 0, 0]))
+    writeFileSync(file, Buffer.concat([png.subarray(0, 33), actl, png.subarray(33)]))
+    // no ops: the picture converted, with the JPEG signature under .jpg
+    const jpeg = join(dir, 'out.jpg')
+    const conv = await cli(['image', 'apply', file, '--out', jpeg], dir)
+    expect(conv.code, conv.stdout).toBe(0)
+    expect([...readFileSync(jpeg).subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
+    // best effort: the flip is rejected, only the Info applies, so the frames stay
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'setDocumentInfo', title: 'Loop' },
+        { op: 'flip', direction: 'sideways' },
+      ]),
+    )
+    const out = join(dir, 'kept.png')
+    const r = await cli(
+      ['image', 'apply', file, '--ops', ops, '--out', out, '--mode', 'best-effort'],
+      dir,
+    )
+    expect(r.code, r.stdout).toBe(0)
+    const bytes = readFileSync(out)
+    expect(bytes.includes(actl)).toBe(true)
+    expect(bytes.includes(Buffer.from('iTXtTitle\0'))).toBe(true)
+  })
 })
