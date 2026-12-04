@@ -17,7 +17,7 @@ import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
 export type * from './types-motion'
-import type { DesignStates, PlateMarks } from './types-style'
+import type { DesignStates, PageDecor, PlateMarks } from './types-style'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
 import type { PagePost, SiteDoc } from './site/settings'
@@ -1504,7 +1504,7 @@ export type CanvasElement =
 
 export type ElementType = CanvasElement['type']
 
-export interface Page extends Grainy, Extensible, FlyThroughHolder {
+export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
   id: string
   background: Fill
   elements: CanvasElement[]

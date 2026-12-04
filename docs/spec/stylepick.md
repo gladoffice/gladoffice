@@ -205,9 +205,12 @@ them are also in `data/never.json` (4.5) for the strict ones (`monochrome-ui`, `
 serif (`bodoni-moda-newsreader`), `terminal-session` one monospaced face
 (`jetbrains-mono-jetbrains-mono`, added for it; its name is the family's in every language, and
 it suits only `digital-internet/pixel-retro-computing`, with no temperament, so it moves no other
-style's default). `korean-minimal`'s Avoid wins over its first reviewed shape (owner decision,
-2026-12-02): its default shapes option is `crisp` (small radii, no shadow) instead of `soft`,
-and its never list has the `shadow` and `soft-shadow` flags. Not added: a product-design marker style (the `marker-sketch` style is to be
+style's default). `korean-minimal`'s Avoid wins over its first reviewed shape (owner decisions,
+2026-12-02 and 2026-12-04): its default shapes option is `square` (square corners on cards,
+pictures and controls, no shadow) instead of `soft`, since the definition ("Keep radii small",
+no shadows) also wins over `crisp`'s rounded controls, and its never list has the `shadow` and
+`soft-shadow` flags (test `korean-minimal defaults to square shapes: small radii and no shadow
+(owner, 2026-12-04)`, `packages/stylepick/tests/items-never.test.ts`). Not added: a product-design marker style (the `marker-sketch` style is to be
 widened instead); every other candidate was new by meaning. Their names,
 keywords, descriptions and prompt data in the other languages come from a translation package;
 their pictures and coverage templates (8.1) from Dot. Test: `thirteen more styles, each with a
@@ -1129,8 +1132,15 @@ applyItems(doc, choice: { [item]: { id, values } }, options?: {
   pages?, previousColour?, current?: { [item]: values }, photoColour? })
   → { doc, refit, reicon }
 doc.design = { items: { [item]: id }, version, photoColour? }   // no style id
+page.decor = { texture?, ornaments? }   // what the last whole style wrote on the page
 designOf(doc)   // the record (an older file's style becomes design at .glad load)
 ```
+
+`page.decor` holds the texture and ornaments options a whole style wrote on that page
+(`applyStyle`, Start blank; only the pages it styled, never a master; no `texture` when the user
+set the page's own, which the style leaves). `applyItems` writes neither and keeps it, so
+`design_check`'s style check finds, page by page, a texture or ornament set kept from an earlier
+style (owner decision, 2026-12-04; agent-editors.md, Design critic).
 
 - **Ownership.** Every property the 5.8 write maps touch has one owner item (`ownerOf` in
   `src/engine/items.ts`):

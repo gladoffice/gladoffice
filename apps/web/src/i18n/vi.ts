@@ -120,6 +120,7 @@ export default {
   convertRun: 'Chuyển đổi',
   convertProgress: '{current}/{total}: {name}',
   convertSkipped: 'Các tệp đã bỏ qua',
+  convertNotes: 'Notes',
   convertCanceled: 'Đã hủy: chưa xuất gì cả.',
   convertFailed: 'Chuyển đổi hàng loạt không thành công: {error}',
   convertSettings: 'Cài đặt',

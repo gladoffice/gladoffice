@@ -119,6 +119,7 @@ export default {
   convertRun: 'बदलें',
   convertProgress: '{total} में से {current}: {name}',
   convertSkipped: 'छोड़ी गई फ़ाइलें',
+  convertNotes: 'Notes',
   convertCanceled: 'रद्द किया गया: कुछ भी निर्यात नहीं हुआ।',
   convertFailed: 'बैच रूपांतरण विफल रहा: {error}',
   convertSettings: 'सेटिंग',

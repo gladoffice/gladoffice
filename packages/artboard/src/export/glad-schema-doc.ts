@@ -6,6 +6,7 @@
  * glad-schema-values.ts.
  */
 import { DESIGN_ITEMS, SCHEME_ROLES } from '../types'
+import { DECOR_ITEMS } from '../types-style'
 import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
@@ -410,7 +411,12 @@ export const PAGE_VALUES: Record<string, Schema> = {
 }
 
 /** a page's `app` fields */
-export const APP_PAGE_VALUES: Record<string, Schema> = { role: named(PAGE_ROLES), custom }
+export const APP_PAGE_VALUES: Record<string, Schema> = {
+  role: named(PAGE_ROLES),
+  custom,
+  // the texture and ornaments the last whole style wrote (types-style.ts PageDecor)
+  decor: { type: 'object', propertyNames: oneOf(DECOR_ITEMS), additionalProperties: str },
+}
 
 /** both colour schemes' roles as #rrggbb in lower case, every role in each */
 const schemeSet = obj(

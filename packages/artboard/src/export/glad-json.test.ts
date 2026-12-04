@@ -150,6 +150,16 @@ describe('document.json layout', () => {
     )
   })
 
+  it("a page's decor is an app field kept through a save and a reopen", async () => {
+    const doc = sample()
+    doc.pages[0]!.decor = { texture: 'paper', ornaments: 'dotted-rule' }
+    const back = await readGlad(await writeGlad(doc))
+    expect(back.pages[0]!.decor).toEqual({ texture: 'paper', ornaments: 'dotted-rule' })
+    const files = unzipSync(await writeGlad(doc))
+    const page = Object.entries(files).find(([name]) => name.startsWith('pages/'))![1]
+    expect(JSON.parse(strFromU8(page)).app).toMatchObject({ decor: doc.pages[0]!.decor })
+  })
+
   it('a deck with masters writes no layouts and reads them back from its layout pages', () => {
     const doc = sample()
     doc.kind = 'deck'

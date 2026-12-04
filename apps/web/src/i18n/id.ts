@@ -121,6 +121,7 @@ export default {
   convertRun: 'Konversi',
   convertProgress: '{current} dari {total}: {name}',
   convertSkipped: 'File yang dilewati',
+  convertNotes: 'Notes',
   convertCanceled: 'Dibatalkan: tidak ada yang diekspor.',
   convertFailed: 'Konversi massal gagal: {error}',
   convertSettings: 'Pengaturan',

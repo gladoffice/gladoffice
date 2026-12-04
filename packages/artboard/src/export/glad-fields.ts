@@ -41,6 +41,7 @@ export const PAGE_FIELDS: readonly string[] = [
   'camera',
   'comments',
   'custom',
+  'decor',
   'elements',
   'extensions',
   'flyThrough',

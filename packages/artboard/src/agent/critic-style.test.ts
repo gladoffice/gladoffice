@@ -179,12 +179,10 @@ describe('design critic: style', () => {
     })
     photo.role = 'picture'
     const d = doc([grain, corner, photo])
-    // a whole style's record (restyled texture grain-fine on Bauhaus)
-    Object.assign(d.design!.items, {
-      texture: 'grain-fine',
-      ornaments: 'flourish',
-      layout: 'masonry',
-    })
+    // the page's record: texture grain-fine and ornaments flourish kept from an earlier style
+    // after the design items moved to Bauhaus (page.decor)
+    d.pages[0]!.decor = { texture: 'grain-fine', ornaments: 'flourish' }
+    Object.assign(d.design!.items, { layout: 'masonry' })
     const rules: StyleRules = {
       style: 'bauhaus',
       never: {
@@ -202,6 +200,29 @@ describe('design critic: style', () => {
     expect(byMessage(/ornaments option flourish/)?.ids).toEqual(['corner'])
     expect(byMessage(/layout option masonry/)?.fix).toContain('asymmetric')
     expect(byMessage(/^corners rounder/)?.ids).toEqual(['photo'])
+  })
+
+  it("style reads each page's recorded texture: a page the last style left keeps its own", () => {
+    const texture = (id: string) => {
+      const el = createShape({ id, x: 0, y: 0, width: 1920, height: 1080 })
+      el.deco = 'texture'
+      return el
+    }
+    const rules: StyleRules = {
+      style: 'korean-minimal',
+      never: { texture: ['grain-fine'] },
+      own: { texture: 'paper' },
+    }
+    // page 1 restyled in the current style; page 2 left with an earlier style's texture
+    const d = doc([texture('restyled')])
+    d.pages[0]!.decor = { texture: 'paper' }
+    d.pages.push({ id: 'p2', background: '#F1ECE0', elements: [texture('kept')] })
+    d.pages[1]!.decor = { texture: 'grain-fine' }
+    const issues = styleIssues(d, rules)
+    expect(issues).toHaveLength(1)
+    expect(issues[0]!.message).toMatch(/texture option grain-fine/)
+    expect(issues[0]!.ids).toEqual(['kept'])
+    expect(issues[0]!.fix).toContain("style's own texture is paper")
   })
 
   it('style flags a pill shape and a table cell, and leaves control plates and logos alone', () => {

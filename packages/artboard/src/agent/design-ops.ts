@@ -17,6 +17,7 @@ import { sectionRanges } from '../sections/sections'
 import type {
   ArtboardDocument,
   CanvasElement,
+  DocDesign,
   DocKind,
   DocTheme,
   Fill,
@@ -121,6 +122,8 @@ export interface PageSummary {
   name?: string
   /** its page role (a deck's slide role, a website's page role, …) */
   role?: string
+  /** the texture and ornaments options the last whole style wrote on it */
+  decor?: Page['decor']
   post?: Page['post']
   height?: number
   background: Fill
@@ -149,6 +152,8 @@ interface DesignSummary {
   fields: string[]
   /** a deck's theme (or a document's own) */
   theme?: DocTheme
+  /** the recorded design items */
+  design?: DocDesign['items']
   sections?: { id: string; name: string; firstPage: number }[]
   /** the document's Info (setDocumentInfo) */
   info?: ArtboardDocument['info']
@@ -174,6 +179,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
       id: p.id,
       ...(p.name ? { name: p.name } : {}),
       ...(p.role ? { role: p.role } : {}),
+      ...(p.decor ? { decor: p.decor } : {}),
       ...(p.post ? { post: p.post } : {}),
       ...(p.height !== undefined ? { height: p.height } : {}),
       background: p.background,
@@ -201,6 +207,8 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
     fields: [...fields],
     ...(doc.info ? { info: doc.info } : {}),
     ...(doc.theme || doc.kind === 'deck' ? { theme: themeOf(doc) } : {}),
+    // the recorded design items (agent-editors.md, Design items and the AI)
+    ...(doc.design ? { design: doc.design.items } : {}),
     ...(sections.length
       ? {
           sections: sections.map(({ section, pages }) => ({

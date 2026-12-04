@@ -119,6 +119,7 @@ export default {
   convertRun: 'Преобразовать',
   convertProgress: '{current} из {total}: {name}',
   convertSkipped: 'Пропущенные файлы',
+  convertNotes: 'Notes',
   convertCanceled: 'Отменено: ничего не экспортировано.',
   convertFailed: 'Не удалось выполнить пакетное преобразование: {error}',
   convertSettings: 'Настройки',

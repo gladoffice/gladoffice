@@ -118,6 +118,7 @@ export default {
   convertRun: 'แปลง',
   convertProgress: '{current} จาก {total}: {name}',
   convertSkipped: 'ไฟล์ที่ข้าม',
+  convertNotes: 'Notes',
   convertCanceled: 'ยกเลิกแล้ว: ไม่มีการส่งออกอะไรเลย',
   convertFailed: 'การแปลงเป็นชุดล้มเหลว: {error}',
   convertSettings: 'การตั้งค่า',

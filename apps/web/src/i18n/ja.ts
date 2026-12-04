@@ -119,6 +119,7 @@ export default {
   convertRun: '変換',
   convertProgress: '{total}件中{current}件目：{name}',
   convertSkipped: 'スキップしたファイル',
+  convertNotes: 'Notes',
   convertCanceled: 'キャンセルしました：何もエクスポートされていません。',
   convertFailed: '一括変換に失敗しました：{error}',
   convertSettings: '設定',

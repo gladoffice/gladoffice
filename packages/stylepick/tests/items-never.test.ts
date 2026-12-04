@@ -62,6 +62,18 @@ describe('never lists', () => {
     expect(missing).toEqual([])
   })
 
+  test('korean-minimal defaults to square shapes: small radii and no shadow (owner, 2026-12-04)', () => {
+    // the definition ("Keep radii small", no shadows) wins over a rounded control
+    expect(defaults['korean-minimal']?.shapes?.[0]).toBe('square')
+    const values = optionsOf('shapes').get('square')!.values as {
+      radius: number
+      radii?: Record<string, number>
+      shadow?: unknown
+    }
+    expect(values.shadow).toBeUndefined()
+    expect(Math.max(values.radius, ...Object.values(values.radii ?? {}))).toBeLessThanOrEqual(0.02)
+  })
+
   test('never lists name known styles and options', () => {
     expect(
       checkNever(
