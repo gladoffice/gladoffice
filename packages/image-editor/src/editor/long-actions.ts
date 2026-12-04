@@ -9,6 +9,7 @@ import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import type { Point, Quad } from '../transform'
 import { fitInto, type Pixels } from '../pixels'
+import { lateText } from '../late/strings.svelte'
 import { bounds } from '../selection'
 import type { Turn } from '../size/turn'
 import { draw } from './canvas'
@@ -107,13 +108,25 @@ export async function finishPatch(ed: EditorState, drag: { from: Point; d: Point
   }
 }
 
-/** Content-aware fill: the selection (or `mask`) filled from the rest of the picture (PatchMatch) */
-export async function contentAwareFill(ed: EditorState, mask = ed.doc.selection) {
+/**
+ * Content-aware fill: the selection (or `mask`, the Content-aware fill tool's `outline`) filled
+ * from the rest of the picture (PatchMatch). Nothing to fill says what to do instead: select an
+ * area first, or (the tool) draw around the object.
+ */
+export async function contentAwareFill(
+  ed: EditorState,
+  mask: Uint8Array | null = ed.doc.selection,
+  outline = false,
+) {
   const { doc } = ed
   // one long action at a time: the keys that would start another do nothing
   if (ed.busy) return
   const box = mask && bounds(mask, doc.width, doc.height)
-  if (!mask || !box || doc.lockedLayer()) return
+  if (!mask || !box) {
+    ed.notice = lateText(ed.code, outline ? 'contentFillToolHint' : 'selectAreaFirst')
+    return
+  }
+  if (doc.lockedLayer()) return
   ed.hold('content-aware-fill')
   ed.notice = ed.t('patching')
   const signal = ed.cancellable()

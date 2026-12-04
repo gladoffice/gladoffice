@@ -443,9 +443,14 @@ async function release(ed: EditorState, e: PointerEvent) {
     const { mode, points } = ed.lasso
     ed.lasso = null
     if (ed.tool === 'contentAwareFill') {
-      // the outline's inside is filled at once; the selection stays as it was
+      // the outline's inside is filled at once; the selection stays as it was. An outline
+      // round no pixel (a straight drag, a click) says how the tool is used.
       draw(ed)
-      if (points.length >= 3) await contentAwareFill(ed, lassoMask(doc.width, doc.height, points))
+      await contentAwareFill(
+        ed,
+        points.length >= 3 ? lassoMask(doc.width, doc.height, points) : null,
+        true,
+      )
     } else if (points.length < 3) {
       if (mode === 'replace') deselect(ed)
       else draw(ed)

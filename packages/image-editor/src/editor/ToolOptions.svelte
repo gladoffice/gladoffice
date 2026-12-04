@@ -158,11 +158,13 @@
 {:else if ed.tool === 'patch'}
   <span class="pe-hint">{ed.t('patchSourceHint')}</span>
 {:else if ed.tool === 'contentAwareFill'}
+  <span class="pe-hint" data-pe-fill-hint>{lateText(ed.code, 'contentFillToolHint')}</span>
   <button
     type="button"
     class="pe-text-button"
     onclick={() => contentAwareFill(ed)}
     disabled={ed.busy || !ed.hasSelection}
+    title={lateText(ed.code, ed.hasSelection ? 'contentAwareFillTip' : 'selectAreaFirst')}
     data-pe-fill>{ed.t('fillSelection')}</button
   >
   <AiFillOption lang={ed.code} disabled={ed.busy} />

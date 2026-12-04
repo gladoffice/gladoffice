@@ -19,9 +19,15 @@ export function finishPatch(ed: EditorState) {
   ed.patchDrag = null
   return ed.track(import('./long-actions').then((m) => m.finishPatch(ed, drag)))
 }
-/** Content-aware fill of the selection (or `mask`), loaded on first use (long-actions.ts) */
-export const contentAwareFill = (ed: EditorState, mask = ed.doc.selection) =>
-  import('./long-actions').then((m) => m.contentAwareFill(ed, mask))
+/**
+ * Content-aware fill of the selection (or `mask`, the tool's `outline`), loaded on first use
+ * (long-actions.ts)
+ */
+export const contentAwareFill = (
+  ed: EditorState,
+  mask: Uint8Array | null = ed.doc.selection,
+  outline = false,
+) => import('./long-actions').then((m) => m.contentAwareFill(ed, mask, outline))
 
 /** Add picture as layer; under way until placed (`pending`), as every edit that awaits */
 export const addPicture = (ed: EditorState) =>

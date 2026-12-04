@@ -90,6 +90,7 @@ const DIRECT = [
   'image.align.vCenter',
   'image.colors.reset',
   'image.colors.swap',
+  'image.edit.content-aware-fill',
   'image.edit.copy',
   'image.edit.cut',
   'image.edit.paste',

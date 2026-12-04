@@ -72,4 +72,7 @@ export const en = {
   upscaleAsNewLayer:
     'The layer changed, was locked or was deleted while Smart Upscale & Enhance ran, so the result is a new layer.',
   upscaling: 'Upscaling…',
+  contentFillToolHint: 'Draw around the object to remove it',
+  contentAwareFillTip: 'Fill the selection from the area around it',
+  selectAreaFirst: 'Select an area first',
 }

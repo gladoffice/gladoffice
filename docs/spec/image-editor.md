@@ -575,8 +575,28 @@ preview finds the selection's box and runs once per selection, not at every offs
   (long actions, owner 2026-11-13).
 - **Content-aware fill** (owner, 2026-11-11; the former paint-over patch): fills the
   current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
-  to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
-  next to Feather; disabled without a selection. One undo step. While it runs, Undo and
+  to fine, 7 × 7 patches) in a worker, loaded the first time it is used. One step, as in
+  Photoshop (owner, 2026-12-04): select the object, run the fill, and the selection is filled
+  at once from the area round it; the selection stays. Where it is: **Select › Content-aware
+  fill** (the Select menu's fills group, just above Feather; `data-pe-menu-fill`), **Edit ›
+  Content-aware fill** (after Paste; `data-pe-edit-fill`), and Shift+Backspace or Shift+F5
+  (Photoshop's Fill keys; the browser's Shift+F5 reload does not run while the editor has
+  the keys). Without a selection the two menu rows are disabled and their tooltip says
+  "Select an area first" (`selectAreaFirst`); with one it says "Fill the selection from the
+  area around it" (`contentAwareFillTip`). The keys without a selection fill nothing and the
+  notice says "Select an area first". (Until 2026-12-04 this line spoke of a toolbar button
+  next to Feather: the first version of 2026-11-11 had one in the selection options row,
+  and the same day the tools series moved it into the Content-aware fill tool's options,
+  below; Feather itself moved into the Select menu.) The Healing group's **Content-aware fill
+  tool** (Tool rail) is the other way in: it fills the inside of an outline drawn with it.
+  Patch, which copies another area into the selection, is a tool of its own (above), never
+  this fill. Acceptance (`tests/content-aware-fill.test.ts`): `Select › Content-aware fill
+fills a brush dot inside a rectangle selection at once`, `Edit › Content-aware fill fills
+the selection at once too`, `Content-aware fill is disabled without a selection and says
+to select an area first`, `Shift+Backspace fills the selection by Content-aware fill`,
+  `Shift+Backspace without a selection fills nothing and says to select an area first`,
+  `the agent's contentAwareFill fills the selection round a brush dot as the menu does`.
+  One undo step. While it runs, Undo and
   Redo do nothing (they never undo the step before it). While it runs the notice
   says how much of the fill is done, "Filling… 40%" (usability review, 2026-11-13; owner,
   2026-11-13): the share of the patch searches done, each pyramid level weighed by the
@@ -586,7 +606,8 @@ preview finds the selection's box and runs once per selection, not at every offs
   the notice clears and shows no error, and the layer and the history are as they were
   before the fill (no step is recorded). The spot healing brush shows the same notice and
   Cancel. One long action runs at a time: while one runs, the keys that would start
-  another (Enter, Ctrl/⌘+Alt+F) do nothing, so its Cancel and Escape stay with it.
+  another (Enter, Shift+Backspace, Shift+F5, Ctrl/⌘+Alt+F) do nothing, so its Cancel and
+  Escape stay with it.
   Texture, not blur (owner, 2026-11-11: no AI model, no new dependency, no WASM; tuned by
   `packages/image-editor/bench/patch-quality.ts`, 2026-11-12): each finer level takes its
   first colours from the coarser level's matches scaled up, copied from its own pixels
@@ -760,8 +781,17 @@ the status bar's zoom group, not on the rail (above).
   the Zoom out mode a click zooms out and Alt-click in; the button then shows the zoom-out
   icon. Ctrl+Space held always zooms in (Alt: out), whatever the mode.
 - **Content-aware fill tool:** draws a freehand outline like Lasso and fills its inside on
-  release; with a selection, the options bar's **Fill selection** button (or Enter) fills
-  it. The same fill is in the Select menu.
+  release, from the area round it: draw round the object to remove it. The outline makes no
+  selection and the fill never reads the selection as its source (a selection made before
+  is left as it was). The options bar says so first, "Draw around the object to remove it"
+  (`contentFillToolHint`, owner 2026-12-04: a user who dragged a rectangle with this tool
+  saw nothing happen and no word why); a drag whose outline holds no pixel (a straight drag,
+  a click) fills nothing and the notice shows the same words. With a selection, the options
+  bar's **Fill selection** button (or Enter) fills it; its tooltip is the Select menu row's
+  (Content-aware fill). The same fill is in the Select and Edit menus. Acceptance
+  (`tests/content-aware-fill.test.ts`): `the Content-aware fill tool fills the inside of an
+outline drawn round a brush dot`, `a straight drag with the Content-aware fill tool fills
+nothing and shows how to use the tool`.
 - **Options bar:** always one row of a fixed height, whatever the tool (it never wraps;
   when the window is too narrow it scrolls sideways, and then a pending Cancel and Apply
   (transform, crop, warp) stay stuck at its end edge until applied; usability review,
@@ -787,7 +817,7 @@ options bar is a slider field`.
   `image.filter.<command id>`), each hung under its button (while one is open, pointing at another
   button opens that one; Escape closes it and gives its button the focus back).
   They are the shared `MenuBar` (packages/ui/src/svelte/MenuBar.svelte), Feather its
-  `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste),
+  `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste, Paste in place | Content-aware fill),
   Select (the selection rows | the fills and Select subject | Feather), Image (see below),
   Layer (Rasterize layer only, owner 2026-11-23; the Layers panel's other commands could join
   it later), Filter (each pack's filters).
@@ -1088,6 +1118,7 @@ form of the platform.
 | Ctrl+A, Ctrl+D, Ctrl+Shift+D, Ctrl+Shift+I   | select all, deselect, reselect, invert the selection                                                                                      |
 | Delete, Backspace                            | clear the selection's pixels                                                                                                              |
 | Alt+Backspace, Ctrl+Backspace                | fill the selection (or the layer) with the foreground, background                                                                         |
+| Shift+Backspace, Shift+F5                    | content-aware fill of the selection (Tools › Content-aware fill)                                                                          |
 | Arrows; Shift+arrows                         | move the selection's outline (Move tool: the layer's or selection's pixels) by 1 px; 10 px                                                |
 | Ctrl+T, Ctrl+Alt+Shift+T                     | free transform (the Move tool with its frame)                                                                                             |
 | Ctrl+J                                       | layer via copy (the selection's pixels, or the layer, as a new layer)                                                                     |
@@ -1177,7 +1208,8 @@ Following the owner's decision on rich Photoshop-like shortcuts.
   copy or cut in a text field, or with text selected on the page, stays the browser's.
   When the write fails the status bar says the image could not be copied.
 - **Edit menu** (owner, 2026-11-12): beside File, before Select (Menus beside File): Undo, Redo, Cut,
-  Copy, Paste, each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
+  Copy, Paste (and Paste in place), then Content-aware fill (owner, 2026-12-04; Tools ›
+  Content-aware fill), each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
   every menu here). Undo and Redo run the editor's own undo and redo (the keys' and the
   QuickAccess buttons') and are disabled when there is nothing to undo or redo; while an
   operation is pending, Undo is enabled (it steps back inside the operation) and Redo only
@@ -1205,7 +1237,7 @@ Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 - `a paste into a text field stays in the field`
 - `Edit › Paste adds the clipboard's picture as a layer`
 - `Edit › Paste says to press Ctrl+V when the clipboard cannot be read`
-- `the Edit menu lists Undo, Redo, Cut, Copy, Paste and Paste in place with their keys and disables what cannot run`
+- `the Edit menu lists Undo, Redo, Cut, Copy, Paste, Paste in place and Content-aware fill with their keys and disables what cannot run`
 - `the selected pixels are cropped to the selection's bounds with its edge as alpha`
 - `Ctrl+C puts the selected pixels on the clipboard as a PNG and changes nothing`
 - `Ctrl+C without a selection copies the whole layer`
