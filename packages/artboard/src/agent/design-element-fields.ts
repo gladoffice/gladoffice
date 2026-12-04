@@ -136,6 +136,7 @@ const SETTABLE = {
     .describe('the picture filters to change; the others stay'),
   borderColor: color,
   borderWidth: z.number().min(0).describe('px'),
+  pixelated: z.boolean().describe('pixel art: nearest-neighbour pixels at any size'),
   // tables
   padding: z.number().min(0).describe('px'),
   rtl: z.boolean(),
@@ -200,6 +201,7 @@ const TYPE_KEYS: Partial<Record<CanvasElement['type'], SettableKey[]>> = {
     'filters',
     'borderColor',
     'borderWidth',
+    'pixelated',
   ],
   group: ['section'],
   table: [...TEXT_STYLE_KEYS, 'padding', 'borderColor', 'borderWidth', 'rtl'],
@@ -276,6 +278,8 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
     el.filters = { ...el.filters, ...(filters as Partial<typeof el.filters>) }
   // a picture's mask is a shape id, an element's clip a shape, its blend a mode; null: none
   for (const k of NULLS) if (set[k] === null) delete (el as unknown as Record<string, unknown>)[k]
+  // a smooth picture has no flag (design-styles.md, Pixel-art pictures)
+  if (set.pixelated === false && el.type === 'image') delete el.pixelated
   // not the library picture it showed nor a slot; a video makes it a video (video.md 11)
   if (set.src !== undefined && el.type === 'image') newImageSource(el)
   if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
@@ -350,6 +354,7 @@ export function newElementOf(
   if (type === 'group' && depth >= MAX_GROUP_DEPTH)
     return `groups can nest at most ${MAX_GROUP_DEPTH} levels deep`
   for (const k of NULLS) if (plain[k] === null) delete plain[k]
+  if (plain.pixelated === false) delete plain.pixelated
   // a new picture's filters start neutral, with the ones named on top
   if (plain.filters) plain.filters = { ...NEUTRAL_FILTERS, ...plain.filters }
   // a new element has no runs or picture fill yet: the factory takes the fields as they are
@@ -418,6 +423,7 @@ export const designElementFields = (): string[] => [
   '  addElement groups take children described like elements, with positions relative to the group.',
   `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these; rounded corners are rounded-rect (radius is a picture's).`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
+  '  pixelated: true draws a picture with nearest-neighbour pixels at any size (pixel art: a sprite, a pixel map); place it at a whole multiple of its pixel size (4× is usual); false makes it smooth again.',
   '  image filters: {grayscale, sepia 0..100 (0 = none, 100 = full: grayscale 100 is black and white), brightness, contrast, saturate 0..200 (100 = unchanged), blur 0..20 px, hueRotate 0..360 degrees}; name only the ones to change, the others stay.',
   COMPOSITE_GUIDE,
   strokes.STROKE_GUIDE,

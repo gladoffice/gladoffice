@@ -359,9 +359,12 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
   return `${shadow.under}<g${shadow.filter}${flip(el)}>${sketch}<path d="${d}" fill="${fillPaint}"${rule}${outline === d && !share ? stroke : ''}/>${shades}${bevel}${own}${faded}${compound}${drawn}</g>${shadow.over}`
 }
 
-function filterCss(el: ImageElement): string {
+/** a picture's own style: its filters, and nearest-neighbour pixels for pixel art */
+function imageStyle(el: ImageElement): string {
   const css = el.filters ? imageFilterCss(el.filters, n) : ''
-  return css ? ` style="filter:${css}"` : ''
+  const rules = [css && `filter:${css}`, el.pixelated && 'image-rendering:pixelated']
+  const style = rules.filter(Boolean).join(';')
+  return style ? ` style="${style}"` : ''
 }
 
 function imageSvg(el: ImageElement, defs: Defs): string {
@@ -394,7 +397,7 @@ function imageSvg(el: ImageElement, defs: Defs): string {
       recolor = ` filter="url(#${id})"`
     }
     // an animated SVG picture is its un-animated drawing (a still file, the same everywhere)
-    body = `<g${flip(el)}><image href="${escapeMarkup(artworkStill(el.src))}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${filterCss(el)}/></g>`
+    body = `<g${flip(el)}><image href="${escapeMarkup(artworkStill(el.src))}" x="${n(left)}" y="${n(top)}" width="${n(imgW)}" height="${n(imgH)}" preserveAspectRatio="none"${recolor}${imageStyle(el)}/></g>`
   } else body = `<rect width="${n(el.width)}" height="${n(el.height)}" fill="#eef0f4"/>`
   if (el.src && el.grain)
     body += grainSvg(el.grain, defs.id(), { x: 0, y: 0, w: el.width, h: el.height })

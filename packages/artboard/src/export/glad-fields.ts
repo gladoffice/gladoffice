@@ -301,6 +301,7 @@ export const ELEMENT_FIELDS: Readonly<Record<string, readonly string[]>> = {
     'ornamentKind',
     'picture',
     'pictureOrigin',
+    'pixelated',
     'poster',
     'radius',
     'recolor',

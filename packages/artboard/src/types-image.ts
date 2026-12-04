@@ -45,3 +45,12 @@ export interface ImageZoom {
 export interface LivingImage {
   living?: LivingPhoto
 }
+
+/** pixel art (docs/spec/editors/design-styles.md, Pixel-art pictures) */
+export interface PixelArt {
+  /** draw this picture with nearest-neighbour pixels at any size; absent: smooth */
+  pixelated?: boolean
+}
+
+/** how a picture element is drawn beyond its crop and filters */
+export interface PictureLook extends LivingImage, PixelArt {}

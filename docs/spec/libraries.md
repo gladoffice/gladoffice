@@ -161,7 +161,10 @@ operation**, as its own insert controls do:
 
 - a **picture**: a picture element centred on the page, scaled down to fit as Insert image
   does, selected; with `into=background`, the page's background picture (Format Background's
-  Insert image: the current mode and transparency kept);
+  Insert image: the current mode and transparency kept); a pixel-art picture (the pick's
+  `pixelated`, carried as the item's `pixelated: true`) is placed with `pixelated: true` at
+  a whole multiple of its pixel size, 4×, or the largest that fits the selected empty frame
+  (editors/design-styles.md, Pixel-art pictures);
 - an **SVG asset**: native elements, as the Uploads panel's SVG assets did
   (svg-asset-library.md, 13);
 - a **sound**: in Design, Slides and Website & App an audio element (as Insert audio, the
@@ -221,7 +224,7 @@ type LibraryId = 'templates' | 'pictures' | 'svg-assets' | 'sounds' | 'music'
 type LibraryInsertId = 'pictures' | 'svg-assets' | 'sounds'
 interface LibraryOpenOptions { insert?: boolean; into?: 'background' }
 type LibraryInsertItem =
-  | { library: 'pictures'; file: OfficeFile; into?: 'background' } // the picture's bytes
+  | { library: 'pictures'; file: OfficeFile; into?: 'background'; pixelated?: true } // the picture's bytes; pixel art
   | { library: 'svg-assets'; file: OfficeFile; pack?: string } // the asset's SVG file and pack
   | { library: 'sounds'; sound: string; name: string } // an SfxId and its name in the UI language
   | { library: 'templates'; id: string; lang: string } // a template and its preview's language
@@ -437,7 +440,8 @@ editor applies to an empty document in its tab`, `an item from its own editor as
 overwriting a document with content`, `Cancel leaves the document and the library as they
 were`, `insert mode sends the item to its tab and closes the library`, `a template's editor
 is the editor it opens in`, `the Templates panel's library sends a template to its own
-editor only`; (`apps/web/tests/components/libraries-home.test.ts`) `Home's
+editor only`, `a pixelated pick goes into the insert payload`;
+(`apps/web/tests/components/libraries-home.test.ts`) `Home's
 Image, SVG Vector and Audio counts link to their libraries`.
 
 Artboard (`packages/artboard/src/components/panels/libraries.test.ts`): `the Templates

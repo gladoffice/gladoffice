@@ -7191,6 +7191,9 @@
         "opacity": {
           "$ref": "#/$defs/element-opacity"
         },
+        "pixelated": {
+          "type": "boolean"
+        },
         "poster": {
           "$ref": "#/$defs/element-poster"
         },
