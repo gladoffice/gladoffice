@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'An Breite anpassen',
   'canvas.fitPage': 'An Breite und Höhe anpassen',
-  'canvas.emptyTitle': 'Leerer Canvas',
-  'canvas.emptyHint': 'Wählen Sie ein Formwerkzeug, um Ihre erste Ebene zu zeichnen.',
   'canvas.hint.shape': 'Zum Zeichnen ziehen. Mit Umschalt bleiben die Proportionen erhalten.',
   'canvas.hint.line':
     'Zum Zeichnen einer Linie ziehen. Mit Umschalt rastet der Winkel in 45°-Schritten ein.',

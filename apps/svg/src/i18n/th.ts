@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'ซูม',
   'canvas.fitWidth': 'ปรับให้พอดีกับความกว้าง',
   'canvas.fitPage': 'ปรับให้พอดีทั้งความกว้างและความสูง',
-  'canvas.emptyTitle': 'แคนวาสว่างเปล่า',
-  'canvas.emptyHint': 'เลือกเครื่องมือรูปทรงเพื่อวาดเลเยอร์แรกของคุณ',
   'canvas.hint.shape': 'ลากเพื่อวาด กด Shift ค้างไว้เพื่อคงสัดส่วน',
   'canvas.hint.line': 'ลากเพื่อวาดเส้น กด Shift ค้างไว้เพื่อให้มุมยึดติดทีละ 45°',
   'canvas.hint.polygon':

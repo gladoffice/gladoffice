@@ -2782,36 +2782,6 @@
 
 /* Polish states and supporting surfaces */
 
-.gladoffice-svg .canvas-empty-state {
-  position: absolute;
-  z-index: 8;
-  color: var(--text-secondary);
-  background: var(--surface);
-  box-shadow: var(--shadow-menu);
-  top: 50%;
-  left: 50%;
-  display: grid;
-  max-width: 280px;
-  gap: 5px;
-  padding: 14px var(--space-5);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  text-align: center;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.gladoffice-svg .canvas-empty-state strong {
-  color: var(--text);
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-
-.gladoffice-svg .canvas-empty-state span {
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-
 .gladoffice-svg .timeline-empty-state {
   position: absolute;
   z-index: 2;
@@ -3055,8 +3025,7 @@
 }
 
 /* the secondary text that reaches 4.5:1 on the canvas (--canvas) */
-.gladoffice-svg .canvas-hints,
-.gladoffice-svg .canvas-empty-state {
+.gladoffice-svg .canvas-hints {
   color: var(--text-secondary);
 }
 

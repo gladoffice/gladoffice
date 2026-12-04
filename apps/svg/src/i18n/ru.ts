@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Масштаб',
   'canvas.fitWidth': 'Вписать по ширине',
   'canvas.fitPage': 'Вписать по ширине и высоте',
-  'canvas.emptyTitle': 'Пустой холст',
-  'canvas.emptyHint': 'Выберите инструмент фигуры, чтобы нарисовать первый слой.',
   'canvas.hint.shape': 'Перетащите, чтобы нарисовать. Shift сохраняет пропорции.',
   'canvas.hint.line': 'Перетащите, чтобы нарисовать линию. Shift привязывает угол к 45°.',
   'canvas.hint.polygon':

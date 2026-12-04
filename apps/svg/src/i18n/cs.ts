@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Přiblížení',
   'canvas.fitWidth': 'Přizpůsobit šířce',
   'canvas.fitPage': 'Přizpůsobit šířce a výšce',
-  'canvas.emptyTitle': 'Prázdné plátno',
-  'canvas.emptyHint': 'Vyberte nástroj pro tvar a nakreslete svou první vrstvu.',
   'canvas.hint.shape': 'Tažením nakreslíte tvar. Shift zachová proporce.',
   'canvas.hint.line': 'Tažením nakreslíte úsečku. Shift přichytí úhel na 45°.',
   'canvas.hint.polygon':

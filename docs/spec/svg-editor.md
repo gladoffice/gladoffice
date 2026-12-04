@@ -418,8 +418,7 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   (`data-artboard-background`, which the importer reads back as the background, not as
   a layer); PNG, frame sequence and video use it as the "Project color"; Lottie writes a
   solid layer at the bottom. None writes nothing (transparent; video stays white).
-- **Empty canvas:** the "Empty canvas" card shows only while the document is empty, the
-  Select tool is active and nothing is being drawn; any other tool or a draft hides it.
+- **Empty canvas** (owner decision, 2026-12-03): a new drawing shows no hint or card on the canvas.
 - **Properties layout:** the Transform section is two equal columns, X and Y, then W and
   H, then Rotation on a row of its own; Skew, Scale X, Scale Y and Anchor are in a
   collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
@@ -1753,7 +1752,6 @@ converts text to outlines or keeps font names`
 - `with nothing selected Properties edits the artboard size and background in undoable steps`
 - `the artboard background is written to every export and read back on import`
 - `a background of None exports transparent and imports as None`
-- `the empty canvas card hides while a drawing tool is active`
 - `the transform section shows full labels with Skew and Scale under More`
 - `the colour popover flips above its swatch when there is no room below`
 - `Escape in the colour picker closes it and keeps the selection`

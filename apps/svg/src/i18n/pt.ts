@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Ajustar à largura',
   'canvas.fitPage': 'Ajustar à largura e à altura',
-  'canvas.emptyTitle': 'Tela vazia',
-  'canvas.emptyHint': 'Escolha uma ferramenta de forma para desenhar sua primeira camada.',
   'canvas.hint.shape': 'Arraste para desenhar. Shift mantém as proporções.',
   'canvas.hint.line': 'Arraste para desenhar uma linha. Shift ajusta o ângulo a 45°.',
   'canvas.hint.polygon':

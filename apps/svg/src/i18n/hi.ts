@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'ज़ूम',
   'canvas.fitWidth': 'चौड़ाई में फ़िट करें',
   'canvas.fitPage': 'चौड़ाई और ऊँचाई में फ़िट करें',
-  'canvas.emptyTitle': 'खाली कैनवास',
-  'canvas.emptyHint': 'अपनी पहली लेयर बनाने के लिए कोई आकृति टूल चुनें।',
   'canvas.hint.shape': 'बनाने के लिए ड्रैग करें। Shift अनुपात बनाए रखता है।',
   'canvas.hint.line': 'रेखा बनाने के लिए ड्रैग करें। Shift कोण को 45° पर स्नैप करता है।',
   'canvas.hint.polygon':

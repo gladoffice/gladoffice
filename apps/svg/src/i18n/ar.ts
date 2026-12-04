@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'تكبير وتصغير',
   'canvas.fitWidth': 'ملاءمة العرض',
   'canvas.fitPage': 'ملاءمة العرض والارتفاع',
-  'canvas.emptyTitle': 'سطح رسم فارغ',
-  'canvas.emptyHint': 'اختر أداة شكل لرسم أول طبقة لك.',
   'canvas.hint.shape': 'اسحب للرسم. يحافظ Shift على النسب.',
   'canvas.hint.line': 'اسحب لرسم خط. يقيّد Shift الزاوية إلى مضاعفات 45°.',
   'canvas.hint.polygon':

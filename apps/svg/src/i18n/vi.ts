@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Thu phóng',
   'canvas.fitWidth': 'Vừa chiều rộng',
   'canvas.fitPage': 'Vừa chiều rộng và chiều cao',
-  'canvas.emptyTitle': 'Khung vẽ trống',
-  'canvas.emptyHint': 'Chọn một công cụ hình để vẽ lớp đầu tiên của bạn.',
   'canvas.hint.shape': 'Kéo để vẽ. Giữ Shift để giữ nguyên tỷ lệ.',
   'canvas.hint.line': 'Kéo để vẽ đường thẳng. Giữ Shift để căn khớp góc theo bước 45°.',
   'canvas.hint.polygon':

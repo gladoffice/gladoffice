@@ -64,8 +64,6 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Aanpassen aan breedte',
   'canvas.fitPage': 'Aanpassen aan breedte en hoogte',
-  'canvas.emptyTitle': 'Leeg canvas',
-  'canvas.emptyHint': 'Kies een vormgereedschap om je eerste laag te tekenen.',
   'canvas.hint.shape': 'Sleep om te tekenen. Shift behoudt de verhoudingen.',
   'canvas.hint.line': 'Sleep om een lijn te tekenen. Shift rondt de hoek af op 45°.',
   'canvas.hint.polygon':
