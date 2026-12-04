@@ -110,6 +110,9 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/catalog-name',
   // the one error every format reader gives for a newer major (docs/format/README.md)
   '@gladoffice/platform/newer-format',
+  // the entries each package's reader reads and its folder limits: data, regular
+  // expressions and pure functions over the media types (gladdoc.md, Ownership)
+  '@gladoffice/platform/package-entries',
   // the React-free subpaths of @gladoffice/ui (React-free subpaths of `@gladoffice/ui`)
   '@gladoffice/ui/color',
   '@gladoffice/ui/font-list',
