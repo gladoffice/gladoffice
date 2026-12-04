@@ -95,7 +95,8 @@ export function unzipCapped(bytes: Uint8Array, caps: UnzipCaps): Record<string, 
         `${entry.name} declares ${size} bytes (limits ${caps.entry} an entry, ${caps.total} in all)`,
       )
   }
-  const files: Record<string, Uint8Array> = {}
+  // no prototype: an entry named `__proto__` is an entry like any other
+  const files: Record<string, Uint8Array> = Object.create(null)
   for (const entry of entries) {
     const name = strFromU8(entry.rawName, !(entry.flags & 0x800))
     // two entries that decode to one name (a leading U+FEFF is dropped in decoding): never

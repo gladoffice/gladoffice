@@ -436,6 +436,7 @@ export default {
   errorWrongExtension: 'اختر اسم ملف ينتهي بـ .{extension}. تغيير الامتداد لا يحوّل الملف.',
   errorNotAPackage: '«{name}» ليس مجلد مستند GladOffice.',
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'تمييز «{name}» بنجمة',
   unstarFile: 'إزالة النجمة من «{name}»',
   removeRecent: 'إزالة «{name}» من القائمة',

@@ -9,9 +9,12 @@
 import { mimeTypeForName } from './browser'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
 
-/** How the native save starts its refusal of a file whose permissions it cannot keep
- * (apps/desktop/src-tauri/src/atomic_save.rs, `PERMISSIONS_NOT_KEPT`). */
-const PERMISSIONS_NOT_KEPT = 'permissions-not-kept:'
+/** How the native save starts a refusal (apps/desktop/src-tauri/src/atomic_save.rs,
+ * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`), by the platform error code it is shown as. */
+const SAVE_REFUSALS = [
+  ['permissions-not-kept:', 'permissions-not-kept'],
+  ['file-in-use:', 'file-in-use'],
+] as const
 import { IndexedDbStorage } from './storage'
 import type {
   BrowserFileHandle,
@@ -173,14 +176,16 @@ function pathHandle(path: string): PathHandle {
           pending = bytes
         },
         // The native side writes a sibling file and renames it, so a failed
-        // save never truncates the original; one whose permissions it cannot keep
-        // (Windows, docs/spec/desktop-atomic-save.md) is refused with its own code.
+        // save never truncates the original; one it refuses (Windows: the file's
+        // permissions cannot be kept, or another program holds it;
+        // docs/spec/desktop-atomic-save.md) has its own code.
         close: () =>
           invoke<void>('write_file', pending, { path: encodeURIComponent(path) }).catch(
             (error: unknown) => {
               const text = String(error)
-              if (!text.startsWith(PERMISSIONS_NOT_KEPT)) throw error
-              throw new PlatformError(text, 'permissions-not-kept', 'Save file', { cause: error })
+              const refusal = SAVE_REFUSALS.find(([start]) => text.startsWith(start))
+              if (!refusal) throw error
+              throw new PlatformError(text, refusal[1], 'Save file', { cause: error })
             },
           ),
       }

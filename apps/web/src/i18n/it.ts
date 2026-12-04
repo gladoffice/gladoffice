@@ -447,6 +447,7 @@ export default {
     'Scegli un nome file che termini con .{extension}. Cambiare l’estensione non converte il file.',
   errorNotAPackage: '«{name}» non è la cartella di un documento GladOffice.',
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Contrassegna «{name}» con una stella',
   unstarFile: 'Rimuovi la stella da «{name}»',
   removeRecent: 'Rimuovi «{name}» dall’elenco',

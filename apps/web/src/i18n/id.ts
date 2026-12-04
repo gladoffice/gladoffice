@@ -446,6 +446,7 @@ export default {
     'Pilih nama file yang diakhiri dengan .{extension}. Mengubah ekstensi tidak mengonversi file.',
   errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Beri bintang pada “{name}”',
   unstarFile: 'Hapus bintang dari “{name}”',
   removeRecent: 'Hapus “{name}” dari daftar',

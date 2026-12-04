@@ -433,6 +433,7 @@ export default {
   errorWrongExtension: 'בחר שם קובץ שמסתיים ב-.{extension}. שינוי הסיומת אינו ממיר את הקובץ.',
   errorNotAPackage: 'התיקייה "{name}" אינה תיקיית מסמך GladOffice.',
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'סימון „{name}” בכוכב',
   unstarFile: 'הסרת הכוכב מ-„{name}”',
   removeRecent: 'הסרת „{name}” מהרשימה',

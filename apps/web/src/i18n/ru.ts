@@ -446,6 +446,7 @@ export default {
     'Выберите имя файла с расширением .{extension}. Смена расширения не преобразует файл.',
   errorNotAPackage: '«{name}» не является папкой документа GladOffice.',
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Отметить «{name}» звёздочкой',
   unstarFile: 'Убрать звёздочку у «{name}»',
   removeRecent: 'Убрать «{name}» из списка',

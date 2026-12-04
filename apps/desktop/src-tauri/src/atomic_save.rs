@@ -68,15 +68,29 @@ impl TemporaryFile {
                     self.owned = false;
                     return Ok(());
                 }
-                Err((code, error)) => match after_replace_failure(code) {
-                    AfterReplaceFailure::PutInPlace => {
-                        return self.finish_after_removal(destination, |from, to| std::fs::rename(from, to));
+                Err((code, error)) => {
+                    // looked at again, not followed: what is really there now
+                    let there = !matches!(
+                        std::fs::symlink_metadata(destination),
+                        Err(missing) if missing.kind() == io::ErrorKind::NotFound
+                    );
+                    let acls = !there || windows_replace::volume_keeps_acls(destination);
+                    match after_replace_failure(code, there, acls) {
+                        AfterReplaceFailure::PutInPlace => {
+                            return self.finish_after_removal(destination, |from, to| std::fs::rename(from, to));
+                        }
+                        // the destination is still there: the save is refused, the temporary
+                        // file removed (Drop)
+                        AfterReplaceFailure::Refuse(Refusal::InUse) => {
+                            return Err(format!("{FILE_IN_USE} ({error})"));
+                        }
+                        AfterReplaceFailure::Refuse(Refusal::PermissionsNotKept) => {
+                            return Err(format!("{PERMISSIONS_NOT_KEPT} ({error})"));
+                        }
+                        // a volume without persistent ACLs that cannot replace: the rename
+                        // below loses nothing
+                        AfterReplaceFailure::Rename => {}
                     }
-                    // the destination is still there: a rename would drop its ACL and
-                    // streams, so the save is refused, the temporary file removed (Drop)
-                    AfterReplaceFailure::Refuse => return Err(format!("{PERMISSIONS_NOT_KEPT} ({error})")),
-                    // no destination left: the rename below loses nothing
-                    AfterReplaceFailure::Rename => {}
                 }
             }
         }
@@ -116,28 +130,69 @@ impl TemporaryFile {
 pub const PERMISSIONS_NOT_KEPT: &str =
     "permissions-not-kept: This file's permissions can't be kept — save under another name.";
 
-/// What a failed ReplaceFileW (Windows) leaves the save to do, by its Win32 error code.
+/// The start of a save's refusal when another program holds the file (a sharing violation
+/// or a lock): shown by the desktop adapter in the user's language.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub const FILE_IN_USE: &str = "file-in-use: The file is in use by another program — try again.";
+
+/// What a failed ReplaceFileW (Windows) leaves the save to do (`after_replace_failure`).
 #[derive(Debug, PartialEq, Eq)]
 #[cfg_attr(not(windows), allow(dead_code))]
 enum AfterReplaceFailure {
-    /// no destination is left (ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND): a plain rename
-    /// loses nothing
-    Rename,
-    /// ReplaceFileW removed the destination (ERROR_UNABLE_TO_MOVE_REPLACEMENT, no backup
-    /// name given) or moved it to another name (ERROR_UNABLE_TO_MOVE_REPLACEMENT_2): the
-    /// temporary file is put in its place (`finish_after_removal`)
+    /// no destination is there any more (ReplaceFileW removed it or moved it aside, errors
+    /// 1176 and 1177, or it was gone): the temporary file is put in its place, kept and
+    /// named if that fails (`finish_after_removal`)
     PutInPlace,
-    /// the destination is still there (access denied, ERROR_UNABLE_TO_REMOVE_REPLACED, a
-    /// sharing violation, anything else): a rename would drop its ACL and streams
-    Refuse,
+    /// a volume without persistent ACLs that cannot replace (1, 50, 87): nothing for a plain
+    /// rename to lose
+    Rename,
+    /// the destination is still there with what a rename would drop
+    Refuse(Refusal),
 }
 
+#[derive(Debug, PartialEq, Eq)]
 #[cfg_attr(not(windows), allow(dead_code))]
-fn after_replace_failure(code: u32) -> AfterReplaceFailure {
+enum Refusal {
+    /// another program holds the file (ERROR_SHARING_VIOLATION, ERROR_LOCK_VIOLATION)
+    InUse,
+    /// anything else: the file's ACL and streams would be dropped
+    PermissionsNotKept,
+}
+
+/// What a failed ReplaceFileW leaves the save to do, by its Win32 error code (None: not a
+/// Win32 failure), whether the destination is still there (looked at again after the
+/// failure, never trusted from the code) and whether its volume keeps ACLs.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn after_replace_failure(code: Option<u32>, there: bool, volume_keeps_acls: bool) -> AfterReplaceFailure {
+    if !there {
+        return AfterReplaceFailure::PutInPlace;
+    }
     match code {
-        2 | 3 => AfterReplaceFailure::Rename,
-        1176 | 1177 => AfterReplaceFailure::PutInPlace,
-        _ => AfterReplaceFailure::Refuse,
+        Some(1 | 50 | 87) if !volume_keeps_acls => AfterReplaceFailure::Rename,
+        Some(32 | 33) => AfterReplaceFailure::Refuse(Refusal::InUse),
+        _ => AfterReplaceFailure::Refuse(Refusal::PermissionsNotKept),
+    }
+}
+
+/// The Win32 error code of an HRESULT, only for a Win32 failure (0x8007xxxx).
+#[cfg_attr(not(windows), allow(dead_code))]
+fn win32_code(hresult: i32) -> Option<u32> {
+    let value = hresult as u32;
+    (value >> 16 == 0x8007).then_some(value & 0xffff)
+}
+
+/// An absolute Windows path as a verbatim (`\\?\`) one, which no Win32 call shortens or
+/// misreads past 260 characters: `C:\…` → `\\?\C:\…`, `\\server\share\…` →
+/// `\\?\UNC\server\share\…`, `/` turned into `\`; one already verbatim is kept.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn verbatim(absolute: &str) -> String {
+    let path = absolute.replace('/', "\\");
+    if path.starts_with(r"\\?\") {
+        path
+    } else if let Some(unc) = path.strip_prefix(r"\\") {
+        format!(r"\\?\UNC\{unc}")
+    } else {
+        format!(r"\\?\{path}")
     }
 }
 
@@ -145,16 +200,52 @@ fn after_replace_failure(code: u32) -> AfterReplaceFailure {
 #[cfg(windows)]
 mod windows_replace {
     use std::os::windows::ffi::OsStrExt;
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::io::AsRawHandle;
     use std::path::Path;
     use windows::core::PCWSTR;
-    use windows::Win32::Storage::FileSystem::{ReplaceFileW, REPLACE_FILE_FLAGS};
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::Storage::FileSystem::{
+        GetVolumeInformationByHandleW, ReplaceFileW, REPLACE_FILE_FLAGS,
+    };
 
+    /// the volume flag of persistent ACLs (winnt.h; the windows crate has it in
+    /// Win32_System_SystemServices, a feature not taken for one constant)
+    const FILE_PERSISTENT_ACLS: u32 = 0x0000_0008;
+
+    /// the path as a NUL-terminated verbatim (`\\?\`) UTF-16 string
     fn wide(path: &Path) -> Vec<u16> {
-        path.as_os_str().encode_wide().chain(std::iter::once(0)).collect()
+        let absolute = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
+        // a path that is not valid Unicode is passed as it is
+        let text = match absolute.to_str() {
+            Some(text) => std::ffi::OsString::from(super::verbatim(text)),
+            None => absolute.into_os_string(),
+        };
+        text.encode_wide().chain(std::iter::once(0)).collect()
     }
 
-    /// Ok, or the Win32 error code and its text
-    pub fn replace_file(destination: &Path, replacement: &Path) -> Result<(), (u32, String)> {
+    /// Whether the volume holding `path` keeps ACLs (FILE_PERSISTENT_ACLS); when it cannot be
+    /// told, it is taken to keep them, so nothing is renamed over unasked.
+    pub fn volume_keeps_acls(path: &Path) -> bool {
+        // opened with no access rights: enough to ask its volume, even where it cannot be read
+        let Ok(file) = std::fs::OpenOptions::new().access_mode(0).open(path) else { return true };
+        let mut flags = 0u32;
+        // SAFETY: a valid open handle for the call's duration; only the flags are asked for
+        let asked = unsafe {
+            GetVolumeInformationByHandleW(
+                HANDLE(file.as_raw_handle()),
+                None,
+                None,
+                None,
+                Some(&mut flags as *mut u32),
+                None,
+            )
+        };
+        asked.is_err() || flags & FILE_PERSISTENT_ACLS != 0
+    }
+
+    /// Ok, or the Win32 error code (None: not a Win32 failure) and the error's text
+    pub fn replace_file(destination: &Path, replacement: &Path) -> Result<(), (Option<u32>, String)> {
         let (replaced, with) = (wide(destination), wide(replacement));
         // SAFETY: both strings are NUL-terminated UTF-16 buffers that outlive the call; no
         // backup name, no flags, no reserved pointers
@@ -168,8 +259,7 @@ mod windows_replace {
                 None,
             )
         };
-        // a Win32 failure is the HRESULT 0x8007xxxx: its low 16 bits are the error code
-        result.map_err(|error| ((error.code().0 as u32) & 0xffff, error.message()))
+        result.map_err(|error| (super::win32_code(error.code().0), error.message()))
     }
 }
 
@@ -295,58 +385,125 @@ mod tests {
 
     /// Windows: the destination's own ACL entries survive the replacement (ReplaceFileW), as a
     /// rename would replace them with the folder's inherited ones
+    /// an explicit (not inherited) entry on `path`: Everyone (S-1-1-0) may read, by SID, any
+    /// locale
+    #[cfg(windows)]
+    fn grant_everyone_read(path: &Path) {
+        let granted = std::process::Command::new("icacls")
+            .arg(path)
+            .arg("/grant")
+            .arg("*S-1-1-0:(R)")
+            .status()
+            .unwrap();
+        assert!(granted.success());
+    }
+
+    /// whether `path`'s ACL has an allow entry for Everyone (WD) of its own, not inherited
+    /// (no ID flag), from its SDDL as icacls saves it (UTF-16LE) into `scratch`
+    #[cfg(windows)]
+    fn has_explicit_everyone(scratch: &Scratch, path: &Path) -> (bool, String) {
+        let out = scratch.path("acl.txt");
+        let saved = std::process::Command::new("icacls").arg(path).arg("/save").arg(&out).status().unwrap();
+        assert!(saved.success());
+        let bytes = std::fs::read(&out).unwrap();
+        let _ = std::fs::remove_file(&out);
+        let units: Vec<u16> = bytes.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect();
+        let sddl = String::from_utf16_lossy(&units);
+        let found = sddl.split('(').filter_map(|ace| ace.split(')').next()).any(|ace| {
+            let fields: Vec<&str> = ace.split(';').collect();
+            fields.len() == 6 && fields[0] == "A" && !fields[1].contains("ID") && fields[5] == "WD"
+        });
+        (found, sddl)
+    }
+
     #[cfg(windows)]
     #[test]
     fn replacement_keeps_the_destinations_acl() {
-        use std::process::Command;
         let scratch = Scratch::new();
         let path = scratch.path("shared.txt");
         std::fs::write(&path, b"original").unwrap();
-        // an explicit (not inherited) entry: Everyone (S-1-1-0) may read, by SID, any locale
-        let granted = Command::new("icacls").arg(&path).arg("/grant").arg("*S-1-1-0:(R)").status().unwrap();
-        assert!(granted.success());
-        let sddl = |path: &Path| {
-            let out = scratch.path("acl.txt");
-            let saved = Command::new("icacls").arg(path).arg("/save").arg(&out).status().unwrap();
-            assert!(saved.success());
-            let bytes = std::fs::read(&out).unwrap();
-            let _ = std::fs::remove_file(&out);
-            let units: Vec<u16> = bytes.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect();
-            String::from_utf16_lossy(&units)
-        };
-        // an allow entry for Everyone (WD) of the file's own, not inherited (no ID flag)
-        let explicit_everyone = |sddl: &str| {
-            sddl.split('(').filter_map(|ace| ace.split(')').next()).any(|ace| {
-                let fields: Vec<&str> = ace.split(';').collect();
-                fields.len() == 6 && fields[0] == "A" && !fields[1].contains("ID") && fields[5] == "WD"
-            })
-        };
-        let before = sddl(&path);
-        assert!(explicit_everyone(&before), "{before}");
+        grant_everyone_read(&path);
+        let (before, sddl) = has_explicit_everyone(&scratch, &path);
+        assert!(before, "{sddl}");
         write_atomically(&path, b"saved").unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"saved");
-        let after = sddl(&path);
-        assert!(explicit_everyone(&after), "{after}");
+        let (after, sddl) = has_explicit_everyone(&scratch, &path);
+        assert!(after, "{sddl}");
         assert_eq!(scratch.entries(), ["shared.txt"]);
     }
 
-    /// a ReplaceFileW failure falls back to a plain rename only where nothing can be lost: the
-    /// destination is already gone; where it is still there with its own ACL and streams the
-    /// save is refused; where ReplaceFileW removed or moved it, the temporary file is put in
+    /// Windows: a document whose own path is under 260 characters but whose temporary file's
+    /// path is over: its ACL is kept, or the save is refused, never dropped by a rename
+    #[cfg(windows)]
+    #[test]
+    fn a_long_temporary_path_never_drops_the_destinations_acl() {
+        let scratch = Scratch::new();
+        // one folder whose own path is 235 characters: the document's is about 241, its
+        // temporary file's (`.gladoffice-save-<pid>-<n>.tmp`) past 260
+        let base = scratch.0.as_os_str().len();
+        let folder = scratch.0.join("d".repeat(235usize.saturating_sub(base + 1).max(1)));
+        std::fs::create_dir(&folder).unwrap();
+        let path = folder.join("a.txt");
+        assert!(path.as_os_str().len() < 255, "{}", path.display());
+        assert!(folder.as_os_str().len() + 1 + ".gladoffice-save-0-0.tmp".len() >= 260);
+        std::fs::write(&path, b"original").unwrap();
+        grant_everyone_read(&path);
+        match write_atomically(&path, b"saved") {
+            Ok(()) => {
+                assert_eq!(std::fs::read(&path).unwrap(), b"saved");
+                let (kept, sddl) = has_explicit_everyone(&scratch, &path);
+                assert!(kept, "{sddl}");
+            }
+            Err(error) => {
+                assert!(error.starts_with(PERMISSIONS_NOT_KEPT), "{error}");
+                assert_eq!(std::fs::read(&path).unwrap(), b"original");
+            }
+        }
+    }
+
+    /// a ReplaceFileW failure falls back to a plain rename only where nothing can be lost: a
+    /// destination that is gone (whatever the code said) gets the temporary file put in its
+    /// place; one still there is renamed over only on a volume without persistent ACLs, for
+    /// the codes of a volume that cannot replace (1, 50, 87); otherwise the save is refused,
+    /// a file in use (32, 33) with its own words
     #[test]
     fn a_replace_failure_falls_back_only_where_nothing_can_be_lost() {
-        // ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND: no destination left to keep anything of
-        assert_eq!(after_replace_failure(2), AfterReplaceFailure::Rename);
-        assert_eq!(after_replace_failure(3), AfterReplaceFailure::Rename);
-        // ERROR_UNABLE_TO_MOVE_REPLACEMENT(_2): removed or moved aside
-        assert_eq!(after_replace_failure(1176), AfterReplaceFailure::PutInPlace);
-        assert_eq!(after_replace_failure(1177), AfterReplaceFailure::PutInPlace);
-        // ERROR_ACCESS_DENIED, ERROR_UNABLE_TO_REMOVE_REPLACED, a sharing violation, anything
-        // else: the destination is still there, and a rename would drop its ACL and streams
-        for code in [5, 1175, 32, 87] {
-            assert_eq!(after_replace_failure(code), AfterReplaceFailure::Refuse, "{code}");
+        use AfterReplaceFailure::{PutInPlace, Refuse, Rename};
+        for code in [Some(2), Some(3), Some(1176), Some(1177), Some(5), None] {
+            assert_eq!(after_replace_failure(code, false, true), PutInPlace, "{code:?}");
         }
+        for code in [Some(2), Some(3), Some(5), Some(1175), Some(1), Some(50), Some(87), Some(1176), None] {
+            assert_eq!(after_replace_failure(code, true, true), Refuse(Refusal::PermissionsNotKept), "{code:?}");
+        }
+        for code in [Some(32), Some(33)] {
+            assert_eq!(after_replace_failure(code, true, true), Refuse(Refusal::InUse), "{code:?}");
+            assert_eq!(after_replace_failure(code, true, false), Refuse(Refusal::InUse), "{code:?}");
+        }
+        for code in [Some(1), Some(50), Some(87)] {
+            assert_eq!(after_replace_failure(code, true, false), Rename, "{code:?}");
+        }
+        assert_eq!(after_replace_failure(Some(5), true, false), Refuse(Refusal::PermissionsNotKept));
         assert!(PERMISSIONS_NOT_KEPT.starts_with("permissions-not-kept:"));
+        assert!(FILE_IN_USE.starts_with("file-in-use:"));
+    }
+
+    /// only a Win32 HRESULT (facility 7, 0x8007xxxx) carries a Win32 error code
+    #[test]
+    fn a_win32_code_is_read_only_from_a_win32_hresult() {
+        assert_eq!(win32_code(0x8007_0005_u32 as i32), Some(5));
+        assert_eq!(win32_code(0x8007_0498_u32 as i32), Some(1176));
+        assert_eq!(win32_code(0x8004_0003_u32 as i32), None);
+        assert_eq!(win32_code(0), None);
+    }
+
+    /// ReplaceFileW takes verbatim (`\\?\`) paths, so a long path is never misread as missing
+    #[test]
+    fn replace_paths_are_verbatim() {
+        assert_eq!(verbatim(r"C:\Users\me\a.txt"), r"\\?\C:\Users\me\a.txt");
+        assert_eq!(verbatim("C:/Users/me/a.txt"), r"\\?\C:\Users\me\a.txt");
+        assert_eq!(verbatim(r"\\server\share\a.txt"), r"\\?\UNC\server\share\a.txt");
+        assert_eq!(verbatim(r"\\?\C:\a.txt"), r"\\?\C:\a.txt");
+        assert_eq!(verbatim(r"\\?\UNC\server\share\a.txt"), r"\\?\UNC\server\share\a.txt");
     }
 
     /// Windows' ReplaceFileW may remove the destination, or move it aside, and still fail

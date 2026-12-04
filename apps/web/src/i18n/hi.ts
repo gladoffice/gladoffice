@@ -441,6 +441,7 @@ export default {
     'ऐसा फ़ाइल नाम चुनें जो .{extension} पर समाप्त हो। एक्सटेंशन बदलने से फ़ाइल परिवर्तित नहीं होती।',
   errorNotAPackage: '“{name}” GladOffice दस्तावेज़ फ़ोल्डर नहीं है।',
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '“{name}” पर स्टार लगाएँ',
   unstarFile: '“{name}” से स्टार हटाएँ',
   removeRecent: '“{name}” को सूची से हटाएँ',

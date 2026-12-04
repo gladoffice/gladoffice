@@ -12,6 +12,8 @@ export type PlatformErrorCode =
   | 'not-a-package'
   /** a desktop save refused: the replaced file's permissions could not be kept (Windows) */
   | 'permissions-not-kept'
+  /** a desktop save refused: another program holds the file (Windows) */
+  | 'file-in-use'
 
 export class PlatformError extends Error {
   readonly code: PlatformErrorCode

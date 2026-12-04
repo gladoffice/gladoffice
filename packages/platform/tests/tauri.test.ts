@@ -107,6 +107,28 @@ describe('desktop files', () => {
     expect(files['/home/me/notes.md']).toBe('# Hello')
   })
 
+  it('a save refused because another program holds the file has its own code', async () => {
+    const files = { '/home/me/notes.md': '# Hello' }
+    fakeDesktop(files, { open: ['/home/me/notes.md'] })
+    type Invoke = (command: string, args?: unknown, options?: unknown) => Promise<unknown>
+    const internals = (globalThis as unknown as { __TAURI_INTERNALS__: { invoke: Invoke } })
+      .__TAURI_INTERNALS__
+    const invoke = internals.invoke
+    internals.invoke = async (command, args, options) => {
+      if (command === 'write_file')
+        throw 'file-in-use: The file is in use by another program — try again. (sharing violation)'
+      return invoke(command, args, options)
+    }
+    const platform = createPlatform({
+      pickers: () => tauriPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const [opened] = await platform.files.open({ accept: ['.md'] })
+    await expect(
+      platform.files.save({ ...opened!, bytes: new TextEncoder().encode('# Changed') }),
+    ).rejects.toMatchObject({ code: 'file-in-use' })
+  })
+
   it('opens a native file and saves it back in place', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
     fakeDesktop(files, { open: ['/home/me/notes.md'] })

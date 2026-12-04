@@ -230,6 +230,23 @@ test('a small zip is read whole only within what its entries may declare', () =>
   expect(() => unzipCapped(many, { entry: 1024, total: 1 << 20, count: 8 })).toThrow(/zip rejected/)
 })
 
+test('an entry named __proto__ is kept as an entry, and its U+FEFF twin refused', () => {
+  // fflate cannot zip an entry named __proto__: zip a same-length stand-in and rename it in
+  // the bytes (local and central headers; a name is not part of the CRC)
+  const named = (files: Record<string, Uint8Array>) => {
+    const zip = zipSync(files)
+    const [from, to] = [strToU8('__proto_X'), strToU8('__proto__')]
+    for (let at = 0; at + from.length <= zip.length; at++)
+      if (from.every((byte, i) => zip[at + i] === byte)) zip.set(to, at)
+    return zip
+  }
+  const alone = unzipCapped(named({ __proto_X: strToU8('p'), a: strToU8('a') }), CAPS)
+  expect(Object.keys(alone).sort()).toEqual(['__proto__', 'a'])
+  const marked = `${String.fromCharCode(0xfeff)}__proto_X`
+  const zip = named({ __proto_X: strToU8('p'), [marked]: strToU8('q') })
+  expect(() => unzipCapped(zip, CAPS)).toThrow(/two entries decode to the same name: __proto__/)
+})
+
 test('two entries whose names decode alike (a leading U+FEFF dropped) are refused, never one kept', () => {
   const marked = `${String.fromCharCode(0xfeff)}document.json`
   const zip = zipSync({ 'document.json': strToU8('{"a":1}'), [marked]: strToU8('{"b":2}') })
