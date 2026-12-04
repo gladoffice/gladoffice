@@ -333,7 +333,6 @@ async function applyOps(
       const written = await writeWorkbook(source, r.edits, target, {
         plan: r.sheetPlan,
         structuralOps: r.structuralOps,
-        renames: r.renames,
         gateway: r.gateway,
       })
       // setDocumentInfo: its fields over the Info the file had (doc-info.ts)

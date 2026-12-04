@@ -35,8 +35,13 @@ import { chartPathsById, computedValues } from './xlsx'
 import {
   assertDuplicateSourceUntouched,
   assertPayloadsFollowShifts,
+  BATCH_WORKBOOK,
+  bindLinkTarget,
+  bindPendingLinks,
+  renamePendingReferences,
   REPLAYED_OPS,
   replayStructure,
+  resolveLinkTargets,
   shiftBounds,
   shiftsAfter,
   type BatchOp,
@@ -218,9 +223,8 @@ const PAYLOAD_OPS = new Set(
 const PX_PER_CHAR = 7
 
 export interface DslOutcome {
+  /** every payload names sheets by their final names (the save renames first) */
   edits: CellEdit[]
-  /** original sheet name → new name, for callers that touch the written file afterwards */
-  renames: Record<string, string>
   structuralOps: SheetStructuralOps[]
   sheetPlan?: SheetEditPlan
   gateway: GatewayPayloads
@@ -261,7 +265,7 @@ export async function runWorkbookDsl(
   const fallback = defaultSheet ?? active ?? snapshot.sheets[0]?.name
   const convertWarnings: string[] = []
   const frozen = new Map<string, unknown>()
-  const adapter = new InMemoryWorkbookAdapter(snapshot)
+  const adapter = new InMemoryWorkbookAdapter(snapshot, BATCH_WORKBOOK)
   const before = adapter.getSnapshot()
   // one plan per op, applied before the next is planned: sortRange / findReplace
   // expand against the workbook as the previous ops left it, not the file's snapshot,
@@ -305,6 +309,7 @@ export async function runWorkbookDsl(
     for (const op of expanded) {
       ops.push(op)
       const position = ops.length - 1
+      bindLinkTarget(op as BatchOp, live, position)
       const engineOp = toEngineSheetOp(op)
       // the adapter's plan() rehearses every op on its snapshot, which has nowhere
       // to keep links, rules or visuals: gateway ops are validated by schema only
@@ -378,6 +383,9 @@ export async function runWorkbookDsl(
         )
       }
       plans.push(plan)
+      for (const rename of plan.sheetRenames) {
+        renamePendingReferences(ops as BatchOp[], rename.before, rename.after)
+      }
       formatChanges.push(...plan.formatChanges.map((change) => ({ position, change })))
       labels.push(
         ...plan.structuralChanges.map((c) => c.label),
@@ -387,6 +395,7 @@ export async function runWorkbookDsl(
       )
       if (plan.structuralChanges.length || plan.sheetRenames.length) {
         live = new Map(adapter.getSnapshot().sheets.map((s) => [s.name, s.id]))
+        bindPendingLinks(ops as BatchOp[], live, position)
       }
     }
     // a sort expanded into cell writes is still one sort in the plan
@@ -400,9 +409,10 @@ export async function runWorkbookDsl(
   }
   const plan = mergePlans(plans)
   const after = adapter.getSnapshot()
-  // the gateway addresses sheets by the names in the file; renames ride the sheet plan
+  // the writer renames first (phase 1) and then addresses every sheet by its final name;
+  // a sheet the batch deletes keeps its file name
   const beforeNames = new Map(before.sheets.map((s) => [s.id, s.name]))
-  const namesById = new Map(after.sheets.map((s) => [s.id, beforeNames.get(s.id) ?? s.name]))
+  const namesById = new Map(after.sheets.map((s) => [s.id, s.name]))
   const sheetNameOf = (op: BatchOp) =>
     namesById.get(op.sheetId as string) ??
     beforeNames.get(op.sheetId as string) ??
@@ -412,21 +422,6 @@ export async function runWorkbookDsl(
     const was = beforeNames.get(s.id)
     return was !== undefined && was !== s.name ? [{ sheetName: was, newName: s.name }] : []
   })
-  // the writer keys sheet writes by file name: an addSheet taking one would receive both
-  const idsByName = new Map<string, string[]>()
-  for (const [id, n] of namesById) idsByName.set(n, [...(idsByName.get(n) ?? []), id])
-  for (const [n, ids] of idsByName) {
-    if (ids.length < 2) continue
-    const hit = ops.find((op) => ids.includes(op.sheetId as string) && op.op !== 'renameSheet')
-    if (!hit) continue
-    const renamedTo = sheetRenames.find((r) => r.sheetName === n)?.newName
-    throw new CliError(
-      EXIT.usage,
-      `ops rejected: addSheet "${n}" reuses the file name of the sheet renamed to "${renamedTo}" while ops[${hit.__index}] (${hit.op}) addresses one of them; run them as two batches`,
-      undefined,
-      TWO_BATCHES,
-    )
-  }
   // everything addressed to a sheet that a later deleteSheet removes is dropped: the
   // cell diff never sees the sheet, and a payload or format naming it would fail the save
   // deleteSheet names its own target; duplicateSheet names the source it copies from the file
@@ -484,7 +479,10 @@ export async function runWorkbookDsl(
   const key = (e: CellEdit) => `${e.sheetName}|${e.row}|${e.column}`
   // the gateway replays row/column and sheet ops before it writes cells, so the
   // edits are diffed against that replayed state and carry post-shift addresses
-  const base = ops.some((op) => REPLAYED_OPS.has(op.op)) ? replayStructure(before, ops) : before
+  // (renames too: the formulas they rewrite in the file are the save's rename pass, not edits)
+  const base = ops.some((op) => REPLAYED_OPS.has(op.op) || op.op === 'renameSheet')
+    ? replayStructure(before, ops)
+    : before
   for (const e of diffCells(base, after, namesById)) edits.set(key(e), e)
   for (const { position, change } of formatChanges) {
     if (!namesById.has(change.sheetId)) continue
@@ -558,6 +556,7 @@ export async function runWorkbookDsl(
     }
   }
 
+  resolveLinkTargets(ops as BatchOp[], namesById)
   const gateway = await buildGatewayPayloads({
     ops: (ops as unknown as (SheetOperation & { __index: number })[]).filter(
       (op) => !onDeletedSheet(op as unknown as BatchOp),
@@ -620,7 +619,6 @@ export async function runWorkbookDsl(
   }
   return {
     edits: [...edits.values()],
-    renames: Object.fromEntries(sheetRenames.map((r) => [r.sheetName, r.newName])),
     structuralOps: [...structuralOps].map(([sheetName, ops]) => ({ sheetName, ops })),
     ...(sheetPlan ? { sheetPlan } : {}),
     gateway,

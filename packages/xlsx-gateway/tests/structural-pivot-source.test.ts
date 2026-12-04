@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+// The cache is linked from the workbook as Excel writes it: caches are found by relationship.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
@@ -27,6 +30,7 @@ const PACKAGE_RELS = `<?xml version="1.0" encoding="UTF-8"?>
 const WORKBOOK = `<?xml version="1.0" encoding="UTF-8"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets><sheet name="Data" sheetId="1" r:id="rId1"/><sheet name="Report" sheetId="2" r:id="rId2"/><sheet name="Other" sheetId="3" r:id="rId3"/></sheets>
+  <pivotCaches><pivotCache cacheId="1" r:id="rId4"/></pivotCaches>
 </workbook>`
 
 const WORKBOOK_RELS = `<?xml version="1.0" encoding="UTF-8"?>
@@ -34,6 +38,7 @@ const WORKBOOK_RELS = `<?xml version="1.0" encoding="UTF-8"?>
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition" Target="pivotCache/pivotCacheDefinition1.xml"/>
 </Relationships>`
 
 function worksheetXml(): string {

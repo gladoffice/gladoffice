@@ -163,8 +163,6 @@ export function changedFormulas(
   roots: readonly SheetCell[],
   formulas: readonly FormulaCell[],
   written: readonly SheetCell[],
-  /** original → final sheet names; formula text names the final ones */
-  renames: Record<string, string>,
 ): Set<string> {
   const writtenAt = new SheetIndex(written)
   const formulaAt = new SheetIndex(formulas)
@@ -180,7 +178,7 @@ export function changedFormulas(
       const targets = allSheets
         ? sheets
         : qualifier
-          ? sheets.filter((s) => qualifierMatches(qualifier, renames[s] ?? s))
+          ? sheets.filter((s) => qualifierMatches(qualifier, s))
           : [cell.sheetName]
       for (const sheet of targets) {
         if (!writtenAt.within(sheet, area).next().done) yield true

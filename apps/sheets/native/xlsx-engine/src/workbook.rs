@@ -95,8 +95,11 @@ pub(crate) fn read_workbook_relationships(
                     attribute_value(&reader, &element, b"Id")?,
                     attribute_value(&reader, &element, b"Target")?,
                 ) {
-                    let chart_sheet = attribute_value(&reader, &element, b"Type")?
-                        .is_some_and(|kind| kind.ends_with("/chartsheet"));
+                    // a chart sheet or an Excel 5 dialog sheet: no cells, no cell edits
+                    let chart_sheet =
+                        attribute_value(&reader, &element, b"Type")?.is_some_and(|kind| {
+                            kind.ends_with("/chartsheet") || kind.ends_with("/dialogsheet")
+                        });
                     relationships.insert(id, (target, chart_sheet));
                 }
             }
@@ -439,7 +442,7 @@ pub(crate) fn read_shared_strings(
     let mut reader = Reader::from_reader(BufReader::new(entry));
     let mut buffer = Vec::new();
     let mut strings = Vec::new();
-    let mut current = String::new();
+    // the string's text nodes in order; one outside a run counts as an unformatted run
     let mut runs: Vec<RichRun> = Vec::new();
     let mut current_run: Option<RichRun> = None;
     let mut in_text = false;
@@ -449,7 +452,6 @@ pub(crate) fn read_shared_strings(
     loop {
         match reader.read_event_into(&mut buffer)? {
             Event::Start(element) if element.local_name().as_ref() == b"si" => {
-                current.clear();
                 runs.clear();
                 current_run = None;
             }
@@ -486,9 +488,12 @@ pub(crate) fn read_shared_strings(
             Event::End(element) if element.local_name().as_ref() == b"t" => {
                 if in_text {
                     let text = text_node_content(std::mem::take(&mut text_node), text_preserve);
-                    current.push_str(&text);
-                    if let Some(run) = &mut current_run {
-                        run.text.push_str(&text);
+                    match &mut current_run {
+                        Some(run) => run.text.push_str(&text),
+                        None => runs.push(RichRun {
+                            text,
+                            ..RichRun::default()
+                        }),
                     }
                 }
                 in_text = false;
@@ -501,22 +506,19 @@ pub(crate) fn read_shared_strings(
             Event::End(element) if element.local_name().as_ref() == b"si" => {
                 let mut finished = std::mem::take(&mut runs);
                 let mut room = MAX_CELL_TEXT_UNITS;
-                // Runs past the limit, or emptied by the cut, are dropped.
+                // Runs past the limit, emptied by the cut or without text are dropped; the
+                // value is the kept runs' text, so the two always agree.
                 finished.retain_mut(|run| {
-                    normalize_cell_text(&mut run.text);
                     if room == 0 {
                         return false;
                     }
-                    let was_empty = run.text.is_empty();
+                    normalize_cell_text(&mut run.text);
                     cut_to_utf16_units(&mut run.text, &mut room);
-                    was_empty || !run.text.is_empty()
+                    !run.text.is_empty()
                 });
-                let mut text = current.clone();
-                normalize_cell_text(&mut text);
-                let mut text_room = MAX_CELL_TEXT_UNITS;
-                cut_to_utf16_units(&mut text, &mut text_room);
+                let text: String = finished.iter().map(|run| run.text.as_str()).collect();
                 strings.push(SharedString {
-                    text,
+                    text: text.into(),
                     runs: qualify_runs(finished),
                 });
             }
@@ -536,16 +538,7 @@ pub(crate) const MAX_CELL_TEXT_UNITS: usize = 32_767;
 /// Cuts `text` to the `room` UTF-16 units left, never inside a surrogate pair, and
 /// takes what it keeps from `room`; after a cut no room is left.
 pub(crate) fn cut_to_utf16_units(text: &mut String, room: &mut usize) {
-    let mut used = 0;
-    for (offset, character) in text.char_indices() {
-        if used + character.len_utf16() > *room {
-            text.truncate(offset);
-            *room = 0;
-            return;
-        }
-        used += character.len_utf16();
-    }
-    *room -= used;
+    *room = truncate_utf16_units(text, *room).map_or(0, |kept| *room - kept);
 }
 
 pub(crate) fn has_run_formatting(run: &RichRun) -> bool {
@@ -559,8 +552,8 @@ pub(crate) fn has_run_formatting(run: &RichRun) -> bool {
         || run.vert_align.is_some()
 }
 
-pub(crate) fn qualify_runs(runs: Vec<RichRun>) -> Option<Vec<RichRun>> {
-    (runs.len() > 1 || runs.iter().any(has_run_formatting)).then_some(runs)
+pub(crate) fn qualify_runs(runs: Vec<RichRun>) -> Option<Arc<[RichRun]>> {
+    (runs.len() > 1 || runs.iter().any(has_run_formatting)).then(|| runs.into())
 }
 
 /// Applies one rPr child element (b/i/u/strike/sz/rFont/color/vertAlign) to a run.

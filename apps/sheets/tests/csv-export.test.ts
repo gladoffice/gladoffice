@@ -149,6 +149,14 @@ describe('serializeActiveSheetCsv', () => {
       'name,note,\r\n"a,b","say ""hi""",extra\r\nsolo,,\r\n',
     )
   })
+
+  it("an untouched field past Excel's cell limit is written whole next to an edited one", () => {
+    // the CSV import keeps such a field whole (csv_import_tests.rs), and the save writes it back
+    const long = `${'a'.repeat(32_767)}Z`
+    expect(serializeActiveSheetCsv(fakeCsvSheet([[long, 'edited']]) as never, null)).toBe(
+      `${long},edited\r\n`,
+    )
+  })
 })
 
 describe('withoutFormulaView', () => {

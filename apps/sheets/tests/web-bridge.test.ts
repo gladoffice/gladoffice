@@ -4,6 +4,7 @@
 // the shell's EditorHandle.save, and worker sessions are opened only when needed.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import JSZip from 'jszip'
+import { unzipSync } from 'fflate'
 import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 import type { OfficeFile } from '@gladoffice/platform'
@@ -47,6 +48,12 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       const { sheetsTasks } = await import('../src/web/engine-tasks')
       const context = {
         call: (command: string, ...values: unknown[]) => {
+          if (command === 'readEntries') {
+            // the part-name check reads the root and workbook relationships
+            const [bytes, names] = values as [Uint8Array, string[]]
+            const entries = unzipSync(bytes, { filter: (file) => names.includes(file.name) })
+            return Object.entries(entries).map(([name, data]) => ({ name, bytes: data }))
+          }
           if (command !== 'openCsv') throw new Error(`no fake for ${command}`)
           const [text, skeleton, name, , delimiter] = values as [
             Uint8Array,

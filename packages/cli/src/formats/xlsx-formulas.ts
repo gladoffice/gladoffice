@@ -54,12 +54,10 @@ export interface StoredFormulaCell extends FormulaCell {
   stored: Scalar
 }
 
-/** Final coordinates, keyed by original sheet name for replaying the gateway save. */
+/** Final coordinates and final sheet names, as the gateway save addresses them. */
 export async function storedFormulaCells(
   path: string,
-  renames: Record<string, string>,
 ): Promise<{ cells: StoredFormulaCell[]; date1904: boolean }> {
-  const originalNames = new Map(Object.entries(renames).map(([before, after]) => [after, before]))
   return withOpenWorkbook(path, async (client, wb) => {
     const formulas: StoredFormulaCell[] = []
     for (const sheet of wb.sheets) {
@@ -80,7 +78,7 @@ export async function storedFormulaCells(
       for (const cell of result.cells) {
         if (cell.formula)
           formulas.push({
-            sheetName: originalNames.get(sheet.name) ?? sheet.name,
+            sheetName: sheet.name,
             row: cell.row,
             column: cell.column,
             formula: cell.formula,
@@ -101,7 +99,6 @@ interface FormulaCellsResult {
 export async function evaluateFormulas(
   path: string,
   formulaCells: readonly FormulaCell[],
-  renames: Record<string, string>,
 ): Promise<{
   values: SheetFormulaValues[]
   uncached: SheetCell[]
@@ -115,19 +112,17 @@ export async function evaluateFormulas(
     cells.push(cell)
     bySheet.set(cell.sheetName, cells)
   }
-  // edits carry the file's original sheet names; the written file has the renamed ones
+  // edits and the written file both name sheets by their final names
   const wanted = new Set(formulaCells.map(cellKey))
-  const originalName = (written: string) =>
-    Object.entries(renames).find(([, after]) => after === written)?.[0] ?? written
   return withSidecar(async (client) => {
     const out: SheetFormulaValues[] = []
     const uncached: SheetCell[] = []
     const unparsed: SheetCell[] = []
     const errorCells: (SheetCell & { error: string })[] = []
     for (const [sheet, cells] of bySheet) {
-      const evaluated = await recalcRange(client, path, renames[sheet] ?? sheet, boundingBox(cells))
+      const evaluated = await recalcRange(client, path, sheet, boundingBox(cells))
       const values = evaluated
-        .filter((cell) => wanted.has(cellKey({ ...cell, sheetName: originalName(cell.sheet) })))
+        .filter((cell) => wanted.has(cellKey({ ...cell, sheetName: cell.sheet })))
         .map((cell) => {
           // Both leave the cell without a cached value — the file is correct
           // and Excel recomputes on open — but they have different causes and

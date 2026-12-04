@@ -5,6 +5,14 @@ import { Buffer } from 'buffer'
 /// OOXML parts: a chart part, a drawing part (created or extended), the
 /// worksheet/drawing relationships, and the [Content_Types].xml overrides.
 
+import {
+  addDefault,
+  addOverride,
+  addRelationship,
+  readDefaultExtensions,
+  readOverrides,
+  readRelationships,
+} from '@gladoffice/ooxml-repair/opc'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { nextFreeRelationshipId } from './xlsx-sheets'
 
@@ -98,6 +106,8 @@ export interface MutablePackage {
   add(path: string, content: string): void
   addBinary(path: string, bytes: Uint8Array): void
   remove(path: string): void
+  /// ids this save handed out for relationships of `relsPath` it has not written yet
+  reservedRelationshipIds?(relsPath: string): ReadonlySet<string>
 }
 
 const DRAWING_REL_TYPE =
@@ -717,7 +727,8 @@ export async function allocatePartPath(
   prefix: string,
   suffix: string,
 ): Promise<string> {
-  const pattern = new RegExp(`^${prefix}(\\d+)${suffix.replace('.', '\\.')}$`)
+  // any letter case: `Chart2.xml` takes the name `chart2.xml` too (OPC)
+  const pattern = new RegExp(`^${prefix}(\\d+)${suffix.replace('.', '\\.')}$`, 'i')
   let max = 0
   for (const path of await pkg.paths()) {
     const match = pattern.exec(path)
@@ -728,6 +739,8 @@ export async function allocatePartPath(
 
 export function relsPathFor(partPath: string): string {
   const slash = partPath.lastIndexOf('/')
+  // a part at the package root keeps its relationships in the root's _rels folder
+  if (slash < 0) return `_rels/${partPath}.rels`
   return `${partPath.slice(0, slash)}/_rels/${partPath.slice(slash + 1)}.rels`
 }
 
@@ -748,12 +761,9 @@ export function relativeTarget(fromPart: string, toPart: string): string {
 }
 
 function matchRelationship(relsXml: string, type: string): { id: string; target: string } | null {
-  for (const match of relsXml.matchAll(/<Relationship\b[^>]*\/?>(?:<\/Relationship>)?/g)) {
-    const tag = match[0]
-    if (!tag.includes(`Type="${type}"`)) continue
-    const id = /\bId="([^"]+)"/.exec(tag)?.[1]
-    const target = /\bTarget="([^"]+)"/.exec(tag)?.[1]
-    if (id && target) return { id, target }
+  // read as XML: either quote, any prefix, end tags, decoded values
+  for (const { id, target, type: relType } of readRelationships(relsXml)) {
+    if (relType === type && id && target) return { id, target }
   }
   return null
 }
@@ -805,18 +815,15 @@ export async function appendRelationship(
   target: string,
 ): Promise<string> {
   const exists = await pkg.has(relsPath)
-  const xml = exists
-    ? await pkg.readText(relsPath)
-    : '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-      '</Relationships>'
-  const id = nextFreeRelationshipId(xml)
-  const element =
-    `<Relationship Id="${id}" Type="${escapeXmlAttribute(type)}" ` +
-    `Target="${escapeXmlAttribute(target)}"/>`
-  const closeAt = xml.lastIndexOf('</Relationships>')
-  if (closeAt < 0) throw new VisualAddError(`${relsPath} is not a relationships part.`)
-  const patched = xml.slice(0, closeAt) + element + xml.slice(closeAt)
+  const xml = exists ? await pkg.readText(relsPath) : undefined
+  const id = nextFreeRelationshipId(xml ?? '', pkg.reservedRelationshipIds?.(relsPath))
+  let patched: string
+  try {
+    // inside the root, with its prefix (@gladoffice/ooxml-repair/opc)
+    patched = addRelationship(xml, { id, type, target })
+  } catch {
+    throw new VisualAddError(`${relsPath} is not a relationships part.`)
+  }
   if (exists) pkg.write(relsPath, patched)
   else pkg.add(relsPath, patched)
   return id
@@ -831,13 +838,12 @@ async function registerContentTypeDefault(
 ): Promise<void> {
   const path = '[Content_Types].xml'
   const xml = await pkg.readText(path)
-  if (new RegExp(`<Default[^>]*Extension="${extension}"`, 'i').test(xml)) return
-  const closeAt = xml.lastIndexOf('</Types>')
-  if (closeAt < 0) throw new VisualAddError('[Content_Types].xml is malformed.')
-  const element =
-    `<Default Extension="${escapeXmlAttribute(extension)}" ` +
-    `ContentType="${escapeXmlAttribute(contentType)}"/>`
-  pkg.write(path, xml.slice(0, closeAt) + element + xml.slice(closeAt))
+  if (readDefaultExtensions(xml).has(extension.toLowerCase())) return
+  try {
+    pkg.write(path, addDefault(xml, extension, contentType))
+  } catch {
+    throw new VisualAddError('[Content_Types].xml is malformed.')
+  }
   touchedEntries.add(path)
 }
 
@@ -849,14 +855,13 @@ export async function registerContentTypeOverride(
 ): Promise<void> {
   const path = '[Content_Types].xml'
   const xml = await pkg.readText(path)
-  const partName = `/${partPath}`
-  if (xml.includes(`PartName="${partName}"`)) return
-  const closeAt = xml.lastIndexOf('</Types>')
-  if (closeAt < 0) throw new VisualAddError('[Content_Types].xml is malformed.')
-  const element =
-    `<Override PartName="${escapeXmlAttribute(partName)}" ` +
-    `ContentType="${escapeXmlAttribute(contentType)}"/>`
-  pkg.write(path, xml.slice(0, closeAt) + element + xml.slice(closeAt))
+  const wanted = partPath.toLowerCase()
+  if (readOverrides(xml).some((override) => override.partName.toLowerCase() === wanted)) return
+  try {
+    pkg.write(path, addOverride(xml, partPath, contentType))
+  } catch {
+    throw new VisualAddError('[Content_Types].xml is malformed.')
+  }
   touchedEntries.add(path)
 }
 

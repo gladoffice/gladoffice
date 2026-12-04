@@ -2,17 +2,157 @@
 // Modified by GladOffice.
 import type { RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
+  shiftAddress,
   shiftIndex,
   shiftSpecForOp,
   type ShiftSpec,
 } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memory-workbook'
+import {
+  formatSheetQualifier,
+  renameSheetInFormula,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import {
+  sameSheetName,
+  scanSheetReferences,
+  splitSheetLocation,
+} from '@gladoffice/xlsx-gateway/gateway/sheet-references'
 import type { StructuralOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { toEngineSheetOp } from '@gladoffice/sheets-core/op-catalog'
 import { CliError, EXIT, type ErrorHints } from '../result'
 
 export type BatchOp = Record<string, unknown> & { op: string; __index?: number }
+
+/**
+ * A batch's renames rewrite the formulas already in the workbook, as Excel and the grid
+ * do: a formula follows the renames made after it was entered and keeps the names it was
+ * given for those made before, so the save receives every formula in final names.
+ */
+export const BATCH_WORKBOOK = { renameInFormula: renameSheetInFormula } as const
+
+/**
+ * The references a batch op carries for the save (a link target, a rule or validation
+ * formula, a threshold) follow a later rename like the formulas in the workbook do, so
+ * the save receives them in final names and a new tab that takes the old name is not
+ * what they read. Rewrites the ops in place.
+ */
+export function renamePendingReferences(ops: BatchOp[], before: string, after: string): void {
+  const formula = (value: unknown) =>
+    typeof value === 'string' ? renameSheetInFormula(value, before, after) : value
+  const threshold = (value: unknown) => {
+    if (typeof value !== 'object' || value === null) return value
+    const entry = value as Record<string, unknown>
+    return entry.type === 'formula' ? { ...entry, value: formula(entry.value) } : entry
+  }
+  for (const op of ops) {
+    if (op.op === 'addConditionalFormat' && typeof op.rule === 'object' && op.rule) {
+      const rule = op.rule as Record<string, unknown>
+      op.rule = {
+        ...rule,
+        ...(rule.formula === undefined ? {} : { formula: formula(rule.formula) }),
+        ...(rule.min === undefined ? {} : { min: threshold(rule.min) }),
+        ...(rule.mid === undefined ? {} : { mid: threshold(rule.mid) }),
+        ...(rule.max === undefined ? {} : { max: threshold(rule.max) }),
+        ...(Array.isArray(rule.thresholds) ? { thresholds: rule.thresholds.map(threshold) } : {}),
+      }
+    } else if (
+      op.op === 'setDataValidation' &&
+      typeof op.validation === 'object' &&
+      op.validation
+    ) {
+      const validation = op.validation as Record<string, unknown>
+      if (validation.formula !== undefined) {
+        op.validation = { ...validation, formula: formula(validation.formula) }
+      }
+    }
+  }
+}
+
+const LINK_SHEET = '__linkSheetId'
+const LINK_PENDING = '__linkSheetName'
+const LINK_CELL = '__linkCell'
+/** the batch position the link was bound at: only the shifts after it move its destination */
+const LINK_FROM = '__linkFrom'
+
+/**
+ * A link into the workbook is bound to its tab by identity when the op is read, so a
+ * later rename, or a tab deleted and recreated under the name, never changes which tab
+ * it opens (resolveLinkTargets writes the final target). A link to a tab the batch has
+ * not made yet binds when a tab of that name first appears (bindPendingLinks).
+ */
+export function bindLinkTarget(
+  op: BatchOp,
+  idsByName: ReadonlyMap<string, string>,
+  position: number,
+): void {
+  if (op.op !== 'setHyperlink' || typeof op.target !== 'string') return
+  if (/^[a-z][a-z0-9+.-]*:/i.test(op.target)) return
+  const split = splitSheetLocation(op.target.replace(/^#/, ''))
+  if (split === undefined) return
+  op[LINK_CELL] = split.target
+  op[LINK_PENDING] = split.sheet
+  bindPendingLinks([op], idsByName, position)
+}
+
+/** Links whose tab did not exist yet bind to a tab of that name now there. */
+export function bindPendingLinks(
+  ops: readonly BatchOp[],
+  idsByName: ReadonlyMap<string, string>,
+  position: number,
+): void {
+  for (const op of ops) {
+    const pending = op[LINK_PENDING]
+    if (typeof pending !== 'string') continue
+    const id = [...idsByName].find(([name]) => sameSheetName(name, pending))?.[1]
+    if (id === undefined) continue
+    op[LINK_SHEET] = id
+    op[LINK_FROM] = position
+    delete op[LINK_PENDING]
+  }
+}
+
+/**
+ * Each bound link's target in its tab's final name. Its destination is read as formulas
+ * read an address (cell, range, whole columns or rows, within the grid) and moves with
+ * the row/column ops after it on that tab like a formula would; a name never moves. A
+ * link whose tab or address the batch deletes is refused.
+ */
+export function resolveLinkTargets(ops: BatchOp[], namesById: ReadonlyMap<string, string>): void {
+  ops.forEach((op, position) => {
+    const id = op[LINK_SHEET]
+    if (typeof id !== 'string' || typeof op[LINK_CELL] !== 'string') return
+    const cell = op[LINK_CELL]
+    const refuse = (why: string): never => {
+      throw new CliError(
+        EXIT.usage,
+        `ops[${op.__index ?? position}] (setHyperlink) rejected: ${why}`,
+        undefined,
+        AFTER_SHIFT,
+      )
+    }
+    const name = namesById.get(id) ?? refuse('the tab it links to is deleted later in the batch')
+    const hash = String(op.target).startsWith('#') ? '#' : ''
+    const [only, ...rest] = scanSheetReferences(cell)
+    const isAddress =
+      only !== undefined &&
+      rest.length === 0 &&
+      only.qualifier === undefined &&
+      only.start === 0 &&
+      only.end === cell.length &&
+      only.address !== ''
+    let target = cell
+    if (isAddress) {
+      const from = typeof op[LINK_FROM] === 'number' ? op[LINK_FROM] : position
+      for (const spec of shiftsAfter(ops, from, id)) {
+        target =
+          shiftAddress(target, spec) ??
+          refuse('the cells it links to are deleted later in the batch')
+      }
+    }
+    op.target = `${hash}${formatSheetQualifier(name)}!${target}`
+  })
+}
 
 /** Row/column ops move every address after them; the batch is read in post-shift coordinates. */
 const SHIFTING_OPS = new Set(['insertRows', 'deleteRows', 'insertCols', 'deleteCols'])
@@ -40,7 +180,7 @@ export function replayStructure(
   before: WorkbookSnapshot,
   ops: readonly BatchOp[],
 ): WorkbookSnapshot {
-  const adapter = new InMemoryWorkbookAdapter(before)
+  const adapter = new InMemoryWorkbookAdapter(before, BATCH_WORKBOOK)
   for (const [index, op] of ops.entries()) {
     // renames keep the replay's name space in step so addSheet may take a freed name
     if (!REPLAYED_OPS.has(op.op) && op.op !== 'renameSheet') continue

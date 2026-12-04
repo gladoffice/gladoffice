@@ -59,7 +59,8 @@ export function parse(xml: string): { head: string; root: El } | null {
       if (tag.includes('xmlns')) {
         scope = new Map(scope)
         for (const a of tag.matchAll(/\sxmlns(?::([\w.-]+))?\s*=\s*["']([^"']*)["']/g))
-          scope.set(a[1] ?? '', a[2] ?? '')
+          // the URI as XML reads it: `relati&#x6F;nships` is `relationships`
+          scope.set(a[1] ?? '', decode(a[2] ?? ''))
       }
       const el = mk(qname(tagOf(tag), scope), tag, cur, scope, xml, at)
       cur.kids.push(el)
@@ -217,4 +218,91 @@ export function insertChild(parent: El, el: El, at: number): void {
   }
   parent.kids.splice(at, 0, el)
   touch(parent)
+}
+
+/** An element `scanElements` reports: its open tag, and the text it holds when it holds no element */
+export interface ScannedElement {
+  /** the name without its prefix */
+  readonly local: string
+  /** the open tag as written, `[start, tagEnd)` */
+  readonly tag: string
+  readonly start: number
+  readonly tagEnd: number
+  /** content span (both `tagEnd` for an empty element) */
+  readonly contentStart: number
+  readonly contentEnd: number
+  /** character data decoded (named and numeric references) and CDATA as text; undefined
+   *  when the element holds another element or closes itself */
+  readonly text: string | undefined
+}
+
+interface ScanFrame {
+  local: string
+  tag: string
+  start: number
+  tagEnd: number
+  text: string
+  nested: boolean
+  wanted: boolean
+}
+
+/**
+ * The elements whose local name `wanted` accepts, in document order, read with the same
+ * tokens as `parse` but without building a tree (a worksheet may hold millions of
+ * cells); null when the part is not well-formed. A `fragment` (a slice of a part, such
+ * as the text before or after its sheetData) may close elements it did not open and leave
+ * open the ones it did; a close that does not match its open is still refused.
+ */
+export function scanElements(
+  xml: string,
+  wanted: (local: string) => boolean,
+  fragment = false,
+): ScannedElement[] | null {
+  const found: ScannedElement[] = []
+  const stack: ScanFrame[] = []
+  const scanner = new RegExp(TOKEN.source, 'g')
+  let last = 0
+  for (let m = scanner.exec(xml); m; m = scanner.exec(xml)) {
+    const tag = m[0]
+    const top = stack[stack.length - 1]
+    if (top?.wanted && m.index > last) top.text += decode(xml.slice(last, m.index))
+    last = m.index + tag.length
+    if (tag.startsWith('<![CDATA[')) {
+      if (top?.wanted) top.text += tag.slice(9, -3)
+    } else if (tag[1] === '/') {
+      const frame = stack.pop()
+      if (!frame && fragment) continue
+      if (!frame || tagOf(`<${tag.slice(2)}`) !== tagOf(frame.tag)) return null
+      if (frame.wanted) {
+        found.push({
+          local: frame.local,
+          tag: frame.tag,
+          start: frame.start,
+          tagEnd: frame.tagEnd,
+          contentStart: frame.tagEnd,
+          contentEnd: m.index,
+          text: frame.nested ? undefined : frame.text,
+        })
+      }
+    } else if (tag[1] !== '!' && tag[1] !== '?') {
+      if (top) top.nested = true
+      const name = tagOf(tag)
+      const local = name.slice(name.indexOf(':') + 1)
+      const frame: ScanFrame = {
+        local,
+        tag,
+        start: m.index,
+        tagEnd: last,
+        text: '',
+        nested: false,
+        wanted: wanted(local),
+      }
+      if (!tag.endsWith('/>')) stack.push(frame)
+      else if (frame.wanted) {
+        found.push({ ...frame, contentStart: last, contentEnd: last, text: undefined })
+      }
+    }
+  }
+  if (stack.length && !fragment) return null
+  return found.sort((a, b) => a.start - b.start)
 }

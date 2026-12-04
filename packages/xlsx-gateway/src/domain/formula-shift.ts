@@ -2,6 +2,12 @@
 // Modified by GladOffice.
 import { columnIndex, columnLabel } from './cell-address'
 import type { StructuralOperation } from './workbook-dsl'
+import {
+  clampToGrid,
+  sameSheetName,
+  scanSheetRanges,
+  type SheetReference,
+} from '../gateway/sheet-references'
 
 /**
  * Rewrites A1-style references in a formula after rows/columns shift, the way
@@ -66,16 +72,11 @@ function formatRef(part: RefPart): string {
   return `${part.colAbs}${columnLabel(part.col)}${part.rowAbs}${part.row + 1}`
 }
 
-/**
- * Shifted reference. null means the ref fell inside a deleted region; undefined
- * means the shift pushed it past the grid edge, which Excel rewrites to #REF!
- * as surely (offsetRefPart has the mirror check for copy/fill).
- */
-function shiftRefPart(part: RefPart, spec: ShiftSpec): RefPart | null | undefined {
-  const value = spec.axis === 'row' ? part.row : part.col
-  const shifted = shiftIndex(value, spec)
+/** A reference part after the shift, past the grid edge as well (clampToGrid decides
+ *  what an address past the edge becomes); null when its cells are deleted. */
+function moveRefPart(part: RefPart, spec: ShiftSpec): RefPart | null {
+  const shifted = shiftIndex(spec.axis === 'row' ? part.row : part.col, spec)
   if (shifted === null) return null
-  if (shifted >= (spec.axis === 'row' ? MAX_GRID_ROWS : MAX_GRID_COLUMNS)) return undefined
   return spec.axis === 'row' ? { ...part, row: shifted } : { ...part, col: shifted }
 }
 
@@ -101,10 +102,6 @@ const REF_RE =
 // every protected run lands at an odd index of a split and the existing
 // `index % 2` guard covers both kinds. One level of nesting covers [[...],[...]].
 const REWRITE_SKIP_RE = /((?:"(?:[^"]|"")*")|(?:\[(?:[^\][]|\[[^\][]*\])*\]))/
-
-function decodeQuotedSheetName(quoted: string): string {
-  return quoted.replaceAll("''", "'")
-}
 
 export interface FormulaShiftResult {
   readonly formula: string
@@ -134,18 +131,6 @@ function offsetRefPart(part: RefPart, rowDelta: number, columnDelta: number): Re
 // cell of B2:D4) from starting a new match. Quoted names use '' escaping like REF_RE.
 const COLUMN_SPAN_RE =
   /(?<![A-Za-z0-9_.$!:])(?:(?:'((?:[^']|'')+)'|([A-Za-z0-9_.]+))!)?(\$?)([A-Z]{1,3}):(\$?)([A-Z]{1,3})(?![A-Za-z0-9($!:])/gi
-
-function sheetPrefixApplies(
-  quoted: string | undefined,
-  bare: string | undefined,
-  formulaSheetMatchesOp: boolean,
-  opSheetName: string,
-): boolean {
-  if (quoted === undefined && bare === undefined) return formulaSheetMatchesOp
-  const prefixSheet = quoted !== undefined ? decodeQuotedSheetName(quoted) : bare
-  if (prefixSheet === undefined) return false
-  return prefixSheet.toLowerCase() === opSheetName.toLowerCase()
-}
 
 // Whole-row spans (2:4) — the row-axis mirror of COLUMN_SPAN_RE, same
 // lookbehind and '' sheet-name escaping.
@@ -246,160 +231,102 @@ export function shiftFormulaRefs(
 
   let changed = false
   let hasRefError = false
-
-  // Split on string literals and bracketed structured-reference contents so refs
-  // inside "..." and inside Table1[...] are never rewritten.
-  const segments = formula.split(REWRITE_SKIP_RE)
-  const rewritten = segments.map((segment, index) => {
-    if (index % 2 === 1) return segment
-    let out = segment.replace(
-      REF_RE,
-      (match, quoted, bare, aAbsC, aCol, aAbsR, aRow, bAbsC, bCol, bAbsR, bRow) => {
-        const applies = sheetPrefixApplies(
-          quoted as string | undefined,
-          bare as string | undefined,
-          formulaSheetMatchesOp,
-          opSheetName,
-        )
-        if (!applies) return match
-
-        const prefix =
-          quoted === undefined && bare === undefined
-            ? ''
-            : `${quoted !== undefined ? `'${quoted}'` : bare}!`
-        const first: RefPart = {
-          colAbs: aAbsC as string,
-          col: columnIndex(aCol as string),
-          rowAbs: aAbsR as string,
-          row: Number(aRow) - 1,
-        }
-        if (bCol === undefined) {
-          const shifted = shiftRefPart(first, spec)
-          if (!shifted) {
-            changed = true
-            hasRefError = true
-            return `${prefix}#REF!`
-          }
-          const next = `${prefix}${formatRef(shifted)}`
-          if (next !== match) changed = true
-          return next
-        }
-
-        const second: RefPart = {
-          colAbs: bAbsC as string,
-          col: columnIndex(bCol as string),
-          rowAbs: bAbsR as string,
-          row: Number(bRow) - 1,
-        }
-        let shiftedFirst = shiftRefPart(first, spec)
-        let shiftedSecond = shiftRefPart(second, spec)
-        if (shiftedFirst === undefined || shiftedSecond === undefined) {
-          changed = true
-          hasRefError = true
-          return `${prefix}#REF!`
-        }
-        if (!shiftedFirst && !shiftedSecond) {
-          changed = true
-          hasRefError = true
-          return `${prefix}#REF!`
-        }
-        if (!shiftedFirst) shiftedFirst = clampRefPart(first, spec, 'start')
-        if (!shiftedSecond) shiftedSecond = clampRefPart(second, spec, 'end')
-        const next = `${prefix}${formatRef(shiftedFirst)}:${formatRef(shiftedSecond)}`
-        if (next !== match) changed = true
-        return next
-      },
+  // the gateway's one sheet-reference reader: string literals, structured references,
+  // other workbooks ([1]Data!A1) and 3-D spans are never shifted
+  const applies = (reference: SheetReference): boolean => {
+    if (reference.address === '') return false
+    const qualifier = reference.qualifier
+    return qualifier === undefined
+      ? formulaSheetMatchesOp
+      : qualifier.last === undefined && sameSheetName(qualifier.first, opSheetName)
+  }
+  const prefixOf = (reference: SheetReference) =>
+    reference.qualifier === undefined ? '' : `${reference.qualifier.text}!`
+  let rewritten = ''
+  let at = 0
+  // Data!A1:Data!A10 (spaces around the ':' allowed) is one range: it shrinks as one
+  for (const { first, second, separator, start, end } of scanSheetRanges(formula)) {
+    if (!applies(first)) continue
+    const shifted = shiftAddress(
+      second === undefined ? first.address : `${first.address}:${second.address}`,
+      spec,
     )
-    // Whole-column spans (B:B): REF_RE needs a row component, so they need
-    // their own pass with the same structural semantics ($ does not pin,
-    // deleted endpoints become #REF!, partial overlap shrinks).
-    if (spec.axis === 'column') {
-      out = out.replace(COLUMN_SPAN_RE, (match, quoted, bare, aAbs, aCol, bAbs, bCol) => {
-        const applies = sheetPrefixApplies(
-          quoted as string | undefined,
-          bare as string | undefined,
-          formulaSheetMatchesOp,
-          opSheetName,
-        )
-        if (!applies) return match
-        const prefix =
-          quoted === undefined && bare === undefined
-            ? ''
-            : `${quoted !== undefined ? `'${quoted}'` : bare}!`
-        const part = (abs: string, letters: string): RefPart => ({
-          colAbs: abs,
-          col: columnIndex(letters),
-          rowAbs: '',
-          row: 0,
-        })
-        const formatCol = (p: RefPart): string => `${p.colAbs}${columnLabel(p.col)}`
-        let shiftedFirst = shiftRefPart(part(aAbs as string, aCol as string), spec)
-        let shiftedSecond = shiftRefPart(part(bAbs as string, bCol as string), spec)
-        if (shiftedFirst === undefined || shiftedSecond === undefined) {
-          changed = true
-          hasRefError = true
-          return `${prefix}#REF!`
-        }
-        if (!shiftedFirst && !shiftedSecond) {
-          changed = true
-          hasRefError = true
-          return `${prefix}#REF!`
-        }
-        if (!shiftedFirst)
-          shiftedFirst = clampRefPart(part(aAbs as string, aCol as string), spec, 'start')
-        if (!shiftedSecond)
-          shiftedSecond = clampRefPart(part(bAbs as string, bCol as string), spec, 'end')
-        const next = `${prefix}${formatCol(shiftedFirst)}:${formatCol(shiftedSecond)}`
-        if (next !== match) changed = true
-        return next
-      })
+    let text: string
+    if (shifted === null) {
+      hasRefError = true
+      text = `${prefixOf(first)}#REF!`
+    } else if (second !== undefined) {
+      const [from, to] = shifted.split(':')
+      text = `${prefixOf(first)}${from}${separator}${prefixOf(second)}${to}`
+    } else {
+      text = prefixOf(first) + shifted
     }
-    // Whole-row spans (2:4): the row-axis mirror. REF_RE needs a column
-    // component, so without this pass live inserts/deletes leave whole-row
-    // refs stale while the save path moves them.
-    if (spec.axis === 'row') {
-      out = out.replace(ROW_SPAN_RE, (match, quoted, bare, aAbs, aRow, bAbs, bRow) => {
-        const applies = sheetPrefixApplies(
-          quoted as string | undefined,
-          bare as string | undefined,
-          formulaSheetMatchesOp,
-          opSheetName,
-        )
-        if (!applies) return match
-        const prefix =
-          quoted === undefined && bare === undefined
-            ? ''
-            : `${quoted !== undefined ? `'${quoted}'` : bare}!`
-        const part = (abs: string, rowText: string): RefPart => ({
-          colAbs: '',
-          col: 0,
-          rowAbs: abs,
-          row: Number(rowText) - 1,
-        })
-        const formatRow = (p: RefPart): string => `${p.rowAbs}${p.row + 1}`
-        let shiftedFirst = shiftRefPart(part(aAbs as string, aRow as string), spec)
-        let shiftedSecond = shiftRefPart(part(bAbs as string, bRow as string), spec)
-        if (shiftedFirst === undefined || shiftedSecond === undefined) {
-          changed = true
-          hasRefError = true
-          return `${prefix}#REF!`
-        }
-        if (!shiftedFirst && !shiftedSecond) {
-          changed = true
-          hasRefError = true
-          return `${prefix}#REF!`
-        }
-        if (!shiftedFirst)
-          shiftedFirst = clampRefPart(part(aAbs as string, aRow as string), spec, 'start')
-        if (!shiftedSecond)
-          shiftedSecond = clampRefPart(part(bAbs as string, bRow as string), spec, 'end')
-        const next = `${prefix}${formatRow(shiftedFirst)}:${formatRow(shiftedSecond)}`
-        if (next !== match) changed = true
-        return next
-      })
-    }
-    return out
-  })
+    if (shifted === null || text !== formula.slice(start, end)) changed = true
+    rewritten += formula.slice(at, start) + text
+    at = end
+  }
+  rewritten += formula.slice(at)
+  return { formula: rewritten, changed, hasRefError }
+}
 
-  return { formula: rewritten.join(''), changed, hasRefError }
+/**
+ * One address (cell, range, whole columns or whole rows) after the shift; null for #REF!
+ * (a reference wholly deleted or pushed off the grid). A range that partly overlaps a
+ * deleted region shrinks.
+ */
+export function shiftAddress(address: string, spec: ShiftSpec): string | null {
+  const ends = address.toUpperCase().split(':')
+  const parts = ends.map((end): RefPart | undefined => {
+    const match = /^(\$?)([A-Z]{0,3})(\$?)([0-9]*)$/.exec(end)
+    if (!match) return undefined
+    // a whole-row end ($2) carries its anchor in the first group
+    const rowOnly = !match[2]
+    return {
+      colAbs: rowOnly ? '' : (match[1] ?? ''),
+      col: match[2] ? columnIndex(match[2]) : 0,
+      rowAbs: rowOnly ? match[1] || match[3] || '' : (match[3] ?? ''),
+      row: match[4] ? Number(match[4]) - 1 : 0,
+    }
+  })
+  const columnsOnly = /^\$?[A-Z]+$/.test(ends[0] ?? '')
+  const rowsOnly = /^\$?[0-9]+$/.test(ends[0] ?? '')
+  // whole columns never move on a row shift, whole rows never on a column shift
+  if ((columnsOnly && spec.axis === 'row') || (rowsOnly && spec.axis === 'column')) {
+    return address
+  }
+  const format = (part: RefPart): string =>
+    columnsOnly
+      ? `${part.colAbs}${columnLabel(part.col)}`
+      : rowsOnly
+        ? `${part.rowAbs}${part.row + 1}`
+        : formatRef(part)
+  let [first, second] = parts
+  if (!first || parts.some((part) => part === undefined)) return address
+  // A10:A5 is A5:A10: the near end first, so a shrink keeps the cells it covered
+  if (second !== undefined) {
+    const rows = first.row <= second.row ? [first, second] : [second, first]
+    const columns = first.col <= second.col ? [first, second] : [second, first]
+    first = {
+      colAbs: columns[0]!.colAbs,
+      col: columns[0]!.col,
+      rowAbs: rows[0]!.rowAbs,
+      row: rows[0]!.row,
+    }
+    second = {
+      colAbs: columns[1]!.colAbs,
+      col: columns[1]!.col,
+      rowAbs: rows[1]!.rowAbs,
+      row: rows[1]!.row,
+    }
+  }
+  // shifted without a bound, then the one grid-edge rule (clampToGrid)
+  let shiftedFirst = moveRefPart(first, spec)
+  if (second === undefined) {
+    return shiftedFirst === null ? null : clampToGrid(format(shiftedFirst))
+  }
+  let shiftedSecond = moveRefPart(second, spec)
+  if (!shiftedFirst && !shiftedSecond) return null
+  shiftedFirst ??= clampRefPart(first, spec, 'start')
+  shiftedSecond ??= clampRefPart(second, spec, 'end')
+  return clampToGrid(`${format(shiftedFirst)}:${format(shiftedSecond)}`)
 }

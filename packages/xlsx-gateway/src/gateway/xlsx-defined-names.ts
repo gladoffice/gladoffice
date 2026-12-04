@@ -5,7 +5,14 @@
 /// built-ins, hidden names, and names it failed to install (`preserveNames`)
 /// — stay byte-verbatim.
 
+import { withoutSpans } from '@gladoffice/ooxml-repair/opc'
 import { withFutureFunctionMarkers } from './future-functions'
+import {
+  appendToWorkbookChild,
+  definedNameMarkup,
+  definedNameSpans,
+  withoutEmptyWorkbookChild,
+} from './xlsx-workbook-xml'
 
 export class DefinedNameError extends Error {}
 
@@ -33,12 +40,10 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
   const preserved = new Set(state.preserveNames)
   // A name may repeat across scopes: resolve each preserved name to the
   // scopes it occupies in the file so same-name entries elsewhere pass.
+  const existing = definedNameSpans(workbookXml)
   const preservedKeys = new Set<string>()
-  for (const match of workbookXml.matchAll(/<definedName\b[^>]*>/g)) {
-    const name = /\bname="([^"]*)"/.exec(match[0])?.[1]
-    if (name === undefined || !preserved.has(unescapeXml(name))) continue
-    const scope = /\blocalSheetId="(\d+)"/.exec(match[0])?.[1]
-    preservedKeys.add(`${unescapeXml(name)}\u0000${scope === undefined ? -1 : Number(scope)}`)
+  for (const { name, localSheetId } of existing) {
+    if (preserved.has(name)) preservedKeys.add(`${name}\u0000${localSheetId ?? -1}`)
   }
   const seen = new Set<string>()
   for (const entry of state.names) {
@@ -57,58 +62,33 @@ export function applyDefinedNamesState(workbookXml: string, state: DefinedNamesS
     seen.add(key)
   }
 
-  // Drop every modeled entry from the existing section, keeping built-ins,
-  // hidden names, and preserve-listed ones in place.
-  const xml = workbookXml.replace(
-    /<definedName\b[^>]*>[\s\S]*?<\/definedName>|<definedName\b[^>]*\/>/g,
-    (element) => {
-      const name = /\bname="([^"]*)"/.exec(element)?.[1] ?? ''
-      const keep = isUnmodeledDefinedName(element) || preserved.has(unescapeXml(name))
-      return keep ? element : ''
-    },
+  // Drop every modeled entry by its span, keeping built-ins, hidden names, and
+  // preserve-listed ones in place.
+  let xml = withoutSpans(
+    workbookXml,
+    existing.filter((element) => !isUnmodeledDefinedName(element) && !preserved.has(element.name)),
   )
-
-  const additions = state.names
-    .map(
-      (entry) =>
-        `<definedName name="${escapeXmlAttribute(entry.name)}"` +
-        (entry.sheetIndex === undefined ? '' : ` localSheetId="${entry.sheetIndex}"`) +
-        `>${escapeXmlText(withFutureFunctionMarkers(entry.formula.replace(/^=/, '')))}</definedName>`,
+  // new names go inside the section with its prefix (the section is made in schema
+  // order, after sheets, functionGroups and externalReferences, when there is none)
+  for (const entry of state.names) {
+    const body = escapeXmlText(withFutureFunctionMarkers(entry.formula.replace(/^=/, '')))
+    const added = appendToWorkbookChild(xml, 'definedNames', (prefix) =>
+      definedNameMarkup(prefix, entry.name, entry.sheetIndex, body),
     )
-    .join('')
-
-  const section = /<definedNames\b[^>]*>([\s\S]*?)<\/definedNames>|<definedNames\b[^>]*\/>/.exec(
-    xml,
-  )
-  if (section) {
-    const inner = (section[1] ?? '') + additions
-    const replacement = inner === '' ? '' : `<definedNames>${inner}</definedNames>`
-    return xml.slice(0, section.index) + replacement + xml.slice(section.index + section[0].length)
+    if (added === undefined) throw new DefinedNameError('workbook.xml has no workbook element.')
+    xml = added
   }
-  if (additions === '') return xml
-  // Schema order: definedNames follows sheets (and functionGroups/externalReferences).
-  const anchor = /<\/sheets>|<sheets\b[^>]*\/>/.exec(xml)
-  if (!anchor) throw new DefinedNameError('workbook.xml has no sheets element.')
-  const groups = /<functionGroups\b[^>]*>[\s\S]*?<\/functionGroups>|<functionGroups\b[^>]*\/>/.exec(
-    xml,
-  )
-  const externals =
-    /<externalReferences\b[^>]*>[\s\S]*?<\/externalReferences>|<externalReferences\b[^>]*\/>/.exec(
-      xml,
-    )
-  let at = externals ? externals.index + externals[0].length : anchor.index + anchor[0].length
-  // functionGroups only counts when externalReferences is absent: the later
-  // element is the one the section must follow
-  if (!externals && groups) at = groups.index + groups[0].length
-  return `${xml.slice(0, at)}<definedNames>${additions}</definedNames>${xml.slice(at)}`
+  return withoutEmptyWorkbookChild(xml, 'definedNames')
 }
 
 /// `_xlnm.*` built-ins and hidden names: the editor never models them, so
 /// every save keeps them verbatim. That is also what lets a duplicated sheet
 /// carry its own clones of them (xlsx-sheets): no later save drops a clone.
-export function isUnmodeledDefinedName(element: string): boolean {
-  const name = unescapeXml(/\bname="([^"]*)"/.exec(element)?.[1] ?? '')
-  return name.startsWith('_xlnm') || /\bhidden="(?:1|true)"/.test(element)
+export function isUnmodeledDefinedName(element: {
+  readonly name: string
+  readonly hidden: boolean
+}): boolean {
+  return element.name.startsWith('_xlnm') || element.hidden
 }
 
 function validateName(name: string): void {
@@ -127,22 +107,6 @@ function validateName(name: string): void {
   }
 }
 
-function unescapeXml(input: string): string {
-  return input
-    .replaceAll('&quot;', '"')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&amp;', '&')
-}
-
 function escapeXmlText(input: string): string {
   return input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
-function escapeXmlAttribute(input: string): string {
-  return input
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
 }

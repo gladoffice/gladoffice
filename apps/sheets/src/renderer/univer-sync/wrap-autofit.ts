@@ -165,7 +165,11 @@ export function wrapAutoFitCells(
     const style = styles[index ?? 0]
     const wraps =
       index === undefined ? inheritedWrap(cell.row, cell.column) : style?.wrapText === true
-    const size = Math.max(style?.fontSize ?? 11, ...(cell.rich ?? []).map((run) => run.size ?? 0))
+    // a fold, not a spread: a cell may carry more runs than a call takes arguments
+    const size = (cell.rich ?? []).reduce(
+      (largest, run) => Math.max(largest, run.size ?? 0),
+      style?.fontSize ?? 11,
+    )
     const pitch =
       excelRowPitchPx(style?.fontFamily ?? 'Calibri', size, {
         fontBoundingBoxAscent: 0,

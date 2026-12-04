@@ -46,18 +46,20 @@ export function payloadFileSheets(
   beforeNames: ReadonlyMap<string, string>,
 ): Map<string, SheetFileState> {
   const out = new Map<string, SheetFileState>()
-  for (const [id, fileName] of namesById) {
-    const state = beforeNames.has(id) ? fileSheets.get(fileName) : undefined
+  // the file's state, read under the file name, keyed by the name the save uses (final)
+  for (const [id, name] of namesById) {
+    const fileName = beforeNames.get(id)
+    const state = fileName === undefined ? undefined : fileSheets.get(fileName)
     if (!state) continue
     const specs = shiftsAfter(ops, -1, id)
     if (!specs.length) {
-      out.set(fileName, state)
+      out.set(name, state)
       continue
     }
     const cell = (row: number, column: number) =>
       shiftBounds({ startRow: row, endRow: row, startColumn: column, endColumn: column }, specs)
     const filterRange = state.autoFilter ? shiftBounds(state.autoFilter.range, specs) : null
-    out.set(fileName, {
+    out.set(name, {
       ...state,
       autoFilter: filterRange ? { ...state.autoFilter!, range: filterRange } : null,
       hiddenRows: state.hiddenRows.flatMap((row) => cell(row, 0)?.startRow ?? []),

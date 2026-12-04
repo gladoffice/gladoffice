@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { readRelationships } from '@gladoffice/ooxml-repair/opc'
+import { definedNameSpans } from './xlsx-workbook-xml'
 import { columnLabel } from '../domain/cell-address'
 import {
   allocatePartPath,
@@ -137,8 +141,8 @@ async function tablePartPaths(pkg: MutablePackage): Promise<string[]> {
 /// Table names share Excel's defined-name namespace.
 async function assertNameNotDefined(pkg: MutablePackage, name: string): Promise<void> {
   const workbookXml = await pkg.readText('xl/workbook.xml')
-  for (const match of workbookXml.matchAll(/<definedName\b[^>]*\bname="([^"]+)"/g)) {
-    if (match[1]?.toLowerCase() === name.toLowerCase()) {
+  for (const defined of definedNameSpans(workbookXml)) {
+    if (defined.name.toLowerCase() === name.toLowerCase()) {
       throw new TableAddError(`Table name "${name}" collides with a defined name in the workbook.`)
     }
   }
@@ -151,11 +155,9 @@ async function assertNoTableOverlap(pkg: MutablePackage, addition: TableAddition
   const relsPath = relsPathFor(addition.worksheetPath)
   if (!(await pkg.has(relsPath))) return
   const relsXml = await pkg.readText(relsPath)
-  for (const match of relsXml.matchAll(/<Relationship\b[^>]*\/?>/g)) {
-    const tag = match[0]
-    if (!tag.includes(`Type="${TABLE_REL_TYPE}"`)) continue
-    const target = /\bTarget="([^"]+)"/.exec(tag)?.[1]
-    if (!target) continue
+  // read as XML: either quote, any prefix, end tags, decoded values
+  for (const { type, target } of readRelationships(relsXml)) {
+    if (type !== TABLE_REL_TYPE || !target) continue
     const tablePath = resolveRelTarget(addition.worksheetPath, target)
     if (!(await pkg.has(tablePath))) continue
     const ref = /<table\b[^>]*\bref="([^"]+)"/.exec(await pkg.readText(tablePath))?.[1]

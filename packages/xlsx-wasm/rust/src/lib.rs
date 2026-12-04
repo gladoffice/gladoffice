@@ -2,10 +2,11 @@
 // Modified by GladOffice.
 //! wasm-bindgen boundary. This module is instantiated only in a dedicated Worker.
 use serde::Deserialize;
+use std::collections::HashMap;
 use std::sync::Arc;
 use wasm_bindgen::prelude::*;
 use xlsx_sidecar::{
-    CellRange, WorkbookSessions, browser,
+    CellRange, CellRecord, CellValue, RichRun, WorkbookSessions, browser,
     recalc::{RecalcCache, RecalcEdit, RecalcRead},
 };
 
@@ -20,6 +21,42 @@ fn to_js(value: &impl serde::Serialize) -> Result<JsValue, JsValue> {
                 .serialize_maps_as_objects(true),
         )
         .map_err(error)
+}
+/// Range cells for JS. Cells naming one shared string hold one `Arc` of its text and runs
+/// (xlsx-engine `read_shared_strings`); they get one JS string and one runs array, so a
+/// crafted file of many cells naming one long string crosses the boundary with it once.
+/// Each cache entry keeps its `Arc`, so a freed address is never reused as a key.
+fn cells_to_js(cells: Vec<CellRecord>) -> Result<JsValue, JsValue> {
+    let mut texts: HashMap<*const u8, (Arc<str>, JsValue)> = HashMap::new();
+    let mut runs: HashMap<*const RichRun, (Arc<[RichRun]>, JsValue)> = HashMap::new();
+    let (value_key, rich_key) = (JsValue::from_str("value"), JsValue::from_str("rich"));
+    let out = js_sys::Array::new_with_length(cells.len() as u32);
+    for (index, mut cell) in cells.into_iter().enumerate() {
+        let text = match cell.value.take() {
+            Some(CellValue::String(text)) => Some(text),
+            other => {
+                cell.value = other;
+                None
+            }
+        };
+        let rich = cell.rich.take();
+        let js = to_js(&cell)?;
+        if let Some(text) = text {
+            let (_, value) = texts
+                .entry(text.as_ptr())
+                .or_insert_with(|| (Arc::clone(&text), JsValue::from_str(&text)));
+            js_sys::Reflect::set(&js, &value_key, value)?;
+        }
+        if let Some(rich) = rich {
+            let key = rich.as_ptr();
+            if !runs.contains_key(&key) {
+                runs.insert(key, (Arc::clone(&rich), to_js(&rich)?));
+            }
+            js_sys::Reflect::set(&js, &rich_key, &runs[&key].1)?;
+        }
+        out.set(index as u32, js);
+    }
+    Ok(out.into())
 }
 fn from_js<T: serde::de::DeserializeOwned>(value: JsValue) -> Result<T, JsValue> {
     serde_wasm_bindgen::from_value(value).map_err(error)
@@ -107,12 +144,14 @@ impl XlsxEngine {
         range: JsValue,
     ) -> Result<JsValue, JsValue> {
         let range: CellRange = from_js(range)?;
-        to_js(
-            &self
-                .sessions
-                .read_range(session_id, sheet_id, &range)
-                .map_err(error)?,
-        )
+        let mut result = self
+            .sessions
+            .read_range(session_id, sheet_id, &range)
+            .map_err(error)?;
+        let cells = std::mem::take(&mut result.cells);
+        let out = to_js(&result)?;
+        js_sys::Reflect::set(&out, &"cells".into(), &cells_to_js(cells)?)?;
+        Ok(out)
     }
     pub fn read_formula_cells(
         &mut self,

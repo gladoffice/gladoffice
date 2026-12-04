@@ -341,13 +341,11 @@ export async function writeWorkbook(
   opts: {
     plan?: SheetEditPlan
     structuralOps?: readonly SheetStructuralOps[]
-    /** original → new sheet names applied by `plan`; the written file carries the new ones */
-    renames?: Record<string, string>
     /** the declarative save payloads of the DSL ops the in-memory workbook cannot hold */
     gateway?: GatewayPayloads
   } = {},
 ): Promise<WriteOutcome> {
-  const { plan, structuralOps = [], renames = {}, gateway = EMPTY_PAYLOADS } = opts
+  const { plan, structuralOps = [], gateway = EMPTY_PAYLOADS } = opts
   const notes: { code: string; message: string }[] = []
   if (edits.some((e) => e.style && styleHasThemeColor(e.style)) && !(await hasThemePart(source))) {
     // without xl/theme/theme1.xml Excel has no palette to resolve a slot against
@@ -417,9 +415,9 @@ export async function writeWorkbook(
     }
   }
   try {
-    const { cells: formulaCells, date1904 } = await storedFormulaCells(outputPath, renames)
+    const { cells: formulaCells, date1904 } = await storedFormulaCells(outputPath)
     if (formulaCells.length === 0) return { ...base, cachedValues: true }
-    const evaluated = await evaluateFormulas(outputPath, formulaCells, renames)
+    const evaluated = await evaluateFormulas(outputPath, formulaCells)
     if (evaluated.values.length === 0) {
       return {
         ...base,
@@ -441,7 +439,6 @@ export async function writeWorkbook(
             cells,
             formulaCells,
             edits.filter((e) => e.writeValue),
-            renames,
           )
     // A stored result is replaced only by one the engine computes: a formula the batch did
     // not write keeps a stored non-error result where the engine answers an error or is

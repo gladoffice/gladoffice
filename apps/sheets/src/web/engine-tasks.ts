@@ -7,6 +7,8 @@ import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
 import { partCaseTask } from './part-case-task'
+// the part-name pass over any entry reader (the tests and the browser save helper use it)
+export { partCaseFixed } from './part-case-task'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */

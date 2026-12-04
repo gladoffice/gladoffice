@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { elementMarkup, readRelationships } from '@gladoffice/ooxml-repair/opc'
+import { appendToWorkbookChild, workbookElements } from './xlsx-workbook-xml'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { columnLabel } from '../domain/cell-address'
 import { shortDateNumFmtId } from '../shared/short-date'
@@ -12,8 +14,10 @@ import {
   registerContentTypeOverride,
   relativeTarget,
   relsPathFor,
+  resolveRelTarget,
   type MutablePackage,
 } from './xlsx-drawing-add'
+import { PartNames } from './xlsx-part-names'
 import { parseSheetElements } from './xlsx-sheets'
 
 /// Persists pivots created in the editor as native OOXML parts: a cache
@@ -311,15 +315,14 @@ async function resolveSourcePath(pkg: MutablePackage, sheetName: string): Promis
     throw new PivotAddError(`Source sheet "${sheetName}" not found in workbook.xml.`)
 
   const relXml = await pkg.readText('xl/_rels/workbook.xml.rels')
-  // Two-step lookup: attribute order varies by producer (openpyxl puts Target before Id)
-  const relationshipXml = new RegExp(
-    `<Relationship\\b[^>]*\\bId="${relationshipId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*/?>`,
-  ).exec(relXml)?.[0]
-  const relTarget =
-    relationshipXml === undefined ? undefined : /\bTarget="([^"]+)"/.exec(relationshipXml)?.[1]
+  // read as XML: attributes in any order (openpyxl puts Target before Id), either quote
+  const relTarget = readRelationships(relXml).find((rel) => rel.id === relationshipId)?.target
   if (!relTarget) throw new PivotAddError(`Relationship ${relationshipId} not found.`)
-  const target = relTarget.replace(/^\/?xl\//, '')
-  return `xl/${target.replace(/^\.\//, '')}`
+  // resolved once by the OPC rule to the stored entry (never with `xl/` stripped)
+  return (
+    new PartNames(await pkg.paths()).target('xl/workbook.xml', relTarget) ??
+    resolveRelTarget('xl/workbook.xml', relTarget)
+  )
 }
 
 /// Extract data rows (skipping the header row) from the source area.
@@ -591,28 +594,26 @@ async function collectExistingPivotNames(pkg: MutablePackage): Promise<Set<strin
 
 function maxCacheId(workbookXml: string): number {
   let max = 0
-  for (const match of workbookXml.matchAll(/<pivotCache\b[^>]*\bcacheId="(\d+)"/g)) {
-    max = Math.max(max, Number(match[1]))
+  for (const { attributes } of workbookElements(workbookXml, ['pivotCaches', 'pivotCache'])) {
+    const id = attributes.get('cacheId')
+    if (id !== undefined && /^\d+$/.test(id)) max = Math.max(max, Number(id))
   }
   return max
 }
 
 /// Adds a <pivotCache> entry; workbook.xml schema order puts pivotCaches
 /// after calcPr, before extLst.
-function addWorkbookPivotCache(workbookXml: string, cacheId: number, relId: string): string {
+export function addWorkbookPivotCache(workbookXml: string, cacheId: number, relId: string): string {
   workbookXml = ensureRelationshipNamespace(workbookXml)
-  const entry = `<pivotCache cacheId="${cacheId}" r:id="${relId}"/>`
-  if (workbookXml.includes('</pivotCaches>')) {
-    return workbookXml.replace('</pivotCaches>', `${entry}</pivotCaches>`)
-  }
-  const element = `<pivotCaches>${entry}</pivotCaches>`
-  const extLstAt = workbookXml.search(/<extLst\b/)
-  if (extLstAt >= 0) {
-    return workbookXml.slice(0, extLstAt) + element + workbookXml.slice(extLstAt)
-  }
-  const closeAt = workbookXml.lastIndexOf('</workbook>')
-  if (closeAt < 0) throw new PivotAddError('xl/workbook.xml is malformed.')
-  return workbookXml.slice(0, closeAt) + element + workbookXml.slice(closeAt)
+  // inside workbook/pivotCaches with its prefix, the list made in schema order if missing
+  const added = appendToWorkbookChild(workbookXml, 'pivotCaches', (prefix) =>
+    elementMarkup(prefix, 'pivotCache', [
+      ['cacheId', String(cacheId)],
+      ['r:id', relId],
+    ]),
+  )
+  if (added === undefined) throw new PivotAddError('xl/workbook.xml is malformed.')
+  return added
 }
 
 /// Exported for pivot layout edits (A3): the cacheDefinition is regenerated
