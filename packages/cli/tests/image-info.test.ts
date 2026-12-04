@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // A picture's Info on the command line (docs/spec/document-info.md, Agents; image-editor.md,
 // Formats › Info): image apply's setDocumentInfo, the PNG's iTXt chunks and image read.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
+import { pngChunk } from '@gladoffice/platform/png'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 
@@ -50,5 +51,29 @@ describe('image Info', () => {
     expect(bad.code).not.toBe(0)
     expect(bad.stdout).toContain('a PNG cannot hold it')
     expect(readFileSync(file).equals(bytes)).toBe(true)
+  })
+
+  it('an Info-only batch keeps a PNG’s other chunks, and a format without Info is refused', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'anim.png')
+    const p = new PNG({ width: 4, height: 4 })
+    p.data.fill(90)
+    const png = new Uint8Array(PNG.sync.write(p))
+    // an acTL chunk after IHDR (8 + 25 bytes): an animated PNG the flat re-encode would lose
+    const actl = Buffer.from(pngChunk('acTL', [0, 0, 0, 1, 0, 0, 0, 0]))
+    writeFileSync(file, Buffer.concat([png.subarray(0, 33), actl, png.subarray(33)]))
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'setDocumentInfo', title: 'Loop' }]))
+    const r = await cli(['image', 'apply', file, '--ops', ops], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const bytes = readFileSync(file)
+    expect(bytes.includes(actl)).toBe(true)
+    expect(bytes.includes(Buffer.from('iTXtTitle\0'))).toBe(true)
+    // a JPEG holds no Info here: refused before anything is written
+    const jpeg = join(dir, 'out.jpg')
+    const bad = await cli(['image', 'apply', file, '--ops', ops, '--out', jpeg], dir)
+    expect(bad.code).not.toBe(0)
+    expect(bad.stdout).toContain('setDocumentInfo')
+    expect(existsSync(jpeg)).toBe(false)
   })
 })

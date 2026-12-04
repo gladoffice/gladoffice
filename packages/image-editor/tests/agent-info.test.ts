@@ -2,6 +2,7 @@
 // The picture's Info (docs/spec/image-editor.md, AI › document; Formats › Info;
 // docs/spec/document-info.md, Agents): the shared setDocumentInfo op and the PNG chunks.
 import { describe, expect, it } from 'vitest'
+import { zlibSync } from 'fflate'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { PictureDoc } from '../src/doc'
 import { applyImageOps, imageOpCatalogBody, readImage } from '../src/agent'
@@ -93,5 +94,31 @@ describe('the picture Info', () => {
     const text = pngChunk('tEXt', new TextEncoder().encode('Author\0Ada; Bo'))
     const other = concat([png.subarray(0, 33), text, png.subarray(33)])
     expect(readPngInfo(other)).toEqual({ authors: [{ name: 'Ada' }, { name: 'Bo' }] })
+  })
+
+  it('a compressed iTXt is read, a malformed keyword is skipped and a save replaces the old Info', () => {
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const at = (...chunks: Uint8Array[]) =>
+      concat([png.subarray(0, 33), ...chunks, png.subarray(33)])
+    const utf8 = (s: string) => new TextEncoder().encode(s)
+    // keyword, NUL, compressed, method 0, no language tag, no translated keyword, zlib text
+    const zipped = pngChunk(
+      'iTXt',
+      concat([utf8('Title'), [0, 1, 0, 0, 0], zlibSync(utf8('Hafen – 港'))]),
+    )
+    // a keyword longer than PNG's 79 bytes, without its NUL: ignored, never thrown on
+    const long = pngChunk('tEXt', new Uint8Array(200_000).fill(0x41))
+    const bomb = pngChunk(
+      'iTXt',
+      concat([utf8('Description'), [0, 1, 0, 0, 0], zlibSync(new Uint8Array(5_000_000))]),
+    )
+    expect(readPngInfo(at(long, zipped, bomb))).toEqual({ title: 'Hafen – 港' })
+    // a second save writes the Info once, and other chunks stay
+    const once = withPngInfo(at(zipped, long), { title: 'New' })
+    const twice = withPngInfo(once, { title: 'Newer' })
+    expect(readPngInfo(twice)).toEqual({ title: 'Newer' })
+    const text = new TextDecoder('latin1').decode(twice)
+    expect(text.split('iTXtTitle').length).toBe(2)
+    expect(text).toContain(`tEXt${'A'.repeat(100)}`)
   })
 })

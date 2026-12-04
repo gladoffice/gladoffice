@@ -2,6 +2,7 @@
 // A picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info): written as iTXt
 // chunks right after IHDR, read back from tEXt and iTXt. Loaded on use (a PNG save of a
 // picture with Info, a PNG open that has text chunks).
+import { Unzlib } from 'fflate'
 import { concat, pngChunk } from '@gladoffice/platform/png'
 import {
   cleanMetadata,
@@ -27,47 +28,105 @@ function keywordsOf(info: ImageInfo): [string, string][] {
 const utf8 = new TextEncoder()
 const latin1 = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
 
-/** `png` with `info` as iTXt chunks after IHDR; `png` itself without info */
-export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8Array {
-  const entries = info ? keywordsOf(cleanMetadata(info)) : []
-  if (!entries.length) return png
-  // IHDR is the first chunk: its length, type, data and CRC after the 8-byte signature
-  const end = 8 + 12 + new DataView(png.buffer, png.byteOffset).getUint32(8)
-  const chunks = entries.map(([keyword, text]) =>
-    // keyword, NUL, not compressed, method 0, no language tag, no translated keyword
-    pngChunk('iTXt', concat([latin1(keyword), [0, 0, 0, 0, 0], utf8.encode(text)])),
-  )
-  return concat([png.subarray(0, end), ...chunks, png.subarray(end)])
-}
+/** the keywords the Info is written under; their text chunks are the picture's Info */
+const INFO_KEYWORDS = new Set(['Title', 'Author', 'Description', 'Copyright', 'Source'])
 
 const isPng = (b: Uint8Array) =>
   b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47
 
-/** the keyword and text of each tEXt and uncompressed iTXt chunk */
-function pngTexts(b: Uint8Array): [string, string][] {
+interface Chunk {
+  type: string
+  data: Uint8Array
+  /** the chunk's bytes, length to CRC */
+  start: number
+  end: number
+}
+
+/** the PNG's chunks, in order, up to IEND */
+function chunksOf(b: Uint8Array): Chunk[] {
   if (!isPng(b)) return []
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
-  const out: [string, string][] = []
+  const out: Chunk[] = []
   for (let at = 8; at + 12 <= b.length;) {
     const length = view.getUint32(at)
-    const type = String.fromCharCode(...b.subarray(at + 4, at + 8))
-    const data = b.subarray(at + 8, Math.min(b.length, at + 8 + length))
-    at += 12 + length
+    const type = String.fromCharCode(b[at + 4]!, b[at + 5]!, b[at + 6]!, b[at + 7]!)
+    const end = Math.min(b.length, at + 12 + length)
+    out.push({ type, data: b.subarray(at + 8, Math.max(at + 8, end - 4)), start: at, end })
+    at = end
     if (type === 'IEND') break
-    if (type !== 'tEXt' && type !== 'iTXt') continue
-    const nul = data.indexOf(0)
-    if (nul < 1) continue
-    const keyword = String.fromCharCode(...data.subarray(0, nul))
-    if (type === 'tEXt') {
+  }
+  return out
+}
+
+/** a text chunk's keyword (1 to 79 Latin-1 bytes before a NUL, as PNG says), or undefined */
+function keywordOf(chunk: Chunk): string | undefined {
+  if (chunk.type !== 'tEXt' && chunk.type !== 'iTXt' && chunk.type !== 'zTXt') return undefined
+  const nul = chunk.data.subarray(0, 80).indexOf(0)
+  return nul < 1 ? undefined : new TextDecoder('latin1').decode(chunk.data.subarray(0, nul))
+}
+
+/** the most a compressed text is inflated to (the longest Info string, in UTF-8) */
+const MAX_TEXT = 4 * 65_536
+
+/** zlib data inflated, or undefined when it is malformed or longer than MAX_TEXT */
+function inflated(data: Uint8Array): Uint8Array | undefined {
+  const parts: Uint8Array[] = []
+  let size = 0
+  try {
+    const stream = new Unzlib((chunk) => {
+      size += chunk.length
+      if (size > MAX_TEXT) throw new RangeError('too long')
+      parts.push(chunk)
+    })
+    // in small pieces, so that no one piece inflates to much more than the limit
+    for (let at = 0; at < data.length; at += 1024)
+      stream.push(data.subarray(at, at + 1024), at + 1024 >= data.length)
+  } catch {
+    return undefined
+  }
+  return concat(parts)
+}
+
+/** `png` with `info` as iTXt chunks after IHDR, in place of the Info chunks it had */
+export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8Array {
+  const entries = info ? keywordsOf(cleanMetadata(info)) : []
+  const chunks = chunksOf(png)
+  const old = chunks.filter((c) => INFO_KEYWORDS.has(keywordOf(c) ?? ''))
+  if (!entries.length && !old.length) return png
+  const written = entries.map(([keyword, text]) =>
+    // keyword, NUL, not compressed, method 0, no language tag, no translated keyword
+    pngChunk('iTXt', concat([latin1(keyword), [0, 0, 0, 0, 0], utf8.encode(text)])),
+  )
+  // IHDR is the first chunk: the Info follows it; the other chunks keep their bytes
+  const parts: Uint8Array[] = [png.subarray(0, chunks[0]?.end ?? 8), ...written]
+  let at = chunks[0]?.end ?? 8
+  for (const c of old) {
+    parts.push(png.subarray(at, c.start))
+    at = c.end
+  }
+  parts.push(png.subarray(at))
+  return concat(parts)
+}
+
+/** the keyword and text of each tEXt and iTXt chunk of the Info's keywords */
+function pngTexts(b: Uint8Array): [string, string][] {
+  const out: [string, string][] = []
+  for (const chunk of chunksOf(b)) {
+    const keyword = keywordOf(chunk)
+    if (!keyword || !INFO_KEYWORDS.has(keyword) || chunk.type === 'zTXt') continue
+    const { data } = chunk
+    const nul = keyword.length
+    if (chunk.type === 'tEXt') {
       out.push([keyword, new TextDecoder('latin1').decode(data.subarray(nul + 1))])
       continue
     }
-    // compressed iTXt is not read
-    if (data[nul + 1] !== 0) continue
+    // iTXt: compression flag and method, language tag, translated keyword, then the text
     const lang = data.indexOf(0, nul + 3)
     const translated = lang < 0 ? -1 : data.indexOf(0, lang + 1)
     if (translated < 0) continue
-    out.push([keyword, new TextDecoder().decode(data.subarray(translated + 1))])
+    const text = data.subarray(translated + 1)
+    const bytes = data[nul + 1] === 0 ? text : data[nul + 2] === 0 ? inflated(text) : undefined
+    if (bytes) out.push([keyword, new TextDecoder().decode(bytes)])
   }
   return out
 }

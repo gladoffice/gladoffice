@@ -12,7 +12,8 @@ import { basename } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
-import { resolveInput, resolveOutput, writeChecked, extension } from '../fs'
+import { readInput, resolveInput, resolveOutput, writeChecked, extension } from '../fs'
+import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
@@ -165,6 +166,19 @@ async function apply(
     )
   const target = wanted ?? (format as Exclude<typeof format, 'avif'>)
   const flags = saveFlags(args, target)
+  // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
+  // anything runs or is written for any other output
+  const infoOps = ops.filter((op) => (op as { op?: unknown } | null)?.op === INFO_OP)
+  if (infoOps.length && target !== 'png')
+    throw new CliError(
+      EXIT.usage,
+      `setDocumentInfo: a ${formatName(target)} file holds no Info here; only a PNG does`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+        suggestion: 'write a PNG (--out <file>.png), or leave setDocumentInfo out of the batch',
+      },
+    )
   const [
     { applyImageOps, imageOps, needText, inProcessFill },
     { imageOpCatalog, CUTOUT_GUIDANCE },
@@ -247,7 +261,18 @@ async function apply(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  await writeChecked(output, await encodePicture(picture, target, flags, browser))
+  // a batch that only sets the Info of a PNG rewrites its text chunks, never its pixels, so
+  // an animated PNG or a larger one than the editor opens keeps every other byte
+  const infoOnly = infoOps.length === ops.length && format === 'png' && !flags.colors
+  await writeChecked(
+    output,
+    infoOnly
+      ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(
+          readInput(path),
+          picture.info,
+        )
+      : await encodePicture(picture, target, flags, browser),
+  )
   const what = ops.length ? `applied ${applied} op(s) to` : 'wrote'
   return done({
     summary: `${what} ${basename(output)} (${saved.format as string}, ${picture.width} × ${picture.height} px${target === 'psd' ? `, ${picture.layers.length} layer(s)` : ''})`,
