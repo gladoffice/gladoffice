@@ -4685,6 +4685,16 @@
       "status": "covered"
     },
     {
+      "id": "headless.pdf_metadata_set",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "packages/cli/tests/pdf-info.test.ts › pdf apply sets the Info and pdf read reports it",
+        "packages/gladformat/tests/metadata-op.test.ts › a domain takes a subset of the fields under a name of its own"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "busy.cancel",
       "label": "Cancel (busy)",
       "surface": "dialog",

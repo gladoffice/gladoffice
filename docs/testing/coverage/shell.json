@@ -1776,6 +1776,17 @@
       "status": "covered"
     },
     {
+      "id": "editor-command.open-here",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/workspace-file-menu.test.ts › a blank tab's own Open puts the file in its place, no extra tab left behind",
+        "apps/web/tests/workspace-file-menu.test.ts › Settings opened while Open image reads the file closes, and the picture takes the blank tab's entry (review r4)",
+        "packages/image-editor/tests/start.test.ts › a new image shows the start card and a file does not"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-message.export",
       "label": "an export saved through the shell",
       "surface": "editor-command",
