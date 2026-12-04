@@ -135,12 +135,7 @@ export class ShapeHandles {
   onPointerDown(event: CanvasPointerEvent): boolean {
     const target = this.target
     const element = event.target instanceof Element ? event.target : null
-    // only the editor's own overlay: artwork may carry any attribute (its layers sit under a
-    // data-node-id)
-    const handle = element?.closest('[data-shape-handle]')
-    const name = handle?.closest('[data-node-id]')
-      ? null
-      : handle?.getAttribute('data-shape-handle')
+    const name = overlayHandle(element, 'data-shape-handle')
     const pressed = target?.handles.find((handle) => handle.name === name)
     if (!target || !pressed || event.button !== 0) return false
     const project = this.#displayProject()
@@ -234,4 +229,14 @@ export class ShapeHandles {
     command.label = LABELS[gesture.handles[0]!]
     this.#editor.document.execute(command)
   }
+}
+
+/**
+ * The handle an element belongs to: its `attribute`'s value on the editor's own overlay
+ * only. Artwork may carry any attribute (an imported `data-transform-handle`), and its
+ * layers sit under a `data-node-id`, which the overlay never does.
+ */
+export function overlayHandle(element: Element | null, attribute: string): string | null {
+  const handle = element?.closest(`[${attribute}]`)
+  return !handle || handle.closest('[data-node-id]') ? null : handle.getAttribute(attribute)
 }

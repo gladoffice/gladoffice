@@ -137,6 +137,30 @@ describe('shape handles on the canvas', { timeout: 30_000 }, () => {
     expect(view.node<RectNode>('a')).toMatchObject({ width: 40, height: 20 })
   })
 
+  it('artwork carrying a transform-handle attribute is artwork, not a handle', () => {
+    const fake = {
+      ...rect('fake', { x: 200, y: 200 }),
+      attrs: { 'data-transform-handle': 'e' },
+    } as RectNode
+    const view = app(rect('a', { x: 10, y: 10 }), fake)
+    view.editor.selection.select(['a'])
+    flushSync()
+    const decoy = view.viewport.querySelector(
+      '[data-node-id="fake"] [data-transform-handle], [data-node-id="fake"][data-transform-handle]',
+    )
+    expect(decoy).not.toBeNull()
+    view.drag(
+      [
+        [210, 210],
+        [260, 210],
+      ],
+      {},
+      decoy!,
+    )
+    expect(view.node<RectNode>('a')).toMatchObject({ width: 40, height: 20 })
+    expect(view.node<RectNode>('a').transform.scaleX).toBe(1)
+  })
+
   it('Ctrl+click on a rounding handle squares the corners', () => {
     const view = app({ ...rect('a', { x: 10, y: 10 }), rx: 6 } as RectNode)
     view.editor.selection.select(['a'])

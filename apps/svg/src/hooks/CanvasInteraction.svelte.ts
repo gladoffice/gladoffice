@@ -64,7 +64,7 @@ import {
   resizableShape,
 } from './canvas-interaction-helpers'
 import { resizeShapePatch } from '../model/shape-handles'
-import { ShapeHandles } from './ShapeHandles.svelte'
+import { overlayHandle, ShapeHandles } from './ShapeHandles.svelte'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
 
@@ -518,9 +518,7 @@ export class CanvasInteraction {
     const currentProject = this.#editor.document.project
     const currentSelection = this.#editor.selection.selectedIds
     const target = event.target instanceof Element ? event.target : null
-    const handle = target
-      ?.closest('[data-transform-handle]')
-      ?.getAttribute('data-transform-handle') as TransformHandle | null
+    const handle = overlayHandle(target, 'data-transform-handle') as TransformHandle | null
     const selectionBox = unionBBoxes(
       currentSelection.map((id) => getNodeWorldBBox(displayProject, id)),
     )
