@@ -7,6 +7,7 @@
 <script lang="ts">
   import {
     AUTHOR_ROLES,
+    METADATA_LIMITS,
     isLanguageTag,
     isSpdxExpression,
     joinList,
@@ -84,7 +85,8 @@
       authors: authors
         .filter((a) => a.name)
         .map((a) => (a.role === 'author' ? { name: a.name } : { name: a.name, role: a.role })),
-      license: licenseError ? opened.license : text.license,
+      // a license of spaces only is none (a strict reader refuses it)
+      license: licenseError ? opened.license : text.license.trim(),
       licenseText: text.licenseText,
       source: text.source,
       language: languageError ? opened.language : tags,
@@ -112,13 +114,25 @@
 
 {#snippet line(id: 'title' | 'source' | 'subject' | 'category' | 'company', label: string)}
   <label for="{uid}-{id}">{label}</label>
-  <input id="{uid}-{id}" type="text" data-field={id} bind:value={text[id]} oninput={changed} />
+  <input
+    id="{uid}-{id}"
+    type="text"
+    data-field={id}
+    maxlength={METADATA_LIMITS.text}
+    bind:value={text[id]}
+    oninput={changed}
+  />
 {/snippet}
 
 {#snippet area(id: 'description' | 'licenseText', label: string)}
   <label for="{uid}-{id}">{label}</label>
-  <textarea id="{uid}-{id}" data-field={id} rows="3" bind:value={text[id]} oninput={changed}
-  ></textarea>
+  <textarea
+    id="{uid}-{id}"
+    data-field={id}
+    rows="3"
+    maxlength={METADATA_LIMITS.long}
+    bind:value={text[id]}
+    oninput={changed}></textarea>
 {/snippet}
 
 <div class="doc-info-fields">
@@ -132,6 +146,7 @@
           type="text"
           aria-label={t('authorName')}
           data-author-name
+          maxlength={METADATA_LIMITS.text}
           bind:value={author.name}
           oninput={changed}
         />

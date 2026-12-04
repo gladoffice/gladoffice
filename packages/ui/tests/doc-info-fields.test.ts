@@ -59,6 +59,14 @@ const click = (el: Element) => {
 }
 
 describe('DocInfoFields', () => {
+  it('a license of spaces is none, and no field takes more than its limit', () => {
+    const view = render({ license: 'MIT' })
+    type(view.field('license')!, '   ')
+    expect(view.last()!.license).toBe('')
+    expect(view.field('source')!.maxLength).toBe(4096)
+    expect(view.field('licenseText')!.maxLength).toBe(65536)
+  })
+
   it('shows the common fields, and Office’s three only for Office kinds', () => {
     const common = [
       'title',

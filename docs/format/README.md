@@ -77,7 +77,9 @@ puts it.
 | `language`    | **always a list** of BCP 47 tags (`["en"]`, `["zh-Hans", "en"]`); the first is the primary language |
 
 - **Strings.** `licenseText` and `description` are at most 65,536 characters, every other
-  string at most 4,096; a list has at most 100 items, and an empty item is not one.
+  string at most 4,096; a list has at most 100 items, and an empty item is not one. A
+  string with a character XML cannot hold (a control character other than tab, line feed
+  and carriage return, or a lone surrogate) is malformed.
 - **`license`** is checked as SPDX syntax only: identifiers (letters, digits, `.`, `-`, `+`,
   `:`) joined by `AND`, `OR`, `WITH` and parentheses. GladOffice ships no list of
   identifiers, so a well-formed identifier it does not know is kept.
