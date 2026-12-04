@@ -13,7 +13,8 @@ import {
 import { keepImported } from '@gladoffice/audio-core/source-keep'
 import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
-import { readFlac, type FlacLimits } from '@gladoffice/audio-core/flac-decode'
+import { readFlac } from '@gladoffice/audio-core/flac-decode'
+import { isFlac } from '@gladoffice/audio-core/hum-audio'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
@@ -75,45 +76,6 @@ function noted(
     frames: decoded.channels[0]?.length ?? 0,
     name: basename(file),
   })
-}
-
-const isFlac = (bytes: Uint8Array) =>
-  bytes[0] === 0x66 && bytes[1] === 0x4c && bytes[2] === 0x61 && bytes[3] === 0x43
-
-/** a WAV or FLAC by its first bytes (12 are enough): what `readHumAudio` reads */
-export const isLosslessAudio = (head: Uint8Array): boolean => isWav(head) || isFlac(head)
-
-/** the refusal of a file transcribeAudio does not read: compressed audio and the rest */
-export const notHumAudio = (file: string): Error =>
-  new Error(
-    `${basename(file)} is not a WAV or FLAC file; convert it to WAV or FLAC first (Record melody in the Music editor records directly).`,
-  )
-
-/**
- * A hummed take for transcribeAudio, as mono samples (docs/spec/music/hum.md, Agent and
- * command line): WAV and FLAC only, read here, never in a browser. A FLAC is held to
- * `limits` from its frames and mixed block by block as it decodes; a WAV to `maxSamples`
- * once read (its size bounds it; the caller checks its length). Anything else throws
- * before it is decoded.
- */
-export function readHumAudio(
-  bytes: Uint8Array,
-  file: string,
-  { maxSeconds = Infinity, maxSamples = Infinity }: FlacLimits,
-): { samples: Float32Array; sampleRate: number } {
-  if (isFlac(bytes)) {
-    const { channels, sampleRate } = readFlac(bytes, { maxSeconds, maxSamples, mono: true })
-    return { samples: channels[0] ?? new Float32Array(0), sampleRate }
-  }
-  if (!isWav(bytes)) throw notHumAudio(file)
-  const { channels, sampleRate } = readWav(bytes)
-  const length = channels[0]?.length ?? 0
-  if (length * channels.length > maxSamples)
-    throw new RangeError(`${basename(file)} holds more than ${maxSamples} samples`)
-  const samples = new Float32Array(length)
-  for (const c of channels)
-    for (let i = 0; i < length; i++) samples[i] = samples[i]! + c[i]! / channels.length
-  return { samples, sampleRate }
 }
 
 /** The samples of a sound file: WAV and FLAC here, the rest in the local browser. */

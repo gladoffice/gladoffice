@@ -320,7 +320,8 @@ async function transcribe(
   // the destination first: a mistyped section or track is said before any audio is read
   const target = hum.humTargetError(doc, hum.transcribeTarget(doc, op))
   if (target) throw refuse(target)
-  const { isLosslessAudio, notHumAudio, readHumAudio } = await import('../formats/audio')
+  const { MAX_HUM_BYTES, isLosslessAudio, notHumAudio, readHumAudio } =
+    await import('@gladoffice/audio-core/hum-audio')
   // the file read once from one open handle: its first bytes tell its format (WAV and FLAC
   // only: anything else is refused before more is read, and compressed audio is never
   // decoded here), then its size, then at most a byte past the limit, decoded within the
@@ -331,11 +332,11 @@ async function transcribe(
     const input = resolveInput(op.file, ctx)
     const too = () => new Error(`${basename(input)} is larger than ${MAX_HUM_BYTES / 2 ** 20} MiB.`)
     const bytes = readBounded(input, MAX_HUM_BYTES, (head, size) => {
-      if (!isLosslessAudio(head)) throw notHumAudio(input)
+      if (!isLosslessAudio(head)) throw notHumAudio(basename(input))
       if (size > MAX_HUM_BYTES) throw too()
     })
     if (bytes.length > MAX_HUM_BYTES) throw too()
-    const { samples, sampleRate } = readHumAudio(bytes, input, {
+    const { samples, sampleRate } = readHumAudio(bytes, basename(input), {
       maxSeconds: hum.MAX_HUM_SECONDS,
       maxSamples: hum.MAX_HUM_SAMPLES,
     })
@@ -381,9 +382,6 @@ function readBounded(
     closeSync(fd)
   }
 }
-
-/** the largest audio file transcribeAudio reads (WAV and FLAC) */
-const MAX_HUM_BYTES = 16 * 2 ** 20
 
 function check(file: string | undefined, ctx: CommandContext): CommandResult {
   const path = resolveInput(file, ctx)
