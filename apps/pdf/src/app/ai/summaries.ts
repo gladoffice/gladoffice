@@ -71,6 +71,9 @@ const SUMMARIES: Record<string, (input: Input) => string> = {
   pdf_read_selection: () => say('readSelection'),
   pdf_pages_list: (input) => at(input, 'pagesList', 'pagesListAll'),
   pdf_text_search: (input) => say('textSearch', { text: quote(input.query) }),
+  // the library searches (agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  picture_search: (input) => say('textSearch', { text: quote(input.query) }),
+  svg_asset_search: (input) => say('textSearch', { text: quote(input.query) }),
   pdf_metadata_read: () => say('metadataRead'),
   pdf_decorations_list: () => say('decorationsList'),
   pdf_fields_list: (input) => on(input, 'fieldsList'),

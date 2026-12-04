@@ -159,7 +159,11 @@ is one tagged history entry like the tools above.
   proportions; `pdf_image_replace` swaps an existing image's pixels with
   `ReplaceImageCommand`, keeping its place. Each runs the command in an
   isolated editing session and commits its output with `runBytesOp`, as the
-  text tools do.
+  text tools do. Both take exactly one picture: `attachment`, a library picture
+  `name` (from `picture_search`) or an SVG asset `asset` (from `svg_asset_search`,
+  rasterised as Insert image does); the two searches are read operations of the
+  content topic (`library-executor.ts`; agent-editors.md, Library pictures and
+  SVG assets in Docs and PDF).
 - **Page objects** (`object-executor.ts`): the objects of the page content that
   edit mode selects, text runs and images. `pdf_objects_list` reads them per
   page: `kind` (`text` or `image`), `index` (zero-based within its kind on that

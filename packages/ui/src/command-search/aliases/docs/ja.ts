@@ -46,7 +46,6 @@ export default {
   'insert.table': '表を挿入, 表を作る, 行と列, グリッド',
   'insert.table-dialog': '表の挿入ダイアログ, 表のサイズ, 行数と列数',
   'insert.Picture': '画像を挿入, 写真を追加, PNG, JPG',
-  'insert.svgAssets': 'イラスト, クリップアート, SVG素材, アイコン, ステッカー',
   'insert.Chart': 'グラフを挿入, チャート, グラフを作成',
   'insert.shape': '図形を挿入, 四角形, 円, 矢印',
   'insert.textBox': 'テキストボックス, 文字枠, 独立した文字領域',

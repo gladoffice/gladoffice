@@ -18,7 +18,9 @@ test('a library picture is found by a query and a kind and inserted as a layer',
   const root = await editor(page, 'image')
   await root.locator('[data-pe-image-menu]').click()
   await root.locator('[data-pe-command-libraryInsert]').click()
-  const browser = root.locator('[data-pe-library]')
+  // the shell's image library, its mode on Insert into this tab (libraries.md, 3)
+  const browser = page.locator('#library-dialog')
+  await expect(browser.locator('[data-library-mode] select')).not.toHaveValue('')
   const items = browser.locator('[data-pe-library-item]')
   // without a query: 60 pictures in a fixed order
   await expect(items).toHaveCount(60)
@@ -34,6 +36,8 @@ test('a library picture is found by a query and a kind and inserted as a layer',
   expect(title.length).toBeGreaterThan(0)
   await first.click()
   await expect(browser).toHaveCount(0)
+  // a layer of this image, no new tab
+  await expect(page.locator('.tab')).toHaveCount(1)
   const layers = root.locator('[data-pe-layer]')
   await expect(layers).toHaveCount(2)
   await expect(root.locator('[data-pe-layer].pe-active')).toContainText(title)
@@ -69,4 +73,29 @@ test("Home's image count opens the image library", async ({ page }) => {
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
   await expect(root.locator('[data-pe-start]')).toHaveCount(0)
   await expect(root.locator('[data-pe-layer]')).toHaveCount(1)
+})
+
+// the start card's Image library (image-editor.md, Start card): New file for this blank tab,
+// whose place the picture takes; no second tab is left behind
+test("the start card's Image library replaces the blank tab with the picture", async ({ page }) => {
+  await page.goto('/#/new/image')
+  // the card itself: the `editor` helper would press Start drawing and take it away
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
+  const library = root.locator('[data-pe-start] [data-pe-start-library]')
+  await expect(library).toBeVisible({ timeout: 30_000 })
+  await expect(library).toHaveAttribute('href', /^#\/pictures\?new=/)
+  await library.click()
+  const browser = page.locator('#library-dialog')
+  await expect(page).toHaveURL(/#\/pictures\?new=/)
+  await expect(browser.locator('[data-library-mode] select')).toHaveValue('')
+  const first = browser.locator('[data-pe-library-item]').first()
+  const name = (await first.getAttribute('data-pe-library-item'))!
+  await first.click()
+  await expect(browser).toHaveCount(0)
+  const tabs = page.locator('.tab')
+  await expect(tabs).toHaveCount(1)
+  await expect(tabs.locator('.tab-title')).toHaveText(name)
+  const picture = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
+  await expect(picture.locator('[data-pe-start]')).toHaveCount(0)
+  await expect(picture.locator('[data-pe-layer]')).toHaveCount(1)
 })

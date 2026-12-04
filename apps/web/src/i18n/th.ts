@@ -703,10 +703,14 @@ export default {
   libraryPictures: 'คลังรูปภาพ',
   librarySvgAssets: 'คลังแอสเซ็ตเวกเตอร์ SVG',
   librarySounds: 'คลังเอฟเฟกต์เสียง',
-  libraryUseTitle: 'ใช้ {name} ไหม',
-  libraryUseMessage: '{document} มีเนื้อหาอยู่แล้ว',
-  libraryUseOverwrite: 'เขียนทับปัจจุบัน',
-  libraryUseNew: 'สร้างใหม่',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'ประวัติเวอร์ชัน',
   versionHistoryMenu: 'ประวัติเวอร์ชัน…',

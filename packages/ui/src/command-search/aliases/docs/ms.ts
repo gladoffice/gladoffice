@@ -49,7 +49,6 @@ export default {
   'insert.table': 'sisip jadual, jadual grid, tambah baris dan lajur',
   'insert.table-dialog': 'sisip jadual tersuai, saiz jadual, bilangan baris dan lajur',
   'insert.Picture': 'sisip imej, tambah gambar, sisip foto, PNG, JPG',
-  'insert.svgAssets': 'pustaka SVG, seni klip, ilustrasi, ikon, pelekat',
   'insert.Chart': 'sisip carta, graf, plot, rajah',
   'insert.shape': 'sisip bentuk, segi empat tepat, bulatan, anak panah, lukisan',
   'insert.textBox': 'kotak teks, bingkai teks, teks terapung',

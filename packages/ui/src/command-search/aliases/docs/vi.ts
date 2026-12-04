@@ -46,7 +46,6 @@ export default {
   'insert.table': 'chèn bảng, lưới bảng, hàng và cột',
   'insert.table-dialog': 'bảng tùy chỉnh, kích thước bảng, đặt số hàng cột',
   'insert.Picture': 'chèn hình ảnh, thêm ảnh, PNG, JPG',
-  'insert.svgAssets': 'thư viện minh họa, clipart, biểu tượng, nhãn dán',
   'insert.Chart': 'chèn biểu đồ, đồ thị, vẽ biểu đồ, sơ đồ',
   'insert.shape': 'chèn hình dạng, hình chữ nhật, hình tròn, mũi tên, hình vẽ',
   'insert.textBox': 'hộp văn bản, khung chữ, chữ nổi trên trang',

@@ -1162,6 +1162,27 @@
       "status": "covered"
     },
     {
+      "id": "cli.svg.assets",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/svg-run.ts",
+      "tests": [
+        "packages/cli/tests/svg-assets.test.ts › svg assets finds assets by words in another language",
+        "packages/cli/tests/svg-assets.test.ts › svg assets without the library answers unavailable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.svg.insert-asset",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/svg-run.ts",
+      "tests": [
+        "packages/cli/tests/svg-assets.test.ts › svg insert-asset puts an asset into a drawing as one group",
+        "packages/cli/tests/svg-assets.test.ts › svg insert-asset puts an asset into a design as a picture",
+        "packages/cli/tests/svg-assets.test.ts › svg insert-asset refuses an unknown asset and another kind of file"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.svg.read",
       "surface": "command",
       "defined": "packages/cli/src/commands/svg-run.ts",
@@ -1850,6 +1871,24 @@
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
         "packages/cli/tests/svg.test.ts › svg_apply rigs a two-bone leg with IK and keys it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.svg_asset_search",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/svg-assets.test.ts › svg_asset_search and svg_asset_insert find an asset and put it into a drawing"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.svg_asset_insert",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/svg-assets.test.ts › svg_asset_search and svg_asset_insert find an asset and put it into a drawing"
       ],
       "status": "covered"
     },

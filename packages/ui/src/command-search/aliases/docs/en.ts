@@ -46,7 +46,6 @@ export default {
   'insert.table': 'grid, rows and columns',
   'insert.table-dialog': 'custom table, table size',
   'insert.Picture': 'image, photo, png, jpg',
-  'insert.svgAssets': 'clip art, illustrations, icons, stickers',
   'insert.Chart': 'graph, plot, diagram',
   'insert.shape': 'rectangle, circle, arrow, drawing',
   'insert.textBox': 'text frame, floating text',

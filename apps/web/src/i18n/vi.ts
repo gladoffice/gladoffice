@@ -713,10 +713,14 @@ export default {
   libraryPictures: 'Thư viện ảnh',
   librarySvgAssets: 'Thư viện tài nguyên vector SVG',
   librarySounds: 'Thư viện hiệu ứng âm thanh',
-  libraryUseTitle: 'Dùng {name}?',
-  libraryUseMessage: '{document} đã có nội dung.',
-  libraryUseOverwrite: 'Ghi đè bản hiện tại',
-  libraryUseNew: 'Mới',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Lịch sử phiên bản',
   versionHistoryMenu: 'Lịch sử phiên bản…',

@@ -392,7 +392,6 @@ export default {
   'toast.openFailed': 'そのファイルを開けませんでした。',
   'toast.importLottieFailed': 'そのLottieファイルをインポートできませんでした。',
   'toast.placeImageFailed': 'その画像を配置できませんでした。',
-  'toast.insertAssetFailed': 'その素材を挿入できませんでした。',
 
   'io.importedLottieName': 'インポートしたLottie',
 

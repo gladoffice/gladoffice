@@ -1146,6 +1146,11 @@ document opened from an asset (section 11):
 
 ## 13. Native insert (Design, Slides, Website & App, Video)
 
+The shell's SVG vector asset library (`#/svg-assets`) chooses where an asset goes with its
+mode dropdown (owner decision, 2026-12-03; libraries.md, 3): New file (a new SVG Vector tab,
+or an empty one it was opened from), or Insert into an open SVG Vector, Design, Slides,
+Website & App or Video tab, as below there and as the Assets button in the SVG Vector editor.
+
 - An asset in this format (it has `<gladoffice:asset>` metadata) chosen from the SVG assets
   source, or dropped or uploaded as a file, is inserted as **native elements**, not as one
   SVG picture: one group element named after the asset, holding one group per bone group
@@ -1170,7 +1175,8 @@ document opened from an asset (section 11):
   Uploads as every picture is, and clicking it inserts it natively. The SVG assets that
   are the SVG Vector editor's own files (the current samples, without the metadata) are
   still placed as SVG pictures, as today (svg-editor.md, SVG assets); so is the AI's
-  `svg_asset_insert`, for now.
+  `svg_asset_insert`, for now, the CLI's and MCP's into a `.glad` too (ai.md, Outside
+  agents, Library SVG assets).
 - **Recolour:** every shape keeps its swatch references (`swatch`: `{ fill, stroke, stops }`,
   each a reference as `data-gladoffice-swatch` writes it, `primary` or `primary.shade`;
   `stops` one per gradient stop), and the asset group keeps the asset's swatches

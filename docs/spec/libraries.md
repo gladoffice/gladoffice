@@ -36,12 +36,16 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
   it). The browser's Type select sits beside Kind and Orientation: Any, Photo, 3D render,
   Illustration (all) with Painted, Drawn, Print, Vector and Collage indented under it, then
   Texture & pattern.
-- **Where it was opened** (every library): `from=<tabId>` when an editor opened it in the
-  plain way, `insert=<tabId>` when a design editor opened it to insert (5), and with
-  `insert`, `into=background` when the picture is for the page's background. These come
-  after the library's own parameters, in this order. A `from` or `insert` naming a tab that is
-  not open (a reloaded page, a shared link) is dropped, and the library behaves as opened from
-  Home.
+- **What choosing does** (every library; owner decision, 2026-12-03): the address says it.
+  The bare address is **New file** from Home; `new=<tabId>` is New file opened from that tab
+  (File › New from…; the tab is reused when it is empty, 3); `insert=<tabId>` is **Insert**
+  into that tab (5), and with `insert`, `into=background` when the picture is for the page's
+  background. These come after the library's own parameters, in this order. The former
+  `from=<tabId>` is read as `new=<tabId>` and the address rewritten at once (the music
+  library's too). `into=background` belongs to the image library only. A `new` or `insert`
+  naming a tab that is not open (a reloaded page, a shared link) is dropped, and the library
+  behaves as opened from Home. The template gallery and the music library take the same
+  `new` (they share the code that reads and writes it) but have no mode dropdown.
 - An unknown parameter or value is ignored and dropped from the address once the library has
   loaded. Every change of category or search replaces the address (`history.replaceState`),
   so Back closes the library in one step, as the music library does. The category entries are
@@ -61,13 +65,13 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
 
 ## 2. Where each library opens
 
-| Library    | From Home                                     | From its editor (`from`)                                                                                                     |
-| ---------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Templates  | the template counts and See all (as before)   | the Templates panel's **Open template library** button (Design, Slides, Website & App, Video), and File › New from template… |
-| Pictures   | the Image card's picture count                | the Image editor's File › New from image library…                                                                            |
-| SVG assets | the SVG Vector card's asset count             | the SVG Vector editor's File › New from asset…                                                                               |
-| Sounds     | the Audio card's sound count                  | **Sound effects library…** in the Audio editor's Sound effects popover                                                       |
-| Music      | the Music card's piece count, search, See all | File › Music library…, the toolbar's Library control (as before)                                                             |
+| Library    | From Home                                     | From its editor                                                                                                                                |
+| ---------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Templates  | the template counts and See all (as before)   | the Templates panel's **Open template library** button (Design, Slides, Website & App, Video; insert), and File › New from template… (`new`)   |
+| Pictures   | the Image card's picture count                | the Image editor's File › New from image library… (`new`); Image › Insert from image library… and the library button (insert; image-editor.md) |
+| SVG assets | the SVG Vector card's asset count             | the SVG Vector editor's File › New from asset… (`new`); its Assets button (insert; svg-editor.md, SVG assets)                                  |
+| Sounds     | the Audio card's sound count                  | **Sound effects library…** in the Audio editor's Sound effects popover (insert, at the cursor as the popover's sounds)                         |
+| Music      | the Music card's piece count, search, See all | File › Music library…, the toolbar's Library control (as before; `new`)                                                                        |
 
 Every control above is an `<a href>` to the library's address handled on an unmodified
 primary click only (`plainClick`), except File menu items, which ask the shell as before.
@@ -75,27 +79,163 @@ From a design editor's insert controls the libraries open in insert mode (5).
 
 ## 3. Choosing an item
 
-When an item is chosen (a click, or Enter on a card):
+When an item is chosen (a click, or Enter on a card), it does what the mode says (the
+address, 1). Choosing **never asks** (owner decision, 2026-12-03: the former "Use {name}?"
+question with Overwrite current, New and Cancel is gone):
 
-1. **Insert mode** (`insert`): the item goes into that tab's document (5); a template only
-   into a tab of its own editor, which asks how to use it (5); another editor's template
-   opens as in 2.
-2. **From Home**, or from an editor that is **not the item's editor** (a template of another
-   editor; a picture chosen in a library a Slides tab opened plainly): the item opens as a
-   **new document** in a new tab, as from Home (a template's tab, a new Image tab with the
-   picture, a new SVG tab with the asset, a new Audio tab with the sound rendered as a clip,
-   a copy of the piece).
-3. From **the item's editor**, its document **empty**: the item is **applied**: it takes the
-   document's place in that tab (the tab stays where it is, now the item's document, named
-   after it and saved nowhere yet; its first save asks where).
-4. From **the item's editor**, its document **not empty**: a dialog in the shared dialog
-   frame asks: title "Use {name}?", text "{document} already has content.", and the buttons
-   **Overwrite current** (danger), **New** (primary, the default) and **Cancel**. Overwrite
-   current applies the item as in 3 (the document's unsaved changes are discarded: the user
-   chose so); New opens it as in 2; Cancel and Escape close the dialog and leave the library
-   open. A template the Templates panel's library chose never meets this dialog: it is in
-   insert mode, and its editor asks (5). File › New from template… opens the library from
-   the tab (`from`), so 2 to 4 hold for it.
+1. **Insert into ‹tab›** (`insert`): the item goes into that tab's document as one undoable
+   operation (5); a template only into a tab of its own editor, which asks how to use it
+   (5); another editor's template opens as in 2.
+2. **New file** (no origin, or `new`): the item opens as a **new document** in a new tab, as
+   from Home (a template's tab, a new Image tab with the picture, a new SVG tab with the
+   asset, a new Audio tab with the sound rendered as a clip, a copy of the piece) — except 3.
+3. **New file from an empty tab of the item's editor** (`new` names it, its document
+   **empty**): the item is **applied**: it takes the document's place in that tab (the tab
+   stays where it is, now the item's document, named after it and saved nowhere yet; its
+   first save asks where). A tab with content is left as it is (2). This is decided when the
+   item is ready, not when it is chosen (review, 2026-12-03): a tab edited (or closed) while
+   the item loaded keeps its document and the item opens beside it; nothing is ever
+   discarded (`replaceTab` refuses a tab that is no longer blank). A library the user left
+   meanwhile (Escape, Back) voids the choice: nothing opens (the ticket, below). The item also takes the empty tab's **history entry**, as the Image start card's
+   Open image does: the library closes back onto that entry (Back, waited for, when the tab
+   opened it), the item's tab is made unshown, takes the tab's place and then that entry
+   (`replaceState`), so Back never shows the closed tab's address. The entry is rewritten
+   only while the replaced tab is still the one shown at that moment; another tab shown
+   meanwhile keeps its entry and the item gets one of its own (Open image too). Back is
+   waited for however long it takes. A tab that refuses to close (a save under way) is no
+   replacement: both stay. The template gallery and its preview go back over their own
+   entries onto the empty tab's: Back never reopens the gallery or the closed tab.
+
+**Late completions** (review round 3, three rules that close the class):
+
+- **One choice ticket.** Each opening of a library issues a ticket (`libraries.session`, the
+  music library's `musicLibrary.session`); the user leaving it (Close, Escape, Back) voids
+  it, and so does any later opening. Every side effect of a choice that completes late —
+  handing the item to a tab, making or showing a tab, changing the address, closing the
+  library — checks the ticket synchronously right before it; a void ticket does nothing at
+  all (no tab, no insert, the library opened since left as it is). This covers pictures,
+  SVG assets, sounds, music, templates (the gallery and its preview: Close, Back or an edited
+  address leave them) and the Image start card. Leaving includes the Pictures | SVG switch
+  (the other library is another opening) and any address the shell follows before the
+  libraries (Settings, Install, a page); a download that fails after the user left says
+  nothing. A piece chosen on Home's Music strip has no library origin: it never replaces the
+  score an earlier opening of the music library came from (review round 4), and one that
+  arrives after the music library opened leaves it open, its copy behind it; Settings and
+  Install end a music library opening too (review round 5).
+- **Answered or opened apart.** An item sent to a tab is kept by the shell until the
+  editor answers (`library-taken` or `library-refused`, by the item's message id); a tab
+  closed before it answered opens the item as a new file too. An item refused late opens in
+  the background whenever the page shows anything but a tab or Home (any library, the
+  template gallery or a preview, Settings, a page; review round 5), that address left as
+  it is. Closing a library (Close, the backdrop, Escape) voids its choices at that moment,
+  not when the dialog's `close` event comes; a card of an opening left since keeps no other
+  card waiting; a view that fails to load closes only the library it belongs to. A refused template opens as a new document made from it, in the language its preview
+  chose. A refused item opens apart only once the library has closed, so Back never reopens
+  the library over the new tab.
+- **All-or-nothing insert.** An editor does all slow work first (download, decode,
+  rasterise), changing nothing, then in one synchronous step checks it can still take the
+  item (still open, mounted, editable, Docs' Read Mode off, a PDF's permissions on the
+  document object open at that moment — edit preparation replacing the object is no
+  protection change) and inserts. When it cannot, `insertLibraryItem` answers `false` (a
+  frame sends `library-refused`) and the shell opens the item as a new file with the notice
+  (`apps/web/src/lib/library-fallback.ts`), never dropping it; an item already loaded is never
+  fetched again.
+- **One write gate** (review round 4). The two steps are separate in the contract: the
+  editor's `insertLibraryItem` does the slow work and answers the synchronous step
+  (`LibraryApply`, a function), or `false`; it changes nothing itself. One shared delivery,
+  `deliverLibraryItem` (`@gladoffice/platform/library-insert`), used by the editor frame and
+  by in-page editors alike, checks the shell's file lock (the tab is writable: not edited in
+  another window, not read-only) right before it calls that step, with no await between.
+  Another window that takes the file while the item is prepared therefore always wins: the
+  step never runs and the item opens as a new file. Anything else than a function (an
+  `undefined`, a thrown error) and a step that answers anything but `true` count as refused.
+  Review round 5: an editor **frame** decides on the shell's lock, never on its own copy
+  (which a port message brings later): it prepares the item, sends `library-ready`, and the
+  shell answers `library-commit {run}` from its lock at that moment (not edited elsewhere,
+  not read-only, not closing); the frame runs or cancels the step in that message's handler,
+  and as the port delivers in order, a later read-only message comes after the step. A tab
+  whose close is already decided (`closing`) takes nothing; its item opens apart. A step
+  whose preparation changed editor state of its own carries `cancel` (a PDF's edit session
+  entered for the picture: its tool and tab are put back) and is cancelled when it does not
+  run or take the item. A template the Design and Slides editors ask about is the one
+  exception to a single step: its dialog's answer is the user's own edit, and the slow part
+  after it (the chosen language, keeping the content) applies nothing once the frame has
+  gone read-only; the template then opens as a new file, late (`openNew` with `late`): the
+  shell shows it under the refused items' rule below, never over Settings or a library
+  (review round 6; `apps/web/tests/workspace-file-menu.test.ts` `an editor's late new
+document follows the refused items' rule: behind Settings, shown over a tab`).
+- **One history queue** (`apps/web/src/lib/history-queue.ts`). Every shell history step —
+  Back, `replaceState`, the `pushState` of a tab, an overlay (Settings, Install, a library),
+  the template gallery and preview — goes through one serial queue that waits for each Back
+  to land before the next step runs. "The empty tab is still shown" means it is the active
+  tab and its own address is current (no overlay such as Settings or a gallery on top),
+  checked in a queue step. The gallery and the preview record their depth in their own
+  history entry's state (`templateDepth`), so the template collapse goes back exactly over
+  them, whatever Back and Forward happened between them.
+
+### The library switch
+
+The picture and SVG asset libraries share the frame; at the right of the title, before the
+mode dropdown, a **Pictures | SVG** switch (owner decision, 2026-12-03; with SVG on) jumps to
+the other library: two links (`<a href>` to the other library's address, `plainClick`;
+`data-library-switch`, the current one `aria-current="page"`), named "Library" as a group.
+It keeps the **search words** and the **mode**: New file with its `new` tab, or Insert into
+the same tab when that tab can take the other library's items (else New file from that tab:
+an Image tab takes no SVG asset). The category and the image library's type are each
+library's own and are left; `into=background` is the pictures' only. The address is replaced,
+so Back still closes the library in one step. It is no merged library: each keeps its own
+search, rail and filters (`switchedView`, `apps/web/src/libraries.ts`).
+
+### The mode dropdown
+
+The picture, SVG asset and sound libraries show the mode as a dropdown at the right of the
+view's big title (the gallery frame's heading row; the frame's `headingAside`), the shared
+gallery filter select (`GalleryFilterSelect`), named "When you choose an item"
+(`data-library-mode` on its wrapper). The template gallery and the music library have none.
+
+- **New file** comes first, always.
+- Then **Insert into ‹tab name›** for every open tab that can insert this library's items,
+  in the tab strip's order: pictures into Image, Design, Slides, Website & App, Video, Docs
+  and PDF tabs; SVG assets into SVG Vector tabs and the same design, Docs and PDF tabs (with
+  SVG on); sounds into Audio tabs and the same design tabs (`canInsertLibrary`,
+  `apps/web/src/libraries.ts`, by the tab's kind: `image`, `svg`, `audio`, `design`,
+  `slides`, `docs`, `pdf`). A tab is offered only while it can **receive** the item
+  (`receives`, `apps/web/src/lib/libraries.svelte.ts`): its editor is mounted and it is not
+  read-only (a file edited in another window, a git Preview). An address or a control that
+  names a tab that cannot receive (another kind, locked, still loading) opens in New file and
+  says so ("That tab cannot take items now, so a choice opens a new file."). Eligibility is
+  checked again at delivery, after the item loaded: a target closed or locked meanwhile gets
+  nothing, the item (already loaded, never fetched again) opens as a new file and the same
+  notice shows. An editor that cannot take the item when it arrives (Docs in Read Mode or
+  protected, a PDF whose permissions forbid changes, a picture it cannot decode) refuses it
+  and the shell opens it as a new file with that notice (3, Late completions).
+- It shows the address's mode: Insert into the `insert` tab, else New file.
+- Each entry point preselects a mode; every one opens the same view (owner decisions,
+  2026-12-03). Two rows of one editor that the dropdown makes alike (File › New from image
+  library… and Image › Insert from image library…) both stay: they open the same view with
+  different modes. Insert into ‹this file› exists only where there is a document to insert
+  into (an open tab that can).
+
+  | Entry point                                                                                                                                                                                        | Library              | Preselected mode                                             |
+  | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------ |
+  | Home's Image, SVG Vector and Audio counts; an address without origin                                                                                                                               | its own              | New file (`#/<library>`)                                     |
+  | Image: File › New from image library…                                                                                                                                                              | Pictures             | New file (`new=` this tab)                                   |
+  | Image: the start card's Image library                                                                                                                                                              | Pictures             | New file (`new=` this blank tab, which the picture replaces) |
+  | Image: the toolbar's Image library button (Insert from image library)                                                                                                                              | Pictures             | Insert into this file                                        |
+  | Image: Image › Insert from image library…                                                                                                                                                          | Pictures             | Insert into this file                                        |
+  | SVG Vector: File › New from asset…                                                                                                                                                                 | SVG assets           | New file (`new=` this tab)                                   |
+  | SVG Vector: the toolbar's Assets button (Insert from SVG assets)                                                                                                                                   | SVG assets           | Insert into this file                                        |
+  | Audio: the Sound effects popover's Sound effects library…                                                                                                                                          | Sounds               | Insert into this file                                        |
+  | Design editors: Elements panel's Image library, SVG vector asset library, Sound effects library; Format Background's Choose from image library; Video's Add a sound effect › Sound effects library | as named             | Insert into this file (`into=background` for the background) |
+  | Docs: Insert › Image › Image library…, SVG library…                                                                                                                                                | Pictures, SVG assets | Insert into this file                                        |
+  | PDF: Edit › Image › Image library…, SVG library…                                                                                                                                                   | Pictures, SVG assets | Insert into this file                                        |
+
+- A change **replaces the address** (`history.replaceState`): New file takes `new=` the tab
+  the library was opened with (its `new` or `insert` tab, still open), or no origin from
+  Home; Insert into a tab takes `insert=` that tab, and `into=background` only when it is the
+  tab that opened it for its background. The view's category, search and type stay. A tab
+  that waited for the item (the SVG Vector editor's Assets button) and is no longer the choice
+  stops waiting; chosen again, the item reaches it as a `library-insert`.
 
 - **The item's editor** of a template is the editor the template opens in (EDITOR_ENTRY,
   `tileKind`: a Video template's editor is a Design tab whose kind is video); of a picture
@@ -104,8 +244,10 @@ When an item is chosen (a click, or Enter on a card):
 - **Empty:** the tab opened as a new blank document (no file, no template) and its editor
   has not reported a change since (`Tab.untouched`). An opened file, a template, a library
   item or a document that was ever changed is not empty, even after Undo.
-- After 2, 3 or Overwrite the library closes, its history entry gives way to the tab's (as
-  the music library's Open), and the tab is shown.
+- After 2 or 3 the library closes, its history entry gives way to the tab's (as the music
+  library's Open), and the tab is shown. After 1 it closes on the tab it inserted into: Back
+  when that tab opened it, else its history entry becomes that tab's address (Home's count,
+  then Insert into a design: the design shows, never Home again).
 
 ## 4. The sound effects library
 
@@ -143,21 +285,37 @@ The 101 built-in sounds (sound-effects.md, Sounds; 22, then the 79 of SFX1) are 
   the sound once (■ while it plays; one at a time; closing stops it); a click on the card or
   Enter chooses. Its strings are a dictionary of its own (`src/sound-library/locales/`),
   loaded with the view; sound names come from `soundLabelsIn` (the artboard's sound labels).
-- **A sound as a new document** (3.2): a new Audio tab whose document is the sound rendered
+- **A sound as a new document** (3, 2): a new Audio tab whose document is the sound rendered
   at 48 kHz (`soundFile(id)`, the same rendering as the Audio editor's Sound effects insert),
   named after the sound.
 - The Audio editor's **Sound effects** popover stays (insert at the cursor) and gains a
   **Sound effects library…** link at its end (`data-command="audio.Sound effects library"`).
 - Home's Audio card count (its sound effects count, as before) links to `#/sounds`.
 
-## 5. Insert mode (design editors)
+## 5. Insert mode
 
-A design editor opens a library to insert by asking the shell (`EditorContext.openLibrary`
+An editor opens a library to insert by asking the shell (`EditorContext.openLibrary`
 with `insert: true`; an editor frame sends `open-library`). The shell opens the library at
-`#/<library>?insert=<tabId>` (plus `into=background` for the background). Choosing an item
+`#/<library>?insert=<tabId>` (plus `into=background` for the background); the mode dropdown
+(3) can also choose any other tab that inserts the library's items. Choosing an item
 sends the tab a `library-insert` message (in-page editors: `EditorHandle.insertLibraryItem`)
 and closes the library, back to the editor. The editor inserts the item as **one undoable
-operation**, as its own insert controls do:
+operation**, as its own insert controls do. The items' own editors (owner decision,
+2026-12-03):
+
+- **Image**: a picture becomes a new layer named after it (the picture's title in the
+  interface language, the item's `name`), centred and scaled down to fit, active, with the
+  Move tool chosen (image-editor.md, Image library);
+- **SVG Vector**: an SVG asset joins the drawing as one group of editable shapes, centred and
+  selected, as its Assets button does (svg-editor.md, SVG assets);
+- **Audio**: a sound goes in at the cursor (the playhead while playing), as a sound of the
+  Sound effects popover does (sound-effects.md).
+- **Docs** (Insert › Image's Image library… and SVG library…): a picture at the caret as an
+  uploaded image; an SVG asset as an SVG picture over its PNG (docs-insert-ui.md, Picture).
+- **PDF** (Edit › Image's Image library… and SVG library…): on the current page as an
+  uploaded image, an SVG asset rasterised (pdf-image-tools.md, Insert image).
+
+The design editors (Design, Slides, Website & App, Video):
 
 - a **picture**: a picture element centred on the page, scaled down to fit as Insert image
   does, selected; with `into=background`, the page's background picture (Format Background's
@@ -221,28 +379,36 @@ type LibraryId = 'templates' | 'pictures' | 'svg-assets' | 'sounds' | 'music'
 type LibraryInsertId = 'pictures' | 'svg-assets' | 'sounds'
 interface LibraryOpenOptions { insert?: boolean; into?: 'background' }
 type LibraryInsertItem =
-  | { library: 'pictures'; file: OfficeFile; into?: 'background' } // the picture's bytes
+  | { library: 'pictures'; file: OfficeFile; name?: string; into?: 'background' } // the picture's bytes and title
   | { library: 'svg-assets'; file: OfficeFile; pack?: string } // the asset's SVG file and pack
   | { library: 'sounds'; sound: string; name: string } // an SfxId and its name in the UI language
   | { library: 'templates'; id: string; lang: string } // a template and its preview's language
 EditorContext.openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
-EditorHandle.insertLibraryItem?(item: LibraryInsertItem): void | Promise<void>
+type LibraryApply = () => boolean // the synchronous insert; true when it went in
+EditorHandle.insertLibraryItem?(item: LibraryInsertItem): LibraryApply | false | Promise<LibraryApply | false>
+// @gladoffice/platform/library-insert: the one write gate
+deliverLibraryItem(handle: EditorHandle, item: LibraryInsertItem, writable: () => boolean): Promise<boolean>
 // apps/web protocol
 EditorToShell: { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
-ShellToEditor: { type: 'library-insert'; item: LibraryInsertItem }
+ShellToEditor: { type: 'library-insert'; item: LibraryInsertItem; id: string }
+EditorToShell: { type: 'library-ready'; id: string } // a frame prepared it: may it run?
+ShellToEditor: { type: 'library-commit'; id: string; run: boolean } // the shell's lock now
+EditorToShell: { type: 'library-taken' | 'library-refused'; id: string } // the editor's answer
 ```
 
 The shell's library code: `apps/web/src/libraries.ts` (addresses: parse and encode, pure),
 `apps/web/src/lib/libraries.svelte.ts` (open, close, follow the address; the overlay state),
 `apps/web/src/lib/library-choose.ts` (3), `apps/web/src/components/LibraryDialog.svelte` (the
 dialog that holds the picture, SVG asset and sound views; it replaces SvgAssetsDialog).
-The views it holds: `PictureBrowser.svelte` (`@gladoffice/image-editor/library`, the frame
-part of the image library browser, which the editor's own Insert from image library still
-uses), `AssetPicker` (`@gladoffice/svg/asset-picker`), `SoundBrowser`
+The views it holds: `PictureBrowser.svelte` (`@gladoffice/image-editor/library`, the image
+library browser; the Image editor has no browser of its own since 2026-12-03),
+`AssetPicker` (`@gladoffice/svg/asset-picker`), `SoundBrowser`
 (`@gladoffice/audio/sound-library`). Each takes `lang`, the address's `category` and `query`,
-`href(category)` for the rail's links, `onView({ category, query })` when they change, and
-`onpick(item)`; `PictureBrowser` also takes the address's `type` and reports it in
-`onView`.
+`href(category)` for the rail's links, `onView({ category, query })` when they change,
+`onpick(item)` and `headingAside` (a snippet the gallery frame shows at the right of its
+heading: the mode dropdown, 3); `PictureBrowser` also takes the address's `type` and reports
+it in `onView`. The address's origin is `LibraryOrigin { new?: string; insert?: string;
+into?: 'background' }`.
 
 ## 8. Browse order (owner decision, 2026-11-23)
 
@@ -434,14 +600,99 @@ Sheets' Insert › Icons dialog keep theirs until their specs take this rule up.
 Shell (`apps/web/tests/libraries.test.ts`): `each library's address round-trips its category,
 search and origin`, `the image library's address round-trips its type`, `the default view of a library is its bare address`, `unknown parameters
 and a tab that is not open are dropped`, `the old library new-links become the library
-addresses`; (`apps/web/tests/library-choose.test.ts`) `an item from Home opens as a new
-document`, `an item from another editor opens as a new document`, `an item from its own
-editor applies to an empty document in its tab`, `an item from its own editor asks before
-overwriting a document with content`, `Cancel leaves the document and the library as they
-were`, `insert mode sends the item to its tab and closes the library`, `a template's editor
-is the editor it opens in`, `the Templates panel's library sends a template to its own
-editor only`; (`apps/web/tests/components/libraries-home.test.ts`) `Home's
-Image, SVG Vector and Audio counts link to their libraries`.
+addresses`, `the former from is read as new`, `the tabs that can insert a library's items`,
+`a mode change replaces the origin`, `the library switch keeps the search words and the
+mode`, `an insert target that cannot take the items now falls back to New file`;
+(`apps/web/tests/library-choose.test.ts`, review rounds 2 and 3) `a target locked while the
+item loaded gets nothing; the loaded item opens apart, with a notice`, `a choice whose ticket
+was voided while it loaded does nothing at all`;
+(`apps/web/tests/components/library-dialog.test.ts`) `a choice still loading when the library
+closed never acts on the library opened again`, `a malformed insert address opens the
+library, never an error`; (`apps/web/tests/components/music-library.test.ts`) `a piece chosen
+in an opening that ended closes nothing and replaces no score`, `the score a piece replaces is
+the one the address names when it arrives`; (`apps/web/tests/workspace-file-menu.test.ts`) `Open
+image never rewrites another tab's history entry`; (`apps/web/tests/hash-overlay.test.ts`)
+`closing onto the tab it was opened over goes Back and resolves once Back landed`; E2E
+`a template used from a blank tab takes its place and its history entry`;
+(`apps/web/tests/library-choose.test.ts`) `an item that replaces an empty tab takes that
+tab's history entry`, `an empty tab edited while the item loaded is
+kept, the item opens beside it`, `a target that cannot take items gets nothing; the item
+opens as a new document, said so`; (`apps/web/tests/components/library-dialog.test.ts`) `an address naming a tab
+that cannot take the items opens in New file with a notice`; (`apps/web/tests/library-choose.test.ts`) `an item from
+Home opens as a new document`, `an item from another editor opens as a new document`, `an
+item from its own editor applies to an empty document in its tab`, `an item opens beside a
+document with content without asking`, `insert mode sends the item to its tab and closes the
+library`, `a template's editor is the editor it opens in`, `the Templates panel's library
+sends a template to its own editor only`; (`apps/web/tests/components/library-dialog.test.ts`)
+`the mode dropdown lists New file and the tabs that can insert`, `changing the mode replaces
+the address and the item goes to the chosen tab`, `the Pictures | SVG switch keeps the
+search words and the mode`;
+(`apps/web/tests/components/libraries-home.test.ts`) `Home's Image, SVG Vector and Audio
+counts link to their libraries`.
+
+Editors (5): `Insert from image library opens the shell's image library to insert here` and
+`a library picture sent to the Image tab is a fitted layer, one undo step, Move chosen`
+(`packages/image-editor/tests/library.test.ts`); `a library asset sent to the SVG editor
+joins the drawing as one group` (`apps/svg/src/store/insert-asset.test.ts`); `a library sound
+sent to the Audio editor goes in at the cursor` and `the Sound effects popover links to the
+sound library` (`apps/audio/tests/sound-library.test.ts`).
+
+One write gate (review round 4) (`packages/platform/tests/library-insert.test.ts`): `the step
+runs only while the file is writable, right after the preparation`, `anything but a step that
+answers true is refused`; per editor kind, `a file taken by another window while the item was
+prepared gets nothing` (Image `packages/image-editor/tests/library.test.ts`, SVG
+`apps/svg/src/store/insert-asset.test.ts`, Audio `apps/audio/tests/sound-library.test.ts`,
+Docs `apps/docs/tests/svg-picture.test.ts`, PDF
+`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`, Design and Slides
+`packages/artboard/src/components/panels/libraries.test.ts`); the shell's two deliveries
+(`apps/web/tests/editor-runtime-library.test.ts`) `a read-only message during the preparation
+refuses the item`; (`apps/web/tests/workspace-file-menu.test.ts`) `a read-only tab refuses
+library items (libraries.md, 3)`.
+
+Review rounds 7 and 8: an item taken while a close is under way waits for the close's outcome:
+it opens apart, in the background, only if the tab goes, and is dropped if the close fails
+(the tab keeps the edit) (`apps/web/tests/workspace-tabs.test.ts` `an item taken during a
+close that fails stays only in the tab; a later close opens nothing`); a refused sound or
+template decides its tab after it has loaded; a cancelled template choice closes nothing and
+keeps the gallery's return address.
+
+Review round 6: an item an editor answers `library-taken` for while its tab's close is under
+way opens apart too (`apps/web/tests/workspace-file-menu.test.ts` `an item taken just as the
+tab’s close was decided still opens apart`); a late refusal is decided where history settles
+(`apps/web/tests/library-fallback.test.ts` `a refusal that comes while the library’s Back is
+under way is decided where it lands`); a failed card holds nothing busy
+(`apps/web/tests/components/library-dialog.test.ts` `a choice that fails says so and keeps the
+dialog open`); a template choice holds only until the next gallery or preview opens; an editor
+frame provides the libraries' search lexicon to its agents
+(`apps/web/tests/editor-runtime-library.test.ts` `an editor frame provides the libraries'
+search lexicon to its agents`).
+
+Review round 5: (`packages/platform/tests/library-insert.test.ts`) `a step that is not run or
+does not take the item is cancelled, its preparation put back`;
+(`apps/web/tests/editor-runtime-library.test.ts`) `a frame runs a prepared item only on the
+shell's commit, decided on the shell's own lock`; (`apps/web/tests/workspace-file-menu.test.ts`)
+`a tab whose close was decided while the item was prepared refuses it, and it opens apart`;
+(`apps/web/tests/components/library-dialog.test.ts`) `Close voids a choice still loading at
+once, before the dialog’s close event; a switch never blocks the new library`;
+(`packages/artboard/src/components/panels/libraries.test.ts`) `a template whose chosen
+language arrives after the file was taken opens as a new file`;
+(`apps/audio/tests/sound-library.test.ts`) `a library sound chosen during playback goes in at
+the playhead, not the cursor`; (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`) `a
+refused library picture leaves a PDF on its Home ribbon with its tool and tab`.
+
+Review round 4 (the class of late completions): (`apps/web/tests/components/library-dialog.test.ts`)
+`leaving a library voids its choice: the switch, an address such as Settings, a failed
+download says nothing`; (`apps/web/tests/library-choose.test.ts`) `a library opened again
+while the blank tab was replaced keeps its address`; (`apps/web/tests/library-fallback.test.ts`)
+`a refused template opens as a new document made from it, in the chosen language`, `an item
+refused while a library is open opens in the background, the library left as it is`;
+(`apps/web/tests/workspace-tabs.test.ts`) `a library item its editor never answered opens
+apart when the tab closes`; (`apps/web/tests/components/music-library.test.ts`) `a piece from
+Home's Music strip never replaces the score an earlier opening came from`;
+(`apps/web/tests/history-queue.test.ts`) `a push's computed state reads the entry it lands
+on, after a pending Back`; (`apps/web/tests/workspace-file-menu.test.ts`) `Settings opened
+while Open image reads the file closes, and the picture takes the blank tab's entry (review
+r4)`.
 
 Artboard (`packages/artboard/src/components/panels/libraries.test.ts`): `the Templates
 panel header has Open template library before Close`, `the Elements panel lists the image
@@ -449,7 +700,8 @@ and SVG vector asset libraries`, `the sound effects library is where audio is ad
 `Slides' template sizes are a dropdown`, `the Uploads panel no longer lists the SVG assets`,
 `Format Background offers the image library`, `a library insert is one undo step: picture,
 background, SVG asset, sound`, `a template from the library offers the Templates panel's
-choices: a deck with content and a video`.
+choices: a deck with content and a video`, `an item that cannot be read is refused for the
+shell to open apart, never a toast alone`.
 
 Search in any language (9) (`packages/platform/tests/search-lexicon.test.ts`): `a query
 without words or without a provider has no positions`, `a query's positions are its words
@@ -495,5 +747,6 @@ E2E (Chromium, `e2e/web/libraries.spec.ts`): `each library opens at its address 
 `the template library opens from a design editor's Templates panel`, `an image library
 picture inserts into a design as one undo step`, `a sound effects library sound inserts into
 a slide`, `a template chosen for an empty design applies in place and keeps the untitled name`, `a template chosen for a
-design with content asks first`; the existing `library-pickers.spec.ts`, `svg-assets.spec.ts`,
+design with content offers the Templates panel's choices`, `the image library's mode inserts
+into another open tab`; `image-editor-library.spec.ts`; the existing `library-pickers.spec.ts`, `svg-assets.spec.ts`,
 `music-library*.spec.ts` and the template gallery specs; `visual-diff.spec.ts`.

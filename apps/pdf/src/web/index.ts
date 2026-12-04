@@ -80,6 +80,8 @@ export async function mountEditor(
   setPlatform(platform);
   // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
   linkHost.openLinked = context.openLinked;
+  // the shell's image and SVG libraries for Insert image (docs/spec/pdf-image-tools.md)
+  linkHost.openLibrary = context.openLibrary?.bind(context);
   configureEngine();
   const lang: Lang = isLang(context.lang) ? context.lang : 'en';
   const cjkPreferences = createCjkPreferences(lang);
@@ -291,6 +293,22 @@ export async function mountEditor(
     },
     setAi(available: boolean) {
       if (!disposed) entry?.setAvailable(available);
+    },
+    // a library picture or SVG asset for Insert image: on the current page, rasterised as
+    // an uploaded image is (docs/spec/pdf-image-tools.md, Insert image; libraries.md, 5)
+    async insertLibraryItem(item) {
+      if (disposed || (item.library !== 'pictures' && item.library !== 'svg-assets')) return false;
+      const { file } = item;
+      const { editActions } = await import('@/app/editor/edit-actions');
+      // decoded, then the edit session (a PDF on its Home ribbon), then the step the shell
+      // runs while the file is writable; false when the PDF cannot take it (permissions, no
+      // document, an undecodable picture): the shell opens it as a new file (libraries.md, 3)
+      const step =
+        !disposed &&
+        (await editActions().insertLibraryImage(
+          new File([file.bytes.slice()], file.name, { type: file.mimeType }),
+        ));
+      return step && Object.assign(() => !disposed && step(), { cancel: () => step.cancel?.() });
     },
     async save(options) {
       const before = documentStore.getState();

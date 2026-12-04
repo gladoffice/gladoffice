@@ -49,14 +49,32 @@ export const naturalTile = (src: string) =>
  * transparency kept; one undo step.
  */
 export async function setBackgroundPicture(file: File | undefined): Promise<void> {
+  ;(await backgroundPictureStep(file))?.()
+}
+
+/**
+ * The picture read (and its tile measured when the page tiles its background), changing
+ * nothing; then the synchronous step that sets it as above on the page shown then. The step
+ * answers false when the page took up tiling meanwhile (no tile measured): nothing changes.
+ * Null for no picture.
+ */
+export async function backgroundPictureStep(
+  file: File | undefined,
+): Promise<(() => boolean) | null> {
   const src = await readPicture(file)
-  if (!src) return
-  const image = editor.page.backgroundImage
-  const mode = image?.mode ?? 'fill'
-  editor.setPageBackgroundImage({
-    src,
-    mode,
-    ...(mode === 'tile' ? { tile: await naturalTile(src) } : {}),
-    ...(image?.transparency ? { transparency: image.transparency } : {}),
-  })
+  if (!src) return null
+  const measured = editor.page.backgroundImage?.mode === 'tile'
+  const tile = measured ? await naturalTile(src) : undefined
+  return () => {
+    const image = editor.page.backgroundImage
+    const mode = image?.mode ?? 'fill'
+    if (mode === 'tile' && !measured) return false
+    editor.setPageBackgroundImage({
+      src,
+      mode,
+      ...(mode === 'tile' ? { tile } : {}),
+      ...(image?.transparency ? { transparency: image.transparency } : {}),
+    })
+    return true
+  }
 }

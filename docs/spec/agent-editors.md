@@ -1286,6 +1286,39 @@ another language`); `id` (an image element) ranks them for that frame as
   generated; outside harnesses that cannot make pictures swap a template's topic-bound
   art this way, and the system prompt says so (`picture_search finds library pictures by
 subject and for a frame`, `picture_replace puts a library picture into a frame`).
+- **Library pictures and SVG assets in Docs and PDF** (owner rule, 2026-12-03: everything a
+  user can do, AI can do; the Insert › Picture and Edit › Image menus' Image library… and
+  SVG library…, libraries.md, 5). Both agents offer, as read tools, the image editor's
+  `picture_search {query, kinds?, type?, limit?}` (one definition,
+  `@gladoffice/image-editor/picture-search-tool`) and the SVG agent's
+  `svg_asset_search {query, limit?}` (`@gladoffice/svg/asset-tools`), and their picture
+  inserts take a library item in place of an attachment:
+  - Docs `insert_picture` and `replace_picture` take exactly one of `url` (an attachment),
+    `name` (a name from `picture_search`; a WebP is converted for Word as the menu's insert
+    converts it) or `asset` (an id from `svg_asset_search`). `insert_picture {asset}` is an
+    SVG picture over its PNG fallback, as the SVG library inserts it; `replace_picture
+{asset}` is refused (the menu replaces with a picture, not an SVG). The app adds `name` and
+    `asset` to the editor's definitions (`withLibrarySources`); the command line's
+    `docs_apply` keeps `url`, as it has no picture library of its own.
+  - PDF `pdf_image_insert` and `pdf_image_replace` take exactly one of `attachment`, `name`
+    or `asset`; an SVG asset is rasterised as Insert image's SVG library does.
+  - A name or an id that is not in the library is refused with the search tool to use; the
+    library files come from GladOffice's own sites (no third-party request). Each insert is
+    one undoable edit, as before. The model never gives an SVG itself: only the library's
+    asset becomes an SVG picture, at the menu's size when no size is given. A download
+    ends with the same check as an index named before it: a document edited meanwhile (its
+    body in any way, pictures swapped included, or its page setup, notes, styles and other
+    stores; review rounds 7 and 8) makes the call stale. The PDF searches are offered only
+    where the PDF may change, and their 512-character query counts characters (code
+    points). The searches keep all their fields (`kinds`, `type`), and an editor
+    frame provides the search lexicon, so a word in any language finds the assets (review
+    round 6). Acceptance: Docs (`apps/docs/tests/shared-agent-surface.test.ts`)
+    `the Docs agent offers picture_search and svg_asset_search and inserts a library
+picture by name`, `insert_picture with an SVG asset is an SVG picture`, `a block edited
+while the library picture loads is never the one replaced`, `an unknown
+library name or asset id is refused with the search tool to use`; PDF
+    (`apps/pdf/tests/app/pdf-agent-content.test.ts`) `the PDF agent offers the library searches
+and places a library picture or SVG asset`, `exactly one picture source is accepted`.
 - **The user's files** (owner-approved 2026-11-30, AI gaps audit item 1). In the app, a
   file the user attached to the message is `attachment:<index>` (0-based, as the
   attachment list numbers them; workspace-agent-host.md, Run attachments) wherever a
@@ -1323,7 +1356,9 @@ the batch`.
   its description says to pick people from them first, owner decision 2026-11-21,
   svg-asset-library.md 4), and `svg_asset_insert {asset, id?, width?}`
   (edit) places one as an SVG picture, into an image element or as a new centred picture,
-  one undo step. In-app only for now (`packages/cli/tests/catalog-parity.ts`). The SVG
+  one undo step. Over MCP they keep their names with their own input (`file`, `page`,
+  `lang`; ai.md, Outside agents, Library SVG assets; `packages/cli/tests/catalog-parity.ts`,
+  same tool, own input). The SVG
   Vector agent offers the same two tools from the same module
   (`@gladoffice/artboard/agent/svg-asset-tools`); its insert adds editable shapes
   (svg-editor.md, AI).

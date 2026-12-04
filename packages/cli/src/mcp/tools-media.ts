@@ -379,6 +379,34 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'svg_asset_search',
+    command: 'svg',
+    verb: 'assets',
+    readOnly: true,
+    description:
+      'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language. Hits: id, name, tags, style, aspect, and path (.svg) or bundle (JSON, SVG at assets[id]). Then svg_asset_insert. People: humaaans, open-peeps, kenney-toon, kenney-shape first.',
+    positionals: [{ key: 'query', description: 'any language' }],
+    options: ['lang', 'limit'],
+  },
+  {
+    name: 'svg_asset_insert',
+    command: 'svg',
+    verb: 'insert-asset',
+    description:
+      'Insert an SVG asset into an .svg (one group of shapes, centred; detail.id for svg_apply) or a .glad (an SVG picture into image element id, else centred on page, width px).',
+    positionals: [{ key: 'file', description: '.svg or .glad' }],
+    options: [
+      { key: 'asset', description: 'from svg_asset_search', required: true },
+      { key: 'id', description: '.glad image element' },
+      { key: 'page', kind: 'integer', description: '.glad, 0-based' },
+      { key: 'width', kind: 'number', description: '.glad, px' },
+      'lang',
+      'dry-run',
+      { key: 'out', description: 'write here instead of in place' },
+      'force',
+    ],
+  },
+  {
     name: 'audio_read',
     command: 'audio',
     verb: 'read',

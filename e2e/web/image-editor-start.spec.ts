@@ -3,14 +3,17 @@
 // canvas size; owner decision 2026-11-14, #15).
 import { expect, test } from '@playwright/test'
 
-test('a new image starts at a chosen size from the start card and Canvas size extends it', async ({ page }) => {
+test('a new image starts at a chosen size from the start card and Canvas size extends it', async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   // not the shared `editor` helper: it starts drawing at once
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
   const card = root.locator('[data-pe-start]')
   await expect(card).toBeVisible()
   await expect(card.locator('[data-pe-start-open]')).toBeVisible()
-  await expect(card.locator('[data-pe-start-paste]')).toBeVisible()
+  await expect(card.locator('[data-pe-start-library]')).toBeVisible()
+  await expect(card.locator('[data-pe-start-paste]')).toHaveCount(0)
   await card.locator('[data-pe-start-preset]').selectOption('1080x1080')
   await card.locator('[data-pe-start-background]').selectOption('transparent')
   await card.locator('[data-pe-start-draw]').click()

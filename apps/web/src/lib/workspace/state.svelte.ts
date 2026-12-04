@@ -9,6 +9,7 @@ import {
   type EditorKind,
   type FontSubstitution,
   type ImportSummary,
+  type LibraryInsertItem,
   type OfficeFile,
   type PlaybackDetail,
   type SaveFormat,
@@ -17,6 +18,7 @@ import {
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import type { RecentSort } from '../../recent-order'
+import { historyStep } from '../history-queue'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
@@ -207,6 +209,16 @@ export class Tab {
   openElsewhere = $state(false)
   /** opened to look at only: a git folder's Preview (docs/spec/git-folder.md) */
   readOnly = false
+  /**
+   * library items sent to this tab's editor and not answered yet, by their message id
+   * (libraries.md, 3): one still here when the tab closes opens as a new file
+   */
+  libraryPending = new Map<string, LibraryInsertItem>()
+  /**
+   * items its editor took while the tab's close was under way: they open apart once the tab
+   * is removed, and are forgotten when the close fails (the tab stays with them; review r7)
+   */
+  libraryTakenWhileClosing: LibraryInsertItem[] = []
   /** Restore reopened it on the version of this time: its next Save asks first (git-folder.md) */
   restoredFrom?: string
   /** name, time and size of the file as opened: a second pick of it is this tab */
@@ -356,7 +368,11 @@ export function activate(id: string, updateRoute = true): void {
   const tab = findTab(id)
   tab?.send({ type: 'focus' })
   if (id === 'home') void refreshRecent()
-  if (updateRoute && location.hash !== `#/${id}`) history.pushState(null, '', `#/${id}`)
+  // through the shell's history queue: never pushed onto an entry a Back is still leaving
+  if (updateRoute)
+    void historyStep(() => {
+      if (location.hash !== `#/${id}`) history.pushState(null, '', `#/${id}`)
+    })
   scheduleSession()
 }
 

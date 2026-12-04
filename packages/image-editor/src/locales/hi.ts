@@ -211,7 +211,6 @@ export default {
   colorBlack: 'काला',
   colorWhite: 'सफ़ेद',
   colorGray: 'स्लेटी',
-  libraryFailed: 'इमेज लोड नहीं हो सकी।',
   // layer model
   blendMode: 'ब्लेंड मोड',
   blendNormal: 'सामान्य',

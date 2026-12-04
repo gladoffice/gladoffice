@@ -16,7 +16,10 @@ beforeEach(() => {
 })
 
 it('opening Install adds #/install, and closing it returns to the address it was opened over', () => {
-  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  // a Back that lands (its popstate), as the shell's history queue waits for one
+  const back = vi
+    .spyOn(history, 'back')
+    .mockImplementation(() => dispatchEvent(new PopStateEvent('popstate')))
   openInstall()
   expect(install.open).toBe(true)
   expect(location.hash).toBe('#/install')
@@ -26,7 +29,10 @@ it('opening Install adds #/install, and closing it returns to the address it was
 })
 
 it('the #/install address opens Install over Home, and closing it leaves Home', () => {
-  const back = vi.spyOn(history, 'back').mockImplementation(() => {})
+  // a Back that lands (its popstate), as the shell's history queue waits for one
+  const back = vi
+    .spyOn(history, 'back')
+    .mockImplementation(() => dispatchEvent(new PopStateEvent('popstate')))
   history.replaceState(null, '', '#/install')
   expect(followInstallRoute(location.hash)).toBe(true)
   expect(install.open).toBe(true)

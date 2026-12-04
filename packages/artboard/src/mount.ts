@@ -566,7 +566,12 @@ export async function mountEditor(
               mimeType: GLADOFFICE_MIME,
               lastModified: Date.now(),
             },
-            options?.untitled ? { untitled: true } : undefined,
+            options?.untitled || options?.late
+              ? {
+                  ...(options.untitled ? { untitled: true } : {}),
+                  ...(options.late ? { late: true } : {}),
+                }
+              : undefined,
           )
       : undefined,
     askAi: context.askAi,

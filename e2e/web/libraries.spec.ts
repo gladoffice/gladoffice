@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Libraries everywhere (docs/spec/libraries.md): every library has its own address and opens
 // from Home; the design editors open the libraries from their panels, plainly or to insert;
-// a chosen item follows the new, apply or ask rule.
+// a chosen item does what the mode dropdown says (New file or Insert into a tab), never asking.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, featureSvg, homeCardName } from './helpers'
 
@@ -19,10 +19,7 @@ const elements = (frame: FrameLocator, type: string) =>
   frame.locator(`.artboard-viewport [data-el-type="${type}"]:not([data-page-thumb] *)`)
 
 /** a new blank document of a Home card, in the artboard editor */
-async function newDesign(
-  page: Page,
-  card: 'New Design' | 'New Slides',
-): Promise<FrameLocator> {
+async function newDesign(page: Page, card: 'New Design' | 'New Slides'): Promise<FrameLocator> {
   await page.goto('/')
   await page.getByRole('link', { name: homeCardName(card) }).click()
   return editor(page, card === 'New Slides' ? 'slides' : 'design')
@@ -124,6 +121,51 @@ test('an image library picture inserts into a design as one undo step', async ({
   await expect(elements(frame, 'image')).toHaveCount(0)
 })
 
+test("the image library's mode inserts into another open tab", async ({ page }) => {
+  // a design open, then the image library from Home: New file, or Insert into the design
+  const frame = await newDesign(page, 'New Design')
+  const tab = page.locator('.tab[aria-selected="true"]')
+  const title = (await tab.locator('.tab-title').textContent())!
+  const designAddress = page.url()
+  // Home's image count, a control: the library adds a history entry over Home
+  await page.goto('/#/home')
+  await page.locator('.create-slot:has(.create-card.image) a.card-templates').click()
+  const mode = library(page).locator('[data-library-mode] select')
+  await expect(mode).toHaveValue('')
+  await expect(mode.locator('option')).toHaveText(['New file', `Insert into ${title}`])
+  await mode.selectOption({ label: `Insert into ${title}` })
+  await expect(page).toHaveURL(/#\/pictures\?insert=/)
+  // never a question: the picture goes into the design, no new tab
+  await library(page).locator('[data-pe-library-item]').first().click()
+  await expect(library(page)).toHaveCount(0)
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await expect(elements(frame, 'image')).toHaveCount(1)
+  // it closes on the design, never Back to Home (libraries.md, 3)
+  await expect(page).toHaveURL(designAddress)
+  await expect(page.locator('.tab').first()).toHaveAttribute('aria-selected', 'true')
+})
+
+test('a template used from a blank tab takes its place and its history entry', async ({ page }) => {
+  // review r2 P2-5: File › New from template… in a blank design, a card's preview, Use
+  const frame = await newDesign(page, 'New Design')
+  const blank = page.url()
+  await frame.locator('.gladoffice-file-menu-trigger').first().click()
+  await frame.getByRole('menuitem', { name: /^New from template/ }).click()
+  await expect(gallery(page)).toBeVisible()
+  await useFirstTemplate(page)
+  await expect(gallery(page)).toBeHidden()
+  // one tab, the template's, in the blank tab's place
+  await expect(page.locator('.tab')).toHaveCount(1)
+  const used = page.url()
+  expect(used).not.toBe(blank)
+  // Back never reopens the gallery or shows the closed tab's address
+  await page.goBack()
+  await expect(gallery(page)).toBeHidden()
+  expect(page.url()).not.toBe(blank)
+  // Home, where the blank design was made
+  await expect(page).toHaveURL(/\/(#\/home)?$/)
+})
+
 test('a sound effects library sound inserts into a slide', async ({ page }) => {
   const frame = await newDesign(page, 'New Slides')
   await elementsPanel(frame)
@@ -147,7 +189,6 @@ test('a template chosen for an empty design applies in place and keeps the untit
   await openTemplateLibrary(frame)
   const name = await useFirstTemplate(page)
   // no question: the editor takes the template whole, as its Templates panel does
-  await expect(page.locator('#library-use-dialog')).toBeHidden()
   await expect(page.locator('.tab')).toHaveCount(1)
   // never the template's name (docs/spec/shell.md, Names never come from a template)
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(title)
@@ -170,7 +211,6 @@ test("a template chosen for a design with content offers the Templates panel's c
   await useFirstTemplate(page)
   // back in the editor, which asks as its Templates panel does; never the shell's question
   await expect(gallery(page)).toBeHidden()
-  await expect(page.locator('#library-use-dialog')).toBeHidden()
   const ask = frame.getByRole('alertdialog', { name: 'Use this template' })
   await expect(ask).toBeVisible()
   await expect(ask.getByRole('button', { name: /Apply to this page/ })).toBeVisible()

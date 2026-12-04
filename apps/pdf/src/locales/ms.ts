@@ -496,6 +496,10 @@ export default {
   'edit.case.menu': 'Tukar huruf besar/kecil',
   'edit.case.sentence': 'Huruf besar permulaan ayat',
   'edit.image.insert': 'Imej',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Ganti',
   'edit.image.extract': 'Ekstrak',
   'edit.image.rotateCw': 'Putar ke kanan',

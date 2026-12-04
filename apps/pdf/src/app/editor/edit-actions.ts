@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { editorStore } from '@/app/editor/editorSession';
+import { editorStore, enterEditMode } from '@/app/editor/editorSession';
+import { documentStore } from '@/app/stores/documentStore';
+import { documentEditable } from '@/app/editor/open-image-tools';
+import type { LibraryApply } from '@gladoffice/platform';
 import { AlignParagraphLinesCommand } from '@/engine/text/commands/AlignParagraphLinesCommand';
 import { MergeRunsCommand } from '@/engine/text/commands/MergeRunsCommand';
 import { UngroupParagraphCommand } from '@/engine/text/commands/UngroupParagraphCommand';
@@ -52,15 +55,29 @@ export function editActions() {
     editorStore.selection.clear();
   };
 
+  /** Upload image: a picked file, placed as `insertImageFile` places it. */
   const insertImage = async () => {
-    const doc = editorStore.document;
-    if (!doc) return;
+    if (!editorStore.document) return;
     const file = await pickImageFile();
-    if (!file) return;
+    if (file) await insertImageFile(file);
+  };
+
+  /**
+   * An image file on the current page, centred, as one undoable command (Insert image; also a
+   * library picture or an SVG asset, rasterised, from the shell's libraries:
+   * docs/spec/pdf-image-tools.md, Insert image).
+   */
+  const insertImageFile = async (file: File) => {
+    if (!editorStore.document) return;
     const { decoded, jpegBytes } = await decodeImageForEmbed(file);
+    placeImage(decoded, jpegBytes);
+  };
+
+  /** The decoded image on the current page, centred, as one command: synchronous. */
+  const placeImage = (decoded: DecodedImage, jpegBytes?: Uint8Array): boolean => {
     const pageIndex = viewStore.getState().currentPage;
     const snapshot = editorStore.getState().pages[pageIndex];
-    if (!snapshot) return;
+    if (!snapshot) return false;
     const w = snapshot.width * INSERTED_IMAGE_RATIO;
     const h = w * (decoded.height / decoded.width);
     // Centre in the visible page, then invert the CropBox/rotation transform
@@ -86,6 +103,55 @@ export function editActions() {
     });
     editorStore.dispatch(cmd);
     if (cmd.insertedImageId) editorStore.selection.selectImage(cmd.insertedImageId);
+    return true;
+  };
+
+  /**
+   * A library picture or SVG asset for this PDF (pdf-image-tools.md, Insert image): all or
+   * nothing. Once the document has loaded, the image is decoded (nothing changes when it
+   * cannot be), then the edit session is entered (as the Edit tab does); the answer is the one
+   * synchronous step, run by the shell while the file is writable, that checks the PDF open
+   * NOW (edit preparation may have replaced the object: that is no protection change) is the
+   * one the session edits and may be changed, and puts the image in as an upload. False
+   * otherwise: the shell opens the item as a new file and says so.
+   */
+  const insertLibraryImage = async (file: File): Promise<LibraryApply | false> => {
+    if (documentStore.getState().loading)
+      await new Promise<void>((done) => {
+        const stop = documentStore.subscribe((state) => {
+          if (state.loading) return;
+          stop();
+          done();
+        });
+      });
+    // a PDF whose permissions forbid changes takes nothing (as the image tools)
+    if (!documentEditable()()) return false;
+    // the picture first: an undecodable one leaves the ribbon, the tool and the PDF as they were
+    let picked: Awaited<ReturnType<typeof decodeImageForEmbed>>;
+    try {
+      picked = await decodeImageForEmbed(file);
+    } catch {
+      return false;
+    }
+    // a tab made read-only meanwhile (its file taken by another window) is left as it is
+    if (document.body.inert) return false;
+    // always: an attached session left in the Hand tool (Escape) goes back to editing too;
+    // a step that does not run or take the picture puts the tool and the tab back (`cancel`)
+    const view = viewStore.getState();
+    const before = { tool: view.tool, tab: view.tab };
+    await enterEditMode();
+    const cancel = () => {
+      const now = viewStore.getState();
+      now.setTool(before.tool);
+      now.setTab(before.tab);
+    };
+    // one synchronous step: the PDF open now, edited by the session, still changeable
+    const step = () => {
+      const doc = documentStore.getState().doc;
+      if (!doc || editorStore.document?.hostDocument !== doc || !documentEditable()()) return false;
+      return placeImage(picked.decoded, picked.jpegBytes);
+    };
+    return Object.assign(step, { cancel });
   };
 
   const extractSelectedImage = async () => {
@@ -106,6 +172,8 @@ export function editActions() {
     mergeRuns,
     ungroupParagraph,
     insertImage,
+    insertImageFile,
+    insertLibraryImage,
     extractSelectedImage,
     replaceSelectedImage,
   };

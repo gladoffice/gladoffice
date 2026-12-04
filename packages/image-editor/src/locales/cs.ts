@@ -210,7 +210,6 @@ export default {
   colorBlack: 'Černá',
   colorWhite: 'Bílá',
   colorGray: 'Šedá',
-  libraryFailed: 'Obrázek se nepodařilo načíst.',
   // layer model
   blendMode: 'Režim prolnutí',
   blendNormal: 'Normální',

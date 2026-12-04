@@ -19,6 +19,11 @@ import {
 import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { command } from './helpers/commands';
 import EditTab from '@/app/components/ribbon/tabs/EditTab.svelte';
+import { editActions } from '@/app/editor/edit-actions';
+import { linkHost } from '@/app/editor/link-host';
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert';
+import { exitEditMode } from '@/app/editor/editorSession';
+import * as security from '@/engine/pdfium/security';
 import PropertiesPanel from '@/app/components/panels/PropertiesPanel.svelte';
 import { initI18n } from '@/app/i18n.svelte';
 import { documentStore } from '@/app/stores/documentStore';
@@ -67,6 +72,22 @@ const page = () => editorStore.document!.page(0);
 const images = () => page().images;
 const runs = () => page().runs;
 const steps = () => editorStore.history.size().undo;
+/** a library picture prepared and placed through the shell's one write gate */
+const libraryInsert = (file: File, writable = () => true) =>
+  deliverLibraryItem(
+    { insertLibraryItem: () => editActions().insertLibraryImage(file) },
+    {
+      library: 'pictures',
+      file: {
+        id: 'p',
+        name: file.name,
+        bytes: new Uint8Array(),
+        mimeType: file.type,
+        lastModified: 1,
+      },
+    },
+    writable,
+  );
 const select = (runIds: string[], imageIds: string[]) => {
   editorStore.selection.set({ runIds, imageIds, caret: null });
   flushSync();
@@ -361,7 +382,8 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
       decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
     });
     const before = steps();
-    fireEvent.click(command('ribbon.edit.image.insert'));
+    // Insert image › Upload image (docs/spec/pdf-image-tools.md, Insert image)
+    await menu('edit.image.insert', 'edit.image.upload');
     await vi.waitFor(() => expect(images()).toHaveLength(1));
     // 40 % of the page width, centred
     const box = { x: 178.5, y: 361.5, width: 238, height: 119 };
@@ -380,11 +402,153 @@ describe('PDF Edit tab › Insert and Replace picture', () => {
   it('Image does nothing when the picker is closed', async () => {
     await openDoc(await makeFixture('blank'));
     picking.pickImageFile.mockResolvedValue(null);
-    fireEvent.click(command('ribbon.edit.image.insert'));
+    await menu('edit.image.insert', 'edit.image.upload');
     await vi.waitFor(() => expect(picking.pickImageFile).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 0));
     expect(images()).toHaveLength(0);
     expect(picking.decodeImageForEmbed).not.toHaveBeenCalled();
+  });
+
+  it("Insert image's Image library and SVG library open the shell's libraries to insert here", async () => {
+    const openLibrary = vi.fn();
+    linkHost.openLibrary = openLibrary;
+    try {
+      await openDoc(await makeFixture('blank'));
+      await menu('edit.image.insert', 'edit.image.imageLibrary');
+      expect(openLibrary).toHaveBeenLastCalledWith('pictures', { insert: true });
+      await menu('edit.image.insert', 'edit.image.svgLibrary');
+      expect(openLibrary).toHaveBeenLastCalledWith('svg-assets', { insert: true });
+      expect(picking.pickImageFile).not.toHaveBeenCalled();
+    } finally {
+      linkHost.openLibrary = undefined;
+    }
+  });
+
+  it('a library picture sent to the PDF is placed on the current page as Upload image places it', async () => {
+    await openDoc(await makeFixture('blank'));
+    picking.decodeImageForEmbed.mockResolvedValue({
+      decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
+    });
+    const before = steps();
+    await editActions().insertImageFile(
+      new File(['<svg/>'], 'Star.svg', { type: 'image/svg+xml' }),
+    );
+    expect(images()).toHaveLength(1);
+    expect(round(images()[0]!.bounds)).toEqual({ x: 178.5, y: 361.5, width: 238, height: 119 });
+    expect(steps()).toBe(before + 1);
+    expect(picking.pickImageFile).not.toHaveBeenCalled();
+  });
+
+  it('a protection installed while the picture decodes: nothing placed, refused', async () => {
+    // review r3 P1: the permission check is on the document that receives the command
+    await openDoc(await makeFixture('blank'));
+    picking.decodeImageForEmbed.mockImplementation(async () => {
+      vi.spyOn(security, 'readPermissions').mockReturnValue({
+        ...security.readPermissions(documentStore.getState().doc!),
+        modify: false,
+      });
+      vi.spyOn(security, 'isOwnerUnlocked').mockReturnValue(false);
+      return { decoded: { width: 2, height: 1, rgba: new Uint8Array(8) } };
+    });
+    const before = steps();
+    expect(await libraryInsert(new File(['<svg/>'], 'Star.svg'))).toBe(false);
+    expect(images()).toHaveLength(0);
+    expect(steps()).toBe(before);
+  });
+
+  it('a picture that cannot be decoded is refused, nothing placed', async () => {
+    await openDoc(await makeFixture('blank'));
+    picking.decodeImageForEmbed.mockRejectedValue(new Error('Could not decode'));
+    expect(await libraryInsert(new File(['x'], 'x.png'))).toBe(false);
+    expect(images()).toHaveLength(0);
+  });
+
+  it('an undecodable picture leaves a PDF on its Home ribbon as it was', async () => {
+    // review r4 P2: no edit session, no tool change before the picture is decoded
+    await documentStore
+      .getState()
+      .openBytes({ name: 'objects.pdf', bytes: await makeFixture('blank') });
+    const tool = viewStore.getState().tool;
+    picking.decodeImageForEmbed.mockRejectedValue(new Error('Could not decode'));
+    expect(await libraryInsert(new File(['x'], 'x.png'))).toBe(false);
+    expect(editorStore.document).toBeNull();
+    expect(viewStore.getState().tool).toBe(tool);
+  });
+
+  it('a file taken by another window while the item was prepared gets nothing', async () => {
+    // review r4 P1: the shell's file lock, checked right before the step
+    await openDoc(await makeFixture('blank'));
+    picking.decodeImageForEmbed.mockResolvedValue({
+      decoded: { width: 2, height: 1, rgba: new Uint8Array(8) },
+    });
+    const before = steps();
+    let writable = true;
+    const taken = libraryInsert(new File(['<svg/>'], 'Star.svg'), () => writable);
+    writable = false;
+    expect(await taken).toBe(false);
+    expect(images()).toHaveLength(0);
+    expect(steps()).toBe(before);
+  });
+
+  it('a refused library picture leaves a PDF on its Home ribbon with its tool and tab', async () => {
+    // review r5 P2: the edit session entered for the picture is left again
+    await documentStore
+      .getState()
+      .openBytes({ name: 'objects.pdf', bytes: await makeFixture('blank') });
+    const { tool, tab } = viewStore.getState();
+    picking.decodeImageForEmbed.mockResolvedValue({
+      decoded: { width: 2, height: 1, rgba: new Uint8Array(8) },
+    });
+    let writable = true;
+    const taken = libraryInsert(new File(['<svg/>'], 'Star.svg'), () => writable);
+    writable = false;
+    expect(await taken).toBe(false);
+    expect(viewStore.getState().tool).toBe(tool);
+    expect(viewStore.getState().tab).toBe(tab);
+    expect(images()).toHaveLength(0);
+  });
+
+  it('a library picture for a PDF outside edit mode enters the edit session first', async () => {
+    // a PDF left on its Home ribbon: no edit session yet (pdf-image-tools.md, Insert image)
+    await documentStore
+      .getState()
+      .openBytes({ name: 'objects.pdf', bytes: await makeFixture('blank') });
+    expect(editorStore.document).toBeNull();
+    picking.decodeImageForEmbed.mockResolvedValue({
+      decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
+    });
+    const placed = await libraryInsert(new File(['<svg/>'], 'Star.svg', { type: 'image/svg+xml' }));
+    expect(placed).toBe(true);
+    expect(viewStore.getState().tool).toBe('edit');
+    expect(images()).toHaveLength(1);
+    // no document at all: nothing placed, and the caller says so
+    documentStore.getState().close();
+    expect(await libraryInsert(new File([''], 'x.png'))).toBe(false);
+  });
+
+  it('a library picture for a PDF left in the Hand tool goes back to editing first', async () => {
+    // review r2 P2-10: Edit, then Escape leaves the session attached with the Hand tool
+    await openDoc(await makeFixture('blank'));
+    exitEditMode();
+    expect(viewStore.getState().tool).toBe('hand');
+    picking.decodeImageForEmbed.mockResolvedValue({
+      decoded: { width: 2, height: 1, rgba: new Uint8Array([0, 0, 255, 255, 0, 0, 255, 255]) },
+    });
+    expect(await libraryInsert(new File(['<svg/>'], 'Star.svg'))).toBe(true);
+    expect(viewStore.getState().tool).toBe('edit');
+    expect(images()).toHaveLength(1);
+  });
+
+  it('a PDF whose permissions forbid changes takes no library picture', async () => {
+    // review r2 P2-9: as its image tools (the caller opens the item as a new file)
+    await openDoc(await makeFixture('blank'));
+    vi.spyOn(security, 'readPermissions').mockReturnValue({
+      ...security.readPermissions(documentStore.getState().doc!),
+      modify: false,
+    });
+    vi.spyOn(security, 'isOwnerUnlocked').mockReturnValue(false);
+    expect(await libraryInsert(new File(['<svg/>'], 'Star.svg'))).toBe(false);
+    expect(images()).toHaveLength(0);
   });
 
   it('Replace swaps the selected picture in place, saved and undoable', async () => {

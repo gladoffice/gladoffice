@@ -2,7 +2,8 @@
 <script lang="ts">
   // The picture, SVG asset and sound libraries over the shell (docs/spec/libraries.md, 1 and
   // 7): one dialog in the gallery frame that loads the view it shows when it first shows it.
-  // A chosen item follows the libraries' rule (library-choose.ts). Loaded on first open; the
+  // A chosen item does what the mode dropdown at the right of the view's title says (New file
+  // or Insert into a tab; libraries.md, 3; library-choose.ts). Loaded on first open; the
   // template gallery's dialog frame, in the artboard chrome's colours.
   import '@gladoffice/artboard/styles.css'
   import '@gladoffice/ui/gallery-dialog.css'
@@ -10,18 +11,30 @@
   import type { OfficeFile } from '@gladoffice/platform'
   import type { SvgAsset } from '@gladoffice/svg/samples'
   import type { pictureFile } from '@gladoffice/image-editor/library-file'
-  import { libraryAddress, type OverlayLibrary } from '../libraries'
+  import GalleryFilterSelect from '@gladoffice/ui/svelte/GalleryFilterSelect.svelte'
+  import { plainClick } from '@gladoffice/ui/plain-click'
+  import { FEATURE_SVG } from '@gladoffice/platform/features'
+  import { libraryAddress, SWITCH_LIBRARIES, switchedView, type OverlayLibrary } from '../libraries'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { chooseLibraryItem, type LibraryChoice } from '../lib/library-choose'
   import {
     libraries,
     libraryChosen,
     libraryClosed,
+    libraryModeChanged,
+    librarySwitched,
     libraryViewChanged,
+    receives,
+    takes,
   } from '../lib/libraries.svelte'
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
-  import { createTab } from '../lib/workspace.svelte'
+  import { createTab, workspace } from '../lib/workspace.svelte'
+
+  const switchNames: Partial<Record<OverlayLibrary, () => string>> = {
+    pictures: () => t('librarySwitchPictures'),
+    'svg-assets': () => t('librarySwitchSvg'),
+  }
   import { svgAssetFile } from '../svg-assets'
 
   type PicturePick = Parameters<typeof pictureFile>[0]
@@ -39,8 +52,9 @@
   }
   let views = $state<Partial<Record<OverlayLibrary, Component<any>>>>({})
   let dialog = $state<HTMLDialogElement>()
-  /** the item being fetched: its card shows busy, the others wait */
-  let busy = $state<string | null>(null)
+  /** the item being fetched and its opening's ticket: its card shows busy, the others wait */
+  // raw: `finally` compares it with the object it set (a deep proxy would never be equal)
+  let busy = $state.raw<{ key: string; ticket: number } | null>(null)
 
   const view = $derived(libraries.view)
   const View = $derived(view && views[view.library])
@@ -51,6 +65,8 @@
     loaders[library]()
       .then((module) => (views[library] = module.default as Component))
       .catch((error: unknown) => {
+        // only while that library still shows: never closes one opened or switched to since
+        if (libraries.view?.library !== library) return
         libraryClosed()
         notify(() => t('libraryLoadFailed', { error: String(error) }), true)
       })
@@ -60,8 +76,8 @@
   })
 
   /** A chosen item as a new document: its tab, named after it, whose first save asks where. */
-  function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile) {
-    const tab = createTab(kind, file)
+  function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile, show = true) {
+    const tab = createTab(kind, file, undefined, show)
     tab.saveAsFirst = true
     return tab
   }
@@ -76,11 +92,12 @@
         name: pick.title ?? pick.name,
         load: async () => {
           const picture = await file()
-          return () => newDocument('image', picture)
+          return (show?: boolean) => newDocument('image', picture, show)
         },
         insert: async () => ({
           library: 'pictures',
           file: await file(),
+          ...(pick.title ? { name: pick.title } : {}),
           ...(into ? { into } : {}),
         }),
       }
@@ -90,7 +107,7 @@
       name: asset.name,
       load: async () => {
         const file = await svgAssetFile(asset)
-        return () => newDocument('svg', file)
+        return (show?: boolean) => newDocument('svg', file, show)
       },
       insert: async () => ({
         library: 'svg-assets',
@@ -104,21 +121,32 @@
       load: async () => {
         const { soundFile } = await import('@gladoffice/audio/sound-file')
         const file = await soundFile(id as Parameters<typeof soundFile>[0], name)
-        return () => newDocument('audio', file)
+        return (show?: boolean) => newDocument('audio', file, show)
       },
       insert: async () => ({ library: 'sounds', sound: id, name }),
     }),
   }
 
   async function choose(key: string, choice: LibraryChoice): Promise<void> {
-    if (busy || !view) return
-    busy = key
+    // a choice of an opening left since (its ticket void) holds no card busy
+    if ((busy && busy.ticket === libraries.session) || !view) return
+    // the choice's ticket: a library left while the item loaded (even if opened again
+    // since) voids it, and a void choice does nothing at all (library-choose.ts)
+    const ticket = libraries.session
+    const valid = () => libraries.session === ticket
+    const mine = { key, ticket }
+    busy = mine
     try {
-      await chooseLibraryItem(choice, view, libraryChosen)
+      await chooseLibraryItem(choice, view, libraryChosen, undefined, valid).catch(
+        (error: unknown) => {
+          // a failed download of a choice the user left says nothing (its ticket, 3)
+          if (valid()) throw error
+        },
+      )
     } catch {
       notify(() => t('libraryItemFailed', { name: choice.name }), true)
     } finally {
-      busy = null
+      if (busy === mine) busy = null
     }
   }
 
@@ -132,14 +160,37 @@
           type: view.type,
         })
       : ''
+  /** the mode dropdown's choices: New file, then every open tab that inserts these items */
+  const modes = $derived(
+    view
+      ? [
+          { value: '', label: t('libraryModeNew') },
+          ...workspace.tabs
+            .filter((tab) => receives(view.library, tab))
+            .map((tab) => ({ value: tab.id, label: t('libraryModeInsert', { name: tab.title }) })),
+        ]
+      : [],
+  )
+
   const common = $derived({
+    headingAside: mode,
     lang: currentLang(),
     category: view?.category,
     query: view?.query,
     href,
     onView: libraryViewChanged,
-    busy,
+    busy: busy && busy.ticket === libraries.session ? busy.key : null,
   })
+
+  /**
+   * Close or the backdrop: the user left it at this moment, so a choice still loading is void
+   * now (its ticket), not when the dialog's `close` event comes later; Escape does the same
+   * in `cancel`
+   */
+  function close() {
+    libraryClosed()
+    dialog?.close()
+  }
 
   // a click on the backdrop closes it
   const outside = (event: MouseEvent) => {
@@ -155,6 +206,35 @@
   }
 </script>
 
+{#snippet mode()}
+  <span class="library-heading-controls">
+    {#if view && FEATURE_SVG && SWITCH_LIBRARIES.includes(view.library)}
+      <!-- the Pictures | SVG switch: the other library, same search and mode -->
+      <span class="library-switch" role="group" aria-label={t('librarySwitch')} data-library-switch>
+        {#each SWITCH_LIBRARIES as other (other)}
+          <a
+            href={libraryAddress(switchedView(view, other, takes))}
+            aria-current={view.library === other ? 'page' : undefined}
+            data-library-switch-to={other}
+            onclick={(event) => {
+              if (!plainClick(event)) return
+              event.preventDefault()
+              librarySwitched(other)
+            }}>{switchNames[other]?.()}</a
+          >
+        {/each}
+      </span>
+    {/if}
+    <span class="library-mode" data-library-mode>
+      <GalleryFilterSelect
+        bind:value={() => view?.insert ?? '', (value) => libraryModeChanged(value || undefined)}
+        options={modes}
+        label={t('libraryMode')}
+      />
+    </span>
+  </span>
+{/snippet}
+
 <!-- Escape closes it from the keyboard; the backdrop click is the pointer's way out -->
 <dialog
   id="library-dialog"
@@ -162,9 +242,10 @@
   data-library={view?.library}
   aria-label={view ? names[view.library]() : undefined}
   bind:this={dialog}
+  oncancel={libraryClosed}
   onclose={libraryClosed}
   onclick={(event) => {
-    if (outside(event)) dialog?.close()
+    if (outside(event)) close()
   }}
 >
   <!-- the view's heading names it -->
@@ -173,7 +254,7 @@
     type="button"
     class="gladoffice-dialog-close gallery-dialog-close"
     aria-label={t('close')}
-    onclick={() => dialog?.close()}
+    onclick={close}
   ></button>
   <div class="gladoffice-artboard gallery-dialog-body" data-theme={theme.effective}>
     {#if view && View}
@@ -236,3 +317,40 @@
     {/if}
   </div>
 </dialog>
+
+<style>
+  /* the switch and the mode dropdown at the right of the view's title (libraries.md, 3) */
+  .library-heading-controls {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .library-switch {
+    display: inline-flex;
+    border: 1px solid var(--color-ink-200, var(--border-strong));
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+  .library-switch a {
+    cursor: pointer;
+    padding-inline: 0.75rem;
+    padding-block: 0.4375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-ink-700, var(--text));
+    text-decoration: none;
+  }
+  .library-switch a + a {
+    border-inline-start: 1px solid var(--color-ink-200, var(--border-strong));
+  }
+  .library-switch a[aria-current='page'] {
+    background-color: var(--color-brand-50, var(--accent-soft, var(--bg-hover-subtle)));
+    color: var(--color-brand-700, var(--accent-dark, var(--text)));
+  }
+  @media (hover: hover) {
+    .library-switch a:not([aria-current='page']):hover {
+      background-color: var(--color-ink-50, var(--bg-hover-subtle));
+    }
+  }
+</style>

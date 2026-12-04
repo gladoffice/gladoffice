@@ -82,6 +82,9 @@ export const pl = {
   aiSumInsertSectionBreak: 'Wstawiono podział sekcji',
   aiSumApplyCommands: 'Zastosuj polecenia formatowania',
   aiSumFindText: 'Przeszukano dokument',
+  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  aiSumPictureSearch: 'Searched the picture library for “{query}”',
+  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
   aiSumReadGuide: 'Przeczytano przewodnik edycji',
   aiSumRenderedPage: 'Wyrenderowano stronę {pages}',
   aiSumRenderedPages: 'Wyrenderowano strony {pages}',

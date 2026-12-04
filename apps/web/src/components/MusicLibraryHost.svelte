@@ -11,11 +11,15 @@
     musicLibraryViewChanged,
     openLibraryPiece,
   } from '../lib/music-library.svelte'
+
+  // the ticket of this opening (the host mounts with each): a piece downloading when the user
+  // leaves it does nothing (libraries.md, 3)
+  const ticket = musicLibrary.session
 </script>
 
 <MusicLibrary
   lang={currentLang()}
-  onOpen={openLibraryPiece}
+  onOpen={(piece) => openLibraryPiece(piece, ticket)}
   onClose={musicLibraryClosed}
   params={musicLibrary.params}
   onParamsChange={musicLibraryViewChanged}

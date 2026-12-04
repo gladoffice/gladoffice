@@ -491,6 +491,10 @@ export default {
   'edit.case.menu': 'Đổi kiểu chữ hoa/thường',
   'edit.case.sentence': 'Viết hoa chữ đầu câu',
   'edit.image.insert': 'Hình ảnh',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Thay thế',
   'edit.image.extract': 'Trích xuất',
   'edit.image.rotateCw': 'Xoay phải',

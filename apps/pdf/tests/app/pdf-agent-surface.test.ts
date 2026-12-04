@@ -426,8 +426,10 @@ it('the PDF manifest stays within its byte budget', async () => {
   const bytes = JSON.stringify(manifest).length;
   // 23.7 KB (35.2 KB before the guide, 2026-10-17); 26.0 KB with the nine object, link,
   // annotation and area-redaction tools of 2026-12-01, the page tools and pdf_redact_text
-  // guided and the guided tools' first sentences short
-  expect(bytes).toBeLessThanOrEqual(26_000);
+  // guided and the guided tools' first sentences short; 26.6 KB with picture_search and
+  // svg_asset_search and the inserts' name and asset (2026-12-04, agent-editors.md), kept brief;
+  // 26.8 KB with picture_search's kinds and type, which the spec names (review r6)
+  expect(bytes).toBeLessThanOrEqual(26_800);
 });
 
 it('PDF agent context of a long PDF gives the page count and says which pages are left out', async () => {

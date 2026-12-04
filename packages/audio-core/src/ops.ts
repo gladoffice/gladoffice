@@ -835,8 +835,23 @@ export async function applyAudioOps(
   given: readonly unknown[],
   env: AudioOpEnv = {},
 ): Promise<AudioOpsResult> {
+  // a read-only document refuses before anything loads (the step checks it again)
+  if (doc.readOnly) return readOnly(canonicalAudioOps(given))
+  const prepared = await prepareAudioOps(given, env)
+  return 'failure' in prepared
+    ? prepared
+    : applyAudioOpsSync(doc, prepared.ops, env, prepared.modules)
+}
+
+/**
+ * Checks every op and loads what the batch needs (code, files, speech), changing nothing:
+ * the parsed ops and the modules `applyAudioOpsSync` runs them with, or the first failure.
+ */
+export async function prepareAudioOps(
+  given: readonly unknown[],
+  env: AudioOpEnv = {},
+): Promise<{ failure: OpFailure } | { ops: AudioOp[]; modules: AudioOpModules }> {
   const rawOps = canonicalAudioOps(given)
-  if (doc.readOnly) return readOnly(rawOps)
   if (!rawOps.length)
     return {
       failure: { index: 0, op: '?', error: 'ops: give at least one op', reason: 'op_rejected' },
@@ -898,5 +913,5 @@ export async function applyAudioOps(
       )
     }
   }
-  return applyAudioOpsSync(doc, ops, env, modules)
+  return { ops, modules }
 }

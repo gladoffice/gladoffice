@@ -209,7 +209,6 @@ export default {
   colorBlack: 'שחור',
   colorWhite: 'לבן',
   colorGray: 'אפור',
-  libraryFailed: 'לא ניתן לטעון את התמונה.',
   // layer model
   blendMode: 'מצב מיזוג',
   blendNormal: 'רגיל',

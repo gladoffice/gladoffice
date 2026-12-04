@@ -210,7 +210,6 @@ export default {
   colorBlack: 'Чёрный',
   colorWhite: 'Белый',
   colorGray: 'Серый',
-  libraryFailed: 'Не удалось загрузить изображение.',
   // layer model
   blendMode: 'Режим наложения',
   blendNormal: 'Обычный',

@@ -141,6 +141,9 @@ gladoffice audio unpack session.gladaudio session-src.gladaudio   # and `audio p
 gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG Vector editor
 gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
 gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG Vector editor (`gladoffice guide svg bones`); a plain SVG is imported
+gladoffice svg assets "black cat" [--lang fr] [--limit 8] --json   # GladOffice SVG assets, any language: id, name, tags, style, aspect, path or bundle (with the SVG asset library)
+gladoffice svg insert-asset walk.svg --asset <id> [--out copy.svg]   # one group of editable shapes, centred, at most 80 % of the artboard
+gladoffice svg insert-asset poster.glad --asset <id> [--id <image-id> | --page 0 --width 400]   # an SVG picture: into an image element, or a new centred picture
 gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none] [--max-bytes 32768]   # a frame (local Chrome) or the animation
 gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
 gladoffice svg export walk.svg --format gif|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); frames: PNGs in a folder, or a .zip
@@ -210,7 +213,7 @@ field?, valid_range?, available?, needs?, run_in? }`). Never parse `message`.
 
 `unavailable` says what is missing in `detail.needs`: `browser` (a local Chrome, Chromium
 or Edge), `app` (only the GladOffice app does it; `detail.run_in: "live_tab_execute"` when
-the open app can), `model`, or `library:<templates|pictures|music|styles|models>`, with
+the open app can), `model`, or `library:<templates|pictures|music|styles|models|svg-assets>`, with
 `detail.install_hint` where there is one. `unsupported` is for what is never possible here
 (a wrong file type, a route that does not exist). Checkers (`check`, `slides audit`) exit
 0 with their findings and `detail.counts`. For CI, every checker takes `--fail-on
@@ -512,7 +515,8 @@ with the `guide` tool before its first op, so the tool list stays small: 62 tool
 71 KB with every library, 58 tools and about 67 KB in the npm package, which carries no
 template, picture or music library (measured 2026-11-19, before `live_connect`). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
-`music_library_open`) are not listed and the server's instructions say so;
+`music_library_open`) are not listed and the server's instructions say so (without the
+SVG asset library, `svg_asset_search` and `svg_asset_insert` are not listed either);
 `features.libraries` tells which are installed (Stability, below). Every tool's schema is
 closed (`additionalProperties: false`): a parameter the tool does not have is refused
 with `unknown_parameter` and the closest name, and nothing runs. Two parameters that give
@@ -658,7 +662,7 @@ files. `gladoffice setup` installs both as well, and `setup --remove` removes bo
   `capabilities.experimental.gladoffice = { api, features }`; `gladoffice --version
 --json` gives `{ status, version, api, features }`; `guide` without arguments starts
   with the same facts (`detail.api` and `detail.features` with `--json`). `features` is
-  `{ svg, model3d, video, browser, libraries: { templates, pictures, music, styles },
+  `{ svg, model3d, video, browser, libraries: { templates, pictures, music, styles, svgAssets },
 addons }`: the parts this build has, whether a local browser was found, the installed
   libraries and add-ons. A client built for a newer `api` checks it first: an older
   server refuses what it does not know.

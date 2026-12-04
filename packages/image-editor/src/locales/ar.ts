@@ -210,7 +210,6 @@ export default {
   colorBlack: 'أسود',
   colorWhite: 'أبيض',
   colorGray: 'رمادي',
-  libraryFailed: 'تعذّر تحميل الصورة.',
   // layer model
   blendMode: 'وضع المزج',
   blendNormal: 'عادي',

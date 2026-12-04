@@ -17,6 +17,8 @@ vi.mock('../src/artboard-island.ts', () => ({
     return { save: vi.fn(), insertLibraryItem: state.insert, dispose: vi.fn() }
   },
 }))
+const lexicon = vi.hoisted(() => ({ provided: vi.fn() }))
+vi.mock('../src/library-search', () => ({ provideLibrarySearch: lexicon.provided }))
 vi.mock('../src/focus-guard', () => ({
   installFocusGuard: () => ({ handOver: (run: () => void) => run() }),
 }))
@@ -72,10 +74,48 @@ it('an island editor opens a library through an open-library message', async () 
   ])
 })
 
+it("an editor frame provides the libraries' search lexicon to its agents", async () => {
+  // review r6 P2: svg_asset_search for a Chinese word in Docs or PDF finds the assets
+  // tagged with its English concept
+  await initialized()
+  await vi.waitFor(() => expect(lexicon.provided).toHaveBeenCalled())
+})
+
 it('a library-insert message reaches the editor handle', async () => {
   await initialized()
   const item: LibraryInsertItem = { library: 'sounds', sound: 'click', name: 'Click' }
-  channel.port1.postMessage({ type: 'library-insert', item })
+  channel.port1.postMessage({ type: 'library-insert', item, id: 'i1' })
   await vi.waitFor(() => expect(state.insert).toHaveBeenCalledOnce())
   expect(state.insert.mock.calls[0]![0]).toEqual(item)
+})
+
+it("a frame runs a prepared item only on the shell's commit, decided on the shell's own lock", async () => {
+  // review r5 P1: the frame's copy of the lock may lag; the shell's answer decides
+  await initialized()
+  const step = vi.fn(() => true)
+  const prepared = (id: string) =>
+    vi.waitFor(() => expect(sent).toContainEqual({ type: 'library-ready', id }))
+  state.insert.mockImplementation(() => step)
+  const item: LibraryInsertItem = { library: 'sounds', sound: 'pop', name: 'Pop' }
+  sent.length = 0
+  // the shell's lock moved while the item was prepared: the step never runs
+  channel.port1.postMessage({ type: 'library-insert', item, id: 'i2' })
+  await prepared('i2')
+  expect(step).not.toHaveBeenCalled()
+  channel.port1.postMessage({ type: 'library-commit', id: 'i2', run: false })
+  await vi.waitFor(() => expect(sent).toContainEqual({ type: 'library-refused', id: 'i2' }))
+  expect(step).not.toHaveBeenCalled()
+  // still writable: it runs in the commit's handler, then the read-only message follows
+  channel.port1.postMessage({ type: 'library-insert', item, id: 'i3' })
+  await prepared('i3')
+  channel.port1.postMessage({ type: 'library-commit', id: 'i3', run: true })
+  channel.port1.postMessage({ type: 'read-only', readOnly: true })
+  await vi.waitFor(() => expect(sent).toContainEqual({ type: 'library-taken', id: 'i3' }))
+  expect(step).toHaveBeenCalledOnce()
+  // a frame read-only already refuses at once
+  channel.port1.postMessage({ type: 'library-insert', item, id: 'i4' })
+  await vi.waitFor(() => expect(sent).toContainEqual({ type: 'library-refused', id: 'i4' }))
+  channel.port1.postMessage({ type: 'read-only', readOnly: false })
+  await vi.waitFor(() => expect(document.body.inert).toBe(false))
+  state.insert.mockReset()
 })

@@ -45,7 +45,7 @@
    * - `searchAttrs`, `clearAttrs`, `statusAttrs`: the host's attributes on the search input,
    *   its Clear button and the status line (an aria-label, a test id, a data attribute).
    * - `filterRow`, `filterChips`, `children`: the host's filter row, active-filter chips and
-   *   results.
+   *   results; `headingAside`, a control at the right of the heading on its row.
    */
   let {
     categories,
@@ -66,6 +66,7 @@
     filterRow,
     filterChips,
     children,
+    headingAside,
   }: {
     categories: GalleryCategory[]
     /** the chosen category; undefined is All */
@@ -94,6 +95,8 @@
     filterRow?: Snippet
     filterChips?: Snippet
     children?: Snippet
+    /** the host's control at the right of the heading, on its row */
+    headingAside?: Snippet
   } = $props()
 
   /** parents the user folded; every parent starts open */
@@ -204,9 +207,19 @@
   {/if}
 
   <main class="results">
-    <h1 class="title">
-      {heading}
-    </h1>
+    {#if headingAside}
+      <!-- the host's control at the right of the heading (the shell library's mode) -->
+      <div class="title-row">
+        <h1 class="title">
+          {heading}
+        </h1>
+        {@render headingAside()}
+      </div>
+    {:else}
+      <h1 class="title">
+        {heading}
+      </h1>
+    {/if}
 
     <div class="search-row">
       <div class="search">
@@ -452,6 +465,14 @@
     font-weight: 800;
     letter-spacing: -0.025em;
     color: var(--gallery-ink-950);
+  }
+
+  .title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .search-row {

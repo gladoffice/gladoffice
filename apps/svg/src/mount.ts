@@ -16,6 +16,7 @@ import { hasOwnScript } from './io/svg-script'
 import { msg } from './i18n'
 import { createBlankProject } from './model/factories'
 import { Editor as SvgEditor } from './store/editor.svelte'
+import { insertLibraryItem } from './store/insert-asset'
 import { enterMode } from './store/mode'
 import { importLottieDocument, openSvgText } from './utils/file-operations'
 import './styles/theme.css'
@@ -78,13 +79,8 @@ export async function mountEditor(
           }
         : {}),
       documentName: () => tabName,
-      ...(context.pickSvgAsset
-        ? {
-            pickAsset: async () => {
-              const file = await context.pickSvgAsset!()
-              return file && { name: file.name, bytes: file.bytes }
-            },
-          }
+      ...(context.openLibrary
+        ? { openAssets: () => context.openLibrary!('svg-assets', { insert: true }) }
         : {}),
       async pickFile(accept) {
         try {
@@ -182,6 +178,8 @@ export async function mountEditor(
     setLang(lang: string) {
       void editor.setLang(lang)
     },
+    // an asset the shell's library chose for this drawing (libraries.md, 3 and 5)
+    insertLibraryItem: (item) => insertLibraryItem(editor, item),
     setTheme(theme: 'light' | 'dark') {
       editor.theme = theme
     },

@@ -104,6 +104,8 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
       } catch (error) {
         notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
         tab.closing = false
+        // the tab stays, with what its editor took meanwhile: nothing opens apart (review r7)
+        tab.libraryTakenWhileClosing = []
         return
       }
     }
@@ -140,6 +142,16 @@ function finalizeRemovedTab(tab: Tab): void {
   clearTimeout(tab.loadingTimer)
   safely(() => tab.send({ type: 'dispose' }))
   safely(() => tab.channel?.close())
+  // library items its editor never answered, or took during the close, open as new files
+  // (libraries.md, 3)
+  const pending = [...tab.libraryPending.values(), ...tab.libraryTakenWhileClosing]
+  tab.libraryPending.clear()
+  tab.libraryTakenWhileClosing = []
+  if (pending.length)
+    // in the background: the user is closing a tab, never taken elsewhere (review r8)
+    void import('../library-fallback').then(({ libraryItemRefused }) =>
+      pending.forEach((item) => libraryItemRefused(item, false)),
+    )
   for (const [id, request] of requests) {
     if (request.tabId !== tab.id) continue
     clearTimeout(request.timer)
@@ -323,6 +335,27 @@ export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<
   }
   rememberEditor(choice, kind)
   await openFile(file)
+}
+
+/**
+ * `next` takes `old`'s place in the strip and `old` closes: a blank tab a library item or the
+ * Image start card's Open image… reuses (docs/spec/libraries.md, 3; image-editor.md, Start
+ * card). False, and both stay, when `old` is no longer blank (edited, closed).
+ */
+export async function replaceTab(old: Tab, next: Tab): Promise<boolean> {
+  // checked at the last moment: an edit made while the item or file loaded is never discarded
+  if (old === next || old.closed || old.dirty || !old.untouched || old.saveRunning) return false
+  const index = workspace.tabs.indexOf(old)
+  // `next` is shown first, so closing `old` moves to no other tab (and adds no history entry)
+  const shown = workspace.active === old.id
+  if (shown) activate(next.id, false)
+  // a close the tab refused (a save under way) leaves both: the caller treats it as no reuse
+  if ((await closeTab(old, { discard: true })) === undefined || !old.closed) {
+    if (shown) activate(old.id, false)
+    return false
+  }
+  moveTab(next, index)
+  return true
 }
 
 /** File › New and New from template… (new-link.svelte.ts, loaded with Home). */

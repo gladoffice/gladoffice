@@ -17,7 +17,9 @@ import {
   supportedExtensions,
 } from '../../file-kind'
 import { contentDigest } from './editor'
-import { createTab, openFileWith } from './tabs'
+import { createTab, openFileWith, replaceTab } from './tabs'
+import { historyStep } from '../history-queue'
+import { settingsClosed, ui } from '../ui.svelte'
 import { fromTemplate, isTemplate } from '../../templates'
 import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
@@ -158,12 +160,37 @@ export async function openFile(
 
 let opening = false
 
-export async function openFiles(accept = supportedExtensions): Promise<void> {
+export async function openFiles(
+  accept = supportedExtensions,
+  /**
+   * a blank tab the first file takes the place of while it is still blank (the Image start
+   * card's Open image…, docs/spec/image-editor.md, Start card)
+   */
+  into?: Tab,
+): Promise<void> {
   if (opening) return
   opening = true
   try {
     const files = await platform.files.open({ accept, multiple: true })
-    for (const file of files) await openFile(file)
+    for (const [index, file] of files.entries()) {
+      // the first file takes a still-blank tab's place and its history entry (no Back to it)
+      const here = index === 0 && into?.untouched && !into.dirty && !into.closed ? into : undefined
+      const tab = await openFile(file, here ? { background: true } : {})
+      if (!here || !tab) continue
+      // its entry only while the blank tab was still the one shown (replaceTab then shows the
+      // file); another tab shown meanwhile keeps its entry, and the file gets one of its own
+      // ("shown": the active tab with its own address current, no overlay such as Settings on
+      // top), checked once every pending traversal has landed
+      const replaced = tab !== here && (await replaceTab(here, tab))
+      // Settings opened while the file was read closes first: the file shows at its own
+      // address, never under the Settings dialog (review round 4)
+      if (ui.settingsOpen) await settingsClosed()
+      await historyStep(() => {
+        if (replaced && workspace.active === tab.id && location.hash === `#/${here.id}`)
+          history.replaceState(null, '', `#/${tab.id}`)
+        else activate(tab.id)
+      })
+    }
     await refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))

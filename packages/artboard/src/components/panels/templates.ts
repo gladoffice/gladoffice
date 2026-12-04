@@ -27,14 +27,17 @@ type ApplyMode = 'page' | 'add' | 'design'
 /** a document with content: the template's design on every page or this one, keeping content */
 type KeepMode = 'keep' | 'keep-page'
 /** opens a document in a new tab (the host's openNew, `EditorConfig.onCreateDocument`) */
-type OpenNew = (doc: ArtboardDocument, options?: { untitled?: boolean }) => void | Promise<void>
+type OpenNew = (
+  doc: ArtboardDocument,
+  options?: { untitled?: boolean; late?: boolean },
+) => void | Promise<void>
 
 /**
  * "New file": the template as a new document in a new tab, as New from template makes it
  * (`docFromTemplate`); this document is left as it is. A video's library music is
  * rendered into it first, as the CLI does (docs/spec/video.md, 1).
  */
-async function openAsNew(template: Template, openNew: OpenNew) {
+async function openAsNew(template: Template, openNew: OpenNew, late = false) {
   const doc = docFromTemplate(template)
   const music = templateMusicFor(doc, template)
   if (music.length) {
@@ -49,7 +52,7 @@ async function openAsNew(template: Template, openNew: OpenNew) {
   // "Untitled …" of its kind in the new tab, never the template's name (shell.md, Names
   // never come from a template)
   doc.name = editor.untitledName
-  await openNew(doc, { untitled: true })
+  await openNew(doc, { untitled: true, ...(late ? { late: true } : {}) })
 }
 
 /** the "New file" choice, below the one that replaces the whole document; none without a host */
@@ -78,7 +81,21 @@ function applyTemplate(template: Template, mode: ApplyMode) {
  * slot goes to new pages (there are no notes to see). Every page takes the template's
  * style as the agent's apply_template does (keepInTemplate, The template's style).
  */
-async function keepContent(template: Template, only?: number) {
+/**
+ * The tab may still change: the shell makes an editor frame inert while its file is edited in
+ * another window (docs/spec/shell.md, Same file in several windows), as it blocks the user's
+ * own edits; a template whose slow part ends after that is not applied here.
+ */
+const writable = () => !document.body.inert
+
+/** a template the tab can no longer take: opened as a new file when the host can, else said */
+async function refusedHere(template: Template, openNew?: OpenNew) {
+  // late: the shell's rule for refused items decides whether it shows (review r6)
+  if (openNew) await openAsNew(template, openNew, true)
+  else toast(t('Could not load template'))
+}
+
+async function keepContent(template: Template, only?: number, openNew?: OpenNew) {
   const [keep, { keepFitted }] = await Promise.all([
     import('../../keep/apply'),
     import('../../keep/measure'),
@@ -94,6 +111,10 @@ async function keepContent(template: Template, only?: number) {
         }),
   )
   if (!result) return null
+  if (!writable()) {
+    await refusedHere(template, openNew)
+    return null
+  }
   editor.mapDocument((d) => {
     if (only === undefined) keepInTemplate(d, result.pages, template.id)
     else d.pages.splice(only, 1, ...result.pages)
@@ -265,11 +286,17 @@ async function applyMode(
       return
     }
     if (editor.masterView) return
+    // the file taken by another window while the language loaded: never applied here
+    if (!writable()) return refusedHere(chosen, openNew)
     applyTemplate(chosen, mode)
     toast(t('Template applied'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
     return
   }
-  const result = await keepContent(template, mode === 'keep-page' ? editor.pageIndex : undefined)
+  const result = await keepContent(
+    template,
+    mode === 'keep-page' ? editor.pageIndex : undefined,
+    openNew,
+  )
   if (!result) return
   toast(appliedMessage(result.moved, result.placed, result.added), {
     action: { label: t('Undo'), onClick: () => editor.undo() },
@@ -328,24 +355,45 @@ export async function useLibraryTemplate(
   loaded?: Template | null,
 ) {
   if (editor.masterView) return
-  const inLanguage = (code: string) => fetchTemplate(meta.id, templateLang(meta, code), load)
-  let template: Template
+  let use: (() => Promise<void>) | null
   try {
-    template = loaded ?? (await inLanguage(lang))
+    use = await prepareLibraryTemplate(meta, load, openNew, lang, loaded)
   } catch (error) {
     errorToast(t('Could not load template'), error)
     return
   }
-  await chooseAndApply(
-    await inlineTemplateImages(template, fetch, missingPictures),
-    {
-      meta,
-      lang,
-      // another of the template's languages, chosen in the dialog
-      load: async (code) => inlineTemplateImages(await inLanguage(code), fetch, missingPictures),
-    },
-    openNew,
+  await use()
+}
+
+/**
+ * `useLibraryTemplate`'s slow part, changing nothing: the template in `lang` with its
+ * pictures inlined; then the call that asks how to use it (`chooseAndApply`). Throws when
+ * the template cannot be loaded.
+ */
+export async function prepareLibraryTemplate(
+  meta: TemplateMeta,
+  load: (id: string, lang?: string) => Promise<Template>,
+  openNew?: OpenNew,
+  lang = defaultTemplateLanguage(meta, locale.current),
+  loaded?: Template | null,
+): Promise<() => Promise<void>> {
+  const inLanguage = (code: string) => fetchTemplate(meta.id, templateLang(meta, code), load)
+  const template = await inlineTemplateImages(
+    loaded ?? (await inLanguage(lang)),
+    fetch,
+    missingPictures,
   )
+  return () =>
+    chooseAndApply(
+      template,
+      {
+        meta,
+        lang,
+        // another of the template's languages, chosen in the dialog
+        load: async (code) => inlineTemplateImages(await inLanguage(code), fetch, missingPictures),
+      },
+      openNew,
+    )
 }
 
 /**

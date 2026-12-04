@@ -731,10 +731,14 @@ export default {
   libraryPictures: 'Afbeeldingenbibliotheek',
   librarySvgAssets: 'SVG-vectorassetbibliotheek',
   librarySounds: 'Geluidseffectenbibliotheek',
-  libraryUseTitle: '{name} gebruiken?',
-  libraryUseMessage: '{document} bevat al inhoud.',
-  libraryUseOverwrite: 'Huidige overschrijven',
-  libraryUseNew: 'Nieuw',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Versiegeschiedenis',
   versionHistoryMenu: 'Versiegeschiedenis…',

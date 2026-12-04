@@ -8,6 +8,7 @@ import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platfo
 import type { Zippable } from 'fflate'
 import { AudioDoc, keepSourceMedia, mix, MixTooLongError } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
+import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
@@ -549,6 +550,12 @@ export async function mountEditor(
       else if (command.action === 'stop') controller.stop()
       else if (command.action === 'seek') controller.seekTo(command.position * controller.rate)
       else if (!controller.playing) void controller.play()
+    },
+    // a sound the shell's library chose for this tab: in at the cursor, as the Sound
+    // effects popover puts it (docs/spec/libraries.md, 3 and 5); the shell runs the step
+    // while the file is writable, and opens it as a new file when it cannot go in
+    insertLibraryItem(item) {
+      return item.library === 'sounds' && controller.prepareSound(item.sound as SfxId, item.name)
     },
     dispose() {
       agent?.dispose()

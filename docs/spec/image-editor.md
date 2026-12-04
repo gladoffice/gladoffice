@@ -63,15 +63,25 @@ Usability review I-N2a and I-N2b: a new image was a fixed white 1200 × 800 shee
 hint and no way to choose its size.
 
 - **Start card.** A new Image tab (File › New, Home's card, `#/new/image`: a tab without a
-  file) shows a card in the middle of the canvas: **New image**, then **Open image…** (the
-  shared File › Open), **Paste** (Edit › Paste: the clipboard's picture as a new layer) and
-  the new picture's size: **Width** and **Height** (1–4096 px), a **Size** list of presets
+  file) shows a card in the middle of the canvas: **New image**, then **Open image…** (File ›
+  Open into this tab: the shell's `open-here` request; the first file chosen takes this blank
+  tab's place, never a second tab beside it; Settings opened while the file is read closes
+  first, so the picture shows at its own address, review round 4), **Image library** (the shell's image library in
+  its **New file** mode for this tab, `#/pictures?new=<tabId>`: the card means the tab is
+  blank, so the chosen picture **replaces** this blank tab's document and becomes its image at
+  the picture's own size, never a second tab and never a layer on the blank sheet; owner
+  decisions, 2026-12-03, which replaced the card's Paste button, while Edit › Paste stays;
+  without the shell there is no Image library button; it is a link, `<a href>` to that
+  address with `plainClick`, from `EditorContext.libraryHref`) and the new picture's size:
+  **Width** and **Height** (1–4096 px), a **Size** list of presets
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
   blank picture that size and background and hides the card; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean. The card goes
-  for good at the first edit of any kind (a stroke, a paste, an AI op), at the first press
-  on the canvas, and when Open image or Paste is chosen. The card's whole surface takes the
+  for good at the first edit of any kind (a stroke, a paste, a library picture, an AI op),
+  at the first press on the canvas, and when Open image is chosen; Image library only asks
+  the shell, so leaving the library without a choice leaves the card (a choice replaces the
+  whole tab). No library code loads with the card. The card's whole surface takes the
   pointer: a press on its blank parts does nothing (the card stays and no tool acts), and
   only a press on the canvas outside the card reaches the tool (owner decision, 2026-11-20),
   so a user who simply starts painting beside the card paints at once on the white
@@ -94,8 +104,11 @@ hint and no way to choose its size.
 
 Acceptance (`tests/start.test.ts`): `a new image shows the start card and a file does
 not`, `Start drawing makes the picture the chosen size and background without an undo
-step`, `the start card goes at the first edit`, `the start card's Open image and Paste run
-File › Open and Edit › Paste`; (`tests/image-size.test.ts`): `canvas size extends and cuts
+step`, `the start card goes at the first edit`, `the start card's Open image and Image
+library put their choice in this blank tab`; (`apps/web/tests/workspace-file-menu.test.ts`)
+`a blank tab's own Open puts the file in its place, no extra tab left behind`;
+(`apps/web/tests/library-choose.test.ts`) `an item from its own editor applies to an empty
+document in its tab`; (`tests/image-size.test.ts`): `canvas size extends and cuts
 every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-editor-start.spec.ts`):
 `a new image starts at a chosen size from the start card and Canvas size extends it`.
 
@@ -1257,9 +1270,21 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
   (`#/new/image?library`, below), whose choice becomes that new image. It replaced the
   former "Open from image library" row next to Open.
 - **Since 2026-11-18** New from image library… and Home's count open the shell's image
-  library at `#/pictures` (libraries.md); a chosen picture follows its rule (3): applied in
-  an empty tab, asked about in one with content. The two items here describe the earlier
-  flow; the editor's own Insert from image library (a layer) keeps the browser.
+  library at `#/pictures` (libraries.md); New from image library… opens it at
+  `#/pictures?new=<tabId>` and a chosen picture follows its rule (3): applied in an empty
+  tab, a new tab beside one with content (never a question, since 2026-12-03). The two items
+  here describe the earlier flow.
+- **Since 2026-12-03** (owner decision) the editor has **no browser of its own**: Insert from
+  image library and the library button open the shell's image library at
+  `#/pictures?insert=<tabId>` (`EditorContext.openLibrary('pictures', { insert: true })`;
+  libraries.md, 3 and 5), whose mode dropdown starts on Insert into this tab. The chosen
+  picture comes back as `insertLibraryItem`, is decoded, and is placed as below by the step
+  the shell runs while the file is writable (libraries.md, 3, One write gate; acceptance `a
+file taken by another window while the item was prepared gets nothing`,
+  `packages/image-editor/tests/library.test.ts`). Without the shell (the
+  Edit image modal of Docs, Sheets, PDF and the design editors) there is no Insert from
+  image library: the command and the button exist only where the host can open the library
+  (the Image tab).
 - **`#/new/image?library`** (Home's Image card count; shell.md, Library count buttons;
   owner decision, 2026-11-15): a new Image tab whose browser opens at once in the Open mode
   (the shell's tab template `library`, as `#/new/3d?scenes`). The chosen picture becomes
@@ -1270,11 +1295,12 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
 - **The library button** (Image tab only, right after Quick access; shell.md, Editor
   families › Library button; owner decision, 2026-11-17): **Image library**, a pictures
   icon, tooltip "Insert from image library"; it runs Insert from image library.
-- **Insert from image library** (the Image menu; Image tab and Edit image modal):
+- **Insert from image library** (the Image menu; the Image tab only):
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
-  can be moved and transformed at once. One undo step.
-- **The browser** is a dialog with (since 2026-11-17 in the gallery frame, with the subject
+  can be moved and transformed at once. One undo step. A picture that cannot be read says
+  "The image could not be loaded." over the canvas.
+- **The browser** (the shell's image library view, `PictureBrowser`) is a dialog with (since 2026-11-17 in the gallery frame, with the subject
   groups as its category rail: [gallery-frame.md](gallery-frame.md), The image library browser):
   - one text box that searches everything: subject, styles (their names and aliases),
     keywords (typical pictures' tags among them), colour names and kind, through the
@@ -3198,9 +3224,9 @@ Image library (`tests/library.test.ts`):
 - `with a German interface the picture browser finds pictures for a Chinese and a Spanish word`
   (`packages/templates/src/picture-library.test.ts`)
 - `the library browser shows 60 pictures and more as it scrolls`
-- `insert from the image library adds a fitted layer as one undo step and chooses Move`
-- `open from the image library opens the picture as a new document`
-- `a new image with the library template opens the browser and the choice becomes its image`
+- `Insert from image library opens the shell's image library to insert here`
+- `a library picture sent to the Image tab is a fitted layer, one undo step, Move chosen`
+- `the Edit image modal has no Insert from image library`
 - `the library new link makes an Image tab with the library template` (`apps/web/tests/new-links.test.ts`)
 
 Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):

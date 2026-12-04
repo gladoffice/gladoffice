@@ -209,7 +209,6 @@ export default {
   colorBlack: '검정',
   colorWhite: '흰색',
   colorGray: '회색',
-  libraryFailed: '이미지를 불러올 수 없습니다.',
   // layer model
   blendMode: '혼합 모드',
   blendNormal: '표준',

@@ -12,6 +12,7 @@
     "./codec": "./src/convert.ts",
     "./batch": "./src/batch/batch.ts",
     "./agent/lazy": "./src/agent/lazy.ts",
+    "./picture-search-tool": "./src/agent/picture-search-tool.ts",
     "./doc": "./src/doc.ts",
     "./size/fit-editor": "./src/size/fit-editor.ts",
     "./agent": "./src/agent/index.ts",

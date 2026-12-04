@@ -124,6 +124,8 @@ export interface EditorContext {
       | 'save'
       | 'save-as'
       | 'open'
+      /** Open, the first file in this tab's place while it is still blank (a start card) */
+      | 'open-here'
       | 'music-library'
       | 'rename'
       | 'new'
@@ -136,24 +138,31 @@ export interface EditorContext {
    * `background`: an AI output opens without taking the user away from the conversation.
    * `untitled`: a new document that is "Untitled …" of its kind, never the file's name (a
    * template's New file; docs/spec/shell.md, Names never come from a template).
+   * `late`: an item that could not go in, opening late (libraries.md, 3): shown only while a
+   * tab or Home is what the page shows, else in the background.
    */
-  openNew?(file: OfficeFile, options?: { background?: boolean; untitled?: boolean }): void
+  openNew?(
+    file: OfficeFile,
+    options?: { background?: boolean; untitled?: boolean; late?: boolean },
+  ): void
   /**
    * Whether the shell opens a file of this name and type in one of its editors or viewers,
    * judged without its bytes (an archive entry or an email attachment offers Open only then).
    */
   canOpen?(name: string, mimeType?: string): boolean
   /**
-   * The shell's SVG assets picker in insert mode (the SVG Vector editor's Assets button,
-   * docs/spec/svg-editor.md, SVG assets): the picked asset's file, or null when it closed.
-   */
-  pickSvgAsset?(): Promise<OfficeFile | null>
-  /**
-   * Open one of the shell's libraries over this editor (docs/spec/libraries.md, 2 and 5):
-   * plainly (`from` this tab: a chosen item follows the new, apply or ask rule) or, with
-   * `insert`, to insert the chosen item here (`insertLibraryItem`).
+   * Open one of the shell's libraries over this editor (docs/spec/libraries.md, 2, 3 and 5):
+   * in its New file mode (`new` this tab: a chosen item takes an empty tab's place, else
+   * opens in a new tab) or, with `insert`, to insert the chosen item here
+   * (`insertLibraryItem`).
    */
   openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
+  /**
+   * The address `openLibrary` opens for the picture, SVG asset or sound library (an editor's
+   * link to it: `<a href>` with `plainClick`, docs/spec/shell.md, Links to routes); in-page
+   * editors only.
+   */
+  libraryHref?(library: 'pictures' | 'svg-assets' | 'sounds', options?: LibraryOpenOptions): string
   /**
    * Open a part of this document (a picture, a page's music) in a new tab of its kind
    * whose Save writes back here (docs/spec/shell.md, Linked tabs).
@@ -349,8 +358,11 @@ export interface LibraryOpenOptions {
 }
 /** An item a library in insert mode hands its editor (docs/spec/libraries.md, 5). */
 export type LibraryInsertItem =
-  /** a picture's bytes; `into: 'background'` for the page's background */
-  | { library: 'pictures'; file: OfficeFile; into?: 'background' }
+  /**
+   * a picture's bytes and its title in the interface language (the Image editor's layer
+   * name); `into: 'background'` for the page's background
+   */
+  | { library: 'pictures'; file: OfficeFile; name?: string; into?: 'background' }
   /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
@@ -378,6 +390,13 @@ export interface PlaybackDetail {
 /** A command from the tab's playback control (`EditorHandle.playback`). */
 export type PlaybackCommand =
   { action: 'play' | 'pause' | 'stop' } | { action: 'seek'; /** seconds */ position: number }
+
+/**
+ * The synchronous last step of a library insert (libraries.md, 3): true when it went in.
+ * `cancel`, when the preparation changed editor state of its own (a PDF's edit session), puts
+ * it back when the step does not run or does not take the item.
+ */
+export type LibraryApply = (() => boolean) & { cancel?: () => void }
 
 export interface EditorHandle {
   /**
@@ -430,8 +449,15 @@ export interface EditorHandle {
   setReadOnly?(readOnly: boolean): void
   dispose(): void
   focus?(): void
-  /** Insert an item a library opened in insert mode chose, as one undoable step (libraries.md, 5). */
-  insertLibraryItem?(item: LibraryInsertItem): void | Promise<void>
+  /**
+   * Prepare an item a library opened in insert mode chose (libraries.md, 3 and 5): all slow
+   * work, changing nothing, then answer the synchronous step that checks the editor can still
+   * take it (Read Mode, permissions, still open) and inserts it as one undoable step. The
+   * shell runs that step only while the file is writable (`deliverLibraryItem`,
+   * `@gladoffice/platform/library-insert`). `false`, or a step answering false: it could not,
+   * and the shell opens the item as a new file with a notice, never dropping it.
+   */
+  insertLibraryItem?(item: LibraryInsertItem): LibraryApply | false | Promise<LibraryApply | false>
   /** Live language switch (an @gladoffice/i18n code); the page is never reloaded. */
   setLang?(lang: string): void
   setTheme?(theme: 'light' | 'dark'): void

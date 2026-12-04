@@ -8,7 +8,7 @@
   import type { Pixels } from './pixels'
   import type { OpenDialog, Pack, ToolContext } from './tools/context'
   import { FIT_UP_TO } from './view'
-  import { onCopy, onDragOver, onDrop, onPaste, pasteFromMenu } from './editor/actions'
+  import { onCopy, onDragOver, onDrop, onPaste } from './editor/actions'
   import { docChanged, draw, recomposite } from './editor/canvas'
   import {
     editing as editingNow,
@@ -80,8 +80,12 @@
     packs?: readonly Pack[]
     /** the most the fit zooms a small picture in (800 %; tests that place points at 100 % pass 1) */
     zoomUpTo?: number
-    /** a new, blank image: the start card, whose Open image is the host's File › Open (Start card) */
-    start?: { open(): void }
+    /**
+     * a new, blank image: the start card, whose Open image and Image library are the host's,
+     * each putting its choice in this blank tab's place (Start card); without `library` the
+     * card has no Image library
+     */
+    start?: { open(): void; library?(): void; libraryHref?: string }
     /** a long action closing the tab would stop, or null when it ended (`EditorContext.onBusy`) */
     onBusy?: (message: string | null) => void
   } = $props()
@@ -405,10 +409,8 @@
                 ed.starting = false
                 start.open()
               }}
-              onPaste={() => {
-                ed.starting = false
-                void pasteFromMenu(ed)
-              }}
+              onLibrary={start.library ? () => start.library?.() : undefined}
+              libraryHref={start.libraryHref}
               onDraw={(width, height, transparent) =>
                 card.startDrawing(ed, width, height, transparent)}
             />

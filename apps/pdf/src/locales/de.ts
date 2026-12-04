@@ -505,6 +505,10 @@ export default {
   'edit.case.menu': 'Groß-/Kleinschreibung ändern',
   'edit.case.sentence': 'Erster Buchstabe im Satz groß',
   'edit.image.insert': 'Bild',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Ersetzen',
   'edit.image.extract': 'Extrahieren',
   'edit.image.rotateCw': 'Nach rechts drehen',

@@ -8,7 +8,6 @@
   import { getEditor } from '../../store/editor.svelte'
   import { menusIn } from './menus'
   import { enterMode } from '../../store/mode'
-  import { insertAssetFromPicker } from '../../store/insert-asset'
   import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
 
@@ -82,14 +81,14 @@
     onRedo={() => editor.document.redo()}
     search={() => import('../../command-search').then((m) => m.source(editor, header!))}
   />
-  {#if editor.host.pickAsset}
+  {#if editor.host.openAssets}
     <!-- the library button: the SVG assets in insert mode (svg-editor.md, SVG assets) -->
     <LibraryButton
       label={t('menu.assets')}
       tooltip={t('menu.assetsTip')}
       data="library-button"
       command="svg.library"
-      onclick={() => void insertAssetFromPicker(editor)}
+      onclick={() => editor.host.openAssets?.()}
     >
       {#snippet icon()}
         <path d="M7 3.5l4 7H3z" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><circle

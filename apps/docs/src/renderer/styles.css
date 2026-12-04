@@ -10057,19 +10057,6 @@ tr > .page-gap-cut {
   background: var(--hover);
 }
 
-/* Insert › SVG assets: the shared picker in the shape palette's anchored card */
-.shape-palette.rb-svg-assets {
-  width: min(360px, calc(100vw - 32px));
-  max-height: 440px;
-}
-
-.rb-svg-assets-note {
-  margin: 8px 0;
-  font-size: 12px;
-  color: var(--text-dim);
-  text-align: center;
-}
-
 /* Gallery variant keeps .shape-palette's anchored-card chrome but stacks grouped grids */
 .shape-palette.rb-shape-gallery {
   display: block;

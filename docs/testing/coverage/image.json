@@ -765,7 +765,8 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/packs/library.ts",
       "tests": [
-        "packages/image-editor/tests/library.test.ts › insert from the image library adds a fitted layer as one undo step",
+        "packages/image-editor/tests/library.test.ts › Insert from image library opens the shell's image library to insert here",
+        "packages/image-editor/tests/library.test.ts › a library picture sent to the Image tab is a fitted layer, one undo step, Move chosen",
         "e2e/web/image-editor-library.spec.ts › a library picture is found by a query and a kind and inserted as a layer"
       ],
       "status": "covered"
@@ -2472,17 +2473,17 @@
       "surface": "dialog",
       "defined": "packages/image-editor/src/StartCard.svelte",
       "tests": [
-        "packages/image-editor/tests/start.test.ts › Open image and Paste run File › Open and Edit › Paste"
+        "packages/image-editor/tests/start.test.ts › Open image and Image library run File › Open and Insert from image library"
       ],
       "status": "covered"
     },
     {
-      "id": "start.paste",
-      "label": "paste",
+      "id": "start.library",
+      "label": "libraryButton",
       "surface": "dialog",
       "defined": "packages/image-editor/src/StartCard.svelte",
       "tests": [
-        "packages/image-editor/tests/start.test.ts › Open image and Paste run File › Open and Edit › Paste"
+        "packages/image-editor/tests/start.test.ts › Open image and Image library run File › Open and Insert from image library"
       ],
       "status": "covered"
     },

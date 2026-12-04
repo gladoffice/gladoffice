@@ -21,7 +21,21 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import { openLinkedSvgPicture } from '../src/web-svelte/linked-picture'
 import { linkHost, svgEditing } from '../src/web-svelte/link-host'
-import { insertSvgAsset } from '../src/web-svelte/svg-assets'
+import { insertInto, prepareLibraryItem } from '../src/web-svelte/library-insert'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+import * as phased from '@gladoffice/docs-core/phased-content'
+
+// a document still streaming its later blocks, when a test says so
+vi.mock('@gladoffice/docs-core/phased-content', async (original) => {
+  const real = await original<typeof import('@gladoffice/docs-core/phased-content')>()
+  return { ...real, isPhasedContentPending: vi.fn(real.isPhasedContentPending) }
+})
+
+/** prepared, then its step at once, as the shell's write gate runs it on a writable file */
+async function insertLibraryItem(...args: Parameters<typeof prepareLibraryItem>) {
+  const step = await prepareLibraryItem(...args)
+  return step ? step() : false
+}
 
 // jsdom has no canvas: the PNG fallback is a stand-in that records what it was drawn from
 const PNG = 'iVBORw0KGgo='
@@ -195,18 +209,171 @@ it('a copied svg picture pastes with its SVG', async () => {
   expect(attrs.imageDataUrl).toBe(`data:image/png;base64,${PNG}`)
 })
 
-it('an SVG asset is inserted as an svg picture fitted to the column', async () => {
+it('an SVG asset from the SVG library is inserted as an svg picture fitted to the column', async () => {
+  // Insert › Picture › SVG library (docs/spec/docs-insert-ui.md, Picture; libraries.md, 5)
   const { editor } = await blankDocument()
   const wide = ICON.replace('width="40" height="20"', 'width="1240" height="620"')
-  const fetcher = vi.fn(async () => new Response(wide)) as unknown as typeof fetch
-  const asset = { id: 'rocket', name: 'Rocket', url: 'https://example.invalid/rocket.svg' }
-  expect(await insertSvgAsset(editor, asset, () => true, { fetcher, rasterize })).toBe(true)
+  const file: OfficeFile = {
+    id: 'rocket',
+    name: 'Rocket.svg',
+    bytes: new TextEncoder().encode(wide),
+    mimeType: 'image/svg+xml',
+    lastModified: 1,
+  }
+  const item = { library: 'svg-assets', file } as const
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize })).toBe(true)
   const { attrs } = pictureAt(editor)!
   expect(attrs).toMatchObject({ imageWidthPx: 620, imageHeightPx: 310 })
-  expect(attrs.label).toContain('Rocket.svg')
+  expect(attrs.label).toContain('Rocket')
   expect(svgTextOf(String(attrs.imageSvg))).toBe(wide)
-  // a stale insert does nothing
-  expect(await insertSvgAsset(editor, asset, () => false, { fetcher, rasterize })).toBe(false)
+  // a stale insert does nothing, nor an item that is no picture
+  expect(await insertLibraryItem(editor, item, () => false, { rasterize })).toBe(false)
+  expect(
+    await insertLibraryItem(editor, { library: 'sounds', sound: 'pop', name: 'Pop' }, () => true),
+  ).toBe(false)
+})
+
+it('a library picture goes where the caret was when it arrived, never over text selected meanwhile', async () => {
+  // docs-insert-ui.md, Picture: the user selects the text while the picture is prepared
+  const { editor } = await blankDocument()
+  editor.commands.setTextSelection(1)
+  const file: OfficeFile = {
+    id: 'icon',
+    name: 'Icon.svg',
+    bytes: new TextEncoder().encode(ICON),
+    mimeType: 'image/svg+xml',
+    lastModified: 1,
+  }
+  const slow = vi.fn(async (text: string, width: number, height: number) => {
+    editor.commands.selectAll()
+    return rasterize(text, width, height)
+  })
+  const item = { library: 'svg-assets', file } as const
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize: slow })).toBe(true)
+  expect(slow).toHaveBeenCalled()
+  expect(pictureAt(editor)).toBeTruthy()
+  expect(editor.state.doc.textContent).toContain('Body')
+})
+
+const iconFile: OfficeFile = {
+  id: 'icon',
+  name: 'Icon.svg',
+  bytes: new TextEncoder().encode(ICON),
+  mimeType: 'image/svg+xml',
+  lastModified: 1,
+}
+const pictures = (editor: Editor) => {
+  let count = 0
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === 'docProtected' && node.attrs.blockType === 'image') count++
+  })
+  return count
+}
+
+it('the place is taken when the item arrives, before its code loads: text selected during the load stays', async () => {
+  // review r2 P1-1: the selection made while the module loaded must not be the place
+  const { editor } = await blankDocument()
+  editor.commands.setTextSelection(1)
+  const arrived = editor.state
+  editor.commands.selectAll()
+  const item = { library: 'svg-assets', file: iconFile } as const
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize }, arrived)).toBe(true)
+  expect(pictures(editor)).toBe(1)
+  expect(editor.state.doc.textContent).toContain('Body')
+  // at the arrival caret (the start of the text), never at the document's end
+  expect(pictureAt(editor)!.pos).toBeLessThan(editor.state.doc.content.size - 'Body'.length)
+})
+
+it('nothing changes before the picture is ready: a failed rasterising leaves the document as it was', async () => {
+  // review r3: no placeholder paragraph before the slow work, a picture selected
+  const { editor } = await blankDocument()
+  editor.commands.setTextSelection(1)
+  const item = { library: 'svg-assets', file: iconFile } as const
+  await insertLibraryItem(editor, item, () => true, { rasterize })
+  selectPicture(editor)
+  const before = editor.state.doc
+  const failing = vi.fn(async () => {
+    throw new Error('no canvas')
+  })
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize: failing })).toBe(false)
+  expect(editor.state.doc.eq(before)).toBe(true)
+})
+
+it('Read Mode started while the picture is prepared: nothing placed, the caller opens it apart', async () => {
+  // review r3: the check is in the one step that places it
+  const { editor } = await blankDocument()
+  const before = editor.state.doc
+  const reading = vi.fn(async (text: string, width: number, height: number) => {
+    editor.setEditable(false)
+    return rasterize(text, width, height)
+  })
+  const item = { library: 'svg-assets', file: iconFile } as const
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize: reading })).toBe(false)
+  expect(editor.state.doc.eq(before)).toBe(true)
+  editor.setEditable(true)
+})
+
+it('a document changed meanwhile gets the picture as a new last block, its last picture kept', async () => {
+  // review r2 P1-2: a document ending in a picture, edited while the SVG rasterises
+  const { editor } = await blankDocument()
+  editor.commands.setTextSelection(1)
+  const item = { library: 'svg-assets', file: iconFile } as const
+  await insertLibraryItem(editor, item, () => true, { rasterize })
+  // make the picture the last block
+  const last = editor.state.doc.lastChild!
+  if (last.type.name !== 'docProtected')
+    editor.view.dispatch(
+      editor.state.tr.delete(
+        editor.state.doc.content.size - last.nodeSize,
+        editor.state.doc.content.size,
+      ),
+    )
+  expect(editor.state.doc.lastChild!.type.name).toBe('docProtected')
+  editor.commands.setTextSelection(1)
+  const typing = vi.fn(async (text: string, width: number, height: number) => {
+    editor.commands.insertContentAt(1, 'X')
+    return rasterize(text, width, height)
+  })
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize: typing })).toBe(true)
+  // the first picture is still there, the new one after it, the typing kept
+  expect(pictures(editor)).toBe(2)
+  expect(editor.state.doc.textContent).toContain('X')
+})
+
+it('a document that cannot take the item now refuses it, for the shell to open apart', async () => {
+  // Read Mode (review r2 P2-8): never dropped, the shell opens it as a new file and says so
+  const { editor } = await blankDocument()
+  editor.setEditable(false)
+  const item = { library: 'svg-assets', file: iconFile } as const
+  const handle = { insertLibraryItem: () => insertInto(() => editor, item, editor.state) }
+  expect(await deliverLibraryItem(handle, item, () => true)).toBe(false)
+  expect(pictures(editor)).toBe(0)
+  editor.setEditable(true)
+})
+
+it('a file taken by another window while the item was prepared gets nothing', async () => {
+  // review r4 P1: the shell's file lock is checked right before the step, never inside it
+  const { editor } = await blankDocument()
+  const before = editor.state.doc
+  const item = { library: 'svg-assets', file: iconFile } as const
+  let writable = true
+  const handle = {
+    insertLibraryItem: () => prepareLibraryItem(editor, item, () => true, { rasterize }),
+  }
+  const taken = deliverLibraryItem(handle, item, () => writable)
+  writable = false
+  expect(await taken).toBe(false)
+  expect(editor.state.doc.eq(before)).toBe(true)
+})
+
+it('a document still loading its later blocks refuses the item, never reports a lost insert', async () => {
+  // review r4 P2: the streaming guard would filter the insert at its tail
+  const { editor } = await blankDocument()
+  const before = editor.state.doc
+  const item = { library: 'svg-assets', file: iconFile } as const
+  vi.mocked(phased.isPhasedContentPending).mockReturnValueOnce(true)
+  expect(await insertLibraryItem(editor, item, () => true, { rasterize })).toBe(false)
+  expect(editor.state.doc.eq(before)).toBe(true)
 })
 
 it('the menu offers Edit in the SVG Vector editor only on svg pictures with linked tabs and the SVG switch', async () => {

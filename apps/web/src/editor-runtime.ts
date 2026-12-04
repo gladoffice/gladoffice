@@ -11,6 +11,7 @@ import {
   type EditorContext,
   type EditorHandle,
   type EditorKind,
+  type LibraryApply,
 } from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
@@ -46,6 +47,7 @@ import {
   type ErrorReport,
 } from '@gladoffice/platform/error-report'
 import type { FontEmbedState } from '@gladoffice/platform/font-embed'
+import { prepareLibraryStep, runLibraryStep } from '@gladoffice/platform/library-insert'
 import { version } from './brand'
 import type {} from '@gladoffice/ui/file-menu-host'
 import type { DesignService } from '@gladoffice/artboard/style-service'
@@ -56,6 +58,9 @@ const focusGuard = installFocusGuard(window)
 // middle, Ctrl and ⌘ clicks on links inside the editor follow the shell's setting; the rule
 // loads after the first paint, so it is in no first open (config/shared-helpers.ts, middleClick)
 setTimeout(() => void import('./middle-click').then((module) => module.followMiddleClicks()), 0)
+// the libraries' search in any language for this frame's agents too (libraries.md, 9; the
+// same chunk): the lexicon itself loads on the first search
+setTimeout(() => void import('./library-search').then((module) => module.provideLibrarySearch()), 0)
 // File › New lists Ctrl+N only where the page receives it (docs/spec/shell.md)
 globalThis.gladofficeFileMenu = { app: !!platform.app, fromTemplate: false, openWith: [] }
 // uncaught errors in this frame show nothing; the next report names the last one
@@ -171,6 +176,10 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   files = createEditorFileBridge({ kind: message.kind, send })
   let currentTheme = message.theme
   let currentLang: Lang = isLang(message.lang) ? message.lang : 'en'
+  /** the shell said the file is edited in another window: library items are refused */
+  let readOnly = false
+  /** library items prepared and waiting for the shell's `library-commit`, by id */
+  const prepared = new Map<string, LibraryApply>()
   applyDocumentLanguage(currentLang)
   setTheme(currentTheme)
   const agentEndpoint = createEditorAgentEndpoint({
@@ -289,8 +298,34 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       // Version history's Compare with current (docs/spec/version-history.md)
       handle?.compareWith?.(data.file)
     } else if (data.type === 'library-insert') {
-      // an item an insert-mode library chose for this tab (libraries.md, 5)
-      void handle?.insertLibraryItem?.(data.item)
+      // an item an insert-mode library chose for this tab (libraries.md, 3 and 5): prepared
+      // here, then the shell decides on its own file lock (`library-commit`); an item the
+      // editor cannot take is refused and the shell opens it as a new file
+      const { item, id } = data
+      const editor = handle
+      const refuse = () => send({ type: 'library-refused', id })
+      if (!editor || readOnly) refuse()
+      else
+        void prepareLibraryStep(editor, item).then((step) => {
+          if (!step || handle !== editor) {
+            step?.cancel?.()
+            return refuse()
+          }
+          prepared.set(id, step)
+          send({ type: 'library-ready', id })
+        })
+    } else if (data.type === 'library-commit') {
+      // the shell's lock, as it stood when it answered: its port delivers this before any
+      // later read-only message, so the step runs before the tab can become read-only here
+      const step = prepared.get(data.id)
+      prepared.delete(data.id)
+      if (step)
+        send({
+          type: runLibraryStep(step, data.run && handle !== undefined)
+            ? 'library-taken'
+            : 'library-refused',
+          id: data.id,
+        })
     } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)
@@ -299,6 +334,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
     } else if (data.type === 'read-only') {
+      readOnly = data.readOnly
       // an editor with no read-only state of its own takes no input at all (shell.md)
       if (handle?.setReadOnly) handle.setReadOnly(data.readOnly)
       else document.body.inert = data.readOnly

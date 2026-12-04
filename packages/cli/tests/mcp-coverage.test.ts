@@ -14,7 +14,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import { LIVE_STATIC_TOOLS } from '../src/mcp/live'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { pictureLibrary } from '../src/resources'
+import { pictureLibrary, svgAssetLibrary } from '../src/resources'
 import { tempDir, writeMinimalPdf } from './helpers'
 import { FAKE_TOOLS, liveEnv, shortHome, startFakeApp } from './live-helpers'
 
@@ -87,6 +87,8 @@ const COVERED: Record<string, string> = {
   svg_read: 'svg.test.ts',
   svg_apply: 'svg.test.ts',
   svg_create: 'svg.test.ts',
+  svg_asset_search: 'svg-assets.test.ts',
+  svg_asset_insert: 'svg-assets.test.ts',
   audio_read: 'audio.test.ts',
   audio_apply: 'audio.test.ts',
   audio_check: 'audio.test.ts',
@@ -173,11 +175,13 @@ const pngSize = (bytes: Buffer) => ({
 describe('MCP coverage guard', () => {
   it('every registered tool is called through the server by a test', async () => {
     const registered = (await client.listTools()).tools.map((t) => t.name).sort()
-    // the image library comes with `bun run assets:fetch`: without it there is no design_pictures
+    // the image and SVG asset libraries come with `bun run assets:fetch`: without them there
+    // is no design_pictures and no svg_asset_*
     // the Beta formats' read tools only with that switch on (tests/beta-formats.test.ts)
     const expected = Object.keys(COVERED).filter(
       (t) =>
         (t !== 'design_pictures' || pictureLibrary()) &&
+        (!t.startsWith('svg_asset_') || svgAssetLibrary(ctx.env)) &&
         (FEATURE_BETA_FORMATS || !['paged_read', 'cad_read'].includes(t)),
     )
     expect(registered).toEqual(expected.sort())

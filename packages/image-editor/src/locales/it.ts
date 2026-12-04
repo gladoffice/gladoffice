@@ -210,7 +210,6 @@ export default {
   colorBlack: 'Nero',
   colorWhite: 'Bianco',
   colorGray: 'Grigio',
-  libraryFailed: 'Impossibile caricare l’immagine.',
   // layer model
   blendMode: 'Metodo di fusione',
   blendNormal: 'Normale',

@@ -300,7 +300,7 @@ test("the music library opens from the music editor's File menu", async ({ page 
   const library = page.locator('dialog.music-library')
   await expect(library).toBeVisible()
   // opened from the editor, the address names its tab (libraries.md, 1)
-  await expect(page).toHaveURL(/#\/music-library\?from=[\w-]+$/)
+  await expect(page).toHaveURL(/#\/music-library\?new=[\w-]+$/)
   await expect(library.locator('.ml-rows > li').first()).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(library).toBeHidden()

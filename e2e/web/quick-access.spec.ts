@@ -234,12 +234,10 @@ test('image: the library button sits right after quick access', async ({ page })
       .locator('.gladoffice-file-row .gladoffice-quick-access')
       .evaluate((el) => el.nextElementSibling?.hasAttribute('data-pe-library-button')),
   ).toBe(true)
-  // it opens the image library to insert from it
+  // it opens the shell's image library to insert into this tab (libraries.md, 3)
   await library.click()
-  await expect(root.locator('[data-pe-library]')).toHaveAttribute(
-    'aria-label',
-    'Insert from image library',
-  )
+  await expect(page.locator('#library-dialog')).toHaveAttribute('data-library', 'pictures')
+  await expect(page).toHaveURL(/#\/pictures\?insert=/)
 })
 
 test('svg: the library button sits right after quick access', async ({ page }) => {

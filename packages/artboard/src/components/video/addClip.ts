@@ -29,10 +29,11 @@ function add(clip: AudioClip): void {
  * A built-in sound on the Sound effects lane at the playhead, as Add a sound effect adds it
  * (an insert-mode sound effects library's choice, docs/spec/libraries.md, 5).
  */
-export function addSoundEffect(id: SfxId): void {
+export function addSoundEffect(id: SfxId): boolean {
   const made = clipFromSound(editor.doc, id, Math.round(timeline.playhead))
   if (made.ok) add(made.clip)
   else toast(t(CLIP_REFUSALS[made.reason]))
+  return made.ok
 }
 
 /**

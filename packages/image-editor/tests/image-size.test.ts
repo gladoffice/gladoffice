@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import * as model from '../src/layers/model'
 import { adjust } from '../src/packs/adjust'
-import { library } from '../src/packs/library'
+import { libraryPack } from '../src/packs/library'
 import { size } from '../src/packs/size'
 import { blank } from '../src/pixels'
 import { imageSize, resizePixels } from '../src/size/resize'
@@ -87,7 +87,7 @@ describe('Image size', () => {
   })
 
   it('the Image menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and Recognize text…', async () => {
-    const { $ } = mountEditor({ packs: [adjust, size, library] })
+    const { $ } = mountEditor({ packs: [adjust, size, libraryPack(() => {})] })
     await clickMenu($, 'image')
     // each group's commands, the groups parted by the separators
     const groups = (menu: Element) => {

@@ -454,7 +454,8 @@ const DIRECT: readonly string[] = [
   'insert.CrossRef',
   'insert.Link',
   'insert.PageBreak',
-  'insert.Picture',
+  // Insert › Image's Upload image (its other rows need the shell's libraries)
+  'insert.Picture.upload',
   'insert.comment',
   'insert.dropCap=drop',
   'insert.dropCap=margin',

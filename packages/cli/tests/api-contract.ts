@@ -44,7 +44,7 @@ const BASE: Switches = {
   with3d: FEATURE_3D,
   withSvg: FEATURE_SVG,
   withBetaFormats: FEATURE_BETA_FORMATS,
-  libraries: { templates: true, pictures: true, music: true, styles: true },
+  libraries: { templates: true, pictures: true, music: true, styles: true, svgAssets: true },
 }
 
 /** A schema's typing: type, enum, bounds and items, recursively; no descriptions or defaults. */

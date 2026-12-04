@@ -721,10 +721,14 @@ export default {
   libraryPictures: 'Pustaka imej',
   librarySvgAssets: 'Pustaka aset vektor SVG',
   librarySounds: 'Pustaka kesan bunyi',
-  libraryUseTitle: 'Gunakan {name}?',
-  libraryUseMessage: '{document} sudah mempunyai kandungan.',
-  libraryUseOverwrite: 'Tulis ganti yang semasa',
-  libraryUseNew: 'Baharu',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Sejarah versi',
   versionHistoryMenu: 'Sejarah versi…',

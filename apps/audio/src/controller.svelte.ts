@@ -21,13 +21,14 @@ import {
 import {
   applyAudioOps,
   applyAudioOpsSync,
+  prepareAudioOps,
   type AudioOpEnv,
   type AudioOpModules,
   type AudioOpsResult,
   type Spoken,
 } from '@gladoffice/audio-core/ops'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { EditorContext } from '@gladoffice/platform'
+import type { EditorContext, LibraryApply } from '@gladoffice/platform'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { decodeAudio, decodeFailure } from './decode'
@@ -510,16 +511,40 @@ export class AudioController {
    * (docs/spec/audio.md, Sound effects); with no track, a new one named `name`.
    */
   async insertSound(id: SfxId, name: string): Promise<boolean> {
-    const at = this.playing ? this.player.position() : this.selection.start
-    const result = await this.apply([
-      {
-        op: 'insertSound',
-        sound: id,
-        at: at / this.rate,
-        ...(this.doc.tracks.length ? {} : { name }),
-      },
-    ])
+    const result = await this.apply([this.#soundOp(id, name)])
     return !('failure' in result)
+  }
+
+  /** the insertSound op at the cursor (the playhead while playing), as the popover puts it */
+  #soundOp(id: SfxId, name: string): Record<string, unknown> {
+    const at = this.playing ? this.player.position() : this.selection.start
+    return {
+      op: 'insertSound',
+      sound: id,
+      at: at / this.rate,
+      ...(this.doc.tracks.length ? {} : { name }),
+    }
+  }
+
+  /**
+   * A library sound (libraries.md, 3 and 5): its code loaded, changing nothing, then the step
+   * that puts it in at the cursor as insertSound does, one undo step; the shell runs the step
+   * only while the file is writable. False when the sound cannot be made.
+   */
+  async prepareSound(id: SfxId, name: string): Promise<LibraryApply | false> {
+    const prepared = await prepareAudioOps([this.#soundOp(id, name)])
+    if ('failure' in prepared) return false
+    return () => {
+      // a read-only project takes nothing, and its playback goes on (review r6)
+      if (this.doc.readOnly) return false
+      // the place first: stopping moves the playhead back to the selection
+      const ops = [this.#soundOp(id, name)]
+      this.stop()
+      this.message = ''
+      return !(
+        'failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), prepared.modules))
+      )
+    }
   }
 
   /**

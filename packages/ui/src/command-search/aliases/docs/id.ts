@@ -50,7 +50,6 @@ export default {
   'insert.table': 'sisipkan tabel, tambah tabel, kisi sel',
   'insert.table-dialog': 'opsi sisipkan tabel, ukuran tabel, atur jumlah baris dan kolom',
   'insert.Picture': 'sisipkan gambar, tambah foto, masukkan gambar, PNG, JPG',
-  'insert.svgAssets': 'pustaka SVG, ilustrasi vektor, clip art, stiker, ikon',
   'insert.Chart': 'sisipkan bagan, buat grafik, tambah diagram',
   'insert.shape': 'sisipkan bentuk, persegi panjang, lingkaran, panah',
   'insert.textBox': 'kotak teks, bingkai teks, teks mengambang',

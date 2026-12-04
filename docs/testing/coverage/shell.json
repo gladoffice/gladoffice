@@ -2589,36 +2589,25 @@
       "manual": true
     },
     {
-      "id": "dialog.library-use.cancel",
-      "label": "Use {name}? › Cancel",
+      "id": "library-dialog.mode",
+      "label": "Image, SVG vector asset or sound effects library: mode (New file, Insert into a tab)",
       "surface": "dialog",
-      "defined": "apps/web/src/components/Dialogs.svelte",
+      "defined": "apps/web/src/components/LibraryDialog.svelte",
       "tests": [
-        "apps/web/tests/library-choose.test.ts › Cancel leaves the document and the library as they were"
+        "apps/web/tests/components/library-dialog.test.ts › the mode dropdown lists New file and the tabs that can insert",
+        "apps/web/tests/components/library-dialog.test.ts › changing the mode replaces the address and the item goes to the chosen tab",
+        "e2e/web/libraries.spec.ts › the image library's mode inserts into another open tab"
       ],
       "status": "covered",
       "manual": true
     },
     {
-      "id": "dialog.library-use.overwrite",
-      "label": "Use {name}? › Overwrite current",
+      "id": "library-dialog.switch",
+      "label": "Image or SVG vector asset library: Pictures | SVG switch",
       "surface": "dialog",
-      "defined": "apps/web/src/components/Dialogs.svelte",
+      "defined": "apps/web/src/components/LibraryDialog.svelte",
       "tests": [
-        "apps/web/tests/library-choose.test.ts › an item from its own editor asks before overwriting a document with content",
-        "e2e/web/libraries.spec.ts › a template chosen for a design with content offers the Templates panel's choices"
-      ],
-      "status": "covered",
-      "manual": true
-    },
-    {
-      "id": "dialog.library-use.new",
-      "label": "Use {name}? › New",
-      "surface": "dialog",
-      "defined": "apps/web/src/components/Dialogs.svelte",
-      "tests": [
-        "apps/web/tests/library-choose.test.ts › an item from its own editor asks before overwriting a document with content",
-        "e2e/web/libraries.spec.ts › a template chosen for a design with content offers the Templates panel's choices"
+        "apps/web/tests/components/library-dialog.test.ts › the Pictures | SVG switch keeps the search words and the mode"
       ],
       "status": "covered",
       "manual": true

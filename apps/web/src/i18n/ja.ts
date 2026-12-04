@@ -722,10 +722,14 @@ export default {
   libraryPictures: '画像ライブラリ',
   librarySvgAssets: 'SVGベクター素材ライブラリ',
   librarySounds: '効果音ライブラリ',
-  libraryUseTitle: '{name}を使用しますか？',
-  libraryUseMessage: '{document}にはすでに内容があります。',
-  libraryUseOverwrite: '現在のものを上書き',
-  libraryUseNew: '新規作成',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'バージョン履歴',
   versionHistoryMenu: 'バージョン履歴…',

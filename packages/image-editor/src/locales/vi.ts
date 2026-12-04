@@ -209,7 +209,6 @@ export default {
   colorBlack: 'Đen',
   colorWhite: 'Trắng',
   colorGray: 'Xám',
-  libraryFailed: 'Không thể tải ảnh.',
   // layer model
   blendMode: 'Chế độ hòa trộn',
   blendNormal: 'Bình thường',

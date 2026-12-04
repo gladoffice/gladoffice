@@ -501,6 +501,10 @@ export default {
   'edit.case.menu': 'Modifier la casse',
   'edit.case.sentence': 'Majuscule en début de phrase',
   'edit.image.insert': 'Image',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Remplacer',
   'edit.image.extract': 'Extraire',
   'edit.image.rotateCw': 'Pivoter à droite',

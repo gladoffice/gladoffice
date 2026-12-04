@@ -17,6 +17,7 @@
     "./desktop-fonts": "./src/desktop-fonts.ts",
     "./desktop-media": "./src/desktop-media.ts",
     "./op-catalog": "./src/op-catalog.ts",
+    "./library-insert": "./src/library-insert.ts",
     "./agent-surface": "./src/agent-surface.ts",
     "./agent-attachment": "./src/agent-attachment.ts",
     "./lazy-agent-surface": "./src/lazy-agent-surface.ts",

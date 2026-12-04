@@ -734,10 +734,14 @@ export default {
   libraryPictures: 'Bibliothèque d’images',
   librarySvgAssets: 'Bibliothèque de ressources vectorielles SVG',
   librarySounds: 'Bibliothèque d’effets sonores',
-  libraryUseTitle: 'Utiliser {name} ?',
-  libraryUseMessage: '{document} contient déjà du contenu.',
-  libraryUseOverwrite: 'Écraser l’actuel',
-  libraryUseNew: 'Nouveau',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historique des versions',
   versionHistoryMenu: 'Historique des versions…',

@@ -382,7 +382,6 @@ export default {
   'toast.openFailed': '无法打开该文件。',
   'toast.importLottieFailed': '无法导入该Lottie文件。',
   'toast.placeImageFailed': '无法置入该图片。',
-  'toast.insertAssetFailed': '无法插入该素材。',
 
   'io.importedLottieName': '导入的Lottie',
 

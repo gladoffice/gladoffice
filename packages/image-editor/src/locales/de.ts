@@ -212,7 +212,6 @@ export default {
   colorBlack: 'Schwarz',
   colorWhite: 'Weiß',
   colorGray: 'Grau',
-  libraryFailed: 'Das Bild konnte nicht geladen werden.',
   // layer model
   blendMode: 'Füllmethode',
   blendNormal: 'Normal',

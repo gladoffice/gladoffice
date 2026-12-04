@@ -425,7 +425,6 @@ export const en = {
   'toast.openFailed': 'Unable to open that file.',
   'toast.importLottieFailed': 'Unable to import that Lottie file.',
   'toast.placeImageFailed': 'Unable to place that picture.',
-  'toast.insertAssetFailed': 'Unable to insert that asset.',
 
   'io.importedLottieName': 'Imported Lottie',
 

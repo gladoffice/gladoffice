@@ -283,7 +283,7 @@ describe('mcp server without the libraries (the npm package)', () => {
     })
     const server = await createMcpServer(ctx, {
       registry,
-      libraries: { templates: false, music: false, pictures: false },
+      libraries: { templates: false, music: false, pictures: false, svgAssets: false },
     })
     const [a, b] = InMemoryTransport.createLinkedPair()
     await server.connect(a)
@@ -296,6 +296,8 @@ describe('mcp server without the libraries (the npm package)', () => {
         'design_pictures',
         'music_library_search',
         'music_library_open',
+        'svg_asset_search',
+        'svg_asset_insert',
       ])
         expect(names).not.toContain(hidden)
       expect(names).toEqual(

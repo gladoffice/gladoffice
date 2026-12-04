@@ -48,7 +48,6 @@ export default {
   'insert.table': 'vložit tabulku, mřížka, řádky a sloupce',
   'insert.table-dialog': 'vlastní tabulka, rozměry tabulky, zvolit počet řádků a sloupců',
   'insert.Picture': 'vložit obrázek, přidat fotku, png, jpg',
-  'insert.svgAssets': 'ilustrace, kliparty, ikony, nálepky, svg',
   'insert.Chart': 'vložit graf, vykreslit graf, diagram',
   'insert.shape': 'obrazec, obdélník, kruh, šipka, nakreslit tvar',
   'insert.textBox': 'textové pole, textový rámeček, plovoucí text',

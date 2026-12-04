@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The start card of a new image (docs/spec/image-editor.md, Start card and canvas size;
-// owner decision 2026-11-14, #15): Open image, Paste and the new picture's size with
-// Start drawing; it goes at the first edit.
+// owner decisions 2026-11-14, #15, and 2026-12-03): Open image, Image library and the new
+// picture's size with Start drawing; it goes at the first edit.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
@@ -25,7 +25,16 @@ describe('start card', () => {
     const container = document.createElement('div')
     document.body.append(container)
     const request = vi.fn()
-    const context = { platform: {} as Platform, lang: 'en', onDirty() {}, onTitle() {}, request } as unknown as EditorContext
+    const openLibrary = vi.fn()
+    const context = {
+      platform: {} as Platform,
+      lang: 'en',
+      onDirty() {},
+      onTitle() {},
+      request,
+      openLibrary,
+      libraryHref: () => '#/pictures?new=tab-1',
+    } as unknown as EditorContext
     const handle = await mountTab(container, context)
     const card = await vi.waitFor(() => {
       const found = container.querySelector<HTMLElement>('[data-pe-start]')
@@ -34,11 +43,23 @@ describe('start card', () => {
     })
     expect(card.textContent).toContain('New image')
     expect(card.querySelector('[data-pe-start-open]')!.textContent).toBe('Open image…')
-    expect(card.querySelector('[data-pe-start-paste]')!.textContent).toBe('Paste')
+    expect(card.querySelector('[data-pe-start-library]')!.textContent).toBe('Image library')
+    // Paste is Edit › Paste's, no longer a button of the card
+    expect(card.querySelector('[data-pe-start-paste]')).toBeNull()
     expect(card.querySelector('[data-pe-start-draw]')!.textContent).toBe('Start drawing')
-    // Open image is the shared File › Open
+    // Image library: the shell's image library in New file mode for this blank tab, whose
+    // choice takes the tab's place (libraries.md, 3); never Insert, never a layer
+    const library = card.querySelector<HTMLAnchorElement>('[data-pe-start-library]')!
+    // a link to that address (shell.md, Links to routes): a modified click is the browser's
+    expect(library.tagName).toBe('A')
+    expect(library.getAttribute('href')).toBe('#/pictures?new=tab-1')
+    await fireEvent.click(library, { ctrlKey: true })
+    expect(openLibrary).not.toHaveBeenCalled()
+    await fireEvent.click(library)
+    expect(openLibrary).toHaveBeenCalledWith('pictures')
+    // Open image is File › Open into this blank tab (open-here: the file takes its place)
     await fireEvent.click(card.querySelector('[data-pe-start-open]')!)
-    expect(request).toHaveBeenCalledWith('open')
+    expect(request).toHaveBeenCalledWith('open-here')
     handle.dispose()
 
     // the editor on a picture without `start` (a file, the Edit image modal): no card
@@ -88,7 +109,13 @@ describe('start card', () => {
     // a press on the canvas starts the picture as it is
     const other = mountEditor({ start: { open() {} } })
     await waitFor(() => expect(other.$('[data-pe-start]')).not.toBeNull())
-    await fireEvent.pointerDown(other.$('[data-pe-canvas]')!, { clientX: 10, clientY: 10, button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerDown(other.$('[data-pe-canvas]')!, {
+      clientX: 10,
+      clientY: 10,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
     await waitFor(() => expect(other.$('[data-pe-start]')).toBeNull())
     expect([other.doc.width, other.doc.height]).toEqual([40, 30])
   })
@@ -118,24 +145,36 @@ describe('start card', () => {
     await waitFor(() => expect($('[data-pe-start]')).toBeNull())
   })
 
-  it("the start card's Open image and Paste run File › Open and Edit › Paste", async () => {
-    const read = vi.fn(async () => {
-      throw new DOMException('denied', 'NotAllowedError')
-    })
-    vi.stubGlobal('navigator', { ...navigator, clipboard: { read } })
+  it("the start card's Open image and Image library put their choice in this blank tab", async () => {
     const open = vi.fn()
-    const { root, $ } = mountEditor({ start: { open } })
-    await waitFor(() => expect($('[data-pe-start-open]')).not.toBeNull())
-    await fireEvent.click($('[data-pe-start-open]')!)
+    const library = vi.fn()
+    const first = mountEditor({ start: { open, library } })
+    await waitFor(() => expect(first.$('[data-pe-start-open]')).not.toBeNull())
+    await fireEvent.click(first.$('[data-pe-start-open]')!)
     expect(open).toHaveBeenCalledOnce()
-    expect($('[data-pe-start]')).toBeNull()
-    const again = mountEditor({ start: { open } })
-    await waitFor(() => expect(again.$('[data-pe-start-paste]')).not.toBeNull())
-    await fireEvent.click(again.$('[data-pe-start-paste]')!)
-    expect(read).toHaveBeenCalled()
-    // Edit › Paste's own message when the browser refuses
-    await waitFor(() => expect(again.root.querySelector('.pe-notice')?.textContent).toContain('Ctrl+V'))
-    expect(again.$('[data-pe-start]')).toBeNull()
-    expect(root).toBeTruthy()
+    expect(first.$('[data-pe-start]')).toBeNull()
+    expect(library).not.toHaveBeenCalled()
+
+    // Image library asks the host; the picture never lands as a layer on the blank sheet
+    const { $, doc } = mountEditor({ start: { open, library } })
+    await waitFor(() => expect($('[data-pe-start-library]')).not.toBeNull())
+    await fireEvent.click($('[data-pe-start-library]')!)
+    expect(library).toHaveBeenCalledOnce()
+    expect(open).toHaveBeenCalledOnce()
+    // the library closed without a choice: the card stays and nothing was edited
+    expect($('[data-pe-start]')).not.toBeNull()
+    expect(doc.history.steps).toHaveLength(0)
+    expect(doc.layers).toHaveLength(1)
+
+    // a host without a library (no shell): no Image library button
+    const bare = mountEditor({ start: { open } })
+    await waitFor(() => expect(bare.$('[data-pe-start-open]')).not.toBeNull())
+    expect(bare.$('[data-pe-start-library]')).toBeNull()
+  })
+
+  it('the start card has no Paste button and imports no library module', () => {
+    expect(startCard).not.toMatch(/paste/i)
+    // the card only asks its host, so no library module loads with the card
+    expect(startCard).not.toMatch(/\bimport\b[^\n]*library/i)
   })
 })

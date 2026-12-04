@@ -493,6 +493,10 @@ export default {
   'edit.case.menu': 'केस बदलें',
   'edit.case.sentence': 'वाक्य केस',
   'edit.image.insert': 'छवि',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'बदलें',
   'edit.image.extract': 'निकालें',
   'edit.image.rotateCw': 'दाएँ घुमाएँ',

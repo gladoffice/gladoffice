@@ -209,7 +209,6 @@ export default {
   colorBlack: 'ดำ',
   colorWhite: 'ขาว',
   colorGray: 'เทา',
-  libraryFailed: 'ไม่สามารถโหลดรูปภาพได้',
   // layer model
   blendMode: 'โหมดการผสม',
   blendNormal: 'ปกติ',

@@ -10,6 +10,11 @@ import SoundBrowser from '../src/sound-library/SoundBrowser.svelte'
 import { soundFile } from '../src/sound-library/sound-file'
 import { open, setup, sources, ui } from './harness'
 import { reactive } from './reactive.svelte'
+import type { LibraryInsertItem } from '@gladoffice/platform'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
+
+/** a sound the shell's library sends */
+const pop: LibraryInsertItem = { library: 'sounds', sound: 'pop', name: 'Pop' }
 
 setup()
 
@@ -196,8 +201,71 @@ describe('the sound effects library', () => {
     const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
     link.dispatchEvent(plain)
     expect(plain.defaultPrevented).toBe(true)
-    expect(openLibrary).toHaveBeenCalledWith('sounds')
+    // to insert here, at the cursor (libraries.md, 3 and 5)
+    expect(openLibrary).toHaveBeenCalledWith('sounds', { insert: true })
     flushSync()
     expect(ui.host.querySelector('[data-command="audio.Sound effects library"]')).toBeNull()
+  })
+
+  it('a library sound sent to the Audio editor goes in at the cursor', async () => {
+    const ctx = await open()
+    const handle = ui.handle!
+    // another library's item is not this editor's: nothing to undo
+    const template = { library: 'templates', id: 'x', lang: 'en' } as const
+    expect(await deliverLibraryItem(handle, template, () => true)).toBe(false)
+    expect(handle.undo!()).toBe(false)
+    expect(await deliverLibraryItem(handle, pop, () => true)).toBe(true)
+    // an edit of this document (the pop's 0.15 s), one undo step
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    flushSync()
+    expect(ui.host.textContent).toContain('Length 0:00.150')
+    expect(handle.undo!()).toBe(true)
+    expect(handle.undo!()).toBe(false)
+  })
+
+  it('a library sound chosen during playback goes in at the playhead, not the cursor', async () => {
+    // review r5 P2: stopping first moved the playhead back to the selection's start
+    const contexts: { currentTime: number }[] = []
+    const Base = globalThis.AudioContext as unknown as new () => { currentTime: number }
+    vi.stubGlobal(
+      'AudioContext',
+      class extends Base {
+        constructor() {
+          super()
+          contexts.push(this)
+        }
+      },
+    )
+    const rate = 8000
+    const left = new Float32Array(rate * 2).fill(0.25)
+    const { writeWav } = await import('@gladoffice/audio-core')
+    await open({
+      id: 'w',
+      name: 'tone.wav',
+      bytes: writeWav([left, left], rate),
+      mimeType: 'audio/wav',
+      lastModified: 1,
+    })
+    const handle = ui.handle!
+    ui.host.querySelector<HTMLButtonElement>('[data-command="transport.play"]')!.click()
+    flushSync()
+    await vi.waitFor(() => expect(contexts.length).toBeGreaterThan(0))
+    contexts.at(-1)!.currentTime += 1
+    expect(await deliverLibraryItem(handle, pop, () => true)).toBe(true)
+    flushSync()
+    // the pop (0.15 s) went in at 1 s, the playhead, selected; never at the cursor (0:00)
+    expect(ui.host.textContent).toContain('Selection 0:01.000 – 0:01.150')
+  })
+
+  it('a file taken by another window while the item was prepared gets nothing', async () => {
+    const ctx = await open()
+    const handle = ui.handle!
+    let writable = true
+    const taken = deliverLibraryItem(handle, pop, () => writable)
+    // the lock moves while the sound's code loads
+    writable = false
+    expect(await taken).toBe(false)
+    expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
+    expect(handle.undo!()).toBe(false)
   })
 })

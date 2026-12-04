@@ -736,10 +736,16 @@ export const en = {
   libraryPictures: 'Image library',
   librarySvgAssets: 'SVG vector asset library',
   librarySounds: 'Sound effects library',
-  libraryUseTitle: 'Use {name}?',
-  libraryUseMessage: '{document} already has content.',
-  libraryUseOverwrite: 'Overwrite current',
-  libraryUseNew: 'New',
+  // the mode dropdown at the right of a library's title (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  // the Pictures | SVG switch beside it (docs/spec/libraries.md, 3)
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  // an insert target that cannot take the items now (docs/spec/libraries.md, 1)
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Version history',
   versionHistoryMenu: 'Version history…',

@@ -11,6 +11,8 @@
     "./artwork": "./src/artwork.ts",
     "./dotlottie": "./src/dotlottie.ts",
     "./samples": "./src/samples.ts",
+    "./asset-tools": "./src/agent/asset-tools.ts",
+    "./insert-asset": "./src/store/insert-asset.ts",
     "./asset-picker": "./src/assets/AssetPicker.svelte",
     "./model/background": "./src/model/background.ts",
     "./model/types": "./src/model/types.ts",

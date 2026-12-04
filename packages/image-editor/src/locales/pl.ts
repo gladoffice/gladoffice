@@ -211,7 +211,6 @@ export default {
   colorBlack: 'Czarny',
   colorWhite: 'Biały',
   colorGray: 'Szary',
-  libraryFailed: 'Nie udało się wczytać obrazu.',
   // layer model
   blendMode: 'Tryb mieszania',
   blendNormal: 'Normalny',

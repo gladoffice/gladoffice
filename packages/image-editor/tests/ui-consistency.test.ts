@@ -11,7 +11,6 @@ import popups from '../src/editor/PopupMenus.svelte?raw'
 import startCard from '../src/StartCard.svelte?raw'
 import batch from '../src/batch/BatchDialog.svelte?raw'
 import library from '../src/library/PictureBrowser.svelte?raw'
-import libraryDialog from '../src/library/LibraryBrowser.svelte?raw'
 import modal from '../src/ImageModal.svelte?raw'
 import shortcuts from '../src/ShortcutsDialog.svelte?raw'
 import canvasSize from '../src/size/CanvasSize.svelte?raw'
@@ -114,8 +113,7 @@ describe('UI consistency', () => {
     expect(dialogHeader).toContain('class="gladoffice-dialog-header"')
     expect(dialogHeader).toContain('class="gladoffice-dialog-title"')
     expect(dialogHeader).toMatch(/class="gladoffice-dialog-close"[^>]*aria-label=\{close\}/)
-    // the library browser is the shared gallery dialog; its close button is the frame's
-    expect(libraryDialog).toMatch(/class="gallery-dialog-close gladoffice-dialog-close"/)
+    // the picture browser has no close button of its own: the shell's library dialog has it
     expect(style(library)).not.toContain('.pe-library-close')
   })
 

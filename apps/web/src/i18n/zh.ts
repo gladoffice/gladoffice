@@ -677,10 +677,14 @@ export default {
   libraryPictures: '图片库',
   librarySvgAssets: 'SVG矢量素材库',
   librarySounds: '音效库',
-  libraryUseTitle: '使用{name}？',
-  libraryUseMessage: '{document}已有内容。',
-  libraryUseOverwrite: '覆盖当前',
-  libraryUseNew: '新建',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: '版本历史记录',
   versionHistoryMenu: '版本历史记录…',
