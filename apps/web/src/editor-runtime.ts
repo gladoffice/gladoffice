@@ -58,6 +58,9 @@ const focusGuard = installFocusGuard(window)
 // middle, Ctrl and ⌘ clicks on links inside the editor follow the shell's setting; the rule
 // loads after the first paint, so it is in no first open (config/shared-helpers.ts, middleClick)
 setTimeout(() => void import('./middle-click').then((module) => module.followMiddleClicks()), 0)
+// the libraries' search in any language for this frame's agents too (libraries.md, 9; the
+// same chunk): the lexicon itself loads on the first search
+setTimeout(() => void import('./library-search').then((module) => module.provideLibrarySearch()), 0)
 // File › New lists Ctrl+N only where the page receives it (docs/spec/shell.md)
 globalThis.gladofficeFileMenu = { app: !!platform.app, fromTemplate: false, openWith: [] }
 // uncaught errors in this frame show nothing; the next report names the last one

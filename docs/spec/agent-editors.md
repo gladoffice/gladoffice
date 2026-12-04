@@ -1305,9 +1305,14 @@ subject and for a frame`, `picture_replace puts a library picture into a frame`)
   - A name or an id that is not in the library is refused with the search tool to use; the
     library files come from GladOffice's own sites (no third-party request). Each insert is
     one undoable edit, as before. The model never gives an SVG itself: only the library's
-    asset becomes an SVG picture. Acceptance: Docs (`apps/docs/tests/shared-agent-surface.test.ts`)
+    asset becomes an SVG picture, at the menu's size when no size is given. A download
+    ends with the same check as an index named before it: a document edited meanwhile makes
+    the call stale. The searches keep all their fields (`kinds`, `type`), and an editor
+    frame provides the search lexicon, so a word in any language finds the assets (review
+    round 6). Acceptance: Docs (`apps/docs/tests/shared-agent-surface.test.ts`)
     `the Docs agent offers picture_search and svg_asset_search and inserts a library
-picture by name`, `insert_picture with an SVG asset is an SVG picture`, `an unknown
+picture by name`, `insert_picture with an SVG asset is an SVG picture`, `a block edited
+while the library picture loads is never the one replaced`, `an unknown
 library name or asset id is refused with the search tool to use`; PDF
     (`apps/pdf/tests/app/pdf-agent-content.test.ts`) `the PDF agent offers the library searches
 and places a library picture or SVG asset`, `exactly one picture source is accepted`.

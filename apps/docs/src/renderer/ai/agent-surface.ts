@@ -599,6 +599,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         'stale',
         'The document changed since you last read it (the user edited it during the run), so block indexes may point elsewhere. Nothing was changed; read the blocks again (read_blocks or find_text), then edit.',
       )
+    /** the document the block indexes were checked against */
+    const checked = editor.state.doc
     const picture = call.name === 'insert_picture' || call.name === 'replace_picture'
     // a library picture or SVG asset in place of an attachment (agent-editors.md)
     const source = picture ? pictureSource(call.name, call.input) : 'url'
@@ -642,6 +644,17 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         throw new AgentSurfaceError('invalid', 'The attachment is not a supported image.')
       call = { ...call, input: { ...call.input, [imageField]: resolved.dataUrl } }
     }
+    // an index named before a download (library picture, attachment) still names the same
+    // block only when the document did not change meanwhile (review r6)
+    if (
+      editor.state.doc !== checked &&
+      BY_INDEX.test(JSON.stringify(call.input)) &&
+      blockTexts(editor.state.doc) !== blockTexts(checked)
+    )
+      throw new AgentSurfaceError(
+        'stale',
+        'The document changed while the picture loaded, so block indexes may point elsewhere. Nothing was changed; read the blocks again, then edit.',
+      )
     const before = editor.state.doc
     // Canonical schema/tool execution on a detached editor: failed or late
     // asynchronous preparation never touches the user's document or history.

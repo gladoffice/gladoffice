@@ -54,6 +54,26 @@ it('a refused template opens as a new document made from it, in the chosen langu
   )
 })
 
+it('a refusal that comes while the library’s Back is under way is decided where it lands', async () => {
+  // review r6 P2: the library closed, its Back not landed yet: the address still reads #/pictures
+  history.replaceState(null, '', '#/pictures')
+  let land!: () => void
+  vi.spyOn(history, 'back').mockImplementation(() => {
+    land = () => {
+      history.replaceState(null, '', '#/doc')
+      dispatchEvent(new PopStateEvent('popstate'))
+    }
+  })
+  const { historyBack } = await import('../src/lib/history-queue')
+  const landed = historyBack()
+  openLibraryItem(picture)
+  expect(state.tabs).toEqual([])
+  land()
+  await landed
+  await vi.waitFor(() => expect(state.tabs.at(-1)?.shown).toBe(true))
+  vi.restoreAllMocks()
+})
+
 it('an item refused while a library is open opens in the background, the library left as it is', () => {
   // review r4 and r5 P2: a late refusal never changes the address under a library opened
   // since, the music library, a template preview or Settings included

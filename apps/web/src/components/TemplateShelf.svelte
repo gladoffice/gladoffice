@@ -161,8 +161,9 @@
         void loadDialogs()
           .then(({ loadCatalog }) => loadCatalog(galleryLibrary, [summary.category]))
           .then((metas) => {
-            if (templateRoute(readHashRoute(location.hash))?.id === link.id)
-              linked = metas.find((meta) => meta.id === link.id)
+            if (templateRoute(readHashRoute(location.hash))?.id !== link.id) return
+            linked = metas.find((meta) => meta.id === link.id)
+            templateOpenings += 1
           })
           .catch((error) =>
             notify(
@@ -225,6 +226,8 @@
   const left = () => {
     templateSession += 1
   }
+  /** each opening of the gallery or a preview: a choice holds only until the next one (review r6) */
+  let templateOpenings = 0
 
   /** Back, Forward or an edited address that leaves a preview or the gallery closes it. */
   function hashChanged(): void {
@@ -254,6 +257,7 @@
     // its depth from the entry it is pushed over, once a pending Back has landed
     historyPush(templateHref(meta.id), () => ({ templateDepth: templateDepth() + 1 }))
     linked = meta
+    templateOpenings += 1
   }
   /** The preview closes: back to the address it was opened from, decided where history is. */
   function closePreview(): void {
@@ -276,9 +280,10 @@
     let ownEntry = false
     // the choice's ticket: void once the user leaves the gallery or the preview (3)
     const session = templateSession
+    const openings = templateOpenings
     /** set when the choice closes the gallery and preview itself: from then on it holds */
     let closing = false
-    const ticket = () => closing || templateSession === session
+    const ticket = () => templateOpenings === openings && (closing || templateSession === session)
     /** `insertedInto`: the template went to that tab's editor, whose address takes the preview's */
     const close = (insertedInto?: string): Promise<void> | void => {
       // `insertedInto` is the empty tab the template replaces (New file from it): back over
@@ -347,7 +352,10 @@
   function seeAll(filters: Partial<GalleryFilters> = {}): void {
     galleryFilters = { ...GALLERY_DEFAULTS, ...filters }
     galleryOpen = true
-    if (!dialog?.open) dialog?.showModal()
+    if (!dialog?.open) {
+      templateOpenings += 1
+      dialog?.showModal()
+    }
   }
   function submitSearch(event: SubmitEvent): void {
     event.preventDefault()

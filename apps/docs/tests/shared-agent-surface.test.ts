@@ -16,7 +16,11 @@ import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 // the picture and SVG libraries (their sites, the network): one picture and one asset
 const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
-const library = vi.hoisted(() => ({ search: vi.fn() }))
+const library = vi.hoisted(() => ({
+  search: vi.fn(),
+  /** a download the test holds: the picture arrives when it settles */
+  gate: undefined as Promise<void> | undefined,
+}))
 vi.mock('@gladoffice/image-editor/picture-search-tool', async (original) => ({
   ...(await original<typeof import('@gladoffice/image-editor/picture-search-tool')>()),
   searchLibraryPictures: async (input: Record<string, unknown>) => {
@@ -24,7 +28,7 @@ vi.mock('@gladoffice/image-editor/picture-search-tool', async (original) => ({
     return { pictures: [{ name: 'lake.png' }] }
   },
   libraryPictureFile: async (name: unknown) =>
-    name === 'lake.png'
+    (await library.gate, name === 'lake.png')
       ? {
           bytes: Uint8Array.from(atob(PNG_1PX), (c) => c.charCodeAt(0)),
           mimeType: 'image/png',
@@ -844,7 +848,13 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
 
   it('the Docs agent offers picture_search and svg_asset_search and inserts a library picture by name', async () => {
     const f = fixture()
-    const names = (await f.inspect()).manifest.tools.map((tool) => tool.name)
+    const tools = (await f.inspect()).manifest.tools
+    const names = tools.map((tool) => tool.name)
+    // review r6 P2: the shared filters are offered too
+    const search = tools.find((tool) => tool.name === 'picture_search')!
+    expect(Object.keys(search.inputSchema.properties as object)).toEqual(
+      expect.arrayContaining(['query', 'kinds', 'type', 'limit']),
+    )
     expect(names).toEqual(
       expect.arrayContaining(['picture_search', 'svg_asset_search', 'insert_picture']),
     )
@@ -874,6 +884,8 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
     expect(attrs.imageSvg).toMatch(/^data:image\/svg\+xml;base64,/)
     expect(attrs.genImage.svg).toBeTruthy()
     expect(attrs.imageDataUrl).toMatch(/^data:image\/png;base64,/)
+    // review r6 P2: the menu's size (the asset's 40 × 20), never the fallback's pixels
+    expect([attrs.imageWidthPx, attrs.imageHeightPx]).toEqual([40, 20])
     // the model's own SVG is never kept
     value(
       await f.call('insert_picture', {
@@ -883,6 +895,23 @@ describe('library pictures and SVG assets (agent-editors.md)', () => {
       }),
     )
     expect(f.editor.state.doc.child(1).attrs.imageSvg).toBeFalsy()
+  })
+
+  it('a block edited while the library picture loads is never the one replaced', async () => {
+    // review r6 P1: replace block 1 by name, a paragraph goes in before it meanwhile
+    const f = fixture()
+    await f.begin()
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0 }))
+    let release!: () => void
+    library.gate = new Promise((done) => (release = done))
+    const pending = f.call('replace_picture', { blockIndex: 1, name: 'lake.png' })
+    await Promise.resolve()
+    f.editor.commands.insertContentAt(0, paragraph('Typed meanwhile'))
+    const typed = f.editor.state.doc
+    release()
+    library.gate = undefined
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.editor.state.doc).toBe(typed)
   })
 
   it('an unknown library name or asset id is refused with the search tool to use', async () => {

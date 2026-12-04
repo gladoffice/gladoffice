@@ -226,7 +226,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     // the editor's answer to an item: refused opens it apart (libraries.md, 3)
     const item = tab.libraryPending.get(data.id)
     tab.libraryPending.delete(data.id)
-    if (item && data.type === 'library-refused') libraryRefused(item)
+    // taken by a tab whose close is under way (its unsaved question already asked): the edit
+    // goes with the tab, so the item opens apart too (review r6)
+    if (item && (data.type === 'library-refused' || tab.closing || tab.closed)) libraryRefused(item)
   } else if (data.type === 'open-with') {
     void openWith(tab, data.kind)
   } else if (data.type === 'command') {

@@ -21,21 +21,10 @@ import { PdfAgentFailure } from './page-executor';
 
 const MAX_PIXELS = 16 * 1024 * 1024;
 
-/**
- * a shared search's definition with its words and a limit only, closed to them (the PDF
- * catalog's rule; its manifest has a byte budget)
- */
+/** a shared search's definition, every field kept, closed to them (the PDF catalog's rule) */
 const closed = (tool: AgentToolDef): AgentToolDef => ({
   ...tool,
-  inputSchema: {
-    type: 'object',
-    properties: {
-      query: { type: 'string', maxLength: 512 },
-      limit: { type: 'integer', minimum: 1, maximum: 20 },
-    },
-    required: ['query'],
-    additionalProperties: false,
-  },
+  inputSchema: { ...tool.inputSchema, additionalProperties: false },
 });
 
 function search(

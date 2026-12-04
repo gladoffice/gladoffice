@@ -358,6 +358,31 @@ it('a tab whose close was decided while the item was prepared refuses it, and it
   vi.doUnmock('../src/lib/library-fallback')
 })
 
+it('an item taken just as the tab’s close was decided still opens apart', async () => {
+  // review r6 P1: library-taken arrives while the close runs (its unsaved question asked)
+  const image = workspace.createTab('image')
+  await workspace.mountInPage(image, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({
+      save: async () => csv,
+      dispose: vi.fn(),
+      // the close is decided between the shell's gate and the editor's answer
+      insertLibraryItem: () => () => {
+        image.closing = true
+        return true
+      },
+    }),
+  }))
+  const refused = vi.fn()
+  vi.doMock('../src/lib/library-fallback', () => ({ libraryItemRefused: refused }))
+  const pop = { library: 'sounds', sound: 'pop', name: 'Pop' } as const
+  image.libraryPending.set('t1', pop)
+  image.send({ type: 'library-insert', item: pop, id: 't1' })
+  await vi.waitFor(() => expect(refused).toHaveBeenCalledWith(pop))
+  expect(image.libraryPending.size).toBe(0)
+  image.closing = false
+  vi.doUnmock('../src/lib/library-fallback')
+})
+
 it('the File menu offers Open folder… only in the desktop app', async () => {
   // docs/spec/shell.md, New and Open with › Open folder…; gladdoc.md, Folder form
   const tab = workspace.createTab('code', csv)

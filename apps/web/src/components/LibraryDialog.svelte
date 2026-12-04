@@ -53,7 +53,8 @@
   let views = $state<Partial<Record<OverlayLibrary, Component<any>>>>({})
   let dialog = $state<HTMLDialogElement>()
   /** the item being fetched and its opening's ticket: its card shows busy, the others wait */
-  let busy = $state<{ key: string; ticket: number } | null>(null)
+  // raw: `finally` compares it with the object it set (a deep proxy would never be equal)
+  let busy = $state.raw<{ key: string; ticket: number } | null>(null)
 
   const view = $derived(libraries.view)
   const View = $derived(view && views[view.library])

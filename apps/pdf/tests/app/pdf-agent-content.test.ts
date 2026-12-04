@@ -149,7 +149,7 @@ it('the PDF agent offers the library searches and places a library picture or SV
   expect(await toolNames(agent)).toEqual(
     expect.arrayContaining(['picture_search', 'svg_asset_search', 'pdf_image_insert']),
   );
-  const [pictures, assets, picture, asset] = await send(agent, 'library', [
+  const [pictures, assets, picture, asset, textures] = await send(agent, 'library', [
     call('picture_search', { query: 'lake' }),
     call('svg_asset_search', { query: 'star' }),
     call('pdf_image_insert', {
@@ -158,8 +158,11 @@ it('the PDF agent offers the library searches and places a library picture or SV
       rect: { left: 100, bottom: 100, right: 300, top: 300 },
     }),
     call('pdf_image_replace', { asset: 'star', page: 1, imageIndex: 0 }),
+    // review r6 P2: the shared filters reach PDF too
+    call('picture_search', { query: 'wood', kinds: ['texture'], type: 'photo', limit: 3 }),
   ]);
   expect(pictures).toMatchObject({ ok: true });
+  expect(textures).toMatchObject({ ok: true });
   expect(JSON.parse((pictures as { value: { output: string } }).value.output)).toEqual({
     pictures: [{ name: 'lake.png' }],
   });

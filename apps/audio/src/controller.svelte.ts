@@ -520,6 +520,8 @@ export class AudioController {
     const prepared = await prepareAudioOps([this.#soundOp(id, name)])
     if ('failure' in prepared) return false
     return () => {
+      // a read-only project takes nothing, and its playback goes on (review r6)
+      if (this.doc.readOnly) return false
       // the place first: stopping moves the playhead back to the selection
       const ops = [this.#soundOp(id, name)]
       this.stop()

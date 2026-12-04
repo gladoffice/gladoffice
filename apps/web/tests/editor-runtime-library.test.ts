@@ -17,6 +17,8 @@ vi.mock('../src/artboard-island.ts', () => ({
     return { save: vi.fn(), insertLibraryItem: state.insert, dispose: vi.fn() }
   },
 }))
+const lexicon = vi.hoisted(() => ({ provided: vi.fn() }))
+vi.mock('../src/library-search', () => ({ provideLibrarySearch: lexicon.provided }))
 vi.mock('../src/focus-guard', () => ({
   installFocusGuard: () => ({ handOver: (run: () => void) => run() }),
 }))
@@ -70,6 +72,12 @@ it('an island editor opens a library through an open-library message', async () 
     { type: 'open-library', library: 'templates' },
     { type: 'open-library', library: 'pictures', insert: true, into: 'background' },
   ])
+})
+
+it("an editor frame provides the libraries' search lexicon to its agents", async () => {
+  // review r6 P2: svg_asset_search for 猫 in Docs or PDF finds the assets tagged cat
+  await initialized()
+  await vi.waitFor(() => expect(lexicon.provided).toHaveBeenCalled())
 })
 
 it('a library-insert message reaches the editor handle', async () => {

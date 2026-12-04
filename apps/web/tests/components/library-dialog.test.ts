@@ -173,6 +173,10 @@ it('a choice that fails says so and keeps the dialog open', async () => {
   expect(calls.opened).toEqual([])
   expect(dialog.open).toBe(true)
   expect(libraries.view?.library).toBe('svg-assets')
+  // review r6 P2: the failed card holds nothing busy; a retry or another card goes ahead
+  calls.fail = false
+  asset('Dog').click()
+  await vi.waitFor(() => expect(calls.opened).toEqual([{ name: 'svg-dog.svg', kind: 'svg' }]))
 })
 
 it('Close and a click on the backdrop close the dialog', async () => {

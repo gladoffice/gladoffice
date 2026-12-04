@@ -7,6 +7,7 @@
  */
 import type { LibraryInsertItem, OfficeFile } from '@gladoffice/platform'
 import { t } from '../i18n/runtime.svelte'
+import { historyStep } from './history-queue'
 import { notify } from './notices.svelte'
 import { findTab } from './workspace/state.svelte'
 import { createTab, createTemplateTab } from './workspace/tabs'
@@ -34,7 +35,12 @@ function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile, show: bo
  * while nothing is over the page (`nothingOver`), else it opens in the background.
  */
 export function openLibraryItem(item: LibraryInsertItem, show?: boolean): void {
-  const shown = () => show ?? nothingOver()
+  // decided where history has settled: a library closing just now has gone back (review r6)
+  if (show === undefined) {
+    void historyStep(() => openLibraryItem(item, nothingOver()))
+    return
+  }
+  const shown = () => show
   if (item.library === 'pictures') newDocument('image', item.file, shown())
   else if (item.library === 'svg-assets') newDocument('svg', item.file, shown())
   else if (item.library === 'sounds')

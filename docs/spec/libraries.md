@@ -643,6 +643,17 @@ Docs `apps/docs/tests/svg-picture.test.ts`, PDF
 refuses the item`; (`apps/web/tests/workspace-file-menu.test.ts`) `a read-only tab refuses
 library items (libraries.md, 3)`.
 
+Review round 6: an item an editor answers `library-taken` for while its tab's close is under
+way opens apart too (`apps/web/tests/workspace-file-menu.test.ts` `an item taken just as the
+tab’s close was decided still opens apart`); a late refusal is decided where history settles
+(`apps/web/tests/library-fallback.test.ts` `a refusal that comes while the library’s Back is
+under way is decided where it lands`); a failed card holds nothing busy
+(`apps/web/tests/components/library-dialog.test.ts` `a choice that fails says so and keeps the
+dialog open`); a template choice holds only until the next gallery or preview opens; an editor
+frame provides the libraries' search lexicon to its agents
+(`apps/web/tests/editor-runtime-library.test.ts` `an editor frame provides the libraries'
+search lexicon to its agents`).
+
 Review round 5: (`packages/platform/tests/library-insert.test.ts`) `a step that is not run or
 does not take the item is cancelled, its preparation put back`;
 (`apps/web/tests/editor-runtime-library.test.ts`) `a frame runs a prepared item only on the

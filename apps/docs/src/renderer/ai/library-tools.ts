@@ -18,27 +18,16 @@ import {
 } from '@gladoffice/image-editor/picture-search-tool'
 import { searchSvgAssetHits, svgAssetById, svgAssetSearchTool } from '@gladoffice/svg/asset-tools'
 
-/** the shared search with a shorter description and only query and limit: Docs' manifest has a byte budget */
+/** the shared search with a shorter description (its fields all kept): Docs' manifest has a byte budget */
 const brief = (tool: AgentToolCapability, description: string): AgentToolCapability => ({
   ...tool,
-  tool: {
-    ...tool.tool,
-    description,
-    inputSchema: {
-      type: 'object',
-      properties: {
-        query: { type: 'string' },
-        limit: { type: 'integer', minimum: 1, maximum: 20 },
-      },
-      required: ['query'],
-    },
-  },
+  tool: { ...tool.tool, description },
 })
 
 export const DOCS_LIBRARY_TOOLS: AgentToolCapability[] = [
   brief(
     pictureSearchTool(''),
-    'Find GladOffice library pictures (never generated) by words in any language. Then insert_picture {name}.',
+    'Find GladOffice library pictures (never generated) by words in any language; kinds reach textures, patterns, graphics, decorations, logos; type filters (photo, 3d…). Then insert_picture {name}.',
   ),
   brief(
     svgAssetSearchTool,
@@ -95,7 +84,7 @@ export async function runDocsLibraryTool(
 }
 
 /** what the input names: an attachment (`url`), a library picture or an SVG asset */
-export type PictureSource = 'url' | 'name' | 'asset'
+type PictureSource = 'url' | 'name' | 'asset'
 
 /** The one picture source of an insert_picture or replace_picture input, or why not. */
 export function pictureSource(
@@ -142,7 +131,15 @@ export async function libraryPictureInput(
   try {
     const attrs = await svgPictureAttrsFor(found.text, label, rasterize)
     const altText = rest.altText ?? label
-    return { input: { ...rest, url: attrs.imageDataUrl, svg: found.text, altText } }
+    // the menu's size: the PNG fallback is drawn larger, for sharpness (review r6)
+    const sized =
+      rest.width === undefined && rest.height === undefined
+        ? {
+            width: `${String(attrs.imageWidthPx)}px`,
+            height: `${String(attrs.imageHeightPx)}px`,
+          }
+        : {}
+    return { input: { ...rest, ...sized, url: attrs.imageDataUrl, svg: found.text, altText } }
   } catch {
     return { error: `the SVG asset "${String(asset)}" could not be drawn` }
   }
