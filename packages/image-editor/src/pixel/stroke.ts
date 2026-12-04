@@ -63,8 +63,13 @@ export class PixelStroke {
     const py = Math.floor(y)
     if (!this.last) this.stamp(px, py)
     else {
-      // only the part of the line near the picture is walked (a far point costs nothing)
-      const part = this.clip(this.last[0], this.last[1], px, py)
+      // a line of a few picture sizes is walked whole (its pixels exactly as drawn); only a
+      // longer one is cut to the picture first, so a far point costs nothing
+      const [lx0, ly0] = this.last
+      const { width, height } = this.target
+      const near =
+        Math.max(Math.abs(px - lx0), Math.abs(py - ly0)) <= 4 * (width + height + this.size)
+      const part = near ? ([lx0, ly0, px, py] as const) : this.clip(lx0, ly0, px, py)
       if (part) pixelLine(...part, (lx, ly) => this.stamp(lx, ly))
     }
     this.last = [px, py]

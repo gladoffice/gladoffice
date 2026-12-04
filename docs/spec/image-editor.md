@@ -2774,7 +2774,11 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
   or more) and is a history step of its own inside the batch's one undo step:
   - `pixelArt {on}`: the picture's Pixel art mode, a step of the batch without pixels (so the
     editor hears of it, and a rejected batch or its undo brings the mode back; review,
-    2026-12-04). In the app the editor follows it
+    2026-12-04). The step changes no saved bytes (`Step.noPixels`): a saved picture stays
+    saved, so a Save never re-encodes it for the mode alone. The editor follows the mode
+    once the batch has landed, never during it, so a rejected batch leaves the tools'
+    settings as they were. `setPixels` and `bucket` keep only the tiles they change for undo,
+    and a pixel already of its colour is no change (no step, Redo kept). In the app the editor follows it
     (tools' pixel options, the Pencil, the grid); on the command line it lives for the batch
     only (no file keeps it) and sets the defaults below. `image_read` says `pixel art: on`.
   - `pencil {points, color?, size?, erase?, layer?}`: the Pencil's stroke along `[x, y]`

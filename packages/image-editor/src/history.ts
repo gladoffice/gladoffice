@@ -16,6 +16,8 @@ export interface Step {
   label: Key
   /** shown before the name, as "AI: Levels" (a step the AI made, `PictureDoc.group`) */
   prefix?: string
+  /** changes no saved bytes (the Pixel art mode): it never makes the picture unsaved */
+  noPixels?: boolean
   /** the selection before and after the step (`PictureDoc.record` adds it; undo and redo restore it) */
   selection?: readonly [before: Uint8Array | null, after: Uint8Array | null]
 }
@@ -56,6 +58,11 @@ export class History {
   /** the last done step, undone ones after it or not (undefined: the opening state) */
   get top(): Step | undefined {
     return this.done.at(-1)
+  }
+  /** the last done step that changes saved bytes (a `noPixels` step is passed over) */
+  get savedTop(): Step | undefined {
+    for (let i = this.done.length - 1; i >= 0; i--) if (!this.done[i]!.noPixels) return this.done[i]
+    return undefined
   }
   /** puts `step` in the place of the last done step */
   replaceLast(step: Step): void {
@@ -193,7 +200,7 @@ export class TileEdit {
  */
 export function jump(history: History, position: number, undo: () => void, redo: () => void): void {
   const target = Math.max(0, Math.min(position, history.steps.length))
-  for (let last = -1; history.position !== target && history.position !== last; ) {
+  for (let last = -1; history.position !== target && history.position !== last;) {
     last = history.position
     if (history.position > target) undo()
     else redo()

@@ -33,8 +33,9 @@ export function docChanged(ed: EditorState) {
   // any change of the picture stops an animation's playback (Animation, Playback)
   ed.anim?.edited()
   ed.version++
-  // the AI's pixelArt op: the editor follows the picture's mode (Pixel art)
-  if (ed.pixel.on !== doc.pixelArt)
+  // the AI's pixelArt op: the editor follows the picture's mode (Pixel art), once its batch
+  // has landed (a rejected batch never touches the tools' settings)
+  if (!doc.grouping && ed.pixel.on !== doc.pixelArt)
     void import('../pixel/mode').then((m) => m.setPixelArt(ed, doc.pixelArt))
   // the start card goes for good at the first edit
   if (ed.starting && doc.history.steps.length) ed.starting = false

@@ -7,7 +7,8 @@
  */
 import type { PictureDoc } from '../doc'
 import { PixelStroke, type Rgba } from '../pixel/stroke'
-import { bounds, fillSelected, selectByColor } from '../selection'
+import { TILE, type TileEdit } from '../history'
+import { fillSelected, selectByColor } from '../selection'
 import type { OpError } from '@gladoffice/platform/op-catalog'
 import type { Field, OpDef } from './catalog'
 import { COORD, int, LAYER, POINT, req } from './fields'
@@ -146,6 +147,24 @@ function rgbaOf(text: string): Rgba | null {
   return [n >> 16, (n >> 8) & 255, n & 255, m[2] ? parseInt(m[2], 16) : 255]
 }
 
+/** the places of a mask's pixels that are not 0 */
+function* nonZero(mask: Uint8Array): Generator<number> {
+  for (let i = 0; i < mask.length; i++) if (mask[i]) yield i
+}
+
+/** touches the tile of each pixel `p` (y · width + x), once a tile */
+function touchPixels(edit: TileEdit, width: number, pixels: Iterable<number>): void {
+  const seen = new Set<number>()
+  for (const p of pixels) {
+    const x = p % width
+    const y = (p - x) / width
+    const tile = Math.floor(y / TILE) * Math.ceil(width / TILE) + Math.floor(x / TILE)
+    if (seen.has(tile)) continue
+    seen.add(tile)
+    edit.touch(x, y, x + 1, y + 1)
+  }
+}
+
 /** one op of PIXEL_OPS, applied as its own named step inside the batch; its summary line */
 export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers): string {
   if (def.op === 'pixelArt') {
@@ -157,6 +176,8 @@ export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers):
       doc.record({
         label: 'pixelArt',
         bytes: 0,
+        // the saved file does not change: the picture stays saved
+        noPixels: true,
         undo: () => void (doc.pixelArt = !on),
         redo: () => void (doc.pixelArt = on),
       })
@@ -185,10 +206,10 @@ export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers):
       const s = doc.selection[i]!
       area[i] = soft ? s : s < 128 ? 0 : 255
     }
-    const box = bounds(area, W, H)
-    if (!box) return `bucket on #${doc.active} at ${x}, ${y}: nothing to fill`
+    if (!area.some((v) => v)) return `bucket on #${doc.active} at ${x}, ${y}: nothing to fill`
     const edit = doc.begin('bucket', layer)
-    edit.touch(...box)
+    // only the tiles with a filled pixel are kept for undo (a sparse fill stays small)
+    touchPixels(edit, W, nonZero(area))
     fillSelected(layer.pixels, area, h.rgb((raw.color as string | undefined) ?? 'foreground'))
     doc.commit(edit)
     return `bucket on #${doc.active} at ${x}, ${y}`
@@ -255,11 +276,20 @@ export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers):
       }),
     )
   }
-  const kept = sets.filter(([p]) => !doc.selection || doc.selection[p]! >= 128)
-  if (!kept.length) return `setPixels on #${doc.active}: no pixel to set`
+  // a pixel outside the selection, or already that colour, is left (no step for no change)
+  const { data } = layer.pixels
+  const kept = sets.filter(
+    ([p, rgba]) =>
+      (!doc.selection || doc.selection[p]! >= 128) && rgba.some((v, c) => data[p * 4 + c] !== v),
+  )
+  if (!kept.length) return `setPixels on #${doc.active}: no pixel changes`
   // only the tiles of the pixels set are kept for undo
   const edit = doc.begin('setPixels', layer)
-  for (const [p] of kept) edit.touch(p % W, Math.floor(p / W), (p % W) + 1, Math.floor(p / W) + 1)
+  touchPixels(
+    edit,
+    W,
+    kept.map(([p]) => p),
+  )
   for (const [p, rgba] of kept) layer.pixels.data.set(rgba, p * 4)
   doc.commit(edit)
   return `set ${kept.length} pixel(s) on #${doc.active}`

@@ -163,11 +163,12 @@ export class PictureDoc {
     return isAdvanced(this.layers)
   }
   get dirty(): boolean {
-    return this.history.top !== this.savedAt
+    // a step that changes no saved bytes (the Pixel art mode) leaves the picture saved
+    return this.history.savedTop !== this.savedAt
   }
   /** the picture's place in the history now, for `markSaved` once its bytes are written */
   savePoint(): SavePoint {
-    return { at: this.history.top }
+    return { at: this.history.savedTop }
   }
   /** saved at `point` (the place its picture was read at; now by default): a step after it stays a change */
   markSaved(point = this.savePoint()): void {
@@ -192,6 +193,10 @@ export class PictureDoc {
 
   /** the steps `group` is collecting, while it runs */
   private grouped: Step[] | null = null
+  /** a batch (`group`) is under way: its steps are not landed yet */
+  get grouping(): boolean {
+    return this.grouped !== null
+  }
 
   /**
    * Records a step done already (a layer operation of `src/layers/`), with the selection
@@ -224,6 +229,7 @@ export class PictureDoc {
     return {
       label: step.label,
       ...(step.prefix ? { prefix: step.prefix } : {}),
+      ...(step.noPixels ? { noPixels: true } : {}),
       bytes: step.bytes + (after && after !== before ? after.byteLength : 0),
       selection: [before, after],
       undo: () => {
@@ -295,6 +301,7 @@ export class PictureDoc {
     const step: Step = {
       label,
       ...(prefix ? { prefix } : {}),
+      ...(steps.every((s) => s.noPixels) ? { noPixels: true } : {}),
       bytes: steps.reduce((sum, s) => sum + s.bytes, 0),
       undo: () => {
         for (const s of [...steps].reverse()) s.undo()

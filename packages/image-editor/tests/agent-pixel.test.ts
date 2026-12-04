@@ -146,6 +146,58 @@ describe('pixel art ops', () => {
     expect(doc.pixelArt).toBe(false)
   })
 
+  // review round 2 (Codex, 2026-12-04)
+  it('a mode-only batch leaves a saved picture saved, and undo keeps it so', async () => {
+    const doc = new PictureDoc(8, 8)
+    doc.markSaved()
+    await ok(doc, [{ op: 'pixelArt', on: true }])
+    expect(doc.pixelArt).toBe(true)
+    expect(doc.dirty).toBe(false)
+    await ok(doc, [{ op: 'setPixels', pixels: [{ x: 1, y: 1, color: '#ff0000' }] }])
+    expect(doc.dirty).toBe(true)
+    doc.undo()
+    expect(doc.dirty).toBe(false)
+    doc.undo()
+    expect([doc.pixelArt, doc.dirty]).toEqual([false, false])
+  })
+
+  it('a sparse bucket fill keeps only the tiles it fills', async () => {
+    const doc = new PictureDoc(1024, 1024)
+    doc.layer.pixels.data.set([9, 9, 9, 255], 0)
+    doc.layer.pixels.data.set([9, 9, 9, 255], (1024 * 1024 - 1) * 4)
+    await ok(doc, [{ op: 'bucket', x: 0, y: 0, color: '#ff0000', tolerance: 0, contiguous: false }])
+    expect(at(doc.layer.pixels, 1023, 1023)).toEqual([255, 0, 0, 255])
+    expect(doc.history.steps[0]!.bytes).toBeLessThan(4 * 64 * 64 * 4 * 2)
+  })
+
+  it('setting a pixel to the colour it has records no step and keeps Redo', async () => {
+    const doc = new PictureDoc(4, 4)
+    await ok(doc, [{ op: 'setPixels', pixels: [{ x: 1, y: 1, color: '#ff0000' }] }])
+    doc.undo()
+    expect(doc.history.canRedo).toBe(true)
+    await ok(doc, [{ op: 'setPixels', pixels: [{ x: 1, y: 1, color: 'transparent' }] }])
+    expect(doc.history.canRedo).toBe(true)
+  })
+
+  it('a pencil line near the picture keeps its pixels exactly', async () => {
+    const doc = new PictureDoc(4, 4)
+    await ok(doc, [
+      {
+        op: 'pencil',
+        points: [
+          [0, 0],
+          [8, 3],
+        ],
+        color: '#ff0000',
+      },
+    ])
+    const painted: string[] = []
+    for (let y = 0; y < 4; y++)
+      for (let x = 0; x < 4; x++) if (at(doc.layer.pixels, x, y)[3]) painted.push(`${x},${y}`)
+    // Bresenham from (0, 0) to (8, 3), inside the picture
+    expect(painted).toEqual(['0,0', '1,0', '2,1', '3,1'])
+  })
+
   it('setPixels keeps only the tiles it changes, and changes nothing records no step', async () => {
     const doc = new PictureDoc(1024, 1024)
     await ok(doc, [{ op: 'setPixels', pixels: [{ x: 500, y: 500, color: '#ff0000' }] }])
