@@ -73,6 +73,8 @@ export function serialize(
   agent = false,
   /** the font embedding Save As chose (docs/spec/font-embedding.md, 2) */
   fonts?: FontEmbedSetting,
+  /** bytes for elsewhere, not the tab's file: the editor leaves an open dialog alone */
+  copy = false,
 ): Promise<OfficeFile> {
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error(t('editorNotReady')))
@@ -91,6 +93,7 @@ export function serialize(
       ...(format ? { format } : {}),
       ...(agent ? { agent } : {}),
       ...(fonts ? { fonts } : {}),
+      ...(copy ? { copy } : {}),
     })
   })
 }
@@ -565,7 +568,7 @@ export async function captureTab(tab: Tab, format?: string, agent = false): Prom
     throw new Error(t('editorNotReady'))
   await tab.recovery.pause()
   try {
-    return (await serialize(tab, false, format, agent)) as EditorCapture
+    return (await serialize(tab, false, format, agent, undefined, true)) as EditorCapture
   } finally {
     tab.recovery.resume()
   }

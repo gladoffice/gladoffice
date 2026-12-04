@@ -2043,17 +2043,22 @@ one chunk on use; the worker side stays out`.
       outside agent's write rebuilt by the shell, a capture its host no longer keeps) marks
       nothing saved. The shell names the capture in every `saved` message it can (a Save,
       a linked tab's Save, `document_mark_saved`).
-      A Save other than a recovery copy first cancels an open dialog, so no preview (Layer
-      Style, an adjustment) is ever written. A command requested while a dialog holds the
+      A Save or Save As that writes the tab's file first cancels an open dialog, so no
+      preview (Layer Style, an adjustment) is ever written. A capture of bytes for elsewhere
+      (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
+      and answers "not ready" while one is open; a recovery copy waits as before. A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
       change the document only in a queue turn. A command requested over a pending crop or
-      other pending operation acts on the document that operation leaves. Repeat Filter
+      other pending operation acts on the document that operation leaves, Repeat Filter
+      included. Repeat Filter
       closes an open polygon before capturing its mask. Cancelling a new adjustment layer
       never removes the last layer. Undo run refuses before settling anything when the
       run's steps are not the latest. A run ended while the agent surface loads stays
       ended. A picture search touches no document and takes no turn. Opening a layered
-      file loads its type layers' fonts, so a transform redraws them in their own face.
+      file starts loading its type layers' fonts and waits for them at most 1.5 s, so a
+      transform redraws them in their own face; a slow or failing font site never holds
+      the open.
       The Move tool's auto-select does not run inside a mode (Mesh Warp keeps its layer).
 
       Pointer gestures stay interactive between commands. Before a command needs settled pixels, a held
@@ -2128,6 +2133,9 @@ one chunk on use; the worker side stays out`.
       - `a picture search takes no document turn`
       - `opening a PSD loads its type layers' fonts before a transform can redraw them`
       - `Image Size replaces an unanswered PDF page chooser`
+      - `bytes for elsewhere leave the user's open dialog alone`
+      - `Repeat Filter after a pending crop filters the cropped canvas`
+      - `a PSD opens while its type layers' fonts are still loading`
       - `an outside tool's save of a capture hands the editor that capture's own bytes`
         (`apps/web/tests/workspace-saving.test.ts`)
       - `two queued Marquee arrows move the selection twice`

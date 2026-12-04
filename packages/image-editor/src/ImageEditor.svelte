@@ -207,6 +207,10 @@
   export function cancelDialog() {
     if (!ed.busy) closeDialog(ed, 'cancel')
   }
+  /** a dialog is open (its preview may be on the picture) */
+  export function dialogOpen() {
+    return !!ed.dialog
+  }
   /** a press on the canvas is held (a stroke, a drag): a recovery capture waits for its release */
   export function held() {
     return heldNow(ed)

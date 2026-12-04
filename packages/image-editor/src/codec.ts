@@ -122,17 +122,24 @@ export async function readSource(src: string): Promise<Blob> {
  * format worker's answer (`from`: the file's own size) is scaled already, and may bring the
  * picture (Off the page)
  */
+/** how long opening a layered file waits for its type layers' fonts */
+const FONT_WAIT_MS = 1500
+
 async function layered(file: Omit<LayeredReply, 'from'> & Partial<Pick<LayeredReply, 'from'>>, type: string): Promise<Decoded> {
   const { width, height } = file.from ?? file
   const fitted = file.from ? file : (await import('./size/fit-editor')).fitLayersToEditor(width, height, file.layers)
   const [w, h] = [fitted.width, fitted.height]
   let sized = fitted.layers
   // a text layer's side of Move and the free transform loads with it (src/text/commit.ts)
-  // and in a page its fonts load now: a transform redraws the text at once, in its own face
+  // and in a page its fonts start loading now, so a transform redraws the text in its own
+  // face; the open waits for them at most FONT_WAIT_MS (a slow font site never holds it)
   if (sized.some((l) => l.text)) {
     const { loadTextFonts } = await import('./text/commit')
     if (typeof document !== 'undefined')
-      await Promise.all(sized.flatMap((l) => (l.text ? [loadTextFonts(l.text.spec)] : [])))
+      await Promise.race([
+        Promise.all(sized.flatMap((l) => (l.text ? [loadTextFonts(l.text.spec)] : []))),
+        new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
+      ])
   }
   // the texts of type layers scale with the picture (src/formats/psd-text.ts)
   if (w !== width && sized.some((l) => l.text)) {

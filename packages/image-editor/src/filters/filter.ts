@@ -71,8 +71,12 @@ export function filterLayer(
 
 /** Repeat Filter reserves a turn before it reads the pixels. */
 export function applyFilter(ctx: ToolContext, def: FilterDef, values: FilterValues): Promise<void> {
-  const session = new Session(ctx, def.name)
-  return ctx.enqueue(() => runOnLayer(ctx, def, values, session), { finish: true })
+  // a pending crop or transform is applied first in the turn: the filter then reads the
+  // document it leaves (Busy)
+  const surface = ctx.doc.requestSurface(!!ctx.pending)
+  return ctx.enqueue(() => runOnLayer(ctx, def, values, new Session(ctx, def.name, surface())), {
+    finish: true,
+  })
 }
 
 function remember(ctx: ToolContext, def: FilterDef, values: FilterValues): void {

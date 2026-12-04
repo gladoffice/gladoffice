@@ -199,6 +199,24 @@ export class PictureDoc {
     }
   }
 
+  /**
+   * The surface a command requested now acts on in its turn: as captured now, or when
+   * `settles` (a pending crop or transform is applied first in that turn) its requested layer
+   * and the selection in the document that leaves (image-editor.md, Busy).
+   */
+  requestSurface(settles: boolean): () => ReturnType<PictureDoc['captureSurface']> {
+    const requested = this.layer
+    const surface = this.captureSurface()
+    return () =>
+      settles
+        ? {
+            selection: this.selection,
+            target: this.captureTarget(requested),
+            stackLayer: surface.stackLayer,
+          }
+        : surface
+  }
+
   /** whether the layer model's compositing is needed (see FullModel) */
   get advanced(): boolean {
     return isAdvanced(this.layers)

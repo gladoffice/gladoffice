@@ -130,6 +130,7 @@ export async function mountEditor(
           editing(): boolean
           held(): boolean
           cancelDialog(): void
+          dialogOpen(): boolean
           finishPending(): void | Promise<void>
           enqueue<T>(
             command: () => T | Promise<T>,
@@ -388,8 +389,11 @@ export async function mountEditor(
         }
       }
       checkRecovery()
-      // its restoring step queues ahead of the capture: no preview is written (Busy)
-      if (!options?.background) props.editor?.cancelDialog()
+      // a Save of the file cancels an open dialog, its restoring step queued ahead of the
+      // capture: no preview is written. Bytes for elsewhere (an agent's delivery, Duplicate,
+      // Hidden data) leave the user's dialog alone and wait until it closes (Busy)
+      if (options?.copy && props.editor?.dialogOpen()) throw new EditorNotReadyError()
+      if (!options?.background && !options?.copy) props.editor?.cancelDialog()
       const request =
         options?.format && !options.background && !options.agent ? nextSaveRequest() : undefined
       const perform = async () => {

@@ -280,6 +280,11 @@ export interface EditorSaveOptions {
    */
   fonts?: FontEmbedSetting
   /**
+   * Bytes for somewhere other than the document's own file (an AI's delivery, Duplicate,
+   * Hidden data): an editor leaves the user's open dialog alone.
+   */
+  copy?: boolean
+  /**
    * A slow step (a format conversion downloading, starting or running) is still moving;
    * each call restarts the shell's capture timeout, so only a stalled save times out.
    */

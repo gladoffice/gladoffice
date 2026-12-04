@@ -10,12 +10,13 @@ export function captureEditor(
   handle: Pick<EditorHandle, 'save'>,
   request: Pick<
     Extract<ShellToEditor, { type: 'serialize' }>,
-    'background' | 'format' | 'agent' | 'settings' | 'fonts'
+    'background' | 'format' | 'agent' | 'settings' | 'fonts' | 'copy'
   >,
   onProgress?: () => void,
 ) {
   return handle.save({
     background: request.background,
+    ...(request.copy ? { copy: true } : {}),
     ...(request.format ? { format: request.format } : {}),
     ...(request.agent ? { agent: true } : {}),
     ...(request.settings ? { settings: request.settings } : {}),

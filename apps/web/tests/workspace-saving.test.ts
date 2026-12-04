@@ -212,8 +212,11 @@ it("an outside tool's save of a capture hands the editor that capture's own byte
   // never the one it has when the tool reports the write
   const saved = vi.fn()
   const tab = await mounted(saved)
+  const send = vi.spyOn(tab, 'send')
   const capturing = workspace.captureTab(tab, undefined, true)
   await vi.waitFor(() => expect(finish).toBeDefined())
+  // bytes for elsewhere: the editor leaves the user's open dialog alone (image-editor.md, Busy)
+  expect(send).toHaveBeenCalledWith(expect.objectContaining({ type: 'serialize', copy: true }))
   const bytes = new Uint8Array([4, 5, 6])
   finish!({ ...source, bytes })
   const captured = await capturing

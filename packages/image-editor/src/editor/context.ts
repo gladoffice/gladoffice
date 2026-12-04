@@ -133,19 +133,6 @@ export function runCommand(ed: EditorState, command: CommandDef) {
   captureSelection(ed)
   // what is under way (a crop, a transform) is applied first in the command's own turn; the
   // command then acts on its requested layer in the document that leaves (Busy)
-  const settles = editing(ed)
-  const requested = ed.doc.layer
-  const surface = ed.doc.captureSurface()
-  void ed.enqueue(() =>
-    command.run(
-      ed.ctx,
-      settles
-        ? {
-            selection: ed.doc.selection,
-            target: ed.doc.captureTarget(requested),
-            stackLayer: surface.stackLayer,
-          }
-        : surface,
-    ),
-  )
+  const surface = ed.doc.requestSurface(editing(ed))
+  void ed.enqueue(() => command.run(ed.ctx, surface()))
 }

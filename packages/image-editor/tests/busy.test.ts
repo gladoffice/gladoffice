@@ -1513,6 +1513,90 @@ it('a saved file the editor did not capture marks nothing saved', async () => {
   expect(at(saved, 30, 5)).toEqual(black)
 })
 
+it("bytes for elsewhere leave the user's open dialog alone", async () => {
+  // an agent's delivery, Duplicate or Hidden data writes nothing to the tab's file
+  const { handle, $ } = await openTab()
+  await fireEvent.click(await found($, '[data-pe-layer-style]'))
+  await fireEvent.click(await found($, '[data-pe-style-on="colorOverlay"]', slow.timeout))
+  await expect(handle.save({ copy: true, agent: true })).rejects.toMatchObject({
+    name: 'EditorNotReadyError',
+  })
+  expect($('[data-pe-adjust="layerStyle"]')).not.toBeNull()
+  // a Save of the file still cancels it first
+  expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(white)
+  expect($('[data-pe-adjust="layerStyle"]')).toBeNull()
+})
+
+it('Repeat Filter after a pending crop filters the cropped canvas', async () => {
+  const { doc, $, canvas, component } = pictureEditor()
+  component
+    .context()
+    .setLastFilter?.((c) => applyFilter(c, gaussianBlur, { radius: 3 } as FilterValues))
+  await press('c')
+  await found($, '[data-pe-crop-apply]')
+  pointer(canvas, 'pointerdown', 40, 30, 1)
+  pointer(canvas, 'pointermove', 25, 20, 1)
+  pointer(canvas, 'pointerup', 25, 20, 1)
+  await nextPaint()
+  await press('f', { ctrlKey: true, altKey: true })
+  await component.enqueue(() => {})
+  expect(doc.width).toBe(25)
+  expect(doc.history.steps.length).toBe(2)
+  expect(at(doc.layer.pixels, 20, 15)).not.toEqual(red)
+})
+
+it("a PSD opens while its type layers' fonts are still loading", async () => {
+  const { encodePsd } = await import('../src/formats/psd')
+  const style = { font: 'Noto Sans', size: 20, bold: false, italic: false, underline: false }
+  const psd = encodePsd(
+    [
+      { name: 'Background', visible: true, opacity: 1, pixels: solid(40, 30, white) },
+      {
+        name: 'Hi',
+        visible: true,
+        opacity: 1,
+        pixels: solid(40, 30, [0, 0, 0, 0]),
+        text: {
+          spec: {
+            x: 4,
+            y: 5,
+            value: 'Hi',
+            ...style,
+            color: '#112233',
+            box: { extra: { vertical: false }, css: '' },
+          },
+          box: [10, 10, 11, 11],
+        },
+      },
+    ],
+    40,
+    30,
+    solid(40, 30, white),
+  )
+  // a font site that never answers
+  vi.mocked(ensureFont).mockImplementation(() => new Promise(() => {}))
+  try {
+    const container = document.body.appendChild(document.createElement('div'))
+    const handle = await mountTab(container, {
+      file: {
+        id: 'p',
+        name: 'type.psd',
+        mimeType: 'image/vnd.adobe.photoshop',
+        bytes: psd,
+        lastModified: 1,
+      },
+      lang: 'en',
+      platform: {},
+      onDirty() {},
+      onTitle() {},
+    } as never)
+    onTestFinished(() => handle.dispose())
+    await found((s) => container.querySelector<HTMLElement>(s), '[data-pe-canvas]', slow.timeout)
+  } finally {
+    vi.mocked(ensureFont).mockReset()
+  }
+})
+
 it('Save never writes the preview of an open Layer Style', async () => {
   const { handle, $ } = await openTab()
   await fireEvent.click(await found($, '[data-pe-layer-style]'))
