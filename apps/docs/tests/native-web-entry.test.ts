@@ -50,14 +50,18 @@ const bridge = () =>
     }
   ).__gladofficeDocs
 // The host the entry hands its controller, read back for the host's own cases.
-const hosts = vi.hoisted(() => ({ last: undefined as DocsHost | undefined }))
+const hosts = vi.hoisted(() => ({
+  last: undefined as DocsHost | undefined,
+  controller: undefined as
+    import('../src/renderer/document-controller.svelte').DocumentController | undefined,
+}))
 vi.mock('../src/renderer/document-controller.svelte', async (original) => {
   const actual = await original<typeof import('../src/renderer/document-controller.svelte')>()
   return {
     ...actual,
     createDocumentController: (options: Parameters<typeof actual.createDocumentController>[0]) => {
       hosts.last = options.host
-      return actual.createDocumentController(options)
+      return (hosts.controller = actual.createDocumentController(options))
     },
   }
 })
@@ -1929,4 +1933,23 @@ it('a .gladdoc keeps the Info Word cannot hold through an edit', async () => {
   const capture = await handle.save({ format: 'gladdoc' })
   const saved = new TextDecoder().decode(unpackGladdoc(capture.bytes).get('document.json'))
   expect(JSON.parse(saved).info).toMatchObject(info)
+})
+
+it('Save As .gladdoc from a docx keeps the Info chosen in the session', async () => {
+  // docs/spec/gladdoc.md, Docs editor, Info: roles, license and languages Word cannot hold
+  const { handle } = await open()
+  await editorReady()
+  const info = {
+    title: 'Report',
+    authors: [{ name: 'Ann', role: 'editor' }],
+    license: 'MIT',
+    licenseText: 'Use it freely.',
+    source: 'https://example.org/report',
+    language: ['fr', 'en'],
+  }
+  flushSync(() => hosts.controller!.fileCtxRef.current.setDocInfo!(info))
+  await vi.waitFor(() => expect(hosts.controller!.fileCtxRef.current.docInfo).toEqual(info))
+  const capture = await handle.save({ format: 'gladdoc' })
+  const { readGladdocInfo, unpackGladdoc } = await import('@gladoffice/gladdoc')
+  expect(readGladdocInfo(unpackGladdoc(capture.bytes))).toMatchObject(info)
 })

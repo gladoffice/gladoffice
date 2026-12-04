@@ -64,6 +64,7 @@ export async function captureAs(mount: CaptureAsMount, target: DocsFormat, keepA
         : (await mount.controller()!.serializeDocument()).bytes,
     document: () => mount.controller()!.editor.getJSON(),
     styles: () => mount.controller()!.ribbonStyles,
+    info: () => mount.controller()!.fileCtxRef.current.docInfo ?? null,
     convert: (format, bytes) =>
       mount.convert(
         {

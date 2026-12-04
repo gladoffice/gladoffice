@@ -85,7 +85,9 @@ part of Info and are never changed by it.
   (`parsed.internal.originalBytes`). A change is stored in the session (`docInfo`, beside
   `fontEmbedding`): the document is unsaved, and it is not an undo step (as the font embedding
   setting, font-embedding.md 1). The save writes it after the Office repair and before font
-  embedding; `.gladdoc` carries `docProps/` through its codec (Company included).
+  embedding; `.gladdoc` carries `docProps/` through its codec (Company included). A save or a
+  Save As to `.gladdoc` (from a docx tab too) passes the session's Info to the codec whole,
+  with the fields Word cannot hold (gladdoc.md, Docs editor, Info).
 - **Sheets** (xlsx and variants, `.gladsheet`): File › **Document properties…**
   (`data-command="file.document-properties"`, the last row, after Print…) opens a dialog
   (`dialog.document-properties`) with the Info section only. Info is read from the

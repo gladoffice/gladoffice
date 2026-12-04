@@ -262,7 +262,9 @@ and `writePackageFolder` does not rewrite a file for that alone (Package folders
 - **Info.** On open the editor reads the file's Info with `readGladdocInfo` and offers it to
   File › Document properties (`openedGitFileInfo()`, `apps/docs/src/web/git-file-info.ts`), so
   the dialog shows the roles, license, source and every language; a save passes the Info chosen
-  in the session as the encoder's `info`, so they survive editing.
+  in the session as the encoder's `info`, so they survive editing. Save As `.gladdoc` from
+  another format (a docx tab) passes it the same way (`apps/docs/src/web/capture-as.ts`), so
+  the Info chosen there (Document properties or the agent's `setDocumentInfo`) is kept whole.
 - **Save As.** Save as type lists "GladOffice document (.gladdoc)" always. It is a
   full-fidelity format: after the Save As the tab reopens on the saved file
   ([docs-format-entry.md](docs-format-entry.md)).
@@ -437,8 +439,9 @@ package-folder tests with an in-memory directory), `a folder save never writes i
 folder that is not a package`, `a misnamed .gladdoc opens in Docs by its mimetype`, `a text file
 given CRLF line ends by a checkout is left as it is, and one that changes keeps them`
 (`packages/platform/tests/package-folder.test.ts`), `a .gladdoc of a newer minor opens read-only
-with a notice`, `an unedited .gladdoc of a newer minor saves as a copy of this minor` and `a
-.gladdoc of this minor asks for no Save As` (`apps/docs/tests/native-web-entry.test.ts`),
+with a notice`, `an unedited .gladdoc of a newer minor saves as a copy of this minor`, `a
+.gladdoc of this minor asks for no Save As` and `Save As .gladdoc from a docx keeps the Info
+chosen in the session` (`apps/docs/tests/native-web-entry.test.ts`),
 `an editor that reports save-as-first makes the first Save a Save As`, `a tab reopened after a
 cross-format Save As ignores save-as-first` (`apps/web/tests/workspace-save-as.test.ts`) and `an
 editor frame sends save-as-first to the shell` (`apps/web/tests/editor-runtime-save-as-first.test.ts`).

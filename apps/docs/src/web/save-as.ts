@@ -8,6 +8,7 @@ import type { SaveFormat } from '@gladoffice/platform'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
   DocsFormatError,
   docsMainContentType,
@@ -128,6 +129,8 @@ interface DocsEncodeInput {
   title: string
   /** a converter format from the current DOCX */
   convert(format: DocsLegacyFormat, docx: Uint8Array): Promise<DocsConversionResult>
+  /** the Info chosen in the session (null: the file's own), which `.gladdoc` keeps whole */
+  info?(): DocInfo | null
 }
 interface DocsEncoded {
   bytes: Uint8Array
@@ -141,9 +144,11 @@ export async function encodeDocsAs(
 ): Promise<DocsEncoded> {
   if (isDocsFamily(target)) return repackage(await input.docx!(), target)
   if (target === 'gladdoc') {
-    // the codec loads only now (docs/spec/gladdoc.md)
+    // the codec loads only now (docs/spec/gladdoc.md); the session's Info keeps the roles,
+    // license, source and languages the Word package cannot hold (gladdoc.md, Info)
     const { docxToGladdocBytes } = await import('./gladdoc-format')
-    return { bytes: docxToGladdocBytes(await input.docx!()), diagnostics: [] }
+    const bytes = docxToGladdocBytes(await input.docx!(), undefined, input.info?.())
+    return { bytes, diagnostics: [] }
   }
   if (isDocsLegacy(target)) {
     const docx = await repackage(await input.docx!(), 'docx')
