@@ -230,16 +230,27 @@ const unescapeXml = (s) =>
 export function xlsxSheetPart(parts, name) {
   const workbook = text(parts['xl/workbook.xml'])
   const rels = text(parts['xl/_rels/workbook.xml.rels'])
-  for (const m of workbook.matchAll(/<sheet\b[^>]*>/g)) {
+  // any prefix: some producers write <x:sheet> in a prefixed SpreadsheetML namespace
+  for (const m of workbook.matchAll(/<(?:[\w.-]+:)?sheet\b[^>]*>/g)) {
     if (unescapeXml(/\bname="([^"]*)"/.exec(m[0])?.[1] ?? '') !== name) continue
     const id = /\br:id="([^"]*)"/.exec(m[0])?.[1]
     for (const r of rels.matchAll(/<Relationship\b[^>]*>/g)) {
       if (/\bId="([^"]*)"/.exec(r[0])?.[1] !== id) continue
-      const target = /\bTarget="([^"]*)"/.exec(r[0])?.[1] ?? ''
-      return target.startsWith('/') ? target.slice(1) : `xl/${target}`
+      return resolvePart('xl/', /\bTarget="([^"]*)"/.exec(r[0])?.[1] ?? '')
     }
   }
   return undefined
+}
+
+/** A relationship target against its owner's folder (`xl/`, `ppt/`). */
+function resolvePart(folder, target) {
+  if (target.startsWith('/')) return target.slice(1)
+  const stack = folder.split('/').filter(Boolean)
+  for (const seg of target.split('/')) {
+    if (seg === '..') stack.pop()
+    else if (seg && seg !== '.') stack.push(seg)
+  }
+  return stack.join('/')
 }
 
 /** The slide parts in show order, from ppt/presentation.xml and its relationships. */
@@ -249,10 +260,9 @@ export function pptxSlideParts(parts) {
   const targets = new Map()
   for (const r of rels.matchAll(/<Relationship\b[^>]*>/g)) {
     const id = /\bId="([^"]*)"/.exec(r[0])?.[1]
-    const target = /\bTarget="([^"]*)"/.exec(r[0])?.[1] ?? ''
-    targets.set(id, target.startsWith('/') ? target.slice(1) : `ppt/${target}`)
+    targets.set(id, resolvePart('ppt/', /\bTarget="([^"]*)"/.exec(r[0])?.[1] ?? ''))
   }
-  return [...presentation.matchAll(/<p:sldId\b[^>]*>/g)].map((m) =>
+  return [...presentation.matchAll(/<(?:[\w.-]+:)?sldId\b[^>]*>/g)].map((m) =>
     targets.get(/\br:id="([^"]*)"/.exec(m[0])?.[1]),
   )
 }
@@ -283,10 +293,13 @@ const MAY_CHANGE = {
 
 /**
  * Problems of a save against the original package. `edited` is the set of parts the edit
- * was in (empty for an unedited save, which must change nothing).
+ * was in; without it the save is an unedited one, which must change nothing (an edit
+ * whose part could not be found passes an empty set).
  * `lostOk(name)` excuses a lost part the format may drop (Excel's calcChain cache).
  */
-export function packageCheck(format, original, saved, { edited = new Set(), lostOk } = {}) {
+export function packageCheck(format, original, saved, { edited: editedParts, lostOk } = {}) {
+  const unedited = !editedParts
+  const edited = editedParts ?? new Set()
   const problems = []
   const diff = partDiff(original, saved)
   const used = referencedParts(original)
@@ -297,7 +310,6 @@ export function packageCheck(format, original, saved, { edited = new Set(), lost
     const counts = used.has(name) || (owner !== name && (owner === '' || used.has(owner)))
     problems.push(counts ? `part lost: ${name}` : `orphan part dropped: ${name}`)
   }
-  const unedited = edited.size === 0
   for (const name of diff.changed) {
     if (edited.has(name)) continue
     // a rewritten slide writes its relationships again (lost targets show as lost parts)

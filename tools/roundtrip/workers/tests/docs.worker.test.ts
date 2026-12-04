@@ -148,7 +148,7 @@ async function roundTrip(mods: Mods, file: string) {
     const problems = new Set<string>([
       ...compare(original, saved, marker, inDeletion),
       ...packageCheck('docx', original, saved, {
-        edited: marker ? new Set([main]) : new Set(),
+        edited: marker ? new Set([main]) : undefined,
       }),
     ])
     if (within && marker) {
