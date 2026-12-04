@@ -44,7 +44,7 @@ describe('Move: align', () => {
 
   it('Align horizontal centers centres the layer on the canvas in one undo step', async () => {
     const doc = picture()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await press('v')
     const button = await found($, '[data-pe-align="hCenter"]', 5000)
     expect(button.getAttribute('aria-label')).toBe('Align horizontal centers')
@@ -58,7 +58,7 @@ describe('Move: align', () => {
     // aligned already: no step
     await fireEvent.click(button)
     expect(labels(doc)).toEqual(['move'])
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 5, 5)).toEqual(RED)
   })
 

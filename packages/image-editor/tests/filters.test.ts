@@ -59,8 +59,7 @@ const contextOf = (doc: PictureDoc) =>
     t: (k: string) => k,
     hold() {},
     release() {},
-    quiesce: async () => {},
-    track: <T>(work: Promise<T>) => work,
+    enqueue: <T>(command: () => T | Promise<T>) => Promise.resolve(command()),
     cancellable: () => new AbortController().signal,
     percent: (share: number) => `${Math.round(share * 100)}%`,
   }) as unknown as ToolContext
@@ -170,7 +169,7 @@ describe('filters', () => {
   })
 
   it('the last filter repeats', async () => {
-    const { doc, $ } = mountEditor({
+    const { edit, doc, $ } = mountEditor({
       doc: new PictureDoc(40, 30, halves(40, 30)),
       packs: [filters],
     })
@@ -213,7 +212,7 @@ describe('filters', () => {
     )
     expect($('[data-pe-dialog]')).toBeNull()
     expect(at(doc.layer.pixels, 18, 10)[0]).toBeGreaterThan(once)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 18, 10)[0]).toBe(once)
   })
 
@@ -285,32 +284,71 @@ describe('filters', () => {
 })
 
 describe('Repeat Filter', () => {
-  it('starts as every long action does: what is under way lands first (quiesce)', async () => {
-    const doc = new PictureDoc(40, 4, solid(40, 4, [60, 60, 60, 255]))
-    const events: string[] = []
-    const ctx = {
-      ...contextOf(doc),
-      quiesce: async (owner: string) => void events.push(`quiesce ${owner}`),
-      hold: (owner: string) => void events.push(`hold ${owner}`),
-      release: (owner: string) => void events.push(`release ${owner}`),
-    } as unknown as ToolContext
-    await applyFilter(ctx, gaussianBlur, { radius: 1 } as FilterValues)
-    expect(events).toEqual(['quiesce filter', 'release filter'])
+  it('Repeat Filter reads the pixels left by the preceding command', async () => {
+    const doc = new PictureDoc(40, 4)
+    const { edit, component } = mountEditor({ doc })
+    const ctx = (component as unknown as { context(): ToolContext }).context()
+    let paint!: () => void
+    void ctx.enqueue(async () => {
+      await new Promise<void>((resolve) => {
+        paint = resolve
+      })
+      doc.edit('brush', (pixels) => pixels.data.set(halves(40, 4).data))
+    })
+    const filter = applyFilter(ctx, gaussianBlur, { radius: 3 } as FilterValues)
+    expect(doc.history.size).toBe(0)
+    paint()
+    await filter
+    expect(doc.layer.pixels.data).toEqual(run(gaussianBlur, { radius: 3 }, halves(40, 4)).data)
+    await edit(() => doc.undo())
+    expect(doc.layer.pixels.data).toEqual(halves(40, 4).data)
   })
 
   it('pressed twice, the second waits for the first: each blurs what the one before left', async () => {
-    const doc = new PictureDoc(40, 4, solid(40, 4, [60, 60, 60, 255]))
-    const events: string[] = []
-    const ctx = {
-      ...contextOf(doc),
-      quiesce: async (owner: string) => void events.push(`quiesce ${owner}`),
-      hold: (owner: string) => void events.push(`hold ${owner}`),
-      release: (owner: string) => void events.push(`release ${owner}`),
-    } as unknown as ToolContext
+    const doc = new PictureDoc(40, 4, halves(40, 4))
+    const { edit, component } = mountEditor({ doc })
+    const ctx = (component as unknown as { context(): ToolContext }).context()
+    const values = { radius: 3 } as FilterValues
+    const once = run(gaussianBlur, values, doc.layer.pixels)
+    const twice = run(gaussianBlur, values, once)
     await Promise.all([
-      applyFilter(ctx, gaussianBlur, { radius: 1 } as FilterValues),
-      applyFilter(ctx, gaussianBlur, { radius: 1 } as FilterValues),
+      applyFilter(ctx, gaussianBlur, values),
+      applyFilter(ctx, gaussianBlur, values),
     ])
-    expect(events).toEqual(['quiesce filter', 'release filter', 'quiesce filter', 'release filter'])
+    expect(doc.layer.pixels.data).toEqual(twice.data)
+    await edit(() => doc.undo())
+    expect(doc.layer.pixels.data).toEqual(once.data)
   })
+})
+
+it('Repeat Filter keeps the layer and selection from the request', async () => {
+  const doc = new PictureDoc(40, 4, halves(40, 4))
+  const original = doc.layer
+  const other = doc.addLayer(halves(40, 4), 'Other')
+  doc.active = 0
+  const { edit, component } = mountEditor({ doc })
+  const ctx = component.context()
+  const mask = new Uint8Array(160).fill(255, 0, 40)
+  await edit(() => (doc.selection = mask))
+  const values = { radius: 3 } as FilterValues
+  const expected = run(gaussianBlur, values, original.pixels)
+  let release!: () => void
+  const changed = ctx.enqueue(
+    () => {
+      doc.active = 1
+      doc.selection = null
+    },
+    {
+      ready: new Promise<void>((r) => {
+        release = r
+      }),
+    },
+  )
+  const applied = applyFilter(ctx, gaussianBlur, values)
+  release()
+  await changed
+  await applied
+  expect(original.pixels.data.slice(0, 160)).toEqual(expected.data.slice(0, 160))
+  expect(original.pixels.data.slice(160)).toEqual(halves(40, 4).data.slice(160))
+  expect(other.pixels.data).toEqual(halves(40, 4).data)
 })

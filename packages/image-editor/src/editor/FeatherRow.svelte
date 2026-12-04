@@ -1,24 +1,25 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { feather as featherMask } from '../selection-shapes'
-  import { settle } from './commands'
+  import { captureSelection } from './commands'
   import { setSelection } from './select'
   import type { EditorState } from './state.svelte'
 
   /** Select › Feather: a row with its radius field, after the fills (Menus beside File) */
   let { ed, close }: { ed: EditorState; close: () => void } = $props()
 
-  /** the selection's edge softened by the radius, one step named Feather */
+  /**
+   * the selection's edge softened by the radius, one step named Feather: the selection and
+   * radius at the click, in the command's own turn (Busy)
+   */
   function feather() {
-    settle(ed)
-    const { doc } = ed
-    if (doc.selection)
-      setSelection(
-        ed,
-        featherMask(doc.selection, doc.width, doc.height, ed.featherRadius),
-        false,
-        'feather',
-      )
+    captureSelection(ed)
+    const radius = ed.featherRadius
+    const { selection, geometry, width, height } = ed.doc
+    return ed.enqueue(() => {
+      if (selection && ed.doc.geometry === geometry)
+        setSelection(ed, featherMask(selection, width, height, radius), false, 'feather')
+    })
   }
 </script>
 

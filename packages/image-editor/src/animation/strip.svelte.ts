@@ -6,6 +6,7 @@
 import type { Component } from 'svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { draw, recomposite } from '../editor/canvas'
+import { enqueueLayer } from '../editor/command-queue.svelte'
 import { selectLayer } from '../editor/commands'
 import type { EditorState } from '../editor/state.svelte'
 import type { Layer } from '../pixels'
@@ -126,29 +127,37 @@ export class Animator {
   }
 
   setDelay(frames: readonly Layer[], ms: number): void {
-    model.setFrameDelay(this.ed.doc, frames, ms)
+    void this.ed.enqueue(() => model.setFrameDelay(this.ed.doc, frames, ms))
   }
   setLoop(plays: number): void {
-    model.setLoop(this.ed.doc, plays)
+    void this.ed.enqueue(() => model.setLoop(this.ed.doc, plays))
   }
   skip(frame: Layer): void {
-    const index = this.ed.doc.layers.indexOf(frame)
-    if (index >= 0) this.ed.doc.setLayer(index, { visible: !frame.visible })
+    void enqueueLayer(
+      this.ed.ctx,
+      (i) => this.ed.doc.setLayer(i, { visible: !frame.visible }),
+      frame,
+    )
   }
   move(from: number, to: number): void {
-    model.moveFrame(this.ed.doc, from, to)
+    const frame = this.frames[from]?.layer
+    if (frame)
+      void this.ed.enqueue(() =>
+        model.moveFrame(this.ed.doc, model.framesOf(this.ed.doc.layers).indexOf(frame), to),
+      )
   }
   add(): void {
     const frame = this.current
-    if (frame) model.addFrame(this.ed.doc, frame)
+    if (frame) void this.ed.enqueue(() => model.addFrame(this.ed.doc, frame))
   }
   remove(): void {
-    model.deleteFrames(this.ed.doc, this.selected)
+    const selected = this.selected
+    void this.ed.enqueue(() => model.deleteFrames(this.ed.doc, selected))
     this.picked = new Set()
   }
   flatten(): void {
     this.stop()
-    model.flattenFrames(this.ed.doc)
+    void this.ed.enqueue(() => model.flattenFrames(this.ed.doc))
   }
   setOnion(on: boolean): void {
     this.onionOn = on

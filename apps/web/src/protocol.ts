@@ -78,6 +78,8 @@ export type ShellToEditor =
       settings?: EditorSaveOptions['settings']
       /** the font embedding Save As chose (docs/spec/font-embedding.md, 2) */
       fonts?: FontEmbedSetting
+      /** bytes for elsewhere (an agent's delivery, Duplicate, Hidden data), not the tab's file */
+      copy?: boolean
     }
   /** Save As asks for the document's fonts and their embedding (`EditorHandle.fontEmbedding`) */
   | { type: 'font-embedding'; requestId: string }

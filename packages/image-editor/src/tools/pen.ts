@@ -6,6 +6,7 @@
 // drawn (Ctrl/⌘+Shift+Z puts it back); Escape ends the path open.
 // The work path becomes a selection (Enter), a fill or a stroke in the foreground colour, or a
 // shape layer (Make shape; Layer model › Shape layers).
+import { capturePaintTarget } from '../editor/lock'
 import { lateText } from '../late/strings.svelte'
 import { Stroke } from '../paint'
 import type { Pending } from '../pending'
@@ -95,7 +96,13 @@ export const pen: ToolFactory = (ctx) => {
       const path = state.path
       const first = path?.anchors[0]
       const corner = (): Anchor => ({ x: p.x, y: p.y, in: null, out: null, smooth: false })
-      if (drawing && path && first && path.anchors.length >= 2 && near(ctx.view, [first.x, first.y], [p.x, p.y])) {
+      if (
+        drawing &&
+        path &&
+        first &&
+        path.anchors.length >= 2 &&
+        near(ctx.view, [first.x, first.y], [p.x, p.y])
+      ) {
         path.closed = true
         drawing = false
         drag = { kind: 'close', anchor: first, pulled: false }
@@ -176,63 +183,103 @@ export const pen: ToolFactory = (ctx) => {
       const points = outline()
       if (!points) return
       drawing = false
-      ctx.select(lassoMask(ctx.doc.width, ctx.doc.height, points), mode)
+      const mask = lassoMask(ctx.doc.width, ctx.doc.height, points)
+      const { geometry, selection } = ctx.doc
+      void ctx.enqueue(() => {
+        if (ctx.doc.geometry === geometry) ctx.select(mask, mode, 'pen', selection)
+      })
       changed()
     },
     fill() {
       const points = outline()
       const { doc } = ctx
       if (!points) return
-      if (doc.layer.kind) return ctx.notice(ctx.t('noPixels'))
+      const target = capturePaintTarget(ctx)
+      const color = ctx.rgb('foreground')
       drawing = false
       const mask = lassoMask(doc.width, doc.height, points)
-      if (doc.selection) for (let q = 0; q < mask.length; q++) mask[q] = Math.round((mask[q]! * doc.selection[q]!) / 255)
-      doc.edit('fillPath', (pixels) => fillSelected(pixels, mask, ctx.rgb('foreground')), undefined, boxOf(points, 1, doc.width, doc.height))
+      if (doc.selection)
+        for (let q = 0; q < mask.length; q++)
+          mask[q] = Math.round((mask[q]! * doc.selection[q]!) / 255)
+      void ctx.enqueue(() => {
+        const layer = target()
+        if (layer)
+          doc.edit(
+            'fillPath',
+            (pixels) => fillSelected(pixels, mask, color),
+            layer,
+            boxOf(points, 1, doc.width, doc.height),
+          )
+      })
       changed()
     },
     stroke() {
       const points = outline()
       const { doc, brush } = ctx
       if (!points) return
-      if (doc.layer.kind) return ctx.notice(ctx.t('noPixels'))
-      if (doc.lockedLayer()) return
-      drawing = false
-      const edit = doc.begin('strokePath')
-      const stroke = new Stroke(doc.layer.pixels, edit, {
-        mode: 'brush',
+      const target = doc.captureTarget()
+      const options = {
+        mode: 'brush' as const,
         size: brush.size,
         opacity: brush.opacity / 100,
         hardness: brush.hardness / 100,
         color: ctx.rgb('foreground'),
         mask: doc.selection,
+      }
+      drawing = false
+      void ctx.enqueue(() => {
+        const layer = target()
+        if (!layer || doc.lockedLayer(layer)) return
+        if (layer.kind) return ctx.notice(ctx.t('noPixels'))
+        const edit = doc.begin('strokePath', layer)
+        if (!edit) return
+        const stroke = new Stroke(layer.pixels, edit, options)
+        for (const [x, y] of points) stroke.to(x, y)
+        doc.commit(edit)
       })
-      for (const [x, y] of points) stroke.to(x, y)
-      doc.commit(edit)
       changed()
     },
     async makeShape() {
       const path = state.path
       if (!path || path.anchors.length < 2) return
-      const { addShapeLayer, numbered } = await import('../shape/layer')
       const { doc, colors, brush } = ctx
       const lang = ctx.lang ?? 'en'
       const paths = [structuredClone({ anchors: path.anchors, closed: path.closed })]
-      const name = numbered(doc, (n) => lateText(lang, 'shapeLayerName', { shape: lateText(lang, 'shapeName'), n }))
-      addShapeLayer(
-        doc,
-        {
-          geometry: { kind: 'path', paths },
-          fill: path.closed ? colors.foreground : null,
-          stroke: path.closed ? null : { color: colors.foreground, width: brush.size },
-        },
-        name,
-        'makeShape',
-      )
-      // the path lives in the layer now
-      state.path = null
+      const { geometry } = doc
       drawing = false
+      state.path = null
       changed()
-      ctx.recomposite()
+      const restorePath = () => {
+        if (!state.path) {
+          state.path = path
+          changed()
+        }
+      }
+      const fill = path.closed ? colors.foreground : null
+      const stroke = path.closed ? null : { color: colors.foreground, width: brush.size }
+      await ctx
+        .enqueue(async () => {
+          const { addShapeLayer, numbered } = await import('../shape/layer')
+          if (geometry !== doc.geometry) return restorePath()
+          const name = numbered(doc, (n) =>
+            lateText(lang, 'shapeLayerName', { shape: lateText(lang, 'shapeName'), n }),
+          )
+          addShapeLayer(
+            doc,
+            {
+              geometry: { kind: 'path', paths },
+              fill,
+              stroke,
+            },
+            name,
+            'makeShape',
+          )
+          ctx.recomposite()
+        })
+        .catch((error: Error) => {
+          restorePath()
+          ctx.notice(error.message)
+        })
     },
     overlay(c) {
       const path = state.path
@@ -271,7 +318,11 @@ export const pen: ToolFactory = (ctx) => {
           c.fill()
           c.stroke()
         }
-      markAnchors(c, view, path.anchors.map((a): Point => [a.x, a.y]))
+      markAnchors(
+        c,
+        view,
+        path.anchors.map((a): Point => [a.x, a.y]),
+      )
     },
   }
   return handler

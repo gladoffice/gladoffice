@@ -65,7 +65,7 @@ const near = (q: Quad, expected: number[][]) =>
 describe('Move: transform handles', () => {
   it("a drag of a handle of the layer's bounds starts the free transform, applied in one undo step", async () => {
     const doc = picture()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await moveTool()
     // the bottom-right corner (34, 28) to (19, 15): half the size, about the top-left corner
     await drag($('[data-pe-canvas]')!, [34, 28], [19, 15])
@@ -75,7 +75,7 @@ describe('Move: transform handles', () => {
     await waitFor(() => expect(labels(doc)).toEqual(['freeTransform']))
     expect(at(doc.layer.pixels, 10, 10)).toEqual(RED)
     expect(at(doc.layer.pixels, 25, 20)[3]).toBe(0)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layer.pixels, 25, 20)).toEqual(RED)
   })
 

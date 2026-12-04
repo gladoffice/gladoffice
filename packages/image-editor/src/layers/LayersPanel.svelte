@@ -8,6 +8,7 @@
      mask for the active layer's mask; the eye, the lock and a 32 px thumbnail lead each row, and
      a shape layer's row has the shape badge. -->
 <script lang="ts">
+  import { enqueueLayer } from '../editor/command-queue.svelte'
   import { Contrast, Eye, EyeOff, Lock, LockOpen } from '../vendor/lucide/icons'
   import { ChevronDown, ChevronRight, Folder, Shapes } from '../vendor/lucide/late-icons'
   import Icon from '../Icon.svelte'
@@ -79,16 +80,28 @@
   const mod = (e: MouseEvent) => e.ctrlKey || e.metaKey
   function clickLayer(e: MouseEvent, row: { layer: Layer; index: number }) {
     if (mod(e)) {
-      if (!row.layer.kind) ctx.setSelection(selectionOf(row.layer.pixels, true), 'loadSelection')
+      if (!row.layer.kind)
+        void enqueueLayer(
+          ctx,
+          () => ctx.setSelection(selectionOf(row.layer.pixels, true), 'loadSelection'),
+          row.layer,
+        )
       return
     }
     onSelect(row.index, 'pixels')
   }
   function clickMask(e: MouseEvent, row: { layer: Layer; index: number }) {
     const mask = row.layer.mask!
-    if (mod(e)) ctx.setSelection(selectionOf(mask.pixels), 'loadSelection')
-    else if (e.shiftKey) toggleMask(doc, row.index)
-    else if (e.altKey) showMaskAlone(doc, row.layer)
+    if (mod(e))
+      void enqueueLayer(
+        ctx,
+        () => {
+          if (row.layer.mask === mask) ctx.setSelection(selectionOf(mask.pixels), 'loadSelection')
+        },
+        row.layer,
+      )
+    else if (e.shiftKey) void enqueueLayer(ctx, (i) => toggleMask(doc, i), row.layer)
+    else if (e.altKey) void enqueueLayer(ctx, () => showMaskAlone(doc, row.layer), row.layer)
     else onSelect(row.index, 'mask')
   }
 
@@ -110,7 +123,8 @@
         class="pe-eye"
         aria-label={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
         title={row.visible ? ctx.t('hideLayer') : ctx.t('showLayer')}
-        onclick={() => doc.setLayer(row.index, { visible: !row.visible })}
+        onclick={() =>
+          enqueueLayer(ctx, (i) => doc.setLayer(i, { visible: !layer.visible }), layer)}
         ><Icon icon={row.visible ? Eye : EyeOff} size={14} /></button
       >
       <button
@@ -119,7 +133,7 @@
         aria-pressed={row.locked}
         aria-label={ctx.t(row.locked ? 'unlockLayer' : 'lockLayer')}
         title={ctx.t(row.locked ? 'unlockLayer' : 'lockLayer')}
-        onclick={() => doc.setLayer(row.index, { locked: !row.locked })}
+        onclick={() => enqueueLayer(ctx, (i) => doc.setLayer(i, { locked: !layer.locked }), layer)}
         data-pe-lock><Icon icon={row.locked ? Lock : LockOpen} size={14} /></button
       >
       {#if layer.kind === 'group'}
@@ -129,7 +143,7 @@
           aria-label={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
           title={ctx.t(row.folded ? 'unfoldGroup' : 'foldGroup')}
           aria-expanded={!row.folded}
-          onclick={() => setFolded(doc, layer, !row.folded)}
+          onclick={() => enqueueLayer(ctx, () => setFolded(doc, layer, !row.folded), layer)}
           data-pe-fold><Icon icon={row.folded ? ChevronRight : ChevronDown} size={12} /></button
         >
       {/if}
@@ -171,7 +185,7 @@
             : row.name}
         pressed={row.index === active.index}
         onclick={(e) => clickLayer(e, row)}
-        onrename={(name) => doc.setLayer(row.index, { name })}
+        onrename={(name) => enqueueLayer(ctx, (i) => doc.setLayer(i, { name }), layer)}
       />
       {#if row.shape}
         <span
@@ -198,11 +212,17 @@
 </ul>
 {#if activeMask}
   <div class="pe-mask-actions">
-    <button type="button" class="pe-text-button" onclick={() => deleteMask(doc)} data-pe-delete-mask
-      >{ctx.t('deleteMask')}</button
+    <button
+      type="button"
+      class="pe-text-button"
+      onclick={() => enqueueLayer(ctx, (i) => deleteMask(doc, i))}
+      data-pe-delete-mask>{ctx.t('deleteMask')}</button
     >
-    <button type="button" class="pe-text-button" onclick={() => applyMask(doc)} data-pe-apply-mask
-      >{ctx.t('applyMask')}</button
+    <button
+      type="button"
+      class="pe-text-button"
+      onclick={() => enqueueLayer(ctx, (i) => applyMask(doc, i))}
+      data-pe-apply-mask>{ctx.t('applyMask')}</button
     >
   </div>
 {/if}

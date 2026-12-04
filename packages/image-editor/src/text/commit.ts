@@ -10,6 +10,7 @@ import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { ToolContext } from '../tools/context'
 import { contentBox } from '../transform'
 import { affineOf, compose, isMove, translate, type Affine } from './affine'
+import { drawText } from './draw'
 import { hasEffects, textExtra } from './extra'
 import { aboveBaseline, canvasMeasure, cssFont, layoutLines, underline } from './layout'
 import { baseStyle, largest, runsOf, type Run } from './runs'
@@ -78,9 +79,17 @@ export function cssBaseline(c: CanvasRenderingContext2D, size: number): number {
 const nameOf = (value: string): string => value.trim().split('\n')[0]!.slice(0, 32)
 
 /** the text drawn on a transparent picture of the document's size */
-async function render(doc: PictureDoc, spec: TextSpec, transform?: Affine): Promise<Pixels> {
+async function render(doc: PictureDoc, style: TextSpec | (() => TextSpec), transform?: Affine) {
+  const first = typeof style === 'function' ? style() : style
+  await loadFonts(runsOf(first))
+  const spec = typeof style === 'function' ? style() : style
+  return { spec, pixels: draw(doc, spec, transform) }
+}
+
+/** Redraw an existing text from its loaded face inside the transform's tile edit. */
+function draw(doc: PictureDoc, spec: TextSpec, transform?: Affine): Pixels {
+  const extra = textExtra(spec.box.extra)
   const runs = runsOf(spec)
-  await loadFonts(runs)
   const c = document.createElement('canvas')
   c.width = doc.width
   c.height = doc.height
@@ -88,10 +97,8 @@ async function render(doc: PictureDoc, spec: TextSpec, transform?: Affine): Prom
   // the text's transform: everything below is drawn through it, antialiased
   if (transform) c2d.setTransform(...transform)
   c2d.font = cssFont(spec)
-  const extra = textExtra(spec.box.extra)
   if (hasEffects(extra)) {
-    // vertical text, stroke and shadow load only for a text that has them
-    ;(await import('./draw')).drawText(c2d, spec, runs, extra)
+    drawText(c2d, spec, runs, extra)
   } else {
     c2d.textBaseline = 'alphabetic'
     for (const line of layoutLines(runs, spec.x, spec.y, canvasMeasure(c2d), baseStyle(spec)))
@@ -105,12 +112,16 @@ async function render(doc: PictureDoc, spec: TextSpec, transform?: Affine): Prom
         }
       }
   }
-  return {
+  const pixels = {
     width: doc.width,
     height: doc.height,
     data: c2d.getImageData(0, 0, doc.width, doc.height).data,
   }
+  return pixels
 }
+
+/** an opened text's fonts loaded, so a transform redraws it in its own face (image-editor.md, Busy) */
+export const loadTextFonts = (spec: TextSpec): Promise<void> => loadFonts(runsOf(spec))
 
 /** every run's font, weight and style loaded: a GladOffice font from our own font site first (docs/spec/fonts.md) */
 async function loadFonts(runs: readonly Run[]): Promise<void> {
@@ -154,7 +165,7 @@ const sourceOf = (pixels: Pixels, spec: TextSpec, transform?: Affine): TextSourc
 export async function commitText(ctx: Pick<ToolContext, 'doc'>, spec: TextSpec): Promise<void> {
   const { doc } = ctx
   if (!spec.value.trim()) return
-  const pixels = await render(doc, spec)
+  const { pixels } = await render(doc, spec)
   const layer = doc.addLayer(pixels, nameOf(spec.value), 'text')
   layer.text = sourceOf(pixels, spec)
 }
@@ -204,7 +215,7 @@ export async function editText(
 ): Promise<void> {
   if (!spec.value.trim() || !layer.text) return
   const transform = transformOf(layer)
-  const pixels = await render(ctx.doc, spec, transform)
+  const { pixels } = await render(ctx.doc, spec, transform)
   // the layer stopped being text while the lettering was drawn (rasterized, removed): the
   // typed text is never lost, it is a new text layer
   if (!layer.text || !ctx.doc.layers.includes(layer)) return commitText(ctx, spec)
@@ -217,42 +228,23 @@ let restyled: { time: number; step: Step | null; layer: Layer | null } = {
   step: null,
   layer: null,
 }
-/** the newest restyle waiting while one is drawn (a slider drag sends many) */
-let queued: { ctx: ToolContext; layer: Layer; spec: TextSpec } | null = null
-let drawing: Promise<void> | null = null
-
-/**
- * A text layer's characters restyled with no box open (Tools › Text: the options bar on a
- * selected text layer): redrawn at once, one undo step (Text style) a change; changes less
- * than a second apart, a slider drag among them, join one step, as nudges do. Resolves when
- * the newest change is drawn.
- */
-export function restyleText(ctx: ToolContext, layer: Layer, spec: TextSpec): Promise<void> {
-  queued = { ctx, layer, spec }
-  drawing ??= (async () => {
-    try {
-      while (queued) {
-        const job: { ctx: ToolContext; layer: Layer; spec: TextSpec } = queued
-        queued = null
-        if (!job.layer.text || !job.spec.value) continue
-        const transform = transformOf(job.layer)
-        const pixels = await render(job.ctx.doc, job.spec, transform)
-        // the layer stopped being text meanwhile (rasterized): nothing to redraw
-        if (!job.layer.text) continue
-        const now = performance.now()
-        const join =
-          restyled.layer === job.layer && now - restyled.time < 1000 ? restyled.step : null
-        restyled = {
-          time: performance.now(),
-          step: redraw(job.ctx.doc, job.layer, job.spec, transform, pixels, 'textStyle', join),
-          layer: job.layer,
-        }
-      }
-    } finally {
-      drawing = null
-    }
-  })()
-  return drawing
+/** Redraw after the font is ready. Adjacent size inputs can still change the size until then. */
+export async function restyleText(
+  ctx: ToolContext,
+  layer: Layer,
+  style: TextSpec | (() => TextSpec),
+): Promise<void> {
+  if (!layer.text) return
+  const transform = transformOf(layer)
+  const { pixels, spec } = await render(ctx.doc, style, transform)
+  if (!layer.text || !ctx.doc.layers.includes(layer)) return
+  const now = performance.now()
+  const join = restyled.layer === layer && now - restyled.time < 1000 ? restyled.step : null
+  restyled = {
+    time: now,
+    layer,
+    step: redraw(ctx.doc, layer, spec, transform, pixels, 'textStyle', join),
+  }
 }
 
 /** the layer's pixels and text replaced as one step named `label` (joined to `join` when it is still the last step) */
@@ -272,6 +264,7 @@ function redraw(
     name: layer.name === nameOf(before.text.spec.value) ? nameOf(spec.value) : layer.name,
   }
   const edit = doc.begin(label, layer, true)
+  if (!edit) return null
   edit.touchAll()
   layer.pixels.data.set(pixels.data)
   Object.assign(layer, after)
@@ -296,13 +289,12 @@ function redraw(
  * A Move drag, nudge or free transform of the active text layer without a selection
  * (src/editor/transform.ts; AI's `move` and `transform`): a move keeps its text; an affine
  * map (scale, turn, flip) is composed into its transform in the step, and the text is drawn
- * again from its source, crisp, joined to that step while it is still the last; false for a
+ * again from its source into the same tile edit; false for a
  * warp, which the caller rasterizes (Text stays editable: a text keeps a transform).
  */
-shapeMoves.text = (doc, edit, box, quad) => {
+shapeMoves.text = (doc, edit, box, quad, layer) => {
   if (isMove(box, quad)) return true
   const m = affineOf(box, quad)
-  const layer = doc.layer
   const old = layer.text
   if (!m || !old) return false
   // `box` is the lettering's box now: the text moved since it was drawn by its corner's offset
@@ -311,23 +303,15 @@ shapeMoves.text = (doc, edit, box, quad) => {
     old.transform ?? translate(0, 0),
   )
   const transform = compose(m, now)
-  const text = { spec: old.spec, box: contentBox(layer.pixels) ?? old.box, transform }
-  withShape(edit, layer, undefined, text)
-  void sharpen(doc, layer, text)
-  return true
-}
-
-/** a transformed text drawn again from its source into the transform's step (after the caller commits it) */
-async function sharpen(doc: PictureDoc, layer: Layer, text: TextSource) {
-  await null
-  const step = doc.history.last
-  let pixels: Pixels
-  try {
-    pixels = await render(doc, text.spec, text.transform)
-  } catch {
-    // the transformed pixels stay
-    return
+  // The headless tools keep the transformed bitmap when no canvas renderer is available.
+  if (typeof document !== 'undefined') {
+    const pixels = draw(doc, old.spec, transform)
+    layer.pixels.data.set(pixels.data)
   }
-  if (step && layer.text === text && doc.history.last === step)
-    redraw(doc, layer, text.spec, text.transform, pixels, 'textStyle', step)
+  withShape(edit, layer, undefined, {
+    spec: old.spec,
+    box: contentBox(layer.pixels) ?? old.box,
+    transform,
+  })
+  return true
 }

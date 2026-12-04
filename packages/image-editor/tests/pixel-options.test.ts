@@ -45,6 +45,8 @@ function context(doc: PictureDoc): ToolContext {
     t: (k: string) => k,
     snapshot: () => doc.flatten(),
     rgb: () => [255, 0, 0],
+    // a document command runs at once here (no editor queue)
+    enqueue: <T>(command: () => T | Promise<T>) => Promise.resolve(command()),
   } as unknown as ToolContext
 }
 

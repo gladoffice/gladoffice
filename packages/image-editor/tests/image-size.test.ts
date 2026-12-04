@@ -36,7 +36,7 @@ describe('Image size', () => {
     expect(doc.layers.map((l) => l.kind ?? 'pixels')).toEqual(['pixels', 'pixels', 'group'])
     const before = doc.history.steps.length
 
-    const { $ } = mountEditor({ doc, packs: [size] })
+    const { edit, $ } = mountEditor({ doc, packs: [size] })
     // the full Layers panel loads for the group
     await waitFor(() => expect($('[data-pe-full-layers]')).not.toBeNull(), { timeout: 10_000 })
     await clickMenu($, 'image')
@@ -69,10 +69,10 @@ describe('Image size', () => {
     expect(at(doc.flatten(), 1, 2)).toEqual([0, 0, 255, 255])
 
     // one undo step brings the size and every buffer back
-    doc.undo()
+    await edit(() => doc.undo())
     expect([doc.width, doc.height]).toEqual([40, 20])
     expect([upper!.mask!.pixels.width, upper!.pixels.width]).toEqual([40, 40])
-    doc.redo()
+    await edit(() => doc.redo())
     expect([doc.width, doc.height]).toEqual([10, 5])
 
     // without Keep proportions each side is its own
@@ -153,7 +153,7 @@ describe('Image size', () => {
     doc.target = 'pixels'
     doc.selection = new Uint8Array(8).fill(255)
     const before = doc.history.steps.length
-    const { $ } = mountEditor({ doc, packs: [size] })
+    const { edit, $ } = mountEditor({ doc, packs: [size] })
     await clickMenu($, 'image')
     expect($('[data-pe-command-canvasSize]')!.textContent!.trim()).toBe('Canvas size… Ctrl+Alt+C')
     await fireEvent.click($('[data-pe-command-canvasSize]')!)
@@ -192,9 +192,9 @@ describe('Image size', () => {
     expect(at(layer.pixels, 3, 0)[3]).toBe(0)
 
     // undo brings back each size and every buffer
-    doc.undo()
+    await edit(() => doc.undo())
     expect([doc.width, doc.height]).toEqual([6, 3])
-    doc.undo()
+    await edit(() => doc.undo())
     expect([doc.width, doc.height]).toEqual([4, 2])
     expect([layer.pixels.width, layer.mask!.pixels.width]).toEqual([4, 4])
   })

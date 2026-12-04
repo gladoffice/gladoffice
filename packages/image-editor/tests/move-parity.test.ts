@@ -106,7 +106,7 @@ describe('Move: drags', () => {
 
   it('Alt-drag moves a duplicate of the layer in one undo step', async () => {
     const doc = picture()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await press('v')
     const steps = labels(doc).length
     // an Alt-click without a drag changes nothing
@@ -119,7 +119,7 @@ describe('Move: drags', () => {
     expect(at(doc.layers[2]!.pixels, 26, 6)).toEqual(RED)
     expect(at(doc.layers[2]!.pixels, 6, 6)[3]).toBe(0)
     expect(labels(doc)).toHaveLength(steps + 1)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(2)
     expect(at(doc.layers[1]!.pixels, 6, 6)).toEqual(RED)
   })
@@ -139,13 +139,14 @@ describe('Move: drags', () => {
 
 describe('Move: double-click on a text', () => {
   it('a double-click on a text with the Move tool opens its text box and Move comes back when it closes', async () => {
-    const { doc, $ } = mountEditor()
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const layer = doc.addLayer(solid(40, 30, CLEAR), 'Hello', 'text')
     layer.text = {
       spec: { x: 10, y: 10, value: 'Hello', font: 'Georgia', size: 8, bold: false, color: '#00ff00', box: { extra: {}, css: '' } },
       box: [10, 10, 30, 20],
     }
     doc.active = 0
+    const { $ } = mountEditor({ doc })
     await press('v')
     const canvas = $('[data-pe-canvas]')!
     for (let i = 0; i < 2; i++) {

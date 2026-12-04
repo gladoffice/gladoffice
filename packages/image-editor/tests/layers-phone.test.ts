@@ -28,7 +28,7 @@ describe('layers', () => {
         model.addMask(doc)
       }
       doc.addLayer(solid(40, 30, [255, 0, 0, 255]), 'Red')
-      const { root, unmount } = mountEditor({ doc })
+      const { edit, root, unmount } = mountEditor({ doc })
       const eye = () => root.querySelector<HTMLButtonElement>(`[data-pe-layer="1"] [aria-label="Hide layer"], [data-pe-layer="1"] [aria-label="Show layer"]`)!
       await waitFor(() => expect(eye(), `full ${full}`).not.toBeNull(), { timeout: 10_000 })
       const steps = doc.history.steps.length
@@ -39,10 +39,10 @@ describe('layers', () => {
       expect(doc.history.steps).toHaveLength(steps + 1)
       expect(doc.history.steps.at(-1)!.label).toBe('stepLayerVisibility')
       await waitFor(() => expect(eye().getAttribute('aria-label')).toBe('Show layer'))
-      doc.undo()
+      await edit(() => doc.undo())
       expect(doc.layers[1]!.visible).toBe(true)
       await waitFor(() => expect(eye().getAttribute('aria-label')).toBe('Hide layer'))
-      doc.redo()
+      await edit(() => doc.redo())
       expect(doc.flatten().data.subarray(0, 4)).toEqual(new Uint8ClampedArray([0, 0, 255, 255]))
       unmount()
       document.body.innerHTML = ''
@@ -54,7 +54,7 @@ describe('layers', () => {
     const top = doc.addLayer(solid(40, 30, [255, 0, 0, 255]), 'Red')
     top.opacity = 0.5
     const look = [...doc.flatten().data]
-    const { root } = mountEditor({ doc })
+    const { edit, root } = mountEditor({ doc })
     const merge = root.querySelector<HTMLButtonElement>('button[aria-label="Merge down"]')!
     expect(merge.disabled).toBe(false)
     await fireEvent.click(merge)
@@ -62,14 +62,14 @@ describe('layers', () => {
     expect([...doc.flatten().data]).toEqual(look)
     expect(doc.history.steps.at(-1)!.label).toBe('mergeDown')
     await waitFor(() => expect(root.querySelectorAll('[data-pe-layer]')).toHaveLength(1))
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Red'])
     await waitFor(() => expect(root.querySelectorAll('[data-pe-layer]')).toHaveLength(2))
   })
 
   it("a double-click on a layer's name renames it in one undo step and Escape keeps the name", async () => {
-    const { doc, root, $ } = mountEditor()
-    doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Layer 2')
+    const { edit, doc, root, $ } = mountEditor()
+    await edit(() => doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Layer 2'))
     await waitFor(() => expect(nameButton(root, 1)).not.toBeNull())
     const steps = doc.history.steps.length
     await fireEvent.dblClick(nameButton(root, 1))
@@ -97,7 +97,7 @@ describe('layers', () => {
     empty.value = '  '
     await fireEvent.blur(empty)
     expect(doc.layers[1]!.name).toBe('Sky')
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers[1]!.name).toBe('Layer 2')
   })
 

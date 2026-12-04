@@ -4,7 +4,8 @@
   import { menuAt } from '@gladoffice/ui/menu-position'
   import Icon from '../Icon.svelte'
   import { lateText } from '../late/strings.svelte'
-  import { choose, layersModel } from './commands'
+  import { captureSelection, choose, layersModel } from './commands'
+  import { smartUpscale } from './actions'
   import { closePopups } from './popups'
   import type { EditorState } from './state.svelte'
 
@@ -16,8 +17,13 @@
 
   /** a new adjustment layer of `id` above the active one (Layers › New adjustment layer) */
   async function newAdjustmentLayer(id: string) {
-    await layersModel(ed)
-    await (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ed.ctx, id)
+    // the selection and layer at the click, applied in the command's own turn (Busy)
+    captureSelection(ed)
+    const surface = ed.doc.captureSurface()
+    await ed.enqueue(async () => {
+      await layersModel(ed)
+      await (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ed.ctx, id, surface)
+    })
   }
 </script>
 
@@ -58,9 +64,7 @@
         disabled={ed.busy || !!ed.doc.layers[ed.doc.active]?.kind}
         onclick={() => {
           closePopups(ed)
-          // the layer active at the click, whatever is chosen while the command's code loads
-          const layer = ed.doc.layers[ed.doc.active]
-          void import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer))
+          void smartUpscale(ed)
         }}
         data-pe-flyout-command="upscale"
         ><span class="gladoffice-menu-label"

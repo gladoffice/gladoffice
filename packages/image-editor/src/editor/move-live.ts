@@ -106,7 +106,8 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
   const { doc } = ed
   const i = doc.active
   const layer = doc.layers[i]!
-  const p = doc.layer.pixels
+  // the pixels the transform moves: its own layer (or mask), whichever is active now (Busy)
+  const p = moving.layer.pixels
   let way: 'fast' | 'model' | 'outline' = 'outline'
   let sprite: HTMLCanvasElement | null = null
   let above: HTMLCanvasElement | null = null
@@ -162,6 +163,8 @@ function start(ed: EditorState, grab: Grab, moving: Moving): NonNullable<EditorS
   const bw = moving.box[2] - moving.box[0]
   const bh = moving.box[3] - moving.box[1]
   if (bw * bh > liveLimits.moved || doc.width * doc.height > liveLimits.picture) return live
+  // another layer active meanwhile: only the frame moves
+  if (moving.layer !== doc.layer) return live
   const visibleAbove = doc.layers.slice(i + 1).filter((l) => l.visible)
   const fast =
     doc.layer === layer &&

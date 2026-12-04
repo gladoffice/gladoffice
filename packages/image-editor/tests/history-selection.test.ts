@@ -23,7 +23,7 @@ describe('the selection in the history', () => {
     doc.selection = before
     doc.selectionStep('selectRect')
     const moved = mask(8, 8, [2, 2, 6, 6])
-    const e = doc.begin('move')
+    const e = doc.begin('move')!
     e.touchAll()
     doc.layer.pixels.data[0] = 9
     doc.selection = moved
@@ -38,7 +38,7 @@ describe('the selection in the history', () => {
     doc.selection = mask(8, 8, [0, 0, 4, 4])
     doc.selectionStep('selectRect')
     const moved = mask(8, 8, [2, 2, 6, 6])
-    const e = doc.begin('move')
+    const e = doc.begin('move')!
     e.touchAll()
     doc.layer.pixels.data[0] = 9
     doc.selection = moved
@@ -85,12 +85,35 @@ describe('the selection in the history', () => {
 })
 
 /** the 40 × 30 picture sits at (180, 135) at 100 %: a drag in picture pixels on the canvas, through `via` */
-async function drag(canvas: HTMLElement, from: [number, number], to: [number, number], via: [number, number][] = []) {
-  await fireEvent.pointerDown(canvas, { clientX: 180 + from[0], clientY: 135 + from[1], button: 0, buttons: 1, pointerId: 1 })
-  for (const [x, y] of [...via, to]) await fireEvent.pointerMove(canvas, { clientX: 180 + x, clientY: 135 + y, buttons: 1, pointerId: 1 })
-  await fireEvent.pointerUp(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], button: 0, pointerId: 1 })
+async function drag(
+  canvas: HTMLElement,
+  from: [number, number],
+  to: [number, number],
+  via: [number, number][] = [],
+) {
+  await fireEvent.pointerDown(canvas, {
+    clientX: 180 + from[0],
+    clientY: 135 + from[1],
+    button: 0,
+    buttons: 1,
+    pointerId: 1,
+  })
+  for (const [x, y] of [...via, to])
+    await fireEvent.pointerMove(canvas, {
+      clientX: 180 + x,
+      clientY: 135 + y,
+      buttons: 1,
+      pointerId: 1,
+    })
+  await fireEvent.pointerUp(canvas, {
+    clientX: 180 + to[0],
+    clientY: 135 + to[1],
+    button: 0,
+    pointerId: 1,
+  })
 }
-const labels = (doc: PictureDoc) => doc.history.steps.slice(0, doc.history.position).map((s) => s.label)
+const labels = (doc: PictureDoc) =>
+  doc.history.steps.slice(0, doc.history.position).map((s) => s.label)
 
 describe('the editor records selection steps', () => {
   it('Deselect is a step and undo selects again', async () => {
@@ -107,8 +130,18 @@ describe('the editor records selection steps', () => {
   it('a drag of Quick selection is one step', async () => {
     const { doc, $ } = mountEditor({ packs: [select2] })
     await press('w')
+    await vi.dynamicImportSettled()
     await waitFor(() => expect($('[data-pe-sample-all]')).not.toBeNull())
-    await drag($('[data-pe-canvas]')!, [5, 5], [20, 10], [[8, 6], [12, 8], [16, 9]])
+    await drag(
+      $('[data-pe-canvas]')!,
+      [5, 5],
+      [20, 10],
+      [
+        [8, 6],
+        [12, 8],
+        [16, 9],
+      ],
+    )
     await waitFor(() => expect(labels(doc)).toEqual(['quickSelect']))
   })
 

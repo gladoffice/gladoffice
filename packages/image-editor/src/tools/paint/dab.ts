@@ -54,6 +54,7 @@ export function dabTool<S extends DabState>(
       alt = p.alt
       const pixels = doc.layer.pixels
       const edit = doc.begin(label(p.alt))
+      if (!edit) return
       const s = filterStroke(pixels, edit, brush.size, brush.hardness / 100, doc.selection, filter(pixels, () => alt))
       stroke = { s, edit, smoother: new Smoother(brush.smoothing / 100, ctx.view.zoom) }
       to(p)

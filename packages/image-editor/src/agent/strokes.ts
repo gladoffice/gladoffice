@@ -209,6 +209,7 @@ export async function strokeOp(
   const parts = runs()
   const layer = doc.layers[doc.active]!
   const edit = doc.begin(def.name, layer)
+  if (!edit) return ''
   const stroke = new Stroke(layer.pixels, edit, {
     mode: def.op as 'brush' | 'eraser' | 'smudge',
     size,
@@ -279,6 +280,7 @@ async function contentAwareFill(doc: PictureDoc, raw: Raw, h: StrokeHelpers): Pr
   const box = bounds(hole, doc.width, doc.height)!
   const layer = doc.layers[doc.active]!
   const edit = doc.begin('contentAwareFill', layer)
+  if (!edit) return ''
   edit.touch(...box)
   await fillSelection(layer.pixels, hole, h.fill)
   doc.commit(edit)

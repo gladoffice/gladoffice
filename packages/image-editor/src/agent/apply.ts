@@ -684,9 +684,10 @@ async function other(
         // stays editable: a text keeps a transform)
         await import('../text/commit')
         const e = doc.begin(def.name, layer, true)
+        if (!e) return ''
         e.touchAll()
         transformPixels(layer.pixels, null, box, quad)
-        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad)) withShape(e, layer)
+        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad, layer)) withShape(e, layer)
         doc.commit(e)
       } else
         doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)

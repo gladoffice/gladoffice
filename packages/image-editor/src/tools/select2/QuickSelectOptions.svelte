@@ -11,5 +11,14 @@
 </script>
 
 <BrushSize brush={ctx.brush} label={ctx.t('size')} />
-<label><input type="checkbox" bind:checked={o.allLayers} data-pe-sample-all /> {ctx.t('sampleAllLayers')}</label>
-<button type="button" class="pe-text-button" disabled={ctx.busy} onclick={() => void selectSubject(ctx)} data-pe-select-subject>{ctx.t('selectSubject')}</button>
+<label
+  ><input type="checkbox" bind:checked={o.allLayers} data-pe-sample-all />
+  {ctx.t('sampleAllLayers')}</label
+>
+<button
+  type="button"
+  class="pe-text-button"
+  disabled={ctx.busy}
+  onclick={() => void ctx.enqueue(() => selectSubject(ctx))}
+  data-pe-select-subject>{ctx.t('selectSubject')}</button
+>

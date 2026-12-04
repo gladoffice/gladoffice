@@ -19,10 +19,7 @@ function context(doc: PictureDoc): ToolContext {
     brush: { size: 10, opacity: 100, hardness: 100, smoothing: 0, strength: 50 },
     version: 0,
     busy: false,
-    track: <T>(work: Promise<T>) => work,
-    async quiesce(this: { busy: boolean }) {
-      this.busy = true
-    },
+    enqueue: <T>(command: () => T | Promise<T>) => Promise.resolve(command()),
     hold(this: { busy: boolean }) {
       this.busy = true
     },
@@ -199,7 +196,7 @@ describe('warps', () => {
       const doc = new PictureDoc(40, 10, solid(40, 10, [255, 255, 255, 255]))
       smudgeFeel.finger = finger
       try {
-        const stroke = new Stroke(doc.layer.pixels, doc.begin('smudge'), {
+        const stroke = new Stroke(doc.layer.pixels, doc.begin('smudge')!, {
           mode: 'smudge',
           size: 6,
           opacity: 1,

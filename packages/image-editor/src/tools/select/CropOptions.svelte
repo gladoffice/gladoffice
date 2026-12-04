@@ -36,5 +36,5 @@
 <SliderField label={ctx.t('straighten')} min={-45} max={45} step={0.1} unit="°" value={s.angle} oninput={(angle) => tool.setAngle(angle)} fieldClass="pe-number" fieldAttrs={{ 'data-pe-straighten': '' }} />
 <span class="pe-pending"
   ><button type="button" class="pe-text-button" data-pe-cancel disabled={!s.changed && !s.touched} onclick={() => tool.cancel?.() && ctx.draw()}>{ctx.t('cancel')}</button
-  ><button type="button" class="pe-text-button pe-primary" disabled={!s.changed} onclick={() => tool.commit?.()} data-pe-crop-apply>{ctx.t('apply')}</button></span
+  ><button type="button" class="pe-text-button pe-primary" disabled={!s.changed} onclick={() => ctx.enqueue(() => tool.commit?.(), { finish: false })} data-pe-crop-apply>{ctx.t('apply')}</button></span
 >

@@ -49,8 +49,8 @@ export interface PictureAgentHost {
   /** the selection changed: the editor redraws its outline */
   selectionChanged(): void
   /** finishes what a tool has under way (a text box, a transform) before the AI edits */
-  finishPending(): void
-  /** the editor's own undo (its pending tool state dropped first) */
+  finishPending?(): void | Promise<void>
+  /** Undo one document step synchronously within Undo run's reserved turn. */
   undo(): void
   /**
    * the editor takes no input while on (its long-action busy state): a batch's history step
@@ -174,16 +174,17 @@ export function createPictureAgentSurface(
   async function apply(ops: unknown, run: AgentSurfaceRun<unknown>): Promise<ToolExecution> {
     const runId = run.id
     // the late strings' language arrives first, so a step named by one is in it
-    const late = await lateTexts(host.lang?.() ?? 'en')
     // no manual edit while the batch runs: it would join the batch's open step (and its undo);
     // `busy` ends the held press and applies what is open first, in that order (a Move drag is
     // rendered before its frame is applied), and a run stopped meanwhile applies nothing
     if (host.busy) await host.busy(true, run.signal)
-    else host.finishPending()
+    else await host.finishPending?.()
     const doc = host.doc()
     const selection = doc.selection
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
+      run.signal.throwIfAborted()
+      const late = await lateTexts(host.lang?.() ?? 'en')
       run.signal.throwIfAborted()
       result = await applyImageOps(doc, ops, { ...env(run), late })
     } finally {
@@ -264,14 +265,19 @@ export function createPictureAgentSurface(
         return { ...readGuide(topics, call.input), summary: 'Read the guide' }
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    undoRun(runId): UndoStatus {
+    async undoRun(runId): Promise<UndoStatus> {
       const steps = runs.get(runId)
       if (!steps) return 'gone'
-      const { history } = host.doc()
-      const done = history.steps.slice(0, history.position)
-      const latest = done.slice(-steps.length)
-      if (latest.length !== steps.length || latest.some((step, i) => step !== steps[i]))
-        return 'not-latest'
+      const isLatest = () => {
+        const { history } = host.doc()
+        const latest = history.steps.slice(0, history.position).slice(-steps.length)
+        return latest.length === steps.length && latest.every((step, i) => step === steps[i])
+      }
+      // refused before anything is settled: a pending crop or transform stays open (Busy)
+      if (!isLatest()) return 'not-latest'
+      await host.finishPending?.()
+      // what the settling applied is the user's latest step now
+      if (!isLatest()) return 'not-latest'
       for (let i = 0; i < steps.length; i++) host.undo()
       runs.delete(runId)
       return 'undone'

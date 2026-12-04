@@ -87,6 +87,8 @@ function truncated(bytes: Uint8Array): boolean {
 }
 
 export interface DecodeOptions {
+  bytes?: Uint8Array
+
   /** a PDF with more than one page: the page to open (from 0), null to open none */
   choosePage?:
     ((pages: import('./formats/pdf-page').PdfPages) => Promise<number | null>) | undefined
@@ -141,6 +143,9 @@ export async function readSource(src: string): Promise<Blob> {
   return response.blob()
 }
 
+/** how long opening a layered file waits for its type layers' fonts */
+const FONT_WAIT_MS = 1500
+
 /**
  * a layered file's layers, scaled down together to at most MAX_SIDE, and their picture; the
  * format worker's answer (`from`: the file's own size) is scaled already, and may bring the
@@ -157,7 +162,16 @@ async function layered(
   const [w, h] = [fitted.width, fitted.height]
   let sized = fitted.layers
   // a text layer's side of Move and the free transform loads with it (src/text/commit.ts)
-  if (sized.some((l) => l.text)) await import('./text/commit')
+  // and in a page its fonts start loading now, so a transform redraws the text in its own
+  // face; the open waits for them at most FONT_WAIT_MS (a slow font site never holds it)
+  if (sized.some((l) => l.text)) {
+    const { loadTextFonts } = await import('./text/commit')
+    if (typeof document !== 'undefined')
+      await Promise.race([
+        Promise.all(sized.flatMap((l) => (l.text ? [loadTextFonts(l.text.spec)] : []))),
+        new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
+      ])
+  }
   // the texts of type layers scale with the picture (src/formats/psd-text.ts)
   if (w !== width && sized.some((l) => l.text)) {
     const { scaleSource } = await import('./formats/psd-text')
@@ -212,7 +226,7 @@ async function drawn(
  */
 export async function decode(src: string | Blob, options: DecodeOptions = {}): Promise<Decoded> {
   const blob = typeof src === 'string' ? await readSource(src) : src
-  const all = new Uint8Array(await blob.arrayBuffer())
+  const all = options.bytes ?? new Uint8Array(await blob.arrayBuffer())
   const decoded = await decodeFile(blob, all, options)
   // a PNG's Info (docs/spec/image-editor.md, Formats › Info): the reader loads for a PNG with text only
   if (pngText(all)) {
