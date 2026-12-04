@@ -13,6 +13,8 @@ export const pixelArt: { code?: typeof import('../pixel/mode') } = {}
 
 export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.doc.height]) {
   const { doc } = ed
+  // during a Move drag the picture without the moved pixels is built again (./move-live.ts)
+  if (ed.live?.rebuild()) return
   const x0 = Math.max(0, Math.floor(box[0]))
   const y0 = Math.max(0, Math.floor(box[1]))
   const x1 = Math.min(doc.width, Math.ceil(box[2]))
@@ -101,8 +103,12 @@ function paint(ed: EditorState) {
       if ((cx + cy) % 2) ctx.fillRect(x + cx * cell, y + cy * cell, cell, cell)
   ctx.restore()
   ctx.imageSmoothingEnabled = smooth(zoom)
+  // a drag that ended without applying its live picture: dropped
+  if (ed.live && (ed.live.grab !== ed.grab || ed.live.edit !== moving?.edit)) ed.live.drop()
   // a playing animation's frame instead of the picture; else onion skin over it (display only)
   ctx.drawImage(ed.showing ?? ed.composite, x, y, w, h)
+  // a Move drag's pixels at the frame (Move › Live pixels)
+  if (!ed.showing) ed.live?.paint(ctx, x, y, zoom)
   if (!ed.showing) ed.anim?.onion(ctx, x, y, w, h)
   if (ed.pixel.on && ed.pixel.grid) pixelArt.code?.drawGrid(ed, ctx)
   if (patchDrag) drawPatchPreview(ed, ctx)

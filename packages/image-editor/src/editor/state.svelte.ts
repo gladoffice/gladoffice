@@ -284,6 +284,20 @@ export class EditorState {
   nudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
   /** the last nudge of the free transform's frame (a run of them is one adjustment) */
   frameNudged = -Infinity
+  /**
+   * A drag's live picture (Move › Live pixels; ./move-live.ts, loaded with the Move tool), set
+   * at the drag's first move: `frame` shows the pixels at the frame, `paint` draws them over
+   * the composite, `rebuild` composites again during the drag (false: an ordinary recomposite
+   * does), `drop` frees it.
+   */
+  live: {
+    grab: object
+    edit: TileEdit
+    frame(): void
+    paint(ctx: CanvasRenderingContext2D, x: number, y: number, zoom: number): void
+    rebuild(): boolean
+    drop(): void
+  } | null = null
 
   // ---- modes (Liquify's full-canvas mode, Move's Warp) ----
   /** the mode under way, which has taken the canvas from the tool's own handler */

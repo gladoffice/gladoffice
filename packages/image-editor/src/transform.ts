@@ -170,11 +170,19 @@ export function transformPixels(
   /** sampled nearest-neighbour (Pixel art's Snap to pixels): no new colours */
   nearest = false,
 ): Uint8Array {
-  const { width, height, data } = p
+  const { lifted, liftedMask } = liftPixels(p, mask, box, copy)
+  return placePixels(p, lifted, quad, liftedMask, undefined, nearest)!
+}
+
+/**
+ * Lifts the selected pixels of `p` (all of `box` without a mask) out of it into a picture
+ * the size of `box` (`copy`: they stay in `p` too), with the mask's part in `liftedMask`.
+ */
+export function liftPixels(p: Pixels, mask: Uint8Array | null, box: Box, copy = false) {
+  const { width, data } = p
   const [bx0, by0, bx1, by1] = box
   const bw = bx1 - bx0
   const bh = by1 - by0
-  // lift the selection out
   const lifted: Pixels = { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
   const liftedMask: Pixels = { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
   for (let y = 0; y < bh; y++)
@@ -188,14 +196,32 @@ export function transformPixels(
       liftedMask.data[i] = 255
       liftedMask.data[i + 3] = m
     }
+  return { lifted, liftedMask }
+}
+
+/**
+ * Draws `lifted` mapped from its own box onto `quad` over `p` (source-over), inside `clip`
+ * (the whole picture by default); with `liftedMask`, returns the moved mask.
+ */
+export function placePixels(
+  p: Pixels,
+  lifted: Pixels,
+  quad: Quad,
+  liftedMask?: Pixels,
+  clip: Box = [0, 0, p.width, p.height],
+  /** sampled nearest-neighbour (Pixel art's Snap to pixels): no new colours */
+  nearest = false,
+): Uint8Array | null {
+  const { width, height, data } = p
+  const { width: bw, height: bh } = lifted
   const back = inverse(homography([0, 0, bw, bh], quad))
   const xs = quad.map((c) => c[0])
   const ys = quad.map((c) => c[1])
-  const dx0 = Math.max(0, Math.floor(Math.min(...xs)))
-  const dy0 = Math.max(0, Math.floor(Math.min(...ys)))
-  const dx1 = Math.min(width, Math.ceil(Math.max(...xs)))
-  const dy1 = Math.min(height, Math.ceil(Math.max(...ys)))
-  const moved = new Uint8Array(width * height)
+  const dx0 = Math.max(0, clip[0], Math.floor(Math.min(...xs)))
+  const dy0 = Math.max(0, clip[1], Math.floor(Math.min(...ys)))
+  const dx1 = Math.min(width, clip[2], Math.ceil(Math.max(...xs)))
+  const dy1 = Math.min(height, clip[3], Math.ceil(Math.max(...ys)))
+  const moved = liftedMask ? new Uint8Array(width * height) : null
   for (let y = dy0; y < dy1; y++)
     for (let x = dx0; x < dx1; x++) {
       const [sx, sy] = apply(back, x + 0.5, y + 0.5)
@@ -205,7 +231,7 @@ export function transformPixels(
       // clamped to the box, so the moved pixels keep crisp outer edges
       const cx = Math.min(bw - 1, Math.max(0, nearest ? Math.floor(sx) : sx - 0.5))
       const cy = Math.min(bh - 1, Math.max(0, nearest ? Math.floor(sy) : sy - 0.5))
-      moved[q] = sample(liftedMask, cx, cy)[3]!
+      if (moved) moved[q] = sample(liftedMask!, cx, cy)[3]!
       const s = sample(lifted, cx, cy)
       const sa = s[3]! / 255
       if (sa <= 0) continue

@@ -368,7 +368,9 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
       ;[dx, dy] = dragOffset(dx, dy, e.shiftKey)
       moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
     }
-    draw(ed)
+    // the moved pixels follow the pointer (Move › Live pixels)
+    if (mover.code) mover.code.showMove(ed)
+    else draw(ed)
     return
   }
   draw(ed)

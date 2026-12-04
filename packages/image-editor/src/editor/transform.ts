@@ -86,6 +86,8 @@ export function startTransform(
 /** the frame's corners on whole pixels with Snap to pixels (Pixel art) */
 const snapped = (ed: EditorState, q: Quad): Quad => (ed.pixel.snap ? snapQuad(q) : q)
 export function renderTransform(ed: EditorState) {
+  // a drag's live picture (./move-live.ts) gives way to the moved pixels themselves
+  ed.live?.drop()
   const { doc, moving } = ed
   if (!moving) return
   const p = doc.layer.pixels
@@ -106,6 +108,8 @@ export function renderTransform(ed: EditorState) {
 }
 export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
+  // a commit during a drag (Enter, Apply, a step) applies the frame where it is now
+  if (ed.grab) renderTransform(ed)
   const { edit, quad, box, join, mask } = ed.moving
   // every adjustment stepped back: nothing to apply
   if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1]))
@@ -131,6 +135,7 @@ function mapShape(ed: EditorState, edit: TileEdit, box: Box, quad: Quad, mask: U
 export function cancelTransform(ed: EditorState) {
   const { doc, moving } = ed
   if (!moving) return
+  ed.live?.drop()
   doc.layer.pixels.data.set(moving.base)
   doc.selection = moving.mask
   ed.moving = null
