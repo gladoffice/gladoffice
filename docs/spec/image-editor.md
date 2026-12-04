@@ -2363,6 +2363,16 @@ with a permissive licence); load everything on use.
   New adjustment layer's call moves into its menu (`PopupMenus.svelte`), Select › Feather's
   into its row (`FeatherRow.svelte`), and the shortcuts list's sections into
   `src/key-sections.ts` (the list and Help's keyboard page). No chunk is added.
+  Second round (2026-12-04, on the integration tip): the shortcuts list's shown keys join
+  `src/key-sections.ts` (the command search reads them too), the Ellipse and Feather masks
+  leave `src/selection.ts` for `src/selection-shapes.ts` (the Ellipse tool, the Feather row,
+  the AI's ops), a frame handle's reach leaves `src/view.ts` for `src/frame-reach.ts` (the Move
+  frame's handles, the Crop tool), and all three travel in the long actions' chunk
+  (`imageOnUse`, apps/web/config/shared-helpers.ts), fetched while idle; Edit › Cut and Copy's
+  call moves into the menu rows, where Save As's card starts into
+  `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
+  own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
+  `vendor/lucide/late-icons.ts`.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 96 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the

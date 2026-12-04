@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { feather as featherMask } from '../selection'
+  import { feather as featherMask } from '../selection-shapes'
   import { settle } from './commands'
   import { setSelection } from './select'
   import type { EditorState } from './state.svelte'

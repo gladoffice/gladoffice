@@ -287,48 +287,9 @@ export async function mountEditor(
   // the save options chosen last on Save As for this file, by type, kept for Save and an
   // AI's save (docs/spec/image-editor.md, Full image editor → Formats, Save options)
   const chosen = new Map<SaveType, SaveOptions>()
+  // where the card starts loads with the save options (formats/save-options.ts), the card
+  // with its asking (formats/ask-options.ts)
   const saveOptions = () => import('./formats/save-options')
-  /** where the card starts for `type`: the options chosen last for this file and type, else the defaults */
-  async function optionsFor(type: SaveType): Promise<SaveOptions> {
-    return (
-      chosen.get(type) ??
-      (await saveOptions()).startOptions(
-        type,
-        doc.layers.some((l) => l.delay !== undefined),
-      )
-    )
-  }
-  /** Save As with options: the card with the file size they make; null on Cancel */
-  async function askOptions(type: SaveType, onProgress?: () => void): Promise<SaveOptions | null> {
-    const editor = props.editor
-    if (!editor) return optionsFor(type)
-    editor.finishPending()
-    const [{ default: Quality }, start] = await Promise.all([
-      import('./formats/Quality.svelte'),
-      optionsFor(type),
-    ])
-    // the shell's capture waits for an answer: the card keeps it alive
-    const alive = setInterval(() => onProgress?.(), 20_000)
-    try {
-      return await new Promise<SaveOptions | null>((done) =>
-        editor.openDialog(
-          Quality,
-          {
-            type,
-            start,
-            frames: doc.layers.filter((l) => !l.kind && l.visible).length,
-            timed: doc.layers.some((l) => l.delay !== undefined),
-            measure: async (o: SaveOptions) =>
-              (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, o)).size,
-            done,
-          },
-          { centred: true },
-        ),
-      )
-    } finally {
-      clearInterval(alive)
-    }
-  }
 
   /** where the picture last handed to the host as a save was read; `saved` marks it */
   let written: SavePoint | null = null
@@ -397,11 +358,17 @@ export async function mountEditor(
       // a plain Save takes the options chosen last for the file's type (the codec's defaults
       // otherwise: a GIF's frames keep their own delays)
       let picked = chosen.get(type)
-      if (format && !options?.background && (await saveOptions()).hasOptions(type)) {
-        // an AI's save asks nothing (agent-rpc.md, No editor dialog on an AI save)
-        const answer = options?.agent
-          ? await optionsFor(type)
-          : await askOptions(type, options?.onProgress)
+      const choosing = format && !options?.background
+      // the card's code loads beside the options' (an AI's save asks nothing: agent-rpc.md, No
+      // editor dialog on an AI save)
+      const [cards, card] = await Promise.all([
+        choosing ? saveOptions() : null,
+        choosing && !options?.agent ? import('./formats/ask-options') : null,
+      ])
+      if (cards?.hasOptions(type)) {
+        const answer = card
+          ? await card.askOptions(props.editor, chosen, doc, type, codec, options?.onProgress)
+          : cards.optionsFor(chosen, doc, type)
         if (answer === null) throw new DOMException('Save canceled', 'AbortError')
         if (!options?.agent) chosen.set(type, answer)
         picked = answer

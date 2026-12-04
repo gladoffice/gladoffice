@@ -11,13 +11,13 @@ import { blank, flatten, type Pixels } from '../src/pixels'
 import {
   bounds,
   combine,
-  feather,
   invert,
   lassoMask,
   rectMask,
   selectByColor,
   selectMode,
 } from '../src/selection'
+import { feather } from '../src/selection-shapes'
 import { boxQuad, flipH, homography, apply, rotate, scale, transformPixels } from '../src/transform'
 import { fit, toPicture, zoomAbout } from '../src/view'
 

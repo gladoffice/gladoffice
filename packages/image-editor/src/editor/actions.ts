@@ -88,7 +88,7 @@ function ours(ed: EditorState, e: ClipboardEvent) {
  * step named Cut); nothing is cleared when the write fails. `refused` is what the status
  * bar says then.
  */
-async function copyPixels(ed: EditorState, cut: boolean, refused: string) {
+export async function copyPixels(ed: EditorState, cut: boolean, refused: string) {
   const { doc } = ed
   if (doc.layer.kind) {
     ed.notice = ed.t('noPixels')
@@ -103,10 +103,6 @@ async function copyPixels(ed: EditorState, cut: boolean, refused: string) {
   noteCopy(doc, box)
   if (cut) doc.edit('cut', (p) => clearSelected(p, mask), layer)
 }
-export const copyFromMenu = (ed: EditorState, cut: boolean) =>
-  void ed.track(
-    copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') })),
-  )
 /** Ctrl/⌘+C, Ctrl/⌘+X: text selected on the page stays the browser's */
 export function onCopy(ed: EditorState, e: ClipboardEvent) {
   const text = window.getSelection()

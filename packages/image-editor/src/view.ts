@@ -39,7 +39,11 @@ export const FIT_UP_TO = 8
 /** zoomed to `zoom` about the viewport point (px, py), which stays where it is */
 export function zoomAbout(view: View, zoom: number, px: number, py: number): View {
   const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
-  return { zoom: z, x: px - ((px - view.x) / view.zoom) * z, y: py - ((py - view.y) / view.zoom) * z }
+  return {
+    zoom: z,
+    x: px - ((px - view.x) / view.zoom) * z,
+    y: py - ((py - view.y) / view.zoom) * z,
+  }
 }
 
 /** two fingers: their middle and their distance, in viewport pixels */
@@ -53,16 +57,6 @@ export interface Fingers {
 export function pinch(start: View, from: Fingers, to: Fingers): View {
   const v = zoomAbout(start, start.zoom * (to.d / Math.max(1, from.d)), from.x, from.y)
   return { ...v, x: v.x + to.x - from.x, y: v.y + to.y - from.y }
-}
-
-/**
- * how near (screen px) a pointer must come to a frame's handle to take it: 12, or 22 on a
- * touch screen (`pointer: coarse`), so a finger finds it (usability review, 2026-11-13); at
- * most a third of the frame's shorter side on screen (`side`), so a small frame can still
- * be dragged from inside
- */
-export function handleReach(side = Infinity): number {
-  return Math.min(side / 3, globalThis.matchMedia?.('(pointer: coarse)').matches ? 22 : 12)
 }
 
 /** the picture point under a viewport point */
