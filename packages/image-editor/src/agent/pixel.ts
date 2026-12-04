@@ -34,7 +34,8 @@ export function checkMap(
   path: string,
   check: (field: Field, value: unknown, path: string) => string | null,
 ): string | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return `${path}: expected an object`
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    return `${path}: expected an object`
   for (const [key, item] of Object.entries(value)) {
     if (field.keyLength && [...key].length !== field.keyLength)
       return `${path}: the key "${key}" is not ${field.keyLength} character(s)`
