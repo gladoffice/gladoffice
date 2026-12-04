@@ -454,6 +454,14 @@ PX-D20-027, PX-D26-104 and PX-D27-048 were omitted for the same haze in a glass 
 glass, a printer hood, a pump bottle, a blister shell, an amber bottle, a gel pad cover, a
 clear cap, a water bottle and a recovery cone.
 
+Dot's 2026-12-04 PX-E01 to PX-E10 deliveries (wave 1 and 2 of the asset gap plan) added 90, 99, 80, 106, 104, 95,
+97, 97, 80 and 100 native-alpha cut-outs, generated for GladOffice with OpenAI's built-in
+image generator and dedicated to CC0-1.0. Each manifest record keeps the sidecar's `medium`
+and the sidecar's tags (the PX-E briefs ask Dot to keep the suggested tags that are visible and add the
+missing ones; the meta tags of the brief are not kept). The img2 WebPs retain the source canvas
+and alpha. PX-E02-001 and PX-E06-071 were omitted because the glass of a light bulb and the
+windshield of a three-wheeler taxi kept a baked white haze that shows as a grey cloud on a dark ground.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
