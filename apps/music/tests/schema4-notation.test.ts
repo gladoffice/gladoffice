@@ -373,6 +373,36 @@ describe('a click on a drum staff', () => {
     }
   })
 
+  it('music notation keeps each staff’s syllables apart when the staves sing different words on the same beats', () => {
+    const words = (texts: string[]) => texts.map((text) => n(72, 4, { lyric: [{ text }] }))
+    const doc = score([
+      {
+        notes: {
+          melody: words(['wonderful', 'wonderful', 'a', 'a']),
+          alto: words(['a', 'a', 'wonderful', 'wonderful']),
+        },
+      },
+    ])
+    const melody = doc.tracks.find((t) => t.id === 'melody')!
+    doc.tracks.push({ ...structuredClone(melody), id: 'alto', name: 'Alto' })
+    for (const width of [660, 900]) {
+      const r = render(doc, false, width)
+      for (const group of all(r.target, '.vf-music-lyrics')) {
+        const boxes = all(group, 'text')
+          .map((t) => {
+            const x = Number(t.getAttribute('x'))
+            const w = 8 * (t.textContent ?? '').length
+            const left = t.getAttribute('text-anchor') === 'middle' ? x - w / 2 : x
+            return { left, right: left + w }
+          })
+          .sort((a, b) => a.left - b.left)
+        expect(boxes.length).toBe(4)
+        for (let i = 1; i < boxes.length; i++)
+          expect(boxes[i]!.left - boxes[i - 1]!.right).toBeGreaterThanOrEqual(SYLLABLE_GAP - 1)
+      }
+    }
+  })
+
   it('music notation keeps every note inside its bar when a bar of long syllables cannot fit the system', () => {
     const doc = score([
       bar(Array.from({ length: 16 }, () => n(72, 16, { lyric: [{ text: 'wonderful' }] }))),
@@ -389,15 +419,32 @@ describe('a click on a drum staff', () => {
         ),
       ]),
     ])
-    for (const [one, full] of [doc, voices].flatMap((d) =>
-      [false, true].map((f) => [d, f] as const),
+    // a faster voice without words: its notes need their room too
+    const instrumental = score([
+      bar([
+        ...Array.from({ length: 4 }, () => n(72, 4, { lyric: [{ text: 'wonderful' }] })),
+        ...Array.from({ length: 16 }, () => n(55, 16, { voice: 2 })),
+      ]),
+    ])
+    // two staves, every beat sung: each beat's column has VexFlow's padding as well
+    const sung = () =>
+      Array.from({ length: 32 }, () => n(72, 32, { lyric: [{ text: 'wonderful' }] }))
+    const staves = score([{ notes: { melody: sung(), alto: sung() } }])
+    const melody = staves.tracks.find((t) => t.id === 'melody')!
+    staves.tracks.push({ ...structuredClone(melody), id: 'alto', name: 'Alto' })
+    const docs = [doc, voices, instrumental, staves]
+    for (const [one, full, width] of docs.flatMap((d) =>
+      [false, true].flatMap((f) => [420, 460, 520, 800].map((w) => [d, f, w] as const)),
     )) {
-      const r = render(one, full, 520)
+      const r = render(one, full, width)
       for (const drawn of r.bars) {
         const barline = drawn.x + drawn.width
         for (const staff of drawn.staves)
           for (const e of staff.events)
-            expect(e.box.x + e.box.w, `bar ${drawn.bar} note ${e.note}`).toBeLessThan(barline)
+            expect(
+              e.box.x + e.box.w,
+              `score ${docs.indexOf(one)}, ${width} px, bar ${drawn.bar} note ${e.note}`,
+            ).toBeLessThan(barline)
       }
     }
   })
