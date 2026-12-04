@@ -377,7 +377,8 @@ describe('a click on a drum staff', () => {
   })
 
   it('music notation keeps each staff’s syllables apart when the staves sing different words on the same beats', () => {
-    const words = (texts: string[]) => texts.map((text) => n(72, 4, { lyric: [{ text, version: 'en' }] }))
+    const words = (texts: string[]) =>
+      texts.map((text) => n(72, 4, { lyric: [{ text, version: 'en' }] }))
     const doc = score([
       {
         notes: {
@@ -408,7 +409,11 @@ describe('a click on a drum staff', () => {
 
   it('music notation keeps every note inside its bar when a bar of long syllables cannot fit the system', () => {
     const doc = score([
-      bar(Array.from({ length: 16 }, () => n(72, 16, { lyric: [{ text: 'wonderful', version: 'en' }] }))),
+      bar(
+        Array.from({ length: 16 }, () =>
+          n(72, 16, { lyric: [{ text: 'wonderful', version: 'en' }] }),
+        ),
+      ),
       bar([n(72, 1, { lyric: [{ text: 'yes', version: 'en' }] })]),
     ])
     // two voices sharing the beats, the words on alternating notes of each
@@ -418,14 +423,19 @@ describe('a click on a drum staff', () => {
           n(72, 16, i % 2 ? {} : { lyric: [{ text: 'wonderful', version: 'en' }] }),
         ),
         ...Array.from({ length: 16 }, (_, i) =>
-          n(55, 16, { voice: 2, ...(i % 2 ? { lyric: [{ text: 'wonderful', version: 'en' }] } : {}) }),
+          n(55, 16, {
+            voice: 2,
+            ...(i % 2 ? { lyric: [{ text: 'wonderful', version: 'en' }] } : {}),
+          }),
         ),
       ]),
     ])
     // a faster voice without words: its notes need their room too
     const instrumental = score([
       bar([
-        ...Array.from({ length: 4 }, () => n(72, 4, { lyric: [{ text: 'wonderful', version: 'en' }] })),
+        ...Array.from({ length: 4 }, () =>
+          n(72, 4, { lyric: [{ text: 'wonderful', version: 'en' }] }),
+        ),
         ...Array.from({ length: 16 }, () => n(55, 16, { voice: 2 })),
       ]),
     ])
