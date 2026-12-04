@@ -11,7 +11,7 @@
     type HumNote,
   } from '@gladoffice/music-core/hum'
   import { canOpenMicrophone, deniedMicrophone } from '@gladoffice/platform/microphone'
-  import { fitOverlay, showPopover } from '../overlay'
+  import { closeInEditor, fitOverlay, showPopover } from '../overlay'
   import { lateText } from '../late/strings.svelte'
   import type { MusicController } from '../controller.svelte'
   import type { MusicKey } from '../strings'
@@ -229,38 +229,11 @@
   }
 
   void start()
-
-  /**
-   * Escape and a press elsewhere in the editor close the dialog and drop the take; the shell's
-   * own controls (Home, another tab) lie outside the editor, so leaving the tab never does:
-   * the take goes on behind (docs/spec/music/hum.md, Record melody). An auto popover would
-   * light-dismiss on those presses too, so this one is manual.
-   */
-  function dismiss(node: HTMLElement) {
-    const editor = node.parentElement?.closest('.gladoffice-music') ?? document.documentElement
-    const within = (event: Event, element: Node) =>
-      event.target instanceof Node && element.contains(event.target)
-    const press = (event: Event) => {
-      // Record melody's own button closes it on its click (MusicToolbar)
-      const trigger = (event.target as Element | null)?.closest?.('.music-record-melody')
-      if (within(event, editor) && !within(event, node) && !trigger) close()
-    }
-    const key = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return
-      if (within(event, editor) || within(event, node)) close()
-    }
-    window.addEventListener('pointerdown', press, true)
-    window.addEventListener('keydown', key)
-    return {
-      destroy() {
-        window.removeEventListener('pointerdown', press, true)
-        window.removeEventListener('keydown', key)
-      },
-    }
-  }
 </script>
 
-<!-- a manual popover: Escape and a press elsewhere in the editor close it, and closing drops the take -->
+<!-- a manual popover: Escape and a press elsewhere in the editor close it, and closing drops
+     the take; leaving the tab never does (docs/spec/music/hum.md, Record melody). Record
+     melody's own button closes it on its click (MusicToolbar). -->
 <div
   class="music-popover music-hum gladoffice-dialog"
   popover="manual"
@@ -269,7 +242,7 @@
   tabindex="-1"
   use:showPopover
   use:fitOverlay={at}
-  use:dismiss
+  use:closeInEditor={{ close, keep: '.music-record-melody' }}
 >
   <div class="gladoffice-dialog-header">
     <h2 class="gladoffice-dialog-title" id={titleId}>{l('humTitle')}</h2>

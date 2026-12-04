@@ -549,7 +549,8 @@ playing and an effect sound make the editor audible` (`packages/artboard/src/med
     scene clips and effect sounds, so it keeps following the playhead behind (an open item
     in `TODO.md`). Leaving a tab never discards the user's work: a recording in
     progress (Audio's Record, Music's Record melody) goes on recording behind, and its
-    dialog or take is there on return. The measurements behind this
+    dialog or take is there on return; a chord being typed in Music's chord editor is still
+    there too (both are popovers that only Escape or a press in the editor closes). The measurements behind this
     and their results are in `docs/testing/background-tabs.md`. Tests: `the shell tells
 each editor whether its tab is in front` (`apps/web/tests/workspace-front.test.ts`), `a
 framed editor's front message reaches its context signal`

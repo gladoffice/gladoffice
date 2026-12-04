@@ -574,6 +574,37 @@ describe('music editor interaction fixes', () => {
     expect(controller.doc.sections[0]!.bars[1]!.notes.melody).toBeUndefined()
   })
 
+  it('a chord being typed stays when the tab goes behind', async () => {
+    // docs/spec/shell.md, Background tabs rest: Home and the tab strip lie outside the
+    // editor, and leaving the tab never drops what was typed
+    const { surface, key, host } = await open()
+    const home = document.body.appendChild(document.createElement('button'))
+    surface.focus()
+    key('ArrowRight')
+    key('k')
+    const popover = host.querySelector<HTMLElement>('.music-popover')!
+    // a browser light-dismisses an auto popover on any press outside it (jsdom does not)
+    expect(popover.getAttribute('popover')).not.toBe('auto')
+    const input = popover.querySelector<HTMLInputElement>('input')!
+    input.value = 'Dm7'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    home.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    home.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    expect(popover.isConnected).toBe(true)
+    expect(input.value).toBe('Dm7')
+    // Escape in it, or a press elsewhere in the editor, still closes it
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    expect(host.querySelector('.music-popover')).toBeNull()
+    key('k')
+    expect(host.querySelector('.music-popover')).not.toBeNull()
+    surface.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    flushSync()
+    expect(host.querySelector('.music-popover')).toBeNull()
+    home.remove()
+  })
+
   it('native controls keep Space and Enter while score Space toggles playback', async () => {
     const { key, pick, button, play, controller } = await open()
     pick(0)

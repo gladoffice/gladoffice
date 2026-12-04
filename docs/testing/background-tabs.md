@@ -95,6 +95,8 @@ another) is left alone` (`apps/sheets/tests/univer-menu-fit.test.ts`).
   (`apps/music/tests/mount.test.ts`). Record melody's dialog is a manual popover, so a
   press on Home or another tab no longer light-dismisses it and drops the take: `Record
 melody keeps recording when its tab goes behind` (`apps/music/tests/hum-record.test.ts`).
+  The chord editor is one too (`closeInEditor` in `apps/music/src/overlay.ts`): `a chord
+being typed stays when the tab goes behind` (`apps/music/tests/editor.test.ts`).
 - **Audio, playing**: the playhead's frame loop. Behind, it stops (and, while recording,
   the level meter and the clock), the sound and the recording go on; a sound that ends
   behind leaves the playhead where it stopped. Tests: `audio rests behind: the playhead
