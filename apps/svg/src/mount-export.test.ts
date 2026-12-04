@@ -49,6 +49,8 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
       throw new Error('not used')
     },
     gifSink: (_canvas: unknown, fps: number) => sink('gif', fps, 'gif', 'image/gif'),
+    // the desktop app's OpenH264: not offered here (a browser)
+    nativeH264: () => undefined,
   }
 })
 
