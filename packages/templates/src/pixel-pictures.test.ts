@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // tools/images/import-pixel-pictures.mjs (IMAGES.md §11c): the SVG library's pixel assets
 // become PNG and APNG pictures of the picture library, with records and subject labels.
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

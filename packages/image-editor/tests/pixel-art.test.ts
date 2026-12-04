@@ -10,6 +10,7 @@ import { PictureDoc } from '../src/doc'
 import { paint } from '../src/packs/paint'
 import { pixel } from '../src/packs/pixel'
 import { gridLines } from '../src/pixel/mode'
+import { resizePixels } from '../src/size/resize'
 import { smooth } from '../src/view'
 import { clickMenu, found, mountEditor, solid, stubBrowser } from './harness'
 
@@ -129,5 +130,69 @@ describe('pixel art', () => {
     expect(button.getAttribute('aria-pressed')).toBe('true')
     await fireEvent.click(button)
     expect(button.getAttribute('aria-pressed')).toBe('false')
+  }, 30_000)
+
+  // review findings (Codex, 2026-12-04)
+  it('turning the mode off is remembered by the size the picture opened at', async () => {
+    const first = mountEditor({ doc: opened(16, 16, 'resized.png'), packs: [pixel] })
+    await waitFor(() => expect(first.doc.pixelArt).toBe(true), { timeout: 10_000 })
+    // resized before the mode is turned off
+    first.doc.resize(32, 32, (p) => resizePixels(p, 32, 32, 'nearest'), 'imageSize')
+    await toggleMode(first.$)
+    await waitFor(() => expect(first.doc.pixelArt).toBe(false))
+    first.unmount()
+    const again = mountEditor({ doc: opened(16, 16, 'resized.png'), packs: [pixel] })
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(again.doc.pixelArt).toBe(false)
+  }, 30_000)
+
+  it('a press before the mode has loaded paints nothing with the soft brush', async () => {
+    const { doc, $ } = mountEditor({ doc: opened(16, 16, 'cold.png'), packs: [pixel] })
+    // at once, before the mode's module has arrived
+    const canvas = $('[data-pe-canvas]')!
+    await fireEvent.pointerDown(canvas, {
+      clientX: 200,
+      clientY: 150,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
+    await fireEvent.pointerUp(canvas, {
+      clientX: 200,
+      clientY: 150,
+      button: 0,
+      buttons: 0,
+      pointerId: 1,
+    })
+    expect(doc.history.steps.map((s) => s.label)).not.toContain('brush')
+    await waitFor(() => expect(doc.pixelArt).toBe(true), { timeout: 10_000 })
+  }, 30_000)
+
+  it('the pencil asks before it paints on a locked layer', async () => {
+    const doc = new PictureDoc(16, 16, solid(16, 16, [0, 0, 0, 255]))
+    doc.layer.locked = true
+    const { $ } = mountEditor({ doc, packs: [pixel] })
+    await toggleMode($)
+    await waitFor(() => expect($('[data-pe-group="brush"]')!.dataset.peTool).toBe('pencil'), {
+      timeout: 10_000,
+    })
+    await waitFor(() => expect($('[data-pe-pencil-size]')).not.toBeNull(), { timeout: 10_000 })
+    const canvas = $('[data-pe-canvas]')!
+    await fireEvent.pointerDown(canvas, {
+      clientX: 200,
+      clientY: 150,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
+    await fireEvent.pointerUp(canvas, {
+      clientX: 200,
+      clientY: 150,
+      button: 0,
+      buttons: 0,
+      pointerId: 1,
+    })
+    expect(doc.history.steps).toHaveLength(0)
+    expect(notice($).textContent).toBe('The layer is locked.')
   }, 30_000)
 })

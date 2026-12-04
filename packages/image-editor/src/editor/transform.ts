@@ -7,7 +7,7 @@ import type { Key } from '../i18n'
 import type { Layer } from '../pixels'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
-import { boxQuad, contentBox, transformPixels, type Box, type Quad } from '../transform'
+import { boxQuad, contentBox, snapQuad, transformPixels, type Box, type Quad } from '../transform'
 import { rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
 import type { EditorState } from './state.svelte'
@@ -84,8 +84,7 @@ export function startTransform(
   })
 }
 /** the frame's corners on whole pixels with Snap to pixels (Pixel art) */
-const snapped = (ed: EditorState, q: Quad): Quad =>
-  ed.pixel.snap ? (q.map(([x, y]) => [Math.round(x), Math.round(y)]) as Quad) : q
+const snapped = (ed: EditorState, q: Quad): Quad => (ed.pixel.snap ? snapQuad(q) : q)
 export function renderTransform(ed: EditorState) {
   const { doc, moving } = ed
   if (!moving) return

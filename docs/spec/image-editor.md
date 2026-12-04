@@ -2772,7 +2772,9 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
   existing `image_apply`; each paints the active (or given) pixel layer's pixels, never its
   mask, exactly (no anti-aliasing, no blending), keeps to the selection hard (selected at 50 %
   or more) and is a history step of its own inside the batch's one undo step:
-  - `pixelArt {on}`: the picture's Pixel art mode (no step). In the app the editor follows it
+  - `pixelArt {on}`: the picture's Pixel art mode, a step of the batch without pixels (so the
+    editor hears of it, and a rejected batch or its undo brings the mode back; review,
+    2026-12-04). In the app the editor follows it
     (tools' pixel options, the Pencil, the grid); on the command line it lives for the batch
     only (no file keeps it) and sets the defaults below. `image_read` says `pixel art: on`.
   - `pencil {points, color?, size?, erase?, layer?}`: the Pencil's stroke along `[x, y]`

@@ -99,6 +99,61 @@ describe('pixel art ops', () => {
     expect(doc.history.steps).toHaveLength(2)
   })
 
+  // review findings (Codex, 2026-12-04)
+  it('a pencil path far outside the picture is clipped, and an unrepresentable one rejected', async () => {
+    const doc = new PictureDoc(32, 32)
+    const started = performance.now()
+    await ok(doc, [
+      {
+        op: 'pencil',
+        points: [
+          [-1e9, 16],
+          [1e9, 16],
+        ],
+        color: '#ff0000',
+      },
+    ])
+    expect(performance.now() - started).toBeLessThan(2000)
+    for (const x of [0, 15, 31]) expect(at(doc.layer.pixels, x, 16)).toEqual([255, 0, 0, 255])
+    expect(at(doc.layer.pixels, 0, 15)).toEqual([0, 0, 0, 0])
+    const huge = await applyImageOps(doc, [
+      {
+        op: 'pencil',
+        points: [
+          [1e17, 0],
+          [0, 0],
+        ],
+      },
+    ])
+    expect('failure' in huge && huge.failure.error).toMatch(/out of range|too far/)
+  })
+
+  it('pixelArt is part of the batch: a rejected batch and undo bring the mode back', async () => {
+    const doc = new PictureDoc(8, 8)
+    const changes: number[] = []
+    doc.onChange = () => changes.push(doc.version)
+    // alone, it is a step, so the editor hears of it
+    await ok(doc, [{ op: 'pixelArt', on: true }])
+    expect(doc.pixelArt).toBe(true)
+    expect(changes.length).toBeGreaterThan(0)
+    doc.undo()
+    expect(doc.pixelArt).toBe(false)
+    const failed = await applyImageOps(doc, [
+      { op: 'pixelArt', on: true },
+      { op: 'setPixels', pixels: [{ x: 9, y: 0, color: '#ffffff' }] },
+    ])
+    expect('failure' in failed).toBe(true)
+    expect(doc.pixelArt).toBe(false)
+  })
+
+  it('setPixels keeps only the tiles it changes, and changes nothing records no step', async () => {
+    const doc = new PictureDoc(1024, 1024)
+    await ok(doc, [{ op: 'setPixels', pixels: [{ x: 500, y: 500, color: '#ff0000' }] }])
+    expect(doc.history.steps[0]!.bytes).toBeLessThan(64 * 1024)
+    await ok(doc, [{ op: 'setPixels', rows: ['.'] }])
+    expect(doc.history.steps).toHaveLength(1)
+  })
+
   it('bucket fills exact colour without anti-aliasing', async () => {
     const doc = new PictureDoc(10, 4, solid(10, 4, [255, 255, 255, 255]))
     // a near-white pixel: tolerance 0 in pixel art mode leaves it

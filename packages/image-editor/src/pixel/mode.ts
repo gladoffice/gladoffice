@@ -20,39 +20,56 @@ const GRID_ZOOM = 8
 
 /** the pictures whose mode the person turned off, for the page's life */
 const turnedOff = new Set<string>()
-const keyOf = (doc: PictureDoc) => `${doc.openedAs}|${doc.width}x${doc.height}`
+/** each opened picture's key: its name or address and the size it opened at (a later resize keeps it) */
+const keys = new WeakMap<PictureDoc, string>()
+function keyOf(doc: PictureDoc): string | undefined {
+  // a picture without a name (a Blob in the Edit image modal) is not remembered
+  if (!doc.openedAs) return undefined
+  if (!keys.has(doc)) keys.set(doc, `${doc.openedAs}|${doc.width}x${doc.height}`)
+  return keys.get(doc)
+}
 
-/** the picture's mode set, and the editor with it: the tools' pixel options, the Pencil, the grid */
-export function setPixelArt(ed: EditorState, on: boolean): void {
+/**
+ * the picture's mode set, and the editor with it: the tools' pixel options, the Pencil, the
+ * grid; resolves when the tool it chose has loaded
+ */
+export function setPixelArt(ed: EditorState, on: boolean): Promise<void> {
   ed.doc.pixelArt = on
-  if (ed.pixel.on === on) return
+  if (ed.pixel.on === on) return Promise.resolve()
   Object.assign(ed.pixel, { on, antiAlias: !on, snap: on, eraser: on })
   for (const handler of ed.handlers.values()) handler.pixelArt?.(on)
+  let chosen = Promise.resolve()
   // the Pencil is the Brush group's tool while the mode is on
   if (ed.toolDefs.has('pencil')) {
     const [from, to] = on ? (['brush', 'pencil'] as const) : (['pencil', 'brush'] as const)
     if ((ed.lastUsed.brush ?? 'brush') === from) ed.lastUsed.brush = to
-    if (ed.tool === from) void choose(ed, to)
+    if (ed.tool === from) chosen = choose(ed, to)
   }
   draw(ed)
+  return chosen
 }
 
 /** Image › Pixel art: the mode turned over; turning it off is remembered for an opened picture */
 export function toggle(ed: EditorState): void {
+  const key = keyOf(ed.doc)
   const on = !ed.doc.pixelArt
-  setPixelArt(ed, on)
-  if (ed.doc.openedAs === undefined) return
-  if (on) turnedOff.delete(keyOf(ed.doc))
-  else turnedOff.add(keyOf(ed.doc))
+  void setPixelArt(ed, on)
+  if (key === undefined) return
+  if (on) turnedOff.delete(key)
+  else turnedOff.add(key)
 }
 
-/** a picture just opened: small enough, and not turned off before, it opens in the mode with a notice */
-export function opened(ed: EditorState): void {
+/**
+ * a picture just opened: small enough, and not turned off before, it opens in the mode with a
+ * notice; resolves when the Pencil has loaded
+ */
+export async function opened(ed: EditorState): Promise<void> {
   const { doc } = ed
   if (doc.openedAs === undefined || doc.width > AUTO_SIDE || doc.height > AUTO_SIDE) return
-  if (turnedOff.has(keyOf(doc))) return
-  setPixelArt(ed, true)
+  const key = keyOf(doc)
+  if (key !== undefined && turnedOff.has(key)) return
   ed.notice = ed.noticeClose = lateText(ed.code, 'pixelArtOn')
+  await setPixelArt(ed, true)
 }
 
 /**

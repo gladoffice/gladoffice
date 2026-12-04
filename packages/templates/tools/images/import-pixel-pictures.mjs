@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 /**
  * Imports the SVG library's pixel assets as pictures (IMAGES.md §11c): every `.px` of
  * `apps/svg/pixel-sources/` becomes `assets/img/img2-pixel-<id>.png` (a PNG, or an APNG of

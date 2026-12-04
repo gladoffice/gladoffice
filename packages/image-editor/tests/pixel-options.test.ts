@@ -12,8 +12,8 @@ import { blank, type Pixels } from '../src/pixels'
 import { imageSize, resizePixels } from '../src/size/resize'
 import { bucket, type BucketHandler } from '../src/tools/bucket.svelte'
 import type { ToolContext, ToolPointer } from '../src/tools/context'
-import { transformPixels } from '../src/transform'
-import { at, boxMask, found, mountEditor, solid, stubBrowser } from './harness'
+import { boxQuad, rotate, snapQuad, transformPixels } from '../src/transform'
+import { at, boxMask, clickMenu, found, mountEditor, solid, stubBrowser } from './harness'
 
 /** a checkerboard of two colours, one pixel a square */
 function checker(w: number, h: number): Pixels {
@@ -204,6 +204,51 @@ describe('pixel options', () => {
     // the pixels left behind are wholly transparent; the others are the two colours only
     const after = [...colours(doc.layer.pixels)].filter((c) => !c.endsWith(',0'))
     expect(new Set(after)).toEqual(colours(checker(2, 2)))
+  }, 30_000)
+
+  it('with Snap to pixels a quarter turn keeps every pixel', () => {
+    // a 3 × 4 block at (1, 1) turned by 90° about its centre: its corners land on half pixels
+    // with floating-point error, and all of them must snap the same way
+    const quad = snapQuad(rotate(boxQuad([1, 1, 4, 5]), 90))
+    const xs = quad.map((c) => c[0])
+    const ys = quad.map((c) => c[1])
+    expect(Math.max(...xs) - Math.min(...xs)).toBe(4)
+    expect(Math.max(...ys) - Math.min(...ys)).toBe(3)
+    for (const [x, y] of quad) {
+      expect(Number.isInteger(x)).toBe(true)
+      expect(Number.isInteger(y)).toBe(true)
+    }
+    const p = blank(8, 8)
+    for (let y = 1; y < 5; y++)
+      for (let x = 1; x < 4; x++) p.data.set([10 * x, 20 * y, 90, 255], (y * 8 + x) * 4)
+    const before = colours(p)
+    transformPixels(p, null, [1, 1, 4, 5], quad, false, true)
+    let opaque = 0
+    for (let i = 3; i < p.data.length; i += 4) if (p.data[i] === 255) opaque++
+    expect(opaque).toBe(12)
+    expect([...colours(p)].filter((c) => c.endsWith(',255')).every((c) => before.has(c))).toBe(true)
+  })
+
+  it("the selections' Anti-alias leaves a command's soft selection alone", async () => {
+    const soft = new Uint8Array(40 * 30).fill(100)
+    const command = {
+      tools: [],
+      panels: [],
+      commands: [
+        {
+          id: 'softSelect',
+          name: 'selectSubject' as const,
+          menu: 'select' as const,
+          run: (ctx: ToolContext) => ctx.select(soft, 'replace', 'selectSubject'),
+        },
+      ],
+    }
+    const { doc, $ } = mountEditor({ packs: [pixel, command] })
+    await key($, 'l', 'lasso')
+    await fireEvent.click(await found<HTMLInputElement>($, '[data-pe-select-antialias]', 10_000))
+    await clickMenu($, 'select')
+    await fireEvent.click(await found($, '[data-pe-command-softSelect]'))
+    await waitFor(() => expect(doc.selection?.[0]).toBe(100))
   }, 30_000)
 
   it('a selection without anti-aliasing is hard on whole pixels', async () => {

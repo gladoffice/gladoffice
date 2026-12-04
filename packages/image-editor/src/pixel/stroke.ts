@@ -62,13 +62,56 @@ export class PixelStroke {
     const px = Math.floor(x)
     const py = Math.floor(y)
     if (!this.last) this.stamp(px, py)
-    else pixelLine(this.last[0], this.last[1], px, py, (lx, ly) => this.stamp(lx, ly))
+    else {
+      // only the part of the line near the picture is walked (a far point costs nothing)
+      const part = this.clip(this.last[0], this.last[1], px, py)
+      if (part) pixelLine(...part, (lx, ly) => this.stamp(lx, ly))
+    }
     this.last = [px, py]
   }
 
   /** the next position starts a new run (no line from the last one) */
   lift(): void {
     this.last = null
+  }
+
+  /**
+   * the line from (x0, y0) to (x1, y1) cut to the picture grown by the tip (Liang–Barsky), its
+   * ends rounded to pixels; null when it misses it
+   */
+  private clip(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+  ): [number, number, number, number] | null {
+    const pad = this.size
+    const { width, height } = this.target
+    const dx = x1 - x0
+    const dy = y1 - y0
+    let t0 = 0
+    let t1 = 1
+    for (const [p, q] of [
+      [-dx, x0 + pad],
+      [dx, width - 1 + pad - x0],
+      [-dy, y0 + pad],
+      [dy, height - 1 + pad - y0],
+    ] as const) {
+      if (p === 0) {
+        if (q < 0) return null
+        continue
+      }
+      const t = q / p
+      if (p < 0) t0 = Math.max(t0, t)
+      else t1 = Math.min(t1, t)
+      if (t0 > t1) return null
+    }
+    return [
+      Math.round(x0 + t0 * dx),
+      Math.round(y0 + t0 * dy),
+      Math.round(x0 + t1 * dx),
+      Math.round(y0 + t1 * dy),
+    ]
   }
 
   private stamp(cx: number, cy: number): void {

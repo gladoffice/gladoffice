@@ -122,6 +122,13 @@ export function scale(q: Quad, kx: number, ky: number, about: Point): Quad {
   return q.map(([x, y]) => [about[0] + (x - about[0]) * kx, about[1] + (y - about[1]) * ky]) as Quad
 }
 
+/**
+ * the corners on whole pixels (Snap to pixels): each rounded after a millionth's rounding, so
+ * corners that differ only by floating-point error (a quarter turn's half pixels) snap alike
+ */
+export const snapQuad = (q: Quad): Quad =>
+  q.map((c) => c.map((v) => Math.round(Math.round(v * 1e6) / 1e6)) as Point) as Quad
+
 /** whether the picture point (x, y) is inside the quadrilateral (crossings of a ray to its right) */
 export function insideQuad(q: Quad, x: number, y: number): boolean {
   let inside = false

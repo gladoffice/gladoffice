@@ -41,8 +41,12 @@ export function endPress(ed: EditorState) {
 /** a new selection from a selection tool (the step named after it, or `label`), met with the current one */
 export function select(ed: EditorState, mask: Uint8Array, mode: SelectMode, label: Key = ed.tool) {
   const { doc } = ed
-  // without Anti-alias (Pixel art) a new selection is hard, on whole pixels
-  if (!ed.pixel.antiAlias) mask = mask.map((v) => (v < 128 ? 0 : 255))
+  // without Anti-alias (Pixel art) a new selection of the five outline tools is hard, on whole pixels
+  if (
+    !ed.pixel.antiAlias &&
+    /^(selectRect|selectEllipse|lasso|lassoPolygon|lassoMagnetic)$/.test(label)
+  )
+    mask = mask.map((v) => (v < 128 ? 0 : 255))
   const next = combine(doc.selection, mask, mode)
   setSelection(ed, bounds(next, doc.width, doc.height) ? next : null, mode === 'replace', label)
 }

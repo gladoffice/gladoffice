@@ -7,7 +7,7 @@
  */
 import type { PictureDoc } from '../doc'
 import { PixelStroke, type Rgba } from '../pixel/stroke'
-import { fillSelected, selectByColor } from '../selection'
+import { bounds, fillSelected, selectByColor } from '../selection'
 import type { OpError } from '@gladoffice/platform/op-catalog'
 import type { Field, OpDef } from './catalog'
 import { COORD, int, LAYER, POINT, req } from './fields'
@@ -149,8 +149,19 @@ function rgbaOf(text: string): Rgba | null {
 /** one op of PIXEL_OPS, applied as its own named step inside the batch; its summary line */
 export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers): string {
   if (def.op === 'pixelArt') {
-    doc.pixelArt = raw.on as boolean
-    return `pixel art ${doc.pixelArt ? 'on' : 'off'}`
+    const on = raw.on as boolean
+    // a step of the batch (no pixels): the editor hears of it, and a rejected batch or its
+    // undo brings the mode back
+    if (doc.pixelArt !== on) {
+      doc.pixelArt = on
+      doc.record({
+        label: 'pixelArt',
+        bytes: 0,
+        undo: () => void (doc.pixelArt = !on),
+        redo: () => void (doc.pixelArt = on),
+      })
+    }
+    return `pixel art ${on ? 'on' : 'off'}`
   }
   h.pick()
   h.needPixels()
@@ -174,8 +185,10 @@ export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers):
       const s = doc.selection[i]!
       area[i] = soft ? s : s < 128 ? 0 : 255
     }
+    const box = bounds(area, W, H)
+    if (!box) return `bucket on #${doc.active} at ${x}, ${y}: nothing to fill`
     const edit = doc.begin('bucket', layer)
-    edit.touchAll()
+    edit.touch(...box)
     fillSelected(layer.pixels, area, h.rgb((raw.color as string | undefined) ?? 'foreground'))
     doc.commit(edit)
     return `bucket on #${doc.active} at ${x}, ${y}`
@@ -185,6 +198,13 @@ export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers):
       ? [0, 0, 0, 0]
       : [...h.rgb((raw.color as string | undefined) ?? 'foreground'), 255]
     const points = raw.points as [number, number][]
+    // past 10^15 a whole pixel step is lost in floating point
+    const far = points.findIndex(([x, y]) => Math.abs(x) > 1e15 || Math.abs(y) > 1e15)
+    if (far >= 0)
+      throw h.fail(
+        `points[${far}]: out of range (at most 10^15 px from the picture)`,
+        'out_of_range',
+      )
     const edit = doc.begin('pencil', layer)
     const stroke = new PixelStroke(
       layer.pixels,
@@ -235,10 +255,12 @@ export function pixelOp(doc: PictureDoc, def: OpDef, raw: Raw, h: PixelHelpers):
       }),
     )
   }
+  const kept = sets.filter(([p]) => !doc.selection || doc.selection[p]! >= 128)
+  if (!kept.length) return `setPixels on #${doc.active}: no pixel to set`
+  // only the tiles of the pixels set are kept for undo
   const edit = doc.begin('setPixels', layer)
-  edit.touchAll()
-  for (const [p, rgba] of sets)
-    if (!doc.selection || doc.selection[p]! >= 128) layer.pixels.data.set(rgba, p * 4)
+  for (const [p] of kept) edit.touch(p % W, Math.floor(p / W), (p % W) + 1, Math.floor(p / W) + 1)
+  for (const [p, rgba] of kept) layer.pixels.data.set(rgba, p * 4)
   doc.commit(edit)
-  return `set ${sets.length} pixel(s) on #${doc.active}`
+  return `set ${kept.length} pixel(s) on #${doc.active}`
 }
