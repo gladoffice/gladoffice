@@ -93,9 +93,10 @@ test('closing the viewer stops a GIF Save As between frames', async () => {
   vi.spyOn(HTMLVideoElement.prototype, 'videoWidth', 'get').mockReturnValue(64)
   vi.spyOn(HTMLVideoElement.prototype, 'videoHeight', 'get').mockReturnValue(48)
   let seeks = 0
+  // each seek takes a few ms, as a real one does: the 9,000 frames of the part take long
   vi.spyOn(proto, 'currentTime', 'set').mockImplementation(function (this: HTMLMediaElement) {
     seeks++
-    queueMicrotask(() => this.dispatchEvent(new Event('seeked')))
+    setTimeout(() => this.dispatchEvent(new Event('seeked')), 5)
   })
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
     drawImage() {},
