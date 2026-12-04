@@ -71,6 +71,8 @@ type Row = {
   mark?: string
   /** a checkbox row's state (Image › Pixel art) */
   checked?: boolean
+  /** the row's tooltip: what it does, or what it needs first */
+  title?: string
   /** a submenu row's groups (Image › Adjustments, Image rotation) */
   sub?: Section[]
 }
@@ -95,6 +97,20 @@ const ADJUSTMENTS: readonly (readonly string[])[] = [
   ['desaturate'],
 ]
 const SIZES = ['imageSize', 'canvasSize']
+
+/**
+ * Content-aware fill of the selection, at once (Select and Edit menus; docs/spec/image-editor.md,
+ * Tools › Content-aware fill): disabled without a selection, its tooltip then says to make one
+ */
+const fillRow = (ed: EditorState, mark: string): Row => ({
+  id: 'content-aware-fill',
+  label: ed.t('contentAwareFill'),
+  keys: ed.keyHint('contentAwareFill'),
+  run: () => void contentAwareFill(ed),
+  disabled: ed.busy || !ed.hasSelection,
+  title: lateText(ed.code, ed.hasSelection ? 'contentAwareFillTip' : 'selectAreaFirst'),
+  mark,
+})
 
 const commandRow = (ed: EditorState, command: CommandDef): Row => ({
   id: command.id,
@@ -226,6 +242,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
               mark: 'data-pe-paste-in-place',
             },
           ],
+          [fillRow(ed, 'data-pe-edit-fill')],
         ]
       : id === 'select'
         ? [
@@ -258,16 +275,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 mark: 'data-pe-invert',
               },
             ],
-            [
-              {
-                id: 'content-aware-fill',
-                label: ed.t('contentAwareFill'),
-                run: () => void contentAwareFill(ed),
-                disabled: ed.busy || !ed.hasSelection,
-                mark: 'data-pe-menu-fill',
-              },
-              ...packSections(ed, 'select').flat(),
-            ],
+            [fillRow(ed, 'data-pe-menu-fill'), ...packSections(ed, 'select').flat()],
           ]
         : id === 'image'
           ? imageSections(
@@ -316,7 +324,13 @@ function toEntries(groups: Section[], id: BarMenu): MenuBarEntry[] {
         label: row.label,
         disabled: row.disabled,
         command: `image.${id}.${row.id}`,
-        attrs: row.mark ? { [row.mark]: '' } : undefined,
+        attrs:
+          row.mark || row.title
+            ? {
+                ...(row.mark ? { [row.mark]: '' } : {}),
+                ...(row.title ? { title: row.title } : {}),
+              }
+            : undefined,
       }
       return row.sub
         ? { ...common, entries: toEntries(row.sub, id) as MenuBarRow[], view: MenuBarSubmenu }

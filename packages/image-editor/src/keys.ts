@@ -46,6 +46,13 @@ const OWN: readonly KeyRow[] = [
   { id: 'resetColors', section: 'colors', keys: ['D'], label: 'resetColors' },
   { id: 'fillForeground', section: 'colors', keys: ['Alt+Backspace'], label: 'fillForeground' },
   { id: 'fillBackground', section: 'colors', keys: ['Mod+Backspace'], label: 'fillBackground' },
+  // Photoshop's Fill keys (docs/spec/image-editor.md, Tools › Content-aware fill)
+  {
+    id: 'contentAwareFill',
+    section: 'selection',
+    keys: ['Shift+Backspace', 'Shift+F5'],
+    label: 'contentAwareFill',
+  },
   { id: 'selectAll', section: 'selection', keys: ['Mod+A'], label: 'selectAll' },
   { id: 'deselect', section: 'selection', keys: ['Mod+D'], label: 'deselect' },
   { id: 'reselect', section: 'selection', keys: ['Mod+Shift+D'], label: 'reselect' },

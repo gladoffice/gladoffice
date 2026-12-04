@@ -80,4 +80,7 @@ export const en = {
   resampling: 'Resampling',
   resampleSmooth: 'Smooth',
   resampleNearest: 'Nearest neighbor',
+  contentFillToolHint: 'Draw around the object to remove it',
+  contentAwareFillTip: 'Fill the selection from the area around it',
+  selectAreaFirst: 'Select an area first',
 }
