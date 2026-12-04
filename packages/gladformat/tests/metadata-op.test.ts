@@ -68,6 +68,13 @@ describe('the Info op', () => {
     expect(infoOpError({ op: INFO_OP, title: '', keywords: [] })).toBeNull()
   })
 
+  it("a domain's own string with a character XML cannot hold is refused", () => {
+    expect(infoOpError({ op: INFO_OP, company: 'Acme\u0001' }, OFFICE)).toBe(
+      'setDocumentInfo: company holds a character a file cannot store (a control character or half a surrogate pair)',
+    )
+    expect(infoOpError({ op: INFO_OP, company: 'Acme\tLtd' }, OFFICE)).toBeNull()
+  })
+
   it('a patch sets the fields given, removes the emptied ones and keeps the others', () => {
     const info = { title: 'Old', keywords: ['a'], subject: 'S', company: 'C' }
     const patch = infoOpPatch({ op: INFO_OP, title: 'New', keywords: [], company: '' })

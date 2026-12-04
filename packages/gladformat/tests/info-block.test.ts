@@ -27,10 +27,21 @@ describe('readInfoBlock', () => {
     expect(() => readInfoBlock({ authors: [{ name: 'A', role: '?' }] }, false, fail)).toThrow(
       'info.authors[0].role is not valid',
     )
-    expect(() => readInfoBlock({ language: 'en' }, true, fail)).toThrow('info.language is not valid')
+    expect(() => readInfoBlock({ language: 'en' }, true, fail)).toThrow(
+      'info.language is not valid',
+    )
   })
 
   it('ignores an unknown key in a file of a newer minor', () => {
     expect(readInfoBlock({ title: 'T', colour: 'red' }, true, fail)).toEqual({ title: 'T' })
+  })
+
+  it('ignores an unknown key of an author in a newer minor, never a malformed known one', () => {
+    const future = { authors: [{ name: 'Jane', future: 1 }] }
+    expect(readInfoBlock(future, true, fail)).toEqual({ authors: [{ name: 'Jane' }] })
+    expect(() => readInfoBlock(future, false, fail)).toThrow('info.authors[0].future is not valid')
+    expect(() =>
+      readInfoBlock({ authors: [{ name: 'Jane', future: 1, role: '?' }] }, true, fail),
+    ).toThrow('info.authors[0].role is not valid')
   })
 })

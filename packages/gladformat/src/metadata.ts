@@ -57,7 +57,7 @@ const NAME = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/
 const LANGUAGE_TAG = /^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/
 const SPDX_ID = /^[A-Za-z0-9.+:-]+$/
 /** characters XML 1.0 cannot hold (Office's core.xml, an SVG's Dublin Core): a value with one is malformed */
-function unwritable(s: string): boolean {
+export function unwritable(s: string): boolean {
   for (let i = 0; i < s.length; i++) {
     const c = s.charCodeAt(i)
     if ((c < 0x20 && c !== 0x09 && c !== 0x0a && c !== 0x0d) || c === 0xfffe || c === 0xffff)
@@ -70,6 +70,12 @@ function unwritable(s: string): boolean {
     } else if (c >= 0xdc00 && c <= 0xdfff) return true
   }
   return false
+}
+/** `s` cut to at most `max` UTF-16 units, never between the halves of a surrogate pair */
+function cut(s: string, max: number): string {
+  if (s.length <= max) return s
+  const c = s.charCodeAt(max - 1)
+  return s.slice(0, c >= 0xd800 && c <= 0xdbff ? max - 1 : max)
 }
 const SPDX_OPERATORS = new Set(['AND', 'OR', 'WITH', 'and', 'or', 'with'])
 
@@ -106,9 +112,14 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
  * The metadata in `raw` (a format's block), its fields only: a strict format checks the
  * block's other keys itself. Every malformed value is reported by its path in the block
  * (`authors[1].role`; `''` for a block that is not an object) and left out, and a string
- * over its limit is cut; a strict format throws in `report`, a tolerant one ignores it.
+ * over its limit is cut at a whole character; a strict format throws in `report`, a tolerant
+ * one ignores it. A key an author does not have is reported with `unknown` set: a file of a
+ * newer minor ignores it (`readInfoBlock`).
  */
-export function readMetadata(raw: unknown, report: (path: string) => void = () => {}): Metadata {
+export function readMetadata(
+  raw: unknown,
+  report: (path: string, unknown?: boolean) => void = () => {},
+): Metadata {
   if (raw === undefined) return {}
   if (!isObject(raw)) {
     report('')
@@ -119,7 +130,7 @@ export function readMetadata(raw: unknown, report: (path: string) => void = () =
     if (typeof value !== 'string' || unwritable(value)) return void report(path)
     const max = LONG.has(field) ? METADATA_LIMITS.long : METADATA_LIMITS.text
     if (value.length > max) report(path)
-    return value.slice(0, max) || undefined
+    return cut(value, max) || undefined
   }
   const list = <T>(field: MetadataField, item: (v: unknown, path: string) => T | undefined) => {
     const value = raw[field]
@@ -152,10 +163,10 @@ export function readMetadata(raw: unknown, report: (path: string) => void = () =
 
   function readAuthor(v: unknown, path: string): Author | undefined {
     if (!isObject(v)) return void report(path)
-    for (const key of Object.keys(v)) if (!AUTHOR_KEYS.has(key)) report(`${path}.${key}`)
+    for (const key of Object.keys(v)) if (!AUTHOR_KEYS.has(key)) report(`${path}.${key}`, true)
     const given = typeof v.name === 'string' && !unwritable(v.name) ? v.name : ''
     if (given.length > METADATA_LIMITS.text) report(`${path}.name`)
-    const name = given.slice(0, METADATA_LIMITS.text)
+    const name = cut(given, METADATA_LIMITS.text)
     if (!name) return void report(`${path}.name`)
     if (v.role === undefined || v.role === 'author') return { name }
     if (typeof v.role !== 'string' || !NAME.test(v.role)) {
@@ -225,11 +236,12 @@ export const splitKeywords = (s: string): string[] => split(s, /[;,]/)
  * The metadata of a target that holds lists as one string and no license or source (a
  * docx's `core.xml`) with `rich`'s values where the flat ones say the same: the authors'
  * roles, keywords that hold a comma, the further languages, and the license, license text and
- * source the target cannot hold. A value the target changed wins.
+ * source the target cannot hold. A value the target changed wins. Names compare as the target
+ * reads them back, so a name that holds `;` keeps its role where the target's string is its own.
  */
 export function keepRicherMetadata(flat: Metadata, rich: Metadata): Metadata {
   const out: Metadata = { ...flat }
-  const names = (m: Metadata) => joinList(authorNames(m))
+  const names = (m: Metadata) => joinList(splitNames(joinList(authorNames(m))))
   if (flat.authors && rich.authors && names(flat) === names(rich)) out.authors = rich.authors
   const words = (k: string[] | undefined) => joinList(splitKeywords(joinList(k ?? [])))
   if (flat.keywords && rich.keywords && words(flat.keywords) === words(rich.keywords))

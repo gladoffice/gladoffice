@@ -13,6 +13,7 @@ import {
   METADATA_JSON_SCHEMA,
   cleanMetadata,
   readMetadata,
+  unwritable,
   type Metadata,
   type MetadataField,
 } from './metadata'
@@ -122,6 +123,11 @@ export function infoOpError(op: unknown, options: InfoOpOptions = {}): string | 
   }
   const own = (options.extra ?? []).find((field) => field in op && typeof op[field] !== 'string')
   if (own) return `${name}: ${own} must be a string ("" removes it)`
+  const unstorable = (options.extra ?? []).find(
+    (field) => typeof op[field] === 'string' && unwritable(op[field] as string),
+  )
+  if (unstorable)
+    return `${name}: ${unstorable} holds a character a file cannot store (a control character or half a surrogate pair)`
   const bad: string[] = []
   readMetadata(op, (path) => bad.push(path))
   return bad.length
