@@ -71,8 +71,13 @@ export function unwritable(s: string): boolean {
   }
   return false
 }
+/** the characters `unwritable` finds */
+const UNWRITABLE =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g
+/** `s` without the characters XML cannot hold, for text an import takes from another format */
+export const writableText = (s: string): string => s.replace(UNWRITABLE, '')
 /** `s` cut to at most `max` UTF-16 units, never between the halves of a surrogate pair */
-function cut(s: string, max: number): string {
+export function cut(s: string, max: number): string {
   if (s.length <= max) return s
   const c = s.charCodeAt(max - 1)
   return s.slice(0, c >= 0xd800 && c <= 0xdbff ? max - 1 : max)

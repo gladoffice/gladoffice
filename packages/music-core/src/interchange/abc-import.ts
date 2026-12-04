@@ -21,6 +21,7 @@ import {
 import { trackClef } from '../tracks'
 import { finishImportedLyrics } from '../lyric-versions'
 import { parseMusicFile, serialize } from '../file'
+import { importedName, importedTitle } from '../file-meta'
 import { percussionPreset, presetForProgram } from './gm'
 import { applyImportMix } from './import-mix'
 import { METADATA_LIMITS, splitNames } from '@gladoffice/gladformat/metadata'
@@ -93,7 +94,7 @@ function assemble(
 ): Pick<ImportResult, 'doc' | 'mix'> {
   const voices = tune.voices.filter((v) => v.bars.length)
   if (!voices.length) throw new Error('ABC: the tune has no notes')
-  const title = (tune.title || options.title || 'Score').slice(0, 200)
+  const title = importedTitle(importedTitle(tune.title, '') || options.title, 'Score')
   const timeSig: TimeSig = tune.meter ?? voices[0]!.bars[0]!.meter ?? [4, 4]
   const key = tune.key.key
   const bpm = tune.bpm ?? 120
@@ -301,8 +302,10 @@ function assemble(
       ...(tune.composer
         ? {
             authors: splitNames(tune.composer)
+              .map(importedName)
+              .filter(Boolean)
               .slice(0, METADATA_LIMITS.items)
-              .map((name) => ({ name: name.slice(0, METADATA_LIMITS.text), role: 'composer' })),
+              .map((name) => ({ name, role: 'composer' })),
           }
         : {}),
     },

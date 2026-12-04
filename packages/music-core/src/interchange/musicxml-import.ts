@@ -26,6 +26,7 @@ import type { ImportOptions, ImportResult, InterchangeNote } from './report'
 import { percussionPreset } from './gm'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import { readIdentification } from './musicxml-meta'
+import { importedTitle } from '../file-meta'
 import {
   appendChord,
   close,
@@ -228,11 +229,12 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       clefs: firstClefs(measures),
     }
   })
-  const title =
-    value(child(root, 'work'), 'work-title') ||
-    value(root, 'movement-title') ||
-    options.title ||
-    'Score'
+  const title = importedTitle(
+    importedTitle(value(child(root, 'work'), 'work-title'), '') ||
+      importedTitle(value(root, 'movement-title'), '') ||
+      options.title,
+    'Score',
+  )
   const bars: Bar[] = Array.from(
     { length: Math.max(...parts.map((p) => p.measures.length)) },
     () => ({ notes: {} }),

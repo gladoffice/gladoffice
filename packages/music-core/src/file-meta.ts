@@ -8,9 +8,12 @@
 import { z } from 'zod'
 import {
   METADATA_FIELDS,
+  METADATA_LIMITS,
   artistNames,
   authorNames,
   cleanMetadata,
+  cut,
+  writableText,
   joinList,
   readMetadata,
   roleOf,
@@ -31,6 +34,19 @@ export function isMusicTitle(title: unknown): title is string {
   readMetadata({ title }, () => (ok = false))
   return ok
 }
+/**
+ * A title an import takes from another format (an ABC `T:`, a MIDI track name, MusicXML's
+ * work title): without the characters XML cannot hold, cut to TITLE_MAX at a whole character,
+ * `fallback` when nothing is left, so the saved song reopens.
+ */
+export function importedTitle(raw: string | undefined, fallback = 'Untitled'): string {
+  return cut(writableText(raw ?? '').trim(), TITLE_MAX) || fallback
+}
+
+/** An author's name an import takes from another format, cleaned the same way; '' for none. */
+export const importedName = (raw: string): string =>
+  cut(writableText(raw).trim(), METADATA_LIMITS.text)
+
 /** the licence a free source takes in the common fields */
 const LICENSE_OF: Record<FreeLicense, Metadata> = {
   CC0: { license: 'CC0-1.0' },

@@ -7,10 +7,30 @@ import {
   exportMidi,
   exportMusicXml,
   importAbc,
+  importMidi,
   importMusicXml,
   newScore,
+  parseMusicFile,
+  serializeText,
   type MusicDoc,
 } from '../src'
+
+/** a one-track SMF whose track name is `name`, with one note */
+function smfNamed(name: string): number[] {
+  const text = [...new TextEncoder().encode(name)]
+  const track = [0, 0xff, 3, text.length, ...text, 0, 0x90, 60, 100, 0x83, 0x60, 0x80, 60, 0]
+  const end = [0, 0xff, 0x2f, 0]
+  const body = [...track, ...end]
+  const len = [0, 0, 0, body.length]
+  return [...'MThd']
+    .map((c) => c.charCodeAt(0))
+    .concat(
+      [0, 0, 0, 6, 0, 0, 0, 1, 1, 0xe0],
+      [...'MTrk'].map((c) => c.charCodeAt(0)),
+      len,
+      body,
+    )
+}
 
 const song = (meta: Partial<MusicDoc['meta']>): MusicDoc => {
   const doc = newScore('Harbour Song')
@@ -77,6 +97,26 @@ describe('song metadata in other formats', () => {
       { name: 'Ann Lee', role: 'composer' },
       { name: 'Di', role: 'composer' },
     ])
+  })
+
+  it('an imported title or name XML cannot hold is cleaned, so the saved song reopens', () => {
+    const reopen = (doc: MusicDoc) => parseMusicFile(serializeText(doc)).meta
+    const abc = importAbc(
+      'X:1\nT:Sea\u0001 Song\nC:Ann\u0002 Lee\nM:4/4\nL:1/4\nK:C\nc d e f|\n',
+    ).doc
+    expect(abc.meta.title).toBe('Sea Song')
+    expect(abc.meta.authors).toEqual([{ name: 'Ann Lee', role: 'composer' }])
+    expect(reopen(abc).title).toBe('Sea Song')
+    const only = importAbc('X:1\nT:\u0001\nM:4/4\nL:1/4\nK:C\nc d e f|\n').doc
+    // nothing left: ABC's own fallback
+    expect(reopen(only).title).toBe('Score')
+    // a MIDI track name and a title given by the caller
+    const midi = importMidi(Uint8Array.from(smfNamed('Tide\u0003 Waltz')), {}).doc
+    expect(midi.meta.title).toBe('Tide Waltz')
+    expect(reopen(midi).title).toBe('Tide Waltz')
+    expect(importMidi(Uint8Array.from(smfNamed('x')), { title: 'A\u0007B' }).doc.meta.title).toBe(
+      'AB',
+    )
   })
 
   it('midi reports the metadata other than the title as lost', () => {

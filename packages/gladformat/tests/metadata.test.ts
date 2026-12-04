@@ -8,6 +8,9 @@ import {
   artistNames,
   authorNames,
   cleanMetadata,
+  cut,
+  unwritable,
+  writableText,
   isEmptyMetadata,
   isSpdxExpression,
   joinList,
@@ -221,6 +224,14 @@ describe('common metadata', () => {
       ['authors[1].role', false],
     ])
     expect(meta.authors).toEqual([{ name: 'A' }, { name: 'B' }])
+  })
+
+  it('writableText drops what XML cannot hold, and cut keeps whole characters', () => {
+    const s = 'a\u0001b\tc\ud83c d\udc00e 🎵￿'
+    expect(writableText(s)).toBe('ab\tc de 🎵')
+    expect(unwritable(writableText(s))).toBe(false)
+    expect(cut('ab🎵', 3)).toBe('ab')
+    expect(cut('ab🎵', 4)).toBe('ab🎵')
   })
 
   it('publishes a JSON Schema of the block', () => {

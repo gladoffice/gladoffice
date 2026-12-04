@@ -339,6 +339,11 @@ written; `transcription` goes into none.
   else every author's, joined with `"; "`; the PDF's Author is every author's name. The PDF
   has no CreationDate or ModDate (`pdf-lib`'s `updateMetadata: false`; docs/format/README.md,
   Common metadata, no saved times): the same score exports to the same bytes.
+- **Imported text**: a title (MusicXML's work or movement title, ABC's `T:`, a MIDI track
+  name or the caller's title) and an ABC composer's name lose the characters XML cannot hold
+  and are cut at a whole character to their limit, so the saved song reopens; a title with
+  nothing left takes the importer's fallback (`Score`, MIDI `Untitled`). Acceptance:
+  `an imported title or name XML cannot hold is cleaned, so the saved song reopens`.
 
 Acceptance: `musicxml writes the song metadata and reads it back`, `musicxml reads a
 creator without type as author and poet as lyricist`, `abc writes a C: line a composer and
