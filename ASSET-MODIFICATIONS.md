@@ -486,8 +486,20 @@ The G01 through G08 imports added 211 drawings. The SVG-GR1 delivery replaced
 The SVG-GR2 delivery added 23 more previously rejected drawings and replaced 13
 earlier library drawings with thinner-line redraws. The SVG-H01 delivery added 40
 drawings of the H series, and the SVG-H02v2 through SVG-H07v2 deliveries (line weights
-checked by the role of each line) added 254 more. The library includes 315 drawings
-from the G series and 294 from the H series and preserves the accepted SVGs byte for byte.
+checked by the role of each line) added 254 more. The SVG-H08v2 through SVG-H65v2
+deliveries added 2,295 more. The SVG-H66v2 through SVG-H75v2 deliveries added 401 more
+and the SVG-H76v2 through SVG-H85v2 deliveries 411 more, all drawn by Duet (Claude Opus
+5.5, medium effort) for Dot's briefs. The H66v2 through H75v2 files said only
+`"author":"Claude"`, which the import refuses; the author was completed to
+`Claude Opus 5.5 medium` from Duet's other packs (the same worker signed the H76v2 through
+H85v2 files that way, and an unknown effort is written as medium; decision of 2026-12-03).
+That is the only change to those 401 SVGs. The storage the H76v2 through H85v2 files were
+saved to had added a C2PA provenance record to every SVG (an `xmlns:c2pa` declaration on the
+root and one `<c2pa:manifest>` element inside `<metadata>`); the stock checker refuses it, so
+a copy of each delivery without that record was gated and imported. Removing the record is
+the only change to those 411 SVGs. The library includes 315 drawings from the G series and
+3,401 from the H series and preserves the accepted SVGs byte for byte, except for those two
+changes.
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
