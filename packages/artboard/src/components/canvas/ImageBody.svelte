@@ -118,6 +118,7 @@
     style:top="{crop.top}px"
     style:max-width="none"
     style:filter
+    style:image-rendering={el.pixelated ? 'pixelated' : undefined}
     style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
   />
 {/snippet}
