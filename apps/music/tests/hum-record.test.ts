@@ -454,3 +454,65 @@ it('Record melody says when the microphone is refused', async () => {
   expect(controller.canUndo).toBe(false)
   unmount(again)
 })
+
+/** Record melody in an editor root, with the shell's controls outside it */
+async function openInEditor(cancel: () => void) {
+  const editor = document.body.appendChild(document.createElement('div'))
+  editor.className = 'gladoffice-music'
+  const score = editor.appendChild(document.createElement('div'))
+  startHumTake.mockResolvedValue({ ...fakeTake(sung([67, 69])), cancel })
+  const state = { closed: 0 }
+  const app = mount(HumRecord, {
+    target: editor.appendChild(document.createElement('div')),
+    props: {
+      controller: new MusicController(newScore()),
+      t: (key: MusicKey, params?: Record<string, string | number>) => translate(en, key, params),
+      lang: 'en',
+      countIn: 1,
+      at: { x: 0, y: 0 },
+      onClose: () => state.closed++,
+    },
+  })
+  await vi.waitFor(() =>
+    expect(document.querySelector<HTMLButtonElement>('.music-hum-stop')!.disabled).toBe(false),
+  )
+  return { app, score, state, dialog: document.querySelector<HTMLElement>('.music-hum')! }
+}
+
+it('Record melody keeps recording when its tab goes behind', async () => {
+  // the shell's controls (Home, the tab strip) lie outside the editor: a press there leaves
+  // the tab, and leaving a tab never drops the take (docs/spec/shell.md, Background tabs rest)
+  const home = document.body.appendChild(document.createElement('button'))
+  const cancel = vi.fn()
+  const { app, score, state, dialog } = await openInEditor(cancel)
+  // a browser light-dismisses an auto popover on any press outside it (jsdom does not)
+  expect(dialog.getAttribute('popover')).not.toBe('auto')
+  home.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+  home.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  flushSync()
+  expect(cancel).not.toHaveBeenCalled()
+  expect(state.closed).toBe(0)
+  expect(dialog.isConnected).toBe(true)
+  // a press elsewhere in the editor still closes it and drops the take
+  score.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+  flushSync()
+  expect(cancel).toHaveBeenCalledTimes(1)
+  expect(state.closed).toBe(1)
+  unmount(app)
+})
+
+it('Record melody closes on Escape in the editor', async () => {
+  const cancel = vi.fn()
+  const { app, state, dialog } = await openInEditor(cancel)
+  const stop = dialog.querySelector('.music-hum-stop')!
+  // composing text is no close request
+  stop.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }),
+  )
+  expect(state.closed).toBe(0)
+  stop.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  flushSync()
+  expect(cancel).toHaveBeenCalledTimes(1)
+  expect(state.closed).toBe(1)
+  unmount(app)
+})

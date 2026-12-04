@@ -57,3 +57,49 @@ it('the snapping choice is kept in this browser', async () => {
   set.mockRestore()
   localStorage.removeItem('gladoffice.video.timelineSnap')
 })
+
+it('a playing video rests behind: the playhead waits, the clock and its end go on', () => {
+  // docs/spec/shell.md, Background tabs rest
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const frames = new Map<number, FrameRequestCallback>()
+  let next = 0
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.set(++next, callback)
+    return next
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => void frames.delete(id))
+  const runFrame = () => {
+    const due = [...frames.values()]
+    frames.clear()
+    for (const callback of due) callback(performance.now())
+  }
+  try {
+    timeline.length = 10_000
+    timeline.playhead = 0
+    timeline.play()
+    vi.advanceTimersByTime(1000)
+    runFrame()
+    expect(timeline.playhead).toBe(1000)
+    timeline.setFront(false)
+    expect(frames.size).toBe(0)
+    vi.advanceTimersByTime(2000)
+    expect(timeline.playhead).toBe(1000)
+    expect(timeline.playing).toBe(true)
+    // in front again it catches up with the clock
+    timeline.setFront(true)
+    runFrame()
+    expect(timeline.playhead).toBe(3000)
+    // behind, it still stops at the video's end
+    timeline.setFront(false)
+    vi.advanceTimersByTime(7000)
+    expect(timeline.playing).toBe(false)
+    expect(timeline.playhead).toBe(10_000)
+    timeline.setFront(true)
+    expect(frames.size).toBe(0)
+  } finally {
+    timeline.setFront(true)
+    timeline.stopPreview()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  }
+})

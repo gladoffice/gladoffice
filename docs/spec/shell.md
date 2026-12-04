@@ -544,7 +544,12 @@ playing and an effect sound make the editor audible` (`packages/artboard/src/med
     prefetch; in front again it resumes and draws what changed meanwhile. It keeps what
     the user is waiting for: autosave and recovery, running exports and other long
     actions, and sound that is playing (Music, Audio, a video or clip keep sounding while
-    the score scroll, playhead, waveform and meters stop). The measurements behind this
+    the score scroll, playhead, waveform and meters stop; a sound that ends behind leaves
+    its playhead where it stopped; a playing video's preview, scene and timeline wait while
+    its clips sound on and it still stops at its end, and the scenes' effect sounds wait
+    with the preview). Leaving a tab never discards the user's work: a recording in
+    progress (Audio's Record, Music's Record melody) goes on recording behind, and its
+    dialog or take is there on return. The measurements behind this
     and their results are in `docs/testing/background-tabs.md`. Tests: `the shell tells
 each editor whether its tab is in front` (`apps/web/tests/workspace-front.test.ts`), `a
 framed editor's front message reaches its context signal`
@@ -3357,7 +3362,7 @@ Enhance runs offline on first use` (the cut-out's and the upscale's chunks and t
 flyout that reach Smart Upscale & Enhance` (each loads on use, `MODEL_ENTRIES`), `every module
 that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `every package
 module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
-gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
+  gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API

@@ -229,18 +229,45 @@
   }
 
   void start()
+
+  /**
+   * Escape and a press elsewhere in the editor close the dialog and drop the take; the shell's
+   * own controls (Home, another tab) lie outside the editor, so leaving the tab never does:
+   * the take goes on behind (docs/spec/music/hum.md, Record melody). An auto popover would
+   * light-dismiss on those presses too, so this one is manual.
+   */
+  function dismiss(node: HTMLElement) {
+    const editor = node.parentElement?.closest('.gladoffice-music') ?? document.documentElement
+    const within = (event: Event, element: Node) =>
+      event.target instanceof Node && element.contains(event.target)
+    const press = (event: Event) => {
+      if (within(event, editor) && !within(event, node)) close()
+    }
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return
+      if (within(event, editor) || within(event, node)) close()
+    }
+    window.addEventListener('pointerdown', press, true)
+    window.addEventListener('keydown', key)
+    return {
+      destroy() {
+        window.removeEventListener('pointerdown', press, true)
+        window.removeEventListener('keydown', key)
+      },
+    }
+  }
 </script>
 
-<!-- an auto popover: Escape and a press outside close it, and closing drops the take -->
+<!-- a manual popover: Escape and a press elsewhere in the editor close it, and closing drops the take -->
 <div
   class="music-popover music-hum gladoffice-dialog"
-  popover="auto"
+  popover="manual"
   role="dialog"
   aria-labelledby={titleId}
   tabindex="-1"
   use:showPopover
   use:fitOverlay={at}
-  ontoggle={(event) => event.newState === 'closed' && close()}
+  use:dismiss
 >
   <div class="gladoffice-dialog-header">
     <h2 class="gladoffice-dialog-title" id={titleId}>{l('humTitle')}</h2>

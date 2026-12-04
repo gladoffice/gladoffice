@@ -85,16 +85,27 @@ stack probe); they did not come back.
   and a popup with no layout is not fitted. The remaining 116 timers/s are Univer's own
   `bufferTime(16 | 33 | 100)` streams, which tick in front and behind alike; they are
   third-party code and stay. Tests: `sheets stops every engine's frame loop behind and runs
-the same loops in front`, `a workbook opened behind starts resting`
-  (`apps/sheets/tests/rest-behind.test.ts`), `a Univer popup with no layout (its tab behind
+the same loops in front`, `a workbook opened behind starts resting`, `sheets never
+restarts the loop of a render unit disposed while behind`, `sheets rests a workbook's grid
+made behind, as Univer reports it (created$)` (`apps/sheets/tests/rest-behind.test.ts`), `a Univer popup with no layout (its tab behind
 another) is left alone` (`apps/sheets/tests/univer-menu-fit.test.ts`).
 - **Music, playing**: the score cursor's frame loop and the transport clock. Behind, both
   stop and the score draws no systems; the song and the tab's playing report go on. Test:
   `music rests behind: the score cursor stops while the song keeps sounding`
-  (`apps/music/tests/mount.test.ts`).
+  (`apps/music/tests/mount.test.ts`). Record melody's dialog is a manual popover, so a
+  press on Home or another tab no longer light-dismisses it and drops the take: `Record
+melody keeps recording when its tab goes behind` (`apps/music/tests/hum-record.test.ts`).
 - **Audio, playing**: the playhead's frame loop. Behind, it stops (and, while recording,
-  the level meter and the clock), the sound and the recording go on. Test: `audio rests
-behind: the playhead stops while the sound plays on` (`apps/audio/tests/front.test.ts`).
+  the level meter and the clock), the sound and the recording go on; a sound that ends
+  behind leaves the playhead where it stopped. Tests: `audio rests behind: the playhead
+stops while the sound plays on`, `audio that ends behind shows the playhead where it
+stopped` (`apps/audio/tests/front.test.ts`), `a recording goes on behind another tab and
+is kept as a track on return` (`apps/audio/tests/editor.test.ts`).
+- **Video, playing** (not measured playing at first): the playhead's frame loop drove the
+  preview, the scene shown and the timeline's scroll. Behind, the playhead waits and a
+  timer stops the video at its end; the clips sound on, and the playhead catches up in
+  front. Test: `a playing video rests behind: the playhead waits, the clock and its end go
+on` (`packages/artboard/src/components/video/state.test.ts`).
 - **E-book**: the page poll (selection, links and focus in the book's frames, 300 ms) runs
   only in front. Test: `the reader rests behind: its page poll stops and comes back in
 front` (`packages/ebook/tests/reader-ui.test.ts`).

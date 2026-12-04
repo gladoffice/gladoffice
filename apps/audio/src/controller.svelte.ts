@@ -125,7 +125,11 @@ export class AudioController {
   ) {
     this.doc = doc
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
-    this.player.onEnded = () => this.#stopped()
+    // the sound ended where it was to stop, in front or behind (the playhead may rest there)
+    this.player.onEnded = () => {
+      this.playhead = this.#playEnd
+      this.#stopped()
+    }
   }
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
@@ -676,7 +680,10 @@ export class AudioController {
     return this.#mixed.channels
   }
 
+  /** the frame a playing sound stops at by itself: the selection's end, else the sound's */
+  #playEnd = 0
   #play(channels: Channels, from: number, loop?: [number, number], until?: number): void {
+    this.#playEnd = until !== undefined && until > from ? until : (channels[0]?.length ?? 0)
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
     this.playing = true

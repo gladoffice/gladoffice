@@ -19,14 +19,17 @@ export interface LoopEngine {
 /** The tab's front signal, set by `mountEditor` for this frame's one workbook. */
 export const frontHost: { signal?: FrontSignal | undefined } = {}
 
-function pause(engines: Iterable<LoopEngine>): () => void {
+/** Stops the engines' loops; the resume runs them again on the engines still `live`. */
+function pause(engines: Iterable<LoopEngine>): (live: Set<LoopEngine>) => void {
   const held = [...new Set(engines)].map((engine) => {
     const tasks = [...(engine._renderFrameTasks ?? [])]
     for (const task of tasks) engine.stopRenderLoop(task)
     return { engine, tasks }
   })
-  return () => {
-    for (const { engine, tasks } of held) for (const task of tasks) engine.runRenderLoop(task)
+  return (live) => {
+    // a unit disposed meanwhile (the placeholder a loaded file replaced) stays stopped
+    for (const { engine, tasks } of held)
+      if (live.has(engine)) for (const task of tasks) engine.runRenderLoop(task)
   }
 }
 
@@ -39,15 +42,10 @@ export function restWhileBehind(
   onCreated: (listener: () => void) => () => void,
   signal: FrontSignal | undefined = frontHost.signal,
 ): () => void {
-  let resume: (() => void) | undefined
+  let resume: ((live: Set<LoopEngine>) => void) | undefined
   const apply = (front: boolean) => {
-    if (front) {
-      resume?.()
-      resume = undefined
-    } else {
-      resume?.()
-      resume = pause(engines())
-    }
+    resume?.(new Set(engines()))
+    resume = front ? undefined : pause(engines())
   }
   if (signal?.front === false) apply(false)
   const unwatch = signal?.watch(apply)
@@ -61,7 +59,11 @@ export function restWhileBehind(
   }
 }
 
-/** `restWhileBehind` on the workbook's render units; a new unit's loop starts a task later. */
+/**
+ * `restWhileBehind` on the workbook's render units; a new unit's loop starts a task later.
+ * Univer's workbook renderer calls `createRender()`, which reports on `created$` (its
+ * `createRender$` never emits).
+ */
 export function installRestBehind(runtime: UniverRuntime): () => void {
   const service = runtime.univer.__getInjector().get(IRenderManagerService)
   return restWhileBehind(
@@ -69,7 +71,7 @@ export function installRestBehind(runtime: UniverRuntime): () => void {
     () =>
       [...service.getRenderAll().values()].map((render) => render.engine as unknown as LoopEngine),
     (listener) => {
-      const created = service.createRender$.subscribe(() => setTimeout(listener))
+      const created = service.created$.subscribe(() => setTimeout(listener))
       return () => created.unsubscribe()
     },
   )

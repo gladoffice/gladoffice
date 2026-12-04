@@ -6,6 +6,7 @@ import { writeWav } from '@gladoffice/audio-core'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
+import { createFront } from '@gladoffice/platform/front'
 import { decodeAudio } from '../src/decode'
 import { clipEdges, clock, fitZoom, rulerLabel, waveBars } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
@@ -354,6 +355,26 @@ describe('audio editor', () => {
       expect(await handle!.undo!()).toBe(true)
       flushSync()
       expect(host.querySelectorAll('.au-track')).toHaveLength(1)
+    })
+
+    it('a recording goes on behind another tab and is kept as a track on return', async () => {
+      // docs/spec/shell.md, Background tabs rest: leaving a tab never drops a take
+      const stopTrack = stubMicrophone()
+      const front = createFront(true)
+      host = document.body.appendChild(document.createElement('div'))
+      handle = await mountEditor(host, { ...context(wavFile()), front: front.signal })
+      flushSync()
+      button('Record').click()
+      await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
+      front.set(false)
+      flushSync()
+      expect(stopTrack).not.toHaveBeenCalled()
+      front.set(true)
+      flushSync()
+      expect(host.querySelector('meter')).not.toBeNull()
+      button('Stop recording').click()
+      await vi.waitFor(() => expect(host.querySelectorAll('.au-track')).toHaveLength(2))
+      expect(host.querySelectorAll('.au-track')[1]!.textContent).toContain('Recording 1')
     })
 
     it('the first recording takes the empty track as Recording 1; Stop ends it; the time runs', async () => {
