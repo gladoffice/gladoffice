@@ -3,11 +3,16 @@
 import { describe, expect, it } from 'vitest'
 import { CustomVideoEncoder, EncodedPacket, VideoSample } from 'mediabunny'
 import type { DesktopOpenH264, OpenH264Status } from '@gladoffice/platform/desktop-openh264'
-import { chooseEncoder, videoSourceOptions, type EncoderEnv, type VideoCodecId } from './encoder'
+import {
+  chooseEncoder,
+  OPENH264_HINT,
+  videoSourceOptions,
+  type EncoderEnv,
+  type VideoCodecId,
+} from './encoder'
 import {
   avcCodec,
   encoderClass,
-  OPENH264_HINT,
   nativeH264,
   openH264Env,
   openH264Fits,

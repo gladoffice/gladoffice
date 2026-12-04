@@ -15,9 +15,17 @@ import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
 import { unstampMp4 } from './mp4-times'
 import type { VideoTags } from './tags'
-import { OPENH264_HINT, type OpenH264Env } from './openh264'
-// the desktop app's OpenH264, for every export that writes MP4 (the artboard's, the SVG editor's)
-export { nativeH264, runsOnPage, useOpenH264 } from './openh264'
+// a type alone: the desktop app's OpenH264 (openh264.ts, `@gladoffice/artboard/video-openh264`)
+// talks to the app, so it stays out of this environment-free module (architecture.md,
+// Environment-free core packages)
+import type { OpenH264Env } from './openh264'
+
+/**
+ * The content hint the export that chose OpenH264 asks Mediabunny with. Only a config
+ * carrying it is this encoder's: another export's capability probe (which Mediabunny
+ * caches) never sees it, so a probe made while an export runs is not answered by it.
+ */
+export const OPENH264_HINT = 'gladoffice-openh264'
 
 export type Container = 'mp4' | 'webm'
 export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'

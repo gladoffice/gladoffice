@@ -83,11 +83,13 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
       throw new Error('not used')
     },
     gifSink: (_canvas: unknown, fps: number) => sink('gif', fps, 'gif', 'image/gif'),
-    // the desktop app's OpenH264: offered only while a test sets what it writes
-    nativeH264: () => (encoder.mp4 ? { ready: async () => true, state: () => 'ready' } : undefined),
-    useOpenH264: async () => () => undefined,
   }
 })
+// the desktop app's OpenH264: offered only while a test sets what it writes
+vi.mock('@gladoffice/artboard/video-openh264', () => ({
+  nativeH264: () => (encoder.mp4 ? { ready: async () => true, state: () => 'ready' } : undefined),
+  useOpenH264: async () => () => undefined,
+}))
 
 function animatedProject(): Project {
   const rect = createRect({ id: 'box', name: 'Box', width: 40, height: 40 })

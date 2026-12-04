@@ -29,6 +29,7 @@
     "./thumbnail": "./src/thumbnail.ts",
     "./motion-showcase": "./src/animation/showcase/index.ts",
     "./video-encoder": "./src/export/video/encoder.ts",
+    "./video-openh264": "./src/export/video/openh264.ts",
     "./export-fonts": "./src/fonts/embed.ts",
     "./types": "./src/types.ts",
     "./roles": "./src/roles.ts",

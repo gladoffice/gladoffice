@@ -58,16 +58,6 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
       return want === 'gif' ? { kind: 'gif' } : state.choice
     },
     browserEncoders: async () => ({}),
-    // the desktop app's OpenH264 (artboard openh264.ts), as in the Linux desktop app
-    nativeH264: (width: number, height: number) => {
-      state.native.push(`offered ${width}x${height}`)
-      return { ready: async () => true, state: () => 'ready' }
-    },
-    useOpenH264: async () => {
-      state.native.push('in use')
-      return () =>
-        void state.native.push(`released after ${state.sinks.at(-1)?.added.length} frames`)
-    },
     webCodecsSink: async (_c: unknown, choice: { container: string; codec: string }) =>
       fake(`webcodecs:${choice.codec}`, choice.container, `video/${choice.container}`),
     recorderSink: (_c: unknown, choice: { container: string; mime: string }) =>
@@ -78,6 +68,17 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
     },
   }
 })
+// the desktop app's OpenH264 (artboard openh264.ts), as in the Linux desktop app
+vi.mock('@gladoffice/artboard/video-openh264', () => ({
+  nativeH264: (width: number, height: number) => {
+    state.native.push(`offered ${width}x${height}`)
+    return { ready: async () => true, state: () => 'ready' }
+  },
+  useOpenH264: async () => {
+    state.native.push('in use')
+    return () => void state.native.push(`released after ${state.sinks.at(-1)?.added.length} frames`)
+  },
+}))
 
 import { exportVideo, planFrames, VideoUnsupportedError, type FramePainter } from './video-export'
 

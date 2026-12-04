@@ -13,7 +13,7 @@ import {
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import type { CustomVideoEncoder, EncodedPacket } from 'mediabunny'
 import { BT709_LIMITED } from './i420'
-import type { EncoderChoice } from './encoder'
+import { OPENH264_HINT, type EncoderChoice } from './encoder'
 
 export type OpenH264State = 'off' | 'failed' | 'ready' | 'unknown'
 
@@ -69,13 +69,6 @@ export function openH264Fits(width: number, height: number): boolean {
   )
   return sides && Math.ceil(width / 16) * Math.ceil(height / 16) <= MAX_MACROBLOCKS
 }
-
-/**
- * The content hint the export that chose OpenH264 asks Mediabunny with. Only a config
- * carrying it is this encoder's: another export's capability probe (which Mediabunny
- * caches) never sees it, so a probe made while an export runs is not answered by it.
- */
-export const OPENH264_HINT = 'gladoffice-openh264'
 
 /**
  * The switch for an export of this size; undefined outside the desktop app and for a size
