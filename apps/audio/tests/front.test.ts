@@ -8,6 +8,9 @@ import { RATE, click, open, ramp, selectFrames, setup, soundFile, sources, ui } 
 
 setup()
 
+/** the tab's playing report, with its detail (docs/spec/shell.md, Playback control on the tab) */
+const playing = expect.objectContaining({ paused: false })
+
 it('audio rests behind: the playhead stops while the sound plays on', async () => {
   const frames = new Map<number, FrameRequestCallback>()
   let next = 0
@@ -20,11 +23,11 @@ it('audio rests behind: the playhead stops while the sound plays on', async () =
   const ctx = await open(soundFile([ramp(2), ramp(2)]), { front: front.signal })
   click('transport.play')
   flushSync()
-  expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+  expect(ctx.onPlaying).toHaveBeenLastCalledWith(true, playing)
   expect(frames.size).toBe(1)
   front.set(false)
   expect(frames.size).toBe(0)
-  expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+  expect(ctx.onPlaying).toHaveBeenLastCalledWith(true, playing)
   front.set(true)
   expect(frames.size).toBe(1)
 })
@@ -35,7 +38,7 @@ it('audio that ends behind shows the playhead where it stopped', async () => {
   const time = () => ui.host.querySelector('.au-time')!.textContent
   const end = () => (sources.at(-1)!.onended as () => void)()
   click('transport.play')
-  await vi.waitFor(() => expect(ui.ctx.onPlaying).toHaveBeenLastCalledWith(true))
+  await vi.waitFor(() => expect(ui.ctx.onPlaying).toHaveBeenLastCalledWith(true, playing))
   front.set(false)
   end()
   front.set(true)
@@ -44,10 +47,12 @@ it('audio that ends behind shows the playhead where it stopped', async () => {
   // a selection played once stops at its end
   selectFrames(RATE / 4, RATE)
   click('transport.play')
-  await vi.waitFor(() => expect(ui.ctx.onPlaying).toHaveBeenLastCalledWith(true))
+  await vi.waitFor(() => expect(ui.ctx.onPlaying).toHaveBeenLastCalledWith(true, playing))
   front.set(false)
   end()
   front.set(true)
   flushSync()
   expect(time()).toBe('0:01.000')
+  // the sound ended: the tab's speaker goes and nothing is left to resume
+  expect(ui.ctx.onPlaying).toHaveBeenLastCalledWith(false)
 })
