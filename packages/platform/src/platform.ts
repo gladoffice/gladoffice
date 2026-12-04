@@ -427,7 +427,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const picker = pickers().showSaveFilePicker
     const selectTarget = () => {
       saveOptions.onPick?.()
-      return chooseTarget(input.name, 'Save file', saveOptions.extensions, pathOf(input.id))
+      return chooseTarget(
+        input.name,
+        'Save file',
+        saveOptions.extensions,
+        pathOf(saveOptions.startFrom ?? input.id),
+      )
     }
     let pickerFailed = false
     const pick = async () => {

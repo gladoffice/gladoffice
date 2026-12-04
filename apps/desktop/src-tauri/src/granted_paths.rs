@@ -109,6 +109,11 @@ impl GrantedPaths {
                 .is_some_and(|resolved| self.contains(&resolved))
     }
 
+    /// Whether this exact path was granted, compared as text: no file system call.
+    pub fn holds(&self, path: &str) -> bool {
+        self.contains(path)
+    }
+
     /// Whether this path is inside a granted folder (or is one), compared resolved.
     pub fn allows_in_folder(&self, path: &str) -> bool {
         let given = Path::new(path);

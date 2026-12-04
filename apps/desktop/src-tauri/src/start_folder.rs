@@ -3,12 +3,13 @@
 //! folder of the file a Save As started from, else the last folder a dialog picked from, else
 //! the system's Documents folder, else home. The app keeps the last folder in
 //! `last-folder.json` in its config folder and makes no folder of its own.
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Runtime};
 
-use crate::write_atomically;
+use crate::Grants;
 
 const FILE: &str = "last-folder.json";
 
@@ -19,20 +20,60 @@ struct Saved {
 
 /// The first of these folders that exists, in this order; `current` is a file, so its folder
 /// counts. A relative path is never used: it would name a folder of the app's working folder.
+/// Documents and home are looked up only when every folder before them failed (a Documents
+/// folder redirected to a network share can take long to resolve), and a folder whose name
+/// is not Unicode is skipped (the Linux dialog could not start in it).
 fn choose(
     current: Option<&Path>,
     last: Option<&Path>,
-    documents: Option<&Path>,
-    home: Option<&Path>,
+    documents: impl FnOnce() -> Option<PathBuf>,
+    home: impl FnOnce() -> Option<PathBuf>,
 ) -> Option<PathBuf> {
+    let usable = |folder: &Path| folder.is_absolute() && folder.to_str().is_some() && folder.is_dir();
     current
         .and_then(Path::parent)
         .into_iter()
         .chain(last)
-        .chain(documents)
-        .chain(home)
-        .find(|folder| folder.is_absolute() && folder.is_dir())
+        .find(|folder| usable(folder))
         .map(Path::to_path_buf)
+        .or_else(|| documents().filter(|folder| usable(folder)))
+        .or_else(|| home().filter(|folder| usable(folder)))
+}
+
+/// Whether the page's hint may be looked at, from its text alone (no file system call): an
+/// absolute path on a local drive. On Windows that is `X:\…`; UNC paths (`\\server`,
+/// `//server`), `\\?\` and `\\.\` device paths and drive-relative ones are refused, since
+/// even asking whether a network path exists can contact its server. On other systems it is
+/// `/…`, but not `//…`.
+fn local_hint(path: &str, windows: bool) -> bool {
+    if path.contains('\0') {
+        return false;
+    }
+    if windows {
+        let bytes = path.as_bytes();
+        bytes.len() >= 3
+            && bytes[0].is_ascii_alphabetic()
+            && bytes[1] == b':'
+            && matches!(bytes[2], b'\\' | b'/')
+    } else {
+        path.starts_with('/') && !path.starts_with("//")
+    }
+}
+
+/// macOS's save panel starts in the suggested name's folder when `folder` holds a folder of
+/// that name; then the start is left to the system rather than one level too deep. Only a
+/// plain name is looked up (a name with a folder in it never names a path elsewhere).
+fn clear_of_name(folder: PathBuf, name: Option<&str>, panel_appends_name: bool) -> Option<PathBuf> {
+    match name {
+        Some(name)
+            if panel_appends_name
+                && Path::new(name).file_name() == Some(name.as_ref())
+                && folder.join(name).is_dir() =>
+        {
+            None
+        }
+        _ => Some(folder),
+    }
 }
 
 /// The folder kept in `file`; none when the file is missing or is not ours.
@@ -41,8 +82,9 @@ fn read(file: &Path) -> Option<PathBuf> {
     Some(PathBuf::from(saved.folder))
 }
 
-/// Keep `folder` in `file`. A note that cannot be written only means the next dialog starts
-/// in Documents, so a failure is not reported.
+/// Keep `folder` in `file`, readable by this user only (it names their folders; Unix mode
+/// 0600 from the start). A note that cannot be written, or is torn by a crash, only means
+/// the next dialog starts in Documents, so a failure is not reported.
 fn write(file: &Path, folder: &Path) {
     let Some(folder) = folder.to_str() else { return };
     if read(file).as_deref() == Some(Path::new(folder)) {
@@ -50,7 +92,21 @@ fn write(file: &Path, folder: &Path) {
     }
     if let Ok(bytes) = serde_json::to_vec(&Saved { folder: folder.into() }) {
         let _ = file.parent().map(std::fs::create_dir_all);
-        let _ = write_atomically(file, &bytes);
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        let _ = options.open(file).and_then(|mut note| note.write_all(&bytes));
+    }
+}
+
+/// Delete the note; one that is already gone counts as deleted.
+fn delete(file: &Path) -> Result<(), String> {
+    match std::fs::remove_file(file) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+            Err(format!("Cannot delete {}: {error}", file.display()))
+        }
+        _ => Ok(()),
     }
 }
 
@@ -59,16 +115,25 @@ fn file<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
 }
 
 /// Where the dialog about to open starts. `current` is the path of the file a Save As
-/// started from, from the page; it only picks a folder and grants nothing.
-pub fn start_in<R: Runtime>(app: &AppHandle<R>, current: Option<&str>) -> Option<PathBuf> {
+/// started from, from the page: it only picks a folder and grants nothing, and it is looked
+/// at only when it is a local absolute path the user already opened or saved with the app
+/// (an exact granted path, compared as text). `name` is the suggested file name.
+pub fn start_in<R: Runtime>(
+    app: &AppHandle<R>,
+    grants: &Grants,
+    current: Option<&str>,
+    name: Option<&str>,
+) -> Option<PathBuf> {
     let path = app.path();
+    let current = current.filter(|current| local_hint(current, cfg!(windows)) && grants.holds(current));
     let last = file(app).and_then(|file| read(&file));
-    choose(
+    let folder = choose(
         current.map(Path::new),
         last.as_deref(),
-        path.document_dir().ok().as_deref(),
-        path.home_dir().ok().as_deref(),
-    )
+        || path.document_dir().ok(),
+        || path.home_dir().ok(),
+    )?;
+    clear_of_name(folder, name, cfg!(target_os = "macos"))
 }
 
 /// A dialog picked `picked`: the next one starts in its folder.
@@ -78,11 +143,10 @@ pub fn remember<R: Runtime>(app: &AppHandle<R>, picked: &str) {
     }
 }
 
-/// Clear all data (docs/spec/desktop.md, Updates and storage).
-pub fn forget<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(file) = file(app) {
-        let _ = std::fs::remove_file(file);
-    }
+/// Clear all data (docs/spec/desktop.md, Updates and storage): a note that cannot be deleted
+/// is reported, never left behind silently.
+pub fn forget<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
+    file(app).map_or(Ok(()), |file| delete(&file))
 }
 
 #[cfg(test)]
@@ -121,20 +185,120 @@ mod tests {
         }
     }
 
+    /// `choose` with Documents and home known up front.
+    fn pick(
+        current: Option<&Path>,
+        last: Option<&Path>,
+        documents: Option<&Path>,
+        home: Option<&Path>,
+    ) -> Option<PathBuf> {
+        choose(current, last, || documents.map(Path::to_path_buf), || home.map(Path::to_path_buf))
+    }
+
+    #[test]
+    fn only_a_local_absolute_hint_is_looked_at() {
+        // Windows: a drive letter and a separator, nothing else; no file system call decides
+        for local in [r"C:\Users\me\report.docx", "D:/work/report.docx", r"c:\a"] {
+            assert!(local_hint(local, true), "{local}");
+        }
+        for refused in [
+            r"\\server\share\report.docx",
+            r"\\?\UNC\server\share\report.docx",
+            r"\\?\C:\Users\me\report.docx",
+            r"\\.\pipe\report",
+            r"\??\C:\report.docx",
+            "//server/share/report.docx",
+            r"C:report.docx",
+            r"\report.docx",
+            "/home/me/report.docx",
+            "report.docx",
+            "",
+            "C:\\a\0b",
+        ] {
+            assert!(!local_hint(refused, true), "{refused:?}");
+        }
+        // elsewhere: a single leading slash
+        assert!(local_hint("/home/me/report.docx", false));
+        for refused in ["//server/share/report.docx", "home/me/report.docx", r"C:\a\b", "", "/a\0b"] {
+            assert!(!local_hint(refused, false), "{refused:?}");
+        }
+    }
+
+    #[test]
+    fn documents_and_home_are_looked_up_only_when_needed() {
+        let scratch = Scratch::new();
+        let (notes, last) = (scratch.folder("notes"), scratch.folder("last"));
+        let unused = || -> Option<PathBuf> { panic!("looked up a fallback that was not needed") };
+        assert_eq!(choose(Some(&notes.join("a.md")), None, unused, unused), Some(notes));
+        assert_eq!(choose(None, Some(&last), unused, unused), Some(last));
+        let home = scratch.folder("home");
+        let documents = scratch.gone("documents");
+        assert_eq!(choose(None, None, || Some(documents), || Some(home.clone())), Some(home));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_whose_name_is_not_unicode_is_skipped() {
+        use std::os::unix::ffi::OsStrExt;
+        let scratch = Scratch::new();
+        let home = scratch.folder("home");
+        let odd = scratch.0.join(std::ffi::OsStr::from_bytes(b"docs\xff"));
+        std::fs::create_dir(&odd).unwrap();
+        assert_eq!(pick(None, None, Some(&odd), Some(&home)), Some(home));
+    }
+
+    #[test]
+    fn a_save_panel_that_appends_the_name_never_starts_inside_a_folder_of_that_name() {
+        let scratch = Scratch::new();
+        let folder = scratch.folder("last");
+        std::fs::create_dir(folder.join("Draft.txt")).unwrap();
+        // macOS: the panel would start in last/Draft.txt; the system chooses instead
+        assert_eq!(clear_of_name(folder.clone(), Some("Draft.txt"), true), None);
+        assert_eq!(clear_of_name(folder.clone(), Some("Other.txt"), true), Some(folder.clone()));
+        assert_eq!(clear_of_name(folder.clone(), None, true), Some(folder.clone()));
+        // a panel that keeps the folder and the name apart
+        assert_eq!(clear_of_name(folder.clone(), Some("Draft.txt"), false), Some(folder));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_last_folder_record_is_readable_by_this_user_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let scratch = Scratch::new();
+        let file = scratch.gone("config").join(FILE);
+        write(&file, &scratch.folder("private"));
+        let mode = std::fs::metadata(&file).unwrap().permissions().mode();
+        assert_eq!(mode & 0o077, 0, "{mode:o}");
+    }
+
+    #[test]
+    fn clearing_the_last_folder_reports_a_record_it_cannot_delete() {
+        let scratch = Scratch::new();
+        let file = scratch.gone("config").join(FILE);
+        // already gone: cleared
+        assert_eq!(delete(&file), Ok(()));
+        write(&file, &scratch.folder("first"));
+        assert_eq!(delete(&file), Ok(()));
+        assert!(!file.exists());
+        // a record that cannot be removed (here a folder in its place) is an error
+        std::fs::create_dir_all(&file).unwrap();
+        assert!(delete(&file).is_err());
+    }
+
     #[test]
     fn the_current_files_folder_comes_first() {
         let scratch = Scratch::new();
         let (notes, last, documents, home) =
             (scratch.folder("notes"), scratch.folder("last"), scratch.folder("documents"), scratch.folder("home"));
         let current = notes.join("today.md");
-        assert_eq!(choose(Some(&current), Some(&last), Some(&documents), Some(&home)), Some(notes));
+        assert_eq!(pick(Some(&current), Some(&last), Some(&documents), Some(&home)), Some(notes));
     }
 
     #[test]
     fn the_last_folder_comes_next() {
         let scratch = Scratch::new();
         let (last, documents, home) = (scratch.folder("last"), scratch.folder("documents"), scratch.folder("home"));
-        assert_eq!(choose(None, Some(&last), Some(&documents), Some(&home)), Some(last));
+        assert_eq!(pick(None, Some(&last), Some(&documents), Some(&home)), Some(last));
     }
 
     #[test]
@@ -144,14 +308,14 @@ mod tests {
         let moved = scratch.gone("moved");
         // the file's folder, then the last folder, then Documents are each skipped in turn
         assert_eq!(
-            choose(Some(&moved.join("today.md")), Some(&moved), Some(&documents), Some(&home)),
+            pick(Some(&moved.join("today.md")), Some(&moved), Some(&documents), Some(&home)),
             Some(documents.clone())
         );
-        assert_eq!(choose(None, Some(&moved), Some(&moved), Some(&home)), Some(home));
+        assert_eq!(pick(None, Some(&moved), Some(&moved), Some(&home)), Some(home));
         // a path that is a file, not a folder, is no folder either
         let file = scratch.folder("files").join("note.txt");
         std::fs::write(&file, b"x").unwrap();
-        assert_eq!(choose(None, Some(&file), Some(&documents), None), Some(documents));
+        assert_eq!(pick(None, Some(&file), Some(&documents), None), Some(documents));
     }
 
     #[test]
@@ -160,24 +324,24 @@ mod tests {
         let last = scratch.folder("last");
         // `src` exists next to the crate's manifest, where the tests run
         assert!(Path::new("src").is_dir());
-        assert_eq!(choose(Some(Path::new("src/lib.rs")), Some(&last), None, None), Some(last.clone()));
-        assert_eq!(choose(None, Some(Path::new("src")), None, None), None);
+        assert_eq!(pick(Some(Path::new("src/lib.rs")), Some(&last), None, None), Some(last.clone()));
+        assert_eq!(pick(None, Some(Path::new("src")), None, None), None);
     }
 
     #[test]
     fn documents_then_home_come_last() {
         let scratch = Scratch::new();
         let (documents, home) = (scratch.folder("documents"), scratch.folder("home"));
-        assert_eq!(choose(None, None, Some(&documents), Some(&home)), Some(documents));
-        assert_eq!(choose(None, None, None, Some(&home)), Some(home));
+        assert_eq!(pick(None, None, Some(&documents), Some(&home)), Some(documents));
+        assert_eq!(pick(None, None, None, Some(&home)), Some(home));
     }
 
     #[test]
     fn nothing_found_leaves_the_choice_to_the_system() {
         let scratch = Scratch::new();
         let gone = scratch.gone("gone");
-        assert_eq!(choose(None, None, None, None), None);
-        assert_eq!(choose(Some(&gone.join("a.md")), Some(&gone), Some(&gone), Some(&gone)), None);
+        assert_eq!(pick(None, None, None, None), None);
+        assert_eq!(pick(Some(&gone.join("a.md")), Some(&gone), Some(&gone), Some(&gone)), None);
     }
 
     #[test]

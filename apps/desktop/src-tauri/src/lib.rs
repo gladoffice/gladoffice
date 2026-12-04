@@ -155,6 +155,11 @@ impl Grants {
         }
     }
 
+    /// `path` was granted exactly as written: compared as text, with no file system call.
+    pub(crate) fn holds(&self, path: &str) -> bool {
+        self.paths.lock().unwrap().holds(path)
+    }
+
     fn is_granted_folder(&self, path: &str) -> bool {
         self.paths.lock().unwrap().is_folder(path)
     }
@@ -211,10 +216,12 @@ struct DialogFilter {
 fn file_dialog(
     app: &AppHandle,
     filters: Vec<DialogFilter>,
+    grants: &Grants,
     current_path: Option<&str>,
+    suggested_name: Option<&str>,
 ) -> tauri_plugin_dialog::FileDialogBuilder<tauri::Wry> {
     let mut dialog = app.dialog().file();
-    if let Some(folder) = start_folder::start_in(app, current_path) {
+    if let Some(folder) = start_folder::start_in(app, grants, current_path, suggested_name) {
         dialog = dialog.set_directory(folder);
     }
     for filter in filters {
@@ -239,7 +246,7 @@ async fn pick_open_files(
     multiple: bool,
     filters: Vec<DialogFilter>,
 ) -> Result<Vec<String>, String> {
-    let dialog = file_dialog(&app, filters, None);
+    let dialog = file_dialog(&app, filters, &grants, None, None);
     // Parented like the dialog plugin's own open command: not on Linux.
     #[cfg(any(windows, target_os = "macos"))]
     let dialog = dialog.set_parent(&window);
@@ -269,7 +276,14 @@ async fn pick_save_file(
     current_path: Option<String>,
     filters: Vec<DialogFilter>,
 ) -> Result<Option<String>, String> {
-    let mut dialog = file_dialog(&app, filters, current_path.as_deref()).set_parent(&window);
+    let mut dialog = file_dialog(
+        &app,
+        filters,
+        &grants,
+        current_path.as_deref(),
+        suggested_name.as_deref(),
+    )
+    .set_parent(&window);
     if let Some(name) = suggested_name {
         dialog = dialog.set_file_name(name);
     }

@@ -120,6 +120,9 @@ export async function openFile(
       t('looksLike', { name: file.name, format: sniffed.label, app: t(`label_${kind}`) }),
     )
   try {
+    // a file from Recent: its stored handle again, so its path is known before a Save As
+    // (docs/spec/desktop.md, Dialog start folder)
+    if (!template) await platform.files.recall?.(file.id).catch(() => undefined)
     const recovery = await platform.autosave.get(file.id)
     if (hasRecoveryChanges(file, recovery)) {
       const recover = await platform.dialogs.confirm(t('newerRecovery', { name: file.name }))

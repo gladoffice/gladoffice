@@ -175,6 +175,7 @@ it('a Save As in an export format writes the file and leaves the tab as it was',
       ...phases,
       saveAs: true,
       extensions: ['ico'],
+      startFrom: source.id,
     },
   )
   // no reopen; the tab keeps its file, name and unsaved state
@@ -194,7 +195,7 @@ it.each(['image', 'audio', 'music'] as const)(
     expect(await workspace.saveTab(tab, true)).toBe(true)
     expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ name: 'Report.md' }),
-      { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
+      { ...phases, saveAs: true, extensions: ['md', 'markdown'], startFrom: source.id },
     )
     await new Promise((resolve) => setTimeout(resolve, 20))
     // not reopened: the same mounted editor, its file, name and unsaved state
@@ -222,6 +223,19 @@ it.each(['image', 'audio', 'music'] as const)(
     expect(own).toMatchObject({ id: source.id, name: 'Report.docx' })
   },
 )
+
+it('a copy’s Save As asks the dialog to start beside the tab’s own file', async () => {
+  // docs/spec/desktop.md, Dialog start folder
+  const tab = await mounted(source, 'image')
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  const options = (call: number) => (f.files.save.mock.calls[call] as unknown[])[1]
+  expect(options(0)).toMatchObject({ startFrom: source.id })
+  // a Save As that is no copy names no other file
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(options(1)).not.toHaveProperty('startFrom')
+})
 
 it('an Audio Save As in its own project format takes the written project as the tab’s own without reopening', async () => {
   const project: SaveFormat = {
@@ -417,7 +431,7 @@ it('a Sheets Save As in a text type writes a copy and the tab keeps its workbook
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Book.csv' }),
-    { ...phases, saveAs: true, extensions: ['csv'] },
+    { ...phases, saveAs: true, extensions: ['csv'], startFrom: book.id },
   )
   await new Promise((resolve) => setTimeout(resolve, 20))
   expect(workspace.workspace.tabs.includes(tab)).toBe(true)
@@ -449,7 +463,8 @@ it('a never-saved workbook saved as CSV stays an unsaved workbook', async () => 
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Report.csv' }),
-    { ...phases, saveAs: true, extensions: ['csv'] },
+    // a never-saved tab has no file whose folder the dialog could start in
+    { ...phases, saveAs: true, extensions: ['csv'], startFrom: expect.any(String) },
   )
   await new Promise((resolve) => setTimeout(resolve, 20))
   // not reopened, not named after the copy, still unsaved
@@ -500,7 +515,7 @@ for (const [name, kind, own, lossy, file] of [
     expect(await workspace.saveTab(tab, true)).toBe(true)
     expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ name: `Report.${lossy.id}` }),
-      { ...phases, saveAs: true, extensions: [...lossy.extensions] },
+      { ...phases, saveAs: true, extensions: [...lossy.extensions], startFrom: file.id },
     )
     // stored under its own id, never over the tab's file
     expect(f.files.save.mock.calls[0]![0]).not.toHaveProperty('id', file.id)

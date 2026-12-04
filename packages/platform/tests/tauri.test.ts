@@ -195,6 +195,26 @@ describe('desktop files', () => {
       ])
     })
 
+    it("a copy's Save As starts in its source file's folder", async () => {
+      // Save As JPEG of a photo: the copy has an id of its own, the dialog starts beside the photo
+      const calls: { command: string; args: unknown }[] = []
+      fakeDesktop(
+        { '/home/me/photos/photo.png': 'png' },
+        { open: ['/home/me/photos/photo.png'], save: '/home/me/photos/photo.jpg' },
+        calls,
+      )
+      const platform = createPlatform({
+        pickers: () => tauriPickers,
+        storage: pathHandleStorage(new MemoryStorage()),
+      })
+      const [opened] = await platform.files.open({ accept: ['.png'] })
+      await platform.files.save(
+        { ...opened!, id: 'copy', name: 'photo.jpg', bytes },
+        { saveAs: true, startFrom: opened!.id },
+      )
+      expect(savedAs(calls)).toMatchObject({ currentPath: '/home/me/photos/photo.png' })
+    })
+
     it("a new document's Save As and an export send no current path", async () => {
       const calls: { command: string; args: unknown }[] = []
       fakeDesktop({}, { save: '/home/me/new.md' }, calls)
