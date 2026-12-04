@@ -36,7 +36,7 @@
       ],
       "pattern": "name: '(\\w+)'",
       "prefix": "tool.",
-      "min": 9
+      "min": 8
     },
     {
       "id": "view-tools",
@@ -641,23 +641,14 @@
       "status": "covered"
     },
     {
-      "id": "tool.polygon",
-      "label": "Polygon tool",
-      "surface": "toolbar",
-      "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
-      "tests": [
-        "apps/svg/src/hooks/tools-and-keys.test.ts › the Polygon tool finishes with Enter, a double-click or a click on its first point",
-        "apps/svg/src/hooks/commands-shortcuts.test.ts › the polygon draws a line to the pointer between clicks"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "tool.pen",
       "label": "Pen tool",
       "surface": "toolbar",
       "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
       "tests": [
         "apps/svg/src/hooks/tools-and-keys.test.ts › the Pen tool finishes an open path with Enter and a closed one on its first point",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › a double-click with the Pen adds its point and closes the shape",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › Enter or Escape with one Pen point adds nothing",
         "apps/svg/src/hooks/commands-shortcuts.test.ts › the pen draws a line to the pointer between clicks"
       ],
       "status": "covered"
@@ -766,17 +757,6 @@
       "tests": [
         "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
         "apps/svg/src/hooks/tools-and-keys.test.ts › the Line tool draws a line from the press to the release"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "shortcut.polygon",
-      "label": "G: Polygon tool",
-      "surface": "shortcut",
-      "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
-      "tests": [
-        "apps/svg/src/hooks/tools-and-keys.test.ts › the tool letters pick their tools, the toolbar too",
-        "apps/svg/src/hooks/tools-and-keys.test.ts › the Polygon tool finishes with Enter, a double-click or a click on its first point"
       ],
       "status": "covered"
     },
@@ -1263,7 +1243,7 @@
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
         "apps/svg/src/hooks/tools-and-keys.test.ts › the Pen tool finishes an open path with Enter and a closed one on its first point",
-        "apps/svg/src/hooks/tools-and-keys.test.ts › the Polygon tool finishes with Enter, a double-click or a click on its first point"
+        "apps/svg/src/hooks/tools-and-keys.test.ts › a double-click with the Pen adds its point and closes the shape"
       ],
       "status": "covered"
     },
@@ -1273,7 +1253,7 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
-        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+Z and Backspace remove the last pen or polygon point"
+        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+Z and Backspace remove the last pen point"
       ],
       "status": "covered"
     },
@@ -1516,7 +1496,9 @@
       "surface": "canvas",
       "defined": "apps/svg/src/components/CanvasStage/CanvasStage.svelte",
       "tests": [
-        "apps/svg/src/hooks/tools-and-keys.test.ts › the rotate handle turns the selection about its centre in one undo step"
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the rotate handle turns the selection about its centre in one undo step",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › Ctrl while rotating turns in 15° steps",
+        "apps/svg/src/components/CanvasStage/CanvasStage.test.ts › the rotate handle shows the rotate cursor"
       ],
       "status": "covered",
       "manual": true

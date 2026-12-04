@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Rechteck',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Linie',
-  'tool.polygon': 'Polygon',
   'tool.pen': 'Zeichenstift',
   'tool.text': 'Text',
   'tool.pan': 'Hand',
@@ -69,8 +68,6 @@ export default {
   'canvas.hint.shape': 'Zum Zeichnen ziehen. Mit Umschalt bleiben die Proportionen erhalten.',
   'canvas.hint.line':
     'Zum Zeichnen einer Linie ziehen. Mit Umschalt rastet der Winkel in 45°-Schritten ein.',
-  'canvas.hint.polygon':
-    'Klicken, um Punkte hinzuzufügen. Zum Beenden auf den ersten Punkt klicken, doppelklicken oder die Eingabetaste drücken. Die Rücktaste entfernt den letzten Punkt, Esc bricht ab.',
   'canvas.hint.pen':
     'Klicken für eine Ecke, Ziehen für eine Kurve. Zum Schließen auf den ersten Punkt klicken, zum Beenden die Eingabetaste oder Esc drücken. Die Rücktaste entfernt den letzten Punkt.',
   'canvas.hint.text':
@@ -444,7 +441,6 @@ export default {
   'shortcuts.rectangleTool': 'Rechteckwerkzeug',
   'shortcuts.ellipseTool': 'Ellipsenwerkzeug',
   'shortcuts.lineTool': 'Linienwerkzeug',
-  'shortcuts.polygonTool': 'Polygonwerkzeug',
   'shortcuts.penTool': 'Zeichenstift-Werkzeug',
   'shortcuts.textTool': 'Textwerkzeug',
   'shortcuts.handTool': 'Hand-Werkzeug',
@@ -498,7 +494,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

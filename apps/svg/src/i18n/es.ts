@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Rectángulo',
   'tool.ellipse': 'Elipse',
   'tool.line': 'Línea',
-  'tool.polygon': 'Polígono',
   'tool.pen': 'Pluma',
   'tool.text': 'Texto',
   'tool.pan': 'Desplazar',
@@ -68,8 +67,6 @@ export default {
   'canvas.emptyHint': 'Elige una herramienta de formas para dibujar tu primera capa.',
   'canvas.hint.shape': 'Arrastra para dibujar. Mayús mantiene las proporciones.',
   'canvas.hint.line': 'Arrastra para dibujar una línea. Mayús ajusta el ángulo a 45°.',
-  'canvas.hint.polygon':
-    'Haz clic para añadir puntos. Haz clic en el primer punto, haz doble clic o pulsa Entrar para terminar. Retroceso quita el último punto; Esc cancela.',
   'canvas.hint.pen':
     'Haz clic para una esquina, arrastra para una curva. Haz clic en el primer punto para cerrar; pulsa Entrar o Esc para terminar. Retroceso quita el último punto.',
   'canvas.hint.text': 'Haz clic donde deba empezar el texto, escribe y pulsa Entrar.',
@@ -441,7 +438,6 @@ export default {
   'shortcuts.rectangleTool': 'Herramienta rectángulo',
   'shortcuts.ellipseTool': 'Herramienta elipse',
   'shortcuts.lineTool': 'Herramienta línea',
-  'shortcuts.polygonTool': 'Herramienta polígono',
   'shortcuts.penTool': 'Herramienta pluma',
   'shortcuts.textTool': 'Herramienta texto',
   'shortcuts.handTool': 'Herramienta mano',
@@ -495,7 +491,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

@@ -198,7 +198,6 @@ describe('command search', () => {
       'svg.tool.line',
       'svg.tool.node',
       'svg.tool.pen',
-      'svg.tool.polygon',
       'svg.tool.rect',
       'svg.tool.select',
       'svg.tool.text',

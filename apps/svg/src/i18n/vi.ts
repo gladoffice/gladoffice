@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Hình chữ nhật',
   'tool.ellipse': 'Hình elip',
   'tool.line': 'Đường thẳng',
-  'tool.polygon': 'Đa giác',
   'tool.pen': 'Bút',
   'tool.text': 'Văn bản',
   'tool.pan': 'Bàn tay',
@@ -68,8 +67,6 @@ export default {
   'canvas.emptyHint': 'Chọn một công cụ hình để vẽ lớp đầu tiên của bạn.',
   'canvas.hint.shape': 'Kéo để vẽ. Giữ Shift để giữ nguyên tỷ lệ.',
   'canvas.hint.line': 'Kéo để vẽ đường thẳng. Giữ Shift để căn khớp góc theo bước 45°.',
-  'canvas.hint.polygon':
-    'Nhấp để thêm điểm. Nhấp điểm đầu tiên, nhấp đúp hoặc nhấn Enter để hoàn tất. Backspace xóa điểm cuối, Escape hủy.',
   'canvas.hint.pen':
     'Nhấp để tạo góc, kéo để tạo đường cong. Nhấp điểm đầu tiên để đóng, nhấn Enter hoặc Escape để hoàn tất. Backspace xóa điểm cuối.',
   'canvas.hint.text': 'Nhấp vào vị trí bắt đầu văn bản, nhập nội dung, rồi nhấn Enter.',
@@ -437,7 +434,6 @@ export default {
   'shortcuts.rectangleTool': 'Công cụ Hình chữ nhật',
   'shortcuts.ellipseTool': 'Công cụ Hình elip',
   'shortcuts.lineTool': 'Công cụ Đường thẳng',
-  'shortcuts.polygonTool': 'Công cụ Đa giác',
   'shortcuts.penTool': 'Công cụ Bút',
   'shortcuts.textTool': 'Công cụ Văn bản',
   'shortcuts.handTool': 'Công cụ Bàn tay',
@@ -491,7 +487,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

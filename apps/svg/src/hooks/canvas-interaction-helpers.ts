@@ -223,6 +223,14 @@ function number(value: number): string {
   return String(Number(value.toFixed(3)))
 }
 
+/** The anchors without a last one placed within `tolerance` of the one before it (the
+ *  second click of a double-click). */
+export function withoutRepeatedLastPoint(anchors: PenAnchor[], tolerance: number): PenAnchor[] {
+  return anchors.length > 1 && distance(anchors.at(-1)!.point, anchors.at(-2)!.point) <= tolerance
+    ? anchors.slice(0, -1)
+    : anchors
+}
+
 export function penPath(anchors: PenAnchor[], closed = false): string {
   if (anchors.length === 0) return ''
   const origin = anchors[0].point

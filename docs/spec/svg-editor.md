@@ -490,10 +490,29 @@ opening`).
   last before Zoom out; `?` opens the list too. The Help menu, which held only this list,
   is gone. Test (`hooks/edit-commands.test.ts`): `the shortcuts button, File › Export and
 the mode switch open what they name`.
-- **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
-  bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
-  last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
-  Backspace remove the last point instead of undoing the document.
+- **Drawing tools:** while a shape, text or pen tool is active, one hint line at the
+  bottom of the canvas says how to use it. The pen draws a line from the last point to the
+  pointer between clicks; while its draft has points, Ctrl/Cmd+Z and Backspace remove the
+  last point instead of undoing the document.
+- **No Polygon tool** (owner decision, 2026-12-04): the tool rail has no Polygon tool and G
+  chooses no tool. Polygon layers stay: they import, export, edit and draw as before, and
+  the AI op `addPolygon` still adds one.
+- **Pen** (owner decision, 2026-12-04): a click places a corner, a drag a curve point. A
+  click on the first point closes the shape (a filled closed path), and so does a
+  double-click once two or more points are placed: it adds the point under it (once: the
+  double-click's two clicks leave no second point on the same spot) and closes the shape.
+  Enter or Escape finishes an open path (a stroked line); an open path needs at least two
+  points, so with fewer nothing is added and the tool goes back to Select. Tests
+  (`hooks/tools-and-keys.test.ts`): `the Pen tool finishes an open path with Enter and a
+closed one on its first point`, `a double-click with the Pen adds its point and closes the
+shape`, `Enter or Escape with one Pen point adds nothing`; `G chooses no tool and the rail
+has no Polygon`.
+- **Rotate handle** (owner decision, 2026-12-04): hovering and dragging the rotate handle
+  shows a rotate cursor, an open three-quarter circle with an arrowhead (a dark stroke in a
+  white outline, readable on light and dark), as a CSS `url()` cursor that falls back to
+  `grab`. Ctrl (⌘ on a Mac) while rotating turns in 15° steps, as in Inkscape. Tests
+  (`hooks/tools-and-keys.test.ts`): `Ctrl while rotating turns in 15° steps`;
+  (`components/CanvasStage/CanvasStage.test.ts`): `the rotate handle shows the rotate cursor`.
 - Animated properties: position, rotation, scale, opacity, fill and stroke colour, stroke
   width, dash offset (line drawing) and the path itself (morph: the editor's own
   resampling interpolator). The editor's own sampler (`engine/`) drives the canvas and
@@ -1116,7 +1135,11 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
   reference for the SVG family (shell.md, Editor families) and are drawn by the shared
   pieces in `packages/ui` (`menu-bar.css`, `MenuBar.svelte`); its look is unchanged.
 - **Canvas focus:** the canvas takes focus on a press so its keys work, and shows no focus
-  ring for a pointer focus (as the timeline); a keyboard focus (Tab) shows the ring.
+  ring for a pointer focus (as the timeline); a keyboard focus (Tab into the canvas) shows
+  the ring. Keys pressed while the canvas holds a pointer focus (Escape, tool letters, the
+  arrows…) do not bring the ring up (owner decision, 2026-12-04); it stays off until focus
+  leaves the canvas. Tests: `the canvas shows no focus ring after a press`, `keys after a
+press keep the focus ring off and Tab focus shows it`.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
   takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
   with no disabled styling of its own.
@@ -1710,7 +1733,7 @@ Exclude for two shapes`
 - `the Zoom tool zooms in about the pointer, Alt-click and the Zoom out mode zoom out` (`hooks/tools-and-keys.test.ts`)
 - `H chooses Hand and Z the Zoom tool` (`hooks/tools-and-keys.test.ts`); E2E (`e2e/web/svg-view-tools.spec.ts`): `the SVG zoom bar's Hand and Zoom choose the tools, and H and Z still do`
 - `the pen draws a line to the pointer between clicks`
-- `Ctrl+Z and Backspace remove the last pen or polygon point`
+- `Ctrl+Z and Backspace remove the last pen point`
 - `the active drawing tool shows its hint`
 - `entering Animate turns auto-key on and Design turns it off`
 - `auto-key writes a start key at 0 with the old value when it creates a track later`

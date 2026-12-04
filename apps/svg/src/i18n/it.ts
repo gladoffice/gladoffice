@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Rettangolo',
   'tool.ellipse': 'Ellisse',
   'tool.line': 'Linea',
-  'tool.polygon': 'Poligono',
   'tool.pen': 'Penna',
   'tool.text': 'Testo',
   'tool.pan': 'Mano',
@@ -68,8 +67,6 @@ export default {
   'canvas.emptyHint': 'Scegli uno strumento forma per disegnare il tuo primo livello.',
   'canvas.hint.shape': 'Trascina per disegnare. Maiusc mantiene le proporzioni.',
   'canvas.hint.line': 'Trascina per disegnare una linea. Maiusc aggancia l’angolo a 45°.',
-  'canvas.hint.polygon':
-    'Fai clic per aggiungere punti. Fai clic sul primo punto, fai doppio clic o premi Invio per terminare. Backspace rimuove l’ultimo punto, Esc annulla.',
   'canvas.hint.pen':
     'Fai clic per un angolo, trascina per una curva. Fai clic sul primo punto per chiudere, premi Invio o Esc per terminare. Backspace rimuove l’ultimo punto.',
   'canvas.hint.text': 'Fai clic dove deve iniziare il testo, scrivi, poi premi Invio.',
@@ -442,7 +439,6 @@ export default {
   'shortcuts.rectangleTool': 'Strumento Rettangolo',
   'shortcuts.ellipseTool': 'Strumento Ellisse',
   'shortcuts.lineTool': 'Strumento Linea',
-  'shortcuts.polygonTool': 'Strumento Poligono',
   'shortcuts.penTool': 'Strumento Penna',
   'shortcuts.textTool': 'Strumento Testo',
   'shortcuts.handTool': 'Strumento Mano',
@@ -496,7 +492,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

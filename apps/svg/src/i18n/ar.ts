@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'مستطيل',
   'tool.ellipse': 'قطع ناقص',
   'tool.line': 'خط مستقيم',
-  'tool.polygon': 'مضلع',
   'tool.pen': 'قلم',
   'tool.text': 'نص',
   'tool.pan': 'تنقّل',
@@ -68,8 +67,6 @@ export default {
   'canvas.emptyHint': 'اختر أداة شكل لرسم أول طبقة لك.',
   'canvas.hint.shape': 'اسحب للرسم. يحافظ Shift على النسب.',
   'canvas.hint.line': 'اسحب لرسم خط. يقيّد Shift الزاوية إلى مضاعفات 45°.',
-  'canvas.hint.polygon':
-    'انقر لإضافة نقاط. انقر النقطة الأولى أو انقر نقرًا مزدوجًا أو اضغط Enter للإنهاء. يحذف Backspace آخر نقطة، ويلغي Esc العملية.',
   'canvas.hint.pen':
     'انقر لإنشاء زاوية، واسحب لإنشاء منحنى. انقر النقطة الأولى للإغلاق، واضغط Enter أو Esc للإنهاء. يحذف Backspace آخر نقطة.',
   'canvas.hint.text': 'انقر حيث يجب أن يبدأ النص، ثم اكتب، ثم اضغط Enter.',
@@ -430,7 +427,6 @@ export default {
   'shortcuts.rectangleTool': 'أداة المستطيل',
   'shortcuts.ellipseTool': 'أداة القطع الناقص',
   'shortcuts.lineTool': 'أداة الخط المستقيم',
-  'shortcuts.polygonTool': 'أداة المضلع',
   'shortcuts.penTool': 'أداة القلم',
   'shortcuts.textTool': 'أداة النص',
   'shortcuts.handTool': 'أداة اليد',
@@ -484,7 +480,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

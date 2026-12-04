@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Obdélník',
   'tool.ellipse': 'Elipsa',
   'tool.line': 'Úsečka',
-  'tool.polygon': 'Mnohoúhelník',
   'tool.pen': 'Pero',
   'tool.text': 'Text',
   'tool.pan': 'Posun',
@@ -68,8 +67,6 @@ export default {
   'canvas.emptyHint': 'Vyberte nástroj pro tvar a nakreslete svou první vrstvu.',
   'canvas.hint.shape': 'Tažením nakreslíte tvar. Shift zachová proporce.',
   'canvas.hint.line': 'Tažením nakreslíte úsečku. Shift přichytí úhel na 45°.',
-  'canvas.hint.polygon':
-    'Klepnutím přidáváte body. Dokončíte klepnutím na první bod, poklepáním nebo stisknutím Enter. Backspace odebere poslední bod, Esc akci zruší.',
   'canvas.hint.pen':
     'Klepnutím vytvoříte roh, tažením křivku. Klepnutím na první bod cestu uzavřete, stisknutím Enter nebo Esc ji dokončíte. Backspace odebere poslední bod.',
   'canvas.hint.text': 'Klepněte tam, kde má text začínat, napište ho a stiskněte Enter.',
@@ -438,7 +435,6 @@ export default {
   'shortcuts.rectangleTool': 'Nástroj Obdélník',
   'shortcuts.ellipseTool': 'Nástroj Elipsa',
   'shortcuts.lineTool': 'Nástroj Úsečka',
-  'shortcuts.polygonTool': 'Nástroj Mnohoúhelník',
   'shortcuts.penTool': 'Nástroj Pero',
   'shortcuts.textTool': 'Nástroj Text',
   'shortcuts.handTool': 'Nástroj Ruka',
@@ -492,7 +488,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

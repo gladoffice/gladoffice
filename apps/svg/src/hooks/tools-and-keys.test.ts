@@ -56,7 +56,6 @@ describe('drawing tools', { timeout: 30_000 }, () => {
       ['r', 'rect'],
       ['e', 'ellipse'],
       ['l', 'line'],
-      ['g', 'polygon'],
       ['p', 'pen'],
       ['t', 'text'],
       ['h', 'hand'],
@@ -210,30 +209,55 @@ describe('drawing tools', { timeout: 30_000 }, () => {
     expect(app.project().nodes[closed.id]).toEqual(closed)
   })
 
-  it('the Polygon tool finishes with Enter, a double-click or a click on its first point', () => {
+  it('G chooses no tool and the rail has no Polygon', () => {
     const app = mountApp()
-    const points = [
-      { x: 0, y: 0 },
-      { x: 100, y: 0 },
-      { x: 100, y: 80 },
-    ]
-    for (const finish of [
-      () => app.key({ key: 'Enter' }),
-      () => {
-        fireEvent.dblClick(app.viewport, { clientX: 400, clientY: 380 })
-        flushSync()
-      },
-      () => app.click(301, 301),
-    ]) {
-      app.key({ key: 'g' })
+    app.key({ key: 'g' })
+    expect(app.editor.tool.active).toBe('select')
+    expect(app.view.container.querySelector('[data-command="svg.tool.polygon"]')).toBeNull()
+    expect(app.view.queryByRole('button', { name: /^Polygon/ })).toBeNull()
+  })
+
+  it('a double-click with the Pen adds its point and closes the shape', () => {
+    const app = mountApp()
+    app.key({ key: 'p' })
+    app.click(300, 300)
+    app.click(400, 300)
+    // a double-click: two clicks on one spot, then the dblclick event
+    app.click(400, 380)
+    app.click(400, 380)
+    fireEvent.dblClick(app.viewport, { clientX: 400, clientY: 380 })
+    flushSync()
+    const closed = added(app)
+    expect(closed).toMatchObject({
+      type: 'path',
+      transform: { x: 300, y: 300 },
+      fill: { kind: 'solid' },
+      stroke: null,
+    })
+    const d = closed.type === 'path' ? closed.d : ''
+    expect(d).toMatch(/Z\s*$/i)
+    // three points and the closing segment: no second point on the double-clicked spot
+    expect(d.match(/C/g)).toHaveLength(3)
+    expect(app.editor.tool.active).toBe('select')
+    app.key({ key: 'z', ctrlKey: true })
+    expect(app.project().rootIds).toEqual(['a', 'b'])
+  })
+
+  it('Enter or Escape with one Pen point adds nothing', () => {
+    const app = mountApp()
+    for (const key of ['Enter', 'Escape']) {
+      app.key({ key: 'p' })
       app.click(300, 300)
-      app.click(400, 300)
-      app.click(400, 380)
-      finish()
-      const node = added(app)
-      expect(node).toMatchObject({ type: 'polygon', closed: true, transform: { x: 300, y: 300 } })
-      expect(node.type === 'polygon' && node.points).toEqual(points)
+      app.key({ key })
+      expect(app.project().rootIds, key).toEqual(['a', 'b'])
+      expect(app.editor.tool.active, key).toBe('select')
     }
+    // with two points Escape keeps an open path
+    app.key({ key: 'p' })
+    app.click(300, 300)
+    app.click(400, 300)
+    app.key({ key: 'Escape' })
+    expect(added(app)).toMatchObject({ type: 'path', fill: { kind: 'none' } })
   })
 })
 
@@ -285,6 +309,36 @@ describe('canvas gestures and keys', { timeout: 30_000 }, () => {
     expect(app.project().nodes.a!.transform.rotation).toBe(0)
   })
 
+  it('Ctrl while rotating turns in 15° steps', () => {
+    for (const modifier of [{ ctrlKey: true }, { metaKey: true }]) {
+      const app = mountApp()
+      app.editor.selection.select(['a'])
+      flushSync()
+      const handle = app.viewport.querySelector('[data-transform-handle="rotate"]')!
+      // centre (30, 20): from straight above to atan2(-30, 50), about 59°, snaps to 60°
+      app.drag(
+        [
+          [30, -20],
+          [80, -10],
+        ],
+        modifier,
+        handle,
+      )
+      expect(app.project().nodes.a!.transform.rotation).toBeCloseTo(60, 6)
+      // without the modifier the angle is free
+      app.drag(
+        [
+          [30, -20],
+          [80, -10],
+        ],
+        {},
+        app.viewport.querySelector('[data-transform-handle="rotate"]')!,
+      )
+      expect(app.project().nodes.a!.transform.rotation % 15).not.toBeCloseTo(0, 1)
+      document.body.replaceChildren()
+    }
+  })
+
   it('Escape clears the selection, and leaves the Node tool once no anchor is selected', () => {
     const app = mountApp()
     app.editor.selection.select(['a'])
@@ -330,7 +384,9 @@ describe('canvas gestures and keys', { timeout: 30_000 }, () => {
       artboard,
     )
     const bones = Object.values(app.project().bones ?? {})
-    expect(bones).toEqual([expect.objectContaining({ parentId: null, x: 100, y: 100, length: 100 })])
+    expect(bones).toEqual([
+      expect.objectContaining({ parentId: null, x: 100, y: 100, length: 100 }),
+    ])
     expect(app.viewport.querySelectorAll('.bone-overlay [data-bone-part="joint"]')).toHaveLength(1)
     app.key({ key: 'z', ctrlKey: true })
     expect(Object.keys(app.project().bones ?? {})).toEqual([])
