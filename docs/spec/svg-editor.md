@@ -522,6 +522,15 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   H, then Rotation on a row of its own; Skew, Scale X, Scale Y and Anchor are in a
   collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
   never symbols or cut words.
+- **Several layers selected:** an edit changes the one value edited on each layer and
+  keeps each layer's others: a shadow field leaves the other shadow fields, a gradient
+  angle or stop edit turns or changes each layer's own gradient across its own box (a
+  layer painted otherwise is left alone), and Add shadow or Add stroke leaves a layer
+  that has one. A number field shows what is typed until it is left, so the next key
+  adds to the typed text, not to the value the model reads back. Acceptance
+  (`PropertiesPanel.multi.test.ts`): `one shadow field changes only that field on each
+layer`, `adding a shadow leaves a layer that has one alone`, `a gradient angle turns each
+layer's own gradient across its own box`.
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the

@@ -9,11 +9,12 @@
     normalizeShadow,
   } from '../../model/effects'
   import type { BlendMode, DropShadow, SceneNode } from '../../model/types'
-  import { forAll, SetNodePropsCommand, type NodePropsPatch } from '../../store/commands'
+  import { forAll, SetNodePropsCommand, type NodePropsPatches } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
   import { hexColor, parseColor } from '../ColorPicker/color'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
   import Icon from '../Icon.svelte'
+  import { eachNode } from './fields'
   import NumericProperty from './NumericProperty.svelte'
 
   let { nodes }: { nodes: SceneNode[] } = $props()
@@ -30,10 +31,10 @@
 
   const blendKey = (mode: BlendMode) => `props.blend.${mode}` as const
 
-  function execute(patch: NodePropsPatch, label: string, mergeKey?: string) {
+  function execute(patches: NodePropsPatches, label: string, mergeKey?: string) {
     const command = SetNodePropsCommand(
       nodes.map((node) => node.id),
-      forAll(patch),
+      patches,
     )
     command.label = label
     command.mergeKey = mergeKey
@@ -41,8 +42,14 @@
   }
 
   function changeShadow(fields: Partial<DropShadow>, label: string, mergeKey?: string) {
-    const base = shadow ?? DEFAULT_SHADOW
-    execute({ shadow: normalizeShadow(fields, base) }, label, mergeKey)
+    // each layer keeps its own other shadow fields
+    execute(
+      eachNode(nodes, (node) => ({
+        shadow: normalizeShadow(fields, node.shadow ?? DEFAULT_SHADOW),
+      })),
+      label,
+      mergeKey,
+    )
   }
 </script>
 
@@ -57,7 +64,10 @@
       value={first?.blend ?? 'normal'}
       onchange={(event) => {
         const value = event.currentTarget.value
-        execute({ blend: value === 'normal' ? undefined : (value as BlendMode) }, 'Set blend mode')
+        execute(
+          forAll({ blend: value === 'normal' ? undefined : (value as BlendMode) }),
+          'Set blend mode',
+        )
       }}
     >
       <option value="normal">{t('props.blend.normal')}</option>
@@ -75,7 +85,7 @@
       max={MAX_BLUR}
       step={0.5}
       onChange={(value, mergeKey) =>
-        execute({ blur: clampBlur(value) || undefined }, 'Set blur', mergeKey)}
+        execute(forAll({ blur: clampBlur(value) || undefined }), 'Set blur', mergeKey)}
     />
   </div>
   <div class="property-section-heading">
@@ -88,7 +98,10 @@
       title={t(shadow ? 'props.removeShadow' : 'props.addShadow')}
       onclick={() =>
         execute(
-          { shadow: shadow ? undefined : DEFAULT_SHADOW },
+          shadow
+            ? forAll({ shadow: undefined })
+            : // a layer that has a shadow keeps it
+              eachNode(nodes, (node) => (node.shadow ? undefined : { shadow: DEFAULT_SHADOW })),
           shadow ? 'Remove shadow' : 'Add shadow',
         )}><Icon name={shadow ? 'minus' : 'plus'} /></button
     >

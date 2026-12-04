@@ -46,6 +46,13 @@ export function defaultGradient(color: string): Paint {
 
 type Box = { x: number; y: number; width: number; height: number }
 
+/**
+ * A picker's edit made to another selected layer's paint, across that layer's own box: a
+ * gradient edit (an angle, a stop) changes each layer's own gradient, not a copy of the
+ * first one's.
+ */
+export type PaintEdit = (paint: Paint, box?: Box) => Paint
+
 // + 0 turns -0 into 0
 const round = (value: number) => Math.round(value * 100) / 100 + 0
 

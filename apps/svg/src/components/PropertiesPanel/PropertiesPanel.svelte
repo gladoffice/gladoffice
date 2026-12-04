@@ -11,7 +11,7 @@
   import type { AnimatableProperty, Paint, Project, SceneNode, Stroke } from '../../model/types'
   import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
   import { valueOnNode } from '../../store/animation-interceptor'
-  import { byNode, forAll, SetNodePropsCommand } from '../../store/commands'
+  import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { SetArtboardCommand } from '../../store/project-commands'
   import type { Command, NodePropsPatch, NodePropsPatches } from '../../store/commands'
   import { SetKeyframeCommand } from '../../store/track-commands'
@@ -21,7 +21,7 @@
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
   import BoneSection from './BoneSection.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
-  import { nextMergeKey, sharedValue } from './fields'
+  import { eachNode, nextMergeKey, sharedValue } from './fields'
   import type { KeyframeControl } from './fields'
   import FontField from './FontField.svelte'
   import EffectsSection from './EffectsSection.svelte'
@@ -217,11 +217,7 @@
 
   function changeField(field: FieldName, value: number, mergeKey: string) {
     executePatches(
-      byNode(
-        Object.fromEntries(
-          nodes.map((node) => [node.id, patchForField(sampledProject, node, field, value)]),
-        ),
-      ),
+      eachNode(nodes, (node) => patchForField(sampledProject, node, field, value)),
       `Set ${field}`,
       mergeKey,
     )
@@ -229,43 +225,41 @@
 
   function changeAnchor(axis: 'x' | 'y', value: number, mergeKey: string) {
     executePatches(
-      byNode(
-        Object.fromEntries(
-          nodes.map((node) => {
-            const compensated = compensateTransformForAnchor(
-              node.transform,
-              axis === 'x' ? value : node.transform.anchorX,
-              axis === 'y' ? value : node.transform.anchorY,
-            )
-            return [
-              node.id,
-              {
-                transform: {
-                  x: compensated.x,
-                  y: compensated.y,
-                  anchorX: compensated.anchorX,
-                  anchorY: compensated.anchorY,
-                },
-              },
-            ]
-          }),
-        ),
-      ),
+      eachNode(nodes, (node) => {
+        const compensated = compensateTransformForAnchor(
+          node.transform,
+          axis === 'x' ? value : node.transform.anchorX,
+          axis === 'y' ? value : node.transform.anchorY,
+        )
+        return {
+          transform: {
+            x: compensated.x,
+            y: compensated.y,
+            anchorX: compensated.anchorX,
+            anchorY: compensated.anchorY,
+          },
+        }
+      }),
       `Set anchor ${axis.toUpperCase()}`,
       mergeKey,
     )
   }
 
-  function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
+  function changeStroke(
+    update: (stroke: Stroke, node: SceneNode) => Stroke,
+    label: string,
+    mergeKey?: string,
+  ) {
     executePatches(
-      byNode(
-        Object.fromEntries(
-          nodes.map((node) => [node.id, { stroke: update(node.stroke ?? DEFAULT_STROKE) }]),
-        ),
-      ),
+      eachNode(nodes, (node) => ({ stroke: update(node.stroke ?? DEFAULT_STROKE, node) })),
       label,
       mergeKey,
     )
+  }
+
+  /** A layer's own box, which its gradient spans. */
+  function ownBox(node: SceneNode) {
+    return getNodeLocalBBox(node) ?? undefined
   }
 
   function hasKeyframe(property: AnimatableProperty): boolean {
@@ -571,8 +565,12 @@
             paint={first.fill}
             box={paintBox}
             animated={hasAnimatedTrack('fillColor')}
-            onChange={(paint: Paint, mergeKey) =>
-              executePatch({ fill: paint }, 'Change fill', mergeKey)}
+            onChange={(_paint: Paint, mergeKey, edit) =>
+              executePatches(
+                eachNode(nodes, (node) => ({ fill: edit(node.fill, ownBox(node)) })),
+                'Change fill',
+                mergeKey,
+              )}
           />
           <KeyframeButton
             {...keyframeControl(
@@ -593,8 +591,13 @@
             aria-label={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
             title={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
             onclick={() =>
-              executePatch(
-                { stroke: stroke ? null : DEFAULT_STROKE },
+              executePatches(
+                stroke
+                  ? forAll({ stroke: null })
+                  : // a layer that has a stroke keeps it
+                    eachNode(nodes, (node) =>
+                      node.stroke ? undefined : { stroke: DEFAULT_STROKE },
+                    ),
                 stroke ? 'Remove stroke' : 'Add stroke',
               )}><Icon name={stroke ? 'minus' : 'plus'} /></button
           >
@@ -607,8 +610,12 @@
               paint={stroke.paint}
               box={paintBox}
               animated={hasAnimatedTrack('strokeColor')}
-              onChange={(paint, mergeKey) =>
-                changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
+              onChange={(_paint, mergeKey, edit) =>
+                changeStroke(
+                  (current, node) => ({ ...current, paint: edit(current.paint, ownBox(node)) }),
+                  'Change stroke paint',
+                  mergeKey,
+                )}
             />
             <KeyframeButton
               {...keyframeControl(

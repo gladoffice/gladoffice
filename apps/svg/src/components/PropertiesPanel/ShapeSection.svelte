@@ -7,9 +7,9 @@
   import { ARC_TYPES, arcFields, isPartialEllipse } from '../../model/arc'
   import { roundedCorners } from '../../model/shape-handles'
   import type { ArcType, EllipseNode, RectNode } from '../../model/types'
-  import { byNode, SetNodePropsCommand, type NodePropsPatch } from '../../store/commands'
+  import { SetNodePropsCommand, type NodePropsPatches } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
-  import { sharedValue } from './fields'
+  import { eachNode, sharedValue } from './fields'
   import NumericProperty from './NumericProperty.svelte'
 
   let { nodes }: { nodes: RectNode[] | EllipseNode[] } = $props()
@@ -30,21 +30,14 @@
     chord: 'props.arcType.chord',
   } as const
 
-  function execute(
-    patches: Record<string, NodePropsPatch>,
-    label: string,
-    mergeKey?: string,
-  ): void {
-    // keyed by layer structurally: a layer id is never read as a property name
-    const command = SetNodePropsCommand(Object.keys(patches), byNode(patches))
+  function execute(patches: NodePropsPatches, label: string, mergeKey?: string): void {
+    const command = SetNodePropsCommand(
+      nodes.map((node) => node.id),
+      patches,
+    )
     command.label = label
     command.mergeKey = mergeKey
     editor.document.execute(command)
-  }
-
-  /** The same patch for every selected layer. */
-  function each(patch: (node: RectNode | EllipseNode) => NodePropsPatch) {
-    return Object.fromEntries(nodes.map((node) => [node.id, patch(node)]))
   }
 
   /**
@@ -62,18 +55,16 @@
       }
     const before = angleEdit.arcs
     execute(
-      Object.fromEntries(
-        ellipses.map((node) => {
-          const arc = before.has(node.id)
-            ? before.get(node.id)!
-            : isPartialEllipse(node)
-              ? node
-              : null
-          const start = side === 'start' ? value : (arc?.startAngle ?? 0)
-          const end = side === 'end' ? value : (arc?.endAngle ?? 0)
-          return [node.id, arcFields(start, end, arc?.arcType ?? 'slice')]
-        }),
-      ),
+      eachNode(ellipses, (node) => {
+        const arc = before.has(node.id)
+          ? before.get(node.id)!
+          : isPartialEllipse(node)
+            ? node
+            : null
+        const start = side === 'start' ? value : (arc?.startAngle ?? 0)
+        const end = side === 'end' ? value : (arc?.endAngle ?? 0)
+        return arcFields(start, end, arc?.arcType ?? 'slice')
+      }),
       'Set arc',
       mergeKey,
     )
@@ -81,9 +72,7 @@
 
   function setArcType(type: ArcType): void {
     execute(
-      Object.fromEntries(
-        ellipses.flatMap((node) => (isPartialEllipse(node) ? [[node.id, { arcType: type }]] : [])),
-      ),
+      eachNode(ellipses, (node) => (isPartialEllipse(node) ? { arcType: type } : undefined)),
       'Set arc type',
     )
   }
@@ -101,9 +90,9 @@
         onChange={(value, mergeKey) =>
           execute(
             // an absent ry follows rx, as in SVG
-            each((node) => {
+            eachNode(rects, (node) => {
               const rx = Math.max(0, value)
-              return roundedCorners(rx, (node as RectNode).ry ?? rx)
+              return roundedCorners(rx, node.ry ?? rx)
             }),
             'Set corner radius',
             mergeKey,
@@ -116,7 +105,7 @@
         min={0}
         onChange={(value, mergeKey) =>
           execute(
-            each((node) => roundedCorners(node.rx, Math.max(0, value))),
+            eachNode(rects, (node) => roundedCorners(node.rx, Math.max(0, value))),
             'Set corner radius',
             mergeKey,
           )}
@@ -134,7 +123,7 @@
         min={0.01}
         onChange={(value, mergeKey) =>
           execute(
-            each(() => ({ rx: Math.max(0.01, value) })),
+            eachNode(ellipses, () => ({ rx: Math.max(0.01, value) })),
             'Set ellipse radius X',
             mergeKey,
           )}
@@ -146,7 +135,7 @@
         min={0.01}
         onChange={(value, mergeKey) =>
           execute(
-            each(() => ({ ry: Math.max(0.01, value) })),
+            eachNode(ellipses, () => ({ ry: Math.max(0.01, value) })),
             'Set ellipse radius Y',
             mergeKey,
           )}

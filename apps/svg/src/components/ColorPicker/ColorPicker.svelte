@@ -3,7 +3,7 @@
   import { tick } from 'svelte'
   import { on } from 'svelte/events'
 
-  import { isGradient, type GradientStop, type Paint } from '../../model/types'
+  import { isGradient, type GradientPaint, type GradientStop, type Paint } from '../../model/types'
   import { clamp } from '../../model/geometry'
   import {
     defaultGradient,
@@ -13,9 +13,12 @@
     paintPreview,
     parseColor,
     rgbaString,
+    type PaintEdit,
   } from './color'
   import type ColorControlsComponent from './ColorControls.svelte'
   import { popoverPlacement } from '../../utils/popover-placement'
+
+  type Box = NonNullable<Parameters<PaintEdit>[1]>
 
   let colorEditSequence = 0
   /** loaded on the first opening of any colour picker, then shared by all */
@@ -58,7 +61,8 @@
     box?: { x: number; y: number; width: number; height: number }
     /** the chip alone, without the value (the swatch panel) */
     compact?: boolean
-    onChange(paint: Paint, mergeKey: string): void
+    /** `edit` makes the same change to another selected layer's own paint */
+    onChange(paint: Paint, mergeKey: string, edit: PaintEdit): void
   } = $props()
 
   let open = $state(false)
@@ -133,21 +137,34 @@
     mergeKey = `paint-${label}-${colorEditSequence}`
   }
 
-  function emit(next: Paint) {
+  function emit(next: Paint, edit: PaintEdit = () => next) {
     if (!mergeKey) beginEdit()
-    onChange(next, mergeKey)
+    onChange(next, mergeKey, edit)
+  }
+
+  /**
+   * A change inside the gradient, made to each layer's own gradient of the same kind and
+   * box; a layer painted otherwise is left alone.
+   */
+  function emitGradient(change: (gradient: GradientPaint, box?: Box) => GradientPaint) {
+    if (!gradient) return
+    const kind = gradient.kind
+    emit(change(gradient, box), (other, otherBox) =>
+      isGradient(other) && other.kind === kind ? change(other, otherBox) : other,
+    )
   }
 
   function updateActiveColor(color: string, alpha: number) {
     if (paint.kind === 'solid') {
       emit({ kind: 'solid', color: rgbaString({ ...parseColor(color), a: alpha }) })
     } else if (gradient) {
-      emit({
-        ...gradient,
-        stops: gradient.stops.map((stop, index) =>
-          index === stopIndex ? { ...stop, color, opacity: alpha } : stop,
+      const at = stopIndex
+      emitGradient((own) => ({
+        ...own,
+        stops: own.stops.map((stop, index) =>
+          index === at ? { ...stop, color, opacity: alpha } : stop,
         ),
-      })
+      }))
     }
   }
 
@@ -156,7 +173,13 @@
     if (kind === 'none') emit({ kind: 'none' })
     if (kind === 'solid') emit({ kind: 'solid', color: colorString })
     if (kind === 'linear-gradient') emit(defaultGradient(colorString))
-    if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
+    if (kind === 'radial-gradient') {
+      const color = colorString
+      // each layer's circle fits its own box
+      emit(defaultRadialGradient(color, box), (_, otherBox) =>
+        defaultRadialGradient(color, otherBox),
+      )
+    }
   }
 
   /** A radial field's number, or null while it is empty or not a number. */
@@ -238,15 +261,15 @@
                 max="100"
                 value={Math.round(gradient.stops[stopIndex].offset * 100)}
                 onfocus={beginEdit}
-                oninput={(event) =>
-                  emit({
-                    ...gradient,
-                    stops: gradient.stops.map((stop, index) =>
-                      index === stopIndex
-                        ? { ...stop, offset: clamp(Number(event.currentTarget.value) / 100) }
-                        : stop,
+                oninput={(event) => {
+                  const [at, offset] = [stopIndex, clamp(Number(event.currentTarget.value) / 100)]
+                  emitGradient((own) => ({
+                    ...own,
+                    stops: own.stops.map((stop, index) =>
+                      index === at ? { ...stop, offset } : stop,
                     ),
-                  })}
+                  }))
+                }}
               />
             </label>
             <button
@@ -254,10 +277,11 @@
               onclick={() => {
                 beginEdit()
                 const stop: GradientStop = { offset: 0.5, color: colorString, opacity: 1 }
-                const stops = [...gradient.stops, stop].sort((a, b) => a.offset - b.offset)
+                const withStop = (stops: GradientStop[]) =>
+                  [...stops, stop].sort((a, b) => a.offset - b.offset)
                 // the new stop is selected: `gradient` already holds it once emitted
-                selectedStop = stops.indexOf(stop)
-                emit({ ...gradient, stops })
+                selectedStop = withStop(gradient.stops).indexOf(stop)
+                emitGradient((own) => ({ ...own, stops: withStop(own.stops) }))
               }}>{t('color.addStop')}</button
             >
             <button
@@ -266,10 +290,12 @@
               disabled={gradient.stops.length <= 2}
               onclick={() => {
                 beginEdit()
-                emit({
-                  ...gradient,
-                  stops: gradient.stops.filter((_, index) => index !== stopIndex),
-                })
+                const at = stopIndex
+                emitGradient((own) =>
+                  own.stops.length <= 2
+                    ? own
+                    : { ...own, stops: own.stops.filter((_, index) => index !== at) },
+                )
                 selectedStop = Math.max(0, stopIndex - 1)
               }}>{t('color.remove')}</button
             >
@@ -288,7 +314,12 @@
                   onfocus={beginEdit}
                   oninput={(event) => {
                     const x = fieldNumber(event.currentTarget)
-                    if (x !== null) emit({ ...gradient, center: { ...gradient.center, x } })
+                    if (x !== null)
+                      emitGradient((own) =>
+                        own.kind === 'radial-gradient'
+                          ? { ...own, center: { ...own.center, x } }
+                          : own,
+                      )
                   }}
                 />
               </label>
@@ -301,7 +332,12 @@
                   onfocus={beginEdit}
                   oninput={(event) => {
                     const y = fieldNumber(event.currentTarget)
-                    if (y !== null) emit({ ...gradient, center: { ...gradient.center, y } })
+                    if (y !== null)
+                      emitGradient((own) =>
+                        own.kind === 'radial-gradient'
+                          ? { ...own, center: { ...own.center, y } }
+                          : own,
+                      )
                   }}
                 />
               </label>
@@ -315,7 +351,10 @@
                   onfocus={beginEdit}
                   oninput={(event) => {
                     const radius = fieldNumber(event.currentTarget)
-                    if (radius !== null && radius > 0) emit({ ...gradient, radius })
+                    if (radius !== null && radius > 0)
+                      emitGradient((own) =>
+                        own.kind === 'radial-gradient' ? { ...own, radius } : own,
+                      )
                   }}
                 />
               </label>
@@ -334,7 +373,9 @@
                   oninput={(event) => {
                     const angle = Number(event.currentTarget.value)
                     if (event.currentTarget.value !== '' && Number.isFinite(angle))
-                      emit(gradientAtAngle(gradient, angle, box))
+                      emitGradient((own, ownBox) =>
+                        own.kind === 'linear-gradient' ? gradientAtAngle(own, angle, ownBox) : own,
+                      )
                   }}
                 />
               </label>
@@ -345,7 +386,9 @@
                     aria-pressed={gradientAngle(gradient) === angle}
                     onclick={() => {
                       beginEdit()
-                      emit(gradientAtAngle(gradient, angle, box))
+                      emitGradient((own, ownBox) =>
+                        own.kind === 'linear-gradient' ? gradientAtAngle(own, angle, ownBox) : own,
+                      )
                     }}>{angle}°</button
                   >
                 {/each}
