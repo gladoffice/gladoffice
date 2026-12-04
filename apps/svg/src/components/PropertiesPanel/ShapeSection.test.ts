@@ -82,15 +82,22 @@ describe('Properties › Rectangle and Ellipse', () => {
     )
     const input = oval.view.getByRole('spinbutton', { name: 'End' }) as HTMLInputElement
     fireEvent.focus(input)
-    for (const value of ['3', '30']) {
-      input.value = value
+    input.value = ''
+    // each key adds to what the field shows, as a keyboard does
+    for (const key of ['3', '0']) {
+      input.value += key
       fireEvent.input(input)
       flushSync()
     }
+    expect(input.value).toBe('30')
     expect(oval.current<EllipseNode>()).toMatchObject({
       startAngle: 3,
       endAngle: 30,
       arcType: 'chord',
     })
+    // once the field is left it shows the model again
+    fireEvent.blur(input)
+    flushSync()
+    expect(input.value).toBe('30')
   })
 })

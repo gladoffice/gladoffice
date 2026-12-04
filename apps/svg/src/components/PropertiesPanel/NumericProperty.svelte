@@ -33,6 +33,12 @@
   } = $props()
 
   let mergeKey = ''
+  /**
+   * What the user typed, shown until the field is left: the model may read the value back
+   * differently (an angle of 3 equal to the other one makes the ellipse whole, shown as
+   * 360), and the next key must add to what was typed, not to that.
+   */
+  let typed = $state<string | null>(null)
 </script>
 
 <!-- the number field is the shared form control: no spin buttons (shell.md, UI consistency) -->
@@ -50,7 +56,7 @@
       aria-label={label}
       type="number"
       inputmode="decimal"
-      {value}
+      value={typed ?? value}
       {min}
       {max}
       {step}
@@ -59,7 +65,11 @@
       onfocus={() => {
         mergeKey = nextMergeKey(fieldKey)
       }}
+      onblur={() => {
+        typed = null
+      }}
       oninput={(event) => {
+        typed = event.currentTarget.value
         if (event.currentTarget.value === '') return
         const nextValue = Number(event.currentTarget.value)
         if (!Number.isFinite(nextValue)) return
