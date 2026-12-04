@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isPartialEllipse, rectRadii } from '../model/arc'
 import { drawnChildren } from '../model/clip'
+import { shapeToPathData } from '../engine/to-path'
 import { hasEffects } from '../model/effects'
 import { drawnMarkers } from '../model/markers'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
@@ -13,10 +15,12 @@ import {
   type AnimTrack,
   type BoneId,
   type Easing,
+  type EllipseNode,
   type GroupNode,
   type Keyframe,
   type Paint,
   type Project,
+  type RectNode,
   type SceneNode,
   type Stroke,
   type Vec2,
@@ -141,6 +145,18 @@ function pointShape(points: Vec2[], closed: boolean): JsonObject {
 }
 
 function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
+  // Lottie's rectangle has one corner radius and its ellipse no arc: those go as outlines
+  const radii = node.type === 'rect' ? rectRadii(node) : null
+  if (isPartialEllipse(node) || (radii && radii.rx !== radii.ry)) {
+    return {
+      ty: 'sh',
+      d: 1,
+      nm: node.name,
+      mn: 'gladoffice:path',
+      smId: node.id,
+      ks: { a: 0, k: shapeForPath(shapeToPathData(node as RectNode | EllipseNode), node, context) },
+    }
+  }
   if (node.type === 'rect') {
     return {
       ty: 'rc',
@@ -150,7 +166,7 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | null {
       smId: node.id,
       p: { a: 0, k: [node.width / 2, node.height / 2] },
       s: { a: 0, k: [node.width, node.height] },
-      r: { a: 0, k: node.rx },
+      r: { a: 0, k: radii!.rx },
     }
   }
   if (node.type === 'ellipse') {

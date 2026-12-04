@@ -2,8 +2,11 @@
 import { readVersion, type FormatVersion } from '@gladoffice/gladformat/version'
 import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
 import { readEffects } from '../model/effects'
+import { ARC_TYPES, arcFields } from '../model/arc'
 import type {
   AnimTrack,
+  ArcType,
+  EllipseNode,
   AssetFrames,
   AssetInfo,
   Bone,
@@ -333,6 +336,21 @@ function readPoints(value: unknown, path: string, warnings: WarningList): Vec2[]
   return arrayAt(value, path).map((point, index) => readVec2(point, `${path}[${index}]`, warnings))
 }
 
+const ARC_FIELDS = ['startAngle', 'endAngle', 'arcType'] as const
+
+/** A partial ellipse's arc: both angles and a known type, or none of the three. */
+function readArc(object: JsonObject, path: string): Partial<EllipseNode> {
+  if (ARC_FIELDS.every((field) => object[field] === undefined)) return {}
+  const arcType = stringAt(object.arcType, `${path}.arcType`)
+  if (!ARC_TYPES.includes(arcType as ArcType)) fail(`${path}.arcType is not supported`)
+  const fields = arcFields(
+    numberAt(object.startAngle, `${path}.startAngle`),
+    numberAt(object.endAngle, `${path}.endAngle`),
+    arcType as ArcType,
+  )
+  return fields.startAngle === undefined ? {} : fields
+}
+
 /** A node with its blur and shadow last, where the importer and the editor add them. */
 function readNode(value: unknown, path: string, warnings: WarningList): SceneNode {
   return { ...readNodeShape(value, path, warnings), ...readEffects(objectAt(value, path)) }
@@ -353,22 +371,24 @@ function readNodeShape(value: unknown, path: string, warnings: WarningList): Sce
     }
   }
   if (type === 'rect') {
-    warnUnknown(object, [...BASE_NODE_FIELDS, 'width', 'height', 'rx'], path, warnings)
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'width', 'height', 'rx', 'ry'], path, warnings)
     return {
       ...base,
       type,
       width: numberAt(object.width, `${path}.width`),
       height: numberAt(object.height, `${path}.height`),
       rx: numberAt(object.rx, `${path}.rx`),
+      ...(object.ry === undefined ? {} : { ry: numberAt(object.ry, `${path}.ry`) }),
     }
   }
   if (type === 'ellipse') {
-    warnUnknown(object, [...BASE_NODE_FIELDS, 'rx', 'ry'], path, warnings)
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'rx', 'ry', ...ARC_FIELDS], path, warnings)
     return {
       ...base,
       type,
       rx: numberAt(object.rx, `${path}.rx`),
       ry: numberAt(object.ry, `${path}.ry`),
+      ...readArc(object, path),
     }
   }
   if (type === 'line') {

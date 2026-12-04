@@ -12,6 +12,7 @@ import {
 } from '../model/geometry'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { resolveMatchedStyle, type CssRule } from './svg-css'
+import { ARC_ATTRIBUTES } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
 
 export const SUPPORTED_ELEMENTS = new Set([
@@ -54,7 +55,8 @@ export const ELEMENT_ATTRIBUTES: Record<string, Set<string>> = {
   line: new Set(['x1', 'y1', 'x2', 'y2']),
   polyline: new Set(['points']),
   polygon: new Set(['points']),
-  path: new Set(['d']),
+  // a partial ellipse's arc data is read, or dropped with an outline edited elsewhere
+  path: new Set(['d', ...ARC_ATTRIBUTES]),
   text: new Set(['x', 'y']),
   image: new Set(['x', 'y', 'width', 'height', 'href', 'xlink:href']),
 }

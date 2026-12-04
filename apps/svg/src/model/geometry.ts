@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { pathDataToCubicPaths } from '../engine/path'
+import { arcHull, isPartialEllipse } from './arc'
 import { drawnMarkers } from './markers'
 import type { NodeId, Paint, Project, SceneNode, Transform, Vec2 } from './types'
 
@@ -248,7 +249,7 @@ export function getNodeWorldMatrix(
 }
 
 /** The box of `points`, in one loop (a spread of many points overflows the call stack). */
-function boundsFromPoints(points: Vec2[]): BBox {
+export function boundsFromPoints(points: Vec2[]): BBox {
   if (points.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
   let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity]
   for (const { x, y } of points) {
@@ -433,6 +434,7 @@ function localPoints(node: SceneNode): Vec2[] {
       ]
     }
     case 'ellipse':
+      return isPartialEllipse(node) ? arcHull(node) : []
     case 'group':
       return []
   }
@@ -515,7 +517,7 @@ function bboxWithParent(
       paddedCorners(getNodeLocalBBox(node)!, pad).map((point) => applyMatrix(matrix, point)),
     )
 
-  if (node.type === 'ellipse') {
+  if (node.type === 'ellipse' && !isPartialEllipse(node)) {
     const center = applyMatrix(matrix, { x: 0, y: 0 })
     const extentX = Math.hypot(matrix.a * node.rx, matrix.c * node.ry)
     const extentY = Math.hypot(matrix.b * node.rx, matrix.d * node.ry)
@@ -533,7 +535,7 @@ function bboxWithParent(
 /** A shape's box in its own coordinates (a gradient's user space); null for a group. */
 export function getNodeLocalBBox(node: SceneNode): BBox | null {
   if (node.type === 'group') return null
-  if (node.type === 'ellipse')
+  if (node.type === 'ellipse' && !isPartialEllipse(node))
     return { x: -node.rx, y: -node.ry, width: node.rx * 2, height: node.ry * 2 }
   return boundsFromPoints(localPoints(node))
 }

@@ -2,6 +2,7 @@
 import type { BoneLocal, PosePatch } from '../bones/types'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
+  ArcType,
   BlendMode,
   BoneId,
   DropShadow,
@@ -46,6 +47,10 @@ export interface NodePropsPatch {
   height?: number
   rx?: number
   ry?: number
+  /** a partial ellipse; `undefined` values make it whole again (model/arc.ts, arcFields) */
+  startAngle?: number
+  endAngle?: number
+  arcType?: ArcType
   x2?: number
   y2?: number
   points?: Vec2[]
@@ -85,6 +90,9 @@ const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
   'height',
   'rx',
   'ry',
+  'startAngle',
+  'endAngle',
+  'arcType',
   'x2',
   'y2',
   'points',

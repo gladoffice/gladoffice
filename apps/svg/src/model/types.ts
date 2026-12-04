@@ -130,11 +130,22 @@ export interface RectNode extends BaseNode {
   width: number
   height: number
   rx: number
+  /** the vertical corner radius; absent: equal to `rx`, as in SVG */
+  ry?: number
 }
+/** How a partial ellipse closes (docs/spec/svg-editor.md, Shape handles). */
+export type ArcType = 'slice' | 'arc' | 'chord'
 export interface EllipseNode extends BaseNode {
   type: 'ellipse'
   rx: number
   ry: number
+  /**
+   * A partial ellipse: degrees, clockwise from the right, 0 to 360; the outline runs from
+   * start to end. All three are absent on a whole ellipse.
+   */
+  startAngle?: number
+  endAngle?: number
+  arcType?: ArcType
 }
 export interface LineNode extends BaseNode {
   type: 'line'

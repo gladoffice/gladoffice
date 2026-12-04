@@ -14,6 +14,8 @@ import {
   type Transform,
 } from '../model/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { isPartialEllipse } from '../model/arc'
+import { arcAttributes, rectRadiusAttributes } from './svg-arc'
 
 export function formatSvgNumber(value: number): string {
   if (!Number.isFinite(value)) return '0'
@@ -387,8 +389,10 @@ export function clipShapeMarkup(node: SceneNode, transform: string | undefined):
   const n = formatSvgNumber
   switch (node.type) {
     case 'rect':
-      return `<rect${serializeAttributes({ ...common, width: n(node.width), height: n(node.height), rx: node.rx ? n(node.rx) : undefined })}/>`
+      return `<rect${serializeAttributes({ ...common, width: n(node.width), height: n(node.height), ...rectRadiusAttributes(node) })}/>`
     case 'ellipse':
+      if (isPartialEllipse(node))
+        return `<path${serializeAttributes({ ...common, d: arcAttributes(node, { x: 0, y: 0 }).d })}/>`
       return `<ellipse${serializeAttributes({ ...common, rx: n(node.rx), ry: n(node.ry) })}/>`
     case 'polygon':
       return `<${node.closed ? 'polygon' : 'polyline'}${serializeAttributes({
@@ -534,6 +538,8 @@ export function serializeNodeElement(
   // Radii are judged as written: a circle drawn on fractional pointer positions can
   // carry radii one rounding step apart, and is still a circle.
   const circle = node.type === 'ellipse' && formatSvgNumber(node.rx) === formatSvgNumber(node.ry)
+  // a partial ellipse is a plain path with its arc data (docs/spec/svg-editor.md, Shape handles)
+  const arc = isPartialEllipse(node)
   const tag =
     node.type === 'group'
       ? 'g'
@@ -541,11 +547,13 @@ export function serializeNodeElement(
         ? node.closed
           ? 'polygon'
           : 'polyline'
-        : circle
-          ? 'circle'
-          : node.type
+        : arc
+          ? 'path'
+          : circle
+            ? 'circle'
+            : node.type
   // A name the importer would derive anyway (from the id or the element) is not written.
-  const derivedName = context.elementIds.get(node.id) ?? fallbackLayerName(tag)
+  const derivedName = context.elementIds.get(node.id) ?? fallbackLayerName(arc ? 'ellipse' : tag)
   const common: Attributes = {
     class: classAttribute(node, options),
     'data-name': node.name === derivedName ? undefined : node.name,
@@ -573,15 +581,24 @@ export function serializeNodeElement(
             y: coordinate(offsetY),
             width: formatSvgNumber(node.width),
             height: formatSvgNumber(node.height),
-            // Without `rx`, a kept `ry` would round the corners too.
-            rx:
-              node.rx === 0 && node.attrs?.ry === undefined ? undefined : formatSvgNumber(node.rx),
+            ...rectRadiusAttributes(node),
           },
           options,
         ),
         preserved,
       )
     case 'ellipse':
+      if (isPartialEllipse(node))
+        return element(
+          tag,
+          mergeAttributes(
+            node,
+            context,
+            { ...common, ...arcAttributes(node, { x: offsetX, y: offsetY }) },
+            options,
+          ),
+          preserved,
+        )
       return element(
         tag,
         mergeAttributes(

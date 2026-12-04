@@ -11,7 +11,12 @@ import {
   createRect,
   createText,
 } from '../model/factories'
-import { clamp, matrixForTransform, multiplyMatrices } from '../model/geometry'
+import {
+  boundsFromPoints as boundsForPoints,
+  clamp,
+  matrixForTransform,
+  multiplyMatrices,
+} from '../model/geometry'
 import {
   SWATCH_ATTR,
   type Paint,
@@ -30,6 +35,7 @@ import {
 import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
+import { arcFromPath } from './svg-arc'
 import {
   SVG_NAMESPACE,
   collectRootAttributes,
@@ -227,15 +233,6 @@ function preservedPaint(
   return parseColor(value) === null ? value : null
 }
 
-/** The model keeps one corner radius; a differing `ry` is preserved verbatim. */
-function preservedCornerRadius(element: Element): string | null {
-  if (element.localName !== 'rect') return null
-  const ry = element.getAttribute('ry')
-  if (ry === null) return null
-  const rx = element.getAttribute('rx')
-  return rx !== null && Number(rx) !== Number(ry) ? ry : null
-}
-
 /** Every attribute and declaration the importer could not map, kept verbatim. */
 function collectAttrs(
   element: Element,
@@ -275,8 +272,6 @@ function collectAttrs(
     const paint = preservedPaint(element, declarations, name, context)
     if (paint !== null) keep(name, paint)
   }
-  const radius = preservedCornerRadius(element)
-  if (radius !== null) attrs.ry = radius
   if (style.length > 0) keep('style', style.join(';'))
   return Object.keys(attrs).length > 0 ? attrs : undefined
 }
@@ -295,18 +290,6 @@ function pointsFromAttribute(value: string | null, warnings: WarningList, label:
     points.push({ x: values[index], y: values[index + 1] })
   }
   return points
-}
-
-function boundsForPoints(points: Vec2[]): Bounds {
-  if (points.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
-  const x = Math.min(...points.map((point) => point.x))
-  const y = Math.min(...points.map((point) => point.y))
-  return {
-    x,
-    y,
-    width: Math.max(...points.map((point) => point.x)) - x,
-    height: Math.max(...points.map((point) => point.y)) - y,
-  }
 }
 
 function elementName(element: Element, fallback: string): string {
@@ -610,19 +593,19 @@ function importElement(
     const x = numeric(element.getAttribute('x'), 0, context.warnings, '<rect> x')
     const y = numeric(element.getAttribute('y'), 0, context.warnings, '<rect> y')
     const bounds = { x: 0, y: 0, width, height }
+    // either radius alone rounds both axes (SVG's auto); the model leaves out an equal ry
+    const radius = (name: 'rx' | 'ry') =>
+      element.hasAttribute(name)
+        ? Math.max(0, numeric(element.getAttribute(name), 0, context.warnings, `<rect> ${name}`))
+        : null
+    const rx = radius('rx') ?? radius('ry') ?? 0
+    const ry = radius('ry') ?? rx
     node = createRect({
       ...common,
       width,
       height,
-      rx: Math.max(
-        0,
-        numeric(
-          element.getAttribute('rx') ?? element.getAttribute('ry'),
-          0,
-          context.warnings,
-          '<rect> rx',
-        ),
-      ),
+      rx,
+      ...(ry !== rx ? { ry } : {}),
       transform: transformFor(element, { x, y }, context),
       ...paintAndStroke(style, bounds, context, '<rect>'),
     })
@@ -674,6 +657,16 @@ function importElement(
       closed: tag === 'polygon',
       transform: transformFor(element, { x: 0, y: 0 }, context),
       ...paintAndStroke(style, boundsForPoints(points), context, `<${tag}>`),
+    })
+  } else if (tag === 'path' && arcFromPath(element)) {
+    // a partial ellipse written by the editor (docs/spec/svg-editor.md, Shape handles)
+    const { centre, ellipse, bounds } = arcFromPath(element)!
+    node = createEllipse({
+      ...common,
+      name: elementName(element, fallbackLayerName('ellipse')),
+      ...ellipse,
+      transform: transformFor(element, centre, context),
+      ...paintAndStroke(style, bounds, context, '<path>'),
     })
   } else if (tag === 'path') {
     const d = element.getAttribute('d') ?? ''
