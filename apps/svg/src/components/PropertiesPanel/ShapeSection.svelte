@@ -1,0 +1,167 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!--
+  Properties › Rectangle (corner radii) and Properties › Ellipse (radii, arc angles and arc
+  type) of the selected rectangles or ellipses (docs/spec/svg-editor.md, Shape handles).
+-->
+<script lang="ts">
+  import { ARC_TYPES, arcFields, isPartialEllipse } from '../../model/arc'
+  import { roundedCorners } from '../../model/shape-handles'
+  import type { ArcType, EllipseNode, RectNode } from '../../model/types'
+  import { SetNodePropsCommand, type NodePropsPatch } from '../../store/commands'
+  import { getEditor } from '../../store/editor.svelte'
+  import { sharedValue } from './fields'
+  import NumericProperty from './NumericProperty.svelte'
+
+  let { nodes }: { nodes: RectNode[] | EllipseNode[] } = $props()
+
+  const editor = getEditor()
+  const { t } = editor
+  const uid = $props.id()
+  const rects = $derived(nodes.filter((node) => node.type === 'rect'))
+  const ellipses = $derived(nodes.filter((node) => node.type === 'ellipse'))
+  // a whole ellipse reads as 0° to 360°; its arc type does nothing
+  const arcs = $derived(ellipses.map((node) => (isPartialEllipse(node) ? node : null)))
+  const anyWhole = $derived(arcs.some((arc) => arc === null))
+  const arcTypes = $derived(new Set(arcs.map((arc) => arc?.arcType ?? 'slice')))
+
+  const ARC_LABELS = {
+    slice: 'props.arcType.slice',
+    arc: 'props.arcType.arc',
+    chord: 'props.arcType.chord',
+  } as const
+
+  function execute(
+    patches: Record<string, NodePropsPatch>,
+    label: string,
+    mergeKey?: string,
+  ): void {
+    const command = SetNodePropsCommand(Object.keys(patches), patches)
+    command.label = label
+    command.mergeKey = mergeKey
+    editor.document.execute(command)
+  }
+
+  /** The same patch for every selected layer. */
+  function each(patch: (node: RectNode | EllipseNode) => NodePropsPatch) {
+    return Object.fromEntries(nodes.map((node) => [node.id, patch(node)]))
+  }
+
+  function setAngle(side: 'start' | 'end', value: number, mergeKey: string): void {
+    execute(
+      Object.fromEntries(
+        ellipses.map((node) => {
+          const arc = isPartialEllipse(node) ? node : null
+          const start = side === 'start' ? value : (arc?.startAngle ?? 0)
+          const end = side === 'end' ? value : (arc?.endAngle ?? 0)
+          return [node.id, arcFields(start, end, arc?.arcType ?? 'slice')]
+        }),
+      ),
+      'Set arc',
+      mergeKey,
+    )
+  }
+
+  function setArcType(type: ArcType): void {
+    execute(
+      Object.fromEntries(
+        ellipses.flatMap((node) => (isPartialEllipse(node) ? [[node.id, { arcType: type }]] : [])),
+      ),
+      'Set arc type',
+    )
+  }
+</script>
+
+{#if rects.length > 0}
+  <section class="property-section shape-property-section">
+    <h2>{t('props.rectangle')}</h2>
+    <div class="property-grid property-grid-wide-labels">
+      <NumericProperty
+        fieldKey="rect-rx"
+        label={t('props.radiusX')}
+        value={sharedValue(rects.map((node) => node.rx))}
+        min={0}
+        onChange={(value, mergeKey) =>
+          execute(
+            // an absent ry follows rx, as in SVG
+            each((node) => {
+              const rx = Math.max(0, value)
+              return roundedCorners(rx, (node as RectNode).ry ?? rx)
+            }),
+            'Set corner radius',
+            mergeKey,
+          )}
+      />
+      <NumericProperty
+        fieldKey="rect-ry"
+        label={t('props.radiusY')}
+        value={sharedValue(rects.map((node) => node.ry ?? node.rx))}
+        min={0}
+        onChange={(value, mergeKey) =>
+          execute(
+            each((node) => roundedCorners(node.rx, Math.max(0, value))),
+            'Set corner radius',
+            mergeKey,
+          )}
+      />
+    </div>
+  </section>
+{:else}
+  <section class="property-section shape-property-section">
+    <h2>{t('props.ellipse')}</h2>
+    <div class="property-grid property-grid-wide-labels">
+      <NumericProperty
+        fieldKey="ellipse-rx"
+        label={t('props.radiusX')}
+        value={sharedValue(ellipses.map((node) => node.rx))}
+        min={0.01}
+        onChange={(value, mergeKey) =>
+          execute(
+            each(() => ({ rx: Math.max(0.01, value) })),
+            'Set ellipse radius X',
+            mergeKey,
+          )}
+      />
+      <NumericProperty
+        fieldKey="ellipse-ry"
+        label={t('props.radiusY')}
+        value={sharedValue(ellipses.map((node) => node.ry))}
+        min={0.01}
+        onChange={(value, mergeKey) =>
+          execute(
+            each(() => ({ ry: Math.max(0.01, value) })),
+            'Set ellipse radius Y',
+            mergeKey,
+          )}
+      />
+      <NumericProperty
+        fieldKey="ellipse-start"
+        label={t('props.arcStart')}
+        value={sharedValue(arcs.map((arc) => arc?.startAngle ?? 0))}
+        suffix="°"
+        onChange={(value, mergeKey) => setAngle('start', value, mergeKey)}
+      />
+      <NumericProperty
+        fieldKey="ellipse-end"
+        label={t('props.arcEnd')}
+        value={sharedValue(arcs.map((arc) => arc?.endAngle ?? 360))}
+        suffix="°"
+        onChange={(value, mergeKey) => setAngle('end', value, mergeKey)}
+      />
+    </div>
+    <div class="wide-property-field">
+      <span id="{uid}-arc-type">{t('props.arcType')}</span>
+      <div class="segmented-control" role="group" aria-labelledby="{uid}-arc-type">
+        {#each ARC_TYPES as type (type)}
+          {@const active = !anyWhole && arcTypes.size === 1 && arcTypes.has(type)}
+          <button
+            type="button"
+            class={active ? 'is-active' : undefined}
+            aria-pressed={active}
+            disabled={anyWhole}
+            onclick={() => setArcType(type)}>{t(ARC_LABELS[type])}</button
+          >
+        {/each}
+      </div>
+    </div>
+  </section>
+{/if}

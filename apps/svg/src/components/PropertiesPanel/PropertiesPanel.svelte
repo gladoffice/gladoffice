@@ -21,7 +21,7 @@
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
   import BoneSection from './BoneSection.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
-  import { nextMergeKey } from './fields'
+  import { nextMergeKey, sharedValue } from './fields'
   import type { KeyframeControl } from './fields'
   import FontField from './FontField.svelte'
   import EffectsSection from './EffectsSection.svelte'
@@ -31,6 +31,7 @@
   import KeyframeButton from './KeyframeButton.svelte'
   import NumericProperty from './NumericProperty.svelte'
   import PathSection from './PathSection.svelte'
+  import ShapeSection from './ShapeSection.svelte'
   import { familyValue, loadTextFonts, textFaces } from '../../utils/text-fonts'
 
   const TEXT_ALIGNMENTS = [
@@ -88,10 +89,6 @@
     animationProperty: 'opacity',
   }
 
-  function rounded(value: number): number {
-    return Number(value.toFixed(3))
-  }
-
   function dimension(project: Project, node: SceneNode, axis: 'width' | 'height'): number {
     if (node.type === 'rect' || node.type === 'image') return node[axis]
     if (node.type === 'ellipse') return axis === 'width' ? node.rx * 2 : node.ry * 2
@@ -142,11 +139,6 @@
     if (field === 'skewX')
       return { transform: { skewX: Math.min(SKEW_LIMIT, Math.max(-SKEW_LIMIT, value)) } }
     return { transform: { [field]: value } }
-  }
-
-  function sharedValue(values: number[]): number | '' {
-    if (values.length === 0) return ''
-    return values.every((value) => Math.abs(value - values[0]) < 0.0001) ? rounded(values[0]) : ''
   }
 
   function sharedString(values: string[]): string {
@@ -737,44 +729,8 @@
       {/key}
     {/if}
 
-    {#if sameType(nodes, 'rect')}
-      <section class="property-section shape-property-section">
-        <h2>{t('props.rectangle')}</h2>
-        <div class="property-grid property-grid-wide-labels">
-          <NumericProperty
-            fieldKey="rect-rx"
-            label={t('props.radius')}
-            value={sharedValue(nodes.map((node) => node.rx))}
-            min={0}
-            onChange={(value, mergeKey) =>
-              executePatches({ rx: Math.max(0, value) }, 'Set corner radius', mergeKey)}
-          />
-        </div>
-      </section>
-    {/if}
-
-    {#if sameType(nodes, 'ellipse')}
-      <section class="property-section shape-property-section">
-        <h2>{t('props.ellipse')}</h2>
-        <div class="property-grid property-grid-wide-labels">
-          <NumericProperty
-            fieldKey="ellipse-rx"
-            label={t('props.radiusX')}
-            value={sharedValue(nodes.map((node) => node.rx))}
-            min={0.01}
-            onChange={(value, mergeKey) =>
-              executePatches({ rx: Math.max(0.01, value) }, 'Set ellipse radius X', mergeKey)}
-          />
-          <NumericProperty
-            fieldKey="ellipse-ry"
-            label={t('props.radiusY')}
-            value={sharedValue(nodes.map((node) => node.ry))}
-            min={0.01}
-            onChange={(value, mergeKey) =>
-              executePatches({ ry: Math.max(0.01, value) }, 'Set ellipse radius Y', mergeKey)}
-          />
-        </div>
-      </section>
+    {#if sameType(nodes, 'rect') || sameType(nodes, 'ellipse')}
+      <ShapeSection {nodes} />
     {/if}
 
     {#if sameType(nodes, 'polygon')}

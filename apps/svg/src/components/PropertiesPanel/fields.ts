@@ -10,6 +10,16 @@ export function nextMergeKey(field: string): string {
   return `property-${field}-${propertyEditSequence}`
 }
 
+function rounded(value: number): number {
+  return Number(value.toFixed(3))
+}
+
+/** The selected layers' common value, rounded, or '' when they differ. */
+export function sharedValue(values: number[]): number | '' {
+  if (values.length === 0) return ''
+  return values.every((value) => Math.abs(value - values[0]!) < 0.0001) ? rounded(values[0]!) : ''
+}
+
 export interface KeyframeControl {
   active: boolean
   animated: boolean

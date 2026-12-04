@@ -211,9 +211,9 @@ describe('Properties edits', () => {
     expect(node().stroke?.paint).toEqual({ kind: 'solid', color: '#aa0000' })
   })
 
-  it('Radius rounds a rectangle; Radius X and Y size an ellipse', () => {
+  it('Radius X rounds a rectangle; Radius X and Y size an ellipse', () => {
     const card = setup()
-    card.type(card.number('Radius'), '6')
+    card.type(card.number('Radius X'), '6')
     expect(card.node()).toMatchObject({ rx: 6 })
     document.body.replaceChildren()
     const oval = setup(createEllipse({ id: 'oval', rx: 10, ry: 10 }))
