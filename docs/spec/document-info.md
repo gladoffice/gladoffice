@@ -173,7 +173,10 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   `Description` ← `description`, `Copyright` ← `license`, else `licenseText`, `Source` ←
   `source`. Opening a PNG reads them back (`tEXt` and `iTXt`; `Author` split at `;`;
   `Copyright` is `license` when it is an SPDX expression, else `licenseText`). The other
-  formats save without Info (no metadata writer); the info stays with the open picture.
+  formats save without Info (no metadata writer); the info stays with the open picture, and
+  `image apply` refuses the op for any output but a PNG (image-editor.md, Formats, Info).
+- **Queued edits.** A Docs run from the edit queue changes only its captured targets, so it
+  refuses `setDocumentInfo`; a run stopped before the Info is stored stores none.
 
 ## Acceptance
 
@@ -220,7 +223,8 @@ Agents:
 fields given, removes the emptied ones and keeps the others`
   (`packages/gladformat/tests/metadata-op.test.ts`)
 - `the agent's setDocumentInfo stores the Info as the dialog does and the context shows it`
-  (Docs: `apps/docs/tests/agent-doc-info.test.ts`; Sheets:
+  (Docs: `apps/docs/tests/agent-doc-info.test.ts`, with `a queued edit cannot set the Info,
+and a stopped run stores none`; Sheets:
   `apps/sheets/tests/agent-doc-info.test.ts`)
 - `setDocumentInfo is one undo step and design_read shows the Info`
   (`packages/artboard/src/agent/surface-ops.test.ts`)

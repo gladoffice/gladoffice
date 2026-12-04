@@ -309,7 +309,6 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
-        "@gladoffice/gladformat": "*",
         "@gladoffice/gladsheet": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
@@ -736,7 +735,6 @@
       "dependencies": {
         "@gladoffice/agent-core": "*",
         "@gladoffice/docx-engine": "*",
-        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/math-latex": "*",

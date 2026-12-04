@@ -23,7 +23,6 @@
     "@gladoffice/image-editor": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",
-    "@gladoffice/gladformat": "*",
     "@gladoffice/gladsheet": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/math-latex": "*",

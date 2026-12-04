@@ -2912,10 +2912,18 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   uncompressed, no language tag) right after `IHDR`: `Title` ← `title`, `Author` ← the
   authors' names joined with `"; "`, `Description` ← `description`, `Copyright` ←
   `license`, else `licenseText`, `Source` ← `source`; nothing without info, so a picture
-  without it saves byte for byte as before. Opening a PNG reads those keywords from `tEXt`
-  and `iTXt` into `info` (`Author` split at `;`, role `author`; `Copyright` is `license`
-  when it is an SPDX expression, else `licenseText`). The other formats save no Info (no
-  metadata writer). Acceptance: `a PNG save carries the Info and opening it reads it back`.
+  without it saves byte for byte as before. The written chunks take the place of the
+  file's own text chunks of those five keywords; every other chunk keeps its bytes. Opening
+  a PNG reads those keywords from `tEXt` and `iTXt`, compressed or not (inflated to at most
+  256 KiB), into `info` (`Author` split at `;`, role `author`; `Copyright` is `license`
+  when it is an SPDX expression, else `licenseText`); a chunk whose keyword is not 1 to 79
+  bytes before its NUL is skipped. The other formats save no Info (no metadata writer):
+  `image apply` refuses `setDocumentInfo` for any output but a PNG, and a batch of only
+  `setDocumentInfo` on a PNG rewrites its text chunks, never its pixels (an animated PNG
+  stays animated). Acceptance: `a PNG save carries the Info and opening it reads it back`,
+  `a compressed iTXt is read, a malformed keyword is skipped and a save replaces the old
+Info`; `an Info-only batch keeps a PNG’s other chunks, and a format without Info is
+refused` (`packages/cli/tests/image-info.test.ts`).
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for
