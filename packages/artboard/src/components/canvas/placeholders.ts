@@ -11,6 +11,7 @@ import { becomeVideo, isSlot, type VideoSource } from '../../media/slot'
 import { mediaAccept } from '../../media/media'
 import { libraryAssetText } from '../../media/artwork'
 import { createImage } from '../../utils/factory'
+import { pixelScale } from '../../utils/pixel-art'
 import { insertElements, pictureWidth } from '../actions'
 
 /** marker type on internal image drags (payload data is unreadable during dragover) */
@@ -42,6 +43,34 @@ export function placePicture(src: string, aspect: number): void {
   const width = pictureWidth()
   const height = Math.round(width / (aspect || 1))
   insertElements([createImage({ src, naturalAspect: aspect, width, height })])
+}
+
+/**
+ * A pixel-art picture of `width` × `height` px placed as a picture is, at a whole multiple of
+ * its size, drawn with nearest-neighbour pixels (docs/spec/editors/design-styles.md, Pixel-art
+ * pictures): 4×, or the largest that fits the selected empty frame, centred in it; one undo step.
+ */
+export function placePixelPicture(src: string, width: number, height: number): void {
+  const grid = { width, height }
+  const placeholderId = selectedPlaceholderId()
+  if (!placeholderId) {
+    const k = pixelScale(grid)
+    const el = createImage({ src, naturalAspect: width / height, pixelated: true })
+    return insertElements([Object.assign(el, { width: k * width, height: k * height })])
+  }
+  const box = findElement(editor.page, placeholderId)!
+  const k = pixelScale(grid, box)
+  const [w, h] = [k * width, k * height]
+  const at = { x: box.x + (box.width - w) / 2, y: box.y + (box.height - h) / 2 }
+  editor.setImageSource([placeholderId], src, width / height)
+  // the frame takes the picture's whole-multiple size in the same undo step
+  editor.updateElements(
+    [placeholderId],
+    { ...at, width: w, height: h, pixelated: true },
+    {
+      transient: true,
+    },
+  )
 }
 
 /** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */

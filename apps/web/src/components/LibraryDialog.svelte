@@ -12,7 +12,7 @@
   import type { pictureFile } from '@gladoffice/image-editor/library-file'
   import { libraryAddress, type OverlayLibrary } from '../libraries'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { chooseLibraryItem, type LibraryChoice } from '../lib/library-choose'
+  import { chooseLibraryItem, pictureInsert, type LibraryChoice } from '../lib/library-choose'
   import {
     libraries,
     libraryChosen,
@@ -78,11 +78,8 @@
           const picture = await file()
           return () => newDocument('image', picture)
         },
-        insert: async () => ({
-          library: 'pictures',
-          file: await file(),
-          ...(into ? { into } : {}),
-        }),
+        // a pixel-art pick is placed sharp at a whole multiple of its size (libraries.md, 5)
+        insert: async () => pictureInsert(await file(), pick, into),
       }
     },
     'svg-assets': (asset: SvgAsset): LibraryChoice => ({

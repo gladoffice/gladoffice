@@ -17,6 +17,7 @@ vi.mock('../src/lib/workspace/tabs', () => ({ closeTab: vi.fn() }))
 
 import {
   chooseLibraryItem,
+  pictureInsert,
   type ChooseHost,
   type LibraryChoice,
 } from '../src/lib/library-choose'
@@ -53,7 +54,12 @@ function setup(tabs: FakeTab[], answer: LibraryUseAnswer = 'new') {
     editor,
     name: 'Red fox',
     load: async () => () => {
-      const tab = { id: `new-${++made}`, kind, title: 'Red fox', untouched: false } as unknown as Tab
+      const tab = {
+        id: `new-${++made}`,
+        kind,
+        title: 'Red fox',
+        untouched: false,
+      } as unknown as Tab
       strip.push(tab)
       return tab
     },
@@ -75,7 +81,13 @@ it('an item from Home opens as a new document', async () => {
 })
 
 it('an item from another editor opens as a new document', async () => {
-  const slides: FakeTab = { id: 'deck', kind: 'design', docKind: 'deck', title: 'Deck', untouched: true }
+  const slides: FakeTab = {
+    id: 'deck',
+    kind: 'design',
+    docKind: 'deck',
+    title: 'Deck',
+    untouched: true,
+  }
   const { host, close, choice, ids } = setup([slides])
   expect(await chooseLibraryItem(choice('image'), { from: 'deck' }, close, host)).toBe('new')
   expect(ids()).toEqual(['deck', 'new-1'])
@@ -97,14 +109,19 @@ it('an item from its own editor applies to an empty document in its tab', async 
 it('an item from its own editor asks before overwriting a document with content', async () => {
   const overwrite = setup([usedImage], 'overwrite')
   expect(
-    await chooseLibraryItem(overwrite.choice('image'), { from: 'img' }, overwrite.close, overwrite.host),
+    await chooseLibraryItem(
+      overwrite.choice('image'),
+      { from: 'img' },
+      overwrite.close,
+      overwrite.host,
+    ),
   ).toBe('applied')
   expect(overwrite.host.ask).toHaveBeenCalledWith('Red fox', 'Holiday.png')
   expect(overwrite.ids()).toEqual(['new-1'])
   const fresh = setup([usedImage], 'new')
-  expect(await chooseLibraryItem(fresh.choice('image'), { from: 'img' }, fresh.close, fresh.host)).toBe(
-    'new',
-  )
+  expect(
+    await chooseLibraryItem(fresh.choice('image'), { from: 'img' }, fresh.close, fresh.host),
+  ).toBe('new')
   expect(fresh.ids()).toEqual(['img', 'new-1'])
 })
 
@@ -138,23 +155,41 @@ it("a template's editor is the editor it opens in", async () => {
   expect(templateEditor('poster')).toBe('design')
   // a Video template's editor is a Design tab whose kind is video
   expect(tileKind('design', 'video')).toBe(templateEditor('social-story'))
-  const video: FakeTab = { id: 'v', kind: 'design', docKind: 'video', title: 'Clip', untouched: true }
+  const video: FakeTab = {
+    id: 'v',
+    kind: 'design',
+    docKind: 'video',
+    title: 'Clip',
+    untouched: true,
+  }
   const { host, close, choice, ids } = setup([video])
   expect(await chooseLibraryItem(choice('movie', 'design'), { from: 'v' }, close, host)).toBe(
     'applied',
   )
   expect(ids()).toEqual(['new-1'])
   // a Design template is another editor's for a video tab
-  const clip: FakeTab = { id: 'c', kind: 'design', docKind: 'video', title: 'Clip', untouched: true }
+  const clip: FakeTab = {
+    id: 'c',
+    kind: 'design',
+    docKind: 'video',
+    title: 'Clip',
+    untouched: true,
+  }
   const other = setup([clip])
-  expect(await chooseLibraryItem(other.choice('design'), { from: 'c' }, other.close, other.host)).toBe(
-    'new',
-  )
+  expect(
+    await chooseLibraryItem(other.choice('design'), { from: 'c' }, other.close, other.host),
+  ).toBe('new')
   expect(other.ids()).toEqual(['c', 'new-1'])
 })
 
 it("the Templates panel's library sends a template to its own editor only", async () => {
-  const deck: FakeTab = { id: 'deck', kind: 'design', docKind: 'deck', title: 'Deck', untouched: false }
+  const deck: FakeTab = {
+    id: 'deck',
+    kind: 'design',
+    docKind: 'deck',
+    title: 'Deck',
+    untouched: false,
+  }
   const { host, close, choice, ids, sent } = setup([deck])
   const item: LibraryInsertItem = { library: 'templates', id: 'garden-voices', lang: 'fr' }
   const template = (editor: string): LibraryChoice => ({
@@ -175,4 +210,28 @@ it("the Templates panel's library sends a template to its own editor only", asyn
   expect(sent).toHaveLength(1)
   expect(ids()).toEqual(['deck', 'new-1'])
   expect(host.ask).not.toHaveBeenCalled()
+})
+
+it('a pixelated pick goes into the insert payload', () => {
+  const file = {
+    id: 'f',
+    name: 'knight.png',
+    bytes: new Uint8Array(),
+    mimeType: 'image/png',
+    lastModified: 0,
+  }
+  expect(pictureInsert(file, { pixelated: true })).toEqual({
+    library: 'pictures',
+    file,
+    pixelated: true,
+  })
+  expect(pictureInsert(file, { pixelated: true }, 'background')).toEqual({
+    library: 'pictures',
+    file,
+    into: 'background',
+    pixelated: true,
+  })
+  // only when set
+  expect(pictureInsert(file, {})).toEqual({ library: 'pictures', file })
+  expect(pictureInsert(file, { pixelated: false })).toEqual({ library: 'pictures', file })
 })

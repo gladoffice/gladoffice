@@ -5,7 +5,7 @@
  * a new document; from its own editor it takes the place of an empty document, or asks
  * first. Loaded with a library, never in the shell's first load.
  */
-import type { LibraryInsertItem } from '@gladoffice/platform'
+import type { LibraryInsertItem, OfficeFile } from '@gladoffice/platform'
 import { tileKind } from '../file-kind'
 import type { LibraryOrigin } from '../libraries'
 import { askLibraryUse, type LibraryUseAnswer } from './dialogs.svelte'
@@ -54,7 +54,8 @@ const workspaceHost: ChooseHost = {
   findTab,
   ask: askLibraryUse,
   // an editor waiting for the item as a promise (pickSvgAsset) takes it there
-  insert: (tab, item) => void (deliverInsert(tab.id, item) || tab.send({ type: 'library-insert', item })),
+  insert: (tab, item) =>
+    void (deliverInsert(tab.id, item) || tab.send({ type: 'library-insert', item })),
   async replace(old, next) {
     const index = workspace.tabs.indexOf(old)
     await closeTab(old, { discard: true })
@@ -63,6 +64,21 @@ const workspaceHost: ChooseHost = {
   // the library closed back to the tab's address
   activate: (id) => activate(id, false),
 }
+
+/**
+ * A chosen picture as insert mode hands it on: for the background with `into`, a pixel-art
+ * pick with `pixelated: true` (libraries.md, 5)
+ */
+export const pictureInsert = (
+  file: OfficeFile,
+  pick: { pixelated?: boolean },
+  into?: 'background',
+): LibraryInsertItem => ({
+  library: 'pictures',
+  file,
+  ...(into ? { into } : {}),
+  ...(pick.pixelated ? { pixelated: true as const } : {}),
+})
 
 /**
  * Choose `choice` in a library opened from `origin`. `close` closes the library: back to the

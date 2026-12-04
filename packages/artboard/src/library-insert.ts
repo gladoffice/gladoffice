@@ -17,7 +17,7 @@ import { importImageFile } from './export/images'
 import { mediaFromFile } from './media/import'
 import { isVideo } from './video/model'
 import { insertElements } from './components/actions'
-import { placeAssetFile, placePicture } from './components/canvas/placeholders'
+import { placeAssetFile, placePicture, placePixelPicture } from './components/canvas/placeholders'
 import { setBackgroundPicture } from './components/picture'
 import { errorToast, toast } from './components/overlays.svelte'
 
@@ -42,8 +42,11 @@ export async function insertLibraryItem(
       )
     )
       return
-    const { src, aspect } = await importImageFile(file)
-    placePicture(src, aspect)
+    const { src, aspect, width, height } = await importImageFile(file)
+    // pixel art at a whole multiple of its size, its pixels sharp (design-styles.md)
+    if (item.library === 'pictures' && item.pixelated && width && height)
+      placePixelPicture(src, width, height)
+    else placePicture(src, aspect)
   } catch (error) {
     errorToast(t('Could not import {name}', { name }), error)
   }

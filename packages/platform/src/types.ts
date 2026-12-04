@@ -347,8 +347,11 @@ export interface LibraryOpenOptions {
 }
 /** An item a library in insert mode hands its editor (docs/spec/libraries.md, 5). */
 export type LibraryInsertItem =
-  /** a picture's bytes; `into: 'background'` for the page's background */
-  | { library: 'pictures'; file: OfficeFile; into?: 'background' }
+  /**
+   * a picture's bytes; `into: 'background'` for the page's background; `pixelated` for pixel
+   * art, placed at a whole multiple of its size and drawn with nearest-neighbour pixels
+   */
+  | { library: 'pictures'; file: OfficeFile; into?: 'background'; pixelated?: true }
   /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
