@@ -200,6 +200,85 @@ before unzipping`. A directory entry carries no data; one that inflates to any b
     since an unzip would inflate it outside the gate's count (`refuses a directory name
 that carries data, which an unzip would still inflate`, `accepts ordinary empty
 directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
+    The ZIP gate reserves each regular entry's declared uncompressed size before inflation.
+    A shorter result still consumes that reservation, and a longer result is refused. The
+    CLI package reader and both DOCX readers use the same directory checks, counting
+    directories toward the entry limit. The file-backed readers check the directory before
+    reading part data and cap each inflate at the entry's declaration. Payload reads use chunks
+    of at most 4,096 bytes. CLI preflight checks stored ranges without reading their payloads.
+    A DEFLATE entry with both sizes zero is empty. In a stored DEFLATE block, NLEN must be
+    the one's complement of LEN. Directory entries must expand to zero bytes. Lazy DOCX
+    accepts the ZIP64 layouts resolved by the shared directory reader. Before reading the
+    original media, restoration checks the destination declarations and reserves space for
+    the restored parts and the output ZIP together. DOCX neutralizes Unicode
+    Path fields using checked metadata, then meters the final bytes once. The rewritten
+    directory must be separate from the part data retained for an unchanged save.
+    XPS, FBZ, legacy .glad routing and external asset imports reserve the archive total
+    before extraction, including entries skipped by a filter. Sheets reads Document
+    Properties through the workbook engine. Readers that unzip original Office files,
+    including inspection and save-time repair, check the same bytes they open. CLI inspection
+    reads checked parts once from one open file. Clean inspects and writes the same byte
+    snapshot. Failed inspection reports an error. Sheets reads a generated workbook's
+    session (a CSV's package) without the Office input limits, but every workbook it writes,
+    recovery copies included, must pass the checks a fresh open applies (128 MiB file,
+    256 MiB declared expanded, 10,000 parts), checked on its xlsx after repair, macro removal
+    and Document Properties, and again on the bytes written for .gladsheet, .ods (the ZIP
+    checks) and .xls (its length). A larger one is refused with that reason, never written: a
+    recovery capture keeps the previous recovery copy and the tab's notice gives the reason.
+    An original XLSB, XLSX or ODS passes the same checks, every part decoded once to its
+    declaration, before the converter reads it. Document Properties reads a generated
+    workbook's parts with the session's own limits. A DEFLATE file entry with both sizes
+    zero is empty, as a directory is. The Kenney importer loads its ZIP reader through tsx,
+    so it runs on Node 22.12. Restoring
+    lazy DOCX media charges a deflated part its compressed size, retained and written once
+    each. A packed package bundles any dependency the monorepo patches (npm cannot apply the
+    patch) and ships its licence beside its own. Offline delivery checks
+    read from disk and use the split workflow budget for joined deliveries. The Dot importer
+    writes and hashes one picture at a time. A delta without navigation changes can complete
+    the navigation step on Node 22.12.
+
+    Acceptance tests
+
+    - `charges short deflated entries their full declarations against the total`
+    - `the CLI refuses a directory with a nonzero declaration before inflating parts`
+    - `the lazy DOCX reader counts directories before reading the central directory`
+    - `the DOCX loader refuses an over-budget total before inflating the first part`
+    - `reads the payload of word/ in bounded chunks`
+    - `reads the payload of word/document.xml in bounded chunks`
+    - `opens a ZIP64 document for lazy media`
+    - `meters a document with a Unicode Path field once`
+    - `refuses an XPS over the package entry limit`
+    - `refuses an FBZ over the package entry limit`
+    - `skips legacy routing for a package over its entry limit`
+    - `reads workbook properties from the engine's checked parts`
+    - `inspects the workbook through one open handle and one payload pass`
+    - `inspection reports an unreadable workbook as an error`
+    - `Save As and recovery repair a generated CSV workbook above the Office input limit`
+    - `reserves the total before extracting a delivery or model kit`
+    - `refuses an over-budget package before repairing an original workbook`
+    - `checks the package budget before unpacking a template delta`
+    - `checks and extracts an on-disk delivery without reading the whole ZIP`
+    - `split deliveries reserve the batch total before reading picture payloads`
+    - `accepts a payload-free DEFLATE directory`
+    - `refuses a DEFLATE block with an invalid length complement`
+    - `preflights stored media without reading its payload`
+    - `completes the delta nav step without module hooks`
+    - `clean inspects and writes one workbook snapshot`
+    - `reserves all restored parts and the output ZIP before reading media`
+    - `writes and hashes delivery pictures on disk`
+    - `Save As and recovery keep edits to a generated CSV workbook`
+    - `browser_refuses_to_write_a_workbook_a_fresh_open_would_refuse`
+    - `charges deflated restored media at their compressed size`
+    - `bundles a dependency the monorepo patches, so the packed package keeps the patch`
+    - `a patched dependency is bundled only when declared, and named for its licence`
+    - `every save checks its final workbook against a fresh open, recovery copies included`
+    - `Save As ods checks the converted bytes`
+    - `refuses a package above the 10,000-part limit`
+    - `a refused capture carries the editor's reason to the shell`
+    - `Document Properties reads a generated workbook's parts without the Office input limits`
+    - `browser_checks_an_xlsb_before_converting_it`
+    - `accepts a payload-free DEFLATE file entry as empty`
+    - `opens a Kenney ZIP without module.registerHooks (Node 22.12)`
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the

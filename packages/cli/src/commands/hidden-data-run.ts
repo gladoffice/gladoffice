@@ -1,22 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 // `inspect` and `clean` (docs/spec/office-hidden-data.md, CLI and MCP).
-import { basename } from 'node:path'
+import { readAt } from '@gladoffice/platform/file-zip'
+import { PACKAGE_LIMITS } from '../limits'
+import { noteInput } from '../open-files'
+import { basename, extname } from 'node:path'
 import { officeKind } from '@gladoffice/ooxml-repair'
 import {
   HIDDEN_DATA_CATEGORIES,
   HIDDEN_DATA_DEFAULTS,
-  inspectHiddenData,
+  inspectHiddenParts,
   isHiddenCategory,
   removeHiddenData,
   type HiddenCategory,
 } from '@gladoffice/ooxml-repair/hidden-data'
+import { assertOfficeInput, withOpen } from '../sniff'
 import { flagBool, flagString } from '../args'
-import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { realizedPath, resolveInputPath, resolveOutput, writeChecked } from '../fs'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 
-function opened(args: Parameters<CommandDef['run']>[0], ctx: Parameters<CommandDef['run']>[1]) {
-  const path = resolveInput(args.positionals[0], ctx, 'any')
+function opened(
+  args: Parameters<CommandDef['run']>[0],
+  ctx: Parameters<CommandDef['run']>[1],
+  clean = false,
+) {
+  const path = resolveInputPath(args.positionals[0], ctx)
   const kind = officeKind(path)
   if (!kind)
     throw new CliError(
@@ -28,12 +36,35 @@ function opened(args: Parameters<CommandDef['run']>[0], ctx: Parameters<CommandD
         suggestion: 'pass a .docx, .xlsx or .pptx file (or a macro or template variant)',
       },
     )
-  return { path, kind, bytes: readInput(path) }
+  const parts: Record<string, Buffer> = Object.create(null)
+  const result = withOpen(path, (fd, size) => {
+    const limit = PACKAGE_LIMITS[kind].maxTotalBytes
+    if (clean && size > limit)
+      throw new CliError(
+        EXIT.file,
+        `package size ${size} exceeds the ${limit}-byte snapshot limit`,
+        { bytes: size, limit },
+        { reason: 'resource_limit', suggestion: 'reduce the file size before cleaning it' },
+      )
+    const bytes = clean ? readAt(fd, 0, size) : undefined
+    assertOfficeInput(path, extname(path).slice(1).toLowerCase(), kind, {
+      source: bytes ?? fd,
+      size,
+      parts,
+    })
+    return { path, kind, parts, bytes: bytes ?? new Uint8Array() }
+  })
+  if (!result)
+    throw new CliError(EXIT.file, `${path} is not a regular file`, undefined, {
+      reason: 'invalid_file',
+    })
+  noteInput(realizedPath(path))
+  return result
 }
 
 export const inspect: CommandDef['run'] = async (args, ctx) => {
-  const { path, kind } = opened(args, ctx)
-  const found = await inspectHiddenData(readInput(path), kind)
+  const { path, kind, parts } = opened(args, ctx)
+  const found = inspectHiddenParts(parts, kind)
   const categories = found.map((f) => ({
     id: f.category,
     count: f.count,
@@ -86,16 +117,16 @@ function chosen(value: string | undefined): HiddenCategory[] {
 
 export const clean: CommandDef['run'] = async (args, ctx) => {
   const categories = chosen(flagString(args, 'remove'))
-  const { path, kind, bytes } = opened(args, ctx)
+  const { path, kind, bytes, parts } = opened(args, ctx, true)
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     fallback: path,
     force: flagBool(args, 'force'),
     fresh: flagString(args, 'out') !== undefined,
   })
-  const present = new Set((await inspectHiddenData(bytes, kind)).map((f) => f.category))
+  const present = new Set(inspectHiddenParts(parts, kind).map((f) => f.category))
   const removed = categories.filter((c) => present.has(c))
   const notFound = categories.filter((c) => !present.has(c))
-  const cleaned = await removeHiddenData(bytes, kind, removed)
+  const cleaned = await removeHiddenData(bytes, kind, removed, parts)
   if (cleaned !== bytes || output !== path) await writeChecked(output, cleaned)
   return {
     summary: removed.length

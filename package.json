@@ -17,6 +17,9 @@
     "apps/*",
     "packages/*"
   ],
+  "patchedDependencies": {
+    "fflate@0.8.3": "patches/fflate@0.8.3.patch"
+  },
   "scripts": {
     "postinstall": "node tools/zh-tw.mjs && node tools/packs/packs.mjs hint",
     "format": "node tools/format-changed.mjs --write",

@@ -218,7 +218,7 @@ test('a stored entry the caller picks is a view into the zip, not a copy', () =>
     'a.json': [strToU8('{"a":1}'), { level: 6 }],
     'media/s.wav': [sound, { level: 0 }],
   })
-  const files = unzipCapped(zip, { entry: 1 << 20, total: 1 << 20, count: 8 }, (name) =>
+  const files = unzipCapped(zip, { entry: 1 << 20, total: 1 << 20, count: 8 }, undefined, (name) =>
     name.startsWith('media/'),
   )
   expect(files['media/s.wav']!.buffer).toBe(zip.buffer)
@@ -273,4 +273,22 @@ test('two entries whose names decode alike (a leading U+FEFF dropped) are refuse
   expect(() => unzipCapped(zip, CAPS)).toThrow(
     /two entries decode to the same name: document\.json/,
   )
+})
+
+test('reserves skipped entries without inflating them', () => {
+  const zip = zipSync({ 'cover.bin': strToU8('cover'), 'book.fb2': strToU8('book') })
+  const select = (name: string) => name === 'book.fb2'
+  const caps = { entry: 8, count: 2, total: 9 }
+  work.bytes = 0
+  expect(unzipCapped(zip, caps, select)).toEqual({ 'book.fb2': strToU8('book') })
+  expect(work.bytes).toBe(4)
+  expect(() => unzipCapped(zip, { ...caps, total: 8 }, select)).toThrow(/limit/)
+})
+
+test('refuses a DEFLATE block with an invalid length complement', () => {
+  const data = strToU8('example')
+  const block = deflateSync(data, { level: 0 })
+  expect(unzipCapped(oneDeflated(block, data.length), CAPS)['a.bin']).toEqual(data)
+  block[3] = block[3]! ^ 1
+  expect(() => unzipCapped(oneDeflated(block, data.length), CAPS)).toThrow(/cannot be inflated/)
 })

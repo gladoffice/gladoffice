@@ -21,18 +21,16 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
   copyFileSync,
-  createReadStream,
-  createWriteStream,
   existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
-  rmSync,
   statSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import { hashDeliveryFile, joinDeliveryParts, unpackDelivery } from './lib/unpack-delivery.mjs'
 import { serializeExclusions } from '../scripts/picture-records.mjs'
 import { navStateProblems } from '../scripts/validate-rules.mjs'
 import { addMarks, decorationPictureMarks, serializeMarks } from '../scripts/partly-restylable.mjs'
@@ -279,6 +277,7 @@ const steps = {
     for (const d of state.deliveries) {
       const dir = join(state.work, 'unpacked', d.label)
       let zip = d.whole
+      let split = !zip || d.parts.length > 0
       if (!zip) {
         if (!d.note) stop(`delivery ${d.label}: parts without their merge note (${d.zip})`)
         const note = parseMergeNote(readFileSync(d.note, 'utf8'))
@@ -292,37 +291,25 @@ const steps = {
             stop(
               `delivery ${d.label}: part ${i + 1} is ${basename(part)}, the note says ${want.name}`,
             )
-          if (statSync(part).size !== want.size || sha256File(part) !== want.sha256)
+          if (statSync(part).size !== want.size || (await hashDeliveryFile(part)) !== want.sha256)
             stop(
               `delivery ${d.label}: ${want.name} differs from its merge note (size or SHA-256); download it again`,
             )
         }
         zip = join(state.work, 'joined', d.zip)
         mkdirSync(dirname(zip), { recursive: true })
-        const outStream = createWriteStream(zip)
-        for (const part of d.parts)
-          await new Promise((done, fail) => {
-            const rs = createReadStream(part)
-            rs.on('error', fail).on('end', () => done(undefined))
-            rs.pipe(outStream, { end: false })
-          })
-        outStream.end()
-        await /** @type {Promise<void>} */ (new Promise((r) => outStream.on('close', r)))
-        if (statSync(zip).size !== note.size || sha256File(zip) !== note.sha256)
+        await joinDeliveryParts(d.parts, zip)
+        if (statSync(zip).size !== note.size || (await hashDeliveryFile(zip)) !== note.sha256)
           stop(`delivery ${d.label}: the joined zip differs from its merge note`)
       } else if (d.note) {
         const note = parseMergeNote(readFileSync(d.note, 'utf8'))
-        if (note.sha256 && sha256File(zip) !== note.sha256)
+        split ||= note.parts.length > 0
+        if (note.sha256 && (await hashDeliveryFile(zip)) !== note.sha256)
           stop(`delivery ${d.label}: ${d.zip} differs from the SHA-256 in its merge note`)
       }
-      const test = spawnSync('unzip', ['-tqq', zip], { encoding: 'utf8' })
-      if (test.status !== 0)
-        stop(
-          `delivery ${d.label}: ${basename(zip)} is damaged:\n${tail(test.stdout + test.stderr, 10)}`,
-        )
-      rmSync(dir, { recursive: true, force: true })
-      mkdirSync(dir, { recursive: true })
-      execFileSync('unzip', ['-qq', '-o', zip, '-d', dir])
+      const damaged = await unpackDelivery(state.work, zip, dir, split)
+      if (damaged !== undefined)
+        stop(`delivery ${d.label}: ${basename(zip)} is damaged:\n${tail(damaged, 10)}`)
       out.push(`${d.label}: ${basename(zip)}`)
       d.dir = dir
     }
@@ -725,7 +712,6 @@ const steps = {
     // websites made before the nav-state rule (docs/spec/motion.md, 9.30): their topbar
     // links get nav states and lose the drawn active markers, as tools/nav-states.mjs did
     // for the catalogue; a website the rule already accepts is left alone
-    const { applyNavStates, readRaw } = await import('./nav-states.mjs')
     let sites = 0
     let markers = 0
     for (const id of processedIds(state)) {
@@ -733,6 +719,7 @@ const steps = {
       const raw = readFileSync(path, 'utf8')
       const t = JSON.parse(raw)
       if (!navStateProblems(t).length) continue
+      const { applyNavStates, readRaw } = await import('./nav-states.mjs')
       const out = readRaw(raw)
       const r = applyNavStates(t, out)
       if (!r) continue

@@ -121,7 +121,6 @@ describe('inspect', () => {
 
   it('a clean file has no categories', async () => {
     expect(await inspectHiddenData(cleanDocx(), 'docx')).toEqual([])
-    expect(await inspectHiddenData(new Uint8Array([1, 2, 3]), 'docx')).toEqual([])
   })
 })
 
@@ -282,4 +281,11 @@ describe('remove', () => {
     },
     60000,
   )
+})
+
+it('inspection reports an unreadable workbook as an error', async () => {
+  await expect(inspectHiddenData(Uint8Array.of(1, 2, 3), 'docx')).rejects.toThrow(/zip/i)
+  const bytes = hiddenXlsx()
+  // The workbook still contains its hidden sheets, but its final directory is incomplete.
+  await expect(inspectHiddenData(bytes.subarray(0, -12), 'xlsx')).rejects.toThrow(/zip/i)
 })

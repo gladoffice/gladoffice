@@ -154,6 +154,18 @@ it('Edit… opens Document properties in the tab', async () => {
   expect(f.remove).not.toHaveBeenCalled()
 })
 
+it('reports a failed ZIP check in the dialog notice', async () => {
+  const { inspectHiddenData } = await vi.importActual<
+    typeof import('@gladoffice/ooxml-repair/hidden-data')
+  >('@gladoffice/ooxml-repair/hidden-data')
+  f.inspect.mockImplementationOnce(() => inspectHiddenData(f.captured.bytes, 'xlsx'))
+  const dialog = await open([])
+  await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+  expect(f.notify.mock.calls[0]![0]()).toBe('hiddenDataFailed')
+  expect(dialog.open).toBe(false)
+  expect(dialog.textContent).not.toContain('hiddenDataNone')
+})
+
 it('a document without hidden data says so and offers only Close', async () => {
   const dialog = await open([])
   expect(dialog.textContent).toContain('hiddenDataNone')

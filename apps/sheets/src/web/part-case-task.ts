@@ -81,11 +81,16 @@ export async function partCaseFixed(
   return renames.size ? renameZipEntries(bytes, renames) : null
 }
 
-/** The `partCase` task: `partCaseFixed` reading the entries through the engine worker. */
+/**
+ * The `partCase` task: `partCaseFixed` reading the entries through the engine worker.
+ * `generated`: bytes Sheets itself made (a converted workbook), read with the engine's limits
+ * for its own output rather than the Office input budget (engine-tasks.ts, archiveClient).
+ */
 export const partCaseTask = (
   context: EngineTaskContext,
   bytes: Uint8Array,
+  generated = false,
 ): Promise<Uint8Array | null> =>
   partCaseFixed(bytes, (archive, wanted) =>
-    context.call<BytesEntry[]>('readEntries', archive, wanted),
+    context.call<BytesEntry[]>('readEntries', archive, wanted, generated),
   )

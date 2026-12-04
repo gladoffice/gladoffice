@@ -2,6 +2,11 @@
 // tools/import-delivery.mjs imports Dot's deliveries (IMPORT.md); these are the rules of its
 // pure core: delivery files and merge notes, SHA-256 checks, no overwrite, the author
 // format, the delivery report's lists and the old-standard checks.
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   bakedHints,
@@ -1142,4 +1147,31 @@ describe("the source hashes of a delivered template's i18n (the translations ste
       },
     })
   })
+})
+
+it('checks the package budget before unpacking a template delta', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'template-delta-'))
+  try {
+    const file = join(dir, 'gladoffice-templates-delta-013-sample.zip')
+    const parts = Object.fromEntries(
+      Array.from({ length: 10_001 }, (_, i) => [`notes/${i}.txt`, new Uint8Array()]),
+    )
+    writeFileSync(file, zipSync(parts, { level: 0 }))
+    const result = spawnSync(
+      process.execPath,
+      [
+        join(__dirname, '../tools/import-delivery.mjs'),
+        file,
+        '--work',
+        join(dir, 'work'),
+        '--until',
+        'unpack',
+      ],
+      { encoding: 'utf8' },
+    )
+    expect(result.status).toBe(1)
+    expect(result.stderr + result.stdout).toMatch(/10001 parts exceeds/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

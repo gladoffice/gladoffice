@@ -740,12 +740,20 @@ export function packPackage(files: PackageFiles): Uint8Array {
 
 /**
  * The entries of a package's ZIP form, within the platform's limits (an audio project's own,
- * its stored sounds as views into `bytes`), folders left out.
+ * its stored sounds as views into `bytes`), folders left out; `select`: only the entries it
+ * picks are kept (every entry is still checked).
  */
-export function unpackPackage(bytes: Uint8Array): PackageFiles {
+export function unpackPackage(
+  bytes: Uint8Array,
+  select?: (name: string, size: number) => boolean,
+): PackageFiles {
   // an audio project's by the one reader of its ZIP form, the views back in the package's order
-  if (storedMimetype(bytes) === GLADAUDIO_MIMETYPE) return sortedEntries(unzipAudioPackage(bytes))
-  const entries = unzipCapped(bytes, LIMITS)
+  if (storedMimetype(bytes) === GLADAUDIO_MIMETYPE) {
+    const all = sortedEntries(unzipAudioPackage(bytes))
+    if (!select) return all
+    return new Map([...all].filter(([name, data]) => select(name, data.length)))
+  }
+  const entries = unzipCapped(bytes, LIMITS, select)
   return new Map(Object.entries(entries).filter(([name]) => !name.endsWith('/')))
 }
 

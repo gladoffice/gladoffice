@@ -95,8 +95,9 @@ export class XlsxWorkerClient {
     name = 'workbook.xlsx',
     locale = 'en',
     shortDateFormat?: string,
+    generated = false,
   ): Promise<T> {
-    return this.request('open', [this.hold(bytes), name, locale, shortDateFormat])
+    return this.request('open', [this.hold(bytes), name, locale, shortDateFormat, generated])
   }
   /**
    * CSV text (UTF-8) opened as a one-sheet workbook on `skeleton`, the blank package

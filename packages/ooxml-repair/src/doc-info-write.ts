@@ -2,6 +2,7 @@
 // Document properties: Info written into a package (docs/spec/document-info.md, Core): only
 // `docProps/core.xml` and `app.xml` change, every other part keeps its bytes (the hidden-data
 // package's minimal save, then the Office repair). Loaded on use by the saves and the CLI.
+import { assertOfficeZip } from './zip'
 import {
   DOC_INFO_PLACES,
   OFFICE_FIELDS,
@@ -82,13 +83,16 @@ function setField(root: El, place: DocInfoPlace, value: string): void {
 /**
  * The package with exactly `info` as its Info (docs/spec/document-info.md), as far as Office
  * holds it (lists joined, the primary language; no license or source); the same bytes when
- * it holds it already or is not a readable package.
+ * it holds it already. An unreadable input raises an error (an input not `generated` is
+ * checked against the Office package limits first).
  */
 export async function writeDocInfo(
   bytes: Uint8Array,
   kind: Kind,
   info: DocInfo,
+  generated = false,
 ): Promise<Uint8Array> {
+  if (!generated) await assertOfficeZip(bytes, kind)
   // the last line of defence: what XML cannot hold would make the part malformed
   const values: OfficeValues = Object.fromEntries(
     Object.entries(toOfficeValues(info)).map(([field, value]) => [field, writableText(value)]),
@@ -96,7 +100,6 @@ export async function writeDocInfo(
   const held = readOfficeValues(bytes)
   if (OFFICE_FIELDS.every((field) => (held[field] ?? '') === (values[field] ?? ''))) return bytes
   const pkg = Pkg.open(bytes)
-  if (!pkg) return bytes
   for (const part of ['core', 'app'] as const) {
     const fields = OFFICE_FIELDS.filter((field) => DOC_INFO_PLACES[field].part === part)
     const name =

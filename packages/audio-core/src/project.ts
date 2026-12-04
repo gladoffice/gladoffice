@@ -663,6 +663,7 @@ export async function projectBytes(doc: AudioDoc, info: ProjectInfo): Promise<Ui
       total: AUDIO_PACKAGE_LIMITS.totalBytes,
       count: AUDIO_PACKAGE_LIMITS.entries,
     },
+    undefined,
     (name) => notes.has(name),
   )
   for (const [file, note] of notes) if (views[file]) note.bytes = views[file]

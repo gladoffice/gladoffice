@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { crc32, inflateRawSync } from 'node:zlib'
+import { crc32 } from 'node:zlib'
 import JSZip from 'jszip'
 import { describe, expect, it, afterAll } from 'vitest'
 import { parseDocx, saveDocx } from '../src/index'
@@ -22,6 +22,7 @@ import {
   materializeDocx,
   openZipFile,
   readZipEntries,
+  readZipPart,
   slimDocx,
   writeZip,
   type ZipFile,
@@ -195,8 +196,7 @@ describe('zip splice', () => {
       expect(await lazyMediaHashesIn(slim!.bytes)).toEqual(new Set([HASH]))
 
       const part = file.entries.get('word/media/image2.png')!
-      const served = await file.read(part.dataOffset, part.csize)
-      expect(part.method === 8 ? inflateRawSync(served) : served).toEqual(big)
+      expect(await readZipPart(file, part)).toEqual(big)
 
       const parsed = await parseDocx(slim!.bytes)
       const image = parsed.blocks.find((b) => b.type === 'image')!
@@ -265,7 +265,7 @@ describe('zip splice', () => {
     expect(doc).toMatch(/r:embed="rId\d+"/)
   })
 
-  it('rejects zip64 and encrypted archives', async () => {
+  it('rejects an unresolved ZIP64 marker and encrypted archives', async () => {
     const zip = new JSZip()
     zip.file('a.txt', 'a')
     const bytes = Buffer.from(await zip.generateAsync({ type: 'uint8array' }))

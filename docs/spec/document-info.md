@@ -246,7 +246,8 @@ Editors:
 - `characters XML cannot hold are dropped from every text it gives back`
   (`packages/ui/tests/doc-info-fields.test.ts`)
 - `File lists Document properties and opens the Info dialog` (Sheets)
-- `a save writes the chosen Info and leaves an unchanged file as it was` (Docs, Sheets)
+- `a save writes the chosen Info and leaves an unchanged file as it was` (Docs)
+- `reads workbook properties from the engine's checked parts` (Sheets: read, then written by a save)
 - `a deck's Info is read from PowerPoint and written back` (`packages/pptx-artboard`)
 - `an untouched over-limit keyword list does not block a save of another Info edit`
   (`packages/gladdoc`)

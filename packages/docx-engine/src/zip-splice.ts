@@ -1,17 +1,28 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Raw zip splicing for lazy media (Node only): entries are copied between
- * archives as stored bytes, never inflated or re-deflated, so a 1 GB document
- * costs the reads of its XML parts and nothing else.
+ * archives through a bounded reader. Slimming skips the media it replaces.
  */
 import { open, type FileHandle } from 'node:fs/promises'
-import { crc32, inflateRawSync } from 'node:zlib'
+import { crc32, createInflateRaw } from 'node:zlib'
+import { pipeline } from 'node:stream/promises'
 import {
   LAZY_MEDIA_PLACEHOLDER_BYTES,
   isLazyMediaPart,
   lazyMediaHashOf,
   lazyMediaPlaceholder,
 } from './lazy-media'
-import { DOCX_ZIP_LIMITS, assertDeclaredSizesWithinLimits, type ZipLimits } from './zip-load'
+import {
+  assertDeclaredSizesWithinLimits,
+  DEFAULT_ZIP_LIMITS,
+  locateFileCentralDirectory,
+  readCentralRecords,
+  ZipPayloadReader,
+  ZIP_TAIL_BYTES,
+  zipEntryDataStart,
+  type ZipLimits,
+} from '@gladoffice/zip-gate'
 
 export interface ZipEntry {
   name: string
@@ -44,8 +55,6 @@ export interface ZipFile extends ByteSource {
 const SIG_LOCAL = 0x04034b50
 const SIG_CENTRAL = 0x02014b50
 const SIG_EOCD = 0x06054b50
-const SIG_ZIP64_LOCATOR = 0x07064b50
-const FLAG_ENCRYPTED = 0x1
 const FLAG_DATA_DESCRIPTOR = 0x8
 const FLAG_UTF8 = 0x800
 
@@ -74,94 +83,44 @@ function fileSource(fh: FileHandle, size: number): ByteSource {
 
 export async function readZipEntries(
   src: ByteSource,
-  limits: ZipLimits = DOCX_ZIP_LIMITS,
+  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<ZipEntry[]> {
-  const tailLen = Math.min(src.size, 22 + 0xffff)
+  const tailLen = Math.min(src.size, ZIP_TAIL_BYTES)
   const tail = await src.read(src.size - tailLen, tailLen)
-  let eocd = -1
-  for (let i = tail.length - 22; i >= 0; i--) {
-    if (tail.readUInt32LE(i) === SIG_EOCD) {
-      eocd = i
-      break
-    }
-  }
-  if (eocd < 0) throw new Error('zip: end of central directory not found')
-  if (eocd >= 20 && tail.readUInt32LE(eocd - 20) === SIG_ZIP64_LOCATOR) {
-    throw new Error('zip: zip64 archives are not supported')
-  }
-  const count = tail.readUInt16LE(eocd + 10)
-  const cdSize = tail.readUInt32LE(eocd + 12)
-  const cdOffset = tail.readUInt32LE(eocd + 16)
-  if (count === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
-    throw new Error('zip: zip64 archives are not supported')
-  }
-  if (cdOffset > src.size || cdSize > src.size || cdOffset + cdSize > src.size) {
-    throw new Error('zip: corrupt central directory')
-  }
-  const cd = await src.read(cdOffset, cdSize)
-  if (cd.length < cdSize) {
-    throw new Error('zip: corrupt central directory')
-  }
+  const location = locateFileCentralDirectory(tail, src.size, limits.maxParts)
+  if (!location) throw new Error('zip: end of central directory not found')
+  const records = readCentralRecords(await src.read(location.offset, location.size), location)
+  assertDeclaredSizesWithinLimits(records, limits)
   const entries: ZipEntry[] = []
-  let pos = 0
-  for (let i = 0; i < count; i++) {
-    if (pos + 46 > cd.length || cd.readUInt32LE(pos) !== SIG_CENTRAL) {
-      throw new Error('zip: corrupt central directory')
-    }
-    const flags = cd.readUInt16LE(pos + 8)
-    if (flags & FLAG_ENCRYPTED) throw new Error('zip: encrypted entries are not supported')
-    const nameLen = cd.readUInt16LE(pos + 28)
-    const extraLen = cd.readUInt16LE(pos + 30)
-    const commentLen = cd.readUInt16LE(pos + 32)
-    const nameBytes = Buffer.from(cd.subarray(pos + 46, pos + 46 + nameLen))
-    const csize = cd.readUInt32LE(pos + 20)
-    const usize = cd.readUInt32LE(pos + 24)
-    const localOffset = cd.readUInt32LE(pos + 42)
-    if (csize === 0xffffffff || usize === 0xffffffff || localOffset === 0xffffffff) {
-      throw new Error('zip: zip64 archives are not supported')
-    }
+  for (const record of records) {
+    const { flags, method, csize, usize } = record
+    const nameBytes = Buffer.from(record.rawName)
+    const name = nameBytes.toString(flags & FLAG_UTF8 ? 'utf8' : 'latin1')
+    const local = await src.read(record.localOffset, 30 + nameBytes.length)
+    const dataOffset = zipEntryDataStart(record, local, src.size)
+    if (method === 0 && csize > usize)
+      throw new Error(`zip rejected: part ${name} inflates past the ${usize} bytes it declares`)
+    if (record.directory && (csize || method !== 0))
+      await readPayload(src, { name, method, csize, usize, dataOffset })
+    const { header } = record
+    const view = new DataView(header.buffer, header.byteOffset, header.byteLength)
     entries.push({
-      name: nameBytes.toString(flags & FLAG_UTF8 ? 'utf8' : 'latin1'),
+      name,
       nameBytes,
       flags,
-      method: cd.readUInt16LE(pos + 10),
-      time: cd.readUInt16LE(pos + 12),
-      date: cd.readUInt16LE(pos + 14),
-      crc: cd.readUInt32LE(pos + 16),
-      csize,
+      // Splicing a checked empty directory needs no compressed bytes from the source.
+      method: record.directory ? 0 : method,
+      csize: record.directory ? 0 : csize,
       usize,
-      verMade: cd.readUInt16LE(pos + 4),
-      verNeed: cd.readUInt16LE(pos + 6),
-      intAttr: cd.readUInt16LE(pos + 36),
-      extAttr: cd.readUInt32LE(pos + 38),
-      dataOffset: localOffset,
+      dataOffset,
+      time: view.getUint16(12, true),
+      date: view.getUint16(14, true),
+      crc: view.getUint32(16, true),
+      verMade: view.getUint16(4, true),
+      verNeed: view.getUint16(6, true),
+      intAttr: view.getUint16(36, true),
+      extAttr: view.getUint32(38, true),
     })
-    pos += 46 + nameLen + extraLen + commentLen
-  }
-  // Same bounded-archive gate the normal parse path applies, run before a
-  // single entry is read: this reader backs every lazy-media open (openZipFile,
-  // slimDocx, lazyMediaHashesIn, materializeDocx), and it used to concatenate
-  // an unchecked archive — a central directory declaring excessive parts or
-  // expanded bytes was honoured wholesale. Directories carry no payload, so
-  // they are not counted, exactly as the JSZip-side gate counts them.
-  assertDeclaredSizesWithinLimits(
-    entries.filter((e) => !e.name.endsWith('/')).map((e) => ({ name: e.name, usize: e.usize })),
-    limits,
-  )
-  // the local header's name/extra lengths may differ from the central copy
-  for (const e of entries) {
-    const local = await src.read(e.dataOffset, 30)
-    if (local.length < 30 || local.readUInt32LE(0) !== SIG_LOCAL)
-      throw new Error(`zip: corrupt local header for ${e.name}`)
-    e.dataOffset += 30 + local.readUInt16LE(26) + local.readUInt16LE(28)
-    // csize is the archive's own word about itself; readers below allocate
-    // from it before touching the file, so a declared length past the end
-    // (or past int32 — fs.read aborts the process on one) must never reach them.
-    if (e.dataOffset > src.size || e.csize > src.size - e.dataOffset)
-      throw new Error(
-        `zip: entry ${e.name} declares ${e.csize} bytes at ${e.dataOffset}, ` +
-          `outside the ${src.size}-byte archive`,
-      )
   }
   return entries
 }
@@ -278,22 +237,66 @@ export async function slimDocx(
         data: placeholder,
       })
     } else {
-      out.push({ meta: e, data: await zip.read(e.dataOffset, e.csize) })
+      out.push(await spliceEntry(zip, e))
     }
   }
   return { bytes: writeZip(out), lazyParts: lazy.map((e) => e.name) }
 }
 
-function inflated(e: ZipEntry, raw: Buffer): Buffer {
-  if (e.method === 0) return raw
-  if (e.method === 8) return inflateRawSync(raw)
-  throw new Error(`zip: unsupported compression method ${e.method} for ${e.name}`)
+type PayloadEntry = Pick<ZipEntry, 'name' | 'method' | 'csize' | 'usize' | 'dataOffset'>
+
+/** Check the bytes as they are read. Splicing keeps compressed chunks only within the reservation. */
+async function readPayload(
+  src: ByteSource,
+  entry: PayloadEntry,
+  output?: (data: Buffer) => void,
+  compressed?: (data: Buffer) => void,
+): Promise<void> {
+  const meter = new ZipPayloadReader(entry)
+  if (!entry.csize && !entry.usize) return
+  async function* chunks() {
+    for await (const chunk of meter.chunks((at, len) => src.read(at, len), entry.dataOffset)) {
+      compressed?.(chunk)
+      yield chunk
+    }
+  }
+  const consume = async (stream: AsyncIterable<Buffer>) => {
+    for await (const chunk of stream) {
+      meter.accept(chunk)
+      output?.(chunk)
+    }
+  }
+  if (entry.method === 0) await consume(chunks())
+  else {
+    const inflate = createInflateRaw()
+    await pipeline(chunks(), inflate, consume)
+    if (inflate.bytesWritten !== entry.csize)
+      throw new Error(`zip: ${entry.name} keeps compressed bytes after its end`)
+  }
+}
+
+async function spliceEntry(src: ByteSource, e: ZipEntry): Promise<OutEntry> {
+  const chunks: Buffer[] = []
+  const keep = (chunk: Buffer) => {
+    chunks.push(chunk)
+  }
+  const deflated = e.method === 8 && e.csize <= e.usize
+  await readPayload(src, e, deflated ? undefined : keep, deflated ? keep : undefined)
+  const data = Buffer.concat(chunks)
+  return { data, meta: deflated ? e : { ...e, method: 0, csize: data.length, usize: data.length } }
+}
+
+/** The uncompressed bytes of a part requested from a lazy archive. */
+export async function readZipPart(src: ByteSource, e: ZipEntry): Promise<Buffer> {
+  const chunks: Buffer[] = []
+  await readPayload(src, e, (chunk) => chunks.push(chunk))
+  return Buffer.concat(chunks)
 }
 
 /** the placeholder hash when the entry is one, else null */
-async function placeholderHash(src: ByteSource, e: ZipEntry, raw?: Buffer): Promise<string | null> {
+async function placeholderHash(src: ByteSource, e: ZipEntry): Promise<string | null> {
   if (e.usize !== LAZY_MEDIA_PLACEHOLDER_BYTES) return null
-  return lazyMediaHashOf(inflated(e, raw ?? (await src.read(e.dataOffset, e.csize))))
+  return lazyMediaHashOf(await readZipPart(src, e))
 }
 
 /** hashes named by the placeholders in a saved archive (empty when none) */
@@ -323,17 +326,13 @@ export async function materializeDocx(
   const src = bufferSource(bytes)
   const entries = await readZipEntries(src)
   const out: OutEntry[] = []
-  let swapped = false
+  const replacements = new Map<ZipEntry, { source: ZipFile; original: ZipEntry }>()
   const cache = new Map<string, ZipFile | null>()
   const owned = new Set<ZipFile>()
   try {
     for (const e of entries) {
-      const raw = await src.read(e.dataOffset, e.csize)
-      const hash = await placeholderHash(src, e, raw)
-      if (!hash) {
-        out.push({ meta: e, data: raw })
-        continue
-      }
+      const hash = await placeholderHash(src, e)
+      if (!hash) continue
       let source = cache.get(hash)
       if (source === undefined) {
         source = await sourceFor(hash)
@@ -342,13 +341,37 @@ export async function materializeDocx(
       }
       const original = source?.entries.get(e.name)
       if (!source || !original) throw new Error(`lazy media source unavailable for ${e.name}`)
-      out.push({
-        meta: { ...original, nameBytes: e.nameBytes },
-        data: await source.read(original.dataOffset, original.csize),
-      })
-      swapped = true
+      replacements.set(e, { source, original })
     }
-    return swapped ? writeZip(out) : bytes
+    if (!replacements.size) return bytes
+    const destination = entries.map((e) => replacements.get(e)?.original ?? e)
+    assertDeclaredSizesWithinLimits(destination)
+    // writeZip retains the restored payloads until the whole output buffer is allocated.
+    let reserved = 22
+    for (const e of entries) {
+      const replacement = replacements.get(e)
+      reserved += 30 + 46 + 2 * e.nameBytes.length
+      if (replacement) {
+        // spliceEntry keeps a deflated part compressed (else its expanded bytes), and the
+        // output ZIP holds the same bytes once more
+        const { method, usize, csize } = replacement.original
+        reserved += 2 * (method === 8 && csize <= usize ? csize : usize)
+      } else reserved += e.csize
+    }
+    if (reserved > DEFAULT_ZIP_LIMITS.maxTotalBytes)
+      throw new Error(
+        `zip: restoring this document needs ${reserved} bytes (limit ${DEFAULT_ZIP_LIMITS.maxTotalBytes})`,
+      )
+    for (const e of entries) {
+      const replacement = replacements.get(e)
+      if (replacement) {
+        const restored = await spliceEntry(replacement.source, replacement.original)
+        out.push({ data: restored.data, meta: { ...restored.meta, nameBytes: e.nameBytes } })
+      } else {
+        out.push({ meta: e, data: bytes.subarray(e.dataOffset, e.dataOffset + e.csize) })
+      }
+    }
+    return writeZip(out)
   } finally {
     for (const source of owned) {
       try {
