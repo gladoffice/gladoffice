@@ -8,7 +8,7 @@
 // check them with the same rule):
 //   templates  `author` of packages/templates/templates/*.json
 //   pictures   `author` of every record of packages/templates/assets/manifest.json
-//   music      `meta.composer` of packages/music-library/library/pieces/*.gladmusic, and the
+//   music      the composer (`meta.authors` role composer) of packages/music-library/library/pieces/*.gladmusic, and the
 //              authors lists of the library's catalogues
 //   svg        `author` of apps/svg/library/index.json and of each bundled asset's metadata
 //              (when the pack is fetched), and of apps/svg/samples/samples.json
@@ -40,9 +40,9 @@ export function readAuthors(root = repoRoot) {
   for (const [id, record] of Object.entries(pictures)) add('pictures', id, record.author)
   const pieces = 'packages/music-library/library/pieces'
   for (const f of filesIn(root, pieces, '.gladmusic')) {
-    const composer = /"composer":\s*"((?:[^"\\]|\\.)*)"/.exec(
-      readFileSync(join(root, pieces, f), 'utf8'),
-    )
+    const text = readFileSync(join(root, pieces, f), 'utf8')
+    // the first composer author (docs/format/gladmusic.md, The song's metadata)
+    const composer = /\{"name":\s*"((?:[^"\\]|\\.)*)",\s*"role":\s*"composer"\}/.exec(text)
     if (composer) add('music', f.slice(0, -10), JSON.parse(`"${composer[1]}"`))
   }
   // a catalogue's authors list holds names, not pieces: each piece is checked by its id

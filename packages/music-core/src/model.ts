@@ -10,6 +10,7 @@ import { VOICES } from './synth/instruments/index'
 import type { Voice } from './synth/instruments/voice'
 import type { VoiceData } from './synth/voice-data'
 import type { LyricVersions } from './lyric-versions'
+import type { Metadata } from '@gladoffice/gladformat/metadata'
 
 export const MUSIC_MIME = 'application/vnd.gladoffice.music+json'
 export const MUSIC_EXTENSION = 'gladmusic'
@@ -358,24 +359,32 @@ export interface Deviation {
   /** why this deviation is acceptable, once a person has checked it */
   explained?: string
 }
-/** Where an imported piece comes from (docs/spec/music.md, Classical and public-domain imports). */
-export interface ScoreSource {
-  url: string
+/** A free licence of a transcribed source: CC0 or public domain. */
+export type FreeLicense = 'CC0' | 'public-domain'
+/**
+ * The record of a piece transcribed from a public-domain or CC0 score, beside its `source`
+ * and licence in `meta` (docs/format/gladmusic.md, The song's metadata; interchange.md,
+ * Classical and public-domain imports).
+ */
+export interface Transcription {
+  /** the edition transcribed */
   edition?: string
-  license: 'CC0' | 'public-domain'
   /** the importer's report */
   deviations: Deviation[]
-  /** schema 3: the other sources of a piece restored from several */
-  others?: { url: string; edition?: string; license: 'CC0' | 'public-domain' }[]
-  /** schema 3: the URL of the repair record */
+  /** the other sources of a piece restored from several */
+  others?: { url: string; edition?: string; license: FreeLicense }[]
+  /** the URL of the repair record */
   record?: string
 }
+/** A song's `meta`: the common metadata, `title` required, and the transcription record. */
+export type MusicMeta = Metadata & { title: string; transcription?: Transcription }
 export interface MusicDoc {
   format: 'gladmusic'
   /** the file format's version (docs/spec/music/format-ops.md, File format) */
   schema: 2
   synth?: number // the synth version it was made for (absent: 1; docs/format/gladmusic.md)
-  meta: { title: string; composer?: string; source?: ScoreSource }
+  /** the common metadata and the transcription record (format-ops.md, Song metadata) */
+  meta: MusicMeta
   global: Global
   /** 2.1: the lyric versions and the default one (lyric-versions.ts); absent, no words */
   lyrics?: LyricVersions

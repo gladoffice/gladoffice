@@ -10,8 +10,10 @@
     SECTION_GAIN_RANGE,
     TRACK_CLEFS,
     accompanimentStyleOps,
+    composersText,
     fittingStyles,
     notesTracks,
+    withComposers,
     instrumentSpecs,
     trackVoice,
     type AccompanimentStyleId,
@@ -687,11 +689,17 @@
       </label>
       <label class="music-field wide">
         <span>{t('composer')}</span>
+        <!-- the composer authors, split at ";"; the other authors stay (editor.md, Panel) -->
         <input
           type="text"
-          value={doc.meta.composer ?? ''}
+          value={composersText(doc.meta)}
           onchange={(event) =>
-            apply([{ op: 'setMeta', composer: (event.currentTarget as HTMLInputElement).value }])}
+            apply([
+              {
+                op: 'setMeta',
+                authors: withComposers(doc.meta, (event.currentTarget as HTMLInputElement).value),
+              },
+            ])}
         />
       </label>
       <label class="music-check">

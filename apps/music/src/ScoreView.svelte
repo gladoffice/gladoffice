@@ -5,6 +5,7 @@
     TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
     arrange,
+    byline,
     diatonicStep,
     pitchName,
     type ChordSlot,
@@ -1125,9 +1126,7 @@
           {controller.doc.meta.title}
         </h1>
       {/if}
-      {#if controller.doc.meta.composer}
-        <p class="music-composer">{controller.doc.meta.composer}</p>
-      {/if}
+      <p class="music-composer">{byline(controller.doc.meta)}</p>
       {#each systems as system, index (index)}
         <div class="music-system" data-system={index}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->

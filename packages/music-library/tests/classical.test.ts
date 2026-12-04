@@ -4,7 +4,13 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { checkScore, durationTicks, parseMusicFile, type MusicDoc } from '@gladoffice/music-core'
+import {
+  checkScore,
+  composersText,
+  durationTicks,
+  parseMusicFile,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import { readEvents, writeEvents } from '@gladoffice/music-core/file-text'
 import { classicalStyleId, type LibraryCatalog } from '../src/catalog'
 import {
@@ -59,21 +65,21 @@ describe('classical pieces', () => {
 
   it('ready encodings keep their recorded issues pending without weakening other classical imports', () => {
     const doc = canon()
-    delete doc.meta.source!.deviations[0]!.explained
+    delete doc.meta.transcription!.deviations[0]!.explained
     const review = {
       ownerDecision: '2026-10-26' as const,
       batch: 'top200' as const,
       status: 'pending' as const,
       scoreIssues: checkScore(doc),
-      deviations: structuredClone(doc.meta.source!.deviations),
+      deviations: structuredClone(doc.meta.transcription!.deviations),
     }
     expect(classicalProblems(doc, review)).toEqual([])
     expect(classicalProblems(doc).length).toBeGreaterThan(0)
-    doc.meta.source!.deviations.push({ kind: 'dropped', what: 'new unreviewed loss' })
+    doc.meta.transcription!.deviations.push({ kind: 'dropped', what: 'new unreviewed loss' })
     expect(classicalProblems(doc, review).length).toBeGreaterThan(0)
     const nonFree = canon()
-    nonFree.meta.source!.license = 'CC-BY' as 'CC0'
-    expect(classicalProblems(nonFree, review)).toContain('licence CC-BY')
+    nonFree.meta.license = 'CC-BY-4.0'
+    expect(classicalProblems(nonFree, review)).toContain('licence CC-BY-4.0')
     doc.global.bpm = -1
     expect(classicalProblems(doc, review)).toContain('check: param-range')
   })
@@ -91,23 +97,23 @@ describe('classical pieces', () => {
       )
       batches[sourceRecord.review.batch as keyof typeof batches]++
       expect(sourceRecord.work).toBe(meta.work)
-      expect(sourceRecord.composer).toBe(doc.meta.composer)
+      expect(sourceRecord.composer).toBe(composersText(doc.meta))
       expect(sourceRecord.credits.length).toBeGreaterThan(0)
       expect(sourceRecord.pd.publication_verified).toBe(true)
       expect(sourceRecord.review.scoreIssues).toEqual(checkScore(doc))
-      expect(sourceRecord.review.deviations).toEqual(doc.meta.source!.deviations)
+      expect(sourceRecord.review.deviations).toEqual(doc.meta.transcription!.deviations)
       expect(classicalProblems(doc, sourceRecord.review), meta.id).toEqual([])
-      expect(doc.meta.source!.record).toContain(`${meta.id}.repairs.json`)
+      expect(doc.meta.transcription!.record).toContain(`${meta.id}.repairs.json`)
       expect(meta.moods!.length).toBeGreaterThan(0)
     }
     expect(batches).toEqual({ top200: 144, top500: 87 })
   })
   it('the Canon parses, names its sources and licences, and has no unexplained deviation', () => {
     const doc = canon()
-    const source = doc.meta.source!
-    expect(doc.meta.composer).toBe('Johann Pachelbel')
-    expect(source.url).toContain('1022928') // Bonds, CC0
-    expect(source.license).toBe('CC0')
+    const source = doc.meta.transcription!
+    expect(composersText(doc.meta)).toBe('Johann Pachelbel')
+    expect(doc.meta.source).toContain('1022928') // Bonds, CC0
+    expect(doc.meta.license).toBe('CC0-1.0')
     expect(source.others?.map((other) => [other.url.split('/').at(-1), other.license])).toEqual([
       ['44549', 'public-domain'], // Seiffert 1929
       ['346264', 'public-domain'], // the Berlin manuscript
@@ -155,10 +161,13 @@ describe('classical pieces', () => {
 
   it('a classical piece with an unexplained deviation or a non-free source is refused', () => {
     const doc = canon()
-    doc.meta.source!.deviations[0] = { ...doc.meta.source!.deviations[0]!, explained: ' ' }
+    doc.meta.transcription!.deviations[0] = {
+      ...doc.meta.transcription!.deviations[0]!,
+      explained: ' ',
+    }
     expect(classicalProblems(doc)).toEqual([expect.stringMatching(/^deviation 0 unexplained/)])
     const other = canon()
-    other.meta.source!.others![0]!.license = 'CC-BY' as 'CC0'
+    other.meta.transcription!.others![0]!.license = 'CC-BY' as 'CC0'
     expect(classicalProblems(other)).toEqual(['licence CC-BY'])
     const bare = canon()
     delete bare.meta.source
@@ -414,7 +423,7 @@ describe('classical pieces', () => {
       const doc = parseMusicFile(
         readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
       )
-      expect(catalog.authors[piece.author]).toBe(doc.meta.composer)
+      expect(catalog.authors[piece.author]).toBe(composersText(doc.meta))
       expect(doc.meta.title).toBe(meta.name)
     }
     expect(classicalStyles(catalog.styles, metas)).toEqual(catalog.styles)
@@ -484,7 +493,7 @@ describe('classical pieces', () => {
       const record = JSON.parse(
         readFileSync(join(PACKAGE, 'classical', `${meta.id}.repairs.json`), 'utf8'),
       ) as { review?: { deviations: unknown[] } }
-      for (const row of doc.meta.source?.deviations ?? []) {
+      for (const row of doc.meta.transcription?.deviations ?? []) {
         if (!row.explained?.startsWith('owner override')) continue
         overrides++
         expect(row.kind, meta.id).toBe('corrected')
@@ -513,7 +522,7 @@ describe('classical pieces', () => {
     }
     const track = (doc: MusicDoc, id: string) => doc.tracks.find((t) => t.id === id)
     const overridden = (doc: MusicDoc) =>
-      doc.meta.source!.deviations.filter((row) =>
+      doc.meta.transcription!.deviations.filter((row) =>
         row.explained?.startsWith('owner override, owner decision 2026-11-10:'),
       )
     // Beethoven 9/IV: the Alla marcia's 10 strokes on the bass drum, no hi-hat track
@@ -559,9 +568,9 @@ describe('classical pieces', () => {
     const doc = parseMusicFile(readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)))
     const bars = doc.sections.flatMap((section) => section.bars)
     expect(doc.global).toMatchObject({ key: 'G major', timeSig: [3, 4] })
-    expect(doc.meta.composer).toBe('Mildred J. Hill')
-    expect(doc.meta.source!.url).toBe('https://archive.org/details/SongStoriesForTheKindergarten')
-    expect(doc.meta.source!.license).toBe('public-domain')
+    expect(composersText(doc.meta)).toBe('Mildred J. Hill')
+    expect(doc.meta.source).toBe('https://archive.org/details/SongStoriesForTheKindergarten')
+    expect(doc.meta.licenseText).toBe('Public domain')
     const record = JSON.parse(
       readFileSync(join(PACKAGE, 'classical', `${id}.repairs.json`), 'utf8'),
     )

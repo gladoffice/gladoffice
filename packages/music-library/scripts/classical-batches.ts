@@ -3,7 +3,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { format, resolveConfig } from 'prettier'
-import { checkScore, type MusicDoc } from '@gladoffice/music-core'
+import {
+  checkScore,
+  composersText,
+  freeLicenseOf,
+  type MusicDoc,
+  type SourceRecord,
+} from '@gladoffice/music-core'
 import type { ClassicalPeriod } from '../src/catalog'
 import {
   CLASSICAL_SOURCE,
@@ -28,7 +34,7 @@ interface BatchPiece {
   death_date: string
   first_publication_year: number
   pd: Record<string, unknown>
-  source: NonNullable<MusicDoc['meta']['source']> & { provider?: string }
+  source: SourceRecord & { provider?: string }
   artifacts: { score?: string; native?: string; input?: string; source_record?: string }
   imslp?: { info?: Record<string, string> }
   piano_version?: Record<string, unknown>
@@ -158,8 +164,9 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
     for (const row of selectReadyEncodings(batch, rows)) {
       const from = join(batch, row.artifacts.score ?? row.artifacts.native!)
       const doc = readOutsideScore(readFileSync(join(source, from)))
-      if (!doc.meta.source || !['CC0', 'public-domain'].includes(doc.meta.source.license))
-        throw new Error(`${row.id}: no permitted source`)
+      const license = freeLicenseOf(doc.meta)
+      if (!doc.meta.source || !license) throw new Error(`${row.id}: no permitted source`)
+      const transcription = doc.meta.transcription ?? { deviations: [] }
       const id = `classical-${row.id}`
       // one spelling per composer (Composer names): the registry's, for an alias too
       const composer = registry.get(row.composer)?.composer.name ?? row.composer
@@ -169,9 +176,9 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
         batch,
         status: 'pending',
         scoreIssues: checkScore(doc),
-        deviations: doc.meta.source.deviations,
+        deviations: transcription.deviations,
       }
-      const sourceNote = `${row.work}. ${row.original_instrumentation}; ${row.selected_section}. From ${doc.meta.source.edition ?? 'the source encoding'} (${doc.meta.source.license}).`
+      const sourceNote = `${row.work}. ${row.original_instrumentation}; ${row.selected_section}. From ${transcription.edition ?? 'the source encoding'} (${license}).`
       const meta: ClassicalMeta = {
         id,
         popularity: existing.get(id)?.popularity,
@@ -206,7 +213,7 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
         source: row.source,
         ...(row.piano_version ? { pianoVersion: row.piano_version } : {}),
         ...(row.attribution ? { attribution: row.attribution } : {}),
-        credits: [row.composer, doc.meta.source.edition ?? row.source.edition, doc.meta.source.url],
+        credits: [row.composer, transcription.edition ?? row.source.edition, doc.meta.source],
         sourceRecord: sourceText,
         encoding: {
           batch,
@@ -217,8 +224,8 @@ export async function prepareBatches(source = CLASSICAL_SOURCE): Promise<Record<
         review,
         presentation: [
           { field: 'title', from: doc.meta.title, to: meta.name },
-          ...(doc.meta.composer !== composer
-            ? [{ field: 'composer', from: doc.meta.composer ?? null, to: composer }]
+          ...(composersText(doc.meta) !== composer
+            ? [{ field: 'composer', from: composersText(doc.meta) || null, to: composer }]
             : row.composer !== composer
               ? [{ field: 'composer', from: row.composer, to: composer, why: ALIAS_WHY }]
               : []),

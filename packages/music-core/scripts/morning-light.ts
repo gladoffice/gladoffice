@@ -191,7 +191,7 @@ const [melody, ...auto] = defaultTracks()
 const doc: MusicDoc = {
   format: 'gladmusic',
   schema: 2,
-  meta: { title: '晨光 Morning Light', composer: 'GladOffice' },
+  meta: { title: '晨光 Morning Light', authors: [{ name: 'GladOffice', role: 'composer' }] },
   global: { bpm: 96, key: 'D major', timeSig: [4, 4] },
   seed: 7,
   sections: [intro, a, b, a2],

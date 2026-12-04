@@ -137,7 +137,7 @@ describe('music ABC import', () => {
     const { doc, report } = importAbc(
       'X:7\nT:The Tune\nT:Second title\nC:Trad.\nO:Ireland\nR:reel\nM:6/8\nQ:"Lively" 3/8=100\nK:Ador\nABc d2e|\n',
     )
-    expect(doc.meta).toEqual({ title: 'The Tune', composer: 'Trad.' })
+    expect(doc.meta).toEqual({ title: 'The Tune', authors: [{ name: 'Trad.', role: 'composer' }] })
     expect(doc.global).toEqual({ bpm: 150, key: 'E minor', timeSig: [6, 8] })
     // 6/8 has 1/8 units; F is F# in A dorian? No: A dorian has F#
     expect(pitches(track(doc, 0))).toEqual([69, 71, 72, 74, 76])

@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { parseMusicFile } from '@gladoffice/music-core'
+import { composersText, parseMusicFile } from '@gladoffice/music-core'
 import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
 import { LIBRARY_BUDGETS, libraryBudget } from '../scripts/budgets.mjs'
 import { LibraryFiles, musicLibraryUrl } from '../src/files'
@@ -142,7 +142,7 @@ describe('library files', () => {
         const path = at(`pieces/${piece.id}.gladmusic`)
         expect(statSync(path).size).toBe(piece.bytes)
         const doc = parseMusicFile(readFileSync(path))
-        expect({ title: doc.meta.title, composer: doc.meta.composer }).toEqual({
+        expect({ title: doc.meta.title, composer: composersText(doc.meta) }).toEqual({
           title: piece.name,
           composer: c.authors[piece.author],
         })

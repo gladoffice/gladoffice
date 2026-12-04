@@ -30,6 +30,15 @@ export {
 } from './file'
 export { readMusicText, writeMusicText } from './file-text'
 export {
+  byline,
+  composersText,
+  freeLicenseOf,
+  fromSourceRecord,
+  soundTags,
+  withComposers,
+  type SourceRecord,
+} from './file-meta'
+export {
   MUSIC_OP_NAMES,
   applyMusicOps,
   audioTranscribeOp,

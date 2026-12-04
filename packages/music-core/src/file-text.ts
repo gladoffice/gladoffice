@@ -7,6 +7,7 @@
  */
 import { readVersion } from '@gladoffice/gladformat/version'
 import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { writeMusicMeta } from './file-meta'
 import {
   ARTICULATIONS,
   DYNAMICS,
@@ -688,40 +689,6 @@ function trackValue(t: Track): Record<string, unknown> {
   }
 }
 
-function metaValue(meta: MusicDoc['meta']): MusicDoc['meta'] {
-  const source = meta.source
-  return {
-    title: meta.title,
-    ...(meta.composer !== undefined ? { composer: meta.composer } : {}),
-    ...(source
-      ? {
-          source: {
-            url: source.url,
-            ...(source.edition !== undefined ? { edition: source.edition } : {}),
-            license: source.license,
-            deviations: source.deviations.map((d) => ({
-              kind: d.kind,
-              ...(d.part !== undefined ? { part: d.part } : {}),
-              ...(d.measure !== undefined ? { measure: d.measure } : {}),
-              what: d.what,
-              ...(d.explained !== undefined ? { explained: d.explained } : {}),
-            })),
-            ...(source.others
-              ? {
-                  others: source.others.map((o) => ({
-                    url: o.url,
-                    ...(o.edition !== undefined ? { edition: o.edition } : {}),
-                    license: o.license,
-                  })),
-                }
-              : {}),
-            ...(source.record !== undefined ? { record: source.record } : {}),
-          },
-        }
-      : {}),
-  }
-}
-
 function envelope(doc: MusicDoc): Record<string, unknown> {
   const order = doc.tracks.map((t) => t.id)
   const { reverb } = doc.master
@@ -731,7 +698,7 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
     // the lowest version that holds the song: 2.1 for kept sounds, else 2.0 (format-ops.md, Versions)
     ...(doc.lyrics || doc.tracks.some((t) => t.instrument.voice) ? { minor: VOICE_MINOR } : {}),
     synth: doc.synth ?? SYNTH_VERSION,
-    meta: metaValue(doc.meta),
+    meta: writeMusicMeta(doc.meta),
     global: {
       bpm: doc.global.bpm,
       key: doc.global.key,

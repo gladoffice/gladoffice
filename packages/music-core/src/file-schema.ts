@@ -8,6 +8,8 @@
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from './file'
 import { BAR_KEY } from './file-text'
 import { FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { TITLE_MAX } from './file-meta'
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import {
   LYRIC_LANG,
   LYRIC_VERSION_ID,
@@ -37,11 +39,10 @@ const license = { enum: ['CC0', 'public-domain'] }
 
 /** The schema, with `id` as its `$id` (the address it is published at). */
 export function gladmusicSchema(id_?: string): Record<string, unknown> {
-  const source = object(
+  // the record of a transcribed piece (docs/format/gladmusic.md, The song's metadata)
+  const transcription = object(
     {
-      url: text(2000),
       edition: text(400),
-      license,
       deviations: {
         type: 'array',
         items: object(
@@ -62,7 +63,12 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
       },
       record: text(2000),
     },
-    ['url', 'license', 'deviations'],
+    ['deviations'],
+  )
+  // the song's metadata: the common metadata, title required, and the transcription record
+  const meta = object(
+    { ...METADATA_JSON_SCHEMA.properties, title: text(TITLE_MAX), transcription },
+    ['title'],
   )
   const track = object(
     {
@@ -145,7 +151,7 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
         schema: { const: FILE_SCHEMA },
         minor: { type: 'integer', minimum: 0 },
         synth: { type: 'integer', minimum: 1 },
-        meta: object({ title: text(200), composer: text(200), source }, ['title']),
+        meta,
         global: object({
           bpm: number,
           key: text(20),

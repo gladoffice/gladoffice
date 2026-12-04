@@ -92,36 +92,38 @@ describe('music schema 3 file', () => {
 
   it('music file round-trips several sources and a repair record', () => {
     const doc = score([[n(60, 4), n(62, 4), n(64, 2)]])
-    doc.meta.source = {
-      url: 'https://example.org/main',
-      license: 'CC0',
+    doc.meta.source = 'https://example.org/main'
+    doc.meta.license = 'CC0-1.0'
+    doc.meta.transcription = {
       deviations: [{ kind: 'dropped', part: 'Violin I', measure: 1, what: 'down-bow' }],
     }
-    doc.meta.source.others = [
+    doc.meta.transcription.others = [
       { url: 'https://example.org/reference', edition: 'Manuscript', license: 'public-domain' },
     ]
-    doc.meta.source.record = 'https://example.org/repairs.json'
-    doc.meta.source.deviations.push(
+    doc.meta.transcription.record = 'https://example.org/repairs.json'
+    doc.meta.transcription.deviations.push(
       { kind: 'repaired', measure: 1, what: 'from Violin II bar 2', explained: 'checked' },
       { kind: 'differs', measure: 1, what: 'reference has a dotted rhythm' },
     )
     const text = serializeText(doc)
     const parsed = parseMusicFile(text)
-    expect(parsed.meta.source).toEqual(doc.meta.source)
+    expect(parsed.meta).toEqual(doc.meta)
     expect(serializeText(parsed)).toBe(text)
   })
 
   it('music file round-trips a corrected OMR reading', () => {
     const doc = score([[n(60, 4), n(62, 4), n(64, 2)]])
-    doc.meta.source = { url: 'https://example.org/scan', license: 'public-domain', deviations: [] }
-    doc.meta.source.deviations.push({
+    doc.meta.source = 'https://example.org/scan'
+    doc.meta.licenseText = 'Public domain'
+    doc.meta.transcription = { deviations: [] }
+    doc.meta.transcription.deviations.push({
       kind: 'corrected',
       part: 'Piano',
       measure: 1,
       what: 'crops/bar-01.png: OMR D4, print C#4',
       explained: 'both readings C#4; owner decision 2026-10-24',
     })
-    expect(parseMusicFile(serializeText(doc)).meta.source).toEqual(doc.meta.source)
+    expect(parseMusicFile(serializeText(doc)).meta).toEqual(doc.meta)
   })
 
   it('music parse refuses an ornament without its auxiliary and stray tremolo pairs', () => {

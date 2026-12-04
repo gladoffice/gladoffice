@@ -17,6 +17,7 @@ import {
   readMusicFile,
   PRESET_NAMES,
   renderScore,
+  soundTags,
   type Issue,
   type IssueCode,
   type MusicDoc,
@@ -47,6 +48,7 @@ import { bravuraPath, musicLibraryDir, musicModelsDir } from '../resources'
 import { CliError, EXIT, newerFormatError, unavailable } from '../result'
 import { encodeSound } from './audio'
 import { didYouMean } from '../suggest'
+import { withTags } from '@gladoffice/audio-core/tags'
 import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 /**
@@ -113,9 +115,10 @@ export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string)
 export function musicSummary(doc: MusicDoc) {
   const bars = doc.sections.reduce((n, s) => n + s.bars.length, 0)
   const issues = checkScore(doc)
+  const { transcription: _transcription, ...meta } = doc.meta
   return {
-    title: doc.meta.title,
-    ...(doc.meta.composer ? { composer: doc.meta.composer } : {}),
+    // the title and the common metadata (docs/spec/music/format-ops.md, Song metadata)
+    ...meta,
     bpm: doc.global.bpm,
     key: doc.global.key,
     meter: doc.global.timeSig.join('/'),
@@ -450,7 +453,7 @@ export async function renderMusic(
   const frames = buffer.left.length
   const rms = frames ? Math.sqrt(sum / (2 * frames)) : 0
   const bits = options.bits ?? (format === 'flac' ? 24 : 16)
-  const bytes =
+  const encoded =
     format === 'wav'
       ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       : format === 'flac'
@@ -458,6 +461,8 @@ export async function renderMusic(
         : await encodeSound([buffer.left, buffer.right], buffer.sampleRate, 'mp3', {
             kbps: options.kbps,
           })
+  // the song's metadata in the file's own tags (docs/spec/music/interchange.md, Song metadata)
+  const bytes = withTags(encoded, soundTags(doc.meta))
   return {
     bytes,
     detail: {

@@ -25,6 +25,7 @@ import { finishImportedLyrics } from '../lyric-versions'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
 import { percussionPreset } from './gm'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
+import { readIdentification } from './musicxml-meta'
 import {
   appendChord,
   close,
@@ -232,10 +233,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     value(root, 'movement-title') ||
     options.title ||
     'Score'
-  const composer = children(child(root, 'identification'), 'creator')
-    .filter((c) => c.attrs.type === 'composer')
-    .map((c) => value(c))
-    .join('; ')
   const bars: Bar[] = Array.from(
     { length: Math.max(...parts.map((p) => p.measures.length)) },
     () => ({ notes: {} }),
@@ -244,7 +241,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   const doc: MusicDoc = {
     format: 'gladmusic',
     schema: 2,
-    meta: { title, ...(composer ? { composer } : {}) },
+    meta: { title, ...readIdentification(root) },
     global: { bpm: 100, key: 'C major', timeSig: [4, 4] },
     seed: 1,
     sections: [{ id: 'score', name: title.slice(0, 80), bars }],

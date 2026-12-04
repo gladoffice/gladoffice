@@ -43,7 +43,7 @@ function envelopeSong(): MusicDoc {
   return {
     format: 'gladmusic',
     schema: 2,
-    meta: { title: 'Ode', composer: 'L. van Beethoven' },
+    meta: { title: 'Ode', authors: [{ name: 'L. van Beethoven', role: 'composer' }] },
     global: { bpm: 112, key: 'D major', timeSig: [4, 4] },
     seed: 7,
     sections: [

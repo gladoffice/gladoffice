@@ -15,6 +15,7 @@ import {
   parseMusicFile,
   openMusicFile,
   serialize,
+  soundTags,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import {
@@ -257,6 +258,9 @@ export async function mountEditor(
           progress: (share) => step?.({ encoded: share }),
         })
       }
+      // the song's metadata in the file's own tags (interchange.md, Song metadata)
+      const { withTags } = await import('@gladoffice/audio-core/tags')
+      bytes = withTags(bytes, soundTags(controller.doc.meta))
     }
     signal?.throwIfAborted()
     return {

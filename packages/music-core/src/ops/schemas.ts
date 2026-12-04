@@ -633,9 +633,22 @@ export const OP_SCHEMAS = {
     .strictObject({
       op: z.literal('setMeta'),
       title: z.string().max(200).optional(),
-      composer: z.string().max(200).optional(),
+      // the common metadata (docs/format/README.md, Common metadata): checked by readMetadata
+      // as setDocumentInfo checks it; "" or [] removes a field
+      description: z.string().optional(),
+      keywords: z.array(z.string()).optional(),
+      authors: z
+        .array(z.strictObject({ name: z.string(), role: z.string().optional() }))
+        .optional()
+        .describe(
+          '[{name, role?}] in order; role composer, lyricist, arranger, artist, editor, translator, illustrator or author (the default)',
+        ),
+      license: z.string().optional().describe('an SPDX expression ("CC-BY-4.0")'),
+      licenseText: z.string().optional().describe('other terms in words, or their URL'),
+      source: z.string().optional(),
+      language: z.array(z.string()).optional().describe('BCP 47 tags, the primary first'),
     })
-    .describe('Title and composer'),
+    .describe('Title, authors and the other song metadata'),
   addTrack: z
     .strictObject({
       op: z.literal('addTrack'),

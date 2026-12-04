@@ -14,6 +14,7 @@ import {
 } from './lyric-versions'
 import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './file-text'
 import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { readMusicMeta } from './file-meta'
 import { sectionMixFields } from './section-mix'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import {
@@ -36,6 +37,7 @@ import {
   type Extensions,
   type InstrumentPreset,
   type MusicDoc,
+  type MusicMeta,
   type NoteEvent,
   type Tuplet,
 } from './model'
@@ -292,39 +294,8 @@ export const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
   schema: z.literal(FILE_SCHEMA),
   synth: z.number().int().min(1).optional(),
-  meta: z.strictObject({
-    title: z.string().max(200),
-    composer: z.string().max(200).optional(),
-    source: z
-      .strictObject({
-        url: z.string().min(1).max(2000),
-        edition: z.string().max(400).optional(),
-        license: z.enum(['CC0', 'public-domain']),
-        deviations: z
-          .array(
-            z.strictObject({
-              kind: z.enum(['dropped', 'approximated', 'repaired', 'differs', 'corrected']),
-              part: z.string().max(200).optional(),
-              measure: z.number().int().min(0).optional(),
-              what: z.string().max(400),
-              explained: z.string().max(1000).optional(),
-            }),
-          )
-          .max(100_000),
-        others: z
-          .array(
-            z.strictObject({
-              url: z.string().min(1).max(2000),
-              edition: z.string().max(400).optional(),
-              license: z.enum(['CC0', 'public-domain']),
-            }),
-          )
-          .max(16)
-          .optional(),
-        record: z.string().min(1).max(2000).optional(),
-      })
-      .optional(),
-  }),
+  // read and checked before this schema by readMusicMeta (file-meta.ts)
+  meta: z.record(z.string(), z.unknown()) as unknown as z.ZodType<MusicMeta>,
   global: z.strictObject({
     bpm: finite,
     key: z.string().max(20),
@@ -421,6 +392,10 @@ export function readMusicFile(input: Uint8Array | string): {
     typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true }).decode(input)
   const { doc: raw, minor } = readMusicFileText(text)
   const lenient = minor > FILE_MINOR
+  // the common metadata and the transcription record (format-ops.md, Song metadata)
+  const meta = readMusicMeta(raw.meta, lenient)
+  if ('message' in meta) throw new MusicFileError(meta.message, meta.at)
+  raw.meta = meta.meta
   for (;;) {
     const parsed = musicDocSchema.safeParse(raw)
     if (parsed.success) {

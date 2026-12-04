@@ -26,6 +26,7 @@ import { programForPreset } from './gm'
 import type { InterchangeNote } from './report'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { fragments, TYPES } from './musicxml-notes'
+import { identificationXml } from './musicxml-meta'
 import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-directions'
 import { midiOf, parseKey, spell, type KeyInfo } from '../theory'
 
@@ -485,6 +486,6 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
       body: `<part id="${id}">\n${measures}\n</part>`,
     }
   })
-  const text = `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"><work><work-title>${x(doc.meta.title)}</work-title></work>${doc.meta.composer ? `<identification><creator type="composer">${x(doc.meta.composer)}</creator></identification>` : ''}<part-list>${parts.map((p) => p.definition).join('')}</part-list>\n${parts.map((p) => p.body).join('\n')}\n</score-partwise>\n`
+  const text = `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"><work><work-title>${x(doc.meta.title)}</work-title></work>${identificationXml(doc.meta)}<part-list>${parts.map((p) => p.definition).join('')}</part-list>\n${parts.map((p) => p.body).join('\n')}\n</score-partwise>\n`
   return { text, report }
 }

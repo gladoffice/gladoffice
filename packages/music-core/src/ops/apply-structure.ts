@@ -16,6 +16,7 @@ import {
 } from '../model'
 import { knownPreset } from '../preset-compat'
 import { instrumentSpecs, keepSounds } from '../played-track'
+import { cleanMetadata, readMetadata } from '@gladoffice/gladformat/metadata'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
 import { keyName, parseKey } from '../theory'
 import type { MusicOp } from './schemas'
@@ -290,12 +291,23 @@ export function applyStructureOp(
       return `master: ${[...Object.keys(rest), ...(keep === undefined ? [] : [keep ? 'sounds kept' : 'sounds not kept']), ...(reverb ? Object.keys(reverb).map((k) => `reverb ${k}`) : [])].join(', ')}`
     }
     case 'setMeta': {
-      if (op.title !== undefined) doc.meta.title = op.title
-      if (op.composer !== undefined) {
-        if (op.composer) doc.meta.composer = op.composer
-        else delete doc.meta.composer
+      const { op: _op, title, ...fields } = op
+      if (title !== undefined) doc.meta.title = title
+      // the common metadata, checked as setDocumentInfo checks it (format-ops.md, Song metadata)
+      const bad: string[] = []
+      readMetadata(fields, (path) => bad.push(path))
+      if (bad.length)
+        throw rejected(
+          `setMeta: ${bad.join(', ')} ${bad.length > 1 ? 'are' : 'is'} not valid (strings, lists of strings; authors [{name, role?}]; license an SPDX expression; language a list of BCP 47 tags)`,
+          op.op,
+        )
+      const { title: kept, transcription } = doc.meta
+      doc.meta = {
+        title: kept,
+        ...cleanMetadata({ ...doc.meta, ...fields }),
+        ...(transcription ? { transcription } : {}),
       }
-      return 'title and composer'
+      return 'song metadata'
     }
     case 'addTrack': {
       if (doc.tracks.length >= MAX_TRACKS)

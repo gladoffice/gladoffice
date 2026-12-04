@@ -292,6 +292,10 @@
   text-align: end;
   font-size: var(--text-sm);
 }
+/* the byline: the composers, else every author; none, no line */
+.music-composer:empty {
+  display: none;
+}
 .music-system {
   position: relative;
 }

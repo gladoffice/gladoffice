@@ -39,25 +39,72 @@
           "type": "string",
           "maxLength": 200
         },
-        "composer": {
+        "description": {
           "type": "string",
-          "maxLength": 200
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "keywords": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "authors": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "an SPDX license expression"
+        },
+        "licenseText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
         },
         "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "language": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$"
+          }
+        },
+        "transcription": {
           "type": "object",
-          "required": ["url", "license", "deviations"],
+          "required": ["deviations"],
           "additionalProperties": false,
           "properties": {
-            "url": {
-              "type": "string",
-              "maxLength": 2000
-            },
             "edition": {
               "type": "string",
               "maxLength": 400
-            },
-            "license": {
-              "enum": ["CC0", "public-domain"]
             },
             "deviations": {
               "type": "array",

@@ -159,6 +159,33 @@ describe('music agent surface', () => {
     handle.dispose()
   })
 
+  it('music surface sets the song metadata as one undoable step and reads it back', async () => {
+    const { run, handle, score } = await open()
+    const meta = {
+      description: 'A morning song',
+      keywords: ['dawn'],
+      authors: [{ name: 'Ann', role: 'lyricist' }],
+      license: 'CC-BY-4.0',
+      licenseText: 'Credit Ann',
+      source: 'https://example.org/song',
+      language: ['zh', 'en'],
+    }
+    const [applied] = await run('edit', [
+      { name: 'music_apply', input: { ops: [{ op: 'setMeta', ...meta }] } },
+    ])
+    expect(applied!.mutated).toBe(true)
+    expect((await score()).meta).toEqual({ title: '晨光 Morning Light', ...meta })
+    const [read] = await run('read', [{ name: 'music_read', input: {} }])
+    expect(String(read!.output)).toContain(`Metadata: ${JSON.stringify(meta)}`)
+    // the editor's own undo restores the metadata it had
+    expect(await handle.undo!()).toBe(true)
+    expect((await score()).meta).toEqual({
+      title: '晨光 Morning Light',
+      authors: [{ name: 'GladOffice', role: 'composer' }],
+    })
+    handle.dispose()
+  })
+
   it('imports an attached score and restores the previous score with Undo', async () => {
     const registry = createAgentAttachmentRegistry('score-import')
     const [picked] = registry.register([

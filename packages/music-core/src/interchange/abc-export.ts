@@ -28,6 +28,7 @@ import { ornamentNeighbor, parseKey, spell, type KeyInfo } from '../theory'
 import { trackClef } from '../tracks'
 import { defaultLyricsOnly } from '../lyric-versions'
 import { lengthText, LETTERS } from './abc-keys'
+import { authorNames } from '@gladoffice/gladformat/metadata'
 import { drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import { materialize, type ExportBar } from './musicxml-export'
 import type { InterchangeNote } from './report'
@@ -235,7 +236,8 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
   const head = [
     'X:1',
     `T:${oneLine(doc.meta.title)}`,
-    ...(doc.meta.composer ? [`C:${oneLine(doc.meta.composer)}`] : []),
+    // one C: line a composer (interchange.md, Song metadata)
+    ...authorNames(doc.meta, 'composer').map((name) => `C:${oneLine(name)}`),
     `M:${doc.global.timeSig[0]}/${doc.global.timeSig[1]}`,
     'L:1/8',
     `Q:1/4=${doc.global.bpm}`,

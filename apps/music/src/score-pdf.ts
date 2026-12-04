@@ -517,7 +517,7 @@ export async function scorePdf(
   const { PDFDocument } = await import('pdf-lib')
   const pdf = await PDFDocument.create()
   pdf.setTitle(meta.title || 'Score', { showInWindowTitleBar: true })
-  if (meta.composer) pdf.setAuthor(meta.composer)
+  if (meta.author) pdf.setAuthor(meta.author)
   pdf.setCreator('GladOffice Music')
   pdf.setProducer('GladOffice')
   const [pageWidth, pageHeight] = PAPERS[paper]

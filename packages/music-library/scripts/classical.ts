@@ -12,7 +12,15 @@
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { checkScore, parseKey, type MusicDoc } from '@gladoffice/music-core'
+import {
+  checkScore,
+  composersText,
+  freeLicenseOf,
+  parseKey,
+  withComposers,
+  type MusicDoc,
+  type Transcription,
+} from '@gladoffice/music-core'
 import type { LibraryPiece, LibraryStyle } from '../src/catalog'
 import { CLASSICAL_PERIODS, classicalStyleId, pieceFile } from '../src/catalog'
 import {
@@ -63,7 +71,7 @@ export interface ReadyEncodingReview {
   batch: 'top200' | 'top500'
   status: 'pending'
   scoreIssues: ReturnType<typeof checkScore>
-  deviations: NonNullable<MusicDoc['meta']['source']>['deviations']
+  deviations: Transcription['deviations']
 }
 
 /**
@@ -138,14 +146,17 @@ export function classicalProblems(doc: MusicDoc, review?: ReadyEncodingReview): 
     pending && JSON.stringify(issues) === JSON.stringify(review.scoreIssues)
       ? []
       : issues.map((issue) => `check: ${issue.code}`)
-  const source = doc.meta.source
-  if (!doc.meta.composer?.trim()) problems.push('no composer')
-  if (!source) return [...problems, 'no meta.source']
-  for (const license of [source.license, ...(source.others ?? []).map((o) => o.license)])
-    if (license !== 'CC0' && license !== 'public-domain') problems.push(`licence ${license}`)
+  const { meta } = doc
+  if (!composersText(meta).trim()) problems.push('no composer')
+  if (!meta.source) return [...problems, 'no meta.source']
+  if (!freeLicenseOf(meta)) problems.push(`licence ${meta.license ?? meta.licenseText ?? 'none'}`)
+  for (const other of meta.transcription?.others ?? [])
+    if (other.license !== 'CC0' && other.license !== 'public-domain')
+      problems.push(`licence ${other.license}`)
+  const deviations = meta.transcription?.deviations ?? []
   const recordedDeviations =
-    pending && JSON.stringify(source.deviations) === JSON.stringify(review.deviations)
-  source.deviations.forEach((deviation, i) => {
+    pending && JSON.stringify(deviations) === JSON.stringify(review.deviations)
+  deviations.forEach((deviation, i) => {
     if (!deviation.explained?.trim() && !recordedDeviations)
       problems.push(`deviation ${i} unexplained: ${deviation.part ?? ''} ${deviation.what}`)
   })
@@ -227,11 +238,11 @@ export function addClassical(
         ...original,
         meta: {
           ...original.meta,
-          ...(meta.composer ? { composer: meta.composer } : {}),
+          ...(meta.composer ? { authors: withComposers(original.meta, meta.composer) } : {}),
           ...(meta.work
             ? {
-                source: {
-                  ...original.meta.source!,
+                transcription: {
+                  ...original.meta.transcription!,
                   record: `https://github.com/gladoffice/gladoffice/blob/main/packages/music-library/classical/${meta.id}.repairs.json`,
                 },
               }
@@ -243,7 +254,7 @@ export function addClassical(
     )
     const problems = classicalProblems(doc, record.review)
     if (problems.length) throw new Error(`${meta.id}: ${problems.join('; ')}`)
-    const composer = doc.meta.composer!.trim()
+    const composer = composersText(doc.meta).trim()
     if (registry.get(composer)?.composer.name !== composer)
       throw new Error(`${meta.id}: the composer "${composer}" is not a registry name (composers/)`)
     ready.push({ meta, doc, composer })

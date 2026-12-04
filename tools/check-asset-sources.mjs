@@ -6,7 +6,8 @@
 //   node tools/check-asset-sources.mjs    check (exit 1 on a problem)
 //
 // The records read:
-//   music    meta.source (and meta.source.others) of packages/music-library/library/pieces/*.gladmusic
+//   music    meta.source with its licence (and meta.transcription.others) of
+//            packages/music-library/library/pieces/*.gladmusic
 //   sound    every `source:` string of packages/music-core/src/**/*.ts (instruments, sound effects)
 //   picture  every record of packages/templates/assets/manifest.json
 import { readFileSync, readdirSync } from 'node:fs'
@@ -127,8 +128,18 @@ export function checkScoreSource(src, sources, where, piece = where) {
 
 /** Problems of one library piece: its source, and each further source of `others`. */
 export function checkPiece(id, meta, sources) {
-  const source = meta?.source
-  if (source === undefined || source === null) {
+  // the source's URL, its licence and the transcription record beside them
+  // (docs/format/gladmusic.md, The song's metadata)
+  const source =
+    typeof meta?.source === 'string'
+      ? {
+          url: meta.source,
+          license: meta.license ?? meta.licenseText,
+          edition: meta.transcription?.edition,
+          others: meta.transcription?.others,
+        }
+      : undefined
+  if (source === undefined) {
     return id.startsWith('classical-') ? [`${id}: a classical piece has no meta.source.`] : []
   }
   const problems = checkScoreSource(source, sources, id)

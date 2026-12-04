@@ -10,11 +10,16 @@ import { writeBar, writeEvents, writePattern } from './file-text'
 import { sectionContexts, type MusicDoc, type Section } from './model'
 import { effectiveParams } from './preset-compat'
 import { trackVoice } from './played-track'
+import { byline, writeMusicMeta } from './file-meta'
 
 /** The score as compact text: settings, tracks, then each section's bars. */
 export function scoreText(doc: MusicDoc, only?: string): string {
+  // the metadata setMeta sets, as its fields (format-ops.md, Song metadata); the
+  // transcription record is not an op field and stays out
+  const { title: _title, transcription: _t, ...metadata } = writeMusicMeta(doc.meta)
   const lines = [
-    `Title: ${doc.meta.title}${doc.meta.composer ? ` by ${doc.meta.composer}` : ''}`,
+    `Title: ${doc.meta.title}${byline(doc.meta) ? ` by ${byline(doc.meta)}` : ''}`,
+    ...(Object.keys(metadata).length ? [`Metadata: ${JSON.stringify(metadata)}`] : []),
     `Tempo ${doc.global.bpm} BPM, ${doc.global.key}, ${doc.global.timeSig.join('/')}; form: ${doc.form.join(' ')}`,
     // the lyric versions a lyric[<id>]= mark names (docs/format/gladmusic.md, Lyric versions)
     doc.lyrics
