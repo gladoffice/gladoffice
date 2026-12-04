@@ -454,14 +454,16 @@ PX-D20-027, PX-D26-104 and PX-D27-048 were omitted for the same haze in a glass 
 glass, a printer hood, a pump bottle, a blister shell, an amber bottle, a gel pad cover, a
 clear cap, a water bottle and a recovery cone.
 
-Dot's 2026-12-04 PX-E01 to PX-E14 deliveries (wave 1 and 2 of the asset gap plan) added 90, 99, 80, 106, 104, 95,
-97, 97, 80, 100, 99, 100, 110 and 102 native-alpha cut-outs, generated for GladOffice with OpenAI's built-in
+Dot's 2026-12-04 PX-E01 to PX-E16 and PX-E18 deliveries (wave 1 and 2 of the asset gap plan) added 90, 99, 80, 106, 104, 95,
+97, 97, 80, 100, 99, 100, 110, 102, 106, 109 and 103 native-alpha cut-outs, generated for GladOffice with OpenAI's built-in
 image generator and dedicated to CC0-1.0. Each manifest record keeps the sidecar's `medium`
 and the sidecar's tags (the PX-E briefs ask Dot to keep the suggested tags that are visible and add the
 missing ones; the meta tags of the brief are not kept). The img2 WebPs retain the source canvas
-and alpha. PX-E02-001, PX-E06-071 and PX-E11-065 were omitted because the glass of a light bulb, the
-windshield of a three-wheeler taxi and the walls of a glass storage jar kept a baked white haze that shows as a grey cloud or
-a milky band on a dark ground.
+and alpha. PX-E02-001, PX-E06-071, PX-E11-065, PX-E16-019, PX-E18-025, PX-E18-040, PX-E18-042,
+PX-E18-044, PX-E18-045, PX-E18-052 and PX-E18-056 were omitted because the glass of a light bulb, the
+windshield of a three-wheeler taxi, the walls of a glass storage jar, a glass bowl, two wine bottles, a frosted pump bottle,
+three frosted dropper bottles, a frosted serum bottle, a cosmetic jar, a honey jar and three sample jars kept a baked white haze that shows as a grey cloud or
+a milky band on a dark ground. PX-E15-059 and PX-E15-060 are not in Dot's partial PX-E15 delivery (106 of 108).
 
 ### Slot pictures (template frames)
 
@@ -510,9 +512,12 @@ That is the only change to those 401 SVGs. The storage the H76v2 through H85v2 f
 saved to had added a C2PA provenance record to every SVG (an `xmlns:c2pa` declaration on the
 root and one `<c2pa:manifest>` element inside `<metadata>`); the stock checker refuses it, so
 a copy of each delivery without that record was gated and imported. Removing the record is
-the only change to those 411 SVGs. The SVG-J01 through SVG-J12 deliveries (wave 1 of the
-asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 520 more, none rejected. The
-library includes 315 drawings from the G series, 3,401 from the H series and 520 from the J
+the only change to those 411 SVGs. The SVG-J01 through SVG-J70 deliveries (waves 1 and 2 of the
+asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 3,116 more; four were not imported
+(SVG-J16 symbols-spiral-corner-ornament-mono-line and symbols-double-line-corner-curve-mono-line failed the
+padding rule, and SVG-J51 symbols-great-sphinx-mono-line and symbols-easter-island-stone-heads-flat-cut are
+missing from the delivery). The
+library includes 315 drawings from the G series, 3,401 from the H series and 3,116 from the J
 series and preserves the accepted SVGs byte for byte, except for the changes named above.
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are

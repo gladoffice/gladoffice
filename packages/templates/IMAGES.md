@@ -694,7 +694,7 @@ library record`.
 
 ## 13. Cut-outs
 
-Dot's PX-C01 through PX-C04, PX-D01 through PX-D28, PX-E01 through PX-E14 and PX-CR1 deliveries supply native-alpha PNGs for the picture library (section 11a).
+Dot's PX-C01 through PX-C04, PX-D01 through PX-D28, PX-E01 through PX-E16, PX-E18 and PX-CR1 deliveries supply native-alpha PNGs for the picture library (section 11a).
 Every PX-D and PX-CR1 sidecar carries the brief's `medium`; the import refuses a missing or unknown value and keeps
 it in the manifest record (section 9). A picture whose WebP stays over 400,000 bytes at the encoder's lowest quality
 step is left out, and so is a clear object (glass, film, clear plastic) that keeps a baked white haze, which shows as a
