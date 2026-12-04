@@ -48,6 +48,21 @@ export function arcAttributes(node: PartialEllipse, offset: Vec2): Record<string
   }
 }
 
+/**
+ * A length such as a `<rect>`'s `rx` or `ry` in user units: a percentage is of the
+ * viewport's width (`horizontal`) or height, as SVG resolves it; anything else `parse` reads.
+ */
+export function viewportLength(
+  value: string,
+  viewport: { width: number; height: number },
+  horizontal: boolean,
+  parse: (value: string) => number,
+): number {
+  const amount = parse(value)
+  if (!value.trim().endsWith('%')) return amount
+  return (amount / 100) * (horizontal ? viewport.width : viewport.height)
+}
+
 /** `rx` unless 0, and `ry` only where it differs from `rx` (an absent `ry` equals it). */
 export function rectRadiusAttributes(node: RectNode): { rx?: string; ry?: string } {
   const ry = node.ry !== undefined && n(node.ry) !== n(node.rx) ? n(node.ry) : undefined

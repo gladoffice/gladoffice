@@ -8,9 +8,12 @@ import type { ArcType, EllipseNode, RectNode, Vec2 } from './types'
 
 export const ARC_TYPES: readonly ArcType[] = ['slice', 'arc', 'chord']
 
-/** An angle in degrees brought into [0, 360). */
+/**
+ * An angle in degrees brought into [0, 360), to the file's six decimals: an arc closer to
+ * whole than that is the whole ellipse, on the canvas as in the file.
+ */
 export function normalizeDegrees(degrees: number): number {
-  const value = cleanNumber(((degrees % 360) + 360) % 360)
+  const value = Number((((degrees % 360) + 360) % 360).toFixed(6))
   return value >= 360 ? 0 : value
 }
 
@@ -54,31 +57,45 @@ export function arcSweep(node: PartialEllipse): number {
 }
 
 /**
- * The outline of a partial ellipse around `offset` (its centre): `M` the start, `A` to the
+ * The outline of a partial ellipse around `offset` (its centre): `M` the start, two `A`s
+ * (each half the sweep, so a nearly whole arc never has ends that meet when rounded) to the
  * end, then `L` to the centre and `Z` for a slice, `Z` for a chord, nothing for an arc.
  */
 export function arcPathData(node: PartialEllipse, offset: Vec2 = { x: 0, y: 0 }): string {
   const n = (value: number) => String(cleanNumber(value))
   const at = (point: Vec2) => `${n(point.x + offset.x)} ${n(point.y + offset.y)}`
-  const start = ellipsePoint(node.rx, node.ry, node.startAngle)
-  const end = ellipsePoint(node.rx, node.ry, node.endAngle)
-  const large = arcSweep(node) > 180 ? 1 : 0
-  const arc = `M ${at(start)} A ${n(node.rx)} ${n(node.ry)} 0 ${large} 1 ${at(end)}`
+  const point = (degrees: number) => at(ellipsePoint(node.rx, node.ry, degrees))
+  const middle = node.startAngle + arcSweep(node) / 2
+  const half = `A ${n(node.rx)} ${n(node.ry)} 0 0 1`
+  const arc = `M ${point(node.startAngle)} ${half} ${point(middle)} ${half} ${point(node.endAngle)}`
   const type = node.arcType ?? 'slice'
   if (type === 'slice') return `${arc} L ${at({ x: 0, y: 0 })} Z`
   return type === 'chord' ? `${arc} Z` : arc
 }
 
 /**
- * Points whose box is the partial ellipse's own box: its ends, the outline's extremes the
- * sweep passes (0°, 90°, 180°, 270°) and the centre of a slice.
+ * Points whose box, once mapped by `linear` (the linear part of the layer's matrix; none:
+ * its own axes), is the partial ellipse's box: its ends, the outline's extremes along the
+ * mapped x and y that the sweep passes, and the centre of a slice.
  */
-export function arcHull(node: PartialEllipse): Vec2[] {
+export function arcHull(
+  node: PartialEllipse,
+  linear: { a: number; b: number; c: number; d: number } = { a: 1, b: 0, c: 0, d: 1 },
+): Vec2[] {
   const sweep = arcSweep(node)
   const points = [node.startAngle, node.startAngle + sweep]
-  for (const extreme of [0, 90, 180, 270, 360, 450, 540, 630])
-    if (extreme > node.startAngle && extreme < node.startAngle + sweep) points.push(extreme)
-  const hull = points.map((degrees) => ellipsePoint(node.rx, node.ry, degrees))
+  // where the mapped outline turns in x (and in y): its derivative there is 0
+  const degrees = (y: number, x: number) => (Math.atan2(y, x) * 180) / Math.PI
+  const turns = [
+    degrees(linear.c * node.ry, linear.a * node.rx),
+    degrees(linear.d * node.ry, linear.b * node.rx),
+  ]
+  for (const turn of turns)
+    for (const extreme of [turn, turn + 180]) {
+      const along = normalizeDegrees(extreme - node.startAngle)
+      if (along > 0 && along < sweep) points.push(node.startAngle + along)
+    }
+  const hull = points.map((angle) => ellipsePoint(node.rx, node.ry, angle))
   return (node.arcType ?? 'slice') === 'slice' ? [...hull, { x: 0, y: 0 }] : hull
 }
 

@@ -95,7 +95,8 @@ export function createRect(partial: FactoryPartial<RectNode> = {}): RectNode {
     width,
     height,
     rx: partial.rx ?? 0,
-    ...(partial.ry !== undefined ? { ry: partial.ry } : {}),
+    // an ry equal to rx is left out, as the file leaves it out (an absent ry is rx)
+    ...(partial.ry !== undefined && partial.ry !== (partial.rx ?? 0) ? { ry: partial.ry } : {}),
   }
 }
 

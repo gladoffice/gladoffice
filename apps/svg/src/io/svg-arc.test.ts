@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A rectangle's ry and a partial ellipse in the file (docs/spec/svg-editor.md, Shape handles).
 import { describe, expect, it } from 'vitest'
-import { arcPathData } from '../model/arc'
+import { arcPathData, isPartialEllipse } from '../model/arc'
 import { createBlankProject, createEllipse, createRect } from '../model/factories'
-import { getNodeLocalBBox } from '../model/geometry'
+import { getNodeLocalBBox, getNodeWorldBBox } from '../model/geometry'
+import { arcFromPath } from './svg-arc'
+import { clipShapeMarkup } from './svg-serialization'
 import type { EllipseNode, Project, RectNode, SceneNode } from '../model/types'
 import { shapeToPathData } from '../engine/to-path'
 import { exportStaticSvg } from './svg-export'
@@ -62,6 +64,13 @@ describe('rectangle corner radii', () => {
     expect(one('ry="3"')).toMatchObject({ rx: 3 })
     expect(one('ry="3"').ry).toBeUndefined()
     expect(one('rx="2" ry="3"')).toMatchObject({ rx: 2, ry: 3 })
+    // a percentage is of the viewport: ry of its height, rx of its width
+    const percent = only(
+      importSvg(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"><rect width="120" height="120" rx="4" ry="20%"/><rect width="9" height="9" rx="1%"/></svg>',
+      ).project,
+    ) as RectNode
+    expect(percent).toMatchObject({ rx: 4, ry: 40 })
     // an elliptical corner converts to a path with elliptical corners
     expect(shapeToPathData(createRect({ width: 100, height: 60, rx: 10, ry: 20 }))).toMatch(
       /^M\s*10 0/,
@@ -117,6 +126,44 @@ describe('partial ellipses', () => {
     // malformed data the same
     const odd = exportStaticSvg(projectOf(pie())).replace('30 300 slice', '30 300 wedge')
     expect(only(importSvg(odd).project).type).toBe('path')
+  })
+
+  it('a nearly whole arc never collapses on export: it draws as two halves', () => {
+    const almost = pie({ startAngle: 0, endAngle: 359.99, arcType: 'chord', rx: 1, ry: 1 })
+    const d = arcPathData(almost as never)
+    // two arc commands, neither of them over 180°: their ends never meet
+    expect(d.match(/A /g)).toHaveLength(2)
+    expect(d).not.toMatch(/ 0 1 1 /)
+    const back = only(importSvg(exportStaticSvg(projectOf(almost))).project)
+    expect(back).toMatchObject({ type: 'ellipse', endAngle: 359.99, arcType: 'chord' })
+    // closer to 360° than the file's precision: the whole ellipse, on the canvas as in the file
+    expect(isPartialEllipse(pie({ startAngle: 0, endAngle: 359.9999999 }))).toBe(false)
+  })
+
+  it("a rotated arc's box reaches the outline's extremes", () => {
+    const quarter = createEllipse({
+      id: 'q',
+      rx: 100,
+      ry: 100,
+      startAngle: 0,
+      endAngle: 90,
+      arcType: 'arc',
+      transform: { rotation: 45 },
+    })
+    const box = getNodeWorldBBox(projectOf(quarter), 'q')
+    // the 45° point of the arc turns to straight down: y reaches 100
+    expect(box.y + box.height).toBeCloseTo(100)
+    expect(box.height).toBeCloseTo(100 - 70.7107, 3)
+  })
+
+  it('a clipping slice keeps its arc data in a plain SVG', () => {
+    const markup = clipShapeMarkup(pie({ id: 'mask' }), 'translate(200 150)')
+    expect(markup).toContain('data-gladoffice-arc="30 300 slice"')
+    expect(markup).toContain('data-gladoffice-rx="80"')
+    const path = new DOMParser()
+      .parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`, 'image/svg+xml')
+      .querySelector('path')!
+    expect(arcFromPath(path)?.ellipse).toMatchObject({ startAngle: 30, endAngle: 300 })
   })
 
   it("an arc's box is its own outline, and it converts to its outline", () => {

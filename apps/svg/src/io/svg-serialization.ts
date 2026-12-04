@@ -392,7 +392,8 @@ export function clipShapeMarkup(node: SceneNode, transform: string | undefined):
       return `<rect${serializeAttributes({ ...common, width: n(node.width), height: n(node.height), ...rectRadiusAttributes(node) })}/>`
     case 'ellipse':
       if (isPartialEllipse(node))
-        return `<path${serializeAttributes({ ...common, d: arcAttributes(node, { x: 0, y: 0 }).d })}/>`
+        // with its arc data, so a released clip reopens as an editable ellipse
+        return `<path${serializeAttributes({ ...common, ...arcAttributes(node, { x: 0, y: 0 }) })}/>`
       return `<ellipse${serializeAttributes({ ...common, rx: n(node.rx), ry: n(node.ry) })}/>`
     case 'polygon':
       return `<${node.closed ? 'polygon' : 'polyline'}${serializeAttributes({

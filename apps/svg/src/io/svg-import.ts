@@ -35,7 +35,7 @@ import {
 import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
-import { arcFromPath } from './svg-arc'
+import { arcFromPath, viewportLength } from './svg-arc'
 import {
   SVG_NAMESPACE,
   collectRootAttributes,
@@ -596,7 +596,12 @@ function importElement(
     // either radius alone rounds both axes (SVG's auto); the model leaves out an equal ry
     const radius = (name: 'rx' | 'ry') =>
       element.hasAttribute(name)
-        ? Math.max(0, numeric(element.getAttribute(name), 0, context.warnings, `<rect> ${name}`))
+        ? Math.max(
+            0,
+            viewportLength(element.getAttribute(name)!, context.viewport, name === 'rx', (value) =>
+              numeric(value, 0, context.warnings, `<rect> ${name}`),
+            ),
+          )
         : null
     const rx = radius('rx') ?? radius('ry') ?? 0
     const ry = radius('ry') ?? rx

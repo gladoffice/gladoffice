@@ -529,7 +529,9 @@ function bboxWithParent(
     }
   }
 
-  return boundsFromPoints(localPoints(node).map((point) => applyMatrix(matrix, point)))
+  // an arc's extremes depend on how its matrix turns it
+  const points = isPartialEllipse(node) ? arcHull(node, matrix) : localPoints(node)
+  return boundsFromPoints(points.map((point) => applyMatrix(matrix, point)))
 }
 
 /** A shape's box in its own coordinates (a gradient's user space); null for a group. */

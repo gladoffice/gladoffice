@@ -17,6 +17,8 @@ describe('shape ops', () => {
       run(createBlankProject(), [
         { op: 'addRect', id: 'r', x: 0, y: 0, width: 100, height: 60, rx: 10, ry: 20 },
         { op: 'addRect', id: 's', x: 0, y: 0, width: 10, height: 10, rx: 3 },
+        // an equal ry is left out, as the file leaves it out
+        { op: 'addRect', id: 'eq', x: 0, y: 0, width: 10, height: 10, rx: 2, ry: 2 },
         {
           op: 'addEllipse',
           id: 'pie',
@@ -34,6 +36,7 @@ describe('shape ops', () => {
     )
     expect(project.nodes.r).toMatchObject({ rx: 10, ry: 20 })
     expect((project.nodes.s as RectNode).ry).toBeUndefined()
+    expect((project.nodes.eq as RectNode).ry).toBeUndefined()
     expect(project.nodes.pie).toMatchObject({ startAngle: 0, endAngle: 270, arcType: 'slice' })
     // the arc type defaults to a slice
     expect(project.nodes.ring).toMatchObject({ arcType: 'slice' })
