@@ -617,4 +617,6 @@ export default {
   issueUnknownPreset:
     'Das Instrument „{preset}“ fehlt in dieser Version. Die Spur verwendet stattdessen den Klang „{fallback}“.',
   issueUnusedParam: 'Die Einstellung „{parameter}“ für {preset} wird nicht mehr verwendet.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

@@ -221,6 +221,15 @@ export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
 
 /**
+ * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
+ * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
+ * is at its budget). Without this the engine, which music-core loads on use and the AI panel
+ * loads too, would be a chunk of its own beside the dialog's. Only these two modules.
+ */
+export const musicNoteValues =
+  /\/(?:apps\/music\/src\/Transpose\.svelte|packages\/music-core\/src\/ops\/stretch\.ts)(?:\?|$)/
+
+/**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
  * hidden-data core as ONE lazy chunk, `hidden-data`, loaded by the first File › Inspect
  * document…; in no first open and not in the shell's initial JavaScript. Without this the core

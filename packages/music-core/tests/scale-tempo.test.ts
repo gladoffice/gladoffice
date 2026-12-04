@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // setGlobal {bpm} scales the written tempos (docs/spec/music/format-ops.md, Song ops).
 import { describe, expect, it } from 'vitest'
-import { newScore, type MusicDoc } from '../src'
-import { undoable } from './helpers'
+import { loadStretchRhythm, newScore, type MusicDoc } from '../src'
+import { rejected, undoable } from './helpers'
 
 /** a score at 100 BPM with a bar tempo, a ramp and a mid-bar tempo */
 function tempos(): MusicDoc {
@@ -43,6 +43,17 @@ describe('music ops setGlobal bpm and the written tempos', () => {
     const fixed = undoable(doc, [{ op: 'setGlobal', bpm: 20 }])
     expect(fixed.global.bpm).toBe(20)
     expect(written(fixed)).toEqual([80, 60, 120])
+  })
+
+  // (here, as this file never loads the engine: docs/spec/music/editor.md, Transpose)
+  it('music ops stretchRhythm before its engine loads is refused, to be sent again', async () => {
+    expect(rejected(tempos(), [{ op: 'stretchRhythm', factor: 2 }]).error).toContain(
+      'still loading; send it again',
+    )
+    await loadStretchRhythm()
+    expect(undoable(tempos(), [{ op: 'stretchRhythm', factor: 2 }]).sections[0]!.bars).toHaveLength(
+      8,
+    )
   })
 
   it('music ops setGlobal with keepTempos leaves the written tempos', () => {

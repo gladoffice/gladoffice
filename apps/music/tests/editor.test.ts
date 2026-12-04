@@ -176,7 +176,8 @@ describe('music editor interaction fixes', () => {
     const dialog = await vi.waitFor(
       () => {
         const found = host.querySelector<HTMLElement>('.music-transpose')
-        if (!found) throw new Error('the Transpose dialog is not open yet')
+        if (!found?.querySelector('[data-stretch]:not([disabled])'))
+          throw new Error('the Transpose dialog is not ready yet')
         return found
       },
       { timeout: 15_000 },

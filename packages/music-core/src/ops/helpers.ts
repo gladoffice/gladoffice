@@ -451,6 +451,17 @@ export function barSigs(doc: MusicDoc): Map<Bar, BarContext> {
   return out
 }
 
+const beatTicks = (timeSig: BarContext['timeSig']) => TICKS_PER_WHOLE / timeSig[1]
+const round = (n: number) => Math.round(n * 100) / 100
+/** A tick of a bar as a person reads it: "beat 4", "beat 3.5" (in the bar's time signature). */
+export const beatName = (at: number, timeSig: BarContext['timeSig']) =>
+  `beat ${round(at / beatTicks(timeSig) + 1)}`
+/** A length in beats: "2 beats", "1 beat". */
+export const beatCount = (ticks: number, timeSig: BarContext['timeSig']) => {
+  const n = round(ticks / beatTicks(timeSig))
+  return `${n} beat${n === 1 ? '' : 's'}`
+}
+
 /**
  * Bars whose length an op changed are re-filled to their new length, voice by voice,
  * and lose chords past their beats (docs/spec/music.md, Bar integrity). A mid-bar tempo
@@ -466,7 +477,7 @@ export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void
       const late = bar.tempoAt?.find((t) => t.at >= context.ticks)
       if (late)
         throw new OpError(
-          `${section.name} bar ${b + 1}: the tempo change at tick ${late.at} lies past the bar's new length (${context.ticks} ticks); move or remove it first`,
+          `${section.name} bar ${b + 1}: the tempo change on ${beatName(late.at, context.timeSig)} would lie past the bar's new length of ${beatCount(context.ticks, context.timeSig)}; move or remove it first`,
           'op_rejected',
         )
       for (const [trackId, events] of Object.entries(bar.notes))

@@ -19,7 +19,30 @@ import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
 import { applyEditOp } from './ops/apply-edits'
 import { setBarNotes } from './ops/apply-bar-notes'
-import { scoreOpens, stretchRhythm } from './ops/stretch'
+import { MusicFileError, serializeReadable } from './file'
+
+/**
+ * The stretchRhythm engine, not in Music's first open (editor.md, Transpose): loaded on use,
+ * in the Transpose dialog's chunk. The dialog, the AI panel and the command line load it
+ * before they send the op; an op sent before is refused, to be sent again.
+ */
+let stretch: typeof import('./ops/stretch') | undefined
+export async function loadStretchRhythm(): Promise<void> {
+  stretch ??= await import('./ops/stretch')
+}
+
+/** The score must still open as a file (format-ops.md, Song ops › stretchRhythm). */
+function scoreOpens(doc: MusicDoc): void {
+  try {
+    serializeReadable(doc)
+  } catch (err) {
+    if (!(err instanceof MusicFileError)) throw err
+    throw new OpError(
+      `the result would not open as a score (${err.message}); nothing was changed`,
+      'op_rejected',
+    )
+  }
+}
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
 export { audioTranscribeOp, musicOpCatalogBody, scoreImportFile, usageOf } from './ops/catalog'
@@ -79,7 +102,9 @@ function applyOne(
     case 'transposePiece':
       return applyEditOp(doc, op)
     case 'stretchRhythm':
-      return stretchRhythm(doc, op)
+      if (!stretch)
+        throw new OpError('stretchRhythm is still loading; send it again.', 'op_rejected')
+      return stretch.stretchRhythm(doc, op)
   }
 }
 
@@ -118,13 +143,17 @@ export function applyMusicOps(
   }
   const error = opens(result.doc)
   if (!error) return done
+  // the blamed stretch's own error, which names the bar it broke
+  let said = error
   const blamed =
     result.stretches.find((at) => {
       const prefix = runOps(doc, rawOps.slice(0, at + 1), ops.length, imported)
-      return 'doc' in prefix && opens(prefix.doc) !== null
+      const broken = 'doc' in prefix ? opens(prefix.doc) : null
+      if (broken) said = broken
+      return broken !== null
     }) ?? result.stretches.at(-1)!
   return {
-    failure: { index: blamed, op: 'stretchRhythm', error: error.message, reason: error.reason },
+    failure: { index: blamed, op: 'stretchRhythm', error: said.message, reason: said.reason },
   }
 }
 

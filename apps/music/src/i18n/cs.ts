@@ -610,4 +610,6 @@ export default {
   issueUnknownPreset:
     'V této verzi chybí nástroj „{preset}“. Při přehrávání stopy se místo něj použije nástroj „{fallback}“.',
   issueUnusedParam: 'Nastavení „{parameter}“ nástroje „{preset}“ se už nepoužívá.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

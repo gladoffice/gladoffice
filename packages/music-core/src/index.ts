@@ -21,6 +21,7 @@ export { readMusicText, writeMusicText } from './file-text'
 export {
   MUSIC_OP_NAMES,
   applyMusicOps,
+  loadStretchRhythm,
   audioTranscribeOp,
   chordNote,
   describeDuration,

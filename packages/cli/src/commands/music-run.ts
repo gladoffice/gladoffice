@@ -24,6 +24,7 @@ import {
   arrange,
   audioTranscribeOp,
   importAbc,
+  loadStretchRhythm,
   secondsAt,
   scoreText,
   scoreImportFile,
@@ -190,6 +191,8 @@ async function apply(
       suggest,
     )
   const importFile = scoreImportFile(ops)
+  // the stretchRhythm engine loads on use (music-core keeps it out of the editor's first open)
+  await loadStretchRhythm()
   const { path, doc } = load(file, ctx)
   // a transcribeAudio op stands for the ops of the melody it hears (music/hum.md)
   // the caller's one op stays the batch: the ops it stands for land together or not at all

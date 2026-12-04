@@ -617,6 +617,9 @@ export const en = {
   // owner decision, 2026-11-30 (docs/spec/music/format-ops.md, Renamed and removed instruments)
   issueUnknownPreset: 'This version has no instrument “{preset}”; the track plays as {fallback}.',
   issueUnusedParam: 'The setting “{parameter}” of {preset} is no longer used.',
+  // a Save refused, as the score would not open again (docs/spec/music/format-ops.md, setBar)
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 }
 export type MusicKey = keyof typeof en
 export type MusicStrings = Record<MusicKey, string>

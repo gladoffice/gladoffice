@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // stretchRhythm: double or halve every note value (docs/spec/music/format-ops.md, Song ops).
-import { describe, expect, it } from 'vitest'
-import { newScore, serializeText, type MusicDoc } from '../src'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { loadStretchRhythm, newScore, serializeText, type MusicDoc } from '../src'
 import { writeEvents } from '../src/file-text'
 import { rejected, undoable } from './helpers'
+
+// the engine loads on use, as the editor and the command line load it first
+beforeAll(loadStretchRhythm)
 
 /** the starter's four bars (C Am F G) with a melody written from bar 1 */
 const score = (notes: string, ops: unknown[] = []): MusicDoc =>

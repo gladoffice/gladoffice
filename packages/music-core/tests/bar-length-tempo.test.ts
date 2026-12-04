@@ -18,7 +18,7 @@ describe('music bar length and mid-bar tempos', () => {
       const failure = rejected(tempo(), [op])
       expect(failure.op, JSON.stringify(op)).toBe(op.op)
       expect(failure.error).toContain(
-        "A bar 2: the tempo change at tick 144 lies past the bar's new length (96 ticks)",
+        "A bar 2: the tempo change on beat 4 would lie past the bar's new length of 2 beats",
       )
     }
     // a tempo inside the new length stays where it is
@@ -27,6 +27,24 @@ describe('music bar length and mid-bar tempos', () => {
       { op: 'setBar', section: 'a', bar: 2, timeSig: [2, 4] },
     ])
     expect(early.sections[0]!.bars[1]!.tempoAt).toEqual([{ at: 72, bpm: 90 }])
+  })
+
+  it("music ops setBar refuses mid-bar tempos out of order or past the bar's end", () => {
+    const at = (...ticks: number[]) =>
+      rejected(newScore(), [
+        { op: 'setBar', section: 'a', bar: 2, tempoAt: ticks.map((t) => ({ at: t, bpm: 90 })) },
+      ])
+    expect(at(480).error).toContain(
+      "A bar 2: a tempo change on beat 11 lies past the bar's end (4 beats)",
+    )
+    expect(at(192).error).toContain('past the bar')
+    expect(at(96, 48).error).toContain('A bar 2: the tempo changes are not in order')
+    // set with a new length in the same op: checked against that length
+    expect(
+      rejected(newScore(), [
+        { op: 'setBar', section: 'a', bar: 2, timeSig: [2, 4], tempoAt: [{ at: 120, bpm: 90 }] },
+      ]).error,
+    ).toContain('past the bar')
   })
 
   it('serializeReadable refuses a score that would not open', () => {

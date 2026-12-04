@@ -126,7 +126,9 @@ async function transposeDialog(ui: Awaited<ReturnType<typeof open>>): Promise<HT
   ui.click(en.transpose)
   return vi.waitFor(() => {
     const dialog = ui.host.querySelector<HTMLElement>('.music-transpose')
-    if (!dialog) throw new Error('the Transpose dialog is not open yet')
+    // open, and its note values ready (the stretch engine loads with the dialog)
+    if (!dialog?.querySelector('[data-stretch]:not([disabled])'))
+      throw new Error('the Transpose dialog is not ready yet')
     return dialog
   }, 15_000) // the first open loads (here: transforms) the dialog's module cold
 }
@@ -561,9 +563,13 @@ describe('music transpose, piano and song settings', () => {
       const controller = apply.mock.contexts[0] as MusicController
       const good = await ui.handle.save()
       expect(parseMusicFile(good.bytes).sections[0]!.bars).toHaveLength(16)
-      // a score no op makes, as a bug could: the save is refused, nothing is written
+      // a score no op makes, as a bug could, in a new step (a score read back once is not
+      // read again): the save is refused, nothing is written
+      controller.apply([{ op: 'setMeta', title: 'Next step' }])
       controller.doc.sections[0]!.bars[0]!.tempoAt = [{ at: 9999, bpm: 90 }]
-      await expect(ui.handle.save()).rejects.toThrow(/The score would not open again.*not saved/)
+      await expect(ui.handle.save()).rejects.toThrow(en.scoreNotSaved)
+      // a background recovery copy is not read back (it runs whenever input rests)
+      await expect(ui.handle.save({ background: true })).resolves.toHaveProperty('bytes')
     } finally {
       apply.mockRestore()
       ui.handle.dispose()

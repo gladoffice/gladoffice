@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Params } from '@gladoffice/i18n'
+  import { loadStretchRhythm } from '@gladoffice/music-core'
   import { lateText } from './late/strings.svelte'
   import { fitOverlay, showPopover } from './overlay'
   import { translate, type MusicKey, type MusicStrings } from './strings'
@@ -45,6 +46,9 @@
 
   /** why the last stretch was refused, in the dialog's words */
   let refusal = $state<LateKey | null>(null)
+  // the stretch engine, in this dialog's chunk, is ready before Double and Halve are
+  let ready = $state(false)
+  void loadStretchRhythm().then(() => (ready = true))
   function stretch(factor: 2 | 0.5): void {
     const reason = onStretch(chosen(), factor)
     refusal =
@@ -108,10 +112,10 @@
   </label>
   <div class="music-note-values" role="group" aria-labelledby={valuesId}>
     <span id={valuesId}>{l('noteValues')}</span>
-    <button type="button" data-stretch="2" disabled={stale} onclick={() => stretch(2)}
+    <button type="button" data-stretch="2" disabled={stale || !ready} onclick={() => stretch(2)}
       >{l('noteValuesDouble')}</button
     >
-    <button type="button" data-stretch="0.5" disabled={stale} onclick={() => stretch(0.5)}
+    <button type="button" data-stretch="0.5" disabled={stale || !ready} onclick={() => stretch(0.5)}
       >{l('noteValuesHalve')}</button
     >
   </div>

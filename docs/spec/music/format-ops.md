@@ -447,15 +447,26 @@ repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (o
   `setGlobal` does. A length change (time signature, here or in `setGlobal`, or `partial`)
   that would leave a mid-bar tempo (`tempoAt`) at or past a bar's new end is refused
   (coordinator, 2026-12-04; until then it wrote a score that no longer opened): "A bar 2:
-  the tempo change at tick 144 lies past the bar's new length (96 ticks); move or remove
-  it first". Moving the mark would change where the music speeds up or slows down. The
-  editor's Save and every write of the command line read the file back first
-  (`serializeReadable`) and refuse, writing nothing, a score that would not open again
-  ("The score would not open again (…); it was not saved."). Tests
+  the tempo change on beat 4 would lie past the bar's new length of 2 beats; move or
+  remove it first" (positions in beats of the bar's time signature, never ticks). Moving
+  the mark would change where the music speeds up or slows down. `setBar {tempoAt}` itself
+  is refused when its positions do not increase or one lies at or past the bar's end
+  ("A bar 2: a tempo change on beat 11 lies past the bar's end (4 beats)"; Claude review
+  r5). The command line reads every file it writes back first (`serializeReadable`:
+  `music apply`, `music create`, `music conform`, `convert` to .gladmusic, a MIDI import
+  included) and refuses, writing nothing, a score that would not open again. The editor's
+  Save does the same on a save the user asks for (a score it has already read back is not
+  read again; a background recovery copy is not read back, as it runs whenever input
+  rests), and says "The score was not saved: it would not open again. Undo the last
+  change, then save again." (`scoreNotSaved`). Tests
   (`packages/music-core/tests/bar-length-tempo.test.ts`): `music ops a bar length change
-refuses a mid-bar tempo past the bar's new end`, `serializeReadable refuses a score that
-would not open`; (`apps/music/tests/ui2.test.ts`): `music editor refuses to save a score
-that would not open`.
+refuses a mid-bar tempo past the bar's new end`, `music ops setBar refuses mid-bar tempos
+out of order or past the bar's end`, `serializeReadable refuses a score that would not
+open`; (`apps/music/tests/ui2.test.ts`): `music editor refuses to save a score that would
+not open`; (`packages/cli/tests/music.test.ts`): `music apply refuses a bar change that would
+leave an unreadable score (the read-back stays a safety net)`. No op is known to leave an
+  unreadable score any more, so the read-back before a write is a safety net the ops' own
+  checks keep unused; it is tested through `serializeReadable` and the editor's Save.
 - `addTuplet {section, bar, note, n?, m?}` turns an event of length D into a group of n
   events of `D / m` (the first keeps the pitch, the others are rests); `n` defaults to 3,
   `m` to the largest power of two below `n` (3 for a duplet). `D / m` must be a plain duration. The event
@@ -578,8 +589,10 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
   - **Halving** merges bars in pairs. A pair never spans a change that only a bar's
     start can hold (key, time signature, pickup, ramp, start of a repeat, segno, coda,
     another ending or another accompaniment pattern) nor a bar that ends a repeat, jumps
-    or ends a ramp at its bar line (a later bar tempo or ramp ends a ramp at the bar
-    before it; a mid-bar tempo that cuts it moves with the music and asks nothing); a bar
+    or ends a ramp at its bar line: the bar before a later bar tempo or ramp that cuts it,
+    and the ramp's written last bar too (playback spreads a ramp over all its written
+    bars, cut or not, so its rate before the cut stays only when that bar halves alone); a
+    mid-bar tempo that cuts it moves with the music; a bar
     left without a partner becomes a bar of the same length whose second half is rests,
     except a bar a ramp ends in, which becomes a bar of half its length (no rests, so the
     ramp ends with the music it slows), and a pickup becomes a pickup of half its length. A tempo change at
@@ -601,7 +614,9 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
     tick 1); a chord symbol that
     lands between beats moves to the next beat, past a bar's last beat to the next
     bar's first (past the range's last bar, the section's bar after the range; past the
-    section's last beat it is refused, never moved back); a ramp that covers any part of the range, from inside or before
+    section's last beat it is refused, never moved back, except a chord on its old bar's
+    last beat, which takes the new bar's last beat: a turnaround chord at the end of a
+    song halves); a ramp that covers any part of the range, from inside or before
     it, lasts as many bars as the music it covered (at least one); and the bars after
     the range move along.
   - Nothing is silently lost, and the result always opens as a file: the op reads its
@@ -643,9 +658,9 @@ batch`, `music ops stretchRhythm keeps a tremolo after a tuplet that ends on the
     `music ops stretchRhythm never pairs the bar a ramp ends in`, `music ops stretchRhythm
 refuses a chord pushed onto the next bar of the range`, `music ops stretchRhythm adds no
 first voice a track does not write`, `music ops stretchRhythm halves the bar a ramp ends in
-to its music alone`, `music ops stretchRhythm refuses a chord that would fall between the
-last beats`; (`packages/cli/tests/music.test.ts`): `music apply never writes a score that
-does not open`.
+to its music alone`, `music ops stretchRhythm puts a turnaround chord at the end of a
+halved song on the last beat`, `music ops stretchRhythm keeps a cut ramp's rate before the
+cut`.
     Tests (`packages/music-core/tests/stretch-rhythm.test.ts`): `music ops stretchRhythm
 doubles every note value and re-bars the song`, `music ops stretchRhythm halves note
 values, merging bars in pairs`, `music ops stretchRhythm keeps ties, lyrics, chords and

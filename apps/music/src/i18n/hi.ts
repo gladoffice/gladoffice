@@ -605,4 +605,6 @@ export default {
   issueUnknownPreset:
     'इस संस्करण में “{preset}” वाद्य नहीं है। इस ट्रैक में उसकी जगह {fallback} बजेगा।',
   issueUnusedParam: '{preset} की “{parameter}” सेटिंग अब इस्तेमाल नहीं होती।',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

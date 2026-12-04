@@ -613,4 +613,6 @@ export default {
   issueUnknownPreset:
     'W tej wersji nie ma instrumentu „{preset}”. Zamiast niego na ścieżce słychać instrument „{fallback}”.',
   issueUnusedParam: 'Ustawienie „{parameter}” instrumentu „{preset}” nie jest już używane.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

@@ -1,10 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // stretchRhythm keeps every score a readable file and loses nothing (docs/spec/music/format-ops.md, Song ops).
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
-import { applyMusicOps, newScore, parseMusicFile, serializeText, type MusicDoc } from '../src'
+import { beforeAll, describe, expect, it } from 'vitest'
+import {
+  applyMusicOps,
+  arrange,
+  loadStretchRhythm,
+  newScore,
+  parseMusicFile,
+  secondsAt,
+  serializeText,
+  timeline,
+  type MusicDoc,
+} from '../src'
 import { writeEvents } from '../src/file-text'
 import { rejected, undoable } from './helpers'
+
+beforeAll(loadStretchRhythm)
 
 const piece = (id: string): MusicDoc =>
   parseMusicFile(
@@ -172,7 +184,8 @@ describe('music ops stretchRhythm and the file', () => {
     expect(bars[1]!.partial).toBe(96)
     expect(line(halved, 2)).toBe('E4/2')
     expect(bars[0]!.ramp).toEqual({ bpm: 60, bars: 2 })
-    // a ramp a bar tempo cut short ends before it: bars after it still pair
+    // a ramp a bar tempo cut short: its written last bar (3) halves alone too, as playback
+    // spreads the ramp over it; a tie out of it is no padding, so it holds
     const cut = score('C4/1 | D4/1 | E4/1~ | E4/1', [
       { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 60, bars: 3 } },
       { op: 'setBar', section: 'a', bar: 2, tempo: 110 },
@@ -180,18 +193,23 @@ describe('music ops stretchRhythm and the file', () => {
     const tied = undoable(cut, [
       { op: 'stretchRhythm', factor: 0.5, section: 'a', bar: 3, toBar: 4 },
     ])
-    expect(line(tied, 3)).toBe('E4/2~ E4/2')
+    expect([line(tied, 3), line(tied, 4)]).toEqual(['E4/2~', 'E4/2 r/2'])
+    expect(tied.sections[0]!.bars[2]!.partial).toBe(96)
   })
 
-  it('music ops stretchRhythm refuses a chord that would fall between the last beats', () => {
+  it('music ops stretchRhythm puts a turnaround chord at the end of a halved song on the last beat', () => {
+    // D on the last beat of the last bar: a common ending, not refused
     const doc = undoable(newScore(), [
       { op: 'deleteBar', section: 'a', bar: 4 },
       { op: 'deleteBar', section: 'a', bar: 3 },
       { op: 'setChord', section: 'a', bar: 2, beat: 4, symbol: 'D' },
     ])
-    expect(rejected(doc, [{ op: 'stretchRhythm', factor: 0.5 }]).error).toMatch(
-      /chord symbol D would fall between beats/,
-    )
+    const halved = undoable(doc, [{ op: 'stretchRhythm', factor: 0.5 }])
+    expect(halved.sections[0]!.bars[0]!.chords!.map((c) => `${c.beat}:${c.symbol}`)).toEqual([
+      '1:C',
+      '3:Am',
+      '4:D',
+    ])
   })
 
   it('music ops stretchRhythm keeps a tremolo after a tuplet that ends on the bar line', () => {
@@ -199,6 +217,25 @@ describe('music ops stretchRhythm and the file', () => {
       { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
     ])
     expect(line(doc, 2)).toMatch(/^D4\/2;trem=2,pair E4\/2/)
+  })
+
+  it("music ops stretchRhythm keeps a cut ramp's rate before the cut", () => {
+    // a 2-bar ramp cut by a bar tempo at bar 2: playback spreads it over both written
+    // bars, so bar 1 must take half its time once halved (its written last bar alone)
+    const doc = score('C4/1 | D4/1 | E4/1 | F4/1', [
+      { op: 'setBar', section: 'a', bar: 1, ramp: { bpm: 60, bars: 2 } },
+      { op: 'setBar', section: 'a', bar: 2, tempo: 110 },
+    ])
+    const halved = undoable(doc, [{ op: 'stretchRhythm', factor: 0.5 }])
+    // the seconds bar 1's music lasts, from the timeline's beats
+    const firstBar = (d: MusicDoc) => {
+      const at = arrange(d)
+      const [b0, b1] = timeline(d)
+      return secondsAt(at, b1!.start) - secondsAt(at, b0!.start)
+    }
+    // (to a thousandth of a second: the arranger steps through a ramp; a wrong ramp length
+    // is off by a tenth of the bar)
+    expect(firstBar(halved)).toBeCloseTo(firstBar(doc) / 2, 3)
   })
 
   it('music ops stretchRhythm never pairs the bar a ramp ends in', () => {

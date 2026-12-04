@@ -15,6 +15,7 @@ import {
   lexiconExpand,
   lightfieldEdit,
   middleClick,
+  musicNoteValues,
   opCatalog,
   pdfIdle,
   editorControlChunk,
@@ -69,6 +70,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (fileLock.test(path)) return 'file-lock'
   // the light field's popover, presets and insert: one chunk on first use (config/shared-helpers.ts)
   if (lightfieldEdit.test(path)) return 'lightfield-edit'
+  // Music's Transpose dialog with the stretchRhythm engine, on first use (config/shared-helpers.ts)
+  if (musicNoteValues.test(path)) return 'music-note-values'
   // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)
   if (pdfIdle.test(path)) return 'pdf-idle'
   // the LaTeX parser, loaded after Docs opens and by the equation dialogs (config/shared-helpers.ts)

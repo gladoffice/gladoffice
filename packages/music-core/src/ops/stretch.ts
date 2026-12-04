@@ -4,7 +4,7 @@
  * signature and the tempo kept (docs/spec/music/format-ops.md, Song ops; Bar integrity).
  */
 import { OpError } from '@gladoffice/platform/op-catalog'
-import { MAX_BARS, MusicFileError, serializeReadable } from '../file'
+import { MAX_BARS } from '../file'
 import {
   DURATION_BASES,
   TICKS_PER_WHOLE,
@@ -144,11 +144,11 @@ function plan(
     const next = bars[k + 1]
     const count = next && !rampEnds.has(k) && pairs(bar, next, context, contexts[k + 1]!) ? 2 : 1
     const last = bars[k + count - 1]!
-    if (bar.partial !== undefined && context.ticks % 2)
-      throw new OpError(`a pickup of ${context.ticks} ticks cannot be halved`, 'op_rejected')
     // a pickup halves; so does a bar a ramp ends in, left alone: no rests after its music,
     // so the ramp still ends where the music it slowed ends
     const half = bar.partial !== undefined || (count === 1 && rampEnds.has(k))
+    if (half && context.ticks % 2)
+      throw new OpError(`a bar of ${context.ticks} ticks cannot be halved`, 'op_rejected')
     const length = half ? context.ticks / 2 : context.ticks
     groups.push({
       from: k,
@@ -413,6 +413,8 @@ function moveTempos(group: Group, olds: Bar[], contexts: BarContext[], factor: F
 interface ChordAt {
   at: number
   chord: ChordSlot
+  /** on its old bar's last beat */
+  last: boolean
 }
 /**
  * Chord symbols on the new bars of a range: on their beat, or the next beat (the next
@@ -431,7 +433,7 @@ function placeChords(
   const targets = after ? [...made, after] : made
   const starts: number[] = []
   ticks.reduce((at, length) => (starts.push(at), at + length), 0)
-  for (const { at, chord } of chords) {
+  for (const { at, chord, last } of chords) {
     // the last bar starting at or before `at`, by halves
     let bar = 0
     for (let high = made.length - 1; bar < high;) {
@@ -447,10 +449,13 @@ function placeChords(
       if (bar < targets.length - 1) {
         bar++
         beat = 0
-      } else
-        // past the section's last beat there is no next beat to move it to
+      } else if (last)
+        // a turnaround on the old bar's last beat takes the new bar's last beat
+        beat = Math.min(sigs[bar]![0] - 1, Math.floor(rel / (TICKS_PER_WHOLE / sigs[bar]![1])))
+      // past the section's last beat there is no next beat to move it to
+      else
         throw new OpError(
-          `the chord symbol ${chord.symbol} would fall between beats at the end of ${where(bar)}`,
+          `the chord symbol ${chord.symbol} would fall between beats at the end of ${where(bar)}; move it to a beat or halve a range that ends earlier`,
           'op_rejected',
         )
     }
@@ -481,13 +486,18 @@ function stretchBars(
   const rampEnds = new Set<number>()
   section.bars.forEach((bar, i) => {
     if (!bar.ramp) return
-    let end = Math.min(i + bar.ramp.bars - 1, section.bars.length - 1)
-    for (let j = i; j <= end; j++) {
+    // playback spreads a ramp over all its written bars, cut or not: its written last bar
+    // halves alone, so the rate before a cut stays the same
+    const written = Math.min(i + bar.ramp.bars - 1, section.bars.length - 1)
+    rampEnds.add(written - (from - 1))
+    for (let j = i; j <= written; j++) {
       const at = section.bars[j]!
       if (at.tempoAt?.length) return
-      if (j > i && (at.tempo !== undefined || at.ramp)) end = j - 1
+      if (j > i && (at.tempo !== undefined || at.ramp)) {
+        rampEnds.add(j - 1 - (from - 1))
+        return
+      }
     }
-    rampEnds.add(end - (from - 1))
   })
   const groups = plan(olds, contexts, factor, from === 1, rampEnds)
   const made = groups.flatMap((g) => g.bars)
@@ -508,7 +518,11 @@ function stretchBars(
     own.forEach((old, k) => {
       const beat = TICKS_PER_WHOLE / ownContexts[k]!.timeSig[1]
       for (const chord of old.chords ?? [])
-        chords.push({ at: start + (rel + (chord.beat - 1) * beat) * factor, chord })
+        chords.push({
+          at: start + (rel + (chord.beat - 1) * beat) * factor,
+          chord,
+          last: chord.beat === ownContexts[k]!.timeSig[0],
+        })
       rel += lengths[k]!
     })
     const at = first
@@ -547,22 +561,6 @@ function stretchBars(
     section.bars[span(i)[0]]!.ramp = { bpm: ramp.bpm, bars: Math.max(1, bars) }
   }
   return made.length
-}
-
-/**
- * The score must still open as a file (format-ops.md, Song ops › stretchRhythm): read once
- * at the end of a batch that stretched, the whole score, so one span or many cost one read.
- */
-export function scoreOpens(doc: MusicDoc): void {
-  try {
-    serializeReadable(doc)
-  } catch (err) {
-    if (!(err instanceof MusicFileError)) throw err
-    throw new OpError(
-      `the result would not open as a score (${err.message}); nothing was changed`,
-      'op_rejected',
-    )
-  }
 }
 
 /**

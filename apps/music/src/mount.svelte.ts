@@ -137,6 +137,8 @@ export async function mountEditor(
   /** the running export's or import's Cancel (docs/spec/music.md, Interchange) */
   let running: AbortController | null = null
   const controller = new MusicController(doc)
+  /** the scores Save has read back and found to open (by identity: each step is a new one) */
+  const readBack = new WeakSet<MusicDoc>()
   controller.readOnly = readOnly
   const player = new Player()
   let agent: ReturnType<typeof createMusicAgentSurface> | undefined
@@ -480,16 +482,19 @@ export async function mountEditor(
       // a recovery copy of a read-only file is the file itself; a user's save is a Save As
       // (onSaveAsFirst) and writes this version's file
       if (original && (readOnly ? options?.background : !edited)) return original
-      // never a file that does not open again: the save is refused, the score stays open
+      // never a file that does not open again: a save the user asks for reads it back (once
+      // per state: a step's score is a new object); a background recovery copy, made
+      // whenever input rests, does not (format-ops.md, setBar)
+      const doc = controller.doc
       let bytes: Uint8Array
-      try {
-        bytes = serializeReadable(controller.doc)
-      } catch (error) {
-        throw new Error(
-          `The score would not open again (${error instanceof Error ? error.message : String(error)}); it was not saved.`,
-          { cause: error },
-        )
-      }
+      if (options?.background || readBack.has(doc)) bytes = serialize(doc)
+      else
+        try {
+          bytes = serializeReadable(doc)
+          readBack.add(doc)
+        } catch (error) {
+          throw new Error(translate(props.strings, 'scoreNotSaved'), { cause: error })
+        }
       return {
         id: original?.id ?? untitledId,
         name,

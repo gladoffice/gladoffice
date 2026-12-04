@@ -840,8 +840,11 @@ they can be written (64ths), so the note values cannot be halved." (`noteValuesT
 "The note values cannot be changed here." (`noteValuesRefused`). The dialog loads on its
 first use, with its words (the late dictionary), so the editor's first open does not
 carry it; it is on Music's `onUseAfterOpen` list (apps/web/src/shell-registry.ts), so the
-offline download has it for a first use without a network. The `stretchRhythm` op itself
-is in music-core's op path, which the first open loads. Tests
+offline download has it for a first use without a network. The `stretchRhythm` engine is
+not in the first open either (Claude review r5): music-core loads it on use
+(`loadStretchRhythm`, joining the dialog's chunk); the dialog, the AI panel and the command
+line load it before they send the op, and an op sent before it loaded is refused with
+"send it again". Tests
 (`apps/music/tests/ui2.test.ts`): `music transpose dialog doubles or halves note values
 for the whole song or the selection`, `music transpose dialog says why note values
 cannot be halved`; (`apps/music/tests/note-values.test.ts`): `music note values stretch

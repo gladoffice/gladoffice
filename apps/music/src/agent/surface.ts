@@ -7,6 +7,7 @@
 import {
   applyMusicOps,
   checkScore,
+  loadStretchRhythm,
   musicOpCatalogBody,
   scoreImportFile,
   scoreText,
@@ -108,6 +109,16 @@ export function deletedBars(
     ? { kind: 'delete-content', count, unit: 'bars' }
     : null
 }
+
+/** Whether a batch holds stretchRhythm, by any casing or its snake_case alias. */
+const stretches = (ops: unknown): boolean =>
+  Array.isArray(ops) &&
+  ops.some(
+    (op) =>
+      String((op as { op?: unknown } | null)?.op ?? '')
+        .replaceAll('_', '')
+        .toLowerCase() === 'stretchrhythm',
+  )
 
 export const MUSIC_SYSTEM_PROMPT = [
   'You edit one music score open in the GladOffice music editor: sections of bars, a melody (notes tracks) and accompaniment generated from chord symbols (auto tracks), with synthesized instruments.',
@@ -273,6 +284,7 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
+    if (stretches(ops)) await loadStretchRhythm()
     // hum to score from a file is the command line's and MCP server's (music/hum.md)
     if (ops.some((op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio'))
       return {
@@ -360,7 +372,11 @@ export function createMusicAgentSurface(
         entry.tool.name === 'music_apply'
           ? {
               ...entry,
-              destructive: (input: Record<string, unknown>) => deletedBars(controller.doc, input),
+              destructive: async (input: Record<string, unknown>) => {
+                // a stretch is assessed by running it: its engine loads first
+                if (stretches(input.ops)) await loadStretchRhythm()
+                return deletedBars(controller.doc, input)
+              },
             }
           : entry,
       ),

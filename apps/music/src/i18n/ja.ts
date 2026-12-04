@@ -607,4 +607,6 @@ export default {
   issueUnknownPreset:
     'このバージョンには楽器「{preset}」がないため、このトラックは{fallback}で再生されます。',
   issueUnusedParam: '{preset}の設定「{parameter}」は使われなくなりました。',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings
