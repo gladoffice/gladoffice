@@ -4,11 +4,11 @@
 import { shapeMoves, withShape, type PictureDoc } from '../doc'
 import type { TileEdit } from '../history'
 import type { Key } from '../i18n'
-import type { Layer } from '../pixels'
+import { flattenBox, styled, type Layer } from '../pixels'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
 import { boxQuad, contentBox, transformPixels, type Box, type Quad } from '../transform'
-import { rebuildAnts, recomposite } from './canvas'
+import { draw, rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
 import type { EditorState } from './state.svelte'
 
@@ -84,6 +84,11 @@ export function startTransform(
   })
 }
 export function renderTransform(ed: EditorState) {
+  dropLive(ed)
+  applyMove(ed)
+}
+/** the moved pixels applied to the layer from the original, then the picture composited in `dirty` (all of it by default) */
+function applyMove(ed: EditorState, dirty?: Box) {
   const { doc, moving } = ed
   if (!moving) return
   const p = doc.layer.pixels
@@ -93,7 +98,7 @@ export function renderTransform(ed: EditorState) {
     doc.selection = moved
     rebuildAnts(ed)
   }
-  recomposite(ed)
+  recomposite(ed, dirty)
 }
 export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
@@ -122,6 +127,7 @@ function mapShape(ed: EditorState, edit: TileEdit, box: Box, quad: Quad, mask: U
 export function cancelTransform(ed: EditorState) {
   const { doc, moving } = ed
   if (!moving) return
+  dropLive(ed)
   doc.layer.pixels.data.set(moving.base)
   doc.selection = moving.mask
   ed.moving = null
@@ -129,6 +135,133 @@ export function cancelTransform(ed: EditorState) {
   rebuildAnts(ed)
   recomposite(ed)
 }
+// ---- live pixels (docs/spec/image-editor.md, Tools › Move › Live pixels) ----
+/** a layer the plain compositor draws as the layer model would: over what is beneath, with its opacity */
+const plain = (l: Layer) =>
+  !l.kind && !l.mask && (!l.blend || l.blend === 'normal') && !styled(l) && l.parent === undefined
+const quadBox = (q: Quad): Box => [
+  Math.min(...q.map((c) => c[0])),
+  Math.min(...q.map((c) => c[1])),
+  Math.max(...q.map((c) => c[0])),
+  Math.max(...q.map((c) => c[1])),
+]
+const union = (a: Box, b: Box): Box => [
+  Math.min(a[0], b[0]),
+  Math.min(a[1], b[1]),
+  Math.max(a[2], b[2]),
+  Math.max(a[3], b[3]),
+]
+function dropLive(ed: EditorState) {
+  if (ed.live?.queued) cancelAnimationFrame(ed.live.queued)
+  ed.live = null
+}
+function canvasOf(width: number, height: number, data: Uint8ClampedArray) {
+  const c = document.createElement('canvas')
+  c.width = width
+  c.height = height
+  c.getContext('2d')!.putImageData(
+    new ImageData(data as Uint8ClampedArray<ArrayBuffer>, width, height),
+    0,
+    0,
+  )
+  return c
+}
+/**
+ * the live picture of a drag, built at its first move: the picture composited once without
+ * the moved pixels (into the composite), the layers above the active one, and the moved
+ * pixels themselves, which every paint draws at the frame between the two
+ */
+function startLive(
+  ed: EditorState,
+  grab: NonNullable<EditorState['grab']>,
+  moving: NonNullable<EditorState['moving']>,
+): NonNullable<EditorState['live']> {
+  const { doc } = ed
+  const { layers, width } = doc
+  const i = doc.active
+  const layer = doc.layer
+  const above = layers.slice(i + 1)
+  const rebuild = () => {
+    if (ed.moving?.edit !== moving.edit || ed.grab !== grab) {
+      // the drag is over: the picture as it is
+      ed.live = null
+      return recomposite(ed)
+    }
+    ed.live = startLive(ed, grab, ed.moving)
+    draw(ed)
+  }
+  const live = {
+    grab,
+    edit: moving.edit,
+    exact: true,
+    sprite: null,
+    above: null,
+    opacity: layer.opacity,
+    last: grab.quad,
+    queued: 0,
+    rebuild,
+  }
+  if (doc.view || !plain(layer) || layer.pixels.width !== width || !above.every(plain)) return live
+  // the moved pixels lifted out of the original, as transformPixels lifts them
+  const { box, base, mask, copy } = moving
+  const [x0, y0, x1, y1] = box
+  const bw = x1 - x0
+  const bh = y1 - y0
+  const rest = copy ? base : new Uint8ClampedArray(base)
+  const lifted = new Uint8ClampedArray(bw * bh * 4)
+  for (let y = 0; y < bh; y++)
+    for (let x = 0; x < bw; x++) {
+      const q = (y + y0) * width + x + x0
+      const m = mask ? mask[q]! : 255
+      const k = (y * bw + x) * 4
+      lifted.set(base.subarray(q * 4, q * 4 + 3), k)
+      lifted[k + 3] = (base[q * 4 + 3]! * m) / 255
+      if (!copy) rest[q * 4 + 3] = (base[q * 4 + 3]! * (255 - m)) / 255
+    }
+  const under = [...layers.slice(0, i), { ...layer, pixels: { ...layer.pixels, data: rest } }]
+  const view = Object.assign(Object.create(doc) as PictureDoc, { layers: under })
+  const picture = view.flattenBox([0, 0, width, doc.height])
+  ed.compositeCtx.putImageData(
+    new ImageData(picture.data as Uint8ClampedArray<ArrayBuffer>, width, doc.height),
+    0,
+    0,
+  )
+  const top = above.some((l) => l.visible)
+    ? flattenBox(above, width, [0, 0, width, doc.height])
+    : null
+  return {
+    ...live,
+    exact: false,
+    sprite: layer.visible && bw > 0 && bh > 0 ? canvasOf(bw, bh, lifted) : null,
+    above: top && canvasOf(width, doc.height, top.data),
+  }
+}
+/**
+ * a drag of the Move tool moved (a Move, or the free transform's frame or a handle): the moved
+ * pixels show at the frame at the next paint; with the layer model, the frame is applied to
+ * the layer and the area it touched composited, at most once a frame
+ */
+export function showMove(ed: EditorState) {
+  const { moving, grab } = ed
+  if (!moving || !grab) return draw(ed)
+  let live = ed.live
+  if (!live || live.grab !== grab || live.edit !== moving.edit) {
+    dropLive(ed)
+    live = ed.live = startLive(ed, grab, moving)
+  }
+  if (!live.exact) return draw(ed)
+  if (live.queued) return
+  const current = live
+  current.queued = requestAnimationFrame(() => {
+    current.queued = 0
+    const m = ed.moving
+    if (ed.live !== current || ed.grab !== grab || !m) return
+    const [ax, ay, bx, by] = union(union(m.box, quadBox(current.last)), quadBox(m.quad))
+    current.last = m.quad
+    applyMove(ed, [Math.floor(ax) - 1, Math.floor(ay) - 1, Math.ceil(bx) + 1, Math.ceil(by) + 1])
+  })
+}
+
 /** the Move tool's pending transform (a drag under way, or the free transform) */
 export function transformPending(ed: EditorState): Pending | null {
   const m = ed.moving

@@ -2,7 +2,7 @@
 // The image editor's canvas (docs/spec/image-editor.md, Code layout): the flattened picture,
 // the marching ants and what is drawn over the picture.
 import { bounds, outlinePaths } from '../selection'
-import { edgeHandles, type Box, type Point } from '../transform'
+import { edgeHandles, type Box, type Point, type Quad } from '../transform'
 import type { EditorState } from './state.svelte'
 
 /** the Move tool's handles and hover outline (./move-handles), loaded with the Move tool */
@@ -10,13 +10,19 @@ export const mover: { code?: (typeof import('./move-handles'))['api'] } = {}
 
 export function recomposite(ed: EditorState, box: Box = [0, 0, ed.doc.width, ed.doc.height]) {
   const { doc } = ed
+  // during a Move drag the picture stays without the moved pixels: built again from the layers as they are now
+  if (ed.live && !ed.live.exact) return ed.live.rebuild()
   const x0 = Math.max(0, Math.floor(box[0]))
   const y0 = Math.max(0, Math.floor(box[1]))
   const x1 = Math.min(doc.width, Math.ceil(box[2]))
   const y1 = Math.min(doc.height, Math.ceil(box[3]))
   if (x0 >= x1 || y0 >= y1) return
   const part = doc.flattenBox([x0, y0, x1, y1])
-  ed.compositeCtx.putImageData(new ImageData(part.data as Uint8ClampedArray<ArrayBuffer>, part.width, part.height), x0, y0)
+  ed.compositeCtx.putImageData(
+    new ImageData(part.data as Uint8ClampedArray<ArrayBuffer>, part.width, part.height),
+    x0,
+    y0,
+  )
   draw(ed)
 }
 
@@ -90,15 +96,27 @@ function paint(ed: EditorState) {
       if ((cx + cy) % 2) ctx.fillRect(x + cx * cell, y + cy * cell, cell, cell)
   ctx.restore()
   ctx.imageSmoothingEnabled = zoom < 2
+  // a drag that ended without applying its live picture: the picture as it is again
+  const live = ed.live
+  if (live && !live.exact && (live.grab !== ed.grab || live.edit !== moving?.edit)) {
+    ed.live = null
+    recomposite(ed)
+  }
   // a playing animation's frame instead of the picture; else onion skin over it (display only)
   ctx.drawImage(ed.showing ?? ed.composite, x, y, w, h)
+  // a Move drag's pixels at the frame, between the picture without them and the layers above (Move › Live pixels)
+  if (ed.live && !ed.live.exact && moving && !ed.showing)
+    drawMoved(ctx, ed.live, moving.quad, x, y, zoom, doc.width, doc.height)
   if (!ed.showing) ed.anim?.onion(ctx, x, y, w, h)
   if (patchDrag) drawPatchPreview(ed, ctx)
   else ed.previewOf = null
   // marching ants (with Patch, they follow the pointer to the source)
   if (ants) {
     ctx.save()
-    ctx.translate(x + (patchDrag ? patchDrag.d[0] * zoom : 0), y + (patchDrag ? patchDrag.d[1] * zoom : 0))
+    ctx.translate(
+      x + (patchDrag ? patchDrag.d[0] * zoom : 0),
+      y + (patchDrag ? patchDrag.d[1] * zoom : 0),
+    )
     ctx.scale(zoom, zoom)
     ctx.lineWidth = 1 / zoom
     ctx.strokeStyle = '#000'
@@ -115,7 +133,9 @@ function paint(ed: EditorState) {
   if (shape && shape.length > 1) {
     ctx.save()
     ctx.beginPath()
-    shape.forEach(([px, py], i) => (i ? ctx.lineTo(x + px * zoom, y + py * zoom) : ctx.moveTo(x + px * zoom, y + py * zoom)))
+    shape.forEach(([px, py], i) =>
+      i ? ctx.lineTo(x + px * zoom, y + py * zoom) : ctx.moveTo(x + px * zoom, y + py * zoom),
+    )
     if (marquee) ctx.closePath()
     ctx.lineWidth = 1
     ctx.strokeStyle = '#000'
@@ -156,6 +176,75 @@ function paint(ed: EditorState) {
   }
 }
 
+/**
+ * the moved pixels mapped from their box to `quad` (picture points, the picture at (x, y) at
+ * `zoom`), then the layers above; a quad that is not a parallelogram (Ctrl/⌘ on a corner)
+ * shows as two triangles, each mapped on its own, until the release resamples it exactly
+ */
+function drawMoved(
+  ctx: CanvasRenderingContext2D,
+  live: NonNullable<EditorState['live']>,
+  quad: Quad,
+  x: number,
+  y: number,
+  zoom: number,
+  width: number,
+  height: number,
+) {
+  const { sprite, above, opacity } = live
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(zoom, zoom)
+  // nothing outside the picture
+  ctx.beginPath()
+  ctx.rect(0, 0, width, height)
+  ctx.clip()
+  if (sprite) {
+    const bw = sprite.width
+    const bh = sprite.height
+    const [q0, q1, q2, q3] = quad
+    const flat =
+      Math.abs(q0[0] + q2[0] - q1[0] - q3[0]) + Math.abs(q0[1] + q2[1] - q1[1] - q3[1]) < 1e-6
+    ctx.globalAlpha = opacity
+    // a corner, its two neighbours along the box's width and height, and the corner's sign
+    const pieces: [Point, Point, Point, number][] = flat
+      ? [[q0, q1, q3, 1]]
+      : [
+          [q0, q1, q3, 1],
+          [q2, q3, q1, -1],
+        ]
+    for (const [o, u, v, k] of pieces) {
+      ctx.save()
+      if (!flat) {
+        ctx.beginPath()
+        ctx.moveTo(o[0], o[1])
+        ctx.lineTo(u[0], u[1])
+        ctx.lineTo(v[0], v[1])
+        ctx.closePath()
+        ctx.clip()
+      }
+      const a = (k * (u[0] - o[0])) / bw
+      const b = (k * (u[1] - o[1])) / bw
+      const c = (k * (v[0] - o[0])) / bh
+      const d = (k * (v[1] - o[1])) / bh
+      // the far corner (bw, bh) maps to o when k is -1
+      ctx.transform(
+        a,
+        b,
+        c,
+        d,
+        k > 0 ? o[0] : o[0] - a * bw - c * bh,
+        k > 0 ? o[1] : o[1] - b * bw - d * bh,
+      )
+      ctx.drawImage(sprite, 0, 0)
+      ctx.restore()
+    }
+    ctx.globalAlpha = 1
+  }
+  if (above) ctx.drawImage(above, 0, 0, width, height)
+  ctx.restore()
+}
+
 /** the marquee's corners; Shift while dragging keeps it square */
 export function marqueeQuad(ed: EditorState, m: NonNullable<EditorState['marquee']>): Point[] {
   const [ax, ay] = m.from
@@ -194,7 +283,8 @@ function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
     built.selection !== doc.selection ||
     built.pixels !== doc.layer.pixels
   ) {
-    const box = built?.selection === doc.selection ? built.box : bounds(doc.selection, doc.width, doc.height)
+    const box =
+      built?.selection === doc.selection ? built.box : bounds(doc.selection, doc.width, doc.height)
     if (!box) return
     // the preview's code loads with the Patch tool's (src/patch.ts), not at the editor's first open
     if (!patchCode) {
@@ -205,16 +295,33 @@ function drawPatchPreview(ed: EditorState, ctx: CanvasRenderingContext2D) {
       return
     }
     const { selectionRuns, patchPreviewPixels } = patchCode
-    const shape = built?.selection === doc.selection ? built : { box, ...selectionRuns(doc.selection, doc.width, box) }
+    const shape =
+      built?.selection === doc.selection
+        ? built
+        : { box, ...selectionRuns(doc.selection, doc.width, box) }
     const [x0, y0, x1, y1] = box
     const out = new Uint8ClampedArray((x1 - x0) * (y1 - y0) * 4)
     patchPreviewPixels(doc.layer.pixels, doc.selection, shape, dx, dy, out)
     preview.width = x1 - x0
     preview.height = y1 - y0
     preview.getContext('2d')!.putImageData(new ImageData(out, x1 - x0, y1 - y0), 0, 0)
-    built = ed.previewOf = { drag: patchDrag, dx, dy, selection: doc.selection, pixels: doc.layer.pixels, box, full: shape.full, partial: shape.partial }
+    built = ed.previewOf = {
+      drag: patchDrag,
+      dx,
+      dy,
+      selection: doc.selection,
+      pixels: doc.layer.pixels,
+      box,
+      full: shape.full,
+      partial: shape.partial,
+    }
   }
   const [x0, y0, x1, y1] = built.box
-  ctx.drawImage(preview, view.x + x0 * view.zoom, view.y + y0 * view.zoom, (x1 - x0) * view.zoom, (y1 - y0) * view.zoom)
+  ctx.drawImage(
+    preview,
+    view.x + x0 * view.zoom,
+    view.y + y0 * view.zoom,
+    (x1 - x0) * view.zoom,
+    (y1 - y0) * view.zoom,
+  )
 }
-

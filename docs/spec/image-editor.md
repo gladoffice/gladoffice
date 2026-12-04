@@ -415,6 +415,22 @@ stays editable`.
 - **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
+  **Live pixels** (owner, 2026-12-04; Photoshop's and Photopea's): during a drag (a Move, or
+  a drag of the free transform's frame or handles) the moved pixels show at the pointer's
+  position every frame, not only the frame's outline; the original place shows what is
+  beneath. The release applies the same result. To stay fast on large pictures a drag does
+  not composite the picture again each frame: at its first move the picture is composited
+  once without the moved pixels (the layers up to the active one) and once with the layers
+  above it, and every frame draws the moved pixels, transformed, between the two. When the
+  active layer or a layer above it needs the layer model to composite (a group, a mask, a
+  blend mode other than normal, a layer style, an adjustment layer) or an animation's view
+  is shown, each frame applies the transform to the layer and composites the area it
+  touched instead, at most once per frame. Acceptance (`tests/move-live.test.ts`): `a Move
+drag shows the layer's pixels at the pointer before the release`, `a Move drag shows a
+selection's pixels at the pointer and what is beneath at their place`, `a drag of a layer
+under another keeps the upper layer on top`, `a drag on a picture with the layer model
+shows the pixels at the pointer`, `a Move drag composites the picture once, not every
+frame`.
   **Auto-select** (owner, 2026-11-23; Photoshop's and Photopea's Auto-Select Layer, always
   on, no option): without a selection, a press on the canvas first makes the topmost visible
   layer with a visible pixel under the pointer (alpha of at least 8 of 255, through the

@@ -280,6 +280,24 @@ export class EditorState {
   nudged: { time: number; step: Step | null } = { time: -Infinity, step: null }
   /** the last nudge of the free transform's frame (a run of them is one adjustment) */
   frameNudged = -Infinity
+  /**
+   * A drag's live picture (Move › Live pixels; ./transform.ts, showMove): `sprite` holds the
+   * moved pixels, drawn at the frame every paint between the picture without them (the
+   * composite) and `above`, the layers above the active one; `exact` when the layer model
+   * needs each frame applied and composited instead (`queued`: that frame's request).
+   */
+  live: {
+    grab: object
+    edit: TileEdit
+    exact: boolean
+    sprite: HTMLCanvasElement | null
+    above: HTMLCanvasElement | null
+    opacity: number
+    last: Quad
+    queued: number
+    /** the live picture built again (a recomposite during the drag) */
+    rebuild: () => void
+  } | null = null
 
   // ---- modes (Liquify's full-canvas mode, Move's Warp) ----
   /** the mode under way, which has taken the canvas from the tool's own handler */

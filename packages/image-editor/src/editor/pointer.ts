@@ -19,6 +19,7 @@ import {
   commitTransform,
   layerAt,
   renderTransform,
+  showMove,
   startTransform,
 } from './transform'
 
@@ -360,7 +361,8 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
       ;[dx, dy] = dragOffset(dx, dy, e.shiftKey)
       moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
     }
-    draw(ed)
+    // the moved pixels follow the pointer (Move › Live pixels)
+    showMove(ed)
     return
   }
   draw(ed)

@@ -1,0 +1,380 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The Move tool's live pixels (docs/spec/image-editor.md, Tools › Move › Live pixels): during
+// a drag the moved pixels show at the pointer every frame, not only the frame's outline.
+import { fireEvent, waitFor } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PictureDoc } from '../src/doc'
+import { mover } from '../src/editor/canvas'
+import { addShapeLayer } from '../src/shape/layer'
+import { boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+
+// ---- a 2D context that keeps the pixels put into a canvas and the images drawn on it ----
+type Matrix = [number, number, number, number, number, number]
+type Drawn = { src: HTMLCanvasElement; m: Matrix; alpha: number }
+const buffers = new WeakMap<HTMLCanvasElement, Uint8ClampedArray>()
+const drawn = new WeakMap<HTMLCanvasElement, Drawn[]>()
+const mul = (a: Matrix, b: Matrix): Matrix => [
+  a[0] * b[0] + a[2] * b[1],
+  a[1] * b[0] + a[3] * b[1],
+  a[0] * b[2] + a[2] * b[3],
+  a[1] * b[2] + a[3] * b[3],
+  a[0] * b[4] + a[2] * b[5] + a[4],
+  a[1] * b[4] + a[3] * b[5] + a[5],
+]
+function buffer(c: HTMLCanvasElement) {
+  let b = buffers.get(c)
+  if (!b || b.length !== c.width * c.height * 4)
+    buffers.set(c, (b = new Uint8ClampedArray(c.width * c.height * 4)))
+  return b
+}
+function recorder(canvas: HTMLCanvasElement) {
+  let m: Matrix = [1, 0, 0, 1, 0, 0]
+  const stack: { m: Matrix; alpha: number }[] = []
+  const state: Record<string, unknown> = { globalAlpha: 1 }
+  const api: Record<string, unknown> = {
+    canvas,
+    setTransform: (...t: number[]) => void (m = t as Matrix),
+    translate: (x: number, y: number) => void (m = mul(m, [1, 0, 0, 1, x, y])),
+    scale: (x: number, y: number) => void (m = mul(m, [x, 0, 0, y, 0, 0])),
+    transform: (...t: number[]) => void (m = mul(m, t as Matrix)),
+    save: () => void stack.push({ m, alpha: state.globalAlpha as number }),
+    restore: () => {
+      const s = stack.pop()
+      if (s) [m, state.globalAlpha] = [s.m, s.alpha]
+    },
+    // a new frame of the display canvas starts with clearRect
+    clearRect: () => void drawn.set(canvas, []),
+    putImageData(img: ImageData, x: number, y: number) {
+      const b = buffer(canvas)
+      for (let row = 0; row < img.height; row++)
+        b.set(
+          img.data.subarray(row * img.width * 4, (row + 1) * img.width * 4),
+          ((y + row) * canvas.width + x) * 4,
+        )
+    },
+    getImageData: (x: number, y: number, w: number, h: number) => {
+      const b = buffer(canvas)
+      const data = new Uint8ClampedArray(w * h * 4)
+      for (let row = 0; row < h; row++)
+        data.set(
+          b.subarray(((y + row) * canvas.width + x) * 4, ((y + row) * canvas.width + x + w) * 4),
+          row * w * 4,
+        )
+      return { width: w, height: h, data }
+    },
+    drawImage(src: HTMLCanvasElement, ...a: number[]) {
+      let at = mul(m, [1, 0, 0, 1, a[0] ?? 0, a[1] ?? 0])
+      if (a.length >= 4) at = mul(at, [a[2]! / src.width, 0, 0, a[3]! / src.height, 0, 0])
+      if (!drawn.has(canvas)) drawn.set(canvas, [])
+      drawn.get(canvas)!.push({ src, m: at, alpha: state.globalAlpha as number })
+    },
+  }
+  return new Proxy(api, {
+    get: (target, key: string) =>
+      key in target
+        ? target[key]
+        : key in state
+          ? state[key]
+          : () => ({ data: new Uint8ClampedArray(4) }),
+    set: (_, key: string, value) => ((state[key] = value), true),
+  })
+}
+/** the colour the display canvas shows at (x, y): its drawn images, nearest pixel, over nothing */
+function shown(display: HTMLCanvasElement, x: number, y: number): number[] {
+  let out = [0, 0, 0, 0]
+  for (const { src, m, alpha } of drawn.get(display) ?? []) {
+    const det = m[0] * m[3] - m[1] * m[2]
+    const dx = x + 0.5 - m[4]
+    const dy = y + 0.5 - m[5]
+    const u = Math.floor((m[3] * dx - m[2] * dy) / det)
+    const v = Math.floor((-m[1] * dx + m[0] * dy) / det)
+    if (u < 0 || v < 0 || u >= src.width || v >= src.height) continue
+    const b = buffer(src)
+    const i = (v * src.width + u) * 4
+    const sa = (b[i + 3]! / 255) * alpha
+    if (sa <= 0) continue
+    const da = out[3]! / 255
+    const oa = sa + da * (1 - sa)
+    out = [0, 1, 2]
+      .map((c) => Math.round((b[i + c]! * sa + out[c]! * da * (1 - sa)) / oa))
+      .concat(Math.round(oa * 255))
+  }
+  return out
+}
+
+let frames: FrameRequestCallback[] = []
+function flush() {
+  for (let n = 0; frames.length && n < 20; n++) {
+    const run = frames
+    frames = []
+    for (const f of run) f(0)
+  }
+}
+beforeEach(() => {
+  stubBrowser()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    return recorder(this) as unknown as CanvasRenderingContext2D
+  } as never)
+  frames = []
+  vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f))
+  vi.stubGlobal('cancelAnimationFrame', () => {})
+})
+afterEach(async () => {
+  // what the frames started loading (the Move tool's handles, late strings) lands before the teardown
+  flush()
+  await vi.dynamicImportSettled()
+  document.body.innerHTML = ''
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+const RED = [255, 0, 0, 255]
+const WHITE = [255, 255, 255, 255]
+const BLUE = [0, 0, 255, 255]
+/** a 40 × 30 picture: white, a red square at 20–30 × 10–20 on the layer above, then a top layer (blue at 30–38 × 10–20 if asked) */
+function picture(blueOnTop = false) {
+  const doc = new PictureDoc(40, 30, solid(40, 30, WHITE))
+  const red = solid(40, 30, [0, 0, 0, 0])
+  for (let y = 10; y < 20; y++) for (let x = 20; x < 30; x++) red.data.set(RED, (y * 40 + x) * 4)
+  doc.addLayer(red, 'red')
+  const top = solid(40, 30, [0, 0, 0, 0])
+  if (blueOnTop)
+    for (let y = 10; y < 20; y++) for (let x = 30; x < 38; x++) top.data.set(BLUE, (y * 40 + x) * 4)
+  doc.addLayer(top, 'top')
+  return doc
+}
+/** white, and a red block at 4–34 × 2–28 above it: large enough for the handles */
+function block() {
+  const doc = new PictureDoc(40, 30, solid(40, 30, WHITE))
+  const red = solid(40, 30, [0, 0, 0, 0])
+  for (let y = 2; y < 28; y++) for (let x = 4; x < 34; x++) red.data.set(RED, (y * 40 + x) * 4)
+  doc.addLayer(red, 'red')
+  return doc
+}
+/** the 40 × 30 picture sits at (180, 135) at 100 %; a press and moves, without the release */
+async function pressAndMove(
+  canvas: HTMLElement,
+  from: [number, number],
+  ...to: [number, number][]
+) {
+  await fireEvent.pointerDown(canvas, {
+    clientX: 180 + from[0],
+    clientY: 135 + from[1],
+    button: 0,
+    buttons: 1,
+    pointerId: 1,
+  })
+  for (const [x, y] of to) {
+    await fireEvent.pointerMove(canvas, {
+      clientX: 180 + x,
+      clientY: 135 + y,
+      buttons: 1,
+      pointerId: 1,
+    })
+    flush()
+  }
+}
+const showing = (canvas: HTMLCanvasElement, x: number, y: number) => shown(canvas, 180 + x, 135 + y)
+
+describe('Move live pixels', () => {
+  it("a Move drag shows the layer's pixels at the pointer before the release", async () => {
+    const doc = picture()
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    expect(showing(canvas, 25, 15)).toEqual(RED)
+    await pressAndMove(canvas, [25, 15], [29, 15], [33, 15])
+    expect(showing(canvas, 34, 15)).toEqual(RED)
+    expect(showing(canvas, 22, 15)).toEqual(WHITE)
+    // the release applies the same result
+    await fireEvent.pointerUp(canvas, { clientX: 213, clientY: 150, button: 0, pointerId: 1 })
+    flush()
+    expect(showing(canvas, 34, 15)).toEqual(RED)
+    expect(showing(canvas, 22, 15)).toEqual(WHITE)
+  })
+
+  it("a Move drag shows a selection's pixels at the pointer and what is beneath at their place", async () => {
+    const doc = picture()
+    doc.active = 1
+    doc.selection = boxMask(40, 30, [20, 10, 25, 20])
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await pressAndMove(canvas, [22, 15], [22, 20], [22, 24])
+    // the selected half moved down 9 px, the other half stayed
+    expect(showing(canvas, 22, 25)).toEqual(RED)
+    expect(showing(canvas, 22, 12)).toEqual(WHITE)
+    expect(showing(canvas, 27, 12)).toEqual(RED)
+  })
+
+  it('a drag of a layer under another keeps the upper layer on top', async () => {
+    const doc = picture(true)
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await pressAndMove(canvas, [25, 15], [25, 22])
+    expect(doc.active).toBe(1)
+    // the red square at 20–30 × 17–27: under the blue at 30–38 it never shows; the blue stays
+    expect(showing(canvas, 25, 24)).toEqual(RED)
+    expect(showing(canvas, 32, 18)).toEqual(BLUE)
+    expect(showing(canvas, 25, 12)).toEqual(WHITE)
+  })
+
+  it('a drag on a picture with the layer model shows the pixels at the pointer', async () => {
+    const doc = picture()
+    doc.layers[1]!.blend = 'multiply'
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await vi.waitFor(() => expect(showing(canvas, 25, 15)).toEqual(RED))
+    await pressAndMove(canvas, [25, 15], [29, 15], [33, 15])
+    await vi.waitFor(() => {
+      flush()
+      expect(showing(canvas, 34, 15)).toEqual(RED)
+    })
+    expect(showing(canvas, 22, 15)).toEqual(WHITE)
+  })
+
+  it('a Move drag composites the picture once, not every frame', async () => {
+    const doc = picture(true)
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    const flattens = vi.spyOn(doc, 'flattenBox')
+    await pressAndMove(canvas, [25, 15], [25, 16])
+    const first = flattens.mock.calls.length
+    for (const y of [18, 20, 22, 24]) {
+      await fireEvent.pointerMove(canvas, {
+        clientX: 205,
+        clientY: 135 + y,
+        buttons: 1,
+        pointerId: 1,
+      })
+      flush()
+    }
+    expect(flattens.mock.calls.length).toBe(first)
+    expect(showing(canvas, 25, 26)).toEqual(RED)
+    expect(showing(canvas, 25, 12)).toEqual(WHITE)
+  })
+
+  it('a Move drag of a shape layer shows its drawing at the pointer', async () => {
+    const doc = picture()
+    addShapeLayer(
+      doc,
+      { geometry: { kind: 'rect', box: [2, 2, 10, 10] }, fill: '#0000ff', stroke: null } as never,
+      'Rectangle 1',
+      'shapeRect',
+    )
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await pressAndMove(canvas, [5, 5], [10, 15], [15, 22])
+    expect(doc.layer.shape).toBeDefined()
+    expect(showing(canvas, 15, 22)).toEqual(BLUE)
+    expect(showing(canvas, 5, 5)).toEqual(WHITE)
+  })
+
+  it('a Move drag of a text layer shows its lettering at the pointer', async () => {
+    const doc = picture()
+    const letters = solid(40, 30, [0, 0, 0, 0])
+    for (let y = 20; y < 28; y++)
+      for (const x of [5, 14]) letters.data.set([0, 0, 0, 255], (y * 40 + x) * 4)
+    doc.addLayer(letters, 'Hi')
+    doc.layer.text = {
+      spec: {
+        x: 2,
+        y: 20,
+        value: 'Hi',
+        font: 'sans-serif',
+        size: 8,
+        bold: false,
+        color: '#000000',
+        box: { extra: {}, css: '' },
+      },
+      box: [2, 20, 12, 28],
+    }
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await pressAndMove(canvas, [5, 24], [10, 24], [15, 24])
+    expect(showing(canvas, 15, 24)).toEqual([0, 0, 0, 255])
+    expect(showing(canvas, 5, 24)).toEqual(WHITE)
+  })
+
+  it('an Alt-drag shows the duplicate at the pointer and the original in place', async () => {
+    const doc = picture()
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    await fireEvent.pointerDown(canvas, {
+      clientX: 205,
+      clientY: 150,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+      altKey: true,
+    })
+    for (const x of [29, 33]) {
+      await fireEvent.pointerMove(canvas, {
+        clientX: 180 + x,
+        clientY: 150,
+        buttons: 1,
+        pointerId: 1,
+        altKey: true,
+      })
+      flush()
+    }
+    expect(doc.layers).toHaveLength(4)
+    expect(showing(canvas, 34, 15)).toEqual(RED)
+    expect(showing(canvas, 22, 15)).toEqual(RED)
+  })
+
+  it('a drag of a corner handle shows the scaled pixels', async () => {
+    const doc = block()
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    await waitFor(
+      () => {
+        flush()
+        expect(mover.code).toBeDefined()
+      },
+      { timeout: 10_000 },
+    )
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    // the bottom-right corner to (19, 15): half the size
+    await pressAndMove(canvas, [34, 28], [25, 20], [19, 15])
+    expect(showing(canvas, 10, 10)).toEqual(RED)
+    expect(showing(canvas, 25, 20)).toEqual(WHITE)
+  })
+
+  it('a drag just outside a corner shows the turned pixels', async () => {
+    const doc = block()
+    const { $ } = mountEditor({ doc })
+    await press('v')
+    await waitFor(
+      () => {
+        flush()
+        expect(mover.code).toBeDefined()
+      },
+      { timeout: 10_000 },
+    )
+    flush()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    // a quarter turn about the block's centre (19, 15), from just outside its top-right corner
+    await pressAndMove(canvas, [44, -8], [46, 10], [42, 40])
+    expect(showing(canvas, 19, 1)).toEqual(RED)
+    expect(showing(canvas, 5, 15)).toEqual(WHITE)
+  })
+})
