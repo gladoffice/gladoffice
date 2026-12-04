@@ -1126,7 +1126,9 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
       }
       return {
         name: options.suggestedName,
-        getFile: vi.fn(),
+        // a new file from the save picker reads back empty, as in a browser (the newer-project
+        // check reads the target before writing over it, gladaudio.md, Versions)
+        getFile: vi.fn(async () => new File([], options.suggestedName)),
         createWritable: async () => writer,
       }
     })
