@@ -447,12 +447,54 @@ describe('music agent surface', () => {
   })
 
   it("the editor's agent reports a transcription's progress", async () => {
-    const { handle, agent, value, send } = await withTake(() => sungWav([67, 69]))
+    // a slow read of the attachment (25 seconds) reports the call alive while it lasts
+    const progress = vi.fn()
+    const { handle, agent, value, send } = await withTake(() => {
+      const before = progress.mock.calls.length
+      vi.advanceTimersByTime(25_000)
+      expect(progress.mock.calls.length - before).toBeGreaterThanOrEqual(2)
+      return sungWav([67, 69])
+    })
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     try {
       value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
-      const progress = vi.fn()
       expect((await send(1, progress)).isError).toBeFalsy()
-      expect(progress).toHaveBeenCalled()
+      // and the analysis itself reports how far it has come
+      expect(progress.mock.calls.some(([p]) => p.done > 0)).toBe(true)
+    } finally {
+      vi.useRealTimers()
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent does not write a take over a score changed after it was allowed", async () => {
+    const { handle, agent, value, score, run, op, readAttachment } = await withTake(() =>
+      sungWav([67, 69, 71, 72]),
+    )
+    try {
+      await run('first', [
+        { name: 'music_apply', input: { ops: [{ op: 'setMeta', title: 'Edited' }] } },
+      ])
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      // the dock asks about the bars at risk, then the user's Undo lands before Allow
+      value(
+        await agent.assess!({
+          runId: 'hum',
+          call: { id: 'ask', name: 'music_apply', input: { ops: [op(1)] } },
+        }),
+      )
+      expect(await handle.undo!()).toBe(true)
+      const before = await score()
+      const result = value(
+        await agent.execute({
+          runId: 'hum',
+          call: { id: 'go', name: 'music_apply', input: { ops: [op(1)] } },
+        }),
+      )
+      expect(result.isError).toBe(true)
+      expect(result.output).toContain('changed after this transcription was allowed')
+      expect(readAttachment).not.toHaveBeenCalled()
+      expect(await score()).toEqual(before)
     } finally {
       handle.dispose()
     }

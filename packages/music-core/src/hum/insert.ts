@@ -86,29 +86,26 @@ export function humInsertOps(doc: MusicDoc, bars: NoteEvent[][], target: HumTarg
   while (events.length && events[events.length - 1]!.pitch === null) events.pop()
   if (!section || !events.length) return []
   const contexts = sectionContexts(doc, section)
-  // silence before the first note: the score's whole bars of it are left as they are, and
-  // the paste starts at beat 1 of the bar the first note falls in
+  // the length of bar `b` (1-based): the score's, then, past the section's end, whole
+  // bars of the last bar's meter, as they are added
+  const unit = barTicks(contexts[contexts.length - 1]!.timeSig)
+  const length = (b: number) => (b <= contexts.length ? contexts[b - 1]!.ticks : unit)
+  // silence before the first note: the whole bars of it are left as they are (added ones
+  // too), and the paste starts at beat 1 of the bar the first note falls in
   let start = target.bar
   let silence = 0
   while (events[0]?.pitch === null && !events[0].grace)
     silence += durationTicks(events.shift()!.dur)
-  // (the section's last bar is the latest start: silence past it is written from there)
-  while (start < contexts.length && silence >= contexts[start - 1]!.ticks)
-    silence -= contexts[start++ - 1]!.ticks
+  while (silence >= length(start)) silence -= length(start++)
   events.unshift(...rests(silence))
-  // the melody's length, then rests to the end of the score's bar it ends in (the bars from
-  // the target may be shorter or longer than the take's): nothing past that bar is touched
+  // the melody's length, then rests to the end of the bar it ends in (the bars from the
+  // start may be shorter or longer than the take's): nothing past that bar is touched
   const melody = events.reduce((sum, e) => sum + durationTicks(e.dur), 0)
   let held = 0
-  for (const context of contexts.slice(start - 1)) {
-    if (held >= melody) break
-    held += context.ticks
-  }
-  // past the section's end, whole bars of the last bar's meter are added
-  const unit = barTicks(contexts[contexts.length - 1]!.timeSig)
-  const added = melody > held ? Math.ceil((melody - held) / unit) : 0
-  const end = melody > held ? held + added * unit : held
-  events.push(...rests(end - melody))
+  let next = start
+  while (held < melody) held += length(next++)
+  events.push(...rests(held - melody))
+  const added = Math.max(0, next - 1 - contexts.length)
   const more = Math.max(0, Math.min(added, MAX_BARS - section.bars.length))
   return [
     ...Array.from({ length: more }, () => ({ op: 'addBar', section: target.section })),

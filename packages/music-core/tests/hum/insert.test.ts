@@ -55,6 +55,18 @@ describe('hum insert', () => {
     expect(pitches(r.doc, 2)).toEqual([62])
     expect(pitches(r.doc, 3)).toEqual([null, 67, 69, 71])
     expect(pitches(r.doc, 4)).toEqual([65])
+    // from the last bar, a whole bar of silence leaves it too: the note goes to an added bar
+    const late = humInsertOps(doc.doc, [bar(null, null, null, null), bar(60, null, null, null)], {
+      section: 'a',
+      bar: 4,
+      track: 'melody',
+    })
+    const lateResult = applyMusicOps(doc.doc, late)
+    if ('failure' in lateResult) throw new Error(lateResult.failure.error)
+    expect(lateResult.doc.sections[0]!.bars).toHaveLength(5)
+    expect(pitches(lateResult.doc, 4)).toEqual([65])
+    // (a quarter, then the rest of the bar as one dotted half rest)
+    expect(pitches(lateResult.doc, 5)).toEqual([60, null])
     // nothing but silence writes nothing
     expect(
       humInsertOps(doc.doc, [bar(null, null, null, null)], {

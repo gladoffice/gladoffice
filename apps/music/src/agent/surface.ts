@@ -298,6 +298,8 @@ export function createMusicAgentSurface(
 ): HostedAgentSurface<Address[]> {
   /** the history steps of each run */
   const runs = new Map<string, number[]>()
+  /** transcriptions the dock asked about, by their ops, and the score's revision then */
+  const assessed = new Map<string, number>()
   const topics = opGroupTopics(musicOpCatalogBody())
 
   async function apply(ops: unknown, run: AgentSurfaceRun<Address[]>): Promise<ToolExecution> {
@@ -330,7 +332,14 @@ export function createMusicAgentSurface(
     let sung: object[] | undefined
     if (take && !controller.readOnly && !controller.lockedElsewhere) {
       const revision = controller.revision
+      // the dock asked about the bars at risk in the score as it was then
+      const asked = assessed.get(JSON.stringify(ops))
+      assessed.delete(JSON.stringify(ops))
       try {
+        if (asked !== undefined && asked !== revision)
+          throw new Error(
+            'The score changed after this transcription was allowed; nothing was written. Send it again.',
+          )
         const { transcribeAttached } = await import('./transcribe')
         sung = await transcribeAttached(before, readAttachment, run, take)
         if (controller.revision !== revision)
@@ -424,7 +433,12 @@ export function createMusicAgentSurface(
         entry.tool.name === 'music_apply'
           ? {
               ...entry,
-              destructive: (input: Record<string, unknown>) => deletedBars(controller.doc, input),
+              destructive: (input: Record<string, unknown>) => {
+                // a transcription is allowed for the score as it is now (music/hum.md)
+                if (Array.isArray(input.ops) && audioTranscribeOp(input.ops))
+                  assessed.set(JSON.stringify(input.ops), controller.revision)
+                return deletedBars(controller.doc, input)
+              },
             }
           : entry,
       ),

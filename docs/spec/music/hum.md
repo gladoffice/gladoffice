@@ -250,9 +250,10 @@ frame's before any samples are held. The file is read to mono PCM by the same re
 the command line's (`readHumAudio` in `@gladoffice/audio-core/hum-audio`, never the
 browser decoder; a WAV's channels are mixed into its first, with no second buffer) in
 Record melody's Worker (`hum-worker.ts`, `hearFile`), with the pitch analysis, so the page
-never blocks and Stop ends both at once. The Worker reports its progress, and each report
-keeps the call alive past the dock's 30-second deadline (agent-rpc.md, Long calls); a
-transcription still running after 9 minutes (the dock's hard cap is 10) is refused and
+never blocks and Stop ends both at once. The call reports itself alive every 10 seconds
+from its start, the attachment's read and the analysis' last pass included, and the
+Worker's share done with it, so the dock's 30-second wait never runs out (agent-rpc.md,
+Long calls); at 9 minutes (the dock's hard cap is 10) the call stops the Worker itself and
 writes nothing, so a call the dock gave up on never edits the score later. The notes heard
 are written with the op's options (`transcribeHeard`, the second half of
 `transcribeOps`). The melody lands as one step of the editor's history, so one Undo takes
@@ -264,12 +265,16 @@ The dock asks before a transcription that may write over notes (Codex review, 20
 its length is known only once heard, so `destructive` counts the bars of the target track
 that hold notes from the op's bar to the section's end, and any such bar asks, "Delete or
 empty bars: N" (`delete-content`, unit `bars`); a take into empty bars is not asked about.
+The answer holds for the score as it was asked about: a transcription the dock asked about
+is refused, unread, when the score changed before it ran (an Undo while the question was
+open), and is sent again to be asked again.
 Acceptance (`apps/music/tests/surface.test.ts`): `the editor's agent transcribes an
 attached audio file as one undo step`, `the editor's agent refuses transcribeAudio
 without an attached WAV or FLAC`, `the editor's agent asks before a transcription writes
 over notes`, `the editor's agent transcribes a two-bar take at the last bar as one undo
 step`, `the editor's agent does not write a take over a score edited while it was read`,
-`the editor's agent reports a transcription's progress`; (`packages/audio-core/tests/hum-audio.test.ts`):
+`the editor's agent reports a transcription's progress`, `the editor's agent does not write
+a take over a score changed after it was allowed`; (`packages/audio-core/tests/hum-audio.test.ts`):
 `readHumAudio refuses a WAV longer than the limit from its header`.
 
 Acceptance:
