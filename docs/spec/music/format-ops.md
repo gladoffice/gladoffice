@@ -432,8 +432,14 @@ events as the file writes them`, `setBarNotes reads the file grammar's examples,
 velocities and partial ties`, `setBarNotes refuses a voice segment with the voice
 option`, `music score text round-trips through setBarNotes over library pieces`.
 - `duplicateBar {section, bar, toBar?}` copies the bar (or the run of bars up to
-  `toBar`, as one block) right after itself (after `toBar`). Test
-  (`packages/music-core/tests/ops.test.ts`): `duplicateBar copies a run of bars as one block`.
+  `toBar`, as one block) right after itself (after `toBar`). A copy keeps its bar's time
+  signature and key: a copy that would otherwise follow a change of either inside the
+  block gets its own `timeSig` or `key` (coordinator, 2026-12-04, from Codex review r6:
+  bars 1 and 2 of a 4/4 bar with a tempo on beat 4 followed by a 2/4 bar, duplicated,
+  read the copy of bar 1 in 2/4 and wrote a score that no longer opened). Tests
+  (`packages/music-core/tests/ops.test.ts`): `duplicateBar copies a run of bars as one block`;
+  (`packages/music-core/tests/bar-length-tempo.test.ts`): `music ops duplicating bars keeps
+their time signature and key, so the copy opens`.
 - `transpose {section, bar?, note?, toBar?, toNote?, steps? | semitones?}` moves a range:
   `steps` moves diatonically in the key (the letter moves, the key signature's accidental
   applies, a chromatic note keeps its offset from the key), `semitones` chromatically.
@@ -452,21 +458,32 @@ repeatEnd?, ending?, segno?, jump?, fine?, toCoda?, coda?, tempoAt?}`: `null` (o
   the mark would change where the music speeds up or slows down. `setBar {tempoAt}` itself
   is refused when its positions do not increase or one lies at or past the bar's end
   ("A bar 2: a tempo change on beat 11 lies past the bar's end (4 beats)"; Claude review
-  r5). The command line reads every file it writes back first (`serializeReadable`:
-  `music apply`, `music create`, `music conform`, `convert` to .gladmusic, a MIDI import
-  included) and refuses, writing nothing, a score that would not open again. The editor's
-  Save does the same on a save the user asks for (a score it has already read back is not
-  read again; a background recovery copy is not read back, as it runs whenever input
-  rests), and says "The score was not saved: it would not open again. Undo the last
+  r5), and when it holds more than the file's 64; an empty list removes the mid-bar
+  tempos, as `null` does (the file keeps no empty list; Codex review r6).
+  Every op ends with a score that opens (coordinator, 2026-12-04, from Codex review r6):
+  after each op of a batch every bar is checked as the reader checks it (`barMisfit`: its
+  mid-bar tempos increase, lie inside the bar and are at most 64; its chords lie inside its
+  beats), whichever op touched it, and an op that leaves one wrong is refused, naming the
+  bar ("A bar 1: the chord on beat 5 lies past the bar's 4 beats"). The check walks the
+  bars once, as the re-fill does, so it costs no read of the file. The command line reads
+  every file it writes back first (`serializeReadable`: `music apply`, `music create`,
+  `music conform`, `convert` to .gladmusic, a MIDI import included) and refuses, writing
+  nothing, a score that would not open again. The editor's Save does the same, and so does
+  its background recovery copy (once per state: a score already read back is not read
+  again, so a Save after a recovery copy costs no second read); a refused recovery copy
+  leaves the last one in place (the shell keeps the previous copy when a capture fails).
+  A refused Save says "The score was not saved: it would not open again. Undo the last
   change, then save again." (`scoreNotSaved`). Tests
   (`packages/music-core/tests/bar-length-tempo.test.ts`): `music ops a bar length change
 refuses a mid-bar tempo past the bar's new end`, `music ops setBar refuses mid-bar tempos
-out of order or past the bar's end`, `serializeReadable refuses a score that would not
+out of order or past the bar's end`, `music ops setBar takes an empty tempoAt as no mid-bar
+tempo and refuses more than the file's 64`, `music ops refuse any op that leaves a bar the
+file cannot hold, naming the bar`, `serializeReadable refuses a score that would not
 open`; (`apps/music/tests/ui2.test.ts`): `music editor refuses to save a score that would
 not open`; (`packages/cli/tests/music.test.ts`): `music apply refuses a bar change that would
-leave an unreadable score (the read-back stays a safety net)`. No op is known to leave an
-  unreadable score any more, so the read-back before a write is a safety net the ops' own
-  checks keep unused; it is tested through `serializeReadable` and the editor's Save.
+leave an unreadable score (the read-back stays a safety net)`. The read-back before a write
+  is a safety net the ops' own checks keep unused; it is tested through `serializeReadable`
+  and the editor's Save.
 - `addTuplet {section, bar, note, n?, m?}` turns an event of length D into a group of n
   events of `D / m` (the first keeps the pitch, the others are rests); `n` defaults to 3,
   `m` to the largest power of two below `n` (3 for a duplet). `D / m` must be a plain duration. The event
@@ -635,7 +652,10 @@ clamps them to 20-300`, `music ops setGlobal with keepTempos leaves the written 
     at the end of the batch that stretched (`applyMusicOps`), so many spans cost one read
     and a batch whose other ops left any part of the score unreadable is refused at the
     stretch, with nothing changed (the first stretch after which it no longer opens is
-    named; damage an op after the last stretch repairs is none). The command line writes
+    named). Mid-bar tempos and chords are checked after every op, the stretch included
+    (setBar, Every op ends with a score that opens): a stretch that would merge more
+    than 64 mid-bar tempos into a bar, or a batch whose other ops left a bar wrong, is
+    refused at that op, naming the bar. The command line writes
     no file that does not open again, whatever ops made it (`music apply`, a best-effort
     retry included): "the result would not open as a score (…); nothing was written".
     Tests

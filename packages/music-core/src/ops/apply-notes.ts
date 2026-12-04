@@ -32,8 +32,6 @@ import {
   findSection,
   findBar,
   findTrack,
-  beatCount,
-  beatName,
   contextOf,
   voiceList,
   checkNote,
@@ -395,7 +393,12 @@ export function applyNoteOp(
       put('timeSig', op.timeSig && [op.timeSig[0], op.timeSig[1]])
       put('tempo', op.tempo)
       put('ramp', op.ramp && { bpm: op.ramp.bpm, bars: op.ramp.bars })
-      put('tempoAt', op.tempoAt && op.tempoAt.map((t) => ({ at: t.at, bpm: t.bpm })))
+      // an empty list is no mid-bar tempo, as null is (the file keeps no empty list)
+      put(
+        'tempoAt',
+        op.tempoAt &&
+          (op.tempoAt.length ? op.tempoAt.map((t) => ({ at: t.at, bpm: t.bpm })) : null),
+      )
       put('repeatStart', op.repeatStart)
       put('repeatEnd', op.repeatEnd)
       put('ending', op.ending && [...new Set(op.ending)].sort((x, y) => x - y))
@@ -407,20 +410,8 @@ export function applyNoteOp(
       put('fine', op.fine)
       put('toCoda', op.toCoda)
       put('coda', op.coda)
-      // mid-bar tempos in order and inside the bar, as the file keeps them (its new length)
-      if (op.tempoAt) {
-        const context = contextOf(doc, section, op.bar)
-        const where = `${section.name} bar ${op.bar}`
-        op.tempoAt.forEach((t, i) => {
-          if (i > 0 && t.at <= op.tempoAt![i - 1]!.at)
-            throw rejected(`${where}: the tempo changes are not in order`, op.op)
-          if (t.at >= context.ticks)
-            throw rejected(
-              `${where}: a tempo change on ${beatName(t.at, context.timeSig)} lies past the bar's end (${beatCount(context.ticks, context.timeSig)})`,
-              op.op,
-            )
-        })
-      }
+      // mid-bar tempos in order and inside the bar: checked with every bar after the op
+      // (refillChanged), against the bar's new length
       const set = Object.keys(op).filter((k) => !['op', 'section', 'bar'].includes(k))
       return `${section.name} bar ${op.bar}: ${set.join(', ') || 'no change'}`
     }

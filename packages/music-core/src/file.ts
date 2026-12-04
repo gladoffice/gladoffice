@@ -18,13 +18,13 @@ import {
   ornamentNeeds,
   TRACK_CLEFS,
   VOICE_NUMBERS,
-  barTicks,
   durationTicks,
   eventPitches,
   sectionContexts,
   tupletWritten,
   validDuration,
   voiceEvents,
+  type Bar,
   type Extensions,
   type InstrumentPreset,
   type MusicDoc,
@@ -36,6 +36,27 @@ export const MAX_BARS = 4096
 export const MAX_SECTIONS = 64
 export const MAX_FORM = 256
 export const MAX_TRACKS = 64
+/** Mid-bar tempo changes (`tempoAt`) one bar keeps. */
+export const MAX_TEMPO_AT = 64
+
+/**
+ * What a bar's length and beats cannot hold, as the reader refuses it: a mid-bar tempo out
+ * of order or at or past the bar's end, or a chord past its beats. The ops check every bar
+ * with it after each op (format-ops.md, File format).
+ */
+export function barMisfit(
+  bar: Bar,
+  ticks: number,
+  beats: number,
+): { tempoAt: number; late: boolean } | { chord: number } | null {
+  const tempos = bar.tempoAt ?? []
+  for (let i = 0; i < tempos.length; i++) {
+    const late = tempos[i]!.at >= ticks
+    if (late || (i > 0 && tempos[i]!.at <= tempos[i - 1]!.at)) return { tempoAt: i, late }
+  }
+  const chord = bar.chords?.find((c) => c.beat > beats)
+  return chord ? { chord: chord.beat } : null
+}
 
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 const midi = z.number().int().min(0).max(127).describe('MIDI pitch, 0 to 127')
@@ -216,7 +237,7 @@ const barSchema = z.strictObject({
       }),
     )
     .min(1)
-    .max(64)
+    .max(MAX_TEMPO_AT)
     .optional(),
   repeatStart: z.literal(true).optional(),
   repeatEnd: z.number().int().min(2).max(16).optional(),
@@ -562,20 +583,17 @@ export function validateReferences(doc: MusicDoc): void {
       const barAt = `${at}.bars[${b}]`
       const beats = contexts[b]!.timeSig[0]
       checkOverrides(bar.patterns, barAt)
-      const length = bar.partial ?? barTicks(contexts[b]!.timeSig)
-      bar.tempoAt?.forEach((change, i) => {
-        if (change.at >= length || (i > 0 && change.at <= bar.tempoAt![i - 1]!.at))
-          throw new MusicFileError(
-            "tempoAt positions increase and lie inside the bar's ticks",
-            `${barAt}.tempoAt[${i}]`,
-          )
-      })
-      for (const chord of bar.chords ?? [])
-        if (chord.beat > beats)
-          throw new MusicFileError(
-            `beat ${chord.beat} is past the bar's ${beats} beats`,
-            `${barAt}.chords`,
-          )
+      const misfit = barMisfit(bar, contexts[b]!.ticks, beats)
+      if (misfit && 'tempoAt' in misfit)
+        throw new MusicFileError(
+          "tempoAt positions increase and lie inside the bar's ticks",
+          `${barAt}.tempoAt[${misfit.tempoAt}]`,
+        )
+      if (misfit)
+        throw new MusicFileError(
+          `beat ${misfit.chord} is past the bar's ${beats} beats`,
+          `${barAt}.chords`,
+        )
       for (const [trackId, events] of Object.entries(bar.notes)) {
         const track = tracks.get(trackId)
         if (!track || track.kind !== 'notes')

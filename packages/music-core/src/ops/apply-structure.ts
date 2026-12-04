@@ -9,6 +9,7 @@ import {
   clone,
   defaultParams,
   paramSpecs,
+  sectionContexts,
   DRUM_PRESETS,
   type AutoPattern,
   type InstrumentPreset,
@@ -84,7 +85,19 @@ export function applyStructureOp(
       const block = section.bars.slice(op.bar - 1, last)
       if (section.bars.length + block.length > MAX_BARS)
         throw rejected(`a section keeps at most ${MAX_BARS} bars; delete a bar first`, op.op)
-      section.bars.splice(last, 0, ...block.map((bar) => clone(bar)))
+      // a copy keeps its bars' time signature and key: a copy after a change of either
+      // would otherwise read its notes, chords and tempos in the new one (format-ops.md)
+      const source = sectionContexts(doc, section).slice(op.bar - 1, last)
+      const copies = block.map((bar) => clone(bar))
+      let { key, timeSig } = source.at(-1)!
+      copies.forEach((bar, i) => {
+        const wanted = source[i]!
+        if (!bar.timeSig && (timeSig[0] !== wanted.timeSig[0] || timeSig[1] !== wanted.timeSig[1]))
+          bar.timeSig = [wanted.timeSig[0], wanted.timeSig[1]]
+        if (!bar.key && key !== wanted.key) bar.key = wanted.key
+        ;({ key, timeSig } = wanted)
+      })
+      section.bars.splice(last, 0, ...copies)
       return last === op.bar
         ? `${section.name}: bar ${op.bar} duplicated`
         : `${section.name}: bars ${op.bar}-${last} duplicated`

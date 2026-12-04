@@ -47,6 +47,47 @@ describe('music bar length and mid-bar tempos', () => {
     ).toContain('past the bar')
   })
 
+  it("music ops setBar takes an empty tempoAt as no mid-bar tempo and refuses more than the file's 64", () => {
+    const cleared = undoable(tempo(), [{ op: 'setBar', section: 'a', bar: 2, tempoAt: [] }])
+    expect(cleared.sections[0]!.bars[1]!.tempoAt).toBeUndefined()
+    const many = Array.from({ length: 65 }, (_, i) => ({ at: i + 1, bpm: 90 }))
+    const failure = rejected(newScore(), [{ op: 'setBar', section: 'a', bar: 1, tempoAt: many }])
+    expect(failure.error).toMatch(/64/)
+    undoable(newScore(), [{ op: 'setBar', section: 'a', bar: 1, tempoAt: many.slice(0, 64) }])
+  })
+
+  it('music ops duplicating bars keeps their time signature and key, so the copy opens', () => {
+    const doc = undoable(newScore(), [
+      { op: 'setBar', section: 'a', bar: 1, tempoAt: [{ at: 144, bpm: 90 }] },
+      { op: 'setChord', section: 'a', bar: 1, beat: 3, symbol: 'G' },
+      { op: 'setBar', section: 'a', bar: 2, timeSig: [2, 4], key: 'D major' },
+    ])
+    // undoable reads the result back: before, bar 3 took 2/4 and kept beat 4's tempo
+    const copy = undoable(doc, [{ op: 'duplicateBar', section: 'a', bar: 1, toBar: 2 }])
+    const bars = copy.sections[0]!.bars
+    expect(bars[2]!.timeSig).toEqual([4, 4])
+    expect(bars[2]!.key).toBe('C major')
+    expect(bars[2]!.tempoAt).toEqual([{ at: 144, bpm: 90 }])
+    expect(bars[2]!.chords).toEqual(doc.sections[0]!.bars[0]!.chords)
+    expect(bars[3]!.timeSig).toEqual([2, 4])
+    // a bar that already has its own marks gains none
+    expect(bars[1]).toEqual(bars[3])
+  })
+
+  it('music ops refuse any op that leaves a bar the file cannot hold, naming the bar', () => {
+    // a score a bug left wrong in memory (no op makes it): the next op is refused
+    const doc = newScore()
+    doc.sections[0]!.bars[2]!.tempoAt = [{ at: 480, bpm: 90 }]
+    expect(rejected(doc, [{ op: 'setMeta', title: 'x' }]).error).toContain(
+      "A bar 3: a tempo change on beat 11 lies past the bar's end (4 beats)",
+    )
+    const chord = newScore()
+    chord.sections[0]!.bars[0]!.chords = [{ beat: 5, symbol: 'C' }]
+    expect(rejected(chord, [{ op: 'setMeta', title: 'x' }]).error).toContain(
+      "A bar 1: the chord on beat 5 lies past the bar's 4 beats",
+    )
+  })
+
   it('serializeReadable refuses a score that would not open', () => {
     const doc = tempo()
     expect(serializeReadable(doc)).toEqual(serialize(doc))
