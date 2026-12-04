@@ -77,6 +77,11 @@ describe('setDocumentInfo in the audio catalogue', () => {
     expect(refused({ album: 'x'.repeat(1001) }).error).toContain('album')
     expect(refused({ date: 2026 }).error).toContain('date')
     expect(refused({}).error).toContain('give at least one')
+    // the shared check's types: a list is no title, a string is no author list
+    expect(refused({ title: [] }).error).toContain('title')
+    expect(refused({ authors: '' }).error).toContain('authors')
+    // a sound's own fields hold no character a tag cannot store
+    expect(refused({ album: 'Side\u0000B' }).error).toContain('album')
     // nothing changed: a refused batch is no undo step
     expect(doc.meta).toEqual({})
     expect(doc.canUndo).toBe(false)
