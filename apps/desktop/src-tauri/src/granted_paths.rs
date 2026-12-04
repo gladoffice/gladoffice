@@ -12,7 +12,8 @@ const FOLDER: &str = "folder:";
 
 #[derive(Default, Debug)]
 pub struct GrantedPaths {
-    /// Oldest first. Each grant stores the path as given and its resolved form.
+    /// Oldest first. Each grant stores the path as given, the file it resolves to and the
+    /// path in its resolved folder.
     entries: Vec<String>,
 }
 
@@ -28,6 +29,14 @@ fn resolve(path: &Path) -> Option<PathBuf> {
     })
 }
 
+/// The path with its folder resolved and its own name kept, a link not followed.
+fn resolve_folder(path: &Path) -> Option<PathBuf> {
+    if !path.is_absolute() {
+        return None;
+    }
+    Some(std::fs::canonicalize(path.parent()?).ok()?.join(path.file_name()?))
+}
+
 /// Whether `path` is one of `dirs` or inside one, as given or resolved (symbolic links and
 /// dot segments), the folders compared as given and resolved too. Letter case counts only
 /// where file names are case-sensitive by default (not on Windows or macOS).
@@ -36,20 +45,55 @@ pub fn inside(path: &str, dirs: &[PathBuf]) -> bool {
     let forms: Vec<PathBuf> = std::iter::once(given.to_path_buf()).chain(resolve(given)).collect();
     let roots: Vec<PathBuf> =
         dirs.iter().flat_map(|dir| std::iter::once(dir.clone()).chain(std::fs::canonicalize(dir).ok())).collect();
-    forms.iter().any(|form| roots.iter().any(|root| starts_with(form, root)))
+    forms.iter().any(|form| roots.iter().any(|root| starts_with(form, root, FOLD)))
 }
 
-fn starts_with(path: &Path, dir: &Path) -> bool {
-    let fold = |part: std::path::Component| {
-        let text = part.as_os_str().to_string_lossy().into_owned();
-        if cfg!(any(windows, target_os = "macos")) {
-            text.to_lowercase()
-        } else {
-            text
-        }
+/// Whether `path` is `dir` or inside it, both resolved (symbolic links and dot segments): a
+/// path reached through a link inside `dir` that leads out of it is not.
+pub fn inside_resolved(path: &str, dir: &Path) -> bool {
+    match (resolve(Path::new(path)), std::fs::canonicalize(dir)) {
+        (Some(path), Ok(dir)) => starts_with(&path, &dir, FOLD),
+        _ => false,
+    }
+}
+
+/// Where file names are case-insensitive by default; a volume may still be case-sensitive.
+const FOLD: bool = cfg!(any(windows, target_os = "macos"));
+
+/// Whether `path` is `dir` or inside it. With `fold`, a path whose start differs from `dir`
+/// only in letter case counts only when that start is `dir` itself on disk: a case-sensitive
+/// volume may hold `report.gladdoc` beside a granted `Report.gladdoc`.
+fn starts_with(path: &Path, dir: &Path, fold: bool) -> bool {
+    if path.starts_with(dir) {
+        return true;
+    }
+    if !fold {
+        return false;
+    }
+    let lower = |path: &Path| -> Vec<String> {
+        path.components().map(|part| part.as_os_str().to_string_lossy().to_lowercase()).collect()
     };
-    let mut parts = path.components().map(fold);
-    dir.components().map(fold).all(|part| parts.next().as_ref() == Some(&part))
+    let (parts, dir_parts) = (lower(path), lower(dir));
+    parts.len() >= dir_parts.len()
+        && parts[..dir_parts.len()] == dir_parts[..]
+        && same_entry(&path.components().take(dir_parts.len()).collect::<PathBuf>(), dir)
+}
+
+/// Whether two paths name the same file or folder on disk.
+fn same_entry(a: &Path, b: &Path) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        matches!(
+            (std::fs::metadata(a), std::fs::metadata(b)),
+            (Ok(a), Ok(b)) if a.dev() == b.dev() && a.ino() == b.ino()
+        )
+    }
+    // Windows resolves a name to the case it has on disk
+    #[cfg(not(unix))]
+    {
+        matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
+    }
 }
 
 impl GrantedPaths {
@@ -71,9 +115,13 @@ impl GrantedPaths {
         }
         let before = self.entries.clone();
         let mut forms = vec![path.to_string()];
-        if let Some(resolved) = resolve(given).and_then(|p| p.into_os_string().into_string().ok()) {
-            if resolved != path {
-                forms.push(resolved);
+        // the file it names now, and the path itself in its resolved folder: a link that a save
+        // replaced with a file stays granted
+        for form in [resolve(given), resolve_folder(given)] {
+            if let Some(form) = form.and_then(|p| p.into_os_string().into_string().ok()) {
+                if !forms.contains(&form) {
+                    forms.push(form);
+                }
             }
         }
         self.entries.retain(|entry| !forms.contains(entry));
@@ -96,17 +144,27 @@ impl GrantedPaths {
         self.entries != before
     }
 
-    /// Whether the native commands may read or write this path.
+    /// Whether the native commands may read or write this path, compared as it resolves now:
+    /// a path whose folder link has since been pointed elsewhere names another file.
     pub fn allows(&self, path: &str) -> bool {
         let given = Path::new(path);
         if !given.is_absolute() {
             return false;
         }
+        // a link counts only by what it leads to now, never by its own name: a granted file
+        // that became a link names its target, and a link that leads nowhere names nothing
+        let link = std::fs::symlink_metadata(given).map(|meta| meta.file_type().is_symlink()).unwrap_or(false);
+        let forms = if link {
+            [std::fs::canonicalize(given).ok(), None]
+        } else {
+            [resolve(given), resolve_folder(given)]
+        };
         self.in_folder(given)
-            || self.contains(path)
-            || resolve(given)
-                .and_then(|p| p.into_os_string().into_string().ok())
-                .is_some_and(|resolved| self.contains(&resolved))
+            || forms
+                .into_iter()
+                .flatten()
+                .filter_map(|p| p.into_os_string().into_string().ok())
+                .any(|form| self.contains(&form))
     }
 
     /// Whether this path is inside a granted folder (or is one), compared resolved.
@@ -124,13 +182,16 @@ impl GrantedPaths {
             .any(|folder| resolved == Path::new(folder))
     }
 
-    /// Inside a granted folder, compared resolved: a link inside it that leads out is not.
+    /// Inside a granted folder, compared resolved: a link inside it that leads out is not, and
+    /// a link that leads nowhere is nothing (never its own name in its folder).
     fn in_folder(&self, given: &Path) -> bool {
-        let Some(resolved) = resolve(given) else { return false };
+        let link = std::fs::symlink_metadata(given).is_ok_and(|meta| meta.file_type().is_symlink());
+        let resolved = if link { std::fs::canonicalize(given).ok() } else { resolve(given) };
+        let Some(resolved) = resolved else { return false };
         self.entries
             .iter()
             .filter_map(|entry| entry.strip_prefix(FOLDER))
-            .any(|folder| starts_with(&resolved, Path::new(folder)))
+            .any(|folder| starts_with(&resolved, Path::new(folder), FOLD))
     }
 
     fn contains(&self, path: &str) -> bool {
@@ -138,8 +199,8 @@ impl GrantedPaths {
     }
 
     fn trim(&mut self) {
-        // Two entries per grant at most.
-        let excess = self.entries.len().saturating_sub(LIMIT * 2);
+        // Three entries per grant at most.
+        let excess = self.entries.len().saturating_sub(LIMIT * 3);
         self.entries.drain(..excess);
     }
 }
@@ -291,6 +352,89 @@ mod tests {
         assert!(!granted.allows_in_folder(&report));
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn a_file_grant_does_not_follow_a_folder_link_that_now_leads_elsewhere() {
+        let scratch = Scratch::new();
+        for project in ["a", "b"] {
+            std::fs::create_dir(scratch.0.join(project)).unwrap();
+            std::fs::write(scratch.0.join(project).join("report.docx"), b"x").unwrap();
+        }
+        let current = scratch.0.join("current");
+        std::os::unix::fs::symlink(scratch.0.join("a"), &current).unwrap();
+        let report = scratch.path("current/report.docx");
+        let mut granted = GrantedPaths::default();
+        granted.grant(&report);
+        assert!(granted.allows(&report));
+        std::fs::remove_file(&current).unwrap();
+        std::os::unix::fs::symlink(scratch.0.join("b"), &current).unwrap();
+        assert!(!granted.allows(&report), "the same path now names project b's report");
+        assert!(!granted.allows(&scratch.path("b/report.docx")));
+        assert!(granted.allows(&scratch.path("a/report.docx")));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_grant_does_not_follow_the_file_once_it_became_a_link_elsewhere() {
+        let scratch = Scratch::new();
+        let report = scratch.file("report.docx");
+        let secret = scratch.file("secret.txt");
+        let mut granted = GrantedPaths::default();
+        granted.grant(&report);
+        std::fs::remove_file(&report).unwrap();
+        std::os::unix::fs::symlink(&secret, &report).unwrap();
+        assert!(!granted.allows(&report), "the granted name now leads to an ungranted file");
+        // a link to a granted file still counts
+        std::fs::remove_file(&report).unwrap();
+        let moved = scratch.file("moved.docx");
+        granted.grant(&moved);
+        std::os::unix::fs::symlink(&moved, &report).unwrap();
+        assert!(granted.allows(&report));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_file_grant_does_not_match_once_the_file_became_a_link_that_leads_nowhere() {
+        let scratch = Scratch::new();
+        let report = scratch.file("report.docx");
+        let mut granted = GrantedPaths::default();
+        granted.grant(&report);
+        std::fs::remove_file(&report).unwrap();
+        std::os::unix::fs::symlink(scratch.0.join("missing.docx"), &report).unwrap();
+        assert!(!granted.allows(&report), "a save would replace the user's link");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_grant_does_not_match_a_link_inside_it_that_leads_nowhere() {
+        let scratch = Scratch::new();
+        let mut granted = GrantedPaths::default();
+        granted.grant_folder(&scratch.0.to_string_lossy());
+        let report = scratch.path("report.docx");
+        std::os::unix::fs::symlink(scratch.0.join("missing.docx"), &report).unwrap();
+        assert!(!granted.allows(&report), "a save would replace the user's link");
+        // a file in the folder still counts
+        assert!(granted.allows(&scratch.file("notes.txt")));
+    }
+
+    #[test]
+    fn a_folder_grant_folds_letter_case_only_for_the_same_folder_on_disk() {
+        // a case-sensitive volume holds `Report.gladdoc` and `report.gladdoc` side by side
+        let scratch = Scratch::new();
+        let granted = scratch.0.join("Report.gladdoc");
+        let sibling = scratch.0.join("report.gladdoc");
+        std::fs::create_dir(&granted).unwrap();
+        assert!(starts_with(&granted.join("body.gdt"), &granted, true));
+        // a case-insensitive volume (Windows and macOS by default) cannot hold the sibling:
+        // there both names are the granted folder itself
+        if std::fs::create_dir(&sibling).is_ok() {
+            assert!(!starts_with(&sibling.join("body.gdt"), &granted, true));
+            assert!(!starts_with(&sibling.join("body.gdt"), &granted, false));
+        } else {
+            assert!(starts_with(&sibling.join("body.gdt"), &granted, true));
+        }
+    }
+
     #[test]
     fn grants_survive_a_restart_through_their_saved_list() {
         let scratch = Scratch::new();
@@ -308,12 +452,12 @@ mod tests {
         let mut granted = GrantedPaths::default();
         let first = scratch.path("first.docx");
         granted.grant(&first);
-        for index in 0..LIMIT * 2 {
+        for index in 0..LIMIT * 3 {
             granted.grant(&scratch.path(&format!("{index}.docx")));
         }
-        assert!(granted.entries().len() <= LIMIT * 2);
+        assert!(granted.entries().len() <= LIMIT * 3);
         assert!(!granted.allows(&first));
-        assert!(granted.allows(&scratch.path(&format!("{}.docx", LIMIT * 2 - 1))));
+        assert!(granted.allows(&scratch.path(&format!("{}.docx", LIMIT * 3 - 1))));
         // Granting again moves a path to the end instead of duplicating it.
         let last = scratch.path("0.docx");
         let length = granted.entries().len();

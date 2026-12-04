@@ -19,7 +19,7 @@ import { GLADAUDIO_MIMETYPE, storedMimetype } from './zip-head'
 
 /** a folder as the check reads it (package-folder's PackageDirectory, or the CLI's) */
 export interface GuardedFolder {
-  list(): Promise<{ name: string; kind: 'file' | 'directory'; size?: number }[]>
+  list(): Promise<{ name: string; kind: 'file' | 'directory' | 'other'; size?: number }[]>
   /** a file's bytes; refused, unread, when it is larger than `max` */
   read(name: string, max?: number): Promise<Uint8Array>
 }

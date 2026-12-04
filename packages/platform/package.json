@@ -46,6 +46,7 @@
     "./package-folder": "./src/package-folder.ts",
     "./audio-package": "./src/audio-package.ts",
     "./write-guard": "./src/write-guard.ts",
+    "./package-entries": "./src/package-entries.ts",
     "./mobile": "./src/mobile.ts",
     "./microphone": "./src/microphone.ts",
     "./local-pref": "./src/local-pref.ts",

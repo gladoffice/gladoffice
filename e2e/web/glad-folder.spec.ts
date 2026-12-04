@@ -9,6 +9,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { closeActive, dropFile, editor, pickMenu, repoRoot } from './helpers'
 
 const fixture = resolve(repoRoot, 'e2e/web/fixtures/glad/photo.glad')
+/** the fixture's one element: a picture, the only user of its medium */
+const PICTURE = 'MBnyFgSYb2'
 
 /** showDirectoryPicker answers with the OPFS folder `repo` */
 async function stubDirectoryPicker(page: Page): Promise<void> {
@@ -38,11 +40,13 @@ function folderContents(page: Page) {
     const handle = await folder.getFileHandle('mimetype').catch(() => undefined)
     if (!handle) return undefined
     const mimetype = await handle.getFile()
+    const pageFile = await pages?.getFileHandle('t5umzGhhuh.json').catch(() => undefined)
     return {
       top: await names(folder),
       pages: pages ? await names(pages) : [],
       media: media ? await names(media) : [],
       mimetype: await mimetype.text(),
+      page: pageFile ? await (await pageFile.getFile()).text() : '',
     }
   })
 }
@@ -70,6 +74,7 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
       pages: ['t5umzGhhuh.json'],
       media: ['c414cd0e204de974.png'],
       mimetype: 'application/vnd.gladoffice.design+zip',
+      page: expect.stringContaining(PICTURE),
     })
   // the folder document comes back from Recent files
   await closeActive(page)
@@ -77,21 +82,39 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
   await page.locator('.recent-file', { hasText: 'photo.glad' }).click()
   const again = await editor(page, 'design')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(/photo/i)
+  // an edit in a fresh session: the picture deleted (the shell's own package formats say what
+  // the folder's previous design owns: docs/spec/gladdoc.md, Ownership)
+  const picture = again.locator(`.artboard-viewport [data-el-id="${PICTURE}"]`)
+  await picture.click()
+  await page.keyboard.press('Delete')
+  await expect(picture).toHaveCount(0)
   // Save As preselects the folder form it came from
   await again.locator('.gladoffice-file-menu-trigger').click()
   await again.getByRole('menuitem', { name: /^Save As…/ }).click()
   await expect(page.locator('#save-format-dialog .menu-select > button').first()).toContainText(
     'GladOffice Design Folder (.glad)',
   )
-  // and saving on that type writes the same folder again, not a ZIP file
-  await page.locator('#save-format-dialog').getByRole('button', { name: 'Save', exact: true }).click()
+  // and saving on that type writes the edit into the same folder, not a ZIP file: the page
+  // without the picture, and the medium only it used removed with its folder
+  await page
+    .locator('#save-format-dialog')
+    .getByRole('button', { name: 'Save', exact: true })
+    .click()
   await expect(page.locator('#save-format-dialog')).toBeHidden()
   await expect
     .poll(() => folderContents(page), { timeout: 30_000 })
     .toEqual({
-      top: ['document.json', 'kind', 'media', 'mimetype', 'pages'],
+      top: ['document.json', 'kind', 'mimetype', 'pages'],
       pages: ['t5umzGhhuh.json'],
-      media: ['c414cd0e204de974.png'],
+      media: [],
       mimetype: 'application/vnd.gladoffice.design+zip',
+      page: expect.not.stringContaining(PICTURE),
     })
+  // reopened, the edit is there
+  await closeActive(page)
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await page.locator('.recent-file', { hasText: 'photo.glad' }).click()
+  const third = await editor(page, 'design')
+  await expect(third.locator('.artboard-viewport .artboard-page-shell').first()).toBeVisible()
+  await expect(third.locator(`[data-el-id="${PICTURE}"]`)).toHaveCount(0)
 })

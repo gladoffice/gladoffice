@@ -20,6 +20,8 @@ pub const COMMANDS: &[&str] = &[
     "git_read",
     "git_compare",
     "git_set_note",
+    "close_guard_arm",
+    "close_window_now",
     "read_file",
     "file_size",
     "read_file_range",

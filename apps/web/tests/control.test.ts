@@ -162,9 +162,18 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
       return 'bytes'
     }),
     revision: vi.fn(() => revisions),
-    markSaved: vi.fn(async (_id: string, _file: OfficeFile, _revision: number, _path?: string) => ({
-      dirty: revisions !== 7,
-    })),
+    markSaved: vi.fn(
+      async (
+        _id: string,
+        _file: OfficeFile,
+        _revision: number,
+        _path?: string,
+        _seen?: number,
+      ) => ({
+        dirty: revisions !== 7,
+      }),
+    ),
+    outsideEditsSeen: vi.fn(async (): Promise<number | undefined> => undefined),
     exportFile: vi.fn(async () => true),
     editor: vi.fn((id: string) => editors.get(id)),
     surface: vi.fn(async (id: string) => surfaces.get(id)),
@@ -527,6 +536,28 @@ describe('workspace control', () => {
     expect(result).not.toHaveProperty('revision')
   })
 
+  it('control marks a tab saved with the outside edits its bytes covered', async () => {
+    const { host } = setup()
+    // the count is read before the capture: an edit noted during the capture is not covered
+    let count = 3
+    host.outsideEditsSeen.mockImplementation(async () => count)
+    const capture = host.capture.getMockImplementation()!
+    host.capture.mockImplementationOnce(async (id: string, format?: string) => {
+      count = 4
+      return capture(id, format)
+    })
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const saved = value(await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' })) as {
+      revision: string
+    }
+    await bridge.call('document_mark_saved', {
+      tabId: 'b',
+      name: 'a.docx',
+      revision: saved.revision,
+    })
+    expect(host.markSaved.mock.calls[0]![4]).toBe(3)
+  })
+
   it('control marks a tab saved with the revision of the bytes it delivered', async () => {
     const { host } = setup()
     const bridge = createWorkspaceControl(host, { caller: 'bridge' })
@@ -550,6 +581,7 @@ describe('workspace control', () => {
       'b',
       expect.objectContaining({ name: 'Final.docx', mimeType: 'application/octet-stream' }),
       7,
+      undefined,
       undefined,
     )
     const stored = host.markSaved.mock.calls[0]![1]

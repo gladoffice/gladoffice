@@ -172,3 +172,25 @@ it('a busy outside agent still fires within the longest wait, naming a few tools
     vi.useRealTimers()
   }
 })
+
+it("a save covers only the outside edits noted before it captured the document's bytes", () => {
+  vi.useFakeTimers()
+  try {
+    const edited = vi.fn()
+    const edits = outsideEdits<string>(edited, OUTSIDE_EDIT_REST_MS)
+    edits.note('deck', 'design_apply')
+    // the save captures here; an edit arrives while it writes
+    const captured = edits.seen()
+    edits.note('deck', 'design_set')
+    edits.cancel('deck', captured)
+    vi.advanceTimersByTime(OUTSIDE_EDIT_REST_MS)
+    expect(edited).toHaveBeenCalledWith('deck', ['design_apply', 'design_set'])
+    // nothing arrived after the capture: the save covers them all
+    edits.note('deck', 'design_apply')
+    edits.cancel('deck', edits.seen())
+    vi.advanceTimersByTime(OUTSIDE_EDIT_REST_MS)
+    expect(edited).toHaveBeenCalledOnce()
+  } finally {
+    vi.useRealTimers()
+  }
+})

@@ -454,6 +454,8 @@ export default {
   errorWrongExtension:
     'Zvolte název souboru končící na .{extension}. Změna přípony soubor nepřevede.',
   errorNotAPackage: '„{name}“ není složka dokumentu GladOffice.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',

@@ -1103,6 +1103,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Accessibility checker for user documents (alt text, contrast, heading order, reading order) with one-click fixes and tagged PDF/UA export, and keyboard (Tab) navigation of user documents: (1) exported websites and apps: the tab order follows the visual order, every link, button and form control is reachable without traps, a visible focus ring, a skip-to-content link; (2) PDFs: form-field tab order, and the tagged PDF/UA export sets the tab order from the structure; the app's own keyboard and accessibility pass is Alpha work, on feat/a11y-app (owner, 2026-11-22: decide at the start of Beta whether and which to do)
 - [ ] Presenter remote over the local network (phone scans a QR code; the desktop app serves) (owner, 2026-11-22: decide at the start of Beta whether and which to do)
 - [ ] EPUB export from Docs (owner, 2026-11-22: decide at the start of Beta whether and which to do)
+- [ ] Windows atomic save, after `ReplaceFileW` error 1177 (2026-12-04, retro-desktop review r18): the old file stays under the name Windows chose; give an explicit backup name and remove it after the rename, or tell the user — spec: docs/spec/desktop-atomic-save.md
+- [ ] Format the desktop crate with rustfmt and add a `cargo fmt --check` gate (2026-12-04, retro-desktop review r18; `atomic_save.rs` already drifts)
 
 ### In progress
 

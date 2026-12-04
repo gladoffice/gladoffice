@@ -454,6 +454,8 @@ export default {
   errorWrongExtension:
     'Pilih nama fail yang berakhir dengan .{extension}. Menukar sambungan tidak menukar format fail.',
   errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',

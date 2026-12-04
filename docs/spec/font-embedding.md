@@ -378,6 +378,9 @@ Desktop (`apps/desktop/src-tauri`, Rust):
 - `font_file finds a face by family, weight and style in the font folders`
 - `font_file reads only from the font folders and returns nothing for an unknown family`
 - `the name table is read from TrueType, OpenType and collection files`
+- `a_face_whose_tables_overlap_past_its_collection_is_refused`: a face in a collection whose
+  tables add up to more than the file holds (overlapping ranges, each copied out once) is not
+  cut out
 
 CLI (`packages/cli/tests`):
 

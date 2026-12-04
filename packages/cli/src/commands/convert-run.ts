@@ -42,7 +42,7 @@ import type { Produced } from '../exports/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
-import { gladdocDocx, readGladdoc, writeGladdoc } from '../formats/gladdoc'
+import { gladdocDocx, previousGladdoc, readGladdoc, writeGladdoc } from '../formats/gladdoc'
 import { outputForm } from '../package-folder'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontTarget } from '../formats/font-embed'
@@ -212,7 +212,7 @@ async function toGladdoc(
   /** --embed-fonts: the docx with its fonts embedded, before it is packed */
   embed: (docx: Uint8Array) => Promise<{ bytes: Uint8Array; embedded: string[] }> | undefined,
 ): Promise<Produced> {
-  const previous = readGladdoc(output)?.files
+  const previous = await previousGladdoc(output)
   const fonts = await embed(readInput(input))
   const docx = fonts?.bytes ?? readInput(input)
   return {
@@ -235,7 +235,7 @@ async function fromGladdoc(
   ctx: CommandContext,
 ): Promise<Produced> {
   // the package as it was: a .docm's when it holds macros (docs/spec/gladdoc.md, Macros)
-  const docx = gladdocDocx(readGladdoc(input)!, input)
+  const docx = gladdocDocx((await readGladdoc(input))!, input)
   const { dropMacros, hasMacros } = await import('@gladoffice/ooxml-repair')
   const macros = hasMacros(docx)
   if (to === 'docm') {
@@ -308,8 +308,8 @@ async function toGladsheet(
   output: string,
   form: 'zip' | 'folder',
 ): Promise<Produced> {
-  const { readGladsheet, writeGladsheet } = await import('../formats/gladsheet')
-  const previous = readGladsheet(output)?.files
+  const { previousGladsheet, writeGladsheet } = await import('../formats/gladsheet')
+  const previous = await previousGladsheet(output)
   return {
     detail: { gladsheet: await writeGladsheet(output, readInput(input), { form, previous }) },
   }
@@ -329,7 +329,7 @@ async function fromGladsheet(
 ): Promise<Produced> {
   const { withSheetFile, writeComputed, readGladsheet, gladsheetXlsx } =
     await import('../formats/gladsheet')
-  let xlsx = gladsheetXlsx(readGladsheet(input)!, input)
+  let xlsx = gladsheetXlsx((await readGladsheet(input))!, input)
   const { hasMacros } = await import('@gladoffice/ooxml-repair/has-macros')
   const macros = hasMacros(xlsx)
   if (to === 'xlsx' || to === 'xlsm') {

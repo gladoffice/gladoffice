@@ -14,6 +14,7 @@ import {
   openSync,
   readdirSync,
   readSync,
+  rmdirSync,
   rmSync,
 } from 'node:fs'
 import { join } from 'node:path'
@@ -85,9 +86,9 @@ export function nodeDirectory(
   return {
     name: here.split(/[\\/]/).pop() ?? here,
     async list() {
-      const entries: { name: string; kind: 'file' | 'directory'; size?: number }[] = []
+      const entries: { name: string; kind: 'file' | 'directory' | 'other'; size?: number }[] = []
       for (const entry of readdirSync(here, { withFileTypes: true })) {
-        // links are never followed
+        // links are never followed: listed as `other`, never read, written or removed
         if (entry.isDirectory()) entries.push({ name: entry.name, kind: 'directory' })
         else if (entry.isFile())
           entries.push({
@@ -95,6 +96,7 @@ export function nodeDirectory(
             kind: 'file',
             size: lstatSync(join(here, entry.name)).size,
           })
+        else entries.push({ name: entry.name, kind: 'other' })
       }
       return entries
     },
@@ -118,9 +120,22 @@ export function nodeDirectory(
       assertNoLink(root, rel(name))
       write(join(here, name), bytes)
     },
-    async remove(name) {
+    async remove(name, kind) {
       assertNoLink(root, rel(name))
-      rmSync(join(here, name), { force: true, recursive: true })
+      // looked at again: removed only while it is still of `kind` (a regular file, or an
+      // empty folder), never recursive; anything else, or nothing there, is left
+      const stat = lstatSync(join(here, name), { throwIfNoEntry: false })
+      if (!stat) return
+      if (kind === 'directory') {
+        if (!stat.isDirectory()) return
+        try {
+          rmdirSync(join(here, name))
+        } catch (error) {
+          if ((error as { code?: unknown }).code !== 'ENOTEMPTY') throw error
+        }
+        return
+      }
+      if (stat.isFile()) rmSync(join(here, name), { force: true })
     },
     async directory(name, create = false) {
       assertNoLink(root, rel(name))

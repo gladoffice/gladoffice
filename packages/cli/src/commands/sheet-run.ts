@@ -100,7 +100,7 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   // a .gladsheet is checked as a package first (a merge left a conflict marker or moved rows
   // on both branches): its errors come alone, as its workbook cannot be decoded until they
   // are fixed; its other issues come before the workbook's
-  const gladsheet = readGladsheet(path)
+  const gladsheet = await readGladsheet(path)
   const own = gladsheet ? checkGladsheet(gladsheet.files).map(packageIssue) : []
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, SHEET_CHECKS)
   const { issues } = await withSheetFile(path, (xlsx) => checkWorkbook(readInput(xlsx)), {

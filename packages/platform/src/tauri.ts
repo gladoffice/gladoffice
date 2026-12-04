@@ -7,7 +7,14 @@
 // keychain and fetch and opens files as a browser does; on Android it saves through the
 // system's document picker, with handles that write through native commands.
 import { mimeTypeForName } from './browser'
-import { UnsupportedCapabilityError } from './errors'
+import { PlatformError, UnsupportedCapabilityError } from './errors'
+
+/** How the native save starts a refusal (apps/desktop/src-tauri/src/atomic_save.rs,
+ * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`), by the platform error code it is shown as. */
+const SAVE_REFUSALS = [
+  ['permissions-not-kept:', 'permissions-not-kept'],
+  ['file-in-use:', 'file-in-use'],
+] as const
 import { IndexedDbStorage } from './storage'
 import type {
   BrowserFileHandle,
@@ -93,6 +100,30 @@ export function windowCommand<T = void>(command: WindowCommand): Promise<T> {
   return invoke<T>(`plugin:window|${command}`, {})
 }
 
+/** How long the window's close waits for the page at most (the app's own fallback is longer). */
+const CLOSE_WAIT_MS = 10_000
+
+/**
+ * Hold the window's close, however it is asked for (the Close button, Alt+F4, the macOS
+ * window button), until `prepare` settles or 10 s have passed, then close it
+ * (docs/spec/git-folder.md, Saving: a version a save is still making).
+ */
+export async function onWindowCloseRequested(prepare: () => Promise<unknown>): Promise<void> {
+  const handler = internals()!.transformCallback(() => {
+    const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS))
+    void Promise.race([prepare().catch(() => undefined), limit]).then(() =>
+      invoke('close_window_now'),
+    )
+  })
+  // listening first: a close held once the guard is armed is always heard
+  await invoke('plugin:event|listen', {
+    event: 'close-requested',
+    target: { kind: 'Any' },
+    handler,
+  })
+  await invoke('close_guard_arm')
+}
+
 /** The desktop app's Updates and storage commands (docs/spec/desktop.md, Updates and storage). */
 export type AppCommand =
   | 'updates_get'
@@ -161,8 +192,18 @@ function pathHandle(path: string): PathHandle {
           pending = bytes
         },
         // The native side writes a sibling file and renames it, so a failed
-        // save never truncates the original.
-        close: () => invoke<void>('write_file', pending, { path: encodeURIComponent(path) }),
+        // save never truncates the original; one it refuses (Windows: the file's
+        // permissions cannot be kept, or another program holds it;
+        // docs/spec/desktop-atomic-save.md) has its own code.
+        close: () =>
+          invoke<void>('write_file', pending, { path: encodeURIComponent(path) }).catch(
+            (error: unknown) => {
+              const text = String(error)
+              const refusal = SAVE_REFUSALS.find(([start]) => text.startsWith(start))
+              if (!refusal) throw error
+              throw new PlatformError(text, refusal[1], 'Save file', { cause: error })
+            },
+          ),
       }
     },
   }
@@ -343,14 +384,26 @@ function bodyBytes(body: BodyInit | null | undefined): Uint8Array | undefined {
 /**
  * `fetch` sent by the desktop app (docs/spec/desktop-network.md): `fetch_send` sends the
  * request (the body raw, the rest in a header), `fetch_read` hands the response body over
- * piece by piece, `fetch_cancel` aborts it. Only POST with a text or byte body; the app
- * never follows a redirect, so `redirect: 'error'` fails on one like a browser does.
+ * piece by piece, `fetch_cancel` aborts it. Only POST with a text or byte body, and GET
+ * without one (Test connection's model list); the app never follows a redirect, so
+ * `redirect: 'error'` fails on one like a browser does.
  */
 export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) => {
-  const url = input instanceof Request ? input.url : String(input)
-  const bytes = bodyBytes(init.body)
-  if ((init.method ?? 'GET').toUpperCase() !== 'POST' || !bytes)
-    throw new TypeError('The desktop app sends only POST requests with a text or byte body.')
+  // a Request carries its own method, headers, body and signal, which only `init` gives here
+  if (typeof Request !== 'undefined' && input instanceof Request)
+    throw new TypeError('The desktop app sends a URL with its options, not a Request.')
+  const url = String(input)
+  const method = (init.method ?? 'GET').toUpperCase()
+  const bytes =
+    method === 'GET' && init.body == null
+      ? new Uint8Array(0)
+      : method === 'POST'
+        ? bodyBytes(init.body)
+        : undefined
+  if (!bytes)
+    throw new TypeError(
+      'The desktop app sends only GET requests and POST requests with a text or byte body.',
+    )
   const signal = init.signal ?? undefined
   if (signal?.aborted) throw aborted()
   const id = crypto.randomUUID()
@@ -359,7 +412,7 @@ export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) 
   const finish = () => signal?.removeEventListener('abort', cancel)
   let head: FetchHead
   try {
-    const request = { id, url, headers: [...new Headers(init.headers).entries()] }
+    const request = { id, url, method, headers: [...new Headers(init.headers).entries()] }
     head = await invoke<FetchHead>('fetch_send', bytes, {
       request: encodeURIComponent(JSON.stringify(request)),
     })

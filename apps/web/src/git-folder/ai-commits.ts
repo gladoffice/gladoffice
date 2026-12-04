@@ -43,11 +43,18 @@ export function outsideEdits<K>(
   rest = OUTSIDE_EDIT_REST_MS,
   longest = OUTSIDE_EDIT_MAX_MS,
   now: () => number = Date.now,
-): { note(key: K, tool: string): void; end(key: K): void; cancel(key: K): void } {
+): {
+  note(key: K, tool: string): void
+  end(key: K): void
+  cancel(key: K, seen?: number): void
+  seen(): number
+} {
   const pending = new Map<
     K,
-    { tools: Set<string>; first: number; timer: ReturnType<typeof setTimeout> }
+    { tools: Set<string>; first: number; last: number; timer: ReturnType<typeof setTimeout> }
   >()
+  // every call noted, counted: a save covers those noted before it captured the document
+  let count = 0
   const take = (key: K) => {
     const entry = pending.get(key)
     if (entry) clearTimeout(entry.timer)
@@ -59,8 +66,16 @@ export function outsideEdits<K>(
     if (entry) edited(key, [...entry.tools])
   }
   return {
-    /** a save covered the pending edits: they make no version of their own */
-    cancel: (key) => void take(key),
+    /**
+     * a save covered the pending edits: they make no version of their own; with `seen` (what
+     * `seen()` said when the save captured the document), not when one came after it
+     */
+    cancel(key, seen) {
+      const entry = pending.get(key)
+      if (entry && (seen === undefined || entry.last <= seen)) take(key)
+    },
+    /** the calls noted so far, to pass to `cancel` once a save that captured now completes */
+    seen: () => count,
     note(key, tool) {
       const entry = pending.get(key)
       if (entry) clearTimeout(entry.timer)
@@ -68,7 +83,7 @@ export function outsideEdits<K>(
       if (tools.size < OUTSIDE_TOOLS) tools.add(tool)
       const first = entry?.first ?? now()
       const wait = Math.max(0, Math.min(rest, first + longest - now()))
-      pending.set(key, { tools, first, timer: setTimeout(() => end(key), wait) })
+      pending.set(key, { tools, first, last: ++count, timer: setTimeout(() => end(key), wait) })
     },
     end,
   }

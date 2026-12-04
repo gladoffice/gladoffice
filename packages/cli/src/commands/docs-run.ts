@@ -95,7 +95,7 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'docx')
-  const input = docsInput(path)
+  const input = await docsInput(path)
   const { docx } = input
   const doc = await openDocument(docx)
   try {
@@ -135,7 +135,7 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   const path = resolveInput(file, ctx, 'docx')
   // a .gladdoc is checked as a package first (a merge left a conflict marker): those issues
   // come alone, as its docx cannot be read until they are fixed
-  const gladdoc = readGladdoc(path)
+  const gladdoc = await readGladdoc(path)
   const own: IssueDraft[] = (gladdoc ? checkGladdoc(gladdoc.files) : []).map((i) => ({
     code: `gladdoc_${i.code}`,
     level: i.severity,
@@ -167,7 +167,7 @@ async function apply(
   const dryRun = flagBool(args, 'dry-run')
   const mode = batchMode(args)
   const trackAuthor = trackFlag(args)
-  const input = docsInput(path)
+  const input = await docsInput(path)
   const doc = await openDocument(input.docx)
   try {
     let outcome: DocOpsOutcome

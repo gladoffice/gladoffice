@@ -387,6 +387,11 @@ export const en = {
   errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
   errorUncheckedTarget:
     '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
+  // a desktop save on Windows refused: a rename would drop the file's own permissions
+  // (docs/spec/desktop-atomic-save.md)
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  // a desktop save on Windows refused: another program holds the file (a sharing violation)
+  errorFileInUse: 'The file is in use by another program — try again.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',

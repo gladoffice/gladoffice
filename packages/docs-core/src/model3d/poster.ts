@@ -74,6 +74,7 @@ export function model3dPictureAttrs(attrs: Attrs, model: DocModel3d, base64: str
   const height = Math.max(1, Math.round(Number(attrs.imageHeightPx) || 1))
   const next: DocModel3d = { ...model, posterOf: posterKeyOf(model.camera, width / height) }
   delete next.posterPart
+  delete next.posterRId
   const original = attrs.docxIndex !== null && attrs.docxIndex !== undefined
   return {
     ...attrs,

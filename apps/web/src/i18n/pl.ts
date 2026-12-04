@@ -454,6 +454,8 @@ export default {
   errorWrongExtension:
     'Wybierz nazwę pliku kończącą się na .{extension}. Zmiana rozszerzenia nie konwertuje pliku.',
   errorNotAPackage: '„{name}” nie jest folderem dokumentu GladOffice.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',

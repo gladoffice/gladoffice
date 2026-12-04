@@ -11,10 +11,12 @@ matches extensions case-insensitively and recognizes extensionless text from its
 bytes. The same pure production function accepts existing files for initial
 launch, single-instance file-open events and operating-system open events.
 
-A dependency-free native module permits real filesystem routing tests using
-`rustc --test` when GTK/WebKit/Cargo dependency resolution is unavailable. These
-tests are explicitly narrower than the complete Tauri app test/build and OS
-association acceptance. The full Cargo test remains an independent gate.
+The grant checks (`granted_paths.rs`) are dependency-free, so their real filesystem tests
+also run under `rustc --test` when GTK/WebKit/Cargo dependency resolution is unavailable.
+The launch routing (`launch_files.rs`) serializes with `serde`, so its tests run only in
+the Cargo test (`cargo test --lib launch_files`). These tests are explicitly narrower than
+the complete Tauri app test/build and OS association acceptance. The full Cargo test
+remains an independent gate.
 
 The desktop preflight is read-only. It checks advertised format routing, the Linux
 payload mappings, required source/icons, Node/Rust versions, installed CLI and
@@ -98,8 +100,6 @@ Run from the repository root after dependency setup:
 ```sh
 node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs
 node apps/desktop/scripts/preflight.mjs
-rustc --edition=2021 --test apps/desktop/src-tauri/src/launch_files.rs -o /tmp/gladoffice-launch-files-tests
-/tmp/gladoffice-launch-files-tests
 rustc --edition=2021 --test apps/desktop/src-tauri/src/granted_paths.rs -o /tmp/gladoffice-granted-paths-tests
 /tmp/gladoffice-granted-paths-tests
 cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --lib

@@ -431,6 +431,8 @@ export default {
   errorUnsupported: '此浏览器不支持该操作。',
   errorWrongExtension: '请选择以.{extension}结尾的文件名。更改扩展名不会转换文件。',
   errorNotAPackage: '“{name}”不是GladOffice文档文件夹。',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '为“{name}”加星标',
   unstarFile: '移除“{name}”的星标',
   removeRecent: '从列表中移除“{name}”',

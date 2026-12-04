@@ -8,7 +8,14 @@ import type { GladJob, GladReadReply, GladReply } from './glad-jobs'
 import { gladDocumentForWorker, gladDocumentFromWorker } from './glad-unknown'
 import { canUseGladWorker, createGladWorker } from './glad-worker'
 
-export { embedGladFonts, gladEntries, gladJsonEntries, readGladEntries } from './glad-codec'
+export {
+  embedGladFonts,
+  gladEntries,
+  gladFolderFormat,
+  gladJsonEntries,
+  gladListedEntries,
+  readGladEntries,
+} from './glad-codec'
 export type { GladMediaCache } from './glad-codec'
 
 const GLAD_OFF_THREAD_MIN_BYTES = 2 * 1024 * 1024

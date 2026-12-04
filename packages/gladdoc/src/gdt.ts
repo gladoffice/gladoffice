@@ -53,6 +53,16 @@ export const BLOCK_ATTRS: Readonly<Record<string, readonly string[]>> = {
 /** kinds that may have content lines */
 const TEXTUAL = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h9'])
 export const CONTAINERS = new Set(['comment', 'footnote', 'endnote'])
+/** a container block's XML attributes, as the decoder writes them (its namespace declarations
+ * included: the references resolve prefixes by them) */
+export function containerAttrs(b: Blk): [string, string][] {
+  const xid = new Map(b.attrs).get('xid')
+  const attrs: [string, string][] = [['w:id', typeof xid === 'string' ? xid : b.id]]
+  for (const [k, v] of b.attrs)
+    if (k !== 'xid' && k !== 'done' && k !== 'parent')
+      attrs.push([k.includes(':') ? k : 'w:' + k, String(v)])
+  return attrs
+}
 /** A table holds rows, a row cells, a cell or a container blocks; a paragraph or raw block none. */
 const holds = (parent: string, kid: string): boolean =>
   parent === 'tbl'

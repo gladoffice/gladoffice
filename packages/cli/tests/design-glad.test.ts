@@ -2,7 +2,14 @@
 // The .glad package from the CLI (docs/spec/editors/design.md, The .glad file;
 // docs/spec/agent-editors.md, Designs): what the design commands read and write, and a deck as
 // Slides' Project file in Node (docs/spec/conversions.md, Headless exports, Designs and decks).
-import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  copyFileSync,
+  readdirSync,
+  readFileSync,
+  truncateSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
@@ -187,6 +194,35 @@ describe('the design commands read and write the .glad package', () => {
     }
     expect(readFileSync(file)).toEqual(before)
   })
+
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+    'an unreadable or oversized file beside a .glad folder never fails its check, read or pack',
+    async () => {
+      const dir = tempDir()
+      const folder = join(dir, 'kept.glad')
+      expect((await run(['design', 'unpack', await blank(dir), folder])).code).toBe(0)
+      writeFileSync(join(folder, 'notes.bin'), 'mine')
+      chmodSync(join(folder, 'notes.bin'), 0)
+      // over the 1 GiB a file of a .glad, by its size on disk (sparse: nothing is written)
+      writeFileSync(join(folder, 'backup.bin'), '')
+      truncateSync(join(folder, 'backup.bin'), 1025 * 1024 * 1024)
+      try {
+        for (const args of [
+          ['design', 'check', folder, '--json'],
+          ['design', 'read', folder, '--json'],
+          ['design', 'pack', folder, join(dir, 'packed.glad'), '--json'],
+        ]) {
+          const r = await run(args)
+          expect(r.code, `${args.join(' ')}: ${r.stderr || r.stdout}`).toBe(0)
+        }
+      } finally {
+        chmodSync(join(folder, 'notes.bin'), 0o644)
+      }
+      expect(Object.keys(unzipSync(readFileSync(join(dir, 'packed.glad'))))).not.toContain(
+        'notes.bin',
+      )
+    },
+  )
 
   it('design check warns about a key inside a field and a file the package does not hold', async () => {
     const dir = tempDir()

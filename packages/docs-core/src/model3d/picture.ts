@@ -23,6 +23,8 @@ export interface DocModel3d {
   matrix?: number[]
   /** the opened file's picture part, while the picture is that part */
   posterPart?: string
+  /** the opened file's relationship of that part: save puts the model back on its drawing */
+  posterRId?: string
   /** the block's other am3d parts, written back as they came */
   am3d?: Record<string, unknown>
 }

@@ -10,6 +10,7 @@ import {
   safePath,
 } from '@gladoffice/gladformat'
 import { newerFormatOf } from '@gladoffice/platform/newer-format'
+import { checkedFormat, readerReads } from '@gladoffice/platform/package-entries'
 import { decodeChecked } from './decode'
 import { isNewerMinor, readDocumentJson, type GladdocDocument } from './document'
 import { GladdocError, type GladdocIssue } from './errors'
@@ -18,13 +19,12 @@ import { parseBlocks, type Blk } from './gdt'
 import { linesToItems } from './inline'
 import { MIMETYPE } from './known'
 import { dec } from './opc'
+import { gdtFiles, referencesOf } from './refs'
 import type { GladdocFiles } from './index'
 
 /** an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are binary */
 export const isTextEntry = (name: string): boolean =>
   /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name)
-const RAW_REF = /(?:[ {]x=|⟦x:)([0-9a-f]{16})/g
-const MEDIA_REF = /media\/[0-9a-f]{16}\.[a-z0-9]{1,10}/g
 
 /** document.json, checked; throws GladdocError */
 export function readChecked(files: GladdocFiles): GladdocDocument {
@@ -56,8 +56,17 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
     error('not-gladdoc', 'mimetype', `the mimetype entry is not ${MIMETYPE}`)
   for (const name of files.keys())
     if (!safePath(name)) error('zip', name, 'an entry name that leaves the document')
-  // conflict markers first: they explain every other error in a merged file
-  for (const [name, line] of conflictLines(files, isTextEntry))
+  // conflict markers first: they explain every other error in a merged file; only in the files
+  // the reader reads (by the manifest when it parses, else its fixed entries), never in a note
+  // beside the package
+  let manifest: object = {}
+  try {
+    manifest = JSON.parse(dec(files.get('document.json') ?? new Uint8Array())) as object
+  } catch {
+    // a manifest a merge broke: its own markers are found below
+  }
+  const reads = readerReads(MIMETYPE, manifest && typeof manifest === 'object' ? manifest : {})
+  for (const [name, line] of conflictLines(files, (n) => isTextEntry(n) && reads(n)))
     error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', line)
   if (issues.some((i) => i.code === 'conflict')) return issues
   let doc: GladdocDocument | undefined
@@ -77,14 +86,10 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
       message: newerMinorNotice(doc.minor!, { schema: GLADDOC_SCHEMA, minor: GLADDOC_MINOR }),
       severity: 'warning',
     })
-  const gdt: string[] = []
-  for (const m of doc.parts) {
+  for (const m of doc.parts)
     if (m.file && !files.has(m.file))
       error('missing', 'document.json', `${m.part}: no entry ${m.file}`)
-    if (m.kind === 'text' && m.file) gdt.push(m.file)
-    if (m.kind === 'set' && m.dir)
-      gdt.push(...[...files.keys()].filter((f) => f.startsWith(m.dir + '/') && f.endsWith('.gdt')))
-  }
+  const gdt = gdtFiles(files, doc)
   // the grammar, and block ids unique across the document
   const seen = new Map<string, string>()
   const walk = (bs: Blk[], f: string) => {
@@ -113,40 +118,21 @@ export function checkStructure(entries: GladdocFiles): GladdocIssue[] {
       error(g.code, g.path ?? f, g.detail ?? g.message, g.line)
     }
   }
-  // what the text refers to exists; raw fragments may refer to media
-  const rawSeen = new Set<string>()
-  const needRaw = (h: string, from: string, line?: number) => {
-    if (files.has(`raw/${h}.xml`) || rawSeen.has(from + h)) return
-    rawSeen.add(from + h)
-    error('missing', from, `no entry raw/${h}.xml`, line)
-  }
-  for (const f of gdt) {
-    const v = files.get(f)
-    if (v)
-      dec(v)
-        .split('\n')
-        .forEach((l, i) => {
-          for (const m of l.matchAll(RAW_REF)) needRaw(m[1]!, f, i + 1)
-        })
-  }
-  for (const [name, data] of files) {
-    if (!/\.(xml|txt)$/.test(name)) continue
-    for (const m of dec(data).matchAll(MEDIA_REF))
-      if (!files.has(m[0])) error('missing', name, `no entry ${m[0]}`)
-  }
+  // what the text refers to exists, as the decoder reads it (`referencesOf`): never a
+  // sentence that only looks like a reference, never a file the reader does not read
+  const reported = new Set<string>()
+  for (const { path, from, line } of referencesOf(files, doc))
+    if (!files.has(path) && !reported.has(from + path)) {
+      reported.add(from + path)
+      error('missing', from, `no entry ${path}`, line || undefined)
+    }
   for (const name of badMedia(files)) error('media', name, `${name} does not match its contents`)
   return issues
 }
 
-/** Whether `name` is an entry of the package whose `document.json` is `doc`. */
-const listedIn = (doc: GladdocDocument, name: string) =>
-  /^(?:mimetype|document\.json|rels\.txt|raw\/[0-9a-f]{16}\.xml)$|^(?:parts|media)\//.test(name) ||
-  doc.parts.some(
-    (m) =>
-      m.file === name ||
-      (!!m.dir && name.startsWith(`${m.dir}/`) && name.endsWith('.gdt')) ||
-      (!!m.entities && name.startsWith(`${m.entities}/`) && name.endsWith('.xml')),
-  )
+/** Whether `name` is an entry the reader reads in the package whose `document.json` is `doc`
+ * (the platform's one copy of the rule). */
+const listedIn = (doc: GladdocDocument, name: string) => readerReads(MIMETYPE, doc)(name)
 
 /**
  * The paths of a package's entries its `document.json` makes its own (docs/spec/gladdoc.md,
@@ -186,21 +172,16 @@ export function gladdocListedEntries(entries: GladdocFiles): Set<string> | null 
       )
     )
       owned.add(name)
-  const named = (name: string, pattern: RegExp, entry: (m: RegExpMatchArray) => string) => {
-    for (const m of dec(files.get(name)!).matchAll(pattern))
-      if (files.has(entry(m))) owned.add(entry(m))
-  }
-  // the raw fragments the blocks name, then the media any of the document's text names
-  for (const name of [...owned])
-    if (name.endsWith('.gdt')) named(name, RAW_REF, (m) => `raw/${m[1]}.xml`)
-  for (const name of [...owned])
-    if (/\.(gdt|xml|txt)$/.test(name)) named(name, MEDIA_REF, (m) => m[0])
+  // the raw fragments its blocks name and the media its relationships name, as the decoder
+  // reads them (`referencesOf`)
+  for (const { path } of referencesOf(files, doc)) if (files.has(path)) owned.add(path)
   return owned
 }
 
 /**
  * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
- * warnings: a save leaves them out (docs/format/gladdoc.md, Validation). The decoder reads
+ * warnings: a folder save keeps them in place, a ZIP save leaves them out (docs/format/gladdoc.md,
+ * Validation). The decoder reads
  * `mimetype`, `document.json`, `rels.txt`, every `parts/` and `media/` entry, the raw
  * fragments and each part's entry or folder. Dot-files of the folder form are never entries.
  */
@@ -210,7 +191,7 @@ function unknownEntries(files: GladdocFiles, doc: GladdocDocument): GladdocIssue
     .map((name) => ({
       code: 'unknown-entry' as const,
       path: name,
-      message: `${name} is not part of the document: GladOffice leaves it out when it saves`,
+      message: `${name} is not part of the document: GladOffice never reads it; a folder save keeps it in place, a ZIP save leaves it out`,
       severity: 'warning' as const,
     }))
 }
@@ -238,3 +219,24 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   }
   return issues
 }
+
+/** What a folder save asks the `.gladdoc` format (the shell's table, `setPackageFormats`):
+ * what the previous package lists, and the first error the structural check finds in the
+ * folder as the save leaves it; both from the text entries its reader reads, never a medium. */
+export const gladdocFolderFormat = checkedFormat({
+  mimetype: MIMETYPE,
+  manifest: 'document.json',
+  listedEntries: gladdocListedEntries,
+  check: checkStructure,
+  isText: isTextEntry,
+  // a raw fragment is read only when a block names it: a stale one is never read nor scanned
+  later: {
+    test: /^raw\//,
+    named: (entries) => {
+      const files = lfEntries(entries, isTextEntry)
+      return referencesOf(files, readChecked(files))
+        .filter((ref) => ref.kind === 'raw')
+        .map((ref) => ref.path)
+    },
+  },
+})

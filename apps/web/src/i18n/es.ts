@@ -458,6 +458,8 @@ export default {
   errorWrongExtension:
     'Elige un nombre de archivo que termine en .{extension}. Cambiar la extensión no convierte el archivo.',
   errorNotAPackage: '«{name}» no es una carpeta de documento de GladOffice.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Marcar «{name}» con una estrella',
   unstarFile: 'Quitar la estrella de «{name}»',
   removeRecent: 'Quitar «{name}» de la lista',

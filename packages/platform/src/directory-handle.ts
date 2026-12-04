@@ -23,6 +23,16 @@ export interface DirectoryHandleLike {
   }>
   getDirectoryHandle(name: string, options?: { create?: boolean }): Promise<DirectoryHandleLike>
   removeEntry(name: string, options?: { recursive?: boolean }): Promise<void>
+  /** the desktop app's listing: every entry (links and odd names as `other`), refused past
+   * `limit` while the folder is read */
+  listUpTo?(
+    limit?: number,
+  ): Promise<{ name: string; kind: 'file' | 'directory' | 'other'; size?: number }[]>
+  /** the desktop app's read of a file in the folder: refused past `max` on the opened file */
+  readUpTo?(name: string, max?: number): Promise<Uint8Array>
+  /** the desktop app's removal: the entry removed only when it is still of `kind` (a regular
+   * file, or an empty folder), else left */
+  removeKind?(name: string, kind: 'file' | 'directory'): Promise<void>
   isSameEntry?(other: unknown): Promise<boolean>
   queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>

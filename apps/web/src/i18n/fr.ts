@@ -458,6 +458,8 @@ export default {
   errorUnsupported: 'Ce navigateur ne prend pas en charge cette action.',
   errorWrongExtension:
     'Choisissez un nom de fichier se terminant par .{extension}. Changer l’extension ne convertit pas le fichier.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   errorNotAPackage: '« {name} » n’est pas un dossier de document GladOffice.',
   starFile: 'Marquer « {name} » d’une étoile',
   unstarFile: 'Retirer l’étoile de « {name} »',

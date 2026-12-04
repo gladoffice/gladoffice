@@ -33,7 +33,7 @@ import {
 } from './model'
 import { relsXml } from './read-xlsx'
 import { buildStyles } from './styles'
-import { parseXml } from './xml'
+import { flat, parseXml } from './xml'
 
 const SML = 'application/vnd.openxmlformats-officedocument.spreadsheetml.'
 const NS_MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
@@ -104,9 +104,18 @@ export function buildXlsx(wb: Workbook): Uint8Array {
   }
   const out = new Map<string, Uint8Array>()
   const cts = new Map<string, string>()
-  // shared strings in first-use order
-  const sst: string[] = []
+  // shared strings in first-use order, after a kept table's (XML the codec keeps verbatim
+  // still indexes into it): its part and relationship are reused, never a second table
+  const keptSstRel = wbRels.find((r) => shortOf(r.type) === 'sharedStrings')
+  const keptSstPart = keptSstRel && resolveTarget(wbPart, keptSstRel.target)
+  const keptSst = keptSstPart !== undefined ? wb.parts.get(keptSstPart) : undefined
+  const sst: string[] = keptSst
+    ? kidsEl(parseXml(keptSst, 'parts/' + keptSstPart)).map((si) => flat(si))
+    : []
   const sstIdx = new Map<string, number>()
+  sst.forEach((xml, i) => {
+    if (!sstIdx.has(xml)) sstIdx.set(xml, i)
+  })
   const sstFor = (xml: string) => {
     let i = sstIdx.get(xml)
     if (i === undefined) sstIdx.set(xml, (i = sst.push(xml) - 1))
@@ -137,8 +146,8 @@ export function buildXlsx(wb: Workbook): Uint8Array {
       cts.set(pn, sh.contentType ?? SML + 'worksheet+xml')
     if (sh.rels.length) out.set(relsPathOf(pn), enc(compact(relsXml(sh.rels), relsPathOf(pn))))
   })
-  if (sst.length) {
-    const sp = inWb('sharedStrings.xml')
+  if (sst.length || keptSst !== undefined) {
+    const sp = keptSst !== undefined ? keptSstPart! : inWb('sharedStrings.xml')
     out.set(
       sp,
       enc(
@@ -181,7 +190,7 @@ export function buildXlsx(wb: Workbook): Uint8Array {
     a.push(['r:id', rid])
     return el('sheet', a)
   })
-  if (sst.length)
+  if (sst.length && keptSst === undefined)
     rels.push({
       id: newRid(),
       type: relBase + 'sharedStrings',
@@ -226,7 +235,13 @@ export function buildXlsx(wb: Workbook): Uint8Array {
   out.set(relsPathOf(wbPart), enc(compact(relsXml(rels), relsPathOf(wbPart))))
   // the other parts
   for (const [p, text] of wb.parts) {
-    if (p === wbPart || p === relsPathOf(wbPart) || p === stylesPart || p === '[Content_Types].xml')
+    if (
+      p === wbPart ||
+      p === relsPathOf(wbPart) ||
+      p === stylesPart ||
+      p === keptSstPart ||
+      p === '[Content_Types].xml'
+    )
       continue
     out.set(p, enc(compact(text, 'parts/' + p)))
   }
