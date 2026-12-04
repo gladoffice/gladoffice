@@ -288,8 +288,10 @@ class PageReader {
       }
       // a plain pixel-art picture: its pre-scaled bytes at its box
       if (el.type === 'image' && open && this.pixelImage(node, el)) continue
-      // pictures, other shapes, icons, charts, media: the rendered element
-      await this.picture(node, el.type !== 'image')
+      // pictures, other shapes, icons, charts, media: the rendered element; pixel art as a
+      // PNG, whose colours stay exact (JPEG would blur its edges)
+      const pixelArt = el.type === 'image' && !!el.pixelated
+      await this.picture(node, el.type !== 'image', false, pixelArt)
     }
   }
 
@@ -394,11 +396,18 @@ class PageReader {
 
   /** a pixel-art picture with nothing drawn over it, as its own pre-scaled PNG; false: not one */
   private pixelImage(node: HTMLElement, el: ImageElement): boolean {
-    const shown = this.opacity(node) === 1 && !this.clippedAbove(node)
+    // wholly on the page: the page hides what lies past its edges
+    const b = this.box(node)
+    const inside =
+      b.left > -0.5 &&
+      b.top > -0.5 &&
+      b.right < this.origin.width + 0.5 &&
+      b.bottom < this.origin.height + 0.5
+    const shown = inside && this.opacity(node) === 1 && !this.clippedAbove(node)
     const picture = shown ? this.pixelPicture(el) : null
     if (!picture) return false
     this.images.push({
-      box: boxToPt(this.box(node), this.heightPx),
+      box: boxToPt(b, this.heightPx),
       data: picture.data,
       mime: 'image/png',
       pixelWidth: picture.width,
@@ -411,9 +420,15 @@ class PageReader {
   /**
    * The rendered element as a picture: the page captured with only this element (and
    * the nodes around it) kept, cut to the element's painted pixels. `decor`: drawn
-   * shapes and art (floated behind the text), not a photo the author placed.
+   * shapes and art (floated behind the text), not a photo the author placed. `png`: never a
+   * JPEG, even when every pixel is opaque.
    */
-  private async picture(node: HTMLElement, decor: boolean, hideText = false): Promise<void> {
+  private async picture(
+    node: HTMLElement,
+    decor: boolean,
+    hideText = false,
+    png = false,
+  ): Promise<void> {
     const canvas = await this.captureCanvas(node, hideText)
     if (!canvas) return
     const pad = 64
@@ -426,7 +441,8 @@ class PageReader {
     }
     const cut = cropToInk(canvas, region, this.scale)
     if (!cut) return
-    const { image, box, opaque } = cut
+    const { image, box } = cut
+    const opaque = cut.opaque && !png
     const mime = opaque ? 'image/jpeg' : 'image/png'
     const blob = await new Promise<Blob | null>((resolve) =>
       image.toBlob(resolve, mime, opaque ? 0.9 : undefined),

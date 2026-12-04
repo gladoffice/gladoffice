@@ -21,12 +21,38 @@ vi.mock('./pixel-scale', async (load) => {
   }
   return { ...actual, pixelCodecInBrowser: codec }
 })
-// no page capture in jsdom: every captured element is skipped, so what reaches the file
-// is only what the reader wrote itself
+// no canvas in jsdom: a page capture is opaque white at its size, and a cut of it encodes as
+// a real PNG or JPEG of that size, so the file shows what was captured and in which format
+const JPEG = Uint8Array.from(
+  atob(
+    '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+  ),
+  (c) => c.charCodeAt(0),
+)
+const encoded = (width: number, height: number, mime: string) =>
+  new Blob(
+    [
+      (mime === 'image/jpeg'
+        ? JPEG
+        : encodePng(width, height, new Uint8Array(width * height * 4))
+      ).slice(),
+    ],
+    { type: mime },
+  )
+const canvasLike = (width: number, height: number) => ({
+  width,
+  height,
+  getContext: () => ({
+    getImageData: (_x: number, _y: number, w: number, h: number) => ({
+      data: new Uint8ClampedArray(w * h * 4).fill(255),
+    }),
+    drawImage: () => {},
+  }),
+  toBlob: (done: (b: Blob) => void, mime: string) => done(encoded(width, height, mime)),
+})
 vi.mock('modern-screenshot', () => ({
-  domToCanvas: async () => {
-    throw new Error('no canvas in jsdom')
-  },
+  domToCanvas: async (_node: Node, o: { scale?: number }) =>
+    canvasLike(800 * (o.scale ?? 1), 600 * (o.scale ?? 1)),
 }))
 vi.mock('@gladoffice/fonts/picture', () => ({ pictureFonts: () => async () => false }))
 
@@ -99,23 +125,50 @@ describe('pixel art in finished Office files', () => {
 
   it('a finished .docx takes a plain sprite as its upscale, and never a sprite a group clips', async () => {
     const { src } = sprite()
+    // the cut of a capture is a canvas of the page's own (cropToInk)
+    const canvas = HTMLCanvasElement.prototype as unknown as Record<string, unknown>
+    canvas.getContext = function (this: HTMLCanvasElement) {
+      return canvasLike(this.width, this.height).getContext()
+    }
+    canvas.toBlob = function (this: HTMLCanvasElement, done: (b: Blob) => void, mime: string) {
+      done(encoded(this.width, this.height, mime))
+    }
     const { exportDocx } = await import('./docx')
     const sheet = (els: CanvasElement[]) =>
       exportDocx(deck(els)).then(async (blob) => new Uint8Array(await blob.arrayBuffer()))
     const pixel = (): ImageElement =>
       createImage({ src, naturalAspect: 1, x: 100, y: 100, width: 64, height: 64, pixelated: true })
 
-    const plain = media(await sheet([pixel()]), 'word/media/')
-    expect(plain).toHaveLength(1)
-    expect(pngSize(plain[0]![1])).toEqual([128, 128])
+    /** the file's pictures: PNG sizes, and how many are not PNG */
+    const pictures = async (els: CanvasElement[]) => {
+      const files = Object.entries(unzipSync(await sheet(els))).filter(
+        ([path]) => path.startsWith('word/media/') && !path.endsWith('/'),
+      )
+      const png = files.filter(([path]) => path.endsWith('.png'))
+      return { png: png.map(([, b]) => pngSize(b)), other: files.length - png.length }
+    }
 
-    // a group clipped to a circle around it: the sprite is captured as drawn (here: nothing)
+    // a plain sprite: its own upscale, and nothing captured
+    expect(await pictures([pixel()])).toEqual({ png: [[128, 128]], other: 0 })
+
+    // a group clipped to a circle around it: the sprite as drawn, captured as a PNG (pixel
+    // art keeps its colours: never JPEG), never its own bytes
     const clipped = createGroup({ children: [pixel()], x: 0, y: 0, width: 400, height: 400 })
     clipped.clipShape = { circle: [50, 50, 50] }
-    expect(media(await sheet([clipped]), 'word/media/')).toHaveLength(0)
+    const cut = await pictures([clipped])
+    expect(cut.other).toBe(0)
+    expect(cut.png).toHaveLength(1)
+    expect(cut.png[0]).not.toEqual([128, 128])
+
+    // half off the page: the page hides its left half, so it is captured as drawn too
+    const edge = await pictures([{ ...pixel(), x: -32 }])
+    expect(edge.other).toBe(0)
+    expect(edge.png).toHaveLength(1)
+    expect(edge.png[0]).not.toEqual([128, 128])
+
     // a plain group around it keeps the sprite's own upscale
     const open = createGroup({ children: [pixel()], x: 0, y: 0, width: 400, height: 400 })
-    expect(media(await sheet([open]), 'word/media/')).toHaveLength(1)
+    expect(await pictures([open])).toEqual({ png: [[128, 128]], other: 0 })
     expect(strFromU8(unzipSync(await sheet([open]))['word/document.xml']!)).toContain('<w:drawing')
   })
 })

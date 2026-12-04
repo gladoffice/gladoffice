@@ -325,7 +325,15 @@ export function splitLayers(
   for (const { s, at } of stepTimes(timeline, clicks))
     if (s.effect === LIVING && s.lp && !living.has(s.id)) living.set(s.id, at)
   const units: Unit[] = []
-  const walk = (els: CanvasElement[], chain: string[], parent: Mat, from = 0, quiet = false) => {
+  // `faded`: a group around them is see-through, and fades its children as one picture
+  const walk = (
+    els: CanvasElement[],
+    chain: string[],
+    parent: Mat,
+    from = 0,
+    quiet = false,
+    faded = false,
+  ) => {
     for (const el of els) {
       if (el.hidden) continue
       const still = quiet || el.motionBlur === false
@@ -365,7 +373,7 @@ export function splitLayers(
         }
       const own = targets.has(el.id) ? [...chain, el.id] : chain
       if (el.type === 'group') {
-        walk(el.children, own, box, start, still)
+        walk(el.children, own, box, start, still, faded || el.opacity < 1)
         continue
       }
       const paras = [...measured.entries()]
@@ -389,8 +397,9 @@ export function splitLayers(
       }
       const mark = {
         ...(still ? { still: true as const } : {}),
-        // pixel art: a layer of its own, drawn without smoothing (design-styles.md)
-        ...(el.type === 'image' && el.pixelated ? { pixelated: true as const } : {}),
+        // pixel art: a layer of its own, drawn without smoothing (design-styles.md); not in
+        // a see-through group, whose children overlap as one picture
+        ...(el.type === 'image' && el.pixelated && !faded ? { pixelated: true as const } : {}),
       }
       if (paras.length || parts.length) {
         units.push({ chain: own, el, part: 'own', ...mark })

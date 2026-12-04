@@ -889,7 +889,11 @@ No new control: the flag comes with the library picture, and agents set it.
 - **Video export:** a pixelated picture is a layer of its own (split.ts: never grouped with
   smooth neighbours), and the compositor draws that layer with `imageSmoothingEnabled =
 false` (draw.ts), so a sprite moved by fractional output pixels or scaled by its motion
-  keeps square pixels. **An animated raster picture (APNG, GIF, animated WebP) plays only on
+  keeps square pixels; its trail copies (a ghost piece, Window Drag's trail) too. Inside a
+  group with opacity below 1 (at any depth) it stays in its group's layer, as the canvas
+  composites the group first and fades it as one picture (split apart, each child would
+  carry the opacity and a shape behind the sprite would show through it); that sprite is
+  captured sharp but composited with smoothing. **An animated raster picture (APNG, GIF, animated WebP) plays only on
   the canvas, the show and the website**: the video export captures it as a still layer,
   like any picture (whichever frame the browser shows at capture), because the export path
   plays only video clips, animated SVG editor pictures, 3D clips and Living Photos; reading
@@ -912,9 +916,11 @@ false` (draw.ts), so a sprite moved by fractional output pixels or scaled by its
   radius, border, shadow, filter, recolour, grain, flip, crop or stretch, fully opaque) and
   no group around it that clips, masks, blends or adds an effect (a group's `clipShape`,
   `blend`, shadow, glow, soft edge or reflection, or any node above it with a CSS clip
-  path, mask, filter or blend) is written as the pre-scaled PNG itself at its box; any
-  other one as its rendered capture (which draws its pixels sharp as well), so the file
-  never shows pixels the page hides. The flag is not written into the Office file: a picture opened
+  path, mask, filter or blend), and wholly on the page (the page hides what lies past its
+  edges) is written as the pre-scaled PNG itself at its box; any other one as its rendered
+  capture (which draws its pixels sharp as well), always a PNG (an opaque capture of
+  another picture may be a JPEG; pixel art keeps its exact colours), so the file never
+  shows pixels the page hides. The flag is not written into the Office file: a picture opened
   again from PowerPoint is a plain picture (approx).
 - **Insert from the image library** (libraries.md, 5): a pick the browser marks
   `pixelated` is placed with `pixelated: true` at a whole multiple of its pixel size, as a
@@ -938,8 +944,9 @@ picture goes to Word as its pre-scaled PNG at its box`, `only the pages exported
 pre-scaled` (`export/pixel-scale.test.ts`), `a finished .pptx holds the whole-factor
 nearest-neighbour upscale of a pixelated picture`, `a finished .docx takes a plain sprite as
 its upscale, and never a sprite a group clips` (`export/pixel-office.test.ts`), `a
-pixelated picture is a layer of its own, drawn without smoothing`
-  (`export/video/composite.test.ts`),
+pixelated picture is a layer of its own, drawn without smoothing`, `a pixelated picture's
+trail copies are drawn without smoothing too`, `a pixelated picture in a group that fades
+stays in its group, which fades as one` (`export/video/composite.test.ts`),
   `a pixelated library pick lands with the flag at a whole multiple of its size, in a frame
 at the largest that fits` (`library-insert-pixel.test.ts`), `updateElement and
 addElement set and remove pixelated, and design read shows it`
