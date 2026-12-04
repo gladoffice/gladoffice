@@ -375,6 +375,19 @@ package's folders, licences and convert script and installs the repository's fra
   - PDF (`apps/pdf/tests/engine/corpus-roundtrip.test.ts`, acceptance
     `pdf corpus round-trips`): `saveDocument` unedited and after a note is added; page
     count, page text, annotations and intact signatures must survive.
+  - The round-trip harness (`tools/roundtrip`, `node tools/roundtrip/run.mjs --format
+<docx|xlsx|pptx>`) runs the Word, workbook and deck paths above file by file in
+    worker processes with a time limit per file and a memory cap, against this checkout
+    or another branch's (`--repo`), and adds edits into a table cell and a content
+    control and a typed word in a slide's text box. Besides the checks above it counts
+    what an edit must keep (content controls, bookmarks, tracked changes, comments,
+    fields; sheets, defined names, validations, conditional formats; slides, shapes,
+    connectors), refuses new duplicate revision ids and unpaired bookmarks, and requires
+    an unedited save to rewrite no part and an edited one to rewrite only the edited part
+    and bookkeeping parts. Results go to `../tmp/roundtrip/<run>/` as JSON lines and a
+    summary (`tools/roundtrip/README.md`). Acceptance (`tools/roundtrip/tests/roundtrip.test.mjs`):
+    `a Word file round-trips through the Docs code and a broken file is refused`,
+    `an edit that drops a content control, a bookmark end or reuses a revision id is reported`.
     Password-protected files are counted apart.
   - Designs (`packages/artboard/src/export/glad-corpus.test.ts`, acceptance
     `every design opens, saves stable, keeps an edit and exports SVG and HTML`, and

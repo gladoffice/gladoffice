@@ -20,6 +20,13 @@ import {
   type WorkbookFile,
 } from '../src/shared/desktop-api'
 import { cleanSaveProblems, partCaseBytes, parts, save, saveRequest } from './helpers/browser-save'
+import {
+  MARKER,
+  compareSnapshots,
+  editCell,
+  openMeta as openWith,
+  snapshot as snapshotOf,
+} from './helpers/corpus-compare'
 import { nodeWorker } from './helpers/node-worker'
 import {
   CorpusTimeout,
@@ -35,64 +42,10 @@ import {
   writeReport,
 } from '../../../tools/corpus/corpus.mjs'
 
-const MARKER = 'QZXV marker'
-/** cells read per sheet; the rest of a larger sheet is not compared */
-const CELL_BUDGET = 400_000
-const CHUNK = 50_000
-
-type Cells = Map<string, string>
-
-interface Snapshot {
-  sheets: string[]
-  cells: Map<string, Cells>
-  truncated: boolean
-}
-
-async function snapshot(client: XlsxWorkerClient, meta: WorkbookFile): Promise<Snapshot> {
-  const cells = new Map<string, Cells>()
-  let truncated = false
-  for (const sheet of meta.sheets) {
-    const map: Cells = new Map()
-    const columns = sheet.columnCount
-    const rowsPerChunk = Math.max(1, Math.floor(CHUNK / columns))
-    let read = 0
-    for (let start = 0; start < sheet.rowCount; start += rowsPerChunk) {
-      if (read >= CELL_BUDGET) {
-        truncated = true
-        break
-      }
-      const end = Math.min(sheet.rowCount, start + rowsPerChunk) - 1
-      const raw = await client.readRange({
-        sessionId: meta.sessionId,
-        sheetId: sheet.id,
-        range: { startRow: start, endRow: end, startColumn: 0, endColumn: columns - 1 },
-      })
-      const range = workbookRangeResultSchema.parse(raw)
-      read += (end - start + 1) * columns
-      for (const cell of range.cells) {
-        if (cell.value === null && cell.formula === undefined) continue
-        map.set(
-          `${cell.row}:${cell.column}`,
-          JSON.stringify([cell.value, cell.formula ?? null, cell.arrayRef ?? null]),
-        )
-      }
-    }
-    cells.set(sheet.name, map)
-  }
-  return { sheets: meta.sheets.map((s) => s.name), cells, truncated }
-}
-
-async function openMeta(client: XlsxWorkerClient, bytes: Uint8Array, name: string) {
-  const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
-  return workbookFileSchema.parse({
-    ...raw,
-    name,
-    sha256: '0'.repeat(64),
-    fileBytes: bytes.byteLength,
-    readOnly: false,
-    unsavedNew: false,
-  })
-}
+const snapshot = (client: XlsxWorkerClient, meta: WorkbookFile) =>
+  snapshotOf(client, meta, workbookRangeResultSchema)
+const openMeta = (client: XlsxWorkerClient, bytes: Uint8Array, name: string) =>
+  openWith(client, bytes, name, workbookFileSchema)
 
 const CALC_CHAIN_TYPE =
   /^http:\/\/(?:schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships|purl\.oclc\.org\/ooxml\/officeDocument\/relationships)\/calcChain$/
@@ -132,34 +85,6 @@ function packageDiff(before: Uint8Array, after: Uint8Array): string[] {
   const touched = new Set(Object.keys(changed))
   const old = new Set(packageProblems(original, touched))
   for (const p of packageProblems(saved, touched)) if (!old.has(p)) problems.push(p)
-  return problems
-}
-
-function compareSnapshots(a: Snapshot, b: Snapshot, edited?: { sheet: string; key: string }) {
-  const problems: string[] = []
-  if (a.sheets.join('\n') !== b.sheets.join('\n')) problems.push('sheet names changed')
-  for (const [sheet, cells] of a.cells) {
-    const now = b.cells.get(sheet)
-    if (!now) continue
-    let lost = 0
-    let changed = 0
-    for (const [key, value] of cells) {
-      if (edited && edited.sheet === sheet && edited.key === key) continue
-      const other = now.get(key)
-      if (other === undefined) lost++
-      else if (other !== value) changed++
-    }
-    let added = 0
-    for (const key of now.keys())
-      if (!cells.has(key) && !(edited && edited.sheet === sheet && edited.key === key)) added++
-    if (lost) problems.push(`cells lost`)
-    if (changed) problems.push(`cells changed`)
-    if (added) problems.push(`cells appeared`)
-  }
-  if (edited) {
-    const value = b.cells.get(edited.sheet)?.get(edited.key)
-    if (value !== JSON.stringify([MARKER, null, null])) problems.push('edit missing')
-  }
   return problems
 }
 
@@ -214,14 +139,7 @@ async function roundTrip(client: XlsxWorkerClient, file: string): Promise<Outcom
     await client.close(meta.sessionId)
     return { file, kind, unchanged, edited: [], truncated: before.truncated }
   }
-  const cells = before.cells.get(first.name)!
-  let key = '0:0'
-  for (const [k, v] of cells)
-    if ((JSON.parse(v) as unknown[])[1] === null) {
-      key = k
-      break
-    }
-  const [row, column] = key.split(':').map(Number) as [number, number]
+  const { key, row, column } = editCell(before.cells.get(first.name)!)
   const request = saveRequest(meta.sessionId, [
     { sheetId: first.id, row, column, writeValue: true, value: MARKER },
   ])
