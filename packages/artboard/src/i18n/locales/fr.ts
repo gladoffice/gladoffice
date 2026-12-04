@@ -284,7 +284,7 @@ export default {
   'Elapsed time': 'Temps écoulé',
   'Restart timer': 'Réinitialiser le chronomètre',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Appuyez sur F pour le plein écran',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Terminer le diaporama',
   'Next slide': 'Diapositive suivante',
   'End of slides': 'Fin des diapositives',

@@ -11,7 +11,9 @@ import { errorToast, toast } from './overlays.svelte'
 import { pickPicture } from './picture'
 import { designScaleOf, pageHeight } from '../utils/pages'
 import { ui } from './uiState.svelte'
-import { beginPresenter } from './show/presenter-launch'
+import { isEditableTarget } from '@gladoffice/ui/editable-target'
+import { beginPresenter, dropPresenter } from './show/presenter-launch'
+import { lazyParts } from './lazy-parts'
 import { preview } from './responsive/preview.svelte'
 import { isVideo, videoFull } from '../video/model'
 import { resolveKind } from '../export/html/kind'
@@ -221,13 +223,30 @@ export function startShow(from: 'beginning' | 'current'): void {
 }
 
 /**
+ * A show starts (Present, presenter view): the editor's focused field (the speaker notes, a
+ * text being edited) lets the keys go and the show's page takes them, so they move the show
+ * and never type into the document under it (docs/spec/editors/presentation.md, Presenter view).
+ */
+export function focusShow(root: HTMLElement | undefined): void {
+  editor.stopTextEdit()
+  const active = document.activeElement
+  if (active instanceof HTMLElement && active !== root && isEditableTarget(active)) active.blur()
+  root?.focus({ preventScroll: true })
+}
+
+/**
  * Presenter view (the Present menu, Alt+F5; docs/spec/editors/presentation.md, Presenter
- * view): in the same gesture this page asks for full screen for the audience and opens the
- * presenter window, before the view's code loads.
+ * view): the gesture opens the presenter window before the view's code loads; the page goes
+ * full screen on its next click. Code that fails to load switches the view off again.
  */
 export function startPresenter(): void {
   beginPresenter()
   ui.presenter = true
+  lazyParts.presenter.load().catch(() => {
+    ui.presenter = false
+    ui.customShow = null
+    dropPresenter()
+  })
 }
 
 /**

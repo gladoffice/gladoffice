@@ -243,8 +243,9 @@ Beginning and From Current Slide rows).
   The keys stay as they were (Starting the show, design-slides-more.md): F5 from the first
   slide, Shift+F5 from the current one, Alt+F5 the presenter view.
 - **The arrow's menu**, in order: Normal (the same as Present: the current slide, full
-  screen); Presenter view (the slides full screen on this page, on the other screen
-  when there are two, and the notes and the next slide in a new window; presentation.md,
+  screen); Presenter view (the notes and the next slide in a new window, the slides on
+  this page, full screen on its next click, on the other screen when there are two;
+  presentation.md,
   Presenter view; left out below 640 px, quality.md); a divider; then, when the deck has custom shows,
   one row per show (Custom slide shows, below); Custom Slide Show…, which opens the Custom
   Shows dialog; and last a divider and "Loop until Esc", a checkable row

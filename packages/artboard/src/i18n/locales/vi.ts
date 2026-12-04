@@ -282,7 +282,7 @@ export default {
   'Elapsed time': 'Thời gian đã trôi qua',
   'Restart timer': 'Đặt lại bộ đếm giờ',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Nhấn F để xem toàn màn hình',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Kết thúc trình chiếu',
   'Next slide': 'Trang chiếu tiếp theo',
   'End of slides': 'Hết trang chiếu',

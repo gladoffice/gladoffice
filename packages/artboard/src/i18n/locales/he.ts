@@ -281,7 +281,7 @@ export default {
   'Elapsed time': 'זמן שחלף',
   'Restart timer': 'הפעלה מחדש של הטיימר',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'לחצו על F למסך מלא',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'סיום המצגת',
   'Next slide': 'השקופית הבאה',
   'End of slides': 'סוף השקופיות',

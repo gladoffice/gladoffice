@@ -283,7 +283,7 @@ export default {
   'Elapsed time': 'Czas, który upłynął',
   'Restart timer': 'Uruchom licznik ponownie',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Naciśnij F, aby przejść na pełny ekran',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Zakończ pokaz',
   'Next slide': 'Następny slajd',
   'End of slides': 'Koniec slajdów',

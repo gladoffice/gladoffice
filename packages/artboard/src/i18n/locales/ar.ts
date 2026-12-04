@@ -282,7 +282,7 @@ export default {
   'Elapsed time': 'الوقت المنقضي',
   'Restart timer': 'إعادة تشغيل المؤقت',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'اضغط F للعرض بملء الشاشة',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'إنهاء العرض',
   'Next slide': 'الشريحة التالية',
   'End of slides': 'نهاية الشرائح',

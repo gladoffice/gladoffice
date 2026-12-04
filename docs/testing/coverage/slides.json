@@ -442,8 +442,10 @@
       "defined": "packages/artboard/src/components/dialogs/PresenterView.svelte",
       "tests": [
         "packages/artboard/src/components/panels/deck.test.ts › shows the slide here, and the notes and the next slide in the presenter window",
-        "packages/artboard/src/components/show/presenter-launch.test.ts › Presenter view asks for full screen first and then opens the presenter window, in one gesture",
-        "e2e/web/presenter-view.spec.ts › the presenter window opens and the page shows the slides"
+        "packages/artboard/src/components/show/presenter-launch.test.ts › Presenter view opens the presenter window in the gesture and asks for no full screen",
+        "packages/artboard/src/components/dialogs/PresenterView.controls.test.ts › a click on the slides asks for full screen",
+        "e2e/web/presenter-view.spec.ts › the presenter window opens and the page shows the slides",
+        "e2e/web/presenter-popup-blocker.spec.ts › with the pop-up blocker on the presenter window opens and the next click puts the slides full screen"
       ],
       "status": "covered",
       "manual": true

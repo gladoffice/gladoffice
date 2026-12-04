@@ -10,13 +10,18 @@
   import PresenterPanel from './PresenterPanel.svelte'
   import { PresenterSession } from '../show/presenter-session.svelte'
   import { leftFullScreenEnds, openPresenterWindow, takePresenter } from '../show/presenter-launch'
+  import { EscapeLock, fullScreenLeft } from '../show/escape-lock'
   import { calcLiveContext, provideCalcLive } from '../../calc/live.svelte'
+  import { htmlDir, htmlLang } from '@gladoffice/i18n'
+  import { locale } from '../../i18n'
+  import { focusShow } from '../actions'
 
   /**
    * Presenter view (docs/spec/editors/presentation.md, Presenter view): this page shows the
-   * slides to the audience, full screen (the launch asked for it in the gesture that
-   * started the view); the presenter window, a pop-up, shows the current and next slide,
-   * the notes and the time. The session lives here; the pop-up is drawn from it.
+   * slides to the audience, in its window until its next click or F puts it full screen (the
+   * gesture that started the view opened the presenter window); the presenter window, a
+   * pop-up, shows the current and next slide, the notes and the time. The session lives
+   * here; the pop-up is drawn from it.
    */
   const leaveFullScreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen?.()?.catch(() => undefined)
@@ -58,9 +63,6 @@
       win.document.title = `${session.show.doc.name} – ${t('Presenter view')}`
     }
     mirror()
-    const html = document.documentElement
-    win.document.documentElement.lang = html.lang
-    win.document.documentElement.dir = html.dir
     // fonts the slides need arrive later as new @font-face rules
     const watch = new MutationObserver(mirror)
     watch.observe(document.head, { childList: true, subtree: true, characterData: true })
@@ -85,14 +87,37 @@
   }
   /** "Open presenter view": a click, which the browser lets open a pop-up */
   const reopen = () => attach(openPresenterWindow(window))
+  let root: HTMLElement
+
+  // the pop-up's language and direction follow a live switch
+  $effect(() => {
+    const html = presenter?.document.documentElement
+    if (!html) return
+    html.lang = htmlLang(locale.current)
+    html.dir = htmlDir(locale.current)
+  })
 
   $effect(() => {
     untrack(() => session.arrive())
-    void takePresenter(window).then(attach)
-    // the page leaves full screen: the audience's Esc ends the show; the pop-up opening or
-    // the presenter working in it does not
+    // the keys are the show's, not the field the editor had focused
+    focusShow(root)
+    attach(takePresenter(window))
+    // Escape in full screen, as in Present (show/escape-lock.ts): with Keyboard Lock a short
+    // Esc reaches the keys (the pen first) and a held one leaves full screen, the show going on
+    const escLock = new EscapeLock()
+    // the page leaves full screen: the audience's Esc ends the show (with the pen or laser it
+    // puts the tool down; in a number field it leaves the field); the pop-up opening or the
+    // presenter working in it does not
     const onFullscreen = () => {
-      if (document.fullscreenElement) return
+      if (document.fullscreenElement) return escLock.lock()
+      const locked = escLock.held
+      escLock.unlock()
+      const active = document.activeElement
+      const inInput = active instanceof HTMLElement && !!active.closest('[data-show-input]')
+      const left = fullScreenLeft(locked, inInput)
+      if (left === 'keep') return
+      if (left === 'leave-input') return (active as HTMLElement).blur()
+      if (session.tools.tool !== 'arrow') return session.tools.use('arrow')
       if (leftFullScreenEnds(document.hasFocus(), Date.now() - openedAt)) session.end()
     }
     // the page goes away (the tab closes): the presenter window with it
@@ -101,6 +126,7 @@
     window.addEventListener('pagehide', leave)
     return () => {
       gone = true
+      escLock.unlock()
       document.removeEventListener('fullscreenchange', onFullscreen)
       window.removeEventListener('pagehide', leave)
       const win = presenter
@@ -123,10 +149,12 @@
 </svelte:head>
 
 <div
+  bind:this={root}
   data-presenter-audience
   role="dialog"
   aria-modal="true"
   aria-label={t('Presenter view')}
+  tabindex="-1"
   class="presenter-audience"
 >
   <AudienceSlide
@@ -146,5 +174,6 @@
     position: fixed;
     inset: 0;
     z-index: 95;
+    outline-style: none;
   }
 </style>

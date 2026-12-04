@@ -283,7 +283,7 @@ export default {
   'Elapsed time': 'Tempo decorrido',
   'Restart timer': 'Reiniciar temporizador',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Pressione F para tela cheia',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Terminar apresentação',
   'Next slide': 'Próximo slide',
   'End of slides': 'Fim dos slides',

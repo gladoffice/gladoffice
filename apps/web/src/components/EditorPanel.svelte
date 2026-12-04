@@ -115,7 +115,9 @@
     <iframe
       class="editor-frame"
       allowfullscreen
-      allow="clipboard-read; clipboard-write; fullscreen; microphone; window-management"
+      allow={tab.kind === 'slides'
+        ? 'clipboard-read; clipboard-write; fullscreen; microphone; window-management'
+        : 'clipboard-read; clipboard-write; fullscreen; microphone'}
       data-editor-kind={tab.kind}
       title={t('editorFrameTitle', { kind: t(`label_${tab.kind}`), name: tab.title })}
       {src}

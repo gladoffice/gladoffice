@@ -219,6 +219,61 @@ describe('presenter view controls', () => {
     Reflect.deleteProperty(document.documentElement, 'requestFullscreen')
   })
 
+  it('a click on the slides asks for full screen', async () => {
+    await start()
+    const full = vi.fn(() => Promise.resolve())
+    document.documentElement.requestFullscreen = full
+    press(document.querySelector('[data-audience-slide]'))
+    expect(full).toHaveBeenCalledTimes(1)
+    // the click goes full screen; it does not turn the page
+    expect(shownIndex()).toBe('0')
+    Reflect.deleteProperty(document.documentElement, 'requestFullscreen')
+  })
+
+  it('the slides page takes the keys from a field that had the focus', async () => {
+    const notes = document.body.appendChild(document.createElement('textarea'))
+    notes.focus()
+    await start()
+    expect(document.activeElement).not.toBe(notes)
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+    )
+    flushSync()
+    expect(shownIndex()).toBe('1')
+    expect(notes.value).toBe('')
+  })
+
+  it('Esc puts the pen down first, and full screen left with the pen keeps the show', async () => {
+    await start()
+    const fullScreen = (on: boolean) => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: on ? document.documentElement : null,
+      })
+      document.dispatchEvent(new Event('fullscreenchange'))
+      flushSync()
+    }
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    // long after the presenter window opened
+    const now = Date.now()
+    vi.spyOn(Date, 'now').mockReturnValue(now + 10_000)
+    press(byLabel('Pen'))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    flushSync()
+    expect(ui.presenter).toBe(true)
+    expect(byLabel('Pen').getAttribute('aria-pressed')).toBe('false')
+    // the browser took Esc in full screen: with the pen up, it only puts it down
+    press(byLabel('Pen'))
+    fullScreen(true)
+    fullScreen(false)
+    expect(ui.presenter).toBe(true)
+    expect(byLabel('Pen').getAttribute('aria-pressed')).toBe('false')
+    // without a tool, the same Esc ends the show
+    fullScreen(true)
+    fullScreen(false)
+    expect(ui.presenter).toBe(false)
+  })
+
   it('Esc on the audience page ends the show and closes the presenter window', async () => {
     await start()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))

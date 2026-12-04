@@ -281,7 +281,7 @@ export default {
   'Elapsed time': 'बीता हुआ समय',
   'Restart timer': 'टाइमर फिर से शुरू करें',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'फ़ुल स्क्रीन के लिए F दबाएँ',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'स्लाइड शो समाप्त करें',
   'Next slide': 'अगली स्लाइड',
   'End of slides': 'स्लाइड समाप्त',

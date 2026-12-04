@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Starting presenter view (docs/spec/editors/presentation.md, Presenter view): in the click
-// or key press that starts it, the editor's page asks for full screen (it shows the slides to
-// the audience) and then opens the presenter window. Full screen first: a pop-up opened
-// first uses up the gesture and full screen is refused. On an extended desktop (the Window
-// Management API) the show goes full screen on the other screen and the presenter window
-// opens on this one.
+// Starting presenter view (docs/spec/editors/presentation.md, Presenter view): the click or key
+// press that starts it opens the presenter window, the one thing that needs that gesture (full
+// screen would use it up, and the browser would block the pop-up). The editor's page shows the
+// slides in its window and goes full screen on its next click or F; on an extended desktop
+// (the Window Management API) that click puts it full screen on the other screen.
 
 /** a screen as `getScreenDetails` lists it (the fields the placement reads) */
 export interface ShowScreen {
@@ -58,6 +57,19 @@ export function placeShow<S extends ShowScreen>(
   }
 }
 
+interface ScreenDetailsApi {
+  screens: readonly ShowScreen[]
+  currentScreen: ShowScreen
+}
+
+/** the screens once the browser listed them (the permission granted); live, so they follow changes */
+let known: ScreenDetailsApi | null = null
+
+/** for tests: the browser has listed no screens */
+export const forgetScreens = (): void => {
+  known = null
+}
+
 /** the window's name: a second start reuses the window still open */
 const NAME = 'gladoffice-presenter'
 
@@ -66,30 +78,17 @@ const presenterFeatures = (at: WindowRect | null | undefined): string =>
     ? `popup=yes,left=${at.left},top=${at.top},width=${at.width},height=${at.height}`
     : 'popup=yes,width=1280,height=720'
 
-/** opens the presenter window; null when the browser blocks the pop-up */
-export function openPresenterWindow(host: Window, at?: WindowRect | null): Window | null {
+/**
+ * Opens the presenter window, over the current screen once the screens are known; null when
+ * the browser blocks the pop-up.
+ */
+export function openPresenterWindow(host: Window): Window | null {
+  const at = known ? placeShow(known.screens, known.currentScreen).presenter : null
   try {
     return host.open('', NAME, presenterFeatures(at)) ?? null
   } catch {
     return null
   }
-}
-
-/** asks for full screen on the page, on a given screen; a refusal leaves the show in the window */
-function fullScreen(host: Window, screen?: ShowScreen | null): void {
-  const root = host.document.documentElement
-  if (!root.requestFullscreen || host.document.fullscreenElement === root) return
-  try {
-    const options = screen ? ({ screen } as FullscreenOptions) : undefined
-    void root.requestFullscreen(options)?.catch(() => undefined)
-  } catch {
-    // no full screen here
-  }
-}
-
-interface ScreenDetailsApi {
-  screens: readonly ShowScreen[]
-  currentScreen: ShowScreen
 }
 
 /** the screens, where the desktop spans more than one and the browser can list them */
@@ -101,47 +100,61 @@ function screenDetails(host: Window): (() => Promise<ScreenDetailsApi>) | null {
     : null
 }
 
-/** full screen, then the presenter window, placed on two screens when there are two */
-function launch(host: Window): Promise<Window | null> {
+/**
+ * The slides' page goes full screen, on a click or F on it. On an extended desktop on the
+ * other screen: the browser is asked for the screens here, on this click (its prompt the first
+ * time); refused, or the click's activation used up meanwhile, it falls back without a word to
+ * this screen. A refusal there leaves the show in the window, with its prompt.
+ */
+export async function audienceFullScreen(host: Window = window): Promise<void> {
+  const root = host.document.documentElement
+  if (!root.requestFullscreen || host.document.fullscreenElement) return
   const details = screenDetails(host)
-  const here = () => {
-    fullScreen(host)
-    return openPresenterWindow(host)
+  if (details) {
+    try {
+      known = await details()
+      const place = placeShow(known.screens, known.currentScreen)
+      if (place.audience)
+        return await root.requestFullscreen({ screen: place.audience } as FullscreenOptions)
+    } catch {
+      // refused: this screen
+    }
   }
-  if (!details) return Promise.resolve(here())
-  // the only place the browser asks for the screens; denied or failed: this screen
-  return details().then(
-    (d) => {
-      const place = placeShow(d.screens, d.currentScreen)
-      if (!place.audience) return here()
-      fullScreen(host, place.audience)
-      return openPresenterWindow(host, place.presenter)
-    },
-    () => here(),
-  )
+  // without the screens' detour, still in the click
+  try {
+    await root.requestFullscreen()
+  } catch {
+    // no full screen: the show stays in the window
+  }
 }
 
-let pending: Promise<Window | null> | null = null
+let pending: { win: Window | null } | null = null
 
-/** in the gesture that starts presenter view: full screen and the presenter window */
+/** in the gesture that starts presenter view: the presenter window, and nothing else */
 export function beginPresenter(host: Window = window): void {
-  pending = launch(host)
+  pending = { win: openPresenterWindow(host) }
 }
 
 /**
  * The presenter window the gesture opened (null: blocked), for the presenter view that
- * starts; a view started without `beginPresenter` launches now.
+ * starts; a view started without `beginPresenter` opens it now.
  */
-export function takePresenter(host: Window = window): Promise<Window | null> {
-  const opened = pending ?? launch(host)
+export function takePresenter(host: Window = window): Window | null {
+  const opened = pending ? pending.win : openPresenterWindow(host)
   pending = null
   return opened
 }
 
+/** presenter view could not start: the window the gesture opened goes */
+export function dropPresenter(): void {
+  pending?.win?.close()
+  pending = null
+}
+
 /**
  * The page left full screen: the audience's Esc (the browser keeps it in full screen) ends
- * the show; the presenter window opening or having the focus does not (Firefox leaves full
- * screen as a pop-up opens).
+ * the show; the presenter window opening or having the focus does not (Firefox and WebKit
+ * leave full screen as a pop-up opens).
  */
 export const leftFullScreenEnds = (focused: boolean, sinceOpenedMs: number): boolean =>
   focused && sinceOpenedMs >= 1000

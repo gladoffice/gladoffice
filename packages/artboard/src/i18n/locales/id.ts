@@ -283,7 +283,7 @@ export default {
   'Elapsed time': 'Waktu berlalu',
   'Restart timer': 'Mulai ulang timer',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Tekan F untuk layar penuh',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Akhiri tayangan slide',
   'Next slide': 'Slide berikutnya',
   'End of slides': 'Akhir slide',

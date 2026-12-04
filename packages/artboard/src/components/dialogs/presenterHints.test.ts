@@ -42,7 +42,7 @@ describe('presenter view hints', () => {
   it('the audience window hints at F for full screen and then fades it', () => {
     const app = audience()
     flushSync()
-    expect(hint()?.textContent?.trim()).toBe('Press F for full screen')
+    expect(hint()?.textContent?.trim()).toBe('Click or press F for full screen')
     expect(shown()).toBe(true)
     vi.advanceTimersByTime(5000)
     flushSync()

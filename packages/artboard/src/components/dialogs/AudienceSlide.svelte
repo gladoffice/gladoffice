@@ -9,11 +9,12 @@
   import type { ShowStep } from '../show/stage'
   import type { ShowTools } from '../show/tools.svelte'
   import { fieldKey } from '../../calc/live.svelte'
+  import { audienceFullScreen } from '../show/presenter-launch'
 
   /**
-   * What the audience sees during presenter view, on the editor's own page (full screen
-   * where the browser allows): the current slide, scaled to fit, on black, playing in step
-   * with the presenter window's. Keys and the wheel here steer the talk too
+   * What the audience sees during presenter view, on the editor's own page (in its window
+   * until a click or F puts it full screen): the current slide, scaled to fit, on black,
+   * playing in step with the presenter window's. Keys and the wheel here steer the talk too
    * (docs/spec/editors/presentation.md, Presenter view).
    */
   let {
@@ -46,7 +47,7 @@
   const height = $derived(pageHeight(show.doc, page))
   const scale = $derived(Math.min(size.w / show.doc.width, size.h / height))
 
-  /** "Press F for full screen": shown a few seconds on open and on pointer moves */
+  /** "Click or press F for full screen": shown a few seconds on open and on pointer moves */
   let fullscreen = $state(untrack(() => !!document.fullscreenElement))
   let hint = $state(true)
   let hintTimer: ReturnType<typeof setTimeout> | undefined
@@ -74,17 +75,24 @@
       // a key typed into a number input on the slide is the input's
       if (fieldKey(e)) return
       if (e.key === 'f' || e.key === 'F') {
-        void document.documentElement.requestFullscreen?.()?.catch(() => undefined)
+        void audienceFullScreen(window)
         e.preventDefault()
         e.stopPropagation()
       } else onKey(e)
     }
+    // a click on the slides in the window puts them full screen (not on a button of its own)
+    const click = (e: MouseEvent) => {
+      if (!document.fullscreenElement && !(e.target as Element).closest?.('button'))
+        void audienceFullScreen(window)
+    }
     const wheel = (e: WheelEvent) => onWheel?.(e, root)
+    root.addEventListener('click', click)
     window.addEventListener('resize', onResize)
     // first: the editor's own keys under the show never see these
     window.addEventListener('keydown', keys, true)
     window.addEventListener('wheel', wheel, { passive: true })
     return () => {
+      root.removeEventListener('click', click)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('keydown', keys, true)
       window.removeEventListener('wheel', wheel)
@@ -127,7 +135,7 @@
       class="fullscreen-hint"
       class:shown={hint}
     >
-      {t('Press F for full screen')}
+      {t('Click or press F for full screen')}
     </div>
   {/if}
 </div>

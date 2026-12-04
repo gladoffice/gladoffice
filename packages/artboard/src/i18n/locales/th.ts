@@ -281,7 +281,7 @@ export default {
   'Elapsed time': 'เวลาที่ผ่านไป',
   'Restart timer': 'เริ่มตัวจับเวลาใหม่',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'กด F เพื่อแสดงเต็มหน้าจอ',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'สิ้นสุดการนำเสนอ',
   'Next slide': 'สไลด์ถัดไป',
   'End of slides': 'สิ้นสุดสไลด์',

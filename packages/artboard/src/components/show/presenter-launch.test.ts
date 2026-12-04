@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Starting presenter view (docs/spec/editors/presentation.md, Presenter view): full screen on
-// this page, then the presenter window, in one gesture; on two screens each on its own.
+// Starting presenter view (docs/spec/editors/presentation.md, Presenter view): the gesture
+// opens the presenter window; the next click or F on the page puts the slides full screen, on
+// the other screen when there are two.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  audienceFullScreen,
   beginPresenter,
+  forgetScreens,
   leftFullScreenEnds,
+  openPresenterWindow,
   placeShow,
   takePresenter,
   type ShowScreen,
@@ -21,18 +25,24 @@ const screen = (left: number, extra: Partial<ShowScreen> = {}): ShowScreen => ({
   availHeight: 1055,
   ...extra,
 })
+const laptop = screen(0, { isInternal: true, isPrimary: true })
+const projector = screen(1920, { isInternal: false })
 
 /** a page: what it asked for, in order */
 function host(options: {
   popup?: Window | null
   extended?: boolean
   details?: () => Promise<{ screens: ShowScreen[]; currentScreen: ShowScreen }>
+  /** full screen refused on another screen (the click's activation ran out) */
+  refuseScreen?: boolean
 }) {
   const calls: unknown[][] = []
   const root = {
-    requestFullscreen: vi.fn((opts?: unknown) => {
+    requestFullscreen: vi.fn((opts?: { screen?: unknown }) => {
       calls.push(['fullscreen', opts])
-      return Promise.resolve()
+      return options.refuseScreen && opts?.screen
+        ? Promise.reject(new TypeError('no activation'))
+        : Promise.resolve()
     }),
   }
   const win = {
@@ -44,79 +54,96 @@ function host(options: {
     }),
     getScreenDetails: options.details,
   }
-  return { win: win as unknown as Window, calls, root, details: options.details }
+  return { win: win as unknown as Window, calls, root }
 }
+const twoScreens = () => Promise.resolve({ screens: [laptop, projector], currentScreen: laptop })
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  forgetScreens()
+})
 
 describe('starting presenter view', () => {
-  it('Presenter view asks for full screen first and then opens the presenter window, in one gesture', async () => {
+  it('Presenter view opens the presenter window in the gesture and asks for no full screen', () => {
     const popup = {} as Window
-    const page = host({ popup })
+    const page = host({ popup, extended: true, details: twoScreens })
     beginPresenter(page.win)
-    // both before the gesture's handler returns
+    // before the gesture's handler returns; full screen would use up the gesture
     expect(page.calls).toEqual([
-      ['fullscreen', undefined],
       ['open', '', 'gladoffice-presenter', 'popup=yes,width=1280,height=720'],
     ])
-    expect(await takePresenter(page.win)).toBe(popup)
+    expect(takePresenter(page.win)).toBe(popup)
   })
 
-  it('a blocked pop-up still starts the show full screen', async () => {
+  it('a blocked pop-up still starts the show, in the window', () => {
     const page = host({ popup: null })
     beginPresenter(page.win)
-    expect(page.root.requestFullscreen).toHaveBeenCalledTimes(1)
-    expect(await takePresenter(page.win)).toBeNull()
+    expect(takePresenter(page.win)).toBeNull()
+    expect(page.root.requestFullscreen).not.toHaveBeenCalled()
   })
 
-  it('a presenter view started without the gesture launches when it opens', async () => {
+  it('a presenter view started without the gesture opens its window when it opens', () => {
     const popup = {} as Window
     const page = host({ popup })
-    expect(await takePresenter(page.win)).toBe(popup)
-    expect(page.calls.map((c) => c[0])).toEqual(['fullscreen', 'open'])
+    expect(takePresenter(page.win)).toBe(popup)
+    expect(page.calls.map((c) => c[0])).toEqual(['open'])
   })
 
-  it('on two screens the show goes full screen on the other screen and the presenter window opens on this one', async () => {
-    const laptop = screen(0, { isInternal: true, isPrimary: true })
-    const projector = screen(1920, { isInternal: false })
-    const page = host({
-      extended: true,
-      details: () => Promise.resolve({ screens: [laptop, projector], currentScreen: laptop }),
-    })
-    beginPresenter(page.win)
-    await takePresenter(page.win)
-    expect(page.calls).toEqual([
-      ['fullscreen', { screen: projector }],
-      ['open', '', 'gladoffice-presenter', 'popup=yes,left=0,top=25,width=1920,height=1055'],
-    ])
+  it('a click on the slides puts them full screen on this screen', async () => {
+    const page = host({})
+    await audienceFullScreen(page.win)
+    expect(page.calls).toEqual([['fullscreen', undefined]])
+  })
+
+  it('on two screens the click puts the slides full screen on the other screen', async () => {
+    const page = host({ extended: true, details: twoScreens })
+    await audienceFullScreen(page.win)
+    expect(page.calls).toEqual([['fullscreen', { screen: projector }]])
   })
 
   it('the screens are asked for only on an extended desktop', async () => {
-    const details = vi.fn(() => Promise.reject(new Error('never')))
+    const details = vi.fn(twoScreens)
     const page = host({ extended: false, details })
     beginPresenter(page.win)
-    await takePresenter(page.win)
+    await audienceFullScreen(page.win)
     expect(details).not.toHaveBeenCalled()
-    expect(page.calls.map((c) => c[0])).toEqual(['fullscreen', 'open'])
+    // and never on the first click, which opens the pop-up
+    const two = host({ extended: true, details })
+    beginPresenter(two.win)
+    expect(details).not.toHaveBeenCalled()
   })
 
   it('a refused screen permission falls back to this screen without a word', async () => {
-    const page = host({
+    const denied = host({
       extended: true,
       details: () => Promise.reject(new DOMException('denied', 'NotAllowedError')),
     })
-    beginPresenter(page.win)
-    expect(await takePresenter(page.win)).not.toBeNull()
-    expect(page.calls).toEqual([
+    await audienceFullScreen(denied.win)
+    expect(denied.calls).toEqual([['fullscreen', undefined]])
+    // granted, but the click's activation ran out while the prompt was open
+    const late = host({ extended: true, details: twoScreens, refuseScreen: true })
+    await audienceFullScreen(late.win)
+    expect(late.calls).toEqual([
+      ['fullscreen', { screen: projector }],
       ['fullscreen', undefined],
-      ['open', '', 'gladoffice-presenter', 'popup=yes,width=1280,height=720'],
+    ])
+  })
+
+  it('once the screens are known the presenter window opens over the current screen', async () => {
+    const page = host({ extended: true, details: twoScreens })
+    await audienceFullScreen(page.win)
+    // the fallback button, or the next Presenter view
+    openPresenterWindow(page.win)
+    expect(page.calls.at(-1)).toEqual([
+      'open',
+      '',
+      'gladoffice-presenter',
+      'popup=yes,left=0,top=25,width=1920,height=1055',
     ])
   })
 
   it('placeShow puts the audience on an external screen and the presenter on the current one', () => {
-    const laptop = screen(0, { isInternal: true, isPrimary: true })
     const side = screen(-1920, { isInternal: true })
-    const projector = screen(1920, { isInternal: false })
     expect(placeShow([side, laptop, projector], laptop)).toEqual({
       audience: projector,
       presenter: { left: 0, top: 25, width: 1920, height: 1055 },
@@ -136,7 +163,7 @@ describe('starting presenter view', () => {
     expect(leftFullScreenEnds(true, 5000)).toBe(true)
     // the presenter window has the focus: it opened, or the presenter works there
     expect(leftFullScreenEnds(false, 5000)).toBe(false)
-    // just after the pop-up opened (Firefox leaves full screen as it opens)
+    // just after the pop-up opened (Firefox and WebKit leave full screen as it opens)
     expect(leftFullScreenEnds(true, 200)).toBe(false)
   })
 })

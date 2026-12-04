@@ -281,7 +281,7 @@ export default {
   'Elapsed time': '経過時間',
   'Restart timer': 'タイマーをリセット',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Fキーで全画面表示',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'スライドショーを終了',
   'Next slide': '次のスライド',
   'End of slides': 'スライドショーの最後です',

@@ -38,7 +38,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { choiceDialog } from '../overlays.svelte'
-  import { startPresenter } from '../actions'
+  import { focusShow, startPresenter } from '../actions'
 
   /**
    * Full-screen presenter: one page at a time, scaled to fit.
@@ -295,8 +295,11 @@
   }
 
   $effect(() => {
-    // Reading View plays in the window; the show takes the screen
-    if (!ui.reading) root.requestFullscreen?.().catch(() => undefined)
+    // Reading View plays in the window; the show takes the screen: the whole page, so that
+    // Alt+F5 hands it to presenter view without asking again (presentation.md, Presenter view)
+    if (!ui.reading) document.documentElement.requestFullscreen?.()?.catch(() => undefined)
+    // the keys are the show's, not the field the editor had focused
+    focusShow(root)
     poke()
     const onResize = () => (size = { w: window.innerWidth, h: window.innerHeight })
     // Escape in full screen (docs/spec/editors/presentation.md, Interactive slides): where
@@ -536,6 +539,7 @@
 <div
   bind:this={root}
   role="presentation"
+  tabindex="-1"
   class="present-mode"
   class:long
   style:cursor={chrome ? 'default' : 'none'}
@@ -773,6 +777,7 @@
     position: fixed;
     inset: 0;
     z-index: 120;
+    outline-style: none;
     display: flex;
     justify-content: center;
     background-color: var(--color-show);

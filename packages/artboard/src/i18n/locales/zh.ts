@@ -281,7 +281,7 @@ export default {
   'Elapsed time': '已用时间',
   'Restart timer': '重新计时',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': '按F键全屏显示',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': '结束放映',
   'Next slide': '下一张幻灯片',
   'End of slides': '幻灯片放映结束',

@@ -284,7 +284,7 @@ export default {
   'Elapsed time': 'Tiempo transcurrido',
   'Restart timer': 'Reiniciar temporizador',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Pulsa F para pantalla completa',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Finalizar presentación',
   'Next slide': 'Siguiente diapositiva',
   'End of slides': 'Fin de las diapositivas',

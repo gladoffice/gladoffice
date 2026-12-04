@@ -283,7 +283,7 @@ export default {
   'Elapsed time': 'Прошедшее время',
   'Restart timer': 'Перезапустить таймер',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Нажмите F, чтобы развернуть на весь экран',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Завершить показ',
   'Next slide': 'Следующий слайд',
   'End of slides': 'Слайды закончились',

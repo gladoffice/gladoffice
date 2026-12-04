@@ -284,7 +284,7 @@ export default {
   'Elapsed time': 'Verstreken tijd',
   'Restart timer': 'Timer opnieuw starten',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Druk op F voor volledig scherm',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Diavoorstelling beëindigen',
   'Next slide': 'Volgende dia',
   'End of slides': 'Einde van de dia’s',

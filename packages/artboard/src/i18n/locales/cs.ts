@@ -282,7 +282,7 @@ export default {
   'Elapsed time': 'Uplynulý čas',
   'Restart timer': 'Restartovat časovač',
   'Open presenter view': 'Open presenter view',
-  'Press F for full screen': 'Stiskněte F pro celou obrazovku',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Ukončit prezentaci',
   'Next slide': 'Další snímek',
   'End of slides': 'Konec snímků',
