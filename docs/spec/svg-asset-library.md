@@ -1839,6 +1839,30 @@ fps` ms), each slot's frame at opacity 1 and the others at 0, every keyframe eas
     the playhead, the clip repeated to the document's end (at least once; the document
     grows to fit), one undo step, and shows Animate mode, as a standard rig's motion does.
     The animated SVG, Lottie and video exports play them as they play hold keys.
+- **Pictures** (owner, 2026-12-04). Every pixel asset is also a picture of the picture
+  library (`packages/templates/IMAGES.md`, section 11c): it stays in the SVG library, and
+  `tools/svg-assets/pixel/raster.mjs` makes its picture from the same `.px` (the `.px` stays
+  the one source; the SVG and the picture both derive from it). A still is a **PNG** at its
+  native grid size (one image pixel per art pixel), RGBA, `.` fully transparent, every other
+  pixel its palette colour, opaque. An animated asset is an **APNG** at its native size that
+  plays its **first clip** (as the hosts' native insert does, Hosts above), looping forever
+  (`num_plays` 0): one APNG frame per slot of the clip, consecutive repeats of one frame
+  merged into one APNG frame with the summed delay, each slot `1000 / fps` ms (the delay is
+  written exactly as `slots / fps` seconds: `delay_num` the slots, `delay_den` the fps). The
+  first APNG frame is the default image (what a reader without APNG shows and the library's
+  thumbnail draws): the clip's first frame. Every APNG frame covers the whole grid and
+  replaces the one before (`dispose_op` none, `blend_op` source). A first clip that shows
+  only one frame gives a still PNG of that frame. The bytes are deterministic (filter 0 on
+  every row, zlib level 9, no time or text chunk): the same `.px` gives the same file.
+  `node tools/svg-assets/pixel/raster.mjs <file.px | folder>... [--out dir]` writes
+  `<id>.png`; the picture import (IMAGES.md, section 11c) calls the same function. The PNG
+  writer is `tools/svg-assets/pixel/png.mjs`, shared with `compose.mjs`. Acceptance
+  (`tools/svg-assets/pixel/tests/raster.test.mjs`): `a still pixel asset becomes a PNG at
+its grid size whose pixels are the SVG's`, `an animated pixel asset becomes a looping APNG
+of its first clip, each frame the SVG's frame group, delays from the fps`, `consecutive
+repeats of a frame merge into one APNG frame`, `the transparent pixels stay transparent`,
+  `every library pixel asset rasterises to the pixels of its SVG`, `a second run gives the
+same bytes`.
 - **Originality.** Our own designs only: no known game's characters, items, blocks, pipes,
   HUD layouts, level layouts or console palettes (the plan's not-like list, carried in each
   Dot package and in each list row's `not_like`).

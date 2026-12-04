@@ -8,12 +8,12 @@
 // --scale: PNG only, the whole factor (default: the map's zoom); --frame: the frame of every
 // animated asset (default the first; a number counts from 1); --palette: every colour replaced
 // by the four-shade palette's shade of the same lightness (as the contact sheet's moss view).
-// Zero dependencies on purpose (the tools travel alone in the drawers' packages), so the PNG
-// writer is its own small one rather than packages/viewer-paged's encodePng.
+// Zero dependencies on purpose (the tools travel alone in the drawers' packages): the PNG
+// writer is png.mjs in this folder.
 
 import { readFileSync, writeFileSync } from 'node:fs'
-import { deflateSync } from 'node:zlib'
 import { pathToFileURL } from 'node:url'
+import { encodePng } from './png.mjs'
 import {
   collectPx,
   compilePx,
@@ -76,54 +76,33 @@ export function composedSvg({ width, height, pixels }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width * k}" height="${height * k}" shape-rendering="crispEdges">\n${paths.join('\n')}\n</svg>\n`
 }
 
-const CRC = Array.from({ length: 256 }, (_, n) => {
-  let c = n
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
-  return c >>> 0
-})
-const crc32 = (buf) => {
-  let c = 0xffffffff
-  for (const b of buf) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8)
-  return (c ^ 0xffffffff) >>> 0
-}
-const chunk = (type, data) => {
-  const out = Buffer.alloc(12 + data.length)
-  out.writeUInt32BE(data.length, 0)
-  out.write(type, 4, 'latin1')
-  data.copy(out, 8)
-  out.writeUInt32BE(crc32(out.subarray(4, 8 + data.length)), 8 + data.length)
-  return out
-}
-
-/** A composed grid as an RGBA PNG, every art pixel a `scale` × `scale` square. */
-export function composedPng({ width, height, pixels }, scale = 1) {
+/**
+ * A grid of colours (`#RRGGBB` or null for transparent) as RGBA bytes, every art pixel a
+ * `scale` × `scale` square.
+ * @param {(string | null)[][]} pixels
+ */
+export function gridRgba({ width, height, pixels }, scale = 1) {
   const W = width * scale
   const H = height * scale
-  const raw = Buffer.alloc((W * 4 + 1) * H)
+  const rgba = Buffer.alloc(W * H * 4)
   for (let Y = 0; Y < H; Y++) {
     const row = pixels[Math.floor(Y / scale)]
-    const at = Y * (W * 4 + 1)
     for (let X = 0; X < W; X++) {
       const hex = row[Math.floor(X / scale)]
       if (hex === null) continue
-      const o = at + 1 + X * 4
-      raw[o] = parseInt(hex.slice(1, 3), 16)
-      raw[o + 1] = parseInt(hex.slice(3, 5), 16)
-      raw[o + 2] = parseInt(hex.slice(5, 7), 16)
-      raw[o + 3] = 255
+      const o = (Y * W + X) * 4
+      rgba[o] = parseInt(hex.slice(1, 3), 16)
+      rgba[o + 1] = parseInt(hex.slice(3, 5), 16)
+      rgba[o + 2] = parseInt(hex.slice(5, 7), 16)
+      rgba[o + 3] = 255
     }
   }
-  const ihdr = Buffer.alloc(13)
-  ihdr.writeUInt32BE(W, 0)
-  ihdr.writeUInt32BE(H, 4)
-  ihdr[8] = 8
-  ihdr[9] = 6
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(raw)),
-    chunk('IEND', Buffer.alloc(0)),
-  ])
+  return rgba
+}
+
+/** A composed grid as an RGBA PNG, every art pixel a `scale` × `scale` square. */
+export function composedPng(grid, scale = 1) {
+  return encodePng(gridRgba(grid, scale), grid.width * scale, grid.height * scale)
 }
 
 /** Compiled assets of the given `.px` paths by id, with their palette colours. */
