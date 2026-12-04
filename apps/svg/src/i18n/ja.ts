@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': '長方形',
   'tool.ellipse': '楕円形',
   'tool.line': '直線',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': '多角形',
   'tool.pen': 'ペン',
   'tool.text': 'テキスト',

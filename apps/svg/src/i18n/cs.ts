@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Obdélník',
   'tool.ellipse': 'Elipsa',
   'tool.line': 'Úsečka',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'Mnohoúhelník',
   'tool.pen': 'Pero',
   'tool.text': 'Text',

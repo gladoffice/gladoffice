@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': '矩形',
   'tool.ellipse': '椭圆',
   'tool.line': '直线',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': '多边形',
   'tool.pen': '钢笔',
   'tool.text': '文本',

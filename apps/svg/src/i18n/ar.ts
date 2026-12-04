@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'مستطيل',
   'tool.ellipse': 'قطع ناقص',
   'tool.line': 'خط مستقيم',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'مضلع',
   'tool.pen': 'قلم',
   'tool.text': 'نص',

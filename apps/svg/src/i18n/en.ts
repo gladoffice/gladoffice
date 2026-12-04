@@ -45,6 +45,8 @@ export const en = {
   'tool.rectangle': 'Rectangle',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Line',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'Polygon',
   'tool.pen': 'Pen',
   'tool.text': 'Text',

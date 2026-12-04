@@ -41,6 +41,7 @@
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
   import Icon from '../Icon.svelte'
+  import ShapesTool from './ShapesTool.svelte'
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   const editor = getEditor()
   const { t } = editor
@@ -69,5 +70,7 @@
         ></button
       >
     </div>
+    <!-- Basic shapes after Line: a flyout of the gallery (docs/spec/svg-editor.md) -->
+    {#if tool.name === 'line'}<ShapesTool />{/if}
   {/each}
 </aside>

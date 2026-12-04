@@ -34,6 +34,7 @@ export type ToolName =
   | 'rect'
   | 'ellipse'
   | 'line'
+  | 'shape'
   | 'polygon'
   | 'pen'
   | 'text'
@@ -391,6 +392,8 @@ class ToolState {
   active = $state<ToolName>('select')
   /** the Zoom tool's mode, from the zoom bar's Zoom menu: a click zooms out (Alt: in) */
   zoomOut = $state(false)
+  /** the gallery shape the Shape tool draws (docs/spec/svg-editor.md, Basic shapes) */
+  shapeId = $state<string | null>(null)
   /** Set by the canvas: drops the last point of a pen or polygon draft; false when there is none. */
   removeDraftPoint: () => boolean = () => false
 

@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'สี่เหลี่ยมผืนผ้า',
   'tool.ellipse': 'วงรี',
   'tool.line': 'เส้น',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'รูปหลายเหลี่ยม',
   'tool.pen': 'ปากกา',
   'tool.text': 'ข้อความ',

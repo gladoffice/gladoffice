@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': '사각형',
   'tool.ellipse': '타원',
   'tool.line': '선',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': '다각형',
   'tool.pen': '펜',
   'tool.text': '텍스트',

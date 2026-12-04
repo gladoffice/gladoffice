@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'מלבן',
   'tool.ellipse': 'אליפסה',
   'tool.line': 'קו',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'מצולע',
   'tool.pen': 'עט',
   'tool.text': 'טקסט',

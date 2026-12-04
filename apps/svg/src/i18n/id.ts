@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Persegi panjang',
   'tool.ellipse': 'Elips',
   'tool.line': 'Garis',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'Poligon',
   'tool.pen': 'Pena',
   'tool.text': 'Teks',

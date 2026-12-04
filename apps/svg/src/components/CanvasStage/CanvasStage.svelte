@@ -26,6 +26,7 @@
   import SceneDefs from './SceneDefs.svelte'
   import { RENDER_ID_PREFIX } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
+  import ShapeAdjustHandles from './ShapeAdjustHandles.svelte'
   import SnapGuides from './SnapGuides.svelte'
   // the canvas scrollbars load right after the canvas first shows, in no first open
   // (docs/spec/editors.md, Canvas scrollbars)
@@ -86,7 +87,11 @@
       ? 'is-panning'
       : interaction.spacePressed || activeTool === 'hand'
         ? 'is-pan-ready'
-        : [`is-tool-${interaction.cursorTool}`, editor.tool.zoomOut && 'is-zoom-out'],
+        : // the Shape tool draws like the Rectangle tool, with its crosshair
+          [
+            `is-tool-${interaction.cursorTool === 'shape' ? 'rect' : interaction.cursorTool}`,
+            editor.tool.zoomOut && 'is-zoom-out',
+          ],
   )
   const draftBox = $derived(
     interaction.shapeDraft && {
@@ -113,6 +118,7 @@
   const TOOL_HINTS: Partial<Record<ToolName, string>> = {
     rect: 'canvas.hint.shape',
     ellipse: 'canvas.hint.shape',
+    shape: 'canvas.hint.shape',
     line: 'canvas.hint.line',
     polygon: 'canvas.hint.polygon',
     pen: 'canvas.hint.pen',
@@ -299,7 +305,7 @@
       </g>
       {#if interaction.shapeDraft && draftBox}
         <g class="drawing-preview" pointer-events="none">
-          {#if interaction.shapeDraft.tool === 'rect'}
+          {#if interaction.shapeDraft.tool === 'rect' || interaction.shapeDraft.tool === 'shape'}
             <rect x={draftBox.x} y={draftBox.y} width={draftBox.width} height={draftBox.height} />
           {:else if interaction.shapeDraft.tool === 'ellipse'}
             <ellipse
@@ -391,6 +397,11 @@
       {#if interaction.selectionBBox}
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
       {/if}
+      <ShapeAdjustHandles
+        project={displayProject}
+        {zoom}
+        toProjectPoint={interaction.toProjectPoint}
+      />
       {#if interaction.snapGuides.length > 0}
         <SnapGuides guides={interaction.snapGuides} />
       {/if}

@@ -3,14 +3,14 @@
 // gesture merge keys, and the geometry helpers for selection, scaling and the pen tool.
 import { applyMatrix, normalizedBox, type BBox } from '../model/geometry'
 import { snapGuides, type SnapGuide, type SnapTargets } from '../model/snap'
-import type { BoneId, NodeId, Project, Transform, Vec2 } from '../model/types'
+import type { BoneId, NodeId, Project, ShapeNode, Transform, Vec2 } from '../model/types'
 import type { TransformSnapshot } from '../store/move'
 
 export type ScaleHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 export type TransformHandle = ScaleHandle | 'rotate'
 
 export interface ShapeDraft {
-  tool: 'rect' | 'ellipse' | 'line'
+  tool: 'rect' | 'ellipse' | 'line' | 'shape'
   start: Vec2
   end: Vec2
 }
@@ -57,6 +57,8 @@ export type Gesture =
       nodes: TransformSnapshot[]
       mergeKey: string
       targets: SnapTargets | null
+      /** gallery shapes drawn again at their new size (Design mode; shape-tool.ts) */
+      shapes: Record<NodeId, ShapeNode>
     }
   | {
       kind: 'rotate'

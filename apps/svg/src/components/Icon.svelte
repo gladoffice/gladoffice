@@ -47,6 +47,7 @@
     | 'record'
     | 'rect'
     | 'select'
+    | 'shapes'
     | 'snap'
     | 'start'
     | 'text'
@@ -61,6 +62,7 @@
     line: 'line',
     polygon: 'polygon',
     path: 'path',
+    shape: 'shapes',
     text: 'text',
     image: 'image',
     foreign: 'foreign',
@@ -74,6 +76,7 @@
     ellipse: lucide.Circle,
     line: lucide.Slash,
     polygon: lucide.Pentagon,
+    shapes: lucide.Shapes,
     pen: lucide.PenTool,
     path: lucide.Spline,
     text: lucide.Type,

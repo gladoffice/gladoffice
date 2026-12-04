@@ -60,6 +60,7 @@ import {
   scaledEdgeGuides,
   penPath,
 } from './canvas-interaction-helpers'
+import { drawnShape, resizedShapePatch, shapeSnapshots } from './shape-tool'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
 
@@ -433,7 +434,12 @@ export class CanvasInteraction {
       this.boneDraft = { start: from, end: from }
       return
     }
-    if (activeTool === 'rect' || activeTool === 'ellipse' || activeTool === 'line') {
+    if (
+      activeTool === 'rect' ||
+      activeTool === 'ellipse' ||
+      activeTool === 'line' ||
+      (activeTool === 'shape' && this.#editor.tool.shapeId)
+    ) {
       event.preventDefault()
       event.currentTarget.setPointerCapture(event.pointerId)
       this.#gesture = {
@@ -508,6 +514,11 @@ export class CanvasInteraction {
           nodes,
           mergeKey: nextMergeKey('scale'),
           targets: null,
+          // in Animate mode a resize keys the scale, as any layer's
+          shapes:
+            this.#editor.mode.mode === 'design'
+              ? shapeSnapshots(displayProject, currentSelection)
+              : {},
         }
       }
       return
@@ -681,13 +692,15 @@ export class CanvasInteraction {
           x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * factors.x,
           y: fixed.y + (snapshot.anchorWorld.y - fixed.y) * factors.y,
         }
-        patches[snapshot.id] = {
-          transform: {
-            ...positionFromWorldAnchor(snapshot, anchorWorld),
-            scaleX: snapshot.transform.scaleX * factors.x,
-            scaleY: snapshot.transform.scaleY * factors.y,
-          },
+        const transform = {
+          ...positionFromWorldAnchor(snapshot, anchorWorld),
+          scaleX: snapshot.transform.scaleX * factors.x,
+          scaleY: snapshot.transform.scaleY * factors.y,
         }
+        const shape = current.shapes[snapshot.id]
+        patches[snapshot.id] = shape
+          ? resizedShapePatch(shape, { ...shape.transform, ...transform })
+          : { transform }
       })
     } else {
       const angle = Math.atan2(point.y - current.pivot.y, point.x - current.pivot.x)
@@ -730,7 +743,9 @@ export class CanvasInteraction {
 
     if (current.kind === 'move' && current.deselect) {
       const id = current.deselect
-      this.#editor.selection.select(this.#editor.selection.selectedIds.filter((selected) => selected !== id))
+      this.#editor.selection.select(
+        this.#editor.selection.selectedIds.filter((selected) => selected !== id),
+      )
     } else if (current.kind === 'marquee') {
       const box = normalizedBox(current.start, current.current)
       const threshold = 2 / this.#editor.viewport.zoom
@@ -745,7 +760,11 @@ export class CanvasInteraction {
       this.#marquee = null
     } else if (current.kind === 'draw') {
       const end = constrainedEnd(current.tool, current.start, current.current, event.shiftKey)
-      if (current.tool === 'line') {
+      const { shapeId } = this.#editor.tool
+      if (current.tool === 'shape') {
+        const node = shapeId && drawnShape(shapeId, current.start, end, this.#editor.viewport.zoom)
+        if (node) this.#addAndSelect(node)
+      } else if (current.tool === 'line') {
         this.#addAndSelect(
           createLine({
             transform: { x: current.start.x, y: current.start.y },

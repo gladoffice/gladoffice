@@ -51,6 +51,8 @@ export interface NodePropsPatch {
   points?: Vec2[]
   closed?: boolean
   d?: string
+  /** a gallery shape's handles (docs/spec/svg-editor.md, Basic shapes), with its new `d` */
+  adjust?: Record<string, number>
   text?: string
   fontFamily?: string
   fontSize?: number
@@ -90,6 +92,7 @@ const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
   'points',
   'closed',
   'd',
+  'adjust',
   'text',
   'fontFamily',
   'fontSize',

@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Прямоугольник',
   'tool.ellipse': 'Эллипс',
   'tool.line': 'Линия',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'Многоугольник',
   'tool.pen': 'Перо',
   'tool.text': 'Текст',

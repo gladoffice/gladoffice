@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Hình chữ nhật',
   'tool.ellipse': 'Hình elip',
   'tool.line': 'Đường thẳng',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'Đa giác',
   'tool.pen': 'Bút',
   'tool.text': 'Văn bản',

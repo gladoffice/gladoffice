@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Rectangle',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Ligne',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'Polygone',
   'tool.pen': 'Plume',
   'tool.text': 'Texte',

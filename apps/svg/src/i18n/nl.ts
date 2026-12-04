@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Rechthoek',
   'tool.ellipse': 'Ellips',
   'tool.line': 'Lijnsegment',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'Veelhoek',
   'tool.pen': 'Pen',
   'tool.text': 'Tekst',

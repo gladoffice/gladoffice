@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'आयत',
   'tool.ellipse': 'दीर्घवृत्त',
   'tool.line': 'रेखा',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.polygon': 'बहुभुज',
   'tool.pen': 'पेन',
   'tool.text': 'टेक्स्ट',
