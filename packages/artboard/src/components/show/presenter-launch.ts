@@ -68,7 +68,15 @@ let known: ScreenDetailsApi | null = null
 /** for tests: the browser has listed no screens */
 export const forgetScreens = (): void => {
   known = null
+  presenterAt = null
 }
+
+/**
+ * Where the presenter window went when the slides went full screen on another screen: while
+ * they are full screen the browser's current screen is the audience's, so a reopened
+ * presenter window goes back here, never over the slides.
+ */
+let presenterAt: WindowRect | null = null
 
 /** the window's name: a second start reuses the window still open */
 const NAME = 'gladoffice-presenter'
@@ -83,7 +91,11 @@ const presenterFeatures = (at: WindowRect | null | undefined): string =>
  * the browser blocks the pop-up.
  */
 export function openPresenterWindow(host: Window): Window | null {
-  const at = known ? placeShow(known.screens, known.currentScreen).presenter : null
+  const at = host.document.fullscreenElement
+    ? presenterAt
+    : known
+      ? placeShow(known.screens, known.currentScreen).presenter
+      : null
   try {
     return host.open('', NAME, presenterFeatures(at)) ?? null
   } catch {
@@ -109,11 +121,13 @@ function screenDetails(host: Window): (() => Promise<ScreenDetailsApi>) | null {
 export async function audienceFullScreen(host: Window = window): Promise<void> {
   const root = host.document.documentElement
   if (!root.requestFullscreen || host.document.fullscreenElement) return
+  presenterAt = null
   const details = screenDetails(host)
   if (details) {
     try {
       known = await details()
       const place = placeShow(known.screens, known.currentScreen)
+      presenterAt = place.presenter
       if (place.audience)
         return await root.requestFullscreen({ screen: place.audience } as FullscreenOptions)
     } catch {

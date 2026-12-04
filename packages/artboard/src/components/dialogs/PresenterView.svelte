@@ -89,22 +89,29 @@
   const reopen = () => attach(openPresenterWindow(window))
   let root: HTMLElement
 
-  // the pop-up's language and direction follow a live switch
+  // the pop-up's language, direction and title follow a live switch
   $effect(() => {
     const html = presenter?.document.documentElement
     if (!html) return
     html.lang = htmlLang(locale.current)
     html.dir = htmlDir(locale.current)
+    presenter!.document.title = `${session.show.doc.name} – ${t('Presenter view')}`
   })
 
-  $effect(() => {
-    untrack(() => session.arrive())
+  // Escape in full screen, as in Present (show/escape-lock.ts): with Keyboard Lock a short
+  // Esc reaches the keys (the pen first) and ends the show on its release; a held one leaves
+  // full screen, the show going on
+  const escLock = new EscapeLock()
+  const audienceKey = (e: KeyboardEvent) => session.onKey(e, escLock.held)
+
+  // set up once: the session, the pop-up and the listeners live as long as the view; nothing
+  // read here (the text edit left, the language) may run it again, which would close the pop-up
+  $effect(() => untrack(setUp))
+  function setUp() {
+    session.arrive()
     // the keys are the show's, not the field the editor had focused
     focusShow(root)
     attach(takePresenter(window))
-    // Escape in full screen, as in Present (show/escape-lock.ts): with Keyboard Lock a short
-    // Esc reaches the keys (the pen first) and a held one leaves full screen, the show going on
-    const escLock = new EscapeLock()
     // the page leaves full screen: the audience's Esc ends the show (with the pen or laser it
     // puts the tool down; in a number field it leaves the field); the pop-up opening or the
     // presenter working in it does not
@@ -112,6 +119,7 @@
       if (document.fullscreenElement) return escLock.lock()
       const locked = escLock.held
       escLock.unlock()
+      session.escapeCancel()
       const active = document.activeElement
       const inInput = active instanceof HTMLElement && !!active.closest('[data-show-input]')
       const left = fullScreenLeft(locked, inInput)
@@ -122,20 +130,25 @@
     }
     // the page goes away (the tab closes): the presenter window with it
     const leave = () => presenter?.close()
+    const keyUp = (e: KeyboardEvent) => session.escapeUp(e, !!document.fullscreenElement)
     document.addEventListener('fullscreenchange', onFullscreen)
     window.addEventListener('pagehide', leave)
+    window.addEventListener('keyup', keyUp, true)
+    // already full screen (Alt+F5 from Present keeps it): the lock now, not on a later change
+    if (document.fullscreenElement) escLock.lock()
     return () => {
       gone = true
       escLock.unlock()
       document.removeEventListener('fullscreenchange', onFullscreen)
       window.removeEventListener('pagehide', leave)
+      window.removeEventListener('keyup', keyUp, true)
       const win = presenter
       detach?.()
       win?.close()
       session.close()
       leaveFullScreen()
     }
-  })
+  }
   // the slide shown and the next are readied in idle time, not the whole deck at the start
   // (docs/spec/sound-effects.md, Ready before they play)
   $effect(() => {
@@ -159,7 +172,7 @@
 >
   <AudienceSlide
     show={session.show}
-    onKey={session.onKey}
+    onKey={audienceKey}
     onWheel={session.onWheel}
     onplayed={session.played}
     onPresenter={launched && !presenter ? reopen : undefined}

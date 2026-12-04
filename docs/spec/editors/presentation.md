@@ -143,7 +143,10 @@ video sizes`.
       activation used up while the prompt was open, it falls back without a word to full
       screen on this screen, or stays in the window with the prompt for the next click. Once
       the browser has listed the screens, a presenter window opened later (the next
-      Presenter view, "Open presenter view") opens over the whole of the current screen.
+      Presenter view, "Open presenter view") opens over the whole of the current screen;
+      while the slides are full screen on the other screen (the browser's current screen is
+      then theirs) it opens where the presenter window went when they went full screen,
+      never over the slides.
       The choice is the pure `placeShow` (screens, current screen), so it is tested without
       screens. The shell's Slides frame (only it) allows `window-management` with
       `fullscreen`. The desktop app shows the same page in its webview and opens no native
@@ -159,12 +162,15 @@ video sizes`.
       follow a live language switch.
     - **Focus:** when a show starts (Present or presenter view) a focused editor field
       (speaker notes, a text being edited) is left and the slides page takes the focus, so
-      the keys move the show and never type into the document under it.
+      the keys move the show and never type into the document under it. Leaving the text
+      edit, or a live language switch, never restarts presenter view: its setup runs once.
     - **Ending:** Esc on the audience page ends the show and closes the presenter window,
       except that with the pen or the laser it first puts the tool down, as in Present.
       Full screen left with the page in front ends the show the same way (the browser keeps
       Esc in full screen; where it lends Escape through Keyboard Lock, a held Esc leaves full
-      screen and the show goes on, as in Present); with the pen or laser it only puts the
+      screen and the show goes on, as in Present: a short Esc ends the show on its release;
+      the lock is asked for at once when the page is already full screen, as after Alt+F5
+      from Present); with the pen or laser it only puts the
       tool down, with a number field focused it only leaves the field. Full screen left
       while the presenter window has the focus or within a second of it opening does not
       end the show. End show or Esc in the presenter window ends the show and leaves full
@@ -188,13 +194,17 @@ starts the show, in the window`, `a click on the slides puts them full screen on
 screen`, `on two screens the click puts the slides full screen on the other screen`, `the
 screens are asked for only on an extended desktop`, `a refused screen permission falls
 back to this screen without a word`, `once the screens are known the presenter window opens
-over the current screen`, `placeShow puts the audience on an external screen and the
+over the current screen`, `reopened while the slides are full screen on the projector, the
+presenter window stays on the laptop`, `placeShow puts the audience on an external screen and the
 presenter on the current one`, `leaving full screen ends the show only when the audience
 page has the focus`, `a presenter view that fails to load switches presenter view off and
 closes its window`; (`PresenterView.controls.test.ts`) `the audience page shows the slides
 and the presenter window the notes`, `Esc on the audience page ends the show and closes the
 presenter window`, `Esc puts the pen down first, and full screen left with the pen keeps the
-show`, `the slides page takes the keys from a field that had the focus`, `closing the
+show`, `with Keyboard Lock a held Esc leaves full screen and the show goes on`, `a short Esc
+under Keyboard Lock ends the show on its release`, `the slides page takes the keys from a
+field that had the focus`, `a text being edited when presenter view starts keeps the presenter
+window open`, `a language switch keeps the presenter window open`, `closing the
 presenter window leaves the show running, and Open presenter view brings it back`, `with
 the pop-up blocked the show runs and Open presenter view opens it`, `End show leaves
 presenter view on the slide shown` (and full screen), `F in the audience window asks for
