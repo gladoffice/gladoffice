@@ -19,6 +19,7 @@ import { escapeMarkup } from '@gladoffice/platform/escape'
 
 type ScoreFormat = 'pdf' | 'svg' | 'png'
 export { paperFor } from './score-pdf'
+export { isRtlText } from './lyric-text'
 
 interface ScoreExportOptions {
   lang: string
@@ -31,10 +32,13 @@ interface ScoreExportOptions {
   tempo?: boolean
   /**
    * Hosts without the app's files (the CLI): the Bravura bytes, and the PDF's text in
-   * the standard Times faces instead of the GladOffice fonts
+   * the standard Times faces instead of the GladOffice fonts (right-to-left lyrics still
+   * in the GladOffice faces of their script, when the host can read them)
    */
   musicFont?: () => Promise<Uint8Array>
   standardText?: boolean
+  /** PDF: hears the characters no font could draw (left out of the PDF), if any */
+  missing?: (chars: string) => void
   /** hears the share of the systems drawn after each one, short of the whole */
   progress?: (share: number) => void
   /** aborting it stops the export before the next system or step */
@@ -117,7 +121,10 @@ export async function exportScore(
       meta,
       width,
       paperFor(options.locale ?? globalThis.navigator?.language ?? options.lang),
-      { standardText: options.standardText === true },
+      {
+        standardText: options.standardText === true,
+        ...(options.missing ? { missing: options.missing } : {}),
+      },
     )
   const svg = scoreSvg(systems, meta)
   return format === 'svg' ? new TextEncoder().encode(svg.text) : await scorePng(svg)

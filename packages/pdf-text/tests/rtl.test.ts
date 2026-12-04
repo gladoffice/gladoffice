@@ -70,3 +70,18 @@ it('Persian join controls retain their Unicode without drawing spaces', () => {
     28, 96, 30, 3, 102, 79,
   ])
 })
+
+it('letters that share an outline keep their own Unicode, whichever was shaped first', () => {
+  // Noto Sans Arabic draws jeem and khah as hah's outline plus a dot: the text of each
+  // shaped glyph comes from the word, not from the first letter that used the outline
+  const fresh = fontkit.create(arabic)
+  for (const text of ['حلـ', 'جـ', 'خـ', 'حلوة', 'جميل', 'محجوب', 'حجخ']) {
+    const shaped = shapeText(fresh, text, 'rtl')
+    expect(
+      [...shaped.glyphs]
+        .reverse()
+        .map((g) => g.text)
+        .join(''),
+    ).toBe(text)
+  }
+})

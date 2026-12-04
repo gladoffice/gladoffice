@@ -1005,6 +1005,11 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
   cannot be written (its note has become a rest meanwhile, as an agent's edit through the
   live surface can do); other keys that are refused keep the field where it is.
 
+- **Right-to-left syllables** (2026-12-03): the field has `dir="auto"`, so Hebrew, Arabic
+  and Persian are typed and shown right to left. The keys work as in the table: a hyphen
+  splits an Arabic-script word between notes, and the score adds the joining tatweels when
+  it draws the word (Score model, Right-to-left lyrics); the field writes the text as
+  typed, with no tatweels added.
 - **Touch and the on-screen keyboard**: the field is a real `<input>` (`inputmode="text"`,
   `enterkeyhint="next"`, autocapitalise and autocorrect off), so a phone's keyboard opens
   for it and its Enter key leaves. On-screen keyboards often send no key codes for Space

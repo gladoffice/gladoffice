@@ -518,6 +518,7 @@ async function render(
     const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
     const result = await renderScoreFile(doc, format, {
       accompaniment: !flagBool(args, 'no-accompaniment'),
+      allowMissingFonts: flagBool(args, 'allow-missing-fonts'),
     })
     await writeChecked(output, result.bytes)
     return {

@@ -176,10 +176,15 @@ function requireFontInput(file) {
     )
 }
 
+/**
+ * The GladOffice families the bundle carries in pdf-fonts/ (src/resources.ts,
+ * PDF_FALLBACK_FAMILIES, reads them there when no hosted fonts are installed).
+ */
+const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic', 'sourceserif4']
+
 /** Files copied next to the bundle: [source, path under dist/]. */
 export function assets(hosted = hostedFonts) {
   requireFontInput(join(hosted, 'manifest.json'))
-  const cjk = join(hosted, 'notosanssc')
   const require = createRequire(join(here, 'package.json'))
   const ttsRequire = createRequire(join(repo, 'packages/tts/package.json'))
   return [
@@ -223,10 +228,19 @@ export function assets(hosted = hostedFonts) {
     ...['NotoSans-Regular.ttf', 'RareHan.ttf.gz', 'NotoSans-OFL.txt', 'Hanazono-LICENSE.txt'].map(
       (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
     ),
-    ...(existsSync(cjk) ? readdirSync(cjk) : []).map((name) => [
-      join(cjk, name),
-      `pdf-fonts/notosanssc/${name}`,
-    ]),
+    // the CJK, Hebrew, Arabic and Source Serif 4 GladOffice faces (SIL OFL 1.1, OFL.txt
+    // beside them): the CJK fallback, and the music score PDF's shaped words offline. The
+    // hosted pack's Source Serif 4 licence lacks Adobe's copyright line and Reserved Font
+    // Name, which OFL 2 needs with every copy: the package carries the complete text
+    ...PDF_FALLBACK_FAMILIES.flatMap((slug) => {
+      const dir = join(hosted, slug)
+      return (existsSync(dir) ? readdirSync(dir) : []).map((name) => [
+        slug === 'sourceserif4' && name === 'OFL.txt'
+          ? join(here, 'licenses/sourceserif4-OFL.txt')
+          : join(dir, name),
+        `pdf-fonts/${slug}/${name}`,
+      ])
+    }),
     // the metric-compatible faces the Word and Excel PDF pages ship in office-files/: Carlito
     // GO and Liberation under SIL OFL 1.1 (this text), Caladea under Apache-2.0 (LICENSE-APACHE)
     [join(repo, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'), 'office-fonts-LICENSE.txt'],

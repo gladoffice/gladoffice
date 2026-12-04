@@ -3,7 +3,13 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { exportAbc, exportMusicXml, parseMusicFile, serializeText } from '@gladoffice/music-core'
+import {
+  exportAbc,
+  exportMusicXml,
+  newScore,
+  parseMusicFile,
+  serializeText,
+} from '@gladoffice/music-core'
 import { scoreText } from '@gladoffice/music-core/score-text'
 import { renderMusic } from '../src/formats/music'
 import { run, tempDir } from './helpers'
@@ -401,6 +407,69 @@ describe('music command', () => {
     expect(text).toMatch(/^<\?xml[^>]*>\n<svg /)
     expect(text).toContain('class="music-glyph"')
     expect(text).toContain('Lantern Waltz')
+  })
+
+  it('music render PDF keeps Hebrew and Arabic lyrics as shaped text in the GladOffice fonts', async () => {
+    const dir = tempDir()
+    const doc = newScore('RTL lyrics')
+    for (const bar of doc.sections[0]!.bars)
+      bar.notes.melody = [0, 1, 2, 3].map(() => ({ pitch: 67, dur: { base: 4 as const } }))
+    const words: [string, ('begin' | 'end')?][] = [
+      ['יום'],
+      ['הו', 'begin'],
+      ['לדת', 'end'],
+      ['שמח,'],
+      ['س', 'begin'],
+      ['نة', 'end'],
+      ['حلوة'],
+      ['جميل'],
+    ]
+    const sung = doc.sections[0]!.bars.flatMap((b) => b.notes.melody!)
+    words.forEach(([text, syllabic], i) => {
+      sung[i]!.lyric = [{ text, ...(syllabic ? { syllabic } : {}) }]
+    })
+    writeFileSync(join(dir, 'rtl.gladmusic'), serializeText(doc))
+    const pdf = await cli(['music', 'render', 'rtl.gladmusic', '--out', 'rtl.pdf'], dir)
+    expect(pdf.code, pdf.stdout).toBe(0)
+    const { pdfToText } = await import('@gladoffice/file-parse')
+    const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'rtl.pdf'))))
+    // jeem after hah: letters sharing an outline still read back as themselves
+    for (const word of ['יום', 'הו', 'לדת', 'שמח', 'نة', 'حلوة', 'جميل'])
+      expect(text).toContain(word)
+    expect(pdf.json().detail.warnings.join(' ')).toMatch(/right-to-left lyrics/)
+  })
+
+  it('music render PDF refuses to leave out characters no font draws, unless told to', async () => {
+    const dir = tempDir()
+    const doc = newScore('Missing glyphs')
+    for (const bar of doc.sections[0]!.bars)
+      bar.notes.melody = [0, 1, 2, 3].map(() => ({ pitch: 67, dur: { base: 4 as const } }))
+    const sung = doc.sections[0]!.bars.flatMap((b) => b.notes.melody!)
+    // Syriac: right to left, and no GladOffice font draws it; CJK: Times does not, a GladOffice face does
+    // a thin space: no WinAnsi code, so its word goes the shaped way too
+    ;['ܫܠܡ', '卡农', 'day', 'A\u{2009}B', 'שלום!'].forEach(
+      (text, i) => (sung[i]!.lyric = [{ text }]),
+    )
+    writeFileSync(join(dir, 'gaps.gladmusic'), serializeText(doc))
+    const refused = await cli(['music', 'render', 'gaps.gladmusic', '--out', 'gaps.pdf'], dir)
+    expect(refused.code).toBe(1)
+    expect(refused.json().code).toBe('unsupported')
+    expect(refused.json().message).toContain('ܫ')
+    expect(refused.json().message).not.toContain('卡')
+    expect(existsSync(join(dir, 'gaps.pdf'))).toBe(false)
+    const allowed = await cli(
+      ['music', 'render', 'gaps.gladmusic', '--out', 'gaps.pdf', '--allow-missing-fonts'],
+      dir,
+    )
+    expect(allowed.code, allowed.stdout).toBe(0)
+    expect([...allowed.json().detail.missing].sort()).toEqual([...'ܫܠܡ'].sort())
+    const { pdfToText } = await import('@gladoffice/file-parse')
+    const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'gaps.pdf'))))
+    expect(text).toContain('卡农')
+    expect(text).toContain('day')
+    expect(text).toMatch(/A\s?B/)
+    // the text face draws the sign, the Hebrew face the letters: both there
+    expect(text).toMatch(/שלום.*!|!.*שלום/)
   })
 
   it('music render draws a PNG score in a local browser or says it needs one', async () => {

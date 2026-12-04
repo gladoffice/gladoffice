@@ -12,12 +12,15 @@ import {
   type NoteEvent,
   type VoiceNo,
 } from '@gladoffice/music-core'
+import type { DrawnSyllable } from './lyric-text'
 
 export interface StaffEvent extends Omit<NoteEvent, 'pitch' | 'chord' | 'vel'> {
   /** MIDI pitches, ascending; null is a rest */
   pitches: number[] | null
   /** percussion: VexFlow keys of the strokes ("f/4", "g/5/x2") */
   perc?: string[]
+  /** each verse's syllable as drawn, settled over its voice's whole verse by the layout */
+  lyricShown?: Record<number, DrawnSyllable>
 }
 export type Clef = 'treble' | 'bass' | 'alto' | 'tenor' | 'percussion'
 

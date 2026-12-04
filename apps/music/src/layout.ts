@@ -3,6 +3,7 @@
 import {
   barEvents,
   TICKS_PER_QUARTER,
+  VOICE_NUMBERS,
   parseKey,
   sectionContexts,
   shownLyrics,
@@ -16,6 +17,7 @@ import {
   type TimeSig,
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
+import { lyricRoom, settleLyrics } from './lyric-text'
 import {
   CLEF_TOP,
   drumStroke,
@@ -128,15 +130,24 @@ function natural(bar: FlowBar): number {
     ...bar.events.map((events) =>
       Math.max(
         0,
-        ...staffVoices(events).map((v) =>
-          timeStaff(events, v).reduce(
-            (sum, { event: e }) =>
+        ...staffVoices(events).map((v) => {
+          const timed = timeStaff(events, v)
+          // a sung note is at least as wide as its widest syllable (Lyrics on the score)
+          const sung = timed.map(({ event: e }) =>
+            isRest(e) || e.grace ? { lyric: undefined } : e,
+          )
+          const room = sung.some((e) => e.lyric?.length) ? lyricRoom(sung) : []
+          return timed.reduce(
+            (sum, { event: e }, i) =>
               sum +
-              SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1) +
+              Math.max(
+                SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1),
+                (room[i]?.left ?? 0) + (room[i]?.right ?? 0),
+              ) +
               (e.pitches && e.pitches.length > 1 ? 6 : 0),
             0,
-          ),
-        ),
+          )
+        }),
       ),
     ),
   )
@@ -178,6 +189,19 @@ export function flowSystems(
   fillLast = FILL_LAST,
 ): LaidSystem[] {
   const usable = Math.max(160, Math.floor(width) - 2 * MARGIN)
+  // each voice's verses decide their syllables' drawn text across system breaks
+  staves.forEach((_, s) => {
+    for (const v of VOICE_NUMBERS)
+      settleLyrics(
+        bars.flatMap((bar) =>
+          (bar.events[s] ?? []).some((e) => e.lyric && (e.voice ?? 1) === v)
+            ? timeStaff(bar.events[s]!, v)
+                .map((t) => t.event)
+                .filter((e) => !isRest(e) && !e.grace)
+            : [],
+        ),
+      )
+  })
   const keyAt = (b: FlowBar) => parseKey(b.key) ?? parseKey('C major')!
   const changedKey = (i: number) => i > 0 && bars[i]!.key !== bars[i - 1]!.key
   let shownTime = ''

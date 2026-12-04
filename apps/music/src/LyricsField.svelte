@@ -128,6 +128,7 @@
   bind:this={input}
   class="music-lyric-field"
   type="text"
+  dir="auto"
   inputmode="text"
   enterkeyhint="next"
   autocapitalize="off"

@@ -242,4 +242,30 @@ describe('lyrics entry', () => {
     // an empty new verse is not stored
     expect(endLyric(doc, 'melody', field(1, 1, 5), '', 'verseDown').ops).toEqual([])
   })
+
+  it('music lyrics entry: a hyphen splits an Arabic or Hebrew word, and the text is stored as typed', () => {
+    let doc = score()
+    let step = endLyric(doc, 'melody', field(1, 1), 'س', 'hyphen')
+    doc = run(doc, step.ops)
+    step = endLyric(doc, 'melody', step.next!, 'نة', 'space')
+    doc = run(doc, step.ops)
+    // no tatweels added: the score adds them when it draws
+    expect(lyric(doc, 1, 1)).toEqual({ text: 'س', syllabic: 'begin' })
+    expect(lyric(doc, 1, 4)).toEqual({ text: 'نة', syllabic: 'end' })
+    doc = run(doc, endLyric(doc, 'melody', field(1, 5), 'הו', 'hyphen').ops)
+    expect(lyric(doc, 1, 5)).toEqual({ text: 'הו', syllabic: 'begin' })
+    // a syllable with a typed tatweel keeps it, and leaving it unchanged writes nothing
+    doc = run(doc, endLyric(doc, 'melody', field(2, 2, 3), 'جـ', 'space').ops)
+    expect(lyric(doc, 2, 2, 3)).toEqual({ text: 'جـ', verse: 3 })
+    expect(endLyric(doc, 'melody', field(2, 2, 3), 'جـ', 'leave').ops).toEqual([])
+    // a stored syllable with spaces around it, opened and left: nothing written
+    doc = run(doc, [
+      { op: 'setLyric', section: 'a', bar: 2, note: 3, track: 'melody', verse: 3, text: ' سـ ' },
+    ])
+    expect(endLyric(doc, 'melody', field(2, 3, 3), ' سـ ', 'leave').ops).toEqual([])
+    doc = run(doc, pasteLyrics(doc, 'melody', field(2, 2, 2), 'حل-وة يا').ops)
+    expect(lyric(doc, 2, 2, 2)).toEqual({ text: 'حل', verse: 2, syllabic: 'begin' })
+    expect(lyric(doc, 2, 3, 2)).toEqual({ text: 'وة', verse: 2, syllabic: 'end' })
+    expect(lyric(doc, 3, 1, 2)).toEqual({ text: 'يا', verse: 2 })
+  })
 })
