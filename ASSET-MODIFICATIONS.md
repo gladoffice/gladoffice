@@ -501,9 +501,10 @@ That is the only change to those 401 SVGs. The storage the H76v2 through H85v2 f
 saved to had added a C2PA provenance record to every SVG (an `xmlns:c2pa` declaration on the
 root and one `<c2pa:manifest>` element inside `<metadata>`); the stock checker refuses it, so
 a copy of each delivery without that record was gated and imported. Removing the record is
-the only change to those 411 SVGs. The library includes 315 drawings from the G series and
-3,401 from the H series and preserves the accepted SVGs byte for byte, except for those two
-changes.
+the only change to those 411 SVGs. The SVG-J01 through SVG-J04 deliveries (wave 1 of the
+asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 161 more, none rejected. The
+library includes 315 drawings from the G series, 3,401 from the H series and 161 from the J
+series and preserves the accepted SVGs byte for byte, except for the changes named above.
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
