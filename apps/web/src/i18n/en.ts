@@ -706,6 +706,8 @@ export const en = {
   svgAssetsStyleMonoLine: 'Mono-line',
   svgAssetsStyleRoundedCartoon: 'Rounded cartoon',
   svgAssetsStyleShadedGame: 'Shaded game',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

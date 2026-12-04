@@ -705,6 +705,8 @@ export default {
   svgAssetsStyleMonoLine: 'Trait uniforme',
   svgAssetsStyleRoundedCartoon: 'Cartoon arrondi',
   svgAssetsStyleShadedGame: 'Graphisme de jeu ombré',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

@@ -675,6 +675,8 @@ export default {
   svgAssetsStyleMonoLine: 'خطوط موحدة السماكة',
   svgAssetsStyleRoundedCartoon: 'كرتون مستدير',
   svgAssetsStyleShadedGame: 'رسوم ألعاب مظللة',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

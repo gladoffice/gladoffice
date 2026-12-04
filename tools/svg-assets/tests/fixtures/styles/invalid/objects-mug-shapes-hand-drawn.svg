@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":"glad-svg-asset","schema":1,"id":"objects-mug-shapes-hand-drawn","name":"Mug drawn with primitives","tags":["mug","tea","coffee","hot","drink"],"category":"objects","style":"hand-drawn","view":"side","rig":"none","ground":null,"size":{"class":"mug","height":100},"swatches":[{"id":"outline","color":"#2B2A33"},{"id":"primary","color":"#E9B44C"},{"id":"accent","color":"#D96C4F"}],"bones":{},"poses":{},"author":"Claude Opus 5.5 medium"}</gladoffice:asset></metadata>
+<rect x="270" y="320" width="420" height="580" fill="#E9B44C" data-gladoffice-swatch="primary"/>
+<circle cx="480" cy="600" r="60" fill="#D96C4F" data-gladoffice-swatch="accent"/>
+<line x1="270" y1="320" x2="270" y2="900" stroke="#2B2A33" stroke-width="10" stroke-linecap="round" data-gladoffice-swatch="outline"/>
+<path d="M704 420 C800 400 850 470 830 560 C812 650 760 690 690 680" fill="none" stroke="#2B2A33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M420 240 C396 196 452 160 428 110 M520 230 C496 180 552 140 530 80" fill="none" stroke="#2B2A33" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</svg>

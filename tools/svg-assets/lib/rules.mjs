@@ -25,7 +25,7 @@ import { checkJointAudit } from './joint-audit.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 import { checkPixel, isPixel } from './pixel.mjs'
-import { checkStrokeWidths, SET_STYLES } from './styles.mjs'
+import { checkStyle, DRAWN_STYLES, SET_STYLES, sizeLimit, swatchRange } from './styles.mjs'
 
 export { RIGS }
 
@@ -49,6 +49,7 @@ export const STYLES = [
   'mono-line',
   'rounded-cartoon',
   'shaded-game',
+  ...Object.keys(DRAWN_STYLES),
   ...Object.keys(SET_STYLES),
 ]
 const VIEWS = ['side', 'front', 'three-quarter', 'top', 'icon']
@@ -153,12 +154,6 @@ function sniffMeta(root) {
   } catch {
     return null
   }
-}
-
-/** Size limit in bytes for an asset of this style and category. */
-function sizeLimit(style, category) {
-  const base = SET_STYLES[style]?.bytes ?? (style === 'shaded-game' ? 81920 : 40960)
-  return category === 'buildings' ? Math.round(base * 1.5) : base
 }
 
 /**
@@ -272,11 +267,11 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
     const swatches = Array.isArray(m.swatches) ? m.swatches : []
     if (!Array.isArray(m.swatches)) error('swatches', 'swatches must be a list')
     else {
-      const [lo, hi] = m.style === 'mono-line' ? [2, 4] : [4, 6]
+      const [lo, hi] = swatchRange(m.style)
       if (swatches.length < lo || swatches.length > hi)
         error(
           'swatches',
-          `${swatches.length} swatches; ${m.style === 'mono-line' ? 'a mono-line asset has 2 to 4' : 'an asset has 4 to 6'}`,
+          `${swatches.length} swatches; ${lo === 4 && hi === 6 ? 'an' : `a ${m.style}`} asset has ${lo} to ${hi}`,
         )
     }
     for (const s of swatches) {
@@ -544,38 +539,10 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
 
   // Style rules (4).
   if (style) {
-    checkStrokeWidths(style, strokes, Math.max(W, H), mayBeBlank, error, warn)
-    if (gradientCount && style !== 'shaded-game' && !SET_STYLES[style]?.gradients)
-      error('style', `gradients are for shaded-game only, not ${style}`)
-    // Set styles with base flat-cut follow flat-cut's outline rules (lib/styles.mjs).
-    if (style === 'flat-cut' || SET_STYLES[style]?.base === 'flat-cut') {
-      if (filledAndStroked)
-        error(
-          'style',
-          `${style} has no outlines around filled shapes (${filledAndStroked} shapes have both)`,
-        )
-    }
-    if (style === 'mono-line') {
-      const lineSwatches = [...strokeSwatches].filter((s) => s !== 'outline')
-      if (lineSwatches.length)
-        error(
-          'style',
-          `mono-line strokes are all in the outline swatch (also: ${lineSwatches.join(', ')})`,
-        )
-      // A paper (background) under-fill on limb segments does not count (owner, 2026-11-17).
-      const fills = [...fillSwatches].filter(
-        (s) => s !== 'outline' && s !== 'light' && s !== 'paper',
-      )
-      if (fills.length > 2)
-        error(
-          'style',
-          `mono-line has at most two fill swatches besides outline (${fills.join(', ')})`,
-        )
-    }
-    if (style === 'rounded-cartoon' && !swatchColours.has('outline'))
-      error('style', 'rounded-cartoon needs an outline swatch')
-    if (style === 'shaded-game' && gradientCount === 0)
-      warn('style', 'shaded-game usually shades with linear gradients; none found')
+    const facts = { m, meta, strokes, shapes, longerSide: Math.max(W, H), mayBeBlank }
+    Object.assign(facts, { partPosition, gradientCount, filledAndStroked })
+    Object.assign(facts, { strokeSwatches, fillSwatches, hasOutline: swatchColours.has('outline') })
+    checkStyle(style, facts, error, warn)
   }
   for (const id of gradients)
     if (!usedGradients.includes(id)) warn('gradient', `the gradient ${id} is never used`)

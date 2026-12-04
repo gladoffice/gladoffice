@@ -678,6 +678,8 @@ export default {
   svgAssetsStyleMonoLine: '모노라인',
   svgAssetsStyleRoundedCartoon: '둥근 만화풍',
   svgAssetsStyleShadedGame: '음영이 있는 게임풍',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

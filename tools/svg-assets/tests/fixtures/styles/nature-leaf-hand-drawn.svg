@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":"glad-svg-asset","schema":1,"id":"nature-leaf-hand-drawn","name":"Leaf","tags":["leaf","plant","green","nature","botany"],"category":"nature","style":"hand-drawn","view":"front","rig":"none","ground":null,"size":{"class":"leaf","height":120},"swatches":[{"id":"foliage","color":"#6FA05A","tones":{"shade":"#4E7F3E"}},{"id":"outline","color":"#23301F"}],"bones":{},"poses":{},"author":"Claude Opus 5.5 medium"}</gladoffice:asset></metadata>
+<path d="M400 70 C560 180 690 380 650 600 C620 760 500 850 410 880 C300 840 170 740 150 560 C130 360 260 170 400 70 Z" fill="#6FA05A" data-gladoffice-swatch="foliage"/>
+<path d="M400 90 C420 300 420 600 410 870 C300 830 180 730 160 560 C145 380 270 190 400 90 Z" fill="#4E7F3E" data-gladoffice-swatch="foliage.shade"/>
+<path d="M392 64 C250 170 120 360 146 566 C170 750 300 846 414 884" fill="none" stroke="#23301F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M408 76 C566 190 696 390 656 604 C626 760 512 850 420 878" fill="none" stroke="#23301F" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M412 870 C414 912 420 946 432 975" fill="none" stroke="#23301F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M404 200 C410 400 412 650 410 860 M406 380 Q470 340 540 300 M406 520 Q490 480 590 430 M406 660 Q480 640 570 590 M406 380 Q340 340 270 300 M408 520 Q320 490 230 450 M408 660 Q330 640 250 600" fill="none" stroke="#23301F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</svg>

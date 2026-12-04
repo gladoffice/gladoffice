@@ -674,6 +674,8 @@ export default {
   svgAssetsStyleMonoLine: 'เส้นน้ำหนักเดียว',
   svgAssetsStyleRoundedCartoon: 'การ์ตูนทรงมน',
   svgAssetsStyleShadedGame: 'เกมแบบมีแสงเงา',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

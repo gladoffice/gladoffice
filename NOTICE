@@ -323,6 +323,9 @@ Astra xhigh) also drew the 394 pixel assets of the PG1 series under CC0 1.0; the
 template picture library carries them as PNG and APNG pictures made from the same
 sources.
 
+The map outlines (the world, the continents and regions) are made with Natural
+Earth (naturalearthdata.com), free vector map data in the public domain.
+
 Phosphor Icons
 
 The design editor's Phosphor icons (packages/artboard/src/icons) are the SVG files of

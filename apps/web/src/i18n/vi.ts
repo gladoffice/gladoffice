@@ -684,6 +684,8 @@ export default {
   svgAssetsStyleMonoLine: 'Nét đều',
   svgAssetsStyleRoundedCartoon: 'Hoạt hình bo tròn',
   svgAssetsStyleShadedGame: 'Trò chơi có đổ bóng',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

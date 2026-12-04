@@ -693,6 +693,8 @@ export default {
   svgAssetsStyleMonoLine: 'モノライン',
   svgAssetsStyleRoundedCartoon: '丸みのあるカートゥーン',
   svgAssetsStyleShadedGame: '陰影付きゲーム風',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',

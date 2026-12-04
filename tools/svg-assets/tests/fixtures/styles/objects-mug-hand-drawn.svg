@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":"glad-svg-asset","schema":1,"id":"objects-mug-hand-drawn","name":"Mug of tea","tags":["mug","tea","coffee","hot","drink"],"category":"objects","style":"hand-drawn","view":"side","rig":"none","ground":913,"size":{"class":"mug","height":100},"swatches":[{"id":"outline","color":"#2B2A33"},{"id":"primary","color":"#E9B44C"},{"id":"accent","color":"#D96C4F"}],"bones":{},"poses":{},"author":"Claude Opus 5.5 medium"}</gladoffice:asset></metadata>
+<path d="M280 360 C380 380 600 380 690 350 C688 500 680 700 660 820 C600 880 380 888 320 840 C296 700 286 520 280 360 Z" fill="#E9B44C" data-gladoffice-swatch="primary"/>
+<path d="M276 560 C400 585 560 585 694 555 C694 575 692 590 690 600 C560 628 400 626 280 602 C279 590 277 575 276 560 Z" fill="#D96C4F" data-gladoffice-swatch="accent"/>
+<path d="M262 318 C258 420 270 640 288 790 C300 880 340 905 470 908 C600 910 668 890 682 800 C700 660 708 430 702 318" fill="none" stroke="#2B2A33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M246 322 C296 282 652 274 716 310 C694 350 320 362 258 330" fill="none" stroke="#2B2A33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M704 420 C800 400 850 470 830 560 C812 650 760 690 690 680" fill="none" stroke="#2B2A33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M700 470 C760 460 790 500 780 560 C770 610 740 630 696 626" fill="none" stroke="#2B2A33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M296 640 Q312 658 330 680 M300 710 Q316 728 334 748 M306 780 Q322 798 340 818" fill="none" stroke="#2B2A33" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M420 240 C396 196 452 160 428 110 M520 230 C496 180 552 140 530 80 M610 240 C590 200 640 170 620 120" fill="none" stroke="#2B2A33" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</svg>

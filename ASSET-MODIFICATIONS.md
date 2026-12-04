@@ -535,6 +535,15 @@ still and a looping APNG of its first moving clip for an animated asset. The pix
 asset's SVG (checked for every asset by the tests); nothing is redrawn, and the pictures stay
 CC0-1.0, recorded per picture in `assets/manifest.json` (`origin: pixel`).
 
+The 16 map outlines of batch MAPS-NE1 (`symbols-map-*-mono-line`: the world, the seven
+continents and eight regions; owner decision, 2026-12-03) are generated, not drawn:
+`tools/svg-assets/natural-earth.mjs` fills the land polygons of Natural Earth 1:50m Land
+(version 4.1.0) into a raster, keeps a continent's land (by Natural Earth 1:110m Geography
+Regions, version 5.0.0) or the land inside a region's frame, traces it back to one filled
+shape and simplifies it. Natural Earth is in the public domain; the outlines carry no country
+border, name or flag, are authored "GladOffice (Natural Earth data)" and are dedicated CC0 1.0
+like the rest of the library (`docs/spec/assets-sources.md`, Map data).
+
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
 Astra xhigh): Humaaans and Open Peeps by Pablo Stanley (https://www.humaaans.com/,

@@ -283,6 +283,8 @@
                 'mono-line': t('svgAssetsStyleMonoLine'),
                 'rounded-cartoon': t('svgAssetsStyleRoundedCartoon'),
                 'shaded-game': t('svgAssetsStyleShadedGame'),
+                isometric: t('svgAssetsStyleIsometric'),
+                'hand-drawn': t('svgAssetsStyleHandDrawn'),
                 humaaans: t('svgAssetsStyleHumaaans'),
                 'open-peeps': t('svgAssetsStyleOpenPeeps'),
                 'kenney-toon': t('svgAssetsStyleKenneyToon'),

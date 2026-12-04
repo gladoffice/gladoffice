@@ -89,6 +89,8 @@ const labels = {
     'mono-line': 'Mono-line',
     'rounded-cartoon': 'Rounded cartoon',
     'shaded-game': 'Shaded game',
+    isometric: 'Isometric',
+    'hand-drawn': 'Hand-drawn',
     humaaans: 'Humaaans',
     'open-peeps': 'Open Peeps',
     'kenney-toon': 'Kenney Toon',
