@@ -46,8 +46,9 @@ element right after the root's start tag. The JSON starts with `"format": "glad-
 `"schema": 1` and, above 0, `"minor"`; its optional `info` is the common metadata (Common
 metadata, below), which the markup also carries as
 Dublin Core RDF in a second `<metadata>`, the form Inkscape reads, and an imported plain SVG's
-Dublin Core is read into `info` (the model wins when both are there; only the fields read
-leave the kept markup, the rest of its `<metadata>` stays, docs/spec/svg-editor.md, Info). A higher major opens the drawing from its markup
+Dublin Core is read into `info` (the model wins when both are there; only the values read
+leave the kept markup, the rest of its `<metadata>` stays, another language's alternative
+included, docs/spec/svg-editor.md, Info). A higher major opens the drawing from its markup
 alone, read-only, with the shell's newer-file notice: the model is not read, so its first
 Save is a Save As and the newer model (bones, keyframes) is never written over. A higher
 minor opens from its model, read-only, ignoring the fields it does not know; when even that
@@ -131,7 +132,7 @@ the block. A field the target cannot hold is not written.
 | MP4 (M4A, MP4 video)                     | `©nam` ← `title`; `©ART` ← as `TPE1`; `©wrt` ← as `TCOM`; `desc` ← `description`; `cprt` ← as `TCOP` |
 | Vorbis comments (FLAC, Ogg)              | `TITLE`, `ARTIST` (as `TPE1`), `COMPOSER`, `LYRICIST`, `DESCRIPTION`, `LICENSE` (as `TCOP`), `LANGUAGE` (each tag) |
 | WAV `LIST INFO`                          | `INAM` ← `title`; `IART` ← as `TPE1`; `ICMT` ← `description`; `IKEY` ← `keywords` joined with `"; "`; `ICOP` ← as `TCOP` |
-| SVG (`<metadata>`)                       | an RDF `cc:Work` with Dublin Core: `dc:title`, `dc:description`, `dc:subject` (a `rdf:Bag` of the keywords), `dc:creator` (an `rdf:Seq` of names), `dc:rights` (`license`, else `licenseText`), `dc:source`, `dc:language` (one each); the form Inkscape reads and writes |
+| SVG (`<metadata>`)                       | an RDF `cc:Work` with Dublin Core: `dc:title`, `dc:description`, `dc:subject` (a `rdf:Bag` of the keywords), `dc:creator` (an `rdf:Seq` of names), `dc:rights` (`license`, else `licenseText`), `dc:source`, `dc:language` (one each); read from an `rdf:Alt`, the `x-default` item, else the first; the form Inkscape reads and writes |
 
 A list joined into one tag is joined with `"; "`, and a name list on import is split at `;`.
 Import gives each name the role its tag names: `artist` from `TPE1`, `©ART`, `ARTIST` and

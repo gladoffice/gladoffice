@@ -165,17 +165,28 @@ of a newer version; another path gets the result`, `packages/cli/tests/svg.test.
     a plain `dc:creator` at `;`); every author has role `author`; `dc:rights` is `license`
     when it is an SPDX expression, else `licenseText`, and without it a `cc:license`'s
     `rdf:resource` is `licenseText`; a language that is not a BCP 47 tag is dropped, and the
-    common limits apply. Without a `dc:title` or `dc:description` the root's own `<title>`
+    common limits apply. A field of one value (`dc:title`, `dc:description`, `dc:rights`,
+    `dc:source`) takes the first element's value; of an `rdf:Alt` (or other list) that is
+    the item with `xml:lang="x-default"`, else the first item.
+    Without a `dc:title` or `dc:description` the root's own `<title>`
     and `<desc>` give them (those stay in the drawing as they were). The work read is the
     one about the document: the first `cc:Work` with `rdf:about=""` (Inkscape's) or no
     `rdf:about`, else the first `cc:Work`; other works (about an embedded picture, say) are
     not read and stay as they were. Only what the info holds is taken out of the drawing's
     kept head, so the next save writes the info's block once, not the old one beside it:
-    the work's `dc:title`, `dc:description`, `dc:subject`, `dc:creator`, `dc:rights`,
-    `dc:source` and `dc:language` (and its `cc:license` when it gave `licenseText`). The
-    work's other fields (`dc:format`, `dc:type`, `dc:date`, a `cc:license` beside
-    `dc:rights`, …) stay as an `rdf:Description` with the work's attributes, about the
-    same document, so the saved file has one `cc:Work` about it; everything else in that
+    the values read from the work's `dc:title`, `dc:description`, `dc:subject`,
+    `dc:creator`, `dc:rights`, `dc:source` and `dc:language` (and its `cc:license` when it
+    gave `licenseText`); such an element goes when nothing is left in it (an empty one goes
+    too, unless it has an attribute other than `xml:lang`). What was not read stays: the
+    other alternatives of an `rdf:Alt` (a German title beside the English one read) with
+    their `xml:lang`, in the same container, a second `dc:title`, a `dc:source` given only
+    by `rdf:resource`. The work's other fields (`dc:format`, `dc:type`, `dc:date`, a
+    `cc:license` beside `dc:rights`, …) and what was not read stay as an `rdf:Description`
+    with the work's attributes, about the same document, so the saved file has one
+    `cc:Work` about it; a work left with an attribute of its own (any but `rdf:about` and
+    namespace declarations) stays too, as such a description. Acceptance: `a title's other
+alternatives stay with their language`, `a work's own attribute stays` (`io/svg-info.test.ts`).
+    Everything else in that
     `<metadata>` (a `cc:License` with its `cc:permits` and `cc:requires`, other RDF, other
     namespaces' elements) is kept markup like any other (never rendered, kept by the rules
     of Import safety). A `cc:Work`, `rdf:RDF` or `<metadata>` left with nothing in it goes.
@@ -283,6 +294,12 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
     read first; a `<style>` inside a `<foreignObject>` stays in the file but is never
     drawn on the canvas or mounted for measuring, where it would style the editor's own
     controls (`a foreign label's stylesheet never reaches the editor's page`);
+  - the off-screen copy measured on import (the whole document, or a kept fragment on its
+    own) is built detached and carries only drawn geometry: every `<metadata>` and every
+    element outside the SVG namespace (but inert HTML inside a `<foreignObject>`) becomes an
+    empty `<g>` before it is attached, so the RDF a file keeps and other programs' private
+    elements never reach the editor's page (`an import with RDF metadata and a switch
+attaches no metadata or foreign element to the page`, `io/svg-import-safety.test.ts`);
   - the import says "Scripts and event handlers were removed" when anything went.
     `<script>` at the top level stays in the file's kept head, never run in the editor
     (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
