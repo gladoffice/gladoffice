@@ -712,13 +712,6 @@ summary.bar-menu-button::-webkit-details-marker {
   }
 }
 
-/* The app's bar is the tab strip, a shade darker than the toolbars under it, so the active
-   tab, in the toolbars' colour, joins the one below (docs/spec/shell.md, Header › Tabs ›
-   Look). */
-.shell-bar.is-app {
-  background: var(--tab-strip-bg);
-}
-
 /* The bar is the window's title bar (docs/spec/shell.md, Header, The bar is the title bar).
    The desktop app on Windows and Linux: the window's own buttons end the bar, flush with
    the window's edge, the bar's full height. */

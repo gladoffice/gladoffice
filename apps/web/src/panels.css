@@ -453,7 +453,6 @@
   white-space: nowrap;
 }
 .tab.is-dragged {
-  --tab-fill: var(--chrome-bg);
   box-shadow: var(--shadow-menu);
   cursor: grabbing;
 }

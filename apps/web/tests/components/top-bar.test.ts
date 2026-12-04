@@ -161,7 +161,7 @@ it('the static top bar has the Download link and no Information menu', async () 
 
 const css = (file: string) => readFileSync(resolve(file), 'utf8').replace(/\s+/g, ' ')
 
-it("every bar has one compact height, read from the root, and the app's bar is the tab strip", async () => {
+it('every bar has one compact height, read from the root', () => {
   // docs/spec/shell.md, Header › Height: 45 px, 39 px at 650 px and narrower, 46 px on touch
   const bar = css('src/topbar.css')
   expect(bar).toContain(':root { --shell-bar-height: 45px; }')
@@ -171,7 +171,6 @@ it("every bar has one compact height, read from the root, and the app's bar is t
   expect(bar.match(/--shell-bar-height:/g)).toHaveLength(3)
   // the tabs start 2 px below the top and reach over the bar's bottom line
   expect(bar).toMatch(/\.tab-strip \{[^}]*margin-block-end: -1px;[^}]*padding: 2px 8px 0;/)
-  expect(bar).toContain('.shell-bar.is-app { background: var(--tab-strip-bg); }')
   // what sits under the bar reads the variable
   expect(css('../../packages/ui/src/svelte/ToastHost.svelte')).toContain(
     'inset: var(--shell-bar-height, 0px) auto auto 50%;',
@@ -180,43 +179,37 @@ it("every bar has one compact height, read from the root, and the app's bar is t
     '--bar-height: var(--shell-bar-height);',
   )
   expect(css('../styles-site/src/styles/site.css')).not.toMatch(/--bar-height: \d/)
-  // the app's bar is the tab strip; a static page's is not
-  expect(document.querySelector('header.shell-bar')!.classList.contains('is-app')).toBe(true)
-  if (component) await unmount(component)
-  document.body.replaceChildren()
-  component = mount(TopBar, {
-    target: document.body,
-    props: {
-      labels: topBarLabels((key) => key),
-      version: '1.0.0',
-      lang: 'en',
-      languages: [{ code: 'en', href: 'about.html' }],
-      staticPage: true,
-      homeHref: './',
-    },
-  })
-  flushSync()
-  expect(document.querySelector('header.shell-bar')!.classList.contains('is-app')).toBe(false)
+  // the bar keeps its own colour everywhere: no tab strip colour of its own
+  expect(document.querySelector('header.shell-bar')!.className).toBe('shell-bar')
+  expect(css('../../packages/ui/src/tokens.css')).not.toContain('--tab-strip-bg')
 })
 
-it("a tab's fill, curves and separators come from tokens and mirror in right-to-left text", () => {
+it("a tab's outline, fill, curves and separators come from tokens and mirror in right-to-left text", () => {
   // docs/spec/shell.md, Header › Tabs › Look
   const tabs = css('src/styles.css')
-  expect(tabs).toMatch(/\.tab \{ --tab-fill: transparent; --tab-curve: 8px;/)
-  expect(tabs).toContain('background: var(--tab-fill);')
-  expect(tabs).toContain('border-radius: var(--tab-curve) var(--tab-curve) 0 0;')
-  // the foot curves: one on each side, cut by a circle at their top outer corner
-  expect(tabs).toMatch(/\.tab::before \{ left: calc\(-1 \* var\(--tab-curve\)\);[^}]*circle at 0 0/)
   expect(tabs).toMatch(
-    /\.tab::after \{ right: calc\(-1 \* var\(--tab-curve\)\);[^}]*circle at 100% 0/,
+    /\.tab \{ --tab-fill: transparent; --tab-line: transparent; --tab-curve: 8px;/,
   )
-  expect(tabs).toMatch(/\.tab:hover \{ --tab-fill: var\(--tab-hover-bg\); \}/)
-  expect(tabs).toMatch(/\.tab\[aria-selected='true'\] \{ --tab-fill: var\(--chrome-bg\);/)
+  expect(tabs).toContain(
+    'background: var(--tab-fill); border: 1px solid var(--tab-line); border-bottom: 0;',
+  )
+  expect(tabs).toContain('border-radius: var(--tab-curve) var(--tab-curve) 0 0;')
+  // the foot curves: one on each side, an arc in the outline colour, filled outside it
+  for (const [side, at] of [
+    ['before', 'left: calc\\(-1 \\* var\\(--tab-curve\\)\\);[^}]*circle at 0 0'],
+    ['after', 'right: calc\\(-1 \\* var\\(--tab-curve\\)\\);[^}]*circle at 100% 0'],
+  ])
+    expect(tabs).toMatch(
+      new RegExp(`\\.tab::${side} \\{ ${at}[^}]*var\\(--tab-line\\)[^}]*var\\(--tab-fill\\)`),
+    )
+  // hover: the hover tone, the bar's line kept; active: the bar's colour, outlined, opening down
+  expect(tabs).toMatch(
+    /\.tab:hover \{ --tab-fill: var\(--hover\);[^}]*inset 0 -1px var\(--border\)/,
+  )
+  expect(tabs).toMatch(
+    /\.tab:is\(\[aria-selected='true'\], \.is-dragged\) \{ --tab-fill: var\(--chrome-bg\); --tab-line: var\(--border\); --tab-foot: 0px;/,
+  )
   expect(tabs).toContain("[dir='rtl'] .tab + .tab { background-position: right center; }")
   // no underline any more
-  expect(tabs).not.toMatch(/\.tab[^{]*\{[^}]*border-bottom/)
-  // both themes define the strip and hover colours
-  const tokens = css('../../packages/ui/src/tokens.css')
-  for (const token of ['--tab-strip-bg', '--tab-hover-bg'])
-    expect(tokens.match(new RegExp(`${token}: #`, 'g')), token).toHaveLength(3)
+  expect(tabs).not.toMatch(/border-bottom-color: var\(--accent\)/)
 })

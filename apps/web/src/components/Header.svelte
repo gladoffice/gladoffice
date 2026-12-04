@@ -64,9 +64,13 @@
     void tick().then(() => {
       const tab = document.getElementById(`tab-${id}`)
       if (!strip || !tab || !strip.contains(tab)) return
+      // with the strip's inline padding, which holds the tab's foot curves (Tabs › Look)
+      const pad = parseFloat(getComputedStyle(strip).paddingLeft) || 0
       const area = strip.getBoundingClientRect()
       const box = tab.getBoundingClientRect()
-      const by = box.left < area.left ? box.left - area.left : Math.max(0, box.right - area.right)
+      const left = box.left - pad - area.left
+      // a tab wider than the strip shows its start, never scrolled past it
+      const by = left < 0 ? left : Math.min(left, Math.max(0, box.right + pad - area.right))
       if (by) strip.scrollLeft += by
     })
   })

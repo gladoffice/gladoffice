@@ -146,19 +146,22 @@ the language menu's links and opens its submenus like the app`; (`e2e/web/site-p
   site's `--bar-height` and the developer docs' sticky contents. The macOS traffic lights are
   centred on the 45 px bar (desktop.md).
   Acceptance (`apps/web/tests/components/top-bar.test.ts`): `every bar has one compact height,
-read from the root, and the app's bar is the tab strip`.
-- **Tabs › Look** (owner decision, 2026-12-04: like a browser's tabs). In the app the bar is
-  the tab strip, `--tab-strip-bg`, a shade darker than the toolbars below it; the static
-  pages keep `--chrome-bg`. A tab has rounded top corners (8 px) and at its foot two curves
-  turning outward into the bar's bottom line, drawn by its `::before` and `::after` from one
-  fill, `--tab-fill`, so they follow every state and mirror themselves in right-to-left
-  text: a resting tab has no fill; a hovered tab is the lighter `--tab-hover-bg`; the active
-  tab, and a tab being dragged, are `--chrome-bg`, the toolbars' colour, and cover the
-  bar's bottom line, so the active tab and the toolbar below are one surface. Resting tabs
-  are parted by a short 1 px line in `--border` on their start side, hidden beside a filled
-  tab. There is no underline; the focus ring is drawn inset. Colours are tokens
-  (`packages/ui/src/tokens.css`), light and dark. Acceptance (`apps/web/tests/components/top-bar.test.ts`):
-  `a tab's fill, curves and separators come from tokens and mirror in right-to-left text`.
+read from the root`.
+- **Tabs › Look** (owner decisions, 2026-12-04 and 2026-12-05: like a browser's tabs, drawn
+  by outline on the bar's own colour). The bar keeps `--chrome-bg` and its 1 px bottom line
+  in `--border`, everywhere; on Home, with no active tab, it is just that. A tab has rounded
+  top corners (8 px) and at its foot two curves turning outward into the bar's bottom line,
+  drawn by its `::before` and `::after` from two properties, its outline `--tab-line` and its
+  fill `--tab-fill`, so they follow every state and mirror themselves in right-to-left text.
+  A resting tab shows neither. A hovered tab is filled with `--hover` in the tab's shape, the
+  bar's line kept under it. The active tab, and a tab being dragged, are `--chrome-bg`
+  outlined in `--border`: the outline traces the rounded top and the foot curves and joins
+  the bar's bottom line, which is cut under the tab, so the tab opens into the toolbar below.
+  Resting tabs are parted by a short 1 px line in `--border` on their start side, hidden
+  beside a hovered or active tab. There is no underline; the focus ring is drawn inset. The
+  strip's inline padding holds the first and last tabs' foot curves, and bringing the active
+  tab into view keeps that padding in view. Acceptance (`apps/web/tests/components/top-bar.test.ts`):
+  `a tab's outline, fill, curves and separators come from tokens and mirror in right-to-left text`.
 - **Phones with documents open** (owner decision, 2026-11-05). Below 640 px, while at
   least one document tab is open, the logo shows its mark only (no wordmark), and the
   bar's icons are in the Menu (Narrow bar, above), so that at 320 and 390 px the tab strip has room
