@@ -127,11 +127,14 @@ it('PDF crop dialog applies numeric margins in the selected unit', async () => {
   expect(documentStore.getState().pages[1]).toMatchObject({ width: 842, height: 595 });
 });
 it('PDF properties dialog writes edited metadata and supports undo', async () => {
+  const { modDate } = readMetadata(documentStore.getState().doc!);
   const close = setup(PropertiesDialog);
   input(screen.getByTestId('prop-title'), 'Edited title');
   click(screen.getByTestId('prop-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   expect(readMetadata(documentStore.getState().doc!).title).toBe('Edited title');
+  // no saved times (docs/format/README.md, Common metadata): OK leaves ModDate as it was
+  expect(readMetadata(documentStore.getState().doc!).modDate).toBe(modDate);
   const savedTitle = async () => {
     const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
     try {

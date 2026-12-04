@@ -412,7 +412,8 @@ shared Info op under the PDF name (`@gladoffice/gladformat/metadata-op`): `title
 primary language), `creator` ↔ `Creator`; a field given is set, `""` or `[]` removes it,
 the others stay. `license`, `licenseText` and `source` are refused (no XMP is written). In
 the app it runs `runDocumentOp('properties')` as the Properties dialog's OK does (one history
-entry, ModDate set to now). `pdf_metadata_read` and `pdf read`'s `detail.info` give the same
+entry; CreationDate and ModDate stay as they were, so the same edit gives the same bytes:
+docs/format/README.md, Common metadata, no saved times). `pdf_metadata_read` and `pdf read`'s `detail.info` give the same
 fields read back (`Author` split at `;`, `Keywords` at `;` or `,`); the in-app read adds
 `producer`, `creationDate` and `modDate`.
 
@@ -434,6 +435,9 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `the headless PDF ops have the in-app tools' names and fields`
 - `pdf apply sets the Info and pdf read reports it` (`packages/cli/tests/pdf-info.test.ts`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
+  (its ModDate unchanged)
+- `PDF properties dialog writes edited metadata and supports undo` (`apps/pdf/tests/app/svelte-dialogs.test.ts`;
+  OK leaves ModDate as it was)
 
 ## Acceptance
 

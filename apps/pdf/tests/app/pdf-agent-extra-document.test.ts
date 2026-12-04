@@ -97,6 +97,11 @@ it('PDF metadata and decoration tools edit through the normal commands and undo 
 it("pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it", async () => {
   await setup();
   const before = documentStore.getState().file!.bytes;
+  // no saved times (docs/format/README.md, Common metadata): the dates stay as they were
+  const dates = await saved((doc) => {
+    const { creationDate, modDate } = readMetadata(doc);
+    return { creationDate, modDate };
+  });
   // a field a PDF cannot hold is refused and changes nothing
   const refused = await execute('pdf_metadata_set', { title: 'X', license: 'MIT' });
   expect(refused).toMatchObject({ ok: false, code: 'invalid' });
@@ -124,7 +129,7 @@ it("pdf_metadata_set writes the Info through Properties' path and pdf_metadata_r
     keywords: 'sea; port',
     creator: 'Writer',
   });
-  expect(meta.modDate).toMatch(/^D:\d{14}/);
+  expect(meta).toMatchObject(dates);
 
   // an emptied field is removed, the others stay
   await execute('pdf_metadata_set', { keywords: [], description: '' });
@@ -139,7 +144,7 @@ it("pdf_metadata_set writes the Info through Properties' path and pdf_metadata_r
   });
   expect(info).not.toHaveProperty('keywords');
   expect(info).not.toHaveProperty('description');
-  expect(info.modDate).toMatch(/^D:/);
+  expect(info.modDate ?? '').toBe(dates.modDate);
 });
 
 it('PDF additional tool gates cannot be widened by provider arguments', async () => {
