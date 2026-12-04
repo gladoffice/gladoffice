@@ -246,12 +246,12 @@ mod at {
 }
 
 impl Folder {
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "linux"))]
     fn mark(&self) -> PathBuf {
         self.0.join("on")
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, target_os = "linux"))]
     fn library(&self, pin: &Pin) -> PathBuf {
         self.0.join(pin.file)
     }
@@ -414,11 +414,6 @@ impl Folder {
     }
     pub fn turn_off(&self) -> Result<(), String> {
         Ok(())
-    }
-    #[cfg(test)]
-    pub fn install(&self, pin: &Pin, packed: &[u8], unpack: impl FnOnce(&[u8], usize) -> Result<Vec<u8>, String>) -> Result<PathBuf, String> {
-        Self::checked(pin, packed, unpack)?;
-        Err(NOT_OFFERED.into())
     }
     pub fn install_with_consent(
         &self,
