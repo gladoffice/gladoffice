@@ -26,7 +26,7 @@ export default {
     '브라우저와 데스크톱에서 쓰는 오픈 소스 오피스 제품군. 정적 파일만으로 로컬에서 실행됩니다. AI가 필요하면 내 API 키를 쓰거나 MCP를 통해 Claude, Codex 등 구독 중인 AI를 연결하세요',
   openFile: '파일 열기',
   openOrDropFile: '파일 열기 또는 끌어다 놓기',
-  newTabMenu: '새 탭',
+  newTabMenu: 'New tab',
   hiddenHomeItems: '숨긴 항목',
   hiddenHomeItemsCount: '숨김 ({count})',
   hideHomeItem: '{name} 숨기기',

@@ -27,7 +27,7 @@ export default {
     'Set perisian pejabat sumber terbuka untuk pelayar dan desktop, sepenuhnya statik dan berjalan secara setempat. AI tersedia sebagai pilihan: gunakan kunci API anda sendiri atau sambungkan langganan Claude, Codex atau perkhidmatan AI lain melalui MCP',
   openFile: 'Buka fail',
   openOrDropFile: 'Buka atau lepaskan fail',
-  newTabMenu: 'Tab baharu',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Item tersembunyi',
   hiddenHomeItemsCount: 'Tersembunyi ({count})',
   hideHomeItem: 'Sembunyikan {name}',

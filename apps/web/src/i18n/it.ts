@@ -26,7 +26,7 @@ export default {
     'Suite da ufficio open source per browser e desktop, interamente statica e locale. AI facoltativa con la tua chiave API o, tramite MCP, con un abbonamento a Claude, Codex o un’altra AI',
   openFile: 'Apri file',
   openOrDropFile: 'Apri o trascina un file',
-  newTabMenu: 'Nuova scheda',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Elementi nascosti',
   hiddenHomeItemsCount: 'Nascosti ({count})',
   hideHomeItem: 'Nascondi {name}',

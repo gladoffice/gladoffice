@@ -26,7 +26,7 @@ export default {
     'Kancelářský balík s otevřeným kódem pro prohlížeč i desktop, čistě statický a lokální. Volitelná AI s vlastním klíčem API nebo přes MCP s předplatným služby AI, například Claude či Codex',
   openFile: 'Otevřít soubor',
   openOrDropFile: 'Otevřít nebo přetáhnout soubor',
-  newTabMenu: 'Nová karta',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Skryté položky',
   hiddenHomeItemsCount: 'Skryté ({count})',
   hideHomeItem: 'Skrýt {name}',

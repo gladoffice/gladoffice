@@ -26,7 +26,7 @@ export default {
     'חבילה משרדית בקוד פתוח לדפדפן ולשולחן העבודה, סטטית לחלוטין ופועלת מקומית. אפשר להשתמש ב-AI עם מפתח API משלך או דרך MCP עם מנוי ל-Claude, ל-Codex או לשירות AI אחר',
   openFile: 'פתיחת קובץ',
   openOrDropFile: 'פתיחה או גרירה של קובץ',
-  newTabMenu: 'כרטיסייה חדשה',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'פריטים מוסתרים',
   hiddenHomeItemsCount: 'מוסתרים ({count})',
   hideHomeItem: 'הסתרת {name}',
