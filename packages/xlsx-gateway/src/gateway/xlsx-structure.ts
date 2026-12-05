@@ -107,6 +107,9 @@ export type RowColumnOp = Extract<StructuralOp, { index: number }>
 
 export class StructuralShiftError extends Error {}
 
+/// GladOffice: on the save path the part arrives in the canonical spelling
+/// (canonical-xml.ts, read by PackageEditor), so the text patterns below read every
+/// attribute however it was written (`<c r = "M2">` never gets a second `r`).
 export function inferWorksheetAddresses(worksheetXml: string): string {
   const sheetDataOpen = /<sheetData\b[^>]*>/.exec(worksheetXml)
   const closeIndex = worksheetXml.lastIndexOf('</sheetData>')

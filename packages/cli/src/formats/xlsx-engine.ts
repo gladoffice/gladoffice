@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
 import initXlsxWasm, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { xlsxWasmPath } from '../resources'
@@ -107,17 +107,19 @@ export class XlsxEngineClient {
     engine.close(sessionId)
   }
 
-  /** Legacy formats (xls, xlsb, ods) → a fresh xlsx with values and formulas. */
-  async convertWorkbook(input: { path: string; targetPath: string }): Promise<{ sheets: number }> {
+  /** Legacy formats (xls, xlsb, ods) → a fresh xlsx with values and formulas, and its sheets. */
+  async convertWorkbook(input: {
+    path: string
+    targetPath: string
+  }): Promise<{ sheets: number; bytes: Uint8Array }> {
     const engine = await this.instance()
     const bytes = engine.convert_workbook(readFileSync(input.path))
-    writeFileSync(input.targetPath, bytes)
     const opened = engine.open(bytes, basename(input.targetPath), 'en', undefined) as {
       sessionId: string
       sheets: unknown[]
     }
     engine.close(opened.sessionId)
-    return { sheets: opened.sheets.length }
+    return { sheets: opened.sheets.length, bytes }
   }
 
   /** IronCalc recalculation of the file on disk with `edits` applied; returns the requested cells. */

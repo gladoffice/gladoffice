@@ -342,7 +342,10 @@ async function fromGladsheet(
       })
     if (to === 'xlsx' && macros)
       xlsx = await (await import('@gladoffice/ooxml-repair')).dropMacros(xlsx, { asDocument: true })
-    const w = await writeComputed(xlsx, output)
+    // the cache sidecar's values may predate the cells: the xlsx keeps none (spreadsheet.md,
+    // Conversions)
+    const w = await writeComputed(xlsx, output, { converted: true })
+    for (const note of w.notes ?? []) ctx.warn(note)
     return {
       detail: {
         cached_values: w.cachedValues,
@@ -415,7 +418,10 @@ async function produce(
     return { bytes: await csvToXlsx(readInput(input), sheet, ctx.warn), detail: { sheet } }
   }
   if (to === 'csv') {
-    const { csv, ...detail } = await sheetToCsv(input, { sheet: flagString(args, 'sheet') })
+    const { csv, warnings, ...detail } = await sheetToCsv(input, {
+      sheet: flagString(args, 'sheet'),
+    })
+    for (const warning of warnings ?? []) ctx.warn(warning)
     // UTF-8 BOM, as the app writes it, so Excel opens the file without a wizard
     return { bytes: Buffer.from('\ufeff' + csv, 'utf-8'), detail }
   }

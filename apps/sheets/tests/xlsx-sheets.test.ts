@@ -743,7 +743,7 @@ describe('sheet duplicate save', () => {
 
   it('keeps the clones when the source is removed in the same save', () => {
     const workbook =
-      '<workbook xmlns:r="r"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/>' +
+      '<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/>' +
       '<sheet name="Other" sheetId="2" r:id="rId2"/></sheets><definedNames>' +
       '<definedName name="_xlnm.Criteria" localSheetId="0"/>' +
       '<definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Data!$A$1:$B$4</definedName>' +

@@ -294,6 +294,8 @@ export const nl = {
   appPivotCellNoEdit:
     'Deze cel maakt deel uit van een draaitabel — bewerken wordt nog niet ondersteund.',
   appChartSheetNoEdit: 'Dit is een grafiekblad — de cellen ervan kunnen niet worden bewerkt.',
+  appMacroSheetNoEdit:
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Grafiekbladen kunnen niet worden gedupliceerd. Dupliceer in plaats daarvan het bronwerkblad.',
   appAreaStreaming: 'Dat gebied wordt nog streamend geladen — probeer het zo opnieuw te bewerken.',

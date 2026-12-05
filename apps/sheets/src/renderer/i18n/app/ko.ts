@@ -284,6 +284,8 @@ export const ko = {
   // Streaming load / edit gating
   appPivotCellNoEdit: '이 셀은 피벗 테이블에 속해 있어 아직 편집할 수 없습니다.',
   appChartSheetNoEdit: '이 시트는 차트 시트이므로 셀을 편집할 수 없습니다.',
+  appMacroSheetNoEdit:
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate: '차트 시트는 복제할 수 없습니다. 대신 원본 워크시트를 복제하십시오.',
   appAreaStreaming: '이 영역은 아직 스트리밍 로드 중입니다 — 잠시 후 다시 시도하십시오.',
   appFormulaRecordedPartial:

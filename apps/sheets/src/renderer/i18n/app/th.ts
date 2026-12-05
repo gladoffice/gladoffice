@@ -271,6 +271,8 @@ export const th = {
   appReadyInitial: 'พร้อมสำหรับคำสั่ง AI แบบระบุแน่นอนที่ทำงานในเครื่อง',
   appPivotCellNoEdit: 'เซลล์นี้เป็นส่วนหนึ่งของ PivotTable — ยังไม่รองรับการแก้ไข',
   appChartSheetNoEdit: 'นี่คือชีตแผนภูมิ — ไม่สามารถแก้ไขเซลล์ได้',
+  appMacroSheetNoEdit:
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate: 'ไม่สามารถทำสำเนาชีตแผนภูมิได้ ให้ทำสำเนาแผ่นงานต้นฉบับแทน',
   appAreaStreaming: 'พื้นที่นั้นกำลังโหลดแบบสตรีมอยู่ — ลองใหม่อีกสักครู่',
   appFormulaRecordedPartial:

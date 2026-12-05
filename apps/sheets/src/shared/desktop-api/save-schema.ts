@@ -623,26 +623,6 @@ export const workbookSaveRequestSchema = z
     dvStates: z.array(workbookDvStateSchema).max(1_000),
     pageSetupStates: z.array(workbookPageSetupStateSchema).max(1_000),
     noteStates: z.array(workbookNoteStateSchema).max(1_000),
-    /// Recalculated formula-cell values written back into <v> so the saved file's
-    /// inputs and outputs agree for readers without a formula engine.
-    formulaValues: z
-      .array(
-        z
-          .object({
-            sheetId: z.string().min(1),
-            row: z.number().int().min(0),
-            column: z.number().int().min(0),
-            value: z.union([
-              z.string().max(10_000),
-              z.number(),
-              z.boolean(),
-              z.null(),
-              z.object({ error: z.string().max(32) }).strict(),
-            ]),
-          })
-          .strict(),
-      )
-      .max(MAX_SAVE_EDITS),
     /// pivotCacheDefinition paths to flag refreshOnLoad (recomputed pivots).
     pivotCacheRefreshPaths: z.array(z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/)).max(100),
     /// Pivot output-area expansion after layout growth: on save, the

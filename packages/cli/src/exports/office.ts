@@ -83,7 +83,11 @@ export async function officePdf(
         install_hint: BROWSER_INSTALL_HINT,
       },
     )
-  const input = readInput(path)
+  // a workbook saved without formula values prints the engine's (xlsx-formulas.ts)
+  const input =
+    kind === 'sheets'
+      ? await (await import('../formats/xlsx-formulas')).withEngineValues(path, readInput(path))
+      : readInput(path)
   assets ??= officePageFiles().then((page) => officeAssets(page.file))
   assets.catch(() => (assets = undefined))
   const asset = await assets
