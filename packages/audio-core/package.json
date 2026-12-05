@@ -12,6 +12,7 @@
     "./stretch": "./src/stretch.ts",
     "./encoders/*": "./src/encoders/*.ts",
     "./ops": "./src/ops.ts",
+    "./ops-catalog": "./src/ops-catalog.ts",
     "./gate": "./src/gate.ts",
     "./ops-sound-guide": "./src/ops-sound-guide.ts",
     "./inspect": "./src/inspect.ts",

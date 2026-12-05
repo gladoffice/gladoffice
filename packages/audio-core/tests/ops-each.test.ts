@@ -3,12 +3,8 @@
 // lands on the asked range only, and each batch is one undo step (docs/spec/audio.md, AI).
 import { describe, expect, it } from 'vitest'
 import { AudioDoc } from '../src/model'
-import {
-  applyAudioOps,
-  audioOpCatalogBody,
-  type AudioOpEnv,
-  type AudioOpsApplied,
-} from '../src/ops'
+import { applyAudioOps, type AudioOpEnv, type AudioOpsApplied } from '../src/ops'
+import { audioOpCatalogBody } from '../src/ops-catalog'
 import { frequency, noise, peak, ramp, rms, sine, tone } from './helpers'
 
 const RATE = 8000

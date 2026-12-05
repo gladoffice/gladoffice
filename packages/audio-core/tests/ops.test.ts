@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { AudioDoc } from '../src/model'
 import { checkAudio, describeAudio } from '../src/inspect'
-import { AUDIO_OP_NAMES, applyAudioOps, audioOpCatalogBody } from '../src/ops'
+import { AUDIO_OP_NAMES, applyAudioOps } from '../src/ops'
+import { audioOpCatalogBody } from '../src/ops-catalog'
 import { peak, sine } from './helpers'
 
 const RATE = 8000

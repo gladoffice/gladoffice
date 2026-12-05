@@ -13,7 +13,6 @@ import {
   type JsonSchema,
   normalizeOps,
   opAliasIndex,
-  type OpCatalogBody,
   OpError,
   type OpFailure,
   rejectedOp,
@@ -45,66 +44,16 @@ import {
 } from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
 import { applyMetaOp, META_OP, metaOpFault } from './ops-meta'
-import { isSoundOp, type SoundGuide, soundNote } from './ops-sound'
+import { isSoundOp } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
-import { AUDIO_OP_NAMES, type AudioOpName, GROUPS, OPS, type OpSpec, schemaOf } from './op-specs'
+import { AUDIO_OP_NAMES, type AudioOpName, OPS, type OpSpec, schemaOf } from './op-specs'
 
+// The agents' catalogue (audioOpCatalogBody) is `./ops-catalog`: re-exported here it would
+// carry every op's note and example into the editor's first open.
 export { AUDIO_OP_NAMES, type AudioOpName }
 export { LAZY_EFFECT_NAMES } from './ops-effects'
-
-let cached:
-  | { ids: readonly string[]; voices: readonly string[]; sound?: SoundGuide; body: OpCatalogBody }
-  | undefined
-
-/**
- * The catalogue: one entry per op with its JSON schema (the agent's tools, the guide).
- * `sfxIds`, the built-in sounds' ids, become insertSound's enum and `voiceIds` tts's: the
- * agent surface and the CLI pass them; this module imports no list, so the editor's first
- * open carries none. `sound`, the recipes' parameters and the built-ins' lengths, peaks and
- * bands, joins the sound ops' notes (`soundNote`).
- */
-export function audioOpCatalogBody(
-  sfxIds: readonly string[] = [],
-  voiceIds: readonly string[] = [],
-  sound?: SoundGuide,
-): OpCatalogBody {
-  if (cached?.ids === sfxIds && cached.voices === voiceIds && cached.sound === sound)
-    return cached.body
-  const withEnum = (schema: JsonSchema, field: string, ids: readonly string[]): JsonSchema => {
-    const prop = schema.properties?.[field]
-    return prop && ids.length
-      ? { ...schema, properties: { ...schema.properties, [field]: { ...prop, enum: [...ids] } } }
-      : schema
-  }
-  const withIds = (schema: JsonSchema) =>
-    withEnum(withEnum(schema, 'sound', sfxIds), 'voice', voiceIds)
-  const body: OpCatalogBody = {
-    domain: 'audio',
-    groups: GROUPS.map((g) => ({
-      ...g,
-      ops: AUDIO_OP_NAMES.filter((op) => OPS[op].group === g.name),
-    })),
-    ops: GROUPS.flatMap((g) =>
-      AUDIO_OP_NAMES.filter((op) => OPS[op].group === g.name).map((op) => {
-        const spec: OpSpec = OPS[op]
-        const schema = withParams(withIds(schemaOf(op)), op, sound)
-        return {
-          op,
-          group: g.name,
-          signature: signatureOf(schema),
-          note: soundNote(op, spec.note, sound),
-          schema,
-          ...(spec.example ? { examples: [spec.example] } : {}),
-          ...(spec.fieldAliases ? { fieldAliases: spec.fieldAliases } : {}),
-        }
-      }),
-    ),
-  }
-  cached = { ids: sfxIds, voices: voiceIds, sound, body }
-  return body
-}
 
 let aliasEntries: { op: string; fieldAliases?: Record<string, string> }[] | undefined
 
@@ -115,16 +64,6 @@ function canonicalAudioOps(ops: readonly unknown[]): readonly unknown[] {
     fieldAliases: (OPS[op] as OpSpec).fieldAliases,
   }))
   return normalizeOps(opAliasIndex(aliasEntries), ops)
-}
-
-/** insertSynth's schema with every recipe parameter, when the host's guide has them */
-function withParams(schema: JsonSchema, op: string, sound?: SoundGuide): JsonSchema {
-  const params = schema.properties?.params
-  if (op !== 'insertSynth' || !params || !sound?.params) return schema
-  return {
-    ...schema,
-    properties: { ...schema.properties, params: { ...params, properties: { ...sound.params } } },
-  }
 }
 
 const usageOf = (name: AudioOpName) => `Usage: ${name} ${signatureOf(schemaOf(name))}`

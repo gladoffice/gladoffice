@@ -21,10 +21,10 @@ import { synthGuideLines } from '@gladoffice/music-core/sfx-synth'
 import { VOICES } from '@gladoffice/tts'
 import {
   applyAudioOpsSync,
-  audioOpCatalogBody,
   LAZY_EFFECT_NAMES,
   type AudioSelection,
 } from '@gladoffice/audio-core/ops'
+import { audioOpCatalogBody } from '@gladoffice/audio-core/ops-catalog'
 import { applyLengthOp } from '@gladoffice/audio-core/gate'
 import type {
   AgentHostPort,

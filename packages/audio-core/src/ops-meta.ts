@@ -50,10 +50,7 @@ const fields: Record<string, JsonSchema> = {
 export const META_OPS = {
   [META_OP]: {
     group: 'info',
-    note: 'Set the project\'s tags (its Info): the common metadata of every GladOffice format plus album and date, written into the tags of a saved or rendered file. The fields given are set, "" or [] removes one, the others stay; authors are {name, role?} with role author (default), composer, lyricist, arranger, artist, editor, translator or illustrator; license is an SPDX expression (licenseText for other terms or a URL); language is a list of BCP 47 tags, the primary first. audio_read gives them as meta.',
     fields,
-    example:
-      '{"op":"setDocumentInfo","title":"Interview","authors":[{"name":"Ana","role":"artist"}]}',
   },
 }
 

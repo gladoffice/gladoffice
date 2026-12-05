@@ -3,7 +3,8 @@
 // the document, shared by the editor, the in-app agent, a live tab and the CLI.
 import { describe, expect, it } from 'vitest'
 import { describeAudio } from '../src/inspect'
-import { applyAudioOpsSync, audioOpCatalogBody } from '../src/ops'
+import { applyAudioOpsSync } from '../src/ops'
+import { audioOpCatalogBody } from '../src/ops-catalog'
 import { twoTracks } from './project-helpers'
 
 const op = (fields: Record<string, unknown>) => ({ op: 'setDocumentInfo', ...fields })
