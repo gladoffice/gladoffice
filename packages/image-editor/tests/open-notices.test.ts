@@ -130,7 +130,8 @@ describe('opening notices', () => {
     document.body.append(container)
     const handle = await mountEditor(container, contextFor('whole.jpg', JPEG, 'image/jpeg'))
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(container.querySelector('.pe-notice')?.textContent ?? '').toBe('')
+    // a picture this small opens in Pixel art mode, which says so; nothing says damaged
+    expect(container.querySelector('.pe-notice')?.textContent ?? '').not.toMatch(/damaged/)
     handle.dispose()
   })
 })

@@ -68,7 +68,8 @@ export async function opened(ed: EditorState): Promise<void> {
   if (doc.openedAs === undefined || doc.width > AUTO_SIDE || doc.height > AUTO_SIDE) return
   const key = keyOf(doc)
   if (key !== undefined && turnedOff.has(key)) return
-  ed.notice = ed.noticeClose = lateText(ed.code, 'pixelArtOn')
+  // an opening notice already showing (a damaged file) keeps the notice line
+  if (!ed.notice) ed.notice = ed.noticeClose = lateText(ed.code, 'pixelArtOn')
   await setPixelArt(ed, true)
 }
 
