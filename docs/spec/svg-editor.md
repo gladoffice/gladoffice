@@ -551,34 +551,21 @@ opening`).
   shows a radial paint as `{type:"radial", center, radius, focal?, stops}`.
 - **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
   `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
-  attributes, and the model's paint is none. Beside its own kept stroke paint, the layer's
-  own stroke parts (`stroke-width`, `stroke-linecap`, `stroke-linejoin`, `stroke-dasharray`,
-  `stroke-dashoffset`) are kept as the raw declaration text, where they were written: an
-  attribute stays an attribute, and the inline declarations stay in the kept `style`
-  exactly as written, duplicates, order and `!important` included (a matched stylesheet
-  `!important` rule that beats them joins them, as the stylesheet is consumed on import).
-  The export writes them from there, never from the model, and the canvas draws what they
-  resolve to. The layer still has a stroke in the model (paint none, with the parts they
-  draw with; its own percentage width resolved against the viewport's normalised
-  diagonal), so Properties shows and edits them.
-  - **Edits:** an edit says which stroke parts it sets (Properties the one control,
-    `setStyle` the keys of its `stroke` object); a set part is always written, even at the
-    value Properties showed, and the others stay as written; an edit of other things keeps
-    them all. A set part replaces every own declaration of it (the attribute and each one in
-    the `style`) with one: in the `style` (with `!important` when one had it) if it was
-    declared there, else as the attribute. A new stroke paint drops the kept paint and every
-    own part, attribute and `style` alike, and the model's stroke is written; None in the
-    stroke picker, Remove stroke and `setStyle` `stroke: "none"` remove the stroke.
-  - An inherited kept paint, and stroke parts set by a group, follow the editor's model as
-    before (TODO.md, SVG kept paint inheritance).
-  - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes them as they were`,
-    `an edit of other things keeps them`, `an edit of one part replaces it in place and
-keeps the others`, `an inline part stays in the style, !important included, and an edit
-replaces it there`, `a new paint, None or no stroke drops the kept paint and parts`,
-    `duplicate and !important declarations are kept as written and draw as they did`,
-    `a part the edit sets is always written, even at the value Properties showed`,
-    `an edit of a part replaces every own declaration of it with one`,
-    `a dropped kept paint takes its own parts from the attribute and the style`.
+  attributes, and the model's paint is none. A layer's own kept stroke paint is a normal
+  stroke whose paint string is kept: the model has a stroke with paint none, and its width,
+  cap, join, dash and dash offset are read, shown in Properties, edited (Properties,
+  `setStyle`) and written exactly as any stroke's; the export and the canvas use the kept
+  paint string as the stroke value.
+  - **Edits:** an edit of other things, or of the width, cap, join or dash, keeps the kept
+    paint. Another paint (None in the stroke picker too) drops it, as does Remove stroke or
+    `setStyle` `stroke: "none"`; the model's stroke is then written as for any stroke.
+  - Where that differs from the source file, it is the editor's limit for every stroke
+    (TODO.md, SVG kept paint inheritance). An inherited kept paint, and stroke parts set by
+    a group, follow the editor's model as before (the same TODO).
+  - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
+for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
+of one part keeps the kept paint and the other parts`, `a new paint, None or no stroke
+drops the kept paint as for any stroke`.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.

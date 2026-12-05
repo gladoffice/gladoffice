@@ -3,7 +3,6 @@
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
   import { DEFAULT_STROKE } from '../../model/factories'
-  import { strokeWithPaint, type StrokePart } from '../../model/kept-paint'
   import {
     compensateTransformForAnchor,
     getNodeLocalBBox,
@@ -260,19 +259,10 @@
     )
   }
 
-  /** `strokeParts` names the parts the user set: beside a kept stroke paint only they are written. */
-  function changeStroke(
-    update: (stroke: Stroke, node: SceneNode) => Stroke | null,
-    label: string,
-    mergeKey?: string,
-    strokeParts: StrokePart[] = [],
-  ) {
+  function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
     executePatches(
       Object.fromEntries(
-        nodes.map((node) => [
-          node.id,
-          { stroke: update(node.stroke ?? DEFAULT_STROKE, node), strokeParts },
-        ]),
+        nodes.map((node) => [node.id, { stroke: update(node.stroke ?? DEFAULT_STROKE) }]),
       ),
       label,
       mergeKey,
@@ -619,11 +609,7 @@
               box={paintBox}
               animated={hasAnimatedTrack('strokeColor')}
               onChange={(paint, mergeKey) =>
-                changeStroke(
-                  (current, node) => strokeWithPaint(node, current, paint),
-                  'Change stroke paint',
-                  mergeKey,
-                )}
+                changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
             />
             <KeyframeButton
               {...keyframeControl(
@@ -648,7 +634,6 @@
                   (current) => ({ ...current, width: Math.max(0, value) }),
                   'Set stroke width',
                   mergeKey,
-                  ['width'],
                 )}
             />
             <NumericProperty
@@ -664,7 +649,6 @@
                   (current) => ({ ...current, dashOffset: value }),
                   'Set dash offset',
                   mergeKey,
-                  ['dashOffset'],
                 )}
             />
           </div>
@@ -676,8 +660,6 @@
                 changeStroke(
                   (current) => ({ ...current, cap: event.currentTarget.value as Stroke['cap'] }),
                   'Set stroke cap',
-                  undefined,
-                  ['cap'],
                 )}
             >
               <option value="butt">{t('props.cap.butt')}</option><option value="round"
@@ -693,8 +675,6 @@
                 changeStroke(
                   (current) => ({ ...current, join: event.currentTarget.value as Stroke['join'] }),
                   'Set stroke join',
-                  undefined,
-                  ['join'],
                 )}
             >
               <option value="miter">{t('props.join.miter')}</option><option value="round"
@@ -713,9 +693,7 @@
                   .filter(Boolean)
                   .map(Number)
                   .filter((value) => Number.isFinite(value) && value >= 0)
-                changeStroke((current) => ({ ...current, dash }), 'Set stroke dash', undefined, [
-                  'dash',
-                ])
+                changeStroke((current) => ({ ...current, dash }), 'Set stroke dash')
               }}
               onkeydown={(event) => {
                 if (event.key === 'Enter') event.currentTarget.blur()

@@ -3,8 +3,7 @@ import { hasBackground } from '../model/background'
 import { clipShapeOf } from '../model/clip'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
-import { formatSvgNumber, isIdentityTransform } from '../model/geometry'
-import { keepsPreservedPaint } from '../model/kept-paint'
+import { isIdentityTransform } from '../model/geometry'
 import {
   SWATCH_ATTR,
   isGradient,
@@ -17,7 +16,10 @@ import {
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { dublinCoreMarkup } from '@gladoffice/gladformat/metadata-dc'
 
-export { formatSvgNumber }
+export function formatSvgNumber(value: number): string {
+  if (!Number.isFinite(value)) return '0'
+  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(6)))
+}
 
 export function serializeAttributes(values: Record<string, string | number | undefined>): string {
   return Object.entries(values)
@@ -134,6 +136,17 @@ function paintValue(
   return `url(#${context.gradientIds.get(gradientKey(nodeId, target)) ?? ''})`
 }
 
+/**
+ * A `none` paint yields to the original value the importer could not map, so an
+ * unmappable `fill="url(#turned)"` (a gradientTransform) survives the round-trip. Editing the paint drops
+ * the preserved value (see `SetNodePropsCommand`), and the canvas follows the same
+ * rule so what is rendered and what is exported agree.
+ */
+export function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
+  const paint = target === 'fill' ? node.fill : (node.stroke?.paint ?? { kind: 'none' as const })
+  return paint.kind === 'none' && node.attrs?.[target] !== undefined
+}
+
 function paintAttributes(
   node: SceneNode,
   context: SvgSerializationContext,
@@ -162,8 +175,7 @@ function paintAttributes(
           ? 'none'
           : undefined,
   }
-  // a kept stroke paint's parts are written from `attrs`, as they were
-  if (node.stroke && !keepsPreservedPaint(node, 'stroke')) {
+  if (node.stroke) {
     // A part at its initial value is left out unless an ancestor may set another.
     const part = (value: string, initial: string) =>
       value === initial && !context.strokeInherited.has(node.id) ? undefined : value

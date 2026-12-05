@@ -68,6 +68,10 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
   - `a dash reset is written only below a dashed ancestor` (never for a `<use>` copy's sake), `a modelled stroke under a dashed group writes dasharray none`
   - `the canvas draws the root’s kept paint as the export writes it`, `an animated kept width is drawn and exported at the playhead`
   - `a percentage width of a modelled stroke is resolved against the viewport`
+  - Codex r3 and r4 (2026-12-05): a kept stroke paint's stroke is now a normal stroke (paint none), read and written as any stroke, so these base limits of every stroke apply to it too:
+    - `a width in mm or pt is converted to user units` (`stroke-width="2mm"` and `0.75pt` are read as the bare number; a unit-less numeric prefix of an invalid value is taken)
+    - `the stroke cascade follows CSS` (inline `!important`, duplicate declarations, CSS comments, `var()` and stylesheet `!important` against inline: the importer's resolver takes the last inline declaration)
+    - `tabbing out of Dash edits nothing` (the Dash field's blur sends the first layer's dash to every selected layer)
 - [ ] Common metadata: a one-word licence text comes back as `license` (2026-12-04, Claude review r3 P3-3): SVG `dc:rights`, PNG `Copyright` and MusicXML `<rights>` choose by `isSpdxExpression`, so `licenseText: "Proprietary"` returns as `license`; keep a value with no `-`, `.` or digit (and not `LicenseRef-`) as `licenseText` — spec: docs/format/README.md (Common metadata, In other formats)
 - [ ] Common metadata: SPDX operators accept lowercase (2026-12-04, r3 P3-4): `isSpdxExpression` takes `and`/`or`/`with`, the README says `AND`, `OR`, `WITH`; refuse lowercase or write them upper case — spec: docs/format/README.md (Common metadata)
 - [ ] Common metadata: strings are never trimmed (2026-12-04, r3 P3-5): a title or author name of spaces is stored and written everywhere (an empty byline); trim at least in the Info dialog (`DocInfoFields`) — spec: docs/spec/document-info.md

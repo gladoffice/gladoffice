@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { BoneLocal, PosePatch } from '../bones/types'
-import { attrsAfterStrokeEdit, type StrokePart } from '../model/kept-paint'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
   BlendMode,
@@ -43,8 +42,6 @@ export interface NodePropsPatch {
   transform?: Partial<Transform>
   fill?: Paint
   stroke?: Stroke | null
-  /** The stroke parts this edit sets; beside a kept stroke paint only they are written. */
-  strokeParts?: readonly StrokePart[]
   width?: number
   height?: number
   rx?: number
@@ -84,7 +81,6 @@ const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
   'transform',
   'fill',
   'stroke',
-  'strokeParts',
   'width',
   'height',
   'rx',
@@ -118,8 +114,9 @@ function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
 /**
  * A paint the importer could not model is kept verbatim in `attrs` and exported
  * from there; editing that paint takes over, so the preserved value is dropped
- * (the same for a kept `filter` when a blur or shadow is set). A stroke edit that keeps a
- * kept stroke paint writes the parts it changes in place (model/kept-paint.ts).
+ * (the same for a kept `filter` when a blur or shadow is set). A kept stroke paint's stroke
+ * is a normal stroke with paint none: an edit of its width, cap, join or dash carries that
+ * same paint and keeps it; another paint (None in the picker too) or no stroke drops it.
  */
 function attrsAfterPaintEdit(
   node: SceneNode,
@@ -127,24 +124,24 @@ function attrsAfterPaintEdit(
 ): Record<string, string> | null {
   const attrs = patch.attrs ?? node.attrs
   if (!attrs) return null
-  const stroked =
-    patch.stroke === undefined
-      ? null
-      : attrsAfterStrokeEdit(node, attrs, patch.stroke, patch.strokeParts)
-  const stale: string[] = (['fill'] as const).filter(
-    (name) => patch[name] !== undefined && attrs[name] !== undefined,
+  const edited = {
+    fill: patch.fill !== undefined,
+    stroke: patch.stroke === null || (!!patch.stroke && patch.stroke.paint !== node.stroke?.paint),
+  }
+  const stale: string[] = (['fill', 'stroke'] as const).filter(
+    (name) => edited[name] && attrs[name] !== undefined,
   )
   // an element has one filter: a modelled blur or shadow takes over a kept one
   if (attrs.filter !== undefined && ((patch.blur ?? 0) > 0 || patch.shadow !== undefined))
     stale.push('filter')
-  if (stale.length === 0 && !stroked) return null
-  const next = { ...(stroked ?? attrs) }
+  if (stale.length === 0) return null
+  const next = { ...attrs }
   for (const name of stale) delete next[name]
   return next
 }
 
 function patchNode(node: SceneNode, patch: NodePropsPatch): SceneNode {
-  const { transform, strokeParts: _set, ...properties } = patch
+  const { transform, ...properties } = patch
   const attrs = attrsAfterPaintEdit(node, patch)
   const propertyChanged =
     attrs !== null ||

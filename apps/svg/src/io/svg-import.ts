@@ -17,7 +17,6 @@ import {
   type Paint,
   type Project,
   type SceneNode,
-  type Stroke,
   type Transform,
   type Vec2,
 } from '../model/types'
@@ -81,7 +80,7 @@ import {
   parseOffset,
   hasOnlyAttributes,
   gradientPaint,
-  ownStrokeParts,
+  strokeFromStyle,
   withKeptStroke,
 } from './svg-import-style'
 
@@ -198,17 +197,7 @@ function paintFromValue(
 function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContext, label: string) {
   const fill = paintFromValue(style.fill, bounds, context, `${label} fill`)
   const strokePaint = paintFromValue(style.stroke, bounds, context, `${label} stroke`)
-  const stroke: Stroke | null =
-    strokePaint.kind === 'none'
-      ? null
-      : {
-          paint: strokePaint,
-          width: Math.max(0, style.strokeWidth),
-          cap: style.cap,
-          join: style.join,
-          dash: style.dash,
-          dashOffset: style.dashOffset,
-        }
+  const stroke = strokePaint.kind === 'none' ? null : strokeFromStyle(strokePaint, style)
   return { fill, stroke }
 }
 
@@ -277,9 +266,6 @@ function collectAttrs(
     const paint = preservedPaint(element, declarations, name, context)
     if (paint !== null) keep(name, paint)
   }
-  const parts = attrs.stroke === undefined ? null : ownStrokeParts(element, context.cssRules)
-  parts?.attributes.forEach(([name, value]) => keep(name, value))
-  style.push(...(parts?.style ?? []))
   const radius = preservedCornerRadius(element)
   if (radius !== null) attrs.ry = radius
   if (style.length > 0) keep('style', style.join(';'))
@@ -596,7 +582,7 @@ function importElement(
       transform: transformFor(element, { x: 0, y: 0 }, context),
       ...paint,
     })
-    return register(withKeptStroke(group, style, context.viewport), context)
+    return register(withKeptStroke(group, style), context)
   }
 
   reportUnsupportedChildren(element, context)
@@ -741,7 +727,7 @@ function importElement(
       ...paintAndStroke(style, { x: 0, y: 0, width, height }, context, '<image>'),
     })
   }
-  return register(withKeptStroke(node, style, context.viewport), context)
+  return register(withKeptStroke(node, style), context)
 }
 
 /** CSS px per physical unit, 96 to the inch, as a browser draws them */
