@@ -39,6 +39,7 @@ it('the converter loads only when an asset is inserted, the swatch controls only
     'components/canvas/placeholders.ts',
     'components/panels/UploadsPanel.svelte',
     'components/toolbar/ContextToolbar.svelte',
+    'library-insert.ts',
   ])
   // the swatch controls and the recolour rule load with it, never with the toolbar
   expect(staticImporters('AssetSwatches.svelte')).toEqual(['media/svgAssets.ts'])
