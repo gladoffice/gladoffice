@@ -311,7 +311,9 @@ tab. The rule:
 - **Asked last.** The writer makes the bytes first (the Office repair and its picture
   conversion included), stages them in a temp file beside the target, asks the app, and
   renames the temp file over the target right after the answer; a refusal removes the
-  temp file and leaves the target as it was.
+  temp file and leaves the target as it was. A locked target (Windows: antivirus, the
+  indexer) is retried a few times, and the app is asked again before each retry (`a file
+a tab opens while a locked target is retried is refused`).
 - **Routing edits into the open document automatically is not done.** File ops and the
   editors' live tools are close but not the same catalog, a connection asks the user
   first (an approval prompt in the middle of a file tool would surprise them), and the

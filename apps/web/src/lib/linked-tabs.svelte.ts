@@ -17,6 +17,7 @@ import {
   autosave,
   createTab,
   findTab,
+  releaseCapture,
   removeOwnRecovery,
   saveTab,
   savedMessage,
@@ -81,11 +82,12 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
   let settle!: (answer: Outcome) => void
   const answered = new Promise<Outcome>((resolve) => (settle = resolve))
   pending.set(requestId, { hostId: host.id, resolve: settle })
+  let taken: Awaited<ReturnType<typeof serialize>> | undefined
   try {
     await tab.recovery.pause()
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
-    const taken = await serialize(tab)
+    taken = await serialize(tab)
     const { notices: _notices, saveAsFormat: _format, ...file } = taken.file
     if (pending.has(requestId))
       host.send({ type: 'linked-save', requestId, linkId: link.linkId, file })
@@ -117,6 +119,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
   } finally {
     pending.delete(requestId)
     tab.saving = false
+    releaseCapture(tab, taken)
     tab.recovery.resume()
     if (tab.dirty && !tab.closed) void autosave(tab)
   }
@@ -137,6 +140,7 @@ export function hostClosed(host: Tab): void {
     tab.dirty = true
     // Save asks where: its file exists nowhere yet
     tab.saveAsFirst = true
+    tab.hasOwnFile = false
   }
   const name = host.title
   if (linked.length) notify(() => t('linkedHostClosed', { document: name }))

@@ -230,6 +230,7 @@ it('a music-library piece’s first Save As in another format takes the written 
   // a library piece opens on a seeded file that was never saved (music-library.svelte.ts)
   const tab = await mounted(source, 'music')
   tab.saveAsFirst = true
+  tab.hasOwnFile = false
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
   await new Promise((resolve) => setTimeout(resolve, 20))
@@ -268,6 +269,60 @@ it('a never-saved picture’s Save As in another format names the tab without re
   expect(tab.file?.name).toBe('Report.md')
   expect(tab.title).toBe('Report.md')
   expect(sent).toContainEqual(expect.objectContaining({ type: 'saved' }))
+})
+
+it.each(['image', 'audio', 'music'] as const)(
+  'a media Save As in another format is decided a copy before the editor is asked, so its capture is one for elsewhere (%s)',
+  async (kind) => {
+    // Codex r12 P1: a copy capture never cancels the editor's open dialogs
+    const tab = await mounted(source, kind)
+    f.askSaveFormat.mockResolvedValueOnce(formats[1])
+    expect(await workspace.saveTab(tab, true)).toBe(true)
+    expect(save).toHaveBeenCalledExactlyOnceWith({
+      background: false,
+      copy: true,
+      format: 'md',
+      onProgress: expect.any(Function),
+    })
+  },
+)
+
+it('a renamed picture whose file could not follow still writes another format as a copy', async () => {
+  // Codex r12: a rename sets only asksWhere; the file stays the tab's own
+  const tab = await mounted(source, 'image')
+  tab.asksWhere = true
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(tab.file).toMatchObject({ id: source.id, name: 'Report.docx' })
+  expect(tab.asksWhere).toBe(true)
+})
+
+it('a cross-format Save As leaves the tab on its own file until it reopens', async () => {
+  // Codex r12: the converted file is the tab's only after the reopen decision
+  const tab = await mounted()
+  tab.recoveryFile = { ...source, id: 'report' }
+  let seen: OfficeFile | undefined
+  f.autosave.remove.mockImplementationOnce(async () => {
+    seen = tab.file
+  })
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(seen).toMatchObject({ id: source.id, name: 'Report.docx' })
+  await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
+})
+
+it('a Save whose picker is cancelled lets its editor’s host drop the capture', async () => {
+  // Codex r12 P2: at most one retained capture, and none the shell will never name
+  const tab = await mounted()
+  const send = vi.spyOn(tab, 'send')
+  f.files.save.mockRejectedValueOnce(new DOMException('Save canceled', 'AbortError'))
+  expect(await workspace.saveTab(tab, true)).toBe(false)
+  const asked = send.mock.calls.map(([m]) => m).find((m) => m.type === 'serialize')!
+  expect(send).toHaveBeenCalledWith({
+    type: 'release-capture',
+    capture: (asked as { requestId: string }).requestId,
+  })
 })
 
 /** Sheets' text types are export formats (docs/spec/shell.md, A workbook keeps its sheets) */

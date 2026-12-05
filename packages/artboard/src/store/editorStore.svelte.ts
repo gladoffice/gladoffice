@@ -184,19 +184,13 @@ class EditorStore {
   future = $state.raw<ArtboardDocument[]>([])
   /** unsaved changes flag for autosave */
   dirty = $state(false)
-  /**
-   * A new document with content (a template, a style, a converted deck) that was never
-   * saved: unsaved even before its first edit (docs/spec/shell.md, Quick access).
-   */
+  /** a never saved document with content (a template, a style): unsaved before an edit */
   neverSaved = $state(false)
   /** what quick access's Save follows */
   get unsaved() {
     return this.dirty || this.neverSaved
   }
-  /**
-   * Slide Master view: the document's pages are the master and its layouts while it is
-   * open; this keeps the slides, the history and the masters as they were.
-   */
+  /** Slide Master view: the pages are the master and layouts; this keeps the deck's own */
   masterView = $state.raw<{
     slides: Page[]
     pageIndex: number
@@ -204,6 +198,7 @@ class EditorStore {
     before: ArtboardDocument
     /** the master pages as the view opened (made then for a deck that had none) */
     masters: MasterPage[]
+    changes: number // the store's change count as the view opened
   } | null>(null)
 
   page = $derived(this.doc.pages[this.pageIndex])
@@ -380,8 +375,10 @@ class EditorStore {
   onChange: (() => void) | null = null
   changed() {
     this.dirty = true
+    this.#changes += 1
     this.onChange?.()
   }
+  #changes = 0 // how many changes, so Master View knows whether one was made inside it
 
   // ───────────────────────── Slide Master view
 
@@ -400,6 +397,7 @@ class EditorStore {
       past: this.past,
       before,
       masters,
+      changes: this.#changes,
     }
     this.doc = {
       ...opened,
@@ -440,9 +438,9 @@ class EditorStore {
     if (!view) return
     this.#clearModes()
     const closed = this.#closedDoc()
-    // only an edit counts: opening and closing the view leaves the deck as it was
-    const changed =
-      JSON.stringify([closed.pages, closed.masters]) !== JSON.stringify([view.slides, view.masters])
+    // any change made in the view counts (a master edit, a font setting), through the one
+    // change path: opening and closing it with none leaves the deck as it was
+    const changed = this.#changes !== view.changes
     this.masterView = null
     this.doc = changed ? closed : view.before
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past

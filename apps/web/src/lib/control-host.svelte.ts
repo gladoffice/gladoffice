@@ -193,6 +193,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       )
       // as a template: the first save asks where
       tab.saveAsFirst = true
+      tab.hasOwnFile = false
       return tab.id
     },
     async templates(query, limit) {

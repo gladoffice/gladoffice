@@ -151,6 +151,7 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
   tab.fromFile = false
   tab.openedAs = undefined
   tab.saveAsFirst = true
+  tab.hasOwnFile = false
   // a blank document in its format (libraries.md, 3)
   tab.untouched = true
 }

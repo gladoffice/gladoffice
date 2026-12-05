@@ -63,6 +63,7 @@
   function newDocument(kind: 'image' | 'svg' | 'audio', file: OfficeFile) {
     const tab = createTab(kind, file)
     tab.saveAsFirst = true
+    tab.hasOwnFile = false
     return tab
   }
 

@@ -87,4 +87,21 @@ describe('save counter', () => {
     expect(taken.revision).toBe(1)
     expect(counter.saved(taken, taken.revision)).toBe(false)
   })
+
+  it('input the snapshot commits is in the capture and its counter', async () => {
+    // Codex r12 P1.1: a field still being typed in is committed by the snapshot, counted
+    const counter = createSaveCounter(() => {})
+    let text = 'one'
+    const taken = await counter.capture(
+      () => {
+        text = 'one two'
+        counter.changed()
+        return text
+      },
+      (state) => file(state),
+    )
+    expect(new TextDecoder().decode(taken.bytes)).toBe('one two')
+    expect(taken.revision).toBe(1)
+    expect(counter.saved(taken, taken.revision)).toBe(true)
+  })
 })

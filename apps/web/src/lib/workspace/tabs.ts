@@ -26,6 +26,7 @@ import {
   moveTab,
   requests,
   scheduleSession,
+  setAsksWhere,
   workspace,
 } from './state.svelte'
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
@@ -107,7 +108,7 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
         return
       }
     }
-  } else if (tab.file) {
+  } else if (tab.file || tab.recoveryFile) {
     // Only this tab's last capture can be discarded; another window may have replaced it.
     tab.closing = true
     try {
@@ -171,19 +172,20 @@ export async function reopenTab(
   saved = false,
   options: CloseOptions = {},
 ): Promise<Tab | undefined> {
-  const file = from ?? tab.file
+  const file = from ?? tab.opens
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
   const wasActive = await closeTab(tab, options)
   if (wasActive === undefined) return
-  // after Discard the tab's file is its last recovery capture; the stored file wins
-  const current = tab.file ?? file
+  // the stored file wins over the tab's copy of it
   const next = createTab(
     kind,
-    from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
+    from ?? (await platform.files.get(file.id).catch(() => undefined)) ?? file,
     undefined,
     wasActive,
   )
+  // the saved file is the tab's own; otherwise the tab's file is what it was
+  next.hasOwnFile = !!from || tab.hasOwnFile
   next.reopenedOnSave = saved
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
@@ -217,6 +219,7 @@ export async function reopenUnsaved(
     next.renamed = tab.renamed
     next.saveAsFirst = tab.saveAsFirst
     next.asksWhere = tab.asksWhere
+    next.hasOwnFile = tab.hasOwnFile
     next.versionKept = tab.versionKept
     next.firstReplaced = tab.firstReplaced
   }
@@ -371,7 +374,8 @@ export async function renameTab(tab: Tab, input: string): Promise<void> {
     const outcome = (await platform.files.rename?.(file.id, name)) ?? 'none'
     if (outcome === 'moved') notify(() => t('renamedOnDisk', { name }))
     else if (outcome === 'save-as') {
-      tab.saveAsFirst = true
+      // the file stays the tab's own; only its next Save asks where
+      setAsksWhere(tab)
       notify(() => t('renameSavesAnew', { name }))
     }
   } catch (error) {
@@ -411,6 +415,7 @@ export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
   copy.dirty = true
   // never saved: its first save asks where and, in another format, makes the file its own
   copy.saveAsFirst = true
+  copy.hasOwnFile = false
   copy.fromFile = tab.fromFile
   copy.docKind = tab.docKind
   copy.openedAs = undefined

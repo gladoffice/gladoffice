@@ -109,6 +109,7 @@ export async function openLibraryPiece(piece: { name: string; text: string }): P
     const tab = createTab('music', libraryPieceFile(piece.name, piece.text), undefined, false)
     // as a template: the first save asks where
     tab.saveAsFirst = true
+    tab.hasOwnFile = false
     activate(tab.id)
     return tab
   }

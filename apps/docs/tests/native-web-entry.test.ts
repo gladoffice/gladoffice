@@ -464,6 +464,9 @@ it.each([
   await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, 2))
   await new Promise((done) => setTimeout(done, 20))
   expect(vi.mocked(view.ctx.onDirty).mock.lastCall).toEqual([true, 2])
+  // Quick Access's Save says so too (Codex r12 P3)
+  const quickSave = view.target.querySelector<HTMLButtonElement>('.gladoffice-quick-access button')
+  expect(quickSave?.disabled).toBe(false)
   // a capture of the undone document saves it
   const saved = await view.handle.save()
   expect(saved.revision).toBe(2)
@@ -493,6 +496,24 @@ it('Docs reads a save with its counter at once: an edit made while it encodes is
   await new Promise((done) => setTimeout(done, 20))
   expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
 })
+
+it.each([
+  ['a save', undefined],
+  ['a Save As', 'dotx'],
+] as const)(
+  'Docs commits a cell still being typed in before %s reads it',
+  async (_kind, format) => {
+    // Codex r12 P1.1: a nested table's cell commits on focus-out; the capture commits it first,
+    // a change counted before the counter is read
+    const view = await open()
+    const editor = await editorReady()
+    const typing = () => append(editor, ' Typed in a cell.')
+    window.addEventListener('ai-docs-commit-tables', typing, { once: true })
+    const capture = await view.handle.save(format ? { format } : undefined)
+    expect(capture.revision).toBe(1)
+    expect(await xml(capture)).toContain('Typed in a cell.')
+  },
+)
 
 it('Docs focus hand-over keeps the selection the editor holds', async () => {
   const view = await open()

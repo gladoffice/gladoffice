@@ -53,6 +53,8 @@ export interface SessionTab {
   /** its next Save asks where (`Tab.asksWhere`, `Tab.saveAsFirst`) */
   asksWhere?: boolean
   saveAsFirst?: boolean
+  /** false: no file of its own yet (`Tab.hasOwnFile`); absent: it has one if its file is stored */
+  hasOwnFile?: false
 }
 interface SavedSession {
   tabs: SessionTab[]
@@ -150,7 +152,12 @@ export class Tab {
   closed = false
   closing = false
   recovery = new RecoveryQueue()
+  /** this tab's last recovery copy: its own record, never the tab's file */
   recoveryFile?: OfficeFile
+  /** what the editor opens: the tab's file, else (a new document) its last recovery copy */
+  get opens(): OfficeFile | undefined {
+    return this.file ?? this.recoveryFile
+  }
   frame?: HTMLIFrameElement
   channel?: MessagePort
   autosaveTimer?: number
@@ -221,17 +228,23 @@ export class Tab {
   /** Slides: what opening a .pptx found, shown above the editor */
   importSummary = $state<ImportSummary | undefined>()
   /**
-   * The next save asks where, even for an opened file (a rebuilt .pptx); also a tab with no
-   * file of its own yet (a library piece, a template, a duplicate), which a media editor's
-   * Save As in another format makes its file rather than a copy
+   * The next save asks where because of what the document is: a rebuilt .pptx, a newer
+   * GladOffice's file, a seed it must not be saved over (a library piece, a template)
    */
   saveAsFirst = false
   /**
-   * The next save asks where, the tab keeping its own file: a write the shell could not
-   * confirm (agent-rpc.md, A capture is a copy), a Save As in another format an edit kept
-   * from reopening. Kept in the session (`SessionTab.asksWhere`).
+   * The next save asks where because of what happened to the tab's file: a write the shell
+   * could not confirm (agent-rpc.md, A capture is a copy), a Save As in another format an
+   * edit kept from reopening, a rename the file could not follow. Kept in the session at
+   * once (`setAsksWhere`).
    */
   asksWhere = false
+  /**
+   * The tab has a real file of its own, one the user opened or saved: a media editor's Save
+   * As in another format is then a copy, and otherwise the tab's file. A recovery copy is
+   * never one, and a rename keeps it (shell.md, Save as type).
+   */
+  hasOwnFile: boolean
   /**
    * The tab was reopened on the file its editor just wrote, where the user picked it (a
    * cross-format Save As): an import report does not make its next save ask where.
@@ -267,6 +280,8 @@ export class Tab {
     this.title = title
     this.file = file
     this.dirty = dirty
+    // a tab opened on a file has it; a seed (a template, a library piece) says otherwise
+    this.hasOwnFile = !!file
   }
 
   /** The save state shown in the tab tooltip. */
@@ -387,18 +402,20 @@ function saveSession(): Promise<void> {
   clearTimeout(sessionTimer)
   lockFiles()
   const session: SavedSession = {
+    // a new document is in the session by its recovery copy, which is never its file
     tabs: workspace.tabs
-      .filter((tab) => tab.file)
+      .filter((tab) => tab.opens)
       .map((tab) => ({
         id: tab.id,
         kind: tab.kind,
-        fileId: tab.file!.id,
+        fileId: tab.opens!.id,
         title: tab.title,
         dirty: tab.dirty,
         ...(tab.renamed ? { renamed: true } : {}),
         ...(tab.restoredFrom !== undefined ? { restoredFrom: tab.restoredFrom } : {}),
         ...(tab.asksWhere ? { asksWhere: true } : {}),
         ...(tab.saveAsFirst ? { saveAsFirst: true } : {}),
+        ...(tab.hasOwnFile ? {} : { hasOwnFile: false }),
       })),
     active: workspace.active,
   }
@@ -407,6 +424,15 @@ function saveSession(): Promise<void> {
     .catch((error) =>
       notify(() => t('rememberTabsFailed', { error: messageForError(error) }), true),
     )
+}
+
+/**
+ * The tab's next Save asks where (`Tab.asksWhere`), kept in the session at once: a clean
+ * tab makes no recovery copy that would write the session later.
+ */
+export function setAsksWhere(tab: Tab): void {
+  tab.asksWhere = true
+  if (restoreFinished) void saveSession()
 }
 
 export function scheduleSession(): void {
@@ -502,7 +528,9 @@ const withCopiesLimit = (text: string): string =>
  * Recovery copies no restored tab claims, offered once in one notice (docs/spec/shell.md,
  * Recovery): Restore opens them all, Discard removes each one no window rewrote since.
  */
-function offerRecovery(unclaimed: { recovery: OfficeFile; kind: EditorKind }[]): void {
+function offerRecovery(
+  unclaimed: { recovery: OfficeFile; kind: EditorKind; own: boolean }[],
+): void {
   const [first] = unclaimed
   notify(
     () =>
@@ -516,17 +544,19 @@ function offerRecovery(unclaimed: { recovery: OfficeFile; kind: EditorKind }[]):
       {
         label: () => t('restore'),
         run: () => {
-          for (const { recovery, kind } of unclaimed)
-            restoredFrom(
-              createTab(kind, recovery, {
-                id: crypto.randomUUID(),
-                kind,
-                fileId: recovery.id,
-                title: recovery.name,
-                dirty: true,
-              }),
-              recovery,
-            )
+          for (const { recovery, kind, own } of unclaimed) {
+            const tab = createTab(kind, recovery, {
+              id: crypto.randomUUID(),
+              kind,
+              fileId: recovery.id,
+              title: recovery.name,
+              dirty: true,
+            })
+            // a copy of a document never saved is no file of its own
+            tab.hasOwnFile = own
+            restoredFrom(tab, recovery)
+            if (!own) tab.file = undefined
+          }
         },
       },
       {
@@ -571,17 +601,20 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       tab.restoredFrom = saved.restoredFrom
       tab.asksWhere = !!saved.asksWhere
       if (saved.saveAsFirst) tab.saveAsFirst = true
+      tab.hasOwnFile = saved.hasOwnFile ?? !!original
       if (recovery) restoredFrom(tab, recovery)
+      // a document never saved opens from its recovery copy, which never becomes its file
+      if (!original) tab.file = undefined
       if (dirty) recovered += 1
     }
-    const unclaimed: { recovery: OfficeFile; kind: EditorKind }[] = []
+    const unclaimed: { recovery: OfficeFile; kind: EditorKind; own: boolean }[] = []
     for (const recovery of await platform.autosave.list()) {
-      if (workspace.tabs.some((tab) => tab.file?.id === recovery.id)) continue
+      if (workspace.tabs.some((tab) => tab.opens?.id === recovery.id)) continue
       const original = await platform.files.get(recovery.id)
       await learnGladKind(recovery.bytes)
       const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
-      unclaimed.push({ recovery, kind })
+      unclaimed.push({ recovery, kind, own: !!original })
     }
     if (unclaimed.length) offerRecovery(unclaimed)
     if (navigationVersion === navigationAtStart)

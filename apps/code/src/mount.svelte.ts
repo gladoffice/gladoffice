@@ -143,9 +143,13 @@ export async function mountEditor(
         if (derived !== name) props.name = name = derived
       }
     },
-    /** The file's bytes read again in another encoding; null once it is edited or new. */
+    /**
+     * The file's bytes read again in another encoding: the file opened again, no change.
+     * Null for a new document and while anything is unsaved (an edit, a save encoding): the
+     * document is then no longer the file's bytes, and a save may be holding it (Codex r12)
+     */
     onReopenEncoding(encoding: TextEncodingName): string | null {
-      if (!original || edited) return null
+      if (!original || edited || counter.dirty) return null
       const again = decodeTextAs(original.bytes, encoding)
       text = again.text
       read = written = { encoding, bom: again.bom }
@@ -162,8 +166,9 @@ export async function mountEditor(
       write = { encoding, bom }
       props.saveEncoding = encoding
       // a change like any other, back to the file's own encoding too: the file is then
-      // written in it, no longer returned byte for byte
+      // written in it, no longer returned byte for byte, and no longer reopened
       props.unsaved = true
+      props.canReopen = false
       counter.changed()
     },
     onOpen: () => context.request?.('open'),

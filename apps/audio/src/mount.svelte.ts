@@ -206,15 +206,10 @@ export async function mountEditor(
    * Cancel that rejects with an AbortError (docs/spec/audio.md, Long actions). "Saving…"
    * paints before the mix and the encoder hold the page.
    */
-  const encodeForSave = (
-    id: FormatId,
-    channels: ReturnType<typeof mix>,
-    sampleRate: number,
-    kbps?: number,
-  ): Promise<Uint8Array> =>
+  const encodeForSave = (id: FormatId, taken: AudioDoc, kbps?: number): Promise<Uint8Array> =>
     controller.runTask(
       () => controller.t('saving'),
-      (signal, progress) => encode(id, channels, sampleRate, { signal, progress, kbps }),
+      (signal, progress) => encode(id, mix(taken), taken.sampleRate, { signal, progress, kbps }),
     )
 
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
@@ -320,20 +315,21 @@ export async function mountEditor(
           : bitrateOf(savingFormat)
       const target = savingFormat
       const background = !!options?.background
-      // the mix, its labels and what it leaves out as they are now, with the counter (snapshot
-      // first): an edit, an undo, made while the sound is encoded is in neither
+      // the document (its tracks and clips are never changed in place, so a copy of their
+      // lists holds it), its labels and what it leaves out as they are now, with the counter
+      // (snapshot first): an edit, an undo, made while the sound is mixed and encoded is in
+      // neither. The mix runs in the save's task, after its status and Cancel paint.
       return counter.capture(
         () => ({
-          channels: mix(doc),
-          sampleRate: doc.sampleRate,
-          labels: doc.labels,
+          taken: new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels),
           notices: background ? [] : leftOut(),
         }),
-        async ({ channels, sampleRate, labels, notices }) => {
+        async ({ taken, notices }) => {
+          const labels = taken.labels
           // a recovery copy is written quietly, with no status
           const sound = background
-            ? await encode(target, channels, sampleRate, { kbps })
-            : await encodeForSave(target, channels, sampleRate, kbps)
+            ? await encode(target, mix(taken), taken.sampleRate, { kbps })
+            : await encodeForSave(target, taken, kbps)
           // a WAV keeps the labels as cue points; another format cannot (audio.md, Labels)
           const wav = target === 'wav' || target === 'wav24'
           const bytes =

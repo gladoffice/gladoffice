@@ -109,9 +109,9 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'error-details-copied') {
     errorDetailsCopied(data.copied, data.url)
   } else if (data.type === 'capture-ready') {
-    if (tab.dirty || !tab.file) {
+    if (tab.dirty || !tab.opens) {
       clearTimeout(tab.autosaveTimer)
-      autosaveWhenIdle(tab, () => tab.dirty || !tab.file)
+      autosaveWhenIdle(tab, () => tab.dirty || !tab.opens)
     }
   } else if (data.type === 'dirty') {
     // a tab whose file failed to open has nothing to save
@@ -157,7 +157,7 @@ function receive(tab: Tab, data: EditorToShell): void {
         else request.reject(captureFailureError(data))
       }
       // a capture the shell gave up on answered: its host may keep those bytes now
-      else if (data.type === 'serialized') lateCapture(tab)
+      else lateCapture(tab, data.requestId)
     } else if (data.type === 'failed') {
       // the editor cannot open its file, perhaps after it mounted: the tab saves nothing.
       // Code that did not arrive gets the panel's own connection text, not the browser's.
@@ -192,6 +192,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       created.fromFile = false
       created.openedAs = undefined
       created.saveAsFirst = true
+      created.hasOwnFile = false
     }
   } else if (data.type === 'open-linked' || data.type === 'linked-saved') {
     void linkedTabs().then((linked) => linked.receive(tab, data))
@@ -356,14 +357,14 @@ function initialize(tab: Tab, port: MessagePort): void {
       type: 'initialize',
       agentSessionId: tab.agentSessionId,
       kind: tab.kind,
-      file: tab.file,
+      file: tab.opens,
       theme: theme.effective,
       lang: currentLang(),
-      ...(tab.template && !tab.file ? { template: tab.template } : {}),
-      ...(tab.template && tab.templateLang && !tab.file ? { templateLang: tab.templateLang } : {}),
+      ...(tab.template && !tab.opens ? { template: tab.template } : {}),
+      ...(tab.template && tab.templateLang && !tab.opens ? { templateLang: tab.templateLang } : {}),
       // a template's tab: the blank's name is the document's (shell.md, Names never come…)
-      ...(tab.blank && !tab.file ? { blank: tab.blank } : {}),
-      ...(tab.sources?.length && !tab.file ? { sources: tab.sources } : {}),
+      ...(tab.blank && !tab.opens ? { blank: tab.blank } : {}),
+      ...(tab.sources?.length && !tab.opens ? { sources: tab.sources } : {}),
       ai: ai.available,
       aiPictures: ai.pictures,
       aiDirect: ai.direct,
@@ -455,7 +456,7 @@ export async function mountInPage(
       } else if (message.type === 'saved') {
         const file = captures.savedFile(message)
         if (file) handle?.saved?.(file, message.revision)
-      }
+      } else if (message.type === 'release-capture') captures.release(message.capture)
       // an item a library chose for this tab (docs/spec/libraries.md, 5)
       else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)
       else if (message.type === 'rename') handle?.rename?.(message.name)
@@ -491,9 +492,9 @@ export async function mountInPage(
     handle = await mountEditor(container, {
       agentSessionId: sessionId,
       agentHost: agentMount.host,
-      file: tab.file,
-      ...(tab.template && !tab.file ? { template: tab.template } : {}),
-      ...(tab.file && (tab.saveAsFirst || tab.asksWhere || tab.dirty) ? { unsaved: true } : {}),
+      file: tab.opens,
+      ...(tab.template && !tab.opens ? { template: tab.template } : {}),
+      ...(tab.opens && (tab.saveAsFirst || tab.asksWhere || tab.dirty) ? { unsaved: true } : {}),
       ...(tab.chosen ? { chosen: true } : {}),
       platform,
       lang: currentLang(),

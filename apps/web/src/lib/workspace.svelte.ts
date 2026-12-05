@@ -25,6 +25,7 @@ export {
   saveTab,
   captureTab,
   savedMessage,
+  releaseCapture,
   settleSaved,
   unchangedSince,
 } from './workspace/save'

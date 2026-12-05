@@ -7,6 +7,7 @@
  * module the first time edit mode is entered.
  */
 import { IS_MAC } from '@gladoffice/i18n'
+import { previewedGeometry } from '@gladoffice/scene3d-core/doc'
 import type { SceneController } from '../controller.svelte'
 import type { Key } from '../i18n'
 import {
@@ -434,6 +435,8 @@ export class EditSession {
     }
     if (this.preview && this.preview.shown !== original) this.preview.shown.dispose()
     object.geometry = result.geometry
+    // a save or a copy takes the mesh as the document has it, never the preview
+    previewedGeometry.set(object, original)
     this.preview = { geometry: original, shown: result.geometry, selection: result.selection }
     this.shown = { mesh: result.mesh, selection: result.selection }
     this.panel = { ...panel, error: '' }
@@ -446,6 +449,7 @@ export class EditSession {
     const object = this.object
     const preview = this.preview
     if (!preview) return
+    if (object) previewedGeometry.delete(object)
     if (object && object.geometry === preview.shown) object.geometry = preview.geometry
     preview.shown.dispose()
     this.preview = null

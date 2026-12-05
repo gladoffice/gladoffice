@@ -420,7 +420,11 @@ export async function mountEditor(
     let loading = true
     // every change counts from the editor's one change path (host.onChange); the dirty
     // state is heard only until the first change (docs-save-counter.ts)
-    const changes = createDocsSaveCounter(context, () => !disposed && !loading)
+    const changes = createDocsSaveCounter(
+      context,
+      () => !disposed && !loading,
+      (unsaved) => live.props && (live.props.unsaved = unsaved),
+    )
     const reportDirty = (dirty: boolean) => {
       if (!disposed && !loading) untrack(() => changes.report(dirty))
     }
@@ -553,6 +557,7 @@ export async function mountEditor(
       host,
       lang: currentLanguage,
       markdown: markdownFile,
+      unsaved: changes.counter.dirty,
       aiAvailable: document.documentElement.dataset.gladofficeAi === 'on',
       agentWriter: undefined,
       onReady: (value) => {
@@ -687,7 +692,6 @@ export async function mountEditor(
     ) {
       await waitUntilReady()
       if (disposed || !controller) throw closedError()
-      flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
       await controller.prepareSave()
       if (disposed) throw closedError()
       const owner = controller.doc?.parsed
@@ -768,7 +772,6 @@ export async function mountEditor(
       await waitUntilReady()
       if (disposed || !controller) throw closedError()
       if (markdown) {
-        flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
         // the receipt and the Markdown body read with the counter, at once (snapshot first)
         return changes.capture(
           () => ({ receipt: controller!.captureSaveReceipt(), serializing: markdown.serialize() }),
@@ -794,19 +797,17 @@ export async function mountEditor(
       // GladOffice's .gladdoc is, so its Save As copy is of this version (gladdoc.md). The
       // document read with the counter, at once (snapshot first)
       const owner = controller.doc?.parsed
-      const clean = !controller.hasUnsavedChanges && session.file && !newerGladdoc
-      const receipt = clean ? controller.captureSaveReceipt() : null
       const keep = (file: OfficeFile, kept: Capture) => (background ? file : remember(file, kept))
-      if (receipt) {
-        const file = session.makeFile(session.file!.bytes)
-        return changes.capture(
-          () => file,
-          () => keep(file, { receipt }),
-        )
-      }
       const isCurrent = () => !disposed && controller?.doc?.parsed === owner
-      return changes.capture(controller.snapshotSave, async (write) => {
-        const result = await write()
+      // clean or not is decided in the snapshot, after input still being typed in commits;
+      // a commit says so at once, whatever the body comparison has not recomputed yet
+      const snapshot = (committed: boolean) =>
+        !committed && !controller!.hasUnsavedChanges && session.file && !newerGladdoc
+          ? { receipt: controller!.captureSaveReceipt()! }
+          : { write: controller!.snapshotSave() }
+      return changes.capture(snapshot, async (taken) => {
+        if (taken.receipt) return keep(session.makeFile(session.file!.bytes), taken)
+        const result = await taken.write()
         let bytes = result.bytes
         if (isDocsLegacy(sourceFormat)) {
           const request = { direction: 'export', format: sourceFormat, bytes, isCurrent } as const

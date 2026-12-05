@@ -29,8 +29,9 @@ export { askNoteOnSave } from './prefs'
 
 const host = () => platform.gitFolder
 /** the tab's file on disk: its handle's path, else the path an outside agent saved it to */
-const pathOf = (tab: Tab) =>
-  (tab.file ? platform.files.path?.(tab.file.id) : undefined) ?? tab.agentPath
+const pathOf = (tab: Tab, file = tab.file) =>
+  (file ? platform.files.path?.(file.id) : undefined) ??
+  (file === tab.file ? tab.agentPath : undefined)
 
 /** The tab is in a git folder, or no longer: its File menu offers Save with note… then. */
 function mark(tab: Tab, inside: boolean): void {
@@ -55,11 +56,12 @@ function queued<T>(path: string, run: () => Promise<T>): Promise<T> {
 }
 
 /** Where the tab's next save goes in a git folder, if it is in one (and its mark). */
-export async function planGitSave(tab: Tab): Promise<GitSave | undefined> {
+export async function planGitSave(tab: Tab, file = tab.file): Promise<GitSave | undefined> {
   const git = host()
-  if (!git || !tab.file) return undefined
-  const plan = await gitSavePlan(git, pathOf(tab)).catch(() => undefined)
-  mark(tab, !!plan)
+  if (!git || !file) return undefined
+  const plan = await gitSavePlan(git, pathOf(tab, file)).catch(() => undefined)
+  // a file the tab is not on yet (a Save As in another format, before it reopens) marks nothing
+  if (file === tab.file) mark(tab, !!plan)
   return plan
 }
 

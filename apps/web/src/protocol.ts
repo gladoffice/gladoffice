@@ -91,6 +91,8 @@ export type ShellToEditor =
       clean: boolean
       revision?: number
     }
+  /** the shell will not name the Save capture `capture`: the host frees its bytes */
+  | { type: 'release-capture'; capture: string }
   /**
    * A save running past 1 s: `status` ("Saving…" in the user's language) for the editor's
    * status line, then no `status` when it ends (docs/spec/shell.md, Saving shows on the tab)

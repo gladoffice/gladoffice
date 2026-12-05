@@ -368,13 +368,13 @@ it('after a rename that saves anew, Restore keeps the name and the next save ask
   // a writable handle the browser cannot rename in place: the next save asks where
   f.files.rename.mockResolvedValueOnce('save-as')
   await workspace.renameTab(tab, 'Draft')
-  expect(tab.saveAsFirst).toBe(true)
+  expect(tab.asksWhere).toBe(true)
   f.store.read.mockResolvedValue({ ...source, bytes: new Uint8Array([7]) })
   const next = (await versions.restoreVersion(tab, entry()))!
   expect(next.title).toBe(tab.title)
   expect(next.file?.name).toBe('Draft.docx')
   expect(next.renamed).toBe(true)
-  expect(next.saveAsFirst).toBe(true)
+  expect(next.asksWhere).toBe(true)
   await workspace.mountInPage(next, document.createElement('div'), async () => ({
     mountEditor: async () =>
       ({ save: vi.fn(async () => ({ ...saved, name: 'Draft.docx' })), dispose: vi.fn() }) as never,

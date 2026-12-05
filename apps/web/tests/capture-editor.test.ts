@@ -48,27 +48,29 @@ it('the capture keeper hands its bytes over once, and only for the capture it ke
   expect(keeper.savedFile({ type: 'saved', file: sent, clean: true })).toBe(sent)
 })
 
-it('a timed-out Save that answers late never replaces the newer Save the shell names', () => {
-  // Codex r11 P2: kept by the editor's counter
+it('the capture keeper holds one capture, and lets it go when the shell says so', () => {
+  // Codex r12 P2: at most one retained capture per tab; a cancelled picker releases it
   const keeper = createCaptureKeeper()
   const meta = { id: 'b', name: 'B.md', mimeType: 'text/markdown', lastModified: 1 }
-  keeper.keep({ requestId: 'second', background: false }, { ...file, revision: 4 })
-  // the first Save, given up on by the shell, finishes before `saved` for the second arrives
-  keeper.keep(
-    { requestId: 'first', background: false },
-    { ...file, bytes: new Uint8Array([7]), revision: 3 },
+  keeper.keep({ requestId: 'first', background: false }, file)
+  keeper.keep({ requestId: 'second', background: false }, { ...file, bytes: new Uint8Array([7]) })
+  // a newer capture replaces the one kept
+  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'first', clean: true })).toBe(
+    undefined,
   )
-  expect(
-    keeper.savedFile({ type: 'saved', file: meta, capture: 'second', clean: true })?.bytes,
-  ).toBe(file.bytes)
-  // two Saves of an unchanged document: either can be named
-  keeper.keep({ requestId: 'a', background: false }, { ...file, revision: 4 })
-  keeper.keep({ requestId: 'b', background: false }, { ...file, revision: 4 })
-  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'a', clean: true })).toBeDefined()
-  // a newer counter releases the older captures
-  keeper.keep({ requestId: 'c', background: false }, { ...file, revision: 4 })
-  keeper.keep({ requestId: 'd', background: false }, { ...file, revision: 5 })
-  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'c', clean: true })).toBe(undefined)
+  keeper.keep({ requestId: 'third', background: false }, file)
+  // a release names its capture: another's leaves it
+  keeper.release('second')
+  keeper.release('third')
+  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'third', clean: true })).toBe(
+    undefined,
+  )
+  // a saved message with the bytes frees the capture too
+  keeper.keep({ requestId: 'fourth', background: false }, file)
+  keeper.savedFile({ type: 'saved', file: { ...meta, bytes: file.bytes }, clean: true })
+  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'fourth', clean: true })).toBe(
+    undefined,
+  )
 })
 
 it('a copy that answers late never replaces the bytes a Save keeps', () => {

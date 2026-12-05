@@ -19,9 +19,11 @@ export interface SaveCounter {
    */
   changed(): void
   /**
-   * A capture: the counter and `snapshot()` are read together, at once, before anything is
+   * A capture: `snapshot()` and the counter are read together, at once, before anything is
    * awaited; `encode` works from that snapshot only, so a change made while it runs is never
-   * in the bytes under the counter of the capture (snapshot first).
+   * in the bytes under the counter of the capture (snapshot first). `snapshot` first commits
+   * input still pending (a field being typed in), counted like any change, and copies the
+   * committed document only, never a preview; the counter is read after it.
    */
   capture<S, T extends OfficeFile>(
     snapshot: () => S,
@@ -60,9 +62,10 @@ export function createSaveCounter(
       report(revision)
     },
     async capture(snapshot, encode) {
-      // read together, before the first await
-      const at = revision
+      // read together, before the first await; the counter after the snapshot, which may
+      // commit pending input
       const state = snapshot()
+      const at = revision
       return { ...(await encode(state)), revision: at }
     },
     saved(file, at) {

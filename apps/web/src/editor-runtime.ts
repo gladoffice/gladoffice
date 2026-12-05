@@ -265,7 +265,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         // no list: the shell hides the row and the stored setting holds
       }
       send({ type: 'font-embedding', requestId: data.requestId, ...(state ? { state } : {}) })
-    } else if (data.type === 'saved') {
+    } else if (data.type === 'release-capture') captures.release(data.capture)
+    else if (data.type === 'saved') {
       const file = captures.savedFile(data)
       if (!file) return
       // The event first: Docs listens for it with `clean`, and its handle call that

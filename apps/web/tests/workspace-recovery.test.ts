@@ -905,8 +905,50 @@ it('an unsaved new document comes back after a crash', async () => {
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
   expect(restored.kind).toBe('code')
-  expect(text(restored.file)).toBe('first line\nsecond line')
+  // it opens from its recovery copy, which is never its file (Codex r12)
+  expect(text(restored.opens)).toBe('first line\nsecond line')
+  expect(restored.file).toBe(undefined)
+  expect(restored.hasOwnFile).toBe(false)
   expect(restored.dirty).toBe(true)
+})
+
+it('a recovery copy is kept apart: it never becomes the tab’s file', async () => {
+  // Codex r12 P1: a recovery assigned tab.file, and a copy-vs-adopt decision read it
+  await workspace.restoreSession('home')
+  let content = 'v1'
+  const opened = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(opened, () => officeFile('report', 'Report.docx', content))
+  context.onDirty(true)
+  await workspace.autosave(opened)
+  expect(text(opened.recoveryFile)).toBe('v1')
+  expect(text(opened.file)).toBe('v0')
+  expect(opened.hasOwnFile).toBe(true)
+  const fresh = workspace.createTab('code')
+  const ctx = await mount(fresh, () => officeFile('new-note', 'Untitled.md', content))
+  content = 'draft'
+  ctx.onDirty(true)
+  await workspace.autosave(fresh)
+  expect(fresh.file).toBe(undefined)
+  expect(fresh.hasOwnFile).toBe(false)
+  expect(text(fresh.opens)).toBe('draft')
+})
+
+it('a rename the file cannot follow keeps it the tab’s own and asks where, in the session at once', async () => {
+  // Codex r12: rename sets only asksWhere, written to the session without waiting
+  await workspace.restoreSession('home')
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  await mount(tab, () => officeFile('report', 'Report.docx', 'v0'))
+  vi.spyOn(platform.files, 'rename').mockResolvedValue('save-as')
+  const written = vi.spyOn(platform.settings, 'set')
+  await workspace.renameTab(tab, 'Memo')
+  expect(tab).toMatchObject({ asksWhere: true, saveAsFirst: false, hasOwnFile: true })
+  const sessions = written.mock.calls.filter(([key]) => key === 'shell.session')
+  expect(sessions.at(-1)?.[1]).toMatchObject({
+    tabs: [expect.objectContaining({ id: tab.id, asksWhere: true })],
+  })
+  expect(sessions.at(-1)?.[1]).not.toMatchObject({
+    tabs: [expect.objectContaining({ hasOwnFile: false })],
+  })
 })
 
 it('a recovery copy that cannot be written is reported once and the tab stays unsaved', async () => {

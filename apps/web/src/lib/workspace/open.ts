@@ -147,6 +147,7 @@ export async function openFile(
     if (template) {
       tab.named = false
       tab.saveAsFirst = true
+      tab.hasOwnFile = false
     }
     // a composition is a video before the editor has imported it (its tile and colour)
     if (compositionNames.has(file.id)) tab.docKind = 'video'

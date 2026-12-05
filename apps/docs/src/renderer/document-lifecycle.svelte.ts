@@ -268,11 +268,13 @@ export function createDocumentLifecycle(
     await prepareSave()
     return snapshotSave(options)()
   }
-  /** what a save settles before it is taken: the whole body, table edits, font settings */
+  /**
+   * what a save settles before it is taken: the whole body, font settings (input still being
+   * typed in is committed by the snapshot itself, with the counter)
+   */
   async function prepareSave() {
     if (st.disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
     await waitForFullContent(editor.view)
-    window.dispatchEvent(new Event('ai-docs-commit-tables'))
     const current = fileCtxRef.current
     if (current.settleFontSettings) await current.settleFontSettings()
   }
@@ -283,6 +285,9 @@ export function createDocumentLifecycle(
   function snapshotSave(options?: { embedFonts?: boolean }) {
     const context = fileCtxRef.current
     if (st.disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
+    // a table cell, header or text box still being typed in is committed first: a change the
+    // counter hears before the capture reads it
+    window.dispatchEvent(new Event('ai-docs-commit-tables'))
     editor.view.dispatch(closeHistory(editor.state.tr))
     const snapshot = snapshotFor(context)
     const name = context.doc.fileName

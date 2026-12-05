@@ -109,6 +109,25 @@ describe('encodings and line endings in Code & Text', () => {
     handle.dispose()
   })
 
+  it('Reopen with encoding waits while a save encoding is unsaved', async () => {
+    // Codex r12 P2: a reopen while a save of another encoding writes would let that save
+    // mark the reread text saved
+    const { handle, editor, choose, picker } = await open(file('cities.txt', gbk()), 'en')
+    choose('encoding', 'save', 'utf-16le')
+    const before = editor.state.doc.toString()
+    expect(choose('encoding', 'reopen', 'big5').disabled).toBe(true)
+    expect(editor.state.doc.toString()).toBe(before)
+    // a disabled item leaves the menu open: closed again
+    picker('encoding').click()
+    flushSync()
+    const saved = await handle.save()
+    handle.saved!(saved, saved.revision)
+    flushSync()
+    // saved: the file is the UTF-16 one now, and reopening it is offered again
+    expect(choose('encoding', 'reopen', 'utf-16le').disabled).toBe(false)
+    handle.dispose()
+  })
+
   it('the line-ending picker converts CRLF to LF and back', async () => {
     const { handle, choose, picker, ctx } = await open(
       file('crlf.txt', new TextEncoder().encode('one\r\ntwo\r\n')),

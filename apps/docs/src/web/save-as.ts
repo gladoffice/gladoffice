@@ -134,16 +134,22 @@ interface DocsEncoded {
   diagnostics: MarkdownDiagnostic[]
 }
 
-/** Encode the current document as `target`. Lossy targets warn; they never refuse. */
+/**
+ * Encode the current document as `target`. Lossy targets warn; they never refuse. Every
+ * input (`docx`, `document`, `styles`) is read before the first await, so a capture's
+ * snapshot holds the document as it was asked for.
+ */
 export async function encodeDocsAs(
   target: DocsFormat,
   input: Pick<DocsEncodeInput, 'title'> & Partial<DocsEncodeInput>,
 ): Promise<DocsEncoded> {
   if (isDocsFamily(target)) return repackage(await input.docx!(), target)
   if (target === 'gladdoc') {
-    // the codec loads only now (docs/spec/gladdoc.md)
+    // the body read now, before anything is awaited (snapshot first); the codec loads only
+    // then (docs/spec/gladdoc.md)
+    const docx = input.docx!()
     const { docxToGladdocBytes } = await import('./gladdoc-format')
-    return { bytes: docxToGladdocBytes(await input.docx!()), diagnostics: [] }
+    return { bytes: docxToGladdocBytes(await docx), diagnostics: [] }
   }
   if (isDocsLegacy(target)) {
     const docx = await repackage(await input.docx!(), 'docx')

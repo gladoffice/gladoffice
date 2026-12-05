@@ -154,7 +154,8 @@ const RENAME_RETRIES = 4
  * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
  * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), whichever tab has it.
  * The bytes are made and staged first (the Office repair, a picture conversion); the app is
- * asked last, and the staged file replaces the target right after its answer.
+ * asked last, and the staged file replaces the target right after its answer (asked again
+ * before each retry of a locked target).
  */
 export async function writeChecked(
   abs: string,
@@ -163,8 +164,7 @@ export async function writeChecked(
 ): Promise<void> {
   const staged = stageOutput(abs, await officeRepaired(abs, bytes))
   try {
-    await assertNotOpen(realizedPath(abs), options)
-    replaceOutput(staged, abs)
+    await replaceChecked(staged, abs, () => assertNotOpen(realizedPath(abs), options))
   } catch (err) {
     rmSync(staged, { force: true })
     throw err
@@ -229,21 +229,35 @@ function stageOutput(abs: string, bytes: Uint8Array | string): string {
 
 /** Renames the staged `tmp` over `abs`, retrying a locked target. */
 function replaceOutput(tmp: string, abs: string): void {
+  for (let attempt = 0; !renamed(tmp, abs, attempt); attempt++)
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * 2 ** attempt)
+}
+
+/**
+ * `replaceOutput` that runs `check` (the open-file question) right before every rename it
+ * tries: a retry after a locked target never relies on an older answer.
+ */
+async function replaceChecked(tmp: string, abs: string, check: () => Promise<void>) {
   for (let attempt = 0; ; attempt++) {
-    try {
-      renameSync(tmp, abs)
-      return
-    } catch (err) {
-      const code = (err as NodeJS.ErrnoException).code ?? ''
-      if (!RETRYABLE_RENAME.has(code)) throw err
-      if (attempt >= RENAME_RETRIES) {
-        throw new CliError(EXIT.file, `could not replace the locked output: ${abs}`, undefined, {
-          reason: 'output_exists',
-          suggestion: 'close the program locking the file and retry, or save to another --out path',
-        })
-      }
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * 2 ** attempt)
-    }
+    await check()
+    if (renamed(tmp, abs, attempt)) return
+    await new Promise((done) => setTimeout(done, 50 * 2 ** attempt))
+  }
+}
+
+/** One rename of `tmp` over `abs`: false for a locked target to try again (attempt-th try). */
+function renamed(tmp: string, abs: string, attempt: number): boolean {
+  try {
+    renameSync(tmp, abs)
+    return true
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code ?? ''
+    if (!RETRYABLE_RENAME.has(code)) throw err
+    if (attempt < RENAME_RETRIES) return false
+    throw new CliError(EXIT.file, `could not replace the locked output: ${abs}`, undefined, {
+      reason: 'output_exists',
+      suggestion: 'close the program locking the file and retry, or save to another --out path',
+    })
   }
 }
 
