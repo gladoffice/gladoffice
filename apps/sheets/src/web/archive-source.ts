@@ -65,24 +65,7 @@ export async function browserEntrySource(
             const area = rangeOf(ref)
             return area ? [area] : []
           })
-          // the cells by row, each range looking only at the cells of its rows
-          const sorted = [...cells].sort((x, y) => x.row - y.row)
-          const firstAt = (row: number) => {
-            let low = 0
-            let high = sorted.length
-            while (low < high) {
-              const middle = (low + high) >> 1
-              if (sorted[middle]!.row < row) low = middle + 1
-              else high = middle
-            }
-            return low
-          }
-          let hit: { row: number; column: number } | undefined
-          for (const area of ranges) {
-            for (let i = firstAt(area.top); i < sorted.length && sorted[i]!.row <= area.bottom; i++)
-              if (sorted[i]!.column >= area.left && sorted[i]!.column <= area.right) hit = sorted[i]
-            if (hit) break
-          }
+          const hit = firstCellInside(cells, ranges)
           if (hit)
             throw new FormulaResultsError(
               path,
@@ -166,4 +149,57 @@ function rangeOf(ref: string) {
     left: Math.min(from.column, to.column),
     right: Math.max(from.column, to.column),
   }
+}
+
+/**
+ * The first of `cells` (by row) inside any of `ranges`, all 0-based; undefined when none
+ * is. One sweep down the rows: a range opens at its top row and closes after its bottom
+ * row, counted per column in a Fenwick tree over the cells' columns, so the cost is
+ * (ranges + cells) times a logarithm, never ranges times cells (Codex review 14).
+ */
+export function firstCellInside(
+  cells: readonly { row: number; column: number }[],
+  ranges: readonly { top: number; bottom: number; left: number; right: number }[],
+): { row: number; column: number } | undefined {
+  if (!cells.length || !ranges.length) return undefined
+  const columns = [...new Set(cells.map((cell) => cell.column))].sort((x, y) => x - y)
+  // the index of the first column at or past `column`
+  const at = (column: number) => {
+    let low = 0
+    let high = columns.length
+    while (low < high) {
+      const middle = (low + high) >> 1
+      if (columns[middle]! < column) low = middle + 1
+      else high = middle
+    }
+    return low
+  }
+  const tree = new Int32Array(columns.length + 1)
+  const add = (index: number, delta: number) => {
+    for (let i = index + 1; i <= columns.length; i += i & -i) tree[i]! += delta
+  }
+  const open = (index: number) => {
+    let sum = 0
+    for (let i = index + 1; i > 0; i -= i & -i) sum += tree[i]!
+    return sum
+  }
+  const change = (range: (typeof ranges)[number], delta: number) => {
+    const from = at(range.left)
+    const to = at(range.right + 1)
+    if (from >= to) return
+    add(from, delta)
+    if (to < columns.length) add(to, -delta)
+  }
+  const starts = [...ranges].sort((x, y) => x.top - y.top)
+  const ends = [...ranges].sort((x, y) => x.bottom - y.bottom)
+  const sorted = [...cells].sort((x, y) => x.row - y.row)
+  let started = 0
+  let ended = 0
+  for (const cell of sorted) {
+    while (started < starts.length && starts[started]!.top <= cell.row)
+      change(starts[started++]!, 1)
+    while (ended < ends.length && ends[ended]!.bottom < cell.row) change(ends[ended++]!, -1)
+    if (open(at(cell.column)) > 0) return cell
+  }
+  return undefined
 }

@@ -80,20 +80,46 @@ pub(crate) fn entry_text_contains(
 /// The `ref` of every array formula (`<f t="array" ref="…">`, attribute values decoded)
 /// in a worksheet entry, streamed in constant memory beyond the refs themselves: the
 /// browser's save of a worksheet too large to read whole refuses a value edit inside one
-/// (docs/spec/editors/spreadsheet.md, Large worksheets; Codex review 13).
+/// (docs/spec/editors/spreadsheet.md, Large worksheets; Codex review 13). Only a
+/// SpreadsheetML `<f>` inside `<sheetData>` counts, with its own unprefixed `t` and `ref`
+/// (an extension's `vendor:f` or `vendor:t` is no array), and every XML token stays under
+/// the 64 MiB allocation limit (`EventBudget`, as the row reader; Codex review 14).
 pub(crate) fn entry_array_ranges(entry: impl std::io::Read) -> Result<Vec<String>, SidecarError> {
     use quick_xml::events::Event;
-    let mut reader = quick_xml::Reader::from_reader(std::io::BufReader::new(entry));
+    use quick_xml::name::{Namespace, ResolveResult};
+    const MAIN: [&[u8]; 2] = [
+        b"http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+        b"http://purl.oclc.org/ooxml/spreadsheetml/main",
+    ];
+    let ours = |resolved: &ResolveResult| matches!(resolved, ResolveResult::Bound(Namespace(uri)) if MAIN.contains(uri));
+    let mut reader =
+        quick_xml::NsReader::from_reader(crate::browser::part_stream::EventBudget::new(
+            std::io::BufReader::with_capacity(64 * 1024, entry),
+        ));
     let mut buf = Vec::new();
     let mut found = Vec::new();
+    let mut in_data = false;
     loop {
-        match reader.read_event_into(&mut buf)? {
-            Event::Start(tag) | Event::Empty(tag) if tag.local_name().as_ref() == b"f" => {
+        reader.get_mut().reset();
+        let (resolved, event) = reader.read_resolved_event_into(&mut buf)?;
+        match event {
+            Event::Start(tag) if ours(&resolved) && tag.local_name().as_ref() == b"sheetData" => {
+                in_data = true
+            }
+            Event::End(tag) if ours(&resolved) && tag.local_name().as_ref() == b"sheetData" => {
+                in_data = false
+            }
+            Event::Start(tag) | Event::Empty(tag)
+                if in_data && ours(&resolved) && tag.local_name().as_ref() == b"f" =>
+            {
                 let mut array = false;
                 let mut range = None;
                 for attribute in tag.attributes().with_checks(false) {
                     let attribute =
                         attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
+                    if attribute.key.prefix().is_some() {
+                        continue;
+                    }
                     let value = attribute.decode_and_unescape_value(reader.decoder())?;
                     match attribute.key.local_name().as_ref() {
                         b"t" => array = value == "array",

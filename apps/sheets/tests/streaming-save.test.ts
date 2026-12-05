@@ -3,7 +3,7 @@ import { afterAll, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { planCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
-import { applyBrowserPlan, browserEntrySource } from '../src/web/archive-source'
+import { applyBrowserPlan, browserEntrySource, firstCellInside } from '../src/web/archive-source'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
 import { FormulaResultsError } from '@gladoffice/xlsx-gateway/gateway/formula-results'
 import { finishStreamingPlan, projectedXml } from '../src/web/streaming-save'
@@ -98,7 +98,9 @@ it('a value edit inside an array formula on a large worksheet refuses; one outsi
       ).join('') +
       '</sheetData></worksheet>',
   )
-  const source = await browserEntrySource(await engine.archive(), zipSync(entries), 4096)
+  const archive = await engine.archive()
+  const bytes = zipSync(entries)
+  const source = await browserEntrySource(archive, bytes, 4096)
   const prepare = (cells: { row: number; column: number }[]) =>
     source.prepareRows!(
       new Map([['Data', cells.map((cell) => cell.row + 1)]]),
@@ -111,7 +113,45 @@ it('a value edit inside an array formula on a large worksheet refuses; one outsi
     await expect(prepare([cell])).rejects.toThrow(FormulaResultsError)
     await expect(prepare([cell])).rejects.toThrow(/sheet1\.xml.*inside an array formula/)
   }
-  await expect(prepare([{ row: 1, column: 1 }])).resolves.toBeUndefined()
   await expect(prepare([{ row: 3, column: 0 }])).resolves.toBeUndefined()
   await expect(source.prepareRows!(new Map([['Data', [2]]]), new Map())).resolves.toBeUndefined()
+  // one outside: saved, and the reopened file has it next to the array kept whole
+  await prepare([{ row: 1, column: 1 }])
+  const plan = await planCellEditsToXlsx(source, [
+    { sheetName: 'Data', row: 1, column: 1, writeValue: true, cell: { value: 99 } },
+  ])
+  const saved = unzipSync(await applyBrowserPlan(archive, bytes, source.finishPlan!(plan)))
+  const xml = strFromU8(saved[name]!)
+  expect(xml).toMatch(/<c r="B2"[^>]*><v>99<\/v><\/c>/)
+  expect(xml).toContain('ref="A1:A3"')
+})
+
+// Codex review 14: one sweep, not ranges times cells
+it('firstCellInside finds the first edited cell inside a range', () => {
+  const ranges = [
+    { top: 0, bottom: 2, left: 0, right: 0 },
+    { top: 10, bottom: 20, left: 3, right: 5 },
+  ]
+  expect(firstCellInside([{ row: 1, column: 1 }], ranges)).toBeUndefined()
+  expect(firstCellInside([{ row: 21, column: 4 }], ranges)).toBeUndefined()
+  expect(
+    firstCellInside(
+      [
+        { row: 15, column: 5 },
+        { row: 2, column: 0 },
+      ],
+      ranges,
+    ),
+  ).toEqual({ row: 2, column: 0 })
+  // a thousand tall arrays and a hundred thousand cells pasted beside them
+  const tall = Array.from({ length: 1000 }, (_, i) => ({
+    top: 0,
+    bottom: 99_999,
+    left: i * 2,
+    right: i * 2,
+  }))
+  const pasted = Array.from({ length: 100_000 }, (_, row) => ({ row, column: 2001 }))
+  const started = performance.now()
+  expect(firstCellInside(pasted, tall)).toBeUndefined()
+  expect(performance.now() - started).toBeLessThan(2000)
 })
