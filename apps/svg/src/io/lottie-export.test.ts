@@ -568,6 +568,26 @@ describe('exportLottie', () => {
     expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 2 })
   })
 
+  it('a gallery shape of many contours drawn after Z exports in one pass', () => {
+    // 2,000 contours each started by a drawing command after z: a prefix parse per contour
+    // took seconds (Codex r9); one pass takes a few milliseconds
+    const d = `M0 0${'l1 0v1z'.repeat(2000)}`
+    const many = createShape({
+      id: 'many',
+      name: 'Many',
+      shapeId: 'prst:frame',
+      width: 100,
+      height: 100,
+      d,
+      attrs: { 'fill-rule': 'evenodd' },
+      fill: { kind: 'solid', color: '#336699' },
+    })
+    const started = performance.now()
+    const shapes = exportedLayers(project([many]))[0]!.shapes as Array<Record<string, unknown>>
+    expect(performance.now() - started).toBeLessThan(1000)
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2000)
+  })
+
   it('a plain path drawn after Z exports every vertex as before', () => {
     const square = createPath({
       id: 'square',

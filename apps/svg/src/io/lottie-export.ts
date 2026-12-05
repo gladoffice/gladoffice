@@ -147,17 +147,9 @@ function pointShape(points: Vec2[], closed: boolean): JsonObject {
  * else (docs/spec/svg-editor.md, Basic shapes).
  */
 function galleryContours(d: string): CubicPath[] | null {
-  let text = d
-  const boundary = /[Zz][\s,]*(?=[ACHLQSTVachlqstv])/g
-  for (let match = boundary.exec(text); match; match = boundary.exec(text)) {
-    const end = match.index + 1
-    const start = pathDataToCubicPaths(text.slice(0, end))?.at(-1)?.vertices[0]
-    if (!start) return pathDataToCubicPaths(d)
-    // an explicit move to where the closed contour began, as the implicit one does
-    text = `${text.slice(0, end)}M${start.x} ${start.y}${text.slice(end)}`
-    boundary.lastIndex = end
-  }
-  return pathDataToCubicPaths(text)
+  // after Z the pen is at the closed contour's start, so a relative move by nothing starts the
+  // next contour there; one pass over the text, then one parse
+  return pathDataToCubicPaths(d.replace(/[Zz](?=[\s,]*[ACHLQSTVachlqstv])/g, '$&m0 0'))
 }
 
 function shapeItem(node: SceneNode, context: ExportContext): JsonObject | JsonObject[] | null {

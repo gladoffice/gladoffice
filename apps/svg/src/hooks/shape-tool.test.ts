@@ -562,15 +562,15 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
       [
         [60, 100],
         [90, 150],
-        [120, 200],
+        // twice the box from its fixed corner, (-0.02, -1.32) for the funnel's curves
+        [120.02, 201.32],
       ],
       { shiftKey: true, ctrlKey: true },
       corner(),
     )
     const after = app.project().nodes[funnel.id] as ShapeNode
-    // about 2 × 200: the handles follow the selection box, not exactly the layer's size
-    expect(after.width).toBeCloseTo(2, 1)
-    expect(after.height).toBeCloseTo(200, 0)
+    expect(after.width).toBeCloseTo(2)
+    expect(after.height).toBeCloseTo(200)
     expect(after.transform.scaleX).toBe(1)
     expect(after.d).toBe(kit.shapeOutline('prst:funnel', after.width, after.height).d)
   })
