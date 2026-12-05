@@ -26,6 +26,7 @@ export default {
     'Офисный пакет с открытым кодом. Работает локально в браузере и как настольное приложение, целиком на статических файлах. ИИ по желанию: со своим API-ключом или через MCP с подпиской на Claude, Codex или другой сервис ИИ',
   openFile: 'Открыть файл',
   openOrDropFile: 'Открыть или перетащить файл',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Скрытые элементы',
   hiddenHomeItemsCount: 'Скрытые ({count})',
   hideHomeItem: 'Скрыть «{name}»',

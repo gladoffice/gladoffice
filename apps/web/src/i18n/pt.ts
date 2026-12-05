@@ -26,6 +26,7 @@ export default {
     'Suíte de escritório de código aberto para navegador e desktop, totalmente estática e local. IA opcional com sua própria chave de API ou, via MCP, com uma assinatura do Claude, do Codex ou de outra IA',
   openFile: 'Abrir arquivo',
   openOrDropFile: 'Abrir ou soltar um arquivo',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Itens ocultos',
   hiddenHomeItemsCount: 'Ocultos ({count})',
   hideHomeItem: 'Ocultar {name}',

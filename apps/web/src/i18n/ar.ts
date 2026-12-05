@@ -26,6 +26,7 @@ export default {
     'حزمة مكتبية مفتوحة المصدر للمتصفح وسطح المكتب، تعمل محليًا بملفات ثابتة فقط. الذكاء الاصطناعي اختياري: استخدم مفتاح API الخاص بك، أو اربط عبر MCP اشتراكك في Claude أو Codex أو أي خدمة ذكاء اصطناعي أخرى',
   openFile: 'فتح ملف',
   openOrDropFile: 'فتح ملف أو إفلاته',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'العناصر المخفية',
   hiddenHomeItemsCount: 'مخفية ({count})',
   hideHomeItem: 'إخفاء {name}',

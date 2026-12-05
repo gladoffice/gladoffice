@@ -1,4 +1,19 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  type Span = { left: number; right: number }
+  /**
+   * How far the strip scrolls to show the active tab with the strip's inline padding, which
+   * holds its foot curves (docs/spec/shell.md, Tabs › Look): the nearer edge; a tab wider
+   * than the strip shows its inline start, the left edge, or the right one in RTL.
+   */
+  export function tabScroll(area: Span, box: Span, pad: number, rtl: boolean): number {
+    const left = box.left - pad - area.left
+    const right = box.right + pad - area.right
+    if (rtl) return right > 0 ? right : Math.max(right, Math.min(0, left))
+    return left < 0 ? left : Math.min(left, Math.max(0, right))
+  }
+</script>
+
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { tick } from 'svelte'
@@ -19,17 +34,17 @@
     moveTab,
     renameTab,
     type Tab,
-    openFiles,
   } from '../lib/workspace.svelte'
   import { openSettings, SETTINGS_ROUTE, ui } from '../lib/ui.svelte'
   import { kindKey, tabTooltip } from '../doc-name'
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import TabPlayback from './TabPlayback.svelte'
   import { playbackShare } from '../lib/tab-playback'
+  import NewTabMenu from './NewTabMenu.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { disconnectPageBridge, pageBridge } from '../lib/page-bridge.svelte'
   import TopBar from './TopBar.svelte'
-  import { LANGS, platformShortcuts } from '@gladoffice/i18n'
+  import { LANGS } from '@gladoffice/i18n'
   import { topBarLabels } from '../topbar'
   import { changeLanguage } from '../lib/language-switch'
   import { syncThemeColor, titleBar } from '../lib/title-bar.svelte'
@@ -40,8 +55,6 @@
 
   // the Information menu (docs/spec/shell.md, Header): the site's pages in the interface language
   const info = $derived(infoLinks(t, currentLang()))
-  // the Open button after the tabs while Home's heading is hidden (shell.md, Settings › Home)
-  const openTip = $derived(`${t('openOrDropFile')} (${platformShortcuts('⌘O', currentLang())})`)
 
   let online = $state(navigator.onLine)
   // An outside AI connected through the browser bridge (docs/spec/browser-bridge.md)
@@ -59,18 +72,34 @@
   })
 
   // The active tab stays in view (docs/spec/shell.md, Tabs): opening or switching to a tab
-  // scrolls the strip, and only the strip (scrollIntoView would move the page too).
+  // scrolls the strip, and only the strip (scrollIntoView would move the page too); so does
+  // a change of the strip's width, such as a narrowed window.
+  function revealActive(): void {
+    // the active tab, or its name field while it is renamed (renaming activates it)
+    const tab =
+      document.getElementById(`tab-${workspace.active}`) ?? strip?.querySelector('.tab-rename')
+    if (!strip || !tab || !strip.contains(tab)) return
+    const style = getComputedStyle(strip)
+    const pad = parseFloat(style.paddingLeft) || 0
+    const by = tabScroll(
+      strip.getBoundingClientRect(),
+      tab.getBoundingClientRect(),
+      pad,
+      style.direction === 'rtl',
+    )
+    if (by) strip.scrollLeft += by
+  }
   $effect(() => {
-    const id = workspace.active
+    void workspace.active
     void workspace.tabs.length
-    void tick().then(() => {
-      const tab = document.getElementById(`tab-${id}`)
-      if (!strip || !tab || !strip.contains(tab)) return
-      const area = strip.getBoundingClientRect()
-      const box = tab.getBoundingClientRect()
-      const by = box.left < area.left ? box.left - area.left : Math.max(0, box.right - area.right)
-      if (by) strip.scrollLeft += by
-    })
+    void tick().then(revealActive)
+  })
+  $effect(() => {
+    const node = strip
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => revealActive())
+    observer.observe(node)
+    return () => observer.disconnect()
   })
 
   // Reordering (docs/spec/shell.md, Tabs › Reordering): told to screen readers here.
@@ -272,26 +301,7 @@
   bind:strip
 >
   {#snippet afterTabs()}
-    {#if !ui.homeHeading}
-      <button
-        class="icon-button"
-        id="bar-open-button"
-        type="button"
-        data-opens-document
-        aria-label={openTip}
-        title={openTip}
-        onclick={() => openFiles()}
-        ><svg
-          class="icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg
-        ></button
-      >
-    {/if}
+    <NewTabMenu />
   {/snippet}
   {#snippet tabs()}
     {#each workspace.tabs as tab (tab.id)}

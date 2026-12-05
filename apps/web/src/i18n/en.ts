@@ -26,6 +26,7 @@ export const en = {
     'Open-source office suite, browser & desktop, purely static & local. Optional AI with your own API key, or Claude / Codex / other AI subscription through MCP',
   openFile: 'Open file',
   openOrDropFile: 'Open or drop a file',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Hidden items',
   hiddenHomeItemsCount: 'Hidden ({count})',
   hideHomeItem: 'Hide {name}',
