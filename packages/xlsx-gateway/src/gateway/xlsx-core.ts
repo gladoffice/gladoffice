@@ -43,7 +43,8 @@ import {
 import type { SheetFilterState } from './xlsx-filter'
 import { applyFilterState } from './xlsx-filter'
 import { normalizeOoxmlPartPrefix, SPREADSHEETML_NAMESPACE } from './xlsx-namespace'
-import { spellWorksheetPlainly, worksheetCells } from './xlsx-worksheet-cells'
+import { worksheetCells } from './xlsx-worksheet-cells'
+import { canonicalPart, isCanonicalKind, relationshipTargets } from './canonical-xml'
 import {
   attributeValue,
   readXmlTags,
@@ -284,14 +285,28 @@ class PackageEditor {
     return this.source.has(path)
   }
 
+  /// GladOffice: the parts a save touches (relationships, the workbook, every worksheet)
+  /// are read through the canonical reader, so every text pattern below sees one spelling
+  /// and a part it cannot rewrite safely stops the save (canonical-xml.ts); other parts
+  /// keep the upstream prefix normalization.
   async readText(path: string): Promise<string> {
     if (!this.removed.has(path)) {
       const pending = this.overlay.get(path)
       if (pending !== undefined) return pending
-      if (await this.source.has(path)) return this.source.readText(path)
+      const prepared = this.prepared.get(path)
+      if (prepared !== undefined) return prepared
+      if (await this.source.has(path)) {
+        const raw = await this.source.readText(path)
+        const text = isCanonicalKind(raw, path)
+          ? canonicalPart(raw, path)
+          : normalizeOoxmlPartPrefix(raw)
+        this.prepared.set(path, text)
+        return text
+      }
     }
     throw new Error(`Workbook is missing ${path}.`)
   }
+  private readonly prepared = new Map<string, string>()
 
   write(path: string, content: string): void {
     if (this.removed.has(path)) throw new Error(`Cannot write removed entry ${path}.`)
@@ -328,6 +343,7 @@ class PackageEditor {
   }
 
   releaseSourceText(path: string): void {
+    this.prepared.delete(path)
     this.source.releaseText?.(path)
   }
 
@@ -466,7 +482,9 @@ export async function createBufferEntrySource(buffer: Buffer): Promise<EntrySour
         .filter(([, file]) => !file.dir)
         .map(([path]) => path),
     has: async (path) => zip.file(path) !== null,
-    readText: async (path) => normalizeOoxmlPartPrefix(await readTextEntry(zip, path)),
+    // GladOffice: the text as stored; the planner (PackageEditor) and the formula-results
+    // pass read the parts a save touches through the canonical reader
+    readText: async (path) => readTextEntry(zip, path),
   }
 }
 
@@ -497,7 +515,12 @@ export async function assembleWithJsZip(source: Buffer, plan: MutationPlan): Pro
 }
 
 export async function readBasicWorkbook(buffer: Buffer): Promise<ImportedXlsx> {
-  const zip = await createBufferEntrySource(buffer)
+  const stored = await createBufferEntrySource(buffer)
+  // a read, not a save: prefixed parts are normalized as upstream does
+  const zip: EntrySource = {
+    ...stored,
+    readText: async (path) => normalizeOoxmlPartPrefix(await stored.readText(path)),
+  }
   const workbookXml = await zip.readText('xl/workbook.xml')
   const sharedStrings = await readSharedStrings(zip)
   const sheets: WorksheetState[] = []
@@ -830,9 +853,9 @@ export async function planCellEditsToXlsx(
     const worksheetPath =
       additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
     worksheetPaths.set(sheetName, worksheetPath)
-    // GladOffice: every later pass reads the part in the pipeline's plain spelling
-    // (xlsx-worksheet-cells.ts); a part the tag reader cannot read stops the save here.
-    const worksheetXml = spellWorksheetPlainly(await pkg.readText(worksheetPath), worksheetPath)
+    // GladOffice: read in the canonical spelling (PackageEditor.readText); a part the save
+    // cannot rewrite safely has stopped it there.
+    const worksheetXml = await pkg.readText(worksheetPath)
     // A chart sheet holds one chart and no cells; the renderer refuses edits there.
     if (/<(?:\w+:)?chartsheet[\s>/]/.test(worksheetXml)) {
       throw new SheetEditError(`"${sheetName}" is a chart sheet; its cells cannot be edited.`)
@@ -1867,22 +1890,15 @@ async function shiftAnchoredSheetParts(
         'rows/columns cannot shift here.',
     )
   }
-  const relsXml = await pkg.readText(relsPath)
+  const relationships = relationshipTargets(await pkg.readText(relsPath), relsPath)
   for (const { relId, kind } of parts) {
-    // Two-step lookup: attribute order varies by producer (openpyxl puts
-    // Target before Id), so never assume Id precedes Target.
-    const relationshipXml = new RegExp(
-      `<Relationship\\b[^>]*\\bId="${escapeRegExp(relId)}"[^>]*/?>`,
-    ).exec(relsXml)?.[0]
-    const target =
-      relationshipXml === undefined ? undefined : /\bTarget="([^"]+)"/.exec(relationshipXml)?.[1]
-    if (target === undefined) {
+    const partPath = relationships.find((relationship) => relationship.id === relId)?.part
+    if (partPath === undefined) {
       throw new StructuralShiftError(
         `${worksheetPath} references ${kind} ${relId} but its relationship is missing — ` +
           'rows/columns cannot shift here.',
       )
     }
-    const partPath = resolveRelTarget(worksheetPath, target)
     if (!(await pkg.canPatch(partPath))) {
       throw new StructuralShiftError(
         `${partPath} is too large to rewrite — rows/columns cannot shift here.`,
@@ -1920,17 +1936,14 @@ async function resolveWorksheetPath(
   if (relationshipId === undefined)
     throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
 
-  const relationshipsXml = await reader.readText('xl/_rels/workbook.xml.rels')
-  // Two-step lookup: attribute order varies by producer (openpyxl puts
-  // Target before Id), so never assume Id precedes Target.
-  const relationshipXml = new RegExp(
-    `<Relationship\\b[^>]*\\bId="${escapeRegExp(relationshipId)}"[^>]*/?>`,
-  ).exec(relationshipsXml)?.[0]
-  const targetMatch =
-    relationshipXml === undefined ? undefined : /\bTarget="([^"]+)"/.exec(relationshipXml)?.[1]
-  if (!targetMatch) throw new Error(`Relationship ${relationshipId} was not found.`)
-  const target = decodeXmlText(targetMatch).replace(/^\/?xl\//, '')
-  return resolveRelTarget('xl/workbook.xml', target)
+  // GladOffice: one relationship reader (canonical-xml.ts), never a pattern over the raw
+  // part: a commented-out relationship cannot redirect an edit (Codex review 11)
+  const relsPath = 'xl/_rels/workbook.xml.rels'
+  const target = relationshipTargets(await reader.readText(relsPath), relsPath).find(
+    (relationship) => relationship.id === relationshipId,
+  )?.part
+  if (target === undefined) throw new Error(`Relationship ${relationshipId} was not found.`)
+  return target
 }
 
 function replaceSheetName(workbookXml: string, before: string, after: string): string {
@@ -2384,7 +2397,7 @@ function rewrittenAddresses(cellMutations: SheetCellItems<CellMutation>): Set<st
 /// Excel clears a spill when its anchor changes; they would otherwise stay as literals no
 /// formula owns. This runs before the batch's own edits, so a value the batch writes into
 /// the former range stays. The cells are read with the tag reader (worksheetCells); the part
-/// has the pipeline's plain spelling here (`spellWorksheetPlainly`), so the quick check
+/// has the canonical spelling here (canonical-xml.ts), so the quick check
 /// for a type can be a text search.
 function clearRewrittenArrayRanges(
   worksheetXml: string,
@@ -2918,13 +2931,13 @@ function serializeRunProperties(run: WorkbookRichRun): string {
   return parts.length === 0 ? '' : `<rPr>${parts.join('')}</rPr>`
 }
 
-/** `xl/workbook.xml` asking Excel to recalculate every formula on open (also the CLI's, for a
- * save that touched no part: a workbook with array formulas, xlsx-write.ts). */
+/** `xl/workbook.xml` asking Excel to recalculate every formula on open. */
 export function ensureFullCalcOnLoad(workbookXml: string): string {
-  // GladOffice: read with the tag reader (@gladoffice/platform/xml-tag): the workbook's
-  // own calcPr, by namespace and in either quote style, never one in a comment; markup it
-  // cannot read is left unchanged, and `hasFullCalcOnLoad` then says the flag is not set.
-  // A calcMode (manual included) is kept: ECMA-376 calcPr's fullCalcOnLoad has no exception.
+  // GladOffice: read with the tag reader (@gladoffice/platform/xml-tag) from the canonical
+  // spelling (canonical-xml.ts: no prefix, no comment, no calcPr inside
+  // mc:AlternateContent); markup it cannot read is left unchanged, and `hasFullCalcOnLoad`
+  // then says the flag is not set. A calcMode (manual included) is kept: ECMA-376 calcPr's
+  // fullCalcOnLoad has no exception.
   const tags = readXmlTags(workbookXml)
   const root = tags?.[0]
   if (!tags || root?.local !== 'workbook' || !WORKBOOK_NAMESPACES.has(root.namespace ?? ''))
@@ -2932,24 +2945,18 @@ export function ensureFullCalcOnLoad(workbookXml: string): string {
   const children = tags.filter(
     (tag) => tag.kind === 'start' && tag.depth === 1 && tag.namespace === root.namespace,
   )
-  // Every calcPr of the workbook, one inside mc:AlternateContent included (Codex review
-  // 10): each choice gets the flag, and no second calcPr is added beside them.
-  const calcPrs = workbookCalcPrs(tags, root)
-  if (calcPrs.length > 0) {
-    let out = workbookXml
-    for (const calcPr of [...calcPrs].reverse()) {
-      if (!calcFlagSet(calcPr)) out = rewriteStartTag(out, calcPr, { fullCalcOnLoad: '1' })
-    }
-    return out
-  }
+  const calcPr = children.find((tag) => tag.local === 'calcPr')
+  if (calcPr !== undefined)
+    return calcFlagSet(calcPr)
+      ? workbookXml
+      : rewriteStartTag(workbookXml, calcPr, { fullCalcOnLoad: '1' })
   // CT_Workbook order: calcPr comes before the first of these, else last in the root.
   const next = children.find((tag) => AFTER_CALC_PR.has(tag.local))
   const rootEnd = tags.at(-1)!
   if (next === undefined && (root.selfClosing || rootEnd.kind !== 'end' || rootEnd.depth !== 0))
     return workbookXml
   const at = next?.start ?? rootEnd.start
-  const name = root.prefix === undefined ? 'calcPr' : `${root.prefix}:calcPr`
-  return `${workbookXml.slice(0, at)}<${name} fullCalcOnLoad="1"/>${workbookXml.slice(at)}`
+  return `${workbookXml.slice(0, at)}<calcPr fullCalcOnLoad="1"/>${workbookXml.slice(at)}`
 }
 
 /** The SpreadsheetML namespaces of a workbook part: Transitional and Strict. */
@@ -2976,32 +2983,14 @@ export function hasFullCalcOnLoad(workbookXml: string): boolean {
   const root = tags?.[0]
   if (!tags || root?.local !== 'workbook' || !WORKBOOK_NAMESPACES.has(root.namespace ?? ''))
     return false
-  const calcPrs = workbookCalcPrs(tags, root)
-  return calcPrs.length > 0 && calcPrs.every(calcFlagSet)
-}
-
-const MARKUP_COMPATIBILITY = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
-
-/// The workbook's calcPr elements: children of the root, or inside markup-compatibility
-/// elements (mc:AlternateContent, mc:Choice, mc:Fallback) there.
-function workbookCalcPrs(tags: readonly XmlTag[], root: XmlTag): XmlTag[] {
-  const found: XmlTag[] = []
-  const open: XmlTag[] = []
-  for (const tag of tags) {
-    if (tag.kind === 'end') {
-      open.pop()
-      continue
-    }
-    if (
+  const calcPr = tags.find(
+    (tag) =>
+      tag.kind === 'start' &&
+      tag.depth === 1 &&
       tag.local === 'calcPr' &&
-      tag.namespace === root.namespace &&
-      open.length > 0 &&
-      open.slice(1).every((outer) => outer.namespace === MARKUP_COMPATIBILITY)
-    )
-      found.push(tag)
-    if (!tag.selfClosing) open.push(tag)
-  }
-  return found
+      tag.namespace === root.namespace,
+  )
+  return calcPr !== undefined && calcFlagSet(calcPr)
 }
 
 const calcFlagSet = (calcPr: XmlTag) => {

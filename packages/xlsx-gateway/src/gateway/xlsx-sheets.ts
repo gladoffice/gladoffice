@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from './xlsx-structure'
+import { attributeValue, readXmlTags } from '@gladoffice/platform/xml-tag'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
 
@@ -465,7 +466,7 @@ export function applySheetPlanToWorkbookXml(
 
   // Added <sheet> elements carry r:id; hosts that bind r per element only
   // would leave the new element's prefix undeclared.
-  return additions.length > 0 ? ensureRelationshipNamespace(result) : result
+  return additions.length > 0 ? ensureRelationshipNamespace(result, 'xl/workbook.xml') : result
 }
 
 /// Toggles a `<sheet>` element's state attribute. Unhiding also clears
@@ -533,18 +534,23 @@ export interface ParsedRelationship {
   readonly external: boolean
 }
 
+/// GladOffice: read with the tag reader (comments skipped, either quote style, references
+/// decoded); a save reads its relationships parts through the canonical reader first
+/// (canonical-xml.ts), which refuses a comment or a duplicate Id outright. Markup the
+/// reader cannot read gives no relationships.
 export function parseRelationships(relsXml: string): ParsedRelationship[] {
+  const tags = readXmlTags(relsXml) ?? []
   const entries: ParsedRelationship[] = []
-  for (const match of relsXml.matchAll(/<Relationship\b[^>]*?\/>/g)) {
-    const element = match[0]
-    const type = readAttribute(element, 'Type')
-    const target = readAttribute(element, 'Target')
+  for (const tag of tags) {
+    if (tag.kind !== 'start' || tag.local !== 'Relationship') continue
+    const type = attributeValue(tag, 'Type')
+    const target = attributeValue(tag, 'Target')
     if (type === undefined || target === undefined) continue
     entries.push({
-      id: readAttribute(element, 'Id'),
-      type: decodeAttribute(type),
-      target: decodeAttribute(target),
-      external: readAttribute(element, 'TargetMode') === 'External',
+      id: attributeValue(tag, 'Id'),
+      type,
+      target,
+      external: attributeValue(tag, 'TargetMode') === 'External',
     })
   }
   return entries

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Attribute edits in worksheet and workbook XML go through one tag reader
 // (@gladoffice/platform/xml-tag): either quote style, character references, comments
 // skipped, prefixes resolved by binding (docs/spec/editors/spreadsheet.md, XML edits).
@@ -16,6 +17,8 @@ import {
   type CellEdit,
 } from '../src/gateway/xlsx-gateway'
 import { normalizeOoxmlPartPrefix } from '../src/gateway/xlsx-namespace'
+import { NonCanonicalPart } from '../src/gateway/canonical-xml'
+import { workbookWithFullCalc } from '../src/gateway/formula-results'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const STRICT = 'http://purl.oclc.org/ooxml/spreadsheetml/main'
@@ -176,13 +179,12 @@ describe('fullCalcOnLoad', () => {
     expect(hasFullCalcOnLoad(out)).toBe(true)
   })
 
-  it('adds a calcPr in the root element prefix when the workbook has none', () => {
+  it('a workbook written with a SpreadsheetML prefix is refused, not marked', () => {
     const xml = `<x:workbook xmlns:x='${MAIN}'><x:sheets/></x:workbook>`
-    const out = ensureFullCalcOnLoad(xml)
-    expect(out).toBe(
-      `<x:workbook xmlns:x='${MAIN}'><x:sheets/><x:calcPr fullCalcOnLoad="1"/></x:workbook>`,
+    expect(() => workbookWithFullCalc(xml, 'xl/workbook.xml')).toThrow(NonCanonicalPart)
+    expect(() => workbookWithFullCalc(xml, 'xl/workbook.xml')).toThrow(
+      'a prefixed element <x:workbook> in xl/workbook.xml',
     )
-    expect(hasFullCalcOnLoad(out)).toBe(true)
   })
 
   it('calcPr is created in schema order, after externalReferences and definedNames', () => {
@@ -260,9 +262,8 @@ describe('namespace prefixes', () => {
     expect(out).toContain('<mc:Choice Requires="x"><calcPr calcId="1"/>')
   })
 
-  it('never inserts the r: binding into a processing instruction before the root', async () => {
-    const sheet = `<?xml version="1.0" encoding="UTF-8"?><?hint <tag/> ?><worksheet xmlns="${MAIN}"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData></worksheet>`
-    const plan = await planCellEditsToXlsx(
+  const linkSave = async (sheet: string) =>
+    planCellEditsToXlsx(
       await createBufferEntrySource(await book('', sheet)),
       [],
       [],
@@ -271,12 +272,27 @@ describe('namespace prefixes', () => {
       [],
       [{ sheetName: 'Data', edits: [{ row: 0, column: 0, target: 'https://example.com/' }] }],
     )
-    const xml = plan.replaced.get('xl/worksheets/sheet1.xml')!
+
+  it('a processing instruction before the root refuses the save', async () => {
+    const sheet = `<?xml version="1.0" encoding="UTF-8"?><?hint <tag/> ?><worksheet xmlns="${MAIN}"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData></worksheet>`
+    await expect(linkSave(sheet)).rejects.toThrow(NonCanonicalPart)
+    await expect(linkSave(sheet)).rejects.toThrow('a processing instruction')
+  })
+
+  it('binds r: on the root of a canonical worksheet for a new hyperlink', async () => {
+    const sheet = `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="${MAIN}"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData></worksheet>`
+    const xml = (await linkSave(sheet)).replaced.get('xl/worksheets/sheet1.xml')!
     const tags = readXmlTags(xml)!
     expect(tags[0]!.attributes.some((a) => a.name === 'xmlns:r' && a.value === REL)).toBe(true)
     const link = tags.find((tag) => tag.local === 'hyperlink')!
     expect(link.attributes.find((a) => a.name.endsWith(':id'))?.name).toBe('r:id')
-    expect(xml).not.toMatch(/<\?hint[^?]*xmlns/)
+  })
+
+  // Codex review 11: r bound to another namespace would give the new hyperlink a wrong r:id
+  it('a worksheet that binds r to another namespace refuses a new hyperlink', async () => {
+    const sheet = `<worksheet xmlns="${MAIN}" xmlns:r="urn:foreign"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData></worksheet>`
+    await expect(linkSave(sheet)).rejects.toThrow(NonCanonicalPart)
+    await expect(linkSave(sheet)).rejects.toThrow('the prefix r bound to urn:foreign')
   })
 })
 
@@ -310,16 +326,49 @@ describe('the edit path reads every spelling with the tag reader (Codex review 1
     expect(xml.match(/\sr\s*=\s*["']M2["']/g)).toHaveLength(1)
   })
 
-  it('a commented-out array cell is no anchor', async () => {
-    const xml = await savedSheet(
-      await book(
-        `<row r="1"><!-- <c r="B1"><f t="array" ref="B1:B2"/></c> --><c r="B1"><v>1</v></c></row>` +
-          `<row r="2"><c r="B2"><v>42</v></c></row>`,
-      ),
-      [valueEdit('Data', 'B1', 5)],
+  it('a worksheet with a comment refuses the save', async () => {
+    const bytes = await book(
+      `<row r="1"><!-- <c r="B1"><f t="array" ref="B1:B2"/></c> --><c r="B1"><v>1</v></c></row>` +
+        `<row r="2"><c r="B2"><v>42</v></c></row>`,
     )
-    expect(cellOf(xml, 'B1')).toContain('<v>5</v>')
-    expect(cellOf(xml, 'B2')).toContain('<v>42</v>')
+    await expect(savedSheet(bytes, [valueEdit('Data', 'B1', 5)])).rejects.toThrow(
+      '(a comment in xl/worksheets/sheet1.xml)',
+    )
+  })
+
+  // Codex review 11, P1-1: `</c >` read by a pattern as no end tag erased the next cell
+  it('an end tag with a space is re-spelled and the next cell survives', async () => {
+    const xml = await savedSheet(
+      await book(`<row r="1"><c r="A1"><v>1</v></c ><c r="B1"><v>2</v></c ></row >`),
+      [valueEdit('Data', 'A1', 5)],
+    )
+    expect(cellOf(xml, 'A1')).toContain('<v>5</v>')
+    expect(cellOf(xml, 'B1')).toBe('<c r="B1"><v>2</v></c>')
+    expect(xml).not.toMatch(/<\/\w+\s+>/)
+  })
+
+  // Codex review 11, P1-6: a formula the save cannot see inside mc:AlternateContent
+  it('a cell formula inside mc:AlternateContent refuses the save', async () => {
+    const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+    const bytes = await book(
+      `<row r="1"><c r="A1"><v>1</v></c><c r="B1"><mc:AlternateContent xmlns:mc="${MC}"><mc:Choice Requires="x"><f>A1*2</f></mc:Choice><mc:Fallback><f>A1*2</f></mc:Fallback></mc:AlternateContent><v>2</v></c></row>`,
+    )
+    await expect(savedSheet(bytes, [valueEdit('Data', 'A1', 5)])).rejects.toThrow(
+      'mc:AlternateContent inside sheetData',
+    )
+  })
+
+  // Codex review 11, P1-5: a commented-out relationship must not redirect the edit
+  it('a comment in the workbook relationships refuses the save', async () => {
+    const zip = await JSZip.loadAsync(await book('<row r="1"><c r="A1"><v>1</v></c></row>'))
+    zip.file(
+      'xl/_rels/workbook.xml.rels',
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><!-- <Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/other.xml"/> --><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+    )
+    const bytes = await zip.generateAsync({ type: 'nodebuffer' })
+    await expect(savedSheet(bytes, [valueEdit('Data', 'A1', 5)])).rejects.toThrow(
+      '(a comment in xl/_rels/workbook.xml.rels)',
+    )
   })
 
   it('an anchor written with ref before t clears its former spill', async () => {
@@ -331,12 +380,13 @@ describe('the edit path reads every spelling with the tag reader (Codex review 1
     for (const address of ['M3', 'M4', 'M5', 'M6']) expect(cellOf(xml, address)).toBeUndefined()
   })
 
-  it('an anchor with a comment before its formula clears its former spill', async () => {
+  it('an anchor with a comment before its formula refuses the save', async () => {
     const bytes = await fixtureWith((xml) =>
       xml.replace(anchor, '<c r="M2" cm="1"><!-- spill --><f t="array" ref="M2:M6">'),
     )
-    const xml = await savedSheet(bytes, [valueEdit('Dynamic arrays', 'M2', 42)])
-    for (const address of ['M3', 'M4', 'M5', 'M6']) expect(cellOf(xml, address)).toBeUndefined()
+    await expect(savedSheet(bytes, [valueEdit('Dynamic arrays', 'M2', 42)])).rejects.toThrow(
+      NonCanonicalPart,
+    )
   })
 
   it('a scalar formula over a spill anchor drops the extent and keeps the batch values', async () => {
@@ -350,19 +400,17 @@ describe('the edit path reads every spelling with the tag reader (Codex review 1
     for (const address of ['M4', 'M5', 'M6']) expect(cellOf(xml, address)).toBeUndefined()
   })
 
-  it('overwriting a shared master written with a SpreadsheetML prefix expands its followers', async () => {
-    const xml = await savedSheet(
-      await book(
-        '',
-        `<worksheet xmlns="${MAIN}" xmlns:s="${MAIN}"><sheetData>` +
-          `<row r="1"><c r="A1"><v>1</v></c><c r="B1"><s:f t="shared" ref="B1:B2" si="1">A1*2</s:f><v>2</v></c></row>` +
-          `<row r="2"><c r="A2"><v>2</v></c><c r="B2"><s:f t="shared" si="1"/><v>4</v></c></row>` +
-          `</sheetData></worksheet>`,
-      ),
-      [valueEdit('Data', 'B1', 0)],
+  it('a worksheet with a SpreadsheetML prefix inside refuses the save', async () => {
+    const bytes = await book(
+      '',
+      `<worksheet xmlns="${MAIN}" xmlns:s="${MAIN}"><sheetData>` +
+        `<row r="1"><c r="A1"><v>1</v></c><c r="B1"><s:f t="shared" ref="B1:B2" si="1">A1*2</s:f><v>2</v></c></row>` +
+        `<row r="2"><c r="A2"><v>2</v></c><c r="B2"><s:f t="shared" si="1"/><v>4</v></c></row>` +
+        `</sheetData></worksheet>`,
     )
-    expect(cellOf(xml, 'B2')).toContain('<f>A2*2</f>')
-    expect(xml).not.toMatch(/shared/)
+    await expect(savedSheet(bytes, [valueEdit('Data', 'B1', 0)])).rejects.toThrow(
+      'a prefixed element <s:f>',
+    )
   })
 
   it('overwriting a data-table master clears its former range', async () => {
@@ -381,19 +429,58 @@ describe('the edit path reads every spelling with the tag reader (Codex review 1
   it('a worksheet the reader cannot read fails the save with a clear error', async () => {
     const bytes = await book(`<row r='1'><c r='A1'><v>1</v></row>`)
     await expect(savedSheet(bytes, [valueEdit('Data', 'A1', 2)])).rejects.toThrow(
-      /xl\/worksheets\/sheet1\.xml.*cannot be read/,
+      '(markup the reader cannot read in xl/worksheets/sheet1.xml)',
     )
   })
 })
 
-describe('fullCalcOnLoad inside markup compatibility (Codex review 10)', () => {
-  it('sets a calcPr inside mc:Choice and mc:Fallback, adding none', () => {
+describe('fullCalcOnLoad and markup compatibility (Codex review 11)', () => {
+  it('a calcPr inside mc:AlternateContent refuses the save', () => {
     const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
     const xml = `<workbook xmlns="${MAIN}" xmlns:mc="${MC}"><sheets/><mc:AlternateContent><mc:Choice Requires="x15"><calcPr calcId="1"/></mc:Choice><mc:Fallback><calcPr calcId="1"/></mc:Fallback></mc:AlternateContent></workbook>`
-    const out = ensureFullCalcOnLoad(xml)
-    expect(out.match(/<calcPr\b/g)).toHaveLength(2)
-    expect(out.match(/fullCalcOnLoad="1"/g)).toHaveLength(2)
-    expect(hasFullCalcOnLoad(out)).toBe(true)
-    expect(hasFullCalcOnLoad(xml)).toBe(false)
+    expect(() => workbookWithFullCalc(xml, 'xl/workbook.xml')).toThrow(
+      '(a calcPr inside mc:AlternateContent in xl/workbook.xml)',
+    )
+  })
+})
+
+// Codex review 11, R6: another sheet's formulas shift only when that sheet reads canonically
+describe('the structural pass over other sheets', () => {
+  async function twoSheets(other: string): Promise<Buffer> {
+    const zip = await JSZip.loadAsync(await book('<row r="1"><c r="A1"><v>1</v></c></row>'))
+    zip.file(
+      'xl/workbook.xml',
+      `<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/><sheet name="Other" sheetId="2" r:id="rId2"/></sheets></workbook>`,
+    )
+    zip.file(
+      'xl/_rels/workbook.xml.rels',
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`,
+    )
+    zip.file('xl/worksheets/sheet2.xml', other)
+    return zip.generateAsync({ type: 'nodebuffer' })
+  }
+  const insertRow = async (bytes: Buffer) =>
+    planCellEditsToXlsx(
+      await createBufferEntrySource(bytes),
+      [],
+      [{ sheetName: 'Data', ops: [{ kind: 'insert-rows', index: 0, count: 1 }] }],
+    )
+
+  it("shifts a canonical sheet's reference to the edited sheet", async () => {
+    const plan = await insertRow(
+      await twoSheets(
+        `<worksheet xmlns="${MAIN}"><sheetData><row r="1"><c r="A1"><f>Data!A1</f></c></row></sheetData></worksheet>`,
+      ),
+    )
+    expect(plan.replaced.get('xl/worksheets/sheet2.xml')).toContain('<f>Data!A2</f>')
+  })
+
+  it('refuses a prefixed formula on another sheet instead of leaving it unshifted', async () => {
+    const bytes = await twoSheets(
+      `<worksheet xmlns="${MAIN}" xmlns:s="${MAIN}"><sheetData><row r="1"><c r="A1"><s:f>Data!A1</s:f></c></row></sheetData></worksheet>`,
+    )
+    await expect(insertRow(bytes)).rejects.toThrow(
+      'a prefixed element <s:f> in xl/worksheets/sheet2.xml',
+    )
   })
 })

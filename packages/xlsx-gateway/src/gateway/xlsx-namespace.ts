@@ -8,6 +8,7 @@
 /// their bytes; anything ambiguous returns the input unchanged (the save
 /// then fails exactly as it did before this pass existed).
 import { readXmlTags, startTagText, xmlTags, XmlUnreadable } from '@gladoffice/platform/xml-tag'
+import { NonCanonicalPart } from './canonical-xml'
 
 const NORMALIZABLE_NAMESPACES = new Set([
   'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
@@ -22,9 +23,14 @@ const OFFICE_RELATIONSHIPS_NAMESPACE =
 /// Elements the pipeline appends carry r:-prefixed attributes; some
 /// producers bind r on individual elements only, so the host root gets the
 /// conventional binding before such an element is inserted.
-/// GladOffice: the root is found with the tag reader, never inside a comment or a
-/// processing instruction before it (Codex review 10); markup it cannot read is left.
-export function ensureRelationshipNamespace(partXml: string): string {
+/// GladOffice: the root is found with the tag reader (the part is canonical on the save
+/// path: no comment or processing instruction before it); markup it cannot read is left.
+/// A part that binds `r` to another namespace anywhere cannot take an `r:id` safely, so
+/// the save stops (Codex review 11).
+export function ensureRelationshipNamespace(
+  partXml: string,
+  part = 'a part the save edits',
+): string {
   let root
   try {
     root = xmlTags(partXml).next().value
@@ -32,8 +38,14 @@ export function ensureRelationshipNamespace(partXml: string): string {
     if (error instanceof XmlUnreadable) return partXml
     throw error
   }
-  if (!root || root.kind !== 'start' || root.attributes.some((a) => a.name === 'xmlns:r'))
-    return partXml
+  if (!root || root.kind !== 'start') return partXml
+  for (const match of partXml.matchAll(/\sxmlns:r\s*=\s*(["'])([^"']*)\1/g))
+    if (match[2] !== OFFICE_RELATIONSHIPS_NAMESPACE)
+      throw new NonCanonicalPart(
+        part,
+        `the prefix r bound to ${match[2]} rather than the Office relationships namespace`,
+      )
+  if (root.attributes.some((a) => a.name === 'xmlns:r')) return partXml
   // right after the root's name, where producers write their bindings
   const binding = ` xmlns:r="${OFFICE_RELATIONSHIPS_NAMESPACE}"`
   return partXml.slice(0, root.nameEnd) + binding + partXml.slice(root.nameEnd)
@@ -45,7 +57,17 @@ export function normalizeOoxmlPartPrefix(xml: string): string {
   // resolved by its bindings and removed tag by tag at the reader's positions. A part where
   // any element of the namespace is not written with the root's own prefix, the prefix or
   // the default namespace is bound anywhere else, or an unprefixed element is in no
-  // namespace (it would move into the default one), is left as it is.
+  // namespace (it would move into the default one), is left as it is. The root is read
+  // first, so an unprefixed part (nearly every one) costs one tag, not a list of all of
+  // them (Codex review 11).
+  let first
+  try {
+    first = xmlTags(xml).next().value
+  } catch (error) {
+    if (error instanceof XmlUnreadable) return xml
+    throw error
+  }
+  if (!first || first.prefix === undefined) return xml
   const tags = readXmlTags(xml)
   const rootTag = tags?.[0]
   const prefix = rootTag?.prefix

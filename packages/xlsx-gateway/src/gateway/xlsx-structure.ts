@@ -7,7 +7,6 @@
 /// safely throws — the save must fail closed rather than corrupt references.
 
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
-import { spellWorksheetPlainly } from './xlsx-worksheet-cells'
 
 /// Excel grid bounds, mirrored from gateway/xlsx-gateway.ts: importing them
 /// would close a cycle, and this file already needs the row count to clamp.
@@ -80,11 +79,10 @@ export type RowColumnOp = Extract<StructuralOp, { index: number }>
 
 export class StructuralShiftError extends Error {}
 
-/// GladOffice: the part is first put in the pipeline's plain spelling with the tag reader
-/// (`spellWorksheetPlainly`), so the text patterns below read every attribute however it
-/// was written (`<c r = "M2">` no longer gets a second `r`); unreadable markup throws.
-export function inferWorksheetAddresses(xml: string): string {
-  const worksheetXml = spellWorksheetPlainly(xml)
+/// GladOffice: on the save path the part arrives in the canonical spelling
+/// (canonical-xml.ts, read by PackageEditor), so the text patterns below read every
+/// attribute however it was written (`<c r = "M2">` never gets a second `r`).
+export function inferWorksheetAddresses(worksheetXml: string): string {
   const sheetDataOpen = /<sheetData\b[^>]*>/.exec(worksheetXml)
   const closeIndex = worksheetXml.lastIndexOf('</sheetData>')
   if (!sheetDataOpen || closeIndex < sheetDataOpen.index + sheetDataOpen[0].length) {

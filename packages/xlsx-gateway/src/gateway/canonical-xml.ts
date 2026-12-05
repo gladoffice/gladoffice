@@ -1,0 +1,225 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+// The one strict reader of every part a save touches (the workbook, its relationships, the
+// package relationships and every worksheet; docs/spec/editors/spreadsheet.md, Canonical
+// parts). It yields the part in the save pipeline's canonical spelling or refuses it, so the
+// text patterns later in the pipeline never meet a spelling they could misread:
+// - an optional byte-order mark and XML declaration first; no other comment, processing
+//   instruction or doctype anywhere;
+// - SpreadsheetML (Transitional or Strict) and package relationships only in the default
+//   namespace: a prefixed element of either refuses;
+// - no mc:AlternateContent inside sheetData, nor around calcPr;
+// - start tags `<name a="v" b="w">` or `<name/>`, one space before each attribute, double
+//   quotes, values with `&`, `<`, `>`, `"`, tab and line breaks as references and every other
+//   character plain; end tags `</name>`; CDATA written as escaped text.
+// A canonical part comes back as the same string; only a part that must be re-spelled is
+// copied. Markup the tag reader cannot read refuses too.
+import { partPath } from '@gladoffice/platform/part-path'
+import { xmlTags, XmlUnreadable, type XmlTag } from '@gladoffice/platform/xml-tag'
+
+/** A part the save cannot rewrite safely; the save stops with this message. */
+export class NonCanonicalPart extends Error {
+  constructor(
+    readonly part: string,
+    readonly reason: string,
+  ) {
+    super(
+      `This workbook uses XML features GladOffice can't safely rewrite (${reason} in ${part}); ` +
+        'save it as a new copy from Excel, or remove them, and try again.',
+    )
+    this.name = 'NonCanonicalPart'
+  }
+}
+
+const SPREADSHEETML = new Set([
+  'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+  'http://purl.oclc.org/ooxml/spreadsheetml/main',
+])
+const PACKAGE_RELATIONSHIPS = 'http://schemas.openxmlformats.org/package/2006/relationships'
+const MARKUP_COMPATIBILITY = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+const OFFICE_DOCUMENT =
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument'
+const STRICT_OFFICE_DOCUMENT =
+  'http://purl.oclc.org/ooxml/officeDocument/relationships/officeDocument'
+
+/** Whether a part is one the canonical reader governs: relationships, workbook, worksheet. */
+export function isCanonicalKind(xml: string, path: string): boolean {
+  if (path.toLowerCase().endsWith('.rels')) return true
+  let local: string | undefined
+  try {
+    // the root, past any comment or processing instruction before it
+    local = xmlTags(xml).next().value?.local
+  } catch (error) {
+    if (!(error instanceof XmlUnreadable)) throw error
+    // unreadable before the root: a part named like a governed one is refused by canonicalPart
+    return /(^|\/)(workbook|sheet[^/]*)\.xml$/i.test(path)
+  }
+  return local === 'workbook' || local === 'worksheet'
+}
+
+const ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  '\t': '&#9;',
+  '\n': '&#10;',
+  '\r': '&#13;',
+}
+/** An attribute value as the canonical spelling writes it. */
+const canonicalValue = (value: string): string =>
+  value.replace(/[&<>"\t\n\r]/g, (character) => ESCAPES[character]!)
+const escapeText = (text: string): string => text.replace(/[&<>]/g, (c) => ESCAPES[c]!)
+
+const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+
+/// An attribute's value as XML reads it from the text as written: a raw tab or line break
+/// is a space (attribute-value normalization), a reference is its character. The tag
+/// reader has already checked every reference.
+function readValue(written: string): string {
+  const quote = written.at(-1)!
+  const raw = written.slice(written.indexOf(quote, written.indexOf('=')) + 1, -1)
+  return raw
+    .replace(/\r\n|[\t\n\r]/g, ' ')
+    .replace(/&(#x[0-9a-fA-F]+|#[0-9]+|\w+);/g, (_reference, body: string) =>
+      body.startsWith('#x')
+        ? String.fromCodePoint(parseInt(body.slice(2), 16))
+        : body.startsWith('#')
+          ? String.fromCodePoint(Number(body.slice(1)))
+          : NAMED[body]!,
+    )
+}
+
+function startTagText(xml: string, tag: XmlTag): string {
+  let text = `<${tag.name}`
+  for (const attribute of tag.attributes)
+    text += ` ${attribute.name}="${canonicalValue(readValue(xml.slice(attribute.from, attribute.to)))}"`
+  return text + (tag.selfClosing ? '/>' : '>')
+}
+
+/** an optional byte-order mark (U+FEFF), then the XML declaration */
+const DECLARATION = new RegExp('^\\uFEFF?<\\?xml\\s[^?]*\\?>')
+
+/**
+ * The part in the canonical spelling (the same string when it already is), or
+ * NonCanonicalPart naming `part` and what it holds. Works on a whole part or on a band of
+ * a worksheet (its start, some rows, its end).
+ */
+export function canonicalPart(xml: string, part: string): string {
+  const refuse = (reason: string): never => {
+    throw new NonCanonicalPart(part, reason)
+  }
+  let out: string[] | undefined
+  let copied = 0
+  const replace = (from: number, to: number, text: string) => {
+    out ??= []
+    out.push(xml.slice(copied, from), text)
+    copied = to
+  }
+  /// Text between two tags: CDATA becomes escaped text; anything else with `<` refuses.
+  const between = (from: number, to: number) => {
+    let at = xml.indexOf('<', from)
+    while (at >= 0 && at < to) {
+      if (xml.startsWith('<![CDATA[', at)) {
+        const close = xml.indexOf(']]>', at + 9)
+        replace(at, close + 3, escapeText(xml.slice(at + 9, close)))
+        at = xml.indexOf('<', close + 3)
+        continue
+      }
+      refuse(
+        xml.startsWith('<!--', at)
+          ? 'a comment'
+          : xml.startsWith('<?', at)
+            ? 'a processing instruction'
+            : 'a doctype',
+      )
+    }
+  }
+  // the declaration is the one processing instruction kept
+  let cursor = DECLARATION.exec(xml)?.[0].length ?? 0
+  let sheetDataDepth = -1
+  let alternateContent = 0
+  try {
+    for (const tag of xmlTags(xml)) {
+      if (xml.indexOf('<', cursor) !== tag.start) between(cursor, tag.start)
+      cursor = tag.end
+      const governed =
+        tag.namespace !== undefined &&
+        (SPREADSHEETML.has(tag.namespace) || tag.namespace === PACKAGE_RELATIONSHIPS)
+      if (tag.kind === 'end') {
+        if (tag.end - tag.start !== tag.name.length + 3)
+          replace(tag.start, tag.end, `</${tag.name}>`)
+        if (tag.depth === sheetDataDepth) sheetDataDepth = -1
+        if (tag.local === 'AlternateContent' && tag.namespace === MARKUP_COMPATIBILITY)
+          alternateContent -= 1
+        continue
+      }
+      if (governed && tag.prefix !== undefined) refuse(`a prefixed element <${tag.name}>`)
+      if (tag.local === 'AlternateContent' && tag.namespace === MARKUP_COMPATIBILITY) {
+        if (sheetDataDepth >= 0) refuse('mc:AlternateContent inside sheetData')
+        if (!tag.selfClosing) alternateContent += 1
+      }
+      if (governed && tag.local === 'calcPr' && alternateContent > 0)
+        refuse('a calcPr inside mc:AlternateContent')
+      if (governed && tag.local === 'sheetData' && !tag.selfClosing) sheetDataDepth = tag.depth
+      const text = startTagText(xml, tag)
+      if (tag.end - tag.start !== text.length || !xml.startsWith(text, tag.start))
+        replace(tag.start, tag.end, text)
+    }
+  } catch (error) {
+    if (error instanceof XmlUnreadable) refuse('markup the reader cannot read')
+    throw error
+  }
+  if (xml.indexOf('<', cursor) >= 0) between(cursor, xml.length)
+  if (!out) return xml
+  out.push(xml.slice(copied))
+  return out.join('')
+}
+
+/** One relationship of a relationships part. */
+export interface RelationshipTarget {
+  readonly id: string
+  readonly type: string
+  /** the Target as written, references decoded */
+  readonly target: string
+  /** the package path it names; undefined for an external target */
+  readonly part: string | undefined
+  readonly external: boolean
+}
+
+/** The part a relationships part describes: `xl/_rels/workbook.xml.rels` → `xl/workbook.xml`. */
+function sourceOfRelationships(relsPath: string): string {
+  return relsPath.replace(/(^|\/)_rels\/([^/]*)\.rels$/, '$1$2')
+}
+
+/**
+ * Every relationship of a relationships part, read through the canonical reader and
+ * resolved from the part it describes. A duplicate Id, an internal target that does not
+ * decode or climbs out of the package, or two officeDocument relationships refuse.
+ */
+export function relationshipTargets(relsXml: string, relsPath: string): RelationshipTarget[] {
+  const xml = canonicalPart(relsXml, relsPath)
+  const from = sourceOfRelationships(relsPath)
+  const found: RelationshipTarget[] = []
+  const ids = new Set<string>()
+  let documents = 0
+  for (const tag of xmlTags(xml)) {
+    if (tag.kind !== 'start' || tag.local !== 'Relationship') continue
+    const value = (name: string) => tag.attributes.find((a) => a.name === name)?.value
+    const id = value('Id')
+    const type = value('Type')
+    const target = value('Target')
+    if (id === undefined || type === undefined || target === undefined)
+      throw new NonCanonicalPart(relsPath, 'a relationship without Id, Type or Target')
+    if (ids.has(id)) throw new NonCanonicalPart(relsPath, `two relationships with Id ${id}`)
+    ids.add(id)
+    if (type === OFFICE_DOCUMENT || type === STRICT_OFFICE_DOCUMENT) documents += 1
+    if (documents > 1) throw new NonCanonicalPart(relsPath, 'two officeDocument relationships')
+    const external = value('TargetMode') === 'External'
+    const part = external ? undefined : partPath(from, target.split('#', 1)[0] ?? '')
+    if (!external && part === null)
+      throw new NonCanonicalPart(relsPath, `a target that does not name a part (${target})`)
+    found.push({ id, type, target, part: part ?? undefined, external })
+  }
+  return found
+}

@@ -108,7 +108,8 @@ describe('saving a workbook with a ">" sheet name', () => {
     const savedWorkbook = (await zip.file('xl/workbook.xml')?.async('text')) ?? ''
     expect(savedWorkbook).toContain('<sheet name="Summary" sheetId="1" r:id="rId1"/>')
     // Existing elements are reused verbatim, raw '>' included.
-    expect(savedWorkbook).toContain('<sheet name="2. Output>" sheetId="5" r:id="rId2"/>')
+    // the canonical spelling escapes > in an attribute value
+    expect(savedWorkbook).toContain('<sheet name="2. Output&gt;" sheetId="5" r:id="rId2"/>')
     expect(savedWorkbook).toContain('<sheet name="Added" sheetId="6" r:id="rId3"/>')
     const sheet = (await zip.file('xl/worksheets/sheet2.xml')?.async('text')) ?? ''
     expect(sheet).toContain('<v>7</v>')

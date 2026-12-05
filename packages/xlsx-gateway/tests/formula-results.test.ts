@@ -1,16 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Formula results in the saved file (docs/spec/editors/spreadsheet.md): a changed save
 // leaves every formula without a cached value and asks for a full calculation on open.
+import fs from 'node:fs'
+import path from 'node:path'
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
+import { NonCanonicalPart } from '../src/gateway/canonical-xml'
 import {
+  arrayRanges,
   changesValues,
-  FormulaResultsError,
   formulaResultsRemoved,
   formulaResultsStripper,
   SAVE_OPERATIONS,
+  sheetParts,
+  sheetStripOptions,
+  shiftedRanges,
   withoutFormulaResults,
+  type Area,
+  type BatchCells,
   type SaveOperation,
 } from '../src/gateway/formula-results'
+import {
+  createBufferEntrySource,
+  planCellEditsToXlsx,
+  type CellEdit,
+} from '../src/gateway/xlsx-gateway'
+import type { StructuralOp } from '../src/gateway/xlsx-structure'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const STRICT = 'http://purl.oclc.org/ooxml/spreadsheetml/main'
@@ -53,7 +69,7 @@ describe('withoutFormulaResults', () => {
     )
     expect(withoutFormulaResults(xml)).toBe(
       sheet(
-        `<row r="1"><c r="A1"><v>5</v></c><c r='B1' s="2"><f>IF(A1,"y","n")</f></c>` +
+        `<row r="1"><c r="A1"><v>5</v></c><c r="B1" s="2"><f>IF(A1,"y","n")</f></c>` +
           `<c r="C1"><f t="shared" si="0" ref="C1:C2">A1*2</f></c></row>` +
           `<row r="2"><c r="C2"><f t="shared" si="0"/></c><c r="D2"><f>1/0</f></c></row>`,
       ),
@@ -69,33 +85,43 @@ describe('withoutFormulaResults', () => {
     )
     expect(withoutFormulaResults(xml)).toBe(
       sheet(
-        `<row r="2"><c r="M2" cm="1"><f t="arr&#97;y" ref="M2:M3">SEQUENCE(2)</f></c>` +
-          `<c r="N2"><f t='dataTable' ref='N2:O3' dt2D="1" r1="A1" r2="B1"/></c><c r="O2"></c><c r="P2"><v>9</v></c></row>` +
+        `<row r="2"><c r="M2" cm="1"><f t="array" ref="M2:M3">SEQUENCE(2)</f></c>` +
+          `<c r="N2"><f t="dataTable" ref="N2:O3" dt2D="1" r1="A1" r2="B1"/></c><c r="O2"></c><c r="P2"><v>9</v></c></row>` +
           `<row r="3"><c r="M3"></c><c r="N3"></c><c r="O3"></c></row>` +
           `<row r="4"><c r="M4"><v>7</v></c></row>`,
       ),
     )
   })
 
-  it('values in comments, CDATA and other namespaces are not cells', () => {
+  it('values in CDATA and other namespaces are not cells; a comment refuses the save', () => {
     const xml = sheet(
-      `<row r="1"><c r="A1"><f>1+1</f><!-- <v>2</v> --><v>2</v><extLst><x:c xmlns:x="urn:other"><f>1</f><v>3</v></x:c></extLst></c></row>`,
+      `<row r="1"><c r="A1"><f>1+1</f><v>2</v><extLst><x:c xmlns:x="urn:other"><f>1</f><v>3</v></x:c></extLst></c><c r="B1" t="inlineStr"><is><t><![CDATA[<v>4</v>]]></t></is></c></row>`,
     )
     expect(withoutFormulaResults(xml)).toBe(
       sheet(
-        `<row r="1"><c r="A1"><f>1+1</f><!-- <v>2</v> --><extLst><x:c xmlns:x="urn:other"><f>1</f><v>3</v></x:c></extLst></c></row>`,
+        `<row r="1"><c r="A1"><f>1+1</f><extLst><x:c xmlns:x="urn:other"><f>1</f><v>3</v></x:c></extLst></c><c r="B1" t="inlineStr"><is><t>&lt;v&gt;4&lt;/v&gt;</t></is></c></row>`,
       ),
     )
+    expect(() =>
+      withoutFormulaResults(sheet(`<row r="1"><c r="A1"><f>1</f><!-- <v>2</v> --></c></row>`)),
+    ).toThrow(NonCanonicalPart)
   })
 
   it('a strict-namespace worksheet loses its formula values the same way', () => {
+    const xml = sheet(`<row r="1"><c r="A1"><f>1+1</f><v>2</v></c></row>`, STRICT)
+    expect(withoutFormulaResults(xml)).toBe(
+      sheet(`<row r="1"><c r="A1"><f>1+1</f></c></row>`, STRICT),
+    )
+  })
+
+  it('a worksheet written with a SpreadsheetML prefix refuses the save', () => {
     const xml = sheet(
-      `<x:row r="1"><x:c r="A1"><x:f>1+1</x:f><x:v>2</x:v></x:c></x:row>`,
+      `<x:row r="1"><x:c r="A1"><x:f>1</x:f><x:v>1</x:v></x:c></x:row>`,
       STRICT,
       'x:',
     )
-    expect(withoutFormulaResults(xml)).toBe(
-      sheet(`<x:row r="1"><x:c r="A1"><x:f>1+1</x:f></x:c></x:row>`, STRICT, 'x:'),
+    expect(() => withoutFormulaResults(xml, 'xl/worksheets/sheet1.xml')).toThrow(
+      '(a prefixed element <x:worksheet> in xl/worksheets/sheet1.xml)',
     )
   })
 
@@ -123,7 +149,7 @@ describe('withoutFormulaResults', () => {
     const parts = book({
       'xl/worksheets/sheet2.xml': sheet('<row r="1"><c r="A1"><f>1</f><v>1</v></row>'),
     })
-    await expect(formulaResultsRemoved(sourceOf(parts))).rejects.toThrow(FormulaResultsError)
+    await expect(formulaResultsRemoved(sourceOf(parts))).rejects.toThrow(NonCanonicalPart)
     await expect(formulaResultsRemoved(sourceOf(parts))).rejects.toThrow(/sheet2\.xml/)
   })
 
@@ -189,6 +215,171 @@ describe('withoutFormulaResults', () => {
   })
 })
 
+describe('ranges of the original file (Codex review 11)', () => {
+  it('arrayRanges reads array and data-table ranges from a whole part or a band', () => {
+    expect(
+      arrayRanges(
+        sheet(
+          '<row r="2"><c r="M2"><f t="array" ref="M2:M6">X</f></c><c r="N2"><f t="shared" ref="N2:N3" si="0">1</f></c></row>',
+        ),
+      ),
+    ).toEqual([{ top: 2, left: 13, bottom: 6, right: 13 }])
+  })
+
+  it('shiftedRanges moves, grows and shrinks ranges with the row and column operations', () => {
+    const range = { top: 2, left: 13, bottom: 3, right: 13 }
+    const ops = (op: StructuralOp) => shiftedRanges([range], [op])
+    expect(ops({ kind: 'insert-rows', index: 0, count: 2 })).toEqual([
+      { ...range, top: 4, bottom: 5 },
+    ])
+    // the anchor row removed: the surviving cell still counts
+    expect(ops({ kind: 'remove-rows', index: 1, count: 1 })).toEqual([
+      { ...range, top: 2, bottom: 2 },
+    ])
+    expect(ops({ kind: 'remove-rows', index: 1, count: 2 })).toEqual([])
+    expect(ops({ kind: 'remove-cols', index: 0, count: 1 })).toEqual([
+      { ...range, left: 12, right: 12 },
+    ])
+    expect(ops({ kind: 'set-row-size', start: 0, end: 3, size: 20 })).toEqual([range])
+  })
+
+  it('the stripper keeps the cells this save wrote and clears the rest of a former range', () => {
+    const xml = sheet(
+      '<row r="2"><c r="M2"><f>1</f><v>1</v></c></row><row r="3"><c r="M3"><v>2</v></c></row><row r="4"><c r="M4" t="s"><v>3</v></c></row>',
+    )
+    const former = [{ top: 2, left: 13, bottom: 4, right: 13 }]
+    expect(withoutFormulaResults(xml, 'p', { former, written: new Set(['4|13']) })).toBe(
+      sheet(
+        '<row r="2"><c r="M2"><f>1</f></c></row><row r="3"><c r="M3"></c></row><row r="4"><c r="M4" t="s"><v>3</v></c></row>',
+      ),
+    )
+  })
+
+  const FIXTURE = path.join(__dirname, '../../../fixtures/sheets/12-dynamic-arrays-errors.xlsx')
+  const edit = (row: number, column: number, cell: CellEdit['cell']): CellEdit => ({
+    sheetName: 'Dynamic arrays',
+    row,
+    column,
+    writeValue: true,
+    cell,
+  })
+  /** The saved package (original entries with the plan over them) and the original. */
+  async function save(
+    bytes: Buffer,
+    edits: readonly CellEdit[],
+    ops: readonly StructuralOp[] = [],
+    filled?: { written: readonly CellEdit[]; areas: readonly Area[] },
+  ) {
+    const zip = await JSZip.loadAsync(bytes)
+    const parts = new Map<string, string>()
+    for (const name of Object.keys(zip.files))
+      if (!zip.files[name]!.dir && /\.(xml|rels)$/.test(name))
+        parts.set(name, await zip.file(name)!.async('string'))
+    const original = new Map(parts)
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(bytes),
+      edits,
+      ops.length ? [{ sheetName: 'Dynamic arrays', ops }] : [],
+    )
+    for (const [name, text] of [...plan.replaced, ...plan.added]) parts.set(name, text)
+    for (const name of plan.removedEntries) parts.delete(name)
+    const written = filled?.written ?? edits
+    const batch: BatchCells = {
+      written: new Map([['Dynamic arrays', written.map(({ row, column }) => ({ row, column }))]]),
+      filled: new Map([['Dynamic arrays', filled?.areas ?? []]]),
+      structural: new Map([['Dynamic arrays', ops]]),
+      renames: new Map(),
+    }
+    const sheetPart = (await sheetParts(sourceOf(parts))).get('Dynamic arrays')!
+    const { replaced } = await formulaResultsRemoved(sourceOf(parts), sourceOf(original), batch)
+    const result = replaced.get(sheetPart) ?? parts.get(sheetPart)!
+    // the streaming path's plan, the original's ranges given by the caller, agrees
+    const strip = await sheetStripOptions(
+      sourceOf(parts),
+      sourceOf(original),
+      batch,
+      async (part) => arrayRanges(original.get(part)!),
+    )
+    expect(withoutFormulaResults(parts.get(sheetPart)!, sheetPart, strip.get(sheetPart))).toBe(
+      result,
+    )
+    return result
+  }
+  const cellOf = (xml: string, address: string) =>
+    new RegExp(`<c r="${address}"[^>]*?(?:/>|>[\\s\\S]*?</c>)`).exec(xml)?.[0]
+
+  it('a cell inside a range the batch filled whole counts as written', async () => {
+    const edits = [
+      edit(1, 12, { value: null, formula: '=SEQUENCE(2)' }),
+      edit(4, 12, { value: 7 }),
+      edit(5, 12, { value: 7 }),
+    ]
+    const xml = await save(fs.readFileSync(FIXTURE), edits, [], {
+      written: edits.slice(0, 1),
+      areas: [{ top: 4, left: 12, bottom: 5, right: 12 }],
+    })
+    expect(cellOf(xml, 'M5')).toContain('<v>7</v>')
+    expect(cellOf(xml, 'M6')).toContain('<v>7</v>')
+    expect(cellOf(xml, 'M4') ?? '').not.toContain('<v>')
+  })
+
+  it('sheetStripOptions plans every worksheet, unnamed ones with empty options', async () => {
+    const parts = book({})
+    const plan = await sheetStripOptions(sourceOf(parts))
+    expect([...plan.keys()].sort()).toEqual([
+      'xl/worksheets/sheet1.xml',
+      'xl/worksheets/sheet2.xml',
+    ])
+    for (const options of plan.values()) expect(options).toEqual({})
+  })
+
+  // P1-2: the new anchor's ref is still M2:M6 in the plan; M6 written by the batch stays
+  it('a smaller array over a spill keeps a value the batch wrote inside the old range', async () => {
+    const xml = await save(fs.readFileSync(FIXTURE), [
+      edit(1, 12, { value: null, formula: '=SEQUENCE(2)' }),
+      edit(5, 12, { value: 99 }),
+    ])
+    expect(cellOf(xml, 'M6')).toContain('<v>99</v>')
+    expect(cellOf(xml, 'M2')).not.toContain('<v>')
+    for (const address of ['M3', 'M4', 'M5'])
+      expect(cellOf(xml, address) ?? '').not.toContain('<v>')
+  })
+
+  // P1-3: the anchor row removed, the spilled value moved up must not stay as a literal
+  it('removing the anchor row clears the surviving spill cells', async () => {
+    const zip = new JSZip()
+    for (const [name, text] of [
+      [
+        '[Content_Types].xml',
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/></Types>`,
+      ],
+      [
+        '_rels/.rels',
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+      ],
+      [
+        'xl/workbook.xml',
+        `<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets><sheet name="Dynamic arrays" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      ],
+      [
+        'xl/_rels/workbook.xml.rels',
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+      ],
+      [
+        'xl/worksheets/sheet1.xml',
+        sheet(
+          '<row r="1"><c r="A1"><v>0</v></c></row><row r="2"><c r="M2" cm="1"><f t="array" ref="M2:M3">SEQUENCE(2)</f><v>1</v></c></row>' +
+            '<row r="3"><c r="M3"><v>2</v></c></row>',
+        ),
+      ],
+    ] as const)
+      zip.file(name, text)
+    const bytes = await zip.generateAsync({ type: 'nodebuffer' })
+    const xml = await save(bytes, [], [{ kind: 'remove-rows', index: 1, count: 1 }])
+    expect(cellOf(xml, 'M2') ?? '').not.toContain('<v>2</v>')
+  })
+})
+
 describe('SAVE_OPERATIONS', () => {
   it('every save operation kind is classified, and only formatting and metadata keep values', () => {
     const format = Object.entries(SAVE_OPERATIONS)
@@ -199,10 +390,6 @@ describe('SAVE_OPERATIONS', () => {
         'cell-format',
         'set-row-size',
         'set-col-size',
-        'set-rows-hidden',
-        'set-cols-hidden',
-        'set-rows-outline',
-        'set-cols-outline',
         'set-col-style',
         'set-sheet-hidden',
         'chart',
@@ -221,9 +408,18 @@ describe('SAVE_OPERATIONS', () => {
     )
     for (const operation of Object.keys(SAVE_OPERATIONS) as SaveOperation[])
       expect(changesValues([operation])).toBe(SAVE_OPERATIONS[operation] === 'value')
-    expect(changesValues(['set-col-size', 'cell-format', 'set-rows-hidden', 'set-col-style'])).toBe(
+    expect(changesValues(['set-col-size', 'cell-format', 'set-row-size', 'set-col-style'])).toBe(
       false,
     )
+    // SUBTOTAL and AGGREGATE read row and column visibility (Codex review 11)
+    for (const operation of [
+      'set-rows-hidden',
+      'set-cols-hidden',
+      'set-rows-outline',
+      'set-cols-outline',
+      'filter',
+    ] as const)
+      expect(changesValues([operation])).toBe(true)
     expect(changesValues(['set-col-size', 'cell-value'])).toBe(true)
     expect(changesValues([])).toBe(false)
   })

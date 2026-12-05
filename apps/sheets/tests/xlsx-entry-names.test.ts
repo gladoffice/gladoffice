@@ -75,10 +75,10 @@ describe('non-conformant ZIP entry names (gladoffice#196)', () => {
   it('rejects malformed and escaping worksheet relationship targets', async () => {
     await expect(
       readBasicWorkbook(await buildEncodedTargetXlsx('worksheets/%ZZ.xml')),
-    ).rejects.toThrow(/Invalid OPC relationship target/)
+    ).rejects.toThrow(/Invalid OPC relationship target|does not name a part/)
     await expect(
       readBasicWorkbook(await buildEncodedTargetXlsx('../../outside.xml')),
-    ).rejects.toThrow(/Invalid OPC relationship target/)
+    ).rejects.toThrow(/Invalid OPC relationship target|does not name a part/)
   })
 
   it('saves through a percent-encoded worksheet relationship target', async () => {

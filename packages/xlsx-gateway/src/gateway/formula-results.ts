@@ -2,12 +2,11 @@
 // Modified by GladOffice.
 // Formula results in the saved file (docs/spec/editors/spreadsheet.md): a save never writes
 // an engine-computed value into <v>. A save that changes what formulas may read leaves every
-// formula cell, and every cell of an array or data-table range, without its cached value
-// and asks for a full calculation on open. One classifier and one function for the editor
-// and the CLI. Cells are read through the tag reader: SpreadsheetML elements by namespace
-// binding (Transitional or Strict), attributes in either quote style, comments, CDATA and
-// processing instructions skipped. A part that cannot be processed fails the save.
-import { partPath } from '@gladoffice/platform/part-path'
+// formula cell, and every cell of an array or data-table range (as the sheet has it now, or
+// as the original file had it before this save), without its cached value, keeps exactly
+// what the save itself wrote, and asks for a full calculation on open. One classifier and
+// one function for the editor and the CLI. Every part is read through the canonical reader
+// (canonical-xml.ts): a part the save cannot rewrite safely stops it.
 import {
   attributeValue,
   startTagText,
@@ -15,12 +14,15 @@ import {
   XmlUnreadable,
   type XmlTag,
 } from '@gladoffice/platform/xml-tag'
+import { canonicalPart, NonCanonicalPart, relationshipTargets } from './canonical-xml'
 import { ensureFullCalcOnLoad, hasFullCalcOnLoad, type EntrySource } from './xlsx-core'
+import { shiftCellArea, StructuralShiftError, type StructuralOp } from './xlsx-structure'
 
 /**
  * Every kind of save operation, as value-changing (formulas may read what it changes) or
- * format-only (docs/spec/editors/spreadsheet.md, One classifier). The editor and the CLI
- * map their requests onto these names.
+ * format-only (docs/spec/editors/spreadsheet.md, One classifier). Hiding rows or columns,
+ * outlines and filters change what SUBTOTAL and AGGREGATE read, so they change values. The
+ * editor and the CLI map their requests onto these names.
  */
 export const SAVE_OPERATIONS = {
   'cell-value': 'value',
@@ -33,6 +35,10 @@ export const SAVE_OPERATIONS = {
   'move-rows': 'value',
   'merge-cells': 'value',
   'unmerge-cells': 'value',
+  'set-rows-hidden': 'value',
+  'set-cols-hidden': 'value',
+  'set-rows-outline': 'value',
+  'set-cols-outline': 'value',
   'add-sheet': 'value',
   'duplicate-sheet': 'value',
   'remove-sheet': 'value',
@@ -47,10 +53,6 @@ export const SAVE_OPERATIONS = {
   'cell-format': 'format',
   'set-row-size': 'format',
   'set-col-size': 'format',
-  'set-rows-hidden': 'format',
-  'set-cols-hidden': 'format',
-  'set-rows-outline': 'format',
-  'set-cols-outline': 'format',
   'set-col-style': 'format',
   'set-sheet-hidden': 'format',
   chart: 'format',
@@ -79,6 +81,8 @@ const SPREADSHEETML = new Set([
   'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
   'http://purl.oclc.org/ooxml/spreadsheetml/main',
 ])
+const OFFICE_RELATIONSHIPS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const STRICT_RELATIONSHIPS = 'http://purl.oclc.org/ooxml/officeDocument/relationships'
 
 /** A part the pass cannot process: the save fails with this message. */
 export class FormulaResultsError extends Error {
@@ -88,11 +92,33 @@ export class FormulaResultsError extends Error {
   }
 }
 
-interface Area {
+/** A cell range, 1-based and inclusive. */
+export interface Area {
   readonly top: number
   readonly left: number
   readonly bottom: number
   readonly right: number
+}
+
+/** A cell, 0-based like CellEdit. */
+export interface CellRef {
+  readonly row: number
+  readonly column: number
+}
+
+/** What a save batch did, keyed by each sheet's ORIGINAL name. */
+export interface BatchCells {
+  /** the cells the batch wrote (values and formulas), in the saved sheet's coordinates */
+  readonly written: ReadonlyMap<string, readonly CellRef[]>
+  /**
+   * whole ranges the batch wrote (constant fills), 0-BASED and inclusive like CellRef, in
+   * the saved sheet's coordinates; a cell inside one counts as written
+   */
+  readonly filled?: ReadonlyMap<string, readonly Area[]>
+  /** the row and column operations, in order */
+  readonly structural: ReadonlyMap<string, readonly StructuralOp[]>
+  /** original name → saved name; a sheet added in the batch has no original */
+  readonly renames: ReadonlyMap<string, string>
 }
 
 function columnOf(letters: string): number {
@@ -122,15 +148,99 @@ function areaOf(ref: string): Area | undefined {
 
 const ours = (tag: XmlTag) => tag.namespace !== undefined && SPREADSHEETML.has(tag.namespace)
 
+const unreadable = (part: string) =>
+  new FormulaResultsError(part, 'holds markup the save cannot read')
+
+/**
+ * The array and data-table ranges of a worksheet (`<f t="array|dataTable" ref>`), from the
+ * whole part or from one band of it (the part's start, some rows, its end): a large sheet
+ * read in bands collects them band by band. Throws XmlUnreadable on markup it cannot read.
+ */
+export function arrayRanges(xml: string): Area[] {
+  const ranges: Area[] = []
+  for (const tag of xmlTags(xml)) {
+    if (tag.kind !== 'start' || tag.local !== 'f' || !ours(tag)) continue
+    const type = attributeValue(tag, 't')
+    const ref = attributeValue(tag, 'ref')
+    if ((type !== 'array' && type !== 'dataTable') || !ref) continue
+    const area = areaOf(ref)
+    if (!area) throw new XmlUnreadable()
+    ranges.push(area)
+  }
+  return ranges
+}
+
+/// One range through the ops; a row move that splits it is followed row by row.
+function shiftArea(area: Area, ops: readonly StructuralOp[]): Area[] {
+  const cell = (a: Area) => ({
+    startRow: a.top - 1,
+    endRow: a.bottom - 1,
+    startColumn: a.left - 1,
+    endColumn: a.right - 1,
+  })
+  try {
+    const moved = shiftCellArea(cell(area), ops)
+    return moved === null
+      ? []
+      : [
+          {
+            top: moved.startRow + 1,
+            bottom: moved.endRow + 1,
+            left: moved.startColumn + 1,
+            right: moved.endColumn + 1,
+          },
+        ]
+  } catch (error) {
+    if (!(error instanceof StructuralShiftError) || area.top === area.bottom) throw error
+    const rows: Area[] = []
+    for (let row = area.top; row <= area.bottom; row += 1)
+      rows.push(...shiftArea({ ...area, top: row, bottom: row }, ops))
+    return rows
+  }
+}
+
+/**
+ * Where the original file's ranges lie after the batch's row and column operations:
+ * inserts move or grow them, deletes shrink them (a range whose anchor row or column is
+ * gone keeps its surviving cells, which still lose their values), moves carry them.
+ */
+export function shiftedRanges(ranges: readonly Area[], ops: readonly StructuralOp[]): Area[] {
+  if (!ops.some((op) => 'index' in op)) return [...ranges]
+  return ranges.flatMap((area) => shiftArea(area, ops))
+}
+
+export interface StripOptions {
+  /** the cells this save wrote, as `${row}|${column}`, 1-based (the stripper's coordinates) */
+  readonly written?: ReadonlySet<string>
+  /** ranges this save wrote whole (constant fills), 1-based; a cell inside one counts as written */
+  readonly filled?: readonly Area[]
+  /** the original file's ranges in the saved sheet's coordinates (shiftedRanges) */
+  readonly former?: readonly Area[]
+  /** the part, named in a refusal */
+  readonly part?: string
+}
+
 /**
  * Removes formula results from a worksheet given whole or in bands of rows (each band a
- * well-formed document: the part's start, some rows, its end). The array and data-table
- * ranges a band opens carry over to the next; a range is dropped once the rows pass it,
- * so each cell is compared with the ranges that can still hold it.
+ * well-formed document: the part's start, some rows, its end). Every formula cell loses
+ * `<v>` and `t`; every other cell inside a current range (not its anchor) or a former range
+ * loses `<v>`, `<is>` and `t`, unless this save wrote it. The ranges a band opens carry
+ * over to the next; a range is dropped once the rows pass it. Each band is read through the
+ * canonical reader first (NonCanonicalPart).
  */
-export function formulaResultsStripper(): (xml: string) => string {
+export function formulaResultsStripper(options: StripOptions = {}): (xml: string) => string {
+  const part = options.part ?? 'a worksheet'
+  const written = options.written ?? new Set<string>()
+  const filled = options.filled ?? []
+  let former = [...(options.former ?? [])].sort((a, b) => a.top - b.top)
   let active: Area[] = []
-  return (xml) => {
+  const inside = (areas: readonly Area[], row: number, column: number) =>
+    areas.some(
+      (area) =>
+        row >= area.top && row <= area.bottom && column >= area.left && column <= area.right,
+    )
+  return (band) => {
+    const xml = canonicalPart(band, part)
     const out: string[] = []
     let copied = 0
     const keepUntil = (at: number) => {
@@ -145,19 +255,18 @@ export function formulaResultsStripper(): (xml: string) => string {
           row: number
           column: number
           formula: boolean
+          anchor: boolean
           open: number | undefined
           drops: { local: string; from: number; to: number }[]
         }
       | undefined
     const finish = (current: NonNullable<typeof cell>) => {
-      const inRange = active.some(
-        (area) =>
-          current.row >= area.top &&
-          current.row <= area.bottom &&
-          current.column >= area.left &&
-          current.column <= area.right,
-      )
-      if (!current.formula && !inRange) return
+      const ranged =
+        !current.anchor &&
+        !written.has(`${current.row}|${current.column}`) &&
+        !inside(filled, current.row, current.column) &&
+        (inside(active, current.row, current.column) || inside(former, current.row, current.column))
+      if (!current.formula && !ranged) return
       const { tag } = current
       if (attributeValue(tag, 't') !== undefined) {
         keepUntil(tag.start)
@@ -186,8 +295,9 @@ export function formulaResultsStripper(): (xml: string) => string {
           const ref = attributeValue(tag, 'ref')
           if ((type === 'array' || type === 'dataTable') && ref) {
             const area = areaOf(ref)
-            if (!area) throw new XmlUnreadable()
+            if (!area) throw unreadable(part)
             active.push(area)
+            cell.anchor = true
           }
         } else if (tag.local === 'v' || tag.local === 'is') {
           if (tag.kind === 'start' && tag.selfClosing)
@@ -204,19 +314,28 @@ export function formulaResultsStripper(): (xml: string) => string {
       if (tag.local === 'row') {
         const r = attributeValue(tag, 'r')
         const next = r === undefined ? row + 1 : Number(r)
-        if (!Number.isInteger(next) || next < 1) throw new XmlUnreadable()
-        if (next < row) throw new XmlUnreadable()
+        if (!Number.isInteger(next) || next < 1 || next < row) throw unreadable(part)
         row = next
         column = 0
         // ranges the rows have passed can hold no later cell
         if (active.some((area) => area.bottom < row))
           active = active.filter((area) => area.bottom >= row)
+        if (former.some((area) => area.bottom < row))
+          former = former.filter((area) => area.bottom >= row)
       } else if (tag.local === 'c') {
         const r = attributeValue(tag, 'r')
         const at = r === undefined ? { row, column: column + 1 } : cellAt(r)
-        if (!at) throw new XmlUnreadable()
+        if (!at) throw unreadable(part)
         column = at.column
-        const current = { tag, row: at.row, column, formula: false, open: undefined, drops: [] }
+        const current = {
+          tag,
+          row: at.row,
+          column,
+          formula: false,
+          anchor: false,
+          open: undefined,
+          drops: [],
+        }
         if (tag.selfClosing) finish(current)
         else cell = current
       }
@@ -227,33 +346,20 @@ export function formulaResultsStripper(): (xml: string) => string {
 }
 
 /**
- * A worksheet part with every formula cell's `<v>` and `t` removed, and those of every cell
- * of an array or data-table range (`<f t="array|dataTable" ref>`); throws
- * FormulaResultsError naming `part` when the tag reader cannot read it.
+ * A worksheet part without its formula results (formulaResultsStripper); throws
+ * NonCanonicalPart or FormulaResultsError naming `part` when it cannot be processed.
  */
-export function withoutFormulaResults(xml: string, part = 'a worksheet'): string {
+export function withoutFormulaResults(
+  xml: string,
+  part = 'a worksheet',
+  options: Omit<StripOptions, 'part'> = {},
+): string {
   try {
-    return formulaResultsStripper()(xml)
+    return formulaResultsStripper({ ...options, part })(xml)
   } catch (error) {
-    if (error instanceof XmlUnreadable)
-      throw new FormulaResultsError(part, 'holds markup the save cannot read')
+    if (error instanceof XmlUnreadable) throw unreadable(part)
     throw error
   }
-}
-
-/** The relationship targets of a part's relationships part, by type ending. */
-function targets(relsXml: string, typeEnd: string, from: string): string[] {
-  const found: string[] = []
-  for (const tag of xmlTags(relsXml)) {
-    if (tag.kind !== 'start' || tag.local !== 'Relationship') continue
-    if (attributeValue(tag, 'TargetMode') === 'External') continue
-    const type = attributeValue(tag, 'Type') ?? ''
-    const target = attributeValue(tag, 'Target')
-    if (!type.endsWith(typeEnd) || !target) continue
-    const path = partPath(from, target.split('#', 1)[0] ?? '')
-    if (path) found.push(path)
-  }
-  return found
 }
 
 /**
@@ -270,62 +376,181 @@ export function entryOf(entries: readonly string[], part: string): string {
   )
 }
 
-/** The workbook part and its worksheets, as ZIP entry names (docs/spec, Every part, or no save). */
-export async function formulaResultParts(
-  source: Pick<EntrySource, 'paths' | 'readText'>,
-): Promise<{ workbook: string; worksheets: string[] }> {
+type PartReader = Pick<EntrySource, 'paths' | 'readText'>
+
+/// The package's entries and a reader of its parts in the canonical spelling.
+async function packageOf(source: PartReader) {
   const entries = (await source.paths()).filter((name) => !name.endsWith('/'))
   const read = async (part: string) => {
+    let text: string
     try {
-      return await source.readText(part)
+      text = await source.readText(part)
     } catch {
       throw new FormulaResultsError(part, 'could not be read')
     }
+    return canonicalPart(text, part)
   }
-  const relationships = (part: string, typeEnd: string, from: string) => {
-    try {
-      return targets(part, typeEnd, from)
-    } catch (error) {
-      if (error instanceof XmlUnreadable)
-        throw new FormulaResultsError('a relationships part', 'holds markup the save cannot read')
-      throw error
-    }
+  const relationships = async (relsPart: string) =>
+    relationshipTargets(await read(entryOf(entries, relsPart)), relsPart)
+  const workbookPart = async () => {
+    const main = (await relationships('_rels/.rels')).find(
+      (relationship) => relationship.type.endsWith('/officeDocument') && !relationship.external,
+    )?.part
+    if (!main) throw new FormulaResultsError('_rels/.rels', 'names no workbook')
+    return main
   }
-  const [main] = relationships(await read(entryOf(entries, '_rels/.rels')), '/officeDocument', '')
-  if (!main) throw new FormulaResultsError('_rels/.rels', 'names no workbook')
-  const workbook = entryOf(entries, main)
-  const slash = main.lastIndexOf('/')
-  const rels = `${main.slice(0, slash + 1)}_rels/${main.slice(slash + 1)}.rels`
-  const worksheets = relationships(await read(entryOf(entries, rels)), '/worksheet', main).map(
-    (part) => entryOf(entries, part),
-  )
-  return { workbook, worksheets }
+  return { entries, read, relationships, workbookPart }
 }
 
-/** The workbook part with fullCalcOnLoad set; throws when its markup cannot be read. */
+const relsOf = (part: string) => {
+  const slash = part.lastIndexOf('/')
+  return `${part.slice(0, slash + 1)}_rels/${part.slice(slash + 1)}.rels`
+}
+
+/** The workbook part and its worksheets, as ZIP entry names (docs/spec, Every part, or no save). */
+export async function formulaResultParts(
+  source: PartReader,
+): Promise<{ workbook: string; worksheets: string[] }> {
+  const pkg = await packageOf(source)
+  const main = await pkg.workbookPart()
+  const worksheets = (await pkg.relationships(relsOf(main)))
+    .filter((relationship) => relationship.type.endsWith('/worksheet') && relationship.part)
+    .map((relationship) => entryOf(pkg.entries, relationship.part!))
+  return { workbook: entryOf(pkg.entries, main), worksheets }
+}
+
+/**
+ * Every worksheet of the workbook by its sheet name, as ZIP entry names: the workbook's
+ * <sheet r:id> through the one relationship reader, entries matched without regard to case.
+ */
+export async function sheetParts(source: PartReader): Promise<Map<string, string>> {
+  const pkg = await packageOf(source)
+  const main = await pkg.workbookPart()
+  const targets = new Map(
+    (await pkg.relationships(relsOf(main)))
+      .filter((relationship) => relationship.type.endsWith('/worksheet') && relationship.part)
+      .map((relationship) => [relationship.id, relationship.part!]),
+  )
+  const workbookXml = await pkg.read(entryOf(pkg.entries, main))
+  const found = new Map<string, string>()
+  // the prefixes bound to the relationships namespace, per open element
+  const scopes: Set<string>[] = []
+  for (const tag of xmlTags(workbookXml)) {
+    if (tag.kind === 'end') {
+      scopes.pop()
+      continue
+    }
+    const scope = new Set(scopes.at(-1))
+    for (const attribute of tag.attributes) {
+      if (!attribute.name.startsWith('xmlns:')) continue
+      const prefix = attribute.name.slice(6)
+      if (attribute.value === OFFICE_RELATIONSHIPS || attribute.value === STRICT_RELATIONSHIPS)
+        scope.add(prefix)
+      else scope.delete(prefix)
+    }
+    if (!tag.selfClosing) scopes.push(scope)
+    if (tag.local !== 'sheet' || !ours(tag) || tag.depth !== 2) continue
+    const name = attributeValue(tag, 'name')
+    const id = tag.attributes.find(
+      (attribute) => attribute.name.endsWith(':id') && scope.has(attribute.name.slice(0, -3)),
+    )?.value
+    const part = id === undefined ? undefined : targets.get(id)
+    if (name === undefined || part === undefined) continue
+    found.set(name, entryOf(pkg.entries, part))
+  }
+  return found
+}
+
+/** The workbook part with fullCalcOnLoad set; throws when it cannot be marked. */
 export function workbookWithFullCalc(xml: string, part: string): string {
-  const after = ensureFullCalcOnLoad(xml)
+  const after = ensureFullCalcOnLoad(canonicalPart(xml, part))
   if (!hasFullCalcOnLoad(after))
     throw new FormulaResultsError(part, 'could not be marked to recalculate on open')
   return after
 }
 
 /**
+ * How each worksheet of `saved` is stripped, by its ZIP entry: the one plan every save
+ * path uses. A sheet is matched to its original through `batch.renames` (else by name);
+ * its options carry the cells and ranges the batch wrote and the original's array and
+ * data-table ranges moved by the batch's row and column operations. A worksheet the
+ * workbook does not list by name gets empty options. `originalRanges`, when given, reads an
+ * original worksheet's ranges instead of `arrayRanges` over the whole part (a caller that
+ * reads large parts in bands collects them band by band). Reads only the small parts of
+ * `saved` and `original` (relationships and workbook) unless `originalRanges` is absent.
+ */
+export async function sheetStripOptions(
+  saved: PartReader,
+  original?: PartReader,
+  batch?: BatchCells,
+  originalRanges?: (part: string) => Promise<Area[]>,
+): Promise<Map<string, StripOptions>> {
+  const { worksheets } = await formulaResultParts(saved)
+  const sheets = await sheetParts(saved)
+  const originals = original ? await sheetParts(original) : new Map<string, string>()
+  const originalName = new Map<string, string>()
+  const renamedAway = new Set(batch?.renames.keys() ?? [])
+  for (const name of originals.keys()) if (!renamedAway.has(name)) originalName.set(name, name)
+  for (const [from, to] of batch?.renames ?? []) originalName.set(to, from)
+  const rangesOf = async (part: string): Promise<Area[]> => {
+    if (originalRanges) return originalRanges(part)
+    const xml = canonicalPart(await original!.readText(part), part)
+    try {
+      return arrayRanges(xml)
+    } catch (error) {
+      if (error instanceof XmlUnreadable) throw unreadable(part)
+      throw error
+    }
+  }
+  const plan = new Map<string, StripOptions>()
+  for (const [name, sheet] of sheets) {
+    const from = originalName.get(name)
+    if (from === undefined) {
+      plan.set(sheet, {})
+      continue
+    }
+    const originalPart = originals.get(from)
+    const former =
+      original && originalPart !== undefined
+        ? shiftedRanges(await rangesOf(originalPart), batch?.structural.get(from) ?? [])
+        : []
+    const written = new Set(
+      (batch?.written.get(from) ?? []).map((cell) => `${cell.row + 1}|${cell.column + 1}`),
+    )
+    const filled = (batch?.filled?.get(from) ?? []).map((area) => ({
+      top: area.top + 1,
+      left: area.left + 1,
+      bottom: area.bottom + 1,
+      right: area.right + 1,
+    }))
+    plan.set(sheet, { written, filled, former })
+  }
+  // worksheets the workbook does not list by name still lose their results
+  for (const sheet of worksheets) if (!plan.has(sheet)) plan.set(sheet, {})
+  return plan
+}
+
+/**
  * The parts a value-changing save rewrites (docs/spec/editors/spreadsheet.md, Formula
- * results in the saved file): every worksheet without its formula results, and the
- * workbook with fullCalcOnLoad. Throws FormulaResultsError when a part cannot be processed.
+ * results in the saved file): every worksheet of `saved` without its formula results, and
+ * the workbook with fullCalcOnLoad. With the `original` file and the `batch`, the cells of
+ * the original's array and data-table ranges (moved by the batch's row and column
+ * operations) lose their values too, except the cells the batch wrote. Throws
+ * NonCanonicalPart or FormulaResultsError when a part cannot be processed.
  */
 export async function formulaResultsRemoved(
-  source: Pick<EntrySource, 'paths' | 'readText'>,
+  saved: PartReader,
+  original?: PartReader,
+  batch?: BatchCells,
 ): Promise<{ replaced: Map<string, string>; manual: boolean }> {
   const replaced = new Map<string, string>()
-  const { workbook, worksheets } = await formulaResultParts(source)
-  for (const sheet of worksheets) {
-    const before = await source.readText(sheet)
-    const after = withoutFormulaResults(before, sheet)
+  const { workbook } = await formulaResultParts(saved)
+  for (const [sheet, options] of await sheetStripOptions(saved, original, batch)) {
+    const before = await saved.readText(sheet)
+    const after = withoutFormulaResults(before, sheet, options)
     if (after !== before) replaced.set(sheet, after)
   }
-  const before = await source.readText(workbook)
+  const before = await saved.readText(workbook)
   const after = workbookWithFullCalc(before, workbook)
   if (after !== before) replaced.set(workbook, after)
   return { replaced, manual: calculatesManually(after) }
@@ -342,3 +567,5 @@ export function calculatesManually(workbookXml: string): boolean {
   }
   return false
 }
+
+export { NonCanonicalPart }
