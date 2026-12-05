@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { formatUnitValue } from '@gladoffice/ui/units'
+
 /** Word's Preferences ▸ General ▸ "Show measurements in units of": one
  * preference every length field (ruler, margins, indents, sizes) follows.
  * Storage stays in twips; only presentation changes. Font size, line and
@@ -27,14 +29,6 @@ export const UNIT_STEP: Record<MeasurementUnit, number> = {
   mm: 1,
   pt: 1,
   pi: 0.5,
-}
-
-const UNIT_SUFFIX: Record<MeasurementUnit, string> = {
-  in: '"',
-  cm: 'cm',
-  mm: 'mm',
-  pt: 'pt',
-  pi: 'pi',
 }
 
 export const isMeasurementUnit = (v: unknown): v is MeasurementUnit =>
@@ -97,55 +91,16 @@ export function fromUnit(value: number, unit: MeasurementUnit): number {
   return Math.round(value * TWIPS_PER[unit])
 }
 
-/** `2.54 cm`, `1"`, `12 pt`: rounded per unit, trailing zeros trimmed, the
- * inch mark glued to the number like Word. */
-export function formatLength(twips: number, unit: MeasurementUnit, suffix = UNIT_SUFFIX[unit]) {
-  const n = toUnit(twips, unit)
-  const text = n.toFixed(DECIMALS[unit]).replace(/\.?0+$/, '')
-  const num = text === '' || text === '-' || text === '-0' ? '0' : text
-  return suffix === '"' ? `${num}"` : `${num} ${suffix}`
+/** The number a length field shows for `twips` (its unit is drawn beside it): rounded per
+ * unit, trailing zeros trimmed. */
+export function formatLengthNumber(twips: number, unit: MeasurementUnit): string {
+  return formatUnitValue(toUnit(twips, unit), DECIMALS[unit])
 }
 
-const SUFFIX_UNITS: Record<string, MeasurementUnit | 'px'> = {
-  '"': 'in',
-  '″': 'in',
-  in: 'in',
-  inch: 'in',
-  inches: 'in',
-  cm: 'cm',
-  mm: 'mm',
-  pt: 'pt',
-  pts: 'pt',
-  point: 'pt',
-  points: 'pt',
-  pi: 'pi',
-  pica: 'pi',
-  picas: 'pi',
-  px: 'px',
-}
-
-/** Parses `2cm`, `1"`, `1 in`, `36pt`, `3pi`, `2,5 cm`, a bare number (in
- * `unit`) or a localized suffix from `localSuffixes`; null when unreadable. */
-export function parseLength(
-  text: string,
-  unit: MeasurementUnit,
-  localSuffixes?: Partial<Record<MeasurementUnit, string>>,
-): number | null {
-  const m = /^\s*([+-]?(?:\d+[.,]?\d*|[.,]\d+))\s*(.*?)\s*$/.exec(text)
-  if (!m) return null
-  const value = Number(m[1].replace(',', '.'))
-  if (!Number.isFinite(value)) return null
-  const suffix = m[2].toLowerCase()
-  if (suffix === '') return fromUnit(value, unit)
-  if (localSuffixes) {
-    for (const u of MEASUREMENT_UNITS) {
-      const local = localSuffixes[u]?.toLowerCase()
-      if (local && local === suffix) return fromUnit(value, u)
-    }
-  }
-  const target = SUFFIX_UNITS[suffix]
-  if (!target) return null
-  return target === 'px' ? Math.round(value * 15) : fromUnit(value, target)
+/** `2.54 cm`, `1 in`, `12 pt` for captions and tooltips: the untranslated unit symbol
+ * (docs/spec/shell.md, Units inside number fields). */
+export function formatLength(twips: number, unit: MeasurementUnit): string {
+  return `${formatLengthNumber(twips, unit)} ${unit}`
 }
 
 export const pxToTwips = (px: number): number => Math.round(px * 15)

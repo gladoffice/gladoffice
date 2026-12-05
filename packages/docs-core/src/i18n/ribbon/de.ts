@@ -770,7 +770,7 @@ export const de = {
   ribbonBulletSymbol: 'Symbol',
   ribbonBulletPicture: 'Bild',
   ribbonBulletFont: 'Schriftart',
-  ribbonMarkerSizePt: 'Größe (pt)',
+  ribbonMarkerSizePt: 'Größe',
   ribbonMarkerColor: 'Farbe',
   ribbonMarkerBold: 'Fett',
   ribbonMarkerItalic: 'Kursiv',

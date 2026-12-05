@@ -67,7 +67,7 @@ test('Docs Styles creates an inherited heading and preserves formatting when its
   await dialog
     .getByRole('combobox', { name: 'Style based on', exact: true })
     .selectOption('Heading1')
-  await dialog.getByRole('spinbutton', { name: 'Size', exact: true }).fill('24')
+  await dialog.getByRole('textbox', { name: 'Size', exact: true }).fill('24')
   await dialog.getByRole('button', { name: 'OK', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect(content.locator('h1')).toHaveText('Style target')
@@ -76,7 +76,7 @@ test('Docs Styles creates an inherited heading and preserves formatting when its
     .locator('.styles-pane .ctx-menu')
     .getByRole('menuitem', { name: 'Modify…', exact: true })
     .click()
-  await expect(dialog.getByRole('spinbutton', { name: 'Size', exact: true })).toHaveValue('24')
+  await expect(dialog.getByRole('textbox', { name: 'Size', exact: true })).toHaveValue('24')
   await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Renamed heading')
   await dialog.getByRole('button', { name: 'OK', exact: true }).click()
   const saved = await saveDownload(page, testInfo, 'defined-style.docx')

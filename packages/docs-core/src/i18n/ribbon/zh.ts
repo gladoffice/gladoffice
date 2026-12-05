@@ -767,7 +767,7 @@ export const zh = {
   ribbonBulletSymbol: '符号',
   ribbonBulletPicture: '图片',
   ribbonBulletFont: '字体',
-  ribbonMarkerSizePt: '字号(磅)',
+  ribbonMarkerSizePt: '字号',
   ribbonMarkerColor: '颜色',
   ribbonMarkerBold: '加粗',
   ribbonMarkerItalic: '斜体',

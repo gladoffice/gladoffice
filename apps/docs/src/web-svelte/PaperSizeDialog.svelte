@@ -25,7 +25,7 @@
     lang,
   }: PaperSizeDialogProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
-  const measure = createLengthMeasurement(() => lang)
+  const measure = createLengthMeasurement()
   let width = $state(untrack(() => section.pageWidth))
   let height = $state(untrack(() => section.pageHeight))
   let scope = $state<PaperScope>(untrack(() => (multiSection ? 'section' : 'document')))
@@ -62,7 +62,6 @@
         min={0}
         ariaLabel={t('ribbonPaperWidth')}
         live
-        {lang}
         onCommit={(value) => {
           width = value ?? 0
         }}
@@ -77,7 +76,6 @@
         min={0}
         ariaLabel={t('ribbonPaperHeight')}
         live
-        {lang}
         onCommit={(value) => {
           height = value ?? 0
         }}

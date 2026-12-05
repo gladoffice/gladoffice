@@ -18,12 +18,7 @@ describe('paperSizeCaption', () => {
     expect(paperSizeCaption(12240, 20160, cm)).toBe('21.59 cm \u00d7 35.56 cm')
     expect(paperSizeCaption(10319, 14572, cm)).toBe('18.2 cm \u00d7 25.7 cm')
     const inch = (twips: number) => formatLength(twips, 'in')
-    expect(paperSizeCaption(12240, 15840, inch)).toBe('8.5" \u00d7 11"')
-  })
-
-  it('honors the translated unit', () => {
-    const local = (twips: number) => formatLength(twips, 'cm', '\u5398\u7c73')
-    expect(paperSizeCaption(11906, 16838, local)).toBe('21 \u5398\u7c73 \u00d7 29.7 \u5398\u7c73')
+    expect(paperSizeCaption(12240, 15840, inch)).toBe('8.5 in \u00d7 11 in')
   })
 })
 

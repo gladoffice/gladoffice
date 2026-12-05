@@ -772,7 +772,7 @@ export const fr = {
   ribbonBulletSymbol: 'Symbole',
   ribbonBulletPicture: 'Image',
   ribbonBulletFont: 'Police',
-  ribbonMarkerSizePt: 'Taille (pt)',
+  ribbonMarkerSizePt: 'Taille',
   ribbonMarkerColor: 'Couleur',
   ribbonMarkerBold: 'Gras',
   ribbonMarkerItalic: 'Italique',

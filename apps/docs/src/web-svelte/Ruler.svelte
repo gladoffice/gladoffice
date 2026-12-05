@@ -40,7 +40,7 @@
     lang,
   }: RulerProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
-  const measure = createLengthMeasurement(() => lang)
+  const measure = createLengthMeasurement()
   const dims = $derived(rulerDims(section))
   const width = $derived(twipsToPx(dims.pageWidth))
   let serial = $state(0)

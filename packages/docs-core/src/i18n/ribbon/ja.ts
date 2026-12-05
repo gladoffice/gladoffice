@@ -779,7 +779,7 @@ export const ja = {
   ribbonBulletSymbol: '記号',
   ribbonBulletPicture: '画像',
   ribbonBulletFont: 'フォント',
-  ribbonMarkerSizePt: 'サイズ(pt)',
+  ribbonMarkerSizePt: 'サイズ',
   ribbonMarkerColor: '色',
   ribbonMarkerBold: '太字',
   ribbonMarkerItalic: '斜体',

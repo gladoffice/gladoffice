@@ -32,7 +32,7 @@
   import { marginsFitPage, type PageMargins } from '../renderer/page-setup'
   import Menu from './PageRibbonMenu.svelte'
   import LengthInput from './LengthInput.svelte'
-  import SpacingInput from './LayoutSpacingInput.svelte'
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import MarginDialog from './MarginDialog.svelte'
   import PaperSizeDialog from './PaperSizeDialog.svelte'
 
@@ -51,7 +51,7 @@
     lang,
   }: LayoutTabProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
-  const measure = createLengthMeasurement(() => lang)
+  const measure = createLengthMeasurement()
   const ribbon = createPageRibbonState(
     () => editor,
     () => hasDoc,
@@ -464,7 +464,6 @@
             disabled={!paraEnabled}
             ariaLabel={t(label)}
             command={`layout.${attr}`}
-            {lang}
             onCommit={(value) => commitPara(attr, value)}
             onEnter={() => (document.activeElement as HTMLElement | null)?.blur()}
             onFocus={captureField}
@@ -475,16 +474,22 @@
     </div>
     <div class="layout-col">
       {#each spaces as [attr, label]}
-        <label class="layout-num" data-tip={t(label)}
-          ><span>{t(label)}</span><SpacingInput
-            value={Number(paraAttrs[attr]) || 0}
+        <label
+          class="layout-num"
+          data-tip={t(label)}
+          onfocusin={captureField}
+          onfocusout={releaseField}
+          ><span>{t(label)}</span><UnitField
+            value={Math.round((Number(paraAttrs[attr]) || 0) / 20)}
+            unit="pt"
+            min={0}
+            max={400}
             disabled={!paraEnabled}
             label={t(label)}
-            command={`layout.${attr}`}
-            onFocus={captureField}
-            onBlur={releaseField}
-            onCommit={(value) => commitPara(attr, value)}
-          /><span class="layout-unit">pt</span></label
+            blurOnEnter
+            attrs={{ 'data-command': `layout.${attr}` }}
+            onCommit={(value) => commitPara(attr, Math.round((value ?? 0) * 20))}
+          /></label
         >
       {/each}
     </div>

@@ -18,6 +18,7 @@
   import { LINE_SPACINGS } from '../renderer/paragraph-group'
   import Dialog from './Dialog.svelte'
   import FontField from './FontField.svelte'
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
 
   let {
     target,
@@ -79,8 +80,6 @@
       styleIdFor(name, (candidate) => styles.has(candidate) || candidate in pending)
     onSubmit(upsertFromForm(id, values, creating ? 'all' : touched, creating))
   }
-  const num = (value: string): number | null =>
-    value.trim() === '' ? null : Math.max(0, Number(value) || 0)
 </script>
 
 <Dialog
@@ -150,13 +149,16 @@
     >
     <label class="style-dialog-num"
       >{t('appFontSizeLabel')}
-      <input
-        type="number"
+      <UnitField
+        value={values.sizePt}
+        unit="pt"
         min={1}
         max={1638}
         step={0.5}
-        value={values.sizePt ?? ''}
-        oninput={(event) => set('sizePt', num(event.currentTarget.value))}
+        decimals={1}
+        allowEmpty
+        oninput={(value) => set('sizePt', value)}
+        onCommit={(value) => set('sizePt', value)}
       />
     </label>
     <label class="font-check"
@@ -209,22 +211,26 @@
       </label>
       <label class="style-dialog-num"
         >{t('appSpaceBefore')}
-        <input
-          type="number"
+        <UnitField
+          value={values.spaceBeforePt}
+          unit="pt"
           min={0}
-          step={1}
-          value={values.spaceBeforePt ?? ''}
-          oninput={(event) => set('spaceBeforePt', num(event.currentTarget.value))}
+          decimals={1}
+          allowEmpty
+          oninput={(value) => set('spaceBeforePt', value)}
+          onCommit={(value) => set('spaceBeforePt', value)}
         />
       </label>
       <label class="style-dialog-num"
         >{t('appSpaceAfter')}
-        <input
-          type="number"
+        <UnitField
+          value={values.spaceAfterPt}
+          unit="pt"
           min={0}
-          step={1}
-          value={values.spaceAfterPt ?? ''}
-          oninput={(event) => set('spaceAfterPt', num(event.currentTarget.value))}
+          decimals={1}
+          allowEmpty
+          oninput={(value) => set('spaceAfterPt', value)}
+          onCommit={(value) => set('spaceAfterPt', value)}
         />
       </label>
       <label class="style-dialog-num"

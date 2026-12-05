@@ -763,7 +763,7 @@ export const hi = {
   ribbonBulletSymbol: 'प्रतीक',
   ribbonBulletPicture: 'इमेज',
   ribbonBulletFont: 'फ़ॉन्ट',
-  ribbonMarkerSizePt: 'आकार (pt)',
+  ribbonMarkerSizePt: 'आकार',
   ribbonMarkerColor: 'रंग',
   ribbonMarkerBold: 'बोल्ड',
   ribbonMarkerItalic: 'इटैलिक',
