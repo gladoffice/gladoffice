@@ -77,8 +77,8 @@ size`.
   (chosen in a new design, which opens at 794 × 1123), A4 landscape and Square
   (1080 × 1080); a video 16:9, 9:16 and 1:1 ([video.md](../video.md), 1). Both end in a
   **More** button that opens the Resize dialog, with its sizes for that kind. While the
-  chooser shows, the page comes up whole (Fit width & height, not the long-page width fit
-  an A4 page gets in a wide canvas), so the chooser is in view. Website & App and Slides
+  chooser shows, the page comes up whole (Fit width & height, as every design and video
+  does: design-editing.md, The fit a document comes up with), so the chooser is in view. Website & App and Slides
   have no chooser. Acceptance (`components/canvas/SizeChooser.test.ts`):
   `a new design offers A4 portrait, A4 landscape and Square with A4 portrait chosen`,
   `More opens the Resize dialog`; (`data/presets.test.ts`) `a new design or video offers

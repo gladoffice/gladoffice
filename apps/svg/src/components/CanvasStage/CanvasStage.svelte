@@ -31,6 +31,8 @@
   // the canvas scrollbars load right after the canvas first shows, in no first open
   // (docs/spec/editors.md, Canvas scrollbars)
   const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
+  /** the fits' margin on every side, the image editor's (packages/image-editor/src/view.ts) */
+  const FIT_MARGIN = 24
 
   const editor = getEditor()
   const { t } = editor
@@ -71,6 +73,8 @@
     return ids.map((part) => ({ id: part, box: getNodeWorldBBox(displayProject, part) }))
   })
   let workspace = $state<HTMLDivElement>()
+  /** the floating zoom controls, which a fit keeps clear of */
+  let zoomControls = $state<HTMLDivElement>()
   // A press focuses the canvas for its keys without a focus ring, and keys (Escape, tool
   // letters) leave it off until focus leaves or Tab moves it; Tab into the canvas shows it
   // (docs/spec/svg-editor.md, Canvas focus).
@@ -154,37 +158,42 @@
     const width = artboardWidth
     const height = artboardHeight
     /**
-     * no mode: the fit an artboard comes up with, never above 100 %; Fit width & height
-     * and Fit width as in the design editor, up to 200 % (docs/spec/svg-editor.md, Zoom)
+     * Fit width & height (what an artboard comes up with, and after a mode change) and Fit
+     * width as in the design editor, up to 200 %, in the canvas above the zoom controls, with
+     * the image editor's 24 px margin on every side, or a tenth of a small canvas
+     * (docs/spec/svg-editor.md, Zoom)
      */
-    const fit = (mode?: FitMode) => {
-      if (!workspace || workspace.clientWidth <= 112 || workspace.clientHeight <= 194) return null
-      const availableWidth = Math.max(100, workspace.clientWidth - 112)
-      const availableHeight = Math.max(100, workspace.clientHeight - 194)
+    const fit = (mode: FitMode = 'page') => {
+      if (!workspace) return null
+      // the floating zoom controls: their height and their offset from the canvas's bottom
+      const bottom = workspace.getBoundingClientRect().bottom
+      const top = zoomControls?.getBoundingClientRect().top
+      const reserve = top && bottom > top ? bottom - top : 0
+      const [w, h] = [workspace.clientWidth, workspace.clientHeight - reserve]
+      if (w <= 0 || h <= 0) return null
+      const inside = (size: number) => size - 2 * Math.min(FIT_MARGIN, size / 10)
+      const [availableWidth, availableHeight] = [inside(w), inside(h)]
       const zoom = Math.min(
-        mode ? 2 : 1,
+        2,
         availableWidth / width,
         mode === 'width' ? Infinity : availableHeight / height,
       )
       // a fitted width taller than the view starts at its top, where a fitted page would
       const over = height * zoom - availableHeight
-      return { zoom, panX: 0, panY: over > 0 ? over / 2 : 0 }
+      return { zoom, panX: 0, panY: -reserve / 2 + (over > 0 ? over / 2 : 0) }
     }
 
     editor.viewport.fitHandler = fit
-    let fittedOnce = false
-    const applyInitialFit = () => {
-      if (fittedOnce) return
-      const fitted = fit()
-      if (!fitted) return
-      fittedOnce = true
-      editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
+    // the first fit once the canvas has a size; then a still fitted view (nothing zoomed or
+    // panned it) fits again in the same way as the canvas resizes (the inspector opens)
+    let fitted = false
+    const refit = () => {
+      const mode = fitted ? editor.viewport.fittedAs() : 'page'
+      if (mode) fitted = editor.viewport.fit(mode) || fitted
     }
-    const frame = requestAnimationFrame(applyInitialFit)
+    const frame = requestAnimationFrame(refit)
     const observer =
-      typeof ResizeObserver === 'undefined' || !workspace
-        ? null
-        : new ResizeObserver(applyInitialFit)
+      typeof ResizeObserver === 'undefined' || !workspace ? null : new ResizeObserver(refit)
     if (workspace) observer?.observe(workspace)
 
     return () => {
@@ -201,10 +210,7 @@
     const mode = editor.mode.mode
     if (mode === fittedMode) return
     fittedMode = mode
-    const frame = requestAnimationFrame(() => {
-      const fitted = editor.viewport.fitHandler?.()
-      if (fitted) editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
-    })
+    const frame = requestAnimationFrame(() => editor.viewport.fit())
     return () => cancelAnimationFrame(frame)
   })
 
@@ -461,6 +467,7 @@
 
     <!-- the shared zoom group, loaded after the editor's first open (svg-editor.md, Zoom) -->
     <div
+      bind:this={zoomControls}
       class="zoom-controls"
       role="group"
       aria-label={t('canvas.zoomControls')}

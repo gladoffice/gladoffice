@@ -431,6 +431,27 @@ describe('artboard agent template tools', () => {
     expect(unknown.isError).toBe(true)
   })
 
+  it("apply_template takes the whole document in, so it comes up with its kind's fit", async () => {
+    // a deck at the size of the template it takes: only the replaced content brings the fit
+    const { begin } = open(deckWithContent())
+    const run = await begin('opened')
+    const before = editor.opened
+    const taken = out(await run.call('apply_template', { id: 'forest-pitch', sampleContent: true }))
+    expect(taken).toMatchObject({ applied: true, keptContent: false })
+    expect(editor.opened).toBe(before + 1)
+    // an edit makes it the user's content: keeping it in another template's design replaces
+    // the whole design too
+    const title = textsOf(editor.doc.pages[0]!)[0]!
+    await run.call('design_apply', { ops: [{ op: 'setText', id: title.id, text: 'Harbor' }] })
+    const kept = out(await run.call('apply_template', { id: 'sunrise-pitch' }))
+    expect(kept).toMatchObject({ applied: true, keptContent: true })
+    expect(editor.opened).toBe(before + 2)
+    // undo and redo count no whole document: at the same size they keep the zoom
+    editor.undo()
+    editor.redo()
+    expect(editor.opened).toBe(before + 2)
+  })
+
   it("apply_template keeps a design's content", async () => {
     const doc = createDocument({ name: 'Flyer', width: 1080, height: 1350 })
     doc.pages[0]!.elements = [

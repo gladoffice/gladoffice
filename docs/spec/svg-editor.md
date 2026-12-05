@@ -577,10 +577,24 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     Undo); H chooses Hand, Space-drag and a middle drag still pan. The shortcuts list has a
     Zoom tool row. The tool rail has no groups, so it has no flyouts.
   - **The fits** mean what they mean in the design editor: Fit width & height puts the
-    whole artboard inside the canvas (the fit margins as when it comes up), Fit width
-    fills the canvas's width with the artboard's width (a taller artboard then starts at
-    the top, where a fitted one would), both at most 200 %. The fit an artboard comes up
-    with, and after a mode change, stays as it was: the whole artboard, never above 100 %.
+    whole artboard inside the canvas, Fit width fills the canvas's width with the
+    artboard's width (a taller artboard then starts at the top, where a fitted one would),
+    both at most 200 %. Both fit in the canvas above the floating zoom controls (their
+    measured height and their 14 px offset from the bottom are left out), so a fitted
+    artboard never sits under them, and keep a 24 px margin on every side of that area, the
+    image editor's fit margin (owner request, 2026-12-05; it was 56 px across and 97 px
+    down); a canvas smaller than 240 px along an axis keeps a tenth of its size instead,
+    so the drawing keeps most of a small canvas. A new file, an opened file, a new artboard
+    size, another drawing in the open canvas (**Open the markup instead**, a Lottie import)
+    and a mode change come up with **Fit width & height** (owner request, 2026-12-05; it was
+    the whole artboard capped at 100 %). A view still fitted (nothing zoomed or panned it
+    since) fits again in the same way as the canvas resizes, as in the design editor (the
+    inspector opening on a phone); a zoom by hand stays. Tests (`CanvasStage.fit.test.ts`):
+    `a fitted artboard fits again as the canvas resizes; a zoom by hand stays`, `Open the
+markup instead fits the drawing it opens`, `a fitted artboard keeps clear of the zoom
+controls`, `a small canvas shrinks the margin to a tenth of its size`, `a new or opened
+artboard comes up with fit width & height and a 24 px margin`, `a mode change fits the
+artboard into the view`.
   - **Scrollbars** (owner request, 2026-11-24): while the artboard is not wholly in view,
     a horizontal and a vertical scrollbar over the canvas show and pan it, the scrollable
     area the artboard with a 56 px margin (the shared `CanvasScrollbars`, editors.md,
