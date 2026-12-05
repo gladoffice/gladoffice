@@ -322,52 +322,60 @@ unreadable (an Ogg's, MP3's or M4A's are "shown as read, not checked"), `infoLoc
 MCP), whatever the save's format; every other edit works. To give such a sound Info, export
 it as WAV or FLAC, or save it as a `.gladaudio` project, and edit the Info there.
 
-**One save rule** (audio-core's `sound-write`). A save keeps the opened file's own bytes
-(through the in-place writer when the Info changed) only when **no sound-changing op ran**
-since the file was opened or last written, **no encoding option** was given and the
-destination's **encoding is the file's actual one**, sniffed from its bytes (`soundEncoding`:
-`wav16`, `wav24`, `wavfloat`, `flac16`, `flac24`, `mp3`, `ogg`, `m4a`; `saveRoute`). A sound
-edit is decided by **op kind** from one closed table, `NON_SOUND_OPS` (`setDocumentInfo`,
-`select`, `copy`): any other op that runs, even one that changes nothing (`setTrack` with
-`pan: 0`), sets the document's `soundEdited`, as does a new track list or labels, and an
-undo or redo of one. An encoding option is the CLI's `--bits`, a bitrate chosen in Save As or
-an export, and in the editor any chosen format (Save As, an export: that format's own
-encoding is the destination's; a 24-bit WAV is a 24-bit WAV, never a float file's bytes).
-Everything else encodes, and the **encode is faithful**: a plain Save (the editor), or an apply
-without `--bits` into the source's format (the CLI), encodes in the source's own sample format
-(a float WAV as 32-bit float, every sample as it is past ±1 too; a FLAC at its depth), so the
-only thing a kept file holds that an encode would lose is chunks this version does not know.
-**The destination rule** is one function in each writer: the destination is the source when
-it is the same file by its real path (a symlinked folder or file included; the editor's plain
-Save). A write into the source takes every field asked, **checked before anything is
-written**, whatever the options (`--bits`, a sound edit beside the Info): a field its format
-cannot hold refuses the write and the file stays as it was. Into another file (Save As, an
-export, another `--out`) a kept file's bytes are a copy when its Info fits in place, else the
-sound is encoded. **One writer** (`writeSoundInfo`) takes every sound file with Info, in place
-or encoded: save, Save As, every export, each part of Export label ranges and `audio render
---labels`, the CLI's apply and render, and the music editor's and `music render`'s audio.
-**Which fields each format holds** is one table,
-`SOUND_INFO_FIELDS`: a WAV holds title, authors, description, keywords, license or
-licenseText, album and date; a FLAC and an Ogg the same without keywords and with language;
-an MP3 the same without keywords or language; an M4A nothing; no sound file holds `source`.
-Every format has one rights tag (a licence beside a licence text keeps the licence). **Which
-authors** a format holds is one mapping, `heldAuthors`, that the writer writes and the
-read-back expects: structured (name and role, never joined into one string) and in the order
-the file reads them back. A WAV has one name tag: the artists (an author without a role is
-one), else every author, all read back as artists; the others, or the roles lost, are named.
-An MP3, a FLAC and an Ogg have an artist, a composer and a lyricist tag: with any artist they
-read back artists, then composers, then lyricists, else every author in order; a name once;
-any other role (an arranger) is named. Unholdable authors are left out and named, never a
-refusal (into the source, a refusal before writing). Into another
-file (Save As, an export, another `--out`, a render) the fields the format cannot hold are
-left out and **named**, and the names are **returned to every caller**: the editor's toolbar
-note `infoDropped` (the Music editor's only once the file is written, never after a
-cancelled save), an `info_dropped` warning of the CLI and MCP, and `infoDropped` in a live
-save's or export's result from an Audio or Music tab. Never a refusal. The written file is read back and compared with the
-**whole Info it was given to hold** (every non-empty field the format holds, not a diff
-against the opened file): any of those missing or changed is real loss, and nothing is
-written, the fields named. Into the source file itself every field must fit (the editor
-refuses an Info edit the opened file cannot take at once; the CLI refuses the write).
+**One save rule** (audio-core's `sound-write`). **One encoding table**, `ENCODINGS`, closed:
+each encoding a file's bytes are (`soundEncoding` sniffs them; the name never decides) with the
+exact extensions a file of it takes and its writer: `wav-pcm8`, `wav-pcm16`, `wav-pcm24`,
+`wav-pcm32`, `wav-float32`, `wav-float64`, `flac16`, `flac24`, `mp3`, `aac` (ADTS: MPEG
+layer bits 00, never taken for MP3), `m4a`, `opus` (`.opus`, `.ogg`) and `vorbis`. 8 and 32-bit
+integer WAV, AAC and Vorbis have no writer, nor has an encoding outside the table: such a file
+is never encoded again (the editor's Save becomes Save As after a sound edit; the CLI refuses
+with the encoding's name). A save keeps the opened file's own bytes (through the in-place
+writer when the Info changed) only when **no sound-changing op ran** since the file was opened
+or last written, **no encoding option** was given and the destination's encoding is exactly
+the file's (`saveRoute`). A sound edit is decided by **op kind** from one closed table,
+`NON_SOUND_OPS` (`setDocumentInfo`, `select`, `copy`): any other op that runs, even one that
+changes nothing (`setTrack` with `pan: 0`), sets the document's `soundEdited`, as does a new
+track list or labels; an undo or redo sets it unless it comes back to the saved tracks and
+labels. An encoding option is the CLI's `--bits`, a bitrate chosen in Save As or an export, and
+in the editor any chosen format (Save As, an export: that format's own encoding; a 24-bit WAV
+is a 24-bit WAV). The destination of a **plain Save** (the editor) or an apply without `--out`
+(the CLI) is always the source's sniffed encoding, whatever its name says (a float WAV named
+`.flac` stays a float WAV); an `--out` whose extension the source's encoding takes exactly is
+the source's encoding too, any other the extension's own. Everything not kept encodes, and the
+**encode is faithful**: in the source's encoding, a float WAV as 32 or 64-bit float with its
+`fact` chunk (every sample as it is, past ±1 too), a FLAC at its depth. **The destination
+rule** is one function in each writer (the CLI's `soundDestination`, for apply, render and
+each label part): the real destination (a symlinked folder or file is followed, so a symlink's
+target is written and the link stays), and the source when that is the same file by its real
+path (the editor: a plain Save of an opened sound file; a new tab, a recovery copy or a file
+renamed to WAV has no source to protect). A write into the source takes every field asked,
+**checked before anything is written**, whatever the options: a field its format cannot hold,
+or one that would not read back, refuses the write and the file stays as it was. Into another
+file a kept file's bytes are a copy when its Info fits in place, else the sound is encoded.
+**One writer** (`writeSoundInfo`) takes every sound file with Info, in place or encoded: save,
+Save As, every export, each part of Export label ranges and `audio render --labels`, the CLI's
+apply and render, and the music editor's and `music render`'s audio. **Which fields each
+format holds** is one table, `SOUND_INFO_FIELDS`: a WAV holds title, authors, description,
+keywords, license or licenseText, album and date; a FLAC and an Ogg the same without keywords
+and with language; an MP3 the same without keywords or language; an M4A and an AAC nothing; no
+sound file holds `source`. Every format has one rights tag (a licence beside a licence text
+keeps the licence). **Which authors** a format holds is one mapping, `heldAuthors`, in the
+order given (a file's own order when read from one); the read-back compares each role's names
+in order, the ordering the tags and the in-place writer keep. A WAV has one name tag: the
+artists (an author without a role is one), else every author, all read back as artists; the
+others, or the roles lost, are named. An MP3, a FLAC and an Ogg have an artist, a composer and
+a lyricist tag; any other role (an arranger) is named. A credit the tags cannot hold exactly
+(a second entry of a name, a name with the list separator `;` or spaces around it) is named
+too. **Fields never throw** into another file (Save As, an export, another `--out`, a render,
+a new tab's Save): the fields the format cannot hold, and any the written file does not read
+back as asked (a keyword with a separator, a title past what a tag takes), are left out and
+**named**, and the file is written with the rest. The names are **returned to every caller**:
+in the editor's save notices (the shell shows them; Batch Convert lists them), the Music
+editor's status line (only once the file is written, never after a cancelled save), an
+`info_dropped` warning of the CLI and MCP, and `infoDropped` in a live save's, Save As's or
+export's result from an Audio or Music tab. Into the source file itself every field must fit
+and read back (the editor refuses an Info edit the opened file cannot take at once; the CLI
+refuses the write).
 
 **The in-place writer** (`retagSound`). It is the only way Info reaches an existing sound
 file (docs/spec/audio.md, Tags; CLI and MCP). Its contract:

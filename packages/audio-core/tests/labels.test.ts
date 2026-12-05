@@ -31,12 +31,13 @@ describe('labels', () => {
     expect([...NON_SOUND_OPS].sort()).toEqual(['copy', 'select', 'setDocumentInfo'])
     await applyAudioOps(d, [{ op: 'setTrack', pan: 0 }])
     expect(d.soundEdited).toBe(true)
-    // a label added, or an undo of a sound edit after a save, is one too
+    // a label added is one too; an undo back to the saved sound is none (review r10), a redo is
     const e = doc()
     await applyAudioOps(e, [{ op: 'addLabel', text: 'x', at: 1 }])
     expect(e.soundEdited).toBe(true)
-    e.soundEdited = false
     e.undo()
+    expect(e.soundEdited).toBe(false)
+    e.redo()
     expect(e.soundEdited).toBe(true)
   })
 

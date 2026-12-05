@@ -147,8 +147,8 @@ export async function encode(
     progress?: (share: number) => void
     /** MP3 and Opus: the bitrate, else the format's own default */
     kbps?: number
-    /** WAV: 32-bit float, the sound as it is (a float WAV saved faithfully: One save rule) */
-    float?: boolean
+    /** WAV: 32 or 64-bit float, the sound as it is (a float WAV saved faithfully: One save rule) */
+    float?: 32 | 64
   } = {},
 ): Promise<Uint8Array> {
   signal?.throwIfAborted()

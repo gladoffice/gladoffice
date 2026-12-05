@@ -100,6 +100,8 @@ export interface SaveOutcome {
   saved: boolean
   name?: string
   method?: 'file-system' | 'download'
+  /** the Info fields the sound file written could not hold (One save rule) */
+  infoDropped?: string[]
 }
 
 /** What the shell gives the control; tests supply a fake. */

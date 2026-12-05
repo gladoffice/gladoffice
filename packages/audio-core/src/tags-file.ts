@@ -158,17 +158,22 @@ const groupIds = (slots: number[], kind: Kind) =>
     .filter(Boolean)
 
 /**
- * a group's values to compare, structured and in order; an author without a role reads back
- * as the artist (the writer gives the authors in the order a file reads them back:
- * sound-write.ts, heldAuthors)
+ * a group's values to compare, structured: the authors as each role's names in order (an
+ * author without a role is an artist), the one ordering the tags keep: each role has its own
+ * tag, a list in order, and a writer puts the roles in its own order (sound-write.ts,
+ * heldAuthors)
  */
 export function groupValue(meta: ProjectMeta, fields: readonly Field[]): string {
+  const byRole = (authors: ProjectMeta['authors']) => {
+    const roles = new Map<string, string[]>()
+    for (const a of authors ?? []) {
+      const role = !a.role || a.role === 'author' ? 'artist' : a.role
+      roles.set(role, [...(roles.get(role) ?? []), a.name])
+    }
+    return [...roles].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  }
   return JSON.stringify(
-    fields.map((field) =>
-      field === 'authors'
-        ? meta.authors?.map((a) => [!a.role || a.role === 'author' ? 'artist' : a.role, a.name])
-        : meta[field],
-    ),
+    fields.map((field) => (field === 'authors' ? byRole(meta.authors) : meta[field])),
   )
 }
 

@@ -275,8 +275,15 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ...(signal ? { signal } : {}),
       })
       // a save in another format reopens the tab: its new tab shows the saved file
+      // the Info fields the sound file could not hold, named (One save rule)
+      const dropped = tab.infoDropped?.length ? { infoDropped: tab.infoDropped } : {}
       return saved
-        ? { saved, name: tab.title, ...(tab.saveMethod ? { method: tab.saveMethod } : {}) }
+        ? {
+            saved,
+            name: tab.title,
+            ...(tab.saveMethod ? { method: tab.saveMethod } : {}),
+            ...dropped,
+          }
         : { saved }
     },
     capture: (tabId, format) => captureTab(tabOf(tabId), format, true),

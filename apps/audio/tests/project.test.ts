@@ -6,7 +6,6 @@ import { decodeProject, projectBytes, readProject } from '@gladoffice/audio-core
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type { OfficeFile } from '@gladoffice/platform'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
-import { flushSync } from 'svelte'
 import { RATE, click, open, pickNext, ramp, setup, ui } from './harness'
 
 setup()
@@ -254,13 +253,12 @@ describe('the audio project file', () => {
     expect(readSoundTags(files['01 Intro.wav']!).meta).toEqual({ title: 'Talk' })
   })
 
-  it('a project with a source saves as a WAV without it, and the toolbar names it', async () => {
+  it('a project with a source saves as a WAV without it, and the save names it', async () => {
     // review r8 (product rule): a field the format cannot hold never blocks an export
     await open(await projectFile({ title: 'Talk', source: 'https://example.com/talk' }))
     const saved = await ui.handle!.save({ format: 'wav' })
     expect(readSoundTags(saved.bytes).meta).toEqual({ title: 'Talk' })
-    flushSync()
-    expect(ui.host.textContent).toContain('cannot hold source')
+    expect(saved.notices?.join(' ')).toContain('cannot hold source')
   })
 })
 

@@ -10,7 +10,7 @@ import { wholePercents } from '@gladoffice/platform/worker-task'
 import { encodePcm } from './pcm'
 
 export type EncodeJob =
-  | { id: FormatId; channels: Channels; rate: number; kbps?: number; float?: boolean }
+  | { id: FormatId; channels: Channels; rate: number; kbps?: number; float?: 32 | 64 }
   | { prepare: { count: number; to: number }; channels: Channels; rate: number }
 
 /** a job's answer and the buffers it hands back */

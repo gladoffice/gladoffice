@@ -533,11 +533,11 @@ describe('audio editor', () => {
   })
 
   it("Save As in another format leaves the editor's name and format for the next Save", async () => {
-    stubDecoder([new Float32Array(RATE).fill(0.25)])
+    // a real WAV: bytes of no known encoding are never encoded again (review r10)
     await open({
       id: 'w1',
       name: 'master.wav',
-      bytes: new Uint8Array(8),
+      bytes: writeWav([new Float32Array(RATE).fill(0.25)], RATE),
       mimeType: 'audio/wav',
       lastModified: 1,
     })

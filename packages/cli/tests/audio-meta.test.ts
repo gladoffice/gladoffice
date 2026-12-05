@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A .gladaudio's meta in the CLI (docs/format/gladaudio.md, Interop): read shows it, the
 // setDocumentInfo op sets it with the common metadata's checks, and a sound file gets it as tags.
-import { readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { lstatSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
@@ -404,5 +404,59 @@ describe('audio meta in the CLI', () => {
     expect(rendered.code, rendered.stdout).toBe(0)
     expect(rendered.json().warnings?.[0]?.message).toMatch(/source/)
     expect((await cli(['audio', 'read', wav], dir)).json().detail.meta).toEqual({ title: 'T' })
+  })
+
+  it('review r10: every audio write goes through one destination: a render over its source, a file symlink, a 64-bit float WAV', async () => {
+    const dir = tempDir()
+    const path = tone(dir)
+    // keywords set: a FLAC cannot hold them, so a render over the source is refused
+    const tagged = await cli(
+      ['audio', 'apply', path, '--ops', ops(dir, [{ op: 'setDocumentInfo', keywords: ['k'] }])],
+      dir,
+    )
+    expect(tagged.code, tagged.stdout).toBe(0)
+    const before = readFileSync(path)
+    const over = await cli(
+      ['audio', 'render', path, '--format', 'flac', '--out', path, '--force'],
+      dir,
+    )
+    expect(over.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(path), before)).toBe(0)
+    // --out through a file symlink writes its target; the link stays a link
+    const alias = join(dir, 'alias.wav')
+    symlinkSync(path, alias)
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'Linked' }])
+    const through = await cli(
+      ['audio', 'apply', path, '--ops', titled, '--out', alias, '--force'],
+      dir,
+    )
+    expect(through.code, through.stdout).toBe(0)
+    expect(lstatSync(alias).isSymbolicLink()).toBe(true)
+    expect((await cli(['audio', 'read', path], dir)).json().detail.meta.title).toBe('Linked')
+    // a 64-bit float WAV after a neutral edit is a 64-bit float WAV, its 1.25 kept
+    const f64 = join(dir, 'f64.wav')
+    const head = Buffer.alloc(44)
+    const samples = Buffer.from(Float64Array.of(0.5, 1.25, -1.5, 0).buffer)
+    head.write('RIFF', 0, 'latin1')
+    head.writeUInt32LE(36 + samples.length, 4)
+    head.write('WAVEfmt ', 8, 'latin1')
+    head.writeUInt32LE(16, 16)
+    head.writeUInt16LE(3, 20)
+    head.writeUInt16LE(1, 22)
+    head.writeUInt32LE(8000, 24)
+    head.writeUInt32LE(64000, 28)
+    head.writeUInt16LE(8, 32)
+    head.writeUInt16LE(64, 34)
+    head.write('data', 36, 'latin1')
+    head.writeUInt32LE(samples.length, 40)
+    writeFileSync(f64, Buffer.concat([head, samples]))
+    const neutral = await cli(
+      ['audio', 'apply', f64, '--ops', ops(dir, [{ op: 'setTrack', mute: false }])],
+      dir,
+    )
+    expect(neutral.code, neutral.stdout).toBe(0)
+    const out = readFileSync(f64)
+    expect([out.readUInt16LE(20), out.readUInt16LE(34)]).toEqual([3, 64])
+    expect([...readWav(out).channels[0]!]).toEqual([0.5, 1.25, -1.5, 0])
   })
 })

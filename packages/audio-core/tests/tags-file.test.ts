@@ -14,8 +14,12 @@ import {
   saveRoute,
   soundEncoding,
   SOUND_INFO_FIELDS,
+  takesExtension,
+  writerOf,
   writeSoundInfo,
+  type EncodingId,
 } from '../src/sound-write'
+import { writeFloatWav } from '../src/project-media'
 import { readWav, writeWav } from '../src/wav'
 import { readWavLabels, withWavLabels } from '../src/wav-labels'
 import { sine } from './helpers'
@@ -645,10 +649,8 @@ describe("a sound file's own tags", () => {
     expect(
       writeSoundInfo(fresh, { license: 'CC0-1.0', licenseText: 'Free' }, ENCODED).dropped,
     ).toEqual(['licenseText'])
-    // a field the format holds that does not read back as asked is real loss: refused
-    expect(() => writeSoundInfo(fresh, { title: 'x'.repeat(70000) }, ENCODED)).toThrow(
-      InfoNotWritten,
-    )
+    // a field that would not read back as asked: left out and named (review r10)
+    expect(writeSoundInfo(fresh, { title: 'x'.repeat(70000) }, ENCODED).dropped).toEqual(['title'])
     // in place, into the file itself: every field must fit, nothing is left out
     expect(meta(writeSoundInfo(wav, { title: 'News', keywords: ['radio'] }, SOURCE).bytes)).toEqual(
       {
@@ -779,20 +781,64 @@ describe("a sound file's own tags", () => {
 
   it('review r9: a faithful encode and one save route, by the sniffed encoding and op kind', () => {
     // a float WAV keeps a sample past ±1; 16 and 24-bit WAVs and FLACs are told apart
-    const float = writeWav([Float32Array.of(1.25, -0.5)], 8000, 32)
+    const float = writeFloatWav([Float32Array.of(1.25, -0.5)], 8000)
     expect(readWav(float).channels[0]![0]).toBe(1.25)
-    expect(soundEncoding(float)).toBe('wavfloat')
-    expect(soundEncoding(floatWav([1.25]))).toBe('wavfloat')
-    expect(soundEncoding(writeWav(tone, 8000))).toBe('wav16')
-    expect(soundEncoding(writeWav(tone, 8000, 24))).toBe('wav24')
+    expect(soundEncoding(float)).toBe('wav-float32')
+    expect(soundEncoding(floatWav([1.25]))).toBe('wav-float32')
+    expect(soundEncoding(writeWav(tone, 8000))).toBe('wav-pcm16')
+    expect(soundEncoding(writeWav(tone, 8000, 24))).toBe('wav-pcm24')
     expect(soundEncoding(encodeFlacFile(tone, 8000, 24))).toBe('flac24')
-    const route = (soundEdited: boolean, explicit: boolean, source: string, destination: string) =>
-      saveRoute({ soundEdited, explicit, source, destination })
-    expect(route(false, false, 'wavfloat', 'wavfloat')).toBe('keep')
+    const route = (
+      soundEdited: boolean,
+      explicit: boolean,
+      source: EncodingId,
+      destination: EncodingId,
+    ) => saveRoute({ soundEdited, explicit, source, destination })
+    expect(route(false, false, 'wav-float32', 'wav-float32')).toBe('keep')
     // a sound op ran (a no-op too), a bitrate or depth was given, or the encodings differ
-    expect(route(true, false, 'wavfloat', 'wavfloat')).toBe('encode')
+    expect(route(true, false, 'wav-float32', 'wav-float32')).toBe('encode')
     expect(route(false, true, 'mp3', 'mp3')).toBe('encode')
-    expect(route(false, false, 'wavfloat', 'wav24')).toBe('encode')
-    expect(route(false, false, 'wav16', 'flac16')).toBe('encode')
+    expect(route(false, false, 'wav-float32', 'wav-pcm24')).toBe('encode')
+    expect(route(false, false, 'wav-pcm16', 'flac16')).toBe('encode')
+  })
+
+  it('review r10: fields never throw into another file; a FLAC keeps its own author order', () => {
+    // COMPOSER before ARTIST in the file: a title edit in place kept failing on the authors
+    const flac = flacWith(
+      [4, comments('v', enc('COMPOSER=C'), enc('ARTIST=A'))],
+      [1, new Uint8Array(256)],
+    )
+    const opened = readSoundTags(flac).meta!
+    const titled = writeSoundInfo(flac, { ...opened, title: 'T' }, SOURCE)
+    expect(readSoundTags(titled.bytes).meta).toMatchObject({ title: 'T' })
+    // a credit with the list separator, a keyword with it: left out and named, the rest written
+    for (const fresh of [writeWav(tone, 8000), encodeFlacFile(tone, 8000, 16)]) {
+      const out = writeSoundInfo(fresh, { title: 'T', authors: [{ name: 'A; B' }] }, ENCODED)
+      expect(out.dropped).toEqual(['authors: A; B (artist)'])
+      expect(meta(out.bytes)).toEqual({ title: 'T' })
+    }
+    const words = writeSoundInfo(writeWav(tone, 8000), { title: 'T', keywords: ['a, b'] }, ENCODED)
+    expect(words.dropped).toEqual(['keywords'])
+    expect(meta(words.bytes)).toEqual({ title: 'T' })
+    // a title too long for a tag: named, never a refusal into another file; into the source, refused
+    expect(
+      writeSoundInfo(writeWav(tone, 8000), { title: 'x'.repeat(70000) }, ENCODED).dropped,
+    ).toEqual(['title'])
+    expect(() =>
+      writeSoundInfo(writeWav(tone, 8000), { title: 'x'.repeat(70000) }, SOURCE),
+    ).toThrow(InfoNotWritten)
+  })
+
+  it('review r10: one closed encoding table, sniffed from the bytes, with exact extensions', () => {
+    expect(soundEncoding(writeFloatWav([Float32Array.of(1.25)], 8000, 64))).toBe('wav-float64')
+    expect(readWav(writeFloatWav([Float32Array.of(1.25)], 8000, 64)).channels[0]![0]).toBe(1.25)
+    // an ADTS AAC frame (layer bits 00) is no MP3
+    expect(soundEncoding(Uint8Array.of(0xff, 0xf1, 0x50, 0x80, 0, 0x1f, 0xfc))).toBe('aac')
+    expect(soundEncoding(Uint8Array.of(0xff, 0xfb, 0x90, 0x64))).toBe('mp3')
+    expect(writerOf('aac')).toBeUndefined()
+    expect(writerOf('wav-float64')).toEqual({ format: 'wav', float: 64 })
+    expect(takesExtension('wav-pcm16', 'wa')).toBe(false)
+    expect(takesExtension('opus', 'opus')).toBe(true)
+    expect(takesExtension('aac', 'mp3')).toBe(false)
   })
 })

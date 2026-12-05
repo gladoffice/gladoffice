@@ -335,11 +335,12 @@ describe('audio agent', () => {
     })
     expect(set.isError, set.output).toBeFalsy()
     await agent.endRun({ runId: 'r1' })
-    // review r8 (product rule): a FLAC holds no keywords: left out, named in the toolbar
-    const flac = (await h.save({ format: 'flac' })).bytes
-    expect(readSoundTags(flac).meta).toEqual({ title: 'Take' })
-    flushSync()
-    expect(host.textContent).toContain('cannot hold keywords')
+    // review r8 (product rule): a FLAC holds no keywords: left out, named in the save's
+    // notices (the shell shows them; review r10: Batch Convert and a live save get them too)
+    const asFlac = await h.save({ format: 'flac' })
+    expect(readSoundTags(asFlac.bytes).meta).toEqual({ title: 'Take' })
+    expect(asFlac.notices?.join(' ')).toContain('cannot hold keywords')
+    expect(asFlac.infoDropped).toEqual(['keywords'])
     // review r9: the live export returns what it left out
     const exported = await h.exportAs!('flac')
     expect(readSoundTags(exported.bytes).meta).toEqual({ title: 'Take' })
@@ -396,6 +397,81 @@ describe('audio agent', () => {
     expect(readSoundTags(saved).meta).toEqual({ title: 'Take' })
   })
 
+  it('review r10: a plain Save writes the encoding the bytes are, whatever the name says, float unclipped', async () => {
+    // a float WAV named take.flac: a title-only Save retags it, a sound edit writes float WAV
+    const bytes = floatWav()
+    const host = document.body.appendChild(document.createElement('div'))
+    const h = (handle = await mountEditor(
+      host,
+      context({ ...wavFile(), name: 'take.flac', bytes }),
+    ))
+    flushSync()
+    const agent = h.agent!
+    const run = async (ops: unknown[]) => {
+      await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+      const r = await call(agent, 'audio_apply', { ops })
+      expect(r.isError, r.output).toBeFalsy()
+      await agent.endRun({ runId: 'r1' })
+    }
+    await run([{ op: 'setDocumentInfo', title: 'Take' }])
+    const titled = (await h.save()).bytes
+    expect([...titled.subarray(8, 60)]).toEqual([...bytes.subarray(8, 60)])
+    expect(readSoundTags(titled).meta).toEqual({ title: 'Take' })
+    await run([{ op: 'setTrack', mute: false }])
+    const edited = (await h.save()).bytes
+    expect(new TextDecoder('latin1').decode(edited.subarray(0, 4))).toBe('RIFF')
+    expect(readWav(edited).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
+  })
+
+  it('review r10: a 64-bit float WAV saves as 64-bit float after a neutral edit', async () => {
+    const head = new Uint8Array(44)
+    const v = new DataView(head.buffer)
+    const samples = new Uint8Array(Float64Array.of(0.5, 1.25, -1.5, 0).buffer)
+    head.set(new TextEncoder().encode('RIFF'))
+    v.setUint32(4, 36 + samples.length, true)
+    head.set(new TextEncoder().encode('WAVEfmt '), 8)
+    v.setUint32(16, 16, true)
+    v.setUint16(20, 3, true)
+    v.setUint16(22, 1, true)
+    v.setUint32(24, RATE, true)
+    v.setUint32(28, RATE * 8, true)
+    v.setUint16(32, 8, true)
+    v.setUint16(34, 64, true)
+    head.set(new TextEncoder().encode('data'), 36)
+    v.setUint32(40, samples.length, true)
+    const bytes = new Uint8Array([...head, ...samples])
+    const host = document.body.appendChild(document.createElement('div'))
+    const h = (handle = await mountEditor(host, context({ ...wavFile(), name: 'f64.wav', bytes })))
+    flushSync()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const r = await call(agent, 'audio_apply', { ops: [{ op: 'setTrack', mute: false }] })
+    expect(r.isError, r.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    const saved = (await h.save()).bytes
+    const view = new DataView(saved.buffer, saved.byteOffset)
+    expect([view.getUint16(20, true), view.getUint16(34, true)]).toEqual([3, 64])
+    expect(readWav(saved).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
+  })
+
+  it('review r10: a new tab has no source to protect: Save and the recovery copy name what a WAV cannot hold', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const h = (handle = await mountEditor(host, context()))
+    flushSync()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const r = await call(agent, 'audio_apply', {
+      ops: [{ op: 'setDocumentInfo', title: 'Rec', language: ['fr'] }],
+    })
+    expect(r.isError, r.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    const recovery = await h.save({ background: true })
+    expect(readSoundTags(recovery.bytes).meta).toEqual({ title: 'Rec' })
+    const saved = await h.save()
+    expect(readSoundTags(saved.bytes).meta).toEqual({ title: 'Rec' })
+    expect(saved.infoDropped).toEqual(['language'])
+  })
+
   it('a save reads back the whole Info of the document, not only what changed since the open', async () => {
     // review r8: radio → news (saved) → radio, then Save As FLAC: no field differed from
     // the open, and the FLAC held no keyword
@@ -417,10 +493,9 @@ describe('audio agent', () => {
     await h.save()
     await info('Radio')
     // the FLAC holds the title as the document has it now; the keywords it cannot hold are named
-    const flac = (await h.save({ format: 'flac' })).bytes
-    expect(readSoundTags(flac).meta).toEqual({ title: 'Radio' })
-    flushSync()
-    expect(host.textContent).toContain('cannot hold keywords')
+    const flac = await h.save({ format: 'flac' })
+    expect(readSoundTags(flac.bytes).meta).toEqual({ title: 'Radio' })
+    expect(flac.notices?.join(' ')).toContain('cannot hold keywords')
   })
 
   it("undoing an older run that only set tags refuses while a newer run's tags are on top", async () => {

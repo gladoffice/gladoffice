@@ -33,71 +33,60 @@ export const SOUND_INFO_FIELDS: Record<SoundKind, readonly Field[]> = {
 const ascii = (b: Uint8Array, at: number, n = 4) => String.fromCharCode(...b.subarray(at, at + n))
 
 /** the kind of a sound file by its bytes, or undefined (it then holds no Info) */
-function soundKind(b: Uint8Array): SoundKind | undefined {
+export function soundKind(b: Uint8Array): SoundKind | undefined {
   const head = ascii(b, 0)
   if (head === 'RIFF' || head === 'RF64' || head === 'BW64') return 'wav'
   if (head === 'fLaC') return 'flac'
   if (head === 'OggS') return 'ogg'
-  if (ascii(b, 0, 3) === 'ID3' || isMpegFrame(b)) return 'mp3'
+  if (ascii(b, 0, 3) === 'ID3' || isMpegFrame(b))
+    return soundEncoding(b) === 'aac' ? undefined : 'mp3'
   if (ascii(b, 4) === 'ftyp') return 'm4a'
   return undefined
 }
 
-/** the tag each role is written to in a format with artist, composer and lyricist tags */
-const ROLE_TAGS = ['artist', 'composer', 'lyricist'] as const
-type HeldRole = (typeof ROLE_TAGS)[number]
+/** the roles a format with artist, composer and lyricist tags holds */
+const ROLE_TAGS: readonly string[] = ['artist', 'composer', 'lyricist']
 
 /**
  * The one mapping of authors into a format (the writer writes these, the read-back expects
- * them): structured, in the order the file reads them back, each with the role it reads
- * back with. A WAV has one name tag: the artists (an author without a role is one), else
- * every author, all read back as artists. MP3, FLAC and Ogg have an artist, a composer and a
- * lyricist tag; with any artist they read back artists first, then composers, then
- * lyricists; a name once, with its first tag's role. Every author it cannot hold (another
- * role, a second entry of a name, a WAV's non-artists beside artists) is `dropped`, named.
+ * them): structured, in the order given (the file's own order when it was read from one), each
+ * with the role it reads back with; the read-back compares each role's names in order
+ * (tags-file.ts, groupValue), the same ordering the in-place writer keeps. A WAV has one name
+ * tag: the artists (an author without a role is one), else every author, all read back as
+ * artists. MP3, FLAC and Ogg have an artist, a composer and a lyricist tag. Every credit it
+ * cannot hold exactly is `dropped`, named: another role, a second entry of a name, a WAV's
+ * non-artists beside artists, and a name the tag reader would read otherwise (one with the
+ * list separator `;`, or with spaces around it).
  */
 export function heldAuthors(
   authors: readonly Author[],
   kind: SoundKind | undefined,
 ): { held: Author[]; dropped: string[] } {
-  const dropped: string[] = []
   const roleOf = (a: Author): string => (!a.role || a.role === 'author' ? 'artist' : a.role)
-  const fields = kind ? SOUND_INFO_FIELDS[kind] : []
-  if (!fields.includes('authors'))
-    return { held: [], dropped: authors.map((a) => `${a.name} (${roleOf(a)})`) }
+  const named = (a: Author) => `${a.name} (${roleOf(a)})`
+  if (!(kind ? SOUND_INFO_FIELDS[kind] : []).includes('authors'))
+    return { held: [], dropped: authors.map(named) }
+  const artists = authors.some((a) => roleOf(a) === 'artist')
   const seen = new Set<string>()
-  const once = (list: Author[]) =>
-    list.filter((a) => {
-      if (!seen.has(a.name)) {
-        seen.add(a.name)
-        return true
-      }
-      dropped.push(`${a.name} (${roleOf(a)})`)
-      return false
-    })
-  if (kind === 'wav') {
-    const artists = authors.filter((a) => roleOf(a) === 'artist')
-    const named = artists.length ? artists : authors
-    // the others are left out; without artists every author is named, each role but the
-    // artist's lost
-    for (const a of authors)
-      if (!named.includes(a)) dropped.push(`${a.name} (${roleOf(a)})`)
-      else if (roleOf(a) !== 'artist') dropped.push(`the ${roleOf(a)} role of ${a.name}`)
-    return { held: once([...named]).map((a) => ({ name: a.name, role: 'artist' })), dropped }
+  const held: Author[] = []
+  const dropped: string[] = []
+  for (const a of authors) {
+    const role = roleOf(a)
+    const holds =
+      a.name !== '' &&
+      a.name.trim() === a.name &&
+      !a.name.includes(';') &&
+      !seen.has(a.name) &&
+      (kind === 'wav' ? !artists || role === 'artist' : ROLE_TAGS.includes(role))
+    if (!holds) {
+      dropped.push(named(a))
+      continue
+    }
+    seen.add(a.name)
+    held.push({ name: a.name, role: kind === 'wav' ? 'artist' : role })
+    // a WAV without artists names every author, each role but the artist's lost
+    if (kind === 'wav' && role !== 'artist') dropped.push(`the ${role} role of ${a.name}`)
   }
-  const tagged = authors.filter((a) => {
-    if ((ROLE_TAGS as readonly string[]).includes(roleOf(a))) return true
-    dropped.push(`${a.name} (${roleOf(a)})`)
-    return false
-  })
-  const hasArtist = tagged.some((a) => roleOf(a) === 'artist')
-  // without an artist the artist tag names every author in order, so the order stays
-  const ordered = hasArtist
-    ? ROLE_TAGS.flatMap((role) => tagged.filter((a) => roleOf(a) === role))
-    : tagged
-  // a name in two tags reads back once, in its first place, with the composer's or the
-  // lyricist's role before the artist's: only names that read back as written are held
-  const held = once(ordered).map((a) => ({ name: a.name, role: roleOf(a) as HeldRole }))
   return { held, dropped }
 }
 
@@ -143,13 +132,24 @@ export interface InfoWrite {
 export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] =>
   holdable(meta, kind).dropped
 
+/** the fields of `kept` that `out` does not read back as asked */
+function missedFields(out: Uint8Array, kept: ProjectMeta): Field[] {
+  const read = readSoundTags(out)
+  return GROUPS.filter(
+    ([group]) =>
+      group.some((f) => kept[f] !== undefined) &&
+      (read.unreadable !== undefined || groupValue(read.meta, group) !== groupValue(kept, group)),
+  ).flatMap(([group]) => group.filter((f) => kept[f] !== undefined))
+}
+
 /**
- * The one write of Info into a sound file: into another file the fields its format cannot
- * hold are left out and named in `dropped` (the editor's note, the CLI's and MCP's
- * `info_dropped` warning, a live export's `infoDropped`), never a refusal; into the source
- * itself any such field refuses. The result is read back and every non-empty field it was
- * given to hold must be in it as asked, in order; else InfoNotWritten names them (real
- * loss), and nothing may be written.
+ * The one write of Info into a sound file. Into another file nothing refuses: the fields its
+ * format cannot hold, and any that would not read back as asked (a keyword with the list
+ * separator, a title past what a tag takes), are left out and named in `dropped` (the
+ * editor's note, the CLI's and MCP's `info_dropped` warning, a live save's or export's
+ * `infoDropped`). Into the source itself (`toSource`) every field must fit and read back:
+ * else InfoNotWritten names them, and nothing may be written. `keep` without room in place
+ * (a FLAC without padding) is InfoNotWritten too: the caller encodes instead.
  */
 export function writeSoundInfo(
   bytes: Uint8Array,
@@ -157,28 +157,24 @@ export function writeSoundInfo(
   { keep, toSource }: InfoWrite,
 ): { bytes: Uint8Array; dropped: string[] } {
   const { kept, dropped } = holdable(meta, soundKind(bytes))
-  if (toSource && dropped.length)
-    throw new InfoNotWritten(
-      `its tags cannot hold ${dropped.join('; ')} as asked, so nothing was written`,
-    )
-  let out: Uint8Array
-  if (keep) {
-    const done = retagSound(bytes, kept)
+  const refuse = (fields: string[]) =>
+    new InfoNotWritten(`its tags cannot hold ${fields.join('; ')} as asked, so nothing was written`)
+  if (toSource && dropped.length) throw refuse(dropped)
+  const write = (tags: ProjectMeta) => {
+    if (!keep) return Object.keys(tags).length ? withTags(bytes, tags) : bytes
+    const done = retagSound(bytes, tags)
     if ('refused' in done) throw new InfoNotWritten(done.refused)
-    out = done.bytes
-  } else out = Object.keys(kept).length ? withTags(bytes, kept) : bytes
-  if (!Object.keys(kept).length) return { bytes: out, dropped }
-  const read = readSoundTags(out)
-  const missed = GROUPS.filter(
-    ([group]) =>
-      group.some((f) => kept[f] !== undefined) &&
-      (read.unreadable !== undefined || groupValue(read.meta, group) !== groupValue(kept, group)),
-  ).flatMap(([group]) => group.filter((f) => kept[f] !== undefined))
-  if (missed.length)
-    throw new InfoNotWritten(
-      `its tags cannot hold ${missed.join(', ')} as asked, so nothing was written`,
-    )
-  return { bytes: out, dropped }
+    return done.bytes
+  }
+  const out = write(kept)
+  const missed = Object.keys(kept).length ? missedFields(out, kept) : []
+  if (!missed.length) return { bytes: out, dropped }
+  if (toSource) throw refuse(missed)
+  const fewer: Record<string, unknown> = { ...kept }
+  for (const field of missed) delete fewer[field]
+  const again = write(fewer as ProjectMeta)
+  if (missedFields(again, fewer as ProjectMeta).length) throw refuse(missed)
+  return { bytes: again, dropped: [...dropped, ...missed] }
 }
 
 /**
@@ -196,33 +192,101 @@ export function infoFault(bytes: Uint8Array, meta: ProjectMeta): string | undefi
   }
 }
 
+/** a writer of an encoding: encodeAudio's format and options, or the editor's WebCodecs one */
+export interface EncodingWriter {
+  format: 'wav' | 'flac' | 'mp3' | 'opus' | 'm4a'
+  bits?: 16 | 24
+  float?: 32 | 64
+}
+
 /**
- * A sound file's encoding by its bytes, as a save compares it with its destination: the
- * container and, for WAV and FLAC, the sample format (`wav16`, `wav24`, `wavfloat`, `flac16`,
- * `flac24`; `wav8`, `wav32` and a float of 64 bits are never a destination, so they always
- * encode). Undefined for bytes it does not know.
+ * The closed table of sound encodings told apart by their bytes (`soundEncoding`; docs/
+ * format/gladaudio.md, One save rule): each with the exact extensions a file of it takes and
+ * its writer. An encoding without a writer is never encoded again: a save that would must go
+ * to another format. Opus and M4A are written by the editors (WebCodecs), not the CLI.
  */
-export function soundEncoding(b: Uint8Array): string | undefined {
-  const kind = soundKind(b)
-  if (kind === 'flac' && b.length >= 42) {
-    // STREAMINFO: bits per sample - 1 in 5 bits at byte 20 (low bit) and 21 (high 4)
-    const bits = (((b[20]! & 1) << 4) | (b[21]! >> 4)) + 1
-    return `flac${bits}`
-  }
-  if (kind !== 'wav') return kind
-  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
-  for (let at = 12; at + 8 <= b.length;) {
-    const size = view.getUint32(at + 4, true)
-    if (ascii(b, at) === 'fmt ' && at + 24 <= b.length) {
-      let format = view.getUint16(at + 8, true)
-      if (format === 0xfffe && size >= 40 && at + 34 <= b.length)
-        format = view.getUint16(at + 32, true)
-      const bits = view.getUint16(at + 22, true)
-      return format === 3 ? (bits === 32 ? 'wavfloat' : `wavfloat${bits}`) : `wav${bits}`
+export const ENCODINGS = {
+  'wav-pcm8': { name: '8-bit WAV', extensions: ['wav'] },
+  'wav-pcm16': { name: '16-bit WAV', extensions: ['wav'], writer: { format: 'wav', bits: 16 } },
+  'wav-pcm24': { name: '24-bit WAV', extensions: ['wav'], writer: { format: 'wav', bits: 24 } },
+  'wav-pcm32': { name: '32-bit integer WAV', extensions: ['wav'] },
+  'wav-float32': {
+    name: '32-bit float WAV',
+    extensions: ['wav'],
+    writer: { format: 'wav', float: 32 },
+  },
+  'wav-float64': {
+    name: '64-bit float WAV',
+    extensions: ['wav'],
+    writer: { format: 'wav', float: 64 },
+  },
+  flac16: { name: '16-bit FLAC', extensions: ['flac'], writer: { format: 'flac', bits: 16 } },
+  flac24: { name: '24-bit FLAC', extensions: ['flac'], writer: { format: 'flac', bits: 24 } },
+  mp3: { name: 'MP3', extensions: ['mp3'], writer: { format: 'mp3' } },
+  aac: { name: 'AAC (ADTS)', extensions: ['aac'] },
+  m4a: { name: 'M4A', extensions: ['m4a'], writer: { format: 'm4a' } },
+  opus: { name: 'Ogg Opus', extensions: ['opus', 'ogg'], writer: { format: 'opus' } },
+  vorbis: { name: 'Ogg Vorbis', extensions: ['ogg', 'oga'] },
+} as const satisfies Record<
+  string,
+  { name: string; extensions: readonly string[]; writer?: EncodingWriter }
+>
+
+export type EncodingId = keyof typeof ENCODINGS
+
+/** an encoding's writer, or undefined: it is never encoded again */
+export const writerOf = (id: EncodingId | undefined): EncodingWriter | undefined =>
+  id && 'writer' in ENCODINGS[id] ? (ENCODINGS[id] as { writer: EncodingWriter }).writer : undefined
+
+/** whether a file of this encoding may be named with this extension (an exact match) */
+export const takesExtension = (id: EncodingId, ext: string): boolean =>
+  (ENCODINGS[id].extensions as readonly string[]).includes(ext.toLowerCase())
+
+/**
+ * A sound file's encoding by its bytes, from the closed table (`ENCODINGS`), or undefined
+ * for one it does not know (a FLAC of another depth or behind an ID3 tag, a WAV of another
+ * coding, any other file): such a file is never encoded again.
+ */
+export function soundEncoding(b: Uint8Array): EncodingId | undefined {
+  const head = ascii(b, 0)
+  if (head === 'RIFF' || head === 'RF64' || head === 'BW64') {
+    const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+    for (let at = 12; at + 8 <= b.length;) {
+      const size = view.getUint32(at + 4, true)
+      if (ascii(b, at) === 'fmt ' && at + 24 <= b.length) {
+        let format = view.getUint16(at + 8, true)
+        if (format === 0xfffe && size >= 40 && at + 34 <= b.length)
+          format = view.getUint16(at + 32, true)
+        const id = `wav-${format === 3 ? 'float' : format === 1 ? 'pcm' : '?'}${view.getUint16(at + 22, true)}`
+        return id in ENCODINGS ? (id as EncodingId) : undefined
+      }
+      at += 8 + size + (size & 1)
     }
-    at += 8 + size + (size & 1)
+    return undefined
   }
-  return undefined
+  if (head === 'fLaC') {
+    if (b.length < 42) return undefined
+    // STREAMINFO: bits per sample - 1 in 5 bits at byte 20 (low bit) and 21 (high 4)
+    const id = `flac${(((b[20]! & 1) << 4) | (b[21]! >> 4)) + 1}`
+    return id in ENCODINGS ? (id as EncodingId) : undefined
+  }
+  if (head === 'OggS')
+    return ascii(b, 28, 8) === 'OpusHead'
+      ? 'opus'
+      : ascii(b, 29, 6) === 'vorbis' && b[28] === 1
+        ? 'vorbis'
+        : undefined
+  if (ascii(b, 4) === 'ftyp') return 'm4a'
+  // MPEG audio: layer bits 00 is AAC in ADTS, any other layer MPEG audio (MP3); an ID3 tag
+  // says nothing of what follows it
+  let at = 0
+  if (ascii(b, 0, 3) === 'ID3' && b.length >= 10)
+    at =
+      10 +
+      (((b[6]! & 0x7f) << 21) | ((b[7]! & 0x7f) << 14) | ((b[8]! & 0x7f) << 7) | (b[9]! & 0x7f)) +
+      (b[5]! & 0x10 ? 10 : 0)
+  if (!isMpegFrame(b, at)) return undefined
+  return (b[at + 1]! & 0x06) === 0 ? 'aac' : 'mp3'
 }
 
 /**
@@ -236,8 +300,8 @@ export function soundEncoding(b: Uint8Array): string | undefined {
 export function saveRoute(o: {
   soundEdited: boolean
   explicit: boolean
-  source: string | undefined
-  destination: string
+  source: EncodingId | undefined
+  destination: EncodingId | undefined
 }): 'keep' | 'encode' {
   return !o.soundEdited && !o.explicit && o.source !== undefined && o.source === o.destination
     ? 'keep'

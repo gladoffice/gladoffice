@@ -212,7 +212,7 @@ export async function mountEditor(
     bits: 16 | 24 = 16,
     step?: (next: { progress: number } | 'encoding' | { encoded: number }) => void,
     signal?: AbortSignal,
-  ): Promise<OfficeFile & { infoDropped?: string[] }> {
+  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[] }> {
     const descriptor = exportFormats.find((entry) => entry.id === format)
     if (!descriptor) throw new Error(`Unsupported export format ${format}`)
     // the song fields an audio export leaves out: its format cannot hold them
@@ -279,7 +279,12 @@ export async function mountEditor(
       mimeType: descriptor.mimeType,
       lastModified: Date.now(),
       // returned to every caller: the toolbar's note, a live export's `infoDropped`
-      ...(dropped.length ? { infoDropped: dropped } : {}),
+      ...(dropped.length
+        ? {
+            infoDropped: dropped,
+            notices: [translate(props.strings, 'infoDropped', { fields: dropped.join(', ') })],
+          }
+        : {}),
     }
   }
 
@@ -422,7 +427,7 @@ export async function mountEditor(
           },
           abort.signal,
         )
-        const { infoDropped, ...written } = file
+        const { infoDropped, notices: _notices, ...written } = file
         // the song's fields this format cannot hold, named in the status line once the file
         // is written (a cancelled save writes nothing, so says nothing)
         if ((await context.exportFile(written)) && infoDropped?.length)

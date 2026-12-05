@@ -321,3 +321,11 @@ export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
  */
 export const audioEffectParts =
   /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/
+
+/**
+ * A sound file's tag reader and the one writer of Info into sound files (docs/format/
+ * gladaudio.md, One save rule: `tags-file.ts`, `sound-write.ts`) as ONE chunk, `sound-tags`:
+ * the Audio editor loads both together when a sound file opens, and the Music editor's audio
+ * export the writer with its reader, so one request instead of two.
+ */
+export const soundTags = /\/packages\/audio-core\/src\/(?:tags-file|sound-write)\.ts$/

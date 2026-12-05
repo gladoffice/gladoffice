@@ -142,6 +142,15 @@ describe("Audio's effect chunk", () => {
   })
 })
 
+describe('the sound-tags chunk', () => {
+  it('the tag reader and the one Info writer are one chunk, and nothing else joins it', () => {
+    // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
+    for (const file of ['tags-file.ts', 'sound-write.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
+    expect(sharedLibraryChunk('/repo/packages/audio-core/src/tags.ts')).toBeUndefined()
+  })
+})
+
 describe('the shapes chunk', () => {
   it('the shape gallery and its clip paths are one chunk, and nothing else joins it', () => {
     expect(uiShapes.test('/repo/packages/ui/src/shape-clip.ts')).toBe(true)

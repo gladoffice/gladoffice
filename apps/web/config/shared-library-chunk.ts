@@ -22,6 +22,7 @@ import {
   shapeGeometry,
   sharedHelpers,
   shellEditorShared,
+  soundTags,
   synthPrng,
   uiShapes,
   upscaleParts,
@@ -81,6 +82,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (cutoutClient.test(path)) return 'cutout-client'
   // Audio's effect dialog with the effect runner, on the first effect opened (config/shared-helpers.ts)
   if (audioEffectParts.test(path)) return 'effect-run'
+  // a sound file's tag reader with the one Info writer, one request (config/shared-helpers.ts)
+  if (soundTags.test(path)) return 'sound-tags'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)

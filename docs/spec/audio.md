@@ -177,7 +177,8 @@ label and sound of the document, the sounds kept as the bytes they were imported
   place by `retagSound` when Info changed: the samples never move and every byte but the
   changed tags stays as it was, or the save is refused with the reason (the editor says
   `infoNotWritten`). Any sound op, a no-op too, encodes, and a plain Save encodes faithfully
-  in the file's own sample format (a float WAV as float, its 1.25 kept). Save As and an export
+  in the file's own encoding, sniffed from its bytes whatever its name says (a float WAV as
+  32 or 64-bit float, its 1.25 kept; an encoding with no writer here makes Save a Save As). Save As and an export
   write the chosen format's own encoding: a copy of the file's bytes with the Info rewritten
   when that is the file's encoding and no bitrate was chosen, else an encode (a 24-bit WAV of
   a float WAV is 24-bit PCM). The FLAC's frames are checked on the first Info edit or in-place
@@ -229,7 +230,9 @@ opened`; `packages/audio-core/tests/tags-file.test.ts`: `review r9: tags read bu
 stay the Info, locked for editing only`, `review r9: a WAV data chunk of part of a sample
 frame, and a FLAC of no whole frame, are not certain`, `review r9: one author mapping, ordered
 and structured, for the writer and the read-back`, `review r9: a faithful encode and one save
-route, by the sniffed encoding and op kind`; `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and
+route, by the sniffed encoding and op kind`, `review r10: fields never throw into another file; a
+FLAC keeps its own author order`, `review r10: one closed encoding table, sniffed from the bytes,
+with exact extensions`; `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and
 names the Info a WAV cannot hold`, `a project with a source saves as a WAV without it, and the toolbar
 names it`;
   `apps/audio/tests/agent.test.ts`: `a sound file whose tags cannot be read opens with them
@@ -238,7 +241,10 @@ change is its Info rewrites its tags in place and keeps every other byte`, `Save
 same format copies the file when its Info fits; another format or option encodes and names
 what it cannot hold`, `a sound op encodes, faithfully: Save after a neutral track edit keeps
 every float sample`, `a save writes the encoding its format names, sniffed from the bytes,
-never a WAV in a .flac`, `a save reads back the whole Info of the document, not only what changed
+never a WAV in a .flac`, `review r10: a plain Save writes the encoding the bytes are, whatever
+the name says, float unclipped`, `review r10: a 64-bit float WAV saves as 64-bit float after a
+neutral edit`, `review r10: a new tab has no source to protect: Save and the recovery copy name
+what a WAV cannot hold`, `a save reads back the whole Info of the document, not only what changed
 since the open`;
   `packages/cli/tests/audio-meta.test.ts`: `a sound file opens with its own tags, so a second
 Info edit keeps the first`, `an Info-only apply rewrites the tags and keeps every sample of
@@ -248,7 +254,8 @@ frames`, `a sound file whose tags cannot be read refuses an Info edit and stays 
 format cannot hold and names it`, `a same-format --out is another file: its
 Info is written there even when the source has no room`, `review r9: a write into the source
 takes every field asked, checked before writing, whatever the options and however the path is
-spelt`.
+spelt`, `review r10: every audio write goes through one destination: a render over its source, a
+file symlink, a 64-bit float WAV`.
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
 - **Recovery** copies of a project tab are projects.

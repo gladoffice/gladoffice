@@ -12,14 +12,20 @@ import type { MediaExt } from './project-fields'
 import { isWav } from './wav'
 
 /**
- * 32-bit float WAV (WAVE_FORMAT_IEEE_FLOAT, with its `fact` chunk): samples beyond ±1 kept,
- * for a render source that has them (docs/format/gladaudio.md, Media). Here, not in `wav.ts`,
- * so the editor's first open does not carry it.
+ * 32 or 64-bit float WAV (WAVE_FORMAT_IEEE_FLOAT, with its `fact` chunk): samples beyond ±1
+ * kept, for a render source that has them (docs/format/gladaudio.md, Media) and a float WAV
+ * saved back in its own encoding (One save rule). Here, not in `wav.ts`, so the editor's
+ * first open does not carry it.
  */
-function writeFloatWav(channels: Channels, sampleRate: number): Uint8Array {
+export function writeFloatWav(
+  channels: Channels,
+  sampleRate: number,
+  bits: 32 | 64 = 32,
+): Uint8Array {
   const count = channels.length
   const frames = channels[0]?.length ?? 0
-  const size = frames * count * 4
+  const width = bits / 8
+  const size = frames * count * width
   const out = new Uint8Array(58 + size)
   const view = new DataView(out.buffer)
   const text = (at: number, s: string) => {
@@ -33,9 +39,9 @@ function writeFloatWav(channels: Channels, sampleRate: number): Uint8Array {
   view.setUint16(20, 3, true)
   view.setUint16(22, count, true)
   view.setUint32(24, sampleRate, true)
-  view.setUint32(28, sampleRate * count * 4, true)
-  view.setUint16(32, count * 4, true)
-  view.setUint16(34, 32, true)
+  view.setUint32(28, sampleRate * count * width, true)
+  view.setUint16(32, count * width, true)
+  view.setUint16(34, bits, true)
   view.setUint16(36, 0, true)
   text(38, 'fact')
   view.setUint32(42, 4, true)
@@ -44,7 +50,9 @@ function writeFloatWav(channels: Channels, sampleRate: number): Uint8Array {
   view.setUint32(54, size, true)
   let at = 58
   for (let i = 0; i < frames; i++)
-    for (let c = 0; c < count; c++, at += 4) view.setFloat32(at, channels[c]![i]! || 0, true)
+    for (let c = 0; c < count; c++, at += width)
+      if (bits === 32) view.setFloat32(at, channels[c]![i]! || 0, true)
+      else view.setFloat64(at, channels[c]![i]! || 0, true)
   return out
 }
 

@@ -209,7 +209,8 @@ export class AudioDoc {
   infoCheck?: (meta: ProjectMeta) => string | undefined
   /**
    * a sound-changing edit was made since the sound was opened or last written (an op of a kind
-   * outside `NON_SOUND_OPS`, a new track list or labels, an undo or redo of one): a save then
+   * outside `NON_SOUND_OPS`, a new track list or labels; an undo or redo leaves it set unless
+   * it comes back to the saved tracks and labels): a save then
    * encodes, never keeps the file's bytes (docs/format/gladaudio.md, One save rule). The
    * editor and the CLI clear it when they write the sound.
    */
@@ -363,7 +364,8 @@ export class AudioDoc {
   }
 
   #restore(state: Snapshot): void {
-    if (state.tracks !== this.#tracks || state.labels !== this.#labels) this.soundEdited = true
+    // an undo or redo back to the saved sound is no sound edit (the same rule as `dirty`)
+    this.soundEdited = state.tracks !== this.#saved.tracks || state.labels !== this.#saved.labels
     this.#tracks = state.tracks
     this.#labels = state.labels
     this.#meta = state.meta

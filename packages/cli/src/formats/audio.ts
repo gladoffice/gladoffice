@@ -38,6 +38,7 @@ import {
 import { mp3WasmPath } from '../resources'
 import { findBrowser } from './diagrams'
 import { CliError, EXIT, type Warning } from '../result'
+import { realizedPath } from '../fs'
 
 /**
  * Sound files for the CLI and MCP (docs/spec/audio.md, AI): the Audio editor's document,
@@ -272,19 +273,38 @@ export type AudioRenderFormat = (typeof RENDER_FORMATS)[number]
 export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] as const
 
 /**
- * The mix in a format: WAV and FLAC at 16 or 24 bits, MP3 at `kbps` (default 192 kbit/s)
- * with the editor's encoder. A WAV keeps the labels as cue points.
+ * Where a sound file the audio commands write goes (docs/format/gladaudio.md, One save rule):
+ * the real path (through a symlinked folder or file, so a symlink's target is written, never
+ * the link replaced), and whether that is the source itself, by real path. Every audio write
+ * (apply, render, each label part) goes through it; a write into the source takes every field
+ * asked or nothing (`toSource` to the writer).
+ */
+export function soundDestination(
+  output: string,
+  source: string,
+): { path: string; toSource: boolean } {
+  const path = realizedPath(output)
+  return { path, toSource: path === realizedPath(source) }
+}
+
+/**
+ * The mix in a format: WAV and FLAC at 16 or 24 bits (a WAV in 32 or 64-bit float with
+ * `float`, every sample as it is), MP3 at `kbps` (default 192 kbit/s) with the editor's
+ * encoder. A WAV keeps the labels as cue points.
  */
 export async function encodeMix(
   doc: AudioDoc,
   format: AudioRenderFormat,
-  bits: 16 | 24 | 32,
+  depth: 16 | 24 | { float: 32 | 64 },
   kbps?: number,
   tags?: SoundTags,
   /** the destination is the opened file itself: every field must fit (One save rule) */
   toSource = false,
 ): Promise<Tagged> {
-  const bytes = await encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
+  const bytes = await encodeSound(mix(doc), doc.sampleRate, format, {
+    ...(typeof depth === 'number' ? { bits: depth } : { float: depth.float }),
+    kbps,
+  })
   return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, {
     keep: false,
     toSource,
@@ -356,7 +376,7 @@ export async function encodeSound(
   channels: Channels,
   rate: number,
   format: AudioRenderFormat,
-  options: { bits?: 16 | 24 | 32; kbps?: number; wasm?: BufferSource },
+  options: { bits?: 16 | 24; float?: 32 | 64; kbps?: number; wasm?: BufferSource },
 ): Promise<Uint8Array> {
   if (format !== 'mp3') return encodeAudio(channels, rate, format, options)
   const wasm = options.wasm ?? mp3Wasm()
