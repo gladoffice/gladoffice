@@ -1306,15 +1306,20 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     the CLI's metadata reader (`readWorkbookMeta`) and `sheet check`, which read the
     gateway's own entries (names normalised as its reader sees them, a leading slash
     included) and so find the worksheet the writer edits whatever its letter case (Codex
-    reviews 13 and 14). Every save pass (the removal pass, the cross-sheet
+    reviews 13 and 14). `sheet apply` opens the package once for the cells and the
+    metadata; the CLI's readers decompress only the entries they read, with no CRC pass
+    over every picture (Codex review 15). Every save pass (the removal pass, the cross-sheet
     pass) keys sheets by their part, never by their name: a sheet deleted and added again
     under one name in a batch is a new part with the batch's cells; a sheet the batch
     added or copied is registered (its relationship and `BatchCells.added`) before any
-    pass reads the workbook (Codex review 13). A part the save adds takes a name no entry
-    of the package has, compared without regard to letter case and counting the parts this
-    save removes, so a new sheet is never taken for a removed one (Codex review 14). Only
-    worksheets are edited: a cell edit on, or a duplicate of, a chart, dialog or macro sheet
-    refuses naming the sheet; removing one is allowed. Sheet renames are by name by nature. Each target becomes a part path through
+    pass reads the workbook (Codex review 13). A part the save adds is `sheet{k}.xml` with
+    the smallest k whose name no entry of the package has, compared without regard to
+    letter case and counting the parts this save removes; no number in another part's name
+    is read, so a new sheet is never taken for a removed one (Codex reviews 14 and 15).
+    Only worksheets are edited: a cell edit on, or a duplicate of, a chart, dialog or macro
+    sheet refuses naming the sheet; removing one is allowed. A tab's kind is the type of
+    the relationship its own `<sheet>` names, never another relationship to the same part,
+    and a part a tab names as another kind is no worksheet for any pass (Codex review 15). Sheet renames are by name by nature. Each target becomes a part path through
     `@gladoffice/platform/part-path` and is matched to a ZIP entry as Open Packaging
     Conventions match part names, without regard to letter case. Two `officeDocument`
     relationships, two relationships with one `Id`, a target that does not decode or
@@ -1330,7 +1335,9 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     (Codex review 13). The stream counts only a SpreadsheetML `<f>` inside `<sheetData>`
     with its own unprefixed `t` and `ref` (an extension's `vendor:f` or `vendor:t` is no
     array), keeps every XML token under the 64 MiB allocation limit as the row reader
-    does, and the edited cells are matched to the ranges in one sweep down the rows
+    does, refuses what it would otherwise skip (a namespace declaration spelled with a
+    character or entity reference, an element on an undeclared prefix inside
+    `<sheetData>`, a worksheet with no SpreadsheetML `<sheetData>`; Codex review 15), and the edited cells are matched to the ranges in one sweep down the rows
     (ranges plus cells, never ranges times cells; Codex review 14). The band pass of rounds 11 and 12 is removed. The removal pass keeps only the
     ranges that can still hold a later cell, and a former range joins at its first row,
     so a sheet of many single-cell arrays or many former ranges costs one look per cell.
@@ -1366,7 +1373,8 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     removal leaves no former result behind as a literal, and a value written beside it
     in the same batch stays. A dynamic-array anchor (a cell whose `cm` names a cell
     metadata record that `xl/metadata.xml` marks `fDynamic="1"` under `XLDAPR`; Codex
-    review 13; `cm` read as the integer it names, so `cm="01"` is record 1) keeps only its own address as its `ref` on such a save: the spill is Excel's to compute on open, and a
+    review 13; `cm` read as the xsd:unsignedInt it is, so `cm="01"` and `cm=" +1"` are
+    record 1) keeps only its own address as its `ref` on such a save: the spill is Excel's to compute on open, and a
     value written inside the old spill is outside every range when the reopened file is
     saved again. Any other array (no `cm`, or one not marked dynamic) and a data table keep their extents.
     One reader (`dynamicArrayMetadata`,
@@ -1375,9 +1383,14 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     (never a fixed array's record before it), and for the removal pass. The part is read
     as it is, never rewritten (a comment or a vendor extension stays), with namespaces
     resolved (`xda:dynamicArrayProperties` only; a vendor element of that name is
-    ignored); anything ambiguous (two XLDAPR types or future blocks, two flags in one block,
-    a record naming no block, a number that is no integer, a cell's `cm` that is no
-    integer) refuses the value-changing save, naming the part (Codex review 14). A sheet
+    ignored) and numbers and flags as XML Schema spells them (`xsdUnsignedInt` and
+    `xsdBoolean` in `@gladoffice/platform/xml-tag`: XML whitespace around, an optional
+    `+`, `true`/`false`/`1`/`0`); anything ambiguous or that it would have to skip (two
+    XLDAPR types or future blocks, two flags in one block, a flag outside a block, a record
+    naming no block, a number or flag XML Schema does not spell so, a cell's `cm` that is
+    no number, `mc:AlternateContent` anywhere, SpreadsheetML where the schema puts none, a
+    root other than SpreadsheetML `metadata`) refuses the value-changing save, naming the
+    part (Codex reviews 14 and 15). A sheet
     the batch duplicated starts with its source sheet's ranges, and the cells the batch
     wrote there keep their values (`BatchCells.added`, from the editor's request and the
     CLI's sheet plan; Codex review 12). A scalar formula written over an anchor keeps no `t` or
@@ -1399,7 +1412,7 @@ array or data-table range lose their values too`, `values in CDATA and other nam
 same way`, `a cell without an r attribute is placed by its position in the row`, `markup
 the reader cannot read fails the save, naming the part`, `every save operation kind is
 classified, and only formatting and metadata keep values`, `a worksheet whose entry
-differs from its relationship only in case loses its values too`, `a target with no entry fails the save`, `many single-cell arrays cost one look per cell`, and from round 12 `arrayRanges reads array and data-table ranges from a whole part or a band`, `shiftedRanges moves, grows and shrinks ranges with the row and column operations`, `the stripper keeps the cells this save wrote and clears the rest of a former range`, `a cell inside a range the batch filled whole counts as written`, `sheetStripOptions plans every worksheet, unnamed ones with empty options`, `a smaller array over a spill keeps a value the batch wrote inside the old range` (and, from Codex review 12, after a reopen and a second save), `removing the anchor row clears the surviving spill cells`, and from Codex review 12 `many former single-cell ranges cost a bounded number of looks each`, `a duplicated sheet keeps a value the batch wrote inside its copied spill`, and from Codex review 13 `shrinks a dynamic array anchor and keeps a fixed array whole`, (`packages/xlsx-gateway/tests/workbook-parts.test.ts`) `a sheet deleted and added again by name keeps what the batch wrote there`, `a sheet copied in the save is shifted by a row insert on another sheet`, `a read takes a commented package relationship as it is`, `takes only the top-level sheet list; a list inside AlternateContent reads but never saves`, `finds macro sheets by their Microsoft relationship types`, `a read resolves the workbook once, however many sheets it has`, (`packages/cli/tests/xlsx-gateway-ops.test.ts`) `a worksheet stored in other letter case keeps its validation when one is added`, (`apps/sheets/tests/streaming-save.test.ts`) `a value edit inside an array formula on a large worksheet refuses; one outside saves`, (`apps/sheets/native/xlsx-engine/src/browser_tests.rs`) `browser_array_ranges_reads_every_array_formula_ref`, and from Codex review 14 (`packages/xlsx-gateway/tests/formula-results.test.ts`) `takes the first record marked dynamic, never a fixed one before it`, `ignores a vendor flag and reads past a comment`, `refuses %s` (ambiguous metadata), (`workbook-parts.test.ts`) `a new spill anchor takes the record marked dynamic, not a fixed one before it`, `a sheet added while one is removed never takes the removed part name in other case`, `refuses to duplicate or edit a macro sheet`, (`packages/cli/tests/xlsx-gateway-ops.test.ts`) `the metadata reader takes entries stored with a leading slash`, (`apps/sheets/tests/streaming-save.test.ts`) `firstCellInside finds the first edited cell inside a range`, (`browser_tests.rs`) `browser_array_ranges_refuses_an_oversized_token`;
+differs from its relationship only in case loses its values too`, `a target with no entry fails the save`, `many single-cell arrays cost one look per cell`, and from round 12 `arrayRanges reads array and data-table ranges from a whole part or a band`, `shiftedRanges moves, grows and shrinks ranges with the row and column operations`, `the stripper keeps the cells this save wrote and clears the rest of a former range`, `a cell inside a range the batch filled whole counts as written`, `sheetStripOptions plans every worksheet, unnamed ones with empty options`, `a smaller array over a spill keeps a value the batch wrote inside the old range` (and, from Codex review 12, after a reopen and a second save), `removing the anchor row clears the surviving spill cells`, and from Codex review 12 `many former single-cell ranges cost a bounded number of looks each`, `a duplicated sheet keeps a value the batch wrote inside its copied spill`, and from Codex review 13 `shrinks a dynamic array anchor and keeps a fixed array whole`, (`packages/xlsx-gateway/tests/workbook-parts.test.ts`) `a sheet deleted and added again by name keeps what the batch wrote there`, `a sheet copied in the save is shifted by a row insert on another sheet`, `a read takes a commented package relationship as it is`, `takes only the top-level sheet list; a list inside AlternateContent reads but never saves`, `finds macro sheets by their Microsoft relationship types`, `a read resolves the workbook once, however many sheets it has`, (`packages/cli/tests/xlsx-gateway-ops.test.ts`) `a worksheet stored in other letter case keeps its validation when one is added`, (`apps/sheets/tests/streaming-save.test.ts`) `a value edit inside an array formula on a large worksheet refuses; one outside saves`, (`apps/sheets/native/xlsx-engine/src/browser_tests.rs`) `browser_array_ranges_reads_every_array_formula_ref`, and from Codex review 14 (`packages/xlsx-gateway/tests/formula-results.test.ts`) `takes the first record marked dynamic, never a fixed one before it`, `ignores a vendor flag and reads past a comment`, `refuses %s` (ambiguous metadata), (`workbook-parts.test.ts`) `a new spill anchor takes the record marked dynamic, not a fixed one before it`, `a sheet added while one is removed never takes the removed part name in other case`, `refuses to duplicate or edit a macro sheet`, (`packages/cli/tests/xlsx-gateway-ops.test.ts`) `the metadata reader takes entries stored with a leading slash`, (`apps/sheets/tests/streaming-save.test.ts`) `firstCellInside finds the first edited cell inside a range`, (`browser_tests.rs`) `browser_array_ranges_refuses_an_oversized_token`, and from Codex review 15 `reads XML Schema spellings and many records`, `refuses %s` (AlternateContent, a stray block, fDynamic="yes"), (`workbook-parts.test.ts`) `a sheet added while %s is removed never takes its name in any case`, `a chart sheet with a stray worksheet relationship is still no worksheet`, the spill-anchor test with linked metadata and a second save, (`packages/platform/tests/xml-tag.test.ts`) `reads xsd:boolean`, `reads xsd:unsignedInt`, (`xlsx-gateway-ops.test.ts`) `sheet check and the metadata reader skip entries they do not read`, (`apps/sheets/tests/save-error-localization.test.ts`) `names the dialog or macro sheet that refused the save`;
     (`packages/xlsx-gateway/tests/workbook-parts.test.ts`) `reads a sheet id by its namespace, never by the spelling r:id`, `takes only the exact officeDocument and worksheet types`, `refuses a sheet with two Office ids, two sheets of one name or one part`, `the cross-sheet pass finds worksheets by relationship, wherever they are stored`, `a workbook the save refuses still reads its sheets`, `finds a chart sheet by name and keeps it out of the worksheets`;
     (`packages/xlsx-gateway/tests/canonical-xml.test.ts`) `returns a canonical part as the same string`, `re-spells quotes, spaces, references, end tags and CDATA`, `refuses %s` (comments, processing instructions, DOCTYPE, prefixed elements, SpreadsheetML at any depth inside AlternateContent, unreadable markup), `keeps an mc:AlternateContent around other vocabularies only`, `keeps the object markup Excel writes inside mc:AlternateContent, and nothing else` (from Codex review 13 with an extension's `control` and a formula inside a control), `refuses a calcPr inside mc:AlternateContent`, `refuses a prefixed workbook and prefixed relationships`, `resolves targets from the part the relationships describe`, `refuses a comment, a duplicate Id, an undecodable target and two workbooks`;
     (`apps/sheets/tests/former-spills-save.test.ts`) `a cell written inside a former spill keeps it; the rest lose theirs`, `a removed anchor row leaves the spill it had without values`, `a value written inside a shrunk spill survives a later save of the reopened file`, `a duplicated sheet keeps a value written inside the spill it copied`;
