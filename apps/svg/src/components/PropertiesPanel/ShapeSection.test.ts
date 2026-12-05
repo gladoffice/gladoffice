@@ -99,6 +99,21 @@ describe('Properties › Rectangle and Ellipse', () => {
     expect(box.current<RectNode>()).toMatchObject({ rx: 30, ry: 3 })
   })
 
+  it('an empty or invalid field left sends nothing and shows the value again', () => {
+    const box = setup({ ...rect('box', { x: 10, y: 10 }), rx: 1 } as RectNode)
+    const input = box.view.getByRole('spinbutton', { name: 'Radius X' }) as HTMLInputElement
+    fireEvent.focus(input)
+    input.value = '9'
+    fireEvent.input(input)
+    input.value = ''
+    fireEvent.input(input)
+    fireEvent.blur(input)
+    flushSync()
+    expect(box.current<RectNode>().rx).toBe(1)
+    expect(box.editor.document.canUndo()).toBe(false)
+    expect(input.value).toBe('1')
+  })
+
   it('Enter ends an undo step: the next typing in the field is one of its own', () => {
     const box = setup({ ...rect('box', { x: 10, y: 10 }), rx: 1 } as RectNode)
     const input = box.view.getByRole('spinbutton', { name: 'Radius X' }) as HTMLInputElement
@@ -128,14 +143,15 @@ describe('Properties › Rectangle and Ellipse', () => {
       flushSync()
     }
     expect(input.value).toBe('30')
+    // nothing is sent while typing: the 3 never made the ellipse whole
+    expect(oval.current<EllipseNode>()).toMatchObject({ endAngle: 90 })
+    fireEvent.blur(input)
+    flushSync()
     expect(oval.current<EllipseNode>()).toMatchObject({
       startAngle: 3,
       endAngle: 30,
       arcType: 'chord',
     })
-    // once the field is left it shows the model again
-    fireEvent.blur(input)
-    flushSync()
     expect(input.value).toBe('30')
   })
 })

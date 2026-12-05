@@ -126,6 +126,7 @@ describe('the Node tool', { timeout: 30_000 }, () => {
       fireEvent.focus(field(name!))
       field(name!).value = value!
       fireEvent.input(field(name!))
+      fireEvent.blur(field(name!))
       flushSync()
     }
     expect(app.d()).toMatch(/L\s*80 90$/)

@@ -124,6 +124,7 @@ describe('the colour picker', () => {
     fireEvent.focus(angle)
     angle.value = '180'
     fireEvent.input(angle)
+    fireEvent.blur(angle)
     expect(changes.at(-1)).toMatchObject({ from: { x: 200, y: 50 }, to: { x: 0, y: 50 } })
   })
 
@@ -177,17 +178,21 @@ describe('the colour picker', () => {
     fireEvent.focus(field('Center X'))
     field('Center X').value = '12.5'
     fireEvent.input(field('Center X'))
+    fireEvent.blur(field('Center X'))
     expect(changes.at(-1)).toMatchObject({ center: { x: 12.5, y: 20 }, radius: 40 })
     field('Center Y').value = '7'
     fireEvent.input(field('Center Y'))
+    fireEvent.blur(field('Center Y'))
     expect(changes.at(-1)).toMatchObject({ center: { x: 40, y: 7 } })
     field('Radius').value = '60'
     fireEvent.input(field('Radius'))
+    fireEvent.blur(field('Radius'))
     expect(changes.at(-1)).toMatchObject({ radius: 60 })
     // a radius of 0 or less is not a circle: nothing is sent
     const count = changes.length
     field('Radius').value = '0'
     fireEvent.input(field('Radius'))
+    fireEvent.blur(field('Radius'))
     expect(changes).toHaveLength(count)
   })
 })

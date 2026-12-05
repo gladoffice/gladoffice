@@ -46,10 +46,10 @@ describe('bone properties', () => {
     fireEvent.focus(length)
     length.value = '55'
     fireEvent.input(length)
+    // moving to the next field leaves this one, as in a browser, and sends the value
+    fireEvent.blur(length)
     flushSync()
     expect(editor.document.project.bones!.hand.length).toBe(55)
-    // moving to the next field leaves this one, as in a browser
-    fireEvent.blur(length)
     const name = view.getByRole('textbox', { name: 'Bone name' }) as HTMLInputElement
     name.value = 'wrist'
     fireEvent.blur(name)
