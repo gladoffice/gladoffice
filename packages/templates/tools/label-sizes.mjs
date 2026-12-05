@@ -3,18 +3,21 @@
 /**
  * Scan the templates for small labels beside a large value and report them; changes no
  * template (rules and classes: ../scripts/label-sizes-core.mjs, TASTE.md, Type, Minimum sizes).
+ * Labels are decided as sets: every text of one style on a page that plays the label role
+ * grows to one size, or none does.
  *
  *   node tools/label-sizes.mjs scan   --out DIR [--ids a,b] [--category c,d] [--limit N] [--seed N]
  *   node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N]
  *
- * scan:   report.json and report.csv (every class A and B label), counts.json and counts.md
- *         (per category: templates and labels), c-sample.json (20 random small texts left
- *         alone and why). Text widths are measured in the artboard harness with the hosted
- *         faces (the editor's own measurer), headless.
- * render: before/after pairs of random class A and B templates with the proposed sizes
- *         applied in memory (never saved), as side-by-side WebP, and a contact sheet per class.
+ * scan:   report.json and report.csv (one row per label of every class A and B set),
+ *         counts.json and counts.md (per category: templates, sets and labels; websites and
+ *         mobile apps apart, leaving the totals), c-sample.json (why small texts were left
+ *         alone, 20 random ones, 20 with no value beside them). Text widths are measured in the
+ *         artboard harness with the hosted faces (the editor's own measurer), headless.
+ * render: before/after pairs of random class A and B pages with the set sizes applied in
+ *         memory (never saved), as side-by-side WebP, and a contact sheet per class.
  */
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   TEMPLATES_ROOT,
@@ -23,11 +26,20 @@ import {
   withRenderPage,
 } from './lib/browser.mjs'
 import {
+  bandOf,
+  composeWebp,
+  contactWebp,
+  readTemplate,
+  seeded,
+  shootPage,
+  templateIds,
+} from './lib/sample-renders.mjs'
+import {
   applyProposals,
-  finishLabel,
-  markPartialSets,
+  finishSet,
   measureSpec,
   scanTemplate,
+  withSize,
 } from '../scripts/label-sizes-core.mjs'
 
 const [command, ...rest] = process.argv.slice(2)
@@ -45,29 +57,10 @@ if (!['scan', 'render'].includes(command) || !out) {
 }
 mkdirSync(out, { recursive: true })
 
-const DIR = join(TEMPLATES_ROOT, 'templates')
-const readTemplate = (id) => JSON.parse(readFileSync(join(DIR, `${id}.json`), 'utf8'))
+/** web text scale: counted apart and never rendered (a separate decision) */
+const APART = new Set(['website', 'mobile-app'])
 
-/** a small seeded generator (mulberry32), so a run can be repeated */
-function random(seed) {
-  let a = Number(seed) >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-const rnd = random(opt('--seed', '1'))
-const pick = (list, n) => {
-  const a = [...list]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a.slice(0, n)
-}
+const { pick } = seeded(opt('--seed', '1'))
 
 /** natural text widths (px) of label specs, measured with the editor's measurer and faces */
 async function measureWidths(specs) {
@@ -106,14 +99,9 @@ async function measureWidths(specs) {
 async function scan() {
   const only = opt('--ids')?.split(',')
   const cats = opt('--category')?.split(',')
-  let ids =
-    only ??
-    readdirSync(DIR)
-      .filter((f) => f.endsWith('.json'))
-      .map((f) => f.slice(0, -5))
-      .sort()
+  const ids = only ?? templateIds()
   const limit = Number(opt('--limit', 0))
-  const labels = []
+  const sets = []
   const smalls = []
   const categories = {}
   let scanned = 0
@@ -125,51 +113,56 @@ async function scan() {
     categories[t.category] ??= { templates: 0, small: 0 }
     categories[t.category].templates++
     const r = scanTemplate(t)
-    for (const l of r.labels) labels.push({ template: id, category: t.category, ...l })
+    for (const s of r.sets) sets.push({ template: id, category: t.category, ...s })
     for (const s of r.small) smalls.push({ template: id, category: t.category, ...s })
-    categories[t.category].small += r.small.length + r.labels.length
+    categories[t.category].small +=
+      r.small.length + r.sets.reduce((n, s) => n + s.members.length, 0)
   }
+  const members = sets.reduce((n, s) => n + s.members.length, 0)
   console.error(
-    `scanned ${scanned} templates: ${labels.length} paired labels, ${smalls.length} other small texts`,
+    `scanned ${scanned} templates: ${sets.length} label sets (${members} labels), ${smalls.length} other small texts`,
   )
 
   const specs = new Map()
-  for (const l of labels) {
-    l.key = JSON.stringify(measureSpec(l))
-    if (!specs.has(l.key)) specs.set(l.key, JSON.parse(l.key))
-  }
+  for (const s of sets)
+    for (const m of s.members) {
+      const key = JSON.stringify(measureSpec(m))
+      if (!specs.has(key)) specs.set(key, JSON.parse(key))
+    }
   const widths = specs.size ? await measureWidths(specs) : new Map()
-  const done = markPartialSets(
-    labels.map((l) => {
-      const f = finishLabel(l, widths.get(l.key))
-      delete f.key
-      return f
-    }),
-  )
+  const done = sets.map((s) => {
+    const f = finishSet(s, (spec) => widths.get(JSON.stringify(spec)))
+    return { template: s.template, category: s.category, ...f }
+  })
 
-  const rows = done.map((l) => ({
-    class: l.class,
-    template: l.template,
-    category: l.category,
-    page: l.page + 1,
-    index: l.path.join('.'),
-    id: l.id,
-    text: l.text,
-    size: l.size,
-    font: l.family,
-    partner: l.partner.text,
-    partnerSize: l.partner.size,
-    pairing: l.pairing,
-    proposed: l.proposed,
-    // the value's size over the label's proposed size: under 1.4 the hierarchy gets thin
-    valueRatio: Math.round((100 * l.partner.size) / l.proposed) / 100,
-    // an A label whose same-style siblings on the page are not all A
-    partialSet: l.partial === true,
-    repeated: l.repeated,
-    boxW: Math.round(l.boxW),
-    textW: Math.round(l.textWidth),
-    reasons: l.reasons.join('; '),
-  }))
+  // one row per label
+  const rows = done.flatMap((s) =>
+    s.members.map((m) => ({
+      class: s.class,
+      setId: `${s.template}#p${s.page + 1}#${s.family}-${s.size}-${s.weight}-${s.color}`,
+      template: s.template,
+      category: s.category,
+      apart: APART.has(s.category),
+      page: s.page + 1,
+      index: m.path.join('.'),
+      id: m.id,
+      text: m.text,
+      size: m.size,
+      font: s.family,
+      setLabels: s.members.length,
+      setPaired: s.paired,
+      value: m.partner?.text ?? '',
+      valueSize: m.partner?.size ?? '',
+      pairing: m.partner?.kind ?? '',
+      proposed: s.proposed,
+      // the one size the whole set takes (A); what a render draws for a B set
+      newSize: s.size ?? '',
+      shown: s.shown,
+      boxW: Math.round(m.boxW),
+      textW: Math.round(m.textWidth),
+      reasons: s.reasons.join('; '),
+    })),
+  )
   writeFileSync(join(out, 'report.json'), JSON.stringify(rows, null, 1))
   const csv = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v))
   const header = Object.keys(rows[0] ?? { class: 0 })
@@ -179,60 +172,61 @@ async function scan() {
       '\n',
   )
 
-  // counts per category
-  const counts = {}
-  for (const [cat, c] of Object.entries(categories))
-    counts[cat] = {
-      templates: c.templates,
-      smallTexts: c.small,
-      A: { templates: new Set(), labels: 0 },
-      B: { templates: new Set(), labels: 0 },
+  // counts per category: templates, sets and labels of each class
+  const tally = (list) => {
+    const c = {
+      A: { templates: new Set(), sets: new Set(), labels: 0 },
+      B: { templates: new Set(), sets: new Set(), labels: 0 },
     }
-  for (const r of rows) {
-    const c = counts[r.category][r.class]
-    c.templates.add(r.template)
-    c.labels++
+    for (const r of list) {
+      c[r.class].templates.add(r.template)
+      c[r.class].sets.add(r.setId)
+      c[r.class].labels++
+    }
+    const plain = (x) => ({ templates: x.templates.size, sets: x.sets.size, labels: x.labels })
+    return { A: plain(c.A), B: plain(c.B) }
   }
-  const total = { A: { templates: new Set(), labels: 0 }, B: { templates: new Set(), labels: 0 } }
-  for (const r of rows) {
-    total[r.class].templates.add(r.template)
-    total[r.class].labels++
-  }
-  const plain = (c) => ({ templates: c.templates.size, labels: c.labels })
-  const thin = rows.filter((r) => r.class === 'A' && r.valueRatio < 1.4)
-  const partial = rows.filter((r) => r.partialSet)
+  const names = Object.keys(categories).sort()
+  const main = names.filter((c) => !APART.has(c))
+  const line = (cat) => ({
+    templates: categories[cat].templates,
+    smallTexts: categories[cat].small,
+    ...tally(rows.filter((r) => r.category === cat)),
+  })
   const summary = {
-    partialSetA: {
-      templates: new Set(partial.map((r) => r.template)).size,
-      labels: partial.length,
-    },
-    thinHierarchyA: { templates: new Set(thin.map((r) => r.template)).size, labels: thin.length },
     scanned,
-    paired: rows.length,
-    smallTexts: smalls.length + rows.length,
-    total: { A: plain(total.A), B: plain(total.B) },
-    categories: Object.fromEntries(
-      Object.entries(counts)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([k, c]) => [
-          k,
-          { templates: c.templates, smallTexts: c.smallTexts, A: plain(c.A), B: plain(c.B) },
-        ]),
-    ),
+    scannedWithoutWebApps: main.reduce((n, c) => n + categories[c].templates, 0),
+    total: tally(rows.filter((r) => !r.apart)),
+    categories: Object.fromEntries(main.map((c) => [c, line(c)])),
+    apart: Object.fromEntries(names.filter((c) => APART.has(c)).map((c) => [c, line(c)])),
   }
   writeFileSync(join(out, 'counts.json'), JSON.stringify(summary, null, 1))
+  const row = (k, c) =>
+    `| ${k} | ${c.templates} | ${c.A.templates} | ${c.A.sets} | ${c.A.labels} | ${c.B.templates} | ${c.B.sets} | ${c.B.labels} |`
   const md = [
-    '| category | templates | A templates | A labels | B templates | B labels |',
-    '|---|---:|---:|---:|---:|---:|',
-    ...Object.entries(summary.categories).map(
-      ([k, c]) =>
-        `| ${k} | ${c.templates} | ${c.A.templates} | ${c.A.labels} | ${c.B.templates} | ${c.B.labels} |`,
-    ),
-    `| **all** | ${scanned} | ${summary.total.A.templates} | ${summary.total.A.labels} | ${summary.total.B.templates} | ${summary.total.B.labels} |`,
+    '| category | templates | A templates | A sets | A labels | B templates | B sets | B labels |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|',
+    ...main.map((c) => row(c, summary.categories[c])),
+    row('**all (without website and mobile-app)**', {
+      templates: summary.scannedWithoutWebApps,
+      A: summary.total.A,
+      B: summary.total.B,
+    }),
+    '',
+    'Apart (web text scale, a separate decision; not in the totals):',
+    '',
+    '| category | templates | A templates | A sets | A labels | B templates | B sets | B labels |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|',
+    ...Object.entries(summary.apart).map(([c, v]) => row(c, v)),
   ]
   writeFileSync(join(out, 'counts.md'), `${md.join('\n')}\n`)
 
-  // why the small texts left alone were left alone, and 20 of them at random
+  // why the small texts left alone were left alone, why B sets stay as they are, 20 at random
+  const count = (list) => {
+    const m = {}
+    for (const x of list) m[x] = (m[x] ?? 0) + 1
+    return Object.fromEntries(Object.entries(m).sort((a, b) => b[1] - a[1]))
+  }
   const leftAlone = (s) => ({
     template: s.template,
     category: s.category,
@@ -243,23 +237,18 @@ async function scan() {
     size: s.size,
     why: s.why,
   })
-  const why = {}
-  for (const s of smalls) why[s.why] = (why[s.why] ?? 0) + 1
-  const why2 = {}
-  for (const r of rows)
-    for (const x of r.reasons.split('; ').filter(Boolean))
-      why2[x.replace(/meets .*/, 'meets another element')] =
-        (why2[x.replace(/meets .*/, 'meets another element')] ?? 0) + 1
+  const kept = smalls.filter((s) => !APART.has(s.category))
+  const bSets = done.filter((s) => s.class === 'B' && !APART.has(s.category))
   writeFileSync(
     join(out, 'c-sample.json'),
     JSON.stringify(
       {
-        reasons: Object.fromEntries(Object.entries(why).sort((a, b) => b[1] - a[1])),
-        bReasons: why2,
-        sample: pick(smalls, 20).map(leftAlone),
+        reasons: count(kept.map((s) => s.why)),
+        bReasons: count(bSets.flatMap((s) => s.reasons)),
+        sample: pick(kept, 20).map(leftAlone),
         // the small texts with nothing like a value beside them, the nearest to a label
         sampleNoValue: pick(
-          smalls.filter((s) => s.why === 'no value beside it'),
+          kept.filter((s) => s.why === 'no value beside it'),
           20,
         ).map(leftAlone),
       },
@@ -270,10 +259,10 @@ async function scan() {
   console.log(md.join('\n'))
 }
 
-/** the page to show for a template: the one with most labels of the class; its labels */
-function shown(rows, cls) {
+/** by template, then page: the report's rows of one class (never the web ones) */
+function byPage(rows, cls) {
   const byTemplate = new Map()
-  for (const r of rows.filter((r) => r.class === cls)) {
+  for (const r of rows.filter((r) => r.class === cls && !r.apart)) {
     const m = byTemplate.get(r.template) ?? new Map()
     m.set(r.page, [...(m.get(r.page) ?? []), r])
     byTemplate.set(r.template, m)
@@ -283,20 +272,19 @@ function shown(rows, cls) {
 
 async function render() {
   const rows = JSON.parse(readFileSync(join(out, 'report.json'), 'utf8'))
-  const aTemplates = shown(rows, 'A')
-  const bTemplates = shown(rows, 'B')
-  // class B templates are shown where they have no A label
+  const aTemplates = byPage(rows, 'A')
+  const bTemplates = byPage(rows, 'B')
+  const nA = Number(opt('--a', 30))
+  const nB = Number(opt('--b', 10))
+  // class B pages are shown on templates with no A set
   const bOnly = [...bTemplates.keys()].filter((id) => !aTemplates.has(id))
   const plan = [
-    ...pick([...aTemplates.keys()], Number(opt('--a', 30))).map((id) => [
-      'A',
+    ...pick([...aTemplates.keys()], nA).map((id) => ['A', id, aTemplates.get(id)]),
+    ...pick(bOnly.length >= nB ? bOnly : [...bTemplates.keys()], nB).map((id) => [
+      'B',
       id,
-      aTemplates.get(id),
+      bTemplates.get(id),
     ]),
-    ...pick(
-      bOnly.length >= Number(opt('--b', 10)) ? bOnly : [...bTemplates.keys()],
-      Number(opt('--b', 10)),
-    ).map((id) => ['B', id, bTemplates.get(id)]),
   ]
   const pairs = { A: [], B: [] }
   await withRenderPage(
@@ -305,121 +293,45 @@ async function render() {
       const sheet = await page.context().browser().newPage()
       for (const [cls, id, pagesMap] of plan) {
         const t = readTemplate(id)
-        const best = [...pagesMap.entries()].sort((a, b) => b[1].length - a[1].length)[0]
-        const [pageNo, chosen] = best
-        // rescan for the geometry (the report only keeps what a person reads)
-        const { labels } = scanTemplate(t)
-        const wanted = new Set(chosen.map((r) => r.id))
-        const mine = labels.filter((l) => l.page === pageNo - 1 && wanted.has(l.id))
+        // the page with most labels of the class
+        const [pageNo, chosen] = [...pagesMap.entries()].sort(
+          (a, b) => b[1].length - a[1].length,
+        )[0]
+        // rescan for the geometry (the report only keeps what a person reads); the sizes the
+        // report names (A: the set's size; B: what the set would need) are drawn
+        const drawn = new Map(chosen.map((r) => [r.id, r.shown]))
+        const mine = scanTemplate(t)
+          .sets.filter((s) => s.page === pageNo - 1 && s.members.some((m) => drawn.has(m.id)))
+          .map((s) => withSize(s, drawn.get(s.members.find((m) => drawn.has(m.id)).id)))
+        const labels = mine.flatMap((s) => s.members)
         const after = applyProposals(t, mine)
         const shots = []
         for (const version of [t, after]) {
           const inlined = inlineAssetsForRender(version)
-          await page.setViewportSize(viewportOf(inlined, pageNo - 1))
+          const { width, height } = viewportOf(inlined, pageNo - 1)
+          await page.setViewportSize({ width, height })
           await page.evaluate(([tpl, i]) => window.__renderPage(tpl, i), [inlined, pageNo - 1])
-          const h = viewportOf(inlined, pageNo - 1).height
-          const w = Math.ceil(inlined.width)
           // a tall page (a website, an infographic): only the band with the changed labels
-          let clip
-          if (h > 1.5 * w) {
-            const top = Math.min(...mine.map((l) => l.grown.y)) - 120
-            const bottom = Math.max(...mine.map((l) => l.grown.y + l.grown.h)) + 120
-            const win = Math.round(Math.min(1.6 * w, Math.max(0.7 * w, bottom - top)))
-            const y = Math.max(0, Math.min(h - win, Math.round((top + bottom) / 2 - win / 2)))
-            clip = { x: 0, y, width: w, height: win }
-          }
-          const box = await page.locator('#artboard-page').boundingBox()
-          const png = await page.screenshot({
-            type: 'png',
-            fullPage: true,
-            clip: clip
-              ? { ...clip, x: (box?.x ?? 0) + clip.x, y: (box?.y ?? 0) + clip.y }
-              : { x: box?.x ?? 0, y: box?.y ?? 0, width: w, height: h },
-          })
-          shots.push(png.toString('base64'))
+          const band = bandOf(
+            width,
+            height,
+            Math.min(...labels.map((m) => m.grown.y)),
+            Math.max(...labels.map((m) => m.grown.y + m.grown.h)),
+          )
+          shots.push(await shootPage(page, width, height, band))
         }
         const file = `${cls}-${id}-p${pageNo}.webp`
-        const webp = await sheet.evaluate(
-          async ({ shots, title }) => {
-            const load = (b64) =>
-              new Promise((res) => {
-                const img = new Image()
-                img.onload = () => res(img)
-                img.src = `data:image/png;base64,${b64}`
-              })
-            const [b, a] = await Promise.all(shots.map(load))
-            const k = Math.min(1, 1100 / b.width)
-            const w = Math.round(b.width * k)
-            const h = Math.round(b.height * k)
-            const bar = 34
-            const c = document.createElement('canvas')
-            c.width = w * 2 + 12
-            c.height = h + bar
-            const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'))
-            x.fillStyle = '#ffffff'
-            x.fillRect(0, 0, c.width, c.height)
-            x.fillStyle = '#111111'
-            x.font = '600 20px sans-serif'
-            x.fillText(`before   ${title}`, 6, 24)
-            x.fillText('after', w + 18, 24)
-            x.drawImage(b, 0, bar, w, h)
-            x.drawImage(a, w + 12, bar, w, h)
-            x.strokeStyle = '#999999'
-            x.strokeRect(0.5, bar + 0.5, w - 1, h - 1)
-            x.strokeRect(w + 12.5, bar + 0.5, w - 1, h - 1)
-            return c.toDataURL('image/webp', 0.88).split(',')[1]
-          },
-          {
-            shots,
-            title: `${id} p${pageNo} (${mine.length} label${mine.length === 1 ? '' : 's'})`,
-          },
-        )
+        const title = `${id} p${pageNo} (${mine.length} set${mine.length === 1 ? '' : 's'}, ${labels.length} labels)`
+        const webp = await composeWebp(sheet, shots, [`before   ${title}`, 'after'])
         writeFileSync(join(out, file), Buffer.from(webp, 'base64'))
-        pairs[cls].push({ file, id, page: pageNo, labels: mine.length })
+        pairs[cls].push({ file, id, page: pageNo, sets: mine.length, labels: labels.length })
         console.log(`  ${join(out, file)}`)
       }
-      // a contact sheet per class: the pairs in rows of three
+      // a contact sheet per class: the pairs in rows of two
       for (const cls of ['A', 'B']) {
         const imgs = pairs[cls].map((p) => readFileSync(join(out, p.file)).toString('base64'))
         if (!imgs.length) continue
-        const webp = await sheet.evaluate(async (imgs) => {
-          const load = (b64) =>
-            new Promise((res) => {
-              const img = new Image()
-              img.onload = () => res(img)
-              img.src = `data:image/webp;base64,${b64}`
-            })
-          const all = await Promise.all(imgs.map(load))
-          const cols = 2
-          const cell = 1300
-          const rowsH = []
-          all.forEach((im, i) => {
-            const r = Math.floor(i / cols)
-            rowsH[r] = Math.max(rowsH[r] ?? 0, Math.round((im.height * cell) / im.width))
-          })
-          const c = document.createElement('canvas')
-          c.width = cols * cell + (cols + 1) * 10
-          c.height = rowsH.reduce((s, h) => s + h + 10, 10)
-          const x = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'))
-          x.fillStyle = '#d8d8d8'
-          x.fillRect(0, 0, c.width, c.height)
-          let y = 10
-          for (let r = 0; r < rowsH.length; r++) {
-            for (let k = 0; k < cols; k++) {
-              const im = all[r * cols + k]
-              if (!im) continue
-              x.drawImage(
-                im,
-                10 + k * (cell + 10),
-                y,
-                cell,
-                Math.round((im.height * cell) / im.width),
-              )
-            }
-            y += rowsH[r] + 10
-          }
-          return c.toDataURL('image/webp', 0.85).split(',')[1]
-        }, imgs)
+        const webp = await contactWebp(sheet, imgs, 2, 1300)
         const file = `contact-${cls}.webp`
         writeFileSync(join(out, file), Buffer.from(webp, 'base64'))
         console.log(`  ${join(out, file)}`)

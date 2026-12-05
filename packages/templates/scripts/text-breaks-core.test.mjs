@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: MIT
+import assert from 'node:assert/strict'
+import { describe, test } from 'vitest'
+import { boxProblems, breakKind, overlapProblems } from './text-breaks-core.mjs'
+
+describe('breakKind: what a line break between two characters of one unspaced run breaks', () => {
+  test('inside a number', () => {
+    // mama-pwani p3: "1,284,000" wraps as "1,284,00" / "0"
+    assert.equal(breakKind('0', '0'), 'number')
+    assert.equal(breakKind(',', '2'), 'number')
+    assert.equal(breakKind('2', '%'), 'number')
+    assert.equal(breakKind('9', '٣'), 'number')
+  })
+  test('inside a word of a script that spaces its words', () => {
+    assert.equal(breakKind('e', 'r'), 'word')
+    assert.equal(breakKind('é', 'z'), 'word')
+    assert.equal(breakKind('ж', 'а'), 'word')
+  })
+  test('where a line may break: after a hyphen, a dash or a slash, and in unspaced scripts', () => {
+    assert.equal(breakKind('-', 'k'), undefined)
+    assert.equal(breakKind('–', '5'), undefined)
+    assert.equal(breakKind('/', 'a'), undefined)
+    assert.equal(breakKind('中', '文'), undefined)
+    assert.equal(breakKind('カ', 'ナ'), undefined)
+    assert.equal(breakKind('한', '1'), undefined)
+    assert.equal(breakKind('ก', 'ข'), undefined)
+  })
+  test('punctuation with no digit or letter pair breaks nothing', () => {
+    assert.equal(breakKind('d', '.'), undefined)
+    assert.equal(breakKind('.', '.'), undefined)
+    assert.equal(breakKind('(', 'a'), undefined)
+  })
+})
+
+describe('boxProblems: one text as the page rendered it', () => {
+  const ok = { breaks: [], contentH: 60, boxH: 60, scrollW: 200, clientW: 200, auto: false }
+
+  test('a text that fits has no problem', () => {
+    assert.deepEqual(boxProblems(ok), [])
+  })
+  test('a break inside a number and one inside a word are two findings', () => {
+    const got = boxProblems({
+      ...ok,
+      breaks: [
+        { before: '0', after: '0', token: '1,284,000' },
+        { before: 'm', after: 'a', token: 'Immunisation' },
+      ],
+    })
+    assert.deepEqual(
+      got.map((p) => p.kind),
+      ['breaks-number', 'breaks-word'],
+    )
+    assert.match(got[0].detail, /1,284,000/)
+  })
+  test('a break the line may take, and one token twice, count once or never', () => {
+    const got = boxProblems({
+      ...ok,
+      breaks: [
+        { before: '-', after: 'k', token: 'well-known' },
+        { before: '中', after: '文', token: '中文' },
+        { before: '1', after: '2', token: '2026' },
+        { before: '2', after: '0', token: '2026' },
+      ],
+    })
+    assert.deepEqual(
+      got.map((p) => p.kind),
+      ['breaks-number'],
+    )
+  })
+  test('lines taller than a fixed box overflow it, by more than 2 px', () => {
+    assert.equal(boxProblems({ ...ok, contentH: 62 }).length, 0)
+    const got = boxProblems({ ...ok, contentH: 90 })
+    assert.equal(got.length, 1)
+    assert.equal(got[0].kind, 'overflows-box')
+  })
+  test('an auto-height box grows with its text: shorter by a tenth is fine, by more is a stored box that is stale', () => {
+    assert.equal(boxProblems({ ...ok, auto: true, contentH: 66 }).length, 0)
+    const got = boxProblems({ ...ok, auto: true, contentH: 80 })
+    assert.equal(got.length, 1)
+    assert.equal(got[0].kind, 'grows-box')
+    assert.match(got[0].detail, /80 px in a box of 60 px/)
+  })
+  test('a text that does not wrap overflows when its line is wider than the box', () => {
+    const got = boxProblems({ ...ok, wraps: false, scrollW: 260 })
+    assert.equal(got.length, 1)
+    assert.equal(got[0].kind, 'overflows-box')
+    assert.match(got[0].detail, /260 px wide/)
+    // a wrapping text is not judged by its width (the lines fold)
+    assert.deepEqual(boxProblems({ ...ok, scrollW: 260 }), [])
+  })
+})
+
+describe('overlapProblems: where the ink of two texts meets', () => {
+  // an ink box is [top, bottom, left, right]
+  const text = (id, words, lines, extra = {}) => ({
+    id,
+    text: words,
+    opacity: 1,
+    turn: 0,
+    lines,
+    ...extra,
+  })
+
+  test('two lines that share a stretch of ink are reported on both texts, once each', () => {
+    const got = overlapProblems([
+      text('a', 'Total saved', [[100, 140, 0, 300]]),
+      text('b', 'Members', [[120, 160, 200, 400]]),
+    ])
+    assert.deepEqual(
+      got.map((p) => [p.id, p.with]),
+      [
+        ['a', 'b'],
+        ['b', 'a'],
+      ],
+    )
+    assert.ok(got.every((p) => p.kind === 'overlaps-text'))
+  })
+  test('a near miss does not count: side by side, touching, or a sliver of height', () => {
+    assert.deepEqual(
+      overlapProblems([
+        text('a', 'Left', [[100, 140, 0, 200]]),
+        text('b', 'Right', [[100, 140, 201, 400]]),
+      ]),
+      [],
+    )
+    assert.deepEqual(
+      overlapProblems([
+        text('a', 'Upper', [[100, 140, 0, 300]]),
+        text('b', 'Lower', [[138, 178, 0, 300]]),
+      ]),
+      [],
+    )
+  })
+  test('a copy of the same text (a shadow, an echo), a faint text and a turned one are left out', () => {
+    const lines = [[100, 140, 0, 300]]
+    assert.deepEqual(overlapProblems([text('a', 'Echo', lines), text('b', ' echo ', lines)]), [])
+    assert.deepEqual(
+      overlapProblems([text('a', 'Title', lines), text('b', 'Ghost', lines, { opacity: 0.2 })]),
+      [],
+    )
+    assert.deepEqual(
+      overlapProblems([text('a', 'Title', lines), text('b', 'Stamp', lines, { turn: -12 })]),
+      [],
+    )
+  })
+  test('the second line of a text meeting the first line of another counts', () => {
+    const got = overlapProblems([
+      text('a', 'Two lines', [
+        [100, 140, 0, 300],
+        [140, 180, 0, 300],
+      ]),
+      text('b', 'Below', [[150, 190, 50, 250]]),
+    ])
+    assert.equal(got.length, 2)
+  })
+})

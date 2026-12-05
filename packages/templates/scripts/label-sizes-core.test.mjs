@@ -59,6 +59,18 @@ const deck = (elements, extra = {}) => ({
 })
 
 /**
+ * a row of three label and value pairs on a slide: the labels one style, the values 48 px;
+ * `box` is each label's box width, `labels` their texts
+ */
+const row = (labels, box = [360, 360, 360], values = ['280 mm', '78', '14 q'], extra = {}) =>
+  deck(
+    labels.flatMap((label, i) => [
+      text(`l${i + 1}`, 200 + i * 600, 300, box[i], 30, 22, label, { role: 'label', ...extra }),
+      text(`v${i + 1}`, 200 + i * 600 + box[i] + 30, 286, 150, 60, 48, values[i], { role: 'stat' }),
+    ]),
+  )
+
+/**
  * page 6 of presentation-seeds-of-the-thar-g31550: four label and value rows in two cards,
  * the cards' texts tilted by 1.5 degrees as in the template
  */
@@ -100,18 +112,21 @@ function seedsOfTheThar() {
   return deck(els)
 }
 
-test('Seeds of the Thar page 6: every label beside a value is class A, proposed 29 px', () => {
-  const { labels, small } = classifyTemplate(seedsOfTheThar(), widthOf)
-  assert.equal(labels.length, 8)
-  for (const l of labels) {
-    assert.equal(l.class, 'A', `${l.id}: ${l.reasons.join('; ')}`)
-    assert.equal(l.size, 22)
-    assert.equal(l.proposed, 29)
-    assert.equal(l.pairing, 'row')
-    assert.ok(l.partner.size === 48)
-    assert.ok(l.repeated >= 2)
+test('Seeds of the Thar page 6: the eight labels are one class A set, proposed 29 px', () => {
+  const { sets, small } = classifyTemplate(seedsOfTheThar(), widthOf)
+  assert.equal(sets.length, 1)
+  const [set] = sets
+  assert.equal(set.class, 'A', set.reasons.join('; '))
+  assert.equal(set.members.length, 8)
+  assert.equal(set.paired, 8)
+  assert.equal(set.size, 29)
+  assert.equal(set.shown, 29)
+  for (const m of set.members) {
+    assert.equal(m.size, 22)
+    assert.equal(m.partner.size, 48)
+    assert.equal(m.partner.kind, 'row')
   }
-  assert.deepEqual(labels.map((l) => [l.id, l.partner.id]).slice(0, 2), [
+  assert.deepEqual(set.members.map((m) => [m.id, m.partner.id]).slice(0, 2), [
     ['p6-la0', 'p6-va0'],
     ['p6-lb0', 'p6-vb0'],
   ])
@@ -131,72 +146,161 @@ test('an eyebrow with no role is left alone by its kicker shape, a label with a 
     text('l2', 800, 400, 300, 30, 22, 'Days'),
     text('v2', 1150, 390, 200, 60, 48, '85'),
   ])
-  const { labels, small } = classifyTemplate(t, widthOf)
-  assert.deepEqual(labels.map((l) => l.id).sort(), ['l1', 'l2'])
+  const { sets, small } = classifyTemplate(t, widthOf)
+  assert.deepEqual(sets.flatMap((s) => s.members.map((m) => m.id)).sort(), ['l1', 'l2'])
   assert.deepEqual(
     small.map((s) => [s.id, s.why]),
     [['k', 'kicker or sentence']],
   )
 })
 
-test('stacked: a label under a big number, repeated, with room', () => {
+test('stacked: labels under big numbers form one A set that grows down from the same top edge', () => {
   const t = deck([
     text('v1', 200, 300, 300, 100, 80, '12k'),
     text('l1', 200, 405, 300, 30, 22, 'Visitors'),
     text('v2', 700, 300, 300, 100, 80, '3.4%'),
     text('l2', 700, 405, 300, 30, 22, 'Conversion'),
   ])
-  const { labels } = classifyTemplate(t, widthOf)
-  assert.equal(labels.length, 2)
-  for (const l of labels) {
-    assert.equal(l.pairing, 'stack')
-    assert.equal(l.class, 'A', l.reasons.join('; '))
-  }
-  // a label under its number grows downward from the same top edge
-  assert.equal(labels[0].grown.y, 405)
-  assert.ok(labels[0].grown.h > 30)
+  const { sets } = classifyTemplate(t, widthOf)
+  assert.equal(sets.length, 1)
+  assert.equal(sets[0].class, 'A', sets[0].reasons.join('; '))
+  for (const m of sets[0].members) assert.equal(m.partner.kind, 'stack')
+  assert.equal(sets[0].members[0].grown.y, 405)
+  assert.ok(sets[0].members[0].grown.h > 30)
 })
 
-test('a single pairing is class B: not repeated', () => {
+test('a single pairing is a class B set: fewer than two labels with a value', () => {
+  const { sets } = classifyTemplate(row(['Water'], [360], ['280 mm']), widthOf)
+  assert.equal(sets.length, 1)
+  assert.equal(sets[0].class, 'B')
+  assert.deepEqual(sets[0].reasons, ['fewer than two labels with a value beside them'])
+})
+
+test('a row of three labels where one has no room: the whole set is B and nothing grows', () => {
+  const t = row(['Water', 'Days to harvest', 'Seed cost per acre'], [360, 360, 100])
+  const { sets } = classifyTemplate(t, widthOf)
+  assert.equal(sets.length, 1)
+  const [set] = sets
+  assert.equal(set.class, 'B')
+  assert.equal(set.size, undefined)
+  assert.deepEqual(set.reasons, ['box too tight'])
+  assert.deepEqual(
+    set.failures.map((f) => f.detail),
+    ['l3: 100 px box'],
+  )
+  assert.equal(set.members.length, 3)
+})
+
+test('a set takes the largest size every member fits, one size for all', () => {
+  // "Days to harv" is 132 px wide at 22 px; in a 190 px box it fits at 26 px with a fifth to spare
+  const t = row(['Water', 'Days to harv', 'Yield'], [360, 190, 360])
+  const { sets } = classifyTemplate(t, widthOf)
+  const [set] = sets
+  assert.equal(set.class, 'A', set.reasons.join('; '))
+  assert.equal(set.proposed, 29)
+  assert.equal(set.size, 26)
+  const after = applyProposals(t, sets)
+  assert.deepEqual(
+    after.pages[0].elements.filter((e) => e.role === 'label').map((e) => e.fontSize),
+    [26, 26, 26],
+  )
+  // the values are untouched
+  assert.deepEqual(
+    after.pages[0].elements.filter((e) => e.role === 'stat').map((e) => e.fontSize),
+    [48, 48, 48],
+  )
+})
+
+test('a set whose tightest member would need under 1.15 times the size is B', () => {
+  // 172 px for a 132 px text: 23 px at most, and 1.15 times 22 px is 26
+  const t = row(['Water', 'Days to harv', 'Yield'], [360, 172, 360])
+  const { sets } = classifyTemplate(t, widthOf)
+  assert.equal(sets[0].class, 'B')
+  assert.deepEqual(sets[0].reasons, ['box too tight'])
+})
+
+test('the value stays at least 1.4 times the new size: the smallest value caps the set', () => {
+  const t = deck(
+    [40, 48].flatMap((value, i) => [
+      text(`l${i}`, 200, 300 + i * 100, 360, 30, 22, 'Water', { role: 'label' }),
+      text(`v${i}`, 600, 286 + i * 100, 150, 60, value, '280 mm', { role: 'stat' }),
+    ]),
+  )
+  // a 40 px value allows 28 px (40 / 1.4 = 28.6), the 48 px one 34; the proposal is 29
+  const [set] = classifyTemplate(t, widthOf).sets
+  assert.equal(set.class, 'A', set.reasons.join('; '))
+  assert.equal(set.proposed, 29)
+  assert.equal(set.size, 28)
+})
+
+test('a text with the label role and no value beside it joins its set and grows with it', () => {
   const t = deck([
-    text('l1', 200, 300, 360, 30, 22, 'Water'),
-    text('v1', 600, 286, 270, 60, 48, '280 mm'),
+    text('l1', 200, 300, 360, 30, 22, 'Water', { role: 'label' }),
+    text('v1', 600, 286, 270, 60, 48, '280 mm', { role: 'stat' }),
+    text('l2', 200, 400, 360, 30, 22, 'Days', { role: 'label' }),
+    text('v2', 600, 386, 270, 60, 48, '85', { role: 'stat' }),
+    // the label role, but its value is words
+    text('l3', 200, 500, 360, 30, 22, 'Season', { role: 'label' }),
+    text('v3', 600, 486, 270, 60, 48, 'Kharif', { role: 'stat' }),
+    // a sentence that is a label by role (seven words), and a plain small text of the same style
+    text('l4', 200, 600, 520, 30, 22, 'of loans paid back on time', { role: 'stat-label' }),
+    text('plain', 200, 700, 360, 30, 22, 'Notes below', { role: 'body' }),
   ])
-  const { labels } = classifyTemplate(t, widthOf)
-  assert.equal(labels.length, 1)
-  assert.equal(labels[0].class, 'B')
-  assert.deepEqual(labels[0].reasons, ['not repeated'])
+  const { sets, small } = classifyTemplate(t, widthOf)
+  assert.equal(sets.length, 1)
+  assert.deepEqual(
+    sets[0].members.map((m) => [m.id, !!m.partner]),
+    [
+      ['l1', true],
+      ['l2', true],
+      ['l3', false],
+      ['l4', false],
+    ],
+  )
+  assert.equal(sets[0].paired, 2)
+  assert.equal(sets[0].class, 'A', sets[0].reasons.join('; '))
+  assert.deepEqual(
+    small.map((s) => [s.id, s.why]),
+    [['plain', 'no value beside it']],
+  )
 })
 
-test('a tight box is class B: no room', () => {
+test('a grown box that meets another text makes the whole set B', () => {
   const t = deck([
-    text('l1', 200, 300, 120, 30, 22, 'Days to harvest'),
-    text('v1', 340, 286, 200, 60, 48, '78'),
-    text('l2', 200, 400, 120, 30, 22, 'Yield per acre'),
-    text('v2', 340, 386, 200, 60, 48, '14 q'),
-  ])
-  const { labels } = classifyTemplate(t, widthOf)
-  assert.equal(labels.length, 2)
-  for (const l of labels) {
-    assert.equal(l.class, 'B')
-    assert.deepEqual(l.reasons, ['box too tight'])
-  }
-})
-
-test('a grown box that meets another text is class B', () => {
-  const t = deck([
-    text('l1', 200, 300, 360, 30, 22, 'Water'),
+    text('l1', 200, 300, 360, 30, 22, 'Water', { role: 'label' }),
     text('v1', 600, 286, 270, 60, 48, '280 mm'),
-    text('l2', 200, 400, 360, 30, 22, 'Days'),
+    text('l2', 200, 400, 360, 30, 22, 'Days', { role: 'label' }),
     text('v2', 600, 386, 270, 60, 48, '85'),
-    // sits right under the first label: the grown box (about 9 px taller) runs into it
-    text('note', 200, 331, 360, 24, 18, 'rain-fed, no irrigation'),
+    // sits right under the first label: even the smallest growth runs into it
+    text('note', 200, 331, 360, 24, 18, 'rain-fed, no irrigation', { role: 'caption' }),
   ])
-  const { labels } = classifyTemplate(t, widthOf)
-  const first = labels.find((l) => l.id === 'l1')
-  assert.equal(first.class, 'B')
-  assert.deepEqual(first.hits, ['note'])
-  assert.equal(labels.find((l) => l.id === 'l2').class, 'A')
+  const { sets } = classifyTemplate(t, widthOf)
+  assert.equal(sets.length, 1)
+  assert.equal(sets[0].class, 'B')
+  assert.deepEqual(sets[0].reasons, ['grown box meets another element'])
+  assert.deepEqual(sets[0].failures[0].detail, 'l1: note')
+})
+
+test('members of one set that would grow into each other make the set B', () => {
+  // 40 px apart: grown to 26 px the boxes (35 px tall) overlap
+  const t = deck([
+    text('l1', 200, 300, 360, 30, 22, 'Water', { role: 'label' }),
+    text('v1', 600, 286, 270, 60, 48, '280 mm'),
+    text('l2', 200, 340, 360, 30, 22, 'Days', { role: 'label' }),
+    text('v2', 600, 326, 270, 60, 48, '85'),
+  ])
+  // without the squeeze the pair fits; with the labels 40 px apart (10 px between boxes) it does
+  const { sets } = classifyTemplate(t, widthOf)
+  assert.equal(sets[0].class, 'A', sets[0].reasons.join('; '))
+  const tight = deck([
+    text('l1', 200, 300, 360, 30, 22, 'Water', { role: 'label' }),
+    text('v1', 600, 286, 270, 60, 48, '280 mm'),
+    text('l2', 200, 330, 360, 30, 22, 'Days', { role: 'label' }),
+    text('v2', 600, 316, 270, 60, 48, '85'),
+  ])
+  const [set] = classifyTemplate(tight, widthOf).sets
+  assert.equal(set.class, 'B')
+  assert.deepEqual(set.reasons, ['grown box meets another element'])
 })
 
 test('a rule between the label and the value breaks the pairing', () => {
@@ -205,8 +309,8 @@ test('a rule between the label and the value breaks the pairing', () => {
     shape('rule', 580, 290, 4, 60, { deco: 'divider' }),
     text('v1', 600, 286, 270, 60, 48, '280 mm'),
   ])
-  const { labels, small } = scanTemplate(t)
-  assert.equal(labels.length, 0)
+  const { sets, small } = scanTemplate(t)
+  assert.equal(sets.length, 0)
   assert.equal(small[0].why, 'no value beside it')
 })
 
@@ -230,13 +334,13 @@ test('text in a chart group, a footnote, a unit and a caption are not labels', (
     text('src', 800, 100, 400, 24, 16, 'Source: Bagru farm survey'),
     text('unit', 800, 300, 80, 30, 22, 'mm'),
     text('big', 900, 290, 200, 60, 48, '280'),
-    text('iso', 800, 400, 80, 30, 22, 'DKK'),
+    text('iso', 800, 400, 80, 30, 22, 'DKK', { role: 'label' }),
     text('amount', 900, 390, 200, 60, 48, '390'),
     text('cap', 800, 500, 400, 24, 18, 'The 2026 field', { role: 'caption' }),
     text('big2', 800, 530, 200, 60, 48, '14'),
   ])
-  const { labels, small } = scanTemplate(t)
-  assert.equal(labels.length, 0)
+  const { sets, small } = scanTemplate(t)
+  assert.equal(sets.length, 0)
   const why = Object.fromEntries(small.map((s) => [s.id, s.why]))
   assert.equal(why.axis, 'in a chart, table or picture')
   assert.equal(why.src, 'source or footnote')
@@ -245,7 +349,7 @@ test('text in a chart group, a footnote, a unit and a caption are not labels', (
   assert.equal(why.cap, 'role caption')
 })
 
-test('a group offsets its children; the proposal is written back in the group', () => {
+test('a group offsets its children; the sizes are written back inside the group', () => {
   const t = deck([
     {
       id: 'card',
@@ -264,21 +368,18 @@ test('a group offsets its children; the proposal is written back in the group', 
       ],
     },
   ])
-  const { labels } = classifyTemplate(t, widthOf)
-  assert.equal(labels.length, 2)
-  assert.equal(labels[0].box.x, 320)
-  assert.equal(labels[0].box.y, 220)
-  const after = applyProposals(
-    t,
-    labels.filter((l) => l.id === 'l1'),
-  )
-  const el = after.pages[0].elements[0].children[0]
-  assert.equal(el.fontSize, 29)
+  const { sets } = classifyTemplate(t, widthOf)
+  assert.equal(sets.length, 1)
+  assert.equal(sets[0].members[0].box.x, 320)
+  assert.equal(sets[0].members[0].box.y, 220)
+  const after = applyProposals(t, sets)
+  const [l1, , l2] = after.pages[0].elements[0].children
+  assert.equal(l1.fontSize, 29)
+  assert.equal(l2.fontSize, 29)
   // centred on the value's centre (6 + 30) inside the group
-  assert.equal(el.y + el.height / 2, 36)
-  // the original is untouched, and so is the other label
+  assert.equal(l1.y + l1.height / 2, 36)
+  // the original is untouched
   assert.equal(t.pages[0].elements[0].children[0].fontSize, 22)
-  assert.equal(after.pages[0].elements[0].children[2].fontSize, 22)
 })
 
 test('the threshold and the proposal scale with the short side', () => {
@@ -316,24 +417,4 @@ test('what counts as a short value', () => {
     '01 / Agenda',
   ])
     assert.ok(!isValueText(v), v)
-})
-
-test('a set of one style with a tight box among roomy ones marks its A labels partial', () => {
-  const t = deck([
-    text('l1', 200, 300, 360, 30, 22, 'Water'),
-    text('v1', 600, 286, 270, 60, 48, '280 mm'),
-    text('l2', 200, 400, 360, 30, 22, 'Days'),
-    text('v2', 600, 386, 270, 60, 48, '85'),
-    text('l3', 200, 500, 100, 30, 22, 'Seed cost per acre'),
-    text('v3', 320, 486, 270, 60, 48, '14 q'),
-  ])
-  const { labels } = classifyTemplate(t, widthOf)
-  assert.deepEqual(
-    labels.map((l) => [l.id, l.class, l.partial]),
-    [
-      ['l1', 'A', true],
-      ['l2', 'A', true],
-      ['l3', 'B', false],
-    ],
-  )
 })
