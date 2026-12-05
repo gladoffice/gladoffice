@@ -304,6 +304,9 @@ test('the height handle sets and restores the viewport height', async ({ page })
   const frame = await openSite(page)
   await frame.locator('[data-el-id="hero-title"]').first().waitFor()
   await frame.locator('[data-width-switch] [data-width="phone"]').click()
+  // the whole screen in view, with room below it to drag: with no side panel open the
+  // canvas is wide enough to show the phone near 100 %, its bottom edge under the pages bar
+  await frame.locator('[data-zoom-group] button[aria-label="Fit viewport"]').click()
   const handle = frame.getByRole('slider', { name: 'Preview height' })
   const widthHandle = frame.getByRole('slider', { name: 'Preview width' })
   await expect(handle).toHaveAttribute('aria-valuenow', '844')
