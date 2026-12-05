@@ -4,15 +4,16 @@
  * pictures and SVG assets in Docs and PDF): `picture_search` and `svg_asset_search` as read
  * operations, and the picture a `pdf_image_insert` or `pdf_image_replace` names: an
  * attachment, a library picture (`name`) or an SVG asset (`asset`), decoded as Edit ›
- * Image's Image library… and SVG library… decode them (an SVG rasterised).
+ * Image's Image library… and SVG library… decode them (an SVG rasterised). The catalog
+ * lists the searches' definitions at once; their code (the image editor's and the SVG
+ * editor's) loads on the first call, never in the editor's first open (kindBuild's
+ * `onUseAfterOpen` keeps it for a first offline call).
  */
 import type { AgentToolDef } from '@gladoffice/platform';
 import {
-  libraryPictureFile,
+  SVG_ASSET_SEARCH_TOOL,
   pictureSearchTool,
-  searchLibraryPictures,
-} from '@gladoffice/image-editor/picture-search-tool';
-import { searchSvgAssetHits, svgAssetById, svgAssetSearchTool } from '@gladoffice/svg/asset-tools';
+} from '@gladoffice/platform/library-search-tools';
 import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
 import { lang } from '@/app/i18n.svelte';
 import { attachedImage } from './image-attachment';
@@ -20,6 +21,9 @@ import type { PdfOpContext, PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 
 const MAX_PIXELS = 16 * 1024 * 1024;
+
+const pictureSearch = () => import('@gladoffice/image-editor/picture-search-tool');
+const svgAssets = () => import('@gladoffice/svg/asset-tools');
 
 /**
  * a shared search's definition, every field kept, closed to them (the PDF catalog's rule),
@@ -57,15 +61,15 @@ function search(
 export const PDF_LIBRARY_OPS: readonly PdfOpDefinition[] = [
   search(
     pictureSearchTool('pdf_image_insert {name} or pdf_image_replace {name}').tool,
-    searchLibraryPictures,
+    async (input) => (await pictureSearch()).searchLibraryPictures(input),
   ),
   // a short first sentence: the catalog shows only that until the guide is read
   search(
     {
-      ...svgAssetSearchTool.tool,
-      description: `Find GladOffice SVG assets by words in any language. ${svgAssetSearchTool.tool.description}`,
+      ...SVG_ASSET_SEARCH_TOOL.tool,
+      description: `Find GladOffice SVG assets by words in any language. ${SVG_ASSET_SEARCH_TOOL.tool.description}`,
     },
-    (input) => searchSvgAssetHits(input, lang()),
+    async (input) => (await svgAssets()).searchSvgAssetHits(input, lang()),
   ),
 ];
 
@@ -93,11 +97,11 @@ export async function sourceImage(context: PdfOpContext, input: Record<string, u
   if (given[0] === 'attachment') return attachedImage(context, input.attachment as number);
   let file: File;
   if (given[0] === 'name') {
-    const found = await libraryPictureFile(input.name);
+    const found = await (await pictureSearch()).libraryPictureFile(input.name);
     if ('error' in found) throw new PdfAgentFailure('invalid', found.error);
     file = new File([found.bytes as BlobPart], `${found.title}.webp`, { type: found.mimeType });
   } else {
-    const found = await svgAssetById(input.asset, lang());
+    const found = await (await svgAssets()).svgAssetById(input.asset, lang());
     if ('error' in found) throw new PdfAgentFailure('invalid', found.error);
     file = new File([found.text], found.name, { type: 'image/svg+xml' });
   }

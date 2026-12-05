@@ -744,6 +744,13 @@ export const kindBuild = {
         why: 'the PDFium worker that draws and searches pages, started when the open page is idle',
       },
     ],
+    onUseAfterOpen: [
+      {
+        module:
+          /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
+        why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset a pdf_image_insert names (agent-editors.md, Library pictures and SVG assets in Docs and PDF), so a first offline call finds them",
+      },
+    ],
   },
   design: {
     source: '/apps/web/src/artboard-island.ts',

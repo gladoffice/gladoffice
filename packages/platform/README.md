@@ -55,6 +55,12 @@ playing, paused or length at once, the moving position at most 4 times a second,
 shell's tab shows a speaker, a progress line and a popover; the tab's commands arrive through
 `EditorHandle.playback` (docs/spec/shell.md, Playback control on the tab).
 
+`./library-search-tools` holds the definitions alone of the editor agents' shared library
+searches, `picture_search` (`pictureSearchTool(then)`) and `svg_asset_search`
+(`SVG_ASSET_SEARCH_TOOL`): data that a catalog lists in its first open, while the searches
+load on the first call (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and
+PDF).
+
 ## Conversions and format categories
 
 `./conversions` reads the generated conversion table (docs/spec/conversions.md, 10.1).

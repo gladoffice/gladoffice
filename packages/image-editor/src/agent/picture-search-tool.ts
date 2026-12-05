@@ -4,38 +4,21 @@
  * library pictures (docs/spec/agent-editors.md, Library pictures; Library pictures and SVG
  * assets in Docs and PDF): the Image tab's, Docs' and the PDF editor's. Pictures are never
  * generated; the library's files come from GladOffice's own picture site. Loaded with an
- * agent, never in an editor's first open.
+ * agent, never in an editor's first open; the definition alone
+ * (`@gladoffice/platform/library-search-tools`) may be in one.
  */
-import type { AgentToolCapability } from '@gladoffice/platform'
-import { TYPES } from '../library/source'
+import {
+  PICTURE_SEARCH_KINDS as KINDS,
+  pictureSearchTool,
+} from '@gladoffice/platform/library-search-tools'
+import { PICTURE_TYPES } from '@gladoffice/platform/picture-mediums.mjs'
+
+export { pictureSearchTool }
 
 /** the Type filter's ids (packages/templates/IMAGES.md §12), as the library browser lists them */
-const TYPE_IDS = TYPES.map(([id]) => id)
-/** the kinds a search may widen to */
-const KINDS = ['picture', 'texture', 'pattern', 'graphic', 'decoration', 'logo'] as const
+const TYPE_IDS: readonly string[] = PICTURE_TYPES
 
 const library = () => import('@gladoffice/templates/picture-library').then((m) => m.pictureLibrary)
-
-/** `then` names the op or tool that puts a hit in (Image's insertPicture, Docs' insert_picture…) */
-export function pictureSearchTool(then: string): AgentToolCapability {
-  return {
-    tool: {
-      name: 'picture_search',
-      description: `Find pictures in the GladOffice image library by words in any language. Pictures are never generated: query words match subjects and styles; kinds widen the search to textures, patterns, graphics, decorations or logos. Each hit: name, subject, styles, aspect. Then ${then}.`,
-      inputSchema: {
-        type: 'object',
-        properties: {
-          query: { type: 'string' },
-          kinds: { type: 'array', items: { type: 'string', enum: [...KINDS] } },
-          type: { type: 'string', enum: TYPE_IDS },
-          limit: { type: 'integer', minimum: 1, maximum: 20, description: 'default 8' },
-        },
-        required: ['query'],
-      },
-    },
-    effect: 'read',
-  }
-}
 
 /** The hits of a `picture_search` input, or the error the model sees. */
 export async function searchLibraryPictures(
