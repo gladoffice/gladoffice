@@ -26,6 +26,8 @@ const drawing = Buffer.from(
   <g transform="translate(20 160) scale(2 1.5)">
     <text id="grouped" y="30" font-family="sans-serif" font-size="14" fill="#ff0000">In a group</text>
   </g>
+  <text id="rtl" x="310" y="228" direction="rtl" font-family="sans-serif" font-size="18" fill="#ff0000">שלום עולם</text>
+  <text id="stretched" x="200" y="200" textLength="100" lengthAdjust="spacingAndGlyphs" font-family="sans-serif" font-size="14" fill="#ff0000">AB</text>
 </svg>
 `,
 )
@@ -129,6 +131,8 @@ async function offsets(
   id: string,
 ): Promise<{ shown: Edges; layout: Edges }> {
   const text = svg.locator(`.artboard [data-node-id="${id}"] text`)
+  // nothing selected before: the reading before has no handles (the box hides its own)
+  await svg.locator('.canvas-viewport').click({ position: { x: 4, y: 4 } })
   const at = (await text.boundingBox())!
   const clip = { x: at.x - 40, y: at.y - 40, width: at.width + 80, height: at.height + 80 }
   // only this text's ink counts: the others are hidden
@@ -188,9 +192,19 @@ for (const [zoom, steps] of [
     const svg = await editor(page, 'svg')
     await expect(svg.locator('.artboard [data-node-id="plain"] text')).toBeVisible()
     expect(await setZoom(page, svg, steps)).toBe(zoom.replace(' ', ''))
-    // the selection's white handles would cover letters in one reading and not the other
-    await addStyle(page, '.selection-overlay { display: none }', 'measure-selection')
-    const ids = ['plain', 'serif', 'middle', 'end', 'hanging', 'spaced', 'turned', 'grouped']
+    // the selection's handles stay shown: the box hides its own layer's
+    const ids = [
+      'plain',
+      'serif',
+      'middle',
+      'end',
+      'hanging',
+      'spaced',
+      'turned',
+      'grouped',
+      'rtl',
+      'stretched',
+    ]
     const report: Record<string, { shown: Edges; layout: Edges }> = {}
     for (const id of ids) {
       // a text whose box fails to open or show is reported, and the others still measured

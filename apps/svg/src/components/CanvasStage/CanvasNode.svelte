@@ -37,10 +37,8 @@
   const textDraft = getContext<TextDraftView | undefined>(TEXT_DRAFT)
   const node = $derived(nodes[id])
   // a text being edited in place is drawn with what is typed (scene.ts, TEXT_DRAFT)
-  const draft = $derived(ghost ? null : textDraft?.())
-  const shownText = $derived(
-    draft?.nodeId === id ? draft.value : node?.type === 'text' ? node.text : '',
-  )
+  const editing = $derived(!ghost && textDraft?.id() === id)
+  const shownText = $derived(editing ? textDraft!.value() : node?.type === 'text' ? node.text : '')
   const transform = $derived(node && transformToSvg(node.transform))
   const shape = $derived(
     node && node.type !== 'group' && node.type !== 'foreign' ? shapeAttributes(node, idPrefix) : {},

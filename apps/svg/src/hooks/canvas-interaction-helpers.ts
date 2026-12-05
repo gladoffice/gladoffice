@@ -26,6 +26,9 @@ export interface TextDraft {
   /** The baseline start of the input, in artboard units. */
   point: Vec2
   value: string
+  /** The layer's text when the box opened, and whether it was typed into since. */
+  opened: string
+  edited: boolean
   /** The text layer edited in place; a new text layer when absent. */
   nodeId?: NodeId
   /** Where the editing box draws the text (text-edit-box.ts). */

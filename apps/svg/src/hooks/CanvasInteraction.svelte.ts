@@ -232,10 +232,12 @@ export class CanvasInteraction {
     if (!this.textDraft) return
     const { nodeId } = this.textDraft
     if (nodeId) {
-      // an edit in place: one undo step; an empty input keeps the old text
+      // an edit in place: one undo step; an empty input keeps the old text, and a box left
+      // untouched commits nothing (an undo or an agent's edit meanwhile stays)
+      const { edited } = this.textDraft
       this.textDraft = null
       const node = this.#editor.document.project.nodes[nodeId]
-      if (node?.type !== 'text' || !value.trim() || value === node.text) return
+      if (!edited || node?.type !== 'text' || !value.trim() || value === node.text) return
       const command = SetNodePropsCommand([nodeId], { text: value })
       command.label = 'Edit text'
       this.#editor.document.execute(command)
@@ -255,19 +257,27 @@ export class CanvasInteraction {
   }
 
   /**
+   * The edited layer's text changed from outside (undo, redo, an agent, the layer deleted,
+   * another document): the edit ends without committing and the canvas takes the focus.
+   */
+  endTextFromOutside(): void {
+    this.textDraft = null
+    this.#workspace()?.focus({ preventScroll: true })
+  }
+
+  /**
    * A double-click on a text layer with the Select tool edits it in place
    * (docs/spec/svg-editor.md, Text). The click that starts the selection captures the
-   * pointer, so the text is looked up by position, through the selection's handles (a small
-   * text's handles cover it once the first click selects it).
+   * pointer, so the text is looked up by position, through the selection's handles only (a
+   * small text's handles cover it once the first click selects it).
    */
   #editTextAt(event: MouseEvent): boolean {
     if (this.#editor.tool.active !== 'select') return false
     const hits = document.elementsFromPoint?.(event.clientX, event.clientY) ?? [
       document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target,
     ]
-    const layer = hits
-      .map((hit) => (hit instanceof Element ? hit.closest<SVGElement>('[data-node-id]') : null))
-      .find(Boolean)
+    const top = hits.find((hit) => !(hit instanceof Element && hit.closest('.selection-overlay')))
+    const layer = top instanceof Element ? top.closest<SVGElement>('[data-node-id]') : null
     const nodeId = layer?.dataset.nodeId
     const project = this.#editor.document.project
     const node = nodeId ? project.nodes[nodeId] : undefined
@@ -281,6 +291,8 @@ export class CanvasInteraction {
     this.textDraft = {
       point: { x: matrix.e, y: matrix.f },
       value: node.text,
+      opened: node.text,
+      edited: false,
       nodeId,
       // the drawn text as the canvas shows it (docs/spec/svg-editor.md, Text)
       box: element ? measureTextEditBox(element, shown, matrix) : textEditBoxFor(shown, matrix),
@@ -289,7 +301,7 @@ export class CanvasInteraction {
   }
 
   setTextValue(value: string): void {
-    if (this.textDraft) this.textDraft = { ...this.textDraft, value }
+    if (this.textDraft) this.textDraft = { ...this.textDraft, value, edited: true }
   }
 
   zoomAtViewportPoint(nextZoom: number, viewportX: number, viewportY: number): void {
@@ -440,6 +452,8 @@ export class CanvasInteraction {
       this.textDraft = {
         point: start,
         value: 'Text',
+        opened: 'Text',
+        edited: false,
         box: textEditBoxFor(createText(), { a: 1, b: 0, c: 0, d: 1, e: start.x, f: start.y }),
       }
       return

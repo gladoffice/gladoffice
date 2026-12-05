@@ -6,7 +6,7 @@
   import { hasBackground } from '../../model/background'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { coarsePointer } from '../../hooks/coarse-pointer'
-  import { getNodeWorldBBox } from '../../model/geometry'
+  import { getNodeWorldBBox, getNodeWorldMatrix } from '../../model/geometry'
   import {
     ZOOM_MAX,
     ZOOM_MIN,
@@ -82,7 +82,32 @@
     () => svg,
     () => displayProject,
   )
-  setContext<TextDraftView>(TEXT_DRAFT, () => interaction.textDraft)
+  // the layer being edited in place, and its typed text: a keystroke changes only the value,
+  // which only that layer reads (scene.ts, TEXT_DRAFT)
+  const editingTextId = $derived(interaction.textDraft?.nodeId)
+  setContext<TextDraftView>(TEXT_DRAFT, {
+    id: () => editingTextId,
+    value: () => interaction.textDraft?.value ?? '',
+  })
+  // a change to that layer's text from outside (undo, an agent, the layer deleted, another
+  // document) ends the edit without committing (docs/spec/svg-editor.md, Text)
+  const editedNode = $derived(editingTextId ? project.nodes[editingTextId] : undefined)
+  const openedText = $derived(interaction.textDraft?.opened)
+  $effect(() => {
+    if (!editingTextId) return
+    if (editedNode?.type !== 'text' || editedNode.text !== openedText)
+      untrack(() => interaction.endTextFromOutside())
+  })
+  // the box follows its layer as drawn: moved, animated or restyled while it is open
+  const editedMatrix = $derived(
+    editingTextId && displayProject.nodes[editingTextId]
+      ? getNodeWorldMatrix(displayProject, editingTextId)
+      : undefined,
+  )
+  const shownTextNode = $derived.by(() => {
+    const node = editingTextId ? displayProject.nodes[editingTextId] : undefined
+    return node?.type === 'text' ? node : undefined
+  })
 
   const cursorClass = $derived(
     interaction.isPanning
@@ -224,6 +249,8 @@
     tabindex="0"
     data-file-drop
     onpointerdowncapture={(event) => {
+      // a press in the text editing box places its caret; the box keeps the focus
+      if (event.target instanceof Element && event.target.closest('.canvas-text-box')) return
       pointerFocused = true
       event.currentTarget.focus({ preventScroll: true })
     }}
@@ -364,7 +391,8 @@
           />
         </g>
       {/if}
-      {#if interaction.selectionBBox}
+      <!-- the handles of a text being edited would cover its letters (svg-editor.md, Text) -->
+      {#if interaction.selectionBBox && !editingTextId}
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
       {/if}
       {#if interaction.snapGuides.length > 0}
@@ -401,6 +429,9 @@
     {#if interaction.textDraft}
       <TextEditBox
         draft={interaction.textDraft}
+        matrix={editedMatrix ?? interaction.textDraft.box.matrix}
+        node={shownTextNode}
+        {svg}
         view={{ zoom, panX, panY, width: artboardWidth, height: artboardHeight }}
         label={t('canvas.textContent')}
         {interaction}

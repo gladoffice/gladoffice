@@ -5,7 +5,9 @@ import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import { NO_BACKGROUND } from '../../model/background'
 import { createBlankProject, createRect, createText } from '../../model/factories'
+import { SetNodePropsCommand } from '../../store/commands'
 import { Editor, editorContext } from '../../store/editor.svelte'
+import { RemoveNodesCommand } from '../../store/structure-commands'
 import { editorCss } from '../../styles/testing'
 import CanvasStage from './CanvasStage.svelte'
 
@@ -57,14 +59,46 @@ describe('text in place', () => {
     const { view, editInPlace } = withText()
     const text = view.container.querySelector('[data-node-id="label"]') as Element
     // the selection's handle covers the text where the second click lands
-    const handle = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+    const overlay = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    overlay.classList.add('selection-overlay')
+    const handle = overlay.appendChild(
+      document.createElementNS('http://www.w3.org/2000/svg', 'rect'),
+    )
     document.elementFromPoint = () => handle
-    document.elementsFromPoint = () => [handle, text]
+    document.elementsFromPoint = () => [handle, overlay, text]
     try {
       expect(editInPlace()?.value).toBe('Hello')
     } finally {
       delete (document as { elementsFromPoint?: unknown }).elementsFromPoint
     }
+  })
+
+  it('a double-click on a canvas control over a text does not edit the text', () => {
+    const { view, editInPlace } = withText()
+    const text = view.container.querySelector('[data-node-id="label"]') as Element
+    const control = view.container.querySelector('.zoom-controls button') as Element
+    document.elementFromPoint = () => control
+    document.elementsFromPoint = () => [control, text]
+    try {
+      expect(editInPlace()).toBeNull()
+    } finally {
+      delete (document as { elementsFromPoint?: unknown }).elementsFromPoint
+    }
+  })
+
+  it('the box follows its layer when the layer moves while it is open', () => {
+    const { editor, view, editInPlace } = withText()
+    editInPlace()
+    const box = () => view.container.querySelector<HTMLElement>('.canvas-text-box')
+    const before = box()!.style.left
+    editor.document.execute(
+      SetNodePropsCommand(['label'], {
+        transform: { ...editor.document.project.nodes.label!.transform, x: 150 },
+      }),
+    )
+    flushSync()
+    expect(box()).not.toBeNull()
+    expect(box()!.style.left).not.toBe(before)
   })
 
   it('the drawing shows what is typed while the box is open, and the old text after Escape', () => {
@@ -81,6 +115,107 @@ describe('text in place', () => {
     fireEvent.blur(input)
     flushSync()
     expect(drawn()).toBe('Hello')
+  })
+
+  it('an untouched box commits nothing, so an undo while it is open stays undone', () => {
+    const { editor, editInPlace } = withText()
+    const rename = (input: HTMLInputElement, value: string) => {
+      input.value = value
+      fireEvent.input(input)
+      fireEvent.blur(input)
+      flushSync()
+    }
+    rename(editInPlace()!, 'B')
+    // reopened and left untouched: Ctrl+Z (here the history's undo) brings back Hello
+    const input = editInPlace()!
+    editor.document.undo()
+    flushSync()
+    fireEvent.blur(input)
+    flushSync()
+    const node = editor.document.project.nodes.label
+    expect(node.type === 'text' && node.text).toBe('Hello')
+    expect(editor.document.canRedo()).toBe(true)
+  })
+
+  it("a change to the layer's text from outside ends the edit without committing", () => {
+    const { editor, view, viewport, editInPlace } = withText()
+    const input = editInPlace()!
+    input.value = 'Typed'
+    fireEvent.input(input)
+    // an agent (or redo) sets the text meanwhile: its text wins, the box closes
+    editor.document.execute(SetNodePropsCommand(['label'], { text: 'From the agent' }))
+    flushSync()
+    expect(view.container.querySelector('.canvas-text-box')).toBeNull()
+    fireEvent.blur(input)
+    flushSync()
+    const node = editor.document.project.nodes.label
+    expect(node.type === 'text' && node.text).toBe('From the agent')
+    expect(document.activeElement).toBe(viewport)
+  })
+
+  it('deleting the layer being edited closes the box and gives the focus to the canvas', () => {
+    const { editor, view, viewport, editInPlace } = withText()
+    editInPlace()
+    editor.document.execute(RemoveNodesCommand(['label']))
+    flushSync()
+    expect(view.container.querySelector('.canvas-text-box')).toBeNull()
+    expect(document.activeElement).toBe(viewport)
+  })
+
+  it('a press inside the box keeps it open', () => {
+    const { view, editInPlace } = withText()
+    const input = editInPlace()!
+    input.value = 'Hello world'
+    fireEvent.input(input)
+    input.focus()
+    fireEvent.pointerDown(input, { button: 0 })
+    flushSync()
+    expect(document.activeElement).toBe(input)
+    expect(view.container.querySelector('.canvas-text-box')).not.toBeNull()
+  })
+
+  it('Enter and Escape while an input method composes leave the box open', () => {
+    const { editor, view, editInPlace } = withText()
+    const input = editInPlace()!
+    input.value = 'Hello 世界'
+    fireEvent.input(input)
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+    fireEvent.keyDown(input, { key: 'Escape', keyCode: 229 })
+    flushSync()
+    expect(view.container.querySelector('.canvas-text-box')).not.toBeNull()
+    fireEvent.keyDown(input, { key: 'Enter' })
+    fireEvent.blur(input)
+    flushSync()
+    const node = editor.document.project.nodes.label
+    expect(node.type === 'text' && node.text).toBe('Hello 世界')
+  })
+
+  it("the edited layer's selection handles are hidden while its box is open", () => {
+    const { view, editInPlace } = withText()
+    const input = editInPlace()!
+    expect(view.container.querySelector('.selection-overlay')).toBeNull()
+    fireEvent.keyDown(input, { key: 'Escape' })
+    flushSync()
+    expect(view.container.querySelector('.selection-overlay')).not.toBeNull()
+  })
+
+  it('a font family is set as one property, never as style text', () => {
+    const label = createText({
+      id: 'label',
+      text: 'Hi',
+      fontFamily: 'X; display: none',
+      transform: { x: 10, y: 20 },
+    })
+    const editor = new Editor({
+      project: { ...createBlankProject(), nodes: { label }, rootIds: ['label'] },
+    })
+    const view = render(CanvasStage, { context: editorContext(editor) })
+    const viewport = view.container.querySelector('.canvas-viewport') as HTMLDivElement
+    document.elementFromPoint = () => view.container.querySelector('[data-node-id="label"]')
+    fireEvent.dblClick(viewport, { clientX: 10, clientY: 10 })
+    flushSync()
+    const box = view.container.querySelector<HTMLElement>('.canvas-text-box')!
+    expect(box.style.display).toBe('')
   })
 
   it('Escape or an empty input keeps the old text', () => {
