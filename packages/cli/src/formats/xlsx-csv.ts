@@ -131,7 +131,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
       columns: meta.columnCount,
       formulas,
       ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
-      ...(arrays.length ? { warnings: [arrayFormulasWarning(arrays, 'read')] } : {}),
+      ...(arrays.length ? { warnings: [arrayFormulasWarning(arrays)] } : {}),
       csv: lines.join(''),
     }
   })

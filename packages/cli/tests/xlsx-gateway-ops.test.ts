@@ -834,7 +834,6 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
     expect(sheet).toMatch(/<c r="G2"[^>]*>\s*<v>15<\/v>/)
     expect(sheet).toMatch(/<c r="G3"[^>]*>\s*<v>20<\/v>/)
     expect(sheet).toMatch(/<c r="G4"[^>]*>\s*<v>35<\/v>/)
-    expect((await parts(out)).get('xl/pivotCache/pivotCacheRecords1.xml')).toContain('<n v="10"/>')
 
     expect((await apply(out, [{ op: 'setFormula', address: 'D3', formula: '=B3/0' }])).code).toBe(0)
     const broken = await apply(out, [{ ...pivot, targetCell: 'J1' }])

@@ -139,12 +139,12 @@ vi.mock('../src/web/save-plan', () => ({
     return { touchedEntries: [] }
   },
 }))
-// the formula-result pass has its own tests (formula-cache-save.test.ts, bridge-engine.test.ts)
-vi.mock('../src/web/formula-cache', () => ({
-  cacheFormulaResults: async (_client: unknown, bytes: Uint8Array) => bytes,
+// the save requests here are partial: the formula-result rule has its own tests
+// (formula-results-save.test.ts, bridge-engine.test.ts)
+vi.mock('../src/web/formula-results', () => ({
+  changesValues: () => false,
+  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) => bytes,
 }))
-// the save requests here are partial: what they change is never read
-vi.mock('../src/web/stale-formulas', () => ({ changedCells: () => 'all' }))
 vi.mock('../src/web/print-pages', () => ({
   pagesToPdf: vi.fn(),
   printPages: vi.fn(),
@@ -236,7 +236,6 @@ async function mount({
         sessionId: metadata.sessionId,
         reopen,
         edits: [edits],
-        formulaValues: [],
       }),
     )
     api.reportCloseSaveResult(true)

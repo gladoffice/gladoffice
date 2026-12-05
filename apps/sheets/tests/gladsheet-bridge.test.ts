@@ -100,11 +100,11 @@ vi.mock('../src/web/archive-source', () => ({
 vi.mock('../src/web/save-plan', () => ({
   planWorkbookChanges: async () => ({ touchedEntries: [] }),
 }))
-vi.mock('../src/web/formula-cache', () => ({
-  cacheFormulaResults: async (_client: unknown, bytes: Uint8Array) => bytes,
+// the save requests here are partial: the formula-result rule has its own tests
+vi.mock('../src/web/formula-results', () => ({
+  changesValues: () => false,
+  withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) => bytes,
 }))
-// the save requests here are partial: what they change is never read
-vi.mock('../src/web/stale-formulas', () => ({ changedCells: () => 'all' }))
 vi.mock('../src/web/print-pages', () => ({ removePrintFrame: vi.fn() }))
 vi.mock('../src/web/screen-capture', () => ({ captureDisplayFrame: vi.fn() }))
 vi.mock('../src/web/lazy-fonts', () => ({ loadValueFonts: vi.fn() }))
@@ -163,7 +163,6 @@ async function mount(file: OfficeFile, onSaveAsFirst = vi.fn()) {
         sessionId: metadata.sessionId,
         reopen: false,
         edits: [],
-        formulaValues: [],
       }),
     )
     api.reportCloseSaveResult(true)

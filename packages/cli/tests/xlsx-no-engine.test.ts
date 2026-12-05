@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-// A write without the spreadsheet engine caches no formula result, and the file still asks
-// Excel to recalculate on open (docs/spec/editors/spreadsheet.md, Formula functions the
-// headless engine adds: the CLI promises a recalculation only once the flag is set).
+// A write without the spreadsheet engine follows the same values rule: a value-changing batch
+// leaves every formula without its stored result and asks Excel to recalculate on open
+// (docs/spec/editors/spreadsheet.md, Formula results in the saved file).
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { readFileSync } from 'node:fs'
 import { expect, it, vi } from 'vitest'
 import { run, tempDir } from './helpers'
-import { book, part } from './xlsx-helpers'
+import { book, cells, part } from './xlsx-helpers'
 
 vi.mock('../src/resources', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/resources')>()),
   xlsxWasmPath: () => null,
 }))
 
-it('a metadata-only apply without the engine still sets fullCalcOnLoad', async () => {
+it('a value-changing apply without the engine leaves formulas without values', async () => {
   const dir = tempDir()
   const file = await book(dir, [[1, '=A1+1']])
   const zip = await JSZip.loadAsync(readFileSync(file))
@@ -28,9 +28,13 @@ it('a metadata-only apply without the engine still sets fullCalcOnLoad', async (
   )
   writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
   const ops = join(dir, 'ops.json')
-  writeFileSync(ops, JSON.stringify([{ op: 'setDocumentInfo', title: 'Plan' }]))
+  writeFileSync(ops, JSON.stringify([{ op: 'setCell', sheet: 'table', address: 'A1', value: 5 }]))
   const result = await run(['sheet', 'apply', file, '--ops', ops, '--json'])
   expect(result.code, result.stdout).toBe(0)
   expect(result.json().detail.cached_values).toBe(false)
   expect(await part(file, 'xl/workbook.xml')).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
+  expect((await cells(file, 'xl/worksheets/sheet1.xml')).get('B1')).toEqual({
+    formula: 'A1+1',
+    value: null,
+  })
 })

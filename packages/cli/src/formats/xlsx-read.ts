@@ -297,7 +297,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
     // stores, and the read warns even where every one is stored (a value may be stale after
     // an edit, also one read from an array on another sheet), so every sheet is checked
     const arrays = await arrayFormulaCells(client, wb)
-    if (arrays.length) warnings = [arrayFormulasWarning(arrays, 'read')]
+    if (arrays.length) warnings = [arrayFormulasWarning(arrays)]
     else if (pending.length) {
       const box = boundingBox(pending)
       const evaluated = await recalcRangeForRead(client, path, meta.name, box, pending.length)
@@ -308,7 +308,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
         const k = cell.column - bounds.startColumn
         if (r < 0 || k < 0 || r >= height || k >= width) continue
         if (rows[r]![k] === null && cell.formatted !== '')
-          rows[r]![k] = cell.number ?? cell.formatted
+          rows[r]![k] = cell.boolean ?? cell.number ?? cell.formatted
       }
     }
     const rangeLabel = `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}:${columnLabel(bounds.endColumn)}${bounds.endRow + 1}`

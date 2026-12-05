@@ -69,12 +69,25 @@ interface SheetXml {
   xml: string
 }
 
+/**
+ * The engine's results for formula cells the file stores no result for, keyed `row|column`
+ * (0-based); `undefined` where the engine cannot compute it (a function it lacks, a formula
+ * it cannot parse, a workbook with array formulas).
+ */
+type ComputeCells = (
+  sheet: string,
+  cells: readonly { row: number; column: number }[],
+) => Promise<Map<string, { isError: boolean; formatted: string } | undefined>>
+
 interface WorkbookCheck {
   issues: IssueDraft[]
   sheets: string[]
 }
 
-export async function checkWorkbook(bytes: Uint8Array): Promise<WorkbookCheck> {
+export async function checkWorkbook(
+  bytes: Uint8Array,
+  compute?: ComputeCells,
+): Promise<WorkbookCheck> {
   const zip = await JSZip.loadAsync(bytes)
   const text = async (path: string) => (await zip.file(path)?.async('string')) ?? ''
   const workbook = await text('xl/workbook.xml')
@@ -95,7 +108,11 @@ export async function checkWorkbook(bytes: Uint8Array): Promise<WorkbookCheck> {
 
   for (const sheet of sheets) {
     const cells = parseCells(sheet.xml)
-    checkFormulas(sheet.name, cells, names, issues)
+    // a written workbook stores no formula results (spreadsheet.md, Formula results in the
+    // saved file): the engine computes them for the check
+    const uncached = cells.filter((c) => c.hasFormula && c.value === undefined)
+    const computed = compute && uncached.length ? await compute(sheet.name, uncached) : undefined
+    checkFormulas(sheet.name, cells, names, issues, computed)
     checkOverflow(sheet, cells, styles, shared, date1904, issues)
     checkPlaceholders(sheet.name, cells, shared, issues)
     checkDataTypes(sheet.name, cells, shared, styles, issues)
@@ -229,22 +246,26 @@ function checkFormulas(
   cells: Cell[],
   names: readonly string[],
   issues: IssueDraft[],
+  computed?: Awaited<ReturnType<ComputeCells>>,
 ): void {
   const unevaluated: string[] = []
   for (const c of cells) {
     if (!c.hasFormula) continue
     const at = `${sheet}!${c.ref}`
-    if (c.type === 'e' && c.value) {
+    const result = c.value === undefined ? computed?.get(`${c.row}|${c.column}`) : undefined
+    const error =
+      c.type === 'e' && c.value ? c.value : result?.isError ? result.formatted : undefined
+    if (error) {
       issues.push({
         code: 'formula_error',
         level: 'error',
         path: at,
         sheet,
         cell: c.ref,
-        message: `formula evaluates to ${c.value}`,
+        message: `formula evaluates to ${error}`,
         ...(c.formula ? { context: `=${excerpt(c.formula)}` } : {}),
       })
-    } else if (c.value === undefined) {
+    } else if (c.value === undefined && !result) {
       unevaluated.push(c.ref)
     }
     if (c.formula) {

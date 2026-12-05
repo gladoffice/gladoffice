@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Formulas: stored formula cells, evaluating them and recalculating ranges (xlsx.ts).
-import type {
-  SheetFormulaValues,
-  SheetStructuralOps,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { SheetFormulaValues } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { cellKey, type FormulaCell, type SheetCell } from './formula-dependents'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import {
@@ -31,55 +27,19 @@ const UNPARSED_RESULT = '#ERROR!'
 export const list = (cells: readonly string[]) =>
   cells.slice(0, 3).join(', ') + (cells.length > 3 ? ', …' : '')
 
-/**
- * Inserting, removing or moving rows and columns, or removing a sheet, changes what
- * references point at in ways the formula text does not show: every
- * unsupported formula is then treated as changed.
- */
-export function movesValues(
-  structuralOps: readonly SheetStructuralOps[],
-  plan?: SheetEditPlan,
-): boolean {
-  return (
-    (plan?.removals.length ?? 0) > 0 ||
-    structuralOps.some((s) =>
-      s.ops.some((op) =>
-        ['insert-rows', 'insert-cols', 'remove-rows', 'remove-cols', 'move-rows'].includes(op.kind),
-      ),
-    )
-  )
+/** A cell keyed by the workbook's original sheet name, at its final position. */
+export interface SheetCell {
+  sheetName: string
+  row: number
+  column: number
 }
 
-/** A formula cell with the result the file stores for it (an error as its text, `#VALUE!`). */
-export interface StoredFormulaCell extends FormulaCell {
-  stored: Scalar
+interface FormulaCell extends SheetCell {
+  /** formula text as stored in the written file (final sheet names) */
+  formula: string
 }
 
-/** Final coordinates, keyed by original sheet name for replaying the gateway save. */
-export async function storedFormulaCells(
-  path: string,
-  renames: Record<string, string>,
-): Promise<{ cells: StoredFormulaCell[]; date1904: boolean; arrays: string[] }> {
-  const originalNames = new Map(Object.entries(renames).map(([before, after]) => [after, before]))
-  return withOpenWorkbook(path, async (client, wb) => {
-    const formulas: StoredFormulaCell[] = []
-    const arrays: string[] = []
-    for (const sheet of wb.sheets) {
-      for (const cell of await checkedFormulaCells(client, wb.sessionId, sheet, arrays)) {
-        if (cell.arrayRef) arrays.push(a1(sheet.name, cell))
-        if (cell.formula)
-          formulas.push({
-            sheetName: originalNames.get(sheet.name) ?? sheet.name,
-            row: cell.row,
-            column: cell.column,
-            formula: cell.formula,
-            stored: cell.value ?? null,
-          })
-      }
-    }
-    return { cells: formulas, date1904: wb.date1904 === true, arrays }
-  })
-}
+export const cellKey = (c: SheetCell) => `${c.sheetName} ${c.row} ${c.column}`
 
 interface FormulaCellsResult {
   /** `arrayRef`: the cell holds an array formula (`<f t="array">`, a dynamic array included) */
@@ -116,9 +76,8 @@ async function sheetFormulaCells(
 /**
  * The array formula cells (`Sheet!A1`) of an open workbook. The local engine computes no
  * array formula as Excel does (it refuses a legacy one and reads a dynamic one with implicit
- * intersection), so the CLI recomputes no formula of a workbook that holds one: a read shows
- * the values the file stores, and a write keeps them and leaves every result to Excel
- * (docs/spec/editors/spreadsheet.md).
+ * intersection), so a read of a workbook that holds one recomputes no formula and shows the
+ * values the file stores (docs/spec/editors/spreadsheet.md).
  */
 export async function arrayFormulaCells(
   client: XlsxEngineClient,
@@ -149,18 +108,11 @@ async function checkedFormulaCells(
   }
 }
 
-/** The one warning a read or write of a workbook with array formulas gives (arrayFormulaCells). */
-export function arrayFormulasWarning(
-  cells: readonly string[],
-  on: 'read' | 'write',
-): { code: string; message: string } {
+/** The warning a read of a workbook with array formulas gives (arrayFormulaCells). */
+export function arrayFormulasWarning(cells: readonly string[]): { code: string; message: string } {
   return {
     code: 'array_formulas_not_recomputed',
-    message:
-      `the workbook holds array formulas (${list(cells)}), which the local engine does not compute, so no formula result is recalculated: ` +
-      (on === 'read'
-        ? 'formulas show the values the file stores, and one without a stored value is left empty'
-        : 'every formula keeps the value the file stores, those this batch wrote have none, and Excel recalculates the workbook on open'),
+    message: `the workbook holds array formulas (${list(cells)}), which the local engine does not compute, so no formula result is recalculated: formulas show the values the file stores, and one without a stored value is left empty`,
   }
 }
 
@@ -228,6 +180,41 @@ export async function evaluateFormulas(
     }
     return { values: out, uncached, unparsed, errorCells }
   })
+}
+
+/**
+ * The engine's results for formula cells of `sheet` (sheet check, xlsx-check.ts ComputeCells):
+ * none in a workbook with array formulas, and none for a function the engine lacks or a
+ * formula it cannot parse.
+ */
+export async function computeFormulaCells(
+  path: string,
+  sheet: string,
+  cells: readonly { row: number; column: number }[],
+): Promise<Map<string, { isError: boolean; formatted: string } | undefined>> {
+  const out = new Map<string, { isError: boolean; formatted: string } | undefined>()
+  const wanted = new Set(cells.map((c) => `${c.row}|${c.column}`))
+  await withOpenWorkbook(path, async (client, wb) => {
+    if ((await arrayFormulaCells(client, wb)).length) return
+    const { cells: results } = await recalcRangeForRead(
+      client,
+      path,
+      sheet,
+      boundingBox(cells),
+      cells.length,
+    )
+    for (const cell of results) {
+      const key = `${cell.row}|${cell.column}`
+      if (!wanted.has(key)) continue
+      const unknown =
+        cell.formatted === UNKNOWN_FUNCTION_RESULT || cell.formatted === UNPARSED_RESULT
+      out.set(
+        key,
+        unknown ? undefined : { isError: cell.isError === true, formatted: cell.formatted },
+      )
+    }
+  })
+  return out
 }
 
 export interface Bounds {

@@ -117,25 +117,6 @@ export async function handleSave(ctx: SaveContext, background = false): Promise<
             ? {}
             : { fonts: state.editJournal.theme.fonts }),
         }
-  // Recalculated formula results: the engine's values are on screen but
-  // deliberately kept out of the journal (they must not become literals). Send them
-  // separately so the save refreshes each formula cell's cached <v>, keeping its <f>.
-  // A journaled formula is excluded: the overlay may still hold the previous
-  // formula's result when the user saves immediately after entering a replacement.
-  const overlayValues = [...(state.recalc?.overlay ?? [])].flatMap(([sheetId, cells]) =>
-    isSheetRemoved(state.editJournal, sheetId)
-      ? []
-      : [...cells].flatMap(([key, cell]) => {
-          // #ERROR! is IronCalc's own failure, never a value Excel would cache.
-          if (cell.v === undefined || cell.v === '#ERROR!') return []
-          if (state.editJournal.cells.get(sheetId)?.get(key)?.formula !== undefined) return []
-          const [row, column] = key.split(':').map(Number)
-          if (row === undefined || column === undefined) return []
-          const value = cell.isError && typeof cell.v === 'string' ? { error: cell.v } : cell.v
-          return [{ sheetId, row, column, value }]
-        }),
-  )
-  const formulaValues = overlayValues
   // The gateway fails closed when these additions ride with structural or
   // sheet changes (their coordinates entangle). Instead of bouncing the
   // user, hold them back and save in two sequential phases: structure
@@ -219,7 +200,6 @@ export async function handleSave(ctx: SaveContext, background = false): Promise<
       pivotRefreshUpdates,
       sheetProtections,
       sparklineAdditions,
-      formulaValues,
       definedNamesState: splitSave ? null : definedNamesState,
       themeState,
       workbookProtectionState,
@@ -250,8 +230,6 @@ export async function handleSave(ctx: SaveContext, background = false): Promise<
         pivotRefreshUpdates: [],
         sheetProtections: [],
         sparklineAdditions: [],
-        // The first phase already refreshed the cached values
-        formulaValues: [],
         definedNamesState: heldNames,
         themeState: null,
         workbookProtectionState: null,

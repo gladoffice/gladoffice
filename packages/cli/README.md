@@ -249,20 +249,18 @@ open).
 | A range compared or signed inside a function that takes arrays, `=MAX(-B1:B3)`, `=SUM(B1:B3>1)`                              | not computed: `#NAME?`                                                                                                                          |
 | `REGEXTEST` with a pattern outside the subset both GladOffice engines share (look-around, back-references, `\b`, `(a+)+`, …) | not computed: `#NAME?` (`docs/spec/editors/spreadsheet.md`, Formula functions the headless engine adds)                                         |
 
-`sheet apply` replaces a result the file stores only with one the engine computes. A
-formula the batch did not write keeps the result Excel stored when the engine answers an
-error for it (`#VALUE!`, `#REF!`, `#NAME?`, …) or when it is one of the cases above that
-answer without an error (a 3D reference, another workbook, any formula of a 1904
-workbook, and the locale-bound `DOLLAR` and `NUMBERSTRING`); the
-`stored_value_kept` warning lists those cells with the reason. `OFFSET` and `INDIRECT`
-are caught only through their error, so `IFERROR(OFFSET(…),0)` still stores 0. When the batch changed
-cells such a formula reads, the kept result may be out of date: it is still kept, and the
-`stale_kept_value` warning lists it; Excel and GladOffice recalculate it on open. A
-formula the engine cannot calculate that has no stored result (or stores an error) is
-written without one when the batch changed cells it reads, and listed in the
-`formulas_not_cached` warning; a formula the batch
-writes is never stored as `#NAME?`. `sheet read` shows the engine's answer only for a
-formula with no stored result.
+`sheet apply` never writes the engine's results into the file. A batch that changes
+values, formulas, rows, columns, sheets, names, tables, pivots, filters or links leaves
+every formula of the workbook without its stored result and marks the workbook to
+recalculate on open (`fullCalcOnLoad`), so Excel and GladOffice compute every result
+themselves; a batch of styles or metadata only keeps every stored result byte for byte
+(`docs/spec/editors/spreadsheet.md`, Formula results in the saved file). A program that
+reads values without a formula engine (openpyxl, pandas) sees no result for those formulas
+until a spreadsheet application saves the file again. The formulas a batch writes are
+checked with the engine: those it cannot calculate are listed in the `formulas_not_cached`
+warning. A workbook that calculates manually (`calcMode="manual"`) keeps its mode and gets
+the `manual_calculation` warning. `sheet read` shows the engine's answer only for a formula
+with no stored result.
 
 The Sheets editor computes these itself, except the `FORECAST.ETS` functions, the `CUBE`
 functions, `WEBSERVICE`, `RTD` and references to another workbook, which depend on an

@@ -12,6 +12,7 @@ import {
   type CellInput,
 } from '../formats/xlsx'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
+import { computeFormulaCells } from '../formats/xlsx-formulas'
 import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
@@ -100,14 +101,14 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   const gladsheet = readGladsheet(path)
   const own = gladsheet ? checkGladsheet(gladsheet.files).map(packageIssue) : []
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, SHEET_CHECKS)
-  const { issues } = await withSheetFile(path, (xlsx) => checkWorkbook(readInput(xlsx)), {
-    computed: true,
-  })
+  const { issues } = await withSheetFile(path, (xlsx) =>
+    checkWorkbook(readInput(xlsx), (sheet, cells) => computeFormulaCells(xlsx, sheet, cells)),
+  )
   return checkResult(
     path,
     [...own, ...issues],
     SHEET_CHECKS,
-    `${gladsheet ? 'a .gladsheet stores no cached values, so its formulas were calculated by the local engine' : 'cached values are read from the file, nothing is recalculated'}; number_overflow widths are approximate (Calibri metrics)`,
+    'cached values are read from the file; formulas without one are calculated by the local engine; number_overflow widths are approximate (Calibri metrics)',
   )
 }
 
@@ -535,4 +536,10 @@ function writeWarnings(w: { warning?: string; formulaError?: string; notes?: War
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const SHEET_WARNING_CODES = ['formula_error', 'formulas_not_cached', 'op_warning'] as const
+export const SHEET_WARNING_CODES = [
+  'formula_error',
+  'formulas_not_cached',
+  'op_warning',
+  // a read or CSV export of a workbook with array formulas (xlsx-formulas.ts)
+  'array_formulas_not_recomputed',
+] as const

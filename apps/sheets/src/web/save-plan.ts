@@ -207,22 +207,6 @@ export async function planWorkbookChanges(
     sheetName: resolveSheetName(sheetId),
     ...group,
   }))
-  // Recalculated formula values: sheetId → file sheet name, the same
-  // resolution the cell edits use.
-  const formulaValuesBySheet = new Map<
-    string,
-    { row: number; column: number; value: string | number | boolean | null | { error: string } }[]
-  >()
-  for (const cell of request.formulaValues) {
-    const sheetName = resolveSheetName(cell.sheetId)
-    const list = formulaValuesBySheet.get(sheetName) ?? []
-    list.push({ row: cell.row, column: cell.column, value: cell.value })
-    formulaValuesBySheet.set(sheetName, list)
-  }
-  const formulaValues = [...formulaValuesBySheet].map(([sheetName, cells]) => ({
-    sheetName,
-    cells,
-  }))
   // Output-area expansion from layout growth: sheetId → sheet name; the part
   // path is resolved by the gateway.
   const pivotRefreshUpdates = request.pivotRefreshUpdates.map((update) => ({
@@ -253,12 +237,7 @@ export async function planWorkbookChanges(
     request.tableAdditions.length
   if (!wholeSheetChanges && source.prepareRows) {
     const rows = new Map<string, number[]>()
-    for (const edit of [
-      ...edits,
-      ...formulaValues.flatMap((sheet) =>
-        sheet.cells.map((cell) => ({ ...cell, sheetName: sheet.sheetName })),
-      ),
-    ]) {
+    for (const edit of edits) {
       const selected = rows.get(edit.sheetName) ?? []
       selected.push(edit.row + 1)
       rows.set(edit.sheetName, selected)
@@ -286,7 +265,8 @@ export async function planWorkbookChanges(
     pivotRefreshUpdates,
     request.visualEdits,
     sparklineAdditions,
-    formulaValues,
+    // no recalculated value is written (spreadsheet.md, Formula results in the saved file)
+    [],
     request.themeState,
     request.workbookProtectionState,
     protectedRangeStates,

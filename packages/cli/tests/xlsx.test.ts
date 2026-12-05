@@ -29,11 +29,13 @@ describe('gladoffice create --type xlsx / sheet', () => {
     const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ sheets: 1, cells: 8, formulas: 1 })
-    expect(r.json().detail.cached_values).toBe(true)
+    // no engine result is written (spreadsheet.md, Formula results in the saved file)
+    expect(r.json().detail.cached_values).toBe(false)
     const sheet = await part(out, 'xl/worksheets/sheet1.xml')
     expect(sheet).toContain('<f>SUM(B2:B3)</f>')
     expect(sheet).toContain('Apple')
-    expect(sheet).toContain('<v>5</v>')
+    expect(sheet).not.toContain('<v>5</v>')
+    expect(await part(out, 'xl/workbook.xml')).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
     expect(await part(out, 'xl/styles.xml')).toContain('<cellXfs')
   })
 
@@ -853,10 +855,8 @@ describe('formula cache policy', () => {
     const out = join(dir, 't.xlsx')
     const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
     expect(r.code).toBe(0)
-    // a workbook with an array formula gets no recomputed result (spreadsheet.md)
-    expect(r.json().warnings).toHaveLength(1)
-    expect(r.json().warnings[0]).toMatchObject({ code: 'array_formulas_not_recomputed' })
-    expect(r.json().warnings[0].message).toContain('A2')
+    // FILTER is not in the local engine: named, and written without a value
+    expect(r.json().warnings.map((w: { code: string }) => w.code)).toEqual(['formulas_not_cached'])
     const sheet = await part(out, 'xl/worksheets/sheet1.xml')
     expect(sheet).toMatch(
       /<c r="A2"[^>]*\bcm="1"[^>]*><f t="array" ref="A2">_xlfn\._xlws\.FILTER\(/,
@@ -868,24 +868,6 @@ describe('formula cache policy', () => {
     expect(await part(out, 'xl/_rels/workbook.xml.rels')).toContain('Target="metadata.xml"')
     const read = await run(['sheet', 'read', out, '--json'])
     expect(read.code).toBe(0)
-  })
-
-  it('types error results and keeps text that spells an error as text', async () => {
-    const dir = tempDir()
-    const table = join(dir, 't.json')
-    writeFileSync(
-      table,
-      JSON.stringify([
-        [1, 2, 3],
-        ['=1/0', '=SUM(A1:C1)', '="#N/A"'],
-      ]),
-    )
-    const out = join(dir, 't.xlsx')
-    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
-    const sheet = await part(out, 'xl/worksheets/sheet1.xml')
-    expect(sheet).toMatch(/<c r="A2"[^>]*\bt="e"[^>]*>.*?<v>#DIV\/0!<\/v>/)
-    expect(sheet).toMatch(/<c r="C2"[^>]*\bt="str"[^>]*>.*?<v>#N\/A<\/v>/)
-    expect(sheet).toContain('<v>6</v>')
   })
 })
 

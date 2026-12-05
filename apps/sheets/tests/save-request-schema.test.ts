@@ -27,7 +27,6 @@ function emptyRequest(mode: 'save' | 'save-as') {
     dvStates: [],
     pageSetupStates: [],
     noteStates: [],
-    formulaValues: [],
     pivotCacheRefreshPaths: [],
     pivotRefreshUpdates: [],
     sheetProtections: [],
