@@ -21,7 +21,6 @@
   import { tabChangesLevel } from '../../text/runs'
   import { shapeTextOf } from '../../utils/shape-text'
   import { documentLang } from '../../layout/direction'
-  import { offersNewSizes } from '../../data/presets'
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { provideEmbedLive } from '../../embed/preview.svelte'
