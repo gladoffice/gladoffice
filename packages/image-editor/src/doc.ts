@@ -252,12 +252,6 @@ export class PictureDoc {
     this.savedRevision = point.revision
     this.changed()
   }
-  /** the file now holds no place of this history the editor knows: every place is a change */
-  markUnsaved(): void {
-    if (!this.mayWrite()) return
-    this.savedRevision = Number.NaN
-    this.changed()
-  }
 
   /**
    * The start card's Start drawing (docs/spec/image-editor.md, Start card): a picture with no
@@ -272,6 +266,11 @@ export class PictureDoc {
     this.active = 0
     this.target = 'pixels'
     this.selection = this.recordedSelection = null
+    // another picture, so another place in the history: a Save captured before it never
+    // marks this one saved; a picture still clean stays so (image-editor.md, Busy)
+    const clean = !this.dirty
+    this.history.renew()
+    if (clean) this.savedRevision = this.history.revision
     this.changed()
   }
 

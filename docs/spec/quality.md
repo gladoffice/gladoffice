@@ -1417,9 +1417,8 @@ parsing, hashing, zipping or base64 of its own:
     them: it names the capture (`capture`, the `serialize` request id), and the editor's host
     (the island runtime, or the shell page for an editor mounted there) gives the editor the
     saved file with its own captured array. The editor gets the same file as before. A file
-    the editor did not capture still carries its bytes. The capture id is explicit, never
-    found from the bytes (two captures of an unchanged picture are one array), and the
-    message names it either way, so the editor knows which of its captures was written. The
+    the editor did not capture still carries its bytes. The capture is known by its request
+    id, never found from the bytes (two captures of an unchanged picture are one array). The
     bytes stay out only when the shell is certain the host still keeps that capture: it is
     the last capture of the tab the shell saw answered, no other capture of the tab is
     still out, and no capture the shell gave up on (a timeout) answered since; otherwise
@@ -1918,7 +1917,9 @@ drafts of its own.
   `a background capture waits while a picture warp is open`) or a press is held (a stroke, a
   drag: the capture never cuts it, however long it lasts; `a press held is a reason for a
 recovery copy to wait: held() until its release`), or while a long action holds the editor
-  (an agent's batch, Smart Upscale & Enhance's dialog: the copy would hold what may roll back).
+  (an agent's batch, Smart Upscale & Enhance's dialog: the copy would hold what may roll back),
+  or while a dialog is open (Layer Style, an adjustment: its preview is on the picture until
+  OK; `a recovery copy waits while a dialog's preview is on the picture`).
   Design never
   waits. A text box being typed in on a slide or a design is captured as typed and stays
   open (the capture reads `documentNow`, which holds the open edit), so a long text edit is

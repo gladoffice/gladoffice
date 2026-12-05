@@ -66,7 +66,7 @@ const deliver: Schema = {
   type: 'string',
   enum: ['picker', 'bytes'],
   description:
-    '"picker" (default) saves through the app: the open file, a picker or a download. "bytes" returns the file as base64 for the caller to write; the tab stays unsaved until document_mark_saved.',
+    '"picker" (default) saves through the app: the open file, a picker or a download. "bytes" returns the file as base64 for the caller to write: a copy, so the tab keeps its file and stays unsaved; saving the tab itself is deliver "picker".',
 }
 /** The bridge-only real path a tab keeps to answer `open_check` (docs/spec/agent-connector.md). */
 const realPath: Schema = {
@@ -291,20 +291,6 @@ export const TOOLS: ToolSpec[] = [
       deliver,
     },
     bridgeOnly: ['deliver'],
-  },
-  {
-    name: 'document_mark_saved',
-    effect: 'edit',
-    description:
-      'After writing a file from deliver "bytes" in the tab\'s own format: mark the tab saved under that name. dirty is true when the tab changed after the bytes were taken.',
-    properties: {
-      tabId: bridgeTabId,
-      name: fileName('The written file name with its extension (no folders).'),
-      revision: id('The revision that came with the bytes.'),
-      path: realPath,
-    },
-    required: ['tabId', 'name', 'revision'],
-    bridgeOnly: true,
   },
   {
     name: 'undo',

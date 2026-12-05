@@ -113,6 +113,11 @@ export class History {
     step.undo()
     return true
   }
+  /** the picture changed outside any step (Start drawing): a new place, with no step */
+  renew(): void {
+    if (!this.mayWrite()) return
+    this.baseRevision = ++this.nextRevision
+  }
   clear(): void {
     if (!this.mayWrite()) return
     this.baseRevision = this.revision

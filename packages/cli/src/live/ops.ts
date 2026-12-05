@@ -203,23 +203,27 @@ const fileFacts = (file: DeliveredFile) => ({
 })
 
 /**
- * `document_save` (no format) or `document_save_as` with `deliver: "bytes"`, written to
- * `path`, then `document_mark_saved` when the delivery carries a revision (the tab's own
- * format).
+ * `document_save` (no format) or `document_save_as`. Without `path` the app saves the tab
+ * itself (its own file); with `path` the tab's content comes as `deliver: "bytes"` and is
+ * written there: a copy, so the tab keeps its file and its unsaved state
+ * (docs/spec/agent-rpc.md, A capture is a copy).
  */
 export async function saveToPath(
   session: LiveSession,
-  input: { tabId?: string; format?: string; path: string; as?: boolean },
+  input: { tabId?: string; format?: string; path?: string; as?: boolean },
   ctx: PathContext,
   signal?: AbortSignal,
 ): Promise<JsonObject> {
-  const tabId = await pinTab(session, input.tabId, signal)
   const tool = input.as || input.format !== undefined ? 'document_save_as' : 'document_save'
-  const delivered = await session.value(
-    tool,
-    { tabId, ...(input.format !== undefined ? { format: input.format } : {}), deliver: 'bytes' },
-    signal,
-  )
+  const format = input.format !== undefined ? { format: input.format } : {}
+  if (input.path === undefined)
+    return session.value(
+      tool,
+      { ...(input.tabId !== undefined ? { tabId: input.tabId } : {}), ...format },
+      signal,
+    )
+  const tabId = await pinTab(session, input.tabId, signal)
+  const delivered = await session.value(tool, { tabId, ...format, deliver: 'bytes' }, signal)
   const file = delivered.file as unknown as DeliveredFile
   // the tab being saved may write the path it has open itself
   const own: OwnTab | undefined =
@@ -230,21 +234,6 @@ export async function saveToPath(
   const result: JsonObject = { tabId, path, ...fileFacts(file) }
   const notices = (delivered.notices as string[] | undefined) ?? []
   if (notices.length) result.notices = notices
-  if (typeof delivered.revision !== 'string') {
-    result.marked = false
-    return result
-  }
-  const marked = await session.call(
-    'document_mark_saved',
-    { tabId, name: basename(path), revision: delivered.revision, path: realizedPath(path) },
-    signal,
-  )
-  if (marked.ok) Object.assign(result, { marked: true, ...(marked.value as JsonObject) })
-  else
-    Object.assign(result, {
-      marked: false,
-      markError: { code: marked.code, message: marked.message },
-    })
   return result
 }
 

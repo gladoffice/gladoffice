@@ -21,14 +21,13 @@ import { libraryPieceFile } from './music-library.svelte'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import {
   activate,
-  captureForOutside,
+  captureTab,
   closeTab,
   createTab,
   createTemplateTab,
   currentTabFormat,
   exportFromEditor,
   findTab,
-  markTabSaved,
   openFile,
   recent,
   refreshRecent,
@@ -279,28 +278,8 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ? { saved, name: tab.title, ...(tab.saveMethod ? { method: tab.saveMethod } : {}) }
         : { saved }
     },
-    async capture(tabId, format) {
-      const { file, token } = await captureForOutside(tabOf(tabId), format)
-      return { ...file, capture: token }
-    },
-    revision: (tabId) => tabOf(tabId).generation,
-    async markSaved(tabId, file, revision, path, capture) {
-      const tab = tabOf(tabId)
-      // applied only when certain; otherwise the tab keeps its file and stays unsaved
-      // (docs/spec/agent-rpc.md, document_mark_saved)
-      const refused = capture ? await markTabSaved(tab, file, capture, revision) : 'stale'
-      if (refused === 'busy') throw new ControlError('busy', 'This tab is saving already.')
-      if (refused)
-        throw new ControlError(
-          'stale',
-          'The tab was saved or reopened since these bytes were taken; take the bytes again.',
-        )
-      if (path !== undefined) tab.agentPath = path
-      // the agent wrote the file itself: a git folder there keeps it as a version (git-folder.md)
-      if (path !== undefined && platform.gitFolder)
-        await import('../git-folder/shell').then((git) => git.commitOutsideSave(tab, path, file))
-      return { dirty: tab.dirty }
-    },
+    // a copy: the tab keeps its file and its unsaved state (agent-rpc.md, A capture is a copy)
+    capture: (tabId, format) => captureTab(tabOf(tabId), format, true),
     async openBytes({ name, bytes, path }, show) {
       const mimeType = mimeTypeForName(name)
       // an outside agent gets no hex dump: only a file an editor or viewer reads
@@ -310,11 +289,8 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const file = await platform.files.fromFile(new File([bytes], name, { type: mimeType }))
       const tab = await openFile(file, { background: !show })
       if (!tab) throw new ControlError('invalid', 'This file could not be opened.')
-      // bytes carry no identity: the tab is new, and its first outside save replaces this copy
-      if (tab.file?.id === file.id) {
-        tab.outsideFileId = file.id
-        if (path !== undefined) tab.agentPath = path
-      }
+      // the real path it came from, kept to answer `open_check` (agent-connector.md)
+      if (tab.file?.id === file.id && path !== undefined) tab.agentPath = path
       void refreshRecent()
       return tab.id
     },

@@ -147,28 +147,10 @@ export interface WorkspaceControlHost {
     options: { saveAs: boolean; format?: string; signal?: AbortSignal },
   ): Promise<SaveOutcome>
   /**
-   * The tab's content in a Save As format, written nowhere; the tab stays as it is.
-   * `capture` is the shell's id of the capture, for `markSaved`.
+   * The tab's content in a Save As format, written nowhere: a copy, so the tab keeps its file
+   * and its unsaved state whatever the caller does with it (docs/spec/agent-rpc.md).
    */
-  capture(
-    tabId: string,
-    format?: string,
-  ): Promise<OfficeFile & { notices?: string[]; capture?: string }>
-  /** The tab's change counter: it grows with every edit. */
-  revision(tabId: string): number
-  /**
-   * The tab was saved by the caller (a file of its capture `capture`, taken when the counter
-   * was `revision`): it takes the file as its saved state, and is clean unless edited since.
-   * Rejects with a `ControlError` (`stale`, `busy`) when that cannot be applied for certain
-   * (docs/spec/agent-rpc.md, document_mark_saved).
-   */
-  markSaved(
-    tabId: string,
-    file: OfficeFile,
-    revision: number,
-    path?: string,
-    capture?: string,
-  ): Promise<{ dirty: boolean }>
+  capture(tabId: string, format?: string): Promise<OfficeFile & { notices?: string[] }>
   /**
    * Open bytes the caller read as a new tab; rejects with a `ControlError` it cannot open.
    * `path` (bridge only) is the file's real path, kept to answer `open_check`.
@@ -267,8 +249,6 @@ function checkFileName(name: string): void {
   if (/[/\\]/.test(name) || [...name].some((c) => c < ' ') || name === '.' || name === '..')
     throw new ControlError('invalid', 'name must be a file name without folders.')
 }
-const extension = (name: string) =>
-  name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : ''
 const json = (value: unknown): Json => JSON.parse(JSON.stringify(value)) as Json
 const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
 const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
@@ -291,14 +271,6 @@ interface HeldRun {
   runId: string
   surface: AgentSurface
 }
-/** Bytes handed to the caller in the tab's own format, until it marks them saved. */
-interface Delivery {
-  token: string
-  file: OfficeFile
-  revision: number
-  /** the shell's id of the capture the bytes came from (`ControlHost.capture`) */
-  capture?: string
-}
 
 export function createWorkspaceControl(
   host: WorkspaceControlHost,
@@ -311,8 +283,6 @@ export function createWorkspaceControl(
   /** Runs this caller began in other tabs, by tab id, and the last one per tab. */
   const held = new Map<string, HeldRun>()
   const last = new Map<string, HeldRun>()
-  /** The latest delivery per tab id. */
-  const delivered = new Map<string, Delivery>()
 
   const tab = (requested: unknown): ControlTabInfo => {
     const wanted = typeof requested === 'string' ? requested : (own ?? host.activeTab())
@@ -370,18 +340,12 @@ export function createWorkspaceControl(
     return format as string
   }
   /**
-   * The tab's content for the caller to write. In the tab's own format it comes with a
-   * revision for `document_mark_saved`; the counter is read first, so an edit landing
-   * during the capture leaves the tab unsaved.
+   * The tab's content for the caller to write: a copy, which never changes the tab's file or
+   * its unsaved state (docs/spec/agent-rpc.md, Workspace control).
    */
   const deliverBytes = async (target: ControlTabInfo, format: string | undefined) => {
-    const revision = host.revision(target.id)
-    const { notices = [], capture, ...file } = await host.capture(target.id, format)
-    const result = { file: fileJson(file), notices }
-    if (format !== undefined && format !== (target.format ?? target.saveFormats[0])) return result
-    const token = globalThis.crypto.randomUUID()
-    delivered.set(target.id, { token, file, revision, ...(capture ? { capture } : {}) })
-    return { ...result, revision: token }
+    const { notices = [], ...file } = await host.capture(target.id, format)
+    return { file: fileJson(file), notices }
   }
   const exportFormats = async (target: ControlTabInfo) => {
     const converted = target.saveFormats.filter(
@@ -595,36 +559,10 @@ export function createWorkspaceControl(
           ? unwrap(
               await editor(target).exportAs({ format: chosen.id }, progressOptions(onProgress)),
             )
-          : await host.capture(target.id, chosen.id).then(({ capture: _capture, ...file }) => file)
+          : await host.capture(target.id, chosen.id)
       if (input.deliver === 'bytes') return { file: fileJson(file) }
       const exported = await host.exportFile(file, signal)
       return exported ? { exported, name: file.name } : { exported }
-    },
-    async document_mark_saved(input) {
-      const target = tab(input.tabId)
-      const delivery = delivered.get(target.id)
-      if (!delivery || delivery.token !== input.revision)
-        throw new ControlError(
-          'stale',
-          'This is not the latest revision delivered for this tab; take the bytes again.',
-        )
-      const name = input.name as string
-      checkFileName(name)
-      // the name decides the format the tab saves in next (its title)
-      if (target.saveFormats.length && extension(name) !== extension(delivery.file.name))
-        throw new ControlError(
-          'invalid',
-          `The file is ${extension(delivery.file.name) || 'without an extension'}; its name must keep that extension.`,
-        )
-      delivered.delete(target.id)
-      const { dirty } = await host.markSaved(
-        target.id,
-        { ...delivery.file, name },
-        delivery.revision,
-        typeof input.path === 'string' ? input.path : undefined,
-        delivery.capture,
-      )
-      return { saved: true, name, dirty }
     },
     async undo(input) {
       const target = tab(input.tabId)
@@ -759,7 +697,6 @@ export function createWorkspaceControl(
       }
     },
     async endRuns() {
-      delivered.clear()
       await Promise.all([...held.keys()].map(endRun))
     },
   }

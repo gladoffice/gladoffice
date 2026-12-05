@@ -332,17 +332,12 @@ export async function mountEditor(
   }
 
   /**
-   * The history place each of the last few captures for a Save was read at, by the shell's
-   * capture id, never by its bytes: two captures of a clean picture share one array
-   * (docs/spec/image-editor.md, Busy)
+   * The history place the last capture for a Save was read at: the shell's next `saved` is
+   * that capture's (it saves a tab once at a time, right after its capture), never a copy's
+   * or a recovery copy's, and never found from the bytes, which two captures of a clean
+   * picture share (docs/spec/image-editor.md, Busy)
    */
-  const written = new Map<string, SavePoint>()
-  const keep = (capture: string | undefined, point: SavePoint) => {
-    if (!capture) return
-    written.delete(capture)
-    written.set(capture, point)
-    for (const id of written.keys()) if (written.size > 16) written.delete(id)
-  }
+  let lastSave: SavePoint | undefined
   /**
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
    * starts once what is under way has landed and no other holds the editor (after a Save As's
@@ -351,8 +346,8 @@ export async function mountEditor(
   async function capture(
     type: SaveType,
     fileName: string,
-    options?: SaveOptions,
-    id?: string,
+    options: SaveOptions | undefined,
+    forSave: boolean,
   ): Promise<OfficeFile> {
     const editor = props.editor
     editor?.context().hold('save')
@@ -363,7 +358,7 @@ export async function mountEditor(
         await codec()
       ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
       bytes = new Uint8Array(await blob.arrayBuffer())
-      keep(id, point)
+      if (forSave) lastSave = point
     } finally {
       editor?.context().release('save')
     }
@@ -376,13 +371,15 @@ export async function mountEditor(
     }
   }
 
-  // a recovery capture would apply an open warp, Move frame or text box, or cut a held stroke: it
-  // waits while one is open or held in the focused window, and the end of the edit asks for it
-  // again (docs/spec/quality.md, Deferred captures)
+  // a recovery capture would apply an open warp, Move frame or text box, cut a held stroke or
+  // copy a dialog's preview (Layer Style, an adjustment): it waits while one is open or held
+  // in the focused window, and the end of the edit asks for it again (docs/spec/quality.md,
+  // Deferred captures)
   let waiting: ReturnType<typeof setInterval> | undefined
   const busy = () =>
     !!props.editor?.context().busy ||
     !!props.editor?.held() ||
+    !!props.editor?.dialogOpen() ||
     (!!props.editor?.editing() && document.hasFocus())
   function captureAfterEdit() {
     waiting ??= setInterval(() => {
@@ -429,14 +426,13 @@ export async function mountEditor(
             ? `${file.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
             : file
         // written under the format's name; the picture takes it only in `saved`, which a copy
-        // in another format (an export, shell.md › Save as type) never calls. The bytes it
-        // opened from go only to the file they came from: another file gets the picture
-        // encoded (image-editor.md, Busy)
-        if (original && original.id === fileId && !doc.dirty && !converted && !format) {
-          keep(options?.capture, doc.savePoint())
+        // in another format (an export, shell.md › Save as type) never calls
+        const forSave = !options?.background && !options?.copy
+        if (original && !doc.dirty && !converted && !format) {
+          if (forSave) lastSave = doc.savePoint()
           return { ...original, id: fileId, name }
         }
-        return capture(type, named(name), picked, options?.capture)
+        return capture(type, named(name), picked, forSave)
       }
       if (options?.background && props.editor) {
         return props.editor
@@ -448,20 +444,16 @@ export async function mountEditor(
       return props.editor ? props.editor.saveTurn(perform, !!options?.copy) : perform()
     },
     saveFormats: () => formats,
-    saved(file, id) {
-      // the shell's file is the picture's file from now on: the next Save writes there. Only
-      // a capture the editor knows by its id marks its revision saved; any other (one it can
-      // no longer match) marks nothing saved and forgets the revision saved before, which
-      // was another file's (image-editor.md, Busy)
-      const point = id === undefined ? undefined : written.get(id)
+    saved(file) {
+      // the shell's file is the picture's file from now on: the next Save writes there, and
+      // the place the Save's capture was read at is saved (image-editor.md, Busy)
+      const point = lastSave
+      lastSave = undefined
       const adopt = () => {
         fileId = file.id
         name = file.name
         context.onTitle(name)
-        if (!point) {
-          doc.markUnsaved()
-          return
-        }
+        if (!point) return
         original = file
         converted = false
         doc.markSaved(point)

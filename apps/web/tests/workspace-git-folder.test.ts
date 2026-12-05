@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Git folders through the shell's real save, restore and stop (docs/spec/git-folder.md).
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
 import type {
   EditorCapture,
   EditorContext,
@@ -358,15 +358,35 @@ it('a note shown cut short is never edited from that text', async () => {
   expect(f.git.setNote).not.toHaveBeenCalled()
 })
 
-it("an outside agent's own save is committed as the bytes it wrote", async () => {
+it('a Save As in another format edited during its last step reopens nothing', async () => {
+  // Codex r9 P2.9: the edit lands while the new file's git folder is looked up
   const tab = await mounted()
-  const written = { ...source, bytes: new Uint8Array([9]) }
-  await shell.commitOutsideSave(tab, '/work/report', written)
-  expect(f.git.commit).toHaveBeenCalledWith(
-    '/work/report',
-    'AI: outside agent (save)',
-    svgFile([9]),
+  tab.saveFormats = [
+    { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
+    { id: 'txt', extensions: ['txt'], mimeType: 'text/plain' },
+  ]
+  let written = false
+  let found: ((folder: string | null) => void) | undefined
+  f.files.save.mockImplementationOnce(async (file: unknown) => {
+    written = true
+    return { ...(file as OfficeFile), name: 'Report.txt' }
+  })
+  const lookup = f.git.folderOf.getMockImplementation()!
+  onTestFinished(() => void f.git.folderOf.mockImplementation(lookup))
+  f.git.folderOf.mockImplementation((path: string) =>
+    written
+      ? new Promise<string | null>((resolve) => (found = resolve))
+      : Promise.resolve([...f.folders].find((folder) => path.startsWith(folder)) ?? null),
   )
+  const saving = workspace.saveTab(tab, true, { format: 'txt' })
+  await vi.waitFor(() => expect(found).toBeDefined())
+  tab.generation += 1
+  tab.dirty = true
+  found!(null)
+  expect(await saving).toBe(true)
+  await settle()
+  expect(workspace.workspace.tabs).toContain(tab)
+  expect(tab).toMatchObject({ closed: false, dirty: true, saveAsFirst: true })
 })
 
 it('an AI save outside a git folder writes nothing', async () => {

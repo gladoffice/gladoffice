@@ -252,8 +252,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   gets every tool and property. The `dock` caller is bound to the tab whose
   conversation runs: `tabId` defaults to that tab, and the bridge-only parts are left
   out of its `listTools()` and refused by `call` (`forbidden`): `tab_activate`,
-  `document_mark_saved`, the `activate` property of `document_new` and `file_open`,
-  `file_open`'s `name`, `bytesBase64` and `path`, `document_mark_saved`'s `path`, `music_library_open`'s `activate`, `deliver: "bytes"` and `tab_execute`'s
+  the `activate` property of `document_new` and `file_open`,
+  `file_open`'s `name`, `bytesBase64` and `path`, `music_library_open`'s `activate`, `deliver: "bytes"` and `tab_execute`'s
   `pictures`.
   Activating another tab would stop the dock's own run (the dock follows the active
   tab), so documents the dock opens or creates open in the background, like other AI
@@ -292,9 +292,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `document_new`             | edit   | `{ kind, template?, width?, height?, name?, activate? }`                               | `{ tabId, kind, title }` once the editor has started                                                                                                                                 |
 | `file_open`                | edit   | `{ recentId \| name, bytesBase64, path?; activate? }`                                  | `{ tabId, kind, title }` once the editor has started                                                                                                                                 |
 | `document_version_history` | edit   | `{ tabId?, versionId? }`                                                               | Lists this file's saved versions newest first. With a listed id, Restore returns `{ restored: true, tabId }` for the reopened unsaved tab, or `{ restored: false }` on cancellation. |
-| `document_save`            | edit   | `{ tabId?, deliver? }`                                                                 | `{ saved: true, name, method? }` or `{ saved: false }`; `deliver: "bytes"` returns `{ file, notices, revision }`                                                                     |
-| `document_save_as`         | edit   | `{ tabId?, format?, deliver? }`                                                        | as `document_save`; `deliver: "bytes"` returns `{ file, notices, revision? }` (`revision` only in the tab's own format)                                                              |
-| `document_mark_saved`      | edit   | `{ tabId, name, revision, path? }`                                                     | `{ saved: true, name, dirty }` (bridge only)                                                                                                                                         |
+| `document_save`            | edit   | `{ tabId?, deliver? }`                                                                 | `{ saved: true, name, method? }` or `{ saved: false }`; `deliver: "bytes"` returns a copy `{ file, notices }`                                                                        |
+| `document_save_as`         | edit   | `{ tabId?, format?, deliver? }`                                                        | as `document_save`; `deliver: "bytes"` returns a copy `{ file, notices }`                                                                                                            |
 | `document_export`          | edit   | `{ tabId?, format?, deliver? }`                                                        | without `format`: `{ formats: [{ id, via }] }`; else `{ exported: true, name }`, `{ exported: false }` or `{ file }`                                                                 |
 | `undo`, `redo`             | edit   | `{ tabId? }`                                                                           | `{ changed }`: false when there was nothing to undo or redo                                                                                                                          |
 | `navigate`                 | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }`                              | `{ moved }`                                                                                                                                                                          |
@@ -345,8 +344,7 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   storage (recent files and recovery copies) or a place the user picks; never a path
   of its own choosing. A bridge caller may instead pass `deliver: "bytes"`: the
   tab's content in that format comes back as `{ file }` for the harness to write
-  where it likes, and the tab's saved state does not change until the caller marks it
-  saved.
+  where it likes. That is a copy (below).
 - **Pictures for a bridge caller.** A `tab_execute` result's pictures (`render` and any
   other tool's `images`) are made compact for a bridge caller: each is drawn again as a
   JPEG of quality 0.8 with its long side at most 1,280 px (never enlarged), on white.
@@ -355,43 +353,30 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   loop bounds its own pictures). An outside harness passes the result on to a model whose
   tool results have a size limit, and a picture of a slide reads as well at 1,280 px
   (`a bridge caller gets compact JPEG pictures unless it asks for full ones`).
-- **`document_mark_saved`** is that acknowledgement ([browser-bridge.md](browser-bridge.md)). Bytes
-  delivered by `document_save` or `document_save_as` in the tab's own format come with
-  an opaque `revision`; a conversion to another format has none (it is a copy, the tab
-  stays as it is). After writing the file, the caller sends the revision with the
-  written file's `name` (and its real `path`, kept for `open_check` as with
-  `file_open`). The tab takes that name (it must keep the delivered file's
-  extension when the editor saves several formats, as the name decides the next save's
-  format) and the delivered content as its saved state: a recent file with no file
-  handle, since the browser cannot write the harness's path, so the next Save in the
-  app asks where. Its recovery copy is removed and it is clean, unless it was edited
-  after the bytes were taken (`dirty: true`: the change counter is read before the
-  capture, so an edit landing during it counts). A revision is used once, only by the
-  caller it was given to and only while it is that tab's latest delivery; otherwise
-  `stale`.
+- **A capture is a copy** (owner decision, 2026-12-05). Bytes delivered by
+  `document_save`, `document_save_as` or `document_export` with `deliver: "bytes"` are a
+  copy of the tab: writing them anywhere never changes the tab's file, its name or its
+  unsaved state, and no tool marks a tab saved from them (the former
+  `document_mark_saved` is gone: every editor would have had to match a capture to its
+  own revisions across awaits). To save the tab's own file an agent calls `document_save`
+  or `document_save_as` without `deliver: "bytes"`: the shell writes the file and owns its
+  identity, as for the user's Save (`a delivered copy leaves the tab's file and unsaved
+state alone`).
 
-  One rule decides a tab's file and saved state: the shell owns both, the tab's target
-  file (its id, name and file handle) and its saved revision (the change counter a
-  written capture was taken at), and the editor follows what the shell tells it. Every
-  capture has an explicit id; two captures are never told apart by their bytes. A mark
-  is applied only when it is certain: the capture is the tab's latest delivery, no save
-  of the tab (the user's, a linked tab's, another mark) landed since it was taken, the
-  editor that took it is still the tab's (not remounted), and no save is running.
-  Otherwise the mark is refused (`stale`; `busy` while a save runs) and the tab keeps its
-  file, its saved revision and its unsaved state; nothing is guessed (`document_mark_saved
-is refused after a user Save since the capture`). An applied mark sets the tab's file to
-  the written one and its saved revision to the capture's; the tab is clean only if its
-  counter still equals that revision once every step of the mark has finished, so an edit
-  made while the recovery copy is being removed keeps it unsaved (`an edit during
-document_mark_saved keeps the tab unsaved`). The editor always learns the written file,
-  even when a later capture or one that timed out replaced the capture its host keeps
-  (`the editor learns an outside save after a later capture of the same bytes`), and a
-  Save in the app after it never writes the file the tab opened first (`Save after an
-outside save never writes the file the tab opened`). A `document_save` or
-  `document_save_as` that writes is refused as `busy` while the user's Save runs, and the
-  user's Save does nothing while a mark runs. `endRuns()` forgets the revisions not used yet. The recent-file copy a bridge
-  opened or saved for a tab is replaced by its next outside save, so the recent list
-  keeps one.
+  The shell owns the tab's file (its id, name and file handle) and its saved state for
+  every save that writes: the user's Save and Save As, a linked tab's save and an agent's
+  `document_save`/`document_save_as`. A save is clean only if the tab's change counter
+  still equals the counter its capture was taken at once the save's last step has
+  finished, so an edit made while it writes keeps the tab unsaved, and a Save As in
+  another format reopens the tab on the saved file only if nothing was edited by then (`a
+Save As in another format edited during its last step reopens nothing`). One save runs per tab
+  at a time: the tab is marked busy before the save's first await, and a second save
+  does nothing (an agent's is refused as `busy`), a linked tab's too (`a second Save of a
+linked tab while the first starts does nothing`). When the file was written but keeping it in the
+  browser's storage failed (a full IndexedDB), the tab still takes the written file's
+  name and handle and shows the storage warning; the tab never shows one file while its
+  handle writes another (`a Save As written to disk whose storage failed adopts the new
+file`).
 
 - **`document_export`** lists and writes the tab's export formats: its other Save As
   formats (a conversion that leaves the tab as it is) and the formats the editor
@@ -503,8 +488,7 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
   (`apps/web/tests/control-host.test.ts`)
 - `control saves through the shell flow with the chosen format and reports a closed prompt`
 - `control hands the bytes to a bridge caller and leaves the tab unsaved`
-- `control marks a tab saved with the revision of the bytes it delivered`
-- `control keeps a tab edited after the capture unsaved and refuses foreign revisions`
+- `a delivered copy leaves the tab's file and unsaved state alone`
 - `control opens a file from bytes for a bridge caller`
 - `control converts and exports through the editor's formats`
 - `control runs the editor's own undo and refuses it during a dock run`
@@ -523,7 +507,7 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
   `the shell control closes a tab with unsaved changes only when told to discard`,
   `the shell control creates a document in the background and waits for its editor`,
   `the shell control reaches an in-page editor's own undo and navigation`,
-  `the shell control marks a tab saved from delivered bytes and keeps later edits unsaved`,
+  `the shell control delivers a copy and the tab keeps its file and unsaved state`,
   `the shell control opens bytes in a new background tab and refuses unknown types`,
   `the shell control redoes what undo took back and says when nothing is left`,
   `the shell control exports through the editor's own export with progress, as a file or bytes`,

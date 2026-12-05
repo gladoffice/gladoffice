@@ -117,7 +117,6 @@ const LIVE_COVERED: Record<string, string> = {
   live_document_save: 'live.test.ts',
   live_document_save_as: 'mcp-coverage.test.ts',
   live_document_export: 'mcp-coverage.test.ts',
-  live_document_mark_saved: 'mcp-coverage.test.ts',
   live_tab_inspect: 'live.test.ts',
   live_tab_execute: 'live.test.ts',
 }
@@ -722,25 +721,14 @@ describe('live tools over MCP', () => {
       await ok('live_document_export', { format: 'pdf', path: pdf }, c)
       expect(readFileSync(pdf).toString()).toBe('%PDF')
 
-      const marked = await ok(
-        'live_document_mark_saved',
-        { tabId: 't1', name: 'Report.docx', revision: 'rev-1' },
-        c,
-      )
-      expect(marked).toMatchObject({ saved: true, dirty: false })
-      const stale = await call(
-        'live_document_mark_saved',
-        { tabId: 't1', name: 'Report.docx', revision: 'old' },
-        c,
-      )
-      expect(stale.isError).toBe(true)
-      expect(stale.json()).toEqual({
-        status: 'error',
-        tool: 'live_document_mark_saved',
-        code: 'live_refused',
-        exit_code: 1,
-        message: 'Not the latest revision.',
-        detail: { app_code: 'stale' },
+      // without a path the app saves the tab itself, in the chosen format
+      expect(await ok('live_document_save_as', { tabId: 't1', format: 'odt' }, c)).toMatchObject({
+        saved: true,
+        name: 'Report.odt',
+      })
+      expect(app.calls.at(-1)).toEqual({
+        tool: 'document_save_as',
+        input: { tabId: 't1', format: 'odt' },
       })
     } finally {
       await close()

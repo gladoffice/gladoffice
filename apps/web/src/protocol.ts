@@ -77,11 +77,11 @@ export type ShellToEditor =
     }
   /** Save As asks for the document's fonts and their embedding (`EditorHandle.fontEmbedding`) */
   | { type: 'font-embedding'; requestId: string }
-  /** the file the shell wrote, from the editor's capture `capture` (its `serialize` request id) */
-  | { type: 'saved'; file: OfficeFile; capture?: string; clean: boolean }
+  | { type: 'saved'; file: OfficeFile; clean: boolean }
   /**
-   * The same, when the shell is certain the editor's host still keeps that capture: the
-   * bytes stay with the host, which hands its own back (`savedFile`)
+   * The file a Save wrote from the editor's capture `capture` (its `serialize` request id),
+   * when the shell is certain the editor's host still keeps that capture: the bytes stay with
+   * the host, which hands its own back (`savedFile`)
    */
   | { type: 'saved'; file: Omit<OfficeFile, 'bytes'>; capture: string; clean: boolean }
   /**

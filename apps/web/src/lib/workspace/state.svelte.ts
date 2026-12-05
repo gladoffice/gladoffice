@@ -135,14 +135,6 @@ export class Tab {
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
   generation = 0
-  /**
-   * The `generation` of the capture its file last saved: the shell owns it with the tab's
-   * file, and the tab is clean only while `generation` is still there (`settleSaved`;
-   * docs/spec/agent-rpc.md, document_mark_saved)
-   */
-  savedRevision = -1
-  /** how many saves of the tab landed: a capture taken before the last one is not marked */
-  saves = 0
   /** the `generation` the last recovery copy holds: the 15 s capture skips a tab still at it */
   copiedGeneration = -1
   closed = false
@@ -177,8 +169,8 @@ export class Tab {
    */
   renamed = false
   /**
-   * The real path an outside tool gave with `file_open` or `document_mark_saved`
-   * (bridge only): kept only to answer `open_check` (docs/spec/agent-connector.md).
+   * The real path an outside tool gave with `file_open` (bridge only): kept only to answer
+   * `open_check` (docs/spec/agent-connector.md).
    */
   agentPath?: string
   /**
@@ -244,11 +236,6 @@ export class Tab {
    * `linkId` of the host tab's document. In memory only, never in the session.
    */
   link = $state<{ hostId: string; linkId: string; label: string }>()
-  /**
-   * The recent-file copy of what an outside AI tool opened or saved in this tab
-   * (`markTabSaved`): its next save replaces it, so the recent list keeps one.
-   */
-  outsideFileId?: string
 
   constructor(
     readonly id: string,

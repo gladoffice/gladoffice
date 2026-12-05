@@ -24,8 +24,6 @@ export {
   currentTabFormat,
   saveTab,
   captureTab,
-  captureForOutside,
-  markTabSaved,
   savedMessage,
   settleSaved,
 } from './workspace/save'

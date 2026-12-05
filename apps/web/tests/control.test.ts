@@ -97,9 +97,6 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
   const editors = new Map(tabs.map((tab) => [tab.id, editorPort()]))
   const conversing = new Set<string>()
   let active: string | undefined = tabs[0]?.id
-  // the change counter the fake tabs share; a test edits by raising it
-  let revisions = 7
-  const edit = () => (revisions += 1)
   const host = {
     tabs: vi.fn(() => tabs),
     activeTab: vi.fn(() => active),
@@ -154,34 +151,19 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
     }),
     versionHistory: vi.fn(async () => ({ versions: [] })),
     save: vi.fn(async () => ({ saved: true, name: 'a.docx', method: 'file-system' as const })),
-    capture: vi.fn(async (_id: string, format?: string) => ({
-      ...file(`a.${format ?? 'docx'}`, 'DOC'),
-      capture: `capture-${format ?? 'docx'}`,
-    })),
+    capture: vi.fn(async (_id: string, format?: string) => file(`a.${format ?? 'docx'}`, 'DOC')),
     openBytes: vi.fn(async (opened: { name: string; bytes: Uint8Array }, _activate: boolean) => {
       if (opened.name.endsWith('.exe'))
         throw new ControlError('unsupported', 'GladOffice cannot open this type of file.')
       tabs.push(info('bytes', { title: opened.name }))
       return 'bytes'
     }),
-    revision: vi.fn(() => revisions),
-    markSaved: vi.fn(
-      async (
-        _id: string,
-        _file: OfficeFile,
-        _revision: number,
-        _path?: string,
-        _capture?: string,
-      ) => ({
-        dirty: revisions !== 7,
-      }),
-    ),
     exportFile: vi.fn(async () => true),
     editor: vi.fn((id: string) => editors.get(id)),
     surface: vi.fn(async (id: string) => surfaces.get(id)),
     conversing: vi.fn((id: string) => conversing.has(id)),
   } satisfies WorkspaceControlHost
-  return { host, tabs, surfaces, editors, conversing, edit }
+  return { host, tabs, surfaces, editors, conversing }
 }
 /** The dock user's answer to every confirm. */
 const allow = { confirm: async () => true }
@@ -303,7 +285,6 @@ describe('workspace control', () => {
         'document_save',
         'document_save_as',
         'document_export',
-        'document_mark_saved',
         'undo',
         'redo',
         'navigate',
@@ -319,7 +300,6 @@ describe('workspace control', () => {
     }
     const docked = dock.listTools().tools
     expect(docked.map((tool) => tool.name)).not.toContain('tab_activate')
-    expect(docked.map((tool) => tool.name)).not.toContain('document_mark_saved')
     for (const name of ['document_save', 'document_save_as']) {
       const saving = docked.find((tool) => tool.name === name)!
       expect(Object.keys(saving.inputSchema.properties as object)).not.toContain('deliver')
@@ -536,123 +516,27 @@ describe('workspace control', () => {
     expect(result).not.toHaveProperty('revision')
   })
 
-  it('control marks a tab saved with the revision of the bytes it delivered', async () => {
+  it("a delivered copy leaves the tab's file and unsaved state alone", async () => {
+    // agent-rpc.md, A capture is a copy: no revision, and no tool marks the tab saved from it
     const { host } = setup()
     const bridge = createWorkspaceControl(host, { caller: 'bridge' })
-    const saved = value(await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' })) as {
-      file: { name: string }
-      revision: string
-    }
+    const saved = value(await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' }))
     expect(host.capture).toHaveBeenCalledWith('b', undefined)
-    expect(saved.file.name).toBe('a.docx')
-    expect(typeof saved.revision).toBe('string')
-    expect(
-      value(
-        await bridge.call('document_mark_saved', {
-          tabId: 'b',
-          name: 'Final.docx',
-          revision: saved.revision,
-        }),
-      ),
-    ).toEqual({ saved: true, name: 'Final.docx', dirty: false })
-    expect(host.markSaved).toHaveBeenCalledWith(
-      'b',
-      expect.objectContaining({ name: 'Final.docx', mimeType: 'application/octet-stream' }),
-      7,
-      undefined,
-      // the shell's id of the capture the bytes came from, never found from the bytes
-      'capture-docx',
-    )
-    const stored = host.markSaved.mock.calls[0]![1]
-    expect(new TextDecoder().decode(stored.bytes)).toBe('DOC')
-    expect(stored).not.toHaveProperty('capture')
-    // the revision is used up
-    expect(
-      await bridge.call('document_mark_saved', {
-        tabId: 'b',
-        name: 'Final.docx',
-        revision: saved.revision,
-      }),
-    ).toMatchObject({ ok: false, code: 'stale' })
-    // the real path the connector wrote to, kept to answer open_check
-    const withPath = value(
-      await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' }),
-    ) as {
-      revision: string
-    }
-    await bridge.call('document_mark_saved', {
-      tabId: 'b',
-      name: 'Final.docx',
-      revision: withPath.revision,
-      path: '/home/u/Final.docx',
-    })
-    expect(host.markSaved.mock.calls.at(-1)![3]).toBe('/home/u/Final.docx')
-    // in the tab's own format by Save As too
+    expect(host.save).not.toHaveBeenCalled()
+    expect(saved).toEqual({ file: expect.objectContaining({ name: 'a.docx' }), notices: [] })
     const again = value(
       await bridge.call('document_save_as', { tabId: 'b', format: 'docx', deliver: 'bytes' }),
-    ) as { revision: string }
-    expect(typeof again.revision).toBe('string')
-  })
-
-  it('control keeps a tab edited after the capture unsaved and refuses foreign revisions', async () => {
-    const { host, edit } = setup()
-    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
-    const other = createWorkspaceControl(host, { caller: 'bridge' })
-    const first = value(await bridge.call('document_save', { tabId: 'a', deliver: 'bytes' })) as {
-      revision: string
-    }
-    // another caller, another tab, or a later delivery: the revision does not count
+    )
+    expect(again).not.toHaveProperty('revision')
+    expect(bridge.listTools().tools.map((tool) => tool.name)).not.toContain('document_mark_saved')
     expect(
-      await other.call('document_mark_saved', {
-        tabId: 'a',
-        name: 'a.docx',
-        revision: first.revision,
-      }),
-    ).toMatchObject({ ok: false, code: 'stale' })
-    expect(
-      await bridge.call('document_mark_saved', {
-        tabId: 'b',
-        name: 'a.docx',
-        revision: first.revision,
-      }),
-    ).toMatchObject({ ok: false, code: 'stale' })
-    const second = value(await bridge.call('document_save', { tabId: 'a', deliver: 'bytes' })) as {
-      revision: string
-    }
-    expect(
-      await bridge.call('document_mark_saved', {
-        tabId: 'a',
-        name: 'a.docx',
-        revision: first.revision,
-      }),
-    ).toMatchObject({ ok: false, code: 'stale' })
-    // a name in another format, or a path, is refused and keeps the revision
-    for (const name of ['a.md', 'dir/a.docx', 'C:\\a.docx'])
-      expect(
-        await bridge.call('document_mark_saved', { tabId: 'a', name, revision: second.revision }),
-      ).toMatchObject({ ok: false, code: 'invalid' })
-    edit()
-    expect(
-      value(
-        await bridge.call('document_mark_saved', {
-          tabId: 'a',
-          name: 'a.docx',
-          revision: second.revision,
-        }),
-      ),
-    ).toEqual({ saved: true, name: 'a.docx', dirty: true })
-    // the connection ended: deliveries are forgotten
-    const third = value(await bridge.call('document_save', { tabId: 'a', deliver: 'bytes' })) as {
-      revision: string
-    }
-    await bridge.endRuns()
-    expect(
-      await bridge.call('document_mark_saved', {
-        tabId: 'a',
-        name: 'a.docx',
-        revision: third.revision,
-      }),
-    ).toMatchObject({ ok: false, code: 'stale' })
+      await bridge.call('document_mark_saved', { tabId: 'b', name: 'a.docx', revision: 'r' }),
+    ).toMatchObject({ ok: false })
+    // the tab itself is saved through the shell, which writes its file
+    expect(value(await bridge.call('document_save', { tabId: 'b' }))).toMatchObject({
+      saved: true,
+    })
+    expect(host.save).toHaveBeenCalledWith('b', { saveAs: false })
   })
 
   it('control opens a file from bytes for a bridge caller', async () => {

@@ -217,11 +217,12 @@
     return heldNow(ed)
   }
   /**
-   * A Save's turn (Busy): while it waits, a dialog a command ahead opens in its turn (a PDF
-   * page chooser) is cancelled, or, for bytes for elsewhere (`copy`), the request answers
-   * "not ready" at once. At its turn a dialog still open is cancelled and its restoring step
-   * runs inside this turn, ahead of every command queued behind (bytes for elsewhere refuse),
-   * then `capture` runs.
+   * A Save's turn (Busy): a dialog that holds the turn of a command ahead (a PDF page
+   * chooser, Remove Background's), open already or opened while the Save waits, is cancelled
+   * inside that command's turn, its restoring step included, so the step lands ahead of the
+   * Save; bytes for elsewhere (`copy`) answer "not ready" at once instead. At its turn a
+   * dialog still open is cancelled and its restoring step runs inside this turn, ahead of
+   * every command queued behind (bytes for elsewhere refuse), then `capture` runs.
    */
   export function saveTurn<T>(capture: () => T | Promise<T>, copy = false): Promise<T> {
     let refuse!: (error: Error) => void
@@ -231,9 +232,10 @@
       if (copy) {
         declined = true
         refuse(new EditorNotReadyError())
-      } else closeDialog(ed, 'cancel')
+      } else void ed.join(() => closeDialog(ed, 'cancel'))
     }
     ed.turnDialogWatchers.add(watcher)
+    if (ed.dialog?.holdsTurn) watcher()
     const turn = enqueue(async () => {
       ed.turnDialogWatchers.delete(watcher)
       if (declined) throw new EditorNotReadyError()

@@ -188,12 +188,10 @@ the agent's own, covers the pending edits: they make no version of their own aft
 (`savedOutsideEdits`), so an edit the user makes after that save is the user's. While a save
 of the tab is under way (its note or type being asked), the edits stay pending and fire
 again once it is over; only a save that completes covers them. An AI save
-(`saveTab` with an AI message) outside a git folder writes nothing. An agent that writes the
-file itself and marks the tab saved (the CLI's `live save`, `document_mark_saved` with a
-path) has the bytes it handed over committed as its `AI: <agent> (save)` version when the
-path is in a folder with history; the disk is not read for it, so no digest is needed. The
-tab finds its history through that path afterwards (`agentPath`). Edits the user made in the
-tab between an agent's calls, before any save, are saved with that version.
+(`saveTab` with an AI message) outside a git folder writes nothing. A copy an agent writes
+itself (`deliver: "bytes"`, the CLI's `live save` with a path) is not a save of the tab: it
+makes no version, and the tab's pending edits stay pending until a save of the tab. A tab
+opened by an agent from a path keeps that path (`agentPath`) to find its history.
 
 ## Version history in a git folder
 
@@ -388,7 +386,6 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `a note shown cut short is never edited from that text`
 - `Restore reopens the version unsaved and writes nothing; its Save asks first and is the next version`
 - `an outside agent's edits are a version only while the folder keeps history and no save covered them`
-- `an outside agent's own save is committed as the bytes it wrote`
 - `an AI save outside a git folder writes nothing`
 - `Stop keeping history: later saves keep local versions and the history stays`
 

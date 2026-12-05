@@ -104,12 +104,6 @@ export const FAKE_TOOLS: ToolInfo[] = [
     }),
   },
   {
-    name: 'document_mark_saved',
-    effect: 'edit',
-    description: 'Mark the tab saved.',
-    inputSchema: object({ tabId: str, name: str, revision: str }, ['tabId', 'name', 'revision']),
-  },
-  {
     name: 'tab_inspect',
     effect: 'read',
     description: "Read a tab's AI context.",
@@ -166,22 +160,16 @@ function defaultAnswer({ tool, input }: FakeCall): Reply {
     case 'document_save':
     case 'document_save_as': {
       const format = (input.format as string | undefined) ?? 'docx'
+      // saved through the app: the tab's own file
+      if (input.deliver !== 'bytes') return ok({ saved: true, name: `Report.${format}` })
       const file = {
         name: `Report.${format}`,
         mimeType: 'application/octet-stream',
         size: DOCX_BYTES.byteLength,
         base64: DOCX_BYTES.toString('base64'),
       }
-      return ok(
-        format === 'docx'
-          ? { file, notices: ['Comments were kept.'], revision: 'rev-1' }
-          : { file, notices: [] },
-      )
+      return ok({ file, notices: format === 'docx' ? ['Comments were kept.'] : [] })
     }
-    case 'document_mark_saved':
-      return input.revision === 'rev-1'
-        ? ok({ saved: true, name: input.name as string, dirty: false })
-        : { ok: false, code: 'stale', message: 'Not the latest revision.' }
     case 'document_export':
       return input.format
         ? ok({

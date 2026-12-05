@@ -70,16 +70,13 @@ describe('open files', () => {
     const own = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
     expect(own.code, own.stdout).toBe(0)
     expect(readFileSync(out)).toEqual(DOCX_BYTES)
-    expect(app.calls.find((c) => c.tool === 'document_mark_saved')!.input).toMatchObject({
-      path: realpathSync(out),
-    })
     app.openTabs = () => [tab('t1'), tab('t9')]
     const other = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
     expect(other.code).toBe(1)
     expect(other.json()).toMatchObject({ code: 'file_open_in_app', detail: { tabId: 't9' } })
   })
 
-  it('live open and live save give the tab its real path', async () => {
+  it('live open gives the tab its real path', async () => {
     app = await startFakeApp()
     const file = join(app.env.GLADOFFICE_HOME!, 'Notes.md')
     writeFileSync(file, '# Notes\n')

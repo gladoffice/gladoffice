@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // What `saved` tells the Image tab (docs/spec/image-editor.md, Busy): the file is the shell's,
-// and only a capture the editor knows by its id marks its revision saved.
+// and the place the last capture for a Save was read at is saved, never a copy's.
+import { fireEvent, waitFor } from '@testing-library/svelte'
+import type { EditorContext, Platform } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { decodeTga } from '../src/formats/tga'
+import { mountEditor as mountTab } from '../src/shell.svelte'
 import { at, stubBrowser } from './harness'
 import { clickPixel, openTab } from './tab-harness'
 
@@ -16,121 +19,92 @@ vi.mock('../src/formats/run', () => ({
 }))
 
 const black = [0, 0, 0, 255]
-const white = [255, 255, 255, 255]
 
 beforeEach(stubBrowser)
 afterEach(() => {
+  document.body.innerHTML = ''
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
-it('a later capture cannot mark an earlier saved file at its revision', async () => {
-  const { handle, canvas } = await openTab()
-  clickPixel(canvas, 3, 5)
-  const first = await handle.save({ capture: 'first' })
-  clickPixel(canvas, 30, 5)
-  await nextPaint()
-  await handle.save({ background: true })
-  handle.saved!({ ...first }, 'first')
-  const saved = decodeTga((await handle.save()).bytes)
-  expect(at(saved, 3, 5)).toEqual(black)
-  expect(at(saved, 30, 5)).toEqual(black)
-})
-
-it('a saved file the editor did not capture marks nothing saved', async () => {
-  // an outside agent's save of an earlier capture, its bytes rebuilt by the shell
+it("a later copy's capture cannot mark an earlier saved file at its revision", async () => {
   const { handle, canvas } = await openTab()
   clickPixel(canvas, 3, 5)
   const first = await handle.save()
   clickPixel(canvas, 30, 5)
   await nextPaint()
-  handle.saved!({ ...first, bytes: first.bytes.slice() })
+  await handle.save({ copy: true, agent: true })
+  await handle.save({ background: true })
+  handle.saved!({ ...first })
   const saved = decodeTga((await handle.save()).bytes)
   expect(at(saved, 3, 5)).toEqual(black)
   expect(at(saved, 30, 5)).toEqual(black)
 })
 
-it('a saved file the editor cannot match leaves every state a change, Undo included', async () => {
-  // Codex r8: a stroke on A, its capture written as B and a mark the editor cannot match;
-  // Undo back to the opening picture is still a change, as B holds the stroke
+it("saved marks the place of the last Save capture, not a later copy's", async () => {
+  // two captures of an untouched picture return one array: the place is never found from it
   const { handle, canvas, dirty } = await openTab()
+  const second = await handle.save()
   clickPixel(canvas, 3, 5)
   await nextPaint()
-  const stroke = await handle.save({ capture: 'stroke' })
-  handle.saved!({ ...stroke, id: 'b', name: 'b.tga', bytes: stroke.bytes.slice() }, 'other')
+  const copy = await handle.save({ copy: true, agent: true })
+  expect(copy.bytes).not.toBe(second.bytes)
+  handle.saved!({ ...second, id: 'b', name: 'b.tga' })
   await nextPaint()
-  expect(handle.undo!()).toBe(true)
-  await nextPaint()
-  expect(dirty.at(-1)).toBe(true)
-  const saved = await handle.save()
-  expect(saved.id).toBe('b')
-  expect(at(decodeTga(saved.bytes), 3, 5)).toEqual(white)
-})
-
-it('Undo after a matched outside save is a change', async () => {
-  const { handle, canvas, dirty } = await openTab()
-  clickPixel(canvas, 3, 5)
-  await nextPaint()
-  const stroke = await handle.save({ capture: 'stroke', copy: true, agent: true })
-  handle.saved!({ ...stroke, id: 'b', name: 'b.tga', bytes: stroke.bytes.slice() }, 'stroke')
-  await nextPaint()
-  expect(dirty.at(-1)).toBe(false)
-  handle.undo!()
-  await nextPaint()
-  expect(dirty.at(-1)).toBe(true)
-})
-
-it("a clean Save after an outside save never writes the first file's bytes", async () => {
-  // Codex r8: the bytes the picture opened from (with A's metadata) are A's alone
-  const { handle } = await openTab()
-  const opened = await handle.save({ capture: 'opened' })
-  handle.saved!({ ...opened, id: 'b', name: 'b.tga', bytes: opened.bytes.slice() })
-  await nextPaint()
-  const next = await handle.save()
-  expect(next.id).toBe('b')
-  expect(next.bytes).not.toBe(opened.bytes)
-  expect(at(decodeTga(next.bytes), 20, 15)).toEqual(white)
-})
-
-it("a clean Save after a matched outside save writes that capture's bytes", async () => {
-  // an agent's capture in the tab's own format, encoded afresh, then written as B
-  const { handle } = await openTab()
-  const opened = (await handle.save()).bytes
-  const fresh = await handle.save({ capture: 'fresh', format: 'tga', agent: true, copy: true })
-  expect(fresh.bytes).not.toBe(opened)
-  handle.saved!({ ...fresh, id: 'b', name: 'b.tga' }, 'fresh')
-  await nextPaint()
-  const next = await handle.save()
-  expect(next.id).toBe('b')
-  expect(next.bytes).toBe(fresh.bytes)
-})
-
-it('two captures of a clean picture with one array are told apart by their ids', async () => {
-  // Codex r8: the second capture of an untouched picture returns the same array
-  const { handle, canvas, dirty } = await openTab()
-  const first = await handle.save({ capture: 'first', copy: true, agent: true })
-  const second = await handle.save({ capture: 'second' })
-  expect(second.bytes).toBe(first.bytes)
-  clickPixel(canvas, 3, 5)
-  await nextPaint()
-  handle.saved!({ ...first, id: 'b', name: 'b.tga' }, 'first')
-  await nextPaint()
-  // B holds the clean picture: the stroke is still a change, and the next Save encodes it
   expect(dirty.at(-1)).toBe(true)
   const next = await handle.save()
   expect(next.id).toBe('b')
   expect(at(decodeTga(next.bytes), 3, 5)).toEqual(black)
 })
 
-it('a saved file the editor did not capture still becomes the file the next Save writes', async () => {
-  // an outside agent wrote B; the next Save must never carry the first file's id
+it('a saved file becomes the file the next Save writes', async () => {
+  // Save As B: the next Save carries B's id, never the first file's
   const { handle, canvas } = await openTab()
   const clean = await handle.save()
-  handle.saved!({ ...clean, id: 'b', name: 'b.tga', bytes: clean.bytes.slice() })
+  handle.saved!({ ...clean, id: 'b', name: 'b.tga' })
   expect((await handle.save()).id).toBe('b')
   clickPixel(canvas, 3, 5)
   await nextPaint()
   const next = await handle.save()
   expect(next.id).toBe('b')
   expect(at(decodeTga(next.bytes), 3, 5)).toEqual(black)
+})
+
+it('a Save captured before Start drawing never marks the new canvas saved', async () => {
+  // Codex r9 P2.8: Start drawing changes the picture without an undo step
+  vi.stubGlobal(
+    'OffscreenCanvas',
+    class {
+      getContext() {
+        return { putImageData() {}, fillRect() {}, drawImage() {} }
+      }
+      async convertToBlob(options?: { type?: string }) {
+        return new Blob([new Uint8Array([1])], { type: options?.type ?? 'image/png' })
+      }
+    },
+  )
+  const container = document.body.appendChild(document.createElement('div'))
+  const dirty: boolean[] = []
+  const handle = await mountTab(container, {
+    platform: {} as Platform,
+    lang: 'en',
+    onDirty: (unsaved: boolean) => dirty.push(unsaved),
+    onTitle() {},
+    request() {},
+  } as unknown as EditorContext)
+  const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
+  await waitFor(() => expect($('[data-pe-start-draw]')).not.toBeNull())
+  const before = await handle.save()
+  await fireEvent.input($('[data-pe-start-width]')!, { target: { value: '30' } })
+  await fireEvent.input($('[data-pe-start-height]')!, { target: { value: '20' } })
+  await fireEvent.click($('[data-pe-start-draw]')!)
+  // a new picture still unchanged is clean
+  await nextPaint()
+  expect(dirty.at(-1) ?? false).toBe(false)
+  handle.saved!({ ...before, id: 'new', name: 'Untitled.png' })
+  await nextPaint()
+  expect(dirty.at(-1)).toBe(true)
+  const next = await handle.save()
+  expect(next.bytes).not.toBe(before.bytes)
+  handle.dispose()
 })

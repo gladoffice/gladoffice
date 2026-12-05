@@ -1676,6 +1676,52 @@ it('Delete over a pending transform keeps the selection shown at the key, after 
   expect(at(doc.layer.pixels, 2, 2)).toEqual(blue)
 })
 
+it('Delete over a pending transform committed with Enter keeps the selection shown at the key', async () => {
+  // Codex r9 P2.7: Enter applies the transform itself, after the Deselect and Delete
+  const { edit, doc, canvas, settled } = pictureEditor(solid(40, 30, blue))
+  await edit(() => (doc.selection = boxMask(40, 30, [14, 10, 26, 20])))
+  await press('t', { ctrlKey: true })
+  const finish = pendingCopy(canvas)
+  await press('d', { ctrlKey: true })
+  await press('Delete')
+  await press('Enter')
+  finish()
+  await settled()
+  expect(at(doc.layer.pixels, 20, 15)).not.toEqual(blue)
+  expect(at(doc.layer.pixels, 2, 2)).toEqual(blue)
+})
+
+it("a Save asked for while a new adjustment layer's dialog loads never writes its preview", async () => {
+  // Codex r9 P2.5: the cancel's restoring step lands inside the command's turn, before Save
+  const { handle, $ } = await openTab(solid(40, 30, red))
+  await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
+  await fireEvent.click(await found($, '[data-pe-adjustment-threshold]'))
+  const saved = await handle.save()
+  expect(at(decodeTga(saved.bytes), 20, 15)).toEqual(red)
+  expect($('[data-pe-adjust="threshold"]')).toBeNull()
+})
+
+it("a Save asked for over Remove Background's open dialog cancels it and saves", async () => {
+  // Codex r9 P2.10: the dialog holds the editor; the Save never waits for the user
+  const { handle, $ } = await openTab()
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob()))
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static override createObjectURL() {
+        return 'blob:picture'
+      }
+      static override revokeObjectURL() {}
+    },
+  )
+  await clickMenu($, 'image')
+  await fireEvent.click($('[data-pe-remove-background]')!)
+  await found($, '[data-remove-background]', slow.timeout)
+  const saved = await handle.save()
+  expect(at(decodeTga(saved.bytes), 20, 15)).toEqual(white)
+  await vi.waitFor(() => expect($('[data-remove-background]')).toBeNull())
+})
+
 it('bytes for elsewhere requested behind a command still refuse the dialog it opens', async () => {
   // Duplicate requested while a New Adjustment Layer command is loading its dialog
   const { handle, $ } = await openTab()

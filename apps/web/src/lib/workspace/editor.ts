@@ -450,7 +450,7 @@ export async function mountInPage(
           )
       } else if (message.type === 'saved') {
         const file = captures.savedFile(message)
-        if (file) handle?.saved?.(file, message.capture)
+        if (file) handle?.saved?.(file)
       }
       // an item a library chose for this tab (docs/spec/libraries.md, 5)
       else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)

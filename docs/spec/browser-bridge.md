@@ -298,12 +298,16 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
     called after the connection ended (the tab closed or reloaded) connects again first.
   - The bytes-shaped parts take paths instead: `live_file_open { recentId | path,
 activate? }` reads the file and sends `name` + `bytesBase64`;
-    `live_document_save { tabId?, path }` and `live_document_save_as
-{ tabId?, format?, path }` pin the tab first (`tabs_list` answers the active one when
-    `tabId` is absent), ask for `deliver: "bytes"`, write the file (any path: the owner
-    allowed saving everywhere, within `GLADOFFICE_ALLOWED_ROOTS` when set; written
-    atomically, an existing file replaced) and, when a `revision` came back (the tab's
-    own format), send `document_mark_saved` with the path's file name;
+    `live_document_save { tabId?, path? }` and `live_document_save_as
+{ tabId?, format?, path? }` without `path` save the tab itself through the app
+    (`document_save`/`document_save_as`: the shell writes the tab's file and owns its
+    identity, as the user's Save does). With `path` they pin the tab first (`tabs_list`
+    answers the active one when `tabId` is absent), ask for `deliver: "bytes"` and write a
+    copy there (any path: the owner allowed saving everywhere, within
+    `GLADOFFICE_ALLOWED_ROOTS` when set; written atomically, an existing file replaced);
+    the tab keeps its file and its unsaved state ([agent-rpc.md](agent-rpc.md), A capture
+    is a copy; `live save without a path saves the tab through the app and with one writes
+a copy`);
     `live_document_export { tabId?, format?, path? }` lists the formats without
     `format`, else writes the export. The path's extension must be the delivered
     file's (checked before writing, so a `.docx` never lands in `report.odt`; another
@@ -560,13 +564,12 @@ The desktop app (`apps/desktop`, wave 3) is an endpoint itself: no relay, no ext
   `remote` URLs, only to the app's own content. Same-origin editor frames inside the
   main window are the app's own code (see SECURITY.md); a frame that reached the
   commands could only forge answers to sessions it does not know about.
-- **Saving.** The harness saves exactly as with a browser: `deliver: "bytes"`, the CLI
-  writes the path, then `document_mark_saved`. The app could write files itself, but
-  then a path from the bridge would become one of its file grants, which
-  [desktop file access](desktop-file-access.md) reserves for the user's own choices;
-  one path for both apps also keeps `GLADOFFICE_ALLOWED_ROOTS` and the CLI's atomic
-  writer in force. A tab saved this way has no file handle in the app: the user's next
-  Save asks where, as after `live open`.
+- **Saving.** The harness saves exactly as with a browser: the tab itself through the
+  app (`document_save`), a copy at a path of its own with `deliver: "bytes"`, written by
+  the CLI. The app never writes a path from the bridge itself: it would become one of
+  its file grants, which [desktop file access](desktop-file-access.md) reserves for the
+  user's own choices; one path for both apps also keeps `GLADOFFICE_ALLOWED_ROOTS` and
+  the CLI's atomic writer in force. A copy changes nothing in the tab.
 
 Acceptance (`cargo test` in `apps/desktop/src-tauri`):
 
@@ -666,8 +669,8 @@ Package (`packages/bridge-protocol/tests/`):
 - `the development extension id derives from its public key`
 
 Control (`apps/web/tests/control.test.ts`, `control-host.test.ts`; listed in
-[agent-rpc.md](agent-rpc.md#workspace-control)): bytes deliveries with a revision,
-`document_mark_saved`, `file_open` from bytes.
+[agent-rpc.md](agent-rpc.md#workspace-control)): bytes deliveries as copies, `file_open`
+from bytes.
 
 To be written by W2a/b/c (names to keep):
 
@@ -677,7 +680,7 @@ To be written by W2a/b/c (names to keep):
 - `disconnect sends bye to every session and ends their runs` (W2a)
 - `bridge host relays sessions between sockets and native frames` (W2b)
 - `bridge host publishes its endpoint and removes it when stdin closes` (W2b)
-- `live save writes the bytes and marks the tab saved` (W2b)
+- `live save without a path saves the tab through the app and with one writes a copy` (W2b)
 - `mcp install registers the native host for each browser` (W2b)
 - `bridge host chunks long messages both ways through the real process` (W2b)
 - `bridge host cleans up stale endpoints` (W2b)

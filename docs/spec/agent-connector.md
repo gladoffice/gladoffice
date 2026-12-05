@@ -328,15 +328,14 @@ dirty }] }`. An endpoint that does not answer in time counts as not having the f
   whether a path the caller already knows is open: no other paths cross.
 - **Who knows a path.** The desktop app knows the path of every file it opened or saved
   (its file handles hold the path). A browser tab knows a path only when the connector
-  gave it one: `live open` sends the file's real path with its bytes and `live save`
-  with `document_mark_saved` (the bridge-only `path` property of `file_open` and
-  `document_mark_saved`, [agent-rpc.md](agent-rpc.md#tools)); the tab keeps it while it
-  is open. A file the user opened in the browser with the file picker has no path the
+  gave it one: `live open` sends the file's real path with its bytes (the bridge-only
+  `path` property of `file_open`, [agent-rpc.md](agent-rpc.md#tools)); the tab keeps it
+  while it is open. A copy `live save` writes to a path is not the tab's file and gives
+  the tab no path. A file the user opened in the browser with the file picker has no path the
   page can see, so it is not protected; the skill says so.
 - **Comparing paths.** The connector sends the real path (`realpath`; for a file not
   yet written, its directory's real path and the name). The page stores real paths
-  (the desktop's pickers and launch files canonicalize them; `live open` and `live save`
-  send them). The page compares exactly, ignoring case on Windows and macOS.
+  (the desktop's pickers and launch files canonicalize them; `live open` sends them). The page compares exactly, ignoring case on Windows and macOS.
 - **Who answers.** The page answers `open_check` itself from its tabs (the page bridge
   answers it before any welcome; it reads nothing but the tabs' paths). The extension
   background sends it to every GladOffice tab and answers with the open ones once all
@@ -560,7 +559,7 @@ New work for the Alpha release (each a TODO.md line):
    install commands of item 2). New popup strings, and the site page, go to the Sol translator.
 5. **Open files:** `open_check` / `open_status` in the protocol package, the page
    bridge's answer, the extension's fan-out, the relay and the desktop endpoint
-   accepting it, `path` on `file_open` and `document_mark_saved`, and the check in the
+   accepting it, `path` on `file_open`, and the check in the
    CLI's writer.
 6. **Skill update** and the skill-names test.
 7. **Desktop preparation:** the sidecar, `--connector` / `--mcp` forwarding, Connect
@@ -645,7 +644,7 @@ Open files (`packages/cli/tests/open-files.test.ts` with a fake endpoint;
 - `paths are compared by their real path, ignoring case on Windows and macOS`
 - `bridge protocol accepts open_check and open_status`
 - `page bridge answers open_check without a welcome and reveals only that path`
-- `live open and live save give the tab its real path`
+- `live open gives the tab its real path`
 - `extension asks every GladOffice tab and answers with the open ones`
 - `bridge host and the desktop endpoint accept open_check from socket clients`
   (`the_router_passes_open_check_to_the_page_without_a_hello` in Rust)

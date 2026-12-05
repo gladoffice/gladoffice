@@ -338,51 +338,22 @@ it("the shell control searches templates as Home does, by a name in any language
   })
 }, 120_000)
 
-it('the shell control marks a tab saved from delivered bytes and keeps later edits unsaved', async () => {
+it('the shell control delivers a copy and the tab keeps its file and unsaved state', async () => {
+  // agent-rpc.md, A capture is a copy
   const tab = await mounted()
   tab.dirty = true
   tab.recoveryFile = { ...source, name: 'recovery' }
   const control = host.createShellControl({ caller: 'bridge' })
   const first = (await control.call('document_save', { tabId: tab.id, deliver: 'bytes' })) as {
     ok: true
-    value: { file: { name: string }; revision: string }
+    value: { file: { name: string } }
   }
   expect(first.value.file.name).toBe('Report.docx')
-  expect(tab.dirty).toBe(true)
-  expect(
-    await control.call('document_mark_saved', {
-      tabId: tab.id,
-      name: 'Final.docx',
-      revision: first.value.revision,
-    }),
-  ).toEqual({ ok: true, value: { saved: true, name: 'Final.docx', dirty: false } })
-  expect(f.files.fromFile).toHaveBeenCalledWith(expect.objectContaining({ name: 'Final.docx' }))
-  expect(tab).toMatchObject({
-    title: 'Final.docx',
-    named: true,
-    dirty: false,
-    saveMethod: 'file-system',
-  })
-  expect(tab.file).toMatchObject({ id: 'stored-Final.docx', name: 'Final.docx' })
-  // the browser cannot write where the outside tool saved: the copy has no file handle
+  expect(first.value).not.toHaveProperty('revision')
+  expect(tab).toMatchObject({ title: 'Report.docx', dirty: true, file: source })
   expect(f.files.save).not.toHaveBeenCalled()
-  expect(f.autosave.remove).toHaveBeenCalled()
-  // an edit after the capture keeps the tab unsaved; the earlier copy leaves the recent list
-  const second = (await control.call('document_save', { tabId: tab.id, deliver: 'bytes' })) as {
-    ok: true
-    value: { revision: string }
-  }
-  tab.dirty = true
-  tab.generation += 1
-  expect(
-    await control.call('document_mark_saved', {
-      tabId: tab.id,
-      name: 'Final 2.docx',
-      revision: second.value.revision,
-    }),
-  ).toEqual({ ok: true, value: { saved: true, name: 'Final 2.docx', dirty: true } })
-  expect(tab).toMatchObject({ title: 'Final 2.docx', dirty: true })
-  expect(f.files.forget).toHaveBeenCalledWith(['stored-Final.docx'])
+  expect(f.files.fromFile).not.toHaveBeenCalled()
+  expect(f.autosave.remove).not.toHaveBeenCalled()
 })
 
 it('the shell control opens bytes in a new background tab and refuses unknown types', async () => {

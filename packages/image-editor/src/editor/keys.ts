@@ -39,15 +39,21 @@ import { cancelTransform, commitTransform, nudge, startTransform } from './trans
 function commitKey(ed: EditorState): boolean {
   // a long action is under way: Enter waits for it (Escape stops it)
   if (ed.busy) return true
+  // the selection a pending operation applied here leaves, for the commands requested over
+  // it, as when a command settles it (Busy)
+  const settled = () => {
+    ed.doc.noteSettled()
+    return true
+  }
   if (ed.mode) {
     ed.mode.handler.commit?.()
     exitMode(ed)
-    return true
+    return settled()
   }
-  if (ed.handler?.commit?.()) return true
+  if (ed.handler?.commit?.()) return settled()
   if (ed.moving) {
     commitTransform(ed)
-    return true
+    return settled()
   }
   if (ed.tool === 'contentAwareFill' && ed.doc.selection) {
     void contentAwareFill(ed)

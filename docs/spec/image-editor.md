@@ -2038,19 +2038,14 @@ one chunk on use; the worker side stays out`.
       or size changes render the latest waiting style before the following command.
       Save compares document revisions. Undo to the oldest retained state still includes
       evicted edits and requires encoding when that revision differs from the saved one.
-      The shell owns the tab's file and its saved revision (agent-rpc.md, document_mark_saved);
-      the editor follows what `saved` tells it. Every capture for a Save carries the shell's
-      capture id (`EditorSaveOptions.capture`), and the editor keeps the history place each
-      id was read at, by id and never by its bytes (two captures of a clean picture share one
-      array). `saved` names that id: the editor always takes the file's id and name, so the
-      next Save writes that file and never the one opened first, and marks saved the
-      revision of a capture it knows. A saved file it cannot match marks nothing saved and
-      forgets the revision it had saved, so every state, Undo back to the opening one
-      included, is a change until the next matched save (`a saved file the editor cannot
-match leaves every state a change, Undo included`). A clean Save writes the opened
-      file's own bytes only to that file; once the tab's file is another one, a clean Save
-      encodes the picture (`a clean Save after an outside save never writes the first file's
-bytes`).
+      The shell owns the tab's file and its saved state (agent-rpc.md, A capture is a copy);
+      the editor follows what `saved` tells it. Only the shell's own saves send `saved`, one
+      at a time per tab, each right after the capture it wrote, so the editor marks saved
+      the history place its last capture for a Save was read at (never a copy's or a
+      recovery copy's), kept by that capture and never found from its bytes (two captures
+      of a clean picture share one array): `saved marks the place of the last Save capture,
+not a later copy's`. It always takes the file's id and name, so the next Save writes
+      that file.
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
       preview (Layer Style, an adjustment) is ever written. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
@@ -2060,9 +2055,20 @@ bytes`).
       ahead) cancels it and runs the dialog's restoring step inside its own turn, ahead of
       every command queued behind the Save, then captures (`a command queued behind Save
 never copies the preview Save cancels`); bytes for elsewhere refuse. A dialog a
-      command opens in its turn (a PDF page chooser) while a Save waits behind it is
-      cancelled at once, and bytes for elsewhere waiting there answer "not ready" at once
-      (`a Save waiting behind an import cancels the page chooser it opens`). A command requested while a dialog holds the
+      command opens in its turn (a PDF page chooser, a new adjustment layer's) while a Save
+      waits behind it, or one that holds such a turn already when the Save is asked for
+      (Remove Background's, while it holds the editor), is cancelled at once inside that
+      turn, its restoring step too, so the step lands ahead of the Save and the Save never
+      writes the cancelled preview; bytes for elsewhere waiting there answer "not ready" at
+      once (`a Save waiting behind an import cancels the page chooser it opens`, `a Save asked
+for while a new adjustment layer's dialog loads never writes its preview`, `a Save asked
+for over Remove Background's open dialog cancels it and saves`). Start drawing on the
+      start card is a new place in the history (no undo step; a picture still clean stays
+      clean), so a Save captured before it never marks the new canvas saved (`a Save
+captured before Start drawing never marks the new canvas saved`). Enter that applies a
+      pending transform, crop or tool operation leaves its selection for the commands
+      requested over it, as a command's settling does (`Delete over a pending transform
+committed with Enter keeps the selection shown at the key`). A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
       change the document only in a queue turn. A menu command, Repeat Filter, Fill
@@ -2168,15 +2174,12 @@ selection shown at the key, after a queued Deselect`). Other commands that take 
       - `Delete after a pending crop clears the cropped canvas`
       - `Layer via Copy after a pending crop copies the cropped canvas`
       - `a PSD opens while its type layers' fonts are still loading`
-      - `an outside tool's save of a capture hands the editor that capture's own bytes`,
-        `an outside tool's save of a capture a later one replaced still reaches the editor`
-        (`apps/web/tests/workspace-saving.test.ts`)
       - `two queued Marquee arrows move the selection twice`
       - `a stale Apply leaves the pending crop open and cancellable`
       - `a displaced adjustment dialog removes only its own layer`
       - `the second PDF page chooser replaces the first and imports its chosen page`
       - `Save at the oldest retained history row encodes the evicted stroke`
-      - `a later capture cannot mark an earlier saved file at its revision`
+      - `a later copy's capture cannot mark an earlier saved file at its revision`
       - `a shape fill changed after Save enters the next save`
       - `requesting Save As again cancels the first options and opens the second`
       - `the text color slider renders only its latest value before capture`

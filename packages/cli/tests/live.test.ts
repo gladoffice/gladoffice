@@ -22,42 +22,43 @@ afterEach(async () => {
 })
 
 describe('gladoffice live', () => {
-  it('live save writes the bytes and marks the tab saved', async () => {
+  it('live save without a path saves the tab through the app and with one writes a copy', async () => {
+    // docs/spec/agent-rpc.md, A capture is a copy: no call marks the tab saved from bytes
     app = await startFakeApp()
+    const own = await run(['live', 'save', 't1', '--json'], { env: app.env })
+    expect(own.code, own.stdout + own.stderr).toBe(0)
+    expect(own.json().detail).toEqual({ saved: true, name: 'Report.docx' })
+    expect(app.calls).toEqual([{ tool: 'document_save', input: { tabId: 't1' } }])
+
     const out = join(app.env.GLADOFFICE_HOME!, 'out', 'Final.docx')
     const r = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
     expect(r.code, r.stdout + r.stderr).toBe(0)
     expect(readFileSync(out)).toEqual(DOCX_BYTES)
-    expect(app.hellos).toEqual(['gladoffice CLI'])
-    expect(app.calls).toEqual([
+    expect(app.hellos).toEqual(['gladoffice CLI', 'gladoffice CLI'])
+    expect(app.calls.slice(1)).toEqual([
       { tool: 'document_save', input: { tabId: 't1', deliver: 'bytes' } },
-      {
-        tool: 'document_mark_saved',
-        input: { tabId: 't1', name: 'Final.docx', revision: 'rev-1', path: realpathSync(out) },
-      },
     ])
     const json = r.json()
-    expect(json.detail).toMatchObject({ path: out, marked: true, saved: true, dirty: false })
+    expect(json.detail).toMatchObject({ path: out, name: 'Report.docx' })
+    expect(json.detail).not.toHaveProperty('saved')
     expect(json.warnings).toEqual([{ code: 'save_notice', message: 'Comments were kept.' }])
 
     // without --json stdout is the answer alone, notices included
     const plain = await run(['live', 'save', 't1', out], { env: app.env })
-    expect(JSON.parse(plain.stdout)).toMatchObject({
-      notices: ['Comments were kept.'],
-      marked: true,
-    })
+    expect(JSON.parse(plain.stdout)).toMatchObject({ notices: ['Comments were kept.'] })
 
-    // another format is a copy: written, and the tab is not marked saved
+    // another format is a copy too
     const odt = join(app.env.GLADOFFICE_HOME!, 'Final.odt')
     const copy = await run(['live', 'save', 't1', odt, '--format', 'odt', '--json'], {
       env: app.env,
     })
     expect(copy.code, copy.stdout).toBe(0)
-    expect(copy.json().detail).toMatchObject({ path: odt, marked: false })
+    expect(copy.json().detail).toMatchObject({ path: odt })
     expect(app.calls.at(-1)).toEqual({
       tool: 'document_save_as',
       input: { tabId: 't1', format: 'odt', deliver: 'bytes' },
     })
+    expect(app.calls.map((call) => call.tool)).not.toContain('document_mark_saved')
   })
 
   it("live save refuses a path whose extension is not the delivered file's", async () => {
@@ -229,26 +230,20 @@ describe('MCP live tools', () => {
       expect(tools.get('live_document_export')!.annotations?.destructiveHint).toBe(false)
       const save = tools.get('live_document_save')!.inputSchema as any
       expect(Object.keys(save.properties).sort()).toEqual(['path', 'tabId'])
-      expect(save.required).toEqual(['path'])
+      // without a path the app saves the tab itself
+      expect(save.required).toBeUndefined()
       const open = tools.get('live_file_open')!.inputSchema as any
       expect(Object.keys(open.properties).sort()).toEqual(['activate', 'path', 'recentId'])
 
-      // save with the active tab pinned first
+      // a copy written with the active tab pinned first
       const out = join(app.env.GLADOFFICE_HOME!, 'Saved.docx')
       const saved = await client.callTool({ name: 'live_document_save', arguments: { path: out } })
       expect(saved.isError).toBeFalsy()
       expect(readFileSync(out)).toEqual(DOCX_BYTES)
-      expect(app.calls.map((c) => c.tool)).toEqual([
-        'tabs_list',
-        'document_save',
-        'document_mark_saved',
-      ])
-      expect(app.calls[2]!.input).toEqual({
-        tabId: 't1',
-        name: 'Saved.docx',
-        revision: 'rev-1',
-        path: realpathSync(out),
-      })
+      expect(app.calls.map((c) => c.tool)).toEqual(['tabs_list', 'document_save'])
+      const own = await client.callTool({ name: 'live_document_save', arguments: {} })
+      expect(own.isError).toBeFalsy()
+      expect(app.calls.at(-1)).toEqual({ tool: 'document_save', input: {} })
 
       const refused = await client.callTool({
         name: 'live_tab_execute',

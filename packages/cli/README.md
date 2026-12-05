@@ -544,7 +544,8 @@ gladoffice live tabs                                    # tabs_list
 gladoffice live open ~/Reports/Q3.docx                  # open a file of this computer
 gladoffice live inspect t1                              # the tab's own tools and text
 gladoffice live run t1 apply_ops '{"ops":[]}'           # one of the tab's tools
-gladoffice live save t1 ~/Reports/Q3.docx               # write it; the tab is saved
+gladoffice live save t1                                 # the app saves the tab to its own file
+gladoffice live save t1 ~/Reports/Q3.docx               # a copy there; the tab is unchanged
 gladoffice live save t1 ~/Reports/Q3.odt --format odt   # a copy in another format
 gladoffice live export t1 pdf ~/Reports/Q3.pdf
 gladoffice live call tab_undo_run '{"tabId":"t1"}' --app web --page-id 1234
@@ -571,11 +572,12 @@ Over MCP, `live_status` lists the apps and tabs without asking the user and
 `live_tab_activate`, `live_tab_close`, `live_recent_list`, `live_templates_search`,
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,
 `live_file_open`, `live_document_version_history`, `live_document_save`, `live_document_save_as`,
-`live_document_export`, `live_document_mark_saved`, `live_undo`, `live_redo`,
+`live_document_export`, `live_undo`, `live_redo`,
 `live_navigate`, `live_tab_inspect`, `live_tab_execute`, `live_tab_end_run` and
-`live_tab_undo_run`; `live_tab_inspect` gives each editor's own tools. `live_file_open` takes a `path`; `live_document_save`,
-`live_document_save_as` and `live_document_export` write the file to `path` (its
-extension must match the delivered file) and mark the tab saved in its own format.
+`live_tab_undo_run`; `live_tab_inspect` gives each editor's own tools. `live_file_open` takes a `path`; `live_document_save` and `live_document_save_as`
+without `path` save the tab through the app (its own file, as Ctrl+S), and with `path`
+write a copy there (its extension must match the delivered file), as `live_document_export`
+writes an export: a copy never changes the tab's file or its unsaved state.
 `live_tab_execute` answers the editor's output as text and its pictures as MCP image
 blocks (compact JPEG, long side 1,280 px; `pictures: "full"` for the editor's own), and
 `live_tab_inspect` the tab's tools apart from its document text. A page that is still

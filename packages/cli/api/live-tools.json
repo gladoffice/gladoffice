@@ -26,40 +26,6 @@
         "type": "object"
       }
     },
-    "live_document_mark_saved": {
-      "effect": "edit",
-      "inputSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "name": {
-            "maxLength": 255,
-            "minLength": 1,
-            "type": "string"
-          },
-          "path": {
-            "maxLength": 4096,
-            "minLength": 1,
-            "type": "string"
-          },
-          "revision": {
-            "maxLength": 256,
-            "minLength": 1,
-            "type": "string"
-          },
-          "tabId": {
-            "maxLength": 256,
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "tabId",
-          "name",
-          "revision"
-        ],
-        "type": "object"
-      }
-    },
     "live_document_new": {
       "effect": "edit",
       "inputSchema": {

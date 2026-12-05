@@ -366,7 +366,7 @@
         "format": "value",
         "page-id": "value"
       },
-      "usage": "live status | live tools | live tabs | live open <path> | live save <tab> <path> [--format f] | live export <tab> <format> <path> | live inspect <tab> | live run <tab> <tool> <json> | live call <tool> [json] [--app <kind|pid>] [--page-id <id>]"
+      "usage": "live status | live tools | live tabs | live open <path> | live save <tab> [path] [--format f] | live export <tab> <format> <path> | live inspect <tab> | live run <tab> <tool> <json> | live call <tool> [json] [--app <kind|pid>] [--page-id <id>]"
     },
     "mcp": {
       "options": {

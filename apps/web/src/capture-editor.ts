@@ -11,13 +11,11 @@ export function captureEditor(
   request: Pick<
     Extract<ShellToEditor, { type: 'serialize' }>,
     'background' | 'format' | 'agent' | 'settings' | 'fonts' | 'copy'
-  > & { requestId?: string },
+  >,
   onProgress?: () => void,
 ) {
   return handle.save({
     background: request.background,
-    // the capture's id, which `saved` names (never a recovery copy's)
-    ...(request.requestId && !request.background ? { capture: request.requestId } : {}),
     ...(request.copy ? { copy: true } : {}),
     ...(request.format ? { format: request.format } : {}),
     ...(request.agent ? { agent: true } : {}),
@@ -43,7 +41,7 @@ export function createCaptureKeeper() {
      * shell leaves the bytes out only when it is certain this host keeps them)
      */
     savedFile(message: Extract<ShellToEditor, { type: 'saved' }>): OfficeFile | undefined {
-      if ('bytes' in message.file) return message.file
+      if (!('capture' in message)) return message.file
       if (!kept || kept.requestId !== message.capture) return undefined
       const { bytes } = kept
       kept = undefined

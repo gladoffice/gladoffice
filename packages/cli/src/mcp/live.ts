@@ -44,9 +44,8 @@ const PATH: Schema = {
 
 /** The bytes-shaped tools take paths here; everything else is the control's own schema. */
 function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } {
-  const schema = tool.inputSchema as { properties?: Schema; required?: string[] }
+  const schema = tool.inputSchema as { properties?: Schema }
   const properties = { ...((schema.properties as Schema | undefined) ?? {}) }
-  let required = schema.required ? [...schema.required] : undefined
   let description = tool.description
   const without = (...names: string[]) => names.forEach((name) => delete properties[name])
   switch (tool.name) {
@@ -59,12 +58,14 @@ function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } 
     case 'document_save':
     case 'document_save_as':
       without('deliver')
-      properties.path = { ...PATH, description: 'Where to write the file (any path).' }
-      required = [...(required ?? []), 'path']
+      properties.path = {
+        ...PATH,
+        description: 'Where to write a copy (any path). Without it the app saves the tab itself.',
+      }
       description =
         tool.name === 'document_save'
-          ? "Write the tab's file to path in its own format; the tab is then saved under that name."
-          : 'Write the tab to path, optionally in another of its Save As formats (tabs_list saveFormats); in its own format the tab is then saved under that name.'
+          ? 'Without path: save the tab through the app to its own file (as Ctrl+S), so the tab is saved. With path: write a copy there; the tab keeps its file and stays unsaved.'
+          : 'Save As, optionally in another of its Save As formats (tabs_list saveFormats). Without path the app saves the tab (it may ask the user where); with path a copy is written there and the tab is unchanged.'
       break
     case 'document_export':
       without('deliver')
@@ -78,7 +79,6 @@ function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } 
     inputSchema: {
       ...(tool.inputSchema as Schema),
       properties,
-      ...(required ? { required } : {}),
     },
   }
 }
@@ -249,7 +249,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
               {
                 ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
                 ...(typeof args.format === 'string' ? { format: args.format } : {}),
-                path: String(args.path ?? ''),
+                ...(typeof args.path === 'string' ? { path: args.path } : {}),
                 as: tool === 'document_save_as',
               },
               ctx,
