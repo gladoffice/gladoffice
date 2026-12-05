@@ -111,6 +111,19 @@ describe('the Present split button (design-slide-tools.md, Present button and it
     )
   })
 
+  it("both halves of the Present split button are the File row's 28 px buttons", async () => {
+    // docs/spec/shell.md, The File row: every button in the row is 28 px tall. A border on
+    // the split's box left each half 26 px inside it (build-25 E2E), so each half draws
+    // its part of the box instead.
+    const { default: css } = (await import('./TopBar.svelte?raw')) as { default: string }
+    const rule = (selector: string) =>
+      css.match(new RegExp(`\\n  ${selector.replace(/\./g, '\\.')} \\{([^}]*)\\}`))?.[1] ?? ''
+    expect(rule('.present-split')).not.toMatch(/border|height/)
+    expect(rule('.present.split-main')).not.toMatch(/height/)
+    expect(rule('.split-arrow')).toContain('height: 1.75rem')
+    expect(rule('.split-arrow')).toMatch(/border: 1px solid/)
+  })
+
   it('the present menu lists Normal, Presenter view, then custom shows', async () => {
     open('deck', 3, ['Short', 'Long'])
     await showMenu()

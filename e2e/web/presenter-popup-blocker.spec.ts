@@ -6,7 +6,13 @@
 // click opens the presenter window, and the next click on the page puts the slides full screen.
 import { expect, test, type Page } from '@playwright/test'
 import { createDocument, createPage } from '../../packages/artboard/src/utils/factory'
-import { dropFile, editor, fallbackFileApis, openPresenterView } from './helpers'
+import {
+  dropFile,
+  editor,
+  endShowFromPresenter,
+  fallbackFileApis,
+  openPresenterView,
+} from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.use({
@@ -70,7 +76,7 @@ test('with the pop-up blocker on the presenter window opens and the next click p
   // the presenter window drives the show
   await popup.locator('[data-presenter]').press('ArrowRight')
   await expect(slide).toHaveAttribute('data-index', '1')
-  await popup.locator('[data-presenter]').press('Escape')
+  await endShowFromPresenter(popup)
   await expect.poll(() => popup.isClosed()).toBe(true)
   await expect.poll(() => fullScreen(page)).toBe(false)
 })
@@ -90,7 +96,7 @@ test('Alt+F5 from Present with the pop-up blocker on opens the presenter window'
   await expect(frame.locator('[data-open-presenter]')).toHaveCount(0)
   // Chromium keeps the page full screen as the pop-up opens; Firefox leaves it, and the
   // show goes on in the window either way
-  await popup.locator('[data-presenter]').press('Escape')
+  await endShowFromPresenter(popup)
   await expect.poll(() => popup.isClosed()).toBe(true)
   await expect(frame.locator('[data-audience-slide]')).toHaveCount(0)
 })

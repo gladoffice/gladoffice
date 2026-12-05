@@ -7,7 +7,13 @@
 import { expect, test, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis, openPresenterView } from './helpers'
+import {
+  dropFile,
+  editor,
+  endShowFromPresenter,
+  fallbackFileApis,
+  openPresenterView,
+} from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 const fx = (trigger: 'auto' | 'click', extra: Partial<ElementAnimation> = {}) =>
@@ -131,7 +137,7 @@ test("the presenter's slide plays each build with the audience window", async ({
   await expect
     .poll(() => frame.locator('[data-audience-slide] [data-el-id="rise"]').evaluate(running))
     .toBeGreaterThan(0)
-  await presenter.press('Escape')
+  await endShowFromPresenter(popup)
   await expect.poll(() => popup.isClosed()).toBe(true)
   await expect(frame.locator('[data-audience-slide]')).toHaveCount(0)
 })
@@ -150,7 +156,7 @@ test('the sounds play once, on the audience page', async ({ page, context }) => 
   await page.waitForTimeout(500)
   expect(await starts(page)).toBe(2)
   expect(await starts(popup)).toBe(0)
-  await presenter.press('Escape')
+  await endShowFromPresenter(popup)
   await expect.poll(() => popup.isClosed()).toBe(true)
 })
 
