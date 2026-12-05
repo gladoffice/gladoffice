@@ -219,7 +219,8 @@ const placement: Record<string, JsonSchema> = {
 /** a gallery shape's yellow-handle values */
 const adjust: JsonSchema = {
   type: 'object',
-  additionalProperties: { type: 'number' },
+  // PowerPoint's adjustment units: a share of the shape's reference length
+  additionalProperties: { type: 'number', description: '1/100000 (100000 = 100 %), any' },
   description: 'shape: its handles by name, PowerPoint units (1/100000), e.g. {"adj":25000}',
 }
 

@@ -174,8 +174,7 @@ export function bakeShapeScale(node: ShapeNode): ShapeNode {
       // S·K = S′·K′ with S′ = sign(S): tan k′ = tan k · |sx| / |sy|
       ...(skewX
         ? {
-            skewX:
-              (Math.atan((Math.tan((skewX * Math.PI) / 180) * sx) / sy) * 180) / Math.PI,
+            skewX: (Math.atan((Math.tan((skewX * Math.PI) / 180) * sx) / sy) * 180) / Math.PI,
           }
         : {}),
     },

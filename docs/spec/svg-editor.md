@@ -353,27 +353,27 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     only ever looked up among the gallery's own entries. Lottie export writes one `sh` per
     subpath, so a ring keeps its hole (the fill even-odd, as `fill-rule` says).
   - Acceptance: `hooks/shape-tool.test.ts`: `the flyout lists the gallery groups and
-    shapes, and picking a shape chooses the shape tool`, `a drag draws the shape at the
-    dragged size and shift keeps a dragged shape square`, `a click inserts the shape at the
-    default size`, `resizing draws the outline again at the new size`, `a yellow handle sets
-    the shape's adjustment`, `in Animate mode a yellow handle drag keeps the outline with the
-    handle`, `a shape in a locked or hidden group shows no yellow handles`, `the width in
-    Properties draws the outline again, as the handles do`, `Escape on the button closes the
-    flyout it opened`, `convert to path keeps the outline and drops the parameters`;
+shapes, and picking a shape chooses the shape tool`, `a drag draws the shape at the
+dragged size and shift keeps a dragged shape square`, `a click inserts the shape at the
+default size`, `resizing draws the outline again at the new size`, `a yellow handle sets
+the shape's adjustment`, `in Animate mode a yellow handle drag keeps the outline with the
+handle`, `a shape in a locked or hidden group shows no yellow handles`, `the width in
+Properties draws the outline again, as the handles do`, `Escape on the button closes the
+flyout it opened`, `convert to path keeps the outline and drops the parameters`;
     `shapes/shape-path.test.ts`: `a handle resize turns the scale into the size, the layer
-    covering the same box`, `a skewed shape covers the same box once its scale is baked`,
+covering the same box`, `a skewed shape covers the same box once its scale is baked`,
     `a name that is no entry of the gallery has no handles`, `another shape with its own
-    adjustments keeps them`; `io/shape-file.test.ts`: `a shape layer round-trips through
-    the saved file`, `a shape path opens as the shape without the model`, `a path whose
-    shape attributes are broken stays a plain path`, `a file with a shape layer is marked as
-    the newer model it is`, `a model shape with no size or a size beyond the numbers does not
-    open`, `a clean save of adjustments in any order matches its markup`;
+adjustments keeps them`; `io/shape-file.test.ts`: `a shape layer round-trips through
+the saved file`, `a shape path opens as the shape without the model`, `a path whose
+shape attributes are broken stays a plain path`, `a file with a shape layer is marked as
+the newer model it is`, `a model shape with no size or a size beyond the numbers does not
+open`, `a clean save of adjustments in any order matches its markup`;
     `store/path-commands.test.ts`: `keeps effects, blend, markers and the bone a gallery
-    shape had`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
-    filled even-odd`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
+shape had`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
+filled even-odd`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
     `update changes a shape's size and adjustments`; `shapes/lazy.test.ts`: `the gallery
-    loads on the flyout's first open, not with the editor`, `the agent loads the gallery only
-    for a batch or a guide that needs it`.
+loads on the flyout's first open, not with the editor`, `the agent loads the gallery only
+for a batch or a guide that needs it`.
 - **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in the
   Keyboard Shortcuts list): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
   (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,

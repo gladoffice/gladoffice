@@ -140,10 +140,7 @@ function pointShape(points: Vec2[], closed: boolean): JsonObject {
   })
 }
 
-function shapeItem(
-  node: SceneNode,
-  context: ExportContext,
-): JsonObject | JsonObject[] | null {
+function shapeItem(node: SceneNode, context: ExportContext): JsonObject | JsonObject[] | null {
   if (node.type === 'rect') {
     return {
       ty: 'rc',
