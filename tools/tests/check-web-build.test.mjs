@@ -770,8 +770,9 @@ test('a TrueType file in a built @font-face rule fails the build check', () => {
   assert.match(errors[1], /x\.otf/)
 })
 
-test('a raster picture that is not WebP fails the build check, except app icons and share pictures', () => {
-  // docs/spec/architecture.md, Pictures are WebP (owner decision, 2026-11-10)
+test('a raster picture that is not WebP fails the build check, except app icons, share pictures and pixel pictures', () => {
+  // docs/spec/architecture.md, Pictures are WebP (owner decision, 2026-11-10); the pixel
+  // pictures stay PNG (packages/templates/IMAGES.md, 11c; owner decision, 2026-12-04)
   const files = [
     'favicon.ico',
     'apple-touch-icon.png',
@@ -782,6 +783,8 @@ test('a raster picture that is not WebP fails the build check, except app icons 
     'styles/preview/share/63b7f3e958c60be2.jpg',
     'share/63b7f3e958c60be2.jpg',
     'templates/img/b104-photo.webp',
+    'templates/img/img2-pixel-animals-pf-small-fox-pixel.png',
+    'img2-pixel-animals-pf-crow-pixel.png',
     'styles/thumb/risograph.webp',
     'favicon.svg',
     'assets/icon-editor-Dcjl8pYL.png',
@@ -789,6 +792,10 @@ test('a raster picture that is not WebP fails the build check, except app icons 
     'styles/preview/en/hero.jpeg',
     'img/a.avif',
     'assets/spinner.gif',
+    // not a pixel picture: a JPEG, outside the pictures, not the pixel family
+    'templates/img/img2-pixel-crow.jpg',
+    'assets/img2-pixel-crow.png',
+    'templates/img/img2-typical-crow.png',
   ].map((path) => ({ path, size: 1 }))
   assert.deepEqual(rasterFormatErrors('dist', files), [
     'dist/assets/icon-editor-Dcjl8pYL.png is a raster picture that is not WebP',
@@ -796,6 +803,9 @@ test('a raster picture that is not WebP fails the build check, except app icons 
     'dist/styles/preview/en/hero.jpeg is a raster picture that is not WebP',
     'dist/img/a.avif is a raster picture that is not WebP',
     'dist/assets/spinner.gif is a raster picture that is not WebP',
+    'dist/templates/img/img2-pixel-crow.jpg is a raster picture that is not WebP',
+    'dist/assets/img2-pixel-crow.png is a raster picture that is not WebP',
+    'dist/templates/img/img2-typical-crow.png is a raster picture that is not WebP',
   ])
 })
 

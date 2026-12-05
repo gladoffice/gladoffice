@@ -1396,13 +1396,15 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
   manifest's `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, and outside the
   web build the desktop, Android and browser-extension icons); the share pictures that
   link previews read stay JPEG or PNG (`og-image.png`, the style pages'
-  `styles/preview/share/*.jpg`). A picture that goes into an exported file becomes JPEG or
+  `styles/preview/share/*.jpg`); the picture library's pixel pictures stay PNG and APNG at
+  their native grid size (`img<N>-pixel-<asset id>.png`; owner decision, 2026-12-04;
+  `packages/templates/IMAGES.md`, section 11c). A picture that goes into an exported file becomes JPEG or
   PNG as it is exported (Office compatibility on save, above). The picture sources in
   `packages/templates/assets/src/` stay lossless PNG and are never published. Pictures
   inside a third-party bundle (data URLs in a dependency's code) are not ours to change.
   Checked by `tools/check-web-build.mjs` over `dist` and every site built beside it;
-  acceptance: `a raster picture that is not WebP fails the build check, except app icons
-and share pictures` (`tools/tests/check-web-build.test.mjs`).
+  acceptance: `a raster picture that is not WebP fails the build check, except app icons,
+share pictures and pixel pictures` (`tools/tests/check-web-build.test.mjs`).
 - **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; its own Worker 2026-11-13).
   `https://gladoffice.com/styles/`, a static-assets Worker of its own on the `/styles` routes
   of the one domain (Hosting, above): `bun run build:styles-site`
