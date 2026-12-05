@@ -120,8 +120,6 @@ class DocumentState {
   #undoStack = $state.raw<HistoryEntry[]>([])
   #redoStack = $state.raw<HistoryEntry[]>([])
   #revisionSequence = 0
-  /** Counts the documents opened in this editor, so a late edit knows it is another one. */
-  loads = 0
   #reportedDirty = false
   /** Told whenever the dirty flag flips. */
   onDirty: ((dirty: boolean) => void) | null = null
@@ -233,7 +231,6 @@ class DocumentState {
     if (resetHistory) {
       // A freshly loaded document starts clean, its outlines measured afresh.
       outlineCache.clear()
-      this.loads += 1
       this.#undoStack = []
       this.#redoStack = []
       this.savedRevision = revision
@@ -261,39 +258,6 @@ class SelectionState {
     this.selectedIds = []
     this.selectedBoneId = null
   }
-
-  /** What is selected now, for an edit that lands later (a number field's typed text). */
-  snapshot(document: DocumentState): SelectionSnapshot {
-    return { ids: this.selectedIds, bone: this.selectedBoneId, loads: document.loads }
-  }
-
-  /**
-   * Runs an edit on what `snapshot` saw selected, then gives the current selection back;
-   * if another document has opened since, or any of those layers or that bone is gone, the
-   * edit is dropped.
-   */
-  withSnapshot(document: DocumentState, snapshot: SelectionSnapshot, edit: () => void): void {
-    const { project } = document
-    if (snapshot.loads !== document.loads) return
-    if (snapshot.ids.some((id) => !project.nodes[id])) return
-    if (snapshot.bone !== null && !project.bones?.[snapshot.bone]) return
-    const now = this.snapshot(document)
-    this.selectedIds = snapshot.ids
-    this.selectedBoneId = snapshot.bone
-    try {
-      edit()
-    } finally {
-      this.selectedIds = now.ids
-      this.selectedBoneId = now.bone
-    }
-  }
-}
-
-export interface SelectionSnapshot {
-  readonly ids: NodeId[]
-  readonly bone: BoneId | null
-  /** `DocumentState.loads` when it was taken */
-  readonly loads: number
 }
 
 /**
