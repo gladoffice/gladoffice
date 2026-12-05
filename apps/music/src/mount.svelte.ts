@@ -25,7 +25,6 @@ import {
 import { LibraryFiles } from '@gladoffice/music-library/files'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
@@ -145,7 +144,6 @@ export async function mountEditor(
   /** the running export's or import's Cancel (docs/spec/music.md, Interchange) */
   let running: AbortController | null = null
   const controller = new MusicController(doc)
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   /** the scores Save has read back and found to open (by identity: each step is a new one) */
   const readBack = new WeakSet<MusicDoc>()
   controller.readOnly = readOnly
@@ -156,8 +154,7 @@ export async function mountEditor(
   controller.onChange = (next) => {
     edited = true
     props.unsaved = true
-    // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
-    counter.changed()
+    context.onDirty(true)
     if (deriveName) {
       const derived = nameFor(next.meta.title, translate(strings, 'untitledTitle'))
       if (derived !== name) {

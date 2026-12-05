@@ -84,12 +84,7 @@ export interface EditorContext {
    * its own language. Without it, the template opens in `lang` when it has that.
    */
   templateLang?: string
-  /**
-   * The document changed (`dirty`), with its change counter (`createSaveCounter`) when the
-   * editor keeps one: a save clears the shell's tab only while the counter is the one it
-   * had when the save asked for its capture (docs/spec/agent-rpc.md, One save contract)
-   */
-  onDirty(dirty: boolean, revision?: number): void
+  onDirty(dirty: boolean): void
   /**
    * The document's name. `named`: it has just taken a real name, as an untitled design does
    * when it takes a template in place; an untitled tab then takes it (shell.md, Names).

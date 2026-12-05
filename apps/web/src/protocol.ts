@@ -179,8 +179,7 @@ export type EditorToShell =
   /** an editor's Report on GitHub opened `url` and copied the report (or could not): the
    * shell says so (docs/spec/quality.md, Bug reports) */
   | { type: 'error-details-copied'; copied: boolean; url: string }
-  /** `revision`: the editor's change counter (docs/spec/agent-rpc.md, One save contract) */
-  | { type: 'dirty'; dirty: boolean; revision?: number }
+  | { type: 'dirty'; dirty: boolean }
   /** `named`: the document has just taken a real name (`EditorContext.onTitle`) */
   | { type: 'title'; title: string; named?: true }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */

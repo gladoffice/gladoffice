@@ -3,7 +3,7 @@
 // Saving shows on the tab (docs/spec/shell.md, Tabs › Saving shows on the tab): a save
 // that runs longer than 1 s tells the editor, which shows "Saving…" until it ends.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { EditorCapture, EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import type { EditorCapture, EditorHandle, OfficeFile } from '@gladoffice/platform'
 
 const f = vi.hoisted(() => ({
   settings: {
@@ -205,43 +205,6 @@ it('an editor in the shell page gets its own captured bytes with the saved file'
   expect(saved).toHaveBeenCalledOnce()
   expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'report', name: 'Saved.docx' })
   expect(saved.mock.calls[0]![0].bytes).toBe(bytes)
-})
-
-it("the shell clears a tab's unsaved state only for the editor's latest counter", async () => {
-  // docs/spec/agent-rpc.md, One save contract: a change the editor counts after the Save
-  // asked for its capture leaves the tab unsaved; the next Save clears it
-  let context: EditorContext | undefined
-  const tab = workspace.createTab('docs', source)
-  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
-    mountEditor: async (_target: HTMLElement, ctx: EditorContext): Promise<EditorHandle> => {
-      context = ctx
-      return {
-        // a recovery copy (the tab stays unsaved after the first save) answers at once
-        save: (options) =>
-          options?.background
-            ? Promise.resolve({ ...source })
-            : new Promise((resolve) => (finish = resolve)),
-        dispose: vi.fn(),
-      }
-    },
-  }))
-  context!.onDirty(true, 2)
-  expect(tab.editorRevision).toBe(2)
-  let saving = workspace.saveTab(tab)
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  context!.onDirty(true, 3)
-  // a report without a counter (a re-sent state) leaves the counter as it is
-  context!.onDirty(true)
-  expect(tab.editorRevision).toBe(3)
-  finish!({ ...source })
-  expect(await saving).toBe(true)
-  expect(tab.dirty).toBe(true)
-  finish = undefined
-  saving = workspace.saveTab(tab)
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source })
-  expect(await saving).toBe(true)
-  expect(tab.dirty).toBe(false)
 })
 
 it("an outside tool's save of a capture hands the editor that capture's own bytes", async () => {

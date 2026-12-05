@@ -302,7 +302,7 @@ it('Docs browser entry saves edits made while a DOCX is progressively opening', 
   const savedXml = await xml(saved)
   expect(savedXml).toContain('EDIT DURING OPEN')
   expect(savedXml).toContain('Paragraph 299')
-  expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+  expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
   editor.commands.undo()
   expect(editor.getText()).not.toContain('EDIT DURING OPEN')
   expect(editor.getText()).toContain('Paragraph 299')
@@ -433,9 +433,7 @@ it('Docs browser entry adopts saved identity without resetting undo or cleaning 
   const pending = await view.handle.save()
   expect(pending.name).toBe('Renamed.docx')
   expect(await xml(pending)).toContain('Later edit.')
-  await vi.waitFor(() =>
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)),
-  )
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
   flushSync(() => expect(editor.commands.undo()).toBe(true))
   expect(editor.state.doc.textContent).toBe('Original document. First edit.')
   flushSync(() => expect(editor.commands.redo()).toBe(true))
@@ -450,9 +448,7 @@ it('Docs browser entry reports clean after undoing back to the opened DOCX', asy
   const view = await open()
   const editor = await editorReady()
   append(editor, ' Edited.')
-  await vi.waitFor(() =>
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)),
-  )
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
   flushSync(() => expect(editor.commands.undo()).toBe(true))
   await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
 })
@@ -677,9 +673,7 @@ it('Docs browser entry sends no dirty report while capturing a Markdown save', a
   })
   const editor = await editorReady('Original Markdown.')
   append(editor, ' Edited.')
-  await vi.waitFor(() =>
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)),
-  )
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
   const before = vi.mocked(view.ctx.onDirty).mock.calls.length
   const saved = await view.handle.save()
   flushSync()
@@ -713,11 +707,11 @@ it.each(['docx', 'markdown'] as const)(
     const current = await view.handle.save({ background: true })
     expect(current.name).toBe(persisted.name)
     expect(editor.getText()).toContain('Later recovery.')
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true)
     acknowledge(view.handle, { ...recovery, name: 'Unacknowledged recovery' })
     expect((await view.handle.save({ background: true })).name).toBe(persisted.name)
     expect(view.ctx.onTitle).toHaveBeenLastCalledWith(persisted.name)
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true)
   },
 )
 
@@ -1165,7 +1159,7 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
     const editor = await editorReady()
     await handle.save({ background: true })
     append(editor, ' Export without saving.')
-    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)))
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
     const documentBefore = editor.state.doc
     const historyBefore = undoDepth(editor.state)
     const captured = await handle.save({ background: true })
@@ -1210,7 +1204,7 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
     // A background capture and derived exports cannot mint a user-save receipt.
     await handle.saved!({ ...captured, name: 'Forged persistence.docx' })
     expect(ctx.onTitle).not.toHaveBeenCalledWith('Forged persistence.docx')
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     expect(editor.state.doc).toBe(documentBefore)
     expect(undoDepth(editor.state)).toBe(historyBefore)
     const after = await handle.save({ background: true })

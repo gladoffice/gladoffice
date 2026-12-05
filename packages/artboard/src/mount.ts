@@ -33,7 +33,6 @@ import type { GladReadNotes } from './export/glad-files'
 import { locale, setLang, t } from './i18n'
 import { htmlLang } from '@gladoffice/i18n'
 import { exportSettingsFor } from '@gladoffice/platform/export-settings'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, AudioClip, DocKind } from './types'
 import { templateApplied, templateMusic } from './utils/template-sound'
@@ -539,7 +538,6 @@ export async function mountEditor(
   let fileName = opened?.name ?? context.file?.name
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   let lastEdit: number | null = null
   // this document's packed media: a capture re-packs only the media that changed
   const gladMedia: GladMediaCache = new Map()
@@ -623,11 +621,7 @@ export async function mountEditor(
         : undefined,
     onDirty: (dirty) => {
       const stamp = editor.doc.updatedAt
-      // every edit is heard with its counter (docs/spec/agent-rpc.md, One save contract)
-      if (dirty && (!lastDirty || stamp !== lastEdit)) {
-        lastDirty = true
-        counter.changed()
-      } else if (!dirty && lastDirty !== false) context.onDirty((lastDirty = false))
+      if (dirty !== lastDirty || (dirty && stamp !== lastEdit)) context.onDirty((lastDirty = dirty))
       lastEdit = stamp
     },
   }
@@ -694,8 +688,7 @@ export async function mountEditor(
   const settle = (captured: number, background: boolean) => {
     if (editor.doc.updatedAt !== captured) {
       pending = null
-      lastDirty = true
-      counter.changed()
+      context.onDirty((lastDirty = true))
     } else if (!background) pending = captured
   }
   return {

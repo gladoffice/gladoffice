@@ -8,7 +8,6 @@ import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@glado
 import { BrowserLimitError, EditorNotReadyError } from '@gladoffice/platform/browser-limit'
 import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc, type SavePoint } from './doc'
 import { canvasWrites, FORMATS, typeFor } from './save-formats'
@@ -115,7 +114,6 @@ export async function mountEditor(
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
   const openLibrary = context.openLibrary?.bind(context)
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   const props = $state({
     doc,
     lang: context.lang,
@@ -151,9 +149,7 @@ export async function mountEditor(
     },
     onChange() {
       props.unsaved = doc.dirty || converted
-      // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
-      if (props.unsaved) counter.changed()
-      else context.onDirty(false)
+      context.onDirty(props.unsaved)
     },
     openPicture: pickPicture,
     fileItems: [] as FileMenuItem[],
@@ -355,7 +351,7 @@ export async function mountEditor(
       if (busy()) return
       clearInterval(waiting)
       waiting = undefined
-      if (props.unsaved) context.onDirty(true, counter.revision)
+      if (props.unsaved) context.onDirty(true)
     }, 500)
   }
 

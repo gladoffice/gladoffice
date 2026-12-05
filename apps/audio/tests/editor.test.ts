@@ -358,7 +358,7 @@ describe('audio editor', () => {
       await vi.waitFor(() => expect(host.querySelectorAll('.au-track')).toHaveLength(2))
       expect(stopTrack).toHaveBeenCalled()
       expect(host.querySelectorAll('.au-track')[1]!.textContent).toContain('Recording 1')
-      expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+      expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
       expect(await handle!.undo!()).toBe(true)
       flushSync()
       expect(host.querySelectorAll('.au-track')).toHaveLength(1)
@@ -521,7 +521,7 @@ describe('audio editor', () => {
     stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
     const ctx = await open(oggFile('song.ogg', VORBIS_HEAD))
     expect(ctx.onTitle).toHaveBeenCalledWith('song.ogg')
-    expect(vi.mocked(ctx.onDirty).mock.calls.map(([dirty]) => dirty)).not.toContain(true)
+    expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
     // Save is refused as a cancel and asked again as Save As (the type list then)
     await expect(handle!.save()).rejects.toMatchObject({ name: 'AbortError' })
     await new Promise((resolve) => setTimeout(resolve))
@@ -547,7 +547,7 @@ describe('audio editor', () => {
     stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
     const ctx = await open(oggFile('talk.opus', OPUS_HEAD))
     expect(ctx.onTitle).toHaveBeenCalledWith('talk.opus')
-    expect(vi.mocked(ctx.onDirty).mock.calls.map(([dirty]) => dirty)).not.toContain(true)
+    expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
     doubleByPaste()
     encodeOpus.mockClear()
     const saved = await handle!.save()
@@ -754,7 +754,7 @@ describe('audio editor', () => {
     await vi.waitFor(() => expect(stopped).toMatchObject({ name: 'AbortError' }))
     flushSync()
     expect(host.querySelector('.au-status')).toBeNull()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     expect(ctx.onDirty).not.toHaveBeenCalledWith(false)
     expect(ctx.onTitle).toHaveBeenLastCalledWith('voice.wav')
     // the next Save writes in the file's own format, under its own name
@@ -985,7 +985,7 @@ describe('audio editor usability', () => {
     // its step painted first: nothing has changed yet
     expect(host.querySelector('.au-status')?.textContent).toBe('Applying Gain…')
     expect(ctx.onDirty).not.toHaveBeenCalled()
-    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)))
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
     expect(host.querySelector('.au-status')).toBeNull()
   })
 
@@ -1055,7 +1055,7 @@ describe('audio editor usability', () => {
     dialog = await openEffect('Gain')
     press('Enter', {}, dialog.querySelector('input')!)
     await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
   })
 
   it('noise reduction is two numbered steps in a dialog that leaves the waveform free', async () => {
@@ -1087,7 +1087,7 @@ describe('audio editor usability', () => {
     expect(button('Apply').disabled).toBe(false)
     button('Apply').click()
     await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
   })
 
   it('Crossfade blends the parts at the cursor in one undo step', async () => {
@@ -1175,7 +1175,7 @@ describe('audio editor usability', () => {
     flushSync()
     button('Apply').click()
     await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     expect(host.querySelector('[role="alert"]')).toBeNull()
     const again = await openEffect('Normalize')
     const peak = again.querySelector('input')!
@@ -1636,7 +1636,7 @@ describe('audio long actions', () => {
     expect(ctx.onDirty).not.toHaveBeenCalled()
     const half = new Float32Array(RATE).fill(0.1)
     FakeWorker.made[0]!.answer({ channels: [half, half.slice()] })
-    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)))
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
     flushSync()
     expect(FakeWorker.made[0]!.terminated).toBe(true)
     expect(host.querySelector('.au-live .au-status')).toBeNull()
@@ -1806,7 +1806,7 @@ describe('audio sound effects', () => {
     const tracks = host.querySelectorAll('canvas.au-wave').length
     pickNext(new File([new Uint8Array(writeWav([new Float32Array(RATE)], RATE))], 'more.wav'))
     button('Import audio').click()
-    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)))
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
     flushSync()
     expect(host.querySelectorAll('canvas.au-wave')).toHaveLength(tracks + 1)
     expect(host.querySelector('[role="dialog"]')).toBeNull()
@@ -1820,7 +1820,7 @@ describe('audio sound effects', () => {
     selectFrames(RATE, RATE)
     const pop = await openSounds()
     pop.querySelector<HTMLButtonElement>('[data-sfx="click"] [data-sfx-insert]')!.click()
-    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)))
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
     flushSync()
     expect(host.querySelector('[role="dialog"]')).toBeNull()
     expect(length()).toContain(`Length ${clock(2 + click / RATE)}`)

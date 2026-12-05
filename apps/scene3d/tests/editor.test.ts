@@ -167,7 +167,7 @@ describe('3D editor', () => {
     expect(cube).toMatchObject({ kind: 'primitive', shape: 'box', name: 'Cube' })
     expect(row(cube!.id).getAttribute('aria-selected')).toBe('true')
     expect(FakeView.last!.selected).toEqual([cube!.id])
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 1)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     expect(await handle!.undo!()).toBe(true)
     await settle()
     expect(doc.describe()).toEqual([])

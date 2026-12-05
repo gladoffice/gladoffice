@@ -421,8 +421,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
         : {}),
-      onDirty: (dirty: boolean, revision?: number) =>
-        send({ type: 'dirty', dirty, ...(revision !== undefined ? { revision } : {}) }),
+      onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string, named?: boolean) =>
         send({ type: 'title', title, ...(named ? { named: true as const } : {}) }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),

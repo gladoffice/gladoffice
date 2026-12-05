@@ -7,7 +7,6 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { agentRender, editorAgent, ownLibrary } from './agent'
 import { SceneController } from './controller.svelte'
 import { agentRecipes, createDoc, exportModel, openDoc, type SceneDocLike } from './core'
@@ -90,16 +89,10 @@ export async function mountEditor(
     props.canUndo = doc.canUndo
     props.canRedo = doc.canRedo
     const unsaved = doc.dirty || converted
-    // a change is heard from the counter below; a return to saved from here
-    if (!unsaved && props.unsaved) context.onDirty(false)
+    if (unsaved !== props.unsaved) context.onDirty(unsaved)
     props.unsaved = unsaved
   }
   const controller = new SceneController(doc, report)
-  // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
-  const stopCounting = doc.onChange(() => {
-    if (doc.dirty || converted) counter.changed()
-  })
   controller.strings = strings
   controller.lang = context.lang
   controller.title = base(name)
@@ -196,7 +189,6 @@ export async function mountEditor(
     dispose() {
       disposed = true
       agent?.dispose()
-      stopCounting()
       controller.dispose()
       void unmount(app)
       doc.dispose()

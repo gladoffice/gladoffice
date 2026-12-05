@@ -28,7 +28,6 @@ import {
 import { stringsFor, text, uiLang, type Key } from './i18n'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
 
 function pickFile(): Promise<File | null> {
@@ -207,7 +206,6 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
   })
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   const controller = new AudioController(
     doc,
     () => {
@@ -216,9 +214,7 @@ export async function mountEditor(
       // the tab stays unsaved until a save, even when undo comes back to the saved sound
       // (the shell keeps a tab dirty once told), so Save says the same
       props.unsaved ||= doc.dirty || converted
-      // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
-      if (props.unsaved) counter.changed()
-      else context.onDirty(false)
+      context.onDirty(props.unsaved)
     },
     () => sound.update(),
     pickFile,

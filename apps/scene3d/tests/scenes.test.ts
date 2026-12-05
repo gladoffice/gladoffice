@@ -151,7 +151,7 @@ describe('New from template', () => {
     expect(host.querySelector('[data-scenes]')).toBeNull()
     expect(host.querySelector('.s3-editor')).not.toBeNull()
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Desk lamp.glb')
-    expect(vi.mocked(ctx.onDirty).mock.calls.map(([dirty]) => dirty)).not.toContain(true)
+    expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
     expect(
       [...host.querySelectorAll('[role="treeitem"]')].some((row) =>
         row.textContent?.includes('Lamp'),

@@ -190,7 +190,7 @@ describe('font embedding in the artboard editor', () => {
       fonts: { embed: false, scope: 'slices', families: ['Lora'] },
     })
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.saved?.(saved)
     flushSync()
     expect(ctx.onDirty).toHaveBeenLastCalledWith(false)

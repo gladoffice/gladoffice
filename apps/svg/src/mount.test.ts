@@ -94,7 +94,7 @@ describe('SVG editor', () => {
     expect((await savedProject(tab)).rootIds).toHaveLength(2)
 
     await deleteTopLayer(tab)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
     const saved = await tab.handle.save()
     expect(saved).toMatchObject({
       id: 'drawing.svg',
@@ -224,7 +224,7 @@ describe('SVG editor', () => {
     await deleteTopLayer(tab)
     await tab.handle.save({ background: true })
     tab.handle.saved?.(saving)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
     // undoing the later edit returns to what is on disk
     undo(tab)
     expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)

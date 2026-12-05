@@ -124,12 +124,12 @@ describe('mountEditor', () => {
 
     editor.addElements([createText({ id: 'hello', text: 'Hello' })])
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
 
     const file = await handle.save()
     flushSync()
     // saved once the host has written the file
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.saved?.(file)
     flushSync()
     expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
@@ -728,11 +728,11 @@ describe('saving and the unsaved state', () => {
     flushSync()
     // The host must hear before its asynchronous disk write has completed.
     expect(onDirty.mock.calls.length).toBeGreaterThan(before)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.saved?.(captured)
     flushSync()
     expect(editor.dirty).toBe(true)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     expect((await readGlad(captured.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one'])
     const next = await handle.save()
     expect((await readGlad(next.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one', 'two'])
@@ -823,7 +823,7 @@ describe('saving and the unsaved state', () => {
     expect(editor.dirty).toBe(true)
     // the host hears of the edit before the save resolves, so it keeps the tab unsaved
     expect(onDirty.mock.calls.length).toBeGreaterThan(reports)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()
   })
 
@@ -892,7 +892,7 @@ describe('saving and the unsaved state', () => {
     await handle.save()
     flushSync()
     expect(editor.dirty).toBe(true)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()
   })
 
@@ -1026,7 +1026,7 @@ describe('saving and the unsaved state', () => {
     flushSync()
     expect((await readGlad(file.bytes)).pages[0]!.elements).toHaveLength(1)
     expect(editor.dirty).toBe(true)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()
   })
 })

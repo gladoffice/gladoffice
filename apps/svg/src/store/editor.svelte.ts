@@ -119,12 +119,8 @@ class DocumentState {
     if (project) this.project = project
   }
 
-  /** Told on every change that leaves the drawing unsaved (One save contract's counter). */
-  onChange: (() => void) | null = null
-
-  #notify(changed = true): void {
+  #notify(): void {
     const dirty = this.isDirty()
-    if (changed && dirty) this.onChange?.()
     if (dirty === this.#reportedDirty) return
     this.#reportedDirty = dirty
     this.onDirty?.(dirty)
@@ -215,7 +211,7 @@ class DocumentState {
   /** The given revision (by default the current one) is what is on disk now. */
   markSaved(revision = this.historyRevision): void {
     this.savedRevision = revision
-    this.#notify(false)
+    this.#notify()
   }
 
   replaceProject(project: Project, resetHistory: boolean): void {

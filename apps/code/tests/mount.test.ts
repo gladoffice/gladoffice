@@ -43,7 +43,7 @@ describe('Code & Text editor', () => {
     const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
     editor.dispatch({ changes: { from: 1, insert: 'i' } })
     flushSync()
-    expect(ctx.onDirty).toHaveBeenCalledWith(true, 1)
+    expect(ctx.onDirty).toHaveBeenCalledWith(true)
     const saved = await handle.save()
     expect([...saved.bytes]).toEqual([0xff, 0xfe, 0x48, 0x00, 0x69, 0x00])
     handle.dispose()

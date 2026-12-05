@@ -92,7 +92,7 @@ describe('encodings and line endings in Code & Text', () => {
     expect(item.disabled).toBe(false)
     expect(editor.state.doc.toString()).not.toBe(chinese)
     expect(picker('encoding').textContent?.trim()).toContain('Big5')
-    expect(vi.mocked(ctx.onDirty).mock.calls.map(([dirty]) => dirty)).not.toContain(true)
+    expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
     choose('encoding', 'reopen', 'gb18030')
     expect(editor.state.doc.toString()).toBe(chinese)
     // still unedited: the bytes go back as they were
@@ -116,7 +116,7 @@ describe('encodings and line endings in Code & Text', () => {
     expect(picker('eol').textContent?.trim()).toBe('CRLF')
     choose('eol', 'eol', 'LF')
     expect(picker('eol').textContent?.trim()).toBe('LF')
-    expect(ctx.onDirty).toHaveBeenCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenCalledWith(true)
     expect(new TextDecoder().decode((await handle.save()).bytes)).toBe('one\ntwo\n')
     choose('eol', 'eol', 'CRLF')
     expect(new TextDecoder().decode((await handle.save()).bytes)).toBe('one\r\ntwo\r\n')

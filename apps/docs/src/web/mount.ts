@@ -22,7 +22,6 @@ import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
 import { currentDocGeneration } from '../renderer/file-actions'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
 import type { BrowserDocsProps } from './browser-props'
@@ -413,14 +412,8 @@ export async function mountEditor(
     // not subscribe that effect to the editor, or every transaction (a save's own history
     // boundary included) re-sends "dirty", which the shell counts as a new edit and so
     // keeps the tab dirty after the save (e2e/web/docs-markdown.nightly.spec.ts)
-    // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
-    const counter = createSaveCounter((revision) => context.onDirty(true, revision))
     const reportDirty = (dirty: boolean) => {
-      if (disposed || loading) return
-      untrack(() => {
-        if (markdown ? markdown.dirty : dirty) counter.changed()
-        else context.onDirty(false)
-      })
+      if (!disposed && !loading) untrack(() => context.onDirty(markdown ? markdown.dirty : dirty))
     }
     let readyToken: object | undefined
     const ready = signal()

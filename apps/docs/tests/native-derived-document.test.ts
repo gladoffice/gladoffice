@@ -210,9 +210,7 @@ it('Docs New Window includes unsaved edits and preserves source undo and dirty s
   expect(copy).toMatchObject({ name: file.name, mimeType: DOCX_MIME })
   expect(await documentXml(copy)).toContain('Unsaved edit.')
   expect(bridge()!.editor).toBe(editor)
-  await vi.waitFor(() =>
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)),
-  )
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
   const stillSource = await view.handle.save()
   expect(stillSource).toMatchObject({ id: file.id, name: file.name, mimeType: file.mimeType })
   expect(await documentXml(stillSource)).toContain('Unsaved edit.')
@@ -236,9 +234,7 @@ it('Docs New Window copies a pathless edited document', async () => {
   expect(editor.state.doc.textContent).toBe('New unsaved content.')
   expect(bridge()!.editor).toBe(editor)
   expect(vi.mocked(view.ctx.onTitle).mock.calls).toHaveLength(titleCalls)
-  await vi.waitFor(() =>
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)),
-  )
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
   const stillSource = await view.handle.save()
   expect(stillSource).toMatchObject({ id: file.id, name: file.name, mimeType: file.mimeType })
   expect(await documentXml(stillSource)).toContain('New unsaved content.')

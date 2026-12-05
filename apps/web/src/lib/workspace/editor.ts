@@ -85,8 +85,6 @@ function receive(tab: Tab, data: EditorToShell): void {
     // an editor that already said its file cannot open keeps its failure panel
     if (typeof tab.failure === 'string') return
     tab.mounted = true
-    // a new editor counts its changes from its own start
-    tab.editorRevision = undefined
     // a slow editor that loads after all leaves no failure panel behind
     tab.failure = undefined
     void armFirstRecovery(tab)
@@ -126,9 +124,6 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.untouched = false
       tab.generation += 1
     }
-    // the editor's change counter: a Save clears `dirty` only while it is still the one the
-    // Save read when it asked for the capture
-    if (data.revision !== undefined) tab.editorRevision = data.revision
     clearTimeout(tab.autosaveTimer)
     // an edit is input, even from a frame whose keys the shell cannot see
     if (data.dirty) noteInput()
@@ -561,8 +556,7 @@ export async function mountInPage(
       platform,
       lang: currentLang(),
       front: front.signal,
-      onDirty: (dirty, revision) =>
-        receiveMounted({ type: 'dirty', dirty, ...(revision !== undefined ? { revision } : {}) }),
+      onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onTitle: (title, named) =>
         receiveMounted({ type: 'title', title, ...(named ? { named: true } : {}) }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),

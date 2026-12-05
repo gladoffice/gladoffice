@@ -66,17 +66,6 @@ export function savedMessage(captured: OfficeFile, written: OfficeFile, clean: b
     : ({ type: 'saved', file: written, clean } as const)
 }
 
-/**
- * Whether the editor's change counter is still `revision`, the one it reported last before
- * a save asked for its capture: only then may that save clear the tab's unsaved state (an
- * editor without a counter: always; docs/spec/agent-rpc.md, One save contract)
- */
-export function holdsLatest(tab: Tab, revision: number | undefined): boolean {
-  return revision === undefined || tab.editorRevision === undefined
-    ? true
-    : revision === tab.editorRevision
-}
-
 /** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
 export function serialize(
   tab: Tab,
@@ -437,7 +426,6 @@ export async function saveTab(
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
     const generation = tab.generation
-    const revision = tab.editorRevision
     // the outside agent's edits this capture holds; one noted later is its own version
     const outsideSeen = git?.outsideEditsSeen()
     // what a Save As in another format changed, in the user's language; not file data
@@ -534,7 +522,7 @@ export async function saveTab(
     tab.named = true
     // the app saved it somewhere of its own: the outside tool's path is not this file's now
     tab.agentPath = undefined
-    if (tab.generation === generation && holdsLatest(tab, revision)) tab.dirty = false
+    if (tab.generation === generation) tab.dirty = false
     const result = platform.files.lastSaveResult(saved.id)
     tab.saveMethod = result?.method
     // the saved file holds the capture's bytes, which its editor still has

@@ -5,7 +5,6 @@ import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platfo
 // does not need (apps/web/config/shared-helpers.ts, platformBasics)
 import { isPlatformCancellation } from '@gladoffice/platform/errors'
 import { decodeText } from '@gladoffice/platform/text'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { setToastLoader } from '@gladoffice/ui/toast-bus'
 import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'
@@ -103,12 +102,7 @@ export async function mountEditor(
     editor.document.replaceProject(createBlankProject(), true)
     enterMode(editor, 'design')
   }
-  // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
-  editor.document.onChange = () => counter.changed()
-  editor.document.onDirty = (dirty) => {
-    if (!dirty) context.onDirty(false)
-  }
+  editor.document.onDirty = (dirty) => context.onDirty(dirty)
 
   const app = mount(App, {
     target: container,
@@ -214,7 +208,6 @@ export async function mountEditor(
     dispose() {
       agent?.dispose()
       editor.document.onDirty = null
-      editor.document.onChange = null
       void unmount(app)
     },
   }

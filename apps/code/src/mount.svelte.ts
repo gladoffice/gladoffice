@@ -28,7 +28,6 @@ import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
 import { loadStrings, translate } from './strings'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import './code.css'
 
 const newFileName = 'Untitled.txt'
@@ -112,7 +111,6 @@ export async function mountEditor(
   let written = read
   const keepsOriginal = () =>
     !!original && !edited && (!encodingChosen || write.encoding === read.encoding)
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   let view: EditorView | undefined
   const props = $state({
     printTarget: container,
@@ -136,8 +134,7 @@ export async function mountEditor(
       if (!edited) edited = true
       props.canReopen = false
       props.unsaved = true
-      // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
-      counter.changed()
+      context.onDirty(true)
       // a new document is named from its first heading until it is saved
       if (!original && !nameGiven) {
         const derived = autoName(text) ?? newFileName
@@ -166,7 +163,7 @@ export async function mountEditor(
       props.saveEncoding = encoding
       if (!keepsOriginal()) {
         props.unsaved = true
-        counter.changed()
+        context.onDirty(true)
       }
     },
     onOpen: () => context.request?.('open'),

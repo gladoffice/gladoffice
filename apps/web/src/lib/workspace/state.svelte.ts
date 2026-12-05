@@ -138,12 +138,6 @@ export class Tab {
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
   generation = 0
-  /**
-   * The change counter the editor reported last (docs/spec/agent-rpc.md, One save contract):
-   * a save clears `dirty` only while it is the one read when the save asked for its capture;
-   * none from an editor without one
-   */
-  editorRevision?: number
   /** the `generation` the last recovery copy holds: the 15 s capture skips a tab still at it */
   copiedGeneration = -1
   closed = false
