@@ -13,12 +13,12 @@ import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project
 import { soundInfo } from '@gladoffice/audio-core/tags-file'
 import {
   infoFault,
+  inPlaceWriterOf,
   InfoNotWritten,
   planSave,
   sameInfo,
   soundEncoding,
   unheld,
-  writerOf,
   writeSoundInfo,
   type EncodingId,
   type InfoWrite,
@@ -477,11 +477,12 @@ export async function mountEditor(
   }
   /**
    * The format this editor writes the opened file's own encoding in (a float WAV through the
-   * 24-bit WAV id with float set), or undefined: no writer here, so a plain Save after a sound
-   * edit becomes Save As, never another encoding under the file's name
+   * 24-bit WAV id with float set), or undefined: no writer here (none for an MP4 in place,
+   * whatever its codec; review r13), so a plain Save after a sound edit becomes Save As, never
+   * another encoding under the file's name
    */
   function sourceTarget(): { id: FormatId; float?: 32 } | undefined {
-    const writer = writerOf(sourceEncoding)
+    const writer = inPlaceWriterOf(sourceEncoding)
     if (!writer) return undefined
     const id: FormatId | undefined =
       writer.format === 'wav'

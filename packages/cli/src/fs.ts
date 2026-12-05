@@ -272,12 +272,13 @@ export function resolveOutput(
 }
 
 /**
- * A sound or music file's destination (docs/format/gladaudio.md, One save rule): the output
- * made canonical once (a symlink's target, through linked folders too; a link to nothing is
- * refused, never replaced by a file), the allowed-roots and existing-output checks run on
- * that path, and `toSource` when it is the source by file identity (isSourceFile). The
- * caller writes
- * exactly `path` (writeOutput replaces it by rename, never through a link made since).
+ * A sound or music file's destination (docs/format/gladaudio.md, One save rule): the path as
+ * given checked against the allowed roots first, so nothing outside them is looked at (review
+ * r13); then made canonical once (a symlink's target, through linked folders too; a link to
+ * nothing is refused, never replaced by a file), the allowed-roots and existing-output checks
+ * run again on that path, and `toSource` when it is the source by file identity
+ * (isSourceFile). The caller writes exactly `path` (writeOutput replaces it by rename, never
+ * through a link made since).
  */
 export function resolveSoundOutput(
   spec: string | undefined,
@@ -288,6 +289,7 @@ export function resolveSoundOutput(
   if (spec === '') throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
   const abs = spec ? absolutePath(spec, ctx) : opts.fallback
   if (!abs) throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
+  assertAllowed(abs, ctx.env, 'write')
   let link = false
   try {
     link = lstatSync(abs).isSymbolicLink()
@@ -329,11 +331,11 @@ function isSourceFile(path: string, source: string): boolean {
   }
 }
 
-/** a render whose destination is its own project or score: refused, nothing is written */
+/** a render whose destination is its own file (or inside it): refused, nothing is written */
 export const renderOverSource = (source: string): CliError =>
   new CliError(
     EXIT.file,
-    `the output is ${basename(source)} itself: a render never replaces the project or score it renders`,
+    `the output is ${basename(source)} itself: a render never replaces the file it renders`,
     undefined,
     { reason: 'invalid_argument', suggestion: 'give --out another file' },
   )

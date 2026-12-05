@@ -57,6 +57,10 @@ export function soundKind(b: Uint8Array): SoundKind | undefined {
 /** the roles a format with artist, composer and lyricist tags holds */
 const ROLE_TAGS: readonly string[] = ['artist', 'composer', 'lyricist']
 
+/** an author's role as the tags read it back (none or 'author': an artist), and its name */
+const roleOf = (a: Author): string => (!a.role || a.role === 'author' ? 'artist' : a.role)
+const named = (a: Author) => `${a.name} (${roleOf(a)})`
+
 /**
  * The one mapping of authors into a format (the writer writes these, the read-back expects
  * them): structured, in the order given (the file's own order when it was read from one), each
@@ -72,8 +76,6 @@ export function heldAuthors(
   authors: readonly Author[],
   kind: SoundKind | undefined,
 ): { held: Author[]; dropped: string[] } {
-  const roleOf = (a: Author): string => (!a.role || a.role === 'author' ? 'artist' : a.role)
-  const named = (a: Author) => `${a.name} (${roleOf(a)})`
   if (!(kind ? SOUND_INFO_FIELDS[kind] : []).includes('authors'))
     return { held: [], dropped: authors.map(named) }
   const artists = authors.some((a) => roleOf(a) === 'artist')
@@ -162,12 +164,23 @@ export const sameInfo = (a: ProjectMeta, b: ProjectMeta): boolean =>
 
 /**
  * The fields of a document's Info that a file's Info (`held`, read back from it) does not
- * hold as the document has them: what a save handing back that file reports dropped
+ * hold as the document has them, field by field and author by author (review r13), named as
+ * `fitFields` names them: what a save handing back that file reports dropped
  */
-export const unheld = (meta: ProjectMeta, held: ProjectMeta): string[] =>
-  GROUPS.filter(([group]) => groupValue(meta, group) !== groupValue(held, group)).flatMap(
-    ([group]) => group.filter((f) => meta[f] !== undefined),
-  )
+export function unheld(meta: ProjectMeta, held: ProjectMeta): string[] {
+  const out: string[] = []
+  for (const [field, value] of Object.entries(meta)) {
+    if (value === undefined) continue
+    if (field === 'authors') {
+      const lacking = (value as Author[]).filter(
+        (a) => !held.authors?.some((h) => h.name === a.name && roleOf(h) === roleOf(a)),
+      )
+      if (lacking.length) out.push(`authors: ${lacking.map(named).join(', ')}`)
+    } else if (JSON.stringify(value) !== JSON.stringify(held[field as keyof ProjectMeta]))
+      out.push(field)
+  }
+  return out
+}
 
 /** the fields `meta` asks for that a file of this kind cannot hold exactly (empty: all fit) */
 export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] =>
@@ -275,6 +288,14 @@ export type EncodingId = keyof typeof ENCODINGS
 export const writerOf = (id: EncodingId | undefined): EncodingWriter | undefined =>
   id && 'writer' in ENCODINGS[id] ? (ENCODINGS[id] as { writer: EncodingWriter }).writer : undefined
 
+/**
+ * the writer a file of this encoding is saved again in place with, or undefined: none for an
+ * MP4, whose codec its bytes cannot establish for certain (an inactive descriptor, an
+ * AudioSpecificConfig of Layer III or ALS), so after a sound edit it is Save As (review r13)
+ */
+export const inPlaceWriterOf = (id: EncodingId | undefined): EncodingWriter | undefined =>
+  id === 'm4a' || id === 'mp4-other' ? undefined : writerOf(id)
+
 /** whether a file of this encoding may be named with this extension (an exact match) */
 export const takesExtension = (id: EncodingId, ext: string): boolean =>
   (ENCODINGS[id].extensions as readonly string[]).includes(ext.toLowerCase())
@@ -346,7 +367,8 @@ export type SavePlan =
  * FLAC's are; any other file's Info change is refused, never encoded. Everything else encodes
  * in the destination's encoding (in place: the source's own) with that encoding's exact
  * writer, refused when it has none (an 8-bit or 64-bit float WAV, ALAC, MP2): never another
- * encoding under the file's name.
+ * encoding under the file's name. In place only the source's own encoding is written, never
+ * one asked for, and never an MP4's (`inPlaceWriterOf`; review r13).
  */
 export function planSave(o: {
   /** the opened sound file's bytes; undefined for a new recording or a project */
@@ -361,7 +383,12 @@ export function planSave(o: {
   destination: EncodingId | undefined
 }): SavePlan {
   const source = o.source ? soundEncoding(o.source) : undefined
-  const encoding = o.inPlace && !o.explicit ? source : o.destination
+  if (o.inPlace && o.explicit)
+    return {
+      route: 'refuse',
+      why: 'a write into the file itself keeps its own encoding; another one is written to another file',
+    }
+  const encoding = o.inPlace ? source : o.destination
   if (o.source && !o.soundEdited && !o.explicit && source && encoding === source) {
     if (!o.infoChanged || RETAGGED.includes(soundKind(o.source))) return { route: 'keep' }
     return {
@@ -369,7 +396,7 @@ export function planSave(o: {
       why: `the Info of ${ENCODINGS[source].name} is not written without encoding its sound again`,
     }
   }
-  const writer = writerOf(encoding)
+  const writer = o.inPlace ? inPlaceWriterOf(encoding) : writerOf(encoding)
   if (!encoding || !writer)
     return {
       route: 'refuse',

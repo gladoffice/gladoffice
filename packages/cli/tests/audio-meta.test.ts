@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // A .gladaudio's meta in the CLI (docs/format/gladaudio.md, Interop): read shows it, the
 // setDocumentInfo op sets it with the common metadata's checks, and a sound file gets it as tags.
-import { linkSync, lstatSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  linkSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
@@ -285,10 +293,9 @@ describe('audio meta in the CLI', () => {
     const path = tone(dir)
     const before = readFileSync(path)
     const asked = ops(dir, [{ op: 'setDocumentInfo', title: 'T', language: ['fr'] }])
-    // --bits 24 encodes, but into the source: a WAV holds no language, so nothing is written
+    // --bits 24 into the source: never an encode into it (review r13), nothing is written
     const bits = await cli(['audio', 'apply', path, '--ops', asked, '--bits', '24'], dir)
     expect(bits.code).not.toBe(0)
-    expect(bits.stdout).toContain('language')
     expect(Buffer.compare(readFileSync(path), before)).toBe(0)
     // a sound edit beside the Info: the same
     const edited = ops(dir, [
@@ -590,5 +597,128 @@ describe('audio meta in the CLI', () => {
     expect(through.code, through.stdout).toBe(0)
     expect(lstatSync(alias).isSymbolicLink()).toBe(true)
     expect(projectJson(zip).meta.title).toBe('Through')
+  })
+
+  it('review r13: a write into the source is of its own kind only: a project save or the sound in its own encoding', async () => {
+    const dir = tempDir()
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'Kind' }])
+    // a ZIP project named .wav, reached through a .gladaudio link: never a mix over it
+    const zip = await project(dir)
+    const take = join(dir, 'take.wav')
+    writeFileSync(take, readFileSync(zip))
+    const link = join(dir, 'take.gladaudio')
+    symlinkSync(take, link)
+    const before = readFileSync(take)
+    const mixed = await cli(
+      ['audio', 'apply', link, '--ops', titled, '--out', link, '--force', '--bits', '24'],
+      dir,
+    )
+    expect(mixed.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(take), before)).toBe(0)
+    // a member of a folder project: never written over, --bits or not
+    const folder = join(dir, 'folder.gladaudio')
+    const made = await cli(
+      ['audio', 'apply', tone(dir), '--ops', ops(dir, [META]), '--out', folder, '--folder'],
+      dir,
+    )
+    expect(made.code, made.stdout).toBe(0)
+    const member = join(folder, 'media', readdirSync(join(folder, 'media'))[0]!)
+    const held = readFileSync(member)
+    for (const more of [['--bits', '24'], []]) {
+      const r = await cli(
+        ['audio', 'apply', folder, '--ops', titled, '--out', member, '--force', ...more],
+        dir,
+      )
+      expect(r.code).not.toBe(0)
+      expect(Buffer.compare(readFileSync(member), held)).toBe(0)
+    }
+    // a sound file: --bits into itself, or another format under a hard link's name, refused
+    const path = tone(dir)
+    const sound = readFileSync(path)
+    const bits = await cli(['audio', 'apply', path, '--ops', titled, '--bits', '24'], dir)
+    expect(bits.code).not.toBe(0)
+    const flac = join(dir, 'same.flac')
+    linkSync(path, flac)
+    const other = await cli(
+      ['audio', 'apply', path, '--ops', titled, '--out', flac, '--force'],
+      dir,
+    )
+    expect(other.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(path), sound)).toBe(0)
+    // the sound edited in its own encoding, and an Info-only retag, are written in place
+    const gain = await cli(
+      ['audio', 'apply', path, '--ops', ops(dir, [{ op: 'gain', db: -1 }])],
+      dir,
+    )
+    expect(gain.code, gain.stdout).toBe(0)
+    expect(readFileSync(path).readUInt16LE(34)).toBe(16)
+    const retag = await cli(['audio', 'apply', path, '--ops', titled], dir)
+    expect(retag.code, retag.stdout).toBe(0)
+  })
+
+  it('review r13: an output outside the allowed roots is refused before anything there is looked at', async () => {
+    const dir = tempDir()
+    const root = join(dir, 'root')
+    const outside = join(dir, 'outside')
+    mkdirSync(root)
+    mkdirSync(outside)
+    const path = tone(root)
+    symlinkSync(join(outside, 'gone.wav'), join(outside, 'dangling.wav'))
+    const titled = ops(root, [{ op: 'setDocumentInfo', title: 'X' }])
+    const rooted = { ...env, GLADOFFICE_ALLOWED_ROOTS: root }
+    const codes = []
+    for (const name of ['dangling.wav', 'missing.wav']) {
+      const r = await run(
+        ['audio', 'apply', path, '--ops', titled, '--out', join(outside, name), '--json'],
+        { cwd: root, env: rooted },
+      )
+      expect(r.code).not.toBe(0)
+      codes.push(r.json().code)
+    }
+    expect(codes).toEqual(['outside_allowed_roots', 'outside_allowed_roots'])
+  })
+
+  it('review r13: an Info-only apply to a WAV never decodes its sound: a coding no reader here knows', async () => {
+    const dir = tempDir()
+    const fmt = Buffer.alloc(16)
+    fmt.writeUInt16LE(0x1234, 0)
+    fmt.writeUInt16LE(1, 2)
+    fmt.writeUInt32LE(8000, 4)
+    fmt.writeUInt32LE(8000, 8)
+    fmt.writeUInt16LE(1, 12)
+    fmt.writeUInt16LE(8, 14)
+    const data = Buffer.from(Array.from({ length: 64 }, (_, i) => (i * 37) & 0xff))
+    const chunk = (id: string, body: Buffer) => {
+      const head = Buffer.alloc(8)
+      head.write(id, 0, 'latin1')
+      head.writeUInt32LE(body.length, 4)
+      return Buffer.concat([head, body])
+    }
+    const body = Buffer.concat([
+      Buffer.from('WAVE', 'latin1'),
+      chunk('fmt ', fmt),
+      chunk('data', data),
+    ])
+    const head = Buffer.alloc(8)
+    head.write('RIFF', 0, 'latin1')
+    head.writeUInt32LE(body.length, 4)
+    const path = join(dir, 'odd.wav')
+    writeFileSync(path, Buffer.concat([head, body]))
+    // no browser to fall back on: the Info is written by chunks, the sound never read
+    const r = await run(
+      [
+        'audio',
+        'apply',
+        path,
+        '--ops',
+        ops(dir, [{ op: 'setDocumentInfo', title: 'Odd' }]),
+        '--json',
+      ],
+      { cwd: dir, env: { ...env, CHROME_PATH: join(dir, 'no-browser') } },
+    )
+    expect(r.code, r.stdout).toBe(0)
+    const written = readFileSync(path)
+    expect(written.includes(chunk('data', data))).toBe(true)
+    expect(written.includes(Buffer.from('Odd', 'latin1'))).toBe(true)
   })
 })

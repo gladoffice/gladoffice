@@ -308,9 +308,10 @@ read is shown as read and never taken as certain (below).
 **Which files take Info.** A document opened from a sound file edits its Info only when the
 file is a WAV or a FLAC whose tags read with certainty (one shared reader, `soundInfo`, in the
 editor, the CLI and MCP). Certainty is whole-file accounting: the tags read strictly, the
-existing decoder accepts the whole audio (`wavLayout`, its `data` chunk whole sample frames,
-a multiple of the block align; every FLAC frame with its CRCs, and at least one complete
-frame, whatever STREAMINFO counts) and nothing trails the last chunk or frame (a WAV's RIFF
+chunk list of a WAV is whole, with one `fmt ` and one `data` chunk, whatever their coding or
+length (an Info-only write is chunk-level: the samples are never decoded, so the CLI needs no
+browser for it); every FLAC frame decodes with its CRCs, at least one complete frame,
+whatever STREAMINFO counts) and nothing trails the last chunk or frame (a WAV's RIFF
 size is its length; zero padding or an ID3v1 tag after a FLAC's frames locks it, as a
 rewrite would keep a title there the Info no longer shows). The editor checks a FLAC's frames
 only on its first Info edit or in-place save (`soundInfo` with `deep: false` on open), so
@@ -332,7 +333,11 @@ depth), `mp3` (MPEG layer bits 01 only), `mp2` (layers I and II), `aac` (ADTS: l
 `mp4-other` (ALAC, MP3 in MP4 at 0x69 or 0x6B, and any other codec), `opus` (`.opus`, `.ogg`) and `vorbis`. Only 16 and 24-bit PCM and 32-bit float
 WAV, 16 and 24-bit FLAC, MP3, AAC in M4A and Opus have a writer (the mix is 32-bit float, so
 no 64-bit float writer); a file of any other encoding is never encoded again (the editor's
-Save becomes Save As after a sound edit; the CLI refuses with the encoding's name). The rule
+Save becomes Save As after a sound edit; the CLI refuses with the encoding's name). **No MP4
+is encoded in place** (`inPlaceWriterOf`): its bytes cannot establish the codec for certain
+(an inactive descriptor in a `free` box, an AudioSpecificConfig of Layer III or ALS under
+0x40), so an M4A after a sound edit is Save As in the editor and refused by the CLI, whatever
+its codec; the sniffed codec only names it in messages. The M4A writer writes only copies. The rule
 is one function, `planSave`, for the editor and the CLI. A save keeps the opened file's own
 bytes only when **no sound-changing op ran** since the file was opened or last written, **no
 encoding option** was given and the destination's encoding is exactly the file's. **An
@@ -355,7 +360,15 @@ float with its `fact` chunk (every sample as it is, past ±1 too), a FLAC at its
 render): the output made canonical once (a symlinked folder or file is followed, so a
 symlink's target is written and the link stays; a link to nothing is refused), the
 allowed-roots check and the source check run on that path, and the write goes to exactly that
-path; a render never replaces the project or score it renders. The source is the same file by
+path. The allowed-roots check runs first on the path as given (its existing folders resolved,
+its last name not followed), so an output outside the roots is refused the same whether
+anything is there or not; it runs again on the canonical path. **Into the source only its own
+kind** (the source by file identity, or any path inside a folder project): a project saved as
+a project, or the sound file's Info-only retag or its sound in its own encoding; any other
+write into it is refused, never encoded: `--bits`, another format (a hard link's other
+name), a project's mix over the project or one of its members, any render or label part. The
+output's kind is the one its name gives as given (`--out`, `--folder`); a link to a file of
+another kind is refused. The source is the same file by
 its real path (the editor: a plain Save of an opened sound file; a new tab, a recovery copy or
 a file renamed to WAV has no source to protect). A write into the source takes every field
 asked, **checked before anything is written**, whatever the options: a field its format cannot

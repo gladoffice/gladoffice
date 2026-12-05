@@ -14,12 +14,20 @@ import {
   loadForDoc,
   MP3_BITRATES,
   openAudio,
+  openTags,
   RENDER_FORMATS,
   type AudioRenderFormat,
   type OpenedAudio,
 } from '../formats/audio'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import { readInput, renderOverSource, resolveInput, resolveSoundOutput, writeChecked } from '../fs'
+import {
+  absolutePath,
+  readInput,
+  renderOverSource,
+  resolveInput,
+  resolveSoundOutput,
+  writeChecked,
+} from '../fs'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
 import { opSuggestion, type OpFailure } from '../op-errors'
@@ -87,6 +95,8 @@ export const run: CommandDef['run'] = async (args, ctx) => {
 async function load(
   file: string | undefined,
   ctx: CommandContext,
+  /** a WAV or FLAC of this kind is opened for its Info alone, never decoded (openTags) */
+  tagsOnly?: (kind: string) => boolean,
 ): Promise<{ path: string } & OpenedAudio> {
   const path = resolveInput(file, ctx)
   // a .gladaudio file or folder opens with its tracks (docs/format/gladaudio.md, Interop)
@@ -96,7 +106,10 @@ async function load(
     const project = await openProject(path, form, ctx.env)
     return { path, doc: project.doc, format: 'gladaudio', bits: project.info.bits, project }
   }
-  return { path, ...(await openAudio(readInput(path), path, ctx.env)) }
+  const bytes = readInput(path)
+  const tags = tagsOnly ? openTags(bytes) : undefined
+  if (tags && tagsOnly!(tags.format)) return { path, ...tags }
+  return { path, ...(await openAudio(bytes, path, ctx.env)) }
 }
 
 function bitsFlag(args: ParsedArgs): 16 | 24 | undefined {
@@ -177,9 +190,22 @@ async function apply(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, format, bits, project, bytes } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'audio')
+  const out = flagString(args, 'out')
+  // an Info-only apply (setDocumentInfo, META_OP) to a WAV or FLAC written as its own kind
+  // rewrites its tags chunk by chunk: the sound is never decoded (openTags; review r13)
+  const infoOnly =
+    ops.every((op) => (op as { op?: unknown } | null)?.op === 'setDocumentInfo') &&
+    bitsFlag(args) === undefined &&
+    !flagBool(args, 'folder')
+  const { path, doc, format, bits, project, bytes, tagsOnly } = await load(
+    file,
+    ctx,
+    infoOnly
+      ? (kind) => out === undefined || extname(out).slice(1).toLowerCase() === kind
+      : undefined,
+  )
   const tracks = doc.tracks.map((t) => t.id)
   // the Info as opened: unchanged, a kept file's bytes are written as they were
   const openedInfo = JSON.stringify(doc.meta)
@@ -239,9 +265,11 @@ async function apply(
     : []
   // a project too long to mix in memory is still edited; only the mix checks are skipped
   let issues: ReturnType<typeof audioIssueDrafts> = []
-  let skipped: string | undefined
+  let skipped: string | undefined = tagsOnly
+    ? 'an Info-only edit: the sound is not read'
+    : undefined
   try {
-    issues = audioIssueDrafts(doc)
+    if (!tagsOnly) issues = audioIssueDrafts(doc)
   } catch (error) {
     if ((error as Error | null)?.name !== 'MixTooLongError') throw error
     skipped = (error as Error).message
@@ -268,7 +296,7 @@ async function apply(
     ops: ops.length,
     ...aliasedDetail(aliased),
     ...(quiet ? { counts } : { records: result.summary }),
-    seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
+    ...(tagsOnly ? {} : { seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000 }),
     check,
     ...(normalization ? { normalization } : {}),
   }
@@ -286,7 +314,6 @@ async function apply(
       detail,
       ...(warnings.length ? { warnings } : {}),
     })
-  const out = flagString(args, 'out')
   // the one destination of a project and a sound file alike: canonical once (a file symlink's
   // target is written), checked there, written there (resolveSoundOutput)
   const dest = resolveSoundOutput(
@@ -296,16 +323,40 @@ async function apply(
     path,
   )
   const output = dest.path
+  // the output's kind is the one its name gives, as given (a project, or a sound format by
+  // its extension); a link to a file of another kind is refused (review r13)
+  const given = out === undefined ? output : absolutePath(out, ctx)
+  const folder = flagBool(args, 'folder')
+  const kindOf = (p: string) =>
+    isPackagePath(p, '.gladaudio') || packageForm(p, 'gladaudio') === 'folder'
+      ? 'gladaudio'
+      : extname(p).slice(1).toLowerCase()
+  const notWritten = (why: string) =>
+    new CliError(EXIT.file, `${basename(path)}: ${why}, so nothing was written`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'give --out another file',
+    })
+  if (given !== output && kindOf(given) !== kindOf(output))
+    throw notWritten(
+      `--out names a ${kindOf(given) || 'file'} but is a ${kindOf(output) || 'file'}`,
+    )
   const summaryTail = `${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}${peakSummary ? `. ${peakSummary} The separate loudness check compares the mix with its default ${db(DEFAULT_LOUDNESS_TARGET, 0)} LUFS target.` : ''}`
   // a project stays a project in its own form; --out x.gladaudio (or --folder) makes one
   // (docs/format/gladaudio.md, Interop)
-  const folder = flagBool(args, 'folder')
   const asProject =
-    out === undefined
-      ? project !== undefined
-      : folder ||
-        isPackagePath(output, '.gladaudio') ||
-        packageForm(output, 'gladaudio') === 'folder'
+    out === undefined ? project !== undefined : folder || kindOf(given) === 'gladaudio'
+  const sw = await import('@gladoffice/audio-core/sound-write')
+  // into the source (the file itself, or inside a folder project) only its own kind: a
+  // project saved as a project, a sound file in its own format (review r13)
+  const toSource = out === undefined || dest.toSource
+  if (toSource && project && !asProject)
+    throw notWritten('the output is the project itself or inside it; it is saved only as a project')
+  if (toSource && !project && asProject)
+    throw notWritten('the output is the sound file itself; a project is written to another file')
+  if (toSource && !project && out !== undefined && bytes && kindOf(given) !== sw.soundKind(bytes))
+    throw notWritten(
+      `the output is the sound file itself, a ${sw.soundKind(bytes)}; it is not written as ${kindOf(given)}`,
+    )
   if (asProject) {
     if (out === undefined && project?.info.newer) throw readOnlyPackage(output)
     const form = out === undefined ? project!.form : outputForm(out, output, folder)
@@ -321,7 +372,7 @@ async function apply(
       ...(warnings.length ? { warnings } : {}),
     })
   }
-  const ext = extname(output).slice(1).toLowerCase()
+  const ext = kindOf(given)
   // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
   const asked = out === undefined ? format : ext
   // One save rule (docs/format/gladaudio.md; docs/spec/audio.md, CLI and MCP; planSave):
@@ -329,9 +380,7 @@ async function apply(
   // bytes, a WAV's or FLAC's tags rewritten when the Info changed, any other Info change
   // refused, never encoded; else an encode with that encoding's exact writer, refused when
   // there is none. A write into the source takes every field asked, checked first.
-  const sw = await import('@gladoffice/audio-core/sound-write')
   const now = doc.state
-  const toSource = out === undefined || dest.toSource
   const explicit = bitsFlag(args)
   const encoding = bytes ? sw.soundEncoding(bytes) : undefined
   // the encoding a file at the destination is written in: --bits in the destination's
@@ -408,7 +457,7 @@ async function apply(
       ...(warnings.length ? { warnings } : {}),
     })
   }
-  if (plan.route !== 'encode' || !target) throw refuse('it has no sound file to keep')
+  if (plan.route !== 'encode' || !target || tagsOnly) throw refuse('it has no sound file to keep')
   // the Info the format holds is in the file as asked, or nothing is written; what it cannot
   // hold is left out and named (encodeMix)
   const encoded = await encodeMix(
@@ -456,7 +505,7 @@ async function render(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, bits, project } = await load(file, ctx)
+  const { path, doc, bits } = await load(file, ctx)
   const tags = doc.meta
   const out = flagString(args, 'out')
   if (!out)
@@ -477,12 +526,12 @@ async function render(
   const kbps = bitrateFlag(args, format)
   const depth = bitsFlag(args) ?? bits
   if (flagBool(args, 'labels'))
-    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags, project })
-  // the one destination: canonical once, checked there, written there; a render over its
-  // own sound file takes every field or nothing, never over a project (renderOverSource)
+    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags })
+  // the one destination: canonical once, checked there, written there; a render is an
+  // encode, so never over its own file or inside its project (renderOverSource; review r13)
   const dest = resolveSoundOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true }, path)
   const output = dest.path
-  if (dest.toSource && project) throw renderOverSource(path)
+  if (dest.toSource) throw renderOverSource(path)
   const rendered = await encodeMix(
     doc,
     format as AudioRenderFormat,
@@ -520,14 +569,12 @@ async function renderLabels(
     depth,
     kbps,
     tags,
-    project,
   }: {
     doc: OpenedAudio['doc']
     format: string
     depth: 16 | 24
     kbps?: number
     tags?: SoundTags
-    project?: OpenedAudio['project']
   },
 ): Promise<CommandResult> {
   const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags)
@@ -547,19 +594,9 @@ async function renderLabels(
       path,
     ),
   )
-  // a part over the source itself: never over a project, and over a sound file only with
-  // every field of that part's Info (its own `dropped`, the one filter), before any is written
-  for (const [i, part] of parts.entries()) {
-    if (!outputs[i]!.toSource) continue
-    if (project) throw renderOverSource(path)
-    if (part.dropped.length)
-      throw new CliError(
-        EXIT.conversion,
-        `${basename(path)}: its tags cannot hold ${[...new Set(part.dropped)].join('; ')} as asked, so nothing was written`,
-        undefined,
-        { reason: 'unsupported', suggestion: 'give --out another file' },
-      )
-  }
+  // a part over the source itself (or inside its project): an encode into it, refused
+  // before any part is written (review r13)
+  if (outputs.some((o) => o.toSource)) throw renderOverSource(path)
   for (const [i, part] of parts.entries()) {
     await writeChecked(outputs[i]!.path, part.bytes)
     written.push(outputs[i]!.path)

@@ -8,6 +8,8 @@ import {
   mix,
   readWav,
   resample,
+  sniffBits,
+  sniffRate,
   type Channels,
 } from '@gladoffice/audio-core'
 import { keepImported } from '@gladoffice/audio-core/source-keep'
@@ -18,7 +20,12 @@ import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { soundInfo } from '@gladoffice/audio-core/tags-file'
-import { InfoNotWritten, writeSoundInfo, type InfoWrite } from '@gladoffice/audio-core/sound-write'
+import {
+  InfoNotWritten,
+  soundKind,
+  writeSoundInfo,
+  type InfoWrite,
+} from '@gladoffice/audio-core/sound-write'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -58,6 +65,22 @@ export interface OpenedAudio {
   project?: Awaited<ReturnType<typeof import('./audio-project').openProject>>
   /** a sound file's own bytes, for a save that changes only its tags (`retagSound`) */
   bytes?: Uint8Array
+  /** only the Info was read (`openTags`): the document has no sound */
+  tagsOnly?: true
+}
+
+/**
+ * A WAV's or FLAC's Info alone, its sound never decoded (review r13): an Info-only apply that
+ * rewrites the file's tags chunk by chunk, so a WAV in a coding no reader here knows needs no
+ * browser. Undefined for any other file, which is opened whole.
+ */
+export function openTags(bytes: Uint8Array): OpenedAudio | undefined {
+  const kind = soundKind(bytes)
+  if (kind !== 'wav' && kind !== 'flac') return undefined
+  const info = soundInfo(bytes)
+  const doc = new AudioDoc(sniffRate(bytes) || 48000, 1, [], [], info.meta)
+  if (info.locked) doc.infoLocked = info.locked
+  return { doc, format: kind, bits: sniffBits(bytes) ?? 16, bytes, tagsOnly: true }
 }
 
 /**

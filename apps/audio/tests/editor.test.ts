@@ -532,6 +532,44 @@ describe('audio editor', () => {
     expect((await saveAs('ogg')).name).toBe('talk.opus')
   })
 
+  it('review r13: an M4A after a sound edit is Save As in any browser, never encoded in place', async () => {
+    vi.stubGlobal('AudioData', class {})
+    vi.stubGlobal('AudioEncoder', { isConfigSupported: async () => ({ supported: true }) })
+    stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
+    // an M4A whose sample entry names AAC (esds object type 0x40)
+    const box = (type: string, ...body: Uint8Array[]) => {
+      const size = 8 + body.reduce((n, b) => n + b.length, 0)
+      const out = new Uint8Array(size)
+      new DataView(out.buffer).setUint32(0, size)
+      out.set(ascii(type), 4)
+      let at = 8
+      for (const b of body) out.set(b, (at += b.length) - b.length)
+      return out
+    }
+    const esds = box(
+      'esds',
+      new Uint8Array(4),
+      Uint8Array.of(3, 0x80, 0x80, 0x80, 0x14, 0, 1, 0, 4, 0x80, 0x80, 0x80, 0x0c, 0x40),
+      new Uint8Array(20),
+    )
+    const bytes = new Uint8Array([
+      ...box('ftyp', ascii('M4A '), new Uint8Array(4)),
+      ...box('stsd', new Uint8Array(8), box('mp4a', new Uint8Array(28), esds)),
+    ])
+    const ctx = await open({
+      id: 'a',
+      name: 'talk.m4a',
+      bytes,
+      mimeType: 'audio/mp4',
+      lastModified: 1,
+    })
+    expect(ctx.onTitle).toHaveBeenCalledWith('talk.m4a')
+    doubleByPaste()
+    await expect(handle!.save()).rejects.toMatchObject({ name: 'AbortError' })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(ctx.request).toHaveBeenCalledWith('save-as')
+  })
+
   it("Save As in another format leaves the editor's name and format for the next Save", async () => {
     // a real WAV: bytes of no known encoding are never encoded again (review r10)
     await open({

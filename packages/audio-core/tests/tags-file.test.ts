@@ -11,11 +11,13 @@ import { readSoundTags, retagSound, soundInfo } from '../src/tags-file'
 import {
   heldAuthors,
   fitFields,
+  inPlaceWriterOf,
   InfoNotWritten,
   planSave,
   soundEncoding,
   soundKind,
   unfit,
+  unheld,
   SOUND_INFO_FIELDS,
   takesExtension,
   writerOf,
@@ -23,6 +25,7 @@ import {
   type EncodingId,
 } from '../src/sound-write'
 import { writeFloatWav } from '../src/project-media'
+import type { ProjectMeta } from '../src/project-meta'
 import { readWav, writeWav } from '../src/wav'
 import { readWavLabels, withWavLabels } from '../src/wav-labels'
 import { sine } from './helpers'
@@ -973,7 +976,10 @@ describe("a sound file's own tags", () => {
     const edited = (source: Uint8Array) => plan(source, { soundEdited: true, infoChanged: false })
     for (const source of [mp4('alac'), float64, mp2, pcm8, flac8])
       expect(edited(source).route).toBe('refuse')
-    expect(edited(mp4('mp4a'))).toEqual({
+    // an M4A after a sound edit is never encoded in place, whatever its codec (review r13);
+    // a copy of it as M4A is written with the M4A writer
+    expect(edited(mp4('mp4a')).route).toBe('refuse')
+    expect(plan(mp4('mp4a'), { soundEdited: true, inPlace: false, destination: 'm4a' })).toEqual({
       route: 'encode',
       encoding: 'm4a',
       writer: { format: 'm4a' },
@@ -1037,5 +1043,47 @@ describe("a sound file's own tags", () => {
     expect(soundEncoding(mp4('mp4a', 0x40))).toBe('m4a')
     expect(soundEncoding(mp4('mp4a', 0x6b))).toBe('mp4-other')
     expect(plan(mp4('mp4a', 0x6b), { soundEdited: true, infoChanged: false }).route).toBe('refuse')
+  })
+
+  it('review r13: a write into the source keeps its encoding: no MP4 encoded in place, no --bits into it', () => {
+    // an MP4's codec from its bytes only informs messages: no in-place writer for any of them
+    for (const source of [mp4('mp4a', 0x40), mp4('mp4a', 0x6b), mp4('alac')]) {
+      const edited = plan(source, { soundEdited: true, infoChanged: false })
+      expect(edited.route).toBe('refuse')
+      expect(inPlaceWriterOf(soundEncoding(source))).toBeUndefined()
+    }
+    expect(inPlaceWriterOf('wav-pcm24')).toEqual({ format: 'wav', bits: 24 })
+    // an encoding asked for (--bits) into the file itself: refused, even of its own family
+    const wav16 = writeWav([Float32Array.of(0.5, -0.5)], 8000)
+    for (const destination of ['wav-pcm24', 'wav-pcm16'] as const)
+      expect(plan(wav16, { soundEdited: true, explicit: true, destination }).route).toBe('refuse')
+    // the same sound edit into another file encodes
+    expect(
+      plan(wav16, { soundEdited: true, explicit: true, inPlace: false, destination: 'wav-pcm24' })
+        .route,
+    ).toBe('encode')
+    // a plain sound edit in place: the source's own encoding, as before
+    expect(plan(wav16, { soundEdited: true })).toMatchObject({
+      route: 'encode',
+      encoding: 'wav-pcm16',
+    })
+  })
+
+  it('review r13: what a file does not hold is named field by field and author by author', () => {
+    const asked: ProjectMeta = {
+      license: 'MIT',
+      licenseText: 'Permission is hereby granted',
+      authors: [
+        { name: 'Al', role: 'artist' },
+        { name: 'Bo', role: 'composer' },
+      ],
+    }
+    const wav = writeWav([Float32Array.of(0.5, -0.5)], 8000)
+    const out = writeSoundInfo(wav, asked, { keep: true, toSource: false })
+    expect(out.held).toEqual({ license: 'MIT', authors: [{ name: 'Al', role: 'artist' }] })
+    // the file handed back again names exactly what the first save left out
+    expect(unheld(asked, soundInfo(out.bytes).meta)).toEqual(out.dropped)
+    expect(unheld(asked, out.held)).toEqual(['licenseText', 'authors: Bo (composer)'])
+    expect(unheld(asked, asked)).toEqual([])
   })
 })
