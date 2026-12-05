@@ -47,6 +47,13 @@ const PDFJS = /^pdfjs-dist\//
  */
 const OCR_ASSETS = /^@gladoffice\/ocr\/browser-assets$/
 /**
+ * Docs' agent tool executors, which Docs loads with an agent's first tool call
+ * (apps/docs/src/renderer/ai/agent-surface.ts): no agent runs on this page. Left in, their
+ * chunk of its own made esbuild's split chunks run Docs' modules out of order, and the page
+ * stopped at load ("reading 'extend'").
+ */
+const DOCS_AGENT_TOOLS = /^@gladoffice\/docs-core\/ai\/tools$/
+/**
  * The .gladdoc and .gladsheet codecs, which Docs and Sheets load when they open or save one:
  * the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx before the page opens it
  * (formats/gladdoc.ts, formats/gladsheet.ts). Each editor's module and the names it exports.
@@ -251,12 +258,19 @@ function bundle(entry, files, format) {
     },
   }
 
-  /** pdf.js, text recognition and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files; Sheets' engine worker without its save tasks */
+  /** pdf.js, text recognition, Docs' agent tools and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files; Sheets' engine worker without its save tasks */
   const noPdfjs = {
     name: 'no-pdfjs',
     setup(b) {
       b.onResolve({ filter: PDFJS }, (args) => ({ path: args.path, namespace: 'no-pdfjs' }))
       b.onResolve({ filter: OCR_ASSETS }, () => ({ path: 'ocr', namespace: 'no-ocr' }))
+      b.onResolve({ filter: DOCS_AGENT_TOOLS }, (args) =>
+        args.kind === 'dynamic-import' ? { path: 'tools', namespace: 'no-agent-tools' } : undefined,
+      )
+      b.onLoad({ filter: /.*/, namespace: 'no-agent-tools' }, () => ({
+        contents: 'export function executeTool() { throw new Error("no agent runs on this page") }',
+        loader: 'js',
+      }))
       b.onResolve({ filter: GIT_FORMAT }, (args) => {
         const kind = GIT_FORMAT.exec(args.path)[1]
         return GIT_FORMATS[kind].dir.test(args.resolveDir)

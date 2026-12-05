@@ -20,5 +20,6 @@ export const withFontsAndInfo =
     }
     if (!doc.info && !onto) return written
     const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
-    return { ...written, bytes: await writeDocInfo(written.bytes, 'pptx', doc.info ?? {}) }
+    // generated: the bytes come from our own writer, not from outside
+    return { ...written, bytes: await writeDocInfo(written.bytes, 'pptx', doc.info ?? {}, true) }
   }

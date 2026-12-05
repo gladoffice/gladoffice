@@ -86,6 +86,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/search-lexicon',
   // the picture Type filter's table (IMAGES.md §12): plain data and pure functions
   '@gladoffice/platform/picture-mediums.mjs',
+  // picture_search's and svg_asset_search's definitions: data only, no search code
+  '@gladoffice/platform/library-search-tools',
   '@gladoffice/platform/agent-surface',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',

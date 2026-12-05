@@ -4,7 +4,7 @@ import type { OfficeFile, Platform } from '@gladoffice/platform'
 import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { strToU8, zipSync, type Zippable } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { gladJsonEntries, readGlad, writeGlad } from './export/glad-package'
 import {
   ConverterUnavailable,
@@ -93,6 +93,26 @@ function container() {
   el.style.height = '600px'
   document.body.appendChild(el)
   return el
+}
+
+/**
+ * A minimal PowerPoint package standing for a writer's output: a save writes the Info into
+ * it, so it must be a real Office ZIP. `payload` is what the test reads back (`pptxPayload`).
+ */
+function pptxStub(payload: string): Uint8Array {
+  return zipSync({
+    '[Content_Types].xml': strToU8(
+      '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/></Types>',
+    ),
+    '_rels/.rels': strToU8(
+      '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>',
+    ),
+    payload: strToU8(payload),
+  })
+}
+
+function pptxPayload(bytes: Uint8Array): string {
+  return strFromU8(unzipSync(bytes).payload!)
 }
 
 describe('mountEditor', () => {
@@ -755,7 +775,7 @@ describe('saving and the unsaved state', () => {
           doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
           report: { compat: [], items: [] },
           loaded() {},
-          save: async () => ({ bytes: new Uint8Array([1]), skipped: 0 }),
+          save: async () => ({ bytes: pptxStub('saved'), skipped: 0 }),
         }
       },
     })
@@ -786,7 +806,7 @@ describe('saving and the unsaved state', () => {
         save: async (doc) => {
           written.push(doc.pages[0]!.elements.map((e) => e.id))
           await new Promise<void>((resolve) => (release = resolve))
-          return { bytes: new Uint8Array([1]), skipped: 0 }
+          return { bytes: pptxStub('saved'), skipped: 0 }
         },
       }),
     })
@@ -815,8 +835,8 @@ describe('saving and the unsaved state', () => {
   it('a deck opened from PowerPoint exports PowerPoint onto its own file, keeping what it cannot edit', async () => {
     // a chart the editor shows as a picture is still a chart in the file (pptx-mapping.md):
     // Export › PowerPoint writes through the same save onto the original as Save does
-    const save = vi.fn(async () => ({ bytes: new Uint8Array([7, 7]), skipped: 0 }))
-    const toPptx = vi.fn(async () => ({ bytes: new Uint8Array([1]), skipped: 0 }))
+    const save = vi.fn(async () => ({ bytes: pptxStub('onto the original'), skipped: 0 }))
+    const toPptx = vi.fn(async () => ({ bytes: pptxStub('a new file'), skipped: 0 }))
     const ctx = context({
       toPptx,
       file: {
@@ -838,7 +858,7 @@ describe('saving and the unsaved state', () => {
     const file = await handle.exportAs!('pptx')
     expect(save).toHaveBeenCalledTimes(1)
     expect(toPptx).not.toHaveBeenCalled()
-    expect([...file.bytes]).toEqual([7, 7])
+    expect(pptxPayload(file.bytes)).toBe('onto the original')
     handle.dispose()
   })
 
@@ -855,7 +875,7 @@ describe('saving and the unsaved state', () => {
         doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
         report: { compat: [], items: [] },
         loaded() {},
-        save: async () => ({ bytes: new Uint8Array([1]), skipped: 2 }),
+        save: async () => ({ bytes: pptxStub('saved'), skipped: 2 }),
       }),
     })
     const handle = await mountEditor(container(), ctx)
@@ -957,7 +977,7 @@ describe('saving and the unsaved state', () => {
           },
           report: { compat: [], items: [] },
           loaded() {},
-          save: async () => ({ bytes: new Uint8Array([1]), skipped: 0 }),
+          save: async () => ({ bytes: pptxStub('saved'), skipped: 0 }),
         }),
       })
     for (const name of ['Deck.pptm', 'Deck.ppsx', 'Deck.pptx']) {
@@ -1070,19 +1090,20 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
     report: { compat: [], items: [] },
     loaded() {},
-    save: async () => ({ bytes: new Uint8Array([9]), skipped: 0 }),
+    save: async () => ({ bytes: pptxStub('saved'), skipped: 0 }),
   })
 
   /**
-   * A fake round trip: the "pptx" is the JSON list of the first slide's element ids, the
-   * converter writes it behind a `PPT:` or `ODP:` marker and reads it back.
+   * A fake round trip: the "pptx" is a minimal PowerPoint package holding the JSON list of the
+   * first slide's element ids, the converter writes that list behind a `PPT:` or `ODP:` marker
+   * and reads it back.
    */
   const roundTrip = () => {
     const encode = (value: string) => new TextEncoder().encode(value)
     const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
     const fromPptx = vi.fn(async (bytes: Uint8Array, name: string) => {
       const doc = { ...createDocument({ width: 960, height: 540, name }), kind: 'deck' as const }
-      doc.pages[0]!.elements = (JSON.parse(decode(bytes)) as string[]).map((id) =>
+      doc.pages[0]!.elements = (JSON.parse(pptxPayload(bytes)) as string[]).map((id) =>
         createText({ id, text: id }),
       )
       return {
@@ -1090,7 +1111,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
         report: { compat: [], items: [] },
         loaded() {},
         save: async (saved: typeof doc) => ({
-          bytes: encode(JSON.stringify(saved.pages[0]!.elements.map((e) => e.id))),
+          bytes: pptxStub(JSON.stringify(saved.pages[0]!.elements.map((e) => e.id))),
           skipped: 0,
         }),
       }
@@ -1098,7 +1119,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     const convertToPptx = vi.fn(async (bytes: Uint8Array, from: string) => {
       const text = decode(bytes)
       expect(text.startsWith(`${from.toUpperCase()}:`)).toBe(true)
-      return encode(text.slice(4))
+      return pptxStub(text.slice(4))
     })
     const convertFromPptx = vi.fn(
       async (
@@ -1107,7 +1128,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
         options: { onProgress?: (phase: 'download' | 'start' | 'convert') => void },
       ) => {
         options.onProgress?.('convert')
-        return encode(`${to.toUpperCase()}:${decode(bytes)}`)
+        return encode(`${to.toUpperCase()}:${pptxPayload(bytes)}`)
       },
     )
     const file = (name: string, ids: string[] = ['title']): OfficeFile => ({
@@ -1148,11 +1169,8 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     const handle = await mountEditor(box, ctx)
     expect(seen).toEqual([{ from: 'ppt', progress: expect.stringContaining('50'), cancel: true }])
     expect(onOpeningProgress.mock.calls).toEqual([[true], [false]])
-    expect(fake.fromPptx).toHaveBeenCalledWith(
-      new TextEncoder().encode('["title"]'),
-      'Old',
-      expect.any(Function),
-    )
+    expect(fake.fromPptx).toHaveBeenCalledWith(expect.any(Uint8Array), 'Old', expect.any(Function))
+    expect(pptxPayload(fake.fromPptx.mock.calls[0]![0])).toBe('["title"]')
     expect(box.querySelector('[role="status"]')).toBeNull()
     // the tab names the file itself, and Save as type starts on its format
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Old.ppt')
@@ -1180,7 +1198,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
       const saved = await handle.save()
       expect(saved.name).toBe('Old.pptx')
       expect(saved.id).not.toBe('old')
-      expect(fake.decode(saved.bytes)).toBe('["title"]')
+      expect(pptxPayload(saved.bytes)).toBe('["title"]')
       expect(handle.saveFormats?.().map((format) => format.id)).toEqual(['pptx'])
       handle.dispose()
     }
@@ -1196,15 +1214,14 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     const saved = await handle.save()
     expect(saved.name).toBe('Talk.pptx')
     expect(saved.id).not.toBe('old')
-    expect(fake.decode(saved.bytes)).toBe('["title"]')
+    expect(pptxPayload(saved.bytes)).toBe('["title"]')
     expect(handle.saveFormats?.().map((format) => format.id)).toEqual(['pptx', 'ppt', 'odp'])
   })
 
   it('a converted drawing opens as a design with one page per drawing page', async () => {
     for (const name of ['Plan.vsdx', 'Plan.vsd', 'Flyer.pub']) {
       const format = name.split('.').pop()!
-      const encode = (value: string) => new TextEncoder().encode(value)
-      const convertToPptx = vi.fn(async (_bytes: Uint8Array, _from: string) => encode('pptx'))
+      const convertToPptx = vi.fn(async (_bytes: Uint8Array, _from: string) => pptxStub('drawing'))
       // two drawing pages become two slides, at the slide size
       const fromPptx = vi.fn(async (_bytes: Uint8Array, title: string) => {
         const doc = {
@@ -1258,7 +1275,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
       const onImportReport = vi.fn()
       const ctx = context({
         fromPptx: vi.fn(async () => imported()),
-        convertToPptx: vi.fn(async () => new Uint8Array([1])),
+        convertToPptx: vi.fn(async () => pptxStub('drawing')),
         onImportReport,
         file: { ...legacy(name), mimeType: 'application/octet-stream' },
       })
@@ -1301,7 +1318,7 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     )
     const asPptx = await handle.save({ format: 'pptx' })
     expect(asPptx).toMatchObject({ name: 'Old.pptx', id: 'old' })
-    expect(fake.decode(asPptx.bytes)).toBe('["title"]')
+    expect(pptxPayload(asPptx.bytes)).toBe('["title"]')
     const converted = fake.convertFromPptx.mock.calls.length
     handle.saved?.({ ...asPptx, id: 'saved' })
     const next = await handle.save()
@@ -1358,7 +1375,7 @@ describe('Save as type for PowerPoint decks', () => {
     doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
     report: { compat: [], items: [] },
     loaded() {},
-    save: async () => ({ bytes: new Uint8Array([80, 75, 9]), skipped: 0 }),
+    save: async () => ({ bytes: pptxStub('saved'), skipped: 0 }),
   })
 
   it('Save as type offers .ppt and .odp only when the converter can write them', async () => {
@@ -1386,7 +1403,7 @@ describe('Save as type for PowerPoint decks', () => {
   })
 
   it('saving as .ppt converts the deck and later saves keep .ppt', async () => {
-    const converted: { to: string; bytes: number[] }[] = []
+    const converted: { to: string; payload: string }[] = []
     const onProgress = vi.fn()
     const handle = await mountEditor(
       container(),
@@ -1396,13 +1413,13 @@ describe('Save as type for PowerPoint decks', () => {
         canConvertFromPptx: async () => true,
         convertFromPptx: async (bytes, to, options) => {
           options.onProgress?.('convert', 0.5)
-          converted.push({ to, bytes: [...bytes] })
+          converted.push({ to, payload: pptxPayload(bytes) })
           return new Uint8Array([0xd0, 0xcf])
         },
       }),
     )
     const asPpt = await handle.save({ format: 'ppt', onProgress })
-    expect(converted).toEqual([{ to: 'ppt', bytes: [80, 75, 9] }])
+    expect(converted).toEqual([{ to: 'ppt', payload: 'saved' }])
     expect(onProgress).toHaveBeenCalled()
     expect(asPpt.name).toBe('Talk.ppt')
     expect(asPpt.mimeType).toBe('application/vnd.ms-powerpoint')
@@ -1433,7 +1450,7 @@ describe('Save as type for PowerPoint decks', () => {
     const asPpt = await handle.save({ format: 'ppt' })
     handle.dispose()
     // the shell reopens the tab on the saved file
-    const convertToPptx = vi.fn(async () => new Uint8Array([80, 75, 9]))
+    const convertToPptx = vi.fn(async () => pptxStub('converted'))
     const ctx = context({
       file: asPpt,
       fromPptx: async () => imported(),
