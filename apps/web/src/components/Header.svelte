@@ -70,20 +70,32 @@
   })
 
   // The active tab stays in view (docs/spec/shell.md, Tabs): opening or switching to a tab
-  // scrolls the strip, and only the strip (scrollIntoView would move the page too).
+  // scrolls the strip, and only the strip (scrollIntoView would move the page too); so does
+  // a change of the strip's width, such as a narrowed window.
+  function revealActive(): void {
+    const tab = document.getElementById(`tab-${workspace.active}`)
+    if (!strip || !tab || !strip.contains(tab)) return
+    const style = getComputedStyle(strip)
+    const pad = parseFloat(style.paddingLeft) || 0
+    const by = tabScroll(
+      strip.getBoundingClientRect(),
+      tab.getBoundingClientRect(),
+      pad,
+      style.direction === 'rtl',
+    )
+    if (by) strip.scrollLeft += by
+  }
   $effect(() => {
-    const id = workspace.active
+    void workspace.active
     void workspace.tabs.length
-    void tick().then(() => {
-      const tab = document.getElementById(`tab-${id}`)
-      if (!strip || !tab || !strip.contains(tab)) return
-      const style = getComputedStyle(strip)
-      const pad = parseFloat(style.paddingLeft) || 0
-      const area = strip.getBoundingClientRect()
-      const box = tab.getBoundingClientRect()
-      const by = tabScroll(area, box, pad, style.direction === 'rtl')
-      if (by) strip.scrollLeft += by
-    })
+    void tick().then(revealActive)
+  })
+  $effect(() => {
+    const node = strip
+    if (!node || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => revealActive())
+    observer.observe(node)
+    return () => observer.disconnect()
   })
 
   // Reordering (docs/spec/shell.md, Tabs › Reordering): told to screen readers here.

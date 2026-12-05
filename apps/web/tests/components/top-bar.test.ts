@@ -185,6 +185,8 @@ it('every bar has one compact height, read from the root', () => {
   // (its tab renamed is still the active one); a hover over the other tabs takes a deeper
   // shade, the active tab keeps the toolbars' colour
   const active = ".shell-bar:has(.tab:is([aria-selected='true'], .tab-rename))"
+  // the rename field is the active tab's colour, the toolbars'
+  expect(css('src/panels.css')).toMatch(/\.tab\.tab-rename \{[^}]*background: var\(--chrome-bg\);/)
   expect(bar).toContain(`${active} { background: var(--tab-strip-bg); }`)
   expect(bar).toContain(
     `${active} .tab:not([aria-selected='true']):hover { --tab-fill: var(--tab-strip-hover); }`,

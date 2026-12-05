@@ -40,14 +40,15 @@ From the start of the line to the end:
   the last; Enter and Space choose; Escape closes it and gives the focus back to the "+"; Tab
   closes it. These keys are the menu's only while the focus is in it: when the focus goes
   elsewhere (the command palette, another window), the menu closes and leaves the focus
-  there. In forced colours the item with the keyboard focus has a 2 px `Highlight` ring.
+  there; a second press on the "+" closes it, in every browser. In forced colours the item with the keyboard focus has a 2 px `Highlight` ring.
   Rows are 44 px targets on a touch screen. Files still open by dropping them
   anywhere on the window and with Ctrl+O. On a phone the tabs' row never grows wider than
   the strip's 120 px minimum and the "+": more tabs scroll in the strip, and the "+" and
   the Menu stay in the window. Acceptance
   (`apps/web/tests/components/header-open.test.ts`): `the "+" is always shown and opens a
 menu of the create cards and Open file`, `the "+" menu moves with the arrow keys and Escape
-gives the focus back`, `the "+" menu takes only its own keys and closes when the focus leaves
+gives the focus back`, `a second click on the "+" closes its menu, even when the item loses
+the focus first`, `the "+" menu takes only its own keys and closes when the focus leaves
 it`; (`e2e/web/shell-basics.spec.ts`) `the "+" menu shows which item has the keyboard focus
 in forced colours and makes a new document`; (`e2e/web/shell-phone-topbar.spec.ts`) `on a
 phone with four documents open the tabs scroll and the "+" and Menu stay in the window`;
@@ -579,12 +580,16 @@ moves the focused tab and the order survives a reload`. Test:
     (`apps/web/tests/workspace-tabs.test.ts`).
   - **The active tab stays in view.** When the strip holds more tabs than fit, opening
     a tab or switching to one scrolls the strip, and only the strip, so the active tab
-    is wholly visible; the page and the editor do not move (UI audit, 2026-11-17). A tab
+    is wholly visible; the page and the editor do not move (UI audit, 2026-11-17). So does a
+    change of the strip's width, such as a narrowed window. A tab
     wider than the strip shows its inline start: its left edge, its right edge in
     right-to-left text. Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
 scrolls into view in a full strip without moving the page`;
     (`apps/web/tests/components/header-open.test.ts`) `the active tab comes into view from
-its inline start, in either direction`.
+its inline start, in either direction`; (`apps/web/tests/components/tab-keys.test.ts`)
+    `the strip keeps the active tab in view when its width changes, from its inline start in
+right-to-left text`; (`e2e/web/shell-phone-topbar.spec.ts`) `narrowing the window to a phone
+keeps the active tab and its close button in view`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
     stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the

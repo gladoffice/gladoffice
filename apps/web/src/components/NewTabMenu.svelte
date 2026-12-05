@@ -45,9 +45,14 @@
     }
   })
 
+  /** a press on the "+" is its own: its click toggles the menu, even where (Safari) the press
+   *  first takes the focus from the menu to nowhere */
+  let pressed = false
+
   /** the focus went somewhere else, such as the command palette: the menu closes */
   function focusout(event: FocusEvent): void {
     const to = event.relatedTarget as Node | null
+    if (pressed) return
     if (!to || (!panel?.contains(to) && to !== button)) close(false)
   }
 
@@ -88,7 +93,18 @@
   aria-controls={open ? 'new-tab-menu' : undefined}
   aria-label={t('newTabMenu')}
   title={t('newTabMenu')}
-  onclick={() => (open = !open)}
+  onpointerdown={() => {
+    pressed = true
+    // a press that ends elsewhere makes no click
+    window.addEventListener('pointerup', () => setTimeout(() => (pressed = false)), {
+      once: true,
+      capture: true,
+    })
+  }}
+  onclick={() => {
+    pressed = false
+    open = !open
+  }}
   ><svg
     class="icon"
     viewBox="0 0 24 24"

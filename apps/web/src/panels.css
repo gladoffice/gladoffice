@@ -737,7 +737,8 @@
   min-width: 0;
   max-width: 40vw;
   color: var(--text);
-  background: var(--surface);
+  /* the active tab's colour, the toolbars' */
+  background: var(--chrome-bg);
   outline: 1px solid var(--accent);
   outline-offset: -1px;
   font: inherit;

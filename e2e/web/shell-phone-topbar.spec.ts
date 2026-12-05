@@ -96,6 +96,26 @@ test('on a phone with four documents open the tabs scroll and the "+" and Menu s
   }
 })
 
+test('narrowing the window to a phone keeps the active tab and its close button in view', async ({
+  page,
+}) => {
+  // docs/spec/shell.md, Tabs › The active tab stays in view
+  await startMobile(page, 'en')
+  await page.setViewportSize({ width: 1280, height: 844 })
+  for (let i = 1; i <= 4; i++) {
+    await dropFile(page, `N${i}.txt`, Buffer.from(`n ${i}`), 'text/plain')
+    await editor(page, 'code')
+  }
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('N4')
+  await page.setViewportSize({ width: 320, height: 844 })
+  const inView = async () => {
+    const strip = await box(page, '.tab-strip')
+    const close = await box(page, '.tab[aria-selected="true"] .tab-close')
+    return close.x >= strip.x - 0.5 && close.x + close.width <= strip.x + strip.width + 0.5
+  }
+  await expect.poll(inView).toBe(true)
+})
+
 test("the app's Home keeps the wordmark on a phone until a document opens, its icons in the Menu", async ({
   page,
 }) => {

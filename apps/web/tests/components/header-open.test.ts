@@ -172,6 +172,24 @@ it('the "+" menu takes only its own keys and closes when the focus leaves it', a
   expect(after.defaultPrevented).toBe(false)
 })
 
+it('a second click on the "+" closes its menu, even when the item loses the focus first', async () => {
+  component = mount(Header, { target: document.body })
+  flushSync()
+  fireEvent.click(plus())
+  flushSync()
+  await tick()
+  await tick()
+  expect(document.activeElement).toBe(menuItems()[0])
+  // Safari: the press takes the focus from the item to nowhere, then the click follows
+  fireEvent.pointerDown(plus())
+  menuItems()[0]!.blur()
+  flushSync()
+  fireEvent.click(plus())
+  flushSync()
+  expect(document.getElementById('new-tab-menu')).toBeNull()
+  expect(plus().getAttribute('aria-expanded')).toBe('false')
+})
+
 it('the active tab comes into view from its inline start, in either direction', () => {
   // the strip's box is 100 to 200, with 8 px padding; the tab's box, then the scroll step
   const area = { left: 100, right: 200 }
