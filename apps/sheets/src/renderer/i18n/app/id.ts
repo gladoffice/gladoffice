@@ -283,7 +283,7 @@ export const id = {
   appPivotCellNoEdit: 'Sel ini bagian dari PivotTable — pengeditannya belum didukung.',
   appChartSheetNoEdit: 'Ini adalah lembar bagan — selnya tidak dapat diedit.',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Lembar bagan tidak dapat diduplikasi. Duplikasi lembar kerja sumber sebagai gantinya.',
   appAreaStreaming: 'Area itu masih dimuat secara streaming — coba lagi sebentar lagi.',

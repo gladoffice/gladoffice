@@ -296,7 +296,7 @@ export const ja = {
   appPivotCellNoEdit: 'このセルはピボットテーブルの一部です — 編集には未対応です。',
   appChartSheetNoEdit: 'これはグラフ シートです — セルは編集できません。',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'グラフ シートは複製できません。代わりに元のワークシートを複製してください。',
   appAreaStreaming: 'この範囲はまだストリーミング読み込み中です — しばらくしてからお試しください。',

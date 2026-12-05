@@ -83,7 +83,11 @@ pub(crate) fn entry_text_contains(
 /// (docs/spec/editors/spreadsheet.md, Large worksheets; Codex review 13). Only a
 /// SpreadsheetML `<f>` inside `<sheetData>` counts, with its own unprefixed `t` and `ref`
 /// (an extension's `vendor:f` or `vendor:t` is no array), and every XML token stays under
-/// the 64 MiB allocation limit (`EventBudget`, as the row reader; Codex review 14).
+/// the 64 MiB allocation limit (`EventBudget`, as the row reader; Codex review 14). A
+/// namespace declaration spelled with a character or entity reference is refused, never
+/// guessed at: the reader would not see the element it binds (Codex review 15). So are
+/// a worksheet with no SpreadsheetML `<sheetData>` and an element on an unbound prefix
+/// inside it: what the scan would skip, it refuses.
 pub(crate) fn entry_array_ranges(entry: impl std::io::Read) -> Result<Vec<String>, SidecarError> {
     use quick_xml::events::Event;
     use quick_xml::name::{Namespace, ResolveResult};
@@ -99,12 +103,37 @@ pub(crate) fn entry_array_ranges(entry: impl std::io::Read) -> Result<Vec<String
     let mut buf = Vec::new();
     let mut found = Vec::new();
     let mut in_data = false;
+    let mut seen_data = false;
+    let refuse = |what: &str| {
+        Err(SidecarError::Workbook(format!(
+            "This worksheet {what}; save it again from Excel before changing a value in it."
+        )))
+    };
     loop {
         reader.get_mut().reset();
         let (resolved, event) = reader.read_resolved_event_into(&mut buf)?;
+        if let Event::Start(tag) | Event::Empty(tag) = &event {
+            for attribute in tag.attributes().with_checks(false) {
+                let attribute =
+                    attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
+                let key = attribute.key.as_ref();
+                if (key == b"xmlns" || key.starts_with(b"xmlns:"))
+                    && attribute.value.contains(&b'&')
+                {
+                    return refuse("spells a namespace with a character reference");
+                }
+            }
+            if in_data && matches!(resolved, ResolveResult::Unknown(_)) {
+                return refuse("has an element on an undeclared prefix");
+            }
+        }
         match event {
             Event::Start(tag) if ours(&resolved) && tag.local_name().as_ref() == b"sheetData" => {
-                in_data = true
+                in_data = true;
+                seen_data = true;
+            }
+            Event::Empty(tag) if ours(&resolved) && tag.local_name().as_ref() == b"sheetData" => {
+                seen_data = true
             }
             Event::End(tag) if ours(&resolved) && tag.local_name().as_ref() == b"sheetData" => {
                 in_data = false
@@ -131,6 +160,7 @@ pub(crate) fn entry_array_ranges(entry: impl std::io::Read) -> Result<Vec<String
                     found.push(range);
                 }
             }
+            Event::Eof if !seen_data => return refuse("has no SpreadsheetML sheetData"),
             Event::Eof => return Ok(found),
             _ => {}
         }

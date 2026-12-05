@@ -301,7 +301,7 @@ export const it = {
     'Questa cella fa parte di una tabella pivot — la modifica non è ancora supportata.',
   appChartSheetNoEdit: 'Questo è un foglio grafico — le sue celle non possono essere modificate.',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Non è possibile duplicare i fogli grafico. Duplica invece il foglio di lavoro di origine.',
   appAreaStreaming:

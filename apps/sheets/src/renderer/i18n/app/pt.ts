@@ -300,7 +300,7 @@ export const pt = {
     'Esta célula faz parte de uma Tabela Dinâmica — a edição ainda não é suportada.',
   appChartSheetNoEdit: 'Esta é uma folha de gráfico — as suas células não podem ser editadas.',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Não é possível duplicar folhas de gráfico. Duplique a planilha de origem em vez disso.',
   appAreaStreaming:

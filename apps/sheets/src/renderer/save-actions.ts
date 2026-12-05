@@ -268,7 +268,6 @@ const SAVE_ERROR_PATTERNS = [
   ['style edits cannot be saved', 'appSaveErrStylesheetLimited'],
   ['Saving would change the workbook package structure', 'appSaveErrPackageGuard'],
   ['is a chart sheet; its cells cannot be edited', 'appChartSheetNoEdit'],
-  ['is a dialog or macro sheet; its cells cannot be edited', 'appMacroSheetNoEdit'],
   ['charts support', 'appSaveErrChartUnsupported'],
   ['Converting a', 'appSaveErrChartUnsupported'],
   ['Replacing series on a', 'appSaveErrChartUnsupported'],
@@ -278,6 +277,9 @@ const SAVE_ERROR_PATTERNS = [
 ] as const
 
 export function localizeSaveError(message: string): string | null {
+  // the gateway's refusal names the tab (Codex review 15)
+  const macro = /^"(.*)" is a dialog or macro sheet; its cells cannot be edited/.exec(message)
+  if (macro) return t('appMacroSheetNoEdit', { sheet: macro[1]! })
   const hit = SAVE_ERROR_PATTERNS.find(([pattern]) => message.includes(pattern))
   return hit ? t(hit[1]) : null
 }

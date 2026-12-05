@@ -288,7 +288,7 @@ export const ru = {
     'Эта ячейка входит в сводную таблицу — её редактирование пока не поддерживается.',
   appChartSheetNoEdit: 'Это лист диаграммы — его ячейки нельзя редактировать.',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Листы диаграмм нельзя дублировать. Вместо этого создайте копию исходного листа.',
   appAreaStreaming: 'Эта область ещё загружается потоково — повторите попытку чуть позже.',

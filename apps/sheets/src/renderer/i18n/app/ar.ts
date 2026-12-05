@@ -275,7 +275,7 @@ export const ar = {
   appPivotCellNoEdit: 'هذه الخلية جزء من جدول محوري — تحريرها غير مدعوم بعد.',
   appChartSheetNoEdit: 'هذه ورقة مخطط — لا يمكن تحرير خلاياها.',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate: 'لا يمكن تكرار أوراق المخططات. كرّر ورقة العمل المصدر بدلاً من ذلك.',
   appAreaStreaming: 'ما زالت هذه الناحية قيد التحميل بالبث — أعد المحاولة لاحقًا.',
   appFormulaRecordedPartial:

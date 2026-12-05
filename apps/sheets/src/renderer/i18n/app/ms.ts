@@ -283,7 +283,7 @@ export const ms = {
   appPivotCellNoEdit: 'Sel ini sebahagian daripada Jadual Pangsi — pengeditannya belum disokong.',
   appChartSheetNoEdit: 'Ini ialah helaian carta — selnya tidak boleh diedit.',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Helaian carta tidak boleh diduplikasi. Duplikasi helaian kerja sumber sebagai gantinya.',
   appAreaStreaming: 'Kawasan itu masih dimuatkan secara penstriman — cuba edit lagi sebentar.',

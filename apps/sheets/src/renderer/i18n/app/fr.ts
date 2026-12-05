@@ -311,7 +311,7 @@ export const fr = {
   appChartSheetNoEdit:
     'Ceci est une feuille de graphique — ses cellules ne peuvent pas être modifiées.',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Les feuilles de graphique ne peuvent pas être dupliquées. Dupliquez plutôt la feuille de calcul source.',
   appAreaStreaming:

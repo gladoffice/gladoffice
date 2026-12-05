@@ -343,6 +343,35 @@ fn browser_array_ranges_reads_every_array_formula_ref() {
         vec!["A1:A3".to_owned(), "C1".to_owned()]
     );
     assert!(browser::array_ranges(&output, "xl/worksheets/missing.xml").is_err());
+    // Codex review 15: a namespace spelled with a reference refuses, never reads as none
+    let encoded = br#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/m&#97;in"><sheetData><row r="1"><c r="A1"><f t="array" ref="A1:A3">ROW(1:3)</f></c></row></sheetData></worksheet>"#;
+    let output = browser::save_archive(
+        FIXTURE,
+        &[BytesEntry {
+            name: "xl/worksheets/sheet1.xml".into(),
+            bytes: encoded.to_vec(),
+        }],
+        &[],
+        &[],
+    )
+    .unwrap();
+    assert!(browser::array_ranges(&output, "xl/worksheets/sheet1.xml").is_err());
+    for skipped in [
+        &br#"<worksheet xmlns="urn:other"><sheetData/></worksheet>"#[..],
+        &br#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><u:f t="array" ref="A1:A2">1</u:f></c></row></sheetData></worksheet>"#[..],
+    ] {
+        let output = browser::save_archive(
+            FIXTURE,
+            &[BytesEntry {
+                name: "xl/worksheets/sheet1.xml".into(),
+                bytes: skipped.to_vec(),
+            }],
+            &[],
+            &[],
+        )
+        .unwrap();
+        assert!(browser::array_ranges(&output, "xl/worksheets/sheet1.xml").is_err());
+    }
 }
 
 // Codex review 14: the array scan keeps every XML token under the 64 MiB allocation limit

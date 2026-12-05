@@ -32,6 +32,15 @@ describe('localizeSaveError', () => {
     }
   })
 
+  // Codex review 15: the refusal names the tab that blocked the save
+  it('names the dialog or macro sheet that refused the save', () => {
+    expect(
+      localizeSaveError(
+        '"Macro 1" is a dialog or macro sheet; its cells cannot be edited or duplicated.',
+      ),
+    ).toContain('"Macro 1"')
+  })
+
   it('passes unknown messages through as null', () => {
     expect(localizeSaveError('Relationship rId9 not found.')).toBeNull()
     expect(localizeSaveError('')).toBeNull()

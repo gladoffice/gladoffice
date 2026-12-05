@@ -263,7 +263,7 @@ export const he = {
   appPivotCellNoEdit: 'תא זה הוא חלק מטבלת ציר — עריכתו אינה נתמכת עדיין.',
   appChartSheetNoEdit: 'זהו גיליון תרשים — לא ניתן לערוך את התאים שלו.',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate: 'לא ניתן לשכפל גיליונות תרשים. שכפל במקום זאת את גיליון המקור.',
   appAreaStreaming: 'אזור זה עדיין נטען בהזרמה — נסה לערוך אותו שוב בעוד רגע.',
   appFormulaRecordedPartial:

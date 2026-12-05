@@ -283,7 +283,7 @@ export const hi = {
   appPivotCellNoEdit: 'यह सेल पिवट टेबल का हिस्सा है — इसका संपादन अभी समर्थित नहीं है।',
   appChartSheetNoEdit: 'यह चार्ट शीट है — इसकी सेल का संपादन नहीं किया जा सकता।',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'चार्ट शीट की प्रतिलिपि नहीं बनाई जा सकती। इसके बजाय स्रोत वर्कशीट की प्रतिलिपि बनाएँ।',
   appAreaStreaming:

@@ -298,7 +298,7 @@ export const es = {
   appPivotCellNoEdit: 'Esta celda forma parte de una tabla dinámica — su edición aún no se admite.',
   appChartSheetNoEdit: 'Esta es una hoja de gráfico — sus celdas no se pueden editar.',
   appMacroSheetNoEdit:
-    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'No se pueden duplicar las hojas de gráfico. Duplica la hoja de cálculo de origen en su lugar.',
   appAreaStreaming:
