@@ -109,3 +109,19 @@ describe("the editor's template library", () => {
     expect(interleaveCategories([], ['poster'])).toEqual([])
   })
 })
+
+it("each new My templates list keeps the host's one names loader, so the name registry never grows", async () => {
+  const { fetchNamesFor, trackCategories } = await import('../../i18n/template-names')
+  const loadNames = vi.fn(async () => ({}))
+  const host = { ...library(), loadNames }
+  const own = (n: number) => [{ ...meta(`my-${n}`, 'presentation'), pages: [] } as Template]
+  fetchNamesFor('fr')
+  for (let n = 0; n < 5; n++) trackCategories(editorLibrary(host, 'deck', own(n)), ['presentation'])
+  await Promise.resolve()
+  expect(loadNames).toHaveBeenCalledTimes(1)
+  // My templates have no names file
+  const scoped = editorLibrary(host, 'deck', own(9))
+  expect(await scoped.loadNames!(MY_TEMPLATES, 'fr')).toEqual({})
+  expect(loadNames).toHaveBeenCalledTimes(1)
+  fetchNamesFor('en')
+})

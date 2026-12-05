@@ -43,7 +43,9 @@ export function fetchTemplate(
   if (!pending) {
     pending = (lang ? load(id, lang) : load(id))
       .then((tpl) => {
-        if (lang && tpl.lang && tpl.lang !== lang)
+        // cached as `lang` only when the loader says it is; a template that says no language
+        // is in English, as the shipped templates are
+        if (lang && (tpl.lang ?? 'en') !== lang)
           throw new Error(`the ${lang} text of ${id} did not load`)
         templateCache.set(key, tpl)
         return tpl

@@ -1875,7 +1875,8 @@ the template in the language the preview shows`
     preview's language, laid out for the document's size with fresh ids, goes after the
     current page; when the current page is empty (a slide with only empty placeholders;
     any other page with no elements; never a page with speaker notes, comments, a
-    background picture or a background the user set, which would be lost, nor a generated
+    background picture, a print texture (grain) or a background the user set, which would be
+    lost, nor a generated
     standard page) it replaces it, and takes its id, so links to that page still arrive. It
     becomes the current page. The page it goes after is
     the one shown when the button was pressed, whichever page is shown when its pictures
@@ -1886,7 +1887,8 @@ the template in the language the preview shows`
     page is its own undo step (`endGestures`, `packages/artboard/src/store/end-gestures.ts`,
     which the agent's one-page call runs too). After the preview's language changes, the
     buttons wait for that language's text; a translation that did not load is never taken
-    for that language (the preview says "Could not load template" with Retry, as any
+    for that language (the loader marks a translation with its `lang`; a template that says
+    none is in English), not even over the page drawn before the switch (the preview says "Could not load template" with Retry, as any
     template that did not load).
   - **Use this layout on the current page** (`data-template-page-layout`; only where the
     template keeps content: a template of the document's kind, never in a video): the
@@ -1895,11 +1897,14 @@ the template in the language the preview shows`
     this page" does; it keeps the document's record. The redesigned page keeps the
     source page's identity (`identity`, `keep/apply.ts`): a website post stays a post (its
     role and `post`, a draft too), a hidden page stays hidden. The page its left-out text
-    spills onto takes the post only to stay out of the export with a draft (no draft text
-    reaches the export), and stays hidden with a hidden page; a published post's spill page
-    is a plain page, so blog lists never show the post twice. The template page's own
+    spills onto is a draft, kept out of the export, when the source is a draft or hidden
+    (`hidden` is a slide's, skipped only in a deck's show and export: design-slides-more.md,
+    Schema 3; a deck never spills); a published post's spill page is a plain page, so blog
+    lists never show the post twice. The template page's own
     responsive layout (`autoLayout`, `responsive`) comes with it. A generated standard page
-    is never redesigned (convert it first).
+    is never redesigned (convert it first): one guard, `layoutRefused`
+    (`keep/template-page.ts`), for the editor's Use this layout and Apply to this page and the
+    agent's and CLI's call.
     Each is one undo step and closes the library; Add this page says "Page added" with Undo
     on the toast. The code is `packages/artboard/src/keep/template-page.ts`
     (`addTemplatePage`, `layoutPage`, `templatePageStep`; the keep option `layout`) and
@@ -1915,19 +1920,24 @@ dropped`, `a background the user set is content: that slide is kept and the page
 it`, `a replaced empty page keeps its id, so the links to it still arrive`, `a generated page
 is never replaced nor redesigned`, `every page Use this layout makes of a draft stays a
 draft, so the HTML export holds none of its text`, `a published post's spill page is a plain
-page, so blog lists never show the post twice`, `Use this layout keeps the template
+page, so blog lists never show the post twice`, `a hidden page's spill page stays out of
+the HTML export, as a draft's does`, `Use this layout keeps the template
 page's responsive layout`, `names the template page range`
     (`packages/artboard/src/keep/template-page.test.ts`), `each template page offers Add
 this page and Use this layout, one undo step each`, `Add this page fetches only that
 page's pictures and goes after the page it was asked on`, `a crop left open never
-swallows the template page's undo step`
+swallows the template page's undo step`, `the editor's Use this layout refuses a generated
+page, as the agent's call does`
     (`packages/artboard/src/components/panels/templates.test.ts`), `Add this page puts that
 template page after the current one, in one undo step`, `after a language switch the page
 buttons wait for that language, never the one before`, `My content shows the page at the
 document's size, not the template's`
     (`packages/artboard/src/components/library/TemplateLibrary.test.ts`), `a translation that
-did not load is never taken for that language, and Retry loads it`
-    (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`).
+did not load is never taken for that language, and Retry loads it`, `a language switch that
+fails shows Retry, even over the page drawn before`
+    (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`), `a French request answered in
+English fails and is never cached, so a later try loads French`
+    (`packages/artboard/src/gallery/templateCache.test.ts`).
 
 - **The template's style** (owner decision, 2026-10-25): applying to every page (or
   slide) keeping content makes the template the document's design, the same way as the

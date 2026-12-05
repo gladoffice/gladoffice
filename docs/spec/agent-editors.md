@@ -1277,8 +1277,9 @@ readable`), and
   instead; that page's pictures are inlined as the editor's Add this page inlines them
   (`inlineTemplatePage`), so a saved file keeps them; one that did not load is named in
   the answer (`missingPictures`). A text editing, crop or Edit Points left open in the
-  editor is ended first, as the editor's Add this page ends it (`endGestures`), so the page
-  is its own undo step. With `layout: true` the page `page`
+  editor is ended before the call is planned, as the editor's Add this page ends it
+  (`endGestures`), so the page is its own undo step; the answer and the page shown follow
+  what was done (a slide the ended edit left empty is replaced). With `layout: true` the page `page`
   takes that template page's layout and keeps its own content, as Use this layout on the
   current page does (only with a template of the document's kind, never in a video). Each
   is one undo step and becomes the current page. It is never a destructive call: it does
@@ -1295,7 +1296,8 @@ apply-template <file> --template <id> --template-page n [--page n] [--layout]` (
 step each`, `an empty slide is replaced by the template page, and one template page never
 asks first`, `a template page from the agent has its pictures inlined, as the editor's Add
 this page`, `a template picture that did not load is named in the answer, never a silent
-success`, `a crop left open never swallows the agent's template page undo step`
+success`, `a crop left open never swallows the agent's template page undo step`, `the agent ends a
+text edit before it plans, and answers with the page it really made`
   (`packages/artboard/src/agent/surface-templates.test.ts`), `page or layout
 without templatePage is refused, never a whole-template apply`
   (`packages/artboard/src/keep/template-page.test.ts`), `apply-template

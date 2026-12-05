@@ -57,6 +57,24 @@ const mine = (template: Template): TemplateMeta => ({ ...template, category: MY_
  * templates (`own`) as a category listed first when there are any. Their cards and preview
  * load them from memory; they have no search data of their own (names and tags still match).
  */
+type LoadNames = NonNullable<TemplateLibrary['loadNames']>
+const ownNames = new WeakMap<LoadNames, LoadNames>()
+
+/**
+ * the host's names loader with no names file for My templates: one per host loader, so
+ * every new My templates list keeps the same one and the name registry, keyed by it, does
+ * not grow (i18n/template-names.ts)
+ */
+function withoutOwnNames(load: LoadNames): LoadNames {
+  let wrapped = ownNames.get(load)
+  if (!wrapped) {
+    wrapped = (category, lang) =>
+      category === MY_TEMPLATES ? Promise.resolve({}) : load(category, lang)
+    ownNames.set(load, wrapped)
+  }
+  return wrapped
+}
+
 /** no hosted catalogue (the editor mounted without one): only the user's own templates */
 export const NO_CATALOGUE: TemplateLibrary = {
   index: [],
@@ -104,12 +122,7 @@ export function editorLibrary(
     ...(library.loadSearchResources
       ? { loadSearchResources: ownOnly(library.loadSearchResources, {}) }
       : {}),
-    ...(library.loadNames
-      ? {
-          loadNames: (category: string, lang: string) =>
-            category === MY_TEMPLATES ? Promise.resolve({}) : library.loadNames!(category, lang),
-        }
-      : {}),
+    ...(library.loadNames ? { loadNames: withoutOwnNames(library.loadNames) } : {}),
   }
 }
 

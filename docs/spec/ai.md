@@ -1735,10 +1735,13 @@ path goes into a deck with addPicture and into a design as an image src`).
   command line already refuses an unknown option (`unknown_option`); a boolean flag
   given a value (`--full=true`) is a usage error in the same JSON envelope, never a
   stack trace (`answers a JSON usage error, not a stack trace`). A value option given
-  without its value (`--template-page` last, or before another option) is refused
-  (`missing_argument`, "--<name> needs a value"), never read as not given, which could turn
+  without its value (`--template-page` last, or before another option) is refused before
+  the command does anything (`missing_argument`, "--<name> needs a value"; an option whose
+  value may be left out says so, `OptionDef.optional`: `--embed-fonts` alone is `all`),
+  never read as not given, which could turn
   a one-page call into a whole-document one (`a value flag given without its value is refused,
-never read as not given`, `packages/cli/tests/args.test.ts`).
+never read as not given`, `packages/cli/tests/args.test.ts`; `names the reason for
+command-line mistakes`, `packages/cli/tests/errors.test.ts`).
 - **Files open in the app.** A write to a file a running GladOffice tab has open is
   refused with `file_open_in_app` ([agent-connector.md](agent-connector.md#open-files)).
 - **Spreadsheet caches.** After `sheet apply`, evaluate formulas in the resulting

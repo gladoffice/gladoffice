@@ -711,6 +711,25 @@ describe('one template page', () => {
     expect(JSON.stringify(answer)).toMatch(/missingPictures/)
   })
 
+  it('the agent ends a text edit before it plans, and answers with the page it really made', async () => {
+    // slide one's only text box emptied, its caret still in it; slide two has content
+    const doc = deckWithContent()
+    const box = createText({ text: '' })
+    const second = { ...doc.pages[0]!, id: 'second' }
+    doc.pages = [{ ...doc.pages[0]!, id: 'first', elements: [box] }, second]
+    const { begin } = open(doc)
+    editor.setPageIndex(0)
+    editor.startTextEdit(box.id)
+    const run = await begin('page-caret')
+    const answer = out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 }))
+    await run.end()
+    // ending the edit removed the empty box: slide one was empty, so it was replaced
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.doc.pages[1]!.id).toBe('second')
+    expect(answer).toMatchObject({ added: 'replaced', page: 0 })
+    expect(editor.pageIndex).toBe(0)
+  })
+
   it("a crop left open never swallows the agent's template page undo step", async () => {
     const doc = deckWithContent()
     const photo = createImage({ src: 'data:image/png;base64,iVBORw0KGgo=' })

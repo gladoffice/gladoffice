@@ -527,4 +527,37 @@ describe('TemplateLinkPreview of an entry another editor opens', () => {
     )
     expect(load).toHaveBeenCalledTimes(2)
   })
+
+  it('a language switch that fails shows Retry, even over the page drawn before', async () => {
+    // jsdom lays nothing out: the stage has a size, so the page is drawn
+    const sized = (name: 'clientWidth' | 'clientHeight') =>
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => 400 })
+    sized('clientWidth')
+    sized('clientHeight')
+    try {
+      const own: Template = { ...template, id: 'poster-switch', lang: 'en', tr: ['fr'] }
+      const load = vi.fn(async (_id: string, lang?: string) => {
+        if (lang === 'fr') throw new Error('offline')
+        return own
+      })
+      const onTemplate = vi.fn()
+      const { container } = render(TemplateLinkPreview, {
+        meta: own as TemplateMeta,
+        library: { index: [own], loadCategory: async () => [own], load },
+        onOpen: vi.fn(),
+        onClose: vi.fn(),
+        onTemplate,
+      })
+      await waitFor(() => expect(container.querySelector('.page-frame')).not.toBeNull())
+      const select = container.querySelector('select')!
+      select.value = 'fr'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+      await screen.findByRole('button', { name: 'Retry' })
+      expect(container.querySelector('.page-frame')).toBeNull()
+      expect(onTemplate).toHaveBeenLastCalledWith(null, 'fr')
+    } finally {
+      delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth
+      delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
+    }
+  })
 })

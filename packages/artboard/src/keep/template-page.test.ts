@@ -153,6 +153,12 @@ describe('one template page', () => {
       'design',
     )
     expect(isEmptyPage(filled, filled.pages[0]!)).toBe(false)
+    // a print texture set in Format background, too
+    const grainy = doc(
+      [{ ...page('a', [placeholder('title')]), grain: { kind: 'film', amount: 0.3, size: 2 } }],
+      'deck',
+    )
+    expect(isEmptyPage(grainy, grainy.pages[0]!)).toBe(false)
   })
 
   it('a replaced empty page keeps its id, so the links to it still arrive', () => {
@@ -256,9 +262,34 @@ describe('one template page', () => {
       expect(spill.post).toBeUndefined()
       expect(spill.role).not.toBe('article')
     }
-    // a hidden source's spill page stays hidden
-    const hidden = doc([page('home', [createShape({})]), { ...article, hidden: true }], 'site')
-    for (const p of layoutPage(hidden, template, 0, 1)!.pages) expect(p.hidden).toBe(true)
+  })
+
+  it("a hidden page's spill page stays out of the HTML export, as a draft's does", async () => {
+    const { exportHtml } = await import('../export/html/bundle')
+    const { strFromU8, unzipSync } = await import('fflate')
+    const bodies = Array.from({ length: 40 }, (_, i) =>
+      createText({ text: `Hidden line ${i + 1}`, role: 'body', x: 100, y: 100 + i * 20 }),
+    )
+    const hidden: Page = {
+      ...page('a', [
+        createText({ text: 'Kept away', role: 'title', x: 100, y: 20, width: 800, height: 60 }),
+        ...bodies,
+      ]),
+      hidden: true,
+    }
+    const site = doc([{ ...page('home', [createShape({})]), role: 'home' }, hidden], 'site')
+    const result = layoutPage(site, template, 0, 1)!
+    expect(result.pages.length).toBeGreaterThan(1)
+    for (const p of result.pages) expect(p.hidden).toBe(true)
+    for (const spill of result.pages.slice(1)) expect(spill.post?.draft).toBe(true)
+    const blob = await exportHtml({ ...site, pages: [site.pages[0]!, ...result.pages] }, 'site', {
+      format: 'folder',
+    })
+    const html = Object.entries(unzipSync(new Uint8Array(await blob.arrayBuffer())))
+      .filter(([name]) => name.endsWith('.html'))
+      .map(([, data]) => strFromU8(data))
+      .join('\n')
+    expect(html).not.toContain('Hidden line')
   })
 
   it("Use this layout keeps the template page's responsive layout", () => {

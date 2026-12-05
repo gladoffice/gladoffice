@@ -1218,14 +1218,14 @@ export function createArtboardAgentSurface(
           if (!library!.index.some((m) => m.id === id))
             return rejected({ error: `no template "${id}": use template_search` }, 'Rejected')
           const template = await loadTemplate(id)
-          // one page of it (agent-editors.md, One template page)
+          // one page of it (agent-editors.md, One template page), planned once a gesture is ended
+          if (input.templatePage !== undefined && !store.masterView) endGestures(store)
           const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
           if (store.masterView || step === null)
             throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
           if (step && 'error' in step)
             return rejected({ applied: false, error: step.error }, 'Rejected')
           if (step) {
-            endGestures(store) // as the editor's Add this page: its own undo step
             edit(run.id, () => install(produce(store.doc, step.apply)))
             store.checkTextFit(step.fit)
             store.setPageIndex(step.index)

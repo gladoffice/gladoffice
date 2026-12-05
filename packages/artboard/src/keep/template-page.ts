@@ -119,17 +119,25 @@ export function templatePageStep(
   if (!Number.isInteger(at) || !doc.pages[at])
     return { error: `page out of range (0-${doc.pages.length - 1})` }
   if (input.layout !== true) {
-    const replaced = isEmptyPage(doc, doc.pages[at]!)
-    return {
+    const answer = (replaced: boolean) => ({
       index: replaced ? at : at + 1,
       report: {
         applied: true,
         added: replaced ? 'replaced' : 'after',
         page: replaced ? at : at + 1,
       },
+    })
+    const step: TemplatePageStep = {
+      ...answer(isEmptyPage(doc, doc.pages[at]!)),
       fit: [],
-      apply: (d) => void addTemplatePage(d, template, n, at),
+      // the answer and the page shown follow what was done, not what was planned
+      apply: (d) => {
+        const done = answer(addTemplatePage(d, template, n, at).replaced)
+        step.index = done.index
+        step.report = { ...step.report, ...done.report }
+      },
     }
+    return step
   }
   const kind = resolveKind(doc)
   if (template.category && kindFamily(docKindFor(template.category)) !== kindFamily(kind))
@@ -193,6 +201,17 @@ export async function fittedTemplatePageStep(
 }
 
 /**
+ * The one guard of every one-page redesign, the editor's buttons (Use this layout, Apply to
+ * this page) and the agent's and CLI's call alike: no such page, a video (which takes a
+ * template whole), or a generated standard page, which is edited only once converted
+ * (website-app.md, Standard pages).
+ */
+export function layoutRefused(doc: ArtboardDocument, at: number): boolean {
+  const page = doc.pages[at]
+  return !page || resolveKind(doc) === 'video' || isGenerated(page)
+}
+
+/**
  * Page `at` in the layout of template page `n`, keeping its content (Keeping content,
  * Filling): the redesigned page, followed in a design, website or app by the page its text
  * with no slot went to. Null in a video, which keeps no content.
@@ -204,9 +223,8 @@ export function layoutPage(
   at: number,
   measurer?: LineMeasurer,
 ): KeepResult | null {
+  if (layoutRefused(doc, at)) return null
   const kind = resolveKind(doc)
-  // a generated standard page is edited only once converted (website-app.md, Standard pages)
-  if (kind === 'video' || !doc.pages[at] || isGenerated(doc.pages[at])) return null
   return keepContent(doc, template, {
     only: at,
     layout: n,

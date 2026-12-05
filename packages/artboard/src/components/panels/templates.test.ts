@@ -384,6 +384,22 @@ it("Add this page fetches only that page's pictures and goes after the page it w
   expect(picture?.type === 'image' ? picture.src : '').toMatch(/^data:/)
 })
 
+it("the editor's Use this layout refuses a generated page, as the agent's call does", async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'site' as const }
+  doc.pages[0]!.elements = [createText({ text: 'Home', role: 'title' })]
+  doc.pages.push({
+    ...createPage(),
+    id: 'standard-404',
+    generated: '404',
+    elements: [createText({ text: 'Not found', role: 'title' })],
+  } as ArtboardDocument['pages'][number])
+  editor.loadDoc(doc)
+  editor.setPageIndex(1)
+  const before = editor.doc
+  expect(await layoutFrom(twoPages(), 0)).toBe(false)
+  expect(editor.doc).toBe(before)
+})
+
 it("a crop left open never swallows the template page's undo step", async () => {
   deckWithContent()
   const photo = createImage({ src: 'data:image/png;base64,iVBORw0KGgo=' })

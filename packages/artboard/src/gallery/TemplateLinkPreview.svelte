@@ -160,7 +160,10 @@
         loadedIn = wanted
       })
       .catch(() => {
-        if (alive) failed = true
+        if (!alive) return
+        // the page drawn before (another language) gives way to the error and its Retry
+        failed = true
+        template = null
       })
     return () => {
       alive = false

@@ -13,12 +13,12 @@ const emptyOnSlide = (el: CanvasElement): boolean =>
 /**
  * A page "Add this page" replaces instead of adding after it: a slide with only empty
  * placeholders, any other page with no elements; never one with speaker notes, comments, a
- * background picture or a background the user set (all of which a replacement would lose),
+ * background picture, a print texture (grain) or a background the user set (all of which a replacement would lose),
  * nor a generated standard page.
  */
 export function isEmptyPage(doc: ArtboardDocument, page: Page): boolean {
   if (page.notes?.trim() || page.comments?.length || isGenerated(page)) return false
-  if (page.backgroundImage || page.custom?.includes('background')) return false
+  if (page.backgroundImage || page.grain || page.custom?.includes('background')) return false
   return resolveKind(doc) === 'deck'
     ? page.elements.every(emptyOnSlide)
     : page.elements.length === 0

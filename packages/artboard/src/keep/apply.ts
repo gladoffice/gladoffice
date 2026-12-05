@@ -5,6 +5,7 @@
 import type { ArtboardDocument, Page, TextElement } from '../types'
 import { createText } from '../utils/factory'
 import { uid } from '../utils/id'
+import { today } from '../site/standard'
 import { clonePageWithNewIds, copyPages } from '../utils/resize'
 import { remapPageLinks, forEachElement } from '../utils/pages'
 import { pageContent, type ContentItem, type PageContent } from './content'
@@ -303,14 +304,19 @@ function redesigned(source: Page, design: Page, moved: string[], content: PageCo
 /**
  * what a page made from `source` keeps of it: the redesigned page stays a website post (its
  * role and `post`, the draft flag too; website-app.md, Posts) and a hidden page stays
- * hidden. The page its left-out text spills onto (`spill`) takes the post only to stay out
- * of the export with a draft; a published post's spill page is a plain page, so blog lists
- * never show the post twice
+ * hidden. The page its left-out text spills onto (`spill`) is kept out of the export as a
+ * draft when the source is a draft or hidden (`hidden` is a slide's, skipped only in a
+ * deck's show and export; design-slides-more.md, Schema 3); a published post's spill page is
+ * a plain page, so blog lists never show the post twice
  */
 function identity(source: Page, spill = false): Partial<Page> {
-  const post = source.post && (!spill || source.post.draft) ? source.post : undefined
+  const hidden = source.hidden ? { hidden: true } : {}
+  if (!spill)
+    return { ...(source.post ? { role: source.role, post: { ...source.post } } : {}), ...hidden }
+  if (!source.post?.draft && !source.hidden) return {}
   return {
-    ...(post ? { role: source.role, post: { ...post } } : {}),
-    ...(source.hidden ? { hidden: true } : {}),
+    role: 'article',
+    post: { ...(source.post ?? { date: today() }), draft: true },
+    ...hidden,
   }
 }

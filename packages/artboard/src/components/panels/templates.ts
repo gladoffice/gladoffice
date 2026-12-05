@@ -87,13 +87,14 @@ async function refusedHere(template: Template, openNew?: OpenNew) {
  */
 
 async function keepContent(template: Template, only?: number, openNew?: OpenNew, layout?: number) {
-  const [keep, { keepFitted }] = await Promise.all([
+  const [keep, { keepFitted }, { layoutRefused }] = await Promise.all([
     import('../../keep/apply'),
     import('../../keep/measure'),
+    import('../../keep/template-page'),
   ])
   const spill = resolveKind(editor.doc) !== 'deck'
   const result = await keepFitted((measurer) =>
-    editor.masterView || (only !== undefined && !editor.doc.pages[only])
+    editor.masterView || (only !== undefined && layoutRefused(editor.doc, only))
       ? null
       : keep.keepContent(editor.doc, template, {
           only,
