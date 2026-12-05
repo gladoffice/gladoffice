@@ -15,19 +15,14 @@ export type ShapeKit = typeof import('../shapes/shape-path')
 export const importShapeKit = (): Promise<ShapeKit> => import('../shapes/shape-path')
 
 /**
- * Whether a batch needs the gallery: it adds a shape, or it updates a shape layer (by its
- * id); an edit of any other layer never loads it. A layer the batch makes itself (a copy of
- * a shape) counts as a shape when the drawing has one.
+ * Whether a batch needs the gallery: the batch adds a shape, or the drawing has one (an update,
+ * a copy or a reused id may reach it). A batch with no shape anywhere never loads it.
  */
 export function needsShapeKit(project: Project, ops: unknown[]): boolean {
-  const hasShape = () => Object.values(project.nodes).some((node) => node.type === 'shape')
-  return ops.some((raw) => {
-    const op = raw as { op?: unknown; id?: unknown } | null
-    if (op?.op === 'addShape') return true
-    if (op?.op !== 'update' || typeof op.id !== 'string') return false
-    if (!Object.hasOwn(project.nodes, op.id)) return hasShape()
-    return project.nodes[op.id]!.type === 'shape'
-  })
+  return (
+    ops.some((raw) => (raw as { op?: unknown } | null)?.op === 'addShape') ||
+    Object.values(project.nodes).some((node) => node.type === 'shape')
+  )
 }
 
 function kitOf(kit: ShapeKit | undefined): ShapeKit {

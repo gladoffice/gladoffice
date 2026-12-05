@@ -75,6 +75,39 @@ export function baseFieldsOf(node: SceneNode): BaseNode {
   ) as unknown as BaseNode
 }
 
+/** Attributes about a layer's outline or identity, which a new outline (a boolean's) drops. */
+const OUTLINE_ATTRIBUTES = new Set([
+  'id',
+  'd',
+  'points',
+  'pathLength',
+  'fill-rule',
+  'clip-rule',
+  'x',
+  'y',
+  'width',
+  'height',
+  'rx',
+  'ry',
+  'cx',
+  'cy',
+  'r',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+])
+
+/**
+ * The fields a new path in `node`'s place keeps (a boolean op's result): `baseFieldsOf` with
+ * only the presentation attributes (fill-opacity and the like).
+ */
+export function presentationFieldsOf(node: SceneNode): BaseNode {
+  const { attrs, ...base } = baseFieldsOf(node)
+  const kept = Object.entries(attrs ?? {}).filter(([name]) => !OUTLINE_ATTRIBUTES.has(name))
+  return kept.length ? { ...base, attrs: Object.fromEntries(kept) } : base
+}
+
 /** Drops the shape-specific fields and keeps everything a path also has. */
 function toPathNode(node: ConvertibleNode): PathNode {
   return { ...baseFieldsOf(node), type: 'path', d: shapeToPathData(node) }

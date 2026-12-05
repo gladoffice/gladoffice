@@ -20,7 +20,7 @@ import {
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { NodeId, PathNode, Project, SceneNode, Vec2 } from '../model/types'
-import { baseFieldsOf } from '../store/path-commands'
+import { presentationFieldsOf } from '../store/path-commands'
 import { RemoveNodesCommand } from '../store/structure-commands'
 
 export { BOOLEAN_MODES, type BooleanMode }
@@ -90,8 +90,9 @@ export function booleanShapes(
   const holes = region.some((polygon) => polygon.length > 1)
   const own = matrixForTransform(lead.transform)
   const box = localBox(region, toLocal)
-  // the bottom layer's other fields (effects, markers, bone) stay, as Convert to Path keeps them
-  const { attrs: _attrs, ...kept } = baseFieldsOf(lead)
+  // the bottom layer's other fields (effects, markers, bone, its look) stay, as Convert to
+  // Path keeps them
+  const kept = presentationFieldsOf(lead)
   const path: PathNode = {
     ...kept,
     ...createPath({
@@ -104,7 +105,9 @@ export function booleanShapes(
         ? { ...lead.stroke, paint: transformPaint(lead.stroke.paint, own) }
         : null,
       transform: { anchorX: box.x, anchorY: box.y },
-      ...(holes ? { attrs: { 'fill-rule': 'evenodd' } } : {}),
+      ...(holes || kept.attrs
+        ? { attrs: { ...kept.attrs, ...(holes ? { 'fill-rule': 'evenodd' } : {}) } }
+        : {}),
     }),
     ...(lead.visible ? {} : { visible: false }),
   }

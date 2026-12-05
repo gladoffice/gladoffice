@@ -9,7 +9,7 @@ import { Editor } from '../store/editor.svelte'
 import { createSvgAgentSurface, type SvgSurfaceOptions } from './surface'
 import { registerLocale } from '../i18n'
 import { createRect } from '../model/factories'
-import type { Project, ShapeNode } from '../model/types'
+import type { ShapeNode } from '../model/types'
 import { newShapeNode } from '../shapes/shape-path'
 
 // counts the agent's loads of the shape gallery, and runs `before` while one is pending
@@ -383,29 +383,38 @@ describe('svg agent and attached pictures', () => {
     vi.unstubAllGlobals()
   })
 
-  it('an update of an ordinary layer does not load the shape gallery', async () => {
-    const star: ShapeNode = newShapeNode(
-      'star-5',
-      { x: 0, y: 0, width: 50, height: 50 },
-      { id: 'star' },
-    )
+  it('the gallery loads for a drawing or a batch with shapes, never for one without', async () => {
     const box = createRect({ id: 'box', width: 40, height: 20 })
-    const project: Project = {
-      ...createBlankProject(),
-      nodes: { star, box },
-      rootIds: ['star', 'box'],
-    }
     const { editor, begin, call } = setup()
-    editor.document.replaceProject(project, true)
+    editor.document.replaceProject(
+      { ...createBlankProject(), nodes: { box }, rootIds: ['box'] },
+      true,
+    )
     galleryLoads.count = 0
     await begin('r')
     const rect = await call('r', 'svg_apply', { ops: [{ op: 'update', id: 'box', width: 120 }] })
     expect(rect.isError, rect.output).toBeFalsy()
     expect(editor.document.project.nodes.box).toMatchObject({ width: 120 })
     expect(galleryLoads.count).toBe(0)
-    // a shape's update does load it
-    const shape = await call('r', 'svg_apply', { ops: [{ op: 'update', id: 'star', width: 80 }] })
-    expect(shape.isError, shape.output).toBeFalsy()
+    // a copy of a shape that takes a rectangle's id is updated as the shape it is
+    const star: ShapeNode = newShapeNode(
+      'star-5',
+      { x: 0, y: 0, width: 50, height: 50 },
+      { id: 'star' },
+    )
+    editor.document.replaceProject(
+      { ...createBlankProject(), nodes: { star, box }, rootIds: ['star', 'box'] },
+      true,
+    )
+    const reused = await call('r', 'svg_apply', {
+      ops: [
+        { op: 'remove', ids: ['box'] },
+        { op: 'duplicate', id: 'star', newId: 'box' },
+        { op: 'update', id: 'box', width: 80 },
+      ],
+    })
+    expect(reused.isError, reused.output).toBeFalsy()
+    expect(editor.document.project.nodes.box).toMatchObject({ type: 'shape', width: 80 })
     expect(galleryLoads.count).toBe(1)
   })
 

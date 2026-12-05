@@ -108,6 +108,7 @@ describe('boolean ops', () => {
       shadow: { x: 3, y: 4, blur: 5, color: '#000000', opacity: 0.5 },
       blend: 'multiply' as const,
       markerEnd: 'arrow' as const,
+      attrs: { 'fill-opacity': '0.5', 'fill-rule': 'evenodd', pathLength: '10', id: 'Star 1' },
     }
     const box = createRect({
       id: 'box',
@@ -126,6 +127,8 @@ describe('boolean ops', () => {
       blend: 'multiply',
       markerEnd: 'arrow',
     })
+    // its look stays; what described the old outline (or named the old layer) goes
+    expect(project.nodes.joined!.attrs).toEqual({ 'fill-opacity': '0.5' })
   })
 
   it('subtract keeps the hole, and shapes in a moved group are combined where they show', async () => {
