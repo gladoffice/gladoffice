@@ -333,7 +333,8 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     first), keeping the top left corner. A width or height is 1 to `MAX_SHAPE_SIZE`
     (10,000,000 px), one rule for a resize gesture of one layer or several: every shape
     layer the gesture bakes (a selected one, not inside another selected layer, whose
-    `shapeId` the loaded gallery lists, in Design mode; any other is resized by its transform) allows, per axis, the factors that keep its shown side within those limits;
+    outline the bake draws again, `bakesOnResize`: any id of the loaded gallery, a hidden
+    preset such as `prst:funnel` too, in Design mode; any other is resized by its transform) allows, per axis, the factors that keep its shown side within those limits;
     the gesture takes one factor per axis (one for both with Shift) within what every layer
     allows, the same for all of them about the shared fixed point, so the size is final
     before the pivot moves and the fixed edge stays; when no factor fits every layer the
@@ -374,8 +375,9 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     out like every `data-gladoffice-*`. A file with a shape layer is model minor 1 (Model
     version): an older editor opens it read-only, its first Save a Save As. A gallery id is
     only ever looked up among the gallery's own entries. Lottie export writes a gallery
-    shape with several contours (a ring; each contour starts with `M`, as every gallery outline
-    does) as one `sh` per contour under its fill (`fl` or
+    shape with several contours (a ring; contours as SVG splits them, a drawing command after
+    `Z` starting one at the closed one's start, SVG 2 §9.3.4, by a splitter of the exporter's
+    own for gallery shapes only, the shared path parser unchanged) as one `sh` per contour under its fill (`fl` or
     `gf`) with `r: 2` when `fill-rule` is even-odd, so players keep the hole; paths, keyed or
     not, export as before, and Lottie import is unchanged (a ring read back from Lottie is
     separate filled paths; TODO.md).
@@ -394,7 +396,7 @@ edge in place`, `a proportional resize clamps one factor for both axes`, `a resi
 allow`, `a Shift resize no factor fits changes nothing`, `a resize holds the last size
 every shape allowed`, `a shape inside a selected group does not limit the resize`, `before
 the gallery loads a shape does not limit the resize`, `a shape the gallery does not list
-does not limit the resize`, `Escape on the button closes the
+does not limit the resize`, `a hidden preset limits the resize as the bake draws it again`, `Escape on the button closes the
 flyout it opened`, `convert to path keeps the outline and drops the parameters`;
     `shapes/shape-path.test.ts`: `a handle resize turns the scale into the size, the layer
 covering the same box`, `a skewed shape covers the same box once its scale is baked`,
@@ -413,7 +415,8 @@ as Convert to Path does`, `a boolean result drops the bottom layer's clip, mask 
 as the bottom layer's model fill and stroke`, `a boolean is refused when the bottom layer's
 paint is kept from the file`, `the kept-paint refusal comes before the outlines are read`, `a boolean result drops the bottom
 layer's kept animations`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
-filled even-odd`, `a nonzero square frame path round-trips as before`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
+filled even-odd`, `a nonzero square frame path round-trips as before`, `an imported frame whose hole starts after Z keeps
+its hole`, `a plain path drawn after Z exports every vertex as before`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
     `update changes a shape's size and adjustments`, `a shape size beyond MAX_SHAPE_SIZE is
 refused`; `agent/surface.test.ts`: `the gallery loads for a drawing or a batch with shapes, never
 for one without`, `a Stop while the shape gallery loads adds nothing`; `store/move.test.ts`: `a
