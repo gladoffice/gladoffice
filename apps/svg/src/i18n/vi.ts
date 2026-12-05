@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Hình chữ nhật',
   'tool.ellipse': 'Hình elip',
   'tool.line': 'Đường thẳng',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Bút',
   'tool.text': 'Văn bản',
   'tool.pan': 'Bàn tay',
@@ -177,6 +179,7 @@ export default {
   'props.type.line': 'Đường thẳng',
   'props.type.polygon': 'Đa giác',
   'props.type.path': 'Đường dẫn',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Văn bản',
   'props.type.image': 'Hình ảnh',
   'props.type.foreign': 'Phần tử ngoại lai',
@@ -704,6 +707,8 @@ export default {
   'props.booleanDisabled':
     'Chọn từ hai hình chữ nhật, hình elip, đa giác hoặc đường dẫn trở lên; không thể kết hợp văn bản, hình ảnh, đường thẳng và nhóm',
   'boolean.empty': 'Kết quả trống nên không có gì thay đổi.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Không thể tải bộ kết hợp hình. Hãy thử lại.',
   'trace.loadFailed': 'Không tải được công cụ đồ lại ảnh. Hãy thử lại.',
   'trace.unreadable': 'Không đọc được ảnh này nên không thể đồ lại.',

@@ -59,6 +59,7 @@ import {
 } from './canvas-interaction-helpers'
 import { resizeShapePatch } from '../model/shape-handles'
 import { overlayHandle, ShapeHandles } from './ShapeHandles.svelte'
+import { drawnShape, gestureFactors, resizedShapePatch, shapeSnapshots } from './shape-tool'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
 
@@ -448,7 +449,12 @@ export class CanvasInteraction {
       this.boneDraft = { start: from, end: from }
       return
     }
-    if (activeTool === 'rect' || activeTool === 'ellipse' || activeTool === 'line') {
+    if (
+      activeTool === 'rect' ||
+      activeTool === 'ellipse' ||
+      activeTool === 'line' ||
+      (activeTool === 'shape' && this.#editor.tool.shapeId)
+    ) {
       event.preventDefault()
       event.currentTarget.setPointerCapture(event.pointerId)
       this.#gesture = {
@@ -518,6 +524,14 @@ export class CanvasInteraction {
           mergeKey: nextMergeKey('scale'),
           targets: null,
           ...(resize ? { resize } : {}),
+          // in Animate mode a resize keys the scale, as any layer's
+          shapes:
+            this.#editor.mode.mode === 'design'
+              ? shapeSnapshots(
+                  displayProject,
+                  nodes.map((snapshot) => snapshot.id),
+                )
+              : new Map(),
         }
       }
       return
@@ -621,7 +635,7 @@ export class CanvasInteraction {
       return
     }
 
-    // no prototype: a layer id such as __proto__ is an ordinary key
+    // no prototype: a layer id such as __proto__ or constructor is an ordinary key
     const patches: Record<NodeId, NodePropsPatch> = Object.create(null)
     const snapping = this.#snapping(event)
     const threshold = SNAP_PX / (this.#editor.viewport.zoom || 1)
@@ -680,16 +694,28 @@ export class CanvasInteraction {
         const dy = vertical ? snapOffset([point.y], current.targets.y, threshold) : null
         edge = { x: point.x + (dx ?? 0), y: point.y + (dy ?? 0) }
       }
-      const factors = scaleFactors(handle, bbox, edge, event.shiftKey)
+      // one factor per axis that every shape allows; none fits: hold at the last that did
+      const fitted = gestureFactors(
+        current.shapes.values(),
+        scaleFactors(handle, bbox, edge, event.shiftKey),
+        event.shiftKey,
+      )
+      const x = fitted.x ?? current.held?.x
+      const y = fitted.y ?? current.held?.y
+      if (x === undefined || y === undefined) return
+      const factors = { x, y }
+      current.held = factors
       const fixed = scaleFixedPoint(handle, bbox)
       this.snapGuides = snapping
         ? scaledEdgeGuides(handle, bbox, fixed, factors, current.targets!)
         : []
       current.nodes.forEach((snapshot) => {
+        const shape = current.shapes.get(snapshot.id)
         const anchorWorld = {
           x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * factors.x,
           y: fixed.y + (snapshot.anchorWorld.y - fixed.y) * factors.y,
         }
+        // a single rectangle or ellipse changes its geometry (Shape handles)
         const resized =
           current.resize &&
           resizeShapePatch(
@@ -697,13 +723,19 @@ export class CanvasInteraction {
             factors,
             applyMatrix(snapshot.parentInverse, anchorWorld),
           )
-        patches[snapshot.id] = resized || {
-          transform: {
-            ...positionFromWorldAnchor(snapshot, anchorWorld),
-            scaleX: snapshot.transform.scaleX * factors.x,
-            scaleY: snapshot.transform.scaleY * factors.y,
-          },
+        if (resized) {
+          patches[snapshot.id] = resized
+          return
         }
+        const transform = {
+          ...positionFromWorldAnchor(snapshot, anchorWorld),
+          scaleX: snapshot.transform.scaleX * factors.x,
+          scaleY: snapshot.transform.scaleY * factors.y,
+        }
+        // a gallery shape draws its outline again at the new size (Basic shapes)
+        patches[snapshot.id] = shape
+          ? resizedShapePatch(shape, { ...shape.transform, ...transform })
+          : { transform }
       })
     } else {
       const angle = Math.atan2(point.y - current.pivot.y, point.x - current.pivot.x)
@@ -774,7 +806,11 @@ export class CanvasInteraction {
       this.#marquee = null
     } else if (current.kind === 'draw') {
       const end = constrainedEnd(current.tool, current.start, current.current, event.shiftKey)
-      if (current.tool === 'line') {
+      const { shapeId } = this.#editor.tool
+      if (current.tool === 'shape') {
+        const node = shapeId && drawnShape(shapeId, current.start, end, this.#editor.viewport.zoom)
+        if (node) this.#addAndSelect(node)
+      } else if (current.tool === 'line') {
         this.#addAndSelect(
           createLine({
             transform: { x: current.start.x, y: current.start.y },

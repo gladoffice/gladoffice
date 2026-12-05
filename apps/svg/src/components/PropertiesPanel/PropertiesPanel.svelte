@@ -11,6 +11,7 @@
   import type { AnimatableProperty, Paint, Project, SceneNode, Stroke } from '../../model/types'
   import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
   import { keepsPreservedPaint, withoutKeptStroke } from '../../io/svg-serialization'
+  import { shapeSizePatch } from '../../hooks/shape-tool'
   import { valueOnNode } from '../../store/animation-interceptor'
   import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { SetArtboardCommand } from '../../store/project-commands'
@@ -95,6 +96,8 @@
     if (node.type === 'rect' || node.type === 'image') return node[axis]
     if (node.type === 'ellipse') return axis === 'width' ? node.rx * 2 : node.ry * 2
     if (node.type === 'line') return Math.abs(axis === 'width' ? node.x2 : node.y2)
+    if (node.type === 'shape')
+      return node[axis] * Math.abs(axis === 'width' ? node.transform.scaleX : node.transform.scaleY)
     return getNodeWorldBBox(project, node.id)[axis]
   }
 
@@ -110,8 +113,12 @@
     node: SceneNode,
     axis: 'width' | 'height',
     value: number,
+    design: boolean,
   ): NodePropsPatch {
     const safeValue = Math.max(0.01, value)
+    // a gallery shape draws its outline again; in Animate mode its scale is keyed instead
+    const redrawn = node.type === 'shape' && design ? shapeSizePatch(node, axis, safeValue) : null
+    if (redrawn) return redrawn
     if (node.type === 'rect' || node.type === 'image') return { [axis]: safeValue }
     if (node.type === 'ellipse')
       return axis === 'width' ? { rx: safeValue / 2 } : { ry: safeValue / 2 }
@@ -135,8 +142,10 @@
     node: SceneNode,
     field: FieldName,
     value: number,
+    design: boolean,
   ): NodePropsPatch {
-    if (field === 'width' || field === 'height') return dimensionPatch(project, node, field, value)
+    if (field === 'width' || field === 'height')
+      return dimensionPatch(project, node, field, value, design)
     if (field === 'opacity') return { opacity: Math.min(1, Math.max(0, value / 100)) }
     if (field === 'skewX')
       return { transform: { skewX: Math.min(SKEW_LIMIT, Math.max(-SKEW_LIMIT, value)) } }
@@ -224,7 +233,9 @@
 
   function changeField(field: FieldName, value: number, mergeKey: string) {
     executePatches(
-      eachNode(nodes, (node) => patchForField(sampledProject, node, field, value)),
+      eachNode(nodes, (node) =>
+        patchForField(sampledProject, node, field, value, editor.mode.mode === 'design'),
+      ),
       `Set ${field}`,
       mergeKey,
     )

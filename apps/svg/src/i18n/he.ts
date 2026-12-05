@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'מלבן',
   'tool.ellipse': 'אליפסה',
   'tool.line': 'קו',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'עט',
   'tool.text': 'טקסט',
   'tool.pan': 'הזזה',
@@ -175,6 +177,7 @@ export default {
   'props.type.line': 'קו',
   'props.type.polygon': 'מצולע',
   'props.type.path': 'נתיב',
+  'props.type.shape': 'Shape',
   'props.type.text': 'טקסט',
   'props.type.image': 'תמונה',
   'props.type.foreign': 'רכיב זר',
@@ -673,6 +676,8 @@ export default {
   'props.booleanDisabled':
     'בחר שניים או יותר מבין מלבנים, אליפסות, מצולעים או נתיבים; לא ניתן לשלב טקסט, תמונות, קווים וקבוצות',
   'boolean.empty': 'התוצאה ריקה, ולכן דבר לא השתנה.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'לא ניתן היה לטעון את מנגנון שילוב הצורות. נסה שוב.',
   'trace.loadFailed': 'לא ניתן לטעון את כלי הווקטוריזציה. כדאי לנסות שוב.',
   'trace.unreadable': 'לא ניתן לקרוא את התמונה ולכן אי אפשר להמיר אותה לווקטורים.',

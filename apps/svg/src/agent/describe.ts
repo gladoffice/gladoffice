@@ -108,6 +108,7 @@ const DEFAULT_NAMES: Record<SceneNode['type'], string> = {
   line: 'Line',
   polygon: 'Polygon',
   path: 'Path',
+  shape: 'Shape',
   text: 'Text',
   image: 'Image',
   group: 'Group',
@@ -116,7 +117,7 @@ const DEFAULT_NAMES: Record<SceneNode['type'], string> = {
 
 /** Where a layer turns by default: a rectangle's or image's centre, else its origin. */
 function defaultAnchor(node: SceneNode): { x: number; y: number } {
-  return node.type === 'rect' || node.type === 'image'
+  return node.type === 'rect' || node.type === 'image' || node.type === 'shape'
     ? { x: node.width / 2, y: node.height / 2 }
     : { x: 0, y: 0 }
 }
@@ -176,6 +177,16 @@ function geometry(node: SceneNode, full: boolean): Json {
         fontFamily: node.fontFamily,
         ...(node.fontWeight === 400 ? {} : { fontWeight: node.fontWeight }),
         ...(node.textAnchor === 'start' ? {} : { align: node.textAnchor }),
+      }
+    case 'shape':
+      // a gallery shape: its parameters, not its outline (docs/spec/svg-editor.md, Basic shapes)
+      return {
+        shapeId: node.shapeId,
+        x: r(x),
+        y: r(y),
+        width: r(node.width),
+        height: r(node.height),
+        ...(node.adjust ? { adjust: node.adjust } : {}),
       }
     case 'group':
       return x || y ? { x: r(x), y: r(y) } : {}

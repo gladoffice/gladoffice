@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'สี่เหลี่ยมผืนผ้า',
   'tool.ellipse': 'วงรี',
   'tool.line': 'เส้น',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'ปากกา',
   'tool.text': 'ข้อความ',
   'tool.pan': 'เลื่อนมุมมอง',
@@ -175,6 +177,7 @@ export default {
   'props.type.line': 'เส้น',
   'props.type.polygon': 'รูปหลายเหลี่ยม',
   'props.type.path': 'พาธ',
+  'props.type.shape': 'Shape',
   'props.type.text': 'ข้อความ',
   'props.type.image': 'รูปภาพ',
   'props.type.foreign': 'องค์ประกอบภายนอก',
@@ -675,6 +678,8 @@ export default {
   'props.booleanDisabled':
     'เลือกสี่เหลี่ยมผืนผ้า วงรี รูปหลายเหลี่ยม หรือพาธตั้งแต่สองรายการขึ้นไป ไม่สามารถรวมข้อความ รูปภาพ เส้น และกลุ่มได้',
   'boolean.empty': 'ผลลัพธ์ว่างเปล่า จึงไม่มีการเปลี่ยนแปลง',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'ไม่สามารถโหลดตัวรวมรูปทรงได้ ลองอีกครั้ง',
   'trace.loadFailed': 'โหลดเครื่องมือแปลงภาพเป็นเวกเตอร์ไม่ได้ ลองอีกครั้ง',
   'trace.unreadable': 'ไม่สามารถอ่านภาพนี้ได้ จึงแปลงเป็นเวกเตอร์ไม่ได้',

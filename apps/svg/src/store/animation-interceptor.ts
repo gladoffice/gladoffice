@@ -213,7 +213,12 @@ function touchedValues(
       values.dashOffset = patch.stroke.dashOffset
     }
   }
-  if (typeof patch.d === 'string' && patch.d !== valueOnNode(displayedNode, 'pathD')) {
+  // a gallery shape's outline follows its parameters and is never a path morph
+  if (
+    typeof patch.d === 'string' &&
+    displayedNode.type !== 'shape' &&
+    patch.d !== valueOnNode(displayedNode, 'pathD')
+  ) {
     values.pathD = patch.d
   }
   return values
@@ -263,7 +268,7 @@ export function prepareAnimationAwareCommand(
   const boneMatrices = project.bones
     ? partMatrices(sampledProjectAt(project, currentTime), currentTime)
     : null
-  const basePatches: Partial<Record<NodeId, NodePropsPatch>> = {}
+  const basePatches: Partial<Record<NodeId, NodePropsPatch>> = Object.create(null)
   const writes: KeyframeWrite[] = []
   let protectsAnimatedBase = false
   let unfolded = false

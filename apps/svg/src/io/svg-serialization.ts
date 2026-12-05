@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
 import { clipShapeOf } from '../model/clip'
+import { shapeMarkupAttributes } from './shape-file'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
 import { isIdentityTransform } from '../model/geometry'
@@ -656,6 +657,17 @@ export function serializeNodeElement(
         tag,
         mergeAttributes(node, context, { ...common, d: node.d }, options),
         `${preserved}${options.embeddedContent ?? ''}`,
+      )
+    case 'shape':
+      return element(
+        'path',
+        mergeAttributes(
+          node,
+          context,
+          { ...common, d: node.d, ...shapeMarkupAttributes(node) },
+          options,
+        ),
+        preserved,
       )
     case 'text':
       if (outline !== undefined)

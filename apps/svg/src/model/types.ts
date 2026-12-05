@@ -163,6 +163,21 @@ export interface PathNode extends BaseNode {
   type: 'path'
   d: string
 }
+/**
+ * A shape of the Design editor's gallery, kept parametric (docs/spec/svg-editor.md, Basic
+ * shapes): `d` is the outline the gallery draws for `shapeId` at width × height with
+ * `adjust`, in the layer's own coordinates; everything but editing draws `d` alone.
+ */
+export interface ShapeNode extends BaseNode {
+  type: 'shape'
+  shapeId: string
+  width: number
+  height: number
+  /** the yellow handles' values (PowerPoint's, 1/100000 units); absent: the shape's own */
+  adjust?: Record<string, number>
+  /** a ring-like shape's `fill-rule="evenodd"` is in `attrs`, as an imported path's */
+  d: string
+}
 export interface TextNode extends BaseNode {
   type: 'text'
   text: string
@@ -191,6 +206,7 @@ export type SceneNode =
   | LineNode
   | PolygonNode
   | PathNode
+  | ShapeNode
   | TextNode
   | ImageNode
   | ForeignNode

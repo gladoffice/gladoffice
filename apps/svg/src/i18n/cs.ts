@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Obdélník',
   'tool.ellipse': 'Elipsa',
   'tool.line': 'Úsečka',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Pero',
   'tool.text': 'Text',
   'tool.pan': 'Posun',
@@ -176,6 +178,7 @@ export default {
   'props.type.line': 'Úsečka',
   'props.type.polygon': 'Mnohoúhelník',
   'props.type.path': 'Cesta',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Text',
   'props.type.image': 'Obrázek',
   'props.type.foreign': 'Cizí prvek',
@@ -705,6 +708,8 @@ export default {
   'props.booleanDisabled':
     'Vyberte dva nebo více obdélníků, elips, mnohoúhelníků nebo cest; text, obrázky, úsečky a skupiny nelze kombinovat',
   'boolean.empty': 'Výsledek je prázdný, proto se nic nezměnilo.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Modul pro kombinování tvarů se nepodařilo načíst. Zkuste to znovu.',
   'trace.loadFailed': 'Nástroj pro vektorizaci se nepodařilo načíst. Zkuste to znovu.',
   'trace.unreadable': 'Obrázek nelze přečíst, a proto ho nelze vektorizovat.',

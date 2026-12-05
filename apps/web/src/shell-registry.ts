@@ -861,6 +861,10 @@ export const kindBuild = {
         module: /\/apps\/svg\/src\/library\/motion\.ts$/,
         why: 'the Bones panel with the motion library its Motion menu applies (svg-asset-library.md, 10)',
       },
+      {
+        module: /\/apps\/svg\/src\/shapes\/shape-path\.ts$/,
+        why: "Basic shapes: the Design editor's shape gallery, on the flyout's first open (svg-editor.md)",
+      },
     ],
   },
   // the viewers and Audio (viewers.md, Budgets)

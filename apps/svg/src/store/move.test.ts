@@ -67,3 +67,39 @@ describe('moving layers', () => {
     expect(Object.keys(movePatches(snapshots, { x: 1, y: 0 }))).toEqual(['__proto__', 'b'])
   })
 })
+
+describe('per-layer patches', () => {
+  it('a layer whose id is a property name moves like any other', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(
+      makeProject({
+        bones: [],
+        nodes: [rect('adjust', { x: 10, y: 10 }), rect('width', { x: 50, y: 10 })],
+      }),
+      true,
+    )
+    editor.selection.select(['adjust', 'width'])
+    nudgeSelection(editor, { x: 5, y: 0 })
+    const nodes = editor.document.project.nodes
+    expect(nodes.adjust!.transform.x).toBe(15)
+    expect(nodes.width!.transform.x).toBe(55)
+    expect(nodes.adjust).not.toHaveProperty('adjust')
+  })
+
+  it('a layer named after an inherited key with no patch of its own stays as it is', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(
+      makeProject({
+        bones: [],
+        nodes: [rect('a', { x: 10, y: 10 }), rect('constructor', { x: 50, y: 10 })],
+      }),
+      true,
+    )
+    const before = editor.document.project.nodes.constructor
+    editor.document.execute(
+      SetNodePropsCommand(['a', 'constructor'], byNode({ a: { name: 'moved' } })),
+    )
+    expect(editor.document.project.nodes.a!.name).toBe('moved')
+    expect(editor.document.project.nodes.constructor).toEqual(before)
+  })
+})

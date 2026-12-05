@@ -33,6 +33,7 @@ import {
   mapImportedMarkers,
 } from './svg-import-effects'
 import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
+import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
 import { arcFromPath, PX, viewportLength } from './svg-arc'
@@ -736,7 +737,7 @@ function importElement(
       ...paintAndStroke(style, { x: 0, y: 0, width, height }, context, '<image>'),
     })
   }
-  return register(node, context)
+  return register(shapeFromPath(node), context)
 }
 
 /** CSS px per physical unit, 96 to the inch, as a browser draws them */

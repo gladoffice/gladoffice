@@ -27,7 +27,17 @@ import type { Command } from './commands'
  */
 
 export type ToolName =
-  'select' | 'node' | 'hand' | 'zoom' | 'rect' | 'ellipse' | 'line' | 'pen' | 'text' | 'bone'
+  | 'select'
+  | 'node'
+  | 'hand'
+  | 'zoom'
+  | 'rect'
+  | 'ellipse'
+  | 'line'
+  | 'shape'
+  | 'pen'
+  | 'text'
+  | 'bone'
 export type EditorMode = 'design' | 'animate'
 
 /** One anchor of one path: the unit the Node tool selects. */
@@ -396,6 +406,8 @@ class ToolState {
   active = $state<ToolName>('select')
   /** the Zoom tool's mode, from the zoom bar's Zoom menu: a click zooms out (Alt: in) */
   zoomOut = $state(false)
+  /** the gallery shape the Shape tool draws (docs/spec/svg-editor.md, Basic shapes) */
+  shapeId = $state<string | null>(null)
   /** Set by the canvas: drops the last point of a pen draft; false when there is none. */
   removeDraftPoint: () => boolean = () => false
 

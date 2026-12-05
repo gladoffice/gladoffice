@@ -56,6 +56,8 @@ export interface NodePropsPatch {
   points?: Vec2[]
   closed?: boolean
   d?: string
+  /** a gallery shape's handles (docs/spec/svg-editor.md, Basic shapes), with its new `d` */
+  adjust?: Record<string, number>
   text?: string
   fontFamily?: string
   fontSize?: number
@@ -101,7 +103,9 @@ export function byNode(patches: Partial<Record<NodeId, NodePropsPatch>>): NodePr
 
 /** The patch a command applies to one layer. */
 export function patchFor(patches: NodePropsPatches, nodeId: NodeId): NodePropsPatch | undefined {
-  return patches.kind === 'all' ? patches.patch : patches.patches[nodeId]
+  if (patches.kind === 'all') return patches.patch
+  // own keys only: a layer may be named "constructor"
+  return Object.hasOwn(patches.patches, nodeId) ? patches.patches[nodeId] : undefined
 }
 
 /**

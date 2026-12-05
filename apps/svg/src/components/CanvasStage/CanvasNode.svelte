@@ -86,7 +86,7 @@
         <polygon {...shape} points={polygonPoints(node.points)} />
       {:else if node.type === 'polygon'}
         <polyline {...shape} points={polygonPoints(node.points)} />
-      {:else if node.type === 'path'}
+      {:else if node.type === 'path' || node.type === 'shape'}
         <path {...shape} d={node.d} />
       {:else if node.type === 'text'}
         <text

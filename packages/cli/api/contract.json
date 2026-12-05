@@ -24859,6 +24859,392 @@
         },
         "group": "shapes"
       },
+      "addShape": {
+        "fields": {
+          "adjust": {
+            "type": "object"
+          },
+          "fill": {
+            "anyOf": [
+              {
+                "enum": [
+                  "none"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "properties": {
+                  "from": {
+                    "properties": {
+                      "x": {
+                        "required": true,
+                        "type": "number"
+                      },
+                      "y": {
+                        "required": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": true,
+                    "type": "object"
+                  },
+                  "stops": {
+                    "items": {
+                      "properties": {
+                        "color": {
+                          "required": true,
+                          "type": "string"
+                        },
+                        "offset": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "required": true,
+                          "type": "number"
+                        },
+                        "opacity": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "minItems": 2,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "to": {
+                    "properties": {
+                      "x": {
+                        "required": true,
+                        "type": "number"
+                      },
+                      "y": {
+                        "required": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": true,
+                    "type": "object"
+                  },
+                  "type": {
+                    "enum": [
+                      "linear"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "center": {
+                    "properties": {
+                      "x": {
+                        "required": true,
+                        "type": "number"
+                      },
+                      "y": {
+                        "required": true,
+                        "type": "number"
+                      }
+                    },
+                    "required": true,
+                    "type": "object"
+                  },
+                  "focal": {
+                    "properties": {
+                      "x": {
+                        "required": true,
+                        "type": "number"
+                      },
+                      "y": {
+                        "required": true,
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "radius": {
+                    "required": true,
+                    "type": "number"
+                  },
+                  "stops": {
+                    "items": {
+                      "properties": {
+                        "color": {
+                          "required": true,
+                          "type": "string"
+                        },
+                        "offset": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "required": true,
+                          "type": "number"
+                        },
+                        "opacity": {
+                          "maximum": 1,
+                          "minimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "minItems": 2,
+                    "required": true,
+                    "type": "array"
+                  },
+                  "type": {
+                    "enum": [
+                      "radial"
+                    ],
+                    "required": true
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "height": {
+            "minimum": 0,
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "name": {
+            "type": "string"
+          },
+          "opacity": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "parent": {
+            "type": "string"
+          },
+          "rotation": {
+            "type": "number",
+            "unit": "degrees"
+          },
+          "scaleX": {
+            "type": "number",
+            "unit": "multiple"
+          },
+          "scaleY": {
+            "type": "number",
+            "unit": "multiple"
+          },
+          "shapeId": {
+            "required": true,
+            "type": "string"
+          },
+          "stroke": {
+            "anyOf": [
+              {
+                "enum": [
+                  "none"
+                ]
+              },
+              {
+                "properties": {
+                  "cap": {
+                    "enum": [
+                      "butt",
+                      "round",
+                      "square"
+                    ]
+                  },
+                  "dash": {
+                    "items": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "type": "array"
+                  },
+                  "dashOffset": {
+                    "type": "number"
+                  },
+                  "join": {
+                    "enum": [
+                      "miter",
+                      "round",
+                      "bevel"
+                    ]
+                  },
+                  "paint": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "properties": {
+                          "from": {
+                            "properties": {
+                              "x": {
+                                "required": true,
+                                "type": "number"
+                              },
+                              "y": {
+                                "required": true,
+                                "type": "number"
+                              }
+                            },
+                            "required": true,
+                            "type": "object"
+                          },
+                          "stops": {
+                            "items": {
+                              "properties": {
+                                "color": {
+                                  "required": true,
+                                  "type": "string"
+                                },
+                                "offset": {
+                                  "maximum": 1,
+                                  "minimum": 0,
+                                  "required": true,
+                                  "type": "number"
+                                },
+                                "opacity": {
+                                  "maximum": 1,
+                                  "minimum": 0,
+                                  "type": "number"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "minItems": 2,
+                            "required": true,
+                            "type": "array"
+                          },
+                          "to": {
+                            "properties": {
+                              "x": {
+                                "required": true,
+                                "type": "number"
+                              },
+                              "y": {
+                                "required": true,
+                                "type": "number"
+                              }
+                            },
+                            "required": true,
+                            "type": "object"
+                          },
+                          "type": {
+                            "enum": [
+                              "linear"
+                            ]
+                          }
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "properties": {
+                          "center": {
+                            "properties": {
+                              "x": {
+                                "required": true,
+                                "type": "number"
+                              },
+                              "y": {
+                                "required": true,
+                                "type": "number"
+                              }
+                            },
+                            "required": true,
+                            "type": "object"
+                          },
+                          "focal": {
+                            "properties": {
+                              "x": {
+                                "required": true,
+                                "type": "number"
+                              },
+                              "y": {
+                                "required": true,
+                                "type": "number"
+                              }
+                            },
+                            "type": "object"
+                          },
+                          "radius": {
+                            "required": true,
+                            "type": "number"
+                          },
+                          "stops": {
+                            "items": {
+                              "properties": {
+                                "color": {
+                                  "required": true,
+                                  "type": "string"
+                                },
+                                "offset": {
+                                  "maximum": 1,
+                                  "minimum": 0,
+                                  "required": true,
+                                  "type": "number"
+                                },
+                                "opacity": {
+                                  "maximum": 1,
+                                  "minimum": 0,
+                                  "type": "number"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "minItems": 2,
+                            "required": true,
+                            "type": "array"
+                          },
+                          "type": {
+                            "enum": [
+                              "radial"
+                            ],
+                            "required": true
+                          }
+                        },
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "width": {
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "width": {
+            "minimum": 0,
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "shapes"
+      },
       "addText": {
         "fields": {
           "align": {
@@ -26493,6 +26879,9 @@
       },
       "update": {
         "fields": {
+          "adjust": {
+            "type": "object"
+          },
           "align": {
             "enum": [
               "start",
@@ -26554,6 +26943,9 @@
             "minimum": 0,
             "type": "number",
             "unit": "px"
+          },
+          "shapeId": {
+            "type": "string"
           },
           "text": {
             "type": "string"

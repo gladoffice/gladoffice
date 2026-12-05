@@ -45,6 +45,8 @@ export const en = {
   'tool.rectangle': 'Rectangle',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Line',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Pen',
   'tool.text': 'Text',
   'tool.pan': 'Pan',
@@ -219,6 +221,7 @@ export const en = {
   'props.type.line': 'Line',
   'props.type.polygon': 'Polygon',
   'props.type.path': 'Path',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Text',
   'props.type.image': 'Image',
   'props.type.foreign': 'Foreign element',
@@ -742,6 +745,8 @@ export const en = {
   'props.booleanDisabled':
     'Select two or more rectangles, ellipses, polygons or paths; text, images, lines and groups cannot be combined',
   'boolean.empty': 'The result is empty, so nothing changed.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Unable to load the shape combiner. Try again.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
   'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',

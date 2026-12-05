@@ -6,6 +6,7 @@
  * (jsdom, `../dom`) and load with the first file.
  */
 import { basename } from 'node:path'
+import { SHAPE_ID_NOTE } from '@gladoffice/artboard/data/shape-id-note'
 import {
   applySvgOps,
   newChecks,
@@ -205,7 +206,7 @@ export function svgGuideText(group?: string): string {
       lines.push(`      ${key}: ${d}`)
     }
   }
-  lines.push(...svgGuideHowTo(group))
+  lines.push(...svgGuideHowTo(group, SHAPE_ID_NOTE))
   lines.push(...groupExamples(catalog, group))
   return lines.join('\n')
 }
