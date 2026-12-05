@@ -341,6 +341,72 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     expect(corner0.y).toBeCloseTo(0)
   })
 
+  it('a Shift resize of several layers takes one factor they all allow', async () => {
+    const kit = await loadShapeKit()
+    const square = kit.newShapeNode('rect', { x: 0, y: 0, width: 100, height: 100 })
+    const thin = kit.newShapeNode('rect', { x: 120, y: 0, width: 1, height: 100 })
+    const app = mountApp([square as never, thin as never])
+    app.editor.selection.select([square.id, thin.id])
+    flushSync()
+    const shown = (id: string) => {
+      const node = app.project().nodes[id] as ShapeNode
+      const box = [
+        applyMatrix(matrixForTransform(node.transform), { x: 0, y: 0 }),
+        applyMatrix(matrixForTransform(node.transform), { x: node.width, y: node.height }),
+      ]
+      return { x: box[0]!.x, y: box[0]!.y, right: box[1]!.x, bottom: box[1]!.y }
+    }
+    const corner = () => app.viewport.querySelector('[data-transform-handle="se"]')!
+    // half size: the 1 px layer allows no less, so neither layer changes
+    app.drag(
+      [
+        [121, 100],
+        [90, 75],
+        [60.5, 50],
+      ],
+      { shiftKey: true, ctrlKey: true },
+      corner(),
+    )
+    expect(shown(square.id)).toMatchObject({ x: 0, y: 0, right: 100, bottom: 100 })
+    expect(shown(thin.id).x).toBeCloseTo(120)
+    expect(shown(thin.id).right).toBeCloseTo(121)
+    // double size: both take the same factor about the fixed corner
+    app.drag(
+      [
+        [121, 100],
+        [180, 150],
+        [242, 200],
+      ],
+      { shiftKey: true, ctrlKey: true },
+      corner(),
+    )
+    expect(shown(square.id).right).toBeCloseTo(200)
+    expect(shown(square.id).bottom).toBeCloseTo(200)
+    expect(shown(thin.id).x).toBeCloseTo(240)
+    expect(shown(thin.id).right).toBeCloseTo(242)
+  })
+
+  it('a Shift resize no factor fits changes nothing', async () => {
+    const kit = await loadShapeKit()
+    const made = kit.newShapeNode('rect', { x: 0, y: 0, width: MAX_SHAPE_SIZE, height: 1 })
+    // shown 10,000,000 × 0.5: the width allows no factor above 1, the height none below 2
+    const long = { ...made, transform: { ...made.transform, scaleY: 0.5 } }
+    const app = mountApp([long as never])
+    app.editor.selection.select([long.id])
+    flushSync()
+    const corner = app.viewport.querySelector('[data-transform-handle="se"]')!
+    app.drag(
+      [
+        [MAX_SHAPE_SIZE, 0.5],
+        [1.5 * MAX_SHAPE_SIZE, 0.75],
+        [2 * MAX_SHAPE_SIZE, 1],
+      ],
+      { shiftKey: true, ctrlKey: true },
+      corner,
+    )
+    expect(app.project().nodes[long.id]).toEqual(long)
+  })
+
   it('a resize at the 1 px floor keeps the fixed edge', async () => {
     const kit = await loadShapeKit()
     const thin = kit.newShapeNode('rect', { x: 100, y: 100, width: 1, height: 100 })

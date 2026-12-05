@@ -60,7 +60,7 @@ import {
   scaledEdgeGuides,
   penPath,
 } from './canvas-interaction-helpers'
-import { drawnShape, resizedShapePatch, shapeFactors, shapeSnapshots } from './shape-tool'
+import { drawnShape, gestureFactors, resizedShapePatch, shapeSnapshots } from './shape-tool'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
 
@@ -683,23 +683,31 @@ export class CanvasInteraction {
         const dy = vertical ? snapOffset([point.y], current.targets.y, threshold) : null
         edge = { x: point.x + (dx ?? 0), y: point.y + (dy ?? 0) }
       }
-      const factors = scaleFactors(handle, bbox, edge, event.shiftKey)
+      // one factor per axis that every shape allows; none fits: hold at the last that did
+      const fitted = gestureFactors(
+        current.shapes.values(),
+        scaleFactors(handle, bbox, edge, event.shiftKey),
+        event.shiftKey,
+      )
+      const x = fitted.x ?? current.held?.x
+      const y = fitted.y ?? current.held?.y
+      if (x === undefined || y === undefined) return
+      const factors = { x, y }
+      current.held = factors
       const fixed = scaleFixedPoint(handle, bbox)
       this.snapGuides = snapping
         ? scaledEdgeGuides(handle, bbox, fixed, factors, current.targets!)
         : []
       current.nodes.forEach((snapshot) => {
         const shape = current.shapes.get(snapshot.id)
-        // a shape's final size first (its limits), then the pivot from it
-        const scale = shape ? shapeFactors(shape, factors, event.shiftKey) : factors
         const anchorWorld = {
-          x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * scale.x,
-          y: fixed.y + (snapshot.anchorWorld.y - fixed.y) * scale.y,
+          x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * factors.x,
+          y: fixed.y + (snapshot.anchorWorld.y - fixed.y) * factors.y,
         }
         const transform = {
           ...positionFromWorldAnchor(snapshot, anchorWorld),
-          scaleX: snapshot.transform.scaleX * scale.x,
-          scaleY: snapshot.transform.scaleY * scale.y,
+          scaleX: snapshot.transform.scaleX * factors.x,
+          scaleY: snapshot.transform.scaleY * factors.y,
         }
         patches[snapshot.id] = shape
           ? resizedShapePatch(shape, { ...shape.transform, ...transform })

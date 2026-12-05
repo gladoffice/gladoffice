@@ -59,6 +59,8 @@ export type Gesture =
       targets: SnapTargets | null
       /** gallery shapes drawn again at their new size (Design mode; shape-tool.ts) */
       shapes: ReadonlyMap<NodeId, ShapeNode>
+      /** the last factors every shape allowed, held while none does */
+      held?: Vec2
     }
   | {
       kind: 'rotate'

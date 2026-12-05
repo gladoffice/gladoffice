@@ -43,26 +43,33 @@ export function shapeSnapshots(project: Project, ids: readonly NodeId[]): Map<No
   return shapes
 }
 
+type Range = [number, number]
+
 /**
- * The resize factors a shape takes, from the size it ends at: each shown side stays from 1 px
- * to MAX_SHAPE_SIZE (as bakeShapeScale draws it), so the pivot moves only as far as the size
- * does and the fixed edge stays put. A proportional resize keeps one factor for both axes.
+ * The resize factors a gesture takes, one rule for one layer or several: each shape allows,
+ * per axis, the factors that keep its shown side from 1 px to MAX_SHAPE_SIZE (as
+ * bakeShapeScale draws it); the gesture clamps one factor per axis, or one for both when
+ * `proportional`, into what every shape allows, so all layers scale alike about the fixed
+ * point. An axis no factor fits is null: the caller holds the gesture (svg-editor.md, Basic
+ * shapes).
  */
-export function shapeFactors(shape: ShapeNode, factors: Vec2, proportional = false): Vec2 {
-  const shownX = shape.width * Math.abs(shape.transform.scaleX)
-  const shownY = shape.height * Math.abs(shape.transform.scaleY)
-  // the factors that keep a side within the limits (a zero side has none)
-  const range = (shown: number): [number, number] =>
-    shown === 0 ? [0, Infinity] : [1 / shown, MAX_SHAPE_SIZE / shown]
-  const clamp = (factor: number, [low, high]: [number, number]) =>
-    Math.sign(factor) * Math.min(high, Math.max(low, Math.abs(factor)))
-  const rx = range(shownX)
-  const ry = range(shownY)
-  if (proportional) {
-    const both: [number, number] = [Math.max(rx[0], ry[0]), Math.min(rx[1], ry[1])]
-    if (both[0] > both[1]) both[0] = both[1]
-    return { x: clamp(factors.x, both), y: clamp(factors.y, both) }
+export function gestureFactors(
+  shapes: Iterable<ShapeNode>,
+  factors: Vec2,
+  proportional = false,
+): { x: number | null; y: number | null } {
+  let rx: Range = [0, Infinity]
+  let ry: Range = [0, Infinity]
+  // the factors that keep a side within the limits (a zero side is never baked)
+  const within = ([low, high]: Range, shown: number): Range =>
+    shown === 0 ? [low, high] : [Math.max(low, 1 / shown), Math.min(high, MAX_SHAPE_SIZE / shown)]
+  for (const shape of shapes) {
+    rx = within(rx, shape.width * Math.abs(shape.transform.scaleX))
+    ry = within(ry, shape.height * Math.abs(shape.transform.scaleY))
   }
+  if (proportional) rx = ry = [Math.max(rx[0], ry[0]), Math.min(rx[1], ry[1])]
+  const clamp = (factor: number, [low, high]: Range) =>
+    low > high ? null : Math.sign(factor) * Math.min(high, Math.max(low, Math.abs(factor)))
   return { x: clamp(factors.x, rx), y: clamp(factors.y, ry) }
 }
 
