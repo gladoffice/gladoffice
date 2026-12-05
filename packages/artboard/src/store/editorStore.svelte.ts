@@ -25,7 +25,7 @@ import { createDocument, createPage, cloneElement, UNTITLED_DESIGN } from '../ut
 import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
-import { clamp } from '../utils/geometry'
+import { clamp, onDevicePixels } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizeDocument, resizePageContent } from '../utils/resize'
 import { stackAdded } from './stack'
@@ -1349,7 +1349,7 @@ class EditorStore {
   setViewport(zoom: number, pan: { x: number; y: number }) {
     this.#pendingFit = null
     this.zoom = clamp(zoom, MIN_ZOOM, MAX_ZOOM)
-    this.pan = pan
+    this.pan = this.zoom === 1 ? onDevicePixels(pan) : pan
   }
 
   /**
