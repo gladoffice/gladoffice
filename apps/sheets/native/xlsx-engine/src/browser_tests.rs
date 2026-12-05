@@ -179,7 +179,7 @@ fn browser_metadata_projection_preserves_the_used_extent() {
         .unwrap();
     writer.write_all(xml).unwrap();
     let bytes = writer.finish().unwrap().into_inner();
-    let metadata = browser::read_sheet_rows(&bytes, "sheet.xml", &[], false).unwrap();
+    let metadata = browser::read_sheet_rows(&bytes, "sheet.xml", &[]).unwrap();
     assert_eq!(metadata.dimension, "A1:E9");
     assert!(metadata.rows.is_empty());
     assert!(metadata.suffix.xml.contains("uri=\"kept\""));
@@ -211,29 +211,6 @@ fn browser_streams_large_parts_but_refuses_large_allocations() {
     assert_eq!(browser::save_archive(&bytes, &[], &[], &[]).unwrap(), bytes);
 }
 
-// Codex review 11: the formula-value pass reads bands of rows; shared-formula rows
-// outside the band would make every band as large as all of them together.
-#[test]
-fn browser_exact_row_reads_leave_shared_formula_rows_out() {
-    let xml = b"<worksheet><sheetData><row r=\"1\"><c r=\"A1\"><f t=\"shared\" ref=\"A1:A3\" si=\"0\">B1</f><v>1</v></c></row><row r=\"2\"><c r=\"A2\"><f t=\"shared\" si=\"0\"/><v>2</v></c></row><row r=\"5\"><c r=\"A5\"><v>5</v></c></row></sheetData></worksheet>";
-    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
-    writer
-        .start_file("sheet.xml", zip::write::SimpleFileOptions::default())
-        .unwrap();
-    writer.write_all(xml).unwrap();
-    let bytes = writer.finish().unwrap().into_inner();
-    let planner = browser::read_sheet_rows(&bytes, "sheet.xml", &[5], false).unwrap();
-    assert_eq!(
-        planner.rows.iter().map(|r| r.row).collect::<Vec<_>>(),
-        vec![1, 2, 5]
-    );
-    let exact = browser::read_sheet_rows(&bytes, "sheet.xml", &[5], true).unwrap();
-    assert_eq!(
-        exact.rows.iter().map(|r| r.row).collect::<Vec<_>>(),
-        vec![5]
-    );
-}
-
 #[test]
 fn browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns() {
     let xml = b"<worksheet><sheetData><row r=\"1\"><c r=\"A1\"><v>1</v></c></row><row r=\"3\"><c r=\"A3\"><v>3</v></c></row></sheetData></worksheet>";
@@ -243,7 +220,7 @@ fn browser_streaming_patches_preserve_untouched_bytes_and_reject_overruns() {
         .unwrap();
     writer.write_all(xml).unwrap();
     let bytes = writer.finish().unwrap().into_inner();
-    let selected = browser::read_sheet_rows(&bytes, "sheet.xml", &[1, 2], false).unwrap();
+    let selected = browser::read_sheet_rows(&bytes, "sheet.xml", &[1, 2]).unwrap();
     assert_eq!(selected.rows.len(), 2);
     assert_eq!(selected.rows[1].start, selected.rows[1].end);
     let row = &selected.rows[0];

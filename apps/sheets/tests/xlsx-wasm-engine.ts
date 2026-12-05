@@ -90,13 +90,8 @@ export class XlsxTestEngine {
     return {
       archiveManifest: async (bytes: Uint8Array) =>
         engine.archive_manifest(bytes) as ArchiveEntry[],
-      readSheetRows: async (
-        bytes: Uint8Array,
-        name: string,
-        rows: readonly number[],
-        exact = false,
-      ) =>
-        engine.read_sheet_rows(bytes, name, rows, exact) as import('@gladoffice/xlsx-wasm').SheetRows,
+      readSheetRows: async (bytes: Uint8Array, name: string, rows: readonly number[]) =>
+        engine.read_sheet_rows(bytes, name, rows) as import('@gladoffice/xlsx-wasm').SheetRows,
       readEntries: async (bytes: Uint8Array, names: readonly string[]) =>
         engine.read_entries(bytes, names) as { name: string; bytes: Uint8Array }[],
       scanEntries: async (bytes: Uint8Array, names: readonly string[], needle: string) =>

@@ -27,12 +27,8 @@ function archiveClient(context: EngineTaskContext) {
       context.call<ArchiveEntry[]>('archiveManifest', bytes),
     readEntries: async (bytes: Uint8Array, names: readonly string[]) =>
       context.call<BytesEntry[]>('readEntries', bytes, names),
-    readSheetRows: async (
-      bytes: Uint8Array,
-      name: string,
-      rows: readonly number[],
-      exact = false,
-    ) => context.call<SheetRows>('readSheetRows', bytes, name, rows, exact),
+    readSheetRows: async (bytes: Uint8Array, name: string, rows: readonly number[]) =>
+      context.call<SheetRows>('readSheetRows', bytes, name, rows),
     scanEntries: async (bytes: Uint8Array, names: readonly string[], needle: string) =>
       context.call<string[]>('scanEntries', bytes, names, needle),
     saveArchive: async (bytes: Uint8Array, changes: unknown) =>

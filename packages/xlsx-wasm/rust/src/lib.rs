@@ -181,10 +181,9 @@ impl XlsxEngine {
         bytes: &[u8],
         name: &str,
         rows: JsValue,
-        exact: Option<bool>,
     ) -> Result<JsValue, JsValue> {
         let rows: Vec<u32> = from_js(rows)?;
-        to_js(&browser::read_sheet_rows(bytes, name, &rows, exact.unwrap_or(false)).map_err(error)?)
+        to_js(&browser::read_sheet_rows(bytes, name, &rows).map_err(error)?)
     }
     pub fn scan_entries(
         &self,

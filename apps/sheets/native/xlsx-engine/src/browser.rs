@@ -64,7 +64,7 @@ pub fn open_archive(
                 left: declared,
             };
             if worksheet {
-                metadata.insert(name, part_stream::select_rows(input, &[], false)?);
+                metadata.insert(name, part_stream::select_rows(input, &[])?);
             } else {
                 part_stream::validate_xml_stream(input)?;
             }
@@ -192,16 +192,11 @@ impl<R: Read> Read for Bounded<R> {
     }
 }
 
-pub fn read_sheet_rows(
-    bytes: &[u8],
-    name: &str,
-    rows: &[u32],
-    exact: bool,
-) -> Result<SheetRows, SidecarError> {
+pub fn read_sheet_rows(bytes: &[u8], name: &str, rows: &[u32]) -> Result<SheetRows, SidecarError> {
     let mut zip = archive_of(bytes)?;
     let entry = crate::zip_entry(&mut zip, name).map_err(|_| missing(name))?;
     let left = entry.size();
-    part_stream::select_rows(Bounded { inner: entry, left }, rows, exact)
+    part_stream::select_rows(Bounded { inner: entry, left }, rows)
 }
 
 pub fn save_archive(

@@ -3944,14 +3944,8 @@ fn parses_distributed_alignment_with_justify_last_line() {
     assert!(!metadata.styles[0].justify_last_line);
     let distributed = &metadata.styles[1];
     assert!(distributed.justify_last_line);
-    assert_eq!(
-        distributed.horizontal_alignment.as_deref(),
-        Some("distributed")
-    );
-    assert_eq!(
-        distributed.vertical_alignment.as_deref(),
-        Some("distributed")
-    );
+    assert_eq!(distributed.horizontal_alignment.as_deref(), Some("distributed"));
+    assert_eq!(distributed.vertical_alignment.as_deref(), Some("distributed"));
     assert_eq!(distributed.indent, Some(2));
     assert!(!metadata.styles[2].justify_last_line);
 }
