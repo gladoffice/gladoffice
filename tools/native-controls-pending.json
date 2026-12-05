@@ -1,133 +1,404 @@
 {
-  "about": "Files that still hold a native control the suite replaces (tools/check-native-controls.mjs; docs/spec/shell.md, UI consistency). The list only shrinks; empty before Alpha (owner decision, 2026-12-05). How to convert: MIGRATION-native-controls.md.",
+  "about": "Files that still hold a native control the suite replaces, with a count per kind (tools/check-native-controls.mjs; docs/spec/shell.md, UI consistency). The list only shrinks; empty before Alpha (owner decision, 2026-12-05). How to convert: MIGRATION-native-controls.md.",
   "files": {
-    "apps/audio/src/BitrateDialog.svelte": ["select"],
-    "apps/docs/src/renderer/document-hf.svelte.ts": ["dialog"],
-    "apps/docs/src/renderer/document-lifecycle.svelte.ts": ["dialog"],
-    "apps/docs/src/web-svelte/Find.svelte": ["select"],
-    "apps/docs/src/web-svelte/FontDialog.svelte": ["color"],
-    "apps/docs/src/web-svelte/ListMarkerFontFields.svelte": ["color"],
-    "apps/docs/src/web-svelte/MarginDialog.svelte": ["select"],
-    "apps/docs/src/web-svelte/MarkdownTools.svelte": ["select"],
-    "apps/docs/src/web-svelte/PaperSizeDialog.svelte": ["select"],
-    "apps/docs/src/web-svelte/Preferences.svelte": ["select"],
-    "apps/docs/src/web-svelte/References.svelte": ["dialog"],
-    "apps/docs/src/web-svelte/ReferencesCaptionDialog.svelte": ["select"],
-    "apps/docs/src/web-svelte/ReferencesSourceDialog.svelte": ["select"],
-    "apps/docs/src/web-svelte/Review.svelte": ["dialog"],
-    "apps/docs/src/web-svelte/RibbonColorPalette.svelte": ["color"],
-    "apps/docs/src/web-svelte/StyleDialog.svelte": ["select", "color"],
-    "apps/docs/src/web-svelte/StylesPane.svelte": ["select"],
-    "apps/docs/src/web-svelte/TablePropertiesDialog.svelte": ["select"],
-    "apps/music/src/LyricVersions.svelte": ["select"],
-    "apps/music/src/MarksPanel.svelte": ["select"],
-    "apps/music/src/MusicToolbar.svelte": ["select"],
-    "apps/music/src/Panel.svelte": ["select"],
-    "apps/music/src/Transpose.svelte": ["select"],
-    "apps/music/src/hum/HumRecord.svelte": ["select"],
-    "apps/pdf/src/app/add-files/AddFilesDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/BackgroundDialog.svelte": ["select", "color"],
-    "apps/pdf/src/app/components/dialogs/BatchDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/BatesDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/CompareDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/CropDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/DecorationStyleFields.svelte": ["select", "color"],
-    "apps/pdf/src/app/components/dialogs/MeasureDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/OcrDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/PageNumbersDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/PrintDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/QuickSignDialog.svelte": ["color"],
-    "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte": ["select"],
-    "apps/pdf/src/app/components/dialogs/WatermarkDialog.svelte": ["select", "color"],
-    "apps/pdf/src/app/components/panels/AnnotationProperties.svelte": ["color"],
-    "apps/pdf/src/app/components/panels/FieldProperties.svelte": ["color"],
-    "apps/pdf/src/app/components/ribbon/ColorButton.svelte": ["color"],
-    "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte": ["select"],
-    "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte": ["select"],
-    "apps/pdf/src/app/components/stage/FormFillControl.svelte": ["select"],
-    "apps/pdf/src/web-svelte/CjkRegionMenu.svelte": ["select"],
-    "apps/pdf/src/web-svelte/PageToolsDialog.svelte": ["select"],
-    "apps/scene3d/src/Properties.svelte": ["select"],
-    "apps/scene3d/src/editmode/EditMode.svelte": ["select"],
-    "apps/scene3d/src/library/LibraryBrowser.svelte": ["select"],
-    "apps/scene3d/src/library/ScenesBrowser.svelte": ["select"],
-    "apps/scene3d/src/render/RenderDialog.svelte": ["select"],
-    "apps/scene3d/src/timeline/Transport.svelte": ["select"],
-    "apps/scene3d/src/video/VideoDialog.svelte": ["select"],
-    "apps/sheets/src/chrome/panels/FindReplacePanel.svelte": ["select"],
-    "apps/styles-site/src/components/Browse.svelte": ["select"],
-    "apps/styles-site/src/components/Calendar.svelte": ["select"],
-    "apps/styles-site/src/components/StylePromptBox.svelte": ["select"],
-    "apps/svg/src/components/ExportDialog/ExportDialog.svelte": ["select", "color"],
-    "apps/svg/src/components/PropertiesPanel/EffectsSection.svelte": ["select"],
-    "apps/svg/src/components/PropertiesPanel/MarkerFields.svelte": ["select"],
-    "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte": ["select"],
-    "apps/svg/src/trace/TraceDialog.svelte": ["select"],
-    "apps/web/src/components/ConvertPage.svelte": ["select"],
-    "apps/web/src/components/Home.svelte": ["select"],
-    "apps/web/src/components/SettingsDialog.svelte": ["select"],
-    "apps/web/src/lib/workspace/state.svelte.ts": ["dialog"],
-    "packages/artboard/src/components/OverlayHost.svelte": ["select"],
-    "packages/artboard/src/components/canvas/FormBody.svelte": ["select"],
-    "packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte": ["select"],
-    "packages/artboard/src/components/fly-through/FlyThroughMode.svelte": ["select"],
-    "packages/artboard/src/components/fly-through/TransitionChip.svelte": ["select"],
-    "packages/artboard/src/components/fly-through/canvas/Panel.svelte": ["select"],
-    "packages/artboard/src/components/fly-through/fixed/Panel.svelte": ["color"],
-    "packages/artboard/src/components/fly-through/layers/Panel.svelte": ["select", "color"],
-    "packages/artboard/src/components/fly-through/road/Panel.svelte": ["select"],
-    "packages/artboard/src/components/fly-through/space/Environment.svelte": ["select", "color"],
-    "packages/artboard/src/components/fly-through/space/Objects.svelte": ["select"],
-    "packages/artboard/src/components/fly-through/space/Panel.svelte": ["select"],
-    "packages/artboard/src/components/fly-through/strip/Panel.svelte": ["select"],
-    "packages/artboard/src/components/panels/DesignPanel.svelte": ["color"],
-    "packages/artboard/src/components/panels/IconsSection.svelte": ["select"],
-    "packages/artboard/src/components/panels/SoundPicker.svelte": ["select"],
-    "packages/artboard/src/components/panels/TemplatesPanel.svelte": ["select"],
-    "packages/artboard/src/components/panels/living/LivingPanel.svelte": ["select"],
-    "packages/artboard/src/components/panels/motion/MotionParams.svelte": ["select", "color"],
-    "packages/artboard/src/components/responsive/LayoutPanel.svelte": ["select"],
-    "packages/artboard/src/components/toolbar/ChartDataDialog.svelte": ["select"],
-    "packages/artboard/src/components/toolbar/GeneratedControls.svelte": ["select"],
-    "packages/artboard/src/components/toolbar/LineControls.svelte": ["select"],
-    "packages/artboard/src/components/toolbar/LinkPopover.svelte": ["select"],
-    "packages/artboard/src/components/toolbar/ShapeControls.svelte": ["select"],
-    "packages/artboard/src/components/video/CaptionStyle.svelte": ["color"],
-    "packages/artboard/src/components/video/KeyframePopover.svelte": ["select"],
-    "packages/artboard/src/components/video/SpeedField.svelte": ["select"],
-    "packages/artboard/src/gallery/TemplatePreview.svelte": ["select"],
-    "packages/artboard/src/lightfield/LightFieldControls.svelte": ["color"],
-    "packages/artboard/src/stylepicker/StyleFilters.svelte": ["select"],
-    "packages/ebook/src/EbookViewer.svelte": ["select"],
-    "packages/fonts/src/FontPicker.svelte": ["select"],
-    "packages/image-editor/src/StartCard.svelte": ["select"],
-    "packages/image-editor/src/adjust/BlackWhite.svelte": ["color"],
-    "packages/image-editor/src/adjust/Curves.svelte": ["select"],
-    "packages/image-editor/src/adjust/GradientMap.svelte": ["select", "color"],
-    "packages/image-editor/src/adjust/Levels.svelte": ["select"],
-    "packages/image-editor/src/adjust/Sliders.svelte": ["select", "color"],
-    "packages/image-editor/src/animation/FrameStrip.svelte": ["select"],
-    "packages/image-editor/src/batch/BatchDialog.svelte": ["select"],
-    "packages/image-editor/src/editor/LayersColumn.svelte": ["select"],
-    "packages/image-editor/src/editor/ToolRail.svelte": ["color"],
-    "packages/image-editor/src/filters/FilterDialog.svelte": ["select"],
-    "packages/image-editor/src/formats/Quality.svelte": ["select"],
-    "packages/image-editor/src/layers/LayerStyle.svelte": ["select", "color"],
-    "packages/image-editor/src/ocr/OcrDialog.svelte": ["select"],
-    "packages/image-editor/src/size/ImageSize.svelte": ["select"],
-    "packages/image-editor/src/text/TextOptions.svelte": ["select", "color"],
-    "packages/image-editor/src/text/TextToolOptions.svelte": ["color"],
-    "packages/image-editor/src/tools/paint/DabOptions.svelte": ["select"],
-    "packages/image-editor/src/tools/paint/GradientOptions.svelte": ["select"],
-    "packages/image-editor/src/tools/paint/ShapeOptions.svelte": ["color"],
-    "packages/image-editor/src/tools/retouch/RetouchOptions.svelte": ["select"],
-    "packages/image-editor/src/tools/select/CropOptions.svelte": ["select"],
-    "packages/image-editor/src/warp/MeshOptions.svelte": ["select"],
-    "packages/platform/src/platform.ts": ["dialog"],
-    "packages/tts-ui/src/SpeechDialog.svelte": ["select"],
-    "packages/ui/src/svelte/ColorPicker.svelte": ["color"],
-    "packages/ui/src/svelte/DocInfoFields.svelte": ["select"],
-    "packages/ui/src/svelte/GalleryFilterSelect.svelte": ["select"],
-    "packages/viewer-video/src/VideoView.svelte": ["select"]
+    "apps/audio/src/BitrateDialog.svelte": {
+      "select": 1
+    },
+    "apps/docs/src/renderer/document-hf.svelte.ts": {
+      "dialog": 1
+    },
+    "apps/docs/src/renderer/document-lifecycle.svelte.ts": {
+      "dialog": 1
+    },
+    "apps/docs/src/web-svelte/Find.svelte": {
+      "select": 2
+    },
+    "apps/docs/src/web-svelte/FontDialog.svelte": {
+      "color": 1
+    },
+    "apps/docs/src/web-svelte/ListMarkerFontFields.svelte": {
+      "color": 1
+    },
+    "apps/docs/src/web-svelte/MarginDialog.svelte": {
+      "select": 1
+    },
+    "apps/docs/src/web-svelte/MarkdownTools.svelte": {
+      "select": 1
+    },
+    "apps/docs/src/web-svelte/PaperSizeDialog.svelte": {
+      "select": 1
+    },
+    "apps/docs/src/web-svelte/Preferences.svelte": {
+      "select": 1
+    },
+    "apps/docs/src/web-svelte/References.svelte": {
+      "dialog": 1
+    },
+    "apps/docs/src/web-svelte/ReferencesCaptionDialog.svelte": {
+      "select": 1
+    },
+    "apps/docs/src/web-svelte/ReferencesSourceDialog.svelte": {
+      "select": 1
+    },
+    "apps/docs/src/web-svelte/Review.svelte": {
+      "dialog": 1
+    },
+    "apps/docs/src/web-svelte/RibbonColorPalette.svelte": {
+      "color": 1
+    },
+    "apps/docs/src/web-svelte/StyleDialog.svelte": {
+      "select": 4,
+      "color": 1
+    },
+    "apps/docs/src/web-svelte/StylesPane.svelte": {
+      "select": 1
+    },
+    "apps/docs/src/web-svelte/TablePropertiesDialog.svelte": {
+      "select": 1
+    },
+    "apps/music/src/LyricVersions.svelte": {
+      "select": 2
+    },
+    "apps/music/src/MarksPanel.svelte": {
+      "select": 6
+    },
+    "apps/music/src/MusicToolbar.svelte": {
+      "select": 1
+    },
+    "apps/music/src/Panel.svelte": {
+      "select": 14
+    },
+    "apps/music/src/Transpose.svelte": {
+      "select": 1
+    },
+    "apps/music/src/hum/HumRecord.svelte": {
+      "select": 1
+    },
+    "apps/pdf/src/app/add-files/AddFilesDialog.svelte": {
+      "select": 3
+    },
+    "apps/pdf/src/app/components/dialogs/BackgroundDialog.svelte": {
+      "select": 1,
+      "color": 1
+    },
+    "apps/pdf/src/app/components/dialogs/BatchDialog.svelte": {
+      "select": 2
+    },
+    "apps/pdf/src/app/components/dialogs/BatesDialog.svelte": {
+      "select": 1
+    },
+    "apps/pdf/src/app/components/dialogs/CompareDialog.svelte": {
+      "select": 2
+    },
+    "apps/pdf/src/app/components/dialogs/CropDialog.svelte": {
+      "select": 1
+    },
+    "apps/pdf/src/app/components/dialogs/DecorationStyleFields.svelte": {
+      "select": 1,
+      "color": 1
+    },
+    "apps/pdf/src/app/components/dialogs/MeasureDialog.svelte": {
+      "select": 3
+    },
+    "apps/pdf/src/app/components/dialogs/OcrDialog.svelte": {
+      "select": 1
+    },
+    "apps/pdf/src/app/components/dialogs/PageNumbersDialog.svelte": {
+      "select": 1
+    },
+    "apps/pdf/src/app/components/dialogs/PrintDialog.svelte": {
+      "select": 1
+    },
+    "apps/pdf/src/app/components/dialogs/QuickSignDialog.svelte": {
+      "color": 2
+    },
+    "apps/pdf/src/app/components/dialogs/ToImagesDialog.svelte": {
+      "select": 1
+    },
+    "apps/pdf/src/app/components/dialogs/WatermarkDialog.svelte": {
+      "select": 2,
+      "color": 1
+    },
+    "apps/pdf/src/app/components/panels/AnnotationProperties.svelte": {
+      "color": 2
+    },
+    "apps/pdf/src/app/components/panels/FieldProperties.svelte": {
+      "color": 3
+    },
+    "apps/pdf/src/app/components/ribbon/ColorButton.svelte": {
+      "color": 1
+    },
+    "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte": {
+      "select": 1
+    },
+    "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte": {
+      "select": 2
+    },
+    "apps/pdf/src/app/components/stage/FormFillControl.svelte": {
+      "select": 2
+    },
+    "apps/pdf/src/web-svelte/CjkRegionMenu.svelte": {
+      "select": 1
+    },
+    "apps/pdf/src/web-svelte/PageToolsDialog.svelte": {
+      "select": 4
+    },
+    "apps/scene3d/src/Properties.svelte": {
+      "select": 1
+    },
+    "apps/scene3d/src/editmode/EditMode.svelte": {
+      "select": 2
+    },
+    "apps/scene3d/src/library/LibraryBrowser.svelte": {
+      "select": 2
+    },
+    "apps/scene3d/src/library/ScenesBrowser.svelte": {
+      "select": 1
+    },
+    "apps/scene3d/src/render/RenderDialog.svelte": {
+      "select": 2
+    },
+    "apps/scene3d/src/timeline/Transport.svelte": {
+      "select": 1
+    },
+    "apps/scene3d/src/video/VideoDialog.svelte": {
+      "select": 4
+    },
+    "apps/sheets/src/chrome/panels/FindReplacePanel.svelte": {
+      "select": 3
+    },
+    "apps/styles-site/src/components/Browse.svelte": {
+      "select": 2
+    },
+    "apps/styles-site/src/components/Calendar.svelte": {
+      "select": 2
+    },
+    "apps/styles-site/src/components/StylePromptBox.svelte": {
+      "select": 3
+    },
+    "apps/svg/src/components/ExportDialog/ExportDialog.svelte": {
+      "select": 1,
+      "color": 1
+    },
+    "apps/svg/src/components/PropertiesPanel/EffectsSection.svelte": {
+      "select": 1
+    },
+    "apps/svg/src/components/PropertiesPanel/MarkerFields.svelte": {
+      "select": 1
+    },
+    "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte": {
+      "select": 4
+    },
+    "apps/svg/src/trace/TraceDialog.svelte": {
+      "select": 3
+    },
+    "apps/web/src/components/ConvertPage.svelte": {
+      "select": 9
+    },
+    "apps/web/src/components/Home.svelte": {
+      "select": 1
+    },
+    "apps/web/src/components/SettingsDialog.svelte": {
+      "select": 1
+    },
+    "apps/web/src/lib/workspace/state.svelte.ts": {
+      "dialog": 1
+    },
+    "packages/ai-web/src/panel.ts": {
+      "select": 3
+    },
+    "packages/artboard/src/components/OverlayHost.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/canvas/FormBody.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte": {
+      "select": 2
+    },
+    "packages/artboard/src/components/fly-through/FlyThroughMode.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/fly-through/TransitionChip.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/fly-through/canvas/Panel.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/fly-through/fixed/Panel.svelte": {
+      "color": 1
+    },
+    "packages/artboard/src/components/fly-through/layers/Panel.svelte": {
+      "select": 2,
+      "color": 2
+    },
+    "packages/artboard/src/components/fly-through/road/Panel.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/fly-through/space/Environment.svelte": {
+      "select": 2,
+      "color": 1
+    },
+    "packages/artboard/src/components/fly-through/space/Objects.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/fly-through/space/Panel.svelte": {
+      "select": 2
+    },
+    "packages/artboard/src/components/fly-through/strip/Panel.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/panels/DesignPanel.svelte": {
+      "color": 1
+    },
+    "packages/artboard/src/components/panels/IconsSection.svelte": {
+      "select": 2
+    },
+    "packages/artboard/src/components/panels/SoundPicker.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/panels/TemplatesPanel.svelte": {
+      "select": 3
+    },
+    "packages/artboard/src/components/panels/living/LivingPanel.svelte": {
+      "select": 2
+    },
+    "packages/artboard/src/components/panels/motion/MotionParams.svelte": {
+      "select": 1,
+      "color": 1
+    },
+    "packages/artboard/src/components/responsive/LayoutPanel.svelte": {
+      "select": 2
+    },
+    "packages/artboard/src/components/toolbar/ChartDataDialog.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/toolbar/GeneratedControls.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/toolbar/LineControls.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/toolbar/LinkPopover.svelte": {
+      "select": 2
+    },
+    "packages/artboard/src/components/toolbar/ShapeControls.svelte": {
+      "select": 2
+    },
+    "packages/artboard/src/components/video/CaptionStyle.svelte": {
+      "color": 2
+    },
+    "packages/artboard/src/components/video/KeyframePopover.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/components/video/SpeedField.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/gallery/TemplatePreview.svelte": {
+      "select": 1
+    },
+    "packages/artboard/src/lightfield/LightFieldControls.svelte": {
+      "color": 1
+    },
+    "packages/artboard/src/stylepicker/StyleFilters.svelte": {
+      "select": 1
+    },
+    "packages/ebook/src/EbookViewer.svelte": {
+      "select": 1
+    },
+    "packages/fonts/src/FontPicker.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/StartCard.svelte": {
+      "select": 2
+    },
+    "packages/image-editor/src/adjust/BlackWhite.svelte": {
+      "color": 1
+    },
+    "packages/image-editor/src/adjust/Curves.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/adjust/GradientMap.svelte": {
+      "select": 1,
+      "color": 2
+    },
+    "packages/image-editor/src/adjust/Levels.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/adjust/Sliders.svelte": {
+      "select": 1,
+      "color": 1
+    },
+    "packages/image-editor/src/animation/FrameStrip.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/batch/BatchDialog.svelte": {
+      "select": 2
+    },
+    "packages/image-editor/src/editor/LayersColumn.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/editor/ToolRail.svelte": {
+      "color": 2
+    },
+    "packages/image-editor/src/filters/FilterDialog.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/formats/Quality.svelte": {
+      "select": 2
+    },
+    "packages/image-editor/src/layers/LayerStyle.svelte": {
+      "select": 1,
+      "color": 1
+    },
+    "packages/image-editor/src/ocr/OcrDialog.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/size/ImageSize.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/text/TextOptions.svelte": {
+      "select": 1,
+      "color": 2
+    },
+    "packages/image-editor/src/text/TextToolOptions.svelte": {
+      "color": 1
+    },
+    "packages/image-editor/src/tools/paint/DabOptions.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/tools/paint/GradientOptions.svelte": {
+      "select": 2
+    },
+    "packages/image-editor/src/tools/paint/ShapeOptions.svelte": {
+      "color": 2
+    },
+    "packages/image-editor/src/tools/retouch/RetouchOptions.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/tools/select/CropOptions.svelte": {
+      "select": 1
+    },
+    "packages/image-editor/src/warp/MeshOptions.svelte": {
+      "select": 1
+    },
+    "packages/platform/src/platform.ts": {
+      "dialog": 2
+    },
+    "packages/tts-ui/src/SpeechDialog.svelte": {
+      "select": 1
+    },
+    "packages/ui/src/svelte/ColorPicker.svelte": {
+      "color": 1
+    },
+    "packages/ui/src/svelte/DocInfoFields.svelte": {
+      "select": 1
+    },
+    "packages/ui/src/svelte/GalleryFilterSelect.svelte": {
+      "select": 1
+    },
+    "packages/viewer-video/src/VideoView.svelte": {
+      "select": 1
+    }
   }
 }

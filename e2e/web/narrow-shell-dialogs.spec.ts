@@ -78,6 +78,16 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   expect(single.height).toBeGreaterThanOrEqual(44)
   expect(prompt.height).toBeGreaterThan(single.height)
   expect(prompt.x + prompt.width).toBeLessThanOrEqual(box.x + box.width)
+  // the window narrows while the list is open: the list still fits it
+  const size = page.viewportSize()!
+  await page.setViewportSize({ width: 320, height: size.height })
+  await expect
+    .poll(async () => {
+      const narrow = (await list.boundingBox())!
+      return narrow.x >= 0 && narrow.x + narrow.width <= 320
+    })
+    .toBe(true)
+  await page.setViewportSize(size)
   await page.keyboard.press('Escape')
   await expect(list).toBeHidden()
   await chooseProvider(dialog, 'custom')

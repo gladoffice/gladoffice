@@ -6,8 +6,10 @@ import {
   addMonths,
   firstWeekday,
   formatDate,
-  fromIsoDate,
+  gridDays,
   isoDate,
+  isoParts,
+  isoWeekday,
   monthDays,
   monthTitle,
   parseDate,
@@ -45,7 +47,43 @@ describe('calendar', () => {
     expect(parseDate('٥/١٢/٢٠٢٦', 'ar')).toBe('2026-12-05')
     for (const bad of ['31/02/2026', '2026-13-01', 'tomorrow', '1/2'])
       expect(parseDate(bad, 'fr')).toBeNull()
-    expect(fromIsoDate('2026-02-30')).toBeNull()
+    expect(isoParts('2026-02-30')).toBeNull()
+  })
+
+  it('keeps early years and refuses a year of more than four digits', () => {
+    // a year before 1000 is written with four digits, so it reads back as itself
+    expect(formatDate('0099-12-05', 'en-US')).toBe('12/05/0099')
+    for (const lang of ['en-US', 'de', 'fr', 'ja', 'ar', 'th'])
+      expect(parseDate(formatDate('0099-12-05', lang), lang)).toBe('0099-12-05')
+    expect(addDays('0099-12-05', 1)).toBe('0099-12-06')
+    expect(addMonths('0099-12-05', 1)).toBe('0100-01-05')
+    expect(gridDays(99, 11, 1)).toContain('0099-12-31')
+    expect(parseDate('12/5/20265', 'en-US')).toBeNull()
+    expect(parseDate('0/5/2026', 'en-US')).toBeNull()
+  })
+
+  it('reads a date typed as digits only, in the language’s order', () => {
+    // a phone's number keyboard has no separator
+    expect(parseDate('05122026', 'de')).toBe('2026-12-05')
+    expect(parseDate('120526', 'en-US')).toBe('2026-12-05')
+    expect(parseDate('20261205', 'ja')).toBe('2026-12-05')
+    expect(parseDate('0512202', 'de')).toBeNull()
+  })
+
+  it('a month’s grid has every day once in any time zone', () => {
+    const zone = process.env.TZ
+    // Samoa skipped 30 December 2011
+    process.env.TZ = 'Pacific/Apia'
+    try {
+      const days = gridDays(2011, 11, 1)
+      expect(new Set(days).size).toBe(days.length)
+      expect(days).toContain('2011-12-30')
+      expect(days[0]).toBe('2011-11-28')
+      expect(isoWeekday('2011-12-30')).toBe(5)
+    } finally {
+      if (zone === undefined) delete process.env.TZ
+      else process.env.TZ = zone
+    }
   })
 
   it('moves by days and months', () => {

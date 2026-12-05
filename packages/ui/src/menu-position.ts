@@ -267,7 +267,9 @@ export function dropdownOf(trigger: Element | null | undefined) {
   return (node: HTMLElement): (() => void) => {
     const own = getComputedStyle(node).minWidth
     const width = trigger?.getBoundingClientRect().width ?? 0
-    node.style.minWidth = own.endsWith('px') ? `max(${own}, ${width}px)` : `${width}px`
+    const least = own.endsWith('px') ? `max(${own}, ${width}px)` : `${width}px`
+    // never wider than the window, also after it narrows while the list is open
+    node.style.minWidth = `min(${least}, calc(100vw - ${2 * MENU_MARGIN}px))`
     const rtl = trigger ? getComputedStyle(trigger).direction === 'rtl' : false
     return fit(
       node,

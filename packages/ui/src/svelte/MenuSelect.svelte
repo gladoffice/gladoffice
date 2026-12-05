@@ -36,6 +36,8 @@
     id,
     combobox = false,
     disabled = false,
+    selected,
+    triggerProps,
   }: {
     /** aria-label of the trigger and the list (unless `labelledby` names them) */
     label?: string | undefined
@@ -51,7 +53,8 @@
     value?: string
     /** read when the list opens, so menus fed by the workbook stay current */
     options: () => readonly MenuOption[]
-    onPick: (value: string) => void
+    /** a pick of an enabled row still in `options()`; `index` is its place there */
+    onPick: (value: string, index: number) => void
     /** trigger content (combobox variants) */
     children?: Snippet
     /** the trigger's command id (`data-command`); each option's is `<command>/<value>` */
@@ -63,6 +66,10 @@
     /** the trigger is a `combobox` controlling the list (the select pattern) */
     combobox?: boolean
     disabled?: boolean
+    /** the chosen row's index, when rows may share a value (Select); else the row of `value` */
+    selected?: number | undefined
+    /** more attributes and listeners of the trigger (Select: data-*, value, input, change) */
+    triggerProps?: Record<string, unknown> | undefined
   } = $props()
 
   let open = $state(false)
@@ -82,6 +89,13 @@
     return out
   })
 
+  // the open list follows its options (a Select's options may change while it is open)
+  $effect(() => {
+    if (open) shown = options()
+  })
+  $effect(() => {
+    if (open && disabled) open = false
+  })
   $effect(() => {
     if (!open) return
     return dismissPopover(
@@ -102,6 +116,10 @@
     if (!open) shown = options()
     open = !open
   }
+
+  const isChosen = (option: MenuOption, index: number) =>
+    selected === undefined ? option.value === value : index === selected
+  const chosenIndex = () => shown.findIndex(isChosen)
 
   const rows = () => [...(wrap?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])]
   /** the focused row's index, also inside a shadow root (the AI settings panel) */
@@ -152,50 +170,52 @@
         await tick()
       }
       const at = focusedIndex()
-      const selected = shown.findIndex((option) => option.value === value)
-      const next = match(event.key, at >= 0 ? at : Math.max(0, selected))
+      const next = match(event.key, at >= 0 ? at : Math.max(0, chosenIndex()))
       if (next >= 0) rows()[next]?.focus()
       return
     }
     const moves = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp']
     if (!(open ? moves : ['ArrowDown', 'ArrowUp']).includes(event.key)) return
     event.preventDefault()
-    const down = ['ArrowDown', 'Home', 'PageDown'].includes(event.key)
-    let start: number
+    const down = ['ArrowDown', 'End', 'PageDown'].includes(event.key)
+    const dir = down ? 1 : -1
+    let next: number
     if (!open) {
       toggle()
       await tick()
-      const selected = shown.findIndex((option) => option.value === value)
-      start = selected >= 0 ? selected : down ? 0 : shown.length - 1
+      const chosen = chosenIndex()
+      next =
+        chosen >= 0 && !shown[chosen]!.disabled
+          ? chosen
+          : nextEnabledIndex(shown, down ? 0 : shown.length - 1, dir)
     } else {
       const at = focusedIndex()
-      if (event.key === 'Home') start = 0
-      else if (event.key === 'End') start = shown.length - 1
-      else if (at < 0) start = down ? 0 : shown.length - 1
-      else if (event.key === 'PageDown') start = Math.min(shown.length - 1, at + 10)
-      else if (event.key === 'PageUp') start = Math.max(0, at - 10)
-      else start = at + (down ? 1 : -1)
+      if (event.key === 'Home') next = nextEnabledIndex(shown, 0, 1)
+      else if (event.key === 'End') next = nextEnabledIndex(shown, shown.length - 1, -1)
+      else if (at < 0) next = nextEnabledIndex(shown, down ? 0 : shown.length - 1, dir)
+      else if (event.key === 'PageDown' || event.key === 'PageUp') {
+        // a page (ten rows) on, or the last enabled row before it; never back past the start
+        const target = Math.max(0, Math.min(shown.length - 1, at + 10 * dir))
+        next = nextEnabledIndex(shown, target, -dir as 1 | -1)
+        if (next < 0 || (next - at) * dir <= 0) next = nextEnabledIndex(shown, target, dir)
+      } else next = nextEnabledIndex(shown, at + dir, dir)
     }
-    // a page step that lands on a disabled row looks back toward where it came from
-    const step =
-      event.key === 'PageDown' || event.key === 'End'
-        ? -1
-        : event.key === 'PageUp' || event.key === 'Home'
-          ? 1
-          : down
-            ? 1
-            : -1
-    let next = nextEnabledIndex(shown, start, step)
-    if (next < 0) next = nextEnabledIndex(shown, start, step === 1 ? -1 : 1)
     if (next >= 0) rows()[next]?.focus()
   }
 
-  function pickRow(option: MenuOption, event: MouseEvent): void {
-    if (option.disabled) return
+  function pickRow(option: MenuOption, index: number): void {
+    // the options as they are now: a row removed or disabled since it was drawn is no pick
+    const now = options()
+    const at =
+      now[index]?.value === option.value ? index : now.findIndex((o) => o.value === option.value)
+    if (disabled || at < 0 || now[at]!.disabled) {
+      shown = now
+      return
+    }
     open = false
-    // picked with the keyboard (Enter or Space): focus goes back to the trigger
-    if (event.detail === 0) trigger?.focus()
-    onPick(option.value)
+    // as after a native select's pick, by pointer or by key, the focus is on the trigger
+    trigger?.focus()
+    onPick(option.value, at)
   }
 </script>
 
@@ -221,13 +241,12 @@
     aria-expanded={open}
     aria-controls={combobox && open ? listId : undefined}
     {disabled}
+    {...triggerProps}
     onclick={toggle}
   >
     {#if !cover}
       <span class="menu-select-value"
-        >{#if children}{@render children()}{:else}{options().find(
-            (option) => option.value === value,
-          )?.label ?? ''}{/if}</span
+        >{#if children}{@render children()}{:else}{options().find(isChosen)?.label ?? ''}{/if}</span
       >
       {@html trustedHtml(CARET_SVG)}
     {/if}
@@ -237,20 +256,20 @@
       class="menu-select-drop"
       id={listId}
       role="listbox"
-      aria-label={labelledby ? undefined : label}
+      aria-label={labelledby ? undefined : (label ?? trigger?.labels?.[0]?.textContent?.trim())}
       aria-labelledby={labelledby}
       {@attach dropdownOf(trigger)}
     >
       {#each runs as run, r (r)}
         {#if run.group === undefined}
-          {#each run.rows as { option } (option.value)}
-            {@render row(option)}
+          {#each run.rows as { option, index } (index)}
+            {@render row(option, index)}
           {/each}
         {:else}
           <div class="menu-select-group" role="group" aria-label={run.group}>
             <div class="menu-select-group-label" aria-hidden="true">{run.group}</div>
-            {#each run.rows as { option } (option.value)}
-              {@render row(option)}
+            {#each run.rows as { option, index } (index)}
+              {@render row(option, index)}
             {/each}
           </div>
         {/if}
@@ -259,8 +278,8 @@
   {/if}
 </div>
 
-{#snippet row(option: MenuOption)}
-  {@const on = option.value === value}
+{#snippet row(option: MenuOption, index: number)}
+  {@const on = isChosen(option, index)}
   <button
     type="button"
     role="option"
@@ -270,7 +289,7 @@
     data-value={option.value}
     data-command={command && `${command}/${option.value}`}
     class:on
-    onclick={(event) => pickRow(option, event)}
+    onclick={() => pickRow(option, index)}
   >
     {#if option.icon}<span class="menu-option-icon">{@html trustedHtml(option.icon)}</span>{/if}
     {option.label}

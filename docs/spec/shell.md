@@ -3711,23 +3711,39 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   prompt to my own AI tool (connected to GladOffice through MCP)" made it wider than a phone).
   Every select is the shared `Select` (`packages/ui/src/svelte/Select.svelte`), built on the
   suite's one list, `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`), which the
-  ribbons and the Convert and Save As format menus use directly. `Select` is the drop-in for a
-  native select: `bind:value`, `options` (value, label, `disabled`, `group`), `disabled`, a
-  `name` sent with a form (a hidden field), `label` or `labelledby` for its name, `onchange`
-  after a pick. It is the ARIA select pattern: a `combobox` trigger with `aria-haspopup`,
+  ribbons and the Convert and Save As format menus use directly. `Select` behaves as a bound
+  native select, so a conversion changes the markup only: `bind:value` with string or number
+  values (an undefined binding takes the first enabled option; a value that is no option shows
+  and submits nothing and stays in the binding); `options` (value, label, `disabled`,
+  `group`; options may share a value, the first of them is shown); `disabled` (no list,
+  nothing submitted); a `name` sent with a form as a hidden field while an option holds the
+  value and the select is enabled; `id`, `class` and `data-*` on the trigger; `label`,
+  `labelledby` or a `<label for>` for its name (the list's too). A pick sets the binding and the
+  form field, then fires bubbling `input` and `change` on the trigger, whose `value` is the
+  chosen value as text (`oninput`, `onchange`). Options or `disabled` changed while the list
+  is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
+  select closes its list. The one difference: when the chosen option is removed, a native
+  select falls back to its first enabled option on screen and in the form while its binding
+  keeps the removed value; `Select` shows and submits nothing. It is the ARIA select pattern: a `combobox` trigger with `aria-haspopup`,
   `aria-expanded` and `aria-controls`, a `listbox` of `option`s (a group is a labelled
   `group`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
   letters opens it at the first match and jumps to the next match while open, arrows, Home,
-  End and Page Up/Down (ten rows) move over the enabled rows, Enter or Space picks, Escape
-  closes, Tab closes and moves on; the focus returns to the trigger. The list is fixed to its
-  trigger, at least as wide as it and at most the window less the menu margin, kept inside
-  the window (Menus stay in the window, `dropdownOf`), and scrolls when long; a long row wraps;
+  End and Page Up/Down (ten rows, or on to the next enabled row) move over the enabled rows,
+  Enter or Space picks, Escape closes, Tab closes and moves on; after a pick by key or pointer
+  the focus is on the trigger. The list is fixed to its trigger, at least as wide as it and at
+  most the window less the menu margin (also when the window narrows while it is open), kept
+  inside the window (Menus stay in the window, `dropdownOf`), and scrolls when long; a long row wraps;
   rows are 44 px under a coarse pointer. The closed look is the shared closed select
   (`@gladoffice/ui/menu-select.css`, zero specificity, light and dark tokens), which `Select`
   puts into its own document or shadow root (the AI settings panel) once, so it needs no
   stylesheet import and no `gladoffice-form` container. A list is not virtualised until a
-  measured list needs it. Tests: `Select › picks with the keys a select has and skips disabled
-rows`, `Select › brings its look into a shadow root and names itself by labelledby`,
+  measured list needs it. Tests: the parity table `Select parity with a native select`
+  (`packages/ui/tests/select-parity.test.ts`: each row runs on a bound native select and on
+  `Select`), `Select › picks with the keys a select has and skips disabled rows`, `Select ›
+Page keys reach the next enabled row however far it is`, `Select › an open list follows its
+options: a removed or disabled row is no pick`, `Select › a pointer pick leaves the focus on
+the trigger, as a native select does`, `Select › brings its look into a shadow root and names
+itself by labelledby`,
   `MenuSelect › a long row wraps inside the window`, `provider-settings › the provider menu is
 the shared Select`, `narrow-shell-dialogs › Shell phone AI settings apply and forget a
 custom provider`.
@@ -3735,12 +3751,16 @@ custom provider`.
   look and work differently in Chromium, WebKit and WebKitGTK, where no calendar opens). A date
   is the shared `DateField` (`packages/ui/src/svelte/DateField.svelte`): a text field that
   shows and reads the date in the interface language's order (`Intl.DateTimeFormat`
-  `formatToParts`, Gregorian, the language's own digits read too), takes and gives an ISO
-  `YYYY-MM-DD` value (a text that is no date gives the last one back), and a button that opens
+  `formatToParts`, Gregorian, a four-digit year, the language's own digits read too; a date
+  typed as digits only reads two for the day and the month and the rest as the year, in the
+  language's order, as a phone's number keyboard has no separator), takes and gives an ISO
+  `YYYY-MM-DD` value for the years 1 to 9999 (counted as calendar days, so no time zone's
+  skipped day and no year below 100 moves it; a text that is no date gives the last one back), and a button that opens
   a month grid kept in the window (`dropdownOf`). The grid is an ARIA grid: arrows move a day
   or a week (mirrored right to left), Page Up and Page Down a month (with Shift a year), Home
   and End the week's first and last day, Enter or Space picks, Escape closes the grid but not
-  the dialog around it, and focus goes back to the button; the week starts on the language's
+  the dialog around it, and focus goes back to the button; leaving the grid (Tab, a click)
+  closes it; the week starts on the language's
   first day (`Intl.Locale` week info, Monday when unknown). The date helpers are
   `@gladoffice/i18n/calendar`, shared with the Calendar viewer's month view. Our own, not a
   library: bits-ui's DatePicker with `@internationalized/date` measured 244 KB (58 KB gzip)
@@ -3748,8 +3768,11 @@ custom provider`.
   shared menu positioning; the owner asked for no wholesale library and Intl instead of a
   date library. A time field is written the same way when the first one is needed; none
   exists. Tests: `DateField › parses a typed date in the language's order`, `DateField › the
-month grid moves with the arrow and page keys`, `calendar › writes and reads a date in the
-language's order`.
+month grid moves with the arrow and page keys`, `DateField › keeps a year before 100 in its
+own century in the field and the grid`, `DateField › leaving the grid with Tab closes it, so a
+later Escape reaches the dialog`, `calendar › writes and reads a date in the language's
+order`, `calendar › reads a date typed as digits only, in the language's order`, `calendar ›
+a month's grid has every day once in any time zone`.
 - **Colours are the shared picker; no browser dialogs** (owner decisions, 2026-12-05): a
   native `type="color"` input opens a separate GTK colour dialog in WebKitGTK, so colours are
   the shared `ColorDropdown` or `ColorPicker`; `alert`, `window.confirm` and `window.prompt` are
@@ -3757,15 +3780,21 @@ language's order`.
   are the shared toast or notice and questions the shell's confirm dialog. File inputs stay
   native: each is hidden behind our own button and opens the system's file dialog.
 - **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
-  in `test:affected`) refuses a `<select>`, an `<input type="date|time|datetime-local|month|
-week">` and an `<input type="color">` in a `.svelte` file, and `alert(…)`,
-  `window.confirm(…)` and `window.prompt(…)` (also through `globalThis`) in `.svelte`, `.ts`
-  and `.tsx` (a bare `confirm(…)` is usually our own function and is not read). Files still
-  to convert are listed in `tools/native-controls-pending.json`, which only shrinks (a listed
-  file that no longer holds the control fails until it is taken out) and is empty before
-  Alpha. Tests: `check-native-controls › a native select, date input or colour input fails`,
-  `check-native-controls › a browser dialog fails, our own confirm function does not`,
-  `check-native-controls › a pending file may keep its control; the list only shrinks`.
+  in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
+  JSX or an HTML string) or `createElement('select')`; an `<input>` of type date, time,
+  datetime-local, month, week or color, or such a `.type = '…'`; and `alert(…)`,
+  `window.confirm(…)` and `window.prompt(…)` (also through `globalThis`, `self` and `?.`; a
+  bare `confirm(…)` is usually our own function and is not read). A tag is read to its real
+  end, past the `>` of a Svelte expression. Files still to convert are listed in
+  `tools/native-controls-pending.json` with a count per kind; the list only shrinks: a file
+  with more than its count fails, a count above what the file holds fails until it is lowered,
+  and an entry added or raised against the list on `next` (at the merge base, or the parent
+  commit on `next` itself) fails. It is empty before Alpha. Tests: `check-native-controls › a
+native select, date input or colour input fails`, `check-native-controls › a Svelte
+expression with > in the tag does not hide its type`, `check-native-controls › a control
+built in code fails too`, `check-native-controls › a browser dialog fails, our own confirm
+function does not`, `check-native-controls › a second control in a pending file fails`,
+  `check-native-controls › the list may not grow against the base branch`.
 - **Menus** (dropdowns, context menus, popovers): radius 8, padding 4, 29 px rows
   (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;
   hover is the neutral `--hover`, never a tint of the accent.

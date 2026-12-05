@@ -57,7 +57,7 @@ describe('MenuSelect', () => {
     const list = target.querySelector<HTMLElement>('[role="listbox"]')!
     // never wider than the window less the menu margin; at least the trigger's width
     expect(list.style.maxWidth).toBe(`${window.innerWidth - 2 * MENU_MARGIN}px`)
-    expect(list.style.minWidth).toMatch(/px\)?$/)
+    expect(list.style.minWidth).toMatch(/^min\(.*px.*100vw/)
     // the rows wrap: menu-select.css (menu-select-css.test.ts)
     expect(list.textContent).toContain(LONG)
   })
@@ -76,7 +76,7 @@ describe('MenuSelect', () => {
     expect(focused()?.getAttribute('data-value')).toBe('prompt')
     focused()!.click()
     flushSync()
-    expect(onPick).toHaveBeenCalledWith('prompt')
+    expect(onPick).toHaveBeenCalledWith('prompt', 2)
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     trigger.focus()
     key('ArrowUp')

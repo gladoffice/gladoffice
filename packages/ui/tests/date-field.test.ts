@@ -96,6 +96,54 @@ describe('DateField', () => {
     expect(active()).toBe(button)
   })
 
+  it('keeps a year before 100 in its own century in the field and the grid', async () => {
+    const { field, button, active, key, onchange } = setup('en-US', '0099-12-05')
+    expect(field.value).toBe('12/05/0099')
+    button.click()
+    flushSync()
+    await vi.waitFor(() => expect(active().dataset.date).toBe('0099-12-05'))
+    key('ArrowRight')
+    await vi.waitFor(() => expect(active().dataset.date).toBe('0099-12-06'))
+    key('Enter')
+    expect(onchange).toHaveBeenLastCalledWith('0099-12-06')
+    // the blur after typing commits the text as it reads
+    field.value = '12/5/20265'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    field.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+    expect(onchange).toHaveBeenCalledTimes(1)
+    expect(field.value).toBe('12/06/0099')
+    // the same day typed another way is written back in the language's form
+    field.value = '12/6/0099'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    field.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+    expect(field.value).toBe('12/06/0099')
+    // digits only, as a phone's number keyboard types them
+    field.value = '01022027'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    field.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+    expect(onchange).toHaveBeenLastCalledWith('2027-01-02')
+  })
+
+  it('leaving the grid with Tab closes it, so a later Escape reaches the dialog', async () => {
+    const { button, target, active } = setup('fr')
+    const next = document.body.appendChild(document.createElement('input'))
+    button.click()
+    flushSync()
+    await vi.waitFor(() => expect(active().getAttribute('role')).toBe('gridcell'))
+    // the focused day redrawn with a new month loses the focus to nothing: the grid stays
+    active().dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }))
+    flushSync()
+    expect(target.querySelector('[role="grid"]')).not.toBeNull()
+    // Tab from the grid moves the focus to the next field
+    next.focus()
+    flushSync()
+    expect(target.querySelector('[role="grid"]')).toBeNull()
+    expect(document.activeElement).toBe(next)
+  })
+
   it('Escape closes the grid without reaching the dialog around it', async () => {
     const { button, target, active, key } = setup('fr')
     const outer = vi.fn()

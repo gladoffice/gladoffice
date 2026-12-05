@@ -227,8 +227,9 @@ export async function mountAiPanel(
     label: t('provider'),
     value: providerOptions[0]!.value,
     options: providerOptions,
-    onchange: (value: string) => {
-      providerProps.value = value
+    // the pick's change event: its target is the trigger, whose value is the chosen id
+    onchange: (event: Event & { currentTarget: HTMLButtonElement }) => {
+      providerProps.value = event.currentTarget.value
       providerPicked()
     },
   })

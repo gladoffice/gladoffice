@@ -12,9 +12,10 @@
     addMonths,
     firstWeekday,
     formatDate,
-    fromIsoDate,
+    gridDays,
     isoDate,
-    monthDays,
+    isoParts,
+    isoWeekday,
     monthTitle,
     parseDate,
     weekdayNames,
@@ -52,21 +53,18 @@
   /** the focused day in the grid (ISO) */
   let active = $state('')
   let wrap: HTMLElement | undefined = $state()
+  let field: HTMLInputElement | undefined = $state()
   let button: HTMLButtonElement | undefined = $state()
   let grid: HTMLElement | undefined = $state()
 
   const first = $derived(firstWeekday(lang))
-  const activeDate = $derived(fromIsoDate(active))
-  const days = $derived(
-    activeDate ? monthDays(activeDate.getFullYear(), activeDate.getMonth(), first) : [],
-  )
+  const activeDate = $derived(isoParts(active))
+  const days = $derived(activeDate ? gridDays(activeDate.year, activeDate.month - 1, first) : [])
   const weeks = $derived(
     Array.from({ length: days.length / 7 }, (_, w) => days.slice(w * 7, w * 7 + 7)),
   )
   const names = $derived(weekdayNames(lang, first))
-  const title = $derived(
-    activeDate ? monthTitle(lang, activeDate.getFullYear(), activeDate.getMonth()) : '',
-  )
+  const title = $derived(activeDate ? monthTitle(lang, activeDate.year, activeDate.month - 1) : '')
   const today = isoDate(new Date())
 
   $effect(() => {
@@ -87,11 +85,12 @@
   /** the typed text, read when the field is left or Enter is pressed */
   function commit(): void {
     if (draft === null) return
-    if (draft.trim() === '') return set('')
-    const parsed = parseDate(draft, lang)
     // a text that is not a date gives the last date back
-    if (parsed) set(parsed)
-    else draft = null
+    const parsed = draft.trim() === '' ? '' : parseDate(draft, lang)
+    if (parsed === null) draft = null
+    else set(parsed)
+    // the field shows the date as the language writes it, also when that text did not change
+    if (field) field.value = formatDate(value, lang)
   }
 
   async function focusActive(): Promise<void> {
@@ -105,7 +104,7 @@
       return
     }
     commit()
-    active = fromIsoDate(value) ? value : today
+    active = isoParts(value) ? value : today
     open = true
     void focusActive()
   }
@@ -127,8 +126,7 @@
 
   function gridKey(event: KeyboardEvent): void {
     const rtl = wrap ? getComputedStyle(wrap).direction === 'rtl' : false
-    const date = fromIsoDate(active)!
-    const weekday = (date.getDay() - (first % 7) + 7) % 7
+    const weekday = (isoWeekday(active) - (first % 7) + 7) % 7
     const steps: Record<string, () => string> = {
       ArrowLeft: () => addDays(active, rtl ? 1 : -1),
       ArrowRight: () => addDays(active, rtl ? -1 : 1),
@@ -148,6 +146,14 @@
     }
   }
 
+  /** Tab (or a click) out of the grid closes it, so a later Escape reaches the dialog around it */
+  function popoverLeft(event: FocusEvent): void {
+    const to = event.relatedTarget as Node | null
+    // no target: the focused day left with its month (Page Down redraws the grid)
+    if (!to || wrap?.contains(to)) return
+    open = false
+  }
+
   function popoverKey(event: KeyboardEvent): void {
     if (event.key !== 'Escape') return
     // the grid closes, not the dialog around it
@@ -159,6 +165,7 @@
 
 <div class="date-field" bind:this={wrap}>
   <input
+    bind:this={field}
     class="date-field-text"
     type="text"
     inputmode="numeric"
@@ -202,6 +209,7 @@
       aria-label={labels.choose}
       tabindex="-1"
       onkeydown={popoverKey}
+      onfocusout={popoverLeft}
       {@attach dropdownOf(button)}
     >
       <div class="date-field-head">
@@ -228,17 +236,16 @@
         <tbody>
           {#each weeks as week, w (w)}
             <tr>
-              {#each week as day (day.getTime())}
-                {@const iso = isoDate(day)}
+              {#each week as iso (iso)}
                 <td
                   role="gridcell"
                   tabindex={iso === active ? 0 : -1}
                   aria-selected={iso === value}
                   aria-current={iso === today ? 'date' : undefined}
-                  class:outside={day.getMonth() !== activeDate.getMonth()}
+                  class:outside={iso.slice(0, 7) !== active.slice(0, 7)}
                   data-date={iso}
                   onclick={() => pick(iso)}
-                  onkeydown={gridKey}>{new Intl.NumberFormat(lang).format(day.getDate())}</td
+                  onkeydown={gridKey}>{new Intl.NumberFormat(lang).format(+iso.slice(8))}</td
                 >
               {/each}
             </tr>

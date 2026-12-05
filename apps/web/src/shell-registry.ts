@@ -787,7 +787,10 @@ export const kindBuild = {
   code: {
     source: '/apps/code/src/index.ts',
     mount: 'page',
-    firstOpenMs: 1650,
+    // 1650 → 1660 (owner 2026-12-05, every select our own): the shared MenuSelect in the
+    // renamed-kinds chunk Code opens with grew 145 B Brotli (select keys, live options);
+    // modelled 1653 ms
+    firstOpenMs: 1660,
     likelyAfterOpen: [],
   },
   music: {
