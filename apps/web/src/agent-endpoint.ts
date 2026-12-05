@@ -51,8 +51,10 @@ function navigateTarget(request: unknown): NavigateTarget | undefined {
     : undefined
 }
 
-const NO_INDEX = 'There is no controls index in this tab: its editor has no command search.'
-/** The assistant's entry to the command search, in its lazy chunk (command-search.md). */
+/**
+ * The assistant's entry to the command search, in its lazy chunk with the checks of the
+ * requests (command-search.md): none of it in the editor's first open.
+ */
 const assistant = () => import('@gladoffice/ui/command-search/assistant')
 
 /**
@@ -115,24 +117,8 @@ export function editorControlFor(
         throw error
       }
     },
-    async findControls(request) {
-      const { query, limit } = (request ?? {}) as { query?: unknown; limit?: unknown }
-      if (typeof query !== 'string' || !query.trim() || query.length > 256)
-        return fail('invalid', 'Give a query of 1 to 256 characters.')
-      const count = Number.isSafeInteger(limit) ? Math.min(Math.max(limit as number, 1), 50) : 10
-      const at = root?.()
-      const found = at && (await (await assistant()).findControls(at, query, count))
-      return found ? ok(found) : fail('unsupported', NO_INDEX)
-    },
-    async showControl(request) {
-      const id = (request as { id?: unknown } | undefined)?.id
-      if (typeof id !== 'string' || !id || id.length > 256)
-        return fail('invalid', 'Give a control id from find_control.')
-      const at = root?.()
-      const shown = at && (await (await assistant()).showControl(at, id))
-      if (shown === null) return fail('invalid', 'There is no such control here; see find_control.')
-      return shown ? ok(shown) : fail('unsupported', NO_INDEX)
-    },
+    findControls: async (request) => (await assistant()).findControls(root?.(), request),
+    showControl: async (request) => (await assistant()).showControl(root?.(), request),
   }
 }
 

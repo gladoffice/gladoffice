@@ -7,7 +7,7 @@ import { search } from './build'
 import { loadIndex, locateIn, placeNote, showCommand } from './open'
 import { commandSearchIn } from './registry'
 import { searchStrings } from './strings'
-import type { FoundControl, ShownControl } from '@gladoffice/platform'
+import type { AgentErrorCode, FoundControl, Reply, ShownControl } from '@gladoffice/platform'
 import type { CommandSearchSource, SearchCommand } from './types'
 
 /** Where to search: an adapter, the quick-access group beside it and the interface language. */
@@ -84,24 +84,36 @@ async function editorIn(root: Node): Promise<SearchTarget | undefined> {
   return { source: await entry.provider(), group: entry.group, lang: entry.lang() }
 }
 
-/** `findControlsIn` for the editor in `root`; undefined when it has no command search. */
-export async function findControls(
-  root: Node,
-  query: string,
-  limit: number,
-): Promise<FoundControl[] | undefined> {
-  const target = await editorIn(root)
-  return target && findControlsIn(target, query, limit)
-}
+const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
+const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
+const NO_INDEX = 'There is no controls index in this tab: its editor has no command search.'
 
 /**
- * `showControlIn` for the editor in `root`: undefined when it has no command search, null
- * when its index does not hold `id`.
+ * The editor control RPC's `findControls` for the editor drawn in `root` (agent-rpc.md): kept
+ * here, out of the editor's first open, with the checks of its request.
  */
+export async function findControls(
+  root: Node | undefined,
+  request: unknown,
+): Promise<Reply<FoundControl[]>> {
+  const { query, limit } = (request ?? {}) as { query?: unknown; limit?: unknown }
+  if (typeof query !== 'string' || !query.trim() || query.length > 256)
+    return fail('invalid', 'Give a query of 1 to 256 characters.')
+  const count = Number.isSafeInteger(limit) ? Math.min(Math.max(limit as number, 1), 50) : 10
+  const target = root && (await editorIn(root))
+  return target ? ok(await findControlsIn(target, query, count)) : fail('unsupported', NO_INDEX)
+}
+
+/** The editor control RPC's `showControl` for the editor drawn in `root` (agent-rpc.md). */
 export async function showControl(
-  root: Node,
-  id: string,
-): Promise<ShownControl | null | undefined> {
-  const target = await editorIn(root)
-  return target && ((await showControlIn(target, id)) ?? null)
+  root: Node | undefined,
+  request: unknown,
+): Promise<Reply<ShownControl>> {
+  const id = (request as { id?: unknown } | undefined)?.id
+  if (typeof id !== 'string' || !id || id.length > 300)
+    return fail('invalid', 'Give a control id from find_control.')
+  const target = root && (await editorIn(root))
+  if (!target) return fail('unsupported', NO_INDEX)
+  const shown = await showControlIn(target, id)
+  return shown ? ok(shown) : fail('invalid', 'There is no such control here; see find_control.')
 }
