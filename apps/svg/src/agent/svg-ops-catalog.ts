@@ -204,8 +204,8 @@ const anchorRef: Record<string, JsonSchema> = {
 
 /** An ellipse's arc (docs/spec/svg-editor.md, Shape handles). */
 const arcSchema: Record<string, JsonSchema> = {
-  startAngle: num('ellipse arc start, degrees clockwise from the right'),
-  endAngle: num('ellipse arc end; equal angles: the whole ellipse'),
+  startAngle: num('ellipse arc start, degrees clockwise from the right, any'),
+  endAngle: num('ellipse arc end, degrees, any; equal angles: the whole ellipse'),
   arcType: { enum: [...ARC_TYPES], description: 'ellipse arc: slice (default), arc or chord' },
 }
 

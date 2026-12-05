@@ -22208,6 +22208,13 @@
       },
       "addEllipse": {
         "fields": {
+          "arcType": {
+            "enum": [
+              "slice",
+              "arc",
+              "chord"
+            ]
+          },
           "cx": {
             "required": true,
             "type": "number",
@@ -22217,6 +22224,10 @@
             "required": true,
             "type": "number",
             "unit": "px"
+          },
+          "endAngle": {
+            "type": "number",
+            "unit": "degrees"
           },
           "fill": {
             "anyOf": [
@@ -22402,6 +22413,10 @@
           "scaleY": {
             "type": "number",
             "unit": "multiple"
+          },
+          "startAngle": {
+            "type": "number",
+            "unit": "degrees"
           },
           "stroke": {
             "anyOf": [
@@ -24653,6 +24668,11 @@
             "type": "number",
             "unit": "px"
           },
+          "ry": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
           "scaleX": {
             "type": "number",
             "unit": "multiple"
@@ -26500,8 +26520,19 @@
               "end"
             ]
           },
+          "arcType": {
+            "enum": [
+              "slice",
+              "arc",
+              "chord"
+            ]
+          },
           "closed": {
             "type": "boolean"
+          },
+          "endAngle": {
+            "type": "number",
+            "unit": "degrees"
           },
           "fontFamily": {
             "type": "string"
@@ -26554,6 +26585,10 @@
             "minimum": 0,
             "type": "number",
             "unit": "px"
+          },
+          "startAngle": {
+            "type": "number",
+            "unit": "degrees"
           },
           "text": {
             "type": "string"

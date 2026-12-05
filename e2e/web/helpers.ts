@@ -362,7 +362,7 @@ export async function endShowFromPresenter(popup: Page): Promise<void> {
 }
 
 /** A tab of the stored session, as the next window restores it (shell.session). */
-export interface SavedTab {
+interface SavedTab {
   kind: string
   title: string
   dirty: boolean

@@ -50,7 +50,7 @@ describe('fit', () => {
   it('at 100 % the page sits on whole device pixels, as sharp as its export', () => {
     // an odd canvas height (a 45 px bar) centres the page half a pixel off
     store().viewportSize = { width: 1281, height: 675 }
-    store().fit()
+    store().fit('page')
     const { zoom, pan } = store()
     store().zoomTo(1)
     expect(store().zoom).toBe(1)
