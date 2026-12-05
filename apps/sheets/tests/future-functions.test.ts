@@ -6,7 +6,7 @@ import {
   spillsDynamicArray,
   withFutureFunctionMarkers,
 } from '@gladoffice/xlsx-gateway/gateway/future-functions'
-import { dynamicArrayCellMetaIndex } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { dynamicArrayMetadata } from '@gladoffice/xlsx-gateway/gateway/dynamic-array-metadata'
 
 describe('withFutureFunctionMarkers', () => {
   it('prefixes future functions for storage', () => {
@@ -130,22 +130,26 @@ describe('spillsDynamicArray', () => {
   })
 })
 
-describe('dynamicArrayCellMetaIndex', () => {
+// the planner's spill anchor record comes from the one metadata reader (Codex review 14)
+describe('dynamicArrayMetadata', () => {
   const part = (types: string[], records: number[]) =>
-    `<metadata><metadataTypes count="${types.length}">${types
+    `<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray"><metadataTypes count="${types.length}">${types
       .map((n) => `<metadataType name="${n}" minSupportedVersion="120000"/>`)
-      .join('')}</metadataTypes><cellMetadata count="${records.length}">${records
+      .join(
+        '',
+      )}</metadataTypes><futureMetadata name="XLDAPR" count="1"><bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="1" fCollapsed="0"/></ext></extLst></bk></futureMetadata><cellMetadata count="${records.length}">${records
       .map((t) => `<bk><rc t="${t}" v="0"/></bk>`)
       .join('')}</cellMetadata></metadata>`
+  const first = (xml: string) => dynamicArrayMetadata(xml, 'xl/metadata.xml').first
 
   it('finds the record that points at XLDAPR wherever the type sits', () => {
-    expect(dynamicArrayCellMetaIndex(part(['XLDAPR'], [1]))).toBe(1)
-    expect(dynamicArrayCellMetaIndex(part(['XLRICHVALUE', 'XLDAPR'], [1, 2]))).toBe(2)
-    expect(dynamicArrayCellMetaIndex(part(['XLRICHVALUE', 'XLDAPR'], [2]))).toBe(1)
+    expect(first(part(['XLDAPR'], [1]))).toBe(1)
+    expect(first(part(['XLRICHVALUE', 'XLDAPR'], [1, 2]))).toBe(2)
+    expect(first(part(['XLRICHVALUE', 'XLDAPR'], [2]))).toBe(1)
   })
 
-  it('refuses when XLDAPR is absent or has no cell record', () => {
-    expect(dynamicArrayCellMetaIndex(part(['XLRICHVALUE'], [1]))).toBeNull()
-    expect(dynamicArrayCellMetaIndex(part(['XLRICHVALUE', 'XLDAPR'], [1]))).toBeNull()
+  it('has none when XLDAPR is absent or has no cell record', () => {
+    expect(first(part(['XLRICHVALUE'], [1]))).toBeNull()
+    expect(first(part(['XLRICHVALUE', 'XLDAPR'], [1]))).toBeNull()
   })
 })

@@ -151,6 +151,63 @@ describe('workbookParts', () => {
     expect(found.worksheets).toEqual(['xl/worksheets/sheet1.xml'])
   })
 
+  // Codex review 14, P1-2: a workbook whose fixed-array record comes first gets the
+  // dynamic one on a new spill anchor, so the next save shrinks it
+  it('a new spill anchor takes the record marked dynamic, not a fixed one before it', async () => {
+    const xda = 'http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray'
+    const flag = (value: string) =>
+      `<bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="${value}" fCollapsed="0"/></ext></extLst></bk>`
+    const map = parts({
+      'xl/metadata.xml':
+        `<metadata xmlns="${MAIN}" xmlns:xda="${xda}"><metadataTypes count="1"><metadataType name="XLDAPR"/></metadataTypes>` +
+        `<futureMetadata name="XLDAPR" count="2">${flag('0')}${flag('1')}</futureMetadata>` +
+        '<cellMetadata count="2"><bk><rc t="1" v="0"/></bk><bk><rc t="1" v="1"/></bk></cellMetadata></metadata>',
+    })
+    const plan = await planCellEditsToXlsx(await createBufferEntrySource(await zip(map)), [
+      {
+        sheetName: 'One',
+        row: 1,
+        column: 12,
+        writeValue: true,
+        cell: { value: null, formula: '=SEQUENCE(2)' },
+      },
+    ])
+    const xml = plan.replaced.get('xl/worksheets/sheet1.xml')!
+    expect(xml).toMatch(/<c r="M2"[^>]*cm="2"/)
+  })
+
+  // Codex review 14, P1-1: a new part's name is never one the package used, whatever its case
+  it('a sheet added while one is removed never takes the removed part name in other case', async () => {
+    const map = parts({
+      'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/worksheet" Target="worksheets/Sheet2.xml"/></Relationships>`,
+      'xl/worksheets/Sheet2.xml': sheet(
+        '<row r="1"><c r="A1"><f t="array" ref="A1:A2">ROW(1:2)</f><v>1</v></c></row><row r="2"><c r="A2"><v>2</v></c></row>',
+      ),
+    })
+    map.delete('xl/worksheets/sheet2.xml')
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(await zip(map)),
+      [{ sheetName: 'New', row: 1, column: 0, writeValue: true, cell: { value: 99 } }],
+      [],
+      [],
+      { renames: [], additions: [{ name: 'New' }], removals: ['Two'], order: ['One', 'New'] },
+    )
+    const added = [...plan.added.keys()].filter((name) => name.startsWith('xl/worksheets/'))
+    expect(added.map((name) => name.toLowerCase())).not.toContain('xl/worksheets/sheet2.xml')
+    const saved = new Map(map)
+    for (const [name, text] of [...plan.replaced, ...plan.added]) saved.set(name, text)
+    for (const name of plan.removedEntries) saved.delete(name)
+    const part = (await workbookParts(sourceOf(saved))).sheets.get('New')!
+    const batch = {
+      written: new Map(),
+      structural: new Map(),
+      renames: new Map(),
+      added: new Map([['New', { written: [{ row: 1, column: 0 }], structural: [] }]]),
+    }
+    const { replaced } = await formulaResultsRemoved(sourceOf(saved), sourceOf(map), batch)
+    expect(replaced.get(part) ?? saved.get(part)).toContain('<v>99</v>')
+  })
+
   // Codex review 13, P1-1: a sheet deleted and added again under its name is the new sheet
   it('a sheet deleted and added again by name keeps what the batch wrote there', async () => {
     const map = parts({
@@ -237,6 +294,15 @@ describe('workbookParts', () => {
     await expect(workbookParts(sourceOf(fallback))).rejects.toThrow(
       'a <sheets> inside mc:AlternateContent',
     )
+    // Codex review 14: the public reader takes the same list
+    const archived = decoy
+      .get('xl/workbook.xml')!
+      .replace('<sheet name="One" sheetId="9"', '<sheet name="Archived" sheetId="9"')
+    decoy.set('xl/workbook.xml', archived)
+    expect(Object.values((await readBasicWorkbook(await zip(decoy))).sheetNamesById)).toEqual([
+      'One',
+      'Two',
+    ])
   })
 
   // Codex review 13: Excel's macro sheets, in Microsoft's relationship namespace
@@ -255,6 +321,33 @@ describe('workbookParts', () => {
     expect(found.sheets.get('One')).toBe('xl/macrosheets/sheet1.xml')
     expect(found.sheets.get('Two')).toBe('xl/macrosheets/sheet2.xml')
     expect(found.worksheets).toEqual([])
+  })
+
+  // Codex review 14, P1-4: no write path edits or copies a macro sheet as a worksheet
+  it('refuses to duplicate or edit a macro sheet', async () => {
+    const MS = 'http://schemas.microsoft.com/office/2006/relationships'
+    const source = await createBufferEntrySource(
+      await zip(
+        parts({
+          'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${MS}/xlMacrosheet" Target="macrosheets/sheet1.xml"/></Relationships>`,
+          'xl/macrosheets/sheet1.xml':
+            '<xm:macrosheet xmlns:xm="http://schemas.microsoft.com/office/excel/2006/main"><sheetData/></xm:macrosheet>',
+        }),
+      ),
+    )
+    await expect(
+      planCellEditsToXlsx(source, [], [], [], {
+        renames: [],
+        additions: [{ name: 'Copy', sourceSheetName: 'Two' }],
+        removals: [],
+        order: ['One', 'Two', 'Copy'],
+      }),
+    ).rejects.toThrow('"Two" is a dialog or macro sheet')
+    await expect(
+      planCellEditsToXlsx(source, [
+        { sheetName: 'Two', row: 0, column: 0, writeValue: true, cell: { value: 1 } },
+      ]),
+    ).rejects.toThrow('"Two" is a dialog or macro sheet')
   })
 
   // Codex review 13: one resolver per read, one index of the entries

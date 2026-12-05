@@ -6,12 +6,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
+import { dynamicArrayMetadata } from '../src/gateway/dynamic-array-metadata'
 import { NonCanonicalPart } from '../src/gateway/canonical-xml'
 import {
   arrayRanges,
   changesValues,
-  dynamicArrays,
   formulaResultsRemoved,
+  FormulaResultsError,
   formulaResultsStripper,
   SAVE_OPERATIONS,
   sheetParts,
@@ -236,8 +237,8 @@ describe('withoutFormulaResults', () => {
       '<futureMetadata name="XLDAPR" count="2"><bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="1" fCollapsed="0"/></ext></extLst></bk>' +
       '<bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="0" fCollapsed="0"/></ext></extLst></bk></futureMetadata>' +
       '<cellMetadata count="2"><bk><rc t="1" v="0"/></bk><bk><rc t="1" v="1"/></bk></cellMetadata></metadata>'
-    const dynamic = dynamicArrays(metadata)
-    expect([...dynamic]).toEqual(['1'])
+    const { dynamic } = dynamicArrayMetadata(metadata, 'xl/metadata.xml')
+    expect([...dynamic]).toEqual([1])
     const xml = sheet(
       '<row r="1"><c r="A1" cm="1"><f t="array" ref="A1:A2">SEQUENCE(2)</f><v>1</v></c><c r="B1" cm="2"><f t="array" ref="B1:B2">ROW(A1:A2)</f><v>1</v></c></row>' +
         '<row r="2"><c r="A2"><v>2</v></c><c r="B2"><v>2</v></c></row>',
@@ -245,6 +246,13 @@ describe('withoutFormulaResults', () => {
     const out = withoutFormulaResults(xml, 'p', { dynamic })
     expect(out).toContain('<f t="array" ref="A1">SEQUENCE(2)</f>')
     expect(out).toContain('<f t="array" ref="B1:B2">ROW(A1:A2)</f>')
+    // Codex review 14, P1-3: cm="01" names record 1
+    expect(withoutFormulaResults(xml.replace('cm="1"', 'cm="01"'), 'p', { dynamic })).toContain(
+      '<f t="array" ref="A1">SEQUENCE(2)</f>',
+    )
+    expect(() => withoutFormulaResults(xml.replace('cm="1"', 'cm="x"'), 'p', { dynamic })).toThrow(
+      FormulaResultsError,
+    )
   })
 
   it('a worksheet given in bands of rows carries its array ranges across bands', () => {
@@ -515,5 +523,67 @@ describe('SAVE_OPERATIONS', () => {
       expect(changesValues([operation])).toBe(true)
     expect(changesValues(['set-col-size', 'cell-value'])).toBe(true)
     expect(changesValues([])).toBe(false)
+  })
+})
+
+// docs/spec/editors/spreadsheet.md, Formula results in the saved file (Codex review 14): one
+// reader of xl/metadata.xml, namespaces resolved, read as it is, ambiguity refused
+describe('dynamicArrayMetadata', () => {
+  const NS =
+    'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray" xmlns:v="urn:vendor"'
+  const block = (flag: string, extra = '') =>
+    `<bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="${flag}" fCollapsed="0"/>${extra}</ext></extLst></bk>`
+  const part = (types: string[], futures: string[], records: string[], head = '') =>
+    `<metadata ${NS}>${head}<metadataTypes>${types.map((n) => `<metadataType name="${n}"/>`).join('')}</metadataTypes>` +
+    `<futureMetadata name="XLDAPR">${futures.join('')}</futureMetadata>` +
+    `<cellMetadata>${records.map((r) => `<bk>${r}</bk>`).join('')}</cellMetadata></metadata>`
+  const read = (xml: string) => dynamicArrayMetadata(xml, 'xl/metadata.xml')
+
+  it('takes the first record marked dynamic, never a fixed one before it', () => {
+    const xml = part(
+      ['XLDAPR'],
+      [block('0'), block('1')],
+      ['<rc t="1" v="0"/>', '<rc t="1" v="1"/>'],
+    )
+    expect(read(xml)).toEqual({ dynamic: new Set([2]), first: 2 })
+    const typed = part(
+      ['XLRICHVALUE', 'XLDAPR'],
+      [block('1')],
+      ['<rc t="1" v="0"/>', '<rc t="2" v="0"/>'],
+    )
+    expect(read(typed)).toEqual({ dynamic: new Set([2]), first: 2 })
+    expect(read(part(['XLRICHVALUE'], [], ['<rc t="1" v="0"/>'])).first).toBeNull()
+  })
+
+  it('ignores a vendor flag and reads past a comment', () => {
+    const vendor = part(
+      ['XLDAPR'],
+      [block('1', '<v:dynamicArrayProperties fDynamic="0"/>')],
+      ['<rc t="1" v="0"/>'],
+    )
+    expect(read(vendor).first).toBe(1)
+    const commented = part(['XLDAPR'], [block('1')], ['<rc t="1" v="0"/>'], '<!-- note -->')
+    expect(read(commented).first).toBe(1)
+  })
+
+  it.each([
+    [
+      'two dynamic array flags in one block',
+      part(
+        ['XLDAPR'],
+        [block('1', '<xda:dynamicArrayProperties fDynamic="0"/>')],
+        ['<rc t="1" v="0"/>'],
+      ),
+    ],
+    ['two XLDAPR metadata types', part(['XLDAPR', 'XLDAPR'], [block('1')], ['<rc t="1" v="0"/>'])],
+    [
+      'two XLDAPR records in one block',
+      part(['XLDAPR'], [block('1')], ['<rc t="1" v="0"/><rc t="1" v="0"/>']),
+    ],
+    ['which is missing', part(['XLDAPR'], [block('1')], ['<rc t="1" v="3"/>'])],
+    ['no number', part(['XLDAPR'], [block('1')], ['<rc t="1" v="x"/>'])],
+  ])('refuses %s', (reason, xml) => {
+    expect(() => read(xml)).toThrow(FormulaResultsError)
+    expect(() => read(xml)).toThrow(reason)
   })
 })

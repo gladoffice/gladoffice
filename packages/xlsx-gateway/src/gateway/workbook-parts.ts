@@ -82,10 +82,14 @@ export interface WorkbookParts {
   readonly workbook: string
   /** every worksheet the workbook's relationships name */
   readonly worksheets: readonly string[]
+  /** every chart sheet they name */
+  readonly chartsheets: readonly string[]
   /** sheet name → its part (a worksheet, chart sheet, dialog or macro sheet) */
   readonly sheets: ReadonlyMap<string, string>
   /** every sheet name in tab order, a sheet without a part included */
   readonly names: readonly string[]
+  /** sheet name → its sheetId, where it has one */
+  readonly sheetIds: ReadonlyMap<string, string>
   /** the cell metadata part (dynamic arrays), when the workbook has one */
   readonly metadata: string | undefined
   /** the ZIP entry of a part path, letter case ignored; undefined when there is none */
@@ -133,6 +137,7 @@ export async function workbookParts(
   if (workbook === undefined) throw new FormulaResultsError(main, 'is missing')
   const targets = new Map<string, string>()
   const worksheets: string[] = []
+  const chartsheets: string[] = []
   let metadata: string | undefined
   for (const relationship of await relationships(relsOf(main))) {
     if (!relationship.part || targets.has(relationship.id)) continue
@@ -150,9 +155,11 @@ export async function workbookParts(
     if (part === undefined) continue
     targets.set(relationship.id, part)
     if (worksheet) worksheets.push(part)
+    else if (isRelationshipType(relationship.type, 'chartsheet')) chartsheets.push(part)
   }
   const sheets = new Map<string, string>()
   const names: string[] = []
+  const sheetIds = new Map<string, string>()
   const used = new Set<string>()
   const seen = new Set<string>()
   for (const element of sheetElements(await read(workbook), workbook, options)) {
@@ -164,6 +171,7 @@ export async function workbookParts(
     }
     names.push(element.name)
     seen.add(element.name)
+    if (element.sheetId !== undefined) sheetIds.set(element.name, element.sheetId)
     if (part === undefined) continue
     if (used.has(part)) {
       if (reading) continue
@@ -172,7 +180,7 @@ export async function workbookParts(
     sheets.set(element.name, part)
     used.add(part)
   }
-  return { workbook, worksheets, sheets, names, metadata, entry }
+  return { workbook, worksheets, chartsheets, sheets, names, sheetIds, metadata, entry }
 }
 
 /** A workbook's <sheet> element: its span, its name and its Office relationship id. */
@@ -181,6 +189,7 @@ export interface SheetElementSpan {
   readonly end: number
   readonly name: string | undefined
   readonly id: string | undefined
+  readonly sheetId: string | undefined
 }
 
 /**
@@ -204,14 +213,21 @@ export function sheetElements(
   const open: { scope: Map<string, string>; mc: boolean; sheets: boolean }[] = []
   let lists = 0
   let sheet:
-    { start: number; depth: number; name: string | undefined; id: string | undefined } | undefined
+    | {
+        start: number
+        depth: number
+        name: string | undefined
+        id: string | undefined
+        sheetId: string | undefined
+      }
+    | undefined
   const ours = (namespace: string | undefined) =>
     namespace === undefined || SPREADSHEETML.has(namespace)
   for (const tag of xmlTags(workbookXml)) {
     if (tag.kind === 'end') {
       open.pop()
       if (sheet && tag.depth === sheet.depth) {
-        found.push({ start: sheet.start, end: tag.end, name: sheet.name, id: sheet.id })
+        found.push({ ...sheet, end: tag.end })
         sheet = undefined
       }
       continue
@@ -238,7 +254,11 @@ export function sheetElements(
       return namespace === undefined ? unqualified : RELATIONSHIPS_NAMESPACES.has(namespace)
     })
     if (ids.length > 1) throw new NonCanonicalPart(part, 'a sheet with two relationship ids')
-    const element = { name: attributeValue(tag, 'name'), id: ids[0]?.value }
+    const element = {
+      name: attributeValue(tag, 'name'),
+      id: ids[0]?.value,
+      sheetId: attributeValue(tag, 'sheetId'),
+    }
     if (tag.selfClosing) found.push({ start: tag.start, end: tag.end, ...element })
     else sheet = { start: tag.start, depth: tag.depth, ...element }
   }

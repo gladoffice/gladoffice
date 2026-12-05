@@ -16,7 +16,8 @@ import {
 } from '@gladoffice/platform/xml-tag'
 import { canonicalPart, NonCanonicalPart } from './canonical-xml'
 import { ensureFullCalcOnLoad, hasFullCalcOnLoad, type EntrySource } from './xlsx-core'
-import { entryOf, FormulaResultsError, workbookParts } from './workbook-parts'
+import { entryOf, FormulaResultsError, workbookParts, type WorkbookParts } from './workbook-parts'
+import { dynamicArrayMetadata, metadataIndex } from './dynamic-array-metadata'
 import { shiftCellArea, StructuralShiftError, type StructuralOp } from './xlsx-structure'
 
 /**
@@ -224,54 +225,9 @@ export interface StripOptions {
   readonly part?: string
   /**
    * the `cm` values the workbook's cell metadata marks as dynamic arrays (fDynamic="1";
-   * dynamicArrays); only their anchors are shrunk, a fixed array keeps its extent
+   * dynamicArrayMetadata); only their anchors are shrunk, a fixed array keeps its extent
    */
-  readonly dynamic?: ReadonlySet<string>
-}
-
-const DYNAMIC_ARRAY_TYPE = 'XLDAPR'
-
-/**
- * The `cm` values of a workbook's cell metadata part (xl/metadata.xml) that mark a cell as
- * a dynamic array: the cell metadata block's record of the XLDAPR type whose future
- * metadata block has `dynamicArrayProperties fDynamic="1"` ([MS-XLSX] 2.6.x; Codex review
- * 13). Throws XmlUnreadable on markup it cannot read.
- */
-export function dynamicArrays(metadataXml: string): Set<string> {
-  const types: string[] = []
-  const future: boolean[] = []
-  const cells: { type: number; value: number }[][] = []
-  // where the reader is: inside the XLDAPR future metadata, a cell metadata block
-  let inFuture = false
-  let inCells = false
-  for (const tag of xmlTags(metadataXml)) {
-    if (tag.kind === 'end') {
-      if (tag.local === 'futureMetadata') inFuture = false
-      if (tag.local === 'cellMetadata') inCells = false
-      continue
-    }
-    if (tag.local === 'metadataType') types.push(attributeValue(tag, 'name') ?? '')
-    else if (tag.local === 'futureMetadata')
-      inFuture = !tag.selfClosing && attributeValue(tag, 'name') === DYNAMIC_ARRAY_TYPE
-    else if (tag.local === 'cellMetadata') inCells = !tag.selfClosing
-    else if (tag.local === 'bk' && inFuture) future.push(false)
-    else if (tag.local === 'bk' && inCells) cells.push([])
-    else if (tag.local === 'dynamicArrayProperties' && inFuture && future.length) {
-      const flag = attributeValue(tag, 'fDynamic')
-      future[future.length - 1] = flag === '1' || flag === 'true'
-    } else if (tag.local === 'rc' && inCells && cells.length)
-      cells
-        .at(-1)!
-        .push({ type: Number(attributeValue(tag, 't')), value: Number(attributeValue(tag, 'v')) })
-  }
-  const type = types.indexOf(DYNAMIC_ARRAY_TYPE) + 1
-  const dynamic = new Set<string>()
-  if (type === 0) return dynamic
-  cells.forEach((records, index) => {
-    if (records.some((record) => record.type === type && future[record.value] === true))
-      dynamic.add(String(index + 1))
-  })
-  return dynamic
+  readonly dynamic?: ReadonlySet<number>
 }
 
 /** Column 3 as "C". */
@@ -298,7 +254,7 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
   const part = options.part ?? 'a worksheet'
   const written = options.written ?? new Set<string>()
   const filled = options.filled ?? []
-  const dynamic = options.dynamic ?? new Set<string>()
+  const dynamic = options.dynamic ?? new Set<number>()
   // former ranges not reached yet, by first row; those the rows are inside
   const pending = [...(options.former ?? [])].sort((a, b) => b.top - a.top)
   let former: Area[] = []
@@ -366,7 +322,10 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
             active.push(area)
             cell.anchor = true
             const own = `${columnLetters(cell.column)}${cell.row}`
-            const cm = attributeValue(cell.tag, 'cm')
+            const written = attributeValue(cell.tag, 'cm')
+            const cm = metadataIndex(written)
+            if (written !== undefined && cm === undefined)
+              throw new FormulaResultsError(part, `has a cell metadata index cm="${written}"`)
             if (type === 'array' && cm !== undefined && dynamic.has(cm) && ref !== own)
               cell.extent = {
                 from: tag.start,
@@ -444,14 +403,6 @@ export function withoutFormulaResults(
 
 type PartReader = Pick<EntrySource, 'paths' | 'readText'>
 
-/** The workbook part and its worksheets, as ZIP entry names (workbook-parts.ts). */
-export async function formulaResultParts(
-  source: PartReader,
-): Promise<{ workbook: string; worksheets: string[] }> {
-  const { workbook, worksheets } = await workbookParts(source)
-  return { workbook, worksheets: [...worksheets] }
-}
-
 /** Every worksheet of the workbook by its sheet name, as ZIP entry names (workbook-parts.ts). */
 export async function sheetParts(source: PartReader): Promise<Map<string, string>> {
   const { sheets, worksheets } = await workbookParts(source)
@@ -485,18 +436,16 @@ export async function sheetStripOptions(
   original?: PartReader,
   batch?: BatchCells,
   originalRanges?: (part: string) => Promise<Area[]>,
+  /** the saved workbook, when the caller has resolved it already (one index per save) */
+  resolved?: WorkbookParts,
 ): Promise<Map<string, StripOptions>> {
-  const now = await workbookParts(saved)
+  const now = resolved ?? (await workbookParts(saved))
   const before = original ? await workbookParts(original) : undefined
-  let dynamic = new Set<string>()
-  if (now.metadata !== undefined) {
-    try {
-      dynamic = dynamicArrays(canonicalPart(await saved.readText(now.metadata), now.metadata))
-    } catch (error) {
-      if (error instanceof XmlUnreadable) throw unreadable(now.metadata)
-      throw error
-    }
-  }
+  // the metadata part is read, never rewritten here: as it is (Codex review 14)
+  const dynamic =
+    now.metadata === undefined
+      ? new Set<number>()
+      : dynamicArrayMetadata(await saved.readText(now.metadata), now.metadata).dynamic
   // each original worksheet's name, by its folded entry (the part's identity)
   const fold = (part: string) => part.toLowerCase()
   const originalNameOf = new Map<string, string>()
@@ -568,8 +517,9 @@ export async function formulaResultsRemoved(
   batch?: BatchCells,
 ): Promise<{ replaced: Map<string, string>; manual: boolean }> {
   const replaced = new Map<string, string>()
-  const { workbook } = await formulaResultParts(saved)
-  for (const [sheet, options] of await sheetStripOptions(saved, original, batch)) {
+  const now = await workbookParts(saved)
+  const { workbook } = now
+  for (const [sheet, options] of await sheetStripOptions(saved, original, batch, undefined, now)) {
     const before = await saved.readText(sheet)
     const after = withoutFormulaResults(before, sheet, options)
     if (after !== before) replaced.set(sheet, after)

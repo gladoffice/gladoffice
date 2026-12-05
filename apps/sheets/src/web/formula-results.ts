@@ -9,7 +9,6 @@ import {
   arrayRanges,
   changesValues as operationsChangeValues,
   FormulaResultsError,
-  formulaResultParts,
   sheetStripOptions,
   withoutFormulaResults,
   workbookWithFullCalc,
@@ -19,6 +18,7 @@ import {
   type SaveOperation,
 } from '@gladoffice/xlsx-gateway/gateway/formula-results'
 import { canonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
 
@@ -177,7 +177,9 @@ export async function withoutFormulaValues(
   const original = options.original && (await archiveReader(client, options.original))
   const large = (sizes: Map<string, number>, name: string) =>
     (sizes.get(name) ?? 0) > wholePartBytes
-  const { workbook } = await formulaResultParts(saved.reader)
+  // one index of the saved archive for the whole pass (Codex review 14)
+  const now = await workbookParts(saved.reader)
+  const { workbook } = now
   const plans = await sheetStripOptions(
     saved.reader,
     original?.reader,
@@ -187,6 +189,7 @@ export async function withoutFormulaValues(
         large(original.sizes, part)
           ? []
           : arrayRanges(canonicalPart(await original.reader.readText(part), part))),
+    now,
   )
   const replacements: { name: string; bytes: Uint8Array }[] = []
   for (const [sheet, strip] of plans) {

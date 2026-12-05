@@ -51,6 +51,7 @@ import {
   relationshipTargets,
 } from './canonical-xml'
 import { workbookParts, type WorkbookParts } from './workbook-parts'
+import { dynamicArrayMetadata } from './dynamic-array-metadata'
 import {
   attributeValue,
   readXmlTags,
@@ -420,32 +421,16 @@ const DYNAMIC_ARRAY_METADATA_XML =
   '<futureMetadata name="XLDAPR" count="1"><bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="1" fCollapsed="0"/></ext></extLst></bk></futureMetadata>' +
   '<cellMetadata count="1"><bk><rc t="1" v="0"/></bk></cellMetadata></metadata>'
 
-/**
- * The 1-based `cm` index of a cell-metadata record that means "dynamic
- * array" in this metadata part, or null when there is none. `rc t=` counts
- * metadataTypes from 1 in document order; rich values or in-cell images may
- * come first, so XLDAPR is looked up by name rather than assumed to be type 1.
- */
-export function dynamicArrayCellMetaIndex(metadataXml: string): number | null {
-  const types = [...metadataXml.matchAll(/<metadataType\b[^>]*\bname="([^"]*)"/g)].map((m) => m[1])
-  const typeIndex = types.indexOf('XLDAPR') + 1
-  if (typeIndex === 0) return null
-  const cellMeta = /<cellMetadata\b[^>]*>([\s\S]*?)<\/cellMetadata>/.exec(metadataXml)?.[1]
-  if (!cellMeta) return null
-  const records = [...cellMeta.matchAll(/<bk\b[^>]*>([\s\S]*?)<\/bk>/g)]
-  const at = records.findIndex((bk) => new RegExp(`<rc\\b[^>]*\\bt="${typeIndex}"`).test(bk[1]!))
-  return at === -1 ? null : at + 1
-}
-
 /// The `cm` index to put on spill anchors: 1 for the part written here, the
-/// file's own XLDAPR record when it has one, null when `cm` cannot be trusted.
+/// file's own first record marked fDynamic when it has one (dynamicArrayMetadata; a fixed
+/// array's record is never taken, Codex review 14), null when it has none.
 async function ensureDynamicArrayMetadata(
   pkg: PackageEditor,
   touchedEntries: Set<string>,
 ): Promise<number | null> {
   const metadataPath = 'xl/metadata.xml'
   if (await pkg.has(metadataPath)) {
-    return dynamicArrayCellMetaIndex(await pkg.readText(metadataPath))
+    return dynamicArrayMetadata(await pkg.readText(metadataPath), metadataPath).first
   }
   pkg.add(metadataPath, DYNAMIC_ARRAY_METADATA_XML)
   touchedEntries.add(metadataPath)
@@ -527,20 +512,15 @@ export async function readBasicWorkbook(buffer: Buffer): Promise<ImportedXlsx> {
     ...stored,
     readText: async (path) => normalizeOoxmlPartPrefix(await stored.readText(path)),
   }
-  const workbookXml = await zip.readText('xl/workbook.xml')
   const sharedStrings = await readSharedStrings(zip)
   const sheets: WorksheetState[] = []
   const sheetNamesById: Record<string, string> = {}
-  // a read, not a save: the parts as they are, resolved once (Codex review 13)
+  // a read, not a save: the parts as they are, resolved once, and the resolver's sheet
+  // list, never a pattern of its own (Codex reviews 13 and 14)
   const parts = await workbookParts(zip, { read: true })
-  const sheetPattern = /<sheet\b((?:"[^"]*"|'[^']*'|[^>"'])*?)\/?>/g
-  let match: RegExpExecArray | null
-  while ((match = sheetPattern.exec(workbookXml)) !== null) {
-    const attributes = match[1] ?? ''
-    const name = readXmlAttribute(attributes, 'name')
-    const sheetNumber = readXmlAttribute(attributes, 'sheetId')
-    if (!name || !sheetNumber) continue
-    const decodedName = decodeXmlText(name)
+  for (const decodedName of parts.names) {
+    const sheetNumber = parts.sheetIds.get(decodedName)
+    if (!decodedName || !sheetNumber) continue
     const id = `sheet-${sheetNumber}`
     const worksheetPath = parts.sheets.get(decodedName)
     if (worksheetPath === undefined)
@@ -830,11 +810,6 @@ export async function planCellEditsToXlsx(
     }
     assertCloneableSheetScopedDefinedNames(await pkg.readText('xl/workbook.xml'), sourceSheetName)
     const sourceXml = await pkg.readText(sourcePath)
-    if (/<(?:\w+:)?chartsheet[\s>/]/.test(sourceXml)) {
-      throw new SheetEditError(
-        `"${sourceSheetName}" is a chart sheet; duplicating chart sheets is not supported.`,
-      )
-    }
     let cloneXml = sanitizeClonedWorksheetXml(sourceXml)
     const sourceRelsPath = sourcePath.replace(/^(xl\/worksheets\/)([^/]+)$/, '$1_rels/$2.rels')
     if (await pkg.has(sourceRelsPath)) {
@@ -1477,7 +1452,9 @@ async function allocateAddedSheets(
   const relationshipsXml = await pkg.readText('xl/_rels/workbook.xml.rels')
   let nextPartNumber = 1
   for (const path of await pkg.paths()) {
-    const match = /^xl\/worksheets\/sheet([0-9]+)\.xml$/.exec(path)
+    // GladOffice: any letter case, so a new part never takes the name of one this save
+    // removes (Codex review 14)
+    const match = /^\/?xl\/worksheets\/sheet([0-9]+)\.xml$/i.exec(path)
     if (match) nextPartNumber = Math.max(nextPartNumber, Number(match[1]) + 1)
   }
   const nextSheetId = maxSheetIdInWorkbook(workbookXml) + 1
@@ -1528,7 +1505,7 @@ async function applySheetPlanToPackage(
 
   const removalPaths = new Map<string, string>()
   for (const removal of plan.removals) {
-    removalPaths.set(removal, await resolveWorksheetPath(pkg, removal))
+    removalPaths.set(removal, await resolveWorksheetPath(pkg, removal, 'any'))
   }
   const removedPathSet = new Set(removalPaths.values())
   const packagePaths = await pkg.paths()
@@ -1968,12 +1945,25 @@ async function savedParts(reader: Pick<EntrySource, 'readText' | 'paths'>): Prom
   return parts
 }
 
+/**
+ * A sheet's part for an edit: a worksheet, or a refusal naming the sheet; a chart, dialog
+ * or macro sheet is edited by no write path (Codex review 14). `any` is for the removal of
+ * a sheet, which takes every kind.
+ */
 async function resolveWorksheetPath(
   reader: Pick<EntrySource, 'readText' | 'paths'>,
   sheetName: string,
+  kind: 'worksheet' | 'any' = 'worksheet',
 ): Promise<string> {
-  const part = (await savedParts(reader)).sheets.get(sheetName)
+  const parts = await savedParts(reader)
+  const part = parts.sheets.get(sheetName)
   if (part === undefined) throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
+  if (kind === 'worksheet' && !parts.worksheets.includes(part))
+    throw new SheetEditError(
+      parts.chartsheets.includes(part)
+        ? `"${sheetName}" is a chart sheet; its cells cannot be edited.`
+        : `"${sheetName}" is a dialog or macro sheet; its cells cannot be edited or duplicated.`,
+    )
   return part
 }
 
