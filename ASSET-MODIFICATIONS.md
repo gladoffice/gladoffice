@@ -467,6 +467,20 @@ PX-D20-027, PX-D26-104 and PX-D27-048 were omitted for the same haze in a glass 
 glass, a printer hood, a pump bottle, a blister shell, an amber bottle, a gel pad cover, a
 clear cap, a water bottle and a recovery cone.
 
+Dot's 2026-12-05 PX-E19 to PX-E30 deliveries (wave 3 of the asset gap plan) added 100, 99, 108, 99, 110, 98, 102,
+98, 93, 90, 90 and 90 native-alpha cut-outs, generated for GladOffice with OpenAI's built-in
+image generator and dedicated to CC0-1.0. Each manifest record keeps the sidecar's `medium`
+and the sidecar's tags (the PX-E briefs ask Dot to keep the suggested tags that are visible and add the
+missing ones; the meta tags of the brief are not kept). The img2 WebPs retain the source canvas
+and alpha. PX-E20-089, PX-E22-005, PX-E22-010, PX-E22-049, PX-E26-065 and PX-E27-020 were omitted
+because the glass lid of a cold frame, the panes of a display cabinet, the two glass shelves of a drinks
+trolley, the clear plastic tiles of a magnetic tile house, the gaps between the sprays of a baby's-breath bunch and
+a glass pitcher kept a baked white haze that shows as a grey cloud on a dark ground. PX-E26-035 is not in Dot's
+partial PX-E26 delivery (99 of 100: the generating tool did not reach the eight petals the brief asks for), and
+PX-E29-001 to PX-E29-006 (lion-dance heads and tail, dragon-dance head and body) are not in Dot's partial PX-E29
+delivery (90 of 96: Dot excluded them as performance masks and procession costume, outside the owner's
+everyday-object limits).
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
@@ -526,9 +540,11 @@ That is the only change to those 401 SVGs. The storage the H76v2 through H85v2 f
 saved to had added a C2PA provenance record to every SVG (an `xmlns:c2pa` declaration on the
 root and one `<c2pa:manifest>` element inside `<metadata>`); the stock checker refuses it, so
 a copy of each delivery without that record was gated and imported. Removing the record is
-the only change to those 411 SVGs. The library includes 315 drawings from the G series and
-3,401 from the H series and preserves the accepted SVGs byte for byte, except for those two
-changes.
+the only change to those 411 SVGs. The SVG-J71 through SVG-J103 deliveries (wave 3 of the
+asset gap plan, 2026-12-04; Dot, GPT-6.2 Astra xhigh) added 1,450 more, none rejected. The
+library includes 315 drawings from the G series, 3,401 from the H series and 1,450 from the
+J series of wave 3 and preserves the accepted SVGs byte for byte, except for the changes
+named above.
 
 The 394 pixel assets (style `pixel`, the PG1 series drawn as `.px` text grids by Dot,
 GPT-6.2 Astra xhigh, under CC0-1.0; sources in `apps/svg/pixel-sources/`) are also pictures
