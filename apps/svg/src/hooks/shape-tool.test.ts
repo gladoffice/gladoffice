@@ -281,7 +281,7 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
       {},
       corner,
     )
-    const after = app.project().nodes.constructor as SceneNode
+    const after = app.project().nodes['constructor'] as unknown as SceneNode
     expect(after.type).toBe('rect')
     expect(after).toMatchObject({ width: 40, height: 20 })
     expect(after.transform.scaleX).toBeCloseTo(2)
