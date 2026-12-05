@@ -25,7 +25,14 @@ afterEach(() => {
 
 function setup(
   kind: Kind,
-  props: { options?: Option[]; initial?: unknown; name?: string; disabled?: boolean } = {},
+  props: {
+    options?: Option[]
+    initial?: unknown
+    name?: string
+    disabled?: boolean
+    reset?: boolean
+    hideOn?: string
+  } = {},
 ) {
   const target = document.body.appendChild(document.createElement('div'))
   const log: Logged[] = []
@@ -38,6 +45,8 @@ function setup(
       initial: props.initial,
       name: props.name,
       disabled: props.disabled ?? false,
+      reset: props.reset ?? false,
+      hideOn: props.hideOn,
       log,
       expose: (h: Handle) => (handle = h),
     },
@@ -52,20 +61,21 @@ function setup(
     /** what the closed control shows */
     shown: () =>
       kind === 'native'
-        ? ((control() as HTMLSelectElement).selectedOptions[0]?.textContent ?? '')
-        : (control().querySelector('.menu-select-value')?.textContent ?? ''),
+        ? ((control() as HTMLSelectElement | null)?.selectedOptions[0]?.textContent ?? '')
+        : (control()?.querySelector('.menu-select-value')?.textContent ?? ''),
     formData: () => [...new FormData(handle.form)].map(([k, v]) => [k, String(v)]),
     /** the user picks the row at `index`, as a browser does it */
     pick(index: number) {
       if (kind === 'native') {
-        const select = control() as HTMLSelectElement
-        if (select.disabled || select.options[index]!.disabled) return
+        const select = control() as HTMLSelectElement | null
+        if (!select || select.disabled || select.options[index]!.disabled) return
         select.selectedIndex = index
         select.dispatchEvent(new Event('input', { bubbles: true }))
         select.dispatchEvent(new Event('change', { bubbles: true }))
       } else {
         control().click()
         flushSync()
+        if (!control()) return
         const row = target.querySelectorAll<HTMLElement>('[role="option"]')[index]
         row?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
       }
@@ -77,6 +87,10 @@ function setup(
     },
   }
 }
+
+// jsdom sends a disabled chosen option with the form; browsers do not (HTML, constructing the
+// form data set: an option that is disabled is skipped), which is what Select does
+const JSDOM_SENDS_DISABLED = { value: 'pear', shown: 'Pear', form: [['fruit', 'pear']] }
 
 /** a scenario: the steps, then what both controls must show (one row of the table) */
 const TABLE: {
@@ -186,6 +200,56 @@ const TABLE: {
     expect: { value: 'plum', shown: '', form: [], events: [] },
     native: { value: 'plum', shown: 'Pear', form: [['fruit', 'pear']] },
   },
+  {
+    name: 'a chosen option that is disabled is shown but not submitted',
+    props: {
+      initial: 'pear',
+      name: 'fruit',
+      options: [
+        { value: 'pear', label: 'Pear', disabled: true },
+        { value: 'plum', label: 'Plum' },
+      ],
+    },
+    expect: { value: 'pear', shown: 'Pear', form: [], events: [] },
+    native: JSDOM_SENDS_DISABLED,
+  },
+  {
+    name: 'the chosen option disabled from code stops being submitted',
+    props: { initial: 'pear', name: 'fruit' },
+    steps: (s) =>
+      s.set((h) => (h.options = h.options.map((o) => ({ ...o, disabled: o.value === 'pear' })))),
+    expect: { value: 'pear', shown: 'Pear', form: [], events: [] },
+    native: JSDOM_SENDS_DISABLED,
+  },
+  {
+    // a pick-to-run select: its change handler applies the choice and sets the value back
+    name: 'an action select set back to its first option runs the same choice again',
+    props: {
+      initial: '',
+      reset: true,
+      options: [
+        { value: '', label: 'Choose a style' },
+        { value: 'swing', label: 'Swing' },
+        { value: 'waltz', label: 'Waltz' },
+      ],
+    },
+    steps: (s) => {
+      s.pick(1)
+      s.pick(1)
+    },
+    expect: {
+      value: '',
+      shown: 'Choose a style',
+      form: [],
+      events: ['input', 'change', 'input', 'change'],
+    },
+  },
+  {
+    name: 'a pick that removes the control still reaches the form with both events',
+    props: { initial: 'pear', name: 'fruit', hideOn: 'plum' },
+    steps: (s) => s.pick(2),
+    expect: { value: 'plum', shown: '', form: [], events: ['input', 'change'] },
+  },
 ]
 
 describe('Select parity with a native select', () => {
@@ -201,6 +265,7 @@ describe('Select parity with a native select', () => {
           events: s.log.map((e) => e.type),
           // what a form's change listener sees: the new value and the new form data
           atChange: s.log.filter((e) => e.type === 'change').map((e) => [e.value, e.form]),
+          atInput: s.log.filter((e) => e.type === 'input').map((e) => [e.value, e.form]),
         }
         cleanups.splice(0).forEach((cleanup) => cleanup())
         document.body.replaceChildren()
@@ -225,5 +290,9 @@ describe('Select parity with a native select', () => {
         expect(own.events).toEqual(row.expect.events)
       }
       expect(own.atChange).toEqual(native.atChange)
+      // the shared Select changes the binding and the form field before its input event too
+      // (a bound native select's binding follows its change event)
+      const atInput = (log: typeof own) => log.atInput
+      expect(atInput(own)).toEqual(own.atChange)
     })
 })

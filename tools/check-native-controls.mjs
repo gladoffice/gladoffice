@@ -55,6 +55,8 @@ export const USE = {
   date: 'the shared DateField (@gladoffice/ui/svelte/DateField.svelte)',
   color: 'the shared ColorDropdown or ColorPicker (@gladoffice/ui/svelte)',
   dialog: 'the shared toast, notice or confirm dialog (never the browser dialog)',
+  listbox:
+    'a list of several rows or choices (`multiple`, `size`): its own plan (MIGRATION-native-controls.md, Listboxes)',
 }
 
 /** the opening tags `<name …>`, each read to its real end (quotes and `{…}` skipped) */
@@ -77,7 +79,40 @@ function* tags(text, name) {
 }
 
 const DATE = 'date|time|datetime-local|month|week'
-const TYPE = new RegExp(`\\btype\\s*=\\s*\\{?\\s*["'\`]?(${DATE}|color)\\b`)
+// the `type` attribute itself (not `data-type`), its value in any case
+const TYPE = new RegExp(`(?:^|\\s)type\\s*=\\s*\\{?\\s*["'\`]?\\s*(${DATE}|color)\\b`, 'i')
+// a list that shows several rows or takes several choices
+const LISTBOX = /(?:^|\s)(?:multiple|size)(?=[\s=/>]|$)/i
+
+/** JS comments blanked, strings kept (`'//'` in a string is no comment) */
+function blankComments(text) {
+  let out = ''
+  let i = 0
+  while (i < text.length) {
+    const c = text[i]
+    if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1
+      while (j < text.length && text[j] !== c && !(c !== '`' && text[j] === '\n'))
+        j += text[j] === '\\' ? 2 : 1
+      out += text.slice(i, j + 1)
+      i = j + 1
+    } else if (c === '/' && text[i + 1] === '/') {
+      const end = text.indexOf('\n', i)
+      const stop = end < 0 ? text.length : end
+      out += ' '.repeat(stop - i)
+      i = stop
+    } else if (c === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2)
+      const stop = end < 0 ? text.length : end + 2
+      out += text.slice(i, stop).replace(/[^\n]/g, ' ')
+      i = stop
+    } else {
+      out += c
+      i++
+    }
+  }
+  return out
+}
 
 /** the refused native controls in one file: their kinds and lines */
 export function findings(file, text) {
@@ -85,21 +120,25 @@ export function findings(file, text) {
   const lineAt = (index) => text.slice(0, index).split('\n').length
   const add = (kind, index) => found.push({ kind, line: lineAt(index) })
   const blank = (m) => m.replace(/[^\n]/g, ' ')
-  // comments name the controls they replace: HTML comments, then JS comments (not `://`)
-  const code = text
-    .replace(/<!--[\s\S]*?-->/g, blank)
-    .replace(
-      /\/\*[\s\S]*?\*\/|(^|[^:\\])\/\/[^\n]*/g,
-      (m, lead = '') => lead + blank(m.slice(lead.length)),
-    )
-  for (const { index } of tags(code, 'select')) add('select', index)
+  // comments name the controls they replace: in a Svelte file HTML comments in the markup and
+  // JS comments in its scripts; elsewhere JS comments
+  const code = file.endsWith('.svelte')
+    ? text
+        .replace(/<!--[\s\S]*?-->/g, blank)
+        .replace(
+          /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/g,
+          (_, open, body, close) => open + blankComments(body) + close,
+        )
+    : blankComments(text)
+  for (const { index, tag } of tags(code, 'select'))
+    add(LISTBOX.test(tag.slice('<select'.length)) ? 'listbox' : 'select', index)
   for (const m of code.matchAll(/createElement\(\s*["'`]select["'`]/g)) add('select', m.index)
   for (const { index, tag } of tags(code, 'input')) {
-    const type = TYPE.exec(tag)?.[1]
+    const type = TYPE.exec(tag.slice('<input'.length))?.[1]?.toLowerCase()
     if (type) add(type === 'color' ? 'color' : 'date', index)
   }
-  for (const m of code.matchAll(new RegExp(`\\.type\\s*=\\s*["'\`](${DATE}|color)["'\`]`, 'g')))
-    add(m[1] === 'color' ? 'color' : 'date', m.index)
+  for (const m of code.matchAll(new RegExp(`\\.type\\s*=\\s*["'\`](${DATE}|color)["'\`]`, 'gi')))
+    add(m[1].toLowerCase() === 'color' ? 'color' : 'date', m.index)
   for (const m of code.matchAll(
     // not a method of that name declared with a typed parameter (`alert(message: string)`)
     /(?<![\w$.])(?:(?:window|globalThis|self)\s*\??\.\s*(?:alert|confirm|prompt)|alert)\s*(?:\?\.\s*)?\((?!\s*[\w$]+\??\s*:)/g,
@@ -143,9 +182,14 @@ function files() {
  * @param {(file: string) => string} read
  * @param {Record<string, Record<string, number>>} pending
  * @param {Record<string, Record<string, number>> | null} [base]
+ * @param {{ requireBase?: boolean }} [options] a missing base list is a problem, not a skip
  */
-export function check(list, read, pending, base = null) {
+export function check(list, read, pending, base = null, { requireBase = false } = {}) {
   const problems = []
+  if (!base && requireBase)
+    problems.push(
+      `${PENDING_FILE}: no earlier list to compare with (no \`next\` and no earlier commit of the list); the rule that it only shrinks cannot be checked`,
+    )
   const now = counts(list, read)
   const lines = new Map()
   for (const file of list) {
@@ -168,8 +212,13 @@ export function check(list, read, pending, base = null) {
         problems.push(
           `${PENDING_FILE}: ${file} holds ${count} native ${kind} now, the list ${listed}; lower it`,
         )
-      const before = base?.[file]?.[kind] ?? 0
-      if (base && listed > before)
+      // a select found to be a listbox moves between the two kinds: they count together here
+      const family = (list, k) =>
+        k === 'select' || k === 'listbox'
+          ? (list?.[file]?.select ?? 0) + (list?.[file]?.listbox ?? 0)
+          : (list?.[file]?.[k] ?? 0)
+      const before = family(base, kind)
+      if (base && family(pending, kind) > before)
         problems.push(
           `${PENDING_FILE}: ${file} lists ${listed} native ${kind}, the base branch ${before}; the list may only shrink`,
         )
@@ -184,18 +233,41 @@ const git = (...args) =>
     stdio: ['ignore', 'pipe', 'ignore'],
   }).trim()
 
-/** the pending list on the base branch: at the merge base with `next`, or the parent on `next` */
+/** a pending list with counts, or null (none there, or the first list, which had no counts) */
+function listAt(commit) {
+  try {
+    const files = JSON.parse(git('show', `${commit}:${PENDING_FILE}`)).files
+    return Object.values(files).some(Array.isArray) ? null : files
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The list to compare with: on the merge base with `next` (the parent commit on `next`
+ * itself); where `next` has no list yet, the first list with counts in this branch's history.
+ */
 function baseList() {
   for (const ref of [process.env.NATIVE_CONTROLS_BASE, 'origin/next', 'next'].filter(Boolean)) {
     try {
       let at = git('merge-base', 'HEAD', ref)
       if (at === git('rev-parse', 'HEAD')) at = git('rev-parse', 'HEAD^')
-      const files = JSON.parse(git('show', `${at}:${PENDING_FILE}`)).files
-      // the first list named kinds without counts: nothing to compare
-      return Object.values(files).some(Array.isArray) ? null : files
+      const list = listAt(at)
+      if (list) return list
+      break
     } catch {
-      // no such ref, or no list there yet
+      // no such ref
     }
+  }
+  try {
+    for (const commit of git('log', '--reverse', '--format=%H', 'HEAD', '--', PENDING_FILE).split(
+      '\n',
+    )) {
+      const list = commit && listAt(commit)
+      if (list) return list
+    }
+  } catch {
+    // no history
   }
   return null
 }
@@ -208,7 +280,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0)
   }
   const pending = JSON.parse(read(PENDING_FILE)).files
-  const problems = check(files(), read, pending, baseList())
+  const problems = check(files(), read, pending, baseList(), { requireBase: true })
   for (const problem of problems) console.error(problem)
   if (problems.length) {
     console.error(

@@ -39,6 +39,12 @@ it('contenteditable="false", also inside an editable host, does not', () => {
   expect(isEditableTarget(root.querySelector('i'))).toBe(false)
 })
 
+it('the shared Select counts as a select: its trigger takes typed letters', () => {
+  const root = html('<button role="combobox"><span>Apple</span></button>')
+  expect(isEditableTarget(root.firstElementChild)).toBe(true)
+  expect(isEditableTarget(root.querySelector('span'))).toBe(true)
+})
+
 it('a plain element, the document, the window and null do not', () => {
   const root = html('<div><span>text</span></div>')
   expect(isEditableTarget(root.firstElementChild)).toBe(false)

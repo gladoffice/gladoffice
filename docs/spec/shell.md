@@ -3716,11 +3716,22 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   values (an undefined binding takes the first enabled option; a value that is no option shows
   and submits nothing and stays in the binding); `options` (value, label, `disabled`,
   `group`; options may share a value, the first of them is shown); `disabled` (no list,
-  nothing submitted); a `name` sent with a form as a hidden field while an option holds the
-  value and the select is enabled; `id`, `class` and `data-*` on the trigger; `label`,
-  `labelledby` or a `<label for>` for its name (the list's too). A pick sets the binding and the
-  form field, then fires bubbling `input` and `change` on the trigger, whose `value` is the
-  chosen value as text (`oninput`, `onchange`). Options or `disabled` changed while the list
+  nothing submitted); a `name` sent with a form as a hidden field while an enabled option holds
+  the value and the select is enabled; every other attribute (`id`, `class`, `title`, `style`,
+  `aria-*`, `data-*`, focus and key listeners) on the trigger; `label`, `labelledby`,
+  `aria-label`, `aria-labelledby` or a `<label for>` for its name (the list's too);
+  `bind:this` gives `focus()`. A pick sets the binding, the trigger's `value` (the chosen
+  value as text) and the form field, then fires `input` and `change` on the trigger
+  (`oninput`, `onchange`), bubbling and composed (they leave a shadow root), before Svelte
+  redraws, so a pick that removes the select still reaches the form. A pick-to-run select
+  (`action`: insert a style, add a piece) fires the events with the picked value and keeps
+  showing the value it is given, so the same choice runs again; the code never writes the
+  value back on the element. A row picked after the options changed is checked by its typed
+  value (a row `1` replaced by `"1"` is no pick), and the focused row keeps the focus while
+  rows before it come and go (rows are keyed by value), or passes it to the row now in its
+  place when it goes. Element APIs callers used on a select (`selectedOptions`, a value written
+  on the element, a query by tag, key handlers that exempt selects) have a recipe each in the
+  migration guide; `isEditableTarget` counts the trigger (`[role="combobox"]`) as a select. Options or `disabled` changed while the list
   is open are honoured: the list follows, a removed or disabled row is no pick, and a disabled
   select closes its list. The one difference: when the chosen option is removed, a native
   select falls back to its first enabled option on screen and in the form while its binding
@@ -3731,7 +3742,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   End and Page Up/Down (ten rows, or on to the next enabled row) move over the enabled rows,
   Enter or Space picks, Escape closes, Tab closes and moves on; after a pick by key or pointer
   the focus is on the trigger. The list is fixed to its trigger, at least as wide as it and at
-  most the window less the menu margin (also when the window narrows while it is open), kept
+  most the window, or the `contain: strict` editor pane that holds it, less the menu margin
+  (also when either narrows while it is open), kept
   inside the window (Menus stay in the window, `dropdownOf`), and scrolls when long; a long row wraps;
   rows are 44 px under a coarse pointer. The closed look is the shared closed select
   (`@gladoffice/ui/menu-select.css`, zero specificity, light and dark tokens), which `Select`
@@ -3741,7 +3753,13 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   (`packages/ui/tests/select-parity.test.ts`: each row runs on a bound native select and on
   `Select`), `Select › picks with the keys a select has and skips disabled rows`, `Select ›
 Page keys reach the next enabled row however far it is`, `Select › an open list follows its
-options: a removed or disabled row is no pick`, `Select › a pointer pick leaves the focus on
+options: a removed or disabled row is no pick`, `Select › a pick fires its events across a
+shadow root`, `Select › a stale row whose value changed type is no pick`, `Select › the
+focused row keeps the focus while other rows come and go`, `Select › an action select runs
+each pick and keeps showing the value it is given`, `Select › every other attribute a select
+carried goes on the trigger; aria-label names it`, `Select › focus() focuses the trigger, as on
+a select`, `editable-target › the shared Select counts as a select: its trigger takes typed
+letters`, `Select › a pointer pick leaves the focus on
 the trigger, as a native select does`, `Select › brings its look into a shadow root and names
 itself by labelledby`,
   `MenuSelect › a long row wraps inside the window`, `provider-settings › the provider menu is
@@ -3751,7 +3769,8 @@ custom provider`.
   look and work differently in Chromium, WebKit and WebKitGTK, where no calendar opens). A date
   is the shared `DateField` (`packages/ui/src/svelte/DateField.svelte`): a text field that
   shows and reads the date in the interface language's order (`Intl.DateTimeFormat`
-  `formatToParts`, Gregorian, a four-digit year, the language's own digits read too; a date
+  `formatToParts`, Gregorian, a four-digit year in the language's own digits, which are read
+  too; a date
   typed as digits only reads two for the day and the month and the rest as the year, in the
   language's order, as a phone's number keyboard has no separator), takes and gives an ISO
   `YYYY-MM-DD` value for the years 1 to 9999 (counted as calendar days, so no time zone's
@@ -3759,8 +3778,9 @@ custom provider`.
   a month grid kept in the window (`dropdownOf`). The grid is an ARIA grid: arrows move a day
   or a week (mirrored right to left), Page Up and Page Down a month (with Shift a year), Home
   and End the week's first and last day, Enter or Space picks, Escape closes the grid but not
-  the dialog around it, and focus goes back to the button; leaving the grid (Tab, a click)
-  closes it; the week starts on the language's
+  the dialog around it, and focus goes back to the button; leaving the grid (Tab, Shift+Tab back to the button, a
+  click on the text field or elsewhere) closes it; days before year 1 or after 9999 in the first
+  or last month's grid are blank and no move reaches them; the week starts on the language's
   first day (`Intl.Locale` week info, Monday when unknown). The date helpers are
   `@gladoffice/i18n/calendar`, shared with the Calendar viewer's month view. Our own, not a
   library: bits-ui's DatePicker with `@internationalized/date` measured 244 KB (58 KB gzip)
@@ -3770,7 +3790,9 @@ custom provider`.
   exists. Tests: `DateField › parses a typed date in the language's order`, `DateField › the
 month grid moves with the arrow and page keys`, `DateField › keeps a year before 100 in its
 own century in the field and the grid`, `DateField › leaving the grid with Tab closes it, so a
-later Escape reaches the dialog`, `calendar › writes and reads a date in the language's
+later Escape reaches the dialog`, `DateField › a day past 9999 or before year 1 cannot be picked or
+reached`, `DateField › moving back to the field or the calendar button closes the grid`,
+  `calendar › writes and reads a date in the language's
 order`, `calendar › reads a date typed as digits only, in the language's order`, `calendar ›
 a month's grid has every day once in any time zone`.
 - **Colours are the shared picker; no browser dialogs** (owner decisions, 2026-12-05): a
@@ -3781,20 +3803,31 @@ a month's grid has every day once in any time zone`.
   native: each is hidden behind our own button and opens the system's file dialog.
 - **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
   in `test:affected`) refuses, in `.svelte`, `.ts` and `.tsx` files, a `<select>` (markup,
-  JSX or an HTML string) or `createElement('select')`; an `<input>` of type date, time,
-  datetime-local, month, week or color, or such a `.type = '…'`; and `alert(…)`,
+  JSX or an HTML string) or `createElement('select')`, counted as a `listbox` (its own kind and
+  plan) when it has `multiple` or `size`; an `<input>` whose `type` attribute (in any case;
+  not `data-type`) is date, time, datetime-local, month, week or color, or such a
+  `.type = '…'`; and `alert(…)`,
   `window.confirm(…)` and `window.prompt(…)` (also through `globalThis`, `self` and `?.`; a
   bare `confirm(…)` is usually our own function and is not read). A tag is read to its real
-  end, past the `>` of a Svelte expression. Files still to convert are listed in
+  end, past the `>` of a Svelte expression. Comments are skipped (HTML comments in markup, JS
+  comments in scripts and code), but `//` inside a string or an attribute is no comment. Files still to convert are listed in
   `tools/native-controls-pending.json` with a count per kind; the list only shrinks: a file
   with more than its count fails, a count above what the file holds fails until it is lowered,
   and an entry added or raised against the list on `next` (at the merge base, or the parent
-  commit on `next` itself) fails. It is empty before Alpha. Tests: `check-native-controls › a
+  commit on `next` itself; where `next` has no list yet, the first list in the branch's own
+  history) fails, and with no list to compare with at all the check fails rather than skip
+  the rule; a select found to be a listbox moves between the two kinds without counting as
+  growth. It is empty before Alpha. Tests: `check-native-controls › a
 native select, date input or colour input fails`, `check-native-controls › a Svelte
 expression with > in the tag does not hide its type`, `check-native-controls › a control
 built in code fails too`, `check-native-controls › a browser dialog fails, our own confirm
 function does not`, `check-native-controls › a second control in a pending file fails`,
-  `check-native-controls › the list may not grow against the base branch`.
+  `check-native-controls › the list may not grow against the base branch`,
+  `check-native-controls › only the type attribute counts, in any case, whatever comments look
+like`, `check-native-controls › a multiple-choice list is a listbox, a kind of its own`,
+  `check-native-controls › a select found to be a listbox moves kinds without growing the
+list`, `check-native-controls › without a list to compare with, the check fails rather than
+skip the rule`.
 - **Menus** (dropdowns, context menus, popovers): radius 8, padding 4, 29 px rows
   (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;
   hover is the neutral `--hover`, never a tint of the accent.

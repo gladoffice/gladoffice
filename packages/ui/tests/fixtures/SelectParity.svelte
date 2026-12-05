@@ -22,6 +22,8 @@
     disabled = false,
     log,
     expose,
+    reset = false,
+    hideOn,
   }: {
     kind: 'native' | 'own'
     options: Option[]
@@ -30,6 +32,10 @@
     disabled?: boolean
     log: Logged[]
     expose: (handle: Handle) => void
+    /** an action select: the form's change listener sets the value back to '' */
+    reset?: boolean
+    /** the control is removed once the value is this */
+    hideOn?: string | undefined
   } = $props()
 
   // svelte-ignore state_referenced_locally
@@ -71,11 +77,14 @@
       value,
       form: [...new FormData(form)].map(([k, v]) => [k, String(v)]),
     })
+    if (reset && event.type === 'change') value = ''
   }
 </script>
 
 <form bind:this={form} oninput={record} onchange={record}>
-  {#if kind === 'native'}
+  {#if hideOn !== undefined && value === hideOn}
+    <p>done</p>
+  {:else if kind === 'native'}
     <!-- the native reference the shared Select is measured against -->
     <select bind:value {name} disabled={off} aria-label="Fruit">
       {#each list as option, i (i)}

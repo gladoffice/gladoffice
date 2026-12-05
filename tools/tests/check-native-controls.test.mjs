@@ -31,6 +31,23 @@ test('a Svelte expression with > in the tag does not hide its type', () => {
   ])
 })
 
+test('only the type attribute counts, in any case, whatever comments look like', () => {
+  assert.deepEqual(kinds('a.svelte', '<input type="text" data-type="color" />'), [])
+  assert.deepEqual(kinds('a.svelte', '<input type="COLOR" />'), ['color'])
+  assert.deepEqual(kinds('a.svelte', '<input placeholder="//" type="date" />'), ['date'])
+  assert.deepEqual(kinds('a.ts', "const url = '//x'; host.innerHTML = '<select></select>'"), [
+    'select',
+  ])
+  // a comment inside a Svelte script still hides what it names
+  assert.deepEqual(kinds('a.svelte', '<script>\n  // no <select> here\n</script>\n<p>//</p>'), [])
+})
+
+test('a multiple-choice list is a listbox, a kind of its own', () => {
+  assert.deepEqual(kinds('a.svelte', '<select multiple={multi} size={4}></select>'), ['listbox'])
+  assert.deepEqual(kinds('a.svelte', '<select size="5"></select>'), ['listbox'])
+  assert.deepEqual(kinds('a.svelte', '<select data-size="5"></select>'), ['select'])
+})
+
 test('a control built in code fails too', () => {
   assert.deepEqual(
     kinds('a.ts', 'host.innerHTML = `<label>${h}<select id="x"></select></label>`'),
@@ -68,6 +85,21 @@ test('a second control in a pending file fails', () => {
   const problems = run(files, { 'a.svelte': { select: 1 } })
   assert.equal(problems.length, 1)
   assert.match(problems[0], /a native select \(2, the list allows 1\)/)
+})
+
+test('a select found to be a listbox moves kinds without growing the list', () => {
+  const files = { 'a.svelte': '<select multiple></select><select></select>' }
+  const base = { 'a.svelte': { select: 2 } }
+  assert.deepEqual(run(files, { 'a.svelte': { select: 1, listbox: 1 } }, base), [])
+})
+
+test('without a list to compare with, the check fails rather than skip the rule', () => {
+  const files = { 'a.svelte': '<select></select>' }
+  const problems = check(Object.keys(files), (f) => files[f], { 'a.svelte': { select: 1 } }, null, {
+    requireBase: true,
+  })
+  assert.equal(problems.length, 1)
+  assert.match(problems[0], /no earlier list to compare with/)
 })
 
 test('the list may not grow against the base branch', () => {

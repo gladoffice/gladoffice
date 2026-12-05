@@ -144,6 +144,42 @@ describe('DateField', () => {
     expect(document.activeElement).toBe(next)
   })
 
+  it('a day past 9999 or before year 1 cannot be picked or reached', async () => {
+    const { button, target, active, key, onchange } = setup('en-US', '9999-12-31')
+    button.click()
+    flushSync()
+    await vi.waitFor(() => expect(active().dataset.date).toBe('9999-12-31'))
+    const beyond = target.querySelector<HTMLElement>('[data-date="10000-01-01"]')
+    expect(beyond?.getAttribute('aria-disabled')).toBe('true')
+    beyond?.click()
+    flushSync()
+    expect(onchange).not.toHaveBeenCalled()
+    key('ArrowRight')
+    key('PageDown')
+    expect(target.querySelector('[role="grid"]')).not.toBeNull()
+    expect(active().dataset.date).toBe('9999-12-31')
+  })
+
+  it('moving back to the field or the calendar button closes the grid', async () => {
+    const { button, field, target, active } = setup('fr')
+    button.click()
+    flushSync()
+    await vi.waitFor(() => expect(active().getAttribute('role')).toBe('gridcell'))
+    // Shift+Tab or a click back into the text field
+    field.focus()
+    flushSync()
+    expect(target.querySelector('[role="grid"]')).toBeNull()
+    // a press on the calendar button while the grid is open closes it, and it stays closed
+    button.click()
+    flushSync()
+    await vi.waitFor(() => expect(active().getAttribute('role')).toBe('gridcell'))
+    button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    button.focus()
+    button.click()
+    flushSync()
+    expect(target.querySelector('[role="grid"]')).toBeNull()
+  })
+
   it('Escape closes the grid without reaching the dialog around it', async () => {
     const { button, target, active, key } = setup('fr')
     const outer = vi.fn()

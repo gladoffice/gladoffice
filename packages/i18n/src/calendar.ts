@@ -117,7 +117,8 @@ export function formatDate(iso: string, lang: string): string {
   return format
     .formatToParts(utc(parts.year, parts.month - 1, parts.day))
     .map((part) =>
-      part.type === 'year' && /^\d{1,3}$/.test(part.value)
+      // in any script's digits (Arabic-Indic too)
+      part.type === 'year' && /^\p{Nd}{1,3}$/u.test(part.value)
         ? new Intl.NumberFormat(lang, { minimumIntegerDigits: 4, useGrouping: false }).format(
             parts.year,
           )

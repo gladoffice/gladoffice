@@ -7,12 +7,15 @@
      may be numbers; a pick sets the binding and the form field, then fires bubbling `input`
      and `change` events on the trigger, whose `value` is the chosen value as text (so
      `onchange={(e) => f(e.currentTarget.value)}` works as on a select). `name` adds a hidden
-     form field (not sent while disabled); `id`, `class` and data-* go on the trigger. -->
+     form field (not sent while disabled). Every other attribute a select carried (`id`,
+     `class`, `title`, `style`, `aria-*`, `data-*`, key and focus listeners) goes on the
+     trigger; `aria-label` and `aria-labelledby` name the list too. `bind:this` gives
+     `focus()`; `action` makes a pick-to-run select that keeps showing the value it is given. -->
 <script lang="ts" generics="T extends string | number">
-  import { flushSync } from 'svelte'
   import css from '../menu-select.css?inline'
   import { stylesOnce } from '../styles-once'
   import MenuSelect from './MenuSelect.svelte'
+  import type { HTMLButtonAttributes } from 'svelte/elements'
   import type { MenuOption } from './menu'
 
   type Option = {
@@ -30,6 +33,7 @@
     id,
     name,
     disabled = false,
+    action = false,
     class: className = '',
     oninput,
     onchange,
@@ -45,6 +49,12 @@
     /** submitted with a form as a hidden field */
     name?: string | undefined
     disabled?: boolean
+    /**
+     * A pick-to-run select (insert a style, add a piece): a pick fires the events with the
+     * picked value, and the select keeps showing `value` as given (often a "Choose…" option
+     * or the current state), so the same choice runs again next time
+     */
+    action?: boolean
     /** classes on the trigger */
     class?: string
     /** after a pick: the event's target is the trigger, its `value` the chosen value as text */
@@ -52,7 +62,14 @@
     onchange?: ((event: Event & { currentTarget: HTMLButtonElement }) => void) | undefined
     /** data-* attributes on the trigger (test hooks, command ids) */
     [data: `data-${string}`]: unknown
-  } = $props()
+  } & Omit<
+    HTMLButtonAttributes,
+    'value' | 'name' | 'type' | 'class' | 'id' | 'disabled' | 'oninput' | 'onchange' | 'children'
+  > = $props()
+
+  /** the name as a select gave it: `aria-label` and `aria-labelledby` name the list too */
+  const name_ = $derived(label ?? (rest['aria-label'] as string | undefined))
+  const labelledBy = $derived(labelledby ?? (rest['aria-labelledby'] as string | undefined))
 
   // as a bound native select: an undefined value takes the first enabled option
   $effect.pre(() => {
@@ -63,26 +80,57 @@
 
   /** the first option with the value, as a bound native select shows (options may share one) */
   const chosen = $derived(options.findIndex((option) => option.value === value))
+  /** sent with a form: an option holds the value, and neither it nor the select is disabled */
+  const sent = $derived(chosen >= 0 && !options[chosen]!.disabled && !disabled)
+
+  /** each drawn row's own value, so a pick is checked against the options as they are now */
+  const source = new WeakMap<MenuOption, T>()
   /** the rows as the list draws them, read again at each pick */
   const rows = (): MenuOption[] =>
-    options.map((option) => ({
-      value: String(option.value),
-      label: option.label,
-      disabled: option.disabled,
-      group: option.group,
-    }))
-  function pick(_: string, index: number): void {
-    const option = options[index]!
-    if (option.value === value) return
-    value = option.value
-    // the binding and the form field change before a listener reads them
-    flushSync()
-    const button = host?.querySelector<HTMLElement>('[role="combobox"]')
+    options.map((option) => {
+      const row = {
+        value: String(option.value),
+        label: option.label,
+        disabled: option.disabled,
+        group: option.group,
+      }
+      source.set(row, option.value)
+      return row
+    })
+
+  function pick(_: string, index: number, row: MenuOption): void {
+    // the row's value as drawn, typed: a row replaced by another value ("1" for 1) is no pick
+    const picked = source.get(row)
+    const at =
+      options[index]?.value === picked
+        ? index
+        : options.findIndex((option) => option.value === picked)
+    if (at < 0 || options[at]!.disabled || disabled) return
+    const next = options[at]!.value
+    if (next === value) return
+    if (!action) value = next
+    // the trigger and the form field show the pick before a listener reads them, and the events
+    // leave before Svelte redraws (a pick may remove the select); they cross a shadow root
+    const button = host?.querySelector<HTMLButtonElement>('[role="combobox"]')
+    if (!button) return
+    button.value = String(next)
+    if (field && !action) {
+      field.value = String(next)
+      field.disabled = false
+    }
     for (const type of ['input', 'change'])
-      button?.dispatchEvent(new Event(type, { bubbles: true }))
+      button.dispatchEvent(new Event(type, { bubbles: true, composed: true }))
+    // an action select shows its given value again
+    if (action) button.value = chosen >= 0 ? String(value) : ''
   }
 
   let host: HTMLElement | undefined = $state()
+  let field: HTMLInputElement | undefined = $state()
+
+  /** focuses the trigger, as `select.focus()` (`bind:this` on the Select) */
+  export function focus(options?: FocusOptions): void {
+    host?.querySelector<HTMLElement>('[role="combobox"]')?.focus(options)
+  }
   function styles(node: Element): void {
     stylesOnce(node, 'data-gladoffice-menu-select', css)
   }
@@ -94,8 +142,8 @@
     wrapClass="gladoffice-select"
     {className}
     {id}
-    {label}
-    {labelledby}
+    label={name_}
+    labelledby={labelledBy}
     {disabled}
     picker
     value={String(value ?? '')}
@@ -104,7 +152,13 @@
     triggerProps={{ ...rest, value: chosen >= 0 ? String(value) : '', oninput, onchange }}
     onPick={pick}
   />
-  {#if name && chosen >= 0}<input type="hidden" {name} value={String(value)} {disabled} />{/if}
+  {#if name}<input
+      bind:this={field}
+      type="hidden"
+      {name}
+      value={sent ? String(value) : ''}
+      disabled={!sent}
+    />{/if}
 </span>
 
 <style>

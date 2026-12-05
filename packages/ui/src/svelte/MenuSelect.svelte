@@ -15,7 +15,7 @@
      may be disabled and may carry a group, drawn as a labelled group of rows. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import { tick, type Snippet } from 'svelte'
+  import { tick, untrack, type Snippet } from 'svelte'
   import { dropdownOf } from '../menu-position'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
   import { CARET_SVG, nextEnabledIndex, type MenuOption } from './menu'
@@ -54,7 +54,7 @@
     /** read when the list opens, so menus fed by the workbook stay current */
     options: () => readonly MenuOption[]
     /** a pick of an enabled row still in `options()`; `index` is its place there */
-    onPick: (value: string, index: number) => void
+    onPick: (value: string, index: number, option: MenuOption) => void
     /** trigger content (combobox variants) */
     children?: Snippet
     /** the trigger's command id (`data-command`); each option's is `<command>/<value>` */
@@ -79,19 +79,36 @@
   const listId = `menu-select-${Math.random().toString(36).slice(2, 10)}`
 
   /** the rows in runs of one group each (a group of none is the plain list) */
+  type Row = { option: MenuOption; index: number; key: string }
   const runs = $derived.by(() => {
-    const out: { group: string | undefined; rows: { option: MenuOption; index: number }[] }[] = []
+    const out: { group: string | undefined; rows: Row[] }[] = []
+    // a row's key is its value and how often that value came before, so a row keeps its
+    // element (and the focus) while rows before it come and go, and values may repeat
+    const seen = new Map<string, number>()
     shown.forEach((option, index) => {
+      const n = seen.get(option.value) ?? 0
+      seen.set(option.value, n + 1)
+      const row = { option, index, key: `${n}:${option.value}` }
       const last = out.at(-1)
-      if (last && last.group === option.group) last.rows.push({ option, index })
-      else out.push({ group: option.group, rows: [{ option, index }] })
+      if (last && last.group === option.group) last.rows.push(row)
+      else out.push({ group: option.group, rows: [row] })
     })
     return out
   })
 
-  // the open list follows its options (a Select's options may change while it is open)
+  // the open list follows its options (a Select's options may change while it is open); a
+  // focused row that goes passes the focus to the row now in its place
   $effect(() => {
-    if (open) shown = options()
+    if (!open) return
+    const next = options()
+    const at = untrack(focusedIndex)
+    shown = next
+    if (at >= 0)
+      void tick().then(() => {
+        const list = rows()
+        if (list.length && focusedIndex() < 0 && !wrap?.contains(document.activeElement))
+          list[Math.min(at, list.length - 1)]?.focus()
+      })
   })
   $effect(() => {
     if (open && disabled) open = false
@@ -215,7 +232,7 @@
     open = false
     // as after a native select's pick, by pointer or by key, the focus is on the trigger
     trigger?.focus()
-    onPick(option.value, at)
+    onPick(option.value, at, option)
   }
 </script>
 
@@ -262,13 +279,13 @@
     >
       {#each runs as run, r (r)}
         {#if run.group === undefined}
-          {#each run.rows as { option, index } (index)}
+          {#each run.rows as { option, index, key } (key)}
             {@render row(option, index)}
           {/each}
         {:else}
           <div class="menu-select-group" role="group" aria-label={run.group}>
             <div class="menu-select-group-label" aria-hidden="true">{run.group}</div>
-            {#each run.rows as { option, index } (index)}
+            {#each run.rows as { option, index, key } (key)}
               {@render row(option, index)}
             {/each}
           </div>

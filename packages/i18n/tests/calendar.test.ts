@@ -53,7 +53,7 @@ describe('calendar', () => {
   it('keeps early years and refuses a year of more than four digits', () => {
     // a year before 1000 is written with four digits, so it reads back as itself
     expect(formatDate('0099-12-05', 'en-US')).toBe('12/05/0099')
-    for (const lang of ['en-US', 'de', 'fr', 'ja', 'ar', 'th'])
+    for (const lang of ['en-US', 'de', 'fr', 'ja', 'ar', 'ar-SA', 'th', 'hi', 'fa'])
       expect(parseDate(formatDate('0099-12-05', lang), lang)).toBe('0099-12-05')
     expect(addDays('0099-12-05', 1)).toBe('0099-12-06')
     expect(addMonths('0099-12-05', 1)).toBe('0100-01-05')

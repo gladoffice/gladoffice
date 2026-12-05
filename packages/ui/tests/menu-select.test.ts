@@ -76,7 +76,7 @@ describe('MenuSelect', () => {
     expect(focused()?.getAttribute('data-value')).toBe('prompt')
     focused()!.click()
     flushSync()
-    expect(onPick).toHaveBeenCalledWith('prompt', 2)
+    expect(onPick).toHaveBeenCalledWith('prompt', 2, expect.objectContaining({ value: 'prompt' }))
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     trigger.focus()
     key('ArrowUp')

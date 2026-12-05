@@ -20,6 +20,20 @@ const OPTIONS: MenuOption[] = [
 ]
 
 const cleanups: (() => void)[] = []
+
+/** a Select with reactive options and value (the parity harness) */
+function harness(options: { value: string | number; label: string }[], initial: unknown) {
+  const target = document.body.appendChild(document.createElement('div'))
+  const log: Logged[] = []
+  let handle!: Handle
+  const app = mount(Harness, {
+    target,
+    props: { kind: 'own', options, initial, log, expose: (h) => (handle = h) },
+  })
+  cleanups.push(() => void unmount(app))
+  flushSync()
+  return { target, handle, log }
+}
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup()
   document.body.replaceChildren()
@@ -180,6 +194,118 @@ describe('Select', () => {
     expect(target.querySelector('[role="listbox"]')).toBeNull()
   })
 
+  it('a pick fires its events across a shadow root', () => {
+    const { root, trigger } = setup({}, true)
+    const host = (root as ShadowRoot).host
+    const seen: string[] = []
+    for (const type of ['input', 'change']) host.addEventListener(type, (e) => seen.push(e.type))
+    trigger.click()
+    flushSync()
+    ;(root as ShadowRoot).querySelector<HTMLElement>('[data-value="beet"]')!.click()
+    flushSync()
+    expect(seen).toEqual(['input', 'change'])
+  })
+
+  it('a stale row whose value changed type is no pick', () => {
+    const { target, handle, log } = harness(
+      [
+        { value: 1, label: 'One' },
+        { value: 2, label: 'Two' },
+      ],
+      2,
+    )
+    target.querySelector<HTMLElement>('[role="combobox"]')!.click()
+    flushSync()
+    const one = target.querySelector<HTMLElement>('[data-value="1"]')!
+    handle.options = [
+      { value: '1', label: 'One' },
+      { value: 2, label: 'Two' },
+    ]
+    one.click()
+    flushSync()
+    expect(handle.value).toBe(2)
+    expect(log).toEqual([])
+  })
+
+  it('the focused row keeps the focus while other rows come and go', async () => {
+    const abc = [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+      { value: 'c', label: 'C' },
+    ]
+    const { target, handle } = harness(abc, 'a')
+    target.querySelector<HTMLElement>('[role="combobox"]')!.click()
+    flushSync()
+    target.querySelector<HTMLElement>('[data-value="b"]')!.focus()
+    handle.options = abc.slice(1)
+    flushSync()
+    expect((document.activeElement as HTMLElement).dataset.value).toBe('b')
+    // the focused last row removed: the focus goes to the row now last
+    target.querySelector<HTMLElement>('[data-value="c"]')!.focus()
+    handle.options = abc.slice(1, 2)
+    flushSync()
+    await vi.waitFor(() => expect((document.activeElement as HTMLElement).dataset.value).toBe('b'))
+  })
+
+  it('every other attribute a select carried goes on the trigger; aria-label names it', () => {
+    const onkeydown = vi.fn()
+    const { trigger, target } = setup({
+      label: undefined,
+      'aria-label': 'Fruit',
+      'aria-describedby': 'fruit-help',
+      'aria-invalid': 'true',
+      title: 'Pick a fruit',
+      style: 'width: 120px',
+      onkeydown,
+    })
+    expect(trigger.getAttribute('aria-label')).toBe('Fruit')
+    expect(trigger.getAttribute('aria-describedby')).toBe('fruit-help')
+    expect(trigger.getAttribute('aria-invalid')).toBe('true')
+    expect(trigger.title).toBe('Pick a fruit')
+    expect(trigger.style.width).toBe('120px')
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }))
+    expect(onkeydown).toHaveBeenCalled()
+    trigger.click()
+    flushSync()
+    expect(target.querySelector('[role="listbox"]')?.getAttribute('aria-label')).toBe('Fruit')
+  })
+
+  it('an action select runs each pick and keeps showing the value it is given', () => {
+    const styles = [
+      { value: '', label: 'Choose a style' },
+      { value: 'swing', label: 'Swing' },
+    ]
+    const seen: string[] = []
+    const { trigger, target } = setup({
+      action: true,
+      value: '',
+      options: styles,
+      onchange: (e: Event & { currentTarget: HTMLButtonElement }) =>
+        seen.push(e.currentTarget.value),
+    })
+    for (let i = 0; i < 2; i++) {
+      trigger.click()
+      flushSync()
+      target.querySelector<HTMLElement>('[data-value="swing"]')!.click()
+      flushSync()
+    }
+    expect(seen).toEqual(['swing', 'swing'])
+    expect(trigger.textContent).toContain('Choose a style')
+    expect(trigger.getAttribute('value')).toBe('')
+  })
+
+  it('focus() focuses the trigger, as on a select', () => {
+    const target = document.body.appendChild(document.createElement('div'))
+    const app = mount(Select, {
+      target,
+      props: { value: 'apple', options: OPTIONS, label: 'Food' },
+    })
+    cleanups.push(() => void unmount(app))
+    flushSync()
+    ;(app as { focus: () => void }).focus()
+    expect(document.activeElement).toBe(target.querySelector('[role="combobox"]'))
+  })
+
   it('a pointer pick leaves the focus on the trigger, as a native select does', () => {
     const { trigger, target, focused } = setup()
     trigger.click()
@@ -212,6 +338,8 @@ describe('Select', () => {
     expect(list.getAttribute('aria-label')).toBe('Food')
     // never wider than the window, even after the window narrows
     expect(list.style.minWidth).toMatch(/^min\(.*100vw/)
+    // nor wider than the editor pane it opens in (a fixed box's 100% is that pane)
+    expect(list.style.minWidth).toContain('100% - 16px')
   })
 
   it('brings its look into a shadow root and names itself by labelledby', () => {

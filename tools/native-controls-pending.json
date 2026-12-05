@@ -135,7 +135,8 @@
       "select": 2
     },
     "apps/pdf/src/app/components/stage/FormFillControl.svelte": {
-      "select": 2
+      "select": 1,
+      "listbox": 1
     },
     "apps/pdf/src/web-svelte/CjkRegionMenu.svelte": {
       "select": 1

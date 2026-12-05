@@ -54,6 +54,7 @@
   let active = $state('')
   let wrap: HTMLElement | undefined = $state()
   let field: HTMLInputElement | undefined = $state()
+  let pop: HTMLElement | undefined = $state()
   let button: HTMLButtonElement | undefined = $state()
   let grid: HTMLElement | undefined = $state()
 
@@ -98,7 +99,15 @@
     grid?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
   }
 
+  /** a press on the button while the grid is open: the grid already closed as focus left it */
+  let pressedOpen = false
+
   function toggle(): void {
+    if (pressedOpen) {
+      pressedOpen = false
+      open = false
+      return
+    }
     if (open) {
       open = false
       return
@@ -115,11 +124,14 @@
   }
 
   function pick(day: string): void {
+    // the grid's weeks may run past 9999 or before year 1: those days are no date
+    if (!isoParts(day)) return
     set(day)
     close()
   }
 
   function move(next: string): void {
+    if (!isoParts(next)) return
     active = next
     void focusActive()
   }
@@ -146,11 +158,14 @@
     }
   }
 
-  /** Tab (or a click) out of the grid closes it, so a later Escape reaches the dialog around it */
+  /**
+   * Focus leaving the grid (Tab, Shift+Tab back to the button or a click on the text field)
+   * closes it, so a later Escape reaches the dialog around it.
+   */
   function popoverLeft(event: FocusEvent): void {
     const to = event.relatedTarget as Node | null
     // no target: the focused day left with its month (Page Down redraws the grid)
-    if (!to || wrap?.contains(to)) return
+    if (!to || pop?.contains(to)) return
     open = false
   }
 
@@ -192,6 +207,7 @@
     aria-label={labels.choose}
     aria-haspopup="dialog"
     aria-expanded={open}
+    onpointerdown={() => (pressedOpen = open)}
     onclick={toggle}
   >
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"
@@ -205,6 +221,7 @@
   {#if open && activeDate}
     <div
       class="date-field-pop"
+      bind:this={pop}
       role="dialog"
       aria-label={labels.choose}
       tabindex="-1"
@@ -237,8 +254,10 @@
           {#each weeks as week, w (w)}
             <tr>
               {#each week as iso (iso)}
+                {@const real = isoParts(iso) !== null}
                 <td
                   role="gridcell"
+                  aria-disabled={!real || undefined}
                   tabindex={iso === active ? 0 : -1}
                   aria-selected={iso === value}
                   aria-current={iso === today ? 'date' : undefined}
@@ -362,6 +381,10 @@
   }
   .date-field-grid td.outside {
     color: var(--text-secondary);
+  }
+  /* a day before year 1 or after 9999 is no date */
+  .date-field-grid td[aria-disabled='true'] {
+    visibility: hidden;
   }
   .date-field-grid td[aria-current='date'] {
     font-weight: 600;
