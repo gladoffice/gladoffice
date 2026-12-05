@@ -143,17 +143,71 @@ it('the "+" menu moves with the arrow keys and Escape gives the focus back', asy
   expect(document.activeElement).toBe(plus())
 })
 
-it('the "+" menu takes only its own keys and closes when the focus leaves it', async () => {
-  component = mount(Header, { target: document.body })
-  flushSync()
-  // another control that opens over the bar, such as the command palette
-  const palette = document.body.appendChild(document.createElement('input'))
+// opens the menu and waits for its first item to take the focus
+async function openMenu(): Promise<void> {
   fireEvent.click(plus())
   flushSync()
   await tick()
   await tick()
   expect(document.activeElement).toBe(menuItems()[0])
-  // a key pressed elsewhere is not the menu's
+}
+const isOpen = () => document.getElementById('new-tab-menu') !== null
+
+it('the "+" menu closes as the other menus do: the "+", a press outside, Escape, Tab', async () => {
+  component = mount(Header, { target: document.body })
+  flushSync()
+  const outside = document.body.appendChild(document.createElement('input'))
+  // the "+" toggles it, even when (Safari) its press takes the focus from the item to nowhere
+  await openMenu()
+  fireEvent.pointerDown(plus())
+  menuItems()[0]!.blur()
+  fireEvent.click(plus())
+  flushSync()
+  expect(isOpen()).toBe(false)
+  expect(plus().getAttribute('aria-expanded')).toBe('false')
+  // a press outside closes it
+  await openMenu()
+  fireEvent.pointerDown(outside)
+  flushSync()
+  expect(isOpen()).toBe(false)
+  // Escape closes it and gives the focus back to the "+"
+  await openMenu()
+  key('Escape')
+  flushSync()
+  expect(isOpen()).toBe(false)
+  expect(document.activeElement).toBe(plus())
+  // Tab closes it
+  await openMenu()
+  key('Tab')
+  flushSync()
+  expect(isOpen()).toBe(false)
+})
+
+it('a cancelled press on the "+" leaves its menu open and still closable', async () => {
+  component = mount(Header, { target: document.body })
+  flushSync()
+  await openMenu()
+  // pressed on the "+", the focus gone from the item, released elsewhere: no click
+  fireEvent.pointerDown(plus())
+  menuItems()[0]!.blur()
+  fireEvent.pointerUp(document.body)
+  fireEvent.pointerCancel(plus())
+  flushSync()
+  expect(isOpen()).toBe(true)
+  expect(plus().getAttribute('aria-expanded')).toBe('true')
+  // Escape still closes it and gives the focus back to the "+"
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }))
+  flushSync()
+  expect(isOpen()).toBe(false)
+  expect(document.activeElement).toBe(plus())
+})
+
+it('the "+" menu takes only its own keys', async () => {
+  component = mount(Header, { target: document.body })
+  flushSync()
+  // another control over the bar, such as the command palette
+  const palette = document.body.appendChild(document.createElement('input'))
+  await openMenu()
   const elsewhere = new KeyboardEvent('keydown', {
     key: 'ArrowDown',
     bubbles: true,
@@ -162,32 +216,6 @@ it('the "+" menu takes only its own keys and closes when the focus leaves it', a
   palette.dispatchEvent(elsewhere)
   expect(elsewhere.defaultPrevented).toBe(false)
   expect(document.activeElement).toBe(menuItems()[0])
-  // the focus moves out: the menu closes and leaves the focus where it went
-  palette.focus()
-  flushSync()
-  expect(document.getElementById('new-tab-menu')).toBeNull()
-  expect(document.activeElement).toBe(palette)
-  const after = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-  palette.dispatchEvent(after)
-  expect(after.defaultPrevented).toBe(false)
-})
-
-it('a second click on the "+" closes its menu, even when the item loses the focus first', async () => {
-  component = mount(Header, { target: document.body })
-  flushSync()
-  fireEvent.click(plus())
-  flushSync()
-  await tick()
-  await tick()
-  expect(document.activeElement).toBe(menuItems()[0])
-  // Safari: the press takes the focus from the item to nowhere, then the click follows
-  fireEvent.pointerDown(plus())
-  menuItems()[0]!.blur()
-  flushSync()
-  fireEvent.click(plus())
-  flushSync()
-  expect(document.getElementById('new-tab-menu')).toBeNull()
-  expect(plus().getAttribute('aria-expanded')).toBe('false')
 })
 
 it('the active tab comes into view from its inline start, in either direction', () => {

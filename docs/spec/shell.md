@@ -23,7 +23,7 @@ From the start of the line to the end:
   button's size), a 44 px target on a touch screen. Title and accessible name "New tab"
   (`newTabMenu`), `aria-haspopup="menu"`, `aria-expanded`. A click opens its menu (`role="menu"`,
   the same name), placed under it by the shared dropdown placement (`dropdownOf`,
-  `@gladoffice/ui/menu-position`) and closed by a press outside (`installPopoverDismiss`):
+  `@gladoffice/ui/menu-position`) and closed as the app's other popovers are (`dismissPopover`, `@gladoffice/ui/popover-dismiss`): the "+" toggles it, a press outside it and the "+" or a window switch closes it, and Escape closes it:
   - a grid of four columns with one item per Home create card, in Home's order and with the
     same feature switches (`homeCategories`; in this build Document, Spreadsheet,
     Presentation, Design, Website & App, Video, PDF, Image, SVG Vector, Code & Text, Music &
@@ -38,18 +38,18 @@ From the start of the line to the end:
   The arrow keys move in the grid (left and right swap in right-to-left text), down from its
   last row to Open file and from there back to the first; Home and End go to the first and
   the last; Enter and Space choose; Escape closes it and gives the focus back to the "+"; Tab
-  closes it. These keys are the menu's only while the focus is in it: when the focus goes
-  elsewhere (the command palette, another window), the menu closes and leaves the focus
-  there; a second press on the "+" closes it, in every browser. In forced colours the item with the keyboard focus has a 2 px `Highlight` ring.
+  closes it. The arrow keys are the menu's only while the focus is in it. A press on the "+"
+  that is cancelled (released elsewhere) leaves the menu open, still closed by the "+", a
+  press outside or Escape. In forced colours the item with the keyboard focus has a 2 px `Highlight` ring.
   Rows are 44 px targets on a touch screen. Files still open by dropping them
   anywhere on the window and with Ctrl+O. On a phone the tabs' row never grows wider than
   the strip's 120 px minimum and the "+": more tabs scroll in the strip, and the "+" and
   the Menu stay in the window. Acceptance
   (`apps/web/tests/components/header-open.test.ts`): `the "+" is always shown and opens a
 menu of the create cards and Open file`, `the "+" menu moves with the arrow keys and Escape
-gives the focus back`, `a second click on the "+" closes its menu, even when the item loses
-the focus first`, `the "+" menu takes only its own keys and closes when the focus leaves
-it`; (`e2e/web/shell-basics.spec.ts`) `the "+" menu shows which item has the keyboard focus
+gives the focus back`, `the "+" menu closes as the other menus do: the "+", a press outside,
+Escape, Tab`, `a cancelled press on the "+" leaves its menu open and still closable`, `the "+"
+menu takes only its own keys`; (`e2e/web/shell-basics.spec.ts`) `the "+" menu shows which item has the keyboard focus
 in forced colours and makes a new document`; (`e2e/web/shell-phone-topbar.spec.ts`) `on a
 phone with four documents open the tabs scroll and the "+" and Menu stay in the window`;
 
@@ -581,15 +581,17 @@ moves the focused tab and the order survives a reload`. Test:
   - **The active tab stays in view.** When the strip holds more tabs than fit, opening
     a tab or switching to one scrolls the strip, and only the strip, so the active tab
     is wholly visible; the page and the editor do not move (UI audit, 2026-11-17). So does a
-    change of the strip's width, such as a narrowed window. A tab
+    change of the strip's width, such as a narrowed window, also while the tab is renamed. A tab
     wider than the strip shows its inline start: its left edge, its right edge in
     right-to-left text. Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
 scrolls into view in a full strip without moving the page`;
     (`apps/web/tests/components/header-open.test.ts`) `the active tab comes into view from
 its inline start, in either direction`; (`apps/web/tests/components/tab-keys.test.ts`)
     `the strip keeps the active tab in view when its width changes, from its inline start in
-right-to-left text`; (`e2e/web/shell-phone-topbar.spec.ts`) `narrowing the window to a phone
-keeps the active tab and its close button in view`.
+right-to-left text`, `the strip keeps the tab being renamed in view when its width changes`;
+    (`e2e/web/shell-phone-topbar.spec.ts`) `narrowing the window to a phone
+keeps the active tab and its close button in view`; (`e2e/web/shell-basics.spec.ts`) `a
+tab's name field in the dark theme keeps the active tab's colour and the bar its shade`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
     stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the

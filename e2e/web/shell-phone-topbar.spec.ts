@@ -110,8 +110,9 @@ test('narrowing the window to a phone keeps the active tab and its close button 
   await page.setViewportSize({ width: 320, height: 844 })
   const inView = async () => {
     const strip = await box(page, '.tab-strip')
-    const close = await box(page, '.tab[aria-selected="true"] .tab-close')
-    return close.x >= strip.x - 0.5 && close.x + close.width <= strip.x + strip.width + 0.5
+    // the whole tab, its leading edge and its close button
+    const tab = await box(page, '.tab[aria-selected="true"]')
+    return tab.x >= strip.x - 0.5 && tab.x + tab.width <= strip.x + strip.width + 0.5
   }
   await expect.poll(inView).toBe(true)
 })

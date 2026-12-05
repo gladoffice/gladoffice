@@ -73,7 +73,9 @@
   // scrolls the strip, and only the strip (scrollIntoView would move the page too); so does
   // a change of the strip's width, such as a narrowed window.
   function revealActive(): void {
-    const tab = document.getElementById(`tab-${workspace.active}`)
+    // the active tab, or its name field while it is renamed (renaming activates it)
+    const tab =
+      document.getElementById(`tab-${workspace.active}`) ?? strip?.querySelector('.tab-rename')
     if (!strip || !tab || !strip.contains(tab)) return
     const style = getComputedStyle(strip)
     const pad = parseFloat(style.paddingLeft) || 0

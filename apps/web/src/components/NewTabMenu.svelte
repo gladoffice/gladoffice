@@ -8,7 +8,7 @@
   import { platformShortcuts } from '@gladoffice/i18n'
   import { dropdownOf } from '@gladoffice/ui/menu-position'
   import { plainClick } from '@gladoffice/ui/plain-click'
-  import { installPopoverDismiss } from '@gladoffice/ui/popover-dismiss'
+  import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
   import { fileTile } from '../icons'
   import { homeCategories } from '../file-kind'
   import { newCardRoute } from '../new-links'
@@ -36,7 +36,15 @@
     node.showPopover()
     const unfit = dropdownOf(button)(node)
     void tick().then(() => items()[0]?.focus())
-    const dismiss = installPopoverDismiss(() => close(false), { inside: () => [node, button] })
+    // the app's shared dismissal: a press outside the menu and the "+", window blur, Escape;
+    // the focus goes back to the "+" unless it has gone somewhere else
+    const dismiss = dismissPopover(
+      () => {
+        const focus = document.activeElement
+        close(!focus || focus === document.body || node.contains(focus))
+      },
+      () => [node, button],
+    )
     return () => {
       unfit()
       dismiss()
@@ -44,17 +52,6 @@
       if (node.isConnected) node.hidePopover()
     }
   })
-
-  /** a press on the "+" is its own: its click toggles the menu, even where (Safari) the press
-   *  first takes the focus from the menu to nowhere */
-  let pressed = false
-
-  /** the focus went somewhere else, such as the command palette: the menu closes */
-  function focusout(event: FocusEvent): void {
-    const to = event.relatedTarget as Node | null
-    if (pressed) return
-    if (!to || (!panel?.contains(to) && to !== button)) close(false)
-  }
 
   /** inside the menu, the arrow keys move in the grid, then to Open file, the last item;
    *  Escape closes */
@@ -93,18 +90,7 @@
   aria-controls={open ? 'new-tab-menu' : undefined}
   aria-label={t('newTabMenu')}
   title={t('newTabMenu')}
-  onpointerdown={() => {
-    pressed = true
-    // a press that ends elsewhere makes no click
-    window.addEventListener('pointerup', () => setTimeout(() => (pressed = false)), {
-      once: true,
-      capture: true,
-    })
-  }}
-  onclick={() => {
-    pressed = false
-    open = !open
-  }}
+  onclick={() => (open = !open)}
   ><svg
     class="icon"
     viewBox="0 0 24 24"
@@ -125,7 +111,6 @@
     aria-label={t('newTabMenu')}
     tabindex="-1"
     onkeydown={keydown}
-    onfocusout={focusout}
   >
     <div class="new-tab-grid" style:--new-tab-columns={COLUMNS}>
       {#each homeCategories as category (category.id)}

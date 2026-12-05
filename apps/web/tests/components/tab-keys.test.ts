@@ -173,3 +173,48 @@ it('the strip keeps the active tab in view when its width changes, from its inli
     vi.unstubAllGlobals()
   }
 })
+
+it('the strip keeps the tab being renamed in view when its width changes', async () => {
+  const resized: (() => void)[] = []
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: () => void) {
+        resized.push(callback)
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  const { ui } = (await import('../../src/lib/ui.svelte')) as unknown as {
+    ui: { renaming?: string }
+  }
+  try {
+    const tabs = ['docs', 'sheets'].map((kind) =>
+      workspace.createTab(kind as 'docs', undefined, undefined, false),
+    )
+    workspace.activate(tabs[1]!.id, false)
+    ui.renaming = tabs[1]!.id
+    component = mount(Header, { target: document.body })
+    flushSync()
+    const area = document.querySelector<HTMLElement>('.tab-strip')!
+    const field = area.querySelector<HTMLElement>('.tab-rename')!
+    expect(field).not.toBeNull()
+    let scrolled = 0
+    Object.defineProperty(area, 'scrollLeft', {
+      configurable: true,
+      get: () => scrolled,
+      set: (value: number) => (scrolled = value),
+    })
+    area.style.paddingLeft = '8px'
+    area.getBoundingClientRect = () => ({ left: 100, right: 200 }) as DOMRect
+    // the field is past the narrowed strip's end
+    field.getBoundingClientRect = () => ({ left: 180, right: 260 }) as DOMRect
+    for (const callback of resized) callback()
+    expect(scrolled).toBe(68)
+  } finally {
+    ui.renaming = undefined
+    vi.unstubAllGlobals()
+  }
+})

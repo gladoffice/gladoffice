@@ -319,6 +319,24 @@ test('the "+" menu shows which item has the keyboard focus in forced colours and
   await editor(page, 'sheets')
 })
 
+test("a tab's name field in the dark theme keeps the active tab's colour and the bar its shade", async ({
+  page,
+}) => {
+  // docs/spec/shell.md, Header › Tabs › Look
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.theme', 'dark'))
+  await page.reload()
+  await dropFile(page, 'Rename me.txt', Buffer.from('text'), 'text/plain')
+  await editor(page, 'code')
+  const background = (selector: string) =>
+    page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor)
+  const tab = await background('.tab[aria-selected="true"]')
+  const bar = await background('header.shell-bar')
+  await page.locator('.tab[aria-selected="true"] .tab-title').dblclick()
+  await expect(page.locator('.tab-rename')).toBeFocused()
+  expect(await background('.tab-rename')).toBe(tab)
+  await expect.poll(() => background('header.shell-bar')).toBe(bar)
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test(`the failure panel's links use the accent colour in ${theme}`, async ({ page }) => {
     // docs/spec/quality.md, Bug reports › The addresses look like the app's links
