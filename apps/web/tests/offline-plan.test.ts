@@ -348,7 +348,9 @@ describe('offline plan', () => {
       }
     // the command itself and the cut-out package are entries too
     const missing = found.filter((path) => !MODEL_ENTRIES.some((start) => path.includes(start)))
-    expect(found.length).toBeGreaterThanOrEqual(4)
+    // the editor's actions (which the Image menu and the Crop flyout call), the command and
+    // the agent's op
+    expect(found.length).toBeGreaterThanOrEqual(3)
     expect(missing).toEqual([])
   })
 
@@ -398,9 +400,10 @@ describe('offline plan', () => {
       'animation/frames', // GIF
       'formats/orient', // a HEIC or a camera RAW turned upright
     ])
-    const used = [...(body('decode') + body('drawn')).matchAll(/import\('\.\/([^']+)'\)/g)].map(
-      (m) => m[1]!,
-    )
+    // `decode` reads a PNG's Info and hands the file to `decodeFile`, which tells its format
+    const used = [
+      ...(body('decode') + body('decodeFile') + body('drawn')).matchAll(/import\('\.\/([^']+)'\)/g),
+    ].map((m) => m[1]!)
     expect(used).toContain('formats/sniff')
     const missing = [...new Set(used)].filter(
       (path) =>

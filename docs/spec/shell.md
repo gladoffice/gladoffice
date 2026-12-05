@@ -3581,7 +3581,7 @@ that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `eve
 module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
   gesture, `@gladoffice/ui/press-menu`), `the full web app keeps the bundled AAC encoder: its
 code, its Worker and its WebAssembly` (video.md, 4 › The bundled AAC encoder; no editor's
-  list holds it), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
+  list holds it), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker, a PNG's Info reader and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API

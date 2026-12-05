@@ -54,7 +54,13 @@ describe('shipped static headers', () => {
     }
     // the shell lets its editor frames ask for it
     const panel = readFileSync(resolve('src/components/EditorPanel.svelte'), 'utf8')
-    expect(panel).toMatch(/<iframe[^>]*allow="[^"]*\bmicrophone\b/s)
+    // `allow` is a string, or an expression of one per kind (Slides adds window-management for
+    // the presenter view): every one names the microphone
+    const allow = /<iframe[^>]*?\sallow=(\{[^}]*\}|"[^"]*")/s.exec(panel)?.[1] ?? ''
+    // the plain string, or each branch of a conditional (not the kind it compares with)
+    const lists = [...allow.matchAll(/(?:^"|[?:]\s*['"])([^'"]*)/g)].map((m) => m[1]!)
+    expect(lists.length).toBeGreaterThan(0)
+    for (const list of lists) expect(list).toMatch(/\bmicrophone\b/)
   })
   it('reports Trusted Types violations for the named policies without enforcing them yet', () => {
     // docs/spec/architecture.md, Trusted Types: step 4 moves the directive into the enforced

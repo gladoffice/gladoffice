@@ -49,12 +49,17 @@ export const MODEL_ENTRIES = [
   '/packages/cutout/src/',
   '/packages/image-editor/src/editor/menu-rows.ts',
   '/packages/image-editor/src/editor/PopupMenus.svelte',
+  // the editor's actions, which run the command through the document command queue
+  '/packages/image-editor/src/editor/actions.ts',
   '/packages/image-editor/src/size/upscale-command.ts',
   '/packages/image-editor/src/agent/upscale.ts',
   // the Crop flyout's press gesture, which opens the flyout with the command
-  '/packages/ui/src/press-menu.ts', // a PNG or JPEG's decode: the format sniff, and the format worker that draws a large one
+  '/packages/ui/src/press-menu.ts',
+  // a PNG or JPEG's decode: the format sniff, the format worker that draws a large one and a
+  // PNG's Info (its text chunks)
   '/packages/image-editor/src/formats/sniff.ts',
   '/packages/image-editor/src/formats/run.ts',
+  '/packages/image-editor/src/formats/png-info.ts',
   // an animated PNG's (and WebP's) frames
   '/packages/image-editor/src/animation/decode.ts',
   // the agent's surface, which opens the picture for the AI's Smart Upscale & Enhance

@@ -16,7 +16,9 @@ const classical = catalog.pieces.filter((piece) => piece.collection === 'classic
 it('the Home music draw is weighted by popularity with Für Elise the likeliest first pick', () => {
   const firsts = new Map<string, number>()
   const random = seededRandom(7)
-  for (let run = 0; run < 4000; run++) {
+  // enough draws that the pieces one or two points below Für Elise (Happy Birthday and the
+  // Fifth at 99) stay behind it; 4,000 left the lead to chance
+  for (let run = 0; run < 20000; run++) {
     const [first] = pickHomeMusic(classical, 1, random)
     firsts.set(first!.id, (firsts.get(first!.id) ?? 0) + 1)
   }

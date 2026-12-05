@@ -54,8 +54,18 @@ export const GLADMUSIC_SCHEMA_FILES = schemaFiles('gladmusic', FILE_SCHEMA, FILE
 
 /** the envelope schemas of the git-friendly formats: the current file and one pinned to the version */
 const ENVELOPE_SCHEMAS = [
-  ['gladdoc', GLADDOC_SCHEMA, GLADDOC_MINOR, gladdocSchema],
-  ['gladsheet', GLADSHEET_SCHEMA, GLADSHEET_MINOR, gladsheetSchema],
+  [
+    'gladdoc',
+    GLADDOC_SCHEMA,
+    GLADDOC_MINOR,
+    (id: string) => gladdocSchema(id, METADATA_JSON_SCHEMA),
+  ],
+  [
+    'gladsheet',
+    GLADSHEET_SCHEMA,
+    GLADSHEET_MINOR,
+    (id: string) => gladsheetSchema(id, METADATA_JSON_SCHEMA),
+  ],
   [
     'gladaudio',
     GLADAUDIO_SCHEMA,

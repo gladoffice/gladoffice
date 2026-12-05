@@ -270,10 +270,13 @@ describe('workspace control', () => {
       title: 'Song.gladmusic',
     })
     // the dock's documents open behind its tab; a bridge caller may show them
-    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, false)
+    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, false, undefined)
     const bridge = createWorkspaceControl(host, { caller: 'bridge' })
     await bridge.call('music_library_open', { id: first.id })
-    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, true)
+    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, true, undefined)
+    // `lang` picks the lyric version that becomes the default
+    await bridge.call('music_library_open', { id: first.id, lang: 'de' })
+    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, true, 'de')
     expect(await dock.call('music_library_open', { id: 'no-such-piece' })).toMatchObject({
       ok: false,
       code: 'invalid',

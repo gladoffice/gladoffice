@@ -2,6 +2,7 @@
 // The published JSON Schema of workbook.json agrees with the reader: what it accepts opens, and
 // what it rejects the reader refuses (except a field a newer minor added).
 import { dec, enc } from '@gladoffice/gladformat'
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import Ajv2020 from 'ajv/dist/2020'
 import { describe, expect, it } from 'vitest'
 import { checkGladsheet, xlsxToGladsheet, type GladsheetFiles } from '../src/index'
@@ -9,7 +10,9 @@ import { gladsheetSchema } from '../src/schema'
 import { orders, xlsxOf } from './book'
 
 const ajv = new Ajv2020({ strict: true })
-const validate = ajv.compile(gladsheetSchema('https://gladoffice.com/schema/gladsheet.json'))
+const validate = ajv.compile(
+  gladsheetSchema('https://gladoffice.com/schema/gladsheet.json', METADATA_JSON_SCHEMA),
+)
 
 const real = xlsxToGladsheet(xlsxOf(orders({ rows: 3 })))
 const realJson = JSON.parse(dec(real.get('workbook.json')!))

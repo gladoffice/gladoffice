@@ -2,6 +2,7 @@
 // The published JSON Schema of document.json agrees with the reader: what it accepts opens, and
 // what it rejects the reader refuses (except a field a newer minor added).
 import { readFileSync } from 'node:fs'
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import Ajv2020 from 'ajv/dist/2020'
 import { strFromU8, strToU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
@@ -10,7 +11,9 @@ import { MIMETYPE } from '../src/known'
 import { gladdocSchema } from '../src/schema'
 
 const ajv = new Ajv2020({ strict: true })
-const validate = ajv.compile(gladdocSchema('https://gladoffice.com/schema/gladdoc.json'))
+const validate = ajv.compile(
+  gladdocSchema('https://gladoffice.com/schema/gladdoc.json', METADATA_JSON_SCHEMA),
+)
 
 const fixture = (name: string) =>
   new Uint8Array(readFileSync(new URL(`../../../fixtures/docs/${name}`, import.meta.url)))
