@@ -308,6 +308,20 @@ describe('the fit a document comes up with', () => {
     handle.dispose()
   })
 
+  it('a template that leaves the document as it was keeps the zoom', async () => {
+    const handle = await mount('deck', 1920, 1080)
+    // the store skips a result the same as the document (sameTree): no change, no fit
+    const skip = vi.spyOn(editor, 'mapDocument').mockImplementation(() => {})
+    const opened = editor.opened
+    zoomByHand()
+    await chooseAndApply(templateOf('presentation', 1920, 1080))
+    flushSync()
+    expect(editor.opened).toBe(opened)
+    expect(editor.zoom).toBe(0.37)
+    skip.mockRestore()
+    handle.dispose()
+  })
+
   it('undoing a template applied at the same size keeps the zoom', async () => {
     const handle = await mount('deck', 1920, 1080)
     await chooseAndApply(templateOf('presentation', 1920, 1080))

@@ -90,10 +90,13 @@ describe('Import Lottie', () => {
     const editor = editorWith({})
     const before = editor.document.project
     // a zoom by hand on the open canvas: the imported drawing comes up fitted, in Animate
-    editor.viewport.fitHandler = () => ({ zoom: 0.42, panX: 0, panY: 0 })
+    const fitHandler = vi.fn(() => ({ zoom: 0.42, panX: 0, panY: 0 }))
+    editor.viewport.fitHandler = fitHandler
     editor.viewport.setViewport(3, 40, -60)
     await importLottieDocument(editor)
 
+    // fit width & height, never Fit width (the drawing must not run below the canvas)
+    expect(fitHandler).toHaveBeenLastCalledWith('page')
     expect(editor.viewport.zoom).toBe(0.42)
     expect(editor.mode.mode).toBe('animate')
     expect(editor.document.project).not.toBe(before)

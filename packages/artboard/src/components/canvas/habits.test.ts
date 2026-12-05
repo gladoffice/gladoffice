@@ -107,6 +107,32 @@ describe('pages', () => {
     preview.reset()
   })
 
+  it('a phone page laid out to no height turns the page, not the desktop height', async () => {
+    // the desktop page (3000 px) is far longer than the canvas; at Phone its content is hidden
+    await openEditor([], { kind: 'site', width: 1440, height: 3000 })
+    editor.addPage()
+    editor.setPageIndex(0)
+    const v = viewport()
+    Object.defineProperty(v, 'clientHeight', { configurable: true, value: 700 })
+    Object.defineProperty(v, 'clientWidth', { configurable: true, value: 1200 })
+    editor.viewportSize = { width: 1200, height: 700 }
+    preview.set(390)
+    preview.setHeight(844)
+    vi.spyOn(preview, 'layout', 'get').mockReturnValue({
+      boxes: new Map(),
+      height: 0,
+      page: editor.page,
+    })
+    fitCanvas('viewport')
+    flushSync()
+    v.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }))
+    flushSync()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(editor.pageIndex).toBe(1)
+    vi.restoreAllMocks()
+    preview.reset()
+  })
+
   it('a fitted phone page whose bottom is below a 400 × 900 canvas scrolls', async () => {
     await openEditor([], { kind: 'site', width: 1440, height: 900 })
     editor.addPage()

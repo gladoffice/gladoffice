@@ -843,8 +843,10 @@ Owner request, 2026-11-09 (the keyboard button and the order of the first two, 2
     size change fits, whatever made it: Resize, the new-design size chooser, the agent's
     `resizeDocument`, an AI run undone as one step, a restored review snapshot, Slide
     Master view closing, and their undo and redo. Resize confirmed at the same size
-    changes nothing and does not fit. Undoing a template applied at the same size keeps
-    the zoom (intended: the size and the page are the same). Another page of a design, a
+    changes nothing and does not fit, and so does a template that leaves the document as it
+    was. Undoing a template applied to a deck at the same size keeps the zoom (intended:
+    another slide of the same size); on a design, a website or an app the template's pages
+    have fresh ids, so its undo shows another page and fits. Another page of a design, a
     website or an app comes up with the kind's fit (at a preview width too, where Fit
     viewport fits the preview's screen); another slide of a deck at the same size keeps
     the deck's view (a fit, or the zoom). The preview width is not in the key: a width
@@ -866,7 +868,8 @@ preview width comes up with fit viewport at that width`, `a canvas fitted at a p
 fits again as it resizes; a zoom by hand stays`, `back from Slide Sorter the deck keeps the
 zoom the user chose`, `Resize comes up with the kind's fit at the new size` (its undo and
     redo too), `Resize at the same size changes nothing: undoing the edit before it keeps
-the zoom`, `undoing a template applied at the same size keeps the zoom`, `a size change
+the zoom`, `a template that leaves the document as it was keeps the zoom`, `undoing a
+template applied at the same size keeps the zoom` (a deck), `a size change
 without a history step of its own fits (a section collapsed after Resize, then undo)`,
     `apply_template keeping the content comes up with the fit`, `write_design comes up with the
 fit, at a preview width too`, `write_content comes up with the fit`, `resizeDocument comes
@@ -879,7 +882,8 @@ document in, so it comes up with its kind's fit`.
     canvas. At a preview width the drawn height is the laid-out one (a laid-out height of 0
     is 0), not the stored desktop height. Acceptance (`components/canvas/habits.test.ts`):
     `at a preview width the wheel measures the laid-out page: a phone page longer than its
-screen scrolls`, `a fitted phone page whose bottom is below a 400 × 900 canvas scrolls`.
+screen scrolls`, `a phone page laid out to no height turns the page, not the desktop
+height`, `a fitted phone page whose bottom is below a 400 × 900 canvas scrolls`.
 - Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
   Slide Master view and at a Website & App preview width (where they fit the preview's
   width and its laid-out page, not the stored design's). Fit width & height always fits the
