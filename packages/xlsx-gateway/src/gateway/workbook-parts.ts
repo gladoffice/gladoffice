@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// The one way a save finds the workbook part and its worksheets (docs/spec/editors/
+// Modified by GladOffice.
+// The one way a read or a save finds the workbook part and its sheets (docs/spec/editors/
 // spreadsheet.md, Relationships): the package relationship of exactly the Office
-// officeDocument type, the workbook's relationships of exactly the worksheet type, and each
-// <sheet>'s id in the Office relationships namespace under whatever prefix binds it, all
-// through the canonical reader. The save planner, the cross-sheet pass and the removal of
-// formula results use it; anything ambiguous refuses (Codex review 12).
+// officeDocument type, the workbook's relationships of exactly the sheet types, and each
+// <sheet> of the workbook's one <sheets> list with its id in the Office relationships
+// namespace under whatever prefix binds it. A save reads every part through the canonical
+// reader and refuses anything ambiguous; a read takes the parts as they are and the first
+// of two (Codex reviews 12 and 13). Build it once per read or save and pass it on.
 import { attributeValue, xmlTags } from '@gladoffice/platform/xml-tag'
 import {
   canonicalPart,
@@ -24,8 +26,8 @@ export class FormulaResultsError extends Error {
 
 type PartReader = Pick<EntrySource, 'paths' | 'readText'>
 
-/** the other kinds of sheet a workbook names (ECMA-376 Part 1, 12.3) */
-const SHEET_KINDS = ['chartsheet', 'dialogsheet', 'xlMacrosheet'] as const
+/** the kinds of sheet a workbook names besides worksheets (no cells a save rewrites) */
+const OTHER_SHEET_KINDS = ['chartsheet', 'dialogsheet', 'xlMacrosheet', 'xlIntlMacrosheet'] as const
 
 const SPREADSHEETML = new Set([
   'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
@@ -35,14 +37,33 @@ const RELATIONSHIPS_NAMESPACES = new Set([
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
   'http://purl.oclc.org/ooxml/officeDocument/relationships',
 ])
+const MARKUP_COMPATIBILITY = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+
+const fold = (name: string) => name.replaceAll('\\', '/').toLowerCase()
+
+/** The package's entries by their folded names, indexed once. */
+function entryIndex(entries: readonly string[]): Map<string, string[]> {
+  const index = new Map<string, string[]>()
+  for (const name of entries) {
+    if (name.endsWith('/')) continue
+    const key = fold(name)
+    const list = index.get(key)
+    if (list) list.push(name)
+    else index.set(key, [name])
+  }
+  return index
+}
 
 /**
  * The ZIP entry of a part, matched as Open Packaging Conventions match part names (letter
  * case ignored); throws when no entry or more than one matches.
  */
 export function entryOf(entries: readonly string[], part: string): string {
-  const folded = part.toLowerCase()
-  const matches = entries.filter((name) => name.replaceAll('\\', '/').toLowerCase() === folded)
+  return entryIn(entryIndex(entries), part)
+}
+
+function entryIn(index: ReadonlyMap<string, readonly string[]>, part: string): string {
+  const matches = index.get(fold(part)) ?? []
   if (matches.length === 1) return matches[0]!
   throw new FormulaResultsError(
     part,
@@ -56,25 +77,38 @@ export const relsOf = (part: string): string => {
   return `${part.slice(0, slash + 1)}_rels/${part.slice(slash + 1)}.rels`
 }
 
-/** The workbook of a package and its worksheets, as ZIP entry names. */
+/** The workbook of a package and its sheets, as ZIP entry names. */
 export interface WorkbookParts {
   readonly workbook: string
   /** every worksheet the workbook's relationships name */
   readonly worksheets: readonly string[]
   /** sheet name → its part (a worksheet, chart sheet, dialog or macro sheet) */
   readonly sheets: ReadonlyMap<string, string>
+  /** every sheet name in tab order, a sheet without a part included */
+  readonly names: readonly string[]
+  /** the cell metadata part (dynamic arrays), when the workbook has one */
+  readonly metadata: string | undefined
+  /** the ZIP entry of a part path, letter case ignored; undefined when there is none */
+  entry(part: string): string | undefined
 }
 
 /**
- * The workbook and its worksheets. A read (`{ read: true }`) takes the workbook part as it
- * is, so a workbook the save refuses still opens; the relationships are read the one way.
+ * The workbook and its sheets. A save (the default) reads every part through the canonical
+ * reader and refuses what is ambiguous; a read (\`{ read: true }\`) checks nothing, takes the
+ * first of two and skips what it cannot resolve, so a workbook the save refuses still opens.
  */
 export async function workbookParts(
   source: PartReader,
   options: { read?: boolean } = {},
 ): Promise<WorkbookParts> {
-  const entries = (await source.paths()).filter((name) => !name.endsWith('/'))
-  const read = async (part: string, asIs = false) => {
+  const reading = options.read === true
+  const index = entryIndex(await source.paths())
+  const entry = (part: string) => {
+    const matches = index.get(fold(part))
+    return matches?.length === 1 || (reading && matches?.length) ? matches[0] : undefined
+  }
+  const resolve = (part: string) => (reading ? entry(part) : entryIn(index, part))
+  const read = async (part: string) => {
     let text: string
     try {
       text = await source.readText(part)
@@ -82,41 +116,63 @@ export async function workbookParts(
       if (error instanceof NonCanonicalPart) throw error
       throw new FormulaResultsError(part, 'could not be read')
     }
-    return asIs ? text : canonicalPart(text, part)
+    return reading ? text : canonicalPart(text, part)
   }
-  const relationships = async (relsPart: string) =>
-    relationshipTargets(await read(entryOf(entries, relsPart)), relsPart)
-  const main = (await relationships('_rels/.rels')).find(
-    (relationship) =>
-      isRelationshipType(relationship.type, 'officeDocument') && !relationship.external,
-  )?.part
+  const relationships = async (relsPart: string) => {
+    const found = resolve(relsPart)
+    if (found === undefined) return []
+    return relationshipTargets(await read(found), relsPart, { read: reading })
+  }
+  const main =
+    (await relationships('_rels/.rels')).find(
+      (relationship) =>
+        isRelationshipType(relationship.type, 'officeDocument') && !relationship.external,
+    )?.part ?? (reading ? 'xl/workbook.xml' : undefined)
   if (!main) throw new FormulaResultsError('_rels/.rels', 'names no workbook')
-  const workbook = entryOf(entries, main)
-  // every kind of sheet by id; only worksheets hold cells whose values a save removes
+  const workbook = resolve(main)
+  if (workbook === undefined) throw new FormulaResultsError(main, 'is missing')
   const targets = new Map<string, string>()
   const worksheets: string[] = []
+  let metadata: string | undefined
   for (const relationship of await relationships(relsOf(main))) {
-    if (!relationship.part) continue
-    const worksheet = isRelationshipType(relationship.type, 'worksheet')
-    if (!worksheet && !SHEET_KINDS.some((kind) => isRelationshipType(relationship.type, kind)))
+    if (!relationship.part || targets.has(relationship.id)) continue
+    if (isRelationshipType(relationship.type, 'sheetMetadata')) {
+      metadata ??= resolve(relationship.part)
       continue
-    const entry = entryOf(entries, relationship.part)
-    targets.set(relationship.id, entry)
-    if (worksheet) worksheets.push(entry)
+    }
+    const worksheet = isRelationshipType(relationship.type, 'worksheet')
+    if (
+      !worksheet &&
+      !OTHER_SHEET_KINDS.some((kind) => isRelationshipType(relationship.type, kind))
+    )
+      continue
+    const part = resolve(relationship.part)
+    if (part === undefined) continue
+    targets.set(relationship.id, part)
+    if (worksheet) worksheets.push(part)
   }
-  const workbookXml = await read(workbook, options.read)
   const sheets = new Map<string, string>()
+  const names: string[] = []
   const used = new Set<string>()
-  for (const element of sheetElements(workbookXml, workbook)) {
+  const seen = new Set<string>()
+  for (const element of sheetElements(await read(workbook), workbook, options)) {
+    if (element.name === undefined) continue
     const part = element.id === undefined ? undefined : targets.get(element.id)
-    if (element.name === undefined || part === undefined) continue
-    if (sheets.has(element.name))
+    if (seen.has(element.name)) {
+      if (reading) continue
       throw new NonCanonicalPart(workbook, `two sheets named ${element.name}`)
-    if (used.has(part)) throw new NonCanonicalPart(workbook, `two sheets sharing ${part}`)
+    }
+    names.push(element.name)
+    seen.add(element.name)
+    if (part === undefined) continue
+    if (used.has(part)) {
+      if (reading) continue
+      throw new NonCanonicalPart(workbook, `two sheets sharing ${part}`)
+    }
     sheets.set(element.name, part)
     used.add(part)
   }
-  return { workbook, worksheets, sheets }
+  return { workbook, worksheets, sheets, names, metadata, entry }
 }
 
 /** A workbook's <sheet> element: its span, its name and its Office relationship id. */
@@ -128,34 +184,54 @@ export interface SheetElementSpan {
 }
 
 /**
- * The workbook's <sheet> elements (workbook/sheets/sheet in SpreadsheetML), each id read
- * in the Office relationships namespace under whatever prefix binds it; a sheet with two
- * such ids refuses. A workbook that declares no namespace at all (hand-written test parts,
- * minimal writers) has its sheets in no namespace and its ids on an unbound prefix: there
- * an unbound `*:id` is the id, as nothing else can be meant; Excel opens no such file.
+ * The <sheet> elements of the workbook's one <sheets> list, a direct child of its root
+ * (Codex review 13): a <sheet> anywhere else (an extension's history, say) is not a sheet.
+ * Each id is read in the Office relationships namespace under whatever prefix binds it; a
+ * sheet with two such ids refuses. A save meets a list inside mc:AlternateContent refused
+ * by the canonical reader first, and refuses two lists; a read takes the first list whose
+ * ancestors are the root and markup-compatibility elements only. A workbook that declares
+ * no namespace at all (hand-written test parts, minimal writers) has its sheets in no
+ * namespace and its ids on an unbound prefix: there an unbound \`*:id\` is the id, as nothing
+ * else can be meant; Excel opens no such file.
  */
-export function sheetElements(workbookXml: string, part = 'xl/workbook.xml'): SheetElementSpan[] {
+export function sheetElements(
+  workbookXml: string,
+  part = 'xl/workbook.xml',
+  options: { read?: boolean } = {},
+): SheetElementSpan[] {
   const found: SheetElementSpan[] = []
-  // prefix → namespace in scope, per open element
-  const scopes: Map<string, string>[] = []
-  let open:
+  // per open element: prefix → namespace in scope, and whether it is markup compatibility
+  const open: { scope: Map<string, string>; mc: boolean; sheets: boolean }[] = []
+  let lists = 0
+  let sheet:
     { start: number; depth: number; name: string | undefined; id: string | undefined } | undefined
+  const ours = (namespace: string | undefined) =>
+    namespace === undefined || SPREADSHEETML.has(namespace)
   for (const tag of xmlTags(workbookXml)) {
     if (tag.kind === 'end') {
-      scopes.pop()
-      if (open && tag.depth === open.depth) {
-        found.push({ start: open.start, end: tag.end, name: open.name, id: open.id })
-        open = undefined
+      open.pop()
+      if (sheet && tag.depth === sheet.depth) {
+        found.push({ start: sheet.start, end: tag.end, name: sheet.name, id: sheet.id })
+        sheet = undefined
       }
       continue
     }
-    const scope = new Map(scopes.at(-1))
+    const scope = new Map(open.at(-1)?.scope)
     for (const attribute of tag.attributes)
       if (attribute.name.startsWith('xmlns:')) scope.set(attribute.name.slice(6), attribute.value)
-    if (!tag.selfClosing) scopes.push(scope)
-    if (tag.local !== 'sheet' || tag.depth !== 2) continue
+    let isList = false
+    if (tag.local === 'sheets' && ours(tag.namespace) && open.length > 0) {
+      const top = open.length === 1 || (options.read && open.slice(1).every((parent) => parent.mc))
+      if (top && lists === 0) isList = true
+      else if (top && open.length === 1 && !options.read)
+        throw new NonCanonicalPart(part, 'two sheet lists')
+      if (top) lists += 1
+    }
+    const parent = open.at(-1)
+    if (!tag.selfClosing)
+      open.push({ scope, mc: tag.namespace === MARKUP_COMPATIBILITY, sheets: isList })
+    if (tag.local !== 'sheet' || !parent?.sheets || !ours(tag.namespace)) continue
     const unqualified = tag.namespace === undefined
-    if (!unqualified && !SPREADSHEETML.has(tag.namespace!)) continue
     const ids = tag.attributes.filter((attribute) => {
       if (!attribute.name.endsWith(':id') || attribute.name.startsWith('xmlns:')) return false
       const namespace = scope.get(attribute.name.slice(0, -3))
@@ -164,7 +240,7 @@ export function sheetElements(workbookXml: string, part = 'xl/workbook.xml'): Sh
     if (ids.length > 1) throw new NonCanonicalPart(part, 'a sheet with two relationship ids')
     const element = { name: attributeValue(tag, 'name'), id: ids[0]?.value }
     if (tag.selfClosing) found.push({ start: tag.start, end: tag.end, ...element })
-    else open = { start: tag.start, depth: tag.depth, ...element }
+    else sheet = { start: tag.start, depth: tag.depth, ...element }
   }
   return found
 }

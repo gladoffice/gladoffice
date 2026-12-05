@@ -10,6 +10,7 @@ import { NonCanonicalPart } from '../src/gateway/canonical-xml'
 import {
   arrayRanges,
   changesValues,
+  dynamicArrays,
   formulaResultsRemoved,
   formulaResultsStripper,
   SAVE_OPERATIONS,
@@ -85,8 +86,8 @@ describe('withoutFormulaResults', () => {
     )
     expect(withoutFormulaResults(xml)).toBe(
       sheet(
-        // a dynamic-array anchor keeps only itself as its extent (Codex review 12)
-        `<row r="2"><c r="M2" cm="1"><f t="array" ref="M2">SEQUENCE(2)</f></c>` +
+        // no cell metadata marks cm="1" dynamic here: the extent stays (Codex review 13)
+        `<row r="2"><c r="M2" cm="1"><f t="array" ref="M2:M3">SEQUENCE(2)</f></c>` +
           `<c r="N2"><f t="dataTable" ref="N2:O3" dt2D="1" r1="A1" r2="B1"/></c><c r="O2"></c><c r="P2"><v>9</v></c></row>` +
           `<row r="3"><c r="M3"></c><c r="N3"></c><c r="O3"></c></row>` +
           `<row r="4"><c r="M4"><v>7</v></c></row>`,
@@ -225,6 +226,25 @@ describe('withoutFormulaResults', () => {
     )
     withoutFormulaResults(xml, 'p', { former })
     expect(looks).toBeLessThan(count * 20)
+  })
+
+  // Codex review 13: only an anchor the cell metadata marks dynamic (fDynamic="1") shrinks
+  it('shrinks a dynamic array anchor and keeps a fixed array whole', () => {
+    const metadata =
+      '<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray">' +
+      '<metadataTypes count="1"><metadataType name="XLDAPR" minSupportedVersion="120000"/></metadataTypes>' +
+      '<futureMetadata name="XLDAPR" count="2"><bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="1" fCollapsed="0"/></ext></extLst></bk>' +
+      '<bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="0" fCollapsed="0"/></ext></extLst></bk></futureMetadata>' +
+      '<cellMetadata count="2"><bk><rc t="1" v="0"/></bk><bk><rc t="1" v="1"/></bk></cellMetadata></metadata>'
+    const dynamic = dynamicArrays(metadata)
+    expect([...dynamic]).toEqual(['1'])
+    const xml = sheet(
+      '<row r="1"><c r="A1" cm="1"><f t="array" ref="A1:A2">SEQUENCE(2)</f><v>1</v></c><c r="B1" cm="2"><f t="array" ref="B1:B2">ROW(A1:A2)</f><v>1</v></c></row>' +
+        '<row r="2"><c r="A2"><v>2</v></c><c r="B2"><v>2</v></c></row>',
+    )
+    const out = withoutFormulaResults(xml, 'p', { dynamic })
+    expect(out).toContain('<f t="array" ref="A1">SEQUENCE(2)</f>')
+    expect(out).toContain('<f t="array" ref="B1:B2">ROW(A1:A2)</f>')
   })
 
   it('a worksheet given in bands of rows carries its array ranges across bands', () => {
@@ -398,7 +418,7 @@ describe('ranges of the original file (Codex review 11)', () => {
       'xl/worksheets/sheet1.xml',
       'xl/worksheets/sheet2.xml',
     ])
-    for (const options of plan.values()) expect(options).toEqual({})
+    for (const options of plan.values()) expect(options).toEqual({ dynamic: new Set() })
   })
 
   // P1-2: the new anchor's ref is still M2:M6 in the plan; M6 written by the batch stays

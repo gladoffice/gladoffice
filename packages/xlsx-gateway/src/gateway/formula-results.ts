@@ -222,6 +222,56 @@ export interface StripOptions {
   readonly former?: readonly Area[]
   /** the part, named in a refusal */
   readonly part?: string
+  /**
+   * the `cm` values the workbook's cell metadata marks as dynamic arrays (fDynamic="1";
+   * dynamicArrays); only their anchors are shrunk, a fixed array keeps its extent
+   */
+  readonly dynamic?: ReadonlySet<string>
+}
+
+const DYNAMIC_ARRAY_TYPE = 'XLDAPR'
+
+/**
+ * The `cm` values of a workbook's cell metadata part (xl/metadata.xml) that mark a cell as
+ * a dynamic array: the cell metadata block's record of the XLDAPR type whose future
+ * metadata block has `dynamicArrayProperties fDynamic="1"` ([MS-XLSX] 2.6.x; Codex review
+ * 13). Throws XmlUnreadable on markup it cannot read.
+ */
+export function dynamicArrays(metadataXml: string): Set<string> {
+  const types: string[] = []
+  const future: boolean[] = []
+  const cells: { type: number; value: number }[][] = []
+  // where the reader is: inside the XLDAPR future metadata, a cell metadata block
+  let inFuture = false
+  let inCells = false
+  for (const tag of xmlTags(metadataXml)) {
+    if (tag.kind === 'end') {
+      if (tag.local === 'futureMetadata') inFuture = false
+      if (tag.local === 'cellMetadata') inCells = false
+      continue
+    }
+    if (tag.local === 'metadataType') types.push(attributeValue(tag, 'name') ?? '')
+    else if (tag.local === 'futureMetadata')
+      inFuture = !tag.selfClosing && attributeValue(tag, 'name') === DYNAMIC_ARRAY_TYPE
+    else if (tag.local === 'cellMetadata') inCells = !tag.selfClosing
+    else if (tag.local === 'bk' && inFuture) future.push(false)
+    else if (tag.local === 'bk' && inCells) cells.push([])
+    else if (tag.local === 'dynamicArrayProperties' && inFuture && future.length) {
+      const flag = attributeValue(tag, 'fDynamic')
+      future[future.length - 1] = flag === '1' || flag === 'true'
+    } else if (tag.local === 'rc' && inCells && cells.length)
+      cells
+        .at(-1)!
+        .push({ type: Number(attributeValue(tag, 't')), value: Number(attributeValue(tag, 'v')) })
+  }
+  const type = types.indexOf(DYNAMIC_ARRAY_TYPE) + 1
+  const dynamic = new Set<string>()
+  if (type === 0) return dynamic
+  cells.forEach((records, index) => {
+    if (records.some((record) => record.type === type && future[record.value] === true))
+      dynamic.add(String(index + 1))
+  })
+  return dynamic
 }
 
 /** Column 3 as "C". */
@@ -248,6 +298,7 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
   const part = options.part ?? 'a worksheet'
   const written = options.written ?? new Set<string>()
   const filled = options.filled ?? []
+  const dynamic = options.dynamic ?? new Set<string>()
   // former ranges not reached yet, by first row; those the rows are inside
   const pending = [...(options.former ?? [])].sort((a, b) => b.top - a.top)
   let former: Area[] = []
@@ -315,7 +366,8 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
             active.push(area)
             cell.anchor = true
             const own = `${columnLetters(cell.column)}${cell.row}`
-            if (type === 'array' && attributeValue(cell.tag, 'cm') !== undefined && ref !== own)
+            const cm = attributeValue(cell.tag, 'cm')
+            if (type === 'array' && cm !== undefined && dynamic.has(cm) && ref !== own)
               cell.extent = {
                 from: tag.start,
                 to: tag.end,
@@ -417,13 +469,16 @@ export function workbookWithFullCalc(xml: string, part: string): string {
 
 /**
  * How each worksheet of `saved` is stripped, by its ZIP entry: the one plan every save
- * path uses. A sheet is matched to its original through `batch.renames` (else by name);
- * its options carry the cells and ranges the batch wrote and the original's array and
- * data-table ranges moved by the batch's row and column operations. A worksheet the
- * workbook does not list by name gets empty options. `originalRanges`, when given, reads an
+ * path uses. A worksheet is matched to its original by part identity (the planner keeps an
+ * existing sheet's part and gives an added sheet a new one), never by name, so a sheet
+ * deleted and added again under its name is the new sheet (Codex review 13). An existing
+ * sheet's options carry the cells and ranges the batch wrote there (keyed by its original
+ * name) and the original's array and data-table ranges moved by the batch's row and column
+ * operations; an added sheet takes what `batch.added` holds for its saved name, a
+ * duplicate starting with its source's ranges. `originalRanges`, when given, reads an
  * original worksheet's ranges instead of `arrayRanges` over the whole part (a caller that
- * reads large parts in bands collects them band by band). Reads only the small parts of
- * `saved` and `original` (relationships and workbook) unless `originalRanges` is absent.
+ * cannot read a large part whole gives none). Every option set carries the saved
+ * workbook's dynamic arrays.
  */
 export async function sheetStripOptions(
   saved: PartReader,
@@ -431,13 +486,25 @@ export async function sheetStripOptions(
   batch?: BatchCells,
   originalRanges?: (part: string) => Promise<Area[]>,
 ): Promise<Map<string, StripOptions>> {
-  const { worksheets } = await formulaResultParts(saved)
-  const sheets = await sheetParts(saved)
-  const originals = original ? await sheetParts(original) : new Map<string, string>()
-  const originalName = new Map<string, string>()
-  const renamedAway = new Set(batch?.renames.keys() ?? [])
-  for (const name of originals.keys()) if (!renamedAway.has(name)) originalName.set(name, name)
-  for (const [from, to] of batch?.renames ?? []) originalName.set(to, from)
+  const now = await workbookParts(saved)
+  const before = original ? await workbookParts(original) : undefined
+  let dynamic = new Set<string>()
+  if (now.metadata !== undefined) {
+    try {
+      dynamic = dynamicArrays(canonicalPart(await saved.readText(now.metadata), now.metadata))
+    } catch (error) {
+      if (error instanceof XmlUnreadable) throw unreadable(now.metadata)
+      throw error
+    }
+  }
+  // each original worksheet's name, by its folded entry (the part's identity)
+  const fold = (part: string) => part.toLowerCase()
+  const originalNameOf = new Map<string, string>()
+  const worksheetsBefore = new Set((before?.worksheets ?? []).map(fold))
+  for (const [name, part] of before?.sheets ?? [])
+    if (worksheetsBefore.has(fold(part))) originalNameOf.set(fold(part), name)
+  const savedNameOf = new Map<string, string>()
+  for (const [name, part] of now.sheets) savedNameOf.set(part, name)
   const rangesOf = async (part: string): Promise<Area[]> => {
     if (originalRanges) return originalRanges(part)
     const xml = canonicalPart(await original!.readText(part), part)
@@ -448,21 +515,29 @@ export async function sheetStripOptions(
       throw error
     }
   }
+  const toStripper = (area: Area) => ({
+    top: area.top + 1,
+    left: area.left + 1,
+    bottom: area.bottom + 1,
+    right: area.right + 1,
+  })
   const plan = new Map<string, StripOptions>()
-  for (const [name, sheet] of sheets) {
-    const from = originalName.get(name)
-    // a sheet the batch added: a duplicate starts with its source's ranges (Codex review 12)
-    const added = from === undefined ? batch?.added?.get(name) : undefined
+  for (const sheet of now.worksheets) {
+    const from = originalNameOf.get(fold(sheet))
+    const savedName = savedNameOf.get(sheet)
+    const added =
+      from === undefined && savedName !== undefined ? batch?.added?.get(savedName) : undefined
     if (from === undefined && added === undefined) {
-      plan.set(sheet, {})
+      plan.set(sheet, { dynamic })
       continue
     }
-    const seed = from ?? added?.source
-    const originalPart = seed === undefined ? undefined : originals.get(seed)
+    // the original part the ranges come from: the sheet's own, or a duplicate's source
+    const seed = from !== undefined ? sheet : added?.source && before?.sheets.get(added.source)
+    const formerPart = seed ? before?.entry(seed) : undefined
     const former =
-      original && originalPart !== undefined
+      original && formerPart !== undefined
         ? shiftedRanges(
-            await rangesOf(originalPart),
+            await rangesOf(formerPart),
             added ? added.structural : (batch?.structural.get(from!) ?? []),
           )
         : []
@@ -472,17 +547,10 @@ export async function sheetStripOptions(
       ),
     )
     const filled = (added ? (added.filled ?? []) : (batch?.filled?.get(from!) ?? [])).map(
-      (area) => ({
-        top: area.top + 1,
-        left: area.left + 1,
-        bottom: area.bottom + 1,
-        right: area.right + 1,
-      }),
+      toStripper,
     )
-    plan.set(sheet, { written, filled, former })
+    plan.set(sheet, { written, filled, former, dynamic })
   }
-  // worksheets the workbook does not list by name still lose their results
-  for (const sheet of worksheets) if (!plan.has(sheet)) plan.set(sheet, {})
   return plan
 }
 

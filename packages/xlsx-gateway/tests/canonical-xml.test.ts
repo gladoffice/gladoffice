@@ -99,6 +99,16 @@ describe('canonicalPart', () => {
       `<dataValidations count="1"><dataValidation type="list" sqref="A1">${choice('', '<formula1>"1,2"</formula1>')}</dataValidation></dataValidations>`,
     )
     expect(() => canonicalPart(validation, 'p')).toThrow('a <formula1> inside mc:AlternateContent')
+    // Codex review 13: an extension's <control> is no object, and a formula inside an
+    // object is a value all the same
+    const ext = sheet(
+      choice('', '<ext:control xmlns:ext="urn:ext"><f>B1*2</f></ext:control>'),
+    ).replace('<worksheet ', '<worksheet mc:Ignorable="ext" xmlns:ext="urn:ext" ')
+    expect(() => canonicalPart(ext, 'p')).toThrow('a <f> inside mc:AlternateContent')
+    const inside = sheet(
+      `<controls>${choice('<control shapeId="2"><f>B1*2</f></control>')}</controls>`,
+    )
+    expect(() => canonicalPart(inside, 'p')).toThrow('a <f> inside mc:AlternateContent')
   })
 
   it('refuses a calcPr inside mc:AlternateContent', () => {

@@ -50,7 +50,7 @@ import {
   NonCanonicalPart,
   relationshipTargets,
 } from './canonical-xml'
-import { workbookParts } from './workbook-parts'
+import { workbookParts, type WorkbookParts } from './workbook-parts'
 import {
   attributeValue,
   readXmlTags,
@@ -531,6 +531,8 @@ export async function readBasicWorkbook(buffer: Buffer): Promise<ImportedXlsx> {
   const sharedStrings = await readSharedStrings(zip)
   const sheets: WorksheetState[] = []
   const sheetNamesById: Record<string, string> = {}
+  // a read, not a save: the parts as they are, resolved once (Codex review 13)
+  const parts = await workbookParts(zip, { read: true })
   const sheetPattern = /<sheet\b((?:"[^"]*"|'[^']*'|[^>"'])*?)\/?>/g
   let match: RegExpExecArray | null
   while ((match = sheetPattern.exec(workbookXml)) !== null) {
@@ -540,8 +542,7 @@ export async function readBasicWorkbook(buffer: Buffer): Promise<ImportedXlsx> {
     if (!name || !sheetNumber) continue
     const decodedName = decodeXmlText(name)
     const id = `sheet-${sheetNumber}`
-    // a read, not a save: the workbook part as it is
-    const worksheetPath = (await workbookParts(zip, { read: true })).sheets.get(decodedName)
+    const worksheetPath = parts.sheets.get(decodedName)
     if (worksheetPath === undefined)
       throw new Error(`Sheet "${decodedName}" was not found in workbook.xml.`)
     const worksheetXml = await zip.readText(worksheetPath)
@@ -799,7 +800,7 @@ export async function planCellEditsToXlsx(
   const touchedEntries = new Set<string>()
   // GladOffice: the planner edits the workbook at its usual path; a package whose
   // officeDocument relationship names another part refuses (Codex review 12)
-  const { workbook: workbookEntry } = await workbookParts(pkg)
+  const { workbook: workbookEntry } = await savedParts(pkg)
   if (workbookEntry !== 'xl/workbook.xml')
     throw new NonCanonicalPart(workbookEntry, 'a workbook stored away from xl/workbook.xml')
 
@@ -974,9 +975,10 @@ export async function planCellEditsToXlsx(
       }
     }
     const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
-    // GladOffice: every worksheet the workbook's relationships name, wherever it is stored
-    // (workbook-parts.ts; Codex review 12)
-    const sheetEntries = new Set((await workbookParts(pkg)).worksheets)
+    // GladOffice: every worksheet the workbook's relationships name, wherever it is stored,
+    // and every sheet this save adds, registered before the scan (workbook-parts.ts; Codex
+    // reviews 12 and 13)
+    const sheetEntries = new Set([...(await savedParts(pkg)).worksheets, ...additionPaths.values()])
     for (const path of await pkg.paths()) {
       const isOtherSheet = sheetEntries.has(path) && path !== editedPath
       const isChart = path.startsWith('xl/charts/') && path.endsWith('.xml')
@@ -1947,13 +1949,30 @@ function findSheetElement(workbookXml: string, sheetName: string): SheetElement 
 }
 
 // GladOffice: the one lookup every save path uses (workbook-parts.ts): the <sheet>'s id in
-// the Office relationships namespace, a relationship of exactly the worksheet type, through
-// the canonical reader (Codex reviews 11 and 12).
+// the Office relationships namespace, a relationship of exactly a sheet type, through the
+// canonical reader (Codex reviews 11 and 12). Built once per state of the workbook and its
+// relationships, not once per sheet (Codex review 13).
+const resolvedParts = new WeakMap<
+  object,
+  { workbook: string; relationships: string; parts: Promise<WorkbookParts> }
+>()
+async function savedParts(reader: Pick<EntrySource, 'readText' | 'paths'>): Promise<WorkbookParts> {
+  // the memo's key; workbookParts itself finds both by the package's relationships
+  const workbook = await reader.readText('xl/workbook.xml').catch(() => '')
+  const relationships = await reader.readText('xl/_rels/workbook.xml.rels').catch(() => '')
+  const known = resolvedParts.get(reader)
+  if (known && known.workbook === workbook && known.relationships === relationships)
+    return known.parts
+  const parts = workbookParts(reader)
+  resolvedParts.set(reader, { workbook, relationships, parts })
+  return parts
+}
+
 async function resolveWorksheetPath(
   reader: Pick<EntrySource, 'readText' | 'paths'>,
   sheetName: string,
 ): Promise<string> {
-  const part = (await workbookParts(reader)).sheets.get(sheetName)
+  const part = (await savedParts(reader)).sheets.get(sheetName)
   if (part === undefined) throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
   return part
 }

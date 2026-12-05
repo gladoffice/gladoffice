@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // docs/spec/editors/spreadsheet.md, Relationships (Codex review 12): one lookup of the
 // workbook and its worksheets for the planner, the cross-sheet pass and the removal of
 // formula results, by namespace-resolved ids and exact relationship types.
@@ -76,6 +77,9 @@ describe('workbookParts', () => {
       '_rels/.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId0" Type="https://example.test/vendor/officeDocument" Target="xl/other.xml"/><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
       'xl/other.xml': `<workbook xmlns="${MAIN}"><sheets/></workbook>`,
       'xl/worksheets/sheet2.xml': sheet(`<row r="1"><c r="A1"><f>'One'!A1</f><v>10</v></c></row>`),
+      // a vendor relationship that ends like worksheet names no worksheet (Codex review 13)
+      'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId9" Type="https://example.test/vendor/worksheet" Target="worksheets/decoy.xml"/></Relationships>`,
+      'xl/worksheets/decoy.xml': sheet(`<row r="1"><c r="A1"><f>1</f><v>7</v></c></row>`),
     })
     const { workbook, worksheets } = await workbookParts(sourceOf(map))
     expect(workbook).toBe('xl/workbook.xml')
@@ -145,5 +149,145 @@ describe('workbookParts', () => {
     )
     expect(found.sheets.get('Two')).toBe('xl/chartsheets/sheet1.xml')
     expect(found.worksheets).toEqual(['xl/worksheets/sheet1.xml'])
+  })
+
+  // Codex review 13, P1-1: a sheet deleted and added again under its name is the new sheet
+  it('a sheet deleted and added again by name keeps what the batch wrote there', async () => {
+    const map = parts({
+      'xl/worksheets/sheet1.xml': sheet(
+        '<row r="1"><c r="A1"><f t="array" ref="A1:A2">SEQUENCE(2)</f><v>1</v></c></row><row r="2"><c r="A2"><v>2</v></c></row>',
+      ),
+    })
+    const bytes = await zip(map)
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(bytes),
+      [{ sheetName: 'One', row: 1, column: 0, writeValue: true, cell: { value: 99 } }],
+      [],
+      [],
+      {
+        renames: [],
+        additions: [{ name: 'One' }],
+        removals: ['One'],
+        order: ['One', 'Two'],
+      },
+    )
+    const saved = new Map(map)
+    for (const [name, text] of [...plan.replaced, ...plan.added]) saved.set(name, text)
+    for (const name of plan.removedEntries) saved.delete(name)
+    const part = (await workbookParts(sourceOf(saved))).sheets.get('One')!
+    expect(part).not.toBe('xl/worksheets/sheet1.xml')
+    const batch = {
+      written: new Map(),
+      structural: new Map(),
+      renames: new Map(),
+      added: new Map([['One', { written: [{ row: 1, column: 0 }], structural: [] }]]),
+    }
+    const { replaced } = await formulaResultsRemoved(sourceOf(saved), sourceOf(map), batch)
+    expect(replaced.get(part) ?? saved.get(part)).toContain('<v>99</v>')
+  })
+
+  // Codex review 13, P1-2: a copy made in the same save follows a row insert elsewhere
+  it('a sheet copied in the save is shifted by a row insert on another sheet', async () => {
+    const map = parts({
+      'xl/worksheets/sheet2.xml': sheet('<row r="1"><c r="A1"><f>One!A1</f></c></row>'),
+    })
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(await zip(map)),
+      [],
+      [{ sheetName: 'One', ops: [{ kind: 'insert-rows', index: 0, count: 1 }] }],
+      [],
+      {
+        renames: [],
+        additions: [{ name: 'Copy', sourceSheetName: 'Two' }],
+        removals: [],
+        order: ['One', 'Two', 'Copy'],
+      },
+    )
+    expect(plan.replaced.get('xl/worksheets/sheet2.xml')).toContain('<f>One!A2</f>')
+    const copy = [...plan.added].find(([name]) => /^xl\/worksheets\/sheet\d+\.xml$/.test(name))!
+    expect(copy[1]).toContain('<f>One!A2</f>')
+  })
+
+  // Codex review 13: a read checks nothing a save refuses, root relationships included
+  it('a read takes a commented package relationship as it is', async () => {
+    const map = parts({
+      '_rels/.rels': `<?xml version="1.0"?><!--exported locally--><Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    })
+    expect(Object.values((await readBasicWorkbook(await zip(map))).sheetNamesById)).toEqual([
+      'One',
+      'Two',
+    ])
+    await expect(workbookParts(sourceOf(map))).rejects.toThrow(NonCanonicalPart)
+  })
+
+  // Codex review 13: the sheets are the direct children of the workbook's one <sheets>
+  it('takes only the top-level sheet list; a list inside AlternateContent reads but never saves', async () => {
+    const decoy = parts({
+      'xl/workbook.xml': `<workbook xmlns="${MAIN}" xmlns:r="${REL}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:ext="urn:ext" mc:Ignorable="ext"><ext:history><sheet name="One" sheetId="9" r:id="rId2"/></ext:history><sheets><sheet name="One" sheetId="1" r:id="rId1"/><sheet name="Two" sheetId="2" r:id="rId2"/></sheets></workbook>`,
+    })
+    expect((await workbookParts(sourceOf(decoy))).sheets.get('One')).toBe(
+      'xl/worksheets/sheet1.xml',
+    )
+    const fallback = parts({
+      'xl/workbook.xml': `<workbook xmlns="${MAIN}" xmlns:r="${REL}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:AlternateContent><mc:Fallback><sheets><sheet name="One" sheetId="1" r:id="rId1"/><sheet name="Two" sheetId="2" r:id="rId2"/></sheets></mc:Fallback></mc:AlternateContent></workbook>`,
+    })
+    expect((await workbookParts(sourceOf(fallback), { read: true })).sheets.get('One')).toBe(
+      'xl/worksheets/sheet1.xml',
+    )
+    await expect(workbookParts(sourceOf(fallback))).rejects.toThrow(
+      'a <sheets> inside mc:AlternateContent',
+    )
+  })
+
+  // Codex review 13: Excel's macro sheets, in Microsoft's relationship namespace
+  it('finds macro sheets by their Microsoft relationship types', async () => {
+    const MS = 'http://schemas.microsoft.com/office/2006/relationships'
+    const found = await workbookParts(
+      sourceOf(
+        parts({
+          'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${MS}/xlMacrosheet" Target="macrosheets/sheet1.xml"/><Relationship Id="rId2" Type="${MS}/xlIntlMacrosheet" Target="macrosheets/sheet2.xml"/></Relationships>`,
+          'xl/macrosheets/sheet1.xml': '<xm:macrosheet xmlns:xm="urn:x"/>',
+          'xl/macrosheets/sheet2.xml': '<xm:macrosheet xmlns:xm="urn:x"/>',
+        }),
+      ),
+      { read: true },
+    )
+    expect(found.sheets.get('One')).toBe('xl/macrosheets/sheet1.xml')
+    expect(found.sheets.get('Two')).toBe('xl/macrosheets/sheet2.xml')
+    expect(found.worksheets).toEqual([])
+  })
+
+  // Codex review 13: one resolver per read, one index of the entries
+  it('a read resolves the workbook once, however many sheets it has', async () => {
+    const book = (count: number) => {
+      const list = Array.from({ length: count }, (_, i) => i + 1)
+      const map = parts({
+        'xl/workbook.xml': `<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets>${list.map((i) => `<sheet name="S${i}" sheetId="${i}" r:id="rId${i}"/>`).join('')}</sheets></workbook>`,
+        'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${PKG}">${list.map((i) => `<Relationship Id="rId${i}" Type="${REL}/worksheet" Target="worksheets/sheet${i}.xml"/>`).join('')}</Relationships>`,
+      })
+      for (const i of list) map.set(`xl/worksheets/sheet${i}.xml`, sheet(''))
+      return zip(map)
+    }
+    let reads = 0
+    const spy = (bytes: Buffer) => bytes
+    const relsReads = async (count: number) => {
+      const bytes = spy(await book(count))
+      const before = reads
+      const original = String.prototype.toLowerCase
+      String.prototype.toLowerCase = function (this: string) {
+        reads += 1
+        return original.call(this)
+      }
+      try {
+        await readBasicWorkbook(bytes)
+      } finally {
+        String.prototype.toLowerCase = original
+      }
+      return reads - before
+    }
+    const small = await relsReads(50)
+    const large = await relsReads(100)
+    // linear: twice the sheets, about twice the folded names, never four or eight times
+    expect(large).toBeLessThan(small * 3)
   })
 })

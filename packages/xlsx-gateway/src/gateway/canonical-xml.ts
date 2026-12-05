@@ -10,10 +10,12 @@
 //   namespace: a prefixed element of either refuses;
 // - no SpreadsheetML element anywhere inside mc:AlternateContent (a Fallback the save does
 //   not edit would disagree with its Choice; Codex review 12), except the object markup
-//   Excel writes that way and no save rewrites inside: embedded objects and form controls
-//   with everything in them (the structure pass moves an object's anchors in both
-//   branches) and <legacyDrawing>; an AlternateContent around other vocabularies only
-//   (Excel's x15ac:absPath in nearly every workbook) is kept;
+//   Excel writes that way and no save rewrites inside: SpreadsheetML <oleObjects>,
+//   <oleObject>, <controls>, <control> with what they hold (the structure pass moves an
+//   object's anchors in both branches) and <legacyDrawing>, matched by namespace, never by
+//   a local name alone; a cell, formula, value or inline string (<c>, <f>, <v>, <is>)
+//   inside mc:AlternateContent refuses even there (Codex review 13); an AlternateContent
+//   around other vocabularies only (Excel's x15ac:absPath in nearly every workbook) is kept;
 // - start tags `<name a="v" b="w">` or `<name/>`, one space before each attribute, double
 //   quotes, values with `&`, `<`, `>`, `"`, tab and line breaks as references and every other
 //   character plain; end tags `</name>`; CDATA written as escaped text.
@@ -22,8 +24,10 @@
 import { partPath } from '@gladoffice/platform/part-path'
 import { xmlTags, XmlUnreadable, type XmlTag } from '@gladoffice/platform/xml-tag'
 
-/** The object markup Excel writes inside mc:AlternateContent, kept with all it holds. */
+/** The SpreadsheetML object markup Excel writes inside mc:AlternateContent. */
 const OBJECT_MARKUP = new Set(['oleObjects', 'oleObject', 'controls', 'control'])
+/** SpreadsheetML that carries a cell's value: never kept inside mc:AlternateContent. */
+const VALUE_MARKUP = new Set(['c', 'f', 'v', 'is'])
 
 /** A part the save cannot rewrite safely; the save stops with this message. */
 export class NonCanonicalPart extends Error {
@@ -48,14 +52,27 @@ const MARKUP_COMPATIBILITY = 'http://schemas.openxmlformats.org/markup-compatibi
 const TRANSITIONAL_TYPES = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
 const STRICT_TYPES = 'http://purl.oclc.org/ooxml/officeDocument/relationships/'
 
+const MICROSOFT_TYPES = 'http://schemas.microsoft.com/office/2006/relationships/'
+
 /**
- * Whether a relationship's Type is exactly the Office type `kind` (Transitional or Strict),
- * never a vendor type that merely ends the same way (Codex review 12).
+ * Whether a relationship's Type is exactly the type `kind` (Transitional or Strict, and for
+ * Excel's macro sheets Microsoft's own namespace, as Excel writes them), never a vendor type
+ * that merely ends the same way (Codex reviews 12 and 13).
  */
 export const isRelationshipType = (
   type: string,
-  kind: 'officeDocument' | 'worksheet' | 'chartsheet' | 'dialogsheet' | 'xlMacrosheet',
-): boolean => type === TRANSITIONAL_TYPES + kind || type === STRICT_TYPES + kind
+  kind:
+    | 'officeDocument'
+    | 'worksheet'
+    | 'chartsheet'
+    | 'dialogsheet'
+    | 'sheetMetadata'
+    | 'xlMacrosheet'
+    | 'xlIntlMacrosheet',
+): boolean =>
+  type === TRANSITIONAL_TYPES + kind ||
+  type === STRICT_TYPES + kind ||
+  ((kind === 'xlMacrosheet' || kind === 'xlIntlMacrosheet') && type === MICROSOFT_TYPES + kind)
 
 /** Whether a part is one the canonical reader governs: relationships, workbook, worksheet. */
 export function isCanonicalKind(xml: string, path: string): boolean {
@@ -153,8 +170,9 @@ export function canonicalPart(xml: string, part: string): string {
   // the declaration is the one processing instruction kept
   let cursor = DECLARATION.exec(xml)?.[0].length ?? 0
   let alternateContent = 0
-  // the local names of the open elements
-  const open: string[] = []
+  // per open element, whether it is SpreadsheetML object markup; how many are open
+  const open: boolean[] = []
+  let objects = 0
   try {
     for (const tag of xmlTags(xml)) {
       if (xml.indexOf('<', cursor) !== tag.start) between(cursor, tag.start)
@@ -167,21 +185,28 @@ export function canonicalPart(xml: string, part: string): string {
           replace(tag.start, tag.end, `</${tag.name}>`)
         if (tag.local === 'AlternateContent' && tag.namespace === MARKUP_COMPATIBILITY)
           alternateContent -= 1
-        open.pop()
+        if (open.pop()) objects -= 1
         continue
       }
       if (governed && tag.prefix !== undefined) refuse(`a prefixed element <${tag.name}>`)
       if (tag.local === 'AlternateContent' && tag.namespace === MARKUP_COMPATIBILITY) {
         if (!tag.selfClosing) alternateContent += 1
-      } else if (
-        governed &&
-        alternateContent > 0 &&
-        !OBJECT_MARKUP.has(tag.local) &&
-        tag.local !== 'legacyDrawing' &&
-        !open.some((local) => OBJECT_MARKUP.has(local))
-      )
-        refuse(`a <${tag.local}> inside mc:AlternateContent`)
-      if (!tag.selfClosing) open.push(tag.local)
+      } else if (governed && alternateContent > 0) {
+        const spreadsheet = SPREADSHEETML.has(tag.namespace!)
+        const kept =
+          spreadsheet &&
+          !VALUE_MARKUP.has(tag.local) &&
+          (objects > 0 || OBJECT_MARKUP.has(tag.local) || tag.local === 'legacyDrawing')
+        if (!kept) refuse(`a <${tag.local}> inside mc:AlternateContent`)
+      }
+      const object =
+        tag.namespace !== undefined &&
+        SPREADSHEETML.has(tag.namespace) &&
+        OBJECT_MARKUP.has(tag.local)
+      if (!tag.selfClosing) {
+        open.push(object)
+        if (object) objects += 1
+      }
       const text = startTagText(xml, tag)
       if (tag.end - tag.start !== text.length || !xml.startsWith(text, tag.start))
         replace(tag.start, tag.end, text)
@@ -217,7 +242,12 @@ function sourceOfRelationships(relsPath: string): string {
  * resolved from the part it describes. A duplicate Id, an internal target that does not
  * decode or climbs out of the package, or two officeDocument relationships refuse.
  */
-export function relationshipTargets(relsXml: string, relsPath: string): RelationshipTarget[] {
+export function relationshipTargets(
+  relsXml: string,
+  relsPath: string,
+  options: { read?: boolean } = {},
+): RelationshipTarget[] {
+  if (options.read) return readRelationships(relsXml, relsPath)
   const xml = canonicalPart(relsXml, relsPath)
   const from = sourceOfRelationships(relsPath)
   const found: RelationshipTarget[] = []
@@ -239,6 +269,32 @@ export function relationshipTargets(relsXml: string, relsPath: string): Relation
     const part = external ? undefined : partPath(from, target.split('#', 1)[0] ?? '')
     if (!external && part === null)
       throw new NonCanonicalPart(relsPath, `a target that does not name a part (${target})`)
+    found.push({ id, type, target, part: part ?? undefined, external })
+  }
+  return found
+}
+
+/**
+ * The relationships of a part for a read (Codex review 13): no canonical check and no
+ * refusal; a relationship without Id, Type or Target, or with a target that names no part,
+ * is skipped, and the first of two with one Id wins. Throws XmlUnreadable only on markup
+ * the tag reader cannot read.
+ */
+function readRelationships(relsXml: string, relsPath: string): RelationshipTarget[] {
+  const from = sourceOfRelationships(relsPath)
+  const found: RelationshipTarget[] = []
+  const ids = new Set<string>()
+  for (const tag of xmlTags(relsXml)) {
+    if (tag.kind !== 'start' || tag.local !== 'Relationship') continue
+    const value = (name: string) => tag.attributes.find((a) => a.name === name)?.value
+    const id = value('Id')
+    const type = value('Type')
+    const target = value('Target')
+    if (id === undefined || type === undefined || target === undefined || ids.has(id)) continue
+    ids.add(id)
+    const external = value('TargetMode') === 'External'
+    const part = external ? undefined : partPath(from, target.split('#', 1)[0] ?? '')
+    if (!external && part === null) continue
     found.push({ id, type, target, part: part ?? undefined, external })
   }
   return found
