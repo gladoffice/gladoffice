@@ -292,12 +292,6 @@ export interface EditorCapture extends OfficeFile {
   /** An editor's loss dialog chose this advertised Save As format before capture. */
   saveAsFormat?: string
   /**
-   * These bytes are an encode the tab's own file would refuse on a plain Save (Audio's One
-   * save rule): a Save As whose picked file is the tab's own is refused with this message, in
-   * the user's language (SaveOptions.notOver)
-   */
-  notOverOwn?: string
-  /**
    * A Save As in another format: what that format changed (macros removed, lossy
    * conversion, converter warnings), already in the user's language, for the shell to
    * show once the file is written; the editor's own status may not outlive the save.
@@ -482,12 +476,6 @@ export interface SaveOptions {
   onPick?(): void
   /** The target is known and the bytes are about to be written (or downloaded). */
   onWrite?(): void
-  /**
-   * Save As of bytes that must not go over the tab's own file (EditorCapture.notOverOwn):
-   * a picked file that is the same entry as the file saved under `id` is refused with
-   * `message` (code `over-own-file`) before anything is written
-   */
-  notOver?: { id: string; message: string }
 }
 export type RenameOutcome = 'moved' | 'save-as' | 'none'
 export interface SaveResult {

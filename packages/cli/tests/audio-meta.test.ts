@@ -2,6 +2,7 @@
 // A .gladaudio's meta in the CLI (docs/format/gladaudio.md, Interop): read shows it, the
 // setDocumentInfo op sets it with the common metadata's checks, and a sound file gets it as tags.
 import {
+  existsSync,
   linkSync,
   lstatSync,
   mkdirSync,
@@ -723,19 +724,61 @@ describe('audio meta in the CLI', () => {
     const render = await cli(['audio', 'render', path, '--out', mix, '--force'], dir)
     expect(render.code).not.toBe(0)
     expect(Buffer.compare(readFileSync(zip), zipBytes)).toBe(0)
-    // a FLAC over an existing WAV: refused; a WAV over a WAV: written
-    const wavOut = join(dir, 'out.wav')
-    writeFileSync(wavOut, readFileSync(path))
-    const asFlac = join(dir, 'out-link.flac')
-    symlinkSync(wavOut, asFlac)
-    const flac = await cli(['audio', 'render', path, '--out', asFlac, '--force'], dir)
-    expect(flac.code).not.toBe(0)
-    const wav = await cli(['audio', 'render', path, '--out', wavOut, '--force'], dir)
+    // any other file is replaced with --force, whatever it holds (review r15): only a project
+    // is protected
+    const other = join(dir, 'photo.webp')
+    writeFileSync(other, Buffer.from('RIFF\x10\0\0\0WEBPVP8 ', 'latin1'))
+    const asWav = join(dir, 'photo-link.wav')
+    symlinkSync(other, asWav)
+    const wav = await cli(['audio', 'render', path, '--out', asWav, '--force'], dir)
     expect(wav.code, wav.stdout).toBe(0)
     // a project's in-place apply with --bits: refused, the project as it was
     const bits = await cli(['audio', 'apply', zip, '--ops', titled, '--bits', '24'], dir)
     expect(bits.code).not.toBe(0)
     expect(Buffer.compare(readFileSync(zip), zipBytes)).toBe(0)
+  })
+
+  it('review r15: a folder where a file is written, or a file where a folder is, is refused before anything is written', async () => {
+    const dir = tempDir()
+    const path = tone(dir)
+    // a render into an empty folder: refused at once
+    const empty = join(dir, 'empty.wav')
+    mkdirSync(empty)
+    const r = await cli(['audio', 'render', path, '--out', empty, '--force'], dir)
+    expect(r.code).not.toBe(0)
+    expect(r.json().message).toMatch(/folder/)
+    // --folder over a file: refused at once
+    const plain = join(dir, 'plain.gladaudio')
+    writeFileSync(plain, '')
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'F' }])
+    const f = await cli(
+      ['audio', 'apply', path, '--ops', titled, '--out', plain, '--folder', '--force'],
+      dir,
+    )
+    expect(f.code).not.toBe(0)
+    expect(f.json().message).toMatch(/file/)
+    // render --labels: the second part's place is a folder, so not even the first is written
+    const labelled = await cli(
+      [
+        'audio',
+        'apply',
+        path,
+        '--ops',
+        ops(dir, [
+          { op: 'addLabel', at: 0, to: 0.2, text: 'One' },
+          { op: 'addLabel', at: 0.4, to: 0.6, text: 'Two' },
+        ]),
+      ],
+      dir,
+    )
+    expect(labelled.code, labelled.stdout).toBe(0)
+    mkdirSync(join(dir, 'mix 02 Two.wav'))
+    const parts = await cli(
+      ['audio', 'render', path, '--labels', '--out', join(dir, 'mix.wav'), '--force'],
+      dir,
+    )
+    expect(parts.code).not.toBe(0)
+    expect(existsSync(join(dir, 'mix 01 One.wav'))).toBe(false)
   })
 
   it('review r14: an Info-only FLAC apply checks its frames only when its tags are rewritten', async () => {

@@ -365,20 +365,20 @@ allowed-roots check and the source check run on that path, and the write goes to
 path. The allowed-roots check runs first on the path as given, its folder made real and its
 last name not followed (a link outside the roots into them is outside), so an output outside
 the roots is refused the same whether anything is there or not; it runs again on the
-canonical path. **An existing destination is of the kind written**: sniffed from what it is
-(a folder project, a ZIP project, a sound file by its format family, Opus and Vorbis one Ogg
-family; never its name), it must be the kind the write makes, else the write is refused
-before anything is written, for every caller (apply, render, each label part, music render);
-an empty file or folder takes any. The kind written is the output's name as given (`--out`,
-`--folder`, `--format`); the document's kind is its input's, sniffed. **Into the source
+canonical path. **An existing GladOffice project is replaced only by a project**: a
+destination that is a project (its folder, or a ZIP whose stored `mimetype` is ours) refuses
+any other write, `--force` or not; any other existing file is replaced with `--force` as
+usual. A folder where a file is written, or a file where a project folder is (`--folder`),
+is refused before anything is written, for every caller (apply, render, each label part, all
+checked before the first is written, music render). The kind written is the output's name as
+given (`--out`, `--folder`, `--format`); the document's kind is its input's, sniffed. **Into the source
 only its own kind** (the source by file identity, or any path inside a folder project): a
 project saved as a project at its own depth (no `--bits`), or the sound file's Info-only
 retag or its sound in its own encoding; any other write into it is refused, never encoded:
 `--bits`, another format (a hard link's other name), a project's mix over the project or one
-of its members, any render or label part. In the editor a Save As whose bytes its own Save
-would refuse (another encoding, any MP4 encode) is refused when the file picked is the tab's
-own (`EditorCapture.notOverOwn`, the platform's `SaveOptions.notOver`, compared by
-`isSameEntry`). The source is the same file by
+of its members, any render or label part, and a sound file's other format family (Opus and
+Vorbis are one Ogg family). In the editor an explicit Save As to a file the user picks (the
+picker itself asks to replace it) is the user's choice, as in every app, and is written. The source is the same file by
 its real path (the editor: a plain Save of an opened sound file; a new tab, a recovery copy or
 a file renamed to WAV has no source to protect). A write into the source takes every field
 asked, **checked before anything is written**, whatever the options: a field its format cannot

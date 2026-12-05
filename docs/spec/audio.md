@@ -253,8 +253,7 @@ encoding: no MP4 encoded in place, no --bits into it`, `review r13: what a file 
 is named field by field and author by author`, `review r14: a credit asked twice is held once,
 so the second is named again; a WAV has exactly one fmt chunk`;
   `apps/audio/tests/editor.test.ts`: `review r13: an M4A after a sound edit is Save As in any
-browser, never encoded in place`; `packages/platform/tests/platform.test.ts`: `Save As of bytes
-marked not-over-own refuses the tab's own file picked again; another file is written`;
+browser, never encoded in place`;
   `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and names the
 Info a WAV cannot hold`, `a project with a source saves as a WAV without it, and the save names
 it`;
@@ -287,15 +286,17 @@ symlink`, `review r13: a write into the source is of its own kind only: a projec
 sound in its own encoding`, `review r13: an output outside the allowed roots is refused before
 anything there is looked at`, `review r13: an Info-only apply to a WAV never decodes its sound:
 a coding no reader here knows`, `review r14: an existing destination must be of the kind
-written: never a sound over a project, through any name or link`, `review r14: an Info-only FLAC
+written: never a sound over a project, through any name or link`, `review r15: a folder where a
+file is written, or a file where a folder is, is refused before anything is written`, `review r14: an Info-only FLAC
 apply checks its frames only when its tags are rewritten`;
   `packages/cli/tests/music.test.ts`: `review r11: music render never writes over its own score,
 however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): every audio and
   music write (apply, render, each `render --labels` part, music render) checks the allowed
   roots on the path as given first (its folder made real, its last name not followed), makes
   it canonical once (a link to nothing is refused), runs the allowed-roots check again and the
-  source check on that path, refuses an existing destination of another kind than the one
-  written (sniffed: a folder or ZIP project, a sound format family) and writes exactly there. Into the source (or inside a folder project) only its own kind is written: a project
+  source check on that path, replaces an existing GladOffice project only with a project,
+  refuses a folder where a file is written (or a file where a project folder is) before any
+  part is written, and writes exactly there. Into the source (or inside a folder project) only its own kind is written: a project
   saved as a project (without `--bits`), a sound file's Info-only retag or its sound in its own encoding; `--bits`,
   another format, a mix over a project or its members, and every render or label part are
   refused (gladaudio.md, One save rule). An Info-only apply to a WAV or FLAC written as its own

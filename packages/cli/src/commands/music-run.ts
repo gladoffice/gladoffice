@@ -524,7 +524,7 @@ async function render(
       ctx,
       { force: flagBool(args, 'force'), fresh: true },
       path,
-      format as RenderFormat,
+      'file',
     )
     if (dest.toSource) throw renderOverSource(path)
     return dest.path

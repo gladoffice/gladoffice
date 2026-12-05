@@ -156,6 +156,5 @@ export default {
     '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
   mixTooLong: 'This project is too long to mix in memory.',
   infoNotWritten: 'The Info could not be written into this file: {reason}',
-  notOverOwn: '{name} cannot be saved over itself in this format: choose another file name.',
   infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

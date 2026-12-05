@@ -14,7 +14,6 @@ export type PlatformErrorCode =
   | 'newer-file'
   | 'unchecked-target'
   | 'other-kind'
-  | 'over-own-file'
 
 export class PlatformError extends Error {
   readonly code: PlatformErrorCode

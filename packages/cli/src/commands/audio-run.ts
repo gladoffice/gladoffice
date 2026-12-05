@@ -321,33 +321,21 @@ async function apply(
     out === undefined ? project !== undefined : folder || isPackagePath(given!, '.gladaudio')
   const ext = given === undefined ? '' : extname(given).slice(1).toLowerCase()
   const sw = await import('@gladoffice/audio-core/sound-write')
-  // the kind this write makes: an existing destination must be of it (resolveSoundOutput)
   const sourceFamily = bytes ? soundFamily(sw.soundKind(bytes) ?? format) : undefined
-  const writes: WrittenKind | undefined = asProject
-    ? (out === undefined ? project!.form : outputForm(out, given!, folder)) === 'folder'
-      ? 'project-folder'
-      : 'project-zip'
-    : out === undefined
-      ? (sourceFamily ?? 'other')
-      : soundFamily(ext)
-  if (!writes)
-    throw new CliError(
-      EXIT.usage,
-      `cannot write audio as "${ext || format}": the CLI writes WAV, FLAC and MP3`,
-      { supported: APPLY_FORMATS },
-      {
-        reason: 'unsupported',
-        suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
-      },
-    )
   // the one destination of a project and a sound file alike: canonical once (a file symlink's
-  // target is written), checked there, of the kind written, written there (resolveSoundOutput)
+  // target is written), checked there, written there (resolveSoundOutput); a project's form
+  // is decided on the canonical path, after the allowed-roots check (review r15)
   const dest = resolveSoundOutput(
     out,
     ctx,
     { fallback: path, force: flagBool(args, 'force'), fresh: out !== undefined },
     path,
-    writes,
+    (canonical): WrittenKind =>
+      !asProject
+        ? 'file'
+        : (out === undefined ? project!.form : outputForm(out, canonical, folder)) === 'folder'
+          ? 'project-folder'
+          : 'project-zip',
   )
   const output = dest.path
   const notWritten = (why: string) =>
@@ -366,7 +354,7 @@ async function apply(
     throw notWritten('--bits changes how a project renders; it is given with --out another file')
   if (toSource && !project && asProject)
     throw notWritten('the output is the sound file itself; a project is written to another file')
-  if (toSource && !project && writes !== sourceFamily)
+  if (toSource && !project && out !== undefined && soundFamily(ext) !== sourceFamily)
     throw notWritten(`the output is the sound file itself; it is not written as ${ext}`)
   if (asProject) {
     if (out === undefined && project?.info.newer) throw readOnlyPackage(output)
@@ -544,7 +532,7 @@ async function render(
     ctx,
     { force: flagBool(args, 'force'), fresh: true },
     path,
-    format as AudioRenderFormat,
+    'file',
   )
   const output = dest.path
   if (dest.toSource) throw renderOverSource(path)
@@ -608,7 +596,7 @@ async function renderLabels(
       ctx,
       { force: flagBool(args, 'force'), fresh: true },
       path,
-      format as AudioRenderFormat,
+      'file',
     ),
   )
   // a part over the source itself (or inside its project): an encode into it, refused
