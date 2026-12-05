@@ -24,12 +24,12 @@ import {
   foldName,
   GLAD_MEDIA,
   namesOf,
-  packageFormat,
   PackageOverLimits,
   type ListedName,
   type PackageFormat,
   type PackageListing,
 } from './package-entries'
+import { packageFormat } from './package-formats'
 import {
   GLAD_MIMETYPE,
   GLADAUDIO_MIMETYPE,

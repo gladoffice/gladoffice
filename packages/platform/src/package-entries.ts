@@ -313,22 +313,3 @@ export function checkedFormat(codec: CodecFormat): PackageFormat {
     },
   }
 }
-
-/** A format, loaded when a save first asks for it. */
-export type FormatLoader = () => Promise<PackageFormat>
-
-let formats: Readonly<Record<string, FormatLoader>> = {}
-
-/**
- * The shell's one table of the package formats by media type (apps/web/src/package-formats.ts),
- * each a lazy import of its codec's module: the shell writes every folder, so it, not an
- * editor's frame, says what a package lists.
- */
-export function setPackageFormats(table: Readonly<Record<string, FormatLoader>>): void {
-  formats = table
-}
-
-/** The format of a media type, loaded on first use; none for a media type the table lacks. */
-export async function packageFormat(mimetype: string): Promise<PackageFormat | undefined> {
-  return Object.hasOwn(formats, mimetype) ? formats[mimetype]!() : undefined
-}

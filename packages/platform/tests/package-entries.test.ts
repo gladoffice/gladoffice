@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What each package's reader reads: one copy for the checkers (docs/spec/gladdoc.md,
 // Ownership).
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_ZIP_LIMITS } from '@gladoffice/zip-gate'
 import {
@@ -8,10 +9,9 @@ import {
   FOLDER_LIMITS,
   GLAD_MEDIA,
   PACKAGE_ENTRY,
-  packageFormat,
   readerReads,
-  setPackageFormats,
 } from '../src/package-entries'
+import { packageFormat, setPackageFormats } from '../src/package-formats'
 import { GLAD_MIMETYPE, GLADDOC_MIMETYPE, GLADSHEET_MIMETYPE } from '../src/zip-head'
 
 describe('package entries', () => {
@@ -126,5 +126,14 @@ describe('package entries', () => {
     expect(loads).toBe(0)
     expect(await packageFormat(GLADDOC_MIMETYPE)).toBe(stand)
     expect(await packageFormat(GLAD_MIMETYPE)).toBeUndefined()
+  })
+
+  it("the shell's table, set at startup, loads none of the folder checks", () => {
+    // the shell imports it in its first JavaScript; a run-time import here would put the
+    // readers' rules (package-entries) in Home's first load (docs/spec/shell.md, No editor
+    // before the first open)
+    const source = readFileSync(new URL('../src/package-formats.ts', import.meta.url), 'utf8')
+    const imports = source.match(/^import\b.*$/gm) ?? []
+    expect(imports.filter((line) => !/^import type\b/.test(line))).toEqual([])
   })
 })
