@@ -149,7 +149,7 @@ describe('audio labels', () => {
     const tagged = withTags(file.bytes, { title: 'Talk', license: 'CC0-1.0', album: 'Talks' })
     const ctx = await open({ ...file, bytes: tagged })
     // a save of the tab keeps them
-    expect(readSoundTags((await ui.handle!.save({ format: 'wav' })).bytes)).toEqual({
+    expect(readSoundTags((await ui.handle!.save({ format: 'wav' })).bytes).meta).toEqual({
       title: 'Talk',
       license: 'CC0-1.0',
       album: 'Talks',
@@ -161,7 +161,7 @@ describe('audio labels', () => {
     click('toolbar.exportLabels')
     await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalled())
     const files = unzipSync(vi.mocked(ctx.exportFile).mock.calls[0]![0].bytes)
-    expect(readSoundTags(files['01 Label 1.wav']!)).toEqual({
+    expect(readSoundTags(files['01 Label 1.wav']!).meta).toEqual({
       title: 'Talk',
       license: 'CC0-1.0',
       album: 'Talks',

@@ -163,7 +163,10 @@ export async function openAudio(
   // a WAV's cue points are its labels (docs/spec/audio.md, Labels), the file's tags its meta
   // (docs/format/gladaudio.md, The project's tags)
   const labels = isWav(bytes) ? readWavLabels(bytes) : []
-  const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, readSoundTags(bytes))
+  // tags it cannot read with certainty leave meta empty and refuse Info edits
+  const tags = readSoundTags(bytes)
+  const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, tags.meta ?? {})
+  if (tags.unreadable) doc.tagsUnreadable = tags.unreadable
   return { doc, format, bits, bytes }
 }
 

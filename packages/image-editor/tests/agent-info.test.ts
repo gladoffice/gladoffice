@@ -1,8 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picture's Info (docs/spec/image-editor.md, AI › document; Formats › Info;
 // docs/spec/document-info.md, Agents): the shared setDocumentInfo op and the PNG chunks.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { zlibSync } from 'fflate'
+
+// counts the inflaters made, so a test sees when the budget stops them
+const inflaters = vi.hoisted(() => ({ made: 0 }))
+vi.mock('fflate', async (original) => {
+  const real = await original<typeof import('fflate')>()
+  class Unzlib extends real.Unzlib {
+    constructor(...args: ConstructorParameters<typeof real.Unzlib>) {
+      super(...args)
+      inflaters.made++
+    }
+  }
+  return { ...real, Unzlib }
+})
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { PictureDoc } from '../src/doc'
 import { applyImageOps, imageOpCatalogBody, readImage } from '../src/agent'
@@ -175,6 +188,15 @@ describe('the picture Info', () => {
     // texts past the per-text limit use up the picture's whole budget: the rest is not read
     const over = ztxt('Description', new Uint8Array(300_000).fill(0x61))
     const spent = at(ztxt('Title', utf8('Early')), ...Array.from({ length: 40 }, () => over))
+    // review r5: once the budget is spent, no further compressed text is inflated at all
+    inflaters.made = 0
     expect(readPngInfo(spent)).toBeUndefined()
+    expect(inflaters.made).toBeLessThan(10)
+    // review r5: a text the budget left unread is kept by an edit of another field
+    const saved = withPngInfo(spent, { source: 'https://example.com' })
+    expect(Buffer.from(saved).includes(Buffer.from(ztxt('Title', utf8('Early'))))).toBe(true)
+    // and replaced when the edit sets it
+    const titled = withPngInfo(spent, { title: 'Late' })
+    expect(Buffer.from(titled).includes(Buffer.from(ztxt('Title', utf8('Early'))))).toBe(false)
   })
 })

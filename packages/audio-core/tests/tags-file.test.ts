@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A sound file's own tags (docs/format/gladaudio.md, The project's tags): read back into
-// `meta` when the file opens, and rewritten in place by an Info-only save without touching
-// the sound or the tags of other programs.
+// `meta` when the file opens, strictly, or reported unreadable; rewritten in place by an
+// Info-only save only in a WAV or a FLAC, byte for byte, else refused.
 import { describe, expect, it } from 'vitest'
 import { encodeFlacFile } from '../src/flac'
 import { readFlac } from '../src/flac-decode'
-import { muxOpus } from '../src/encoders/ogg-mux'
+import { muxOpus, oggCrc } from '../src/encoders/ogg-mux'
 import { withTags } from '../src/tags'
 import { readSoundTags, retagSound } from '../src/tags-file'
 import { readWav, writeWav } from '../src/wav'
@@ -43,6 +43,7 @@ const le32 = (n: number) => {
   new DataView(b.buffer).setUint32(0, n, true)
   return b
 }
+const same = (a: Uint8Array, b: Uint8Array) => Buffer.compare(a, b) === 0
 const chunk = (id: string, body: Uint8Array) =>
   cat(enc(id), le32(body.length), body, new Uint8Array(body.length % 2))
 const riff = (...chunks: Uint8Array[]) => {
@@ -69,10 +70,64 @@ const info = (...items: [string, string][]) =>
     cat(enc('INFO'), ...items.map(([id, s]) => chunk(id, cat(enc(s), Uint8Array.of(0))))),
   )
 
+/** the bytes of the tags read, or the reason they are unreadable */
+const meta = (bytes: Uint8Array) => {
+  const read = readSoundTags(bytes)
+  return read.unreadable === undefined ? read.meta : `unreadable: ${read.unreadable}`
+}
+/** the retagged file, or why it is refused */
+const retag = (bytes: Uint8Array, tags: Parameters<typeof retagSound>[1]) => {
+  const out = retagSound(bytes, tags)
+  return 'bytes' in out ? out.bytes : out.refused
+}
+const retagged = (bytes: Uint8Array, tags: Parameters<typeof retagSound>[1]) => {
+  const out = retagSound(bytes, tags)
+  if (!('bytes' in out)) throw new Error(out.refused)
+  return out.bytes
+}
+
+// ── FLAC ──
+const u24 = (n: number) => Uint8Array.of(n >> 16, (n >> 8) & 0xff, n & 0xff)
+const plainFlac = encodeFlacFile(tone, 8000, 16)
+/** where the encoder's audio frames start */
+const audioAt = (flac: Uint8Array) => {
+  let at = 4
+  for (;;) {
+    const head = flac[at]!
+    at += 4 + ((flac[at + 1]! << 16) | (flac[at + 2]! << 8) | flac[at + 3]!)
+    if (head & 0x80) return at
+  }
+}
+/** the encoder's FLAC with these metadata blocks after its STREAMINFO */
+function flacWith(...blocks: [type: number, body: Uint8Array][]): Uint8Array {
+  const all: [number, Uint8Array][] = [[0, plainFlac.subarray(8, 42)], ...blocks]
+  return cat(
+    enc('fLaC'),
+    ...all.map(([type, body], i) =>
+      cat(Uint8Array.of(type | (i === all.length - 1 ? 0x80 : 0)), u24(body.length), body),
+    ),
+    plainFlac.subarray(audioAt(plainFlac)),
+  )
+}
+/** a Vorbis comment structure: the vendor, then the items */
+const comments = (vendor: string, ...items: Uint8Array[]) => commentArray(vendor, items)
+function commentArray(vendor: string, items: Uint8Array[]): Uint8Array {
+  const parts: Uint8Array[] = [le32(enc(vendor).length), enc(vendor), le32(items.length)]
+  for (const item of items) parts.push(le32(item.length), item)
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
+  let at = 0
+  for (const p of parts) {
+    out.set(p, at)
+    at += p.length
+  }
+  return out
+}
+
+// ── ID3 ──
 const syncsafe = (n: number) =>
   Uint8Array.of((n >> 21) & 0x7f, (n >> 14) & 0x7f, (n >> 7) & 0x7f, n & 0x7f)
 const be32 = (n: number) => Uint8Array.of(n >>> 24, (n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff)
-/** an ID3v2.3 tag (plain frame sizes) with UTF-16 text, padding after the frames */
+/** an ID3v2.3 tag (plain frame sizes), padding after the frames */
 function id3v23(frames: [string, Uint8Array][], flags = 0): Uint8Array {
   const body = cat(
     ...frames.map(([id, data]) => cat(enc(id), be32(data.length), Uint8Array.of(0, 0), data)),
@@ -80,6 +135,7 @@ function id3v23(frames: [string, Uint8Array][], flags = 0): Uint8Array {
   )
   return cat(enc('ID3'), Uint8Array.of(3, 0, flags), syncsafe(body.length), body)
 }
+const latin1Text = (s: string) => Uint8Array.of(0, ...enc(s))
 const utf16 = (s: string) => {
   const out = new Uint8Array(3 + s.length * 2)
   out.set([1, 0xff, 0xfe])
@@ -88,11 +144,12 @@ const utf16 = (s: string) => {
   return out
 }
 const frames = Uint8Array.of(0xff, 0xfb, 0x90, 0x64, ...Array.from({ length: 60 }, (_, i) => i))
+const opus = () => muxOpus([{ data: new Uint8Array(3), samples: 960 }], 312, 900, 1)
 
 describe("a sound file's own tags", () => {
   it('readSoundTags reads back what each format was tagged with, roles from the tags', () => {
     // WAV has no composer or lyricist tag: the artist tag falls back to the artists
-    expect(readSoundTags(withTags(writeWav(tone, 8000), FULL))).toEqual({
+    expect(meta(withTags(writeWav(tone, 8000), FULL))).toEqual({
       title: 'Song',
       description: 'A song',
       keywords: ['folk', 'live'],
@@ -104,45 +161,115 @@ describe("a sound file's own tags", () => {
     // the authors in the order of their tags: the artist tag first
     const { keywords: _, ...tagged } = FULL
     const rest = { ...tagged, authors: [FULL.authors[2]!, FULL.authors[0]!, FULL.authors[1]!] }
-    expect(readSoundTags(withTags(encodeFlacFile(tone, 8000, 16), FULL))).toEqual(rest)
-    const ogg = muxOpus([{ data: new Uint8Array(3), samples: 960 }], 312, 900, 1)
-    expect(readSoundTags(withTags(ogg, FULL))).toEqual(rest)
+    expect(meta(withTags(encodeFlacFile(tone, 8000, 16), FULL))).toEqual(rest)
+    expect(meta(withTags(opus(), FULL))).toEqual(rest)
     const { language: __, ...mp3 } = rest
-    expect(readSoundTags(withTags(frames, FULL))).toEqual(mp3)
+    expect(meta(withTags(frames, FULL))).toEqual(mp3)
     // a name two tags give is one author, the composer before the artist
     const both = { authors: [{ name: 'Cy', role: 'composer' }, { name: 'Bo' }] }
-    expect(readSoundTags(withTags(frames, both)).authors).toEqual([
+    expect(readSoundTags(withTags(frames, both)).meta?.authors).toEqual([
       { name: 'Cy', role: 'composer' },
       { name: 'Bo', role: 'artist' },
     ])
     // other terms than an SPDX expression are the license text
-    expect(readSoundTags(withTags(writeWav(tone, 8000), { licenseText: 'Ask first' }))).toEqual({
+    expect(meta(withTags(writeWav(tone, 8000), { licenseText: 'Ask first' }))).toEqual({
       licenseText: 'Ask first',
     })
-    // no tags, or a file of another kind
-    expect(readSoundTags(writeWav(tone, 8000))).toEqual({})
-    expect(readSoundTags(new Uint8Array(8))).toEqual({})
+    // no tags
+    expect(meta(writeWav(tone, 8000))).toEqual({})
+    expect(meta(frames)).toEqual({})
   })
 
-  it('readSoundTags reads ID3v2.3 UTF-16 frames and leaves out what a field cannot hold', () => {
+  it('readSoundTags reads ID3v2.3 UTF-16 frames, its date and time frames as one date, and leaves out what a field cannot hold', () => {
     const mp3 = cat(
       id3v23([
         ['TIT2', utf16('Night')],
         ['TPE1', utf16('Ana; Bo')],
-        ['TYER', Uint8Array.of(0, ...enc('1987'))],
-        ['TALB', Uint8Array.of(0, ...enc('Side\u0001B'))],
+        ['TYER', latin1Text('1999')],
+        ['TDAT', latin1Text('2412')],
+        ['TIME', latin1Text('1830')],
+        ['TALB', latin1Text('Side\u0001B')],
       ]),
       frames,
     )
-    expect(readSoundTags(mp3)).toEqual({
+    expect(meta(mp3)).toEqual({
       title: 'Night',
       authors: [
         { name: 'Ana', role: 'artist' },
         { name: 'Bo', role: 'artist' },
       ],
       album: 'SideB',
-      date: '1987',
+      date: '1999-12-24T18:30',
     })
+  })
+
+  it('readSoundTags reports tags it cannot read with certainty as unreadable, never as none', () => {
+    // review r5 P1: an ID3 size byte with its high bit set is no synchsafe size
+    const bad = id3v23([['TIT2', latin1Text('x')]])
+    bad[9] = 0x80
+    expect(meta(cat(bad, frames))).toMatch(/^unreadable: .*synchsafe/)
+    // unsynchronisation, an extended header, ID3v2.2
+    expect(meta(cat(id3v23([['TIT2', utf16('x')]], 0x80), frames))).toMatch(/unsynchronisation/)
+    expect(meta(cat(id3v23([['TIT2', utf16('x')]], 0x40), frames))).toMatch(/extended header/)
+    const v22 = id3v23([])
+    v22[3] = 2
+    expect(meta(cat(v22, frames))).toMatch(/^unreadable/)
+    // a frame of ours with a data-length indicator (ID3v2.4), bytes after the frames
+    const v24 = cat(
+      enc('ID3'),
+      Uint8Array.of(4, 0, 0),
+      syncsafe(15),
+      enc('TALB'),
+      syncsafe(5),
+      Uint8Array.of(0, 1),
+      Uint8Array.of(0, 0, 0, 1, 0x41),
+    )
+    expect(meta(cat(v24, frames))).toMatch(/TALB/)
+    const junk = id3v23([['TIT2', latin1Text('x')]])
+    junk[junk.length - 3] = 7
+    expect(meta(cat(junk, frames))).toMatch(/^unreadable/)
+    // an ID3v1 or APE tag at the end of an MP3 without ID3v2: not read
+    const v1 = cat(frames, enc('TAG'), new Uint8Array(125))
+    expect(meta(v1)).toMatch(/ID3v1/)
+    // review r5: a damaged WAV LIST INFO (an item without its size), two of them
+    const damaged = floatWav([0.5], chunk('LIST', cat(enc('INFO'), enc('ISFT'))))
+    expect(meta(damaged)).toMatch(/^unreadable: .*LIST INFO/)
+    expect(meta(floatWav([0.5], info(['INAM', 'A']), info(['IART', 'B'])))).toMatch(/two LIST/)
+    // FLAC: two VORBIS_COMMENT blocks, a comment without "=", bytes after the comments
+    const one = comments('x', enc('TITLE=A'))
+    expect(meta(flacWith([4, one], [4, one]))).toMatch(/two VORBIS_COMMENT/)
+    expect(meta(flacWith([4, comments('x', enc('TITLE'))]))).toMatch(/=/)
+    expect(meta(flacWith([4, cat(one, Uint8Array.of(1))]))).toMatch(/^unreadable/)
+    // a file whose kind of tags this version does not read
+    expect(meta(new Uint8Array(64))).toMatch(/^unreadable/)
+    const m4a = cat(be32(16), enc('ftypM4A '), new Uint8Array(4), be32(24), enc('moov'))
+    expect(meta(cat(m4a, be32(16), enc('udta'), new Uint8Array(8)))).toMatch(/M4A/)
+  })
+
+  it("readSoundTags assembles an Ogg's comment packet across pages, and a cut one is unreadable", () => {
+    // review r5: Opus lets its comment packet span pages; the export writes it so too
+    const description = 'd'.repeat(65_536)
+    const long = withTags(opus(), { title: 'Test', description })
+    expect(meta(long)).toEqual({ title: 'Test', description })
+    // every page numbered in order, its checksum right, the audio packet's bytes kept
+    let pages = 0
+    for (let at = 0; at < long.length; pages++) {
+      const count = long[at + 26]!
+      const size = long.subarray(at + 27, at + 27 + count).reduce((a, b) => a + b, 0)
+      const page = long.slice(at, at + 27 + count + size)
+      const v = new DataView(page.buffer)
+      expect(v.getUint32(18, true)).toBe(pages)
+      const crc = v.getUint32(22, true)
+      v.setUint32(22, 0, true)
+      expect(oggCrc(page)).toBe(crc)
+      at += page.length
+    }
+    expect(pages).toBe(4)
+    // the stream cut inside the packet, or a page's checksum wrong
+    expect(meta(long.subarray(0, 40_000))).toMatch(/^unreadable/)
+    const broken = long.slice()
+    broken[200] = broken[200]! ^ 1
+    expect(meta(broken)).toMatch(/^unreadable: .*checksum/)
   })
 
   it("retagSound rewrites a float WAV's tags and keeps its sound, its cue points and the other tags", () => {
@@ -151,61 +278,116 @@ describe("a sound file's own tags", () => {
       floatWav([0.5, 1.25, -1.5], info(['INAM', 'Old'], ['ISFT', 'Recorder 2'])),
       labels,
     )
-    const out = retagSound(wav, { title: 'New', album: 'Talks' })!
+    const out = retagged(wav, { title: 'New', album: 'Talks' })
     expect(readWav(out).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5))
     expect(readWav(out).bits).toBe(32)
     expect(readWavLabels(out)).toEqual(labels)
-    expect(readSoundTags(out)).toEqual({ title: 'New', album: 'Talks' })
+    expect(meta(out)).toEqual({ title: 'New', album: 'Talks' })
     expect(latin(out)).toMatch(/ISFT.{4}Recorder 2/s)
     expect(latin(out)).not.toContain('Old')
     expect(new DataView(out.buffer).getUint32(4, true)).toBe(out.length - 8)
     // the fmt and data chunks are the very bytes they were
-    expect(Buffer.compare(out.subarray(12, 12 + 24 + 20), wav.subarray(12, 12 + 24 + 20))).toBe(0)
+    expect(same(out.subarray(12, 12 + 24 + 20), wav.subarray(12, 12 + 24 + 20))).toBe(true)
     // no tags left: only the other program's
-    const cleared = retagSound(out, {})!
-    expect(readSoundTags(cleared)).toEqual({})
+    const cleared = retagged(out, {})
+    expect(meta(cleared)).toEqual({})
     expect(latin(cleared)).toMatch(/ISFT.{4}Recorder 2/s)
     expect(latin(cleared)).not.toContain('INAM')
+    // the same tags again: the very bytes
+    expect(retagged(out, { title: 'New', album: 'Talks' })).toBe(out)
   })
 
-  it("retagSound rewrites a FLAC's and an MP3's tags and keeps the sound and the other tags", () => {
-    const flac = withTags(encodeFlacFile(tone, 8000, 16), { title: 'Old' })
-    const out = retagSound(flac, { title: 'New', date: '2001' })!
-    expect(readSoundTags(out)).toEqual({ title: 'New', date: '2001' })
+  it("retagSound keeps a WAV's untouched tags and another program's odd item, its pad byte included, byte for byte", () => {
+    // review r5: an odd item's own pad byte is copied, not made again
+    const odd = cat(enc('ISFT'), le32(3), enc('abc'), Uint8Array.of(0x55))
+    const twice = cat(chunk('IART', enc('A\0')), chunk('IART', enc('B\0')))
+    const wav = floatWav([0.5], chunk('LIST', cat(enc('INFO'), odd, twice)))
+    const out = retagged(wav, { ...(meta(wav) as object), title: 'T' })
+    expect(latin(out)).toContain(latin(cat(odd, twice)))
+    expect(meta(out)).toEqual({
+      title: 'T',
+      authors: [
+        { name: 'A', role: 'artist' },
+        { name: 'B', role: 'artist' },
+      ],
+    })
+  })
+
+  it("retagSound replaces only the changed fields of a FLAC's comments and keeps its vendor, its other comments and blocks and its sound", () => {
+    // review r5: the vendor stays the encoder's; padding absorbs the growth
+    const app = cat(enc('test'), Uint8Array.of(1, 2, 3))
+    const flac = flacWith(
+      [2, app],
+      [
+        4,
+        comments(
+          'Lavf62.3.100',
+          enc('ENCODER=x'),
+          enc('TITLE=Old'),
+          enc('artist=A'),
+          enc('ARTIST=B'),
+          enc('TRACKNUMBER=7'),
+        ),
+      ],
+      [1, new Uint8Array(1000)],
+    )
+    const out = retagged(flac, { ...(meta(flac) as object), title: 'New title', date: '2001' })
+    expect(meta(out)).toMatchObject({ title: 'New title', date: '2001' })
+    expect(latin(out)).toContain('Lavf62.3.100')
+    // the untouched comments keep their bytes and order, a changed one its place; the new
+    // ones end the list
+    expect(latin(out)).toMatch(
+      /ENCODER=x.{4}TITLE=New title.{4}artist=A.{4}ARTIST=B.{4}TRACKNUMBER=7.{4}DATE=2001/s,
+    )
+    expect(latin(out)).toContain(latin(app))
+    // the sound starts where it did: the padding gave the bytes
+    expect(out.length).toBe(flac.length)
+    expect(audioAt(out)).toBe(audioAt(flac))
+    expect(same(out.subarray(audioAt(out)), flac.subarray(audioAt(flac)))).toBe(true)
     expect(readFlac(out).channels[0]).toEqual(readFlac(flac).channels[0])
-    expect(retagSound(out, {})!.length).toBeLessThan(out.length)
-
-    const mp3 = cat(
-      id3v23([
-        ['TIT2', utf16('Old')],
-        ['TRCK', Uint8Array.of(0, ...enc('7'))],
-        ['TYER', Uint8Array.of(0, ...enc('1987'))],
-      ]),
-      frames,
-    )
-    const tagged = retagSound(mp3, { title: 'New' })!
-    expect(tagged[3]).toBe(4)
-    expect(readSoundTags(tagged)).toEqual({ title: 'New' })
-    expect(latin(tagged)).toContain('TRCK')
-    expect(latin(tagged)).not.toContain('TYER')
-    expect(Buffer.compare(tagged.subarray(tagged.length - frames.length), frames)).toBe(0)
-    // an MP3 without a tag gets one
-    expect(readSoundTags(retagSound(frames, { title: 'T' })!)).toEqual({ title: 'T' })
+    // nothing changed: the very bytes; a FLAC without comments gets a block
+    expect(retagged(flac, meta(flac) as object)).toBe(flac)
+    expect(meta(retagged(plainFlac, { title: 'T' }))).toEqual({ title: 'T' })
   })
 
-  it('retagSound refuses a file whose tags it cannot rewrite without touching the sound', () => {
-    // an ID3 tag with unsynchronisation
-    expect(retagSound(cat(id3v23([['TIT2', utf16('x')]], 0x80), frames), { title: 'T' })).toBe(
-      undefined,
-    )
-    // an RF64 WAV, an Ogg, a damaged RIFF
+  it('retagSound refuses a FLAC comment block past 16 MiB rather than write a wrong length', () => {
+    // review r5 P1: a valid 0xFFFFFD-byte block grows past the 24-bit length with a title
+    const item = new Uint8Array(0xfffffd - 12).fill(0x61)
+    item.set(enc('FOREIGN='))
+    const flac = flacWith([4, comments('', item)])
+    expect(readFlac(flac).channels[0]!.length).toBe(tone[0]!.length)
+    expect(meta(flac)).toEqual({})
+    expect(retag(flac, { title: 'X' })).toMatch(/16 MiB/)
+  })
+
+  it('retagSound keeps 200,000 comments of another program without one call per comment', () => {
+    // review r5: a valid block of many short fields opens and saves
+    const many = Array.from({ length: 200_000 }, (_, i) => enc(`X=${i % 10}`))
+    const flac = flacWith([4, commentArray('v', [enc('TITLE=Old'), ...many])])
+    expect(meta(flac)).toEqual({ title: 'Old' })
+    const out = retagged(flac, { title: 'New' })
+    expect(meta(out)).toEqual({ title: 'New' })
+    expect(out.length).toBe(flac.length)
+  })
+
+  it('retagSound refuses every file type but WAV and FLAC, and a WAV or FLAC it cannot rewrite exactly', () => {
+    // MP3 (with a tag or not), Ogg, M4A, anything else: Info needs the sound encoded again
+    const mp3 = cat(id3v23([['TIT2', latin1Text('Old')]]), frames)
+    for (const file of [mp3, frames, opus(), new Uint8Array(64)])
+      expect(retag(file, { title: 'T' })).toMatch(/without encoding its sound again/)
+    // an RF64 WAV, a damaged RIFF, a WAV whose RIFF size is wrong, a damaged LIST INFO
     const rf64 = writeWav(tone, 8000)
     rf64.set(enc('RF64'))
-    expect(retagSound(rf64, { title: 'T' })).toBe(undefined)
-    expect(retagSound(muxOpus([{ data: new Uint8Array(3), samples: 960 }], 312, 900, 1), {})).toBe(
-      undefined,
+    expect(retag(rf64, { title: 'T' })).toMatch(/RF64/)
+    const tagged = withTags(writeWav(tone, 8000), { title: 'T' })
+    expect(retag(tagged.subarray(0, 60), { title: 'U' })).toMatch(/^the tags/)
+    expect(retag(cat(tagged, new Uint8Array(2)), { title: 'U' })).toMatch(/RIFF size/)
+    const damaged = floatWav([0.5], chunk('LIST', cat(enc('INFO'), enc('ISFT'))))
+    expect(retag(damaged, { title: 'U' })).toMatch(/LIST INFO/)
+    // a FLAC whose metadata is inconsistent: no audio frame after it
+    const flac = withTags(plainFlac, { title: 'T' })
+    expect(retag(cat(flac.subarray(0, audioAt(flac)), enc('junk')), { title: 'U' })).toMatch(
+      /audio frame/,
     )
-    const cut = withTags(writeWav(tone, 8000), { title: 'T' }).subarray(0, 60)
-    expect(retagSound(cut, { title: 'T' })).toBe(undefined)
   })
 })

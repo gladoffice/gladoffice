@@ -164,8 +164,11 @@ async function read(file: string | undefined, ctx: CommandContext): Promise<Comm
         `${t.id} "${t.name}": ${t.seconds} s, ${t.loudness ?? '-'} LUFS, peak ${t.peakDb ?? '-'} dBFS, ${t.quiet.length} quiet stretch(es)`,
     )
     .join('\n')
+  const unreadable = info.tagsUnreadable
+    ? `\nits tags could not be read (${info.tagsUnreadable}): setDocumentInfo is refused`
+    : ''
   return {
-    summary: `${basename(path)}: ${format}, ${info.seconds} s, ${info.sampleRate} Hz, ${info.channels} channel(s), ${info.tracks.length} track(s)${info.labels ? `, ${info.labels.length} label(s)` : ''}\n${tracks}`,
+    summary: `${basename(path)}: ${format}, ${info.seconds} s, ${info.sampleRate} Hz, ${info.channels} channel(s), ${info.tracks.length} track(s)${info.labels ? `, ${info.labels.length} label(s)` : ''}\n${tracks}${unreadable}`,
     detail: { format, ...info, ...projectDetail },
   }
 }
@@ -316,6 +319,25 @@ async function apply(
   const ext = extname(output).slice(1).toLowerCase()
   // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
   const asked = out === undefined ? format : ext
+  // only Info ops, written in the file's own format: a WAV's or FLAC's tags rewritten in place,
+  // every other byte kept (docs/spec/audio.md, CLI and MCP); any other file, or one whose tags
+  // cannot be rewritten exactly, is refused, never encoded again
+  if (bytes && asked === format && !bitsFlag(args) && ran.every(isInfoOp)) {
+    const result = (await import('@gladoffice/audio-core/tags-file')).retagSound(bytes, doc.meta)
+    if ('refused' in result)
+      throw new CliError(EXIT.conversion, `${basename(path)}: ${result.refused}`, undefined, {
+        reason: 'unsupported',
+        suggestion:
+          'give --out x.gladaudio to keep the Info in a project, or --out with .wav or .flac to convert the sound',
+      })
+    await writeChecked(output, result.bytes)
+    return done({
+      summary: `applied ${applied} op(s) to ${basename(output)}, its tags rewritten in place${summaryTail}`,
+      outputPath: output,
+      detail: { ...detail, hint: 'run `gladoffice audio read` to confirm' },
+      ...(warnings.length ? { warnings } : {}),
+    })
+  }
   const target = (APPLY_FORMATS as readonly string[]).includes(asked)
     ? (asked as AudioRenderFormat)
     : undefined
@@ -329,27 +351,9 @@ async function apply(
         suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
-  // only Info ops, written in the file's own format: its tags rewritten, every other byte kept
-  // (docs/spec/audio.md, CLI and MCP); a file whose tags cannot be rewritten so is refused
-  const retag = bytes && target === format && !bitsFlag(args) && ran.every(isInfoOp)
-  let written: Uint8Array | undefined
-  if (retag) {
-    written = (await import('@gladoffice/audio-core/tags-file')).retagSound(bytes, doc.meta)
-    if (!written)
-      throw new CliError(
-        EXIT.conversion,
-        `cannot rewrite the tags of ${basename(path)} without encoding its sound again`,
-        undefined,
-        {
-          reason: 'unsupported',
-          suggestion:
-            'give --out with another format (.wav, .flac, .mp3) to convert it, or --out x.gladaudio to keep the tags in a project',
-        },
-      )
-  }
   await writeChecked(
     output,
-    written ?? (await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta)),
+    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta),
   )
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,

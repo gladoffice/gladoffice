@@ -101,9 +101,11 @@ function inflated(data: Uint8Array, left: { bytes: number }): Uint8Array | undef
  * variant included) keep their bytes and place
  */
 export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8Array {
-  const had = new Map(keywordsOf(readPngInfo(png) ?? {}))
+  const read = pngTexts(png)
+  const had = new Map(keywordsOf(infoOf(read.texts) ?? {}))
+  // a keyword left unread (the inflate budget, a damaged chunk) was never shown: kept unless set
   const kept = (keyword: string, text: string | undefined) =>
-    text !== undefined && had.get(keyword) === text
+    text === undefined ? read.unread.has(keyword) : had.get(keyword) === text
   const all = info ? keywordsOf(cleanMetadata(info)) : []
   const wanted = new Map(all)
   const entries = all.filter(([keyword, text]) => !kept(keyword, text))
@@ -131,21 +133,26 @@ export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8
 /**
  * The text of each of the Info's keywords: the last tEXt, zTXt or iTXt chunk of the keyword
  * that holds a text, read from the end, so no earlier chunk of a keyword already found is
- * decoded; all compressed texts together inflate to at most MAX_INFLATED (the rest unread)
+ * decoded; all compressed texts together inflate to at most MAX_INFLATED, and once that is
+ * spent no compressed text is inflated at all. `unread`: the keywords with an Info chunk but
+ * no text read (left by the budget, damaged or empty).
  */
-function pngTexts(b: Uint8Array): Map<string, string> {
+function pngTexts(b: Uint8Array): { texts: Map<string, string>; unread: Set<string> } {
   const out = new Map<string, string>()
+  const seen = new Set<string>()
   const left = { bytes: MAX_INFLATED }
+  const inflate = (data: Uint8Array) => (left.bytes > 0 ? inflated(data, left) : undefined)
   for (const chunk of chunksOf(b).reverse()) {
     const keyword = keywordOf(chunk)
     if (!keyword || !INFO_KEYWORDS.has(keyword) || out.has(keyword)) continue
+    seen.add(keyword)
     const { data } = chunk
     const nul = keyword.length
     let text: string | undefined
     if (chunk.type === 'tEXt') text = new TextDecoder('latin1').decode(data.subarray(nul + 1))
     else if (chunk.type === 'zTXt') {
       // compression method 0, then the zlib Latin-1 text
-      const bytes = data[nul + 1] === 0 ? inflated(data.subarray(nul + 2), left) : undefined
+      const bytes = data[nul + 1] === 0 ? inflate(data.subarray(nul + 2)) : undefined
       if (bytes) text = new TextDecoder('latin1').decode(bytes)
     } else {
       // iTXt: compression flag and method, language tag, translated keyword, then the text
@@ -153,19 +160,23 @@ function pngTexts(b: Uint8Array): Map<string, string> {
       const translated = lang < 0 ? -1 : data.indexOf(0, lang + 1)
       if (translated < 0) continue
       const raw = data.subarray(translated + 1)
-      const bytes =
-        data[nul + 1] === 0 ? raw : data[nul + 2] === 0 ? inflated(raw, left) : undefined
+      const bytes = data[nul + 1] === 0 ? raw : data[nul + 2] === 0 ? inflate(raw) : undefined
       if (bytes) text = new TextDecoder().decode(bytes)
     }
     if (text) out.set(keyword, text)
   }
-  return out
+  return { texts: out, unread: new Set([...seen].filter((k) => !out.has(k))) }
 }
 
 /** the Info a PNG's text chunks hold, or undefined */
 export function readPngInfo(png: Uint8Array): ImageInfo | undefined {
+  return infoOf(pngTexts(png).texts)
+}
+
+/** the Info of the texts read, by keyword */
+function infoOf(texts: Map<string, string>): ImageInfo | undefined {
   const raw: Record<string, unknown> = {}
-  for (const [keyword, text] of pngTexts(png)) {
+  for (const [keyword, text] of texts) {
     if (keyword === 'Title') raw.title = text
     else if (keyword === 'Description') raw.description = text
     else if (keyword === 'Source') raw.source = text

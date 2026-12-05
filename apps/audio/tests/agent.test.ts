@@ -221,6 +221,32 @@ describe('audio agent', () => {
     expect(undone).not.toContain('Interview')
   })
 
+  it('a sound file whose tags cannot be read opens with them marked unreadable, and the agent cannot edit its Info', async () => {
+    // a LIST INFO whose last item lacks its size (review r5): never shown as no tags
+    const file = wavFile(1)
+    const list = new Uint8Array([...'LIST'].map((c) => c.charCodeAt(0)).concat([8, 0, 0, 0]))
+    const body = new TextEncoder().encode('INFOISFT')
+    const bytes = new Uint8Array(file.bytes.length + 16)
+    bytes.set(file.bytes)
+    bytes.set(list, file.bytes.length)
+    bytes.set(body, file.bytes.length + 8)
+    new DataView(bytes.buffer).setUint32(4, bytes.length - 8, true)
+    const host = document.body.appendChild(document.createElement('div'))
+    handle = await mountEditor(host, context({ ...file, bytes }))
+    flushSync()
+    const agent = handle.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const read = JSON.parse((await call(agent, 'audio_read')).output)
+    expect(read.meta).toBeUndefined()
+    expect(read.tagsUnreadable).toMatch(/LIST INFO/)
+    const refused = await call(agent, 'audio_apply', {
+      ops: [{ op: 'setDocumentInfo', title: 'Interview' }],
+    })
+    expect(refused.isError).toBe(true)
+    expect(refused.output).toMatch(/could not be read/)
+    await agent.endRun({ runId: 'r1' })
+  })
+
   it("undoing an older run that only set tags refuses while a newer run's tags are on top", async () => {
     const h = await open()
     const agent = h.agent!

@@ -15,7 +15,7 @@ import {
   type Channels,
   type Label,
 } from '@gladoffice/audio-core'
-import type { SoundTags } from '@gladoffice/audio-core/tags'
+import type { SoundTagsRead } from '@gladoffice/audio-core/tags-file'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 
 /**
@@ -72,15 +72,13 @@ async function wavLabels(bytes: Uint8Array): Promise<Label[]> {
 }
 
 /**
- * A sound file's own tags as the document's meta (docs/format/gladaudio.md, The project's
- * tags); their reader loads only for a file that may have some
+ * A sound file's own tags as the document's meta, or why they could not be read with
+ * certainty (docs/format/gladaudio.md, The project's tags); their reader loads for any file
+ * but a WAV without a LIST chunk
  */
-export async function fileTags(bytes: Uint8Array): Promise<SoundTags> {
-  const head = String.fromCharCode(...bytes.subarray(0, 4))
-  const may = isWav(bytes)
-    ? wavChunk(bytes, 'LIST') !== undefined
-    : head === 'fLaC' || head === 'OggS' || head.startsWith('ID3')
-  return may ? (await import('@gladoffice/audio-core/tags-file')).readSoundTags(bytes) : {}
+export async function fileTags(bytes: Uint8Array): Promise<SoundTagsRead> {
+  if (isWav(bytes) && wavChunk(bytes, 'LIST') === undefined) return { meta: {} }
+  return (await import('@gladoffice/audio-core/tags-file')).readSoundTags(bytes)
 }
 
 /**

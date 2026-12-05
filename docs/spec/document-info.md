@@ -199,11 +199,13 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   `Description` ← `description`, `Copyright` ← `license`, else `licenseText`, `Source` ←
   `source`. Opening a PNG reads them back (`tEXt`, `zTXt` and `iTXt`; the last chunk of a
   keyword that holds a text, read from the end so an earlier one is never decoded; a
-  compressed text inflated to at most 256 KiB and all of a picture's to 2 MiB together, the
-  rest left unread; `Author` split at `;`; `Copyright` is `license` when it is an
-  SPDX expression, else `licenseText`). A save replaces only the chunks of a keyword whose
-  text changed; the chunks of an unchanged one (a compressed or a localized variant
-  included) keep their bytes and place. `image apply` rewrites only the text chunks (every
+  compressed text inflated to at most 256 KiB and all of a picture's to 2 MiB together; once
+  that is spent no compressed text is inflated at all, the rest left unread; `Author` split
+  at `;`; `Copyright` is `license` when it is an SPDX expression, else `licenseText`). A save
+  replaces only the chunks of a keyword whose text changed; the chunks of an unchanged one (a
+  compressed or a localized variant included) keep their bytes and place, and so do those of
+  a keyword left unread (the budget, a damaged chunk) unless the save sets it: a text never
+  shown is never taken as cleared. `image apply` rewrites only the text chunks (every
   other byte kept, an animated PNG too) when the input and the output are PNG, at least one
   `setDocumentInfo` applied, no pixel op applied and no `--colors` was given; anything else
   is encoded in the output's format. The other
@@ -217,7 +219,10 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   tags of the file it writes (docs/format/gladaudio.md, The project's tags). It is an op of
   the Audio editor's own catalogue (`packages/audio-core/src/ops-meta.ts`), so the in-app AI
   and a live tab set the tags the same way, as an undoable edit (docs/spec/audio.md, AI).
-  `audio read` gives them as `detail.meta`.
+  `audio read` gives them as `detail.meta`. On its own it rewrites only a WAV's or a FLAC's
+  tags in place, byte for byte; any other sound file is refused, and a file whose tags could
+  not be read with certainty (`detail.tagsUnreadable`) refuses the op (docs/spec/audio.md,
+  Tags; CLI and MCP).
 
 ## Acceptance
 

@@ -160,9 +160,11 @@ export async function mountEditor(
     })
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
     // the file's tags are the document's meta (docs/format/gladaudio.md, The project's tags)
-    const meta = await fileTags(file.bytes)
-    if (decoded.labels || Object.keys(meta).length)
-      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, meta)
+    // tags it cannot read with certainty leave meta empty and refuse Info edits
+    const tags = await fileTags(file.bytes)
+    if (decoded.labels || Object.keys(tags.meta ?? {}).length)
+      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, tags.meta)
+    if (tags.unreadable) doc.tagsUnreadable = tags.unreadable
   } else
     doc = new AudioDoc(48000, 2, [AudioDoc.newTrack(text(strings, lang, 'trackName', { n: 1 }))])
 

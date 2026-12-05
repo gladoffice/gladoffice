@@ -8,7 +8,7 @@
  */
 import { METADATA_FIELDS, METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import { infoOpError } from '@gladoffice/gladformat/metadata-op'
-import type { JsonSchema } from '@gladoffice/platform/op-catalog'
+import { OpError, type JsonSchema } from '@gladoffice/platform/op-catalog'
 import type { AudioDoc } from './model'
 import { LIMITS } from './project-fields'
 import { cleanProjectMeta, type ProjectMeta } from './project-meta'
@@ -68,12 +68,20 @@ export function metaOpFault(op: Record<string, unknown>): string | undefined {
   if (error) return error
   if (!NAMES.some((field) => op[field] !== undefined))
     return `give at least one of ${NAMES.join(', ')}`
-  const long = Object.keys(OWN).find((f) => [...((op[f] as string) ?? '')].length > LIMITS.text)
-  return long ? `${META_OP}: ${long} is longer than ${LIMITS.text} characters` : undefined
+  // in UTF-16 units, as the common metadata's limits and the tag reader's cut count
+  const long = Object.keys(OWN).find((f) => ((op[f] as string) ?? '').length > LIMITS.text)
+  return long
+    ? `${META_OP}: ${long} is longer than ${LIMITS.text} UTF-16 units (a character outside the BMP counts two)`
+    : undefined
 }
 
 /** One checked setDocumentInfo op on `doc`: its fields over the tags; the summary line. */
 export function applyMetaOp(doc: AudioDoc, op: Record<string, unknown>): string {
+  if (doc.tagsUnreadable)
+    throw new OpError(
+      `${META_OP}: this sound file's own tags could not be read with certainty (${doc.tagsUnreadable}), so its Info is not edited: an edit would write over them. Export it as WAV or FLAC, or save it as a .gladaudio project, to start new Info`,
+      'op_rejected',
+    )
   const given = NAMES.filter((field) => op[field] !== undefined)
   const patch = Object.fromEntries(given.map((f) => [f, op[f]])) as ProjectMeta
   doc.setMeta(cleanProjectMeta({ ...doc.meta, ...patch }))

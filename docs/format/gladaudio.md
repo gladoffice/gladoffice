@@ -236,7 +236,7 @@ A worked example, two tracks, a label and the project's tags:
 | `channels`   | yes | the project's channel count, 1 to 8; the mix has this many |
 | `bits`       | no  | `16` (default) or `24`: the depth the mix is written at when the project is rendered to WAV or FLAC with no depth asked (the depth of the file the project was made from) |
 | `name`       | no  | a label for people, never taken from the file or folder name (renaming changes no byte); kept and written back |
-| `meta`       | no  | the common metadata ([README.md](README.md), Common metadata: `title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and two fields of a sound's own, `album` and `date` (the recording's date, content and not a save time), strings of at most 1 000 characters; in that order (The project's tags, below). Written into the tags of a rendered file where its format has tags. This version keeps and writes it; no dialog edits it yet |
+| `meta`       | no  | the common metadata ([README.md](README.md), Common metadata: `title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and two fields of a sound's own, `album` and `date` (the recording's date, content and not a save time), strings of at most 1 000 UTF-16 units, as the common metadata counts; in that order (The project's tags, below). Written into the tags of a rendered file where its format has tags. This version keeps and writes it; no dialog edits it yet |
 | `sources`    | yes | every sound a clip plays, once each, sorted by `file` (Sources) |
 | `tracks`     | yes | the tracks in their order on screen, top first (Tracks); may be empty |
 | `labels`     | no  | the timeline's labels, in time order (Labels) |
@@ -268,13 +268,45 @@ A rendered file gets the tags of its own format, by the README's mapping (In oth
 A list in one tag is joined with `"; "`. A field the format has no tag for (`source`, and
 `keywords` outside WAV) is not written.
 
+An Ogg's comment packet may span pages; the writer puts it on as many pages as it needs and
+numbers the pages after it on. A FLAC comment block past 16 MiB (its 24-bit length) is
+refused, never written with a wrong length.
+
 Opening a sound file reads these tags back into the document's `meta` by the same mapping
-(an ID3v2.3 tag too, its `TYER` as `date`; the comments of an Ogg Opus or Vorbis), so a later
-save keeps them. A name list is split at `;`; each name takes its tag's role (`artist`,
-`composer`, `lyricist`; a name two tags give takes the first of composer, lyricist, artist)
-and the authors keep the order of their tags; a rights tag that is an SPDX expression is
-`license`, any other `licenseText`; a value a field cannot hold is left out. Importing or
-joining a sound into a project takes its samples only.
+(an ID3v2.3 tag too, its `TYER`, `TDAT` and `TIME` as one `date` such as
+`"1999-12-24T18:30"`; the comments of an Ogg Opus or Vorbis, the packet assembled across its
+pages), so a later save keeps them. A name list is split at `;`; each name takes its tag's
+role (`artist`, `composer`, `lyricist`; a name two tags give takes the first of composer,
+lyricist, artist) and the authors keep the order of their tags; a rights tag that is an SPDX
+expression is `license`, any other `licenseText`; a value a field cannot hold is left out.
+Importing or joining a sound into a project takes its samples only.
+
+The reader is strict. The tags are **unreadable** rather than empty when they cannot be read
+with certainty: a damaged or ambiguous WAV `LIST INFO` (an item cut off or past its list, two
+`LIST INFO` chunks), an RF64 or BW64 WAV; a FLAC whose metadata is inconsistent (STREAMINFO
+missing or repeated, a block past the file or of type 127, two `VORBIS_COMMENT` blocks, a
+comment without `=`, bytes after the last comment, no audio frame after the metadata); an Ogg
+page cut off or with a wrong checksum, a comment packet broken across pages or past 16 MiB,
+more than one stream or another codec; an ID3 tag that is not v2.3 or v2.4, uses
+unsynchronisation, an extended header or an unknown flag, has a size that is not synchsafe, a
+frame past the tag, bytes after the frames that are not zeros, or one of our frames
+compressed, encrypted or otherwise encoded; an MP3 with only an ID3v1 or APE tag; an M4A with
+a `udta` or `meta` box; any other kind of file. A document opened from such a file keeps an
+empty `meta`, says why (`tagsUnreadable`) and refuses `setDocumentInfo`, so no edit writes
+over tags it never read.
+
+Info is written into a sound file **in place** (an Info-only save, docs/spec/audio.md, CLI and
+MCP) only in a WAV (`RIFF`) and a FLAC, and only byte for byte: the tags of the fields whose
+values changed are replaced where they were (a WAV's `LIST INFO` items, a FLAC's comments;
+the first of an id takes the new values, the others of that id go, an id the file lacks is
+added at the end); every other byte stays as it was: the sound, the other chunks and blocks,
+the tags of fields not changed (even those the reader cut or left out), the tags of other
+programs with their pad bytes, the FLAC vendor string. A FLAC's `PADDING` block gives or takes
+the difference, so its audio stays where it was. A WAV must be whole (its RIFF size the
+file's, every chunk with its pad byte) and a FLAC consistent, as the reader asks, and a FLAC
+comment block may not pass 16 MiB; otherwise the save is refused with the reason. MP3, Ogg,
+M4A and every other file are refused: their Info cannot be written without encoding the sound
+again (save the project as `.gladaudio`, or export WAV or FLAC).
 
 ### Sources
 

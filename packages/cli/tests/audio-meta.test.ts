@@ -147,6 +147,59 @@ describe('audio meta in the CLI', () => {
     })
   })
 
+  it('a sound file whose tags cannot be read refuses an Info edit and stays as it was', async () => {
+    const dir = tempDir()
+    const path = tone(dir)
+    // a LIST INFO whose last item lacks its size (review r5)
+    const wav = readFileSync(path)
+    const damaged = Buffer.concat([wav, Buffer.from('LIST\x08\x00\x00\x00INFOISFT', 'latin1')])
+    damaged.writeUInt32LE(damaged.length - 8, 4)
+    writeFileSync(path, damaged)
+    const read = (await cli(['audio', 'read', path], dir)).json()
+    expect(read.detail.tagsUnreadable).toMatch(/LIST INFO/)
+    expect(read.summary).toContain('setDocumentInfo is refused')
+    const r = await cli(
+      ['audio', 'apply', path, '--ops', ops(dir, [{ op: 'setDocumentInfo', title: 'T' }])],
+      dir,
+    )
+    expect(r.code).not.toBe(0)
+    expect(r.stdout).toContain('could not be read with certainty')
+    expect(Buffer.compare(readFileSync(path), damaged)).toBe(0)
+  })
+
+  it("an Info-only apply rewrites a FLAC's tags in place and keeps its audio frames", async () => {
+    const dir = tempDir()
+    const path = join(dir, 'voice.flac')
+    const made = await cli(
+      [
+        'audio',
+        'apply',
+        tone(dir),
+        '--ops',
+        ops(dir, [{ op: 'setDocumentInfo', title: 'A' }]),
+        '--out',
+        path,
+      ],
+      dir,
+    )
+    expect(made.code, made.stdout).toBe(0)
+    const before = readFileSync(path)
+    const r = await cli(
+      ['audio', 'apply', path, '--ops', ops(dir, [{ op: 'setDocumentInfo', album: 'Talks' }])],
+      dir,
+    )
+    expect(r.code, r.stdout).toBe(0)
+    const after = readFileSync(path)
+    // the new comment follows the old one; every byte after the comments is as it was
+    const rest = (b: Buffer, last: string) => b.subarray(b.indexOf(last) + last.length)
+    expect(Buffer.compare(rest(after, 'ALBUM=Talks'), rest(before, 'TITLE=A'))).toBe(0)
+    expect(rest(before, 'TITLE=A').length).toBeGreaterThan(1000)
+    expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({
+      title: 'A',
+      album: 'Talks',
+    })
+  })
+
   it('an Info-only apply rewrites the tags and keeps every sample of a float WAV', async () => {
     const dir = tempDir()
     const path = join(dir, 'float.wav')

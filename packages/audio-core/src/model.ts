@@ -197,6 +197,11 @@ export const READ_ONLY =
 export class AudioDoc {
   /** a project of a newer minor: every edit is refused until Save As (`READ_ONLY`) */
   readOnly = false
+  /**
+   * why the sound file's own tags could not be read with certainty (`readSoundTags`): its
+   * meta stays empty and setDocumentInfo is refused, so no edit writes over them
+   */
+  tagsUnreadable?: string
   #tracks: readonly Track[]
   #labels: readonly Label[]
   #meta: ProjectMeta

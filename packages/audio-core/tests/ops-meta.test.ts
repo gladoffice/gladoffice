@@ -101,4 +101,25 @@ describe('setDocumentInfo in the audio catalogue', () => {
     expect('failure' in r && r.failure.error).toContain('read-only')
     expect(doc.meta).toEqual({})
   })
+
+  it('a sound whose tags could not be read refuses setDocumentInfo and says why, and takes every other edit', () => {
+    const doc = twoTracks()
+    doc.tagsUnreadable = 'its ID3 tag uses unsynchronisation'
+    const r = applyAudioOpsSync(doc, [op({ title: 'T' })])
+    expect('failure' in r && r.failure.error).toMatch(/could not be read.*unsynchronisation/)
+    expect(doc.meta).toEqual({})
+    expect(doc.canUndo).toBe(false)
+    expect(describeAudio(doc).tagsUnreadable).toBe('its ID3 tag uses unsynchronisation')
+    expect('failure' in applyAudioOpsSync(doc, [{ op: 'setTrack', name: 'A' }])).toBe(false)
+  })
+
+  it("a sound's own fields are limited in UTF-16 units, as the reader cuts them", () => {
+    // review r5: 750 musical notes are 1,500 units, cut to 500 notes on reopen
+    const doc = twoTracks()
+    const r = applyAudioOpsSync(doc, [op({ album: '\u{1F3B5}'.repeat(750) })])
+    expect('failure' in r && r.failure.error).toContain('album')
+    expect('failure' in applyAudioOpsSync(doc, [op({ album: '\u{1F3B5}'.repeat(500) })])).toBe(
+      false,
+    )
+  })
 })
