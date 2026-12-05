@@ -1892,10 +1892,12 @@ the template in the language the preview shows`
     template keeps content: a template of the document's kind, never in a video): the
     current page is redesigned in that template page, keeping its content (Filling,
     Nothing is lost; the page choice is that page instead of the best fit), as "Apply to
-    this page" does; it keeps the document's record. Every page it makes, the page its
-    left-out text spills onto included, keeps the source page's identity (`identity`,
-    `keep/apply.ts`): a website post stays a post (its role and `post`, a draft too, so no
-    draft text reaches the export), a hidden slide stays hidden. The template page's own
+    this page" does; it keeps the document's record. The redesigned page keeps the
+    source page's identity (`identity`, `keep/apply.ts`): a website post stays a post (its
+    role and `post`, a draft too), a hidden page stays hidden. The page its left-out text
+    spills onto takes the post only to stay out of the export with a draft (no draft text
+    reaches the export), and stays hidden with a hidden page; a published post's spill page
+    is a plain page, so blog lists never show the post twice. The template page's own
     responsive layout (`autoLayout`, `responsive`) comes with it. A generated standard page
     is never redesigned (convert it first).
     Each is one undo step and closes the library; Add this page says "Page added" with Undo
@@ -1912,7 +1914,8 @@ link to another template page goes to the document's page of that name, else it 
 dropped`, `a background the user set is content: that slide is kept and the page goes after
 it`, `a replaced empty page keeps its id, so the links to it still arrive`, `a generated page
 is never replaced nor redesigned`, `every page Use this layout makes of a draft stays a
-draft, so the HTML export holds none of its text`, `Use this layout keeps the template
+draft, so the HTML export holds none of its text`, `a published post's spill page is a plain
+page, so blog lists never show the post twice`, `Use this layout keeps the template
 page's responsive layout`, `names the template page range`
     (`packages/artboard/src/keep/template-page.test.ts`), `each template page offers Add
 this page and Use this layout, one undo step each`, `Add this page fetches only that

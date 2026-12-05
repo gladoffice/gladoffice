@@ -170,7 +170,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     result.pages.push(redesigned(source, page, spilt ? [] : report.notes, content))
     if (spilt) {
       const more = spillPage(best, report.notes, size, opts.measurer ?? estimateMeasurer)
-      result.pages.push({ ...more.page, ...identity(source) })
+      result.pages.push({ ...more.page, ...identity(source, true) })
       if (more.fit) result.fit.push(more.fit)
       result.added++
     }
@@ -301,14 +301,16 @@ function redesigned(source: Page, design: Page, moved: string[], content: PageCo
 }
 
 /**
- * what every page made from `source` keeps of it, the redesigned page and the page its
- * left-out text spills onto alike: a website post stays a post, its role and draft flag
- * with it, so a draft never reaches an export (website-app.md, Posts); a hidden slide stays
- * hidden
+ * what a page made from `source` keeps of it: the redesigned page stays a website post (its
+ * role and `post`, the draft flag too; website-app.md, Posts) and a hidden page stays
+ * hidden. The page its left-out text spills onto (`spill`) takes the post only to stay out
+ * of the export with a draft; a published post's spill page is a plain page, so blog lists
+ * never show the post twice
  */
-function identity(source: Page): Partial<Page> {
+function identity(source: Page, spill = false): Partial<Page> {
+  const post = source.post && (!spill || source.post.draft) ? source.post : undefined
   return {
-    ...(source.post ? { role: source.role, post: { ...source.post } } : {}),
+    ...(post ? { role: source.role, post: { ...post } } : {}),
     ...(source.hidden ? { hidden: true } : {}),
   }
 }

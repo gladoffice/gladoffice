@@ -236,6 +236,31 @@ describe('one template page', () => {
     expect(html).not.toContain('My post')
   })
 
+  it("a published post's spill page is a plain page, so blog lists never show the post twice", () => {
+    const bodies = Array.from({ length: 40 }, (_, i) =>
+      createText({ text: `Line ${i + 1}`, role: 'body', x: 100, y: 100 + i * 20 }),
+    )
+    const article: Page = {
+      ...page('a', [
+        createText({ text: 'My post', role: 'title', x: 100, y: 20, width: 800, height: 60 }),
+        ...bodies,
+      ]),
+      role: 'article',
+      post: { date: '2026-12-05' },
+    }
+    const site = doc([{ ...page('home', [createShape({})]), role: 'home' }, article], 'site')
+    const result = layoutPage(site, template, 0, 1)!
+    expect(result.pages.length).toBeGreaterThan(1)
+    expect(result.pages[0]!.post).toEqual({ date: '2026-12-05' })
+    for (const spill of result.pages.slice(1)) {
+      expect(spill.post).toBeUndefined()
+      expect(spill.role).not.toBe('article')
+    }
+    // a hidden source's spill page stays hidden
+    const hidden = doc([page('home', [createShape({})]), { ...article, hidden: true }], 'site')
+    for (const p of layoutPage(hidden, template, 0, 1)!.pages) expect(p.hidden).toBe(true)
+  })
+
   it("Use this layout keeps the template page's responsive layout", () => {
     const responsive = {
       width: 960,
