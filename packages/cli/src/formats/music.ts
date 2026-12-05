@@ -46,9 +46,8 @@ import {
 } from '../op-catalog'
 import { bravuraPath, musicLibraryDir, musicModelsDir } from '../resources'
 import { CliError, EXIT, newerFormatError, unavailable } from '../result'
-import { encodeSound } from './audio'
+import { encodeSound, tagged } from './audio'
 import { didYouMean } from '../suggest'
-import { withTags } from '@gladoffice/audio-core/tags'
 import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 /**
@@ -423,7 +422,7 @@ export async function renderMusic(
   doc: MusicDoc,
   format: 'wav' | 'mp3' | 'flac',
   options: RenderOptions,
-): Promise<{ bytes: Uint8Array; detail: Record<string, unknown> }> {
+): Promise<{ bytes: Uint8Array; dropped: string[]; detail: Record<string, unknown> }> {
   await loadMusicData(doc)
   const arrangement = arrange(doc)
   const scoreEnd = secondsAt(arrangement, arrangement.totalBeats)
@@ -461,10 +460,13 @@ export async function renderMusic(
         : await encodeSound([buffer.left, buffer.right], buffer.sampleRate, 'mp3', {
             kbps: options.kbps,
           })
-  // the song's metadata in the file's own tags (docs/spec/music/interchange.md, Song metadata)
-  const bytes = withTags(encoded, soundTags(doc.meta))
+  // the song's metadata in the file's own tags (docs/spec/music/interchange.md, Song
+  // metadata), through the one writer of sound files with Info: what the format cannot hold
+  // is left out and named, what it holds is read back
+  const { bytes, dropped } = tagged(encoded, format, soundTags(doc.meta))
   return {
     bytes,
+    dropped,
     detail: {
       format,
       ...(format === 'mp3' ? { bitrate: options.kbps ?? 192 } : { bits }),

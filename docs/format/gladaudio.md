@@ -331,11 +331,20 @@ As, an export, another `--out`) the same bytes are a copy when the Info fits in 
 the sound is encoded (the source is untouched, so moving its frames in the new file is fine).
 Every other save encodes. **One writer** (`writeSoundInfo`, audio-core's `tags-file`) takes
 every sound file with Info, in place or encoded: save, Save As, every export, each part of
-Export label ranges and `audio render --labels`, and the CLI's apply and render. It reads the
-written file back and compares the **whole Info of the document written** (every non-empty
-field, not a diff against the opened file) with what it reads: any field missing or changed
-and nothing is written, the fields named (a FLAC holds no `keywords`, a WAV no `language`,
-no sound file a `source`, an M4A no Info at all).
+Export label ranges and `audio render --labels`, the CLI's apply and render, and the music
+editor's and `music render`'s audio. **Which fields each format holds** is one table,
+`SOUND_INFO_FIELDS`: a WAV holds title, authors, description, keywords, license or
+licenseText, album and date; a FLAC and an Ogg the same without keywords and with language;
+an MP3 the same without keywords or language; an M4A nothing; no sound file holds `source`.
+Every format has one rights tag (a licence beside a licence text keeps the licence), and a
+WAV one name tag (the artists, else every author, all read back as artists). Into another
+file (Save As, an export, another `--out`, a render) the fields the format cannot hold are
+left out and **named** (the editor's toolbar note `infoDropped`; an `info_dropped` warning
+of the CLI and MCP), never a refusal. The written file is read back and compared with the
+**whole Info it was given to hold** (every non-empty field the format holds, not a diff
+against the opened file): any of those missing or changed is real loss, and nothing is
+written, the fields named. Into the source file itself every field must fit (the editor
+refuses an Info edit the opened file cannot take at once; the CLI refuses the write).
 
 **The in-place writer** (`retagSound`). It is the only way Info reaches an existing sound
 file (docs/spec/audio.md, Tags; CLI and MCP). Its contract:

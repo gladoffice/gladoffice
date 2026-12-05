@@ -10,6 +10,7 @@ import {
   audioIssueDrafts,
   encodeLabelParts,
   encodeMix,
+  infoDroppedWarning,
   loadForDoc,
   MP3_BITRATES,
   openAudio,
@@ -336,7 +337,10 @@ async function apply(
   else if (sameSound) {
     const { InfoNotWritten, writeSoundInfo } = await import('@gladoffice/audio-core/tags-file')
     try {
-      kept = writeSoundInfo(bytes, now.meta, true)
+      // into another file the fields its format cannot hold are left out, named
+      const written = writeSoundInfo(bytes, now.meta, toSource ? 'source' : 'copy')
+      kept = written.bytes
+      if (written.dropped.length) warnings.push(infoDroppedWarning(format, written.dropped))
     } catch (err) {
       if (!(err instanceof InfoNotWritten)) throw err
       if (toSource)
@@ -369,11 +373,11 @@ async function apply(
         suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
-  // the whole Info is in the file as asked, or nothing is written (encodeMix)
-  await writeChecked(
-    output,
-    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta),
-  )
+  // the Info the format holds is in the file as asked, or nothing is written; what it cannot
+  // hold is left out and named (encodeMix)
+  const encoded = await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta)
+  if (encoded.dropped.length) warnings.push(infoDroppedWarning(target, encoded.dropped))
+  await writeChecked(output, encoded.bytes)
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,
     outputPath: output,
@@ -433,7 +437,9 @@ async function render(
     return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags })
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
   // a newer project is never written over, whatever is rendered into its name (writeChecked)
-  await writeChecked(output, await encodeMix(doc, format as AudioRenderFormat, depth, kbps, tags))
+  const rendered = await encodeMix(doc, format as AudioRenderFormat, depth, kbps, tags)
+  if (rendered.dropped.length) ctx.warn(infoDroppedWarning(format, rendered.dropped))
+  await writeChecked(output, rendered.bytes)
   return {
     summary: `rendered the mix of ${basename(path)} → ${basename(output)}`,
     outputPath: output,
@@ -485,6 +491,8 @@ async function renderLabels(
     await writeChecked(output, part.bytes)
     written.push(output)
   }
+  const dropped = parts.flatMap((part) => part.dropped)
+  if (dropped.length) ctx.warn(infoDroppedWarning(format, dropped))
   return {
     summary: `rendered ${written.length} label range(s) of ${basename(path)} → ${written.map((p) => basename(p)).join(', ')}`,
     outputPath: written[0],

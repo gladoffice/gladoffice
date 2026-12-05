@@ -10,6 +10,7 @@ import { withTags } from '../src/tags'
 import {
   InfoNotWritten,
   readSoundTags,
+  SOUND_INFO_FIELDS,
   retagSound,
   soundInfo,
   writeSoundInfo,
@@ -604,26 +605,58 @@ describe("a sound file's own tags", () => {
     expect(retag(odd, { title: 'T' })).toMatch(/audio does not decode/)
   })
 
-  it('writeSoundInfo reads back the whole Info of the document written, not the fields edited', () => {
-    // review r8: keywords edited away and back, then Save As FLAC: no field "changed", and
-    // the FLAC held no keyword
+  it('writeSoundInfo leaves out and names what the format cannot hold, and reads back the whole Info it holds', () => {
+    // review r8: keywords edited away and back, then Save As FLAC: the FLAC held no keyword
+    // and nothing said so; now it is named, never silently lost and never a refusal
     const wav = withTags(writeWav(tone, 8000), { title: 'Radio', keywords: ['radio'] })
     const flac = encodeFlacFile(tone, 8000, 16)
-    expect(() => writeSoundInfo(flac, { title: 'Radio', keywords: ['radio'] }, false)).toThrow(
+    const kept = writeSoundInfo(flac, { title: 'Radio', keywords: ['radio'] }, 'encoded')
+    expect(kept.dropped).toEqual(['keywords'])
+    expect(meta(kept.bytes)).toEqual({ title: 'Radio' })
+    // the table: a WAV holds keywords but no language, and no sound file a source
+    expect(SOUND_INFO_FIELDS.wav).toContain('keywords')
+    expect(SOUND_INFO_FIELDS.flac).not.toContain('keywords')
+    expect(SOUND_INFO_FIELDS.flac).toContain('language')
+    expect(SOUND_INFO_FIELDS.m4a).toEqual([])
+    const fresh = writeWav(tone, 8000)
+    const all = { title: 'T', keywords: ['k'], language: ['fr'], source: 'https://x.org' }
+    const out = writeSoundInfo(fresh, all, 'encoded')
+    expect(out.dropped).toEqual(['language', 'source'])
+    expect(meta(out.bytes)).toEqual({ title: 'T', keywords: ['k'] })
+    // a WAV's one name tag: the artists, the composer named as left out
+    const named = writeSoundInfo(
+      fresh,
+      {
+        authors: [
+          { name: 'Ann', role: 'composer' },
+          { name: 'Bo', role: 'artist' },
+        ],
+      },
+      'encoded',
+    )
+    expect(named.dropped).toEqual(['authors (Ann)'])
+    // a licence and a licence text: one rights tag keeps the licence
+    expect(
+      writeSoundInfo(fresh, { license: 'CC0-1.0', licenseText: 'Free' }, 'encoded').dropped,
+    ).toEqual(['licenseText'])
+    // a field the format holds that does not read back as asked is real loss: refused
+    expect(() => writeSoundInfo(fresh, { title: 'x'.repeat(70000) }, 'encoded')).toThrow(
       InfoNotWritten,
     )
-    expect(() => writeSoundInfo(flac, { keywords: ['radio'] }, false)).toThrow(/keywords/)
-    // a field every format holds: written and read back
-    expect(meta(writeSoundInfo(flac, { title: 'Radio' }, false))).toEqual({ title: 'Radio' })
-    // in place: the file's own tags, rewritten, read back whole
-    expect(meta(writeSoundInfo(wav, { title: 'News', keywords: ['radio'] }, true))).toEqual({
+    // in place, into the file itself: every field must fit, nothing is left out
+    expect(
+      meta(writeSoundInfo(wav, { title: 'News', keywords: ['radio'] }, 'source').bytes),
+    ).toEqual({
       title: 'News',
       keywords: ['radio'],
     })
-    // a field no sound file holds is named, never dropped
-    expect(() => writeSoundInfo(wav, { title: 'Radio', source: 'https://x.org' }, true)).toThrow(
-      /source/,
-    )
+    expect(() =>
+      writeSoundInfo(wav, { title: 'Radio', source: 'https://x.org' }, 'source'),
+    ).toThrow(/source/)
+    // a copy of it into another file leaves the source out and names it
+    const copy = writeSoundInfo(wav, { title: 'Radio', source: 'https://x.org' }, 'copy')
+    expect(copy.dropped).toEqual(['source'])
+    expect(meta(copy.bytes)).toEqual({ title: 'Radio' })
   })
 
   it('FLAC padding takes an exact fit in any block, and every FLAC export has room for Info', async () => {

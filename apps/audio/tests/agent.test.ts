@@ -5,6 +5,7 @@ import { flushSync } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { readWav, writeWav } from '@gladoffice/audio-core'
 import { withTags } from '@gladoffice/audio-core/tags'
+import { readSoundTags } from '@gladoffice/audio-core/tags-file'
 import { mountEditor } from '../src/index'
 import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 
@@ -310,7 +311,7 @@ describe('audio agent', () => {
     expect(readWav(saved).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
   })
 
-  it('Save As in the same format copies the file when its Info fits; another format or option encodes and refuses what it cannot hold', async () => {
+  it('Save As in the same format copies the file when its Info fits; another format or option encodes and names what it cannot hold', async () => {
     // review r7: Save As FLAC lost the keywords; review r8: a same-format destination is
     // another file, retagged as a copy, and an encoding option is checked by its output
     const bytes = floatWav()
@@ -333,8 +334,12 @@ describe('audio agent', () => {
     })
     expect(set.isError, set.output).toBeFalsy()
     await agent.endRun({ runId: 'r1' })
-    await expect(h.save({ format: 'flac' })).rejects.toThrow(/keywords/)
-    await expect(h.exportAs!('flac')).rejects.toThrow(/keywords/)
+    // review r8 (product rule): a FLAC holds no keywords: left out, named in the toolbar
+    const flac = (await h.save({ format: 'flac' })).bytes
+    expect(readSoundTags(flac).meta).toEqual({ title: 'Take' })
+    flushSync()
+    expect(host.textContent).toContain('cannot hold keywords')
+    expect(readSoundTags((await h.exportAs!('flac')).bytes).meta).toEqual({ title: 'Take' })
     // a WAV holds both: a copy of the file with its tags rewritten, no sample encoded
     const saved = (await h.save({ format: 'wav24' })).bytes
     expect(new TextDecoder('latin1').decode(saved)).toMatch(/IKEY.{4}radio/s)
@@ -371,23 +376,27 @@ describe('audio agent', () => {
     // review r8: radio → news (saved) → radio, then Save As FLAC: no field differed from
     // the open, and the FLAC held no keyword
     const file = wavFile()
-    const bytes = withTags(file.bytes, { keywords: ['radio'] })
+    const bytes = withTags(file.bytes, { title: 'Radio', keywords: ['radio'] })
     const host = document.body.appendChild(document.createElement('div'))
     const h = (handle = await mountEditor(host, context({ ...file, bytes })))
     flushSync()
     const agent = h.agent!
     // one run at a time, each under the id `call` uses
-    const info = async (keywords: string[]) => {
+    const info = async (title: string) => {
       const runId = 'r1'
       await agent.beginRun({ runId, attachmentIds: [] })
-      const r = await call(agent, 'audio_apply', { ops: [{ op: 'setDocumentInfo', keywords }] })
+      const r = await call(agent, 'audio_apply', { ops: [{ op: 'setDocumentInfo', title }] })
       expect(r.isError, r.output).toBeFalsy()
       await agent.endRun({ runId })
     }
-    await info(['news'])
+    await info('News')
     await h.save()
-    await info(['radio'])
-    await expect(h.save({ format: 'flac' })).rejects.toThrow(/keywords/)
+    await info('Radio')
+    // the FLAC holds the title as the document has it now; the keywords it cannot hold are named
+    const flac = (await h.save({ format: 'flac' })).bytes
+    expect(readSoundTags(flac).meta).toEqual({ title: 'Radio' })
+    flushSync()
+    expect(host.textContent).toContain('cannot hold keywords')
   })
 
   it("undoing an older run that only set tags refuses while a newer run's tags are on top", async () => {

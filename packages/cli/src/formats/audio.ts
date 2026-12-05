@@ -17,7 +17,12 @@ import { readFlac, type FlacLimits } from '@gladoffice/audio-core/flac-decode'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import { InfoNotWritten, soundInfo, writeSoundInfo } from '@gladoffice/audio-core/tags-file'
+import {
+  InfoNotWritten,
+  soundInfo,
+  writeSoundInfo,
+  type InfoWrite,
+} from '@gladoffice/audio-core/tags-file'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -36,7 +41,7 @@ import {
 } from '../op-catalog'
 import { mp3WasmPath } from '../resources'
 import { findBrowser } from './diagrams'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 
 /**
  * Sound files for the CLI and MCP (docs/spec/audio.md, AI): the Audio editor's document,
@@ -280,19 +285,38 @@ export async function encodeMix(
   bits: 16 | 24,
   kbps?: number,
   tags?: SoundTags,
-): Promise<Uint8Array> {
+): Promise<Tagged> {
   const bytes = await encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
   return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags)
 }
 
+/** a sound file written with Info, and the fields its format could not hold */
+export interface Tagged {
+  bytes: Uint8Array
+  dropped: string[]
+}
+
+/** the warning that names the Info fields a file written could not hold (One save rule) */
+export const infoDroppedWarning = (format: string, dropped: readonly string[]): Warning => ({
+  code: 'info_dropped',
+  message: `a .${format} file cannot hold ${[...new Set(dropped)].join(', ')}, so it was written without them`,
+  suggestion: 'give --out x.gladaudio to keep every field in a project',
+})
+
 /**
  * a project's meta in the file's own tags (docs/format/gladaudio.md, The project), through
- * the one writer every sound file with Info goes through: read back, and every field of the
- * Info in it as asked, or a conversion error and nothing written (One save rule)
+ * the one writer every sound file with Info goes through: what the format cannot hold is
+ * left out and named in `dropped`; a field it holds that does not read back is a conversion
+ * error and nothing is written (One save rule)
  */
-function tagged(bytes: Uint8Array, format: string, tags: SoundTags | undefined): Uint8Array {
+export function tagged(
+  bytes: Uint8Array,
+  format: string,
+  tags: SoundTags | undefined,
+  how: InfoWrite = 'encoded',
+): Tagged {
   try {
-    return writeSoundInfo(bytes, tags ?? {}, false)
+    return writeSoundInfo(bytes, tags ?? {}, how)
   } catch (err) {
     if (!(err instanceof InfoNotWritten)) throw err
     throw new CliError(EXIT.conversion, `a .${format} file: ${err.message}`, undefined, {
@@ -309,12 +333,12 @@ export async function encodeLabelParts(
   bits: 16 | 24,
   kbps?: number,
   tags?: SoundTags,
-): Promise<{ name: string; bytes: Uint8Array }[]> {
+): Promise<({ name: string } & Tagged)[]> {
   const parts = []
   for (const part of labelParts(doc))
     parts.push({
       name: part.name,
-      bytes: tagged(
+      ...tagged(
         await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
         format,
         tags,

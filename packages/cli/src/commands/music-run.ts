@@ -20,6 +20,7 @@ import {
   type RenderFormat,
   refuseNewerInPlace,
 } from '../formats/music'
+import { infoDroppedWarning } from '../formats/audio'
 import {
   arrange,
   audioTranscribeOp,
@@ -545,6 +546,7 @@ async function render(
     ...(flagBool(args, 'tail') ? { tail: true } : {}),
   })
   await writeChecked(output, result.bytes)
+  if (result.dropped.length) ctx.warn(infoDroppedWarning(format, result.dropped))
   if (result.detail.silent)
     ctx.warn({
       code: 'silent_render',

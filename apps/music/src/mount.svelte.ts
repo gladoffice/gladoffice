@@ -202,6 +202,8 @@ export async function mountEditor(
     )
   }
 
+  /** the song fields the last audio export left out: its format cannot hold them */
+  let lastDropped: string[] = []
   /**
    * The export as a file. `step` hears an audio export's steps for the status line: the
    * share rendered so far, then encoding and the share encoded where the encoder counts it;
@@ -215,6 +217,7 @@ export async function mountEditor(
   ): Promise<OfficeFile> {
     const descriptor = exportFormats.find((entry) => entry.id === format)
     if (!descriptor) throw new Error(`Unsupported export format ${format}`)
+    lastDropped = []
     let bytes: Uint8Array
     if (format === 'musicxml') {
       const result = exportMusicXml($state.snapshot(controller.doc))
@@ -258,9 +261,13 @@ export async function mountEditor(
           progress: (share) => step?.({ encoded: share }),
         })
       }
-      // the song's metadata in the file's own tags (interchange.md, Song metadata)
-      const { withTags } = await import('@gladoffice/audio-core/tags')
-      bytes = withTags(bytes, soundTags(controller.doc.meta))
+      // the song's metadata in the file's own tags (interchange.md, Song metadata), through
+      // the one writer of sound files with Info: what the format cannot hold is left out and
+      // named, what it holds is read back
+      const { writeSoundInfo } = await import('@gladoffice/audio-core/tags-file')
+      const tagged = writeSoundInfo(bytes, soundTags(controller.doc.meta), 'encoded')
+      bytes = tagged.bytes
+      lastDropped = tagged.dropped
     }
     signal?.throwIfAborted()
     return {
@@ -412,6 +419,9 @@ export async function mountEditor(
           abort.signal,
         )
         await context.exportFile(file)
+        // the song's fields this format cannot hold, named in the status line
+        if (lastDropped.length)
+          props.failure = { key: 'infoDropped', params: { fields: lastDropped.join(', ') } }
       } catch (error) {
         if (!isPlatformCancellation(error))
           props.failure = {

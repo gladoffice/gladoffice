@@ -28,7 +28,9 @@ function writeJson(dir: string, value: unknown, name: string) {
 }
 
 /** The RIFF data chunk's 16-bit frames (stereo) */
-const wavFrames = (bytes: Uint8Array) => (bytes.length - 44) / 4
+const dataSize = (bytes: Buffer) => bytes.readUInt32LE(bytes.indexOf('data') + 4)
+// the song's tags (a LIST INFO after the data chunk) are not frames
+const wavFrames = (bytes: Buffer) => dataSize(bytes) / 4
 
 describe('music film timing', () => {
   it('music conform prints the plan and its ops and writes nothing without --apply', async () => {
@@ -108,7 +110,7 @@ describe('music film timing', () => {
     const bytes = readFileSync(join(dir, 'cut.wav'))
     expect(wavFrames(bytes)).toBe(Math.round(19.2 * 44100))
     // the last frame is faded to silence
-    expect(bytes.readInt16LE(bytes.length - 4)).toBe(0)
+    expect(bytes.readInt16LE(bytes.indexOf('data') + 8 + dataSize(bytes) - 4)).toBe(0)
     const tail = await cli(['music', 'render', path, '--out', 'tail.wav', '--tail'], dir)
     expect(tail.json().detail.seconds).toBeGreaterThan(20)
   }, 120_000)

@@ -332,9 +332,14 @@ written; `transcription` goes into none.
   every `C:` name (a line split at `;`) as a composer.
 - **MIDI**: the title only, as before; every other field is reported as lost.
 - **Audio** (WAV, MP3, FLAC, Ogg Opus; the editor's export and `music render`): the tags of
-  the README's ID3v2.4, Vorbis comment and WAV `LIST INFO` rows, written by `withTags`
-  (`@gladoffice/audio-core/tags`, the writer the Audio editor uses); M4A gets none, as in
-  the Audio editor.
+  the README's ID3v2.4, Vorbis comment and WAV `LIST INFO` rows, written by
+  `writeSoundInfo` (`@gladoffice/audio-core/tags-file`, the one writer the Audio editor
+  uses; docs/format/gladaudio.md, One save rule): the fields the format cannot hold
+  (`SOUND_INFO_FIELDS`) are left out and named, in the status line (`infoDropped`) and as an
+  `info_dropped` warning of `music render`, never refusing the render; every field it holds
+  is read back. M4A gets none, as in the Audio editor. Acceptance
+  (`packages/cli/tests/music-meta.test.ts`): `music render leaves out and names the song
+fields the format cannot hold, never refusing`.
 - **Score PDF and image**: the byline at the top right is the `composer` authors' names,
   else every author's, joined with `"; "`; the PDF's Author is every author's name. The PDF
   has no CreationDate or ModDate (`pdf-lib`'s `updateMetadata: false`; docs/format/README.md,

@@ -210,18 +210,28 @@ export async function mountEditor(
     original && tagsFile ? tagsFile.infoFault(original.bytes, meta) : undefined
   if (pristine && !doc.infoLocked) doc.infoCheck = checkInfo
   /**
-   * a sound encoded for a save or an export with the document's Info, through the one
-   * writer every sound file with Info goes through: read back, every field as asked, else
-   * refused with the fields named (docs/format/gladaudio.md, One save rule)
+   * a sound file written with the document's Info through the one writer every sound file
+   * with Info goes through (docs/format/gladaudio.md, One save rule): into another file the
+   * fields its format cannot hold are left out and named in `dropped`; a field it holds that
+   * does not read back refuses the save, named
    */
-  const tagged = async (bytes: Uint8Array, meta: AudioDoc['meta']) => {
+  const tagged = async (
+    bytes: Uint8Array,
+    meta: AudioDoc['meta'],
+    how: import('@gladoffice/audio-core/tags-file').InfoWrite = 'encoded',
+  ) => {
     const tags = await loadTags()
     try {
-      return tags.writeSoundInfo(bytes, meta, false)
+      return tags.writeSoundInfo(bytes, meta, how)
     } catch (error) {
       if (!(error instanceof tags.InfoNotWritten)) throw error
       throw new Error(controller.t('infoNotWritten', { reason: error.message }), { cause: error })
     }
+  }
+  /** the toolbar note naming the fields a file written could not hold, or '' */
+  const droppedNote = (dropped: Iterable<string>) => {
+    const fields = [...new Set(dropped)]
+    return fields.length ? controller.t('infoDropped', { fields: fields.join(', ') }) : ''
   }
 
   const props = $state({
@@ -262,20 +272,22 @@ export async function mountEditor(
           ])
           const parts = labelParts(doc)
           const files: Zippable = {}
-          // each part carries the project's whole Info, read back, as a saved sound does (Tags)
-          for (const part of parts)
-            files[`${part.name}.wav`] = [
-              await tagged(writeWav(part.channels, doc.sampleRate, bits), doc.meta),
-              { level: 0 },
-            ]
-          return { bytes: zipSync(files), count: parts.length }
+          const dropped: string[] = []
+          // each part carries the project's Info a WAV holds, read back, as a saved sound
+          // does; what it cannot hold is named (Tags)
+          for (const part of parts) {
+            const out = await tagged(writeWav(part.channels, doc.sampleRate, bits), doc.meta)
+            dropped.push(...out.dropped)
+            files[`${part.name}.wav`] = [out.bytes, { level: 0 }]
+          }
+          return { bytes: zipSync(files), count: parts.length, dropped }
         },
         false,
       )
       // a part that cannot hold the Info refuses the export, said in the toolbar (Tags)
       .catch((error: unknown) => {
         controller.message = error instanceof Error ? error.message : String(error)
-        return { bytes: new Uint8Array(0), count: 0 }
+        return { bytes: new Uint8Array(0), count: 0, dropped: [] }
       })
     if (!zip.count) return
     const written = await context.exportFile({
@@ -285,7 +297,12 @@ export async function mountEditor(
       mimeType: 'application/zip',
       lastModified: Date.now(),
     })
-    if (written) controller.inform(controller.t('labelsExported', { count: zip.count }))
+    if (written)
+      controller.inform(
+        [controller.t('labelsExported', { count: zip.count }), droppedNote(zip.dropped)]
+          .filter(Boolean)
+          .join(' '),
+      )
   }
   // the sound effects library opens in the shell (docs/spec/libraries.md, 2)
   if (context.openLibrary) controller.openLibrary = context.openLibrary.bind(context)
@@ -383,7 +400,9 @@ export async function mountEditor(
         return { bytes: original.bytes, state }
       const tags = await loadTags()
       try {
-        return { bytes: tags.writeSoundInfo(original.bytes, state.meta, true), state }
+        const out = tags.writeSoundInfo(original.bytes, state.meta, inPlace ? 'source' : 'copy')
+        noteDropped(out.dropped)
+        return { bytes: out.bytes, state }
       } catch (error) {
         if (!(error instanceof tags.InfoNotWritten)) throw error
         if (inPlace)
@@ -407,8 +426,17 @@ export async function mountEditor(
       (id === 'wav' || id === 'wav24') && state.labels.length
         ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, state.labels)
         : sound
-    // the document's whole Info is in the file as asked, or the save is refused (Tags)
-    return { bytes: await tagged(labelled, state.meta), state }
+    // the Info the format holds is in the file as asked, or the save is refused; what it
+    // cannot hold is left out and named (Tags)
+    const out = await tagged(labelled, state.meta)
+    noteDropped(out.dropped)
+    return { bytes: out.bytes, state }
+
+    /** a save that shows its status names what it left out; a quiet one says nothing */
+    function noteDropped(dropped: string[]) {
+      const note = quiet ? '' : droppedNote(dropped)
+      if (note) controller.inform(note)
+    }
   }
 
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */

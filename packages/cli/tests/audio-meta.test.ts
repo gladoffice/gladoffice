@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A .gladaudio's meta in the CLI (docs/format/gladaudio.md, Interop): read shows it, the
 // setDocumentInfo op sets it with the common metadata's checks, and a sound file gets it as tags.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
@@ -306,7 +306,7 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(readFileSync(path), plain)).toBe(0)
   })
 
-  it('an apply writes all the Info asked for or nothing', async () => {
+  it('an apply into the source writes all the Info or nothing; another file leaves out what its format cannot hold and names it', async () => {
     // review r6: a title written and the source left out was reported a success
     const dir = tempDir()
     const path = tone(dir)
@@ -316,23 +316,30 @@ describe('audio meta in the CLI', () => {
     expect(r.code).not.toBe(0)
     expect(r.stdout).toContain('source')
     expect(Buffer.compare(readFileSync(path), before)).toBe(0)
-    // written to another file: it holds all of it, or is not written
+    // review r8 (product rule): another file is written, the fields its format cannot hold
+    // left out and named in a warning
+    const other = join(dir, 'other.wav')
     const trimmed = await cli(
       [
         'audio',
         'apply',
         path,
         '--ops',
-        ops(dir, [{ op: 'setDocumentInfo', language: ['de'] }]),
+        ops(dir, [{ op: 'setDocumentInfo', title: 'T', language: ['de'] }]),
         '--out',
-        join(dir, 'other.wav'),
+        other,
       ],
       dir,
     )
-    expect(trimmed.code).not.toBe(0)
-    expect(trimmed.stdout).toContain('language')
-    expect(existsSync(join(dir, 'other.wav'))).toBe(false)
-    // review r7: encoded into another format, a field it cannot hold refuses the write
+    expect(trimmed.code, trimmed.stdout).toBe(0)
+    expect(trimmed.json().warnings).toEqual([
+      expect.objectContaining({
+        code: 'info_dropped',
+        message: expect.stringContaining('language'),
+      }),
+    ])
+    expect((await cli(['audio', 'read', other], dir)).json().detail.meta).toEqual({ title: 'T' })
+    // encoded into another format: a FLAC holds no keywords
     const flac = join(dir, 'other.flac')
     const converted = await cli(
       [
@@ -346,14 +353,20 @@ describe('audio meta in the CLI', () => {
       ],
       dir,
     )
-    expect(converted.code).not.toBe(0)
-    expect(converted.stdout).toContain('keywords')
-    expect(existsSync(flac)).toBe(false)
-    // a project keeps everything
+    expect(converted.code, converted.stdout).toBe(0)
+    expect(converted.json().warnings?.[0]?.message).toMatch(/keywords/)
+    expect((await cli(['audio', 'read', flac], dir)).json().detail.meta).toEqual({ title: 'T' })
+    // a project keeps everything, and its render to a WAV names the source it leaves out
+    const project = join(dir, 'p.gladaudio')
     const kept = await cli(
-      ['audio', 'apply', path, '--ops', ops(dir, [asked]), '--out', join(dir, 'p.gladaudio')],
+      ['audio', 'apply', path, '--ops', ops(dir, [asked]), '--out', project],
       dir,
     )
     expect(kept.code, kept.stdout).toBe(0)
+    const wav = join(dir, 'p.wav')
+    const rendered = await cli(['audio', 'render', project, '--out', wav], dir)
+    expect(rendered.code, rendered.stdout).toBe(0)
+    expect(rendered.json().warnings?.[0]?.message).toMatch(/source/)
+    expect((await cli(['audio', 'read', wav], dir)).json().detail.meta).toEqual({ title: 'T' })
   })
 })

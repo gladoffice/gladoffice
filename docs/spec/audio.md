@@ -180,8 +180,10 @@ label and sound of the document, the sounds kept as the bytes they were imported
   the file's bytes with the Info rewritten when it fits, else an encode; another format or
   an encoding option (24-bit PCM of a float WAV) encodes. Every writer (save, Save As,
   exports, each part of Export label ranges, whose refusal the toolbar shows) goes through
-  `writeSoundInfo`: the file written must read back with the document's whole Info, every
-  non-empty field, or nothing is written, the fields named. A WAV or FLAC is certain only when
+  `writeSoundInfo`: into another file the fields its format cannot hold (`SOUND_INFO_FIELDS`,
+  gladaudio.md) are left out and named in the toolbar (`infoDropped`), never refusing it;
+  the file written must read back with every field it holds, or nothing is written, the
+  fields named. A WAV or FLAC is certain only when
   its whole file is accounted for (the decoder accepts it and nothing trails it: a FLAC with
   an ID3v1 tag is locked). An Info edit in the editor is also refused at once when the opened file could
   not take all of it in place (`infoFault`).
@@ -206,8 +208,8 @@ empty description is UTF-16 with a BOM`, `neither reading nor tagging changes a 
 the caller holds`, `a WAV is read and written only in the allowed layout: any other chunk
 locks its Info`, `a FLAC is read only when every comment is UTF-8, and edited only when its
 whole audio decodes`, `a FLAC or WAV is certain only when the decoder accepts the whole file
-and nothing trails it`, `writeSoundInfo reads back the whole Info of the document written,
-not the fields edited`, `FLAC padding takes an exact fit in any block, and every FLAC export has room for
+and nothing trails it`, `writeSoundInfo leaves out and names what the format cannot hold,
+and reads back the whole Info it holds`, `FLAC padding takes an exact fit in any block, and every FLAC export has room for
 Info`, `only a WAV's and a FLAC's tags are read with certainty: any other file's are shown
 as read and locked`; `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the
 same WAV, FLAC and MP3 bytes as before`;
@@ -217,12 +219,13 @@ when the sound file cannot take all of it`, `a sound's own fields are limited in
 units, as the reader cuts them`; `apps/audio/tests/labels.test.ts`: `a sound file opens with
 its own tags, and each exported label range carries them`; `packages/audio-core/tests/labels.test.ts`:
   `soundValue compares the sound by value: a no-op track edit or a label added and removed
-leaves it`; `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back: an
-Info a WAV cannot hold refuses the export`;
+leaves it`; `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and
+names the Info a WAV cannot hold`, `a project with a source saves as a WAV without it, and the toolbar
+names it`;
   `apps/audio/tests/agent.test.ts`: `a sound file whose tags cannot be read opens with them
 marked unreadable, and the agent cannot edit its Info`, `saving a sound file whose only
 change is its Info rewrites its tags in place and keeps every other byte`, `Save As in the
-same format copies the file when its Info fits; another format or option encodes and refuses
+same format copies the file when its Info fits; another format or option encodes and names
 what it cannot hold`, `a no-op track edit is no change of sound: Save still rewrites only the
 tags of a float WAV`, `a save reads back the whole Info of the document, not only what changed
 since the open`;
@@ -230,7 +233,8 @@ since the open`;
 Info edit keeps the first`, `an Info-only apply rewrites the tags and keeps every sample of
 a float WAV`, `an Info-only apply rewrites a FLAC's tags in place and keeps its audio
 frames`, `a sound file whose tags cannot be read refuses an Info edit and stays as it was`,
-  `an apply writes all the Info asked for or nothing`, `a same-format --out is another file: its
+  `an apply into the source writes all the Info or nothing; another file leaves out what its
+format cannot hold and names it`, `a same-format --out is another file: its
 Info is written there even when the source has no room`.
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
@@ -781,8 +785,9 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   says ("Info can't be written into this file type without encoding its sound again: export
   it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there"). An apply
   that encodes (with an edit of the sound, or into another format) and `audio render` (each
-  `--labels` part too) write through `writeSoundInfo`: the file read back must hold the
-  document's whole Info, every non-empty field, or nothing is written; a `.gladaudio` keeps
+  `--labels` part too) write through `writeSoundInfo`: the fields the format cannot hold are
+  left out and named in an `info_dropped` warning, and the file read back must hold every
+  other non-empty field, or nothing is written; a `.gladaudio` keeps
   every field;
   `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
   audio-core's own decoder (`src/flac-decode.ts`).

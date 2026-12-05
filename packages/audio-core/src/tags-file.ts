@@ -13,6 +13,7 @@
  * DOM-free.
  */
 import {
+  artistNames,
   cut,
   isSpdxExpression,
   readMetadata,
@@ -158,15 +159,17 @@ const groupIds = (slots: number[], kind: Kind) =>
     .map((slot) => (slot < 0 ? (kind === 'vorbis' ? 'LANGUAGE' : '') : TAG_IDS[kind][slot]!))
     .filter(Boolean)
 
-/** a group's values to compare; an author without a role reads back as the artist */
+/**
+ * a group's values to compare; an author without a role reads back as the artist, and the
+ * authors in any order (each role has its own tag, read back tag by tag)
+ */
 function groupValue(meta: ProjectMeta, fields: Field[]): string {
   return JSON.stringify(
     fields.map((field) =>
       field === 'authors'
-        ? meta.authors?.map((a) => ({
-            name: a.name,
-            role: !a.role || a.role === 'author' ? 'artist' : a.role,
-          }))
+        ? meta.authors
+            ?.map((a) => `${!a.role || a.role === 'author' ? 'artist' : a.role}:${a.name}`)
+            .sort()
         : meta[field],
     ),
   )
@@ -853,28 +856,100 @@ export function infoFault(bytes: Uint8Array, tags: ProjectMeta): string | undefi
 /** an Info write refused: nothing is written; `message` says why */
 export class InfoNotWritten extends Error {}
 
+/** the sound file kinds a writer tells apart by their bytes */
+export type SoundKind = 'wav' | 'flac' | 'ogg' | 'mp3' | 'm4a'
+
 /**
- * Every writer of a sound file with Info (docs/format/gladaudio.md, One save rule): `inPlace`,
- * the file's own bytes through retagSound; else a new encode tagged. The result is read back
- * and every non-empty field of `meta`, the whole Info of the document written, must be in it
- * as asked; else InfoNotWritten names the fields, and nothing may be written.
+ * The Info fields each sound file kind can hold (docs/format/gladaudio.md, Which fields each
+ * format holds): one table for every writer. Two limits go with it: every format has one
+ * rights tag, so a licence and a licence text together keep the licence; a WAV has one name
+ * tag (IART), so it keeps every author's name but no role.
  */
-export function writeSoundInfo(bytes: Uint8Array, meta: ProjectMeta, inPlace: boolean): Uint8Array {
+export const SOUND_INFO_FIELDS: Record<SoundKind, readonly Field[]> = {
+  wav: ['title', 'authors', 'description', 'keywords', 'license', 'licenseText', 'album', 'date'],
+  flac: ['title', 'authors', 'description', 'license', 'licenseText', 'album', 'date', 'language'],
+  ogg: ['title', 'authors', 'description', 'license', 'licenseText', 'album', 'date', 'language'],
+  mp3: ['title', 'authors', 'description', 'license', 'licenseText', 'album', 'date'],
+  m4a: [],
+}
+
+/** the kind of a sound file by its bytes, or undefined (it then holds no Info) */
+function soundKind(b: Uint8Array): SoundKind | undefined {
+  const head = ascii(b, 0)
+  if (head === 'RIFF' || head === 'RF64' || head === 'BW64') return 'wav'
+  if (head === 'fLaC') return 'flac'
+  if (head === 'OggS') return 'ogg'
+  if (ascii(b, 0, 3) === 'ID3' || isMpegFrame(b)) return 'mp3'
+  if (ascii(b, 4) === 'ftyp') return 'm4a'
+  return undefined
+}
+
+/**
+ * `meta` cut to what a file of this kind holds (SOUND_INFO_FIELDS), and the fields left out,
+ * named: a field the kind has no tag for, a licence text beside a licence, a WAV's author roles
+ */
+function holdable(meta: ProjectMeta, kind: SoundKind | undefined) {
+  const fields = kind ? SOUND_INFO_FIELDS[kind] : []
+  const kept: Record<string, unknown> = {}
+  const dropped: string[] = []
+  for (const [field, value] of Object.entries(meta)) {
+    if (value === undefined) continue
+    if (!fields.includes(field as Field) || (field === 'licenseText' && meta.license !== undefined))
+      dropped.push(field)
+    else kept[field] = value
+  }
+  // a WAV's one name tag takes the artists, else every author (the README's mapping), all
+  // read back as artists: the other authors and the roles are named
+  const authors = meta.authors
+  if (
+    kind === 'wav' &&
+    authors?.some((a) => a.role && a.role !== 'author' && a.role !== 'artist')
+  ) {
+    const names = artistNames(meta)
+    kept.authors = names.map((name) => ({ name, role: 'artist' }))
+    const lost = authors.filter((a) => !names.includes(a.name)).map((a) => a.name)
+    dropped.push(lost.length ? `authors (${lost.join(', ')})` : 'author roles')
+  }
+  return { kept: kept as ProjectMeta, dropped }
+}
+
+/**
+ * Where a writer puts the Info: `source`, into the opened file itself (its own bytes through
+ * retagSound; every field must fit, else refused); `copy`, the opened file's bytes retagged
+ * into another file; `encoded`, a new encode tagged.
+ */
+export type InfoWrite = 'source' | 'copy' | 'encoded'
+
+/**
+ * Every writer of a sound file with Info (docs/format/gladaudio.md, One save rule). Into
+ * another file (`copy`, `encoded`) the fields its kind cannot hold are left out and named in
+ * `dropped` (the editor's note, the CLI's and MCP's warning), never a refusal. The result is
+ * read back and every non-empty field it was given to hold must be in it as asked; else
+ * InfoNotWritten names the fields (real loss), and nothing may be written.
+ */
+export function writeSoundInfo(
+  bytes: Uint8Array,
+  meta: ProjectMeta,
+  how: InfoWrite,
+): { bytes: Uint8Array; dropped: string[] } {
+  const { kept, dropped } =
+    how === 'source' ? { kept: meta, dropped: [] } : holdable(meta, soundKind(bytes))
   let out: Uint8Array
-  if (inPlace) {
-    const done = retagSound(bytes, meta)
+  if (how !== 'encoded') {
+    const done = retagSound(bytes, kept)
     if ('refused' in done) throw new InfoNotWritten(done.refused)
     out = done.bytes
-  } else out = Object.keys(meta).length ? withTags(bytes, meta) : bytes
+  } else out = Object.keys(kept).length ? withTags(bytes, kept) : bytes
+  if (!Object.keys(kept).length) return { bytes: out, dropped }
   const read = readSoundTags(out)
   const missed = GROUPS.filter(
     ([group]) =>
-      group.some((f) => meta[f] !== undefined) &&
-      (read.unreadable !== undefined || groupValue(read.meta, group) !== groupValue(meta, group)),
-  ).flatMap(([group]) => group.filter((f) => meta[f] !== undefined))
+      group.some((f) => kept[f] !== undefined) &&
+      (read.unreadable !== undefined || groupValue(read.meta, group) !== groupValue(kept, group)),
+  ).flatMap(([group]) => group.filter((f) => kept[f] !== undefined))
   if (missed.length)
     throw new InfoNotWritten(
       `its tags cannot hold ${missed.join(', ')} as asked, so nothing was written`,
     )
-  return out
+  return { bytes: out, dropped }
 }
