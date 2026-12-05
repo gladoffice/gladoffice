@@ -677,6 +677,10 @@ export const kindBuild = {
         module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,
         why: 'the Markdown parser of a plain-text paste that looks like Markdown (markdown-paste.ts)',
       },
+      {
+        module: /\/packages\/docs-core\/src\/ai\/tools\.ts$/,
+        why: "the agent tools' executors, loaded with an agent's first tool call (agent-surface.ts)",
+      },
     ],
     workersOnUse: docsWorkers,
   },

@@ -33,14 +33,13 @@ import {
   type NumIds,
   type SelectionScope,
 } from '@gladoffice/docs-core/ai/protocol'
-import {
-  AGENT_TOOLS,
-  executeTool,
-  markDocSeen,
-  type AiCommentsAccess,
-  type AiHeaderFooterAccess,
-  type AiDocExtras,
+import type {
+  AiCommentsAccess,
+  AiHeaderFooterAccess,
+  AiDocExtras,
 } from '@gladoffice/docs-core/ai/tools'
+import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools/agent-tools'
+import { markDocSeen } from '@gladoffice/docs-core/ai/tools/tool-helpers'
 import { hasInfoOp } from '@gladoffice/docs-core/ai/info-tool'
 import type { AiPageSetupAccess } from '@gladoffice/docs-core/ai/page-setup'
 import { buildNotesContext, type AiNotesAccess } from '@gladoffice/docs-core/ai/note-ops'
@@ -81,6 +80,25 @@ import {
   storesChanged,
   type DocsStoreSnapshot,
 } from './document-stores'
+
+/**
+ * The tool executors, loaded with an agent's first call that runs one, out of Docs' first
+ * open (shell-registry.ts, Docs' onUseAfterOpen). Each call site already awaits the
+ * execution, so the load happens where the executor's own work did; once loaded, a call
+ * runs at once, as before.
+ */
+type ToolsModule = typeof import('@gladoffice/docs-core/ai/tools')
+let tools: ToolsModule | undefined
+const executeTool = (
+  ...args: Parameters<ToolsModule['executeTool']>
+):
+  | ReturnType<ToolsModule['executeTool']>
+  | Promise<Awaited<ReturnType<ToolsModule['executeTool']>>> =>
+  tools
+    ? tools.executeTool(...args)
+    : import('@gladoffice/docs-core/ai/tools').then((loaded) =>
+        (tools = loaded).executeTool(...args),
+      )
 
 export interface DocsAgentReads {
   references?: ReferenceStores

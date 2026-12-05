@@ -12,7 +12,7 @@ import {
   type DocWriteResult,
 } from '@gladoffice/docs-core/ai/doc-writer'
 import type { NumIds } from '@gladoffice/docs-core/ai/protocol'
-import { resolveWritePosition } from '@gladoffice/docs-core/ai/tools'
+import { resolveWritePosition } from '@gladoffice/docs-core/ai/tools/tool-helpers'
 
 export type DocsWriterView =
   | { readonly status: 'idle' }

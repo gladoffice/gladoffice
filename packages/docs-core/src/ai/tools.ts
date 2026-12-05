@@ -18,12 +18,7 @@ import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { loadMoreOps, needsMoreOps } from './more-op-catalog'
 import type { AiNotesAccess } from './note-ops'
 import type { ParaIdLookup } from './block-ids'
-import {
-  DraftLanding,
-  type AiDocWriter,
-  type DocWriteResult,
-  type WritePosition,
-} from './doc-writer'
+import { DraftLanding, type AiDocWriter, type DocWriteResult } from './doc-writer'
 import {
   insertBlocksAfter,
   isBlankDocument,
@@ -40,12 +35,12 @@ import {
   editedExternally,
   staleSummaryOf,
   STALE_DOC_ERROR,
-  rangeError,
+  resolveWritePosition,
 } from './tools/tool-helpers'
 import { executeAsyncTool, setPictureWatermark } from './tools/image-tools'
 import { executeSyncTool } from './tools/sync-tool'
 export { AGENT_TOOLS } from './tools/agent-tools'
-export { markDocSeen, carryDocSeen } from './tools/tool-helpers'
+export { markDocSeen, carryDocSeen, resolveWritePosition } from './tools/tool-helpers'
 export { sniffImageMime } from './tools/image-tools'
 
 /**
@@ -243,29 +238,6 @@ export function executeTool(
   return settle(
     executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes),
   )
-}
-
-/** Where write_document drafts and lands its content, or the validation error. */
-export function resolveWritePosition(
-  editor: Editor,
-  input: Record<string, unknown>,
-): { position: WritePosition } | { error: string } {
-  const afterRaw = input.afterBlockIndex
-  if (afterRaw !== undefined && afterRaw !== null) {
-    if (
-      !Number.isInteger(afterRaw) ||
-      Number(afterRaw) < -1 ||
-      Number(afterRaw) >= editor.state.doc.childCount
-    )
-      return { error: rangeError(editor) }
-    return { position: { kind: 'after', index: Number(afterRaw) } }
-  }
-  if (isBlankDocument(editor) || input.replaceDocument === true)
-    return { position: { kind: 'whole' } }
-  return {
-    error:
-      'the document is not blank: pass afterBlockIndex to insert the new content after a block, or replaceDocument=true when the user asked to rewrite the whole document',
-  }
 }
 
 async function writeDocument(
