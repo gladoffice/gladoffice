@@ -4375,8 +4375,8 @@ it on hover, click or the arrow key, and Escape closes only the submenu`
 short label and tooltip` (`packages/ui/tests/library-button.test.ts`), `<editor>: the
 library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
   SVG, Audio and Music), `Insert from image library opens the shell's image library to insert
-  here` (`packages/image-editor/tests/library.test.ts`) and `the Assets button is a link to the
-  shell library's insert address` (`apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts`).
+here` (`packages/image-editor/tests/library.test.ts`) and `the Assets button is a link to the
+shell library's insert address` (`apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts`).
 - **Slider field** (owner decisions, 2026-11-23 and 2026-11-24;
   `packages/ui/src/svelte/SliderField.svelte`): a value with a slider is a number field with a
   small dropdown arrow, exactly Photoshop's Opacity control. The field takes a typed value (an
