@@ -215,8 +215,10 @@ key says so`.
     no `ai-*` class, so the AI gate hides it only with its control. It is on Ask AI on a
     selection (Docs, Sheets, PDF), the right-click Synonyms and Translate (replacing Docs'
     "Uses AI" badge), Review › Editor (F7), Translate, AI Resolve Comments and AI Revision
-    Summary, Sheets' Review › Translate, the PDF Ask AI and its presets, Slides' AI review,
-    Annotate for AI, Generate semantic code and Music's AI button. On-device features never
+    Summary, Sheets' Review › Translate, the presets of the PDF Ask AI on a selection, Slides'
+    AI review and Generate semantic code (the PDF ribbon's Ask AI and Suggested prompts, the
+    top bar's Annotate for AI and Music's AI button moved into the agent dock, owner design
+    2026-12-05; shell.md, Agent dock). On-device features never
     show it: background removal, select subject, OCR, local speech, trace, the image
     editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
     image-editor.md) and its Smart Upscale & Enhance (Real-ESRGAN, on the device; image-editor.md).
@@ -236,8 +238,8 @@ key says so`.
     `data-tip` attribute meanwhile and fill it when the mark arrives.
     The production build checks `the AI mark and its tooltip dictionaries stay out of every
 editor's first open` and `the AI mark stays out of the idle preload's likely and on-use lists`
-    (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI and
-its presets appear without the AI mark when the mark cannot load`
+    (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI on a
+selection and its presets appear without the AI mark when the mark cannot load`
     (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`), `Slides Check spelling and Translate
 appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
     and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
@@ -726,9 +728,17 @@ rewrite lands. The UI is in [editors/design-editing.md](editors/design-editing.m
 
 - **When.** Only while an AI is reachable: an in-app provider is configured, or an outside
   AI is connected through the browser bridge ([browser-bridge.md](browser-bridge.md)).
-  Otherwise the button is not there, like every AI control. The shell tells each editor
+  Otherwise no Annotate control is there, like every AI control. The shell tells each editor
   both (`ai` and `outside-ai { names }`; `EditorHandle.setAi`, `setOutsideAi`). When the
   last AI goes away, annotate mode closes and its marks are dropped.
+- **Where it starts** (owner design, 2026-12-05). With an in-app provider, from the agent
+  dock: the composer's Annotate tool button (shell.md, Agent dock, Composer tool buttons;
+  `EditorHandle.annotate`, and `EditorContext.onAnnotate` reports whether the editor offers
+  it and whether the mode is on). The editor's top bar has no Annotate for AI then. With only
+  an outside AI (no in-app provider, so no assistant), the top bar keeps "Annotate for AI",
+  the one way that user reaches it. Acceptance (`annotate/AnnotateBar.test.ts`): `the top
+bar offers Annotate for AI only to an outside AI without an in-app provider`; (`annotate.test.ts`)
+  `the editor reports whether it offers annotate mode and whether it is on`.
 - **Marks are an overlay** (`packages/artboard/src/annotate/`): never part of the
   document, never in its undo history, never saved, exported or copied into a recovery
   copy. They live in memory for the open page of this tab only. One set at a time: it
@@ -785,8 +795,9 @@ Acceptance (`packages/artboard/src/annotate/annotate.test.ts` unless noted):
 - `marks never enter the document, its history or the saved file`
 - `the AI's first change clears sent marks` (also: `annotations_read` is listed only while a
   sent annotation exists)
-- `the annotate button shows only while an AI is reachable`, `the annotate bar arms tools,
-places pins with notes and leaves with Esc` (`annotate/AnnotateBar.test.ts`)
+- `the top bar offers Annotate for AI only to an outside AI without an in-app provider`,
+  `the annotate bar arms tools, places pins with notes and leaves with Esc`
+  (`annotate/AnnotateBar.test.ts`)
 - `an annotation launch reaches the dock as text with inline pictures`
   (`packages/ai-web/tests/agent-panel-launch.test.ts`)
 - `the shell drops an annotation launch out of bounds` (`apps/web/tests/agent-host-rpc.test.ts`)

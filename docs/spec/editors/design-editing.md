@@ -1075,10 +1075,13 @@ once the pen is down` (`canvas/cursor.test.ts`), `V puts an armed tool down`
 Marks for an AI drawn over the page ([ai.md](../ai.md#annotate-for-ai-design-website--app-slides)
 has the rules and the payload).
 
-- **Entry:** "Annotate for AI" in the top bar (a pen-on-page icon; the label shows from
-  `lg` up), only while an AI is reachable. It toggles annotate mode; Esc, the bar's Done or
-  the button again leave it. Leaving keeps unsent marks for the next time (hidden
-  meanwhile); sent marks stay visible, faded.
+- **Entry** (owner design, 2026-12-05): the Annotate tool button in the agent dock's composer
+  (shell.md, Agent dock, Composer tool buttons), shown while this editor's tab is active and
+  offers annotate mode. With only an outside AI connected (no in-app provider, so no
+  assistant), "Annotate for AI" in the top bar instead (a pen-on-page icon; the label shows
+  from `lg` up). Neither shows in Slide Master view. Either toggles annotate mode; Esc, the
+  bar's Done or the button again leave it. Leaving keeps unsent marks for the next time
+  (hidden meanwhile); sent marks stay visible, faded.
 - **While annotating** a bar stands beside the canvas, at its end (a column 18rem wide;
   on a phone a band below it), so it never covers the page: the canvas fits the page in
   the room left. It holds the chip text
@@ -1100,7 +1103,7 @@ has the rules and the payload).
 - Marks are drawn in screen space over the page and follow zoom and pan; they are not in
   the slide rail, thumbnails, the show, print or any export.
 - **Acceptance:** `the annotate bar arms tools, places pins with notes and leaves with
-Esc`, `the annotate button shows only while an AI is reachable`, `the annotate bar sits
+Esc`, `the top bar offers Annotate for AI only to an outside AI without an in-app provider`, `the annotate bar sits
 beside the canvas, not over the page, and its pins scroll`
   (`annotate/AnnotateBar.test.ts`).
 
