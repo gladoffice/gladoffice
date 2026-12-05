@@ -69,7 +69,7 @@ async function assetLibrary(page: Page, frame: FrameLocator): Promise<Locator> {
   await frame.locator('[data-command="panel.elements.SVG vector asset library"]').click()
   const dialog = page.locator('#library-dialog')
   await expect(dialog).toHaveAttribute('data-library', 'svg-assets')
-  await expect(page).toHaveURL(/#\/svg-assets\?insert=/)
+  await expect(page).toHaveURL(/#\/svg-lib\?insert=/)
   return dialog.locator('[data-svg-assets]')
 }
 
@@ -349,7 +349,7 @@ test.describe('the SVG assets are not templates', () => {
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText(BALL.name)
     // the old new link is rewritten to the library's address
     await page.goto('/#/new/svg?assets')
-    await expect(page).toHaveURL(/#\/svg-assets$/)
+    await expect(page).toHaveURL(/#\/svg-lib$/)
     await expect(page.getByRole('dialog', { name: 'SVG asset library' })).toBeVisible()
   })
 })

@@ -83,10 +83,10 @@ test("the start card's Image library replaces the blank tab with the picture", a
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
   const library = root.locator('[data-pe-start] [data-pe-start-library]')
   await expect(library).toBeVisible({ timeout: 30_000 })
-  await expect(library).toHaveAttribute('href', /^#\/pictures\?new=/)
+  await expect(library).toHaveAttribute('href', /^#\/image-lib\?new=/)
   await library.click()
   const browser = page.locator('#library-dialog')
-  await expect(page).toHaveURL(/#\/pictures\?new=/)
+  await expect(page).toHaveURL(/#\/image-lib\?new=/)
   await expect(browser.locator('[data-library-mode] select')).toHaveValue('')
   const first = browser.locator('[data-pe-library-item]').first()
   const name = (await first.getAttribute('data-pe-library-item'))!
