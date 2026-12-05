@@ -56,6 +56,8 @@ export interface NodePropsPatch {
   points?: Vec2[]
   closed?: boolean
   d?: string
+  /** a gallery shape's handles (docs/spec/svg-editor.md, Basic shapes), with its new `d` */
+  adjust?: Record<string, number>
   text?: string
   fontFamily?: string
   fontSize?: number
@@ -101,13 +103,17 @@ export function byNode(patches: Partial<Record<NodeId, NodePropsPatch>>): NodePr
 
 /** The patch a command applies to one layer. */
 export function patchFor(patches: NodePropsPatches, nodeId: NodeId): NodePropsPatch | undefined {
-  return patches.kind === 'all' ? patches.patch : patches.patches[nodeId]
+  if (patches.kind === 'all') return patches.patch
+  // own keys only: a layer may be named "constructor"
+  return Object.hasOwn(patches.patches, nodeId) ? patches.patches[nodeId] : undefined
 }
 
 /**
  * A paint the importer could not model is kept verbatim in `attrs` and exported
  * from there; editing that paint takes over, so the preserved value is dropped
- * (the same for a kept `filter` when a blur or shadow is set).
+ * (the same for a kept `filter` when a blur or shadow is set). A kept stroke paint's stroke
+ * is a normal stroke with paint none: an edit of its width, cap, join or dash carries that
+ * same paint and keeps it; another paint (None in the picker too) or no stroke drops it.
  */
 function attrsAfterPaintEdit(
   node: SceneNode,
@@ -115,8 +121,12 @@ function attrsAfterPaintEdit(
 ): Record<string, string> | null {
   const attrs = patch.attrs ?? node.attrs
   if (!attrs) return null
+  const edited = {
+    fill: patch.fill !== undefined,
+    stroke: patch.stroke === null || (!!patch.stroke && patch.stroke.paint !== node.stroke?.paint),
+  }
   const stale: string[] = (['fill', 'stroke'] as const).filter(
-    (name) => patch[name] !== undefined && attrs[name] !== undefined,
+    (name) => edited[name] && attrs[name] !== undefined,
   )
   // an element has one filter: a modelled blur or shadow takes over a kept one
   if (attrs.filter !== undefined && ((patch.blur ?? 0) > 0 || patch.shadow !== undefined))

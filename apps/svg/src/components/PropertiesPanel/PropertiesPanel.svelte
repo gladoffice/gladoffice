@@ -11,6 +11,7 @@
   import type { AnimatableProperty, Paint, Project, SceneNode, Stroke } from '../../model/types'
   import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
   import { keepsPreservedPaint, withoutKeptStroke } from '../../io/svg-serialization'
+  import { shapeSizePatch } from '../../hooks/shape-tool'
   import { valueOnNode } from '../../store/animation-interceptor'
   import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { SetArtboardCommand } from '../../store/project-commands'
@@ -95,6 +96,8 @@
     if (node.type === 'rect' || node.type === 'image') return node[axis]
     if (node.type === 'ellipse') return axis === 'width' ? node.rx * 2 : node.ry * 2
     if (node.type === 'line') return Math.abs(axis === 'width' ? node.x2 : node.y2)
+    if (node.type === 'shape')
+      return node[axis] * Math.abs(axis === 'width' ? node.transform.scaleX : node.transform.scaleY)
     return getNodeWorldBBox(project, node.id)[axis]
   }
 
@@ -110,8 +113,12 @@
     node: SceneNode,
     axis: 'width' | 'height',
     value: number,
+    design: boolean,
   ): NodePropsPatch {
     const safeValue = Math.max(0.01, value)
+    // a gallery shape draws its outline again; in Animate mode its scale is keyed instead
+    const redrawn = node.type === 'shape' && design ? shapeSizePatch(node, axis, safeValue) : null
+    if (redrawn) return redrawn
     if (node.type === 'rect' || node.type === 'image') return { [axis]: safeValue }
     if (node.type === 'ellipse')
       return axis === 'width' ? { rx: safeValue / 2 } : { ry: safeValue / 2 }
@@ -135,8 +142,10 @@
     node: SceneNode,
     field: FieldName,
     value: number,
+    design: boolean,
   ): NodePropsPatch {
-    if (field === 'width' || field === 'height') return dimensionPatch(project, node, field, value)
+    if (field === 'width' || field === 'height')
+      return dimensionPatch(project, node, field, value, design)
     if (field === 'opacity') return { opacity: Math.min(1, Math.max(0, value / 100)) }
     if (field === 'skewX')
       return { transform: { skewX: Math.min(SKEW_LIMIT, Math.max(-SKEW_LIMIT, value)) } }
@@ -224,7 +233,9 @@
 
   function changeField(field: FieldName, value: number, mergeKey: string) {
     executePatches(
-      eachNode(nodes, (node) => patchForField(sampledProject, node, field, value)),
+      eachNode(nodes, (node) =>
+        patchForField(sampledProject, node, field, value, editor.mode.mode === 'design'),
+      ),
       `Set ${field}`,
       mergeKey,
     )
@@ -259,7 +270,8 @@
   function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
     executePatches(
       eachNode(nodes, (node) =>
-        node.stroke && !keptStrokePaint(node) ? { stroke: update(node.stroke) } : undefined,
+        // a kept paint's stroke is a modelled stroke with paint none: the edit keeps the paint
+        node.stroke ? { stroke: update(node.stroke) } : undefined,
       ),
       label,
       mergeKey,
@@ -267,24 +279,28 @@
   }
 
   /**
-   * A stroke the importer kept as written (a `url()` pattern, `context-stroke`): its paint
-   * stays in `attrs` and the model holds no stroke of its own, so the panel only replaces it.
+   * A stroke paint the importer kept as written (a `url()` pattern, `context-stroke`): the
+   * paint stays in `attrs` (the model's stroke, if any, has paint none and holds the width,
+   * cap, join and dash), so the panel only replaces the paint.
    */
   function keptStrokePaint(node: SceneNode): boolean {
     return keepsPreservedPaint(node, 'stroke')
   }
 
-  /** A kept stroke replaced whole: its paint and every `stroke-*` part kept with it go. */
+  /** A kept stroke paint replaced: the paint and every `stroke-*` attribute kept with it go. */
   function replaceKeptStroke(node: SceneNode, stroke: Stroke | null): NodePropsPatch {
     return { stroke, attrs: withoutKeptStroke(node.attrs ?? {}) }
   }
 
-  /** A new stroke paint: a modelled stroke keeps its width; a kept one is replaced whole. */
+  /** A new stroke paint: a stroke keeps its width, cap, join and dash; a kept paint goes. */
   function changeStrokePaint(paint: Paint, mergeKey: string) {
     executePatches(
       eachNode(nodes, (node) =>
         keptStrokePaint(node)
-          ? replaceKeptStroke(node, paint.kind === 'none' ? null : { ...DEFAULT_STROKE, paint })
+          ? replaceKeptStroke(
+              node,
+              paint.kind === 'none' ? null : { ...(node.stroke ?? DEFAULT_STROKE), paint },
+            )
           : node.stroke
             ? { stroke: { ...node.stroke, paint } }
             : undefined,
@@ -653,8 +669,8 @@
             />
           </div>
         {/if}
-        <!-- a kept stroke's width, cap and join are not the model's: none to edit -->
-        {#if stroke && !strokeKept}
+        <!-- a kept stroke paint's width, cap, join and dash are the model's (Kept paints) -->
+        {#if stroke}
           <div class="property-grid property-grid-wide-labels stroke-grid">
             <NumericProperty
               fieldKey="stroke-width"

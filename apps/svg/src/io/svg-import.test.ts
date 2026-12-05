@@ -7,7 +7,7 @@ import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
 
 describe('a stroke the model cannot paint', () => {
-  it('a kept url() stroke exports from attrs as before: the model does not take it over', () => {
+  it('a kept url() stroke exports its paint as written and its parts from the model', () => {
     const { project } = importSvg(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><pattern id="dots" width="4" height="4"><circle r="1"/></pattern></defs>' +
         '<rect id="wide" width="10" height="10" stroke="url(#dots)" stroke-width="4"/>' +
@@ -17,15 +17,17 @@ describe('a stroke the model cannot paint', () => {
     )
     const markup = exportStaticSvg(project)
     const tag = (id: string) => new RegExp(`<(?:rect|g)[^>]*id="${id}"[^>]*>`).exec(markup)![0]
-    // the kept paint is written as it came, from attrs alone; the stroke's other parts are
-    // lost as before this branch (TODO.md: kept strokes), and no panel edit touches them
+    // the kept paint is written as it came, from attrs; a layer's own kept paint has a
+    // modelled stroke (paint none) whose parts are written as any stroke's (svg-editor.md,
+    // Kept paints); an inherited kept paint and a percentage width follow the editor's
+    // model as for every stroke (TODO.md: SVG kept paint inheritance, stroke width units)
     expect(['wide', 'outer', 'kid', 'share', 'dashed', 'solid'].map(tag)).toEqual([
-      '<rect fill="#000000" stroke="url(#dots)" width="10" height="10" id="wide"/>',
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="4" width="10" height="10" id="wide"/>',
       '<g fill="#000000" stroke="url(#dots)" id="outer">',
       '<rect fill="#000000" stroke="none" width="5" height="5" id="kid"/>',
-      '<rect fill="#000000" stroke="url(#dots)" width="10" height="10" id="share"/>',
-      '<g fill="#000000" stroke="url(#dots)" id="dashed">',
-      '<rect fill="#000000" stroke="url(#dots)" width="5" height="5" id="solid"/>',
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="10" width="10" height="10" id="share"/>',
+      '<g fill="#000000" stroke="url(#dots)" stroke-dasharray="8 4" id="dashed">',
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-dashoffset="0" width="5" height="5" id="solid"/>',
     ])
   })
 })
@@ -347,7 +349,8 @@ describe('importSvg', () => {
       </svg>
     `)
     expect(project.nodes.chip.fill).toEqual({ kind: 'none' })
-    expect(project.nodes.chip.stroke).toBeNull()
+    // a kept stroke is still a stroke (docs/spec/svg-editor.md, Kept paints)
+    expect(project.nodes.chip.stroke).toMatchObject({ paint: { kind: 'none' }, width: 1 })
     expect(project.nodes.chip.attrs).toEqual({
       id: 'chip',
       fill: 'currentColor',

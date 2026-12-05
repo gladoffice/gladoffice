@@ -4,14 +4,15 @@
 import { applyMatrix, normalizedBox, type BBox } from '../model/geometry'
 import { snapGuides, type SnapGuide, type SnapTargets } from '../model/snap'
 import { isHandledShape, transformIsFree, type HandledShape } from '../model/shape-handles'
-import type { BoneId, NodeId, Project, Transform, Vec2 } from '../model/types'
+import type { BoneId, NodeId, Project, ShapeNode, TextNode, Transform, Vec2 } from '../model/types'
 import type { TransformSnapshot } from '../store/move'
+import type { TextEditBox } from './text-edit-box'
 
 export type ScaleHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 export type TransformHandle = ScaleHandle | 'rotate'
 
 export interface ShapeDraft {
-  tool: 'rect' | 'ellipse' | 'line'
+  tool: 'rect' | 'ellipse' | 'line' | 'shape'
   start: Vec2
   end: Vec2
 }
@@ -26,10 +27,17 @@ export interface TextDraft {
   /** The baseline start of the input, in artboard units. */
   point: Vec2
   value: string
+  /** Whether the box was typed into since it opened. */
+  edited: boolean
   /** The text layer edited in place; a new text layer when absent. */
   nodeId?: NodeId
-  /** The text's size on the artboard, in artboard units. */
-  fontSize?: number
+  /**
+   * That layer as it was when the box opened: any change to it from outside (another
+   * object in its place) ends the edit without committing.
+   */
+  layer?: TextNode
+  /** Where the editing box draws the text (text-edit-box.ts). */
+  box: TextEditBox
 }
 
 export type Gesture =
@@ -60,6 +68,10 @@ export type Gesture =
       targets: SnapTargets | null
       /** a single rectangle or ellipse resized in its geometry, not scaled (Shape handles) */
       resize?: HandledShape
+      /** gallery shapes drawn again at their new size (Design mode; shape-tool.ts) */
+      shapes: ReadonlyMap<NodeId, ShapeNode>
+      /** the last factors every shape allowed, held while none does */
+      held?: Vec2
     }
   | {
       kind: 'rotate'

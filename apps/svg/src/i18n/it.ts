@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Rettangolo',
   'tool.ellipse': 'Ellisse',
   'tool.line': 'Linea',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Penna',
   'tool.text': 'Testo',
   'tool.pan': 'Mano',
@@ -178,6 +180,7 @@ export default {
   'props.type.line': 'Linea',
   'props.type.polygon': 'Poligono',
   'props.type.path': 'Tracciato',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Testo',
   'props.type.image': 'Immagine',
   'props.type.foreign': 'Elemento estraneo',
@@ -716,6 +719,8 @@ export default {
   'props.booleanDisabled':
     'Seleziona due o più rettangoli, ellissi, poligoni o tracciati; testo, immagini, linee e gruppi non possono essere combinati',
   'boolean.empty': 'Il risultato è vuoto, quindi non è cambiato nulla.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Impossibile caricare il combinatore di forme. Riprova.',
   'trace.loadFailed': 'Impossibile caricare lo strumento di ricalco. Riprova.',
   'trace.unreadable': 'Impossibile leggere l’immagine per ricalcarla.',

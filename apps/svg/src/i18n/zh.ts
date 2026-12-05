@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': '矩形',
   'tool.ellipse': '椭圆',
   'tool.line': '直线',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': '钢笔',
   'tool.text': '文本',
   'tool.pan': '抓手',
@@ -175,6 +177,7 @@ export default {
   'props.type.line': '直线',
   'props.type.polygon': '多边形',
   'props.type.path': '路径',
+  'props.type.shape': 'Shape',
   'props.type.text': '文本',
   'props.type.image': '图片',
   'props.type.foreign': '外部元素',
@@ -656,6 +659,8 @@ export default {
   'props.booleanDisabled':
     '请选择两个或更多矩形、椭圆、多边形或路径；文本、图片、直线和编组无法合并',
   'boolean.empty': '结果为空，因此未作更改。',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': '无法加载形状合并模块。请重试。',
   'trace.loadFailed': '无法加载图像描摹工具。请重试。',
   'trace.unreadable': '无法读取这张图片，因此无法描摹。',

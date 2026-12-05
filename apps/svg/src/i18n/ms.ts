@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Segi Empat Tepat',
   'tool.ellipse': 'Elips',
   'tool.line': 'Garis',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Pen',
   'tool.text': 'Teks',
   'tool.pan': 'Pan',
@@ -177,6 +179,7 @@ export default {
   'props.type.line': 'Garis',
   'props.type.polygon': 'Poligon',
   'props.type.path': 'Laluan',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Teks',
   'props.type.image': 'Imej',
   'props.type.foreign': 'Elemen asing',
@@ -711,6 +714,8 @@ export default {
   'props.booleanDisabled':
     'Pilih dua atau lebih segi empat tepat, elips, poligon atau laluan; teks, imej, garis dan kumpulan tidak boleh digabungkan',
   'boolean.empty': 'Hasilnya kosong, jadi tiada apa yang berubah.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Tidak dapat memuatkan penggabung bentuk. Cuba lagi.',
   'trace.loadFailed': 'Alat penyurihan imej tidak dapat dimuatkan. Cuba lagi.',
   'trace.unreadable': 'Imej ini tidak dapat dibaca dan tidak boleh disurih.',

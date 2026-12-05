@@ -332,6 +332,29 @@ describe('editing several layers at once', () => {
     expect(none.node('r').stroke).toBeNull()
   })
 
+  it("a kept stroke paint's width is edited in Properties and keeps the paint", () => {
+    // as the importer keeps stroke="url(#dots)": a modelled stroke with paint none
+    const kept = { ...DEFAULT_STROKE, width: 4, paint: { kind: 'none' } } as Stroke
+    const dotted = { ...createRect({ id: 'p' }), stroke: kept, attrs: { stroke: 'url(#dots)' } }
+    const { view, node } = setup([dotted as RectNode])
+    expect(view.getByRole('button', { name: 'Edit Stroke' }).textContent).toContain('Mixed')
+    const width = view.getByRole('spinbutton', { name: 'Width' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '7'
+    fireEvent.input(width)
+    fireEvent.blur(width)
+    flushSync()
+    expect(node('p').stroke).toMatchObject({ width: 7, paint: { kind: 'none' } })
+    expect(node('p').attrs?.stroke).toBe('url(#dots)')
+    // Solid replaces the paint; the stroke keeps its width
+    view.getByRole('button', { name: 'Edit Stroke' }).click()
+    flushSync()
+    view.getByRole('button', { name: 'Solid' }).click()
+    flushSync()
+    expect(node('p').stroke).toMatchObject({ width: 7, paint: { kind: 'solid' } })
+    expect(node('p').attrs?.stroke).toBeUndefined()
+  })
+
   it("Solid from a shared gradient starts from its first stop's colour and alpha", async () => {
     const faint: Paint = {
       kind: 'linear-gradient',

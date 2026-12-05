@@ -20,6 +20,8 @@ import {
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { NodeId, PathNode, Project, SceneNode, Vec2 } from '../model/types'
+import { keepsPreservedPaint } from '../io/svg-serialization'
+import { presentationFieldsOf } from '../store/path-commands'
 import { RemoveNodesCommand } from '../store/structure-commands'
 
 export { BOOLEAN_MODES, type BooleanMode }
@@ -55,6 +57,9 @@ function nodeRegion(project: Project, node: SceneNode, clip: Clipper): MultiPoly
   return region
 }
 
+/** The bottom layer shows a paint the model does not hold (a kept attribute): refused. */
+export class KeptPaintError extends OpError {}
+
 /**
  * The shapes `ids` combined into one path `id` (the first shape's place, style and bone).
  * Throws with a reason when a node cannot take part or the result is empty.
@@ -71,6 +76,15 @@ export function booleanShapes(
     const refusal = booleanRefusal(node)
     if (refusal) throw new OpError(refusal)
   }
+  const lead = nodes[0]!
+  // the result is painted from the model; a paint the SVG writer takes from a kept attribute
+  // instead (currentColor, inherit…) is refused, never guessed, before any outline is read
+  // (svg-editor.md, Basic shapes)
+  if (keepsPreservedPaint(lead, 'fill') || keepsPreservedPaint(lead, 'stroke')) {
+    throw new KeptPaintError(
+      `the colour of "${lead.id}", the bottom shape, is kept from the file as written; set its fill and stroke, then try again`,
+    )
+  }
   const [first, ...rest] = nodes.map((node) => nodeRegion(project, node, clip))
   const region =
     mode === 'union'
@@ -80,7 +94,6 @@ export function booleanShapes(
         : mode === 'intersect'
           ? clip.intersection(first!, ...rest)
           : clip.xor(first!, ...rest)
-  const lead = nodes[0]!
   const parentWorld = getNodeParentWorldMatrix(project, lead.id)
   const toLocal = invertMatrix(parentWorld)
   if (!toLocal) throw new OpError(`"${lead.id}" sits in a group scaled to nothing`)
@@ -89,7 +102,11 @@ export function booleanShapes(
   const holes = region.some((polygon) => polygon.length > 1)
   const own = matrixForTransform(lead.transform)
   const box = localBox(region, toLocal)
+  // the bottom layer's other fields (effects, markers, bone, its look) stay, as Convert to
+  // Path keeps them
+  const kept = presentationFieldsOf(lead)
   const path: PathNode = {
+    ...kept,
     ...createPath({
       id: result.id,
       name: result.name ?? lead.name,
@@ -100,9 +117,10 @@ export function booleanShapes(
         ? { ...lead.stroke, paint: transformPaint(lead.stroke.paint, own) }
         : null,
       transform: { anchorX: box.x, anchorY: box.y },
-      ...(holes ? { attrs: { 'fill-rule': 'evenodd' } } : {}),
+      ...(holes || kept.attrs
+        ? { attrs: { ...kept.attrs, ...(holes ? { 'fill-rule': 'evenodd' } : {}) } }
+        : {}),
     }),
-    ...(lead.boneId ? { boneId: lead.boneId } : {}),
     ...(lead.visible ? {} : { visible: false }),
   }
   // the path takes the first shape's place in the layer order, then the inputs go

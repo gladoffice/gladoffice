@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Retângulo',
   'tool.ellipse': 'Elipse',
   'tool.line': 'Linha',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Caneta',
   'tool.text': 'Texto',
   'tool.pan': 'Mão',
@@ -178,6 +180,7 @@ export default {
   'props.type.line': 'Linha',
   'props.type.polygon': 'Polígono',
   'props.type.path': 'Traçado',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Texto',
   'props.type.image': 'Imagem',
   'props.type.foreign': 'Elemento externo',
@@ -712,6 +715,8 @@ export default {
   'props.booleanDisabled':
     'Selecione dois ou mais retângulos, elipses, polígonos ou traçados; texto, imagens, linhas e grupos não podem ser combinados',
   'boolean.empty': 'O resultado está vazio, então nada foi alterado.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Não foi possível carregar o combinador de formas. Tente novamente.',
   'trace.loadFailed': 'Não foi possível carregar a ferramenta de traçado. Tente novamente.',
   'trace.unreadable': 'Não é possível ler a imagem para traçá-la.',

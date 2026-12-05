@@ -8,6 +8,23 @@ import { applyMatrix, getNodeWorldBBox } from '../model/geometry'
 import { Editor } from '../store/editor.svelte'
 import { createSvgAgentSurface, type SvgSurfaceOptions } from './surface'
 import { registerLocale } from '../i18n'
+import { createRect } from '../model/factories'
+import type { ShapeNode } from '../model/types'
+import { newShapeNode } from '../shapes/shape-path'
+
+// counts the agent's loads of the shape gallery, and runs `before` while one is pending
+const galleryLoads = vi.hoisted(() => ({ count: 0, before: undefined as (() => void) | undefined }))
+vi.mock('./shape-ops', async (original) => {
+  const actual = await original<typeof import('./shape-ops')>()
+  return {
+    ...actual,
+    importShapeKit: async () => {
+      galleryLoads.count += 1
+      galleryLoads.before?.()
+      return actual.importShapeKit()
+    },
+  }
+})
 
 function setup(options: Partial<SvgSurfaceOptions> = {}) {
   const editor = new Editor({ project: createBlankProject() })
@@ -401,5 +418,58 @@ describe('svg agent and attached pictures', () => {
     expect(reply.ok && !reply.value.isError).toBe(false)
     expect(editor.document.project).toBe(before)
     vi.unstubAllGlobals()
+  })
+
+  it('the gallery loads for a drawing or a batch with shapes, never for one without', async () => {
+    const box = createRect({ id: 'box', width: 40, height: 20 })
+    const { editor, begin, call } = setup()
+    editor.document.replaceProject(
+      { ...createBlankProject(), nodes: { box }, rootIds: ['box'] },
+      true,
+    )
+    galleryLoads.count = 0
+    await begin('r')
+    const rect = await call('r', 'svg_apply', { ops: [{ op: 'update', id: 'box', width: 120 }] })
+    expect(rect.isError, rect.output).toBeFalsy()
+    expect(editor.document.project.nodes.box).toMatchObject({ width: 120 })
+    expect(galleryLoads.count).toBe(0)
+    // a copy of a shape that takes a rectangle's id is updated as the shape it is
+    const star: ShapeNode = newShapeNode(
+      'star-5',
+      { x: 0, y: 0, width: 50, height: 50 },
+      { id: 'star' },
+    )
+    editor.document.replaceProject(
+      { ...createBlankProject(), nodes: { star, box }, rootIds: ['star', 'box'] },
+      true,
+    )
+    const reused = await call('r', 'svg_apply', {
+      ops: [
+        { op: 'remove', ids: ['box'] },
+        { op: 'duplicate', id: 'star', newId: 'box' },
+        { op: 'update', id: 'box', width: 80 },
+      ],
+    })
+    expect(reused.isError, reused.output).toBeFalsy()
+    expect(editor.document.project.nodes.box).toMatchObject({ type: 'shape', width: 80 })
+    expect(galleryLoads.count).toBe(1)
+  })
+
+  it('a Stop while the shape gallery loads adds nothing', async () => {
+    const { editor, surface, begin } = setup()
+    await begin('r')
+    galleryLoads.before = () => surface.abortRun()
+    const before = editor.document.project
+    const reply = await surface.execute({
+      runId: 'r',
+      call: {
+        id: 's',
+        name: 'svg_apply',
+        input: { ops: [{ op: 'addShape', shapeId: 'star-5', x: 0, y: 0, width: 50, height: 50 }] },
+      },
+    })
+    galleryLoads.before = undefined
+    expect(reply.ok && !reply.value.isError).toBe(false)
+    expect(editor.document.project).toBe(before)
   })
 })

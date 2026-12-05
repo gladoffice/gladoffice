@@ -62,8 +62,9 @@ export async function booleanSelection(editor: Editor, mode: BooleanMode): Promi
   let after: Project
   try {
     after = engine.booleanShapes(before, ids, mode, clip, { id })
-  } catch {
-    editor.showToast(msg('boolean.empty'))
+  } catch (error) {
+    if (error instanceof engine.KeptPaintError) editor.showToast(msg('boolean.keptPaint'), 'error')
+    else editor.showToast(msg('boolean.empty'))
     return null
   }
   editor.document.execute(AgentBatchCommand(before, after, `Boolean ${mode}`))

@@ -111,7 +111,9 @@ Alpha ships it on, with no Preview label. With it off:
   original bytes.
 - **Model version** (owner decision, 2026-11-27): the JSON starts with
   `"format": "glad-svg"` and `"schema": 1`. The optional `minor` follows them and is
-  written only above 0. The metadata element uses the namespace
+  written only above 0: a file writes the lowest minor its content needs. Minor 1
+  (2026-12-04) adds the gallery `shape` layer (Basic shapes); a file without one stays
+  minor 0. The metadata element uses the namespace
   `https://gladoffice.com/ns/svg/1` without a `version` attribute. Pre-Alpha files with
   no `format` and `version: 1` in the JSON or `version="1"` on the element open as schema 1.
   A higher major does not read the model (the reader's `NewerFormatError`, format
@@ -475,6 +477,131 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     `a clipping slice keeps its arc data in a plain SVG`;
     `CanvasInteraction.snap.svelte.test.ts`:
     `a rectangle's corner handle snaps the corner it drags`.
+- **Basic shapes** (owner decision, 2026-12-04): the tool rail's **Basic shapes** button,
+  after Line, opens a flyout with the Design editor's shape gallery
+  (`@gladoffice/artboard/data/shapes`: its groups, Rectangles, Basic shapes, Block arrows,
+  Equation shapes, Flowchart, Stars and banners, Callouts, Action buttons and the library's
+  own, the shapes it shows and the same thumbnails). Stars of 4 to 32 points and hearts come
+  from it; there is no star tool. The gallery data (about 170 KB of sources) is loaded with
+  `import()` the first time the flyout opens, or a shape layer is selected, or an agent's
+  batch adds a shape or works on a drawing that has one (an update, a copy or a reused id
+  may reach it), or an agent reads the guide's shapes topic (the `onUseAfterOpen` tier):
+  never in the editor's first open, and never for `svg_read` or a batch with no shape
+  anywhere. An agent run stopped while it
+  loads changes nothing: every agent commit checks the run after its last wait. The flyout closes
+  on Escape, on a click outside and when a shape is picked. Shape and group names are the
+  gallery's English names (their translations are the Design editor's, not loaded here;
+  TODO.md).
+  - Picking a shape chooses the **Shape** tool with it (the button shows as active). A drag
+    on the canvas draws the shape in the dragged box, Shift keeps it square; a click inserts
+    it at 100 × 100 centred on the click. The new layer is selected and the tool returns to
+    Select, as after a rectangle.
+  - **Parametric**: the layer is a `shape` node `{shapeId, width, height, adjust?, d}`
+    (an even-odd outline, a ring, keeps `fill-rule` in its `attrs`); `d` is the outline the gallery draws at width × height, in the layer's own
+    coordinates (0,0 to width,height), and the canvas, every export and the booleans draw
+    that `d`, so nothing but editing needs the gallery. A shape layer is not a clipping
+    shape until it is converted to a path. A PowerPoint
+    preset's shaded parts and inner lines are not drawn (one path: its filled outline); an
+    outline shape (bracket, brace, arc) is inserted with a stroke and no fill.
+  - **Resize** with the selection handles changes width and height and draws the outline
+    again at the new size (round ends stay round where the gallery has an aspect-aware
+    outline); the scale stays ±1, a flip kept as its sign, and a skew turns with the ratio of
+    the two scales so the corners stay where the resize put them. The Properties panel's W
+    and H do the same through the same function (a scaled layer's scale becomes its size
+    first), keeping the top left corner. A width or height is 1 to `MAX_SHAPE_SIZE`
+    (10,000,000 px), one rule for a resize gesture of one layer or several: every shape
+    layer the gesture bakes (a selected one, not inside another selected layer, whose
+    outline the bake draws again, `bakesOnResize`: any id of the loaded gallery, a hidden
+    preset such as `prst:funnel` too, in Design mode; any other is resized by its transform) allows, per axis, the factors that keep its shown side within those limits;
+    the gesture takes one factor per axis (one for both with Shift) within what every layer
+    allows, the same for all of them about the shared fixed point, so the size is final
+    before the pivot moves and the fixed edge stays; when no factor fits every layer the
+    gesture holds at its last one that did (at the start, it changes nothing). The agent and
+    both file readers refuse more; the redraw scales the pivot by the
+    ratio of the sizes, so a large size never overflows. Each axis is baked on its own: a
+    zero scale stays, the other axis still becomes its size. Before the gallery has loaded (a file just opened), and in Animate
+    mode, where the scale is keyed, a resize stretches the layer like any other.
+  - **Yellow adjust handles** on a single selected shape layer whose shape has adjustments
+    (the gallery's `ADJUSTABLE`, `@gladoffice/artboard/data/adjust`: a rounded rectangle's
+    corner, an arrow's head, a star's inner radius…): a drag sets `adjust` with the Design
+    editor's own formulas, one undo step. None on a shape in a locked or hidden group. In
+    Animate mode the drag changes the base shape (an outline is never keyed). A file keeps
+    the `d` it was saved with (formats need no backward compatibility before the release).
+  - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape
+    into a plain path with the same `d` and every other field of the layer (effects, blend,
+    markers, its bone; a boolean's result keeps the bottom layer's, through the same
+    type-checked field list, its model fill and stroke exactly as the SVG writer writes them
+    (width, caps and dashes with them), and of its unmodelled attributes only the paint
+    ones that mean the same at any position (`fill-opacity`, `stroke-opacity`, `opacity`,
+    `mix-blend-mode`, the stroke's caps, joins and dashes, `paint-order`…); a clip, mask or
+    filter reference, anything in coordinates and its kept children (an animation such as a
+    `<set>`) are dropped; when the bottom layer shows a fill or stroke the model does not
+    hold, a kept attribute such as `currentColor`, the boolean is refused with "The bottom
+    shape's colour is kept from the file as written; set its fill and stroke, then try
+    again." rather than guessed): explicit, the only way the parameters are dropped.
+    Shape layers animate like any layer (position, rotation, scale, opacity, colours, stroke)
+    but not their outline (`pathD` is a path's).
+  - **File**: in the model, the `shape` node with its fields; in the markup, a plain
+    `<path d>` (in the layer's coordinates, placed by its `transform`) with
+    `data-gladoffice-shape="<shapeId>"`, `data-gladoffice-shape-size="<width> <height>"` and,
+    when set, `data-gladoffice-shape-adjust="adj=16667;adj2=50000"`. A `<path>` with a
+    valid id and size opens as the shape (its `d` as written) when the file has no model
+    (an SVG another tool kept them in); otherwise it is a plain path and the attributes stay
+    as unknown attributes. A size must be two finite numbers above zero and at most
+    `MAX_SHAPE_SIZE` and every adjustment one finite number; the adjustments are written in key order, as the model writes them. A
+    model whose shape has no size is refused like any broken model. Optimized SVG leaves them
+    out like every `data-gladoffice-*`. A file with a shape layer is model minor 1 (Model
+    version): an older editor opens it read-only, its first Save a Save As. A gallery id is
+    only ever looked up among the gallery's own entries. Lottie export writes a gallery
+    shape with several contours (a ring; contours as SVG splits them, a drawing command after
+    `Z` starting one at the closed one's start, SVG 2 §9.3.4, by a splitter of the exporter's
+    own for gallery shapes only, the shared path parser unchanged) as one `sh` per contour under its fill (`fl` or
+    `gf`) with `r: 2` when `fill-rule` is even-odd, so players keep the hole; paths, keyed or
+    not, export as before, and Lottie import is unchanged (a ring read back from Lottie is
+    separate filled paths; TODO.md).
+  - Acceptance: `hooks/shape-tool.test.ts`: `the flyout lists the gallery groups and
+shapes, and picking a shape chooses the shape tool`, `a drag draws the shape at the
+dragged size and shift keeps a dragged shape square`, `a click inserts the shape at the
+default size`, `resizing draws the outline again at the new size`, `a yellow handle sets
+the shape's adjustment`, `in Animate mode a yellow handle drag keeps the outline with the
+handle`, `a shape in a locked or hidden group shows no yellow handles`, `the width in
+Properties draws the outline again, as the handles do`, `W in Properties on a scaled
+shape stores the size with scale 1, as the handles do`, `a resize looks shapes up by own
+id: a rectangle named constructor keeps its geometry`, `W in Properties with a zero scale
+on the other axis sets the shown width`, `a resize past MAX_SHAPE_SIZE stops there, its fixed
+edge in place`, `a proportional resize clamps one factor for both axes`, `a resize at the
+1 px floor keeps the fixed edge`, `a Shift resize of several layers takes one factor they all
+allow`, `a Shift resize no factor fits changes nothing`, `a resize holds the last size
+every shape allowed`, `a shape inside a selected group does not limit the resize`, `before
+the gallery loads a shape does not limit the resize`, `a shape the gallery does not list
+does not limit the resize`, `a hidden preset limits the resize as the bake draws it again`, `Escape on the button closes the
+flyout it opened`, `convert to path keeps the outline and drops the parameters`;
+    `shapes/shape-path.test.ts`: `a handle resize turns the scale into the size, the layer
+covering the same box`, `a skewed shape covers the same box once its scale is baked`,
+    `a name that is no entry of the gallery has no handles`, `another shape with its own
+adjustments keeps them`, `each axis is baked on its own: a zero scale stays and the other
+axis still bakes`, `a shape size stays within MAX_SHAPE_SIZE and the redraw maths
+stays finite`; `io/shape-file.test.ts`: `a shape layer round-trips through
+the saved file`, `a saved outline and its track open as written, not drawn again`, `a shape path opens as the shape without the model`, `a path whose
+shape attributes are broken stays a plain path`, `a file with a shape layer is marked as
+the newer model it is`, `a model shape with no size or a size beyond the numbers does not
+open`, `a clean save of adjustments in any order matches its markup`, `a tiny size is
+written as a size the markup reader takes`;
+    `store/path-commands.test.ts`: `keeps effects, blend, markers and the bone a gallery
+shape had`; `agent/boolean.test.ts`: `a boolean result keeps the bottom layer's effects,
+as Convert to Path does`, `a boolean result drops the bottom layer's clip, mask and filter`, `a boolean result paints
+as the bottom layer's model fill and stroke`, `a boolean is refused when the bottom layer's
+paint is kept from the file`, `the kept-paint refusal comes before the outlines are read`, `a boolean result drops the bottom
+layer's kept animations`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
+filled even-odd`, `a nonzero square frame path round-trips as before`, `an imported frame whose hole starts after Z keeps
+its hole`, `a plain path drawn after Z exports every vertex as before`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
+    `update changes a shape's size and adjustments`, `a shape size beyond MAX_SHAPE_SIZE is
+refused`; `agent/surface.test.ts`: `the gallery loads for a drawing or a batch with shapes, never
+for one without`, `a Stop while the shape gallery loads adds nothing`; `store/move.test.ts`: `a
+layer named after an inherited key with no patch of its own stays as it is`;
+    `shapes/lazy.test.ts`: `the gallery
+loads on the flyout's first open, not with the editor`, `the agent loads the gallery only
+for a batch or a guide that needs it`.
 - **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in the
   Keyboard Shortcuts list): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
   (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
@@ -575,7 +702,7 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     right-click or ArrowDown) sets its mode, Zoom in or Zoom out (Zoom out swaps the two,
     and the button shows the zoom-out icon). Its key is **Z** (free: Ctrl/Cmd+Z stays
     Undo); H chooses Hand, Space-drag and a middle drag still pan. The shortcuts list has a
-    Zoom tool row. The tool rail has no groups, so it has no flyouts.
+    Zoom tool row. The tool rail has no groups; its one flyout is Basic shapes (Editing and animation).
   - **The fits** mean what they mean in the design editor: Fit width & height puts the
     whole artboard inside the canvas, Fit width fills the canvas's width with the
     artboard's width (a taller artboard then starts at the top, where a fitted one would),
@@ -620,10 +747,11 @@ artboard into the view`.
   dash, cap or join changes only the layers with a stroke, and Add shadow or Add stroke
   leaves a layer that has one. A stroke paint the importer keeps as written (`url(…)`,
   `context-stroke`) stays in the layer's kept attributes, as a kept fill does, and exports
-  as it came; the panel shows it read-only: Mixed, with only None and Solid, which replace
-  the stroke whole (Remove stroke too: the paint and every `stroke-*` attribute kept with
-  it go, so a kept `stroke-opacity="0"` never hides the new stroke), and no width, cap,
-  join or dash controls. The fill or stroke picker of
+  as it came; the panel shows the paint read-only: Mixed, with only None and Solid, which
+  replace it (Remove stroke too: the paint and every `stroke-*` attribute kept with it go,
+  so a kept `stroke-opacity="0"` never hides the new stroke; Solid keeps the stroke's
+  width, cap, join and dash). Its width, cap, join and dash are the model's stroke and are
+  edited as any stroke's (Kept paints). The fill or stroke picker of
   several layers offers only None and Solid, and the colour and alpha of a solid paint they
   share; Solid starts from the paint's own colour and alpha (a gradient's first stop). A
   shared gradient is shown, not edited (its angle and centre are one layer's box):
@@ -660,8 +788,9 @@ that field on each layer`, `adding a shadow leaves a layer that has one alone`,
   `different paints offer no gradient edit, and a solid colour replaces them all`, `a
 gradient shared by several layers is shown, not edited`, `two gradients differing only in
 stops are Mixed, with nothing but None and Solid`, `a kept pattern stroke is read-only:
-only None or Solid, which replace it whole`, `a kept url() stroke exports from attrs as
-before: the model does not take it over`, `Solid from a shared gradient starts from its
+only None or Solid, which replace it whole`, `a kept url() stroke exports its paint as
+written and its parts from the model`, `a kept stroke paint's width is edited in Properties
+and keeps the paint`, `Solid from a shared gradient starts from its
 first stop's colour and alpha`, `a solid paint shared by several layers keeps its colour
 controls`, `a stop's rgba() alpha is the picker's alpha, and a new colour keeps it`, `a
 gradient without stops reads and turns Solid without failing`, `Enter ends a gradient
@@ -698,7 +827,8 @@ opening`).
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
 - **Text:** a double-click on a text layer with the Select tool edits it in place: an input
-  over the text on the canvas, its words selected. Enter or a click elsewhere keeps the
+  over the text on the canvas, its words selected. The text is found under the pointer
+  through the selection's handles, which cover a small text once the first click selects it. Enter or a click elsewhere keeps the
   change as one undo step; Escape, or an empty input, keeps the old text. Properties › Text
   holds Content, **Font** (a button with the family's name that opens the suite's shared
   font picker, fonts.md: On this device, GladOffice fonts, then the document's other
@@ -708,6 +838,46 @@ opening`).
   (Regular 400 or Bold 700; another weight, from an imported file, shows as its number
   until changed) and **Alignment** (Left, Center, Right, for `text-anchor` start, middle
   and end) as a labelled segmented control.
+  **The editing box draws the text where the drawing shows it** (owner report,
+  2026-12-05): every letter shown while a text is edited lies within 1 CSS px of where the
+  canvas drew it, at any zoom, so nothing moves when editing starts or ends. Over a drawn
+  text the canvas itself draws what is typed, live (the layer drawn with the box's value,
+  the model unchanged until the edit is kept), and the box is clear: it gives the caret,
+  the selection and its frame. Those follow the box's own letters, laid out to fall on the
+  drawn ones within 2 CSS px (the browser may hint HTML letters a pixel apart from SVG
+  ones). The box takes the drawn text's font as the canvas resolved it
+  (family, weight, style, stretch, kerning, features, letter and word spacing, an imported
+  file's attributes and its groups' included; each property set on its own, never as style
+  text) at its size on the screen, its direction (a right-to-left text's box is
+  right-to-left) and its white space (collapsed, as SVG draws it, unless the text has
+  `xml:space="preserve"` or `white-space: pre`), and its turn, skew and uneven scale (the
+  text's own transform, its groups', the zoom) as a CSS transform about the text's anchor.
+  Over a drawn text the box spans the drawn run (its anchor, direction, `dx` and
+  `textLength` included): its line is the run's height (the font's ascent and descent
+  around the baseline as the drawing sets it, a `dominant-baseline` or `baseline-shift`
+  included), so CSS puts the baseline where the drawing has it, and its left edge and
+  width are the run's, measured again whenever the drawing changes (a keystroke, a style); a text
+  with a set length (`textLength`) has the box's letters scaled across to the run.
+  The box follows its layer as drawn while it is open: animated, it is placed again on each
+  frame while playing or seeking. The edited layer's
+  selection handles are hidden while its box is open, so they cover no letter; a press
+  inside the box places the caret and keeps it open. Its frame is an outline, so it moves
+  no letter; its input reaches an em past its end and a quarter em above and below (its
+  line as much taller), so it never clips or scrolls a letter. A new text (the Text tool)
+  has no drawing yet: the box shows its letters itself, as wide as its text plus 2 px for
+  the caret, shifted by the anchor's share (none, half, all), so a centred or end-anchored
+  text grows about its anchor; its line is 1.25 em with the baseline where CSS sets it,
+  half the leading plus the font's ascent (the Image editor's rule, image-editor.md,
+  Tools › Text; the shared `@gladoffice/ui/css-baseline`), starting at the click.
+  **Keeping the edit:** Enter or a press outside keeps it, Escape drops it; while an input
+  method composes, Enter and Escape belong to it and leave the box open. A box left
+  untouched keeps nothing, so an undo while it is open stays undone. Any change to the
+  layer from outside while it is open (undo, redo, an agent; the layer replaced, even by
+  one with the same id and text, moved, restyled, hidden, locked or deleted, or a parent
+  hidden or locked; another document) ends the edit without keeping it, and a draft kept
+  in that moment goes nowhere; the box closes and the canvas takes the focus. One line only: a text with lines of its own (`tspan`s with `x`, `y`, `dx` or
+  `dy`) is kept as imported markup and is not
+  edited in place.
 - **Gradient direction:** the gradient editor has an **Angle** field (degrees, 0 runs left
   to right, 90 top to bottom) and presets every 45°, in place of From and To numbers. An
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
@@ -736,6 +906,28 @@ opening`).
   take `{"type":"radial","center":{x,y},"radius":n,"focal"?,"stops":[...]}`; a linear
   gradient may say `"type":"linear"` (the old form without `type` stays valid); `svg_read`
   shows a radial paint as `{type:"radial", center, radius, focal?, stops}`.
+- **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
+  `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
+  attributes, and the model's paint is none. A layer's own kept stroke paint is a normal
+  stroke whose paint string is kept: the model has a stroke with paint none, and its width,
+  cap, join, dash and dash offset are read, shown in Properties, edited (Properties,
+  `setStyle`) and written exactly as any stroke's; the export and the canvas use the kept
+  paint string as the stroke value. Such a layer draws no editor marker (its colour is
+  unknown); its markers stay as they were. A new marker, gradient, filter or clip id never
+  takes an id a kept definition has.
+  - **Edits:** an edit of other things, or of the width, cap, join or dash, keeps the kept
+    paint. Another paint (None in the stroke picker too) drops it, as does Remove stroke or
+    `setStyle` `stroke: "none"`; the model's stroke is then written as for any stroke.
+  - Where that differs from the source file, it is the editor's limit for every stroke
+    (TODO.md, SVG stroke width units, SVG stroke cascade, SVG Dash field blur). An inherited
+    kept paint, and stroke parts set by a group, follow the editor's model as before
+    (TODO.md, SVG kept paint inheritance).
+  - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
+for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
+of one part keeps the kept paint and the other parts`, `a new paint, None or no stroke
+drops the kept paint as for any stroke`, `a kept stroke paint draws no editor marker, as
+before`, `copy, paste, a keyed width, undo and redo keep the paint and the width`;
+    `io/svg-markers.test.ts`: `a new marker takes no id a kept definition has`.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.
@@ -1296,6 +1488,13 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
     right) and `arcType` (`slice`, `arc`, `chord`; default `slice`) for an arc; `addEllipse`
     takes both angles or neither, `update` may change one (a whole ellipse counts as 0 to
     360), and equal angles make the whole ellipse again (Editing, Shape handles);
+    `addShape {shapeId, x, y, width, height, adjust?}`
+    adds a parametric shape of the gallery (Editing and animation, Basic shapes; `shapeId`
+    resolved like the Design editor's: a gallery id, an everyday name or an OOXML preset,
+    `resolveShapeId`), and `update` takes `width`, `height`, `adjust` and `shapeId` for a
+    shape layer and draws its outline again (a size above 0 and at most 10,000,000 px;
+    adjustments in PowerPoint units: a length in 1/100000, an angle in 1/60000°); the `shapes` guide lists the ids (the gallery's
+    own note, `SHAPE_ID_NOTE`, shared with the Design editor's guide);
   - `style`: fill (none, solid, linear or radial gradient), stroke (paint, width, cap, join,
     dash),
     opacity;
@@ -2072,7 +2271,32 @@ converts text to outlines or keeps font names`
 - `Escape closes the Edit menu and hovering another menu opens it`
 - `renaming a layer selects its old name`
 - `a double-click on text edits it in place as one undo step`
+- `a double-click on a small selected text edits it through its handles`
+- `the drawing shows what is typed while the box is open, and the old text after Escape`
 - `Escape or an empty input keeps the old text`
+- `an untouched box commits nothing, so an undo while it is open stays undone`
+- `a change to the layer's text from outside ends the edit without committing`
+- `a layer replaced, moved, hidden or locked from outside ends the edit without committing`
+- `deleting the layer being edited closes the box and gives the focus to the canvas`
+- `a press inside the box keeps it open`
+- `Enter and Escape while an input method composes leave the box open`
+- `the edited layer's selection handles are hidden while its box is open`
+- `a font family is set as one property, never as style text`
+- `a double-click on a canvas control over a text does not edit the text`
+- `the box follows its layer as drawn while the playhead moves`
+- (`src/hooks/text-edit-box.test.ts`) `the box's baseline starts at the text's anchor at any
+zoom`, `a turned and scaled text keeps its turn in the transform and its scale in the type
+size`, `a new centred or end-anchored text is shifted by its share of the box, caret room
+aside`, `over a drawn text the box spans the drawn run, whatever its anchor, direction or
+textLength`, `a new text's baseline is where CSS puts it: half the leading plus the
+ascent`, `a drawn text's box is measured from its drawn run and its resolved font`; E2E
+  (`e2e/web/svg-text-edit-position.spec.ts`, the selection's handles shown, the ink of each
+  text before and while it is edited, within 1 px, and of the box's own letters, within
+  2 px, in an imported file with sans, serif and monospace, bold and italic, sizes 13 to
+  30, start, middle and end anchors, `dominant-baseline`, `letter-spacing`, a turned and
+  scaled text, one in an unevenly scaled group, a right-to-left text and one stretched by
+  `textLength`): `the editing box draws the text where the drawing
+shows it at 100 %`, `… at 195 %`, `… at 51 %` (100 % and three zoom steps in and out)
 - `the font button opens the shared font picker and picks a family`
 - `the font picker opens above its button when there is more room there`
 - `weight is Regular or Bold and alignment is Left, Center or Right`

@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Rectangle',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Ligne',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Plume',
   'tool.text': 'Texte',
   'tool.pan': 'Main',
@@ -179,6 +181,7 @@ export default {
   'props.type.line': 'Ligne',
   'props.type.polygon': 'Polygone',
   'props.type.path': 'Tracé',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Texte',
   'props.type.image': 'Image',
   'props.type.foreign': 'Élément externe',
@@ -719,6 +722,8 @@ export default {
   'props.booleanDisabled':
     'Sélectionnez au moins deux rectangles, ellipses, polygones ou tracés ; les textes, images, lignes et groupes ne peuvent pas être combinés',
   'boolean.empty': 'Le résultat est vide : rien n’a changé.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Impossible de charger l’outil de combinaison des formes. Réessayez.',
   'trace.loadFailed': 'Impossible de charger l’outil de vectorisation. Réessayez.',
   'trace.unreadable': 'Impossible de lire l’image pour la vectoriser.',

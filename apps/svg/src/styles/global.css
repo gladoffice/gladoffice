@@ -221,22 +221,6 @@
   stroke: none;
 }
 
-.gladoffice-svg .canvas-text-editor {
-  position: absolute;
-  z-index: 3;
-  min-width: 80px;
-  max-width: 360px;
-  padding: 2px var(--space-1);
-  border: 1px solid var(--svg-accent);
-  border-radius: 2px;
-  color: var(--svg-text-edit-ink);
-  background: var(--svg-text-edit-bg);
-  font-family: Arial, sans-serif;
-  line-height: 1.2;
-  transform: translateY(-80%);
-  transform-origin: left bottom;
-}
-
 .gladoffice-svg .zoom-controls {
   position: absolute;
   z-index: 1;
@@ -2855,7 +2839,7 @@
 }
 
 /* Document content keeps the spacing its exports have (no CJK autospace). */
-.gladoffice-svg :is(.artboard, .canvas-text-editor, textarea) {
+.gladoffice-svg :is(.artboard, .canvas-text-box, .canvas-text-editor, textarea) {
   text-autospace: no-autospace;
 }
 

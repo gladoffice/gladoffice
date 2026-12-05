@@ -225,6 +225,18 @@ const placement: Record<string, JsonSchema> = {
   scaleY: scale,
 }
 
+/** a gallery shape's yellow-handle values */
+const adjust: JsonSchema = {
+  type: 'object',
+  // PowerPoint's adjustment units: a share of the shape's reference length, or an angle
+  additionalProperties: {
+    type: 'number',
+    description: 'a length 1/100000 (100000 = 100 %), an angle 1/60000° (5400000 = 90°), any',
+  },
+  description:
+    'shape: its handles by name, PowerPoint units (lengths 1/100000; angles, as a pie\'s adj1 and adj2, 1/60000°), e.g. {"adj":25000}',
+}
+
 // ── the catalog ────────────────────────────────────────────────────────
 
 export type SvgOpGroup = 'shapes' | 'style' | 'arrange' | 'path' | 'animate' | 'bones' | 'document'
@@ -269,6 +281,21 @@ export const OPS = {
     examples: [
       '{"op":"addEllipse","cx":200,"cy":200,"rx":80,"ry":80,"startAngle":30,"endAngle":330,"arcType":"slice","fill":"#f5c400"}',
     ],
+  },
+  addShape: {
+    group: 'shapes',
+    note: 'Add a shape of the gallery (star, heart, arrow, callout, flowchart…), kept parametric; x, y is its top-left corner',
+    fields: {
+      ...placement,
+      shapeId: text('a gallery shape id, an everyday name or an OOXML preset (see How to)'),
+      x: px(),
+      y: px(),
+      width: size('at most 10000000'),
+      height: size('at most 10000000'),
+      adjust: adjust,
+    },
+    required: ['shapeId', 'x', 'y', 'width', 'height'],
+    examples: ['{"op":"addShape","shapeId":"star-5","x":100,"y":80,"width":200,"height":200}'],
   },
   addLine: {
     group: 'shapes',
@@ -335,8 +362,10 @@ export const OPS = {
     note: 'Change a layer’s geometry or text (the fields of its type)',
     fields: {
       id: ref('layer'),
-      width: size('rectangle, image'),
-      height: size('rectangle, image'),
+      width: size('rectangle, image, shape (at most 10000000)'),
+      height: size('rectangle, image, shape (at most 10000000)'),
+      adjust,
+      shapeId: text('shape: another gallery shape'),
       rx: size('rectangle corner radius, ellipse'),
       ry: size('rectangle vertical corner radius, ellipse'),
       ...arcSchema,
@@ -787,6 +816,6 @@ export function svgOpCatalogBody(): OpCatalogBody {
 }
 
 /** One guide topic per op group: its ops with their fields, and how to use them. */
-export function svgGuide(): GuideTopic[] {
-  return svgGuideTopics(svgOpCatalogBody())
+export function svgGuide(shapeNote: string): GuideTopic[] {
+  return svgGuideTopics(svgOpCatalogBody(), shapeNote)
 }

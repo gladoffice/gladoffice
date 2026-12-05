@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { parseEditablePath, pathStructureSignature } from '../engine/path-edit'
 import { sampleProject } from '../engine/sample'
 import { shapeToPathData } from '../engine/to-path'
-import { createPath, createRect, createText } from '../model/factories'
-import type { AnimTrack, PathNode, Project, SceneNode } from '../model/types'
+import { createPath, createRect, createShape, createText } from '../model/factories'
+import type { AnimTrack, PathNode, Project, SceneNode, ShapeNode } from '../model/types'
 import {
   ApplyPathStructureCommand,
   ConvertToPathCommand,
@@ -79,6 +79,22 @@ describe('ConvertToPathCommand', () => {
     expect(converted.preservedChildren).toBe('<title>Box</title>')
     expect(project.tracks).toEqual([track])
     expect(sampleProject(project, 500).get('box')?.x).toBe(60)
+  })
+
+  it('keeps effects, blend, markers and the bone a gallery shape had', () => {
+    const star: ShapeNode = {
+      ...createShape({ id: 'star', shapeId: 'star-5', width: 10, height: 10, d: 'M0 0H10V10Z' }),
+      boneId: 'arm',
+      blur: 2,
+      shadow: { x: 1, y: 2, blur: 3, color: '#000000', opacity: 0.5 },
+      blend: 'multiply',
+      markerEnd: 'arrow',
+    }
+    editor.document.replaceProject(projectWith([star]), true)
+    editor.document.execute(ConvertToPathCommand(editor.document.project, ['star'])!)
+    const converted = editor.document.project.nodes.star!
+    const { shapeId: _id, width: _w, height: _h, adjust: _a, type: _t, ...kept } = star
+    expect(converted).toEqual({ ...kept, type: 'path', d: star.d })
   })
 
   it('undo restores the original shape', () => {

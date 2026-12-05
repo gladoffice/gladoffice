@@ -3,6 +3,7 @@ import { readVersion, type FormatVersion } from '@gladoffice/gladformat/version'
 import { formatJsonLines, type JsonLinesLayout } from '@gladoffice/platform/json-lines'
 import { readEffects } from '../model/effects'
 import { ARC_TYPES, arcFields } from '../model/arc'
+import { MAX_SHAPE_SIZE } from '../model/factories'
 import type {
   AnimTrack,
   ArcType,
@@ -31,8 +32,16 @@ import { isSafeImageHref, isUnsafeAttribute, sanitizeMarkup } from './svg-preser
 
 type JsonObject = Record<string, unknown>
 const SVG_FORMAT = 'glad-svg'
-/** the model's version this editor reads and writes (docs/spec/svg-editor.md, Model version) */
-export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 0 } as const
+/**
+ * the model's version this editor reads, and the newest it writes (docs/spec/svg-editor.md,
+ * Model version): minor 1 has gallery shape layers
+ */
+export const SVG_VERSION = { format: SVG_FORMAT, schema: 1, minor: 1 } as const
+
+/** The lowest minor that holds `project`, so a file without the newer parts stays readable. */
+function minorFor(project: Project): number {
+  return Object.values(project.nodes).some((node) => node.type === 'shape') ? 1 : 0
+}
 
 interface WarningList {
   legacy: string[]
@@ -149,6 +158,14 @@ function stringAt(value: unknown, path: string): string {
 function numberAt(value: unknown, path: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) fail(`${path} must be a finite number`)
   return value
+}
+
+/** A gallery shape's width or height: above zero, at most MAX_SHAPE_SIZE. */
+function shapeSizeAt(value: unknown, path: string): number {
+  const number = numberAt(value, path)
+  if (number <= 0 || number > MAX_SHAPE_SIZE)
+    fail(`${path} must be above zero and at most ${MAX_SHAPE_SIZE}`)
+  return number
 }
 
 function booleanAt(value: unknown, path: string): boolean {
@@ -413,6 +430,31 @@ function readNodeShape(value: unknown, path: string, warnings: WarningList): Sce
   if (type === 'path') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'd'], path, warnings)
     return { ...base, type, d: stringAt(object.d, `${path}.d`) }
+  }
+  if (type === 'shape') {
+    warnUnknown(
+      object,
+      [...BASE_NODE_FIELDS, 'shapeId', 'width', 'height', 'adjust', 'd'],
+      path,
+      warnings,
+    )
+    const adjust =
+      object.adjust === undefined ? undefined : objectAt(object.adjust, `${path}.adjust`)
+    return {
+      ...base,
+      type,
+      shapeId: stringAt(object.shapeId, `${path}.shapeId`),
+      width: shapeSizeAt(object.width, `${path}.width`),
+      height: shapeSizeAt(object.height, `${path}.height`),
+      ...(adjust
+        ? {
+            adjust: Object.fromEntries(
+              Object.entries(adjust).map(([key, v]) => [key, numberAt(v, `${path}.adjust.${key}`)]),
+            ),
+          }
+        : {}),
+      d: stringAt(object.d, `${path}.d`),
+    }
   }
   if (type === 'text') {
     warnUnknown(
@@ -756,10 +798,11 @@ function validateBones(project: Project): Project {
 export function serializeProject(project: Project, layout?: JsonLinesLayout): string {
   const { schema, info: rawInfo, ...fields } = project
   const info = modelInfo(rawInfo)
+  const minor = minorFor(project)
   const model = {
     format: SVG_FORMAT,
     schema,
-    ...(SVG_VERSION.minor > 0 ? { minor: SVG_VERSION.minor } : {}),
+    ...(minor > 0 ? { minor } : {}),
     ...fields,
     ...(info ? { info } : {}),
   }

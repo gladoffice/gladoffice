@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'مستطيل',
   'tool.ellipse': 'قطع ناقص',
   'tool.line': 'خط مستقيم',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'قلم',
   'tool.text': 'نص',
   'tool.pan': 'تنقّل',
@@ -175,6 +177,7 @@ export default {
   'props.type.line': 'خط مستقيم',
   'props.type.polygon': 'مضلع',
   'props.type.path': 'مسار',
+  'props.type.shape': 'Shape',
   'props.type.text': 'نص',
   'props.type.image': 'صورة',
   'props.type.foreign': 'عنصر خارجي',
@@ -681,6 +684,8 @@ export default {
   'props.booleanDisabled':
     'حدّد شكلين أو أكثر من المستطيلات أو القطوع الناقصة أو المضلعات أو المسارات؛ لا يمكن دمج النص والصور والخطوط والمجموعات',
   'boolean.empty': 'النتيجة فارغة، لذلك لم يتغير شيء.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'تعذّر تحميل أداة دمج الأشكال. حاول مرة أخرى.',
   'trace.loadFailed': 'تعذّر تحميل أداة تتبّع الصور. حاول مرة أخرى.',
   'trace.unreadable': 'تعذّرت قراءة هذه الصورة، لذا لا يمكن تتبّعها.',

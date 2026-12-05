@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Prostokąt',
   'tool.ellipse': 'Elipsa',
   'tool.line': 'Linia',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Pióro',
   'tool.text': 'Tekst',
   'tool.pan': 'Przesuwanie',
@@ -178,6 +180,7 @@ export default {
   'props.type.line': 'Linia',
   'props.type.polygon': 'Wielokąt',
   'props.type.path': 'Ścieżka',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Tekst',
   'props.type.image': 'Obraz',
   'props.type.foreign': 'Element obcy',
@@ -715,6 +718,8 @@ export default {
   'props.booleanDisabled':
     'Zaznacz co najmniej dwa prostokąty, elipsy, wielokąty lub ścieżki; tekstu, obrazów, linii i grup nie można łączyć',
   'boolean.empty': 'Wynik jest pusty, więc nic się nie zmieniło.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed':
     'Nie udało się załadować narzędzia do łączenia kształtów. Spróbuj ponownie.',
   'trace.loadFailed': 'Nie udało się załadować narzędzia do wektoryzacji. Spróbuj ponownie.',

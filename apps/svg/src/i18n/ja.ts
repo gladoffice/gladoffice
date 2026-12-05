@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': '長方形',
   'tool.ellipse': '楕円形',
   'tool.line': '直線',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'ペン',
   'tool.text': 'テキスト',
   'tool.pan': '手のひら',
@@ -176,6 +178,7 @@ export default {
   'props.type.line': '直線',
   'props.type.polygon': '多角形',
   'props.type.path': 'パス',
+  'props.type.shape': 'Shape',
   'props.type.text': 'テキスト',
   'props.type.image': '画像',
   'props.type.foreign': '外部要素',
@@ -698,6 +701,8 @@ export default {
   'props.booleanDisabled':
     '長方形、楕円形、多角形、パスを2つ以上選択してください。テキスト、画像、直線、グループは結合できません',
   'boolean.empty': '結果が空のため、何も変更されませんでした。',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'シェイプ結合機能を読み込めませんでした。もう一度お試しください。',
   'trace.loadFailed': '画像トレースツールを読み込めませんでした。もう一度お試しください。',
   'trace.unreadable': '画像を読み込めないため、トレースできません。',

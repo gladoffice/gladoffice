@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Прямоугольник',
   'tool.ellipse': 'Эллипс',
   'tool.line': 'Линия',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Перо',
   'tool.text': 'Текст',
   'tool.pan': 'Рука',
@@ -177,6 +179,7 @@ export default {
   'props.type.line': 'Линия',
   'props.type.polygon': 'Многоугольник',
   'props.type.path': 'Контур',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Текст',
   'props.type.image': 'Изображение',
   'props.type.foreign': 'Сторонний элемент',
@@ -703,6 +706,8 @@ export default {
   'props.booleanDisabled':
     'Выделите не меньше двух прямоугольников, эллипсов, многоугольников или контуров; текст, изображения, линии и группы объединять нельзя',
   'boolean.empty': 'Результат пуст, поэтому ничего не изменилось.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Не удалось загрузить модуль объединения фигур. Повторите попытку.',
   'trace.loadFailed': 'Не удалось загрузить инструмент трассировки. Повторите попытку.',
   'trace.unreadable': 'Не удалось прочитать изображение для трассировки.',

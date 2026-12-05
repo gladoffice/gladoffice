@@ -43,6 +43,8 @@ export default {
   'tool.rectangle': 'Persegi panjang',
   'tool.ellipse': 'Elips',
   'tool.line': 'Garis',
+  'tool.shapes': 'Basic shapes',
+  'shapes.loadFailed': 'The shapes could not be loaded.',
   'tool.pen': 'Pena',
   'tool.text': 'Teks',
   'tool.pan': 'Geser',
@@ -176,6 +178,7 @@ export default {
   'props.type.line': 'Garis',
   'props.type.polygon': 'Poligon',
   'props.type.path': 'Path',
+  'props.type.shape': 'Shape',
   'props.type.text': 'Teks',
   'props.type.image': 'Gambar',
   'props.type.foreign': 'Elemen asing',
@@ -702,6 +705,8 @@ export default {
   'props.booleanDisabled':
     'Pilih dua atau lebih persegi panjang, elips, poligon, atau path; teks, gambar, garis, dan grup tidak dapat digabungkan',
   'boolean.empty': 'Hasilnya kosong, jadi tidak ada yang berubah.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Tidak dapat memuat penggabung bentuk. Coba lagi.',
   'trace.loadFailed': 'Alat penjiplak gambar gagal dimuat. Coba lagi.',
   'trace.unreadable': 'Gambar ini tidak dapat dibaca sehingga tidak bisa dijiplak.',

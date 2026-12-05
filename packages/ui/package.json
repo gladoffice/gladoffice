@@ -21,6 +21,7 @@
     "./color": "./src/color.ts",
     "./content-frame": "./src/content-frame.ts",
     "./content-preview": "./src/content-preview.ts",
+    "./css-baseline": "./src/css-baseline.ts",
     "./convert-map-core": "./src/convert-map-core.js",
     "./convert-map-route": "./src/convert-map-route.js",
     "./color-palette": "./src/color-palette.ts",
