@@ -549,13 +549,13 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   edit, an undo or redo, another file, a layer or bone selected by a shortcut or the AI)
   drops the text, and the field shows the value again (the store's `revision` counts
   every change of the project, undo then redo included; the field also keeps the revision
-  its typing started at, so a leave that comes before the reset, as Chromium blurs a field
-  its panel removes, sends nothing). Closing the colour popover leaves a field focused in
+  and the selection its typing started at, so a leave that comes before the reset, as Chromium blurs a field
+  its panel removes on a redo or a new selection, sends nothing). Closing the colour popover leaves a field focused in
   the popover first (Firefox removes a focused field with no blur; the swatch keeps its
   focus). Ctrl or Cmd+S in a field of the editor leaves the field and asks for the save
   itself, so the shell saves what was typed (a number, a bone's new name) and the tab ends
   clean, and no field that keeps its keys can swallow it; a key an input method composes
-  stays the composition's. Text typed and not yet sent is not part of the
+  stays the composition's, and nothing saves on it. Text typed and not yet sent is not part of the
   document: a tab closed or a document read some other way (an AI's save, a recovery
   copy) leaves it out, as before. A path's outline is measured
   once per path data and kept by that data (its convex hull; least recently used first
@@ -565,7 +565,7 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   outline again, and a reshape's passing outlines age out.
   Acceptance (`PropertiesPanel.multi.test.ts`, `ShapeSection.test.ts`,
   `model/geometry-cache.svelte.test.ts`, `io/svg-import.test.ts`, `mount.test.ts`,
-  `ColorPicker.svelte.test.ts`, `BoneSection.test.ts`, `hooks/bones-shortcuts.test.ts`,
+  `ColorPicker.svelte.test.ts`, `BoneSection.test.ts`, `hooks/bones-shortcuts.test.ts`, `hooks/tools-and-keys.test.ts`,
   `apps/web/tests/components/svg-save-draft.test.ts`): `one shadow field changes only
 that field on each layer`, `adding a shadow leaves a layer that has one alone`,
   `different paints offer no gradient edit, and a solid colour replaces them all`, `a
@@ -590,7 +590,9 @@ closes the popover`, `typed text is dropped once another layer is selected witho
 by an undo and redo, though they bring the document back`, `typed text is dropped once
 another bone is selected without leaving the field`, `Ctrl+S with a typed number not yet
 left saves that number`, `Ctrl+S in an SVG number field saves the typed number and leaves
-the tab clean`, `a field left as a redo removes it sends nothing`, `Ctrl+S in a bone rename
+the tab clean`, `a field left as a redo removes it sends nothing`, `a field left as a new selection removes
+it sends nothing`, `saves nothing while an input method composes in a layer rename`, `a
+recovery capture holds a committed edit and leaves out a pending one`, `Ctrl+S in a bone rename
 keeps the new name and saves`, `closing the popover from its swatch keeps the focus on the
 swatch`, `a save asked for in code leaves a number typed and not left out, and it still
 counts`, `an outline larger than the whole budget
