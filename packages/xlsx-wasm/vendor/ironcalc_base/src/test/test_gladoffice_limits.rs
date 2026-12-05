@@ -658,6 +658,25 @@ fn forecast_fits_a_line_whose_distance_passes_the_largest_number() {
 }
 
 #[test]
+fn forecast_centers_known_values_past_the_largest_number() {
+    let mut model = new_empty_model();
+    // the first known x minus their mean is -2.56E308, past the largest double; the
+    // fitted line through (-1.6E308, 1) and (1.6E308, 2) gives 1.5 at 0
+    model._set(
+        "A1",
+        "=FORECAST(0,{1,2,2,2,2},{-1.6E308,1.6E308,1.6E308,1.6E308,1.6E308})",
+    );
+    // the same with the y's past the largest number when centred
+    model._set(
+        "A2",
+        "=FORECAST(1,{-1.6E308,1.6E308,1.6E308,1.6E308,1.6E308},{0,2,2,2,2})",
+    );
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"1.5");
+    assert_eq!(model._get_text("A2"), *"0");
+}
+
+#[test]
 fn indirect_resolves_a_sheet_qualified_name_from_another_sheet() {
     let mut model = new_empty_model();
     model.add_sheet("My Sheet").expect("sheet");

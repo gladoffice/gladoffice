@@ -725,6 +725,21 @@ impl Model<'_> {
         if pairs.iter().all(|(px, _)| *px == first_x) {
             return CalcResult::new_error(Error::DIV, cell, "Known x's do not vary".to_string());
         }
+        // x's and y's past a quarter of the largest number are divided by 4 (exact, a power
+        // of two), so no mean, deviation or distance below can overflow: each then lies
+        // within half the largest number (`{-1.6E308,1.6E308,…}`: -1.6E308 minus the mean,
+        // 0.96E308, is -2.56E308). The x scale cancels in the slope × distance; the y scale
+        // is applied to the result.
+        let quarter = f64::MAX / 4.0;
+        let largest_x = pairs.iter().map(|(px, _)| px.abs()).fold(x.abs(), f64::max);
+        let largest_y = pairs.iter().map(|(_, py)| py.abs()).fold(0.0, f64::max);
+        let x_unit = if largest_x > quarter { 4.0 } else { 1.0 };
+        let y_unit = if largest_y > quarter { 4.0 } else { 1.0 };
+        let x = x / x_unit;
+        let pairs: Vec<(f64, f64)> = pairs
+            .iter()
+            .map(|(px, py)| (px / x_unit, py / y_unit))
+            .collect();
         let n = pairs.len() as f64;
         // each value divided first, so a sum near the largest number cannot overflow
         let mean_x = pairs.iter().map(|(x, _)| x / n).sum::<f64>();
@@ -746,7 +761,7 @@ impl Model<'_> {
             return CalcResult::new_error(Error::NUM, cell, "The values overflow".to_string());
         }
         if scale_y == 0.0 {
-            return CalcResult::Number(mean_y);
+            return CalcResult::Number(mean_y * y_unit);
         }
         let mut sxy = 0.0;
         let mut sxx = 0.0;
@@ -759,18 +774,8 @@ impl Model<'_> {
         // mantissas and binary exponents so no partial product underflows or overflows on
         // its way (`FORECAST(1E200,{-1E-200,1E-200},{-1E200,1E200})` is 1E-200 although its
         // slope, 1E-400, is no f64; a steep `FORECAST(0,{0,1E300},{0,1E-10})` too)
-        // a distance past the largest number is taken in quarters, which are exact and finite
-        // (`FORECAST(1E308,{1,2},{-1E308,-9E307})`: 1E308 + 9.5E307 overflows, the result is 21)
         let distance = x - mean_x;
-        let (distance, times) = if distance.is_finite() {
-            (distance, 1.0)
-        } else {
-            (x / 4.0 - mean_x / 4.0, 4.0)
-        };
-        if !distance.is_finite() {
-            return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());
-        }
-        let value = mean_y + scaled_product(&[sxy / sxx, scale_y, distance, times], scale_x);
+        let value = (mean_y + scaled_product(&[sxy / sxx, scale_y, distance], scale_x)) * y_unit;
         if !value.is_finite() {
             return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());
         }
