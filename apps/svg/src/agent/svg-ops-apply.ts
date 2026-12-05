@@ -71,7 +71,7 @@ import {
   SetKeyframeEasingCommand,
   type TrackTarget,
 } from '../store/track-commands'
-import { roundedCorners } from '../model/shape-handles'
+import { roundedCorners } from '../model/handled-shape'
 import { arcOf } from './arc-op'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'

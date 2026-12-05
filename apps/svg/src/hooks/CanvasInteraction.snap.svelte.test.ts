@@ -2,12 +2,16 @@
 // Snapping and move modifiers of the canvas gestures (docs/spec/svg-editor.md, Editing:
 // Snapping, Move modifiers).
 import { flushSync } from 'svelte'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { loadLazyParts } from '../lazy-parts'
 import { createBlankProject, createRect } from '../model/factories'
 import type { Project, RectNode, SceneNode } from '../model/types'
 import { Editor } from '../store/editor.svelte'
 import { enterMode } from '../store/mode'
 import { CanvasInteraction } from './CanvasInteraction.svelte'
+
+// the shape handles load on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 
 type PointerArgs = Parameters<CanvasInteraction['onPointerDown']>[0]
 interface Keys {

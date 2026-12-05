@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isHandledShape } from '../model/shape-handles'
+import { isHandledShape } from '../model/handled-shape'
 import type { NodeId, Vec2 } from '../model/types'
 import type { AnchorSelection, Editor } from '../store/editor.svelte'
 import {

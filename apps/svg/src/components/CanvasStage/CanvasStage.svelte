@@ -19,15 +19,12 @@
   import { loadTextFonts, textFaces } from '../../utils/text-fonts'
   import { ikTargetOf } from '../../store/bone-actions'
   import { boneParts } from '../BonesPanel/tree'
-  import LayerContextMenu from '../LayersPanel/LayerContextMenu.svelte'
+  import { adjustHandles, handleKit, layerMenu } from '../../lazy-parts'
   import BoneOverlay from './BoneOverlay.svelte'
   import CanvasNode from './CanvasNode.svelte'
-  import NodeEditOverlay from './NodeEditOverlay.svelte'
   import SceneDefs from './SceneDefs.svelte'
   import { RENDER_ID_PREFIX, TEXT_DRAFT, type TextDraftView } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
-  import ShapeAdjustHandles from './ShapeAdjustHandles.svelte'
-  import ShapeHandlesOverlay from './ShapeHandlesOverlay.svelte'
   import SnapGuides from './SnapGuides.svelte'
   import TextEditBox from './TextEditBox.svelte'
   // the canvas scrollbars load right after the canvas first shows, in no first open
@@ -63,6 +60,11 @@
   const showOnion = $derived(animate && editor.view.onionSkin)
   const showPaths = $derived(animate && editor.view.motionPaths)
   const animOverlay = () => import('../../anim-overlay')
+  // one gallery shape selected: its yellow handles (loaded on first use, lazy-parts.ts)
+  const shapeSelected = $derived.by(() => {
+    const ids = editor.selection.selectedIds
+    return ids.length === 1 && displayProject.nodes[ids[0]!]?.type === 'shape'
+  })
   const accentBoneIds = $derived.by(() => {
     const id = editor.selection.selectedBoneId
     if (!id) return []
@@ -409,14 +411,21 @@
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
       {/if}
       <!-- above the scale handles: a shape handle wins where they meet (Shape handles) -->
-      {#if interaction.shapeHandles.target}
+      {#if interaction.shapeHandles.target && handleKit.component}
+        {@const ShapeHandlesOverlay = handleKit.component.ShapeHandlesOverlay}
         <ShapeHandlesOverlay target={interaction.shapeHandles.target} {zoom} {coarse} />
       {/if}
-      <ShapeAdjustHandles
-        project={displayProject}
-        {zoom}
-        toProjectPoint={interaction.toProjectPoint}
-      />
+      <!-- a gallery shape's yellow handles load with the gallery (Basic shapes) -->
+      {#if shapeSelected}
+        {@const ShapeAdjustHandles = adjustHandles.need(() => {})}
+        {#if ShapeAdjustHandles}
+          <ShapeAdjustHandles
+            project={displayProject}
+            {zoom}
+            toProjectPoint={interaction.toProjectPoint}
+          />
+        {/if}
+      {/if}
       {#if interaction.snapGuides.length > 0}
         <SnapGuides guides={interaction.snapGuides} />
       {/if}
@@ -430,13 +439,17 @@
           {coarse}
         />
       {/if}
+      <!-- the Node tool's points load with its first use (lazy-parts.ts, handleKit) -->
       {#if activeTool === 'node'}
-        <NodeEditOverlay
-          paths={interaction.nodeEditing.editedPaths}
-          selected={editor.nodeEdit.selected}
-          {zoom}
-          {coarse}
-        />
+        {@const NodeEditOverlay = handleKit.need(() => {})?.NodeEditOverlay}
+        {#if NodeEditOverlay}
+          <NodeEditOverlay
+            paths={interaction.nodeEditing.editedPaths}
+            selected={editor.nodeEdit.selected}
+            {zoom}
+            {coarse}
+          />
+        {/if}
       {/if}
       <rect
         class="artboard-border"
@@ -468,13 +481,17 @@
       <div class="canvas-hints" role="status">{t(toolHint)}</div>
     {/if}
 
+    <!-- loaded with the first right-click (the Layers panel's chunk) -->
     {#if interaction.contextMenu}
-      <LayerContextMenu
-        {...interaction.contextMenu}
-        onClose={() => {
-          interaction.contextMenu = null
-        }}
-      />
+      {@const LayerContextMenu = layerMenu.need()}
+      {#if LayerContextMenu}
+        <LayerContextMenu
+          {...interaction.contextMenu}
+          onClose={() => {
+            interaction.contextMenu = null
+          }}
+        />
+      {/if}
     {/if}
 
     {#await scrollbars then { default: CanvasScrollbars }}

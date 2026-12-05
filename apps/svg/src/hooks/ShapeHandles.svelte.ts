@@ -1,23 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 import { applyMatrix, getNodeWorldMatrix, invertMatrix, type Matrix } from '../model/geometry'
 import {
-  dragShapeHandle,
   isHandledShape,
-  pickHandle,
-  shapeHandles,
   SQUARE_CORNERS,
   transformIsFree,
   type HandledShape,
-  type ShapeHandle,
-  type ShapeHandleName,
   type ShapePatch,
-} from '../model/shape-handles'
+} from '../model/handled-shape'
+import type { ShapeHandle, ShapeHandleName } from '../model/shape-handles'
 import type { NodeId, Project, Vec2 } from '../model/types'
 import { forAll, SetNodePropsCommand } from '../store/commands'
 import type { Editor } from '../store/editor.svelte'
 import { isEditableNode } from '../store/node-edit-actions'
 import { nextMergeKey } from './canvas-interaction-helpers'
 import type { CanvasPointerEvent } from './NodeEditing.svelte'
+import { handleKit } from '../lazy-parts'
 
 /** The shape whose own handles show, and where they are on the artboard. */
 export interface ShapeHandleTarget {
@@ -89,6 +86,10 @@ export class ShapeHandles {
     const project = this.#displayProject()
     const node = project.nodes[ids[0]!]
     if (!isHandledShape(node) || !isEditableNode(project, node.id)) return null
+    // the handles load with the first rectangle or ellipse selected; until then it scales
+    // by the selection box (a failed load is tried again with the next selection)
+    const kit = handleKit.need(() => {})
+    if (!kit) return null
     const matrix = getNodeWorldMatrix(project, node.id)
     const origin = transformIsFree(
       this.#editor.document.project.nodes[node.id] ?? node,
@@ -103,7 +104,7 @@ export class ShapeHandles {
     }
     return {
       nodeId: node.id,
-      handles: shapeHandles(node, { origin, inset }).map((handle) => ({
+      handles: kit.shapeHandles(node, { origin, inset }).map((handle) => ({
         ...handle,
         world: applyMatrix(matrix, handle.point),
       })),
@@ -178,7 +179,9 @@ export class ShapeHandles {
 
   onPointerMove(event: CanvasPointerEvent): boolean {
     const gesture = this.#gesture
-    if (!gesture || gesture.pointerId !== event.pointerId) return false
+    // a gesture starts only on a handle, so the kit is there
+    const kit = handleKit.component
+    if (!gesture || gesture.pointerId !== event.pointerId || !kit) return false
     if (!gesture.moved) {
       const distance = Math.hypot(
         event.clientX - gesture.startClient.x,
@@ -188,7 +191,7 @@ export class ShapeHandles {
       gesture.moved = true
       const local = this.#local(gesture, event)
       const move = { x: local.x - gesture.startLocal.x, y: local.y - gesture.startLocal.y }
-      gesture.handles = [pickHandle(gesture.node, gesture.handles, move)]
+      gesture.handles = [kit.pickHandle(gesture.node, gesture.handles, move)]
     }
     const local = this.#local(gesture, event)
     const name = gesture.handles[0]!
@@ -198,7 +201,7 @@ export class ShapeHandles {
       const world = this.#snap(applyMatrix(gesture.matrix, dragged), gesture.nodeId, event)
       dragged = applyMatrix(gesture.inverse, world)
     }
-    const patch = dragShapeHandle(
+    const patch = kit.dragShapeHandle(
       gesture.node,
       name,
       dragged,

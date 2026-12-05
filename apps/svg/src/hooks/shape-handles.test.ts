@@ -3,13 +3,16 @@
 // tools (docs/spec/svg-editor.md, Shape handles), and the scale handles' resize of one.
 import { fireEvent } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { rect } from '../bones/testing'
+import { loadLazyParts } from '../lazy-parts'
 import type { BoneNode } from '../bones/types'
 import { createEllipse, createRect } from '../model/factories'
 import type { EllipseNode, RectNode } from '../model/types'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
+// the shape handles load on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 beforeEach(stubCanvasLayout)
 afterEach(() => {
   vi.restoreAllMocks()

@@ -21,20 +21,16 @@
   import { BOOLEAN_MODES, booleanSelection, booleanShapeIds } from '../../store/boolean-actions'
   import { boneEntries, indentedName } from '../BonesPanel/tree'
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
-  import BoneSection from './BoneSection.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
   import { eachNode, sharedValue } from './fields'
   import type { KeyframeControl } from './fields'
   import FontField from './FontField.svelte'
   import EffectsSection from './EffectsSection.svelte'
-  import MarkerFields from './MarkerFields.svelte'
   import { takesMarkers } from '../../model/markers'
-  import ForeignSection from './ForeignSection.svelte'
   import KeyframeButton from './KeyframeButton.svelte'
   import NumberInput from '../NumberInput.svelte'
   import NumericProperty from './NumericProperty.svelte'
-  import PathSection from './PathSection.svelte'
-  import ShapeSection from './ShapeSection.svelte'
+  import { boneSection, handleKit } from '../../lazy-parts'
   import { familyValue, loadTextFonts, textFaces } from '../../utils/text-fonts'
 
   const TEXT_ALIGNMENTS = [
@@ -402,8 +398,10 @@
   />
 {/snippet}
 
+<!-- a bone's section loads with the first selected bone (lazy-parts.ts) -->
 {#if nodes.length === 0 && editor.selectedBone}
-  <BoneSection bone={editor.selectedBone} />
+  {@const BoneSection = boneSection.need()}
+  {#if BoneSection}<BoneSection bone={editor.selectedBone} />{/if}
 {:else if nodes.length === 0}
   <!-- Nothing selected: the artboard (docs/spec/svg-editor.md, Artboard settings). -->
   <div class="properties-panel">
@@ -549,8 +547,10 @@
       </div>
     </section>
 
+    <!-- the layer-kind parts load on first use (lazy-parts.ts, handleKit) -->
     {#if nodeTool}
-      <PathSection project={sampledProject} {nodes} />
+      {@const PathSection = handleKit.need(() => {})?.PathSection}
+      {#if PathSection}<PathSection project={sampledProject} {nodes} />{/if}
     {:else}
       <section class="property-section" aria-labelledby="transform-properties-heading">
         <h2 id="transform-properties-heading">{t('props.transform')}</h2>
@@ -754,7 +754,8 @@
             />
           </label>
           {#if nodes.every(takesMarkers)}
-            <MarkerFields {nodes} />
+            {@const MarkerFields = handleKit.need(() => {})?.MarkerFields}
+            {#if MarkerFields}<MarkerFields {nodes} />{/if}
           {/if}
         {/if}
       </section>
@@ -785,13 +786,16 @@
     {/if}
 
     {#if nodes.length === 1 && first.type === 'foreign'}
+      {@const ForeignSection = handleKit.need(() => {})?.ForeignSection}
       {#key `${first.id}:${first.markup}`}
-        <ForeignSection node={first} />
+        {#if ForeignSection}<ForeignSection node={first} />{/if}
       {/key}
     {/if}
 
+    <!-- loaded with the rectangle's and the ellipse's handles (lazy-parts.ts, handleKit) -->
     {#if sameType(nodes, 'rect') || sameType(nodes, 'ellipse')}
-      <ShapeSection {nodes} />
+      {@const ShapeSection = handleKit.need(() => {})?.ShapeSection}
+      {#if ShapeSection}<ShapeSection {nodes} />{/if}
     {/if}
 
     {#if sameType(nodes, 'polygon')}

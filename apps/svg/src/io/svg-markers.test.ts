@@ -2,8 +2,9 @@
 // End markers (docs/spec/svg-effects.md, Markers).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import PropertiesPanel from '../components/PropertiesPanel/PropertiesPanel.svelte'
+import { loadLazyParts } from '../lazy-parts'
 import { createBlankProject, createLine, DEFAULT_STROKE } from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
 import { Editor, editorContext } from '../store/editor.svelte'
@@ -13,6 +14,8 @@ import { importSvg } from './svg-import'
 import { exportStaticSvg } from './svg-export'
 import { readSvgFile, serializeSvgFile } from './svg-file'
 
+// the marker fields load on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 afterEach(() => document.body.replaceChildren())
 
 function drawing(...nodes: SceneNode[]): Project {

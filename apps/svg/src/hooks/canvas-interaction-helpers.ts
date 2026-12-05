@@ -3,7 +3,7 @@
 // gesture merge keys, and the geometry helpers for selection, scaling and the pen tool.
 import { applyMatrix, normalizedBox, type BBox } from '../model/geometry'
 import { snapGuides, type SnapGuide, type SnapTargets } from '../model/snap'
-import { isHandledShape, transformIsFree, type HandledShape } from '../model/shape-handles'
+import { isHandledShape, transformIsFree, type HandledShape } from '../model/handled-shape'
 import type { BoneId, NodeId, Project, ShapeNode, TextNode, Transform, Vec2 } from '../model/types'
 import type { TransformSnapshot } from '../store/move'
 import type { TextEditBox } from './text-edit-box'
