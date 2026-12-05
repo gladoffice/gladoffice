@@ -33,6 +33,7 @@ const f = vi.hoisted(() => ({
     get: vi.fn(async () => undefined),
   },
   askSaveFormat: vi.fn(),
+  askConfirm: vi.fn(async () => true),
   notify: vi.fn(),
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
@@ -46,6 +47,7 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
   askSaveFormat: f.askSaveFormat,
+  askConfirm: f.askConfirm,
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
 vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
@@ -298,18 +300,54 @@ it('a renamed picture whose file could not follow still writes another format as
   expect(tab.asksWhere).toBe(true)
 })
 
-it('a cross-format Save As leaves the tab on its own file until it reopens', async () => {
-  // Codex r12: the converted file is the tab's only after the reopen decision
-  const tab = await mounted()
-  tab.recoveryFile = { ...source, id: 'report' }
-  let seen: OfficeFile | undefined
-  f.autosave.remove.mockImplementationOnce(async () => {
-    seen = tab.file
-  })
+it('a recovery copy does not stop a new picture adopting its first file in another format', async () => {
+  // Codex r12 P2: the copy decision read the recovery copy as the tab's own file
+  const tab = await mounted(null, 'image')
+  await workspace.autosave(tab)
+  expect(tab.file).toBeDefined()
+  expect(tab.hasOwnFile).toBe(false)
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
-  expect(seen).toMatchObject({ id: source.id, name: 'Report.docx' })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(tab.file?.name).toBe('Report.md')
+  expect(tab.hasOwnFile).toBe(true)
+})
+
+it('a cross-format Save As whose reopen is cancelled leaves the tab exactly as it was', async () => {
+  // Codex r13 P1: the shell had cleared dirty and removed the recovery copy before the
+  // close question; one commit point, after the last question (agent-rpc.md)
+  const tab = await mounted()
+  tab.dirty = true
+  tab.recoveryFile = { ...source, id: 'report' }
+  const picture = workspace.createTab('image')
+  picture.link = { hostId: tab.id, linkId: 'l1', label: 'Picture' }
+  picture.dirty = true
+  f.askConfirm.mockResolvedValueOnce(false)
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  await vi.waitFor(() => expect(f.askConfirm).toHaveBeenCalledOnce())
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  // after the reopen decision: its own file, unsaved, its recovery copy kept
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(tab.file).toMatchObject({ id: source.id, name: 'Report.docx' })
+  expect(tab.title).toBe('Report.docx')
+  expect(tab.dirty).toBe(true)
+  expect(f.autosave.remove).not.toHaveBeenCalled()
+  picture.dirty = false
+})
+
+it('a Sheets loss warning’s Save as .xlsx makes the written workbook the tab’s file', async () => {
+  // Codex r13 P2: the format the user chose last decides, not the first one
+  const ods = { ...source, id: 'book', name: 'Book.ods', mimeType: 'application/ods' }
+  const tab = await mounted(ods, 'sheets')
+  const xlsx: SaveFormat = { id: 'xlsx', extensions: ['xlsx'], mimeType: 'application/xlsx' }
+  tab.saveFormats = [{ id: 'ods', extensions: ['ods'], mimeType: 'application/ods' }, xlsx, csv]
+  save.mockImplementation(async () => ({ ...ods, name: 'Book.xlsx', saveAsFormat: 'xlsx' }))
+  f.askSaveFormat.mockResolvedValueOnce(csv)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
+  const reopened = workspace.workspace.tabs.find((other) => other.kind === 'sheets')!
+  expect(reopened.file?.name).toBe('Book.xlsx')
 })
 
 it('a Save whose picker is cancelled lets its editor’s host drop the capture', async () => {

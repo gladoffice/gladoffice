@@ -109,9 +109,9 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'error-details-copied') {
     errorDetailsCopied(data.copied, data.url)
   } else if (data.type === 'capture-ready') {
-    if (tab.dirty || !tab.opens) {
+    if (tab.dirty || !tab.file) {
       clearTimeout(tab.autosaveTimer)
-      autosaveWhenIdle(tab, () => tab.dirty || !tab.opens)
+      autosaveWhenIdle(tab, () => tab.dirty || !tab.file)
     }
   } else if (data.type === 'dirty') {
     // a tab whose file failed to open has nothing to save
@@ -357,14 +357,14 @@ function initialize(tab: Tab, port: MessagePort): void {
       type: 'initialize',
       agentSessionId: tab.agentSessionId,
       kind: tab.kind,
-      file: tab.opens,
+      file: tab.file,
       theme: theme.effective,
       lang: currentLang(),
-      ...(tab.template && !tab.opens ? { template: tab.template } : {}),
-      ...(tab.template && tab.templateLang && !tab.opens ? { templateLang: tab.templateLang } : {}),
+      ...(tab.template && !tab.file ? { template: tab.template } : {}),
+      ...(tab.template && tab.templateLang && !tab.file ? { templateLang: tab.templateLang } : {}),
       // a template's tab: the blank's name is the document's (shell.md, Names never come…)
-      ...(tab.blank && !tab.opens ? { blank: tab.blank } : {}),
-      ...(tab.sources?.length && !tab.opens ? { sources: tab.sources } : {}),
+      ...(tab.blank && !tab.file ? { blank: tab.blank } : {}),
+      ...(tab.sources?.length && !tab.file ? { sources: tab.sources } : {}),
       ai: ai.available,
       aiPictures: ai.pictures,
       aiDirect: ai.direct,
@@ -492,9 +492,9 @@ export async function mountInPage(
     handle = await mountEditor(container, {
       agentSessionId: sessionId,
       agentHost: agentMount.host,
-      file: tab.opens,
-      ...(tab.template && !tab.opens ? { template: tab.template } : {}),
-      ...(tab.opens && (tab.saveAsFirst || tab.asksWhere || tab.dirty) ? { unsaved: true } : {}),
+      file: tab.file,
+      ...(tab.template && !tab.file ? { template: tab.template } : {}),
+      ...(tab.file && (tab.saveAsFirst || tab.asksWhere || tab.dirty) ? { unsaved: true } : {}),
       ...(tab.chosen ? { chosen: true } : {}),
       platform,
       lang: currentLang(),

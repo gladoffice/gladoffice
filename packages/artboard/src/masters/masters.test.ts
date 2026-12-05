@@ -178,4 +178,21 @@ describe('the Slide Master view in the editor', () => {
     editor.closeMasterView()
     expect(editor.doc).toBe(before)
   })
+
+  it('a font setting saved in master view stays saved when it closes', async () => {
+    // Codex r13 P3: closing counted the setting a second time
+    const { editor } = await import('../store/editorStore.svelte')
+    const { setFontEmbedSetting } = await import('../fonts/embedding')
+    editor.loadDoc(deck())
+    let changes = 0
+    editor.onChange = () => (changes += 1)
+    editor.enterMasterView()
+    setFontEmbedSetting(editor, { embed: false, scope: 'slices', families: ['Lora'] })
+    expect(changes).toBe(1)
+    editor.markSaved()
+    editor.closeMasterView()
+    expect(editor.dirty).toBe(false)
+    expect(changes).toBe(1)
+    editor.onChange = null
+  })
 })

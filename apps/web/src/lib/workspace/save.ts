@@ -93,6 +93,14 @@ export function lateCapture(tab: Tab, requestId: string): void {
   const ids = unanswered.get(tab.id)
   ids?.delete(requestId)
   if (ids && !ids.size) unanswered.delete(tab.id)
+  // nothing will name it: its host lets its bytes go at once
+  tab.send({ type: 'release-capture', capture: requestId })
+}
+
+/** A closed tab's capture bookkeeping goes with it. */
+export function forgetCaptures(tab: Tab): void {
+  unanswered.delete(tab.id)
+  keptCaptures.delete(tab)
 }
 
 /** The tab's editor's host keeps the bytes of capture `token`, for certain. */
@@ -266,9 +274,11 @@ async function persistRecovery(tab: Tab): Promise<void> {
     const { file } = await serialize(tab, true)
     if (tab.closed) return
     await platform.autosave.put(file)
-    // the copy's own record: never the tab's file, which only an opened or saved file is
     tab.recoveryFile = file
     tab.copiedGeneration = generation
+    // what the tab edits, by its id (the lock, the session, Try again); never a file of its
+    // own: only an opened or saved file sets `hasOwnFile`
+    tab.file = file
     tab.lastAutosaveError = undefined
     scheduleSession()
   } catch (error) {
@@ -468,7 +478,7 @@ export async function saveTab(
     tab.saving = !open
   }
   choosing(true)
-  let reopen: { file: OfficeFile; taken: TakenCapture } | undefined
+  let reopen: { file: OfficeFile; taken: TakenCapture; reopened: () => void } | undefined
   let taken: TakenCapture | undefined
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
@@ -532,13 +542,12 @@ export async function saveTab(
     taken = await serialize(tab, false, format?.id, options.agent, fonts, decided.copy)
     // what a Save As in another format changed, in the user's language; not file data
     const { notices = [], saveAsFormat, firstTitle, ...file } = taken.file
-    // A loss warning inside the editor can choose another advertised format: it may make the
-    // save a copy too, never the tab's file once it was decided a copy
+    // A loss warning inside the editor can choose another advertised format (Sheets' "Save
+    // as .xlsx" for a CSV): the format the user chose last decides copy or the tab's file
     const target = saveAsFormat
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)
       : format
-    const { changed: changedFormat, keeps, copy: copyNow } = copies(target)
-    const copy = decided.copy || copyNow
+    const { changed: changedFormat, keeps, copy } = copies(target)
     // another format: the tab now edits the saved file, reopened in its place (decided
     // once the save's last step is over, in `finally`); its editor keeps the old format,
     // so it is told nothing
@@ -592,37 +601,11 @@ export async function saveTab(
       void refreshRecent()
       return true
     }
-    // a version Restore reopened is written: later saves are ordinary ones
-    tab.restoredFrom = undefined
-    // This tab's recovery copies predate this save (the queue is paused), so its last
-    // one may not come back over the saved file; an edit made since is copied again in
-    // `finally`. A copy another window wrote since is newer work and stays.
-    if (unchangedSince(tab, taken)) await removeOwnRecovery(tab)
-    // another format: the tab is left as it is until `finally` decides whether it reopens on
-    // the saved file, so nothing (the session included) names that file under this tab first
-    if (reopens) reopen = { file: saved, taken }
-    else {
-      tab.saveAsFirst = false
-      tab.asksWhere = false
-      tab.hasOwnFile = true
-      tab.file = saved
-      tab.title = saved.name
-      tab.named = true
-      // the app saved it somewhere of its own: the outside tool's path is not this file's now
-      tab.agentPath = undefined
-      settleSaved(tab, taken)
-      tab.saveMethod = result?.method
-      // the saved file holds the capture's bytes, which its editor still has
-      const told = savedMessage(tab, taken, saved, !tab.dirty)
-      if (told) tab.send(told)
-    }
-    notify(savedNotice(result, saved.name))
-    for (const notice of notices) notify(notice)
     // in a git folder the version is a commit, not a copy on this device (git-folder.md):
-    // the folder of where the save went, a Save As's destination included
+    // the folder of where the save went, a Save As's destination included, looked up before
+    // the tab changes at all
     const landed = git ? await git.planGitSave(tab, saved) : undefined
-    // an outside agent's pending edits are in this version now
-    git?.savedOutsideEdits(tab)
+    // the written file's version, whatever the tab does next
     if (git && landed) {
       const message = options.message ?? restored
       void git.commitTabSave(landed, saved, {
@@ -631,8 +614,43 @@ export async function saveTab(
         ...(note ? { note } : {}),
       })
     } else keepVersion(tab, saved, replaced)
-    scheduleSession()
+    notify(savedNotice(result, saved.name))
+    for (const notice of notices) notify(notice)
     void refreshRecent()
+    // another format: the tab is left exactly as it is until `finally` has reopened it on
+    // the saved file, after the last question closing it asks (agent-rpc.md, One save
+    // contract: one commit point)
+    if (reopens) {
+      // an outside agent's pending edits are in this version once the tab is on it
+      reopen = { file: saved, taken, reopened: () => git?.savedOutsideEdits(tab) }
+      return true
+    }
+    // This tab's recovery copies predate this save (the queue is paused), so its last
+    // one may not come back over the saved file; an edit made since is copied again in
+    // `finally`. A copy another window wrote since is newer work and stays. The save's
+    // last await: everything after it changes the tab at once.
+    if (unchangedSince(tab, taken)) await removeOwnRecovery(tab)
+    // a version Restore reopened is written: later saves are ordinary ones
+    tab.restoredFrom = undefined
+    tab.saveAsFirst = false
+    tab.asksWhere = false
+    tab.hasOwnFile = true
+    tab.file = saved
+    tab.title = saved.name
+    tab.named = true
+    // the app saved it somewhere of its own: the outside tool's path is not this file's now
+    tab.agentPath = undefined
+    settleSaved(tab, taken)
+    tab.saveMethod = result?.method
+    // the saved file holds the capture's bytes, which its editor still has
+    const told = savedMessage(tab, taken, saved, !tab.dirty)
+    if (told) tab.send(told)
+    if (git) {
+      git.markGitFolder(tab, !!landed)
+      // an outside agent's pending edits are in this version now
+      git.savedOutsideEdits(tab)
+    }
+    scheduleSession()
     return true
   } catch (error) {
     if (error instanceof SavePersistenceError) notifyUnkept(error)
@@ -654,9 +672,18 @@ export async function saveTab(
       reopen = undefined
     }
     if (reopen) {
-      // what the tab held is in the saved file: it closes as saved and reopens on that file
-      tab.dirty = false
-      void reopenTab(tab, tab.kind, reopen.file, true)
+      // what the tab held is in the saved file: it closes without asking about it (its
+      // recovery copy goes once it closes) and reopens on that file. A question closing it
+      // asks (a linked tab's unsaved changes) that is cancelled, or an edit made meanwhile,
+      // leaves it as it was: unsaved, its recovery copy and outside edits kept
+      const { file, taken: capture, reopened } = reopen
+      const still = () => unchangedSince(tab, capture)
+      void reopenTab(tab, tab.kind, file, true, { carried: true, canClose: still }).then((next) => {
+        if (next) return reopened()
+        if (tab.closed) return
+        if (!still()) setAsksWhere(tab)
+        returnFocus(tab)
+      })
     } else {
       if (tab.dirty && !tab.closed) void autosave(tab)
       returnFocus(tab)

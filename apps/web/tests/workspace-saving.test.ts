@@ -247,6 +247,7 @@ it('the editor gets the saved file after a capture that timed out answered late'
   // so the saved file carries its bytes
   const saved = vi.fn()
   const tab = await mounted(saved)
+  const send = vi.spyOn(tab, 'send')
   vi.useFakeTimers()
   const later = workspace.captureTab(tab).catch((error: unknown) => error)
   await vi.advanceTimersByTimeAsync(0)
@@ -264,6 +265,12 @@ it('the editor gets the saved file after a capture that timed out answered late'
   expect(await saving).toBe(true)
   expect(saved).toHaveBeenCalledOnce()
   expect([...saved.mock.calls[0]![0].bytes]).toEqual([4, 5, 6])
+  // Codex r13 P2: nothing names the late capture, so its host lets it go at once
+  const asked = send.mock.calls.map(([m]) => m).filter((m) => m.type === 'serialize')
+  expect(send).toHaveBeenCalledWith({
+    type: 'release-capture',
+    capture: (asked[0] as { requestId: string }).requestId,
+  })
 })
 
 it('an edit during a Save keeps the tab unsaved', async () => {

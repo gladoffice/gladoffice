@@ -32,7 +32,7 @@ import {
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
-import { captureTab, saveTab } from './save'
+import { captureTab, forgetCaptures, saveTab } from './save'
 import { contentDigest } from './editor'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -108,7 +108,7 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
         return
       }
     }
-  } else if (tab.file || tab.recoveryFile) {
+  } else if (tab.file) {
     // Only this tab's last capture can be discarded; another window may have replaced it.
     tab.closing = true
     try {
@@ -137,6 +137,7 @@ function finalizeRemovedTab(tab: Tab): void {
     }
   }
   safely(() => tab.recovery.close())
+  forgetCaptures(tab)
   clearTimeout(tab.autosaveTimer)
   clearTimeout(tab.loadingTimer)
   safely(() => tab.send({ type: 'dispose' }))
@@ -172,15 +173,16 @@ export async function reopenTab(
   saved = false,
   options: CloseOptions = {},
 ): Promise<Tab | undefined> {
-  const file = from ?? tab.opens
+  const file = from ?? tab.file
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
   const wasActive = await closeTab(tab, options)
   if (wasActive === undefined) return
-  // the stored file wins over the tab's copy of it
+  // after Discard the tab's file is its last recovery capture; the stored file wins
+  const current = tab.file ?? file
   const next = createTab(
     kind,
-    from ?? (await platform.files.get(file.id).catch(() => undefined)) ?? file,
+    from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
     undefined,
     wasActive,
   )

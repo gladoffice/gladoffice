@@ -426,6 +426,9 @@ export class SceneController {
   }
 
   undo(): Promise<void> {
+    // an edit-mode preview goes first, as Escape takes it: the document's mesh is the one
+    // undone (docs/spec/agent-rpc.md, One save contract)
+    this.editMode?.cancel()
     return this.run(() => {
       this.liveKey = null
       this.doc.undo()
@@ -433,6 +436,7 @@ export class SceneController {
   }
 
   redo(): Promise<void> {
+    this.editMode?.cancel()
     return this.run(() => {
       this.liveKey = null
       this.doc.redo()

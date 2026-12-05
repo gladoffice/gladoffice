@@ -152,12 +152,7 @@ export class Tab {
   closed = false
   closing = false
   recovery = new RecoveryQueue()
-  /** this tab's last recovery copy: its own record, never the tab's file */
   recoveryFile?: OfficeFile
-  /** what the editor opens: the tab's file, else (a new document) its last recovery copy */
-  get opens(): OfficeFile | undefined {
-    return this.file ?? this.recoveryFile
-  }
   frame?: HTMLIFrameElement
   channel?: MessagePort
   autosaveTimer?: number
@@ -241,8 +236,10 @@ export class Tab {
   asksWhere = false
   /**
    * The tab has a real file of its own, one the user opened or saved: a media editor's Save
-   * As in another format is then a copy, and otherwise the tab's file. A recovery copy is
-   * never one, and a rename keeps it (shell.md, Save as type).
+   * As in another format is then a copy, and otherwise the tab's file. It alone decides
+   * that: `file` is what the tab edits (its recovery copy too, whose id the lock, the session
+   * and Try again key on), which a recovery copy never makes its own; a rename keeps it
+   * (shell.md, Save as type).
    */
   hasOwnFile: boolean
   /**
@@ -402,13 +399,12 @@ function saveSession(): Promise<void> {
   clearTimeout(sessionTimer)
   lockFiles()
   const session: SavedSession = {
-    // a new document is in the session by its recovery copy, which is never its file
     tabs: workspace.tabs
-      .filter((tab) => tab.opens)
+      .filter((tab) => tab.file)
       .map((tab) => ({
         id: tab.id,
         kind: tab.kind,
-        fileId: tab.opens!.id,
+        fileId: tab.file!.id,
         title: tab.title,
         dirty: tab.dirty,
         ...(tab.renamed ? { renamed: true } : {}),
@@ -555,7 +551,6 @@ function offerRecovery(
             // a copy of a document never saved is no file of its own
             tab.hasOwnFile = own
             restoredFrom(tab, recovery)
-            if (!own) tab.file = undefined
           }
         },
       },
@@ -603,13 +598,11 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       if (saved.saveAsFirst) tab.saveAsFirst = true
       tab.hasOwnFile = saved.hasOwnFile ?? !!original
       if (recovery) restoredFrom(tab, recovery)
-      // a document never saved opens from its recovery copy, which never becomes its file
-      if (!original) tab.file = undefined
       if (dirty) recovered += 1
     }
     const unclaimed: { recovery: OfficeFile; kind: EditorKind; own: boolean }[] = []
     for (const recovery of await platform.autosave.list()) {
-      if (workspace.tabs.some((tab) => tab.opens?.id === recovery.id)) continue
+      if (workspace.tabs.some((tab) => tab.file?.id === recovery.id)) continue
       const original = await platform.files.get(recovery.id)
       await learnGladKind(recovery.bytes)
       const kind = kindForFile(recovery)

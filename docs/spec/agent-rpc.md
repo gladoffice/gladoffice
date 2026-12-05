@@ -407,13 +407,15 @@ capture marks nothing saved`, `the saved file comes back only while nothing chan
     while it encodes is in neither its bytes nor its counter. The snapshot first commits
     input still pending in the editor (a Docs table cell being typed in, any focused
     field), which counts as a change, then copies committed state only, never a transient
-    preview (a 3D edit-mode preview: the committed geometry; a geometry many meshes share
-    is copied once). Every conversion reads the document inside the snapshot, never after
+    preview (a 3D edit-mode preview or gizmo drag: the committed geometry; an Undo, a Redo
+    or a document refresh drops the preview first, as Escape does; a geometry many meshes
+    share is copied once). Every conversion reads the document inside the snapshot, never after
     an await (Docs' `.gladdoc` Save As), and slow work (Audio's mix) runs in the encode,
     after the save's status and Cancel paint (`a capture reads its counter and its snapshot
 at once, before it awaits`, `input the snapshot commits is in the capture and its
 counter`, `Docs commits a cell still being typed in before %s reads it`, `a snapshot
-takes the committed mesh, never a live preview`, `a Save mixes the sound after its
+takes the committed mesh, never a live preview`, `Quick Access Undo over a preview drops
+it first, and a save holds the undone mesh`, `a Save mixes the sound after its
 status paints, never while it is asked`, and in each editor a test that edits during the
     encode).
   - **One change path.** The counter grows from the editor's one document-change path:
@@ -426,29 +428,37 @@ and redo is heard as a change`).
   - **The shell decides before it captures.** Copy or the tab's own file, and the
     destination format, are decided before the editor is asked for anything; a copy asks
     for a capture for elsewhere, which never cancels the editor's open dialog (`a media
-Save As in another format is decided a copy before the editor is asked`). A Save As in
-    another format writes under a new file id; the tab takes it, with its name, only once
-    the save is confirmed and the reopen is decided after its last step; until then
-    nothing under the tab, the session included, names the new file (`a cross-format
-Save As leaves the tab on its own file until it reopens`). A `saved` is never sent
-    while a change the shell made itself keeps the tab unsaved (a linked tab whose host
-    closed).
-  - **Flags with one meaning.** `Tab.hasOwnFile`: the tab has a real file the user opened
-    or saved; it alone decides whether a media editor's Save As in another format is a
-    copy. A recovery copy never sets it and is never the tab's file (`Tab.recoveryFile`
-    is its own record; a never-saved document opens from it), and a rename keeps it.
+Save As in another format is decided a copy before the editor is asked`). The format the
+    user chose last decides again (a loss warning's "Save as .xlsx": `a Sheets loss
+warning's Save as .xlsx makes the written workbook the tab's file`). A Save As in another
+    format writes under a new file id. A `saved` is never sent while a change the shell
+    made itself keeps the tab unsaved (a linked tab whose host closed).
+  - **One commit point.** A save changes nothing about the tab (its unsaved state, its
+    recovery copy, its file, name and id, the session, its git folder mark and outside
+    edits) until after its last await and question; then it applies them all at once. A
+    Save As in another format reopens the tab on the saved file through the ordinary
+    close, after every question closing asks; a question cancelled there, or an edit made
+    meanwhile, leaves the tab exactly as it was, unsaved, its recovery copy kept (`a
+cross-format Save As whose reopen is cancelled leaves the tab exactly as it was`).
+  - **Flags with one meaning.** `Tab.file` is what the tab edits, by its id: its own file,
+    its converted working copy, or (a new document) its recovery copy; the file lock, the
+    session, Try again and recovery key on it. `Tab.hasOwnFile`: the tab has a real file
+    the user opened or saved; it alone decides whether a media editor's Save As in
+    another format is a copy; a recovery copy never sets it, and a rename keeps it.
     `Tab.asksWhere`: the next Save asks where because of what happened to the file (an
     unconfirmed write, an edit that kept a Save As from reopening, a rename the file could
     not follow), written to the session at once. `Tab.saveAsFirst`: the next Save asks
     where because of what the document is (a rebuilt .pptx, a newer version's file, a
-    seed). All three are kept in the session (`a recovery copy is kept apart: it never
-becomes the tab's file`, `a rename the file cannot follow keeps it the tab's own and
-asks where, in the session at once`).
+    seed). All are kept in the session (`a recovery copy is what the tab edits, keyed by
+its id, never a file of its own`, `a recovery copy does not stop a new picture adopting
+its first file in another format`, `a rename the file cannot follow keeps it the tab's
+own and asks where, in the session at once`).
   - **Retained bytes.** The editor's host keeps one Save capture at most; a newer one
     replaces it, and the shell releases one it will not name (`release-capture`: a
-    cancelled picker, a failed save, a copy, a reopen). The shell names a kept capture
-    only while no Save of the tab it gave up on may still answer (`the capture keeper
-holds one capture, and lets it go when the shell says so`, `a Save whose picker is
+    cancelled picker, a failed save, a copy, a reopen, a capture that answers after the
+    shell gave up on it); a closed tab's bookkeeping goes with it. The shell names a kept
+    capture only while no Save of the tab it gave up on may still answer (`the capture
+keeper holds one capture, and lets it go when the shell says so`, `a Save whose picker is
 cancelled lets its editor's host drop the capture`).
 
 - **`document_export`** lists and writes the tab's export formats: its other Save As

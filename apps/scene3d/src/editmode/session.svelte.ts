@@ -302,7 +302,10 @@ export class EditSession {
     if (this.preview) {
       // our own preview is still on the mesh: nothing to read again
       if (object?.geometry === this.preview.shown) return
-      // the document put another geometry there (an undo): the preview goes
+      // the document put another geometry there (an undo): the preview goes, and a save
+      // takes that geometry, never the one the preview stood over
+      if (object) previewedGeometry.delete(object)
+      this.preview.shown.dispose()
       this.preview = null
       this.shown = null
       this.panel = null
@@ -467,9 +470,9 @@ export class EditSession {
     await this.commit(panel.id, edit, selection)
   }
 
-  /** Cancel (Escape): the mesh as it was */
+  /** Cancel (Escape, and before an Undo or a Redo): the mesh as it was, its preview gone */
   cancel() {
-    if (!this.panel) return
+    if (!this.panel && !this.preview) return
     this.restore()
     this.panel = null
     this.show()
@@ -511,6 +514,8 @@ export class EditSession {
       const result = applyMeshEdit(original, edit)
       if (this.preview && this.preview.shown !== original) this.preview.shown.dispose()
       object.geometry = result.geometry
+      // a save during the drag takes the mesh as the document has it
+      previewedGeometry.set(object, original)
       this.preview = { geometry: original, shown: result.geometry, selection: this.selection }
       this.show(result.mesh)
     } catch {

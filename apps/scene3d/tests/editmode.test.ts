@@ -565,6 +565,29 @@ describe('edit mode tools', () => {
     expect(doc.describe().map((n) => n.id)).toEqual(['c'])
   })
 
+  it('Quick Access Undo over a preview drops it first, and a save holds the undone mesh', async () => {
+    // Codex r13 P1: refresh dropped the preview but left its geometry override registered
+    await open([['c', [0, 0, 0]]])
+    const cube = await doc.save()
+    await enter('c')
+    key('3')
+    click(null, { kind: 'face', face: 0 })
+    const panel = () => host.querySelector<HTMLElement>('.s3-edit-panel')
+    key('i')
+    key('Enter')
+    await until(() => kindOf('c') === 'model' && !panel())
+    const inset = await doc.save()
+    key('e')
+    expect(panel()!.getAttribute('aria-label')).toBe('Extrude')
+    // a save during the preview holds the inset, never the extrusion
+    expect(await doc.save()).toEqual(inset)
+    button('Undo', host.querySelector('.gladoffice-quick-access')!)!.click()
+    await until(() => kindOf('c') === 'primitive')
+    expect(panel()).toBeNull()
+    expect(counts()).toEqual({ verts: 8, faces: 6 })
+    expect(await doc.save()).toEqual(cube)
+  })
+
   it('L selects the linked part; Shift+click toggles; a box drag selects what it holds', async () => {
     await open([['c', [0, 0, 0]]])
     await enter('c')

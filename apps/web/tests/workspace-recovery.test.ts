@@ -905,32 +905,37 @@ it('an unsaved new document comes back after a crash', async () => {
   await workspace.restoreSession('home')
   const restored = workspace.workspace.tabs[0]!
   expect(restored.kind).toBe('code')
-  // it opens from its recovery copy, which is never its file (Codex r12)
-  expect(text(restored.opens)).toBe('first line\nsecond line')
-  expect(restored.file).toBe(undefined)
+  expect(text(restored.file)).toBe('first line\nsecond line')
+  // its recovery copy is what it edits, never a file of its own (Codex r12)
   expect(restored.hasOwnFile).toBe(false)
   expect(restored.dirty).toBe(true)
 })
 
-it('a recovery copy is kept apart: it never becomes the tab’s file', async () => {
-  // Codex r12 P1: a recovery assigned tab.file, and a copy-vs-adopt decision read it
+it('a recovery copy is what the tab edits, keyed by its id, never a file of its own', async () => {
+  // Codex r12 P1 and r13 P1: hasOwnFile alone decides copy or adopt; the lock, the session
+  // and Try again key on the tab's file, the recovery copy's id for a new document
   await workspace.restoreSession('home')
   let content = 'v1'
   const opened = workspace.createTab('docs', (await platform.files.get('report'))!)
   const context = await mount(opened, () => officeFile('report', 'Report.docx', content))
   context.onDirty(true)
   await workspace.autosave(opened)
-  expect(text(opened.recoveryFile)).toBe('v1')
-  expect(text(opened.file)).toBe('v0')
   expect(opened.hasOwnFile).toBe(true)
   const fresh = workspace.createTab('code')
   const ctx = await mount(fresh, () => officeFile('new-note', 'Untitled.md', content))
   content = 'draft'
   ctx.onDirty(true)
   await workspace.autosave(fresh)
-  expect(fresh.file).toBe(undefined)
+  expect(fresh.file?.id).toBe('new-note')
   expect(fresh.hasOwnFile).toBe(false)
-  expect(text(fresh.opens)).toBe('draft')
+  const written = vi.spyOn(platform.settings, 'set')
+  await workspace.prepareReload()
+  const session = written.mock.calls.filter(([key]) => key === 'shell.session').at(-1)![1]
+  expect(session).toMatchObject({
+    tabs: expect.arrayContaining([
+      expect.objectContaining({ id: fresh.id, fileId: 'new-note', hasOwnFile: false }),
+    ]),
+  })
 })
 
 it('a rename the file cannot follow keeps it the tab’s own and asks where, in the session at once', async () => {

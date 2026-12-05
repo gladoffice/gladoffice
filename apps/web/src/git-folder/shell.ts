@@ -34,7 +34,7 @@ const pathOf = (tab: Tab, file = tab.file) =>
   (file === tab.file ? tab.agentPath : undefined)
 
 /** The tab is in a git folder, or no longer: its File menu offers Save with note… then. */
-function mark(tab: Tab, inside: boolean): void {
+export function markGitFolder(tab: Tab, inside: boolean): void {
   if (tab.inGitFolder === inside) return
   tab.inGitFolder = inside
   if (tab.mounted) tab.send({ type: 'file-menu', ...fileMenuState(tab) })
@@ -61,7 +61,7 @@ export async function planGitSave(tab: Tab, file = tab.file): Promise<GitSave | 
   if (!git || !file) return undefined
   const plan = await gitSavePlan(git, pathOf(tab, file)).catch(() => undefined)
   // a file the tab is not on yet (a Save As in another format, before it reopens) marks nothing
-  if (file === tab.file) mark(tab, !!plan)
+  if (file === tab.file) markGitFolder(tab, !!plan)
   return plan
 }
 
@@ -162,7 +162,7 @@ export async function disableGitFolder(tab: Tab): Promise<void> {
   const path = pathOf(tab)
   if (!host() || !path) return
   await host()!.disable(path)
-  mark(tab, false)
+  markGitFolder(tab, false)
 }
 
 /** Version history in a git folder: the tab's path, or undefined outside one. */
@@ -274,7 +274,7 @@ export async function enableGitFolder(tab: Tab): Promise<boolean> {
     )
     return false
   }
-  mark(tab, true)
+  markGitFolder(tab, true)
   try {
     await queued(path, () => git.commit(path, saveMessage([{ name: tab.file?.name ?? tab.title }])))
   } catch (error) {

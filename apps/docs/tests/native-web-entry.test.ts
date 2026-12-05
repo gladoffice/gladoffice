@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
+import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { htmlDir, htmlLang } from '@gladoffice/i18n'
 import type {
   AgentWriterPort,
@@ -503,12 +504,23 @@ it.each([
 ] as const)(
   'Docs commits a cell still being typed in before %s reads it',
   async (_kind, format) => {
-    // Codex r12 P1.1: a nested table's cell commits on focus-out; the capture commits it first,
-    // a change counted before the counter is read
-    const view = await open()
-    const editor = await editorReady()
-    const typing = () => append(editor, ' Typed in a cell.')
-    window.addEventListener('ai-docs-commit-tables', typing, { once: true })
+    // Codex r12 P1.1, r13 P3: a nested table's cell commits on focus-out; the capture commits
+    // it first, a change counted before the counter is read. Typed into the real cell.
+    const bytes = await buildDocx({ bodyXml: NESTED_TABLE_XML })
+    const view = await open({ ...(await docx()), name: 'Nested.docx', bytes })
+    await editorReady('Outer')
+    const cell = await vi.waitFor(() => {
+      flushSync()
+      const td = document.querySelector<HTMLElement>('.doc-nested-table td[contenteditable="true"]')
+      expect(td).not.toBeNull()
+      return td!
+    })
+    cell.focus()
+    // its paragraph's text, as typing leaves it in the island (still uncommitted)
+    cell.replaceChildren(
+      Object.assign(document.createElement('div'), { textContent: 'Typed in a cell.' }),
+    )
+    cell.dispatchEvent(new InputEvent('input', { bubbles: true }))
     const capture = await view.handle.save(format ? { format } : undefined)
     expect(capture.revision).toBe(1)
     expect(await xml(capture)).toContain('Typed in a cell.')

@@ -438,14 +438,14 @@ class EditorStore {
     if (!view) return
     this.#clearModes()
     const closed = this.#closedDoc()
-    // any change made in the view counts (a master edit, a font setting), through the one
-    // change path: opening and closing it with none leaves the deck as it was
+    // any change made in the view (a master edit, a font setting) was counted when made, and
+    // a save meanwhile wrote this closed document: closing is no change of its own; opening
+    // and closing with none leaves the deck as it was
     const changed = this.#changes !== view.changes
     this.masterView = null
     this.doc = changed ? closed : view.before
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past
     this.future = []
-    if (changed) this.changed()
     this.pageIndex = clamp(view.pageIndex, 0, this.doc.pages.length - 1)
     this.selection = []
   }
