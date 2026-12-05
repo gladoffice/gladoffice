@@ -311,9 +311,10 @@ function gradientItem(
 
 function fillItem(node: SceneNode, context: ExportContext): JsonObject | null {
   const gradient = gradientItem(node.fill, 'fill', node, context)
-  // Lottie's fill rule: 1 non-zero, 2 even-odd; only a gallery shape's (a ring's contours),
-  // paths export as they always have (docs/spec/svg-editor.md, Basic shapes)
-  const r = node.type === 'shape' && node.attrs?.['fill-rule'] === 'evenodd' ? 2 : 1
+  // Lottie's fill rule: 1 non-zero, 2 even-odd; only for a gallery shape of several contours
+  // (a ring's), everything else exports as it always has (docs/spec/svg-editor.md, Basic shapes)
+  const contours = node.type === 'shape' ? (node.d.match(/[Mm]/g)?.length ?? 0) : 0
+  const r = contours > 1 && node.attrs?.['fill-rule'] === 'evenodd' ? 2 : 1
   if (gradient) return { ty: 'gf', nm: `${node.name} Fill`, r, ...gradient }
   const color = solidPaint(node.fill, 'fill', node, context)
   if (!color) return null

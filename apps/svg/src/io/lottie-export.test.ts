@@ -503,6 +503,21 @@ describe('exportLottie', () => {
     expect(exportLottie(project([ring(SOLID)])).warnings).toEqual([])
   })
 
+  it('a one-contour gallery shape exports under r 1, as before', () => {
+    const ticket = createShape({
+      id: 'ticket',
+      name: 'Ticket',
+      shapeId: 'prst:plaque',
+      width: 100,
+      height: 50,
+      d: 'M0 10H100V40H0Z',
+      attrs: { 'fill-rule': 'evenodd' },
+      fill: { kind: 'solid', color: '#336699' },
+    })
+    const shapes = exportedLayers(project([ticket]))[0]!.shapes as Array<Record<string, unknown>>
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 1 })
+  })
+
   it('a gallery ring under a gradient keeps r 2 too', () => {
     const shapes = exportedLayers(project([ring(GRADIENT)]))[0]!.shapes as Array<
       Record<string, unknown>
