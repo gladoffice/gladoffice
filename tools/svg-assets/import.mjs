@@ -5,6 +5,8 @@
 //   node tools/svg-assets/import.mjs --approved <file> --from <folder>... --batch <P2>
 //     [--provenance <provenance.json>...] [--waivers <file>] [--out apps/svg/library]
 //     [--sources apps/svg/pixel-sources] [--dry-run]
+//   node tools/svg-assets/import.mjs --reindex [--out apps/svg/library]
+//     rebuilds index.json from the bundles alone, keeping every batch
 // An asset of a set style (section 4, Set styles) needs a CC0 record of its own set in a
 // --provenance file; the import keeps it in apps/svg/library-provenance.json and lists it in
 // ASSET-MODIFICATIONS.md (section 14, Provenance of the set styles). An asset the owner
@@ -25,6 +27,7 @@ import { PIXEL_CATEGORIES } from './lib/pixel.mjs'
 import { readLibraryIndex, writeLibraryIndex } from './lib/library-index.mjs'
 import { compilePx, loadPalettes } from './pixel/px.mjs'
 import { parseXml } from './lib/xml.mjs'
+import { assetColours } from './lib/colours.mjs'
 import { claudeNameProblem } from '../author-names.mjs'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -63,11 +66,11 @@ function readAsset(text) {
   const root = parseXml(text).root
   const [, width, height] = /^0 0 (\d+) (\d+)$/.exec(root.attrs.get('viewBox') ?? '') ?? []
   const meta = JSON.parse(root.children[0].children[0].text)
-  return { meta, width: Number(width), height: Number(height) }
+  return { meta, width: Number(width), height: Number(height), text }
 }
 
 /** One index entry, its fields in the spec's order. */
-function indexEntry({ meta, width, height }, batch) {
+function indexEntry({ meta, width, height, text }, batch) {
   return {
     id: meta.id,
     name: meta.name,
@@ -81,6 +84,7 @@ function indexEntry({ meta, width, height }, batch) {
     width,
     height,
     swatches: meta.swatches.length,
+    colours: assetColours(text),
     poses: Object.keys(meta.poses ?? {}),
     batch,
   }
@@ -530,8 +534,28 @@ export async function importAssets({
   return result
 }
 
+/**
+ * Rebuilds `index.json` from the bundles alone (svg-asset-library.md, 14, `--reindex`): every
+ * entry read again from its file (so a new field such as `colours` fills in), every asset
+ * keeping the batch the index had for it (`null` for one it did not know).
+ */
+export async function reindexLibrary({ out = DEFAULT_OUT, log = console.log } = {}) {
+  const indexPath = join(out, 'index.json')
+  const previous = readLibraryIndex(readJson(indexPath, writeLibraryIndex([], LICENSE)))
+  if (!previous) throw new Error(`${indexPath}: unsupported SVG library index`)
+  const batches = new Map(previous.assets.map((entry) => [entry.id, entry.batch ?? null]))
+  const index = buildIndex(readBundles(join(out, 'bundles')), batches)
+  if (writeIfChanged(indexPath, json(index))) log(`wrote index.json: ${index.assets.length} assets`)
+  return index
+}
+
 async function main(argv) {
   const args = [...argv]
+  if (args[0] === '--reindex') {
+    const at = args.indexOf('--out')
+    await reindexLibrary(at > 0 && args[at + 1] ? { out: resolve(args[at + 1]) } : {})
+    return 0
+  }
   const takeAll = (flag) => {
     const values = []
     for (let i = args.indexOf(flag); i !== -1; i = args.indexOf(flag)) {

@@ -1469,8 +1469,8 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   added to its paint's colour name, named by the image library's own rule (`colourName`,
   the same module, never a copy); gradients count their stops evenly. A name with at least
   12 % of the painted area is a main colour, at most four, the largest first; a drawing
-  with no such name keeps its largest. A number keeps the index small (about 14 bytes an
-  asset). An index without the field (an older pack) is read as no colours: such an asset
+  with no such name keeps its largest. A number keeps the index small (measured 2026-12-05 on 6,060 assets: 22 bytes an
+  asset as written, +135 KB or 4 % of `index.json`; +21 KB gzip, +14 KB Brotli). An index without the field (an older pack) is read as no colours: such an asset
   matches only Any color. `node tools/svg-assets/import.mjs --reindex` rebuilds
   `index.json` from the bundles alone (no approval file), keeping every batch. The batch is the one an asset was first imported
   with: an asset already in the index keeps its batch when a fixed or redrawn file replaces
