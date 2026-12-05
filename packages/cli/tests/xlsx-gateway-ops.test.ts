@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
+import { readWorkbookMeta } from '../src/formats/xlsx-dsl-read'
 
 // 1x1 red PNG
 const PNG_1PX = Buffer.from(
@@ -45,6 +46,20 @@ async function apply(path: string, ops: unknown[], extra: string[] = []) {
 describe('gladoffice sheet apply --ops: gateway-written features', () => {
   // Codex review 13, P1-5: the metadata reader finds the worksheet the writer edits, letter
   // case ignored, so a new rule is added to the sheet's rules, never in their place
+  // Codex review 14: the metadata adapter reads entries as the gateway does, a leading
+  // slash included (the CLI's file check refuses such a package before, the adapter not)
+  it('the metadata reader takes entries stored with a leading slash', async () => {
+    const out = await book(tempDir())
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const slashed = new JSZip()
+    for (const [name, entry] of Object.entries(zip.files))
+      if (!entry.dir)
+        slashed.file(`/${name}`, await entry.async('uint8array'), { createFolders: false })
+    const meta = await readWorkbookMeta(await slashed.generateAsync({ type: 'nodebuffer' }))
+    expect(meta.order).toHaveLength(1)
+    expect(meta.sheets.size).toBe(1)
+  })
+
   it('a worksheet stored in other letter case keeps its validation when one is added', async () => {
     const out = await book(tempDir())
     expect(

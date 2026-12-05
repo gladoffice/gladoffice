@@ -4,12 +4,12 @@ import { displayText } from '@gladoffice/sheets-core/display-text'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
+import { createBufferEntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { isNumericCell } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import JSZip from 'jszip'
 import { excerpt, PLACEHOLDER, textWidthPx, type IssueDraft } from '../check'
 
 export const SHEET_CHECKS = [
@@ -84,18 +84,13 @@ export async function checkWorkbook(
   bytes: Uint8Array,
   compute?: ComputeCells,
 ): Promise<WorkbookCheck> {
-  const zip = await JSZip.loadAsync(bytes)
-  // the workbook's one resolver, as the gateway's reader and writer use it (Codex review 13)
-  const parts = await workbookParts(
-    {
-      paths: async () => Object.keys(zip.files),
-      readText: async (path) => zip.file(path)!.async('string'),
-    },
-    { read: true },
-  )
+  // the gateway's own entries and its one resolver, as its reader and writer use them
+  // (Codex reviews 13 and 14)
+  const entries = await createBufferEntrySource(Buffer.from(bytes))
+  const parts = await workbookParts(entries, { read: true })
   const text = async (path: string) => {
     const entry = parts.entry(path)
-    return (entry === undefined ? '' : await zip.file(entry)?.async('string')) ?? ''
+    return entry === undefined ? '' : entries.readText(entry)
   }
   const workbook = await text(parts.workbook)
   const sheets: SheetXml[] = []
@@ -130,7 +125,7 @@ export async function checkWorkbook(
     checkRulesFormulas(sheet, names, issues)
   }
   checkDefinedNames(workbook, names, issues)
-  for (const path of Object.keys(zip.files).filter((f) => /^xl\/charts\/chart\d*\.xml$/.test(f))) {
+  for (const path of (await entries.paths()).filter((f) => /^xl\/charts\/chart\d*\.xml$/.test(f))) {
     checkChart(path, await text(path), sheets, issues)
   }
   return { issues, sheets: names }
