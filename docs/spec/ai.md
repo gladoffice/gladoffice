@@ -397,6 +397,15 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     and `document_export`, never "Never save, export"
     (`the editor prompt sends saving and exporting to the workspace tools`,
     `packages/platform/tests/agent-surface.test.ts` and each editor's agent test).
+- **Where is X?** (owner design, 2026-12-05) The assistant answers "where is …" and "how do
+  I …" from the editor's command search: `find_control` finds the control by the search's
+  own ranking, `show_control` opens what holds it and spotlights it as the search does, and
+  the assistant explains the steps by the names shown, or does the work with the editor's
+  tools when the user asks for the result. On Home it finds the shell's own controls (the
+  top bar, Home's cards). Its guide is a short trusted paragraph passed as the session's
+  system suffix (`ASSISTANT_GUIDE`, `apps/web/src/assistant-guide.ts`).
+  [command-search.md](command-search.md), The assistant asks where;
+  [agent-rpc.md](agent-rpc.md#workspace-control).
 - **Confirming destructive actions** (learned from Claude for Excel and PowerPoint).
   Before a call that deletes or overwrites a lot, or that cannot be taken back in the
   saved file, the dock shows one inline prompt, "Allow this action?" with what the call

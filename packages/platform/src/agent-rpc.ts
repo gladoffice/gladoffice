@@ -25,7 +25,15 @@ const SURFACE_METHODS = [
   'assess',
 ] as const
 /** Editor-level actions of the workspace control (docs/spec/agent-rpc.md). */
-const CONTROL_METHODS = ['undo', 'redo', 'navigate', 'exportFormats', 'exportAs'] as const
+const CONTROL_METHODS = [
+  'undo',
+  'redo',
+  'navigate',
+  'exportFormats',
+  'exportAs',
+  'findControls',
+  'showControl',
+] as const
 const METHODS = [...SURFACE_METHODS, ...CONTROL_METHODS] as const
 /** The methods that may run long and report progress (docs/spec/agent-rpc.md, Long calls). */
 const LONG_METHODS: readonly string[] = ['execute', 'exportAs']
@@ -234,8 +242,8 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       request(method, args, callOptions) as ReturnType<NonNullable<AgentSurface[M]>>
   const control =
     <M extends ControlMethod>(method: M) =>
-    (args: Parameters<EditorControlPort[M]>[0], callOptions?: AgentCallOptions) =>
-      request(method, args, callOptions) as ReturnType<EditorControlPort[M]>
+    (args: Parameters<NonNullable<EditorControlPort[M]>>[0], callOptions?: AgentCallOptions) =>
+      request(method, args, callOptions) as ReturnType<NonNullable<EditorControlPort[M]>>
   return {
     surface: {
       inspect: call('inspect'),
@@ -252,6 +260,8 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       navigate: control('navigate'),
       exportFormats: control('exportFormats'),
       exportAs: control('exportAs'),
+      findControls: control('findControls'),
+      showControl: control('showControl'),
     },
     receive(message) {
       if (!record(message)) return false

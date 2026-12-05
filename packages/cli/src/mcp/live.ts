@@ -316,7 +316,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
     'live_connect',
     {
       description:
-        "Connect to the GladOffice app the user has open (the user approves once per page load). Adds the live_* tools: the workspace (live_tabs_list, live_file_open, live_document_save, live_document_save_as, live_document_export, undo and redo…) and each tab's own tools through live_tab_inspect and live_tab_execute.",
+        "Connect to the GladOffice app the user has open (the user approves once per page load). Adds the live_* tools: the workspace (live_tabs_list, live_file_open, live_document_save, live_document_save_as, live_document_export, undo and redo, live_find_control and live_show_control to point the user at a control…) and each tab's own tools through live_tab_inspect and live_tab_execute.",
       inputSchema: strictInput({
         app: APP,
         page_id: z

@@ -187,6 +187,34 @@ export interface EditorControlPort {
     request: { format: string; settings?: ExportSettings },
     options?: AgentCallOptions,
   ): Promise<Reply<OfficeFile & { infoDropped?: string[] }>>
+  /**
+   * The best matches of the editor's command search for `query` (docs/spec/command-search.md,
+   * The assistant asks where); `unsupported` for an editor without command search.
+   */
+  findControls?(request: { query: string; limit?: number }): Promise<Reply<FoundControl[]>>
+  /** Shows a control as the command search does (revealed, spotlit); never runs it. */
+  showControl?(request: { id: string }): Promise<Reply<ShownControl>>
+}
+
+/** A control of an editor's command search, as an AI reads it. */
+export interface FoundControl {
+  id: string
+  /** in the interface language */
+  name: string
+  /** in English, when the interface is another language */
+  nameEn?: string
+  /** where it lives, outermost first: ['Home', 'Font'] */
+  path: string[]
+  shortcut?: string
+  place: 'menu' | 'toolbar' | 'ribbon' | 'panel' | 'shortcut' | 'context'
+  disabled?: boolean
+  reason?: string
+}
+/** What showing a control did; `note` is the search's note when it was not spotlit. */
+export interface ShownControl extends FoundControl {
+  shown: boolean
+  outcome: 'shown' | 'shortcut' | 'context' | 'unavailable'
+  note?: string
 }
 
 export interface AgentLaunchRequest {

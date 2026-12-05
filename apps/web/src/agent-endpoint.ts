@@ -21,6 +21,8 @@ import {
 interface EditorAgentEndpointOptions {
   sessionId: string
   handle(): EditorHandle | undefined
+  /** where the editor draws: its command search answers find_control (command-search.md) */
+  root?(): Node | undefined
   send(message: EditorToShell): void
   setAvailability(available: boolean): void
 }
@@ -49,12 +51,21 @@ function navigateTarget(request: unknown): NavigateTarget | undefined {
     : undefined
 }
 
+const NO_INDEX = 'There is no controls index in this tab: its editor has no command search.'
+/** The assistant's entry to the command search, in its lazy chunk (command-search.md). */
+const assistant = () => import('@gladoffice/ui/command-search/assistant')
+
 /**
  * The workspace control's editor actions over `EditorHandle` hooks
  * (docs/spec/agent-rpc.md, Workspace control). Docs and Sheets cells and blocks go
- * through their citation links when the editor has no `navigate` of its own.
+ * through their citation links when the editor has no `navigate` of its own. `root` is
+ * where the editor draws (the frame's document, an in-page editor's container): its quick
+ * access's command search answers `findControls` and `showControl`.
  */
-export function editorControlFor(handle: () => EditorHandle | undefined): EditorControlPort {
+export function editorControlFor(
+  handle: () => EditorHandle | undefined,
+  root?: () => Node | undefined,
+): EditorControlPort {
   const history = async (direction: 'undo' | 'redo') => {
     const editor = handle()
     const run = editor?.[direction]
@@ -104,6 +115,24 @@ export function editorControlFor(handle: () => EditorHandle | undefined): Editor
         throw error
       }
     },
+    async findControls(request) {
+      const { query, limit } = (request ?? {}) as { query?: unknown; limit?: unknown }
+      if (typeof query !== 'string' || !query.trim() || query.length > 256)
+        return fail('invalid', 'Give a query of 1 to 256 characters.')
+      const count = Number.isSafeInteger(limit) ? Math.min(Math.max(limit as number, 1), 50) : 10
+      const at = root?.()
+      const found = at && (await (await assistant()).findControls(at, query, count))
+      return found ? ok(found) : fail('unsupported', NO_INDEX)
+    },
+    async showControl(request) {
+      const id = (request as { id?: unknown } | undefined)?.id
+      if (typeof id !== 'string' || !id || id.length > 256)
+        return fail('invalid', 'Give a control id from find_control.')
+      const at = root?.()
+      const shown = at && (await (await assistant()).showControl(at, id))
+      if (shown === null) return fail('invalid', 'There is no such control here; see find_control.')
+      return shown ? ok(shown) : fail('unsupported', NO_INDEX)
+    },
   }
 }
 
@@ -113,7 +142,7 @@ export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
   let available = false
   let pictures = true
   const { sessionId } = options
-  const control = editorControlFor(options.handle)
+  const control = editorControlFor(options.handle, options.root)
   const server = createAgentRpcServer({
     sessionId,
     surface: () => options.handle()?.agent,

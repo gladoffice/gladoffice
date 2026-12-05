@@ -196,10 +196,12 @@ export const opCatalog = /\/packages\/platform\/src\/op-(?:catalog|alias)\.ts$/
  * editor (owner, 2026-11-20): the popover, the matcher, the index, the generic adapter, Run
  * and its English strings. Only the button and its key (`command-search/button.ts`, in the
  * `FileMenu` chunk) are in a first open; the other languages' strings and the aliases stay
- * chunks of their own, fetched for the one language and editor that need them.
+ * chunks of their own, fetched for the one language and editor that need them. The assistant's
+ * entry (`assistant`: find_control and show_control) is in it too; the registry its quick
+ * access fills (`registry`) stays with the button.
  */
 export const commandSearch =
-  /\/packages\/ui\/src\/command-search\/(?:open|build|match|dom|reveal|file-menu|recent|aliases|strings|index|types|locales\/en|CommandSearch\.svelte|command-search\.css)(?:\.ts)?(?:\?|$)/
+  /\/packages\/ui\/src\/command-search\/(?:open|build|match|dom|reveal|file-menu|recent|aliases|strings|index|types|assistant|locales\/en|CommandSearch\.svelte|command-search\.css)(?:\.ts)?(?:\?|$)/
 
 /**
  * The synthesizer's seeded random numbers (`@gladoffice/music-core/synth/prng`, about 0.5 KB)

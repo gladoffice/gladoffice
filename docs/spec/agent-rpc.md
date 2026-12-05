@@ -303,6 +303,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 | `tab_execute`              | edit   | `{ tabId, tool, input, selectionId?, pictures? }`                                      | the editor's `ToolExecution`                                                                                                                                                                                                                                                                        |
 | `tab_end_run`              | edit   | `{ tabId }`                                                                            | `{ ended }`                                                                                                                                                                                                                                                                                         |
 | `tab_undo_run`             | edit   | `{ tabId }`                                                                            | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                                                                                                                                                                      |
+| `find_control`             | read   | `{ query, tabId?, limit? }`                                                            | `{ where, tabId?, controls: [{ id, name, nameEn?, path, shortcut?, place, disabled?, reason? }], note?, shell: [...] }`: the command search index of the tab and the shell's controls ([command-search.md](command-search.md), The assistant asks where)                                            |
+| `show_control`             | read   | `{ id, tabId? }`                                                                       | `{ shown: true, id, name, path, place }`, or `{ shown: false, id, note }` ("Shortcut: X", "In the right-click menu", "Not available here right now"); never runs it                                                                                                                                 |
 
 - **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
   `design`, `web` (a blank site), `code`, `music` and `svg`; `width`/`height` (50 to 8,000 px) size a
@@ -411,12 +413,33 @@ AI save`.
   they are undone with `tab_undo_run` or that editor's own Undo. The dock's own tab is
   driven by its own catalog, so `tab_execute` there is `invalid`.
 
+- **`find_control`, `show_control`** ("where is X?", [command-search.md](command-search.md),
+  The assistant asks where). `find_control` ranks the tab's command search index as the
+  search does (at most `limit`, default 10, matches) and adds the shell's own controls that
+  match (`shell`, at most 5, ids prefixed `shell:`); without a tab (Home) only the shell's
+  (`where: "shell"`). A tab whose editor has no quick access (a viewer) answers no controls
+  and a `note`; a tab whose editor has not started is `stale`. `show_control` reveals and
+  spotlights one id as Enter on its row does (a tab not in front comes to the front first);
+  an id the index does not hold is `invalid`. Both are read tools: nothing in the document
+  changes and no command runs. Their descriptions tell the model to use them for "where is"
+  and "how do I" questions; the dock's guide (`ASSISTANT_GUIDE`) says so too.
+- **The Home conversation** (no tab): `dockWorkspace(undefined)` gives the dock the tools that
+  make sense without a tab (the `home` profile: `tabs_list`, `tab_activate`, `recent_list`,
+  `templates_search`, `music_library_search`, `music_library_open`, `document_new`,
+  `file_open`, `find_control`, `show_control`, `tab_inspect`, `tab_execute`, `tab_end_run`,
+  `tab_undo_run`), with the dock's limits (no bridge-only properties; documents open in the
+  background; `tab_activate` brings one to the front, which no tab's run is stopped by). Its
+  skill asks once per tab and run before it reads or edits a tab it did not make, as a tab's
+  dock asks about other tabs.
+
 **Editor control RPC.** The shell reaches an editor's history, navigation and exports
 through the same agent RPC, with five more methods answered by the editor endpoint
 from `EditorHandle` hooks: `undo`, `redo` (`Reply<boolean>`), `navigate`
 (`Reply<boolean>`), `exportFormats` (`Reply<SaveFormat[]>`) and `exportAs`
 (`{ format }` → `Reply<OfficeFile>`, with progress, Long calls). A missing hook is
-`unsupported`. An export hook's own refusal (`AgentSurfaceError`: busy, not ready, no
+`unsupported`. `findControls` (`{ query, limit? }`) and `showControl` (`{ id }`) answer
+from the editor's command search (its quick access registered in the editor's root; the
+chunk loads on the first call); an editor without one answers `unsupported`. An export hook's own refusal (`AgentSurfaceError`: busy, not ready, no
 copying allowed) answers its code and message; any other throw the generic message.
 Hooks:
 
@@ -560,6 +583,11 @@ shows how far the tool has come` (`packages/ai-web/tests/agent-panel.test.ts`)
 - `the Docs writer keeps its write_document call alive while the write is open` (its
   open Keep/Discard choice reports `waiting`)
   (`apps/docs/tests/docs-writer-card.test.ts`)
+- `find_control and show_control reach the tab's editor and the shell's controls`,
+  `the Home conversation gets the workspace tools that need no tab`
+  (`apps/web/tests/control.test.ts`); `the editor endpoint answers findControls and
+showControl from the editor's quick access, and unsupported without one`
+  (`apps/web/tests/agent-endpoint.test.ts`)
 - `agent RPC disposal fails pending requests and ignores late replies`
 - `agent RPC carries tool images and refuses a tool reply over the reply limit`
 - `agent RPC carries assess and answers unsupported for an editor without it`

@@ -11,6 +11,7 @@
     "./QuickAccess.svelte": "./src/QuickAccess.svelte",
     "./command-search": "./src/command-search/index.ts",
     "./command-search/button": "./src/command-search/button.ts",
+    "./command-search/assistant": "./src/command-search/assistant.ts",
     "./file-menu-host": "./src/file-menu-host.ts",
     "./ai-mark": "./src/ai-mark.ts",
     "./ai-mark-load": "./src/ai-mark-load.ts",
