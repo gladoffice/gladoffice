@@ -31,8 +31,8 @@ export async function encodeAudio(
     wasm,
     progress,
   }: {
-    /** WAV and FLAC: the sample depth */
-    bits?: 16 | 24
+    /** WAV and FLAC: the sample depth; 32 is a WAV's IEEE float (a FLAC takes 16 or 24) */
+    bits?: 16 | 24 | 32
     /** MP3: the constant bitrate, kbit/s (the encoder's default 192) */
     kbps?: number
     /** MP3: the encoder's bytes where it cannot be fetched (the CLI reads its file) */
@@ -49,6 +49,7 @@ export async function encodeAudio(
       import('../flac'),
       import('../tags'),
     ])
+    if (bits === 32) throw new RangeError('a FLAC holds 16 or 24-bit samples, never float')
     return withTags(encodeFlacFile(channels, rate, bits, progress), undefined)
   }
   const { encodeMp3 } = await import('./mp3')

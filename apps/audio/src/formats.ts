@@ -141,11 +141,14 @@ export async function encode(
     signal,
     progress,
     kbps,
+    float,
   }: {
     signal?: AbortSignal
     progress?: (share: number) => void
     /** MP3 and Opus: the bitrate, else the format's own default */
     kbps?: number
+    /** WAV: 32-bit float, the sound as it is (a float WAV saved faithfully: One save rule) */
+    float?: boolean
   } = {},
 ): Promise<Uint8Array> {
   signal?.throwIfAborted()
@@ -166,9 +169,9 @@ export async function encode(
     return encodeOpus(stereo(pcm, 48000, [48000]), chunk, kbps && kbps * 1000)
   }
   if (typeof Worker === 'undefined')
-    return (await import('./encode/pcm')).encodePcm(id, channels, rate, chunk, kbps)
+    return (await import('./encode/pcm')).encodePcm(id, channels, rate, chunk, kbps, float)
   const { bytes } = await inWorker<{ bytes: Uint8Array }>(
-    { id, channels, rate, kbps },
+    { id, channels, rate, kbps, ...(float ? { float } : {}) },
     {
       ...(signal ? { signal } : {}),
       ...(progress ? { progress } : {}),

@@ -46,7 +46,7 @@ describe('music metadata', () => {
     // a WAV holds the keywords, and its one name tag the artist: the composer is named
     const wav = await renderMusic(doc, 'wav', { end: 1 })
     expect(text(wav.bytes)).toMatch(/IKEY.{4}choir/s)
-    expect(wav.dropped).toEqual(['authors (Ann Lee)'])
+    expect(wav.dropped).toEqual(['authors: Ann Lee (composer)'])
   })
 
   it('music read gives the common metadata', () => {

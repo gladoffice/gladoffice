@@ -33,6 +33,8 @@ interface WavLayout {
   float: boolean
   body: number
   frames: number
+  /** the data chunk's declared size, in bytes */
+  size: number
 }
 
 /**
@@ -68,7 +70,7 @@ export function wavLayout(bytes: Uint8Array): WavLayout {
       if (![1, 2, 3, 4, 8].includes(width) || align < width * count)
         throw new Error('This WAV encoding is not supported.')
       const frames = Math.floor(Math.min(size, bytes.length - body) / align)
-      return { sampleRate, count, bits, align, width, float, body, frames }
+      return { sampleRate, count, bits, align, width, float, body, frames, size }
     }
     at = body + size + (size % 2)
   }
@@ -97,8 +99,16 @@ export function readWav(bytes: Uint8Array): WavAudio {
   return { sampleRate, channels, bits: float ? 32 : Math.max(16, bits) }
 }
 
-/** 16 or 24-bit PCM; samples are clamped to ±1 and rounded */
-export function writeWav(channels: Channels, sampleRate: number, bits: 16 | 24 = 16): Uint8Array {
+/**
+ * 16 or 24-bit PCM, samples clamped to ±1 and rounded; or 32-bit IEEE float (`bits` 32), every
+ * sample as it is, past ±1 too: the encoding a float WAV saves back in (docs/format/
+ * gladaudio.md, One save rule)
+ */
+export function writeWav(
+  channels: Channels,
+  sampleRate: number,
+  bits: 16 | 24 | 32 = 16,
+): Uint8Array {
   const count = channels.length
   const frames = channels[0]?.length ?? 0
   const width = bits / 8
@@ -113,7 +123,7 @@ export function writeWav(channels: Channels, sampleRate: number, bits: 16 | 24 =
   text(8, 'WAVE')
   text(12, 'fmt ')
   view.setUint32(16, 16, true)
-  view.setUint16(20, 1, true)
+  view.setUint16(20, bits === 32 ? 3 : 1, true)
   view.setUint16(22, count, true)
   view.setUint32(24, sampleRate, true)
   view.setUint32(28, sampleRate * count * width, true)
@@ -121,8 +131,13 @@ export function writeWav(channels: Channels, sampleRate: number, bits: 16 | 24 =
   view.setUint16(34, bits, true)
   text(36, 'data')
   view.setUint32(40, size, true)
-  const scale = bits === 16 ? 32768 : 8388608
   let at = 44
+  if (bits === 32) {
+    for (let i = 0; i < frames; i++)
+      for (let c = 0; c < count; c++, at += 4) view.setFloat32(at, channels[c]![i]!, true)
+    return out
+  }
+  const scale = bits === 16 ? 32768 : 8388608
   for (let i = 0; i < frames; i++)
     for (let c = 0; c < count; c++) {
       const v = Math.max(-scale, Math.min(scale - 1, Math.round(channels[c]![i]! * scale))) || 0

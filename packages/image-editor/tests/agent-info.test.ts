@@ -242,6 +242,9 @@ describe('the picture Info', () => {
     const trailing = concat([png, new Uint8Array([1, 2, 3])])
     expect(() => withPngInfo(encoded, undefined, trailing)).toThrow(PngTextError)
     expect(() => withPngInfo(encoded, undefined, body)).toThrow(/damaged PNG structure/)
+    // review r9: an IEND with bytes in it (its CRC right) was taken and the bytes lost
+    const fullEnd = concat([body, pngChunk('IEND', new Uint8Array(8).fill(7))])
+    expect(() => withPngInfo(encoded, undefined, fullEnd)).toThrow(/damaged PNG structure/)
     // a whole file still saves
     expect(() => withPngInfo(encoded, undefined, png)).not.toThrow()
   })

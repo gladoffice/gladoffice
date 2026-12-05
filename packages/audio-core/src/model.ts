@@ -194,27 +194,6 @@ function opened(clips: readonly Clip[], at: number, length: number): Clip[] {
 export const READ_ONLY =
   'read-only: the project was made by a newer GladOffice; save a copy with Save As to edit it'
 
-/** a number per sample array, so a value compares the samples a clip holds by identity */
-const sampleIds = new WeakMap<Float32Array, number>()
-let nextSamples = 0
-
-/**
- * The document's sound as a value: every track with all its fields and clips, and the labels;
- * everything but the Info (`meta`). Two states with the same value sound and label alike, however
- * their arrays were made (a no-op track edit, a label added and removed), so a save keeps the
- * file's own bytes by this value, never by array identity (docs/format/gladaudio.md, One save
- * rule). A clip's samples count by identity: the same decoded audio, never compared sample by
- * sample.
- */
-export function soundValue(state: Pick<Snapshot, 'tracks' | 'labels'>): string {
-  return JSON.stringify({ tracks: state.tracks, labels: state.labels }, (_key, value: unknown) => {
-    if (!(value instanceof Float32Array)) return value
-    let id = sampleIds.get(value)
-    if (id === undefined) sampleIds.set(value, (id = nextSamples++))
-    return id
-  })
-}
-
 export class AudioDoc {
   /** a project of a newer minor: every edit is refused until Save As (`READ_ONLY`) */
   readOnly = false
@@ -228,6 +207,13 @@ export class AudioDoc {
    * setDocumentInfo is refused with it, so a save never writes less than was asked
    */
   infoCheck?: (meta: ProjectMeta) => string | undefined
+  /**
+   * a sound-changing edit was made since the sound was opened or last written (an op of a kind
+   * outside `NON_SOUND_OPS`, a new track list or labels, an undo or redo of one): a save then
+   * encodes, never keeps the file's bytes (docs/format/gladaudio.md, One save rule). The
+   * editor and the CLI clear it when they write the sound.
+   */
+  soundEdited = false
   #tracks: readonly Track[]
   #labels: readonly Label[]
   #meta: ProjectMeta
@@ -324,6 +310,8 @@ export class AudioDoc {
     if (this.readOnly) throw new Error(READ_ONLY)
     this.#undo.push(this.state)
     this.#redo = []
+    // a new track list or labels is a sound edit, whatever made it (One save rule)
+    if (tracks !== this.#tracks || labels !== this.#labels) this.soundEdited = true
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
@@ -375,6 +363,7 @@ export class AudioDoc {
   }
 
   #restore(state: Snapshot): void {
+    if (state.tracks !== this.#tracks || state.labels !== this.#labels) this.soundEdited = true
     this.#tracks = state.tracks
     this.#labels = state.labels
     this.#meta = state.meta

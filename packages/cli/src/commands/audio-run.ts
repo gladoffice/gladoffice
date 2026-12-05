@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { realpathSync } from 'node:fs'
+import type { SoundKind } from '@gladoffice/audio-core/sound-write'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import { DEFAULT_LOUDNESS_TARGET, describeAudio } from '@gladoffice/audio-core/inspect'
 import { applyAudioOps } from '@gladoffice/audio-core/ops'
-import { soundValue } from '@gladoffice/audio-core'
 import {
   AUDIO_CHECKS,
   audioIssueDrafts,
@@ -32,7 +33,7 @@ const VERBS = ['read', 'apply', 'check', 'render', 'pack', 'unpack']
 /** what `audio apply` writes: the lossless formats, and MP3 at 192 kbit/s */
 const APPLY_FORMATS = ['wav', 'flac', 'mp3'] as const
 /** The warning codes `audio apply` gives (docs/spec/audio.md, Length, gaps and the loudness ceiling). */
-export const AUDIO_WARNING_CODES = ['lengthened'] as const
+export const AUDIO_WARNING_CODES = ['info_dropped', 'lengthened'] as const
 
 /**
  * The rejections with those that only follow from an earlier one left out: an op aimed at
@@ -181,9 +182,7 @@ async function apply(
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'audio')
   const tracks = doc.tracks.map((t) => t.id)
-  // the sound as opened, as a value: a save whose sound is still this one never encodes it
-  // again, however the ops made their arrays (soundValue)
-  const opened = soundValue(doc.state)
+  // the Info as opened: unchanged, a kept file's bytes are written as they were
   const openedInfo = JSON.stringify(doc.meta)
   const quiet = flagBool(args, 'quiet')
   // the ops of the run that applied, for the counts by name
@@ -322,34 +321,55 @@ async function apply(
   const ext = extname(output).slice(1).toLowerCase()
   // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
   const asked = out === undefined ? format : ext
-  // the sound as it was opened (by value, whatever ops ran) in the file's own format with no
-  // encoding option: written into the source file itself, its own bytes with the Info
-  // rewritten in place; into another file, a copy of those bytes when the Info fits in
-  // place, else encoded (the source is untouched there, so its frames may move) (docs/spec/
-  // audio.md, CLI and MCP). A source whose tags cannot be rewritten exactly is refused,
-  // never encoded over itself.
+  // One save rule (docs/format/gladaudio.md; docs/spec/audio.md, CLI and MCP): the source's
+  // own bytes, retagged when the Info changed, only when no sound-changing op ran, no
+  // --bits was given and the destination's encoding is the source's actual one; else an
+  // encode, without --bits in the source's own sample format (a float WAV stays float). A
+  // destination that is the source (by its real path) takes every field asked, checked
+  // before anything is written; another file leaves out what its format cannot hold, named.
+  const sw = await import('@gladoffice/audio-core/sound-write')
   const now = doc.state
-  const sameSound = bytes && asked === format && !bitsFlag(args) && soundValue(now) === opened
-  const toSource = out === undefined || resolve(output) === resolve(path)
+  const toSource = out === undefined || sameFile(output, path)
+  const explicit = bitsFlag(args)
+  const sourceEncoding = bytes ? sw.soundEncoding(bytes) : undefined
+  const sameFamily = sourceEncoding?.startsWith(asked) ?? false
+  const faithful: 16 | 24 | 32 =
+    sourceEncoding === 'wavfloat' ? 32 : sourceEncoding?.endsWith('24') ? 24 : bits
+  const depth = explicit ?? (sameFamily ? faithful : bits)
+  const route = sw.saveRoute({
+    soundEdited: doc.soundEdited,
+    explicit: explicit !== undefined,
+    source: sourceEncoding,
+    destination: sameFamily && explicit === undefined ? sourceEncoding! : `${asked}${depth}`,
+  })
+  const refuse = (why: string) =>
+    new CliError(EXIT.conversion, `${basename(path)}: ${why}`, undefined, {
+      reason: 'unsupported',
+      suggestion:
+        'give --out x.gladaudio to keep the Info in a project, or --out another file to write the sound with the Info it holds',
+    })
+  const infoChanged = JSON.stringify(now.meta) !== openedInfo
+  // the source's bytes as they were need no check; any other write into it does
+  if (toSource && (route === 'encode' || infoChanged)) {
+    const kind = asked in sw.SOUND_INFO_FIELDS ? (asked as SoundKind) : undefined
+    const unfit = sw.unfit(now.meta, kind)
+    if (unfit.length)
+      throw refuse(`its tags cannot hold ${unfit.join('; ')} as asked, so nothing was written`)
+  }
   let kept: Uint8Array | undefined
-  // the Info as opened: the file's own bytes, never rewritten (a locked file's too)
-  if (sameSound && JSON.stringify(now.meta) === openedInfo) kept = bytes
-  else if (sameSound) {
-    const { InfoNotWritten, writeSoundInfo } = await import('@gladoffice/audio-core/tags-file')
-    try {
-      // into another file the fields its format cannot hold are left out, named
-      const written = writeSoundInfo(bytes, now.meta, toSource ? 'source' : 'copy')
-      kept = written.bytes
-      if (written.dropped.length) warnings.push(infoDroppedWarning(format, written.dropped))
-    } catch (err) {
-      if (!(err instanceof InfoNotWritten)) throw err
-      if (toSource)
-        throw new CliError(EXIT.conversion, `${basename(path)}: ${err.message}`, undefined, {
-          reason: 'unsupported',
-          suggestion:
-            'give --out x.gladaudio to keep the Info in a project, or --out another file to encode the sound with it',
-        })
-    }
+  if (route === 'keep' && bytes) {
+    // the Info as opened: the file's own bytes, never rewritten (a locked file's too)
+    if (!infoChanged) kept = bytes
+    else
+      try {
+        const written = sw.writeSoundInfo(bytes, now.meta, { keep: true, toSource })
+        kept = written.bytes
+        if (written.dropped.length) warnings.push(infoDroppedWarning(asked, written.dropped))
+      } catch (err) {
+        if (!(err instanceof sw.InfoNotWritten)) throw err
+        // into the source: refused, never encoded over it; another file is encoded instead
+        if (toSource) throw refuse(err.message)
+      }
   }
   if (kept) {
     await writeChecked(output, kept)
@@ -375,7 +395,14 @@ async function apply(
     )
   // the Info the format holds is in the file as asked, or nothing is written; what it cannot
   // hold is left out and named (encodeMix)
-  const encoded = await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta)
+  const encoded = await encodeMix(
+    doc,
+    target,
+    target === 'wav' ? depth : depth === 32 ? 24 : depth,
+    undefined,
+    doc.meta,
+    toSource,
+  )
   if (encoded.dropped.length) warnings.push(infoDroppedWarning(target, encoded.dropped))
   await writeChecked(output, encoded.bytes)
   return done({
@@ -498,4 +525,23 @@ async function renderLabels(
     outputPath: written[0],
     detail: { format, files: written },
   }
+}
+
+/**
+ * Whether two paths name one file, by their real paths (a symlinked folder or file is the
+ * same file); a destination not written yet is its real folder and its name.
+ */
+function sameFile(a: string, b: string): boolean {
+  const real = (path: string) => {
+    try {
+      return realpathSync(path)
+    } catch {
+      try {
+        return join(realpathSync(dirname(path)), basename(path))
+      } catch {
+        return resolve(path)
+      }
+    }
+  }
+  return real(a) === real(b)
 }

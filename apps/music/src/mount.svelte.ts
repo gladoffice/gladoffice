@@ -202,8 +202,6 @@ export async function mountEditor(
     )
   }
 
-  /** the song fields the last audio export left out: its format cannot hold them */
-  let lastDropped: string[] = []
   /**
    * The export as a file. `step` hears an audio export's steps for the status line: the
    * share rendered so far, then encoding and the share encoded where the encoder counts it;
@@ -214,10 +212,11 @@ export async function mountEditor(
     bits: 16 | 24 = 16,
     step?: (next: { progress: number } | 'encoding' | { encoded: number }) => void,
     signal?: AbortSignal,
-  ): Promise<OfficeFile> {
+  ): Promise<OfficeFile & { infoDropped?: string[] }> {
     const descriptor = exportFormats.find((entry) => entry.id === format)
     if (!descriptor) throw new Error(`Unsupported export format ${format}`)
-    lastDropped = []
+    // the song fields an audio export leaves out: its format cannot hold them
+    let dropped: string[] = []
     let bytes: Uint8Array
     if (format === 'musicxml') {
       const result = exportMusicXml($state.snapshot(controller.doc))
@@ -264,10 +263,13 @@ export async function mountEditor(
       // the song's metadata in the file's own tags (interchange.md, Song metadata), through
       // the one writer of sound files with Info: what the format cannot hold is left out and
       // named, what it holds is read back
-      const { writeSoundInfo } = await import('@gladoffice/audio-core/tags-file')
-      const tagged = writeSoundInfo(bytes, soundTags(controller.doc.meta), 'encoded')
+      const { writeSoundInfo } = await import('@gladoffice/audio-core/sound-write')
+      const tagged = writeSoundInfo(bytes, soundTags(controller.doc.meta), {
+        keep: false,
+        toSource: false,
+      })
       bytes = tagged.bytes
-      lastDropped = tagged.dropped
+      dropped = tagged.dropped
     }
     signal?.throwIfAborted()
     return {
@@ -276,6 +278,8 @@ export async function mountEditor(
       bytes,
       mimeType: descriptor.mimeType,
       lastModified: Date.now(),
+      // returned to every caller: the toolbar's note, a live export's `infoDropped`
+      ...(dropped.length ? { infoDropped: dropped } : {}),
     }
   }
 
@@ -418,10 +422,11 @@ export async function mountEditor(
           },
           abort.signal,
         )
-        await context.exportFile(file)
-        // the song's fields this format cannot hold, named in the status line
-        if (lastDropped.length)
-          props.failure = { key: 'infoDropped', params: { fields: lastDropped.join(', ') } }
+        const { infoDropped, ...written } = file
+        // the song's fields this format cannot hold, named in the status line once the file
+        // is written (a cancelled save writes nothing, so says nothing)
+        if ((await context.exportFile(written)) && infoDropped?.length)
+          props.failure = { key: 'infoDropped', params: { fields: infoDropped.join(', ') } }
       } catch (error) {
         if (!isPlatformCancellation(error))
           props.failure = {

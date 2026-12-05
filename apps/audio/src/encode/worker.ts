@@ -10,7 +10,7 @@ import { wholePercents } from '@gladoffice/platform/worker-task'
 import { encodePcm } from './pcm'
 
 export type EncodeJob =
-  | { id: FormatId; channels: Channels; rate: number; kbps?: number }
+  | { id: FormatId; channels: Channels; rate: number; kbps?: number; float?: boolean }
   | { prepare: { count: number; to: number }; channels: Channels; rate: number }
 
 /** a job's answer and the buffers it hands back */
@@ -22,10 +22,10 @@ export async function handle(
     const channels = resample(remap(job.channels, count), job.rate, to)
     return { answer: { channels }, transfer: channelBuffers(channels) }
   }
-  const { id, channels, rate, kbps } = job
+  const { id, channels, rate, kbps, float } = job
   // the share encoded, as whole percents
   const progress = wholePercents((share) => postMessage({ progress: share }))
-  const bytes = await encodePcm(id, channels, rate, progress, kbps)
+  const bytes = await encodePcm(id, channels, rate, progress, kbps, float)
   return { answer: { bytes }, transfer: [bytes.buffer] }
 }
 

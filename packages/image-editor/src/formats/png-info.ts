@@ -60,8 +60,8 @@ function chunksOf(b: Uint8Array): Chunk[] {
 
 /**
  * Every byte from the signature to IEND is a whole chunk (its declared length inside the
- * file, a four-letter type) and nothing follows IEND: a short chunk, a missing IEND or
- * trailing bytes are damage the scanner would otherwise skip over.
+ * file, a four-letter type), IEND is empty and nothing follows it: a short chunk, a missing
+ * IEND, bytes inside IEND or trailing bytes are damage the scanner would otherwise skip over.
  */
 function wellFormed(b: Uint8Array): boolean {
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
@@ -73,7 +73,7 @@ function wellFormed(b: Uint8Array): boolean {
       if (c < 0x61 || c > 0x7a) return false
     }
     if (b[at + 4] === 0x49 && b[at + 5] === 0x45 && b[at + 6] === 0x4e && b[at + 7] === 0x44)
-      return end === b.length
+      return end === b.length && view.getUint32(at) === 0
     at = end
   }
   return false

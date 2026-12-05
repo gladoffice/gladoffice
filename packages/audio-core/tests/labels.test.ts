@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { describeAudio } from '../src/inspect'
 import { labelParts } from '../src/label-parts'
-import { AudioDoc, soundValue } from '../src/model'
-import { applyAudioOps } from '../src/ops'
+import { AudioDoc } from '../src/model'
+import { applyAudioOps, NON_SOUND_OPS } from '../src/ops'
 import { readWav, writeWav } from '../src/wav'
 import { readWavLabels, withWavLabels } from '../src/wav-labels'
 import { ramp } from './helpers'
@@ -17,28 +17,27 @@ function doc() {
 }
 
 describe('labels', () => {
-  it('soundValue compares the sound by value: a no-op track edit or a label added and removed leaves it', async () => {
-    // review r8: setTrack mute false on an unmuted track made a new array, and the save encoded
+  it('a sound edit is decided by op kind: only the Info, select and copy leave the sound as opened', async () => {
+    // review r9: setTrack pan 0 on a track without pan, a neutral edit, picked the encoder by
+    // value; now every op of a sound kind counts, and the encode is faithful
     const d = doc()
-    const opened = soundValue(d.state)
-    const tracks = d.tracks
-    expect('failure' in (await applyAudioOps(d, [{ op: 'setTrack', mute: false }]))).toBe(false)
-    expect(d.tracks).not.toBe(tracks)
-    expect(soundValue(d.state)).toBe(opened)
-    const labels = d.labels
-    await applyAudioOps(d, [{ op: 'addLabel', text: 'x', at: 1 }])
-    expect(soundValue(d.state)).not.toBe(opened)
-    await applyAudioOps(d, [{ op: 'removeLabel', label: d.labels[0]!.id }])
-    expect(d.labels).not.toBe(labels)
-    expect(soundValue(d.state)).toBe(opened)
-    // the Info is not the sound; a real track change is
-    await applyAudioOps(d, [{ op: 'setDocumentInfo', title: 'T' }])
-    expect(soundValue(d.state)).toBe(opened)
-    await applyAudioOps(d, [{ op: 'setTrack', mute: true }])
-    expect(soundValue(d.state)).not.toBe(opened)
-    // the same samples copied are another sound to a save: compared by identity, never read
-    const copy = AudioDoc.fromChannels([ramp(4 * RATE), ramp(4 * RATE)], RATE, 'Voice')
-    expect(soundValue(copy.state)).not.toBe(soundValue(doc().state))
+    expect(d.soundEdited).toBe(false)
+    await applyAudioOps(d, [
+      { op: 'select', from: 0, to: 1 },
+      { op: 'copy' },
+      { op: 'setDocumentInfo', title: 'T' },
+    ])
+    expect(d.soundEdited).toBe(false)
+    expect([...NON_SOUND_OPS].sort()).toEqual(['copy', 'select', 'setDocumentInfo'])
+    await applyAudioOps(d, [{ op: 'setTrack', pan: 0 }])
+    expect(d.soundEdited).toBe(true)
+    // a label added, or an undo of a sound edit after a save, is one too
+    const e = doc()
+    await applyAudioOps(e, [{ op: 'addLabel', text: 'x', at: 1 }])
+    expect(e.soundEdited).toBe(true)
+    e.soundEdited = false
+    e.undo()
+    expect(e.soundEdited).toBe(true)
   })
 
   it('label ops add, move, rename and remove labels as one undo step each batch', async () => {

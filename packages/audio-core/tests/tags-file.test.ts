@@ -7,17 +7,22 @@ import { encodeFlacFile } from '../src/flac'
 import { readFlac } from '../src/flac-decode'
 import { muxOpus, oggCrc, oggPages } from '../src/encoders/ogg-mux'
 import { withTags } from '../src/tags'
+import { readSoundTags, retagSound, soundInfo } from '../src/tags-file'
 import {
+  heldAuthors,
   InfoNotWritten,
-  readSoundTags,
+  saveRoute,
+  soundEncoding,
   SOUND_INFO_FIELDS,
-  retagSound,
-  soundInfo,
   writeSoundInfo,
-} from '../src/tags-file'
+} from '../src/sound-write'
 import { readWav, writeWav } from '../src/wav'
 import { readWavLabels, withWavLabels } from '../src/wav-labels'
 import { sine } from './helpers'
+
+const ENCODED = { keep: false, toSource: false }
+const SOURCE = { keep: true, toSource: true }
+const COPY = { keep: true, toSource: false }
 
 const FULL = {
   title: 'Song',
@@ -578,8 +583,9 @@ describe("a sound file's own tags", () => {
     const v1 = cat(enc('TAG'), enc('Old'), new Uint8Array(122))
     const trailed = cat(flac, v1)
     expect(readFlac(trailed).channels[0]!.length).toBeGreaterThan(0)
+    // review r9: the tags read stay the Info, only locked for editing
     expect(soundInfo(trailed)).toEqual({
-      meta: {},
+      meta: { title: 'Old' },
       locked: expect.stringMatching(/bytes follow its last audio frame/),
     })
     expect(retag(trailed, {})).toMatch(/bytes follow its last audio frame/)
@@ -610,7 +616,7 @@ describe("a sound file's own tags", () => {
     // and nothing said so; now it is named, never silently lost and never a refusal
     const wav = withTags(writeWav(tone, 8000), { title: 'Radio', keywords: ['radio'] })
     const flac = encodeFlacFile(tone, 8000, 16)
-    const kept = writeSoundInfo(flac, { title: 'Radio', keywords: ['radio'] }, 'encoded')
+    const kept = writeSoundInfo(flac, { title: 'Radio', keywords: ['radio'] }, ENCODED)
     expect(kept.dropped).toEqual(['keywords'])
     expect(meta(kept.bytes)).toEqual({ title: 'Radio' })
     // the table: a WAV holds keywords but no language, and no sound file a source
@@ -620,7 +626,7 @@ describe("a sound file's own tags", () => {
     expect(SOUND_INFO_FIELDS.m4a).toEqual([])
     const fresh = writeWav(tone, 8000)
     const all = { title: 'T', keywords: ['k'], language: ['fr'], source: 'https://x.org' }
-    const out = writeSoundInfo(fresh, all, 'encoded')
+    const out = writeSoundInfo(fresh, all, ENCODED)
     expect(out.dropped).toEqual(['language', 'source'])
     expect(meta(out.bytes)).toEqual({ title: 'T', keywords: ['k'] })
     // a WAV's one name tag: the artists, the composer named as left out
@@ -632,29 +638,29 @@ describe("a sound file's own tags", () => {
           { name: 'Bo', role: 'artist' },
         ],
       },
-      'encoded',
+      ENCODED,
     )
-    expect(named.dropped).toEqual(['authors (Ann)'])
+    expect(named.dropped).toEqual(['authors: Ann (composer)'])
     // a licence and a licence text: one rights tag keeps the licence
     expect(
-      writeSoundInfo(fresh, { license: 'CC0-1.0', licenseText: 'Free' }, 'encoded').dropped,
+      writeSoundInfo(fresh, { license: 'CC0-1.0', licenseText: 'Free' }, ENCODED).dropped,
     ).toEqual(['licenseText'])
     // a field the format holds that does not read back as asked is real loss: refused
-    expect(() => writeSoundInfo(fresh, { title: 'x'.repeat(70000) }, 'encoded')).toThrow(
+    expect(() => writeSoundInfo(fresh, { title: 'x'.repeat(70000) }, ENCODED)).toThrow(
       InfoNotWritten,
     )
     // in place, into the file itself: every field must fit, nothing is left out
-    expect(
-      meta(writeSoundInfo(wav, { title: 'News', keywords: ['radio'] }, 'source').bytes),
-    ).toEqual({
-      title: 'News',
-      keywords: ['radio'],
-    })
-    expect(() =>
-      writeSoundInfo(wav, { title: 'Radio', source: 'https://x.org' }, 'source'),
-    ).toThrow(/source/)
+    expect(meta(writeSoundInfo(wav, { title: 'News', keywords: ['radio'] }, SOURCE).bytes)).toEqual(
+      {
+        title: 'News',
+        keywords: ['radio'],
+      },
+    )
+    expect(() => writeSoundInfo(wav, { title: 'Radio', source: 'https://x.org' }, SOURCE)).toThrow(
+      /source/,
+    )
     // a copy of it into another file leaves the source out and names it
-    const copy = writeSoundInfo(wav, { title: 'Radio', source: 'https://x.org' }, 'copy')
+    const copy = writeSoundInfo(wav, { title: 'Radio', source: 'https://x.org' }, COPY)
     expect(copy.dropped).toEqual(['source'])
     expect(meta(copy.bytes)).toEqual({ title: 'Radio' })
   })
@@ -695,5 +701,98 @@ describe("a sound file's own tags", () => {
     })
     const mp3 = cat(id3v23([['TIT2', latin1Text('Old')]]), frames)
     expect(soundInfo(mp3).locked).toMatch(/shown as read/)
+  })
+
+  it('review r9: tags read but not certain stay the Info, locked for editing only', () => {
+    // one zero byte after a tagged FLAC's frames: its tags were replaced by {} and lost
+    const flac = flacWith([4, comments('v', enc('TITLE=Voice'), enc('LICENSE=CC-BY-4.0'))])
+    const trailing = cat(flac, new Uint8Array(1))
+    const read = soundInfo(trailing)
+    expect(read.meta).toEqual({ title: 'Voice', license: 'CC-BY-4.0' })
+    expect(read.locked).toMatch(/bytes follow its last audio frame/)
+    // the editor's open does not decode the frames; the first edit or save in place does
+    expect(soundInfo(trailing, { deep: false }).locked).toBeUndefined()
+    expect(retag(trailing, { title: 'New' })).toMatch(/bytes follow its last audio frame/)
+    // carried into a WAV written from it
+    const wav = writeSoundInfo(writeWav(tone, 8000), read.meta, ENCODED)
+    expect(meta(wav.bytes)).toEqual({ title: 'Voice', license: 'CC-BY-4.0' })
+    expect(wav.dropped).toEqual([])
+  })
+
+  it('review r9: a WAV data chunk of part of a sample frame, and a FLAC of no whole frame, are not certain', () => {
+    const fmt = new Uint8Array(16)
+    const v = new DataView(fmt.buffer)
+    v.setUint16(0, 1, true)
+    v.setUint16(2, 1, true)
+    v.setUint32(4, 8000, true)
+    v.setUint32(8, 16000, true)
+    v.setUint16(12, 2, true)
+    v.setUint16(14, 16, true)
+    const three = riff(chunk('fmt ', fmt), chunk('data', new Uint8Array(3)))
+    expect(soundInfo(three).locked).toMatch(/whole sample frames/)
+    expect(retag(three, { title: 'T' })).toMatch(/whole sample frames/)
+    // STREAMINFO's sample count unknown and the file cut after its metadata
+    const padded = flacWith([1, new Uint8Array(64)])
+    const unknown = padded.slice(0, audioAt(padded))
+    unknown[8 + 13] = unknown[8 + 13]! & 0xf0
+    unknown.fill(0, 8 + 14, 8 + 18)
+    expect(soundInfo(unknown).locked).toMatch(/no complete audio frame|does not decode/)
+    expect(retag(unknown, { title: 'T' })).toMatch(/no complete audio frame|does not decode/)
+  })
+
+  it('review r9: one author mapping, ordered and structured, for the writer and the read-back', () => {
+    const fresh = writeWav(tone, 8000)
+    // a WAV with an artist and an author without a role: both are artists, both held
+    const both = writeSoundInfo(
+      fresh,
+      { authors: [{ name: 'Alice', role: 'artist' }, { name: 'Bob' }] },
+      ENCODED,
+    )
+    expect(both.dropped).toEqual([])
+    expect(readSoundTags(both.bytes).meta!.authors?.map((a) => a.name)).toEqual(['Alice', 'Bob'])
+    // reordered in place: the new order is written, or the save refused, never a false success
+    const swapped = writeSoundInfo(
+      both.bytes,
+      { authors: [{ name: 'Bob' }, { name: 'Alice' }] },
+      SOURCE,
+    )
+    expect(readSoundTags(swapped.bytes).meta!.authors?.map((a) => a.name)).toEqual(['Bob', 'Alice'])
+    // a FLAC with an arranger: the credits it holds, the arranger named as left out
+    const flac = writeSoundInfo(
+      encodeFlacFile(tone, 8000, 16),
+      {
+        authors: [
+          { name: 'Ann', role: 'composer' },
+          { name: 'Dan', role: 'arranger' },
+        ],
+      },
+      ENCODED,
+    )
+    expect(flac.dropped).toEqual(['authors: Dan (arranger)'])
+    expect(readSoundTags(flac.bytes).meta!.authors).toEqual([{ name: 'Ann', role: 'composer' }])
+    // a role or a name with a colon is compared as data, never joined into a string
+    expect(heldAuthors([{ name: 'Sam', role: 'artist:credit' }], 'flac').held).toEqual([])
+    expect(heldAuthors([{ name: 'credit:Sam' }], 'flac').held).toEqual([
+      { name: 'credit:Sam', role: 'artist' },
+    ])
+  })
+
+  it('review r9: a faithful encode and one save route, by the sniffed encoding and op kind', () => {
+    // a float WAV keeps a sample past ±1; 16 and 24-bit WAVs and FLACs are told apart
+    const float = writeWav([Float32Array.of(1.25, -0.5)], 8000, 32)
+    expect(readWav(float).channels[0]![0]).toBe(1.25)
+    expect(soundEncoding(float)).toBe('wavfloat')
+    expect(soundEncoding(floatWav([1.25]))).toBe('wavfloat')
+    expect(soundEncoding(writeWav(tone, 8000))).toBe('wav16')
+    expect(soundEncoding(writeWav(tone, 8000, 24))).toBe('wav24')
+    expect(soundEncoding(encodeFlacFile(tone, 8000, 24))).toBe('flac24')
+    const route = (soundEdited: boolean, explicit: boolean, source: string, destination: string) =>
+      saveRoute({ soundEdited, explicit, source, destination })
+    expect(route(false, false, 'wavfloat', 'wavfloat')).toBe('keep')
+    // a sound op ran (a no-op too), a bitrate or depth was given, or the encodings differ
+    expect(route(true, false, 'wavfloat', 'wavfloat')).toBe('encode')
+    expect(route(false, true, 'mp3', 'mp3')).toBe('encode')
+    expect(route(false, false, 'wavfloat', 'wav24')).toBe('encode')
+    expect(route(false, false, 'wav16', 'flac16')).toBe('encode')
   })
 })

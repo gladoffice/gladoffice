@@ -350,16 +350,18 @@ function decodeBlocks(
 }
 
 /**
- * Where the last audio frame ends, every frame decoded and checked as decodeFlac does but no
- * sample kept: less than the file's length when zero padding or an ID3v1 tag follows.
+ * The audio frames, every one decoded and checked as decodeFlac does but no sample kept:
+ * how many, and where the last ends (less than the file's length when zero padding or an
+ * ID3v1 tag follows).
  */
-export function flacFramesEnd(file: Uint8Array): number {
-  return decodeBlocks(
+export function flacFrames(file: Uint8Array): { end: number; frames: number } {
+  const { end, frames } = decodeBlocks(
     file,
     {},
     () => {},
     () => {},
-  ).end
+  )
+  return { end, frames }
 }
 
 /**

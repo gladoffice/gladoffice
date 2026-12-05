@@ -4,9 +4,9 @@
  * stereo 48 kHz document, in a normal tab with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
-import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import type { EditorCapture, EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import type { Zippable } from 'fflate'
-import { AudioDoc, keepSourceMedia, mix, MixTooLongError, soundValue } from '@gladoffice/audio-core'
+import { AudioDoc, keepSourceMedia, mix, MixTooLongError } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
@@ -88,12 +88,24 @@ export async function mountEditor(
   let info: ProjectInfo | undefined
   // what the project's reader found, shown once the editor is up
   let warnings: ProjectWarning[] = []
-  // the tracks and labels the sound file on disk holds: a save that changed only Info
-  // rewrites that file's tags in place (docs/spec/audio.md, Tags); absent for a project
-  let pristine: AudioDoc['state'] | undefined
-  // the tag reader and writer, loaded on the first sound file that needs them
-  let tagsFile: typeof import('@gladoffice/audio-core/tags-file') | undefined
-  const loadTags = async () => (tagsFile ??= await import('@gladoffice/audio-core/tags-file'))
+  // the sound file on disk holds this document's sound: a save with no sound edit since
+  // (doc.soundEdited) may keep its bytes, its tags rewritten in place (docs/format/
+  // gladaudio.md, One save rule); false for a project
+  let onDisk = false
+  // the Info the sound file on disk holds, as read
+  let diskMeta: AudioDoc['meta'] = {}
+  // the sound file's actual encoding, sniffed from its bytes (soundEncoding): what a plain
+  // Save keeps and encodes into
+  let sourceEncoding: string | undefined
+  // the tag reader and the one writer, loaded on the first sound file that needs them
+  type Tags = typeof import('@gladoffice/audio-core/tags-file') &
+    typeof import('@gladoffice/audio-core/sound-write')
+  let tagsFile: Tags | undefined
+  const loadTags = async (): Promise<Tags> =>
+    (tagsFile ??= {
+      ...(await import('@gladoffice/audio-core/tags-file')),
+      ...(await import('@gladoffice/audio-core/sound-write')),
+    })
 
   /**
    * The opened file decoded, with the step "Decoding…" and Cancel in front of the shell's
@@ -166,12 +178,16 @@ export async function mountEditor(
     })
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
     // the file's tags are the document's meta (docs/format/gladaudio.md, The project's tags);
-    // Info is edited only in a WAV or FLAC whose tags read with certainty (Tags)
-    const tags = (await loadTags()).soundInfo(file.bytes)
+    // Info is edited only in a WAV or FLAC whose tags read with certainty (Tags); a FLAC's
+    // frames are checked on its first Info edit or in-place save, never twice on open
+    const tagsMod = await loadTags()
+    const tags = tagsMod.soundInfo(file.bytes, { deep: false })
+    sourceEncoding = tagsMod.soundEncoding(file.bytes)
     if (decoded.labels || Object.keys(tags.meta).length)
       doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, tags.meta)
     if (tags.locked) doc.infoLocked = tags.locked
-    pristine = doc.state
+    onDisk = true
+    diskMeta = doc.meta
   } else
     doc = new AudioDoc(48000, 2, [AudioDoc.newTrack(text(strings, lang, 'trackName', { n: 1 }))])
 
@@ -208,7 +224,7 @@ export async function mountEditor(
   // save never writes less than was asked (Tags)
   const checkInfo = (meta: AudioDoc['meta']) =>
     original && tagsFile ? tagsFile.infoFault(original.bytes, meta) : undefined
-  if (pristine && !doc.infoLocked) doc.infoCheck = checkInfo
+  if (onDisk && !doc.infoLocked) doc.infoCheck = checkInfo
   /**
    * a sound file written with the document's Info through the one writer every sound file
    * with Info goes through (docs/format/gladaudio.md, One save rule): into another file the
@@ -218,7 +234,7 @@ export async function mountEditor(
   const tagged = async (
     bytes: Uint8Array,
     meta: AudioDoc['meta'],
-    how: import('@gladoffice/audio-core/tags-file').InfoWrite = 'encoded',
+    how: import('@gladoffice/audio-core/sound-write').InfoWrite = { keep: false, toSource: false },
   ) => {
     const tags = await loadTags()
     try {
@@ -339,30 +355,36 @@ export async function mountEditor(
    * Cancel that rejects with an AbortError (docs/spec/audio.md, Long actions). "Saving…"
    * paints before the mix and the encoder hold the page.
    */
-  async function encodeForSave(id: FormatId, kbps?: number) {
+  async function encodeForSave(id: FormatId, kbps?: number, float?: boolean) {
     let state = doc.state
     const bytes = await controller.runTask(
       () => controller.t('saving'),
       (signal, progress) => {
         state = doc.state
-        return encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps })
+        return encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps, float })
       },
     )
     return { bytes, state }
   }
 
   /**
-   * A save's bytes in `id`: the project (docs/spec/audio.md, Project file), else the mix, a
-   * WAV with the labels as cue points, with the project's tags; `quiet` (a recovery copy, the
-   * agent's export) shows no status; `inPlace`: the destination is the source file itself
-   * (a plain Save), where an Info the file cannot take refuses rather than encodes.
+   * A save's bytes in `id`: the project (docs/spec/audio.md, Project file), else the sound
+   * file by the One save rule (docs/format/gladaudio.md): the opened file's own bytes, its
+   * Info rewritten in place when it changed, only when no sound edit was made since it was
+   * opened or saved (doc.soundEdited), no format was chosen with a bitrate and the
+   * destination's encoding is the file's actual one; else the mix encoded, a plain Save in
+   * the file's own sample format (a float WAV stays float), with the labels as cue points in
+   * a WAV and the Info tagged. `quiet` (a recovery copy, the agent's export) shows no status;
+   * `inPlace`: the destination is the source file itself (a plain Save), where Info the file
+   * cannot take refuses before anything is written; `chosen`: the format was chosen (Save As,
+   * an export), so its own encoding is the destination's. `dropped`: the fields left out.
    */
   async function bytesFor(
     id: FormatId,
     kbps: number | undefined,
     quiet: boolean,
-    inPlace = false,
-  ): Promise<{ bytes: Uint8Array; state: AudioDoc['state'] }> {
+    { inPlace = false, chosen = false }: { inPlace?: boolean; chosen?: boolean } = {},
+  ): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; dropped: string[] }> {
     if (isProjectFormat(id)) {
       // the project is written from the state at its start, frozen: an edit made while it is
       // written stays unsaved (docs/spec/audio.md, Long actions)
@@ -376,45 +398,53 @@ export async function mountEditor(
           state.meta,
         )
         const bytes = await (await import('./project')).saveProject(frozen, info ?? { bits })
-        return { bytes, state }
+        return { bytes, state, dropped: [] }
       }
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
     let state = doc.state
-    // a sound still as on disk (by value, however the edits made their arrays) in the file's
-    // own format with no encoding option: the file's own bytes, its Info rewritten in place
-    // when it changed, never its sound encoded again (docs/spec/audio.md, Tags). Into the file
-    // itself (Save) a file that cannot take the Info refuses the save; into another file (Save
-    // As, an export) it is encoded instead, the source untouched. A codec the format's
-    // encoder does not write (Ogg Vorbis saved as Opus) always encodes.
-    if (
+    // a plain Save in the file's own format writes the file's actual encoding (sniffed: a
+    // WAV named .flac is no FLAC); a chosen format is that format's own encoding
+    const family = (encoding: string | undefined) => encoding?.replace(/(\d+|float\d*)$/, '')
+    const own = !chosen && id === format && family(sourceEncoding) === family(ENCODING[id])
+    const keep =
       original &&
-      pristine &&
-      id === format &&
+      onDisk &&
       !foreign &&
       !converted &&
       !adoptedUnknown &&
-      soundValue(state) === soundValue(pristine)
-    ) {
-      if (JSON.stringify(state.meta) === JSON.stringify(pristine.meta))
-        return { bytes: original.bytes, state }
+      tagsFile?.saveRoute({
+        soundEdited: doc.soundEdited,
+        explicit: chosen && BITRATES[id] !== undefined,
+        source: sourceEncoding,
+        destination: own ? sourceEncoding! : ENCODING[id],
+      }) === 'keep'
+    if (original && keep) {
+      if (JSON.stringify(state.meta) === JSON.stringify(diskMeta))
+        return { bytes: original.bytes, state, dropped: [] }
       const tags = await loadTags()
       try {
-        const out = tags.writeSoundInfo(original.bytes, state.meta, inPlace ? 'source' : 'copy')
+        const out = tags.writeSoundInfo(original.bytes, state.meta, {
+          keep: true,
+          toSource: inPlace,
+        })
         noteDropped(out.dropped)
-        return { bytes: out.bytes, state }
+        return { bytes: out.bytes, state, dropped: out.dropped }
       } catch (error) {
         if (!(error instanceof tags.InfoNotWritten)) throw error
+        // into the file itself refused, never encoded over it; another file is encoded
         if (inPlace)
           throw new Error(controller.t('infoNotWritten', { reason: error.message }), {
             cause: error,
           })
       }
     }
+    // a plain Save of a float WAV encodes float, the sound as it is
+    const float = own && sourceEncoding === 'wavfloat'
     let sound: Uint8Array
     try {
-      if (quiet) sound = await encode(id, mix(doc), doc.sampleRate, { kbps })
-      else ({ bytes: sound, state } = await encodeForSave(id, kbps))
+      if (quiet) sound = await encode(id, mix(doc), doc.sampleRate, { kbps, float })
+      else ({ bytes: sound, state } = await encodeForSave(id, kbps, float))
     } catch (error) {
       // the save's failure says why in the user's language; the project stays as it is
       if (error instanceof MixTooLongError)
@@ -427,16 +457,29 @@ export async function mountEditor(
         ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, state.labels)
         : sound
     // the Info the format holds is in the file as asked, or the save is refused; what it
-    // cannot hold is left out and named (Tags)
-    const out = await tagged(labelled, state.meta)
+    // cannot hold is left out and named; into the file itself nothing may be left out (Tags)
+    const out = await tagged(labelled, state.meta, { keep: false, toSource: inPlace })
     noteDropped(out.dropped)
-    return { bytes: out.bytes, state }
+    return { bytes: out.bytes, state, dropped: out.dropped }
 
     /** a save that shows its status names what it left out; a quiet one says nothing */
     function noteDropped(dropped: string[]) {
       const note = quiet ? '' : droppedNote(dropped)
       if (note) controller.inform(note)
     }
+  }
+
+  /** the encoding each format's encoder writes, as soundEncoding names a file's */
+  const ENCODING: Record<FormatId, string> = {
+    wav: 'wav16',
+    wav24: 'wav24',
+    flac: 'flac16',
+    flac24: 'flac24',
+    mp3: 'mp3',
+    m4a: 'm4a',
+    ogg: 'ogg',
+    gladaudio: 'gladaudio',
+    gladaudio_folder: 'gladaudio',
   }
 
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
@@ -489,12 +532,15 @@ export async function mountEditor(
   }
 
   /** the mix in a Save As format, for the agent's export (written nowhere) */
-  async function exportAs(id: string): Promise<OfficeFile> {
+  async function exportAs(id: string): Promise<EditorCapture> {
     const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
     if (!chosen) throw new Error(`Cannot export as ${id}`)
     // never a dialog for the agent: the last bitrate chosen, else the default
-    const { bytes } = await bytesFor(chosen.id, bitrateOf(chosen.id), true)
+    const { bytes, dropped } = await bytesFor(chosen.id, bitrateOf(chosen.id), true, {
+      chosen: true,
+    })
     return {
+      ...(dropped.length ? { infoDropped: [...new Set(dropped)] } : {}),
       id: original?.id ?? untitledId,
       name: chosen.extensions.includes(/\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? '')
         ? name
@@ -548,12 +594,14 @@ export async function mountEditor(
           : bitrateOf(savingFormat)
       // a recovery copy is written quietly, with no status
       // only Save (no format chosen) may keep the file's own bytes
-      const { bytes, state: mixed } = await bytesFor(
-        savingFormat,
-        kbps,
-        !!options?.background,
-        !chosen,
-      )
+      const {
+        bytes,
+        state: mixed,
+        dropped,
+      } = await bytesFor(savingFormat, kbps, !!options?.background, {
+        inPlace: !chosen,
+        chosen: !!chosen,
+      })
       // a recovery copy is never adopted as the saved file
       if (!options?.background) handOut(bytes, mixed)
       const wav = savingFormat === 'wav' || savingFormat === 'wav24'
@@ -565,6 +613,7 @@ export async function mountEditor(
         bytes,
         mimeType,
         lastModified: Date.now(),
+        ...(dropped.length ? { infoDropped: [...new Set(dropped)] } : {}),
       }
       // a project keeps every track and label: nothing is left out (Project file)
       const notices = options?.background || project ? [] : leftOut()
@@ -615,14 +664,20 @@ export async function mountEditor(
         ? false
         : adoptedUnknown || !before || !sameBytes(before.bytes, file.bytes)
       // the sound file now on disk: its state, and whether its Info is edited (Tags)
-      if (isProjectFormat(format) || adoptedUnknown) pristine = undefined
-      else if (mixed) pristine = mixed.state
+      if (isProjectFormat(format) || adoptedUnknown) onDisk = false
+      else if (mixed) {
+        // the file now on disk holds the sound saved; an edit made since is a sound edit
+        onDisk = true
+        diskMeta = mixed.state.meta
+        sourceEncoding = tagsFile?.soundEncoding(file.bytes)
+        doc.soundEdited = doc.tracks !== mixed.state.tracks || doc.labels !== mixed.state.labels
+      }
       if (isProjectFormat(format)) {
         doc.infoLocked = undefined
         doc.infoCheck = undefined
       } else if (mixed && before?.bytes !== file.bytes)
         void loadTags().then((tags) => {
-          const locked = tags.soundInfo(file.bytes).locked
+          const locked = tags.soundInfo(file.bytes, { deep: false }).locked
           doc.infoLocked = locked
           doc.infoCheck = locked ? undefined : checkInfo
         })

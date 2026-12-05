@@ -719,4 +719,9 @@ async function open(
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const MUSIC_WARNING_CODES = ['music_deviations', 'parse', 'silent_render'] as const
+export const MUSIC_WARNING_CODES = [
+  'info_dropped',
+  'music_deviations',
+  'parse',
+  'silent_render',
+] as const

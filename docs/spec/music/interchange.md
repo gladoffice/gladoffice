@@ -333,10 +333,12 @@ written; `transcription` goes into none.
 - **MIDI**: the title only, as before; every other field is reported as lost.
 - **Audio** (WAV, MP3, FLAC, Ogg Opus; the editor's export and `music render`): the tags of
   the README's ID3v2.4, Vorbis comment and WAV `LIST INFO` rows, written by
-  `writeSoundInfo` (`@gladoffice/audio-core/tags-file`, the one writer the Audio editor
+  `writeSoundInfo` (`@gladoffice/audio-core/sound-write`, the one writer the Audio editor
   uses; docs/format/gladaudio.md, One save rule): the fields the format cannot hold
-  (`SOUND_INFO_FIELDS`) are left out and named, in the status line (`infoDropped`) and as an
-  `info_dropped` warning of `music render`, never refusing the render; every field it holds
+  (`SOUND_INFO_FIELDS`, the authors by `heldAuthors`) are left out and named, in the status
+  line (`infoDropped`, once the file is written; a cancelled save says nothing), as an
+  `info_dropped` warning of `music render` and as `infoDropped` in a live export's result,
+  never refusing the render; every field it holds
   is read back. M4A gets none, as in the Audio editor. Acceptance
   (`packages/cli/tests/music-meta.test.ts`): `music render leaves out and names the song
 fields the format cannot hold, never refusing`.

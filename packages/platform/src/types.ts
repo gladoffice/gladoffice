@@ -298,6 +298,12 @@ export interface EditorCapture extends OfficeFile {
    */
   notices?: string[]
   /**
+   * A sound file written with Info: the fields its format could not hold, left out, named
+   * (docs/format/gladaudio.md, One save rule). A live save or export returns them to the
+   * caller as `infoDropped`.
+   */
+  infoDropped?: string[]
+  /**
    * A user save of a Slides, Design, Website & App or Video document: its first page's
    * title text, which the shell suggests as the name while the document still has its
    * default one (docs/spec/shell.md, First save suggests the first page's title).
@@ -433,7 +439,7 @@ export interface EditorHandle {
   exportAs?(
     format: string,
     options?: AgentCallOptions & { settings?: ExportSettings },
-  ): Promise<OfficeFile>
+  ): Promise<OfficeFile & { infoDropped?: string[] }>
 }
 
 export interface OpenOptions {

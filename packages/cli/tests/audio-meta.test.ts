@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A .gladaudio's meta in the CLI (docs/format/gladaudio.md, Interop): read shows it, the
 // setDocumentInfo op sets it with the common metadata's checks, and a sound file gets it as tags.
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
-import { writeWav } from '@gladoffice/audio-core/wav'
+import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { run, tempDir } from './helpers'
 
@@ -257,8 +257,8 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(again.subarray(8, wav.length), wav.subarray(8))).toBe(0)
     expect(again.length).toBe(tagged.length)
     expect(again.toString('latin1')).toContain('Again')
-    // review r8: a no-op track edit and a label added and removed make new arrays of the
-    // same sound: still retagged in place, the 1.25 sample never clipped
+    // review r9: a sound op, a no-op or a neutral one (pan 0) too, encodes; the encode is
+    // faithful, a float WAV in float, so the 1.25 sample is never clipped
     const noop = await cli(
       [
         'audio',
@@ -266,7 +266,7 @@ describe('audio meta in the CLI', () => {
         path,
         '--ops',
         ops(dir, [
-          { op: 'setTrack', mute: false },
+          { op: 'setTrack', mute: false, pan: 0 },
           { op: 'addLabel', text: 'x', at: 0 },
           { op: 'removeLabel', label: 'l1' },
           { op: 'setDocumentInfo', title: 'Same' },
@@ -276,8 +276,44 @@ describe('audio meta in the CLI', () => {
     )
     expect(noop.code, noop.stdout).toBe(0)
     const same = readFileSync(path)
-    expect(Buffer.compare(same.subarray(8, wav.length), wav.subarray(8))).toBe(0)
+    expect([...readWav(same).channels[0]!]).toEqual([...samples])
     expect(same.toString('latin1')).toContain('Same')
+  })
+
+  it('review r9: a write into the source takes every field asked, checked before writing, whatever the options and however the path is spelt', async () => {
+    const dir = tempDir()
+    const path = tone(dir)
+    const before = readFileSync(path)
+    const asked = ops(dir, [{ op: 'setDocumentInfo', title: 'T', language: ['fr'] }])
+    // --bits 24 encodes, but into the source: a WAV holds no language, so nothing is written
+    const bits = await cli(['audio', 'apply', path, '--ops', asked, '--bits', '24'], dir)
+    expect(bits.code).not.toBe(0)
+    expect(bits.stdout).toContain('language')
+    expect(Buffer.compare(readFileSync(path), before)).toBe(0)
+    // a sound edit beside the Info: the same
+    const edited = ops(dir, [
+      { op: 'gain', db: -1 },
+      { op: 'setDocumentInfo', title: 'T', language: ['fr'] },
+    ])
+    const both = await cli(['audio', 'apply', path, '--ops', edited], dir)
+    expect(both.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(path), before)).toBe(0)
+    // the source through a symlinked folder is the source
+    const alias = join(dir, 'alias')
+    symlinkSync(dir, alias, 'dir')
+    const through = await cli(
+      ['audio', 'apply', path, '--ops', asked, '--out', join(alias, basename(path)), '--force'],
+      dir,
+    )
+    expect(through.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(path), before)).toBe(0)
+    // into another file the language is left out, named
+    const other = await cli(
+      ['audio', 'apply', path, '--ops', asked, '--bits', '24', '--out', join(dir, 'o.wav')],
+      dir,
+    )
+    expect(other.code, other.stdout).toBe(0)
+    expect(other.json().warnings?.[0]?.code).toBe('info_dropped')
   })
 
   it('a same-format --out is another file: its Info is written there even when the source has no room', async () => {

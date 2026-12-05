@@ -805,6 +805,9 @@ export function applyAudioOpsSync(
   const changed =
     scratch.tracks !== doc.tracks || scratch.labels !== doc.labels || scratch.meta !== doc.meta
   if (changed) doc.commit(scratch.tracks, scratch.labels, scratch.meta)
+  // any op of a sound-changing kind ran, a no-op too: a save encodes (faithfully)
+  if (rawOps.some((op) => !NON_SOUND_OPS.has(String((op as { op?: unknown } | null)?.op))))
+    doc.soundEdited = true
   const after = doc.length
   const sized = rawOps.some((op) => (op as { op?: unknown } | null)?.op === 'setLength')
   const lengthened =
@@ -820,6 +823,13 @@ export function applyAudioOpsSync(
     ...(lengthened ? { lengthened } : {}),
   }
 }
+
+/**
+ * The closed table of op kinds that never change the sound (docs/format/gladaudio.md, One save
+ * rule): the Info and what only moves the selection or the clipboard. Every other kind
+ * counts as a sound edit, even when it changes nothing, so a save after it encodes.
+ */
+export const NON_SOUND_OPS: ReadonlySet<string> = new Set([META_OP, 'select', 'copy'])
 
 /** a batch on a read-only document (a newer minor's project): refused at its first op */
 const readOnly = (ops: readonly unknown[]): AudioOpsResult => ({

@@ -17,12 +17,8 @@ import { readFlac, type FlacLimits } from '@gladoffice/audio-core/flac-decode'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import {
-  InfoNotWritten,
-  soundInfo,
-  writeSoundInfo,
-  type InfoWrite,
-} from '@gladoffice/audio-core/tags-file'
+import { soundInfo } from '@gladoffice/audio-core/tags-file'
+import { InfoNotWritten, writeSoundInfo, type InfoWrite } from '@gladoffice/audio-core/sound-write'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -282,16 +278,21 @@ export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224
 export async function encodeMix(
   doc: AudioDoc,
   format: AudioRenderFormat,
-  bits: 16 | 24,
+  bits: 16 | 24 | 32,
   kbps?: number,
   tags?: SoundTags,
+  /** the destination is the opened file itself: every field must fit (One save rule) */
+  toSource = false,
 ): Promise<Tagged> {
   const bytes = await encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
-  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags)
+  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, {
+    keep: false,
+    toSource,
+  })
 }
 
 /** a sound file written with Info, and the fields its format could not hold */
-export interface Tagged {
+interface Tagged {
   bytes: Uint8Array
   dropped: string[]
 }
@@ -313,7 +314,7 @@ export function tagged(
   bytes: Uint8Array,
   format: string,
   tags: SoundTags | undefined,
-  how: InfoWrite = 'encoded',
+  how: InfoWrite = { keep: false, toSource: false },
 ): Tagged {
   try {
     return writeSoundInfo(bytes, tags ?? {}, how)
@@ -355,7 +356,7 @@ export async function encodeSound(
   channels: Channels,
   rate: number,
   format: AudioRenderFormat,
-  options: { bits?: 16 | 24; kbps?: number; wasm?: BufferSource },
+  options: { bits?: 16 | 24 | 32; kbps?: number; wasm?: BufferSource },
 ): Promise<Uint8Array> {
   if (format !== 'mp3') return encodeAudio(channels, rate, format, options)
   const wasm = options.wasm ?? mp3Wasm()
