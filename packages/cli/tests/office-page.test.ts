@@ -52,13 +52,14 @@ describe('office page modules', () => {
 
   it("office pages leave out pdf.js, other languages' hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs", () => {
     // the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx in Node; the page opens only
-    // those. The common metadata's field checks (gladformat metadata.ts, metadata-op.ts) are no
-    // codec: the Docs Info tool reads them (docs/format/README.md, Common metadata)
+    // those. The common metadata's field checks (gladformat metadata.ts, metadata-op.ts,
+    // metadata-op-check.ts) are no codec: the Docs Info tool reads them (docs/format/README.md,
+    // Common metadata)
     expect(
       inputs.filter(
         (p) =>
           /(^|[\\/])(gladdoc|gladsheet|gladformat)[\\/]src[\\/]/.test(p) &&
-          !/gladformat[\\/]src[\\/]metadata(-op)?\.ts$/.test(p),
+          !/gladformat[\\/]src[\\/]metadata(-op(-check)?)?\.ts$/.test(p),
       ),
     ).toEqual([])
     // pdf.js only as the stand-in that refuses (office-page.mjs)
