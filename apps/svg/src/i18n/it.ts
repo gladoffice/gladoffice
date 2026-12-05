@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Rettangolo',
   'tool.ellipse': 'Ellisse',
   'tool.line': 'Linea',
-  'tool.polygon': 'Poligono',
   'tool.pen': 'Penna',
   'tool.text': 'Testo',
   'tool.pan': 'Mano',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Adatta alla larghezza',
   'canvas.fitPage': 'Adatta alla larghezza e all’altezza',
-  'canvas.emptyTitle': 'Canvas vuoto',
-  'canvas.emptyHint': 'Scegli uno strumento forma per disegnare il tuo primo livello.',
   'canvas.hint.shape': 'Trascina per disegnare. Maiusc mantiene le proporzioni.',
   'canvas.hint.line': 'Trascina per disegnare una linea. Maiusc aggancia l’angolo a 45°.',
-  'canvas.hint.polygon':
-    'Fai clic per aggiungere punti. Fai clic sul primo punto, fai doppio clic o premi Invio per terminare. Backspace rimuove l’ultimo punto, Esc annulla.',
   'canvas.hint.pen':
     'Fai clic per un angolo, trascina per una curva. Fai clic sul primo punto per chiudere, premi Invio o Esc per terminare. Backspace rimuove l’ultimo punto.',
   'canvas.hint.text': 'Fai clic dove deve iniziare il testo, scrivi, poi premi Invio.',
@@ -365,6 +360,7 @@ export default {
     'Questo browser non può scrivere MP4, quindi il video è stato salvato come WebM.',
   'export.video.fallbackMp4':
     'Questo browser non può scrivere WebM, quindi il video è stato salvato come MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Testo',
   'export.text.embed': 'Incorpora font',
   'export.text.embedHint': 'Il testo resta testo e appare corretto ovunque.',
@@ -397,7 +393,6 @@ export default {
   'toast.openFailed': 'Impossibile aprire il file.',
   'toast.importLottieFailed': 'Impossibile importare il file Lottie.',
   'toast.placeImageFailed': 'Impossibile inserire l’immagine.',
-  'toast.insertAssetFailed': 'Impossibile inserire la risorsa.',
 
   'io.importedLottieName': 'Lottie importato',
 
@@ -442,7 +437,6 @@ export default {
   'shortcuts.rectangleTool': 'Strumento Rettangolo',
   'shortcuts.ellipseTool': 'Strumento Ellisse',
   'shortcuts.lineTool': 'Strumento Linea',
-  'shortcuts.polygonTool': 'Strumento Poligono',
   'shortcuts.penTool': 'Strumento Penna',
   'shortcuts.textTool': 'Strumento Testo',
   'shortcuts.handTool': 'Strumento Mano',
@@ -496,7 +490,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -682,6 +675,15 @@ export default {
   'bones.ikDrivenTrack':
     'Risolto dall’IK: questa traccia di rotazione viene ignorata finché il vincolo esiste',
   'bones.showBones': 'Mostra ossa',
+  'menu.view.onionSkin': 'Buccia di cipolla',
+  'menu.view.motionPaths': 'Traiettorie di movimento',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Mostra o nascondi la buccia di cipolla (modalità Animazione)',
+  'onion.settings': 'Buccia di cipolla',
+  'onion.before': 'Prima',
+  'onion.after': 'Dopo',
+  'onion.every': 'Ogni',
+  'onion.frames': 'fotogrammi',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Movimento',
   'bones.motionHint': 'Movimento: anima il personaggio a partire dall’indicatore di riproduzione',

@@ -26,6 +26,7 @@ export default {
     'Kancelářský balík s otevřeným kódem pro prohlížeč i desktop, čistě statický a lokální. Volitelná AI s vlastním klíčem API nebo přes MCP s předplatným služby AI, například Claude či Codex',
   openFile: 'Otevřít soubor',
   openOrDropFile: 'Otevřít nebo přetáhnout soubor',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Skryté položky',
   hiddenHomeItemsCount: 'Skryté ({count})',
   hideHomeItem: 'Skrýt {name}',
@@ -119,6 +120,7 @@ export default {
   convertRun: 'Převést',
   convertProgress: '{current} z {total}: {name}',
   convertSkipped: 'Přeskočené soubory',
+  convertNotes: 'Notes',
   convertCanceled: 'Zrušeno: nic nebylo exportováno.',
   convertFailed: 'Hromadný převod se nezdařil: {error}',
   convertSettings: 'Nastavení',
@@ -259,6 +261,14 @@ export default {
   statusClean: 'Žádné neuložené změny',
   unsavedChanges: 'Neuložené změny',
   playingAudio: 'Přehrává se zvuk',
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  playbackPosition: 'Position',
+  playbackPositionOf: '{position} of {length}',
   closeTab: 'Zavřít {name}',
   openingWorkspace: 'Otevírání pracovního prostoru…',
   downloadingEditor: 'Stahování editoru ({name})…',
@@ -445,6 +455,8 @@ export default {
   errorWrongExtension:
     'Zvolte název souboru končící na .{extension}. Změna přípony soubor nepřevede.',
   errorNotAPackage: '„{name}“ není složka dokumentu GladOffice.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Označit „{name}“ hvězdičkou',
   unstarFile: 'Odebrat hvězdičku u „{name}“',
   removeRecent: 'Odebrat „{name}“ ze seznamu',
@@ -543,6 +555,7 @@ export default {
   installClearAllUnsaved:
     'Některé otevřené karty mají neuložené změny. Nejprve je uložte nebo zavřete.',
   installClearAllConfirm: 'Vymazat všechna data',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Jak odinstalovat',
   installUninstallIntro: 'Webová aplikace se sama odebrat nemůže; udělá to prohlížeč nebo systém:',
   installUninstall_chromium:
@@ -637,6 +650,14 @@ export default {
   saveFormat_gladsheet: 'Sešit GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Složka sešitu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Složka designu GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'Zvukový projekt GladOffice (.gladaudio)',
+  saveFormat_gladaudio_folder: 'Složka zvukového projektu GladOffice (.gladaudio)',
+  errorNewerPackage: '„{name}“ pochází z novější verze GladOffice. Uložte projekt do jiné složky.',
+  errorNewerFile: '„{name}“ pochází z novější verze GladOffice. Uložte soubor pod jiným názvem.',
+  errorOtherKind: '„{name}“ obsahuje jiný typ dokumentu GladOffice. Zvolte jiný název.',
+  errorUncheckedTarget:
+    '„{name}“ se nepodařilo přečíst a ověřit, zda nejde o projekt z novější verze GladOffice. Uložte projekt pod jiným názvem.',
   saveFormat_lottie: 'Animace Lottie (.json)',
   saveFormat_dotlottie: 'Animace dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Optimalizované SVG (.svg)',
@@ -673,6 +694,8 @@ export default {
   svgAssetsStyleMonoLine: 'Monoline',
   svgAssetsStyleRoundedCartoon: 'Oblý kreslený styl',
   svgAssetsStyleShadedGame: 'Stínovaná herní grafika',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',
@@ -703,10 +726,14 @@ export default {
   libraryPictures: 'Knihovna obrázků',
   librarySvgAssets: 'Knihovna vektorových SVG grafik',
   librarySounds: 'Knihovna zvukových efektů',
-  libraryUseTitle: 'Použít {name}?',
-  libraryUseMessage: 'Dokument {document} již není prázdný.',
-  libraryUseOverwrite: 'Přepsat aktuální',
-  libraryUseNew: 'Nový',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historie verzí',
   versionHistoryMenu: 'Historie verzí…',
@@ -734,7 +761,7 @@ export default {
   settingsAskNote: 'Při ukládání žádat o poznámku',
   gitFolderDisable: 'Neuchovávat historii',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Nahradit soubor {name} na disku verzí z {time}? Stane se další verzí v historii.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Vložit písma',
   fontEmbedList: 'Písma k vložení',
@@ -787,7 +814,8 @@ export default {
   openElsewhereSaveBlocked:
     'Soubor „{name}“ je otevřený v jiném okně, proto zde nebyl uložen. Nejprve zvolte „Upravit zde“.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'Soubor {name} vyžaduje novější verzi GladOffice',
+  newerFile:
+    'Tento soubor byl vytvořen v novější verzi GladOffice. Chcete-li jej otevřít, aktualizujte GladOffice.',
+  newerFileGet: 'Stáhnout nejnovější verzi GladOffice',
 } satisfies ShellStrings

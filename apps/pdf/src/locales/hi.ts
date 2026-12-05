@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'गुण',
   'panels.empty': 'यहाँ अभी कुछ नहीं है',
   'panels.bookmarkDefault': 'पृष्ठ {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'बुकमार्क सूची बहुत बड़ी है या उसमें इतने स्तर हैं कि उसे यहाँ बदला नहीं जा सकता (अधिकतम 10,000 बुकमार्क और 64 स्तर)।',
   'panels.bookmarkAdd': 'वर्तमान पृष्ठ के लिए बुकमार्क जोड़ें',
   'panels.bookmarkRename': 'नाम बदलें',
   'panels.bookmarkExpand': '“{name}” बुकमार्क को विस्तृत करें',
@@ -491,6 +493,10 @@ export default {
   'edit.case.menu': 'केस बदलें',
   'edit.case.sentence': 'वाक्य केस',
   'edit.image.insert': 'छवि',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'बदलें',
   'edit.image.extract': 'निकालें',
   'edit.image.rotateCw': 'दाएँ घुमाएँ',

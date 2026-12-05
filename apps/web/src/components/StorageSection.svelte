@@ -75,9 +75,19 @@
     await measure()
   }
 
+  /** what Clear all data could not clear (the desktop app names the file) */
+  let clearAllError = $state('')
+
   async function clearEverything(): Promise<void> {
     if (hasUnsavedWork()) return
-    await store.clearAll()
+    clearAllError = ''
+    try {
+      await store.clearAll()
+    } catch (error) {
+      clearAllError = t('installClearAllFailed', {
+        reason: error instanceof Error ? error.message : String(error),
+      })
+    }
   }
 </script>
 
@@ -121,6 +131,9 @@
       {/if}
     </div>
   </div>
+  {#if clearAllError}
+    <p class="install-danger-text" id="install-clear-all-error" role="alert">{clearAllError}</p>
+  {/if}
   {#if cleared}
     <p class="install-cleared" id="install-cleared" aria-live="polite">{cleared}</p>
   {/if}

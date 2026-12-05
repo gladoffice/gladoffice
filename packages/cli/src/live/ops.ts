@@ -15,7 +15,7 @@ import {
   writeChecked,
   type PathContext,
 } from '../fs'
-import { assertNotOpen } from '../open-files'
+import type { OwnTab } from '../open-files'
 import { CliError, EXIT } from '../result'
 import { LiveConnection, liveDirectory } from './client'
 import { listEndpoints } from '@gladoffice/bridge-protocol/node'
@@ -175,6 +175,7 @@ async function writeDelivered(
   file: DeliveredFile,
   path: string,
   ctx: PathContext,
+  own?: OwnTab,
 ): Promise<string> {
   const abs = resolveOutput(path, ctx)
   const want = extension(file.name)
@@ -188,7 +189,10 @@ async function writeDelivered(
         suggestion: "change the path, or pass format for another of the tab's formats",
       },
     )
-  await writeChecked(abs, Buffer.from(file.base64, 'base64'), { env: ctx.env })
+  await writeChecked(abs, Buffer.from(file.base64, 'base64'), {
+    env: ctx.env,
+    ...(own ? { own } : {}),
+  })
   return abs
 }
 
@@ -199,35 +203,48 @@ const fileFacts = (file: DeliveredFile) => ({
 })
 
 /**
- * `document_save` (no format) or `document_save_as`. Without `path` the app saves the tab
- * itself (its own file); with `path` the tab's content comes as `deliver: "bytes"` and is
- * written there: a copy, so the tab keeps its file and its unsaved state
- * (docs/spec/agent-rpc.md, A capture is a copy). A copy never targets a file open in the
- * app, the tab's own included: refused before the tab is asked, and again at the write
- * (docs/spec/browser-bridge.md).
+ * `document_save` (no format) or `document_save_as` with `deliver: "bytes"`, written to
+ * `path`, then `document_mark_saved` when the delivery carries a revision (the tab's own
+ * format).
  */
 export async function saveToPath(
   session: LiveSession,
-  input: { tabId?: string; format?: string; path?: string; as?: boolean },
+  input: { tabId?: string; format?: string; path: string; as?: boolean },
   ctx: PathContext,
   signal?: AbortSignal,
 ): Promise<JsonObject> {
-  const tool = input.as || input.format !== undefined ? 'document_save_as' : 'document_save'
-  const format: JsonObject = input.format !== undefined ? { format: input.format } : {}
-  if (input.path === undefined)
-    return session.value(
-      tool,
-      { ...(input.tabId !== undefined ? { tabId: input.tabId } : {}), ...format },
-      signal,
-    )
-  await assertNotOpen(realizedPath(resolveOutput(input.path, ctx)), { env: ctx.env })
   const tabId = await pinTab(session, input.tabId, signal)
-  const delivered = await session.value(tool, { tabId, ...format, deliver: 'bytes' }, signal)
+  const tool = input.as || input.format !== undefined ? 'document_save_as' : 'document_save'
+  const delivered = await session.value(
+    tool,
+    { tabId, ...(input.format !== undefined ? { format: input.format } : {}), deliver: 'bytes' },
+    signal,
+  )
   const file = delivered.file as unknown as DeliveredFile
-  const path = await writeDelivered(file, input.path, ctx)
+  // the tab being saved may write the path it has open itself
+  const own: OwnTab | undefined =
+    session.pageId !== undefined
+      ? { pid: session.app.pid as number, pageId: session.pageId, tabId }
+      : undefined
+  const path = await writeDelivered(file, input.path, ctx, own)
   const result: JsonObject = { tabId, path, ...fileFacts(file) }
   const notices = (delivered.notices as string[] | undefined) ?? []
   if (notices.length) result.notices = notices
+  if (typeof delivered.revision !== 'string') {
+    result.marked = false
+    return result
+  }
+  const marked = await session.call(
+    'document_mark_saved',
+    { tabId, name: basename(path), revision: delivered.revision, path: realizedPath(path) },
+    signal,
+  )
+  if (marked.ok) Object.assign(result, { marked: true, ...(marked.value as JsonObject) })
+  else
+    Object.assign(result, {
+      marked: false,
+      markError: { code: marked.code, message: marked.message },
+    })
   return result
 }
 

@@ -231,6 +231,8 @@ export default {
   countInOff: 'بلا عدّ تمهيدي',
   countInOne: 'عدّ تمهيدي لميزان واحد',
   countInTwo: 'عدّ تمهيدي لميزانين',
+  recordMelody: 'تسجيل اللحن',
+  recordMelodyTooltip: 'دندن لحنًا أو غنّه على إيقاع المترونوم لتدوينه عند المازورة المحددة',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'لوحة مفاتيح البيانو',
@@ -601,4 +603,6 @@ export default {
   issueUnknownPreset:
     'لا تتوفر الآلة «{preset}» في هذا الإصدار. يُشغَّل المسار باستخدام {fallback} بدلًا منها.',
   issueUnusedParam: 'لم يعد الإعداد «{parameter}» للآلة {preset} مستخدمًا.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

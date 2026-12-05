@@ -7,7 +7,7 @@ export default {
   'toolbar.top.Present':
     'promítat snímky, prezentace na celou obrazovku, spustit prezentaci, diaprojekce',
   'toolbar.top.Play full screen': 'náhled videa, přehrát video, video na celou obrazovku',
-  'toolbar.top.Presenter view': 'režim prezentujícího, druhá obrazovka, poznámky prezentujícího',
+  'shortcut.Presenter view': 'režim prezentujícího, druhá obrazovka, poznámky prezentujícího',
   'toolbar.top.Resize video': 'rozměry videa, velikost videa, poměr stran, změnit rozlišení',
   'toolbar.page.Format background': 'změnit pozadí, obrázek na pozadí, pozadí stránky',
   'toolbar.page.Colors': 'paleta, barevné schéma, barvy motivu, přebarvit',

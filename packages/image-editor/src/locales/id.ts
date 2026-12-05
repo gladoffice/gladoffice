@@ -10,6 +10,9 @@ export default {
   redo: 'Ulangi',
   tools: 'Alat',
   brush: 'Kuas',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Penghapus',
   smudge: 'Oles',
   text: 'Teks',
@@ -210,7 +213,6 @@ export default {
   colorBlack: 'Hitam',
   colorWhite: 'Putih',
   colorGray: 'Abu-abu',
-  libraryFailed: 'Gambar tidak dapat dimuat.',
   // layer model
   blendMode: 'Mode pencampuran',
   blendNormal: 'Normal',
@@ -448,4 +450,5 @@ export default {
   rasterizeLayer: 'Rasterisasi lapisan',
   editShape: 'Edit bentuk',
   makeShape: 'Buat bentuk',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

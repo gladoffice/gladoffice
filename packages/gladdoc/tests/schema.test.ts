@@ -2,6 +2,7 @@
 // The published JSON Schema of document.json agrees with the reader: what it accepts opens, and
 // what it rejects the reader refuses (except a field a newer minor added).
 import { readFileSync } from 'node:fs'
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import Ajv2020 from 'ajv/dist/2020'
 import { strFromU8, strToU8 } from 'fflate'
 import { describe, expect, it } from 'vitest'
@@ -10,7 +11,9 @@ import { MIMETYPE } from '../src/known'
 import { gladdocSchema } from '../src/schema'
 
 const ajv = new Ajv2020({ strict: true })
-const validate = ajv.compile(gladdocSchema('https://gladoffice.com/schema/gladdoc.json'))
+const validate = ajv.compile(
+  gladdocSchema('https://gladoffice.com/schema/gladdoc.json', METADATA_JSON_SCHEMA),
+)
 
 const fixture = (name: string) =>
   new Uint8Array(readFileSync(new URL(`../../../fixtures/docs/${name}`, import.meta.url)))
@@ -56,10 +59,25 @@ const mutate = (edit: (j: any) => void) => {
 
 describe('the .gladdoc JSON Schema', () => {
   it('accepts the envelopes the writer makes and the minimal one', () => {
-    for (const json of [minimal, { ...minimal, minor: 0, name: 'A', wrap: true }, realJson])
+    const info = {
+      title: 'T',
+      keywords: ['a'],
+      authors: [{ name: 'Ann', role: 'editor' }],
+      license: 'MIT',
+      language: ['fr', 'en'],
+    }
+    for (const json of [
+      minimal,
+      { ...minimal, minor: 0, name: 'A', wrap: true },
+      { ...minimal, minor: 0, info },
+      realJson,
+    ]) {
       expect(validate(json), ajv.errorsText(validate.errors)).toBe(true)
-    expect(opens(minimal)).toBe(true)
+      // the real envelope names parts the minimal file around it does not have
+      if (json !== realJson) expect(opens(json)).toBe(true)
+    }
     expect(realJson.minor).toBe(0)
+    expect(realJson.info.title).toBe('Comments')
   })
 
   it('rejects what the reader refuses', () => {
@@ -89,6 +107,14 @@ describe('the .gladdoc JSON Schema', () => {
         mutate((j) => ((j.parts[0].kind = 'derived'), (j.parts[0].rule = 'x'))),
       ],
       ['relTypes that are not text', mutate((j) => (j.relTypes = { a: 1 }))],
+      ['info that is not an object', mutate((j) => (j.info = 'T'))],
+      ['an unknown field of info', mutate((j) => (j.info = { colour: 'red' }))],
+      ['a language that is not a list', mutate((j) => (j.info = { language: 'en' }))],
+      ['an author without a name', mutate((j) => (j.info = { authors: [{ role: 'editor' }] }))],
+      [
+        'an unknown field of an author',
+        mutate((j) => (j.info = { authors: [{ name: 'A', x: 1 }] })),
+      ],
     ]
     for (const [what, json] of bad) {
       expect(validate(json), `the schema accepts ${what}`).toBe(false)

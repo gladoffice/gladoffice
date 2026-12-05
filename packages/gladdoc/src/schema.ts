@@ -3,6 +3,8 @@
 // from the tables of `fields.ts`. It describes the fields of this reader's minor: a file of a
 // newer minor may have more and still open (read-only), so the schema never rejects a file this
 // reader opens, and what it rejects the reader refuses, except a field a newer minor added.
+// `info` is the common metadata's schema, passed in so that this module imports no package and
+// the web build's site metadata loads it in Node (as audio-core's project-schema.ts).
 import {
   DOCUMENT_FIELDS,
   GLADDOC_MINOR,
@@ -30,19 +32,23 @@ const PART: Record<(typeof PART_FIELDS)[number], object> = {
   rule: { enum: [...PART_RULES] },
 }
 
-const DOCUMENT: Record<(typeof DOCUMENT_FIELDS)[number], object> = {
+const fields = (metadata: object): Record<(typeof DOCUMENT_FIELDS)[number], object> => ({
   format: { const: 'gladdoc' },
   schema: { const: GLADDOC_SCHEMA },
   minor: { type: 'integer', minimum: 0 },
   name: STRING,
+  info: { ...metadata, additionalProperties: false },
   wrap: { type: 'boolean' },
   parts: { type: 'array', items: { $ref: '#/$defs/part' } },
   relTypes: { type: 'object', additionalProperties: STRING },
   extensions: { type: 'object' },
-}
+})
 
-/** The schema; `id` is the address it is published at. */
-export function gladdocSchema(id: string): Record<string, unknown> {
+/**
+ * The schema; `id` is the address it is published at, `metadata` the common metadata's schema
+ * (`METADATA_JSON_SCHEMA`, @gladoffice/gladformat/metadata).
+ */
+export function gladdocSchema(id: string, metadata: object): Record<string, unknown> {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     $id: id,
@@ -53,7 +59,7 @@ export function gladdocSchema(id: string): Record<string, unknown> {
     type: 'object',
     required: ['format', 'schema', 'parts'],
     additionalProperties: false,
-    properties: DOCUMENT,
+    properties: fields(metadata),
     $defs: {
       root: {
         type: 'object',

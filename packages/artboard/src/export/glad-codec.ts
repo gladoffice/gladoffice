@@ -7,7 +7,16 @@
  * is saved or opened, never with the editor.
  */
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
-import { isGladPackage } from '@gladoffice/platform/zip-head'
+import { GLAD_MIMETYPE, isGladPackage } from '@gladoffice/platform/zip-head'
+import {
+  assertWithin,
+  GLAD_MEDIA as MEDIA_PATH,
+  listingOf,
+  PACKAGE_ENTRY,
+  PackageOverLimits,
+  type PackageFormat,
+  type PackageListing,
+} from '@gladoffice/platform/package-entries'
 import { packPackage, unpackPackage, type PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
 import { GLADOFFICE_MIME } from './formats'
@@ -34,6 +43,8 @@ const GLAD_MEDIA: readonly (readonly [type: string, ext: string])[] = [
   ['audio/opus', 'opus'],
   ['audio/flac', 'flac'],
   ['audio/webm', 'weba'],
+  // the sound of an audio-only QuickTime file (media/import.ts); QuickTime's audio extension
+  ['audio/quicktime', 'qta'],
   ['audio/wav', 'wav'],
   ['video/mp4', 'mp4'],
   ['video/webm', 'webm'],
@@ -48,10 +59,8 @@ const TYPE_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [ext, type]))
 
 /** a whole string that is a base64 `data:` URL */
 const DATA_URL = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]*={0,2})$/
-/** a string that is a media path */
-const MEDIA_PATH = /^media\/[0-9a-f]{16}\.[a-z0-9]{1,10}$/
 /** the package's own entries besides its media (the reader refuses a page file not listed) */
-const OWN = /^(?:mimetype|kind|document\.json|pages\/[^/]+\.json)$/
+const OWN = PACKAGE_ENTRY[GLAD_MIMETYPE]!
 
 async function mediaName(bytes: Uint8Array, ext: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource))
@@ -179,6 +188,19 @@ export async function readGladEntries(
   entries: PackageFiles,
   notes?: GladReadNotes,
 ): Promise<ArtboardDocument> {
+  return (await readModel(entries, notes, true)).doc
+}
+
+/**
+ * The reader itself: the design and the media paths it uses. `hashed` false is the folder
+ * save's check (`gladStructure`): every step as on open but the media hashes, whose bytes it
+ * never read.
+ */
+async function readModel(
+  entries: PackageFiles,
+  notes: GladReadNotes | undefined,
+  hashed: boolean,
+): Promise<{ doc: ArtboardDocument; used: Set<string> }> {
   const fail = (reason: string): never => {
     throw new Error(`Not a valid .glad design file: ${reason}`)
   }
@@ -191,35 +213,103 @@ export async function readGladEntries(
   const { doc, where } = assemblePackage(text, entries.keys(), fail, found)
   // a file is named by its hash: one whose bytes do not match was changed or swapped
   const used = new Set<string>()
+  // one string per medium, however many elements use it (a shared background on every page)
+  const base64 = new Map<string, string>()
+  const dataUrls = new Map<string, string>()
   const fileAt = (value: string) => {
     if (!MEDIA_PATH.test(value)) return undefined
     used.add(value)
     return entries.get(value)
+  }
+  const base64Of = (value: string, file: Uint8Array) => {
+    let text = base64.get(value)
+    if (text === undefined) base64.set(value, (text = toBase64(file)))
+    return text
   }
   const inline = mapStrings(
     doc,
     (value) => {
       const file = fileAt(value)
       const type = file && TYPE_OF.get(value.slice(value.lastIndexOf('.') + 1))
-      return type ? `data:${type};base64,${toBase64(file)}` : value
+      if (!type) return value
+      let url = dataUrls.get(value)
+      if (url === undefined)
+        dataUrls.set(value, (url = `data:${type};base64,${base64Of(value, file)}`))
+      return url
     },
     (el) => {
       const { poster: _poster, ...payload } = el[opaqueElement].original
       mapStrings(payload, (value) => {
         const file = fileAt(value)
-        if (file) (el[opaqueElement].media ??= {})[value] = toBase64(file)
+        if (file) (el[opaqueElement].media ??= {})[value] = base64Of(value, file)
         return value
       })
     },
   )
-  for (const path of used) {
+  for (const path of hashed ? used : []) {
     const file = entries.get(path)
     if (file && (await mediaName(file, path.slice(path.lastIndexOf('.') + 1))) !== path)
       fail(`${path} does not match its contents`)
   }
   // what is not part of the package (a note, a media file nothing uses): a save leaves it out
   notes?.extra?.push(...[...entries.keys()].filter((path) => !used.has(path) && !OWN.test(path)))
-  return parseGladModel(inline, { notes, where, newer: !!found.newer })
+  return { doc: parseGladModel(inline, { notes, where, newer: !!found.newer }), used }
+}
+
+/**
+ * The paths of a `.glad` package's entries its design uses (docs/spec/gladdoc.md, Ownership):
+ * the files a folder save may replace or remove, from the package's entries: its own entries
+ * (the reader refuses a page it does not list) and the media its document names. Null unless
+ * the mimetype is a `.glad`'s and its reader opens the design: then none is.
+ */
+export function gladListedEntries(old: PackageFiles): Promise<Set<string> | null> {
+  return gladFolderFormat.listedEntries(listingOf(old)) as Promise<Set<string> | null>
+}
+
+/** the entries a design's structure is read from: its manifest and its pages */
+const STRUCTURE = (path: string) => path === 'document.json' || /^pages\/[^/]+\.json$/.test(path)
+const NO_BYTES = new Uint8Array()
+
+/**
+ * The design as the reader reads it, from its JSON alone: every check of the reader (the
+ * assembly, which refuses a page file the list does not name; the manifest's format, schema
+ * and fields; every element) but the media hashes, since no medium is read. Then the entries
+ * the package holds by its own names and the media its JSON names. Throws as the reader does.
+ */
+async function gladStructure(listing: PackageListing): Promise<Set<string>> {
+  // the manifest and the pages, by their listed sizes, before any is read
+  await assertWithin(listing, listing.names.filter(STRUCTURE), GLAD_MIMETYPE)
+  const entries: PackageFiles = new Map()
+  for (const path of listing.names)
+    entries.set(path, STRUCTURE(path) ? await listing.read(path) : NO_BYTES)
+  const { used } = await readModel(entries, newNotes(), false)
+  return new Set(listing.names.filter((path) => used.has(path) || OWN.test(path)))
+}
+
+/** What a folder save asks the `.glad` format (the shell's table, `setPackageFormats`), from
+ * the design's JSON alone: what the previous design uses, and why the reader would refuse the
+ * folder as the save leaves it (a page file the list does not name, a manifest it refuses). */
+export const gladFolderFormat: PackageFormat = {
+  async listedEntries(listing) {
+    if (!listing.names.includes('mimetype') || !listing.names.includes('document.json')) return null
+    try {
+      await assertWithin(listing, ['mimetype'], GLAD_MIMETYPE)
+      const mimetype = new TextDecoder().decode(await listing.read('mimetype')).trim()
+      return mimetype === GLAD_MIMETYPE ? await gladStructure(listing) : null
+    } catch (error) {
+      // over its limits: the save owns nothing and the open refuses it
+      if (error instanceof PackageOverLimits) throw error
+      return null
+    }
+  },
+  async refuses(listing) {
+    try {
+      await gladStructure(listing)
+      return undefined
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error)
+    }
+  },
 }
 
 /** Read a `.glad` package; throws "Not a valid .glad design file: …" on anything malformed.

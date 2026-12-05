@@ -12,7 +12,6 @@
   import PdfAgentActions from './PdfAgentActions.svelte';
   import { type PdfAgentEntrySnapshot, type PdfPreparedAgentAction } from './pdf-agent-entry';
 
-  import { lang } from '@/web-svelte/reactive';
   interface Labels {
     lang: string;
     ask: string;
@@ -20,10 +19,13 @@
     actionFailed: string;
     presets: readonly AgentPanelLaunchPreset[];
   }
-  let { entry, mode }: { entry: PdfAgentEntrySnapshot; mode: 'ribbon' | 'selection' } = $props();
+  let { entry, mode, language }: {
+    entry: PdfAgentEntrySnapshot;
+    mode: 'ribbon' | 'selection';
+    language: string;
+  } = $props();
   let labels: Labels | null = $state.raw(null);
   let prepared: Reply<PdfPreparedAgentAction> | null = null;
-  const language = $derived(lang());
   $effect(() => {
     let cancelled = false;
     const locale = createAgentPanelLocale();

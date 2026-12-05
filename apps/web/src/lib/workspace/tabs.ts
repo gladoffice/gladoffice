@@ -26,13 +26,12 @@ import {
   moveTab,
   requests,
   scheduleSession,
-  setAsksWhere,
   workspace,
 } from './state.svelte'
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
-import { captureTab, forgetCaptures, saveTab } from './save'
+import { captureTab, saveTab } from './save'
 import { contentDigest } from './editor'
 import { copyTitle, fileNameFor, renamedTitle, stemOf } from '../../doc-name'
 import { currentLang, t } from '../../i18n/runtime.svelte'
@@ -105,6 +104,8 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
       } catch (error) {
         notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
         tab.closing = false
+        // the tab stays, with what its editor took meanwhile: nothing opens apart (review r7)
+        tab.libraryTakenWhileClosing = []
         return
       }
     }
@@ -137,11 +138,20 @@ function finalizeRemovedTab(tab: Tab): void {
     }
   }
   safely(() => tab.recovery.close())
-  forgetCaptures(tab)
   clearTimeout(tab.autosaveTimer)
   clearTimeout(tab.loadingTimer)
   safely(() => tab.send({ type: 'dispose' }))
   safely(() => tab.channel?.close())
+  // library items its editor never answered, or took during the close, open as new files
+  // (libraries.md, 3)
+  const pending = [...tab.libraryPending.values(), ...tab.libraryTakenWhileClosing]
+  tab.libraryPending.clear()
+  tab.libraryTakenWhileClosing = []
+  if (pending.length)
+    // in the background: the user is closing a tab, never taken elsewhere (review r8)
+    void import('../library-fallback').then(({ libraryItemRefused }) =>
+      pending.forEach((item) => libraryItemRefused(item, false)),
+    )
   for (const [id, request] of requests) {
     if (request.tabId !== tab.id) continue
     clearTimeout(request.timer)
@@ -186,8 +196,6 @@ export async function reopenTab(
     undefined,
     wasActive,
   )
-  // the saved file is the tab's own; otherwise the tab's file is what it was
-  next.hasOwnFile = !!from || tab.hasOwnFile
   next.reopenedOnSave = saved
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
@@ -220,8 +228,6 @@ export async function reopenUnsaved(
     next.named = tab.named
     next.renamed = tab.renamed
     next.saveAsFirst = tab.saveAsFirst
-    next.asksWhere = tab.asksWhere
-    next.hasOwnFile = tab.hasOwnFile
     next.versionKept = tab.versionKept
     next.firstReplaced = tab.firstReplaced
   }
@@ -331,6 +337,27 @@ export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<
   await openFile(file)
 }
 
+/**
+ * `next` takes `old`'s place in the strip and `old` closes: a blank tab a library item or the
+ * Image start card's Open image… reuses (docs/spec/libraries.md, 3; image-editor.md, Start
+ * card). False, and both stay, when `old` is no longer blank (edited, closed).
+ */
+export async function replaceTab(old: Tab, next: Tab): Promise<boolean> {
+  // checked at the last moment: an edit made while the item or file loaded is never discarded
+  if (old === next || old.closed || old.dirty || !old.untouched || old.saveRunning) return false
+  const index = workspace.tabs.indexOf(old)
+  // `next` is shown first, so closing `old` moves to no other tab (and adds no history entry)
+  const shown = workspace.active === old.id
+  if (shown) activate(next.id, false)
+  // a close the tab refused (a save under way) leaves both: the caller treats it as no reuse
+  if ((await closeTab(old, { discard: true })) === undefined || !old.closed) {
+    if (shown) activate(old.id, false)
+    return false
+  }
+  moveTab(next, index)
+  return true
+}
+
 /** File › New and New from template… (new-link.svelte.ts, loaded with Home). */
 export async function fileMenuNew(tab: Tab | undefined, fromTemplate: boolean): Promise<void> {
   // a viewer has no new document (docs/spec/viewers.md, The viewer frame)
@@ -376,8 +403,7 @@ export async function renameTab(tab: Tab, input: string): Promise<void> {
     const outcome = (await platform.files.rename?.(file.id, name)) ?? 'none'
     if (outcome === 'moved') notify(() => t('renamedOnDisk', { name }))
     else if (outcome === 'save-as') {
-      // the file stays the tab's own; only its next Save asks where
-      setAsksWhere(tab)
+      tab.saveAsFirst = true
       notify(() => t('renameSavesAnew', { name }))
     }
   } catch (error) {
@@ -417,7 +443,6 @@ export async function duplicateTab(tab: Tab): Promise<Tab | undefined> {
   copy.dirty = true
   // never saved: its first save asks where and, in another format, makes the file its own
   copy.saveAsFirst = true
-  copy.hasOwnFile = false
   copy.fromFile = tab.fromFile
   copy.docKind = tab.docKind
   copy.openedAs = undefined

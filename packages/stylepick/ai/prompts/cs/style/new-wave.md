@@ -1,17 +1,18 @@
 ---
 id: new-wave
 dimension: style
-summary: "Vrstvená barevná pole, půltónové pásy a nakloněné bloky, které záměrně lámou mřížku, s neonovými akcenty na černé."
+summary: "Narušená švýcarská typografie: stupňovité řádky přes překrývající se azurový, purpurový a žlutý rastr na světlém papíře."
+source: {"summary":"b76ac1b4","how":"1707996e","accent":"9e12618e","avoid":"b6e53884","prompt":"db33c938"}
 ---
 
 ## How it works
-Vrstvěte ploché barevné plochy, půltónové fotopásy, čtverečkovaný papír a drobné značky, jako jsou klikyháky, tečky a trojúhelníky. Mřížku lámejte záměrně: bloky nakloňte o pět až patnáct stupňů, nechte prvky překrývat se a utíkat přes okraj, tvary schodovitě sunujte dolů. Pracujte na černé nebo bílé se dvěma či třemi neonovými akcenty, jasně růžovou, elektricky žlutou nebo zářivě modrou. Rozprostřete prvky přes celý záběr s malými mezerami.
+Vyjděte ze švýcarské mřížky a záměrně ji narušte. Sázejte písmo do schodů s velkými rozestupy, v jednom řádku míchejte velikosti a tloušťky písma, slova dávejte do rámečků nebo podtrhávejte silnými linkami. Vrstvěte průsvitný azurový, purpurový a žlutý rastr, aby přetiskem vznikaly nové barvy. Přidejte útržky s hrubým polotónovým rastrem a několik bloků lehce nakloňte. Ponechte světlý papír, černé písmo a viditelné posuny soutisku.
 
 ## As an accent
-Vypůjčte si jen nakloněnou hromadu překrývajících se bloků s jedním neonovým akcentem.
+Převezměte jen jeden stupňovitý řádek písma přes překrývající se azurový a purpurový rastr.
 
 ## Avoid
-Úhlednou vystředěnou souměrnost, pastelovou měkkost, 3D rendery, synthwave západy slunce a chrom, tolik vrstev, že námět zmizí.
+Neon na černé, záře, přechody, měkké vržené stíny, synthwaveové západy slunce a chrom, úhledná středová symetrie a tolik vrstev, že písmo přestane být čitelné.
 
 ## Image prompt template
-`Grafika nové vlny z osmdesátých let znázorňující {subject}: vrstvená plochá barevná pole, půltónové pásy a textury čtverečkovaného papíru, nakloněné překrývající se bloky lámající mřížku, drobné klikyháky a trojúhelníky, akcenty jasně růžové a elektricky žluté na černé. Bez textu, bez log, bez obličejů.`
+`Švýcarská grafika nové vlny z 80. let 20. století na téma {subject}: překrývající se průsvitný azurový, purpurový a žlutý rastr v přetisku, útržky fotografií s hrubým polotónovým rastrem, stupňovité bloky a silné linky na záměrně narušené mřížce, podklad ze světlého lomeně bílého papíru, znatelné posuny soutisku. Bez textu, písmen, log a obličejů.`

@@ -49,147 +49,147 @@
     "fileAssociations": [
       {
         "ext": ["docx"],
-        "name": "Word document",
+        "name": "Word document (GladOffice)",
         "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["docm"],
-        "name": "Word macro-enabled document",
+        "name": "Word macro-enabled document (GladOffice)",
         "mimeType": "application/vnd.ms-word.document.macroEnabled.12",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["dotx"],
-        "name": "Word template",
+        "name": "Word template (GladOffice)",
         "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["dotm"],
-        "name": "Word macro-enabled template",
+        "name": "Word macro-enabled template (GladOffice)",
         "mimeType": "application/vnd.ms-word.template.macroEnabled.12",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["doc"],
-        "name": "Word 97-2003 document",
+        "name": "Word 97-2003 document (GladOffice)",
         "mimeType": "application/msword",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["odt"],
-        "name": "OpenDocument text",
+        "name": "OpenDocument text (GladOffice)",
         "mimeType": "application/vnd.oasis.opendocument.text",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["rtf"],
-        "name": "Rich Text Format document",
+        "name": "Rich Text Format document (GladOffice)",
         "mimeType": "application/rtf",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["xlsx"],
-        "name": "Excel workbook",
+        "name": "Excel workbook (GladOffice)",
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["xlsm"],
-        "name": "Excel macro-enabled workbook",
+        "name": "Excel macro-enabled workbook (GladOffice)",
         "mimeType": "application/vnd.ms-excel.sheet.macroEnabled.12",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["xltx"],
-        "name": "Excel template",
+        "name": "Excel template (GladOffice)",
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["xltm"],
-        "name": "Excel macro-enabled template",
+        "name": "Excel macro-enabled template (GladOffice)",
         "mimeType": "application/vnd.ms-excel.template.macroEnabled.12",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["xls"],
-        "name": "Excel 97-2003 workbook",
+        "name": "Excel 97-2003 workbook (GladOffice)",
         "mimeType": "application/vnd.ms-excel",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["xlsb"],
-        "name": "Excel binary workbook",
+        "name": "Excel binary workbook (GladOffice)",
         "mimeType": "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["ods"],
-        "name": "OpenDocument spreadsheet",
+        "name": "OpenDocument spreadsheet (GladOffice)",
         "mimeType": "application/vnd.oasis.opendocument.spreadsheet",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["csv"],
-        "name": "CSV file",
+        "name": "CSV file (GladOffice)",
         "mimeType": "text/csv",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["tsv"],
-        "name": "Tab-separated values",
+        "name": "Tab-separated values (GladOffice)",
         "mimeType": "text/tab-separated-values",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["pptx"],
-        "name": "PowerPoint presentation",
+        "name": "PowerPoint presentation (GladOffice)",
         "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["pptm"],
-        "name": "PowerPoint macro-enabled presentation",
+        "name": "PowerPoint macro-enabled presentation (GladOffice)",
         "mimeType": "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["ppsx"],
-        "name": "PowerPoint show",
+        "name": "PowerPoint show (GladOffice)",
         "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["potx"],
-        "name": "PowerPoint template",
+        "name": "PowerPoint template (GladOffice)",
         "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.template",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["pdf"],
-        "name": "PDF document",
+        "name": "PDF document (GladOffice)",
         "mimeType": "application/pdf",
         "role": "Editor",
         "rank": "Alternate"
@@ -219,15 +219,23 @@
         "rank": "Owner"
       },
       {
+        "ext": ["gladaudio"],
+        "name": "GladOffice audio project",
+        "mimeType": "application/vnd.gladoffice.audio+zip",
+        "contentTypes": ["com.gladoffice.gladaudio", "com.gladoffice.gladaudio.zip"],
+        "role": "Editor",
+        "rank": "Owner"
+      },
+      {
         "ext": ["md", "markdown"],
-        "name": "Markdown",
+        "name": "Markdown (GladOffice)",
         "mimeType": "text/markdown",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["txt"],
-        "name": "Plain text",
+        "name": "Plain text (GladOffice)",
         "mimeType": "text/plain",
         "role": "Editor",
         "rank": "Alternate"
@@ -241,28 +249,28 @@
       },
       {
         "ext": ["musicxml"],
-        "name": "MusicXML score",
+        "name": "MusicXML score (GladOffice)",
         "mimeType": "application/vnd.recordare.musicxml+xml",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["mxl"],
-        "name": "Compressed MusicXML score",
+        "name": "Compressed MusicXML score (GladOffice)",
         "mimeType": "application/vnd.recordare.musicxml",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["mid", "midi"],
-        "name": "MIDI sequence",
+        "name": "MIDI sequence (GladOffice)",
         "mimeType": "audio/midi",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "ext": ["abc"],
-        "name": "ABC notation tune",
+        "name": "ABC notation tune (GladOffice)",
         "mimeType": "text/vnd.abc",
         "role": "Editor",
         "rank": "Alternate"
@@ -271,6 +279,7 @@
     "linux": {
       "deb": {
         "depends": ["debconf (>= 0.5) | debconf-2.0"],
+        "recommends": ["gstreamer1.0-plugins-bad"],
         "desktopTemplate": "./gladoffice.desktop",
         "files": {
           "/usr/share/mime/packages/gladoffice.xml": "./resources/gladoffice.xml",

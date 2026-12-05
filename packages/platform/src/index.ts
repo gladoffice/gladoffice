@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 export type * from './types'
 export type * from './agent'
+export type { FrontSignal } from './front'
 export type { ExportSettings, ExportOptionGroup, VideoQuality } from './export-settings'
 // the agent RPC's code is imported from '@gladoffice/platform/agent-rpc' by the shell and the
 // editor frame, so a page editor's first open (a viewer, Audio, Image) does not carry it
@@ -35,6 +36,7 @@ export {
   isTauri,
   onDesktopOpen,
   onUpdateStatus,
+  onWindowCloseRequested,
   windowCommand,
 } from './tauri'
 export type { AppCommand, DesktopBridgeChannel, WindowCommand } from './tauri'

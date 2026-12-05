@@ -11,7 +11,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      "A .gladmusic score: a summary and the score as text (the music editor AI's view): tracks, then each section bar by bar, its chords and each track's notes exactly as the file writes them (events such as C5/4;mf D5/8~@0.8 r/8, v2: before voice 2), the text setBarNotes takes back. music_apply targets its section ids and 1-based bars and notes.",
+      "A .gladmusic score: a summary and the score as text (the music editor AI's view): the lyric versions (id, language, name, default) and whether the instrument sounds are kept, tracks, then each section bar by bar, its chords and each track's notes exactly as the file writes them (events such as C5/4;mf D5/8~@0.8 r/8, v2: before voice 2), the text setBarNotes takes back. music_apply targets its section ids and 1-based bars and notes.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       { key: 'section', description: 'only this section id' },
@@ -29,7 +29,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Edit a .gladmusic score with a batch of ops, listed in guide("music"): read guide("music", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'detail.check counts the checker findings. importScore requires a new out path.',
+      'detail.check counts the checker findings. importScore requires a new out path. ' +
+      'transcribeAudio, sent alone, writes a hummed or sung melody from a WAV or FLAC file at a bar.',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
@@ -156,17 +157,17 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'music',
     verb: 'render',
     description:
-      "Render a .gladmusic score to WAV, MP3 or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
+      "Render a .gladmusic score to WAV, MP3, M4A (AAC-LC, 192 kbit/s) or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
         key: 'out',
-        description: 'output .wav, .mp3, .flac, .pdf, .svg or .png path',
+        description: 'output .wav, .mp3, .m4a, .flac, .pdf, .svg or .png path',
         required: true,
       },
       {
         key: 'format',
-        choices: ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png'],
+        choices: ['wav', 'mp3', 'm4a', 'flac', 'pdf', 'svg', 'png'],
         description: 'default: the out extension',
       },
       {
@@ -174,6 +175,12 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         option: 'no-accompaniment',
         kind: 'boolean',
         description: 'pdf, svg, png: the notes tracks only',
+      },
+      {
+        key: 'allow_missing_fonts',
+        option: 'allow-missing-fonts',
+        kind: 'boolean',
+        description: 'pdf: write it even when no font here draws some characters (detail.missing)',
       },
       { key: 'bits', kind: 'integer', description: 'WAV 16 or 24 (default 16); FLAC (default 24)' },
       { key: 'start', kind: 'number', description: 'seconds' },
@@ -242,7 +249,14 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'open',
     description: 'Copy a music library piece into a new .gladmusic file.',
     positionals: [{ key: 'id', description: 'a piece id from music_library_search' }],
-    options: [{ key: 'out', description: 'output .gladmusic path', required: true }, 'force'],
+    options: [
+      { key: 'out', description: 'output .gladmusic path', required: true },
+      'force',
+      {
+        key: 'lang',
+        description: "the piece's lyric version in this language becomes the default",
+      },
+    ],
   },
   {
     name: 'model3d_read',
@@ -378,23 +392,51 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     ],
   },
   {
+    name: 'svg_asset_search',
+    command: 'svg',
+    verb: 'assets',
+    readOnly: true,
+    description:
+      'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language. Hits: id, name, tags, style, aspect, and path (.svg) or bundle (JSON, SVG at assets[id]). Then svg_asset_insert. People: humaaans, open-peeps, kenney-toon, kenney-shape first.',
+    positionals: [{ key: 'query', description: 'any language' }],
+    options: ['lang', 'limit'],
+  },
+  {
+    name: 'svg_asset_insert',
+    command: 'svg',
+    verb: 'insert-asset',
+    description:
+      'Insert an SVG asset into an .svg (one group of shapes, centred; detail.id for svg_apply) or a .glad (an SVG picture into image element id, else centred on page, width px).',
+    positionals: [{ key: 'file', description: '.svg or .glad' }],
+    options: [
+      { key: 'asset', description: 'from svg_asset_search', required: true },
+      { key: 'id', description: '.glad image element' },
+      { key: 'page', kind: 'integer', description: '.glad, 0-based' },
+      { key: 'width', kind: 'number', description: '.glad, px' },
+      'lang',
+      'dry-run',
+      { key: 'out', description: 'write here instead of in place' },
+      'force',
+    ],
+  },
+  {
     name: 'audio_read',
     command: 'audio',
     verb: 'read',
     readOnly: true,
     description:
-      'A sound file (WAV, FLAC, MP3, M4A, Ogg…) as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
-    positionals: [{ key: 'file', description: 'sound file path' }],
+      'A sound file (WAV, FLAC, MP3, M4A, Ogg…) or .gladaudio project: rate, channels, length, labels, and per track its id, clips, pan, colour, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
+    positionals: [{ key: 'file', description: 'path' }],
   },
   {
     name: 'audio_apply',
     command: 'audio',
     verb: 'apply',
     description:
-      'Edit a sound file with a batch of ops (seconds), listed in guide("audio"): read guide("audio", <group>) for their fields first. ' +
+      'Edit a sound file or .gladaudio project with a batch of ops (seconds), listed in guide("audio"): read guide("audio", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Saves the mix.',
-    positionals: [{ key: 'file', description: 'sound file path' }],
+      'A sound file saves the mix; a project keeps its tracks.',
+    positionals: [{ key: 'file', description: 'path' }],
     options: [
       {
         key: 'ops',
@@ -409,7 +451,11 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         kind: 'boolean',
         description: 'counts of the ops by name instead of one record per op',
       },
-      { key: 'out', description: '.wav, .flac or .mp3 (default: in place)' },
+      {
+        key: 'out',
+        description: '.wav, .flac, .mp3 (the mix) or .gladaudio (default: in place)',
+      },
+      { key: 'folder', kind: 'boolean', description: 'as a folder' },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       'force',
     ],
@@ -420,19 +466,24 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a sound file: clipping, loudness against a target, silence at the start or end, DC offset.',
-    positionals: [{ key: 'file', description: 'sound file path' }],
+      'Check a sound file or .gladaudio project: clipping, loudness against a target, silence at the start or end, DC offset.',
+    positionals: [{ key: 'file', description: 'path' }],
     options: [{ key: 'target', kind: 'number', description: 'LUFS (default -16)' }],
   },
   {
     name: 'audio_render',
     command: 'audio',
     verb: 'render',
-    description: 'Write the mix of a sound file as WAV, FLAC or MP3.',
-    positionals: [{ key: 'file', description: 'sound file path' }],
+    description:
+      'Write the mix of a sound file or .gladaudio project as WAV, FLAC, MP3 (project meta as tags) or M4A (AAC-LC, 192 kbit/s).',
+    positionals: [{ key: 'file', description: 'path' }],
     options: [
-      { key: 'out', description: 'output .wav, .flac or .mp3 path', required: true },
-      { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
+      { key: 'out', description: 'output .wav, .flac, .mp3 or .m4a path', required: true },
+      {
+        key: 'format',
+        choices: ['wav', 'flac', 'mp3', 'm4a'],
+        description: 'default: the out extension',
+      },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       {
         key: 'bitrate',

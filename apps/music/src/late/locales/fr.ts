@@ -4,4 +4,38 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'Ajuster à la largeur (jusqu’à 100 %)',
   regions: 'Basculer entre la barre supérieure et l’éditeur',
+  // Record melody (docs/spec/music/hum.md)
+  humTitle: 'Enregistrer une mélodie',
+  humCountIn: 'Chantez après le décompte : {beats}',
+  humRecording: 'Enregistrement en cours. Chantez ou fredonnez une seule ligne mélodique.',
+  humLevel: 'Niveau d’entrée',
+  humStop: 'Arrêter',
+  humAnalysing: 'Écoute de la mélodie…',
+  humSummary: '{notes} notes sur {bars} mesures, en {key}',
+  humPreview: 'Notes entendues, mesure par mesure',
+  humGrid: 'Grille',
+  humEighths: 'Croches',
+  humSixteenths: 'Doubles croches',
+  humOctave: 'Octave',
+  humOctaveDown: 'Une octave plus bas',
+  humOctaveUp: 'Une octave plus haut',
+  humAsSung: 'Tel que chanté',
+  humAsSungTooltip:
+    'Inscrire les notes telles qu’elles ont été chantées, sans les ramener aux notes de la gamme',
+  humToKey: 'Transposer dans la tonalité de la partition ({key})',
+  humInsert: 'Insérer',
+  humAgain: 'Enregistrer à nouveau',
+  humDenied:
+    'L’accès au microphone a été refusé. Autorisez-le dans les paramètres du navigateur pour ce site, puis réessayez.',
+  humNoMicrophone: 'Aucun microphone détecté. Branchez-en un, puis réessayez.',
+  humUnsupported: 'Ce navigateur ne permet pas d’enregistrer le son du microphone.',
+  humNothing: 'Aucune mélodie détectée. Chantez ou fredonnez un peu plus fort, une note à la fois.',
+  humFailed: 'Impossible d’enregistrer la mélodie : {reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

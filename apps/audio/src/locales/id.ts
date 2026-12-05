@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Buka file suara, impor audio ke dalam trek, atau rekam.',
   totalLength: 'Panjang {time}',
   selectionRange: 'Pilihan {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Sesuaikan lebar',
   crossfade: 'Crossfade',
   crossfadeLength: 'Panjang (s)',
@@ -147,4 +149,14 @@ export default {
   exportLabels: 'Ekspor rentang berlabel',
   labelsExported: '{count, plural, other {# rentang berlabel telah diekspor}}.',
   labelsNotKept: 'Label hanya tersimpan dalam berkas WAV. Berkas ini disimpan tanpa label.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, other {# suara dalam proyek tidak diputar oleh klip mana pun dan tidak akan disertakan saat proyek disimpan lagi.}}',
+  projectUnknownEntries:
+    '{count, plural, other {# berkas di dalam proyek bukan bagian dari proyek dan tidak akan disertakan saat proyek disimpan lagi.}}',
+  projectSourceLength:
+    '{count, plural, other {Durasi # suara setelah didekode berbeda dari durasi yang tercatat dalam proyek dan telah disesuaikan.}}',
+  projectUnplayable:
+    '{count, plural, other {Versi ini tidak dapat memutar # suara dalam proyek. Klip yang menggunakannya tidak berbunyi di sini.}}',
+  mixTooLong: 'Proyek ini terlalu panjang untuk dicampur di memori.',
 } satisfies Record<keyof typeof en, string>

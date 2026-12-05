@@ -6,6 +6,7 @@ import { isDirectoryHandle } from '../src/directory-handle'
 import { createPlatform } from '../src/platform'
 import { onDesktopOpen, pathHandleStorage, tauriPickers } from '../src/tauri'
 import type { PlatformStorage, StorageMutation, StoreName, StoredHandle } from '../src/types'
+import './doc-format'
 
 class MemoryStorage implements PlatformStorage {
   stores = new Map<StoreName, Map<string, unknown>>()
@@ -65,6 +66,16 @@ function fakeDesktop(
         if (text === undefined) throw new Error('missing')
         return new TextEncoder().encode(text).buffer
       }
+      // what a save checks before writing over a file (gladaudio.md, Versions)
+      if (command === 'file_size') {
+        const text = files[path]
+        return text === undefined ? null : new TextEncoder().encode(text).length
+      }
+      if (command === 'read_file_range') {
+        const { offset, length } = args as { offset: number; length: number }
+        const bytes = new TextEncoder().encode(files[path] ?? '')
+        return bytes.slice(offset, offset + length).buffer
+      }
       if (command === 'write_file') {
         const path = decodeURIComponent(options!.headers!.path!)
         files[path] = new TextDecoder().decode(args as Uint8Array)
@@ -82,6 +93,52 @@ afterEach(() => {
 })
 
 describe('desktop files', () => {
+  it('a save whose file permissions cannot be kept is refused with its own code, the file unchanged', async () => {
+    const files = { '/home/me/notes.md': '# Hello' }
+    fakeDesktop(files, { open: ['/home/me/notes.md'] })
+    type Invoke = (command: string, args?: unknown, options?: unknown) => Promise<unknown>
+    const internals = (globalThis as unknown as { __TAURI_INTERNALS__: { invoke: Invoke } })
+      .__TAURI_INTERNALS__
+    const invoke = internals.invoke
+    // the native refusal (src-tauri/src/atomic_save.rs, Windows): a stable token, then the text
+    internals.invoke = async (command, args, options) => {
+      if (command === 'write_file')
+        throw "permissions-not-kept: This file's permissions can't be kept — save under another name. (Access is denied.)"
+      return invoke(command, args, options)
+    }
+    const platform = createPlatform({
+      pickers: () => tauriPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const [opened] = await platform.files.open({ accept: ['.md'] })
+    await expect(
+      platform.files.save({ ...opened!, bytes: new TextEncoder().encode('# Changed') }),
+    ).rejects.toMatchObject({ code: 'permissions-not-kept' })
+    expect(files['/home/me/notes.md']).toBe('# Hello')
+  })
+
+  it('a save refused because another program holds the file has its own code', async () => {
+    const files = { '/home/me/notes.md': '# Hello' }
+    fakeDesktop(files, { open: ['/home/me/notes.md'] })
+    type Invoke = (command: string, args?: unknown, options?: unknown) => Promise<unknown>
+    const internals = (globalThis as unknown as { __TAURI_INTERNALS__: { invoke: Invoke } })
+      .__TAURI_INTERNALS__
+    const invoke = internals.invoke
+    internals.invoke = async (command, args, options) => {
+      if (command === 'write_file')
+        throw 'file-in-use: The file is in use by another program — try again. (sharing violation)'
+      return invoke(command, args, options)
+    }
+    const platform = createPlatform({
+      pickers: () => tauriPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const [opened] = await platform.files.open({ accept: ['.md'] })
+    await expect(
+      platform.files.save({ ...opened!, bytes: new TextEncoder().encode('# Changed') }),
+    ).rejects.toMatchObject({ code: 'file-in-use' })
+  })
+
   it('opens a native file and saves it back in place', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
     fakeDesktop(files, { open: ['/home/me/notes.md'] })
@@ -146,10 +203,97 @@ describe('desktop files', () => {
     expect(calls.map((call) => call.command)).toEqual([
       'pick_open_files',
       'pick_save_file',
+      // the one check before a write: is the target there (a newer audio project is not
+      // written over; gladaudio.md, Versions)
+      'file_size',
       'write_file',
     ])
     expect(calls[0]!.args).toMatchObject({ multiple: true, filters: [{ extensions: ['md'] }] })
     expect(calls[1]!.args).toMatchObject({ suggestedName: 'new.md' })
+  })
+
+  // docs/spec/desktop.md, Dialog start folder
+  describe('where the dialogs start', () => {
+    const bytes = new TextEncoder().encode('# Changed')
+    const savedAs = (calls: { command: string; args: unknown }[]) =>
+      calls.find((call) => call.command === 'pick_save_file')!.args as Record<string, unknown>
+
+    it("Save As of a document with a file asks the native dialog to start in that file's folder", async () => {
+      const calls: { command: string; args: unknown }[] = []
+      fakeDesktop(
+        { '/home/me/notes/today.md': '# Hello' },
+        { open: ['/home/me/notes/today.md'], save: '/home/me/other/copy.md' },
+        calls,
+      )
+      const platform = createPlatform({
+        pickers: () => tauriPickers,
+        storage: pathHandleStorage(new MemoryStorage()),
+      })
+      const [opened] = await platform.files.open({ accept: ['.md'] })
+      await platform.files.save({ ...opened!, bytes }, { saveAs: true })
+      expect(savedAs(calls)).toMatchObject({ currentPath: '/home/me/notes/today.md' })
+      // the copy is now the document's file: the next Save As starts beside it
+      await platform.files.save({ ...opened!, bytes }, { saveAs: true })
+      expect(
+        calls.filter((call) => call.command === 'pick_save_file').map((call) => call.args),
+      ).toMatchObject([
+        { currentPath: '/home/me/notes/today.md' },
+        { currentPath: '/home/me/other/copy.md' },
+      ])
+    })
+
+    it("a copy's Save As starts in its source file's folder", async () => {
+      // Save As JPEG of a photo: the copy has an id of its own, the dialog starts beside the photo
+      const calls: { command: string; args: unknown }[] = []
+      fakeDesktop(
+        { '/home/me/photos/photo.png': 'png' },
+        { open: ['/home/me/photos/photo.png'], save: '/home/me/photos/photo.jpg' },
+        calls,
+      )
+      const platform = createPlatform({
+        pickers: () => tauriPickers,
+        storage: pathHandleStorage(new MemoryStorage()),
+      })
+      const [opened] = await platform.files.open({ accept: ['.png'] })
+      await platform.files.save(
+        { ...opened!, id: 'copy', name: 'photo.jpg', bytes },
+        { saveAs: true, startFrom: opened!.id },
+      )
+      expect(savedAs(calls)).toMatchObject({ currentPath: '/home/me/photos/photo.png' })
+    })
+
+    it("a new document's Save As and an export send no current path", async () => {
+      const calls: { command: string; args: unknown }[] = []
+      fakeDesktop({}, { save: '/home/me/new.md' }, calls)
+      const platform = createPlatform({
+        pickers: () => tauriPickers,
+        storage: pathHandleStorage(new MemoryStorage()),
+      })
+      const file = {
+        id: 'n',
+        name: 'new.md',
+        bytes,
+        mimeType: 'text/markdown',
+        lastModified: 0,
+      }
+      await platform.files.save(file, { saveAs: true })
+      await platform.files.export({ ...file, id: 'x' })
+      const asked = calls.filter((call) => call.command === 'pick_save_file')
+      expect(asked).toHaveLength(2)
+      for (const call of asked) expect(call.args).toMatchObject({ currentPath: null })
+    })
+
+    it('the open dialog sends no current path', async () => {
+      const calls: { command: string; args: unknown }[] = []
+      fakeDesktop({ '/home/me/notes.md': '# Hello' }, { open: ['/home/me/notes.md'] }, calls)
+      const platform = createPlatform({
+        pickers: () => tauriPickers,
+        storage: pathHandleStorage(new MemoryStorage()),
+      })
+      await platform.files.open({ accept: ['.md'] })
+      expect(calls[0]!.command).toBe('pick_open_files')
+      expect(calls[0]!.args).not.toHaveProperty('currentPath')
+    })
   })
 })
 
@@ -235,6 +379,7 @@ describe('desktop package folders (docs/spec/gladdoc.md, Folder form)', () => {
       packPackage(
         new Map([
           ['mimetype', new TextEncoder().encode('application/vnd.gladoffice.document+zip')],
+          ['document.json', new TextEncoder().encode('{"parts":[{"file":"body.gdt"}]}')],
           ['body.gdt', new TextEncoder().encode(body)],
         ]),
       )
@@ -261,6 +406,10 @@ describe('desktop package folders (docs/spec/gladdoc.md, Folder form)', () => {
     const reopened = await restarted.files.openHandles([
       (await pathHandleStorage(storage).get<StoredHandle>('handles', 'd'))!.handle,
     ])
-    expect([...unpackPackage(reopened[0]!.bytes).keys()]).toEqual(['mimetype', 'body.gdt'])
+    expect([...unpackPackage(reopened[0]!.bytes).keys()]).toEqual([
+      'mimetype',
+      'body.gdt',
+      'document.json',
+    ])
   })
 })

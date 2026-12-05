@@ -36,7 +36,8 @@ export const en = {
   pause: 'Pause',
   stop: 'Stop',
   loop: 'Loop the selection',
-  time: 'Time',
+  // the transport's playhead time ("position / length"): its tooltip and accessible name
+  time: 'Position',
   ruler: 'Time ruler',
   tracks: 'Tracks',
   trackName: 'Track {n}',
@@ -148,9 +149,13 @@ export const en = {
   openCancelled: 'Opening {name} was cancelled.',
   // the line in an empty track's waveform (A-N1)
   emptyTrack: 'Open a sound file, import one into a track, or record.',
-  // beside the transport's time (A-N3)
+  // the transport row (A-N3): the length's tooltip and accessible name (shown as
+  // "position / length"); the selection at the row's end, read as shown, with {length} a
+  // `seconds` ("2.000 s"), and its tooltip; a length in seconds ({n}: "2.000", "2,000")
   totalLength: 'Length {time}',
   selectionRange: 'Selection {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   // Save As MP3 or Ogg Opus: the bitrate dialog (A-N6)
   bitrateTitle: 'Save as {format}',
   bitrate: 'Bitrate',
@@ -159,4 +164,14 @@ export const en = {
   // a save's note: muted tracks (and, with a solo, the others) are not in the file (A-N10)
   mutedLeftOut:
     '{count, plural, one {# muted track was left out of the saved file.} other {# muted tracks were left out of the saved file.}}',
+  // what a project's reader found when it opened (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {# sound in the project is played by no clip; it is left out at the next save.} other {# sounds in the project are played by no clip; they are left out at the next save.}}',
+  projectUnknownEntries:
+    '{count, plural, one {# file in the project is not part of it; it is left out at the next save.} other {# files in the project are not part of it; they are left out at the next save.}}',
+  projectSourceLength:
+    '{count, plural, one {# sound decoded to another length than the project says; it was fitted.} other {# sounds decoded to another length than the project says; they were fitted.}}',
+  projectUnplayable:
+    '{count, plural, one {# sound in the project cannot be played by this version; its clips are silent here.} other {# sounds in the project cannot be played by this version; their clips are silent here.}}',
+  mixTooLong: 'This project is too long to mix in memory.',
 } as const

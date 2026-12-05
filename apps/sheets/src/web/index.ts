@@ -23,6 +23,7 @@ import '@gladoffice/ui/ribbon-collapse.css'
 import '@gladoffice/ui/ai-panel-prefs.css'
 import '@univerjs/preset-sheets-core/lib/index.css'
 import { linkHost } from '../renderer/link-host'
+import { frontHost } from '../renderer/rest-behind'
 import '../renderer/styles.css'
 import '@gladoffice/ui/fonts/office.css'
 
@@ -71,22 +72,27 @@ export async function mountEditor(
   })
   // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
   linkHost.openLinked = context.openLinked
+  // behind another tab the grid rests (docs/spec/shell.md, Background tabs rest)
+  frontHost.signal = context.front
   const reactHost = container.appendChild(document.createElement('div'))
   const stopFocusGuard = installEditorFocusGuard()
   const agentBinding = context.agentSessionId
     ? createSheetsAgentBinding(context.agentSessionId, context.agentHost, context.openNew)
     : undefined
   const root = createRoot(reactHost)
-  root.render(
-    React.createElement(LocaleProvider, {
-      initial: lang,
-      children: React.createElement(App, {
-        queuedWorkbookAtBoot: true,
-        chrome: frame.chrome,
-        ...(agentBinding ? { agentBinding } : {}),
+  const render = (aiAvailable: boolean) =>
+    root.render(
+      React.createElement(LocaleProvider, {
+        initial: lang,
+        children: React.createElement(App, {
+          aiAvailable,
+          queuedWorkbookAtBoot: true,
+          chrome: frame.chrome,
+          ...(agentBinding ? { agentBinding } : {}),
+        }),
       }),
-    }),
-  )
+    )
+  render(false)
   let disposed = false
   return {
     ...(agentBinding ? { agent: agentBinding.surface } : {}),
@@ -97,6 +103,10 @@ export async function mountEditor(
           navigateAgentLink: (href: string) => agentBinding.navigate(href),
         }
       : {}),
+    setAi(available) {
+      frame.chrome.aiAvailable = available
+      render(available)
+    },
     save: bridge.save,
     saveFormats: bridge.saveFormats,
     // Inspect document's Edit… (docs/spec/document-info.md, Editors)

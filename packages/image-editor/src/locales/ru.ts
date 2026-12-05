@@ -10,6 +10,9 @@ export default {
   redo: 'Повторить',
   tools: 'Инструменты',
   brush: 'Кисть',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Ластик',
   smudge: 'Палец',
   text: 'Текст',
@@ -210,7 +213,6 @@ export default {
   colorBlack: 'Чёрный',
   colorWhite: 'Белый',
   colorGray: 'Серый',
-  libraryFailed: 'Не удалось загрузить изображение.',
   // layer model
   blendMode: 'Режим наложения',
   blendNormal: 'Обычный',
@@ -449,4 +451,5 @@ export default {
   rasterizeLayer: 'Растрировать слой',
   editShape: 'Редактировать фигуру',
   makeShape: 'Создать фигуру',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

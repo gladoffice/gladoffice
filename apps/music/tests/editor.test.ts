@@ -165,6 +165,52 @@ describe('music editor interaction fixes', () => {
     expect(host.querySelector('.music-message')).toBeNull()
   })
 
+  it('doubling the note values of selected notes leaves nothing selected', async () => {
+    const { controller, host, button } = await open()
+    const section = controller.doc.sections[0]!.id
+    // only the bar's last note, F: doubled it lands in the second new bar, C and D do not
+    controller.select({ section, bar: 1, note: 4 })
+    flushSync()
+    button(en.transpose).click()
+    flushSync()
+    const dialog = await vi.waitFor(
+      () => {
+        const found = host.querySelector<HTMLElement>('.music-transpose')
+        if (!found?.querySelector('[data-stretch]:not([disabled])'))
+          throw new Error('the Transpose dialog is not ready yet')
+        return found
+      },
+      { timeout: 15_000 },
+    )
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('[data-stretch="2"]')!.click())
+    // the selection's bar alone: one bar became two
+    expect(controller.doc.sections[0]!.bars).toHaveLength(4)
+    expect(controller.selection).toBeNull()
+    expect(host.querySelectorAll('.music-bar-number[aria-pressed="true"]')).toHaveLength(0)
+  })
+
+  it("the tempo field scales the written tempos with the song's tempo as one undo step", async () => {
+    const { controller, host } = await open()
+    const section = controller.doc.sections[0]!.id
+    const bpm = controller.doc.global.bpm
+    controller.apply([
+      { op: 'setBar', section, bar: 2, tempo: Math.round(bpm / 2) },
+      { op: 'setBar', section, bar: 3, ramp: { bpm: bpm * 2, bars: 1 } },
+    ])
+    const field = host.querySelector<HTMLInputElement>(`input[aria-label="${en.tempo}"]`)!
+    field.value = String(bpm * 1.5)
+    field.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+    const bars = () => controller.doc.sections[0]!.bars
+    expect(controller.doc.global.bpm).toBe(bpm * 1.5)
+    expect(bars()[1]!.tempo).toBe(Math.round(Math.round(bpm / 2) * 1.5))
+    expect(bars()[2]!.ramp!.bpm).toBe(Math.min(300, bpm * 3))
+    controller.undo()
+    expect(controller.doc.global.bpm).toBe(bpm)
+    expect(bars()[1]!.tempo).toBe(Math.round(bpm / 2))
+    expect(bars()[2]!.ramp!.bpm).toBe(bpm * 2)
+  })
+
   it('bar toolbar actions use the selected bar and disable without a selection', async () => {
     for (const action of [en.deleteBar, en.duplicateBar, en.addBarAfter]) {
       const { controller, pick, button, key } = await open()
@@ -572,6 +618,37 @@ describe('music editor interaction fixes', () => {
     flushSync()
     expect(controller.doc.sections[0]!.bars[1]!.chords).toEqual([{ beat: 1, symbol: 'F' }])
     expect(controller.doc.sections[0]!.bars[1]!.notes.melody).toBeUndefined()
+  })
+
+  it('a chord being typed stays when the tab goes behind', async () => {
+    // docs/spec/shell.md, Background tabs rest: Home and the tab strip lie outside the
+    // editor, and leaving the tab never drops what was typed
+    const { surface, key, host } = await open()
+    const home = document.body.appendChild(document.createElement('button'))
+    surface.focus()
+    key('ArrowRight')
+    key('k')
+    const popover = host.querySelector<HTMLElement>('.music-popover')!
+    // a browser light-dismisses an auto popover on any press outside it (jsdom does not)
+    expect(popover.getAttribute('popover')).not.toBe('auto')
+    const input = popover.querySelector<HTMLInputElement>('input')!
+    input.value = 'Dm7'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    home.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    home.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    expect(popover.isConnected).toBe(true)
+    expect(input.value).toBe('Dm7')
+    // Escape in it, or a press elsewhere in the editor, still closes it
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    flushSync()
+    expect(host.querySelector('.music-popover')).toBeNull()
+    key('k')
+    expect(host.querySelector('.music-popover')).not.toBeNull()
+    surface.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    flushSync()
+    expect(host.querySelector('.music-popover')).toBeNull()
+    home.remove()
   })
 
   it('native controls keep Space and Enter while score Space toggles playback', async () => {
@@ -1545,6 +1622,8 @@ describe('music lyrics entry', () => {
     expect(document.activeElement).toBe(input)
     expect(input.getAttribute('inputmode')).toBe('text')
     expect(input.getAttribute('enterkeyhint')).toBe('next')
+    // Hebrew, Arabic and Persian are typed right to left (Right-to-left syllables)
+    expect(input.getAttribute('dir')).toBe('auto')
     input.value = 'Hel'
     key('-', {}, input)
     input = await field(host)
@@ -1658,7 +1737,7 @@ describe('music lyrics entry', () => {
     now.value = 'Hello'
     key('Enter', {}, now)
     expect(controller.doc.sections[0]!.bars[11]!.notes.melody![0]!.lyric).toEqual([
-      { text: 'Hello' },
+      { text: 'Hello', version: 'en' },
     ])
   })
 

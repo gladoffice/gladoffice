@@ -23,7 +23,7 @@ import {
 import { removeDuplicateRows } from '../remove-duplicates'
 import { applyOutline, insertSubtotals } from '../data-tools-actions'
 import { setWorkbookStructureLock, setAllowEditRanges } from '../protection-actions'
-import { applyWorkbookTheme, restyleForTheme } from '../page-layout-actions'
+import { applyWorkbookTheme, restyleForTheme } from '../workbook-theme'
 import {
   isManualCalculation,
   setManualCalculation,

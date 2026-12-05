@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Open een geluidsbestand, importeer audio in een spoor of neem op.',
   totalLength: 'Lengte {time}',
   selectionRange: 'Selectie {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Aanpassen aan breedte',
   crossfade: 'Overvloeien',
   crossfadeLength: 'Lengte (s)',
@@ -149,4 +151,14 @@ export default {
     '{count, plural, one {# gelabeld bereik geëxporteerd.} other {# gelabelde bereiken geëxporteerd.}}',
   labelsNotKept:
     'Labels blijven alleen behouden in WAV-bestanden. Dit bestand is zonder labels opgeslagen.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {# geluid uit het project wordt door geen enkele clip gebruikt. Bij de volgende keer opslaan wordt het weggelaten.} other {# geluiden uit het project worden door geen enkele clip gebruikt. Bij de volgende keer opslaan worden ze weggelaten.}}',
+  projectUnknownEntries:
+    '{count, plural, one {# bestand in de projectmap hoort niet bij het project en wordt bij de volgende keer opslaan weggelaten.} other {# bestanden in de projectmap horen niet bij het project en worden bij de volgende keer opslaan weggelaten.}}',
+  projectSourceLength:
+    '{count, plural, one {Na het decoderen bleek # geluid een andere duur te hebben dan in het project staat. De duur is aangepast.} other {Na het decoderen bleken # geluiden een andere duur te hebben dan in het project staat. De duur is aangepast.}}',
+  projectUnplayable:
+    '{count, plural, one {Deze versie kan # geluid uit het project niet afspelen. Clips die dit geluid gebruiken, blijven hier stil.} other {Deze versie kan # geluiden uit het project niet afspelen. Clips die deze geluiden gebruiken, blijven hier stil.}}',
+  mixTooLong: 'Dit project is te lang om in het geheugen te mixen.',
 } satisfies Record<keyof typeof en, string>

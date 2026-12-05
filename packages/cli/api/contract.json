@@ -113,6 +113,7 @@
         "bits": "value",
         "dry-run": "switch",
         "fail-on": "value",
+        "folder": "switch",
         "force": "switch",
         "format": "value",
         "labels": "switch",
@@ -122,7 +123,7 @@
         "quiet": "switch",
         "target": "value"
       },
-      "usage": "audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--labels] [--force]"
+      "usage": "audio read <file.wav|flac|mp3|m4a|ogg|gladaudio> | audio apply <file> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--folder] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3|m4a] [--bits 16|24] [--bitrate kbps] [--labels] [--force] | audio pack <folder> <file.gladaudio> [--force] | audio unpack <file.gladaudio> <folder>"
     },
     "bridge-host": {
       "options": {},
@@ -204,7 +205,9 @@
         "fail-on": "value",
         "force": "switch",
         "kind": "value",
+        "lang": "value",
         "limit": "value",
+        "masters": "switch",
         "mode": "value",
         "name": "value",
         "ops": "value",
@@ -218,7 +221,7 @@
         "template": "value",
         "type": "value"
       },
-      "usage": "design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
+      "usage": "design read <file.glad> [--page n] [--masters] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] [--brief <text|file>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] [--design-md <DESIGN.md>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--lang code] [--limit n] | design pictures <query> [--orientation o] [--type t] [--kind k] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--dry-run] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--embed-fonts all|<family>,…] [--dry-run] [--out <path>] [--force] | design pack <folder> <file.glad> [--force] | design unpack <file.glad> <folder>"
     },
     "docs": {
       "options": {
@@ -366,7 +369,7 @@
         "format": "value",
         "page-id": "value"
       },
-      "usage": "live status | live tools | live tabs | live open <path> | live save <tab> [path] [--format f] | live export <tab> <format> <path> | live inspect <tab> | live run <tab> <tool> <json> | live call <tool> [json] [--app <kind|pid>] [--page-id <id>]"
+      "usage": "live status | live tools | live tabs | live open <path> | live save <tab> <path> [--format f] | live export <tab> <format> <path> | live inspect <tab> | live run <tab> <tool> <json> | live call <tool> [json] [--app <kind|pid>] [--page-id <id>]"
     },
     "mcp": {
       "options": {
@@ -392,6 +395,7 @@
     "music": {
       "options": {
         "abc": "value",
+        "allow-missing-fonts": "switch",
         "anchors": "value",
         "apply": "switch",
         "bar": "value",
@@ -432,7 +436,7 @@
         "use": "value",
         "voice": "value"
       },
-      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--no-accompaniment] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]"
+      "usage": "music read <file.gladmusic> [--section id] [--timeline] | music apply <file.gladmusic> --ops <file|-> [--dry-run] [--quiet] [--out <path>] [--force] | music conform [file.gladmusic] --anchors <file|-> [--pulse s] [--tempo bpm] [--apply] [--out <path>] [--force] | music check <file.gladmusic> | music create --out <file.gladmusic> [--title t] [--key k] [--bpm n] [--meter n/d] [--chords \"C G | Am F\"] [--style s] [--abc <file.abc>] [--force] | music render <file.gladmusic> --out <path> [--format wav|mp3|m4a|flac|pdf|svg|png] [--bits 16|24] [--start s] [--end s] [--tail] [--no-accompaniment] [--allow-missing-fonts] [--force] | music harmonize <file.gladmusic> --section id [--bar n] [--to-bar n] [--track id] [--voice n] | music search [query] [--style l] [--mood l] [--use l] [--tag l] [--instrument l] [--place l] [--tempo l] [--length l] [--loop] [--sort default|popularity|name|author|length|tempo] [--limit n] [--lang x] | music open <piece-id> --out <file.gladmusic> [--force]"
     },
     "notebook": {
       "options": {
@@ -533,23 +537,28 @@
     },
     "svg": {
       "options": {
+        "asset": "value",
         "background": "value",
         "dry-run": "switch",
         "force": "switch",
         "format": "value",
         "fps": "value",
         "height": "value",
+        "id": "value",
         "ids": "value",
+        "lang": "value",
+        "limit": "value",
         "max-bytes": "value",
         "mode": "value",
         "ops": "value",
         "out": "value",
+        "page": "value",
         "scale": "value",
         "svgo": "value",
         "time": "value",
         "width": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]"
     },
     "text": {
       "options": {
@@ -629,7 +638,8 @@
         "enum": [
           "wav",
           "flac",
-          "mp3"
+          "mp3",
+          "m4a"
         ],
         "type": "string"
       },
@@ -894,11 +904,17 @@
         "required": true,
         "type": "string"
       },
+      "lang": {
+        "type": "string"
+      },
       "out": {
         "type": "string"
       }
     },
     "music_render": {
+      "allow_missing_fonts": {
+        "type": "boolean"
+      },
       "bits": {
         "maximum": 9007199254740991,
         "minimum": 0,
@@ -918,6 +934,7 @@
         "enum": [
           "wav",
           "mp3",
+          "m4a",
           "flac",
           "pdf",
           "svg",
@@ -1141,7 +1158,8 @@
     "video_caption_fast",
     "video_clip",
     "video_silent",
-    "video_time"
+    "video_time",
+    "voice-unplayable"
   ],
   "ops": {
     "audio": {
@@ -2330,6 +2348,62 @@
         },
         "group": "edit"
       },
+      "setDocumentInfo": {
+        "fields": {
+          "album": {
+            "type": "string"
+          },
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "date": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "info"
+      },
       "setLabel": {
         "fields": {
           "at": {
@@ -2365,6 +2439,20 @@
       },
       "setTrack": {
         "fields": {
+          "colour": {
+            "enum": [
+              "teal",
+              "blue",
+              "violet",
+              "pink",
+              "red",
+              "orange",
+              "yellow",
+              "green",
+              "grey"
+            ],
+            "type": "string"
+          },
           "ducking": {
             "properties": {
               "amount": {
@@ -2397,6 +2485,11 @@
           },
           "name": {
             "type": "string"
+          },
+          "pan": {
+            "maximum": 1,
+            "minimum": -1,
+            "type": "number"
           },
           "solo": {
             "type": "boolean"
@@ -3553,6 +3646,33 @@
         },
         "group": "elements"
       },
+      "addLayout": {
+        "fields": {
+          "copy": {
+            "type": "string"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          },
+          "placeholders": {
+            "items": {
+              "enum": [
+                "title",
+                "subtitle",
+                "body",
+                "body2",
+                "heading",
+                "heading2"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "type": "array"
+          }
+        },
+        "group": "masters"
+      },
       "addLightField": {
         "fields": {
           "field": {
@@ -4605,7 +4725,6 @@
             "type": "boolean"
           },
           "gap": {
-            "maximum": 2000,
             "minimum": 0,
             "type": "number",
             "unit": "px"
@@ -4859,6 +4978,26 @@
           }
         },
         "group": "arrange"
+      },
+      "editMasters": {
+        "fields": {
+          "ops": {
+            "items": {
+              "properties": {
+                "op": {
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          }
+        },
+        "group": "masters"
       },
       "fillFields": {
         "fields": {
@@ -5235,6 +5374,15 @@
         },
         "group": "flyThrough"
       },
+      "removeLayout": {
+        "fields": {
+          "layout": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "masters"
+      },
       "removePage": {
         "aliases": [
           "deleteSlide",
@@ -5279,6 +5427,19 @@
           }
         },
         "group": "document"
+      },
+      "renameLayout": {
+        "fields": {
+          "layout": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "masters"
       },
       "renameSection": {
         "fields": {
@@ -6400,19 +6561,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -8827,6 +9021,14 @@
         },
         "group": "video"
       },
+      "setShowSettings": {
+        "fields": {
+          "loop": {
+            "type": "boolean"
+          }
+        },
+        "group": "document"
+      },
       "setSiteSettings": {
         "fields": {
           "description": {
@@ -10533,19 +10735,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -11128,6 +11363,40 @@
           }
         },
         "group": "paint"
+      },
+      "bucket": {
+        "fields": {
+          "antiAlias": {
+            "type": "boolean"
+          },
+          "color": {
+            "type": "string"
+          },
+          "contiguous": {
+            "type": "boolean"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tolerance": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "in"
+          },
+          "x": {
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "required": true,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "pixel"
       },
       "canvasSize": {
         "fields": {
@@ -12055,6 +12324,12 @@
             "minimum": 1,
             "type": "number"
           },
+          "resample": {
+            "enum": [
+              "smooth",
+              "nearest"
+            ]
+          },
           "width": {
             "maximum": 4096,
             "minimum": 1,
@@ -12332,6 +12607,40 @@
         },
         "group": "layer"
       },
+      "pencil": {
+        "fields": {
+          "color": {
+            "type": "string"
+          },
+          "erase": {
+            "type": "boolean"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "points": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "size": {
+            "maximum": 64,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "group": "pixel"
+      },
       "photoFilter": {
         "fields": {
           "asLayer": {
@@ -12354,6 +12663,15 @@
           }
         },
         "group": "adjust"
+      },
+      "pixelArt": {
+        "fields": {
+          "on": {
+            "required": true,
+            "type": "boolean"
+          }
+        },
+        "group": "pixel"
       },
       "pixelate": {
         "fields": {
@@ -12929,6 +13247,42 @@
         },
         "group": "adjust"
       },
+      "setDocumentInfo": {
+        "fields": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "setFrameDelay": {
         "fields": {
           "frames": {
@@ -13001,6 +13355,56 @@
         },
         "group": "frames",
         "needs": "app"
+      },
+      "setPixels": {
+        "fields": {
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "palette": {
+            "type": "object"
+          },
+          "pixels": {
+            "items": {
+              "properties": {
+                "color": {
+                  "required": true,
+                  "type": "string"
+                },
+                "x": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "integer"
+                },
+                "y": {
+                  "minimum": 0,
+                  "required": true,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 65536,
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4096,
+            "type": "array"
+          },
+          "x": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "y": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "group": "pixel"
       },
       "shape": {
         "fields": {
@@ -13435,6 +13839,27 @@
         },
         "group": "structure"
       },
+      "addLyricVersion": {
+        "aliases": [
+          "add_lyric_version"
+        ],
+        "fields": {
+          "copyFrom": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lang": {
+            "required": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
+      },
       "addSection": {
         "aliases": [
           "add_section"
@@ -13725,6 +14150,18 @@
           }
         },
         "group": "structure"
+      },
+      "deleteLyricVersion": {
+        "aliases": [
+          "delete_lyric_version"
+        ],
+        "fields": {
+          "version": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
       },
       "deleteNote": {
         "aliases": [
@@ -14699,11 +15136,14 @@
                                 "maximum": 8,
                                 "minimum": 1,
                                 "type": "integer"
+                              },
+                              "version": {
+                                "type": "string"
                               }
                             },
                             "type": "object"
                           },
-                          "maxItems": 8,
+                          "maxItems": 256,
                           "minItems": 1,
                           "type": "array"
                         },
@@ -15237,11 +15677,14 @@
                                         "maximum": 8,
                                         "minimum": 1,
                                         "type": "integer"
+                                      },
+                                      "version": {
+                                        "type": "string"
                                       }
                                     },
                                     "type": "object"
                                   },
-                                  "maxItems": 8,
+                                  "maxItems": 256,
                                   "minItems": 1,
                                   "type": "array"
                                 },
@@ -15825,6 +16268,31 @@
         },
         "group": "notes"
       },
+      "renameLyricVersion": {
+        "aliases": [
+          "rename_lyric_version"
+        ],
+        "fields": {
+          "lang": {
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
+      },
       "renameSection": {
         "aliases": [
           "rename_section"
@@ -15840,6 +16308,18 @@
           }
         },
         "group": "structure"
+      },
+      "selectLyricVersion": {
+        "aliases": [
+          "select_lyric_version"
+        ],
+        "fields": {
+          "version": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "lyrics"
       },
       "setBar": {
         "aliases": [
@@ -15992,6 +16472,7 @@
                   },
                   "type": "object"
                 },
+                "maxItems": 64,
                 "type": "array"
               },
               {
@@ -16527,6 +17008,9 @@
             "type": "number",
             "unit": "BPM"
           },
+          "keepTempos": {
+            "type": "boolean"
+          },
           "key": {
             "type": "string"
           },
@@ -16552,6 +17036,9 @@
           },
           "extend": {
             "type": "boolean"
+          },
+          "lang": {
+            "type": "string"
           },
           "note": {
             "maximum": 9007199254740991,
@@ -16592,6 +17079,9 @@
             "minimum": 1,
             "type": "integer",
             "unit": "1-based"
+          },
+          "version": {
+            "type": "string"
           },
           "voice": {
             "anyOf": [
@@ -16644,6 +17134,9 @@
             "type": "integer",
             "unit": "1-based"
           },
+          "lang": {
+            "type": "string"
+          },
           "note": {
             "maximum": 9007199254740991,
             "minimum": 1,
@@ -16665,6 +17158,9 @@
             "minimum": 1,
             "type": "integer",
             "unit": "1-based"
+          },
+          "version": {
+            "type": "string"
           },
           "voice": {
             "anyOf": [
@@ -16728,6 +17224,9 @@
             "type": "number",
             "unit": "dB"
           },
+          "keepSounds": {
+            "type": "boolean"
+          },
           "limiter": {
             "type": "boolean"
           },
@@ -16764,7 +17263,43 @@
           "set_meta"
         ],
         "fields": {
-          "composer": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "title": {
@@ -17343,6 +17878,101 @@
         },
         "group": "sound"
       },
+      "stretchRhythm": {
+        "aliases": [
+          "stretch_rhythm"
+        ],
+        "fields": {
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "factor": {
+            "anyOf": [
+              {
+                "const": 2,
+                "type": "number"
+              },
+              {
+                "const": 0.5,
+                "type": "number"
+              }
+            ],
+            "required": true
+          },
+          "section": {
+            "type": "string",
+            "unit": "bars"
+          },
+          "toBar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "group": "song"
+      },
+      "transcribeAudio": {
+        "aliases": [
+          "transcribe_audio"
+        ],
+        "fields": {
+          "asSung": {
+            "type": "boolean"
+          },
+          "bar": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "bpm": {
+            "maximum": 300,
+            "minimum": 20,
+            "type": "number"
+          },
+          "downbeat": {
+            "maximum": 3600,
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "file": {
+            "required": true,
+            "type": "string"
+          },
+          "grid": {
+            "anyOf": [
+              {
+                "const": 8,
+                "type": "number"
+              },
+              {
+                "const": 16,
+                "type": "number"
+              }
+            ]
+          },
+          "octave": {
+            "maximum": 2,
+            "minimum": -2,
+            "type": "integer"
+          },
+          "section": {
+            "required": true,
+            "type": "string"
+          },
+          "toKey": {
+            "type": "boolean"
+          },
+          "track": {
+            "type": "string"
+          }
+        },
+        "group": "clipboard"
+      },
       "transpose": {
         "fields": {
           "bar": {
@@ -17483,6 +18113,47 @@
           }
         },
         "group": "forms"
+      },
+      "pdf_metadata_set": {
+        "fields": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "creator": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
       },
       "pdf_pages_add_numbers": {
         "fields": {
@@ -20214,19 +20885,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -21146,19 +21850,52 @@
       },
       "setDocumentInfo": {
         "fields": {
-          "author": {
-            "type": "string"
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
           },
           "category": {
-            "type": "string"
-          },
-          "comments": {
             "type": "string"
           },
           "company": {
             "type": "string"
           },
+          "description": {
+            "type": "string"
+          },
           "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
             "type": "string"
           },
           "subject": {
@@ -25053,6 +25790,56 @@
         },
         "group": "bones"
       },
+      "setDocumentInfo": {
+        "fields": {
+          "authors": {
+            "items": {
+              "properties": {
+                "name": {
+                  "required": true,
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "license": {
+            "type": "string"
+          },
+          "licenseText": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "setHidden": {
         "fields": {
           "hidden": {
@@ -25987,6 +26774,9 @@
           "required": true,
           "type": "string"
         },
+        "folder": {
+          "type": "boolean"
+        },
         "force": {
           "type": "boolean"
         },
@@ -26074,7 +26864,8 @@
           "enum": [
             "wav",
             "flac",
-            "mp3"
+            "mp3",
+            "m4a"
           ],
           "type": "string"
         },
@@ -26657,6 +27448,9 @@
           "required": true,
           "type": "string"
         },
+        "masters": {
+          "type": "boolean"
+        },
         "page": {
           "maximum": 9007199254740991,
           "minimum": 0,
@@ -26681,6 +27475,9 @@
             "app",
             "video"
           ],
+          "type": "string"
+        },
+        "lang": {
           "type": "string"
         },
         "limit": {
@@ -27449,6 +28246,9 @@
           "required": true,
           "type": "string"
         },
+        "lang": {
+          "type": "string"
+        },
         "out": {
           "required": true,
           "type": "string"
@@ -27536,6 +28336,9 @@
         "readOnlyHint": false
       },
       "params": {
+        "allow_missing_fonts": {
+          "type": "boolean"
+        },
         "bits": {
           "maximum": 9007199254740991,
           "minimum": 0,
@@ -27555,6 +28358,7 @@
           "enum": [
             "wav",
             "mp3",
+            "m4a",
             "flac",
             "pdf",
             "svg",
@@ -28115,6 +28919,65 @@
         }
       }
     },
+    "svg_asset_insert": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "asset": {
+          "required": true,
+          "type": "string"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "file": {
+          "required": true,
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lang": {
+          "type": "string"
+        },
+        "out": {
+          "type": "string"
+        },
+        "page": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "width": {
+          "type": "number"
+        }
+      }
+    },
+    "svg_asset_search": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "params": {
+        "lang": {
+          "type": "string"
+        },
+        "limit": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "query": {
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
     "svg_create": {
       "annotations": {
         "openWorldHint": false,
@@ -28349,6 +29212,8 @@
     ],
     "svg": [
       "svg_apply",
+      "svg_asset_insert",
+      "svg_asset_search",
       "svg_create",
       "svg_read"
     ]
@@ -28362,6 +29227,10 @@
       "design_pictures"
     ],
     "styles": [],
+    "svgAssets": [
+      "svg_asset_insert",
+      "svg_asset_search"
+    ],
     "templates": [
       "design_templates"
     ]
@@ -28387,6 +29256,7 @@
     "formulas_not_cached",
     "html_folder",
     "images_missing",
+    "info_not_kept",
     "lengthened",
     "lottie_export",
     "macros_removed",

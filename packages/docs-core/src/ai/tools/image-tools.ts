@@ -160,6 +160,8 @@ async function insertPicture(
     height: call.input.height,
     float,
     ...(typeof call.input.altText === 'string' ? { altText: call.input.altText } : {}),
+    // an SVG library asset's own SVG, set by the host from the library (never the model's)
+    ...(typeof call.input.svg === 'string' ? { svg: call.input.svg } : {}),
   })
   if ('error' in built) return fail(summary, built.error)
   if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)

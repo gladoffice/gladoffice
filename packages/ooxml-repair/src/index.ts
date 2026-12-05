@@ -14,6 +14,7 @@ import {
 } from './rules'
 import { fileFormulas } from './formulas'
 import { repairPackageParts, type Kind } from './package'
+import { assertOfficeZip } from './office-zip'
 import { entryTimes, zipDirectory, type Entry } from './zip'
 import { parse, serialize, type El } from './xml'
 import { decompressionStream, streamBytes } from '@gladoffice/zip-gate'
@@ -149,6 +150,8 @@ export type Inflate = (raw: Uint8Array, size: number) => Promise<Uint8Array>
 
 /** What `repairPackage` may use beyond the package itself. */
 export interface RepairOptions {
+  /** The original Office input copied into this output. Null for wholly generated packages. */
+  input?: Uint8Array | null
   /** decodes WebP and AVIF pictures (pictures.ts); default the browser's, null for none */
   convertPicture?: ConvertPicture | null
   /**
@@ -187,13 +190,15 @@ function nativeInflate(): Inflate | null {
  * A whole package repaired: the same bytes when nothing needed a fix, else the package
  * rebuilt with the changed parts (every other part's content unchanged, entries in order).
  * WebP and AVIF pictures become PNG or JPEG when a decoder is at hand.
- * Bytes that are not a readable zip come back as they are.
+ * Original Office bytes pass the input gate before repair.
  */
 export async function repairPackage(
   bytes: Uint8Array,
   kind: Kind,
   options: RepairOptions = {},
 ): Promise<Uint8Array> {
+  const input = options.input === undefined ? bytes : options.input
+  if (input) await assertOfficeZip(input, kind)
   const { unzipSync, zipSync } = await import('fflate')
   let xml: Record<string, Uint8Array>
   const names: string[] = []

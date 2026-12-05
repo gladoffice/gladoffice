@@ -6,9 +6,9 @@ import type { Pack } from '../tools/context'
 import { adjust } from './adjust'
 import { filters } from './filters'
 import { layers } from './layers'
-import { library } from './library'
 import { paint } from './paint'
 import { pen } from './pen'
+import { pixel } from './pixel'
 import { retouch } from './retouch'
 import { select } from './select'
 import { select2 } from './select2'
@@ -21,7 +21,6 @@ export const PACKS: readonly Pack[] = [
   paint,
   retouch,
   adjust,
-  library,
   layers,
   select2,
   warp,
@@ -29,4 +28,5 @@ export const PACKS: readonly Pack[] = [
   filters,
   size,
   pen,
+  pixel,
 ]

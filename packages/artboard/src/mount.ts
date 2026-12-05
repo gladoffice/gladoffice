@@ -28,6 +28,7 @@ import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import { annotate } from './annotate/state.svelte'
 import { safeFileName } from './export/gladoffice-file'
+import { withFontsAndInfo } from './export/pptx-write'
 import { fillDeco } from './utils/deco'
 import type { SemanticRequest } from './export/semantic'
 import type { GladMediaCache } from './export/glad-package'
@@ -520,23 +521,13 @@ export async function mountEditor(
         return { ...written, bytes: await macroFree(written.bytes) }
       }
     : context.toPptx
-  // every PowerPoint write embeds the fonts the document's setting chooses (font-embedding.md)
-  // and carries the document's Info (document-info.md; the same bytes when the file holds it)
-  const withFontsAndInfo =
-    (write: NonNullable<EditorConfig['toPptx']>): NonNullable<EditorConfig['toPptx']> =>
-    async (doc) => {
-      let written = await write(doc)
-      if (doc.fonts) {
-        const { pptxWithFonts } = await import('./fonts/embedding')
-        written = { ...written, bytes: await pptxWithFonts(written.bytes, doc) }
-      }
-      if (!doc.info) return written
-      const { writeDocInfo } = await import('@gladoffice/ooxml-repair/doc-info-write')
-      return { ...written, bytes: await writeDocInfo(written.bytes, 'pptx', doc.info) }
-    }
-  const toPptx: EditorConfig['toPptx'] = writePptx ? withFontsAndInfo(writePptx) : undefined
+  // every PowerPoint write embeds the fonts and carries the Info (a write onto the opened
+  // file clears the Info the deck no longer has)
+  const toPptx: EditorConfig['toPptx'] = writePptx
+    ? withFontsAndInfo(writePptx, !!source)
+    : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
-  const savePptx = source ? withFontsAndInfo((doc) => source.save(doc)) : undefined
+  const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
   /** the document as a .glad file, with the faces its setting chooses */
   const gladBytes = async (doc: ArtboardDocument) => {
     const [{ writeGlad }, embedding] = await Promise.all([
@@ -570,7 +561,12 @@ export async function mountEditor(
               mimeType: GLADOFFICE_MIME,
               lastModified: Date.now(),
             },
-            options?.untitled ? { untitled: true } : undefined,
+            options?.untitled || options?.late
+              ? {
+                  ...(options.untitled ? { untitled: true } : {}),
+                  ...(options.late ? { late: true } : {}),
+                }
+              : undefined,
           )
       : undefined,
     askAi: context.askAi,
@@ -643,7 +639,8 @@ export async function mountEditor(
   editor.onChange = count
   if (editor.unsaved) context.onDirty(true, counter.revision)
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
-  const stopSound = watchSound(container, (playing) => context.onPlaying?.(playing))
+  // and controls its clips (shell.md, Playback control on the tab)
+  const sound = watchSound(container, context.onPlaying?.bind(context))
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
   // a template's library music joins the document as the template made it (video.md, 1)
@@ -666,7 +663,7 @@ export async function mountEditor(
   const dispose = () => {
     if (disposed) return
     disposed = true
-    stopSound()
+    sound.stop()
     agent?.dispose()
     if (active === entry) active = null
     void unmount(app)
@@ -743,6 +740,7 @@ export async function mountEditor(
   }
 
   return {
+    playback: (command) => sound.playback(command),
     async save(options): Promise<EditorCapture> {
       // the Save As font choice is the document's before it is encoded (font-embedding.md, 2)
       // (a change through the store's change path, counted like any other)
@@ -884,7 +882,8 @@ export async function mountEditor(
         format === 'webp'
       ) {
         if (!playsAsVideo(kind)) throw new Error(`Unknown export format: ${format}`)
-        ;({ blob, file } = await (
+        let told: { notes: string[]; simplified: string[]; skipped: string[]; ext: string }
+        ;({ blob, file, told } = await (
           await dialog()
         ).motionExport(
           doc,
@@ -893,6 +892,20 @@ export async function mountEditor(
           exportSettingsFor(format === 'mp4' || format === 'webm' ? 'video' : 'gif', settings),
           onProgress,
         ))
+        // the dialog's notice (a fallback, Opus sound, sounds left out…), with the Linux
+        // desktop app's install advice where it helps (docs/spec/desktop.md, Linux media)
+        if (told.notes.length) {
+          const [{ needsCodecHelp, videoNotice }, { linuxMediaHelp }] = await Promise.all([
+            import('./components/dialogs/export-formats'),
+            import('@gladoffice/platform/desktop-media'),
+          ])
+          const asked = needsCodecHelp(told.notes) ? await linuxMediaHelp() : null
+          const help = asked && needsCodecHelp(told.notes, asked) ? asked : null
+          const { notes, simplified, skipped, ext } = told
+          const container = format === 'mp4' ? 'mp4' : 'webm'
+          const notice = videoNotice(notes, simplified, skipped, ext, container, help)
+          if (notice !== t('Exported')) motionNotice = notice
+        }
       } else if (format === 'hyperframes' && playsAsVideo(kind)) {
         // the Export dialog's HyperFrames (docs/spec/video.md, 5)
         const { exportHyperFrames } = await import('./export/hyperframes')

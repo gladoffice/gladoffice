@@ -8,7 +8,7 @@ import type { ToolPointer } from '../tools/context'
 import { insideQuad, type Quad } from '../transform'
 import { pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
 import { contentAwareFill } from './actions'
-import { draw, marqueeQuad, mover, recomposite } from './canvas'
+import { draw, marqueeQuad, mover, pixelArt, recomposite } from './canvas'
 import { capturePaintTarget, refusesLocked } from './lock'
 import { closePopups } from './popups'
 import { endPress, insideSelection, select, setSelection } from './select'
@@ -86,6 +86,7 @@ export function prepareCommand<T>(
   }
   return command()
 }
+
 function local(ed: EditorState, e: PointerEvent | WheelEvent | MouseEvent): [number, number] {
   const r = ed.canvas!.getBoundingClientRect()
   return [e.clientX - r.left, e.clientY - r.top]
@@ -190,7 +191,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     refreshCursor(ed)
     return
   }
-  if (e.button !== 0) return
+  if (e.button !== 0 && !(e.button === 2 && ed.handler?.rightButton)) return
   if (ed.text) commitText(ed)
   if (using === 'zoom' || using === 'zoomTool') {
     // the Zoom tool's Zoom out mode swaps a click and Alt-click; Ctrl+Space held zooms in
@@ -242,16 +243,24 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   if (tool === 'brush' || tool === 'eraser' || tool === 'smudge') {
     const edit = doc.begin(tool)
     if (!edit) return
-    const s = new Stroke(doc.layer.pixels, edit, {
-      mode: tool,
-      size: brush.size,
-      opacity: brush.opacity / 100,
-      hardness: brush.hardness / 100,
-      color: ed.ctx.rgb('foreground'),
-      strength: brush.strength / 100,
-      mask: doc.selection,
-    })
-    ed.stroke = { stroke: s, edit, smoother: new Smoother(brush.smoothing / 100, ed.view.zoom) }
+    // Eraser › Pixel (Pixel art): whole pixels under a square tip, no smoothing
+    const exact = tool === 'eraser' && ed.pixel.eraser && pixelArt.code
+    const s = exact
+      ? new exact.PixelStroke(doc.layer.pixels, edit, brush.size, [0, 0, 0, 0], doc.selection)
+      : new Stroke(doc.layer.pixels, edit, {
+          mode: tool,
+          size: brush.size,
+          opacity: brush.opacity / 100,
+          hardness: brush.hardness / 100,
+          color: ed.ctx.rgb('foreground'),
+          strength: brush.strength / 100,
+          mask: doc.selection,
+        })
+    ed.stroke = {
+      stroke: s,
+      edit,
+      smoother: new Smoother(exact ? 0 : brush.smoothing / 100, ed.view.zoom),
+    }
     const [x, y] = ed.stroke.smoother.push(px, py)
     s.to(x, y, pressureOf(e))
     recomposite(ed, s.box)
@@ -391,7 +400,9 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
       ;[dx, dy] = dragOffset(dx, dy, e.shiftKey)
       moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
     }
-    draw(ed)
+    // the moved pixels follow the pointer (Move › Live pixels)
+    if (mover.code) mover.code.showMove(ed)
+    else draw(ed)
     return
   }
   draw(ed)
@@ -479,10 +490,14 @@ async function release(ed: EditorState, e: PointerEvent) {
     const { mode, points, target } = ed.lasso
     ed.lasso = null
     if (ed.tool === 'contentAwareFill') {
-      // the outline's inside is filled at once; the selection stays as it was
+      // the outline's inside is filled at once; the selection stays as it was. An outline
+      // round no pixel (a straight drag, a click) says how the tool is used.
       draw(ed)
-      if (points.length >= 3)
-        void contentAwareFill(ed, lassoMask(doc.width, doc.height, points), target)
+      void contentAwareFill(
+        ed,
+        points.length >= 3 ? lassoMask(doc.width, doc.height, points) : null,
+        target,
+      )
     } else if (points.length < 3) {
       if (mode === 'replace') setSelection(ed, null, true, 'deselect')
       else draw(ed)

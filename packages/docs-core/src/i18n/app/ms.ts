@@ -584,10 +584,8 @@ export const ms = {
   appFontEmbedScopeCharacters: 'Aksara yang digunakan sahaja',
   appDocInfo: 'Maklumat',
   appDocInfoTitle: 'Tajuk',
-  appDocInfoAuthor: 'Pengarang',
   appDocInfoSubject: 'Subjek',
   appDocInfoKeywords: 'Kata kunci',
   appDocInfoCategory: 'Kategori',
-  appDocInfoComments: 'Komen',
   appDocInfoCompany: 'Syarikat',
 } satisfies Record<keyof typeof zh, string>

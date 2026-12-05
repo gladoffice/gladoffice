@@ -9,17 +9,8 @@
      a shape layer's row has the shape badge. -->
 <script lang="ts">
   import { enqueueLayer } from '../editor/command-queue.svelte'
-  import {
-    ChevronDown,
-    ChevronRight,
-    Contrast,
-    Eye,
-    EyeOff,
-    Folder,
-    Lock,
-    LockOpen,
-  } from '../vendor/lucide/icons'
-  import { Shapes } from '../vendor/lucide/late-icons'
+  import { Contrast, Eye, EyeOff, Lock, LockOpen } from '../vendor/lucide/icons'
+  import { ChevronDown, ChevronRight, Folder, Shapes } from '../vendor/lucide/late-icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import { lateText } from '../late/strings.svelte'

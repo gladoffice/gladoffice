@@ -8,6 +8,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { ToolListChangedNotificationSchema } from '@modelcontextprotocol/sdk/types.js'
 import { afterEach, describe, expect, it } from 'vitest'
 import { writeEndpointManifest } from '@gladoffice/bridge-protocol/node'
+import { packPackage } from '@gladoffice/platform/package-folder'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { liveTiming } from '../src/mcp/live'
 import { createMcpServer } from '../src/mcp/server'
@@ -22,43 +23,59 @@ afterEach(async () => {
 })
 
 describe('gladoffice live', () => {
-  it('live save without a path saves the tab through the app and with one writes a copy', async () => {
-    // docs/spec/agent-rpc.md, A capture is a copy: no call marks the tab saved from bytes
+  it('live save writes the bytes and marks the tab saved', async () => {
     app = await startFakeApp()
-    const own = await run(['live', 'save', 't1', '--json'], { env: app.env })
-    expect(own.code, own.stdout + own.stderr).toBe(0)
-    expect(own.json().detail).toEqual({ saved: true, name: 'Report.docx' })
-    expect(app.calls).toEqual([{ tool: 'document_save', input: { tabId: 't1' } }])
-
     const out = join(app.env.GLADOFFICE_HOME!, 'out', 'Final.docx')
     const r = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
     expect(r.code, r.stdout + r.stderr).toBe(0)
     expect(readFileSync(out)).toEqual(DOCX_BYTES)
-    expect(app.hellos).toEqual(['gladoffice CLI', 'gladoffice CLI'])
-    expect(app.calls.slice(1)).toEqual([
+    expect(app.hellos).toEqual(['gladoffice CLI'])
+    expect(app.calls).toEqual([
       { tool: 'document_save', input: { tabId: 't1', deliver: 'bytes' } },
+      {
+        tool: 'document_mark_saved',
+        input: { tabId: 't1', name: 'Final.docx', revision: 'rev-1', path: realpathSync(out) },
+      },
     ])
     const json = r.json()
-    expect(json.detail).toMatchObject({ path: out, name: 'Report.docx' })
-    expect(json.detail).not.toHaveProperty('saved')
+    expect(json.detail).toMatchObject({ path: out, marked: true, saved: true, dirty: false })
     expect(json.warnings).toEqual([{ code: 'save_notice', message: 'Comments were kept.' }])
 
     // without --json stdout is the answer alone, notices included
     const plain = await run(['live', 'save', 't1', out], { env: app.env })
-    expect(JSON.parse(plain.stdout)).toMatchObject({ notices: ['Comments were kept.'] })
+    expect(JSON.parse(plain.stdout)).toMatchObject({
+      notices: ['Comments were kept.'],
+      marked: true,
+    })
 
-    // another format is a copy too
+    // another format is a copy: written, and the tab is not marked saved
     const odt = join(app.env.GLADOFFICE_HOME!, 'Final.odt')
     const copy = await run(['live', 'save', 't1', odt, '--format', 'odt', '--json'], {
       env: app.env,
     })
     expect(copy.code, copy.stdout).toBe(0)
-    expect(copy.json().detail).toMatchObject({ path: odt })
+    expect(copy.json().detail).toMatchObject({ path: odt, marked: false })
     expect(app.calls.at(-1)).toEqual({
       tool: 'document_save_as',
       input: { tabId: 't1', format: 'odt', deliver: 'bytes' },
     })
-    expect(app.calls.map((call) => call.tool)).not.toContain('document_mark_saved')
+  })
+
+  it('live save never writes over a file holding an audio project of a newer version', async () => {
+    app = await startFakeApp()
+    const out = join(app.env.GLADOFFICE_HOME!, 'Final.docx')
+    const newer = packPackage(
+      new Map([
+        ['mimetype', new TextEncoder().encode('application/vnd.gladoffice.audio+zip')],
+        ['project.json', new TextEncoder().encode('{"format":"gladaudio","schema":1,"minor":3}')],
+      ]),
+    )
+    writeFileSync(out, newer)
+    const r = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
+    expect(r.code, r.stdout).not.toBe(0)
+    expect(r.json().message).toContain('was made by a newer GladOffice')
+    expect(new Uint8Array(readFileSync(out))).toEqual(newer)
+    expect(app.calls.map((c) => c.tool)).toEqual(['document_save'])
   })
 
   it("live save refuses a path whose extension is not the delivered file's", async () => {
@@ -230,20 +247,26 @@ describe('MCP live tools', () => {
       expect(tools.get('live_document_export')!.annotations?.destructiveHint).toBe(false)
       const save = tools.get('live_document_save')!.inputSchema as any
       expect(Object.keys(save.properties).sort()).toEqual(['path', 'tabId'])
-      // without a path the app saves the tab itself
-      expect(save.required).toBeUndefined()
+      expect(save.required).toEqual(['path'])
       const open = tools.get('live_file_open')!.inputSchema as any
       expect(Object.keys(open.properties).sort()).toEqual(['activate', 'path', 'recentId'])
 
-      // a copy written with the active tab pinned first
+      // save with the active tab pinned first
       const out = join(app.env.GLADOFFICE_HOME!, 'Saved.docx')
       const saved = await client.callTool({ name: 'live_document_save', arguments: { path: out } })
       expect(saved.isError).toBeFalsy()
       expect(readFileSync(out)).toEqual(DOCX_BYTES)
-      expect(app.calls.map((c) => c.tool)).toEqual(['tabs_list', 'document_save'])
-      const own = await client.callTool({ name: 'live_document_save', arguments: {} })
-      expect(own.isError).toBeFalsy()
-      expect(app.calls.at(-1)).toEqual({ tool: 'document_save', input: {} })
+      expect(app.calls.map((c) => c.tool)).toEqual([
+        'tabs_list',
+        'document_save',
+        'document_mark_saved',
+      ])
+      expect(app.calls[2]!.input).toEqual({
+        tabId: 't1',
+        name: 'Saved.docx',
+        revision: 'rev-1',
+        path: realpathSync(out),
+      })
 
       const refused = await client.callTool({
         name: 'live_tab_execute',
@@ -293,7 +316,7 @@ describe('MCP live tools', () => {
   }
 
   it('a live save with a malformed path or tab is refused', async () => {
-    // Codex r10 P2: never dropped, so never a save of the tab itself or of the active tab
+    // Codex r10 P2: never dropped, so never a write for the active tab
     app = await startFakeApp()
     const { client, close } = await mcpClient(app)
     try {

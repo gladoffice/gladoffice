@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Abre un archivo de sonido, importa audio en una pista o graba.',
   totalLength: 'Duración {time}',
   selectionRange: 'Selección {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Ajustar al ancho',
   crossfade: 'Fundido cruzado',
   crossfadeLength: 'Duración (s)',
@@ -149,4 +151,14 @@ export default {
     '{count, plural, one {Se exportó # intervalo etiquetado} many {Se exportaron # intervalos etiquetados} other {Se exportaron # intervalos etiquetados}}.',
   labelsNotKept:
     'Las etiquetas solo se conservan en archivos WAV; este archivo se guardó sin ellas.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {El proyecto contiene # sonido que ningún clip utiliza. Se omitirá la próxima vez que guardes.} many {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.} other {El proyecto contiene # sonidos que ningún clip utiliza. Se omitirán la próxima vez que guardes.}}',
+  projectUnknownEntries:
+    '{count, plural, one {Hay # archivo que no forma parte del proyecto. Se omitirá la próxima vez que guardes.} many {Hay # archivos que no forman parte del proyecto. Se omitirán la próxima vez que guardes.} other {Hay # archivos que no forman parte del proyecto. Se omitirán la próxima vez que guardes.}}',
+  projectSourceLength:
+    '{count, plural, one {Al decodificar # sonido, su duración no coincidía con la indicada en el proyecto. Se ajustó su duración.} many {Al decodificar # sonidos, su duración no coincidía con la indicada en el proyecto. Se ajustó la duración de cada uno.} other {Al decodificar # sonidos, su duración no coincidía con la indicada en el proyecto. Se ajustó la duración de cada uno.}}',
+  projectUnplayable:
+    '{count, plural, one {Esta versión no puede reproducir # sonido del proyecto. Los clips que lo usan no suenan aquí.} many {Esta versión no puede reproducir # sonidos del proyecto. Los clips que los usan no suenan aquí.} other {Esta versión no puede reproducir # sonidos del proyecto. Los clips que los usan no suenan aquí.}}',
+  mixTooLong: 'Este proyecto es demasiado largo para mezclarlo en memoria.',
 } satisfies Record<keyof typeof en, string>

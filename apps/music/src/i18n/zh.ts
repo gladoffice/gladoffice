@@ -225,6 +225,8 @@ export default {
   countInOff: '无预备拍',
   countInOne: '预备1小节',
   countInTwo: '预备2小节',
+  recordMelody: '录制旋律',
+  recordMelodyTooltip: '跟着节拍器哼唱或唱出旋律，将音符写入所选小节。',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '钢琴键盘',
@@ -593,4 +595,6 @@ export default {
   clef_tenor: '次中音谱号',
   issueUnknownPreset: '此版本没有乐器“{preset}”，此音轨将改用{fallback}播放。',
   issueUnusedParam: '乐器{preset}的“{parameter}”设置已不再使用。',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

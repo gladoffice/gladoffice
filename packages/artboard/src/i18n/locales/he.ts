@@ -277,22 +277,17 @@ export default {
   'Show notes': 'הצגת הערות',
   'Hide notes': 'הסתרת הערות',
   'Presenter view': 'תצוגת מציג',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'תצוגת מציג: הערות והשקופית הבאה כאן, השקופיות בחלון שני',
   'Slide {n} of {count}': 'שקופית {n} מתוך {count}',
   'Elapsed time': 'זמן שחלף',
   'Restart timer': 'הפעלה מחדש של הטיימר',
-  'Drag the audience window to the projector and press F there for full screen':
-    'גררו את חלון הקהל אל המקרן ולחצו שם על F למסך מלא',
-  'Press F for full screen': 'לחצו על F למסך מלא',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'סיום המצגת',
   'Next slide': 'השקופית הבאה',
   'End of slides': 'סוף השקופיות',
   'Smaller text': 'טקסט קטן יותר',
   'Larger text': 'טקסט גדול יותר',
   'No notes for this slide': 'אין הערות לשקופית זו',
-  'Allow pop-ups to show the slides to your audience':
-    'אפשרו חלונות קופצים כדי להציג את השקופיות לקהל',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'שקופיות הניתנות לעריכה (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -565,8 +560,8 @@ export default {
   'Distribute H': 'פיזור אופקי',
   'Distribute vertically': 'פיזור אנכי',
   'Distribute V': 'פיזור אנכי',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows': 'סדרו משושים בשורות משתלבות בצורת חלת דבש',
+  Honeycomb: 'חלת דבש',
   'Layer order': 'סדר שכבות',
   Transform: 'התמרה',
   Rotate: 'סיבוב',
@@ -1182,6 +1177,8 @@ export default {
   Summary: 'סיכום',
   'Return to zoom': 'חזרה לזום',
   'Slide show options': 'אפשרויות מצגת',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'מההתחלה',
   'From current slide': 'מהשקופית הנוכחית',
   'Next placeholder': 'מציין המיקום הבא',
@@ -2137,6 +2134,12 @@ export default {
   'An animated {format} has no sound.': 'ל-{format} מונפש אין סאונד.',
   'An animated picture from another app is shown still in the video.':
     'תמונה מונפשת מאפליקציה אחרת מוצגת בווידאו כתמונה סטטית.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'לא ניתן היה לקרוא חלק מהצלילים והם הושמטו: {names}',
   'Some motion is simplified in video: {effects}': 'חלק מהתנועות מפושטות בווידאו: {effects}',
@@ -2916,11 +2919,9 @@ export default {
   'Used characters': 'תווים בשימוש',
   'Info|document properties': 'מידע',
   'Title|document properties': 'כותרת',
-  'Author|document properties': 'מחבר',
   'Subject|document properties': 'נושא',
   'Keywords|document properties': 'מילות מפתח',
   'Category|document properties': 'קטגוריה',
-  'Comments|document properties': 'הערות',
   'Company|document properties': 'חברה',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'נדרשת גרסה חדשה יותר של GladOffice',
@@ -3288,9 +3289,31 @@ export default {
   'Continent|globe place type': 'יבשת',
   'Ocean|globe place type': 'אוקיינוס',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'סקיצה',
+  Hachure: 'קווקוו',
+  'Cross-hatch': 'קווקוו מוצלב',
+  Roughness: 'חספוס',
+  'Hand-drawn, two passes': 'מצויר ביד, בשני מעברים',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'השמע נשמר ב-Opus כי דפדפן זה אינו יכול לקודד AAC. ייתכן שחלק מהנגנים והיישומים לא ישמיעו אותו.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'דפדפן זה אינו יכול לשמור בפורמט {format} בגודל ובקצב הפריימים האלה, ולכן הסרטון נשמר בפורמט {other}. ייתכן שהפחתת הרזולוציה או קצב הפריימים תאפשר שמירה בפורמט {format}.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice עדיין לא יכול לשמור בפורמט {format} במחשב זה, ולכן הסרטון נשמר בפורמט {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'כדי להוסיף תמיכה ב-MP4 (H.264 ו-AAC), הריצו את {command} במסוף ואז הפעילו מחדש את GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'כדי להוסיף תמיכה ב-MP4 (H.264 ו-AAC), התקינו את תוספי GStreamer מקבוצת “Bad” של ההפצה שלכם ואז הפעילו מחדש את GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'כדי להוסיף תמיכה בווידאו H.264, הריצו את {command} במסוף ואז הפעילו מחדש את GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'כדי להוסיף תמיכה בווידאו H.264, התקינו את תוספי GStreamer מקבוצת “Bad” של ההפצה שלכם ואז הפעילו מחדש את GladOffice.',
+  'Copy command': 'העתקת הפקודה',
+  'Could not add {name}: this browser cannot play its video.':
+    'לא ניתן להוסיף את {name}: דפדפן זה אינו יכול להפעיל את הווידאו שבו.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    'לא ניתן להוסיף את {name}: ב-GladOffice עדיין אי אפשר להפעיל את הווידאו שבו במחשב זה.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'לא ניתן להוסיף את {name}: ב-GladOffice אי אפשר להפעיל את הווידאו שבו במחשב זה.',
 } satisfies Record<keyof typeof en, string>

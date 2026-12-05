@@ -2,6 +2,8 @@
 /** Decoration write map: grounds, accents, cards and strokes (docs/spec/stylepick.md 5.8.5). */
 import {
   DRAWN_FOOTPRINT,
+  plateKind,
+  platesOf,
   type CanvasElement,
   type DecoKind,
   type LineElement,
@@ -89,22 +91,60 @@ export const shadowOf = (roles: Roles, s: ShadowValue | undefined) =>
 export const glowOf = (roles: Roles, g: { role: ColourRole; size: number } | undefined) =>
   g && { color: roles[g.role], size: g.size }
 
+/**
+ * A rectangle's corners: `radius` (a fraction of the shorter side) as a rounded rectangle, 0
+ * square. Corners the user set by hand (`adjust` in `custom`) stay, shape and all: a new shape
+ * id would hide them.
+ */
+function writeCorners(el: ShapeElement, radius: number, ctx: WriteCtx): void {
+  if (ctx.skip(el, 'adjust')) return
+  put(
+    el,
+    radius > 0
+      ? { shapeId: 'rounded-rect', adjust: { adj: Math.min(50000, Math.round(radius * 100000)) } }
+      : { shapeId: 'rect', adjust: undefined },
+    ctx,
+  )
+}
+
+/**
+ * Before any write: each plate remembers the template's corners (`plateCorners`), once; later
+ * styles never overwrite them (5.8.5).
+ */
+export function keepPlateCorners(group: CanvasElement, ctx: WriteCtx): void {
+  for (const p of platesOf(group))
+    if (!p.plateCorners) {
+      // as drawn: the renderer and the .glad reader take `adj` up to 50000 (the pill)
+      const raw = p.adjust?.adj
+      const adj = raw === undefined ? undefined : Math.max(0, Math.min(50000, raw))
+      const shapeId = p.shapeId as NonNullable<ShapeElement['plateCorners']>['shapeId']
+      put(p, { plateCorners: adj === undefined ? { shapeId } : { shapeId, adj } }, ctx)
+    }
+}
+
+/**
+ * After the deco writes: a plate takes the shape item's `radii[kind]`, or without one the
+ * template's corners it remembers, so the result never depends on an earlier style (5.8.12).
+ */
+export function writePlates(group: CanvasElement, ctx: WriteCtx): void {
+  const kind = plateKind(group)
+  const own = kind ? ctx.style.values.shapes.radii?.[kind] : undefined
+  for (const p of platesOf(group)) {
+    if (own !== undefined) writeCorners(p, own, ctx)
+    else if (p.plateCorners && !ctx.skip(p, 'adjust')) {
+      const { shapeId, adj } = p.plateCorners
+      put(p, { shapeId, adjust: adj === undefined ? undefined : { adj } }, ctx)
+    }
+  }
+}
+
 function card(el: ShapeElement, ctx: WriteCtx): void {
   const { roles, style } = ctx
   const S = style.values.shapes
   const L = style.values.lines
   fillWith(el, 'surface', ctx)
   if (el.shapeId === 'rect' || el.shapeId === 'rounded-rect')
-    put(
-      el,
-      S.radius > 0
-        ? {
-            shapeId: 'rounded-rect',
-            adjust: { adj: Math.min(50000, Math.round(S.radius * 100000)) },
-          }
-        : { shapeId: 'rect', adjust: undefined },
-      ctx,
-    )
+    writeCorners(el, S.radii?.card ?? S.radius, ctx)
   put(el, { shadow: shadowOf(roles, S.shadow), glow: glowOf(roles, S.glow) }, ctx)
   const o = S.outline
   put(

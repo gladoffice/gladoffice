@@ -16,6 +16,7 @@ import {
   featureVideo,
   keepColorScheme,
   openFile,
+  openPresenterView,
   repoRoot,
   saveDownload,
   useTemplate,
@@ -596,26 +597,27 @@ test('a deck shows a slide rail and speaker notes, and notes survive save', asyn
   const saved = await saveDesign(page, testInfo)
   expect((saved.pages as { notes?: string }[])[0]?.notes).toBe('Thank the volunteers')
 
-  // presenter view: notes here, the slide in a second window that follows
-  const audience = context.waitForEvent('page')
-  await frame.getByRole('button', { name: 'Presenter view' }).click()
-  const popup = await audience
-  await expect(popup.locator('[data-audience-slide]')).toHaveAttribute('data-index', '0')
-  const presenter = frame.locator('[data-presenter]')
+  // presenter view: the slides on this page, the notes in a new window that drives them
+  const opened = context.waitForEvent('page')
+  await openPresenterView(frame)
+  const popup = await opened
+  const audience = frame.locator('[data-audience-slide]')
+  await expect(audience).toHaveAttribute('data-index', '0')
+  const presenter = popup.locator('[data-presenter]')
   await expect(presenter).toContainText('Thank the volunteers')
   await presenter.press('ArrowRight')
-  await expect(popup.locator('[data-audience-slide]')).toHaveAttribute('data-index', '1')
+  await expect(audience).toHaveAttribute('data-index', '1')
   // the filmstrip jumps; the timer pauses; B blanks the audience's screen too
   await presenter.locator('[data-filmstrip] button').first().click()
-  await expect(popup.locator('[data-audience-slide]')).toHaveAttribute('data-index', '0')
+  await expect(audience).toHaveAttribute('data-index', '0')
   await presenter.locator('[data-timer-pause]').click()
   await expect(presenter.locator('[data-timer-pause]')).toHaveAttribute('aria-pressed', 'true')
   await presenter.press('b')
-  await expect(popup.locator('[data-show-screen="black"]')).toBeVisible()
+  await expect(frame.locator('[data-show-screen="black"]')).toBeVisible()
   await presenter.press('b')
-  await expect(popup.locator('[data-show-screen]')).toHaveCount(0)
+  await expect(frame.locator('[data-show-screen]')).toHaveCount(0)
   await presenter.press('Escape')
-  await expect(presenter).toHaveCount(0)
+  await expect(audience).toHaveCount(0)
   await expect.poll(() => popup.isClosed()).toBe(true)
 })
 

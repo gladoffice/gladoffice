@@ -7,7 +7,10 @@
  */
 import {
   type AudioDoc,
+  fitChannels,
+  isSilent,
   mix,
+  MixTooLongError,
   remap,
   resample,
   type Channels,
@@ -18,13 +21,13 @@ import {
 import {
   applyAudioOps,
   applyAudioOpsSync,
+  prepareAudioOps,
   type AudioOpEnv,
   type AudioOpModules,
   type AudioOpsResult,
-  type Spoken,
 } from '@gladoffice/audio-core/ops'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { EditorContext } from '@gladoffice/platform'
+import type { EditorContext, LibraryApply } from '@gladoffice/platform'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { decodeAudio, decodeFailure } from './decode'
@@ -33,40 +36,10 @@ import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
 import type { Recording } from './recorder'
 
+import { cancelled, PREVIEW, type Selection, type SpeechMade, type Task } from './controller-parts'
+
 // the effect runner and its Worker load with the first effect, not at Audio's opening
 const effectRun = () => import('./effect-run')
-
-/** what the speech dialog hands back (`@gladoffice/tts-ui`'s SpeechDialogResult) */
-interface SpeechMade {
-  speech: Spoken
-  text: string
-  voice: string
-  speed: number
-  speechLang: 'zh' | 'en'
-}
-
-interface Selection {
-  track: string
-  /** frames; start === end is the cursor */
-  start: number
-  end: number
-}
-
-/** seconds of a preview */
-const PREVIEW = 10
-
-/** a long action under way (docs/spec/audio.md, Long actions) */
-interface Task {
-  /** its step, in the UI language */
-  label: () => string
-  /** the share done, where the work counts it */
-  progress?: number
-  /** stops it; none for work that must not be lost (a recording's decoding) */
-  cancel?: () => void
-}
-
-/** the user's own Cancel */
-const cancelled = (error: unknown) => (error as { name?: unknown } | null)?.name === 'AbortError'
 
 export class AudioController {
   /** the document; `version` changes whenever it does */
@@ -80,6 +53,10 @@ export class AudioController {
   /** the frame at the left edge */
   scroll = $state(0)
   playing = $state(false)
+  /** Pause stopped it part-way: Play goes on from the playhead (docs/spec/shell.md, Playback control on the tab) */
+  paused = $state(false)
+  /** an effect's preview plays: nothing the tab's control can pause and resume */
+  previewing = $state(false)
   playhead = $state(0)
   loop = $state(false)
   /** the UI theme: the waveforms redraw in its colours */
@@ -106,11 +83,26 @@ export class AudioController {
   /** plays a sound effect's preview, apart from the transport */
   #audition = new Player()
   #recording: Recording | undefined
+  /** aborted when the editor closes: a microphone request still pending then never records */
+  #closed = new AbortController()
+  /** Record was pressed and the microphone request has not settled */
+  #starting = false
   #clock: ReturnType<typeof setInterval> | undefined
   #frame = 0
   #mixed: { tracks: unknown; channels: Channels } | undefined
   /** counts Play and Stop: a Play still mixing gives way to a later one */
   #request = 0
+  /** the sound last played, for a seek or a resume that goes on with it */
+  #heard:
+    | {
+        channels: Channels
+        tracks: unknown
+        loop?: [number, number]
+        /** the range being played, taken when it started: a seek stays inside it */
+        start: number
+        until?: number
+      }
+    | undefined
 
   constructor(
     doc: AudioDoc,
@@ -121,7 +113,8 @@ export class AudioController {
   ) {
     this.doc = doc
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
-    this.player.onEnded = () => this.#stopped()
+    // the sound ended where it was to stop, in front or behind (the playhead may rest there)
+    this.player.onEnded = () => this.#ended(this.#playEnd)
   }
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
@@ -408,15 +401,30 @@ export class AudioController {
           bytes = new Uint8Array(await file.arrayBuffer())
           const decoded = await decodeAudio(bytes, { signal })
           signal.throwIfAborted()
-          return remap(
-            resample(decoded.channels, decoded.sampleRate, this.rate),
-            this.doc.channelCount,
+          // only the fewer channels are resampled: mixed down first, spread after
+          const channels = fitChannels(decoded.channels, this.doc.channelCount, (c) =>
+            resample(c, decoded.sampleRate, this.rate),
           )
+          // a project keeps the file's own bytes when its reader takes them back the same
+          // (docs/format/gladaudio.md, Media), judged by the bytes, never the name; a
+          // project's mix and a video's sound are written as render sources
+          const name = (file as File).name ?? ''
+          if (!decoded.mixed)
+            (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
+              bytes,
+              rate: decoded.sampleRate,
+              channels: decoded.channels.length,
+              frames: decoded.channels[0]?.length ?? 0,
+              ...(name ? { name } : { origin: 'recording' }),
+            })
+          return channels
         },
         cancellable,
       )
     } catch (error) {
-      if (!cancelled(error))
+      // a project imported as its mix may be too long to mix in memory
+      if (error instanceof MixTooLongError) this.message = this.t('mixTooLong')
+      else if (!cancelled(error))
         this.message = this.t(decodeFailure(bytes), { name: (file as File).name ?? '' })
       return undefined
     }
@@ -473,16 +481,40 @@ export class AudioController {
    * (docs/spec/audio.md, Sound effects); with no track, a new one named `name`.
    */
   async insertSound(id: SfxId, name: string): Promise<boolean> {
-    const at = this.playing ? this.player.position() : this.selection.start
-    const result = await this.apply([
-      {
-        op: 'insertSound',
-        sound: id,
-        at: at / this.rate,
-        ...(this.doc.tracks.length ? {} : { name }),
-      },
-    ])
+    const result = await this.apply([this.#soundOp(id, name)])
     return !('failure' in result)
+  }
+
+  /** the insertSound op at the cursor (the playhead while playing), as the popover puts it */
+  #soundOp(id: SfxId, name: string): Record<string, unknown> {
+    const at = this.playing ? this.player.position() : this.selection.start
+    return {
+      op: 'insertSound',
+      sound: id,
+      at: at / this.rate,
+      ...(this.doc.tracks.length ? {} : { name }),
+    }
+  }
+
+  /**
+   * A library sound (libraries.md, 3 and 5): its code loaded, changing nothing, then the step
+   * that puts it in at the cursor as insertSound does, one undo step; the shell runs the step
+   * only while the file is writable. False when the sound cannot be made.
+   */
+  async prepareSound(id: SfxId, name: string): Promise<LibraryApply | false> {
+    const prepared = await prepareAudioOps([this.#soundOp(id, name)])
+    if ('failure' in prepared) return false
+    return () => {
+      // a read-only project takes nothing, and its playback goes on (review r6)
+      if (this.doc.readOnly) return false
+      // the place first: stopping moves the playhead back to the selection
+      const ops = [this.#soundOp(id, name)]
+      this.stop()
+      this.message = ''
+      return !(
+        'failure' in this.#took(applyAudioOpsSync(this.doc, ops, this.#env(), prepared.modules))
+      )
+    }
   }
 
   /**
@@ -612,13 +644,15 @@ export class AudioController {
         crossfade ? b : Math.min(b, a + PREVIEW * this.rate),
       )
       // the same op on a copy of the part, outside the document and its history
-      const out = await (await effectRun()).effectOnPart({
+      const out = await (
+        await effectRun()
+      ).effectOnPart({
         part,
         rate: this.rate,
         op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),
         ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
       })
-      this.#play(out, 0)
+      this.#play(out, 0, undefined, undefined, true)
     } catch (error) {
       this.message = error instanceof Error ? error.message : String(error)
     } finally {
@@ -649,8 +683,14 @@ export class AudioController {
       track.clips.length !== 1 ||
       track.mute ||
       track.volume !== 1 ||
+      track.pan ||
       track.ducking ||
+      (clip.volume ?? 1) !== 1 ||
+      clip.fadeIn ||
+      clip.fadeOut ||
       clip.at !== 0 ||
+      // a silence holds no samples: mixed, as zeros
+      isSilent(clip.source) ||
       clip.source.length !== this.doc.channelCount
     )
       return undefined
@@ -670,16 +710,51 @@ export class AudioController {
     return this.#mixed.channels
   }
 
-  #play(channels: Channels, from: number, loop?: [number, number], until?: number): void {
+  /** the frame a playing sound stops at by itself: the selection's end, else the sound's */
+  #playEnd = 0
+  #play(
+    channels: Channels,
+    from: number,
+    loop?: [number, number],
+    until?: number,
+    preview = false,
+    /** where the played range starts (a selection played once), for the tab's seeks */
+    start = 0,
+  ): void {
+    // one animation loop at a time, whatever starts the next playback
+    cancelAnimationFrame(this.#frame)
+    this.#playEnd = until !== undefined && until > from ? until : (channels[0]?.length ?? 0)
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
+    this.#heard = { channels, tracks: this.doc.tracks, loop, start, until }
+    this.previewing = preview
     this.playing = true
+    this.paused = false
     this.onPlaying(true)
+    this.#follow()
+  }
+
+  /** the playhead follows the sound, while the tab is in front */
+  #follow(): void {
+    cancelAnimationFrame(this.#frame)
+    if (!this.#front || !this.playing) return
     const tick = () => {
       this.playhead = this.player.position()
       this.#frame = requestAnimationFrame(tick)
     }
     tick()
+  }
+
+  #front = true
+  /**
+   * Behind another tab the sound and a recording go on, but the playhead, the meter and the
+   * clock stop; in front they catch up (docs/spec/shell.md, Background tabs rest).
+   */
+  setFront(front: boolean): void {
+    this.#front = front
+    this.#follow()
+    this.#recording?.meter(front)
+    this.#tickClock()
   }
 
   /**
@@ -693,24 +768,49 @@ export class AudioController {
     let from = at ?? (this.playing ? this.player.position() : this.playhead)
     // a selection plays from its start unless the playhead is inside it
     if (range && !loop && (from < range[0] || from >= range[1])) from = range[0]
+    // a paused playback goes on where it paused, in its loop too, with the same sound
+    // (docs/spec/shell.md, Playback control on the tab)
+    const resume = this.paused && at === undefined
+    const heard = this.#heard
+    const same = resume && heard?.tracks === this.doc.tracks ? heard.channels : undefined
     this.player.stop()
     const request = ++this.#request
-    if (!this.#ready()) {
-      this.busy = true
-      try {
-        await nextPaint()
+    if (same) {
+      this.#play(
+        same,
+        from >= this.doc.length ? 0 : from,
+        loop,
+        loop ? undefined : range?.[1],
+        false,
+        range?.[0] ?? 0,
+      )
+      return
+    }
+    try {
+      if (!this.#ready()) {
+        this.busy = true
+        try {
+          await nextPaint()
+          if (request !== this.#request) return
+          this.#mix()
+        } finally {
+          this.busy = false
+        }
         if (request !== this.#request) return
-        this.#mix()
-      } finally {
-        this.busy = false
       }
-      if (request !== this.#request) return
+    } catch (error) {
+      // a timeline longer than memory mixes: said, and the project stays open to edit
+      if (!(error instanceof MixTooLongError)) throw error
+      this.message = this.t('mixTooLong')
+      return
     }
     this.#play(
       this.#mix(),
-      loop ? loop[0] : from >= this.doc.length ? 0 : from,
+      loop && !resume ? loop[0] : from >= this.doc.length ? 0 : from,
       loop,
       loop ? undefined : range?.[1],
+      false,
+      range?.[0] ?? 0,
     )
   }
 
@@ -719,7 +819,47 @@ export class AudioController {
     if (!this.playing) return
     this.playhead = this.player.position()
     this.player.stop()
+    // an effect's preview does not resume: Play plays the document
+    this.paused = !this.previewing
     this.#stopped()
+  }
+
+  /**
+   * The tab's seek (docs/spec/shell.md, Playback control on the tab): playing, on from
+   * `frame` with the same sound, loop and end, no new mix or copy; paused, Play goes on from
+   * there. The selection stays.
+   */
+  seekTo(frame: number): void {
+    let at = Math.max(0, Math.min(Math.round(frame), this.doc.length))
+    const heard = this.#heard
+    if (!heard || this.previewing || (!this.playing && !this.paused)) {
+      this.playhead = at
+      return
+    }
+    if (!heard.loop && heard.until !== undefined) {
+      // a selection played once: the seek stays inside the range that started playing,
+      // whatever is selected since, and past its end it ends there, as at its natural end
+      if (at >= heard.until) return this.#ended(heard.until)
+      at = Math.max(at, heard.start)
+    }
+    // paused: Play goes on from there
+    if (!this.playing) {
+      this.playhead = at
+      return
+    }
+    this.#request++
+    this.#play(heard.channels, at, heard.loop, heard.until, false, heard.start)
+  }
+
+  /** Playback is over (its end, or a seek past it): nothing resumes, its buffer goes. */
+  #ended(at?: number): void {
+    this.#request++
+    this.player.stop()
+    this.player.release()
+    this.#heard = undefined
+    this.paused = false
+    this.#stopped()
+    if (at !== undefined) this.playhead = at
   }
 
   /** Loop on or off, heard at once while playing */
@@ -737,6 +877,10 @@ export class AudioController {
   stop(): void {
     this.#request++
     this.player.stop()
+    // a stopped sound is not resumed: its buffer goes, and so does the kept sound
+    this.player.release()
+    this.#heard = undefined
+    this.paused = false
     this.#stopped()
     this.playhead = this.selection.start
   }
@@ -775,6 +919,17 @@ export class AudioController {
     )
   }
 
+  #recordStart = 0
+  /** the recording's clock runs while recording in front; it reads the time, so it catches up */
+  #tickClock(): void {
+    clearInterval(this.#clock)
+    this.#clock = undefined
+    if (!this.#recording) return
+    const read = () => (this.elapsed = (performance.now() - this.#recordStart) / 1000)
+    read()
+    if (this.#front) this.#clock = setInterval(read, 100)
+  }
+
   async toggleRecord(): Promise<void> {
     if (this.#recording) {
       const recording = this.#recording
@@ -785,16 +940,24 @@ export class AudioController {
       if (channels) this.#recorded(channels)
       return
     }
+    // a second Record while the browser still asks for the microphone does nothing: one
+    // request, one recorder, which Stop or the editor's close then ends
+    if (this.#starting) return
+    this.#starting = true
     this.stop()
     this.message = ''
     try {
       const { startRecording } = await import('./recorder')
-      this.#recording = await startRecording((level) => (this.level = level))
+      this.#recording = await startRecording((level) => (this.level = level), this.#closed.signal)
+      this.#starting = false
       this.recording = true
-      const started = performance.now()
+      this.#recordStart = performance.now()
       this.elapsed = 0
-      this.#clock = setInterval(() => (this.elapsed = (performance.now() - started) / 1000), 100)
+      this.#recording.meter(this.#front)
+      this.#tickClock()
     } catch (error) {
+      this.#starting = false
+      if (this.#closed.signal.aborted) return
       // the user or the page's settings said no: say where to allow it
       const blocked = error instanceof DOMException && error.name === 'NotAllowedError'
       this.message = this.t(blocked ? 'microphoneBlocked' : 'noMicrophone')
@@ -802,6 +965,7 @@ export class AudioController {
   }
 
   dispose(): void {
+    this.#closed.abort()
     clearInterval(this.#clock)
     this.stop()
     void this.#recording?.stop()

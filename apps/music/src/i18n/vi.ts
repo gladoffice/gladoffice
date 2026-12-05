@@ -232,6 +232,8 @@ export default {
   countInOff: 'Không đếm nhịp vào',
   countInOne: 'Đếm vào 1 ô nhịp',
   countInTwo: 'Đếm vào 2 ô nhịp',
+  recordMelody: 'Thu giai điệu',
+  recordMelodyTooltip: 'Ngân nga hoặc hát theo máy đếm nhịp để ghi các nốt vào ô nhịp đã chọn',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Bàn phím piano',
@@ -601,4 +603,6 @@ export default {
   issueUnknownPreset:
     'Phiên bản này không có nhạc cụ “{preset}”. Khi phát, rãnh nhạc sẽ dùng {fallback} thay thế.',
   issueUnusedParam: 'Cài đặt “{parameter}” của {preset} không còn được dùng.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

@@ -26,6 +26,7 @@ export default {
     'Kantoorpakket met open broncode voor browser en desktop, volledig statisch en lokaal. Optionele AI met je eigen API-sleutel of via MCP met een abonnement op Claude, Codex of een andere AI-dienst',
   openFile: 'Bestand openen',
   openOrDropFile: 'Bestand openen of neerzetten',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Verborgen items',
   hiddenHomeItemsCount: 'Verborgen ({count})',
   hideHomeItem: '{name} verbergen',
@@ -120,6 +121,7 @@ export default {
   convertRun: 'Converteren',
   convertProgress: '{current} van {total}: {name}',
   convertSkipped: 'Overgeslagen bestanden',
+  convertNotes: 'Notes',
   convertCanceled: 'Geannuleerd: er is niets geëxporteerd.',
   convertFailed: 'Bulkconversie mislukt: {error}',
   convertSettings: 'Instellingen',
@@ -261,6 +263,14 @@ export default {
   statusClean: 'Geen niet-opgeslagen wijzigingen',
   unsavedChanges: 'Niet-opgeslagen wijzigingen',
   playingAudio: 'Audio wordt afgespeeld',
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  playbackPosition: 'Position',
+  playbackPositionOf: '{position} of {length}',
   closeTab: '{name} sluiten',
   openingWorkspace: 'Je werkruimte wordt geopend…',
   downloadingEditor: 'Editor ({name}) wordt gedownload…',
@@ -450,6 +460,8 @@ export default {
   errorWrongExtension:
     'Kies een bestandsnaam die eindigt op .{extension}. Als je de extensie wijzigt, wordt het bestand niet geconverteerd.',
   errorNotAPackage: '‘{name}’ is geen GladOffice-documentmap.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '‘{name}’ een ster geven',
   unstarFile: 'De ster van ‘{name}’ verwijderen',
   removeRecent: '‘{name}’ uit de lijst verwijderen',
@@ -552,6 +564,7 @@ export default {
   installClearAllUnsaved:
     'Sommige geopende tabbladen hebben niet-opgeslagen wijzigingen. Sla ze eerst op of sluit ze.',
   installClearAllConfirm: 'Alle gegevens wissen',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Hoe deïnstalleer je de app',
   installUninstallIntro:
     'Een web-app kan zichzelf niet verwijderen; dat doet je browser of je systeem:',
@@ -648,6 +661,16 @@ export default {
   saveFormat_gladsheet: 'GladOffice-spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice-spreadsheetmap (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-ontwerpmap (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice-audioproject (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice-audioprojectmap (.gladaudio)',
+  errorNewerPackage:
+    '‘{name}’ is gemaakt met een nieuwere versie van GladOffice. Sla het op in een andere map.',
+  errorNewerFile:
+    '‘{name}’ is gemaakt met een nieuwere versie van GladOffice. Sla het op onder een andere naam.',
+  errorOtherKind: '‘{name}’ bevat een ander soort GladOffice-document. Kies een andere naam.',
+  errorUncheckedTarget:
+    '‘{name}’ kon niet worden gelezen. Daardoor is niet te controleren of het project uit een nieuwere versie van GladOffice komt. Sla het op onder een andere naam.',
   saveFormat_lottie: 'Lottie-animatie (.json)',
   saveFormat_dotlottie: 'dotLottie-animatie (.lottie)',
   saveFormat_svg_optimized: 'Geoptimaliseerde SVG (.svg)',
@@ -684,6 +707,8 @@ export default {
   svgAssetsStyleMonoLine: 'Eén lijndikte',
   svgAssetsStyleRoundedCartoon: 'Ronde cartoonstijl',
   svgAssetsStyleShadedGame: 'Gamekunst met schaduw',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',
@@ -713,10 +738,14 @@ export default {
   libraryPictures: 'Afbeeldingenbibliotheek',
   librarySvgAssets: 'SVG-vectorassetbibliotheek',
   librarySounds: 'Geluidseffectenbibliotheek',
-  libraryUseTitle: '{name} gebruiken?',
-  libraryUseMessage: '{document} bevat al inhoud.',
-  libraryUseOverwrite: 'Huidige overschrijven',
-  libraryUseNew: 'Nieuw',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Versiegeschiedenis',
   versionHistoryMenu: 'Versiegeschiedenis…',
@@ -744,7 +773,7 @@ export default {
   settingsAskNote: 'Bij opslaan om een notitie vragen',
   gitFolderDisable: 'Geschiedenis niet meer bewaren',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    '{name} op schijf vervangen door de versie van {time}? Dit wordt de volgende versie.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Lettertypen insluiten',
   fontEmbedList: 'In te sluiten lettertypen',
@@ -797,7 +826,8 @@ export default {
   openElsewhereSaveBlocked:
     '‘{name}’ is geopend in een ander venster en is daarom hier niet opgeslagen. Kies eerst ‘Hier bewerken’.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} vereist een nieuwere versie van GladOffice',
+  newerFile:
+    'Dit bestand is gemaakt met een nieuwere versie van GladOffice. Werk GladOffice bij om het te openen.',
+  newerFileGet: 'Download de nieuwste versie van GladOffice',
 } satisfies ShellStrings

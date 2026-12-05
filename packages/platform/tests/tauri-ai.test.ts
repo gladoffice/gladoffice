@@ -189,7 +189,37 @@ describe('desktop fetch', () => {
     expect([...(calls[0]!.args as Uint8Array)]).toEqual([...der])
   })
 
-  it('answers an error status with its response and refuses anything but a POST with a body', async () => {
+  it('refuses a Request object rather than send it without its method, headers or body', async () => {
+    fakeDesktop(() => ({ status: 200, statusText: 'OK', headers: [] }))
+    const request = new Request('https://api.example.com/v1', {
+      method: 'POST',
+      headers: { authorization: 'Bearer k' },
+      body: '{}',
+    })
+    await expect(desktopFetch(request)).rejects.toThrow(TypeError)
+    expect(calls).toEqual([])
+  })
+
+  it('sends a GET without a body, as Test connection lists a custom endpoint’s models', async () => {
+    fakeDesktop((command) => {
+      if (command === 'fetch_send') return { status: 200, statusText: 'OK', headers: [] }
+      if (command === 'fetch_read') return bytes('')
+      throw new Error(command)
+    })
+    const response = await desktopFetch('https://llm.example.com/v1/models', {
+      headers: { authorization: 'Bearer k' },
+      redirect: 'error',
+    })
+    expect(response.ok).toBe(true)
+    const sent = described(calls[0]!) as ReturnType<typeof described> & { method?: string }
+    expect(sent.method).toBe('GET')
+    expect((calls[0]!.args as Uint8Array).byteLength).toBe(0)
+    await expect(
+      desktopFetch('https://llm.example.com/v1/models', { method: 'GET', body: 'x' }),
+    ).rejects.toThrow(TypeError)
+  })
+
+  it('answers an error status with its response and refuses anything but a GET or a POST with a body', async () => {
     fakeDesktop((command) => {
       if (command === 'fetch_send') return { status: 401, statusText: 'Unauthorized', headers: [] }
       if (command === 'fetch_read') return bytes('')
@@ -201,7 +231,12 @@ describe('desktop fetch', () => {
     })
     expect(response.ok).toBe(false)
     expect(response.status).toBe(401)
-    await expect(desktopFetch('https://api.example.com/v1')).rejects.toThrow(TypeError)
+    await expect(
+      desktopFetch('https://api.example.com/v1', { method: 'PUT', body: '{}' }),
+    ).rejects.toThrow(TypeError)
+    await expect(desktopFetch('https://api.example.com/v1', { method: 'POST' })).rejects.toThrow(
+      TypeError,
+    )
     await expect(
       desktopFetch('https://api.example.com/v1', { method: 'POST', body: new Blob(['x']) }),
     ).rejects.toThrow(TypeError)
@@ -337,6 +372,33 @@ describe('the mobile app', () => {
     expect(Object.keys(written)).toHaveLength(before)
   })
 
+  it('Android saves an audio project and a WAV the first time: the picker made the document in this save', async () => {
+    const written: Record<string, string> = {}
+    let picked = { uri: 'content://docs/document/9', name: 'Talk.gladaudio' }
+    fakeAndroid(written, () => picked)
+    const platform = createPlatform({
+      ...tauriPlatformOptions(),
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    const project = new Uint8Array([
+      ...new TextEncoder().encode('PK\x03\x04'),
+      ...new Uint8Array(26),
+      ...new TextEncoder().encode('mimetypeapplication/vnd.gladoffice.audio+zip'),
+    ])
+    new DataView(project.buffer).setUint16(26, 8, true)
+    await platform.files.save(
+      { ...officeFile('a', 'Talk.gladaudio', ''), bytes: project },
+      { saveAs: true, extensions: ['gladaudio'] },
+    )
+    expect(written['content://docs/document/9']).toBeDefined()
+    picked = { uri: 'content://docs/document/10', name: 'Take.wav' }
+    await platform.files.save(officeFile('w', 'Take.wav', 'RIFF\0\0\0\0WAVEfmt '), {
+      saveAs: true,
+      extensions: ['wav'],
+    })
+    expect(written['content://docs/document/10']).toBe('RIFF\0\0\0\0WAVEfmt ')
+  })
+
   it("keeps a saved document's address across restarts and saves to it again", async () => {
     const written: Record<string, string> = {}
     const uri = 'content://docs/document/msf%3A42'
@@ -376,8 +438,8 @@ describe('the mobile app', () => {
       __TAURI_INTERNALS__: fakeInternals(() => null),
       __GLADOFFICE_MOBILE__: 'android',
     }
+    // no keychain in a frame: only the shell reads the remembered AI key (ai.md)
     expect(tauriFrameOptions()).toEqual({
-      keychain: tauriKeychain,
       fetch: desktopFetch,
       app: 'mobile',
     })

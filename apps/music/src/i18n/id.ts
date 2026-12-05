@@ -233,6 +233,9 @@ export default {
   countInOff: 'Tanpa hitungan awal',
   countInOne: 'Hitungan awal 1 birama',
   countInTwo: 'Hitungan awal 2 birama',
+  recordMelody: 'Rekam melodi',
+  recordMelodyTooltip:
+    'Senandungkan atau nyanyikan melodi mengikuti metronom untuk menuliskan notnya pada birama yang dipilih',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Keyboard piano',
@@ -605,4 +608,6 @@ export default {
   issueUnknownPreset:
     'Instrumen “{preset}” tidak tersedia pada versi ini. Trek diputar dengan {fallback} sebagai gantinya.',
   issueUnusedParam: 'Pengaturan “{parameter}” untuk {preset} tidak lagi digunakan.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

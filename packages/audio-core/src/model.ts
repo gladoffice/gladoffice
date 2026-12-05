@@ -5,14 +5,41 @@
  * the untouched clips and buffers, so an undo step holds the old track list, never a copy
  * of the samples; only an effect allocates, and only for its selection.
  */
+import { remap } from './resample'
+import type { ProjectMeta } from './project-meta'
 
 /** one Float32Array per channel, all the same length */
 export type Channels = Float32Array[]
+
+/**
+ * A sound made `count` channels at another rate, `toRate` resampling it: mixed down before it
+ * is resampled, spread after, so only the fewer channels are resampled (an import, a join, an
+ * attachment).
+ */
+export const fitChannels = (
+  channels: Channels,
+  count: number,
+  toRate: (channels: Channels) => Channels,
+): Channels =>
+  channels.length > count ? toRate(remap(channels, count)) : remap(toRate(channels), count)
 
 /** each buffer under the channels once, for a Worker's transfer list */
 export const channelBuffers = (channels: Channels): ArrayBuffer[] => [
   ...new Set(channels.map((c) => c.buffer as ArrayBuffer)),
 ]
+
+/** how a fade's gain rises (docs/format/gladaudio.md, Clips): a name from a growing list */
+export type FadeCurve = 'linear' | 'equalPower' | 's' | (string & {})
+
+export interface Fade {
+  /** frames */
+  readonly length: number
+  /** absent: linear; an unknown name plays as linear and is kept */
+  readonly curve?: FadeCurve
+}
+
+/** data of other programs, kept verbatim (docs/format/README.md, Versions and extensions) */
+export type Extensions = Readonly<Record<string, unknown>>
 
 export interface Clip {
   /** the decoded samples, shared by reference */
@@ -22,6 +49,13 @@ export interface Clip {
   readonly length: number
   /** where it plays on the timeline, in frames */
   readonly at: number
+  /** the project file's clip id (c1, c2…), kept from the file; a new clip gets one on save */
+  readonly id?: string
+  /** linear gain on this clip (default 1) */
+  readonly volume?: number
+  readonly fadeIn?: Fade
+  readonly fadeOut?: Fade
+  readonly extensions?: Extensions
 }
 
 export interface Ducking {
@@ -42,6 +76,11 @@ export interface Track {
   readonly solo: boolean
   /** this track lowers the others while it sounds */
   readonly ducking?: Ducking
+  /** -1 (left) to 1 (right), default 0: the far side goes down linearly (`balance`'s law) */
+  readonly pan?: number
+  /** a colour name from a growing list (docs/format/gladaudio.md, Tracks) */
+  readonly colour?: string
+  readonly extensions?: Extensions
 }
 
 /** copied audio: clips placed from 0, still pointing at their buffers */
@@ -60,27 +99,58 @@ export interface Label {
   readonly at: number
   readonly end: number
   readonly text: string
+  /** the project file's data of others, kept verbatim (docs/format/gladaudio.md, Labels) */
+  readonly extensions?: Extensions
 }
 
-/** what an undo step holds: the track list and the labels, both shared by reference */
+/** what an undo step holds: the track list, the labels and the meta, shared by reference */
 interface Snapshot {
   readonly tracks: readonly Track[]
   readonly labels: readonly Label[]
+  /** the project's tags (docs/format/gladaudio.md, The project's tags) */
+  readonly meta: ProjectMeta
 }
 
-export type TrackPatch = Partial<Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking'>>
+export type TrackPatch = Partial<
+  Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking' | 'pan' | 'colour'>
+>
 
 const end = (clip: Clip) => clip.at + clip.length
+
+/** where the last clip ends, or 0; a loop, as a track may hold very many clips */
+const lastEnd = (clips: readonly Clip[]) => clips.reduce((last, c) => Math.max(last, end(c)), 0)
+
+/** a fade cut to `room` frames, or none */
+const fadeWithin = (fade: Fade | undefined, room: number): Fade | undefined =>
+  fade && (fade.length <= room ? fade : room > 0 ? { ...fade, length: room } : undefined)
+
+/**
+ * The two parts of a clip cut `head` frames in: the head keeps the id and the fade in, the
+ * tail the fade out (a fade the cut crosses is shortened to its part); both keep the gain and
+ * the extensions (docs/format/gladaudio.md, Versions and extensions).
+ */
+function cutClip(clip: Clip, head: number): [Clip, Clip] {
+  const { id, fadeIn, fadeOut, ...rest } = clip
+  const fin = fadeWithin(fadeIn, head)
+  const fout = fadeWithin(fadeOut, clip.length - head)
+  return [
+    { ...rest, length: head, ...(id ? { id } : {}), ...(fin ? { fadeIn: fin } : {}) },
+    {
+      ...rest,
+      offset: clip.offset + head,
+      length: clip.length - head,
+      at: clip.at + head,
+      ...(fout ? { fadeOut: fout } : {}),
+    },
+  ]
+}
 
 /** the clips split so that none crosses `t` */
 function splitAt(clips: readonly Clip[], t: number): Clip[] {
   const out: Clip[] = []
   for (const clip of clips)
-    if (clip.at < t && t < end(clip)) {
-      const head = t - clip.at
-      out.push({ ...clip, length: head })
-      out.push({ ...clip, offset: clip.offset + head, length: clip.length - head, at: t })
-    } else out.push(clip)
+    if (clip.at < t && t < end(clip)) out.push(...cutClip(clip, t - clip.at))
+    else out.push(clip)
   return out
 }
 
@@ -92,30 +162,25 @@ function without(clips: readonly Clip[], from: number, to: number, close: boolea
     .map((c) => (c.at >= to && shift ? { ...c, at: c.at - shift } : c))
 }
 
-/** frames in the one buffer of zeros every silent clip points at */
-export const SILENT_BLOCK = 65536
-let zeros: Channels | undefined
+/**
+ * the marker every silent clip's source holds: no samples, so a silence of any length is one
+ * clip and its zeros are made only where something asks for them (a mix adds nothing for it)
+ */
+const zeros = new Float32Array(0)
 
-/** whether a clip's source is the shared buffer of zeros (a silent stretch) */
-export const isSilent = (source: Channels) => source === zeros
+/** whether a clip's source is a silence (`silentClips`), which holds no samples */
+export const isSilent = (source: Channels) => source.length === 1 && source[0] === zeros
 
-/** silent clips covering [at, at + length): slices of one shared buffer of zeros */
-export function silentClips(at: number, length: number): Clip[] {
-  zeros ??= [new Float32Array(SILENT_BLOCK)]
-  const out: Clip[] = []
-  for (let done = 0; done < length; done += SILENT_BLOCK)
-    out.push({
-      source: zeros,
-      offset: 0,
-      length: Math.min(SILENT_BLOCK, length - done),
-      at: at + done,
-    })
-  return out
-}
+/**
+ * one silent clip covering [at, at + length) (none when `length` is 0), under a source of its
+ * own, so a save tells this silence's parts from another's (`writeProject`)
+ */
+export const silentClips = (at: number, length: number): Clip[] =>
+  length > 0 ? [{ source: [zeros], offset: 0, length, at }] : []
 
 /** the clips ending at `frames` at the latest; a track that ends sooner gets silence up to it */
 export function clipsTo(clips: readonly Clip[], frames: number): Clip[] {
-  const last = Math.max(0, ...clips.map(end))
+  const last = lastEnd(clips)
   if (last > frames) return without(clips, frames, last, false)
   return [...clips, ...silentClips(last, frames - last)]
 }
@@ -125,9 +190,16 @@ function opened(clips: readonly Clip[], at: number, length: number): Clip[] {
   return splitAt(clips, at).map((c) => (c.at >= at ? { ...c, at: c.at + length } : c))
 }
 
+/** The refusal of an edit to a project of a newer minor (docs/format/gladaudio.md, Versions). */
+export const READ_ONLY =
+  'read-only: the project was made by a newer GladOffice; save a copy with Save As to edit it'
+
 export class AudioDoc {
+  /** a project of a newer minor: every edit is refused until Save As (`READ_ONLY`) */
+  readOnly = false
   #tracks: readonly Track[]
   #labels: readonly Label[]
+  #meta: ProjectMeta
   #undo: Snapshot[] = []
   #redo: Snapshot[] = []
   #listeners = new Set<() => void>()
@@ -137,9 +209,11 @@ export class AudioDoc {
     readonly channelCount: number,
     tracks: readonly Track[] = [],
     labels: readonly Label[] = [],
+    meta: ProjectMeta = {},
   ) {
     this.#tracks = tracks
     this.#labels = labels
+    this.#meta = meta
   }
 
   /** a document of one track holding these channels */
@@ -163,9 +237,14 @@ export class AudioDoc {
     return this.#labels
   }
 
+  /** the project's tags: title, authors, license… (`setMeta`, the setDocumentInfo op) */
+  get meta(): ProjectMeta {
+    return this.#meta
+  }
+
   /** frames up to the end of the last clip */
   get length(): number {
-    return Math.max(0, ...this.#tracks.map((t) => this.trackEnd(t.id)))
+    return this.#tracks.reduce((last, t) => Math.max(last, lastEnd(t.clips)), 0)
   }
 
   get canUndo(): boolean {
@@ -176,9 +255,15 @@ export class AudioDoc {
     return this.#redo.length > 0
   }
 
+  /** the tracks, labels and meta now (all immutable), for a save that encodes them later */
+  get state(): Snapshot {
+    return { tracks: this.#tracks, labels: this.#labels, meta: this.#meta }
+  }
+
   /**
-   * Hears every change of the tracks or labels: a commit, an undo, a redo, the document's
-   * one change path (docs/spec/agent-rpc.md, One save contract). Returns the unsubscribe.
+   * Hears every change of the tracks, labels or meta: a commit, an undo, a redo, the
+   * document's one change path (docs/spec/agent-rpc.md, One save contract). Returns the
+   * unsubscribe.
    */
   onChange(listener: () => void): () => void {
     this.#listeners.add(listener)
@@ -196,16 +281,27 @@ export class AudioDoc {
   }
 
   trackEnd(id: string): number {
-    return Math.max(0, ...this.track(id).clips.map(end))
+    return lastEnd(this.track(id).clips)
   }
 
-  /** one undo step: the new track list and labels (an op batch commits its result this way) */
-  commit(tracks: readonly Track[], labels: readonly Label[] = this.#labels): void {
-    this.#undo.push({ tracks: this.#tracks, labels: this.#labels })
+  /** one undo step: the new track list, labels and meta (an op batch commits its result this way) */
+  commit(
+    tracks: readonly Track[],
+    labels: readonly Label[] = this.#labels,
+    meta: ProjectMeta = this.#meta,
+  ): void {
+    if (this.readOnly) throw new Error(READ_ONLY)
+    this.#undo.push(this.state)
     this.#redo = []
     this.#tracks = tracks
     this.#labels = labels
+    this.#meta = meta
     this.#changed()
+  }
+
+  /** one undo step: the project's tags replaced */
+  setMeta(meta: ProjectMeta): void {
+    this.commit(this.#tracks, this.#labels, meta)
   }
 
   /** one undo step: the labels replaced, sorted by time */
@@ -238,21 +334,24 @@ export class AudioDoc {
   undo(): boolean {
     const previous = this.#undo.pop()
     if (!previous) return false
-    this.#redo.push({ tracks: this.#tracks, labels: this.#labels })
-    this.#tracks = previous.tracks
-    this.#labels = previous.labels
-    this.#changed()
+    this.#redo.push(this.state)
+    this.#restore(previous)
     return true
   }
 
   redo(): boolean {
     const next = this.#redo.pop()
     if (!next) return false
-    this.#undo.push({ tracks: this.#tracks, labels: this.#labels })
-    this.#tracks = next.tracks
-    this.#labels = next.labels
-    this.#changed()
+    this.#undo.push(this.state)
+    this.#restore(next)
     return true
+  }
+
+  #restore(state: Snapshot): void {
+    this.#tracks = state.tracks
+    this.#labels = state.labels
+    this.#meta = state.meta
+    this.#changed()
   }
 
   /** the samples of a track's [from, to), as new buffers */
@@ -346,25 +445,96 @@ export class AudioDoc {
   }
 }
 
-/** the sum of the clips over [from, to), mono sources on every channel */
+/**
+ * A fade's gain at frame `i` of its `n` (docs/format/gladaudio.md, Clips): `linear`
+ * `i / (n − 1)` (Fade in), `equalPower` `sin(π/2 · (i + ½) / n)` (Crossfade), `s` half a
+ * cosine over `i / (n − 1)`; an unknown curve is linear. A fade out reads it from its end.
+ */
+export function fadeGain(curve: string | undefined, i: number, n: number): number {
+  if (curve === 'equalPower') return Math.sin((Math.PI / 2) * ((i + 0.5) / n))
+  const x = n > 1 ? i / (n - 1) : 0
+  return curve === 's' ? 0.5 - 0.5 * Math.cos(Math.PI * x) : x
+}
+
+/** the gain of a clip's frame `k` (from its start): its volume times its fades */
+function clipGain(clip: Clip, k: number): number {
+  let g = clip.volume ?? 1
+  const fin = clip.fadeIn
+  if (fin && k < fin.length) g *= fadeGain(fin.curve, k, fin.length)
+  const fout = clip.fadeOut
+  const left = clip.length - 1 - k
+  if (fout && left < fout.length) g *= fadeGain(fout.curve, left, fout.length)
+  return g
+}
+
+/** the most samples a mix or a rendered track may hold at once: 4 GiB of 32-bit floats */
+const MIX_BYTES = 4 * 1024 ** 3
+
+/**
+ * A mix or render longer than memory holds (docs/format/gladaudio.md, Limits): refused before
+ * anything is allocated; the project still opens and edits.
+ */
+export class MixTooLongError extends Error {
+  readonly code = 'mix_too_long'
+  constructor() {
+    super('This project is too long to mix in memory')
+    this.name = 'MixTooLongError'
+  }
+}
+
+/** refuse, before allocating, `frames` of `channels` past the mix limit */
+export function assertMixable(frames: number, channels: number): void {
+  if (Math.max(0, frames) * channels * 4 > MIX_BYTES) throw new MixTooLongError()
+}
+
+/**
+ * the sum of the clips over [from, to), mono sources on every channel, each clip's gain and
+ * fades applied; a silent clip adds nothing
+ */
 export function renderClips(
   clips: readonly Clip[],
   channelCount: number,
   from: number,
   to: number,
 ): Channels {
+  assertMixable(to - from, channelCount)
   const out = Array.from({ length: channelCount }, () => new Float32Array(Math.max(0, to - from)))
+  addClips(out, clips, from, to)
+  return out
+}
+
+/**
+ * Adds the clips over [from, to) into `out` (frame 0 of `out` is `from`), mono sources on
+ * every channel, each clip's gain and fades applied, times `gain(c)` per channel and
+ * `weight[i]` per frame when given; a silent clip adds nothing. The mix adds a track's clips
+ * straight into its output with it, so a long mix holds no buffer per track.
+ */
+export function addClips(
+  out: Channels,
+  clips: readonly Clip[],
+  from: number,
+  to: number,
+  gain: (c: number) => number = () => 1,
+  weight?: Float32Array,
+): void {
   for (const clip of clips) {
     const a = Math.max(from, clip.at)
     const b = Math.min(to, end(clip))
-    if (a >= b) continue
-    for (let c = 0; c < channelCount; c++) {
+    if (a >= b || isSilent(clip.source)) continue
+    const shaped = (clip.volume ?? 1) !== 1 || clip.fadeIn || clip.fadeOut
+    for (let c = 0; c < out.length; c++) {
       const source = clip.source[Math.min(c, clip.source.length - 1)]!
       const start = clip.offset + a - clip.at
       const target = out[c]!
       const span = source.subarray(start, start + b - a)
-      for (let i = 0; i < span.length; i++) target[a - from + i]! += span[i]!
+      const g = gain(c)
+      const at = a - from
+      for (let i = 0; i < span.length; i++)
+        target[at + i]! +=
+          span[i]! *
+          g *
+          (shaped ? clipGain(clip, a - clip.at + i) : 1) *
+          (weight ? weight[at + i]! : 1)
     }
   }
-  return out
 }

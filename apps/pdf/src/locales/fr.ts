@@ -180,6 +180,8 @@ export default {
   'panels.properties': 'Propriétés',
   'panels.empty': "Rien pour l'instant",
   'panels.bookmarkDefault': 'Page {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'Cette liste de signets est trop longue ou comporte trop de niveaux pour être modifiée ici (10 000 signets et 64 niveaux au maximum).',
   'panels.bookmarkAdd': 'Ajouter un signet pour la page active',
   'panels.bookmarkRename': 'Renommer',
   'panels.bookmarkExpand': 'Développer « {name} »',
@@ -499,6 +501,10 @@ export default {
   'edit.case.menu': 'Modifier la casse',
   'edit.case.sentence': 'Majuscule en début de phrase',
   'edit.image.insert': 'Image',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Remplacer',
   'edit.image.extract': 'Extraire',
   'edit.image.rotateCw': 'Pivoter à droite',

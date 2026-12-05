@@ -223,42 +223,6 @@ it('closing the host turns the linked tab into an ordinary unsaved tab', async (
   ).toHaveLength(1)
 })
 
-it('a linked tab whose host closes while it saves stays unsaved', async () => {
-  // Codex r10 P2: the host closing before the request is registered answers it all the same
-  const save = vi.fn(async () => 'saved' as const)
-  const early = await linked(save)
-  early.edit([3])
-  const first = workspace.saveTab(early.tab)
-  early.host.dirty = false
-  // Close anyway, over the unsaved linked tab
-  f.askConfirm.mockResolvedValueOnce(true)
-  await workspace.closeTab(early.host)
-  expect(await first).toBe(false)
-  expect(early.tab.dirty).toBe(true)
-  expect(save).not.toHaveBeenCalled()
-  early.tab.dirty = false
-  await workspace.closeTab(early.tab)
-
-  // and closing while the old recovery copy is removed, the save's last await
-  const late = await linked(save)
-  late.edit([4])
-  late.tab.recoveryFile = { ...picture([4]), id: 'recovery' }
-  let removed!: () => void
-  f.autosave.remove.mockImplementationOnce(() => new Promise<void>((done) => (removed = done)))
-  const second = workspace.saveTab(late.tab)
-  await vi.waitFor(() => expect(removed).toBeDefined())
-  late.host.dirty = false
-  f.askConfirm.mockResolvedValueOnce(true)
-  await workspace.closeTab(late.host)
-  await vi.waitFor(() => expect(late.tab.link).toBeUndefined())
-  const sent = vi.spyOn(late.tab, 'send')
-  removed()
-  expect(await second).toBe(true)
-  expect(late.tab).toMatchObject({ dirty: true, saveAsFirst: true })
-  // Codex r11 P2: the editor is told nothing saved, so it never shows the tab saved
-  expect(sent.mock.calls.filter(([message]) => message.type === 'saved')).toEqual([])
-})
-
 it('Save in a linked tab whose target is gone offers Save As', async () => {
   let answer: 'saved' | 'gone' = 'gone'
   const save = vi.fn(async () => answer)

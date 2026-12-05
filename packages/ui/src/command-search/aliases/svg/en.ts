@@ -34,7 +34,6 @@ export default {
   'svg.tool.rect': 'square, box',
   'svg.tool.ellipse': 'circle, oval, round',
   'svg.tool.line': 'stroke, straight line, rule',
-  'svg.tool.polygon': 'triangle, star, hexagon, shape',
   'svg.tool.pen': 'bezier, curve, path, draw',
   'svg.tool.text': 'type, words, label, font',
   'svg.tool.bone': 'rig, skeleton, armature, joint',

@@ -124,7 +124,9 @@ Alpha ships it on, with no Preview label. With it off:
   so (a later version's node type) opens from its markup in the same read-only way, never as
   an editable plain SVG. At minor 0 the reader warns about unknown fields and ignores them:
   the one exception to the strict rule of the formats (docs/format/README.md), since a model
-  refused there would open as its plain markup. The command line refuses a drawing of a
+  refused there would open as its plain markup. The optional `info` (Info, below) is part of
+  glad-svg 1.0: nothing was released before it, so it needs no minor (owner rule,
+  2026-12-03). The command line refuses a drawing of a
   higher major (`newer_format`), and never writes one of a newer minor over itself (`svg
 apply` without `--out` is `unsupported`; acceptance: `svg apply never writes over a drawing
 of a newer version; another path gets the result`, `packages/cli/tests/svg.test.ts`).
@@ -136,6 +138,80 @@ of a newer version; another path gets the result`, `packages/cli/tests/svg.test.
   `opens a legacy schema 1 drawing`, `a newer minor opens and asks the shell for Save As`,
   `a newer major opens its drawing read-only and asks the shell for the newer-file notice`,
   and `has the metadata JSON that the writer produces` for each sample.
+- **Info** (the common metadata, docs/format/README.md, Common metadata; owner decision,
+  2026-12-03): the model's optional `info` holds `title`, `description`, `keywords`,
+  `authors`, `license`, `licenseText`, `source` and `language`, read by
+  `@gladoffice/gladformat/metadata` (`io/svg-info.ts`); the Dublin Core below is written
+  and read by `@gladoffice/gladformat/metadata-dc`. It is written only when one field
+  is set, a field per line in the order of that table (`keep`), so the same info gives the
+  same bytes; nothing records a time. A malformed value refuses the model like any other
+  field; a key `info` does not define is warned about and ignored (Model version, above).
+  - **In the markup:** the saved file, the static and animated SVG exports and the
+    Optimized SVG with **Remove metadata** off also carry the info as Dublin Core RDF, the
+    form Inkscape writes and reads, so other programs show it: a second `<metadata>` right
+    after the model's, holding `rdf:RDF` › `cc:Work` with `dc:title`, `dc:description`,
+    `dc:subject` (an `rdf:Bag` of the keywords), `dc:creator` (an `rdf:Seq`, a `cc:Agent`
+    with its `dc:title` per author name), `dc:rights` (a `cc:Agent` with `license`, else
+    `licenseText`), `dc:source` and one `dc:language` per tag, an element per line. Roles
+    are not written there. Nothing is written without info.
+  - **The model wins:** a file with the model takes its info from the model and never
+    reads the Dublin Core block; a block changed in another program makes the markup differ
+    from the model (When the markup and the model disagree, below), and **Open the markup
+    instead** reads it.
+  - **Import** of an SVG without the model (Inkscape's, or the markup of the notice's
+    action) reads the root's `<metadata>` › `rdf:RDF` › `cc:Work` into `info`, as data:
+    the same elements, each value plain text or a `cc:Agent`'s `dc:title`, a list an
+    `rdf:Bag`, `rdf:Seq` or `rdf:Alt` of `rdf:li` (a plain `dc:subject` split at `;` or `,`,
+    a plain `dc:creator` at `;`); every author has role `author`; `dc:rights` is `license`
+    when it is an SPDX expression, else `licenseText`, and without it a `cc:license`'s
+    `rdf:resource` is `licenseText`; a language that is not a BCP 47 tag is dropped, and the
+    common limits apply. A field of one value (`dc:title`, `dc:description`, `dc:rights`,
+    `dc:source`) takes the first element's value; of an `rdf:Alt` (or other list) that is
+    the item with `xml:lang="x-default"`, else the first item.
+    Without a `dc:title` or `dc:description` the root's own `<title>`
+    and `<desc>` give them (those stay in the drawing as they were). The work read is the
+    one about the document: the first `cc:Work` with `rdf:about=""` (Inkscape's) or no
+    `rdf:about`, else the first `cc:Work`; other works (about an embedded picture, say) are
+    not read and stay as they were. Only what the info holds is taken out of the drawing's
+    kept head, so the next save writes the info's block once, not the old one beside it:
+    the values read from the work's `dc:title`, `dc:description`, `dc:subject`,
+    `dc:creator`, `dc:rights`, `dc:source` and `dc:language` (and its `cc:license` when it
+    gave `licenseText`); such an element goes when nothing is left in it (an empty one goes
+    too, unless it has an attribute other than `xml:lang`). What was not read stays: the
+    other alternatives of an `rdf:Alt` (a German title beside the English one read) with
+    their `xml:lang`, in the same container, a second `dc:title`, a `dc:source` given only
+    by `rdf:resource`. The work's other fields (`dc:format`, `dc:type`, `dc:date`, a
+    `cc:license` beside `dc:rights`, …) and what was not read stay as an `rdf:Description`
+    with the work's attributes, about the same document, so the saved file has one
+    `cc:Work` about it; a work left with an attribute of its own (any but `rdf:about` and
+    namespace declarations) stays too, as such a description. Acceptance: `a title's other
+alternatives stay with their language`, `a work's own attribute stays` (`io/svg-info.test.ts`).
+    Everything else in that
+    `<metadata>` (a `cc:License` with its `cc:permits` and `cc:requires`, other RDF, other
+    namespaces' elements) is kept markup like any other (never rendered, kept by the rules
+    of Import safety). A `cc:Work`, `rdf:RDF` or `<metadata>` left with nothing in it goes.
+    Acceptance: `only the work's Dublin Core is taken; the rest of <metadata> is kept once`,
+    `of two works the one about the document is read and the other kept`.
+  - **Editing:** the editor has no Info dialog, and its Artboard settings show none. The
+    agent sets it, in the app and on the command line alike: `svg_apply`'s
+    `setDocumentInfo` (group `document`, the shared op of document-info.md, Agents) is an
+    op of the editor's catalog, so in the app it is part of the batch's one step of the
+    editor's history (undone with it, the drawing unsaved), and `svg_read` gives `info`.
+    Acceptance: `svg_apply setDocumentInfo is one history step and svg_read shows it`
+    (`agent/surface.test.ts`).
+  - Acceptance (`io/svg-info.test.ts`): `a model without info writes no info and no Dublin
+Core`, `info round-trips through the model in field order`, `a malformed
+info value refuses the model and an unknown info key is ignored`, `the saved file
+carries the info as Dublin Core that reads back the same`, `an Inkscape drawing's Dublin
+Core becomes info and is not kept twice`, `a plain title and desc give the title and
+description`, `the model wins over a changed Dublin Core block`, `the static and animated
+exports carry the Dublin Core block and the optimized one follows Remove metadata`.
+- **Structure check:** a model whose group contains itself, directly or through its
+  descendants, is refused like any unreadable model (no walk up a layer's groups could
+  end); the drawing then opens from its markup. Acceptance: `refuses a group that contains
+itself, directly or through its descendants (review 2026-12-05)`
+  (`io/project-file.test.ts`), `a saved model whose group contains itself is refused, and
+opening it ends (review 2026-12-05)` (`io/svg-file.test.ts`).
 - **Git-friendly layout** (owner decision, 2026-11-24): the same project always saves to
   the same bytes, laid out for git's line diffs and merges (`io/svg-file.ts`,
   `io/svg-pretty.ts`, `@gladoffice/platform/json-lines`):
@@ -215,7 +291,15 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
     every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
     picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first;
+    read first; a `<style>` inside a `<foreignObject>` stays in the file but is never
+    drawn on the canvas or mounted for measuring, where it would style the editor's own
+    controls (`a foreign label's stylesheet never reaches the editor's page`);
+  - the off-screen copy measured on import (the whole document, or a kept fragment on its
+    own) is built detached and carries only drawn geometry: every `<metadata>` and every
+    element outside the SVG namespace (but inert HTML inside a `<foreignObject>`) becomes an
+    empty `<g>` before it is attached, so the RDF a file keeps and other programs' private
+    elements never reach the editor's page (`an import with RDF metadata and a switch
+attaches no metadata or foreign element to the page`, `io/svg-import-safety.test.ts`);
   - the import says "Scripts and event handlers were removed" when anything went.
     `<script>` at the top level stays in the file's kept head, never run in the editor
     (owner, option A, 2026-11-24). **View › Run script preview** (enabled when the drawing
@@ -272,6 +356,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   says `loop` for its animation; Lottie JSON has no loop field (the player chooses), nor
   do MP4, WebM and frame sequences; placed artwork's clock (Artwork in Design and Video)
   holds the last frame after one pass.
+- **Onion skin and motion paths** (Animate mode; View › Onion skin, Shift+O, and View ›
+  Motion paths): ghosts of the frames around the playhead and the path of the selected
+  bone or layers, drawn on the canvas only, never in the file or an export (svg-bones.md,
+  Onion skin and motion paths).
 - **Auto-key** writes a keyframe at the playhead for each changed animatable value. When it
   creates a track at a time after 0, it also writes a key at 0 with the value before the
   edit, so the change animates from the start (bones the same way, svg-bones.md).
@@ -406,8 +494,7 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   (`data-artboard-background`, which the importer reads back as the background, not as
   a layer); PNG, frame sequence and video use it as the "Project color"; Lottie writes a
   solid layer at the bottom. None writes nothing (transparent; video stays white).
-- **Empty canvas:** the "Empty canvas" card shows only while the document is empty, the
-  Select tool is active and nothing is being drawn; any other tool or a draft hides it.
+- **Empty canvas** (owner decision, 2026-12-03): a new drawing shows no hint or card on the canvas.
 - **Properties layout:** the Transform section is two equal columns, X and Y, then W and
   H, then Rotation on a row of its own; Skew, Scale X, Scale Y and Anchor are in a
   collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
@@ -478,10 +565,35 @@ opening`).
   last before Zoom out; `?` opens the list too. The Help menu, which held only this list,
   is gone. Test (`hooks/edit-commands.test.ts`): `the shortcuts button, File › Export and
 the mode switch open what they name`.
-- **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
-  bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
-  last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
-  Backspace remove the last point instead of undoing the document.
+- **Drawing tools:** while a shape, text or pen tool is active, one hint line at the
+  bottom of the canvas says how to use it. The pen draws a line from the last point to the
+  pointer between clicks; while its draft has points, Ctrl/Cmd+Z and Backspace remove the
+  last point instead of undoing the document.
+- **No Polygon tool** (owner decision, 2026-12-04): the tool rail has no Polygon tool and G
+  chooses no tool. Polygon layers stay: they import, export, edit and draw as before, and
+  the AI op `addPolygon` still adds one.
+- **Pen** (owner decision, 2026-12-04): a click places a corner, a drag a curve point. A
+  click on the first point closes the shape (a filled closed path), and so does a
+  double-click once two or more points are placed: it adds the point under it (once: the
+  point of the double-click's second click goes, wherever it landed) and closes the shape.
+  Only a double-click on the canvas itself counts; one on a control over it (the zoom
+  group) leaves the draft as it is. Enter or Escape finishes an open path (a stroked line);
+  an open path needs at least two points, so with fewer (none too) nothing is added and
+  the tool goes back to Select. Tests (`hooks/tools-and-keys.test.ts`): `the Pen tool
+finishes an open path with Enter and a closed one on its first point`, `a double-click with
+the Pen adds its point and closes the shape`, `a double-click keeps one Pen point even when
+its presses land apart`, `a double-click on the zoom controls leaves the Pen draft open`,
+  `Enter or Escape with one Pen point adds nothing`, `Enter or Escape with no Pen point goes
+back to Select`; `G chooses no tool and the rail has no Polygon`.
+- **Rotate handle** (owner decision, 2026-12-04): hovering and dragging the rotate handle
+  shows a rotate cursor, an open three-quarter circle with an arrowhead (a dark stroke in a
+  white outline, readable on light and dark), as a CSS `url()` cursor that falls back to
+  `grab` (the token `--svg-rotate-cursor`, `styles/theme.css`); a second pointer that takes
+  over the gesture takes the cursor away. Ctrl (⌘ on a Mac) while rotating, or pressed
+  before the release, turns in 15° steps, as in Inkscape. Tests
+  (`hooks/tools-and-keys.test.ts`): `Ctrl while rotating turns in 15° steps`, `Ctrl pressed
+just before the release still snaps the rotation`;
+  (`components/CanvasStage/CanvasStage.test.ts`): `the rotate handle shows the rotate cursor`.
 - Animated properties: position, rotation, scale, opacity, fill and stroke colour, stroke
   width, dash offset (line drawing) and the path itself (morph: the editor's own
   resampling interpolator). The editor's own sampler (`engine/`) drives the canvas and
@@ -978,7 +1090,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   opacity, transform, hidden or locked, the bone it is attached to), bones (tree, setup
   pose, length), IK constraints, and the tracks (target, property, each key's time, value
   and easing) — with the current selection and playhead in the app. Path data is cut to a
-  length limit unless the node is asked for by id.
+  length limit unless the node is asked for by id. A read of the whole document adds the
+  animation's `checks` (warnings with a `fix` op) and a next-step `hint` for a half-made
+  rig, and `svg_apply`'s result the `checks` a batch brought in
+  ([svg-bones.md](svg-bones.md), Checks for agents, 2026-12-02).
 - **Op groups** (the `guide` topics; fields are read on demand):
   - `shapes`: add a rectangle, ellipse, line, polygon, path, text, image (data URL; in
     the app also a picture the user attached to the message, `addImage {href:
@@ -1047,8 +1162,12 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
     (`agent/svg-asset-tools.ts`), which both agents use. Here the insert is the Assets
     button's (`insertAsset`): one group of editable shapes, centred, at most 80 % of the
     artboard, selected; the answer gives the group's id for `svg_apply`.
-  - None of the three is an MCP tool: the trace needs the browser's worker and the assets
-    the editor's picker data (`packages/cli/tests/catalog-parity.ts`, in-app only).
+  - `svg_trace` is no MCP tool: the trace needs the browser's worker
+    (`packages/cli/tests/catalog-parity.ts`, in-app only). The asset tools are MCP tools
+    of the same names with their own input (2026-12-04): `svg_asset_search` reads the
+    library from disk and `svg_asset_insert` takes the file, an `.svg` (this Assets
+    button's insert, `withAsset`) or a `.glad` (the design agent's insert); ai.md,
+    Outside agents, Library SVG assets.
 - **Outside agents** (`packages/cli`): MCP tools
   `svg_read {file, ids?, time?}`, `svg_apply {file, ops, dry_run?, out?, force?}` and
   `svg_create {out, width, height, background?, force?}` (`out`, as every create tool
@@ -1058,7 +1177,12 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
   project in `<metadata>`, the artwork playable in any browser), importing plain SVG
   files as the editor does (the CLI's DOM). Repeated reads of an unchanged plain SVG
   return the same layer IDs for use in `svg_apply`. `svg_read` returns `describeSvg` (path data
-  in full for the `ids` asked); a rejected op names its index, reason and usage and
+  in full for the `ids` asked) and the drawing's `info` when it has one (File format, Info);
+  `svg_apply`'s `setDocumentInfo` (group `document`) sets it, the same op as the other
+  domains' (`@gladoffice/gladformat/metadata-op`) with the common fields only, no
+  `subject`, `category` or `company` (acceptance: `svg apply setDocumentInfo sets the info
+and svg read shows it`, `svg setDocumentInfo refuses an Office-only field`,
+  `packages/cli/tests/svg-info.test.ts`); a rejected op names its index, reason and usage and
   leaves the file's bytes alone. `info` describes an `.svg` (size, layers, bones,
   tracks, and whether the editor's model was in it); `render` and `convert` take no
   `.svg` and say to open it in a browser or edit it with `svg_apply`.
@@ -1101,7 +1225,13 @@ an attached picture decodes adds nothing`) or group; update geometry and text; r
   reference for the SVG family (shell.md, Editor families) and are drawn by the shared
   pieces in `packages/ui` (`menu-bar.css`, `MenuBar.svelte`); its look is unchanged.
 - **Canvas focus:** the canvas takes focus on a press so its keys work, and shows no focus
-  ring for a pointer focus (as the timeline); a keyboard focus (Tab) shows the ring.
+  ring for a pointer focus (as the timeline); a keyboard focus (Tab into the canvas) shows
+  the ring. Keys pressed while the canvas holds a pointer focus (Escape, tool letters, the
+  arrows…) do not bring the ring up (owner decision, 2026-12-04); it stays off until focus
+  leaves the canvas or Tab moves it (also to a control inside the canvas and back with
+  Shift+Tab). Tests: `the canvas shows no focus ring after a press`, `keys after a press
+keep the focus ring off and Tab focus shows it`, `Tab to a control inside the canvas and
+Shift+Tab back shows the focus ring`.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
   takes the suite's shared disabled look (shell.md, Disabled controls), never hidden and
   with no disabled styling of its own.
@@ -1354,18 +1484,25 @@ format: [svg-asset-library.md](svg-asset-library.md).
   a new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where.
   The new link `#/new/svg?assets` opens the same dialog over Home.
 - **Since 2026-11-18** the dialog is the shell's SVG vector asset library at `#/svg-assets`
-  (libraries.md); File › New from asset… opens it `from` this tab and a chosen asset follows
-  its rule (3). The Assets button keeps inserting through `pickSvgAsset`.
+  (libraries.md); File › New from asset… opens it with `new=` this tab and a chosen asset
+  follows its rule (3).
+- **Since 2026-12-03** the library's mode dropdown (libraries.md, 3) can insert into any SVG
+  Vector tab, and every inserted asset (the Assets button's too; review round 4, which
+  removed the `pickSvgAsset` promise) comes as `insertLibraryItem` through the shell's one
+  write gate (libraries.md, 3, One write gate) and is inserted as below (`insertAsset`); an
+  asset the drawing cannot read is refused and opens as a new file. Acceptance: `a library
+asset sent to the SVG editor joins the drawing as one group`, `a file taken by another
+window while the item was prepared gets nothing` (`apps/svg/src/store/insert-asset.test.ts`).
 - **The SVG Vector editor's Assets button** (owner decision, 2026-11-17; shell.md, Editor
   families › Library button): right after Quick access, **Assets** (tooltip "Insert from
-  SVG assets", `data-library-button`) opens the same dialog in insert mode (the editor
-  context's `pickSvgAsset`). The chosen asset is read as an opened `.svg` is
+  SVG assets", `data-library-button`) opens the same library in insert mode (the editor
+  context's `openLibrary('svg-assets', { insert: true })`). The chosen asset is read as an opened `.svg` is
   (`readSvgFile`, rigged assets included) and joins the drawing as **one group** of
   editable shapes named after the asset: fresh ids, its bones and animation left out,
   centred on the artboard, scaled down to at most 80 % of it, selected, one undo step
   (`apps/svg/src/store/insert-asset.ts`). Closing the dialog inserts nothing. Acceptance:
-  `an asset is inserted as one centred, selected group of editable shapes`, `a cancelled
-pick or a host without assets changes nothing` (`apps/svg/src/store/insert-asset.test.ts`);
+  `an asset is inserted as one centred, selected group of editable shapes`, `the Assets
+button opens the shell library to insert here` (`apps/svg/src/store/insert-asset.test.ts`);
   E2E `svg: the library button sits right after quick access`
   (`e2e/web/quick-access.spec.ts`).
 - **Home:** the SVG Vector card's count reads "{n} assets" (`assetCount`) and is a link to
@@ -1695,7 +1832,7 @@ Exclude for two shapes`
 - `the Zoom tool zooms in about the pointer, Alt-click and the Zoom out mode zoom out` (`hooks/tools-and-keys.test.ts`)
 - `H chooses Hand and Z the Zoom tool` (`hooks/tools-and-keys.test.ts`); E2E (`e2e/web/svg-view-tools.spec.ts`): `the SVG zoom bar's Hand and Zoom choose the tools, and H and Z still do`
 - `the pen draws a line to the pointer between clicks`
-- `Ctrl+Z and Backspace remove the last pen or polygon point`
+- `Ctrl+Z and Backspace remove the last pen point`
 - `the active drawing tool shows its hint`
 - `entering Animate turns auto-key on and Design turns it off`
 - `auto-key writes a start key at 0 with the old value when it creates a track later`
@@ -1738,7 +1875,6 @@ converts text to outlines or keeps font names`
 - `with nothing selected Properties edits the artboard size and background in undoable steps`
 - `the artboard background is written to every export and read back on import`
 - `a background of None exports transparent and imports as None`
-- `the empty canvas card hides while a drawing tool is active`
 - `the transform section shows full labels with Skew and Scale under More`
 - `the colour popover flips above its swatch when there is no room below`
 - `Escape in the colour picker closes it and keeps the selection`

@@ -55,14 +55,19 @@ scope.onmessage = (e) => {
 async function start(job: VideoJob, choice: Exclude<ExportChoice, { kind: 'recorder' }>) {
   let sink: FrameSink | null = null
   try {
+    const notes = new Set<string>()
+    const note = (n: string) => {
+      if (notes.has(n)) return
+      notes.add(n)
+      scope.postMessage({ type: 'note', note: n })
+    }
     const canvas = new OffscreenCanvas(job.width, job.height)
     sink =
       choice.kind === 'gif'
         ? gifSink(canvas, job.fps)
         : choice.kind === 'image'
           ? (await import('./animated-image')).animatedImageSink(canvas, choice.format, job.fps)
-          : await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality)
-    const notes = new Set<string>()
+          : await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality, job.tags, note)
     await runFrames(
       job,
       {
@@ -102,11 +107,7 @@ async function start(job: VideoJob, choice: Exclude<ExportChoice, { kind: 'recor
       {
         signal: abort.signal,
         onProgress: (done, total) => scope.postMessage({ type: 'progress', done, total }),
-        onNote: (note) => {
-          if (notes.has(note)) return
-          notes.add(note)
-          scope.postMessage({ type: 'note', note })
-        },
+        onNote: note,
       },
     )
     const { blob, ext } = await sink.finish()

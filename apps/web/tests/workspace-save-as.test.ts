@@ -33,7 +33,6 @@ const f = vi.hoisted(() => ({
     get: vi.fn(async () => undefined),
   },
   askSaveFormat: vi.fn(),
-  askConfirm: vi.fn(async () => true),
   notify: vi.fn(),
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
@@ -47,7 +46,6 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askGesture: vi.fn(),
   askSaveGesture: vi.fn(),
   askSaveFormat: f.askSaveFormat,
-  askConfirm: f.askConfirm,
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
 vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
@@ -135,10 +133,7 @@ it('a cross-format Save As reopens the tab on the saved file', async () => {
     { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
   )
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  // the saved file under an id of its own, taken once the save is confirmed (Codex r11 P1.4)
-  const written = f.files.save.mock.calls[0]![0] as OfficeFile
-  expect(written.id).not.toBe(source.id)
-  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === written.id)!
+  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === source.id)!
   expect(reopened.kind).toBe('docs')
   expect(reopened.file?.name).toBe('Report.md')
   expect(reopened.title).toBe('Report.md')
@@ -180,6 +175,7 @@ it('a Save As in an export format writes the file and leaves the tab as it was',
       ...phases,
       saveAs: true,
       extensions: ['ico'],
+      startFrom: source.id,
     },
   )
   // no reopen; the tab keeps its file, name and unsaved state
@@ -199,7 +195,7 @@ it.each(['image', 'audio', 'music'] as const)(
     expect(await workspace.saveTab(tab, true)).toBe(true)
     expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ name: 'Report.md' }),
-      { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
+      { ...phases, saveAs: true, extensions: ['md', 'markdown'], startFrom: source.id },
     )
     await new Promise((resolve) => setTimeout(resolve, 20))
     // not reopened: the same mounted editor, its file, name and unsaved state
@@ -228,11 +224,151 @@ it.each(['image', 'audio', 'music'] as const)(
   },
 )
 
+it('a copy’s Save As asks the dialog to start beside the tab’s own file', async () => {
+  // docs/spec/desktop.md, Dialog start folder
+  const tab = await mounted(source, 'image')
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  const options = (call: number) => (f.files.save.mock.calls[call] as unknown[])[1]
+  expect(options(0)).toMatchObject({ startFrom: source.id })
+  // a Save As that is no copy names no other file
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(options(1)).not.toHaveProperty('startFrom')
+})
+
+it('an Audio Save As in its own project format takes the written project as the tab’s own without reopening', async () => {
+  const project: SaveFormat = {
+    id: 'gladaudio',
+    extensions: ['gladaudio'],
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    project: true,
+  }
+  const tab = await mounted(source, 'audio')
+  tab.saveFormats = [...formats, project]
+  tab.dirty = true
+  f.askSaveFormat.mockResolvedValueOnce(project)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  const [written] = f.files.save.mock.calls[0] as [OfficeFile]
+  expect(written).toMatchObject({ id: source.id, name: 'Report.gladaudio' })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  // the same mounted editor, now on the project: its name and saved state
+  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+  expect(tab.mounted).toBe(true)
+  expect(tab.file?.name).toBe('Report.gladaudio')
+  expect(tab.title).toBe('Report.gladaudio')
+  expect(tab.dirty).toBe(false)
+})
+
+it('a linked Audio tab’s Save As in its project drops the link: its next Save writes the project, not the host’s clip', async () => {
+  const project: SaveFormat = {
+    id: 'gladaudio',
+    extensions: ['gladaudio'],
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    project: true,
+  }
+  const tab = await mounted(source, 'audio')
+  tab.saveFormats = [...formats, project]
+  tab.link = { hostId: 'host', linkId: 'clip1', label: 'Voice' }
+  tab.dirty = true
+  // the host's document, open in its own tab: what the linked tab sends it is recorded
+  const host = await mounted({ ...source, id: 'host', name: 'Host.docx' })
+  expect(host).not.toBe(tab)
+  const toHost: unknown[] = []
+  host.send = (message) => void toHost.push(message)
+  tab.link = { hostId: host.id, linkId: 'clip1', label: 'Voice' }
+  f.askSaveFormat.mockResolvedValueOnce(project)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(tab.file?.name).toBe('Report.gladaudio')
+  expect(tab.link).toBeUndefined()
+  // the next Save writes the project where Save As put it, and nothing reaches the host
+  f.files.save.mockClear()
+  save.mockImplementation(async () => ({ ...source, name: 'Report.gladaudio' }))
+  tab.dirty = true
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ id: source.id, name: 'Report.gladaudio' }),
+    { ...phases, saveAs: false },
+  )
+  expect(toHost).not.toContainEqual(expect.objectContaining({ type: 'linked-save' }))
+})
+
+/** an Audio project's formats: a flat sound first, then the project as a file and a folder */
+const audioFormats: SaveFormat[] = [
+  { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
+  {
+    id: 'gladaudio',
+    extensions: ['gladaudio'],
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    project: true,
+  },
+  {
+    id: 'gladaudio_folder',
+    extensions: ['gladaudio'],
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    folder: true,
+    project: true,
+  },
+]
+
+/** the first bytes of a `.gladaudio` package: a ZIP whose first entry is its stored `mimetype` */
+function audioProjectBytes(): Uint8Array {
+  const name = new TextEncoder().encode('mimetype')
+  const body = new TextEncoder().encode('application/vnd.gladoffice.audio+zip')
+  const header = new Uint8Array(30)
+  const view = new DataView(header.buffer)
+  view.setUint32(0, 0x04034b50, true)
+  view.setUint16(4, 20, true)
+  view.setUint32(18, body.length, true)
+  view.setUint32(22, body.length, true)
+  view.setUint16(26, name.length, true)
+  return Uint8Array.from([...header, ...name, ...body])
+}
+
+for (const [label, file, own] of [
+  [
+    'an Audio project named like a sound (Interview.wav)',
+    { name: 'Interview.wav', mimeType: 'audio/wav' },
+    'gladaudio',
+  ],
+  [
+    'an Audio project folder named without an extension (Interview)',
+    { name: 'Interview', mimeType: '', form: 'folder' as const },
+    'gladaudio_folder',
+  ],
+] as const)
+  it(`Save As judges the format by the document's bytes, not its name: ${label} preselects the project, and Save As WAV writes a copy`, async () => {
+    const project: OfficeFile = { ...source, ...file, id: 'interview', bytes: audioProjectBytes() }
+    const tab = await mounted(project, 'audio')
+    tab.saveFormats = audioFormats
+    tab.dirty = true
+    // the editor's own capture (Save and recovery copies) is the project, or the flat sound
+    save.mockImplementation(async (options) =>
+      options?.format === 'wav'
+        ? { ...project, name: 'Interview.wav', mimeType: 'audio/wav', bytes: new Uint8Array([1]) }
+        : project,
+    )
+    f.askSaveFormat.mockResolvedValueOnce(audioFormats[0])
+    expect(await workspace.saveTab(tab, true)).toBe(true)
+    expect(f.askSaveFormat).toHaveBeenCalledWith(
+      file.name,
+      audioFormats,
+      audioFormats.find((format) => format.id === own),
+      'audio',
+    )
+    // the flattened sound is a copy under its own id: the tab keeps its project
+    const [copy] = f.files.save.mock.calls[0] as [OfficeFile]
+    expect(copy.id).not.toBe(project.id)
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(workspace.workspace.tabs.includes(tab)).toBe(true)
+    expect(tab.file).toMatchObject({ id: project.id, name: file.name })
+    expect(tab.dirty).toBe(true)
+  })
+
 it('a music-library piece’s first Save As in another format takes the written file as the tab’s own', async () => {
   // a library piece opens on a seeded file that was never saved (music-library.svelte.ts)
   const tab = await mounted(source, 'music')
   tab.saveAsFirst = true
-  tab.hasOwnFile = false
   f.askSaveFormat.mockResolvedValueOnce(formats[1])
   expect(await workspace.saveTab(tab, true)).toBe(true)
   await new Promise((resolve) => setTimeout(resolve, 20))
@@ -273,96 +409,6 @@ it('a never-saved picture’s Save As in another format names the tab without re
   expect(sent).toContainEqual(expect.objectContaining({ type: 'saved' }))
 })
 
-it.each(['image', 'audio', 'music'] as const)(
-  'a media Save As in another format is decided a copy before the editor is asked, so its capture is one for elsewhere (%s)',
-  async (kind) => {
-    // Codex r12 P1: a copy capture never cancels the editor's open dialogs
-    const tab = await mounted(source, kind)
-    f.askSaveFormat.mockResolvedValueOnce(formats[1])
-    expect(await workspace.saveTab(tab, true)).toBe(true)
-    expect(save).toHaveBeenCalledExactlyOnceWith({
-      background: false,
-      copy: true,
-      format: 'md',
-      onProgress: expect.any(Function),
-    })
-  },
-)
-
-it('a renamed picture whose file could not follow still writes another format as a copy', async () => {
-  // Codex r12: a rename sets only asksWhere; the file stays the tab's own
-  const tab = await mounted(source, 'image')
-  tab.asksWhere = true
-  f.askSaveFormat.mockResolvedValueOnce(formats[1])
-  expect(await workspace.saveTab(tab, true)).toBe(true)
-  await new Promise((resolve) => setTimeout(resolve, 20))
-  expect(tab.file).toMatchObject({ id: source.id, name: 'Report.docx' })
-  expect(tab.asksWhere).toBe(true)
-})
-
-it('a recovery copy does not stop a new picture adopting its first file in another format', async () => {
-  // Codex r12 P2: the copy decision read the recovery copy as the tab's own file
-  const tab = await mounted(null, 'image')
-  await workspace.autosave(tab)
-  expect(tab.file).toBeDefined()
-  expect(tab.hasOwnFile).toBe(false)
-  f.askSaveFormat.mockResolvedValueOnce(formats[1])
-  expect(await workspace.saveTab(tab, true)).toBe(true)
-  await new Promise((resolve) => setTimeout(resolve, 20))
-  expect(tab.file?.name).toBe('Report.md')
-  expect(tab.hasOwnFile).toBe(true)
-})
-
-it('a cross-format Save As whose reopen is cancelled leaves the tab exactly as it was', async () => {
-  // Codex r13 P1: the shell had cleared dirty and removed the recovery copy before the
-  // close question; one commit point, after the last question (agent-rpc.md)
-  const tab = await mounted()
-  tab.dirty = true
-  tab.recoveryFile = { ...source, id: 'report' }
-  const picture = workspace.createTab('image')
-  picture.link = { hostId: tab.id, linkId: 'l1', label: 'Picture' }
-  picture.dirty = true
-  f.askConfirm.mockResolvedValueOnce(false)
-  f.askSaveFormat.mockResolvedValueOnce(formats[1])
-  expect(await workspace.saveTab(tab, true)).toBe(true)
-  await vi.waitFor(() => expect(f.askConfirm).toHaveBeenCalledOnce())
-  await new Promise((resolve) => setTimeout(resolve, 20))
-  // after the reopen decision: its own file, unsaved, its recovery copy kept
-  expect(workspace.workspace.tabs.includes(tab)).toBe(true)
-  expect(tab.file).toMatchObject({ id: source.id, name: 'Report.docx' })
-  expect(tab.title).toBe('Report.docx')
-  expect(tab.dirty).toBe(true)
-  expect(f.autosave.remove).not.toHaveBeenCalled()
-  picture.dirty = false
-})
-
-it('a Sheets loss warning’s Save as .xlsx makes the written workbook the tab’s file', async () => {
-  // Codex r13 P2: the format the user chose last decides, not the first one
-  const ods = { ...source, id: 'book', name: 'Book.ods', mimeType: 'application/ods' }
-  const tab = await mounted(ods, 'sheets')
-  const xlsx: SaveFormat = { id: 'xlsx', extensions: ['xlsx'], mimeType: 'application/xlsx' }
-  tab.saveFormats = [{ id: 'ods', extensions: ['ods'], mimeType: 'application/ods' }, xlsx, csv]
-  save.mockImplementation(async () => ({ ...ods, name: 'Book.xlsx', saveAsFormat: 'xlsx' }))
-  f.askSaveFormat.mockResolvedValueOnce(csv)
-  expect(await workspace.saveTab(tab, true)).toBe(true)
-  await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  const reopened = workspace.workspace.tabs.find((other) => other.kind === 'sheets')!
-  expect(reopened.file?.name).toBe('Book.xlsx')
-})
-
-it('a Save whose picker is cancelled lets its editor’s host drop the capture', async () => {
-  // Codex r12 P2: at most one retained capture, and none the shell will never name
-  const tab = await mounted()
-  const send = vi.spyOn(tab, 'send')
-  f.files.save.mockRejectedValueOnce(new DOMException('Save canceled', 'AbortError'))
-  expect(await workspace.saveTab(tab, true)).toBe(false)
-  const asked = send.mock.calls.map(([m]) => m).find((m) => m.type === 'serialize')!
-  expect(send).toHaveBeenCalledWith({
-    type: 'release-capture',
-    capture: (asked as { requestId: string }).requestId,
-  })
-})
-
 /** Sheets' text types are export formats (docs/spec/shell.md, A workbook keeps its sheets) */
 const csv: SaveFormat = {
   id: 'csv',
@@ -385,7 +431,7 @@ it('a Sheets Save As in a text type writes a copy and the tab keeps its workbook
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Book.csv' }),
-    { ...phases, saveAs: true, extensions: ['csv'] },
+    { ...phases, saveAs: true, extensions: ['csv'], startFrom: book.id },
   )
   await new Promise((resolve) => setTimeout(resolve, 20))
   expect(workspace.workspace.tabs.includes(tab)).toBe(true)
@@ -417,7 +463,8 @@ it('a never-saved workbook saved as CSV stays an unsaved workbook', async () => 
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ name: 'Report.csv' }),
-    { ...phases, saveAs: true, extensions: ['csv'] },
+    // a never-saved tab has no file whose folder the dialog could start in
+    { ...phases, saveAs: true, extensions: ['csv'], startFrom: expect.any(String) },
   )
   await new Promise((resolve) => setTimeout(resolve, 20))
   // not reopened, not named after the copy, still unsaved
@@ -468,7 +515,7 @@ for (const [name, kind, own, lossy, file] of [
     expect(await workspace.saveTab(tab, true)).toBe(true)
     expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ name: `Report.${lossy.id}` }),
-      { ...phases, saveAs: true, extensions: [...lossy.extensions] },
+      { ...phases, saveAs: true, extensions: [...lossy.extensions], startFrom: file.id },
     )
     // stored under its own id, never over the tab's file
     expect(f.files.save.mock.calls[0]![0]).not.toHaveProperty('id', file.id)
@@ -533,13 +580,7 @@ it('a document edited during a cross-format save stays mounted and asks where ne
   await Promise.resolve()
   expect(workspace.workspace.tabs).toContain(tab)
   expect(tab.dirty).toBe(true)
-  // Codex r11 P2: it asks where, yet it still had a file of its own
-  expect(tab).toMatchObject({ asksWhere: true, saveAsFirst: false })
-  // Codex r11 P1.4: the new format's file was written under an id of its own, so nothing
-  // under the tab's id names its place on disk
-  const [written] = f.files.save.mock.calls.at(-1)! as unknown as [OfficeFile]
-  expect(written.id).not.toBe(source.id)
-  expect(tab.file?.id).toBe(source.id)
+  expect(tab.saveAsFirst).toBe(true)
 })
 
 it('a slow save that keeps reporting progress outlives the capture timeout', async () => {
@@ -648,7 +689,7 @@ it('a tab reopened after a cross-format Save As saves in place', async () => {
   f.askSaveFormat.mockResolvedValueOnce(pptFormats[0])
   expect(await workspace.saveTab(tab, true)).toBe(true)
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  const reopened = workspace.workspace.tabs.find((other) => other.file?.name === 'Talk.pptx')!
+  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === 'talk')!
   expect(reopened.file?.name).toBe('Talk.pptx')
   await workspace.mountInPage(reopened, document.createElement('div'), slides())
   expect(reopened.saveAsFirst).toBe(false)
@@ -708,8 +749,7 @@ it('an editor-selected format uses Save As and reopens the saved tab', async () 
     { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
   )
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  const written = f.files.save.mock.calls[0]![0] as OfficeFile
-  expect(workspace.workspace.tabs.find((other) => other.file?.id === written.id)?.title).toBe(
+  expect(workspace.workspace.tabs.find((other) => other.file?.id === source.id)?.title).toBe(
     'Report.md',
   )
 })

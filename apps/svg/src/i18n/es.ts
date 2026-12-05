@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Rectángulo',
   'tool.ellipse': 'Elipse',
   'tool.line': 'Línea',
-  'tool.polygon': 'Polígono',
   'tool.pen': 'Pluma',
   'tool.text': 'Texto',
   'tool.pan': 'Desplazar',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Ajustar al ancho',
   'canvas.fitPage': 'Ajustar al ancho y al alto',
-  'canvas.emptyTitle': 'Lienzo vacío',
-  'canvas.emptyHint': 'Elige una herramienta de formas para dibujar tu primera capa.',
   'canvas.hint.shape': 'Arrastra para dibujar. Mayús mantiene las proporciones.',
   'canvas.hint.line': 'Arrastra para dibujar una línea. Mayús ajusta el ángulo a 45°.',
-  'canvas.hint.polygon':
-    'Haz clic para añadir puntos. Haz clic en el primer punto, haz doble clic o pulsa Entrar para terminar. Retroceso quita el último punto; Esc cancela.',
   'canvas.hint.pen':
     'Haz clic para una esquina, arrastra para una curva. Haz clic en el primer punto para cerrar; pulsa Entrar o Esc para terminar. Retroceso quita el último punto.',
   'canvas.hint.text': 'Haz clic donde deba empezar el texto, escribe y pulsa Entrar.',
@@ -365,6 +360,7 @@ export default {
     'Este navegador no puede escribir MP4, así que el vídeo se guardó como WebM.',
   'export.video.fallbackMp4':
     'Este navegador no puede escribir WebM, así que el vídeo se guardó como MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Texto',
   'export.text.embed': 'Incrustar fuentes',
   'export.text.embedHint': 'El texto sigue siendo texto y se ve bien en todas partes.',
@@ -397,7 +393,6 @@ export default {
   'toast.openFailed': 'No se pudo abrir ese archivo.',
   'toast.importLottieFailed': 'No se pudo importar ese archivo de Lottie.',
   'toast.placeImageFailed': 'No se pudo colocar esa imagen.',
-  'toast.insertAssetFailed': 'No se pudo insertar ese recurso.',
 
   'io.importedLottieName': 'Lottie importado',
 
@@ -441,7 +436,6 @@ export default {
   'shortcuts.rectangleTool': 'Herramienta rectángulo',
   'shortcuts.ellipseTool': 'Herramienta elipse',
   'shortcuts.lineTool': 'Herramienta línea',
-  'shortcuts.polygonTool': 'Herramienta polígono',
   'shortcuts.penTool': 'Herramienta pluma',
   'shortcuts.textTool': 'Herramienta texto',
   'shortcuts.handTool': 'Herramienta mano',
@@ -495,7 +489,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -676,6 +669,15 @@ export default {
   'bones.ikDrivenTrack':
     'Resuelto por IK: esta pista de rotación se ignora mientras exista la restricción',
   'bones.showBones': 'Mostrar huesos',
+  'menu.view.onionSkin': 'Papel cebolla',
+  'menu.view.motionPaths': 'Trayectorias de movimiento',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Mostrar u ocultar el papel cebolla (modo animación)',
+  'onion.settings': 'Papel cebolla',
+  'onion.before': 'Antes',
+  'onion.after': 'Después',
+  'onion.every': 'Cada',
+  'onion.frames': 'fotogramas',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Movimiento',
   'bones.motionHint': 'Movimiento: anima el personaje desde el cabezal de reproducción',

@@ -95,6 +95,10 @@ export interface SvgAsset {
   style?: string
   /** a library asset's pack (svg-asset-library.md, 13 Provenance), when the build knows it */
   pack?: string
+  /** a library asset (not a sample) */
+  library?: boolean
+  /** a library asset's English name, when its name is another language's */
+  english?: string
 }
 
 /** `@gladoffice/svg/samples` */
@@ -104,7 +108,11 @@ export interface SvgSamplesModule {
     assets: readonly SvgAsset[],
     query: string,
     positions?: readonly (readonly string[])[],
+    /** the reader's language, for the query's function words */
+    lang?: string,
   ): SvgAsset[]
+  /** builds, in slices, the names index `searchSvgAssets` orders the list by */
+  prepareSvgNames(assets: readonly SvgAsset[]): Promise<void>
   fetchSvgAsset(
     asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
     fetcher?: typeof fetch,

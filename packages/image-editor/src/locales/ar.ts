@@ -10,6 +10,9 @@ export default {
   redo: 'إعادة',
   tools: 'الأدوات',
   brush: 'فرشاة',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'ممحاة',
   smudge: 'تلطيخ',
   text: 'نص',
@@ -210,7 +213,6 @@ export default {
   colorBlack: 'أسود',
   colorWhite: 'أبيض',
   colorGray: 'رمادي',
-  libraryFailed: 'تعذّر تحميل الصورة.',
   // layer model
   blendMode: 'وضع المزج',
   blendNormal: 'عادي',
@@ -448,4 +450,5 @@ export default {
   rasterizeLayer: 'تحويل الطبقة إلى بكسلات',
   editShape: 'تحرير الشكل',
   makeShape: 'إنشاء شكل',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

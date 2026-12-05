@@ -278,22 +278,17 @@ export default {
   'Show notes': 'Tunjukkan nota',
   'Hide notes': 'Sembunyikan nota',
   'Presenter view': 'Paparan Penyampai',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Paparan Penyampai: nota dan slaid seterusnya di sini, slaid dalam tetingkap kedua',
   'Slide {n} of {count}': 'Slaid {n} daripada {count}',
   'Elapsed time': 'Masa berlalu',
   'Restart timer': 'Mulakan semula pemasa',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Seret tetingkap khalayak ke projektor dan tekan F di sana untuk skrin penuh',
-  'Press F for full screen': 'Tekan F untuk skrin penuh',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Tamatkan tayangan slaid',
   'Next slide': 'Slaid seterusnya',
   'End of slides': 'Hujung slaid',
   'Smaller text': 'Teks lebih kecil',
   'Larger text': 'Teks lebih besar',
   'No notes for this slide': 'Tiada nota untuk slaid ini',
-  'Allow pop-ups to show the slides to your audience':
-    'Benarkan pop timbul untuk menunjukkan slaid kepada khalayak',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Slaid boleh diedit (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -567,8 +562,9 @@ export default {
   'Distribute H': 'Agih mendatar',
   'Distribute vertically': 'Agihkan secara menegak',
   'Distribute V': 'Agih menegak',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Susun heksagon dalam baris yang saling mengunci seperti sarang lebah',
+  Honeycomb: 'Sarang lebah',
   'Layer order': 'Susunan lapisan',
   Transform: 'Ubah bentuk',
   Rotate: 'Putar',
@@ -1190,6 +1186,8 @@ export default {
   Summary: 'Ringkasan',
   'Return to zoom': 'Kembali ke zum',
   'Slide show options': 'Pilihan tayangan slaid',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Dari awal',
   'From current slide': 'Dari slaid semasa',
   'Next placeholder': 'Ruang letak seterusnya',
@@ -2203,6 +2201,12 @@ export default {
   'An animated {format} has no sound.': '{format} animasi tidak mempunyai bunyi.',
   'An animated picture from another app is shown still in the video.':
     'Imej beranimasi daripada aplikasi lain dipaparkan pegun dalam video.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Sesetengah bunyi tidak dapat dibaca dan ditinggalkan: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3021,11 +3025,9 @@ export default {
   'Used characters': 'Aksara yang digunakan sahaja',
   'Info|document properties': 'Maklumat',
   'Title|document properties': 'Tajuk',
-  'Author|document properties': 'Pengarang',
   'Subject|document properties': 'Subjek',
   'Keywords|document properties': 'Kata kunci',
   'Category|document properties': 'Kategori',
-  'Comments|document properties': 'Komen',
   'Company|document properties': 'Syarikat',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Perlu versi GladOffice yang lebih baharu',
@@ -3397,9 +3399,31 @@ export default {
   'Continent|globe place type': 'Benua',
   'Ocean|globe place type': 'Lautan',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'lakaran',
+  Hachure: 'Lorekan selari',
+  'Cross-hatch': 'Lorekan silang',
+  Roughness: 'Ketidakteraturan garis',
+  'Hand-drawn, two passes': 'Lukisan tangan, dua laluan',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'Audio menggunakan Opus kerana pelayar ini tidak dapat mengekod AAC. Sesetengah pemain dan aplikasi mungkin tidak dapat memainkannya.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'Pelayar ini tidak dapat menyimpan video dalam format {format} pada saiz dan kadar bingkai ini, jadi video disimpan sebagai {other}. Cuba kurangkan resolusi atau kadar bingkai untuk menyimpannya sebagai {format}.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice belum dapat menyimpan video dalam format {format} pada komputer ini, jadi video disimpan sebagai {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'Untuk menambah sokongan MP4 (H.264 dan AAC), jalankan {command} dalam terminal, kemudian mulakan semula GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'Untuk menambah sokongan MP4 (H.264 dan AAC), pasang pemalam GStreamer “bad” daripada edaran Linux anda, kemudian mulakan semula GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'Untuk menambah sokongan video H.264, jalankan {command} dalam terminal, kemudian mulakan semula GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'Untuk menambah sokongan video H.264, pasang pemalam GStreamer “bad” daripada edaran Linux anda, kemudian mulakan semula GladOffice.',
+  'Copy command': 'Salin perintah',
+  'Could not add {name}: this browser cannot play its video.':
+    '{name} tidak dapat ditambah: pelayar ini tidak dapat memainkan videonya.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    '{name} tidak dapat ditambah: GladOffice belum dapat memainkan videonya pada komputer ini.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    '{name} tidak dapat ditambah: GladOffice tidak dapat memainkan videonya pada komputer ini.',
 } satisfies Record<keyof typeof en, string>

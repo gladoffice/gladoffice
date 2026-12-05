@@ -154,10 +154,10 @@ describe('music schema 2 file', () => {
 
   it('music file round-trips every schema 2 feature', () => {
     const doc = everything()
-    doc.meta.source = {
-      url: 'https://example.org/score.mxl',
+    doc.meta.source = 'https://example.org/score.mxl'
+    doc.meta.license = 'CC0-1.0'
+    doc.meta.transcription = {
       edition: 'OpenScore',
-      license: 'CC0',
       deviations: [{ kind: 'dropped', part: 'Piano', measure: 3, what: 'trill' }],
     }
     const text = serializeText(doc)

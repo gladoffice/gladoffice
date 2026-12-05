@@ -48,7 +48,6 @@ export default {
   'insert.table-dialog':
     'criar tabela personalizada, escolher tamanho da tabela, configurar tabela',
   'insert.Picture': 'inserir imagem, adicionar foto, PNG, JPG',
-  'insert.svgAssets': 'ilustrações, ícones, clipart, figurinhas, biblioteca SVG',
   'insert.Chart': 'inserir gráfico, plotar dados, diagrama',
   'insert.shape': 'inserir forma, retângulo, círculo, seta, desenho',
   'insert.textBox': 'inserir caixa de texto, moldura de texto, texto flutuante',

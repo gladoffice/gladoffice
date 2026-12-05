@@ -33,7 +33,14 @@ export function cloneBrush(ctx: ToolContext, kind: 'stamp' | 'heal'): CloneHandl
   let offset: [number, number] | null = null
   let pointer: [number, number] = [0, 0]
   let hinted = false
-  let run: { dabs: Dabs; edit: TileEdit; layer: Pixels; src: Pixels | null; dx: number; dy: number } | null = null
+  let run: {
+    dabs: Dabs
+    edit: TileEdit
+    layer: Pixels
+    src: Pixels | null
+    dx: number
+    dy: number
+  } | null = null
 
   return {
     kind,

@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Прямоугольник',
   'tool.ellipse': 'Эллипс',
   'tool.line': 'Линия',
-  'tool.polygon': 'Многоугольник',
   'tool.pen': 'Перо',
   'tool.text': 'Текст',
   'tool.pan': 'Рука',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Масштаб',
   'canvas.fitWidth': 'Вписать по ширине',
   'canvas.fitPage': 'Вписать по ширине и высоте',
-  'canvas.emptyTitle': 'Пустой холст',
-  'canvas.emptyHint': 'Выберите инструмент фигуры, чтобы нарисовать первый слой.',
   'canvas.hint.shape': 'Перетащите, чтобы нарисовать. Shift сохраняет пропорции.',
   'canvas.hint.line': 'Перетащите, чтобы нарисовать линию. Shift привязывает угол к 45°.',
-  'canvas.hint.polygon':
-    'Щёлкайте, чтобы добавлять точки. Чтобы закончить, щёлкните первую точку, дважды щёлкните или нажмите Ввод. Backspace удаляет последнюю точку, Esc отменяет.',
   'canvas.hint.pen':
     'Щелчок создаёт угол, перетаскивание создаёт кривую. Чтобы замкнуть контур, щёлкните первую точку; чтобы закончить, нажмите Ввод или Esc. Backspace удаляет последнюю точку.',
   'canvas.hint.text': 'Щёлкните там, где должен начинаться текст, введите его и нажмите Ввод.',
@@ -364,6 +359,7 @@ export default {
     'Этот браузер не умеет записывать MP4, поэтому видео сохранено как WebM.',
   'export.video.fallbackMp4':
     'Этот браузер не умеет записывать WebM, поэтому видео сохранено как MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Текст',
   'export.text.embed': 'Встроить шрифты',
   'export.text.embedHint': 'Текст остаётся текстом и везде выглядит правильно.',
@@ -396,7 +392,6 @@ export default {
   'toast.openFailed': 'Не удалось открыть этот файл.',
   'toast.importLottieFailed': 'Не удалось импортировать этот файл Lottie.',
   'toast.placeImageFailed': 'Не удалось вставить это изображение.',
-  'toast.insertAssetFailed': 'Не удалось вставить этот ресурс.',
 
   'io.importedLottieName': 'Импортированный Lottie',
 
@@ -440,7 +435,6 @@ export default {
   'shortcuts.rectangleTool': 'Инструмент «Прямоугольник»',
   'shortcuts.ellipseTool': 'Инструмент «Эллипс»',
   'shortcuts.lineTool': 'Инструмент «Линия»',
-  'shortcuts.polygonTool': 'Инструмент «Многоугольник»',
   'shortcuts.penTool': 'Инструмент «Перо»',
   'shortcuts.textTool': 'Инструмент «Текст»',
   'shortcuts.handTool': 'Инструмент «Рука»',
@@ -494,7 +488,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -669,6 +662,15 @@ export default {
   'bones.ikDrivenTrack':
     'Решается через IK: эта дорожка поворота игнорируется, пока существует ограничение',
   'bones.showBones': 'Показать кости',
+  'menu.view.onionSkin': 'Калька',
+  'menu.view.motionPaths': 'Траектории движения',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Показать или скрыть кальку (режим анимации)',
+  'onion.settings': 'Калька',
+  'onion.before': 'До',
+  'onion.after': 'После',
+  'onion.every': 'Через каждые',
+  'onion.frames': 'кадров',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Движение',
   'bones.motionHint': 'Движение: анимируйте персонажа от указателя воспроизведения',

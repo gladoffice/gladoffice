@@ -4,12 +4,14 @@ import { editor, findElement } from '../../store/editorStore.svelte'
 import { importImageFile, pickFile } from '../../export/images'
 import { t } from '../../i18n'
 import { errorToast } from '../overlays.svelte'
+import { refuseMedia } from '../import-media'
 import type { CanvasElement, ImageElement } from '../../types'
-import { mediaFromFile, mediaTypeOf } from '../../media/import'
+import { mediaFromFile, mediaTypeOf, UnplayableVideoError } from '../../media/import'
 import { becomeVideo, isSlot, type VideoSource } from '../../media/slot'
 import { mediaAccept } from '../../media/media'
 import { libraryAssetText } from '../../media/artwork'
 import { createImage } from '../../utils/factory'
+import { pixelScale } from '../../utils/pixel-art'
 import { insertElements, pictureWidth } from '../actions'
 
 /** marker type on internal image drags (payload data is unreadable during dragover) */
@@ -43,6 +45,29 @@ export function placePicture(src: string, aspect: number): void {
   insertElements([createImage({ src, naturalAspect: aspect, width, height })])
 }
 
+/**
+ * A pixel-art picture of `width` × `height` px placed as a picture is, at a whole multiple of
+ * its size, drawn with nearest-neighbour pixels (docs/spec/editors/design-styles.md, Pixel-art
+ * pictures): 4×, or the largest that fits the selected empty frame, centred in it; one undo step.
+ */
+export function placePixelPicture(src: string, width: number, height: number): void {
+  const grid = { width, height }
+  const placeholderId = selectedPlaceholderId()
+  if (!placeholderId) {
+    const k = pixelScale(grid)
+    const el = createImage({ src, naturalAspect: width / height, pixelated: true })
+    return insertElements([Object.assign(el, { width: k * width, height: k * height })])
+  }
+  const box = findElement(editor.page, placeholderId)!
+  const k = pixelScale(grid, box)
+  const [w, h] = [k * width, k * height]
+  const at = { x: box.x + (box.width - w) / 2, y: box.y + (box.height - h) / 2 }
+  editor.setImageSource([placeholderId], src, width / height)
+  // the frame takes the picture's whole-multiple size in the same undo step
+  const fit = { ...at, width: w, height: h, pixelated: true }
+  editor.updateElements([placeholderId], fit, { transient: true })
+}
+
 /** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */
 export function fillWithVideo(id: string, video: VideoSource): void {
   const pageIndex = editor.pageIndex
@@ -56,7 +81,9 @@ export function fillWithVideo(id: string, video: VideoSource): void {
 export async function fillImageFromFile(id: string, file: File | Blob): Promise<void> {
   if (file instanceof File && mediaTypeOf(file)?.kind === 'video') {
     const video = await mediaFromFile(file, editor.doc.width)
-    if (!video) throw new Error(`${file.name} is not a video this browser can read`)
+    if (!video) throw new UnplayableVideoError(file.name)
+    // a file with sound and no picture cannot fill a picture frame
+    if (video.kind !== 'video') throw new Error(`${file.name} has no picture`)
     return fillWithVideo(id, video)
   }
   if (await placeAssetFile(file, { placeholderId: id })) return
@@ -90,7 +117,9 @@ export async function fillPlaceholder(id: string, file: File): Promise<boolean> 
     await fillImageFromFile(id, file)
     return true
   } catch (error) {
-    errorToast(t('Could not import {name}', { name: file.name }), error)
+    // a clip that cannot be played says so, with the Linux desktop app's install advice
+    if (error instanceof UnplayableVideoError) void refuseMedia(file, true)
+    else errorToast(t('Could not import {name}', { name: file.name }), error)
     return false
   }
 }

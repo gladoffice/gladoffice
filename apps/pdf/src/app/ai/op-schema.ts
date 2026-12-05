@@ -76,6 +76,13 @@ export const PDF_WATERMARK_TOOL = opTool(
   },
 );
 
+/** a string's length in code points (UTF-16 surrogate pairs count once) */
+const codePoints = (value: string): number => {
+  let count = 0;
+  for (const _ of value) count++;
+  return count;
+};
+
 /** Check `value` against the subset of JSON Schema the PDF catalog uses. */
 export function schemaProblem(value: unknown, rule: Schema, path = ''): string | null {
   const at = path || 'the input';
@@ -125,9 +132,11 @@ export function schemaProblem(value: unknown, rule: Schema, path = ''): string |
     }
     case 'string':
       if (typeof value !== 'string') return `${at} must be text`;
-      if (typeof rule.minLength === 'number' && value.length < rule.minLength)
+      // lengths in characters (code points), as JSON Schema counts them; an emoji is one
+      // (review r8)
+      if (typeof rule.minLength === 'number' && codePoints(value) < rule.minLength)
         return `${at} is too short`;
-      if (typeof rule.maxLength === 'number' && value.length > rule.maxLength)
+      if (typeof rule.maxLength === 'number' && codePoints(value) > rule.maxLength)
         return `${at} is too long`;
       if (Array.isArray(rule.enum) && !rule.enum.includes(value))
         return `${at} must be one of ${rule.enum.join(', ')}`;

@@ -3,7 +3,8 @@
 // the cursor as one undo step.
 import { expect, it, vi } from 'vitest'
 import { AudioDoc } from '../src/model'
-import { applyAudioOps, applyAudioOpsSync, audioOpCatalogBody, type Spoken } from '../src/ops'
+import { applyAudioOps, applyAudioOpsSync, type Spoken } from '../src/ops'
+import { audioOpCatalogBody } from '../src/ops-catalog'
 import { sine } from './helpers'
 
 const RATE = 8000

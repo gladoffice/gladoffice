@@ -71,5 +71,6 @@
   "0ed739fd14bbe9b4": "thêm, nhân đôi, xóa, đổi tên, sắp xếp lại, đặt hiển thị, độ mờ, chế độ hòa trộn, nhóm, mặt nạ, gộp lớp, chọn lớp đang hoạt động, đặt kiểu lớp; di chuyển và biến đổi điểm ảnh của lớp; tạo lớp bằng cách sao chép, xóa phần đã chọn",
   "9fc2c5b94064f739": "tô màu, tô chuyển sắc, hình dạng, văn bản; nét cọ, tẩy và làm nhòe theo các điểm; chỉ tác động đến điểm ảnh của lớp, không tác động đến mặt nạ. editText sửa lớp văn bản; shapeLayer thêm lớp hình dạng có thể chỉnh sửa",
   "07a5a5a78069e4d5": "xoay, xóa, đổi thứ tự, đánh số và chèn hình mờ cho pages",
-  "c7c665413ae846f8": "hình mờ trên trang"
+  "c7c665413ae846f8": "hình mờ trên trang",
+  "6923bcfbfd8b2ee5": "trang chiếu cái và bố cục"
 }

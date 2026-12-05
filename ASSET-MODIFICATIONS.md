@@ -209,8 +209,12 @@ RTL PDF export reuses these faces without changing the stored assets. Shaping us
 the existing MIT `@pdf-lib/fontkit` 1.1.1 and `bidi-js` 1.1.0; font subsetting keeps
 the existing `harfbuzzjs` 1.5.0. Their licenses are included by the browser notice
 generator (`tools/web-notices/`, including HarfBuzz's native COPYING). The RTL unit
-tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no font copies or
-new runtime downloads are added.
+tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no new runtime
+downloads are added. The CLI's npm package (`packages/cli/build.mjs`) copies the hosted
+WOFF2 slices of Heebo, Noto Sans Arabic, Noto Sans SC and Source Serif 4 unchanged into
+`pdf-fonts/<slug>/`, each with its OFL.txt; Source Serif 4's OFL.txt is replaced by the
+complete text with Adobe's copyright line and Reserved Font Name
+(`packages/cli/licenses/sourceserif4-OFL.txt`).
 
 ## STIX Two Math (the math font)
 
@@ -348,6 +352,15 @@ prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/mani
 version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
 tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
 
+The 30 style pictures of Dot's package STYLES14-P (2026-12-02: a still life and a landscape for
+each of the thirteen styles added that day, and a person picture for four of them) were
+generated for GladOffice by Dot with its own image tool (`image_gen`, model not reported), from
+the package's text prompts only: no reference picture, stock photo or third-party asset. They
+are copied unchanged, byte for byte, as `assets/img/img2-<style>--<theme>.webp` with their
+thumbnails. Licence CC0-1.0, recorded per picture in `assets/manifest.json` with its generator
+and prompt. Source: the delivery zip, checked against its SHA256SUMS and the package's
+validator (0 errors); its rows, measured here, are in the stimuli manifest.
+
 ### Typical pictures (image library)
 
 The 492 typical pictures of Dot's package PX1 (2026-11-18; `packages/templates/IMAGES.md`,
@@ -440,6 +453,20 @@ native-alpha cut-outs respectively, generated for GladOffice with OpenAI's built
 image generator and dedicated to CC0-1.0. The img2 WebPs retain the source canvas
 and alpha. PX-C03-019 was omitted because its clear tumbler retained a pale matte.
 
+Dot's 2026-12-02 and 2026-12-03 PX-D01 to PX-D28 deliveries added 88, 94, 92, 100, 102, 101, 103, 97,
+100, 99, 99, 97, 106, 101, 106, 101, 105, 96, 104, 98, 102, 102, 94, 97, 102, 103, 107 and 102 native-alpha cut-outs, and the PX-CR1 redo replaced the omitted PX-C03-019 with a clear tumbler that
+shows the page through the glass, all generated for GladOffice with OpenAI's built-in image
+generator and dedicated to CC0-1.0. Each manifest record keeps the sidecar's `medium`
+(three labels were corrected after looking at the pictures: PX-D01-067, 070 and 076 are
+photographs) and the subject tags of its brief. The img2 WebPs retain the source canvas
+and alpha. PX-D02-050 and PX-D05-093 were omitted because their WebPs stayed over the
+400,000-byte limit at the lowest quality step, and PX-D13-058 and PX-D13-063 because the
+glass jar and the vacuum bag kept a blotchy white haze that shows as a grey cloud on a dark ground.
+PX-D14-024, PX-D14-083, PX-D18-009, PX-D18-060, PX-D20-019, PX-D20-022, PX-D20-026,
+PX-D20-027, PX-D26-104 and PX-D27-048 were omitted for the same haze in a glass jar, a
+glass, a printer hood, a pump bottle, a blister shell, an amber bottle, a gel pad cover, a
+clear cap, a water bottle and a recovery cone.
+
 ### Slot pictures (template frames)
 
 The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
@@ -459,6 +486,18 @@ Those 9 were redone in Dot's package R6B (2026-11-20, same tool, prompts only, C
 zip and sidecar SHA-256 checked) and are copied unchanged into the same 9 frames, recorded with
 `pack: TP1` like the rest.
 
+### STYLES14-T template pictures
+
+The 78 pictures of the 27 coverage templates of Dot's package STYLES14-T (2026-12-02; one website
+and one presentation for each of the thirteen styles of that day, and the Honeycomb website
+`website-fenwick-apiary-coop-g39826`) were generated for GladOffice by Dot with its own image tool
+("OpenAI built-in image generation"), from text prompts only; the high-water cove of the tide deck
+is an edit of Dot's own low-water picture. No reference picture, stock photo or third-party
+asset. They are copied unchanged, byte for byte, as `assets/img/img2-s14t-<style>-<subject>.webp`.
+Licence CC0-1.0, recorded per picture in `assets/manifest.json` with its generator, prompt, author
+`GPT 6.2 Astra xhigh` and `pack: STYLES14-T`. Source: the six delivery zips (B01 to B05 and HC1),
+each checked against its SHA256SUMS and the kit's verify.mjs, and every picture looked at.
+
 ## SVG asset library (apps/svg/library)
 
 The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the
@@ -475,8 +514,39 @@ The G01 through G08 imports added 211 drawings. The SVG-GR1 delivery replaced
 15 of those and added 81 previously rejected drawings with revised line weights.
 The SVG-GR2 delivery added 23 more previously rejected drawings and replaced 13
 earlier library drawings with thinner-line redraws. The SVG-H01 delivery added 40
-drawings of the H series. The library includes 315 drawings from the G series and 40
-from the H series and preserves the accepted SVGs byte for byte.
+drawings of the H series, and the SVG-H02v2 through SVG-H07v2 deliveries (line weights
+checked by the role of each line) added 254 more. The SVG-H08v2 through SVG-H65v2
+deliveries added 2,295 more. The SVG-H66v2 through SVG-H75v2 deliveries added 401 more
+and the SVG-H76v2 through SVG-H85v2 deliveries 411 more, all drawn by Duet (Claude Opus
+5.5, medium effort) for Dot's briefs. The H66v2 through H75v2 files said only
+`"author":"Claude"`, which the import refuses; the author was completed to
+`Claude Opus 5.5 medium` from Duet's other packs (the same worker signed the H76v2 through
+H85v2 files that way, and an unknown effort is written as medium; decision of 2026-12-03).
+That is the only change to those 401 SVGs. The storage the H76v2 through H85v2 files were
+saved to had added a C2PA provenance record to every SVG (an `xmlns:c2pa` declaration on the
+root and one `<c2pa:manifest>` element inside `<metadata>`); the stock checker refuses it, so
+a copy of each delivery without that record was gated and imported. Removing the record is
+the only change to those 411 SVGs. The library includes 315 drawings from the G series and
+3,401 from the H series and preserves the accepted SVGs byte for byte, except for those two
+changes.
+
+The 394 pixel assets (style `pixel`, the PG1 series drawn as `.px` text grids by Dot,
+GPT-6.2 Astra xhigh, under CC0-1.0; sources in `apps/svg/pixel-sources/`) are also pictures
+of the template picture library (owner decision, 2026-12-04; `packages/templates/IMAGES.md`,
+Pixel pictures): `tools/svg-assets/pixel/raster.mjs` writes each `.px` as
+`packages/templates/assets/img/img2-pixel-<id>.png` at its native grid size, a PNG for a
+still and a looping APNG of its first moving clip for an animated asset. The pixels are those of the
+asset's SVG (checked for every asset by the tests); nothing is redrawn, and the pictures stay
+CC0-1.0, recorded per picture in `assets/manifest.json` (`origin: pixel`).
+
+The 16 map outlines of batch MAPS-NE1 (`symbols-map-*-mono-line`: the world, the seven
+continents and eight regions; owner decision, 2026-12-03) are generated, not drawn:
+`tools/svg-assets/natural-earth.mjs` fills the land polygons of Natural Earth 1:50m Land
+(version 4.1.0) into a raster, keeps a continent's land (by Natural Earth 1:110m Geography
+Regions, version 5.0.0) or the land inside a region's frame, traces it back to one filled
+shape and simplifies it. Natural Earth is in the public domain; the outlines carry no country
+border, name or flag, are authored "GladOffice (Natural Earth data)" and are dedicated CC0 1.0
+like the rest of the library (`docs/spec/assets-sources.md`, Map data).
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
@@ -913,6 +983,20 @@ count and LAME-style delay/padding fields. Build with `node tools/mp3-wasm/build
 The dependency itself is not patched. Full Apache-2.0 and Rust runtime legal texts
 are included by the web notice generator from the locked Cargo graph.
 
+## AAC encoder
+
+`packages/audio-core/src/encoders/fdk_aac.wasm` (2026-12-02; 291,967 bytes, SHA-256
+`7a227498257481e92803dcbfb8142419fbe7797b514ce28d74151952296aab0e`) is compiled from Fedora's
+fdk-aac-free 2.0.3 release archive (`fdk-aac-free-2.0.3.tar.gz`, SHA-512
+`d5dcb11d95acd3671fe0d92f5a4954b3f25faf0937d7f94a02bec9d7e556b321f4e3205b91fe40b3475f04ee9f879609c6419a6c699f5d854658c9a6f8b524f1`,
+Fedora's lookaside cache; Fraunhofer FDK AAC licence, `tools/aac-wasm/LICENSE-FDK-AAC.txt`,
+which is the archive's `NOTICE` unchanged) with GladOffice's Apache-2.0 C interface
+`tools/aac-wasm/glad_aac.c`, by `node tools/aac-wasm/build.mjs` (wasi-sdk 34, `-Oz`, the
+encoder's sources only: libAACenc, libMpegTPEnc, libSYS, libPCMutils and part of libFDK).
+No file of the library is changed, so the "Third-Party Modified Version" name Fedora uses
+stays as it is and no change notice is due. Only the encoder is linked; the decoder, SBR
+and the rest are not in the binary. The archive is not in the repository: NOTICE offers it.
+
 ## MusicXML interoperability fixtures
 
 Two byte-for-byte OpenScore Lieder MXL downloads, fetched 2026-10-24, are stored in
@@ -929,6 +1013,23 @@ and [license statement](https://github.com/OpenScore/Lieder#license-and-acknowle
 
 The adjacent hand-written MusicXML files are Apache-2.0 format-feature unit fixtures,
 not classical library content.
+
+## Happy Birthday to You (music library)
+
+`packages/music-library/library/pieces/classical-hill-happy-birthday.gladmusic` (CC0, as every
+library score) was transcribed by hand on 2026-12-03 from **Good-Morning to All**, music by
+Mildred J. Hill (1859–1916), words by Patty Smith Hill (1868–1946), in _Song Stories for the
+Kindergarten_, new edition, revised (Chicago: Clayton F. Summy Co., 1896), p. 3, voice and piano:
+the public-domain page image `ss015.gif` of <https://archive.org/details/SongStoriesForTheKindergarten>
+(also on IMSLP as `PMLP98489-song-stories-for-the-kindergarten.pdf`; the 1893 first edition is
+`PMLP98386-Hill-GoodMorningtoAll1893.pdf`). No modern engraving or arrangement was used.
+Changes (owner decision, 2026-12-03): the four upbeats are two eighths instead of a quarter in
+the voice and in the right hand that doubles it; a fermata on the name (bar 6, beat 2); the
+traditional birthday words, with the name "friend"; 112 BPM for "Brightly". Every other note of
+the melody and the piano part is the print's. The repair record
+`packages/music-library/classical/classical-hill-happy-birthday.repairs.json` lists the print
+bar by bar. A few countries with terms longer than life plus 70 years (Mexico, life plus 100)
+may protect the melody until about 2046; the owner accepted this.
 
 ## Instrument models fitted to recordings
 

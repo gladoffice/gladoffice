@@ -278,22 +278,17 @@ export default {
   'Show notes': 'إظهار الملاحظات',
   'Hide notes': 'إخفاء الملاحظات',
   'Presenter view': 'عرض مقدم العرض',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'عرض مقدم العرض: الملاحظات والشريحة التالية هنا، والشرائح في نافذة ثانية',
   'Slide {n} of {count}': 'الشريحة {n} من {count}',
   'Elapsed time': 'الوقت المنقضي',
   'Restart timer': 'إعادة تشغيل المؤقت',
-  'Drag the audience window to the projector and press F there for full screen':
-    'اسحب نافذة الجمهور إلى جهاز العرض ثم اضغط F هناك للعرض بملء الشاشة',
-  'Press F for full screen': 'اضغط F للعرض بملء الشاشة',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'إنهاء العرض',
   'Next slide': 'الشريحة التالية',
   'End of slides': 'نهاية الشرائح',
   'Smaller text': 'تصغير النص',
   'Larger text': 'تكبير النص',
   'No notes for this slide': 'لا توجد ملاحظات لهذه الشريحة',
-  'Allow pop-ups to show the slides to your audience':
-    'اسمح بالنوافذ المنبثقة لعرض الشرائح على الجمهور',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'شرائح قابلة للتحرير (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -566,8 +561,8 @@ export default {
   'Distribute H': 'توزيع أفقي',
   'Distribute vertically': 'توزيع عمودي',
   'Distribute V': 'توزيع عمودي',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows': 'رتّب السداسيات في صفوف متداخلة على هيئة خلية نحل',
+  Honeycomb: 'خلية نحل',
   'Layer order': 'ترتيب الطبقات',
   Transform: 'تحويل',
   Rotate: 'تدوير',
@@ -1183,6 +1178,8 @@ export default {
   Summary: 'ملخص',
   'Return to zoom': 'العودة إلى التكبير/التصغير',
   'Slide show options': 'خيارات عرض الشرائح',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'من البداية',
   'From current slide': 'من الشريحة الحالية',
   'Next placeholder': 'العنصر النائب التالي',
@@ -2147,6 +2144,12 @@ export default {
   'An animated {format} has no sound.': 'صورة {format} المتحركة لا تحتوي على صوت.',
   'An animated picture from another app is shown still in the video.':
     'تظهر الصورة المتحركة من تطبيق آخر ثابتة في الفيديو.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'تعذّرت قراءة بعض الأصوات وتم تخطيها: {names}',
   'Some motion is simplified in video: {effects}': 'بعض الحركات مبسّطة في الفيديو: {effects}',
@@ -2935,11 +2938,9 @@ export default {
   'Used characters': 'الأحرف المستخدمة',
   'Info|document properties': 'معلومات',
   'Title|document properties': 'العنوان',
-  'Author|document properties': 'الكاتب',
   'Subject|document properties': 'الموضوع',
   'Keywords|document properties': 'الكلمات الأساسية',
   'Category|document properties': 'الفئة',
-  'Comments|document properties': 'التعليقات',
   'Company|document properties': 'الشركة',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'يتطلب إصدارًا أحدث من GladOffice',
@@ -3305,9 +3306,31 @@ export default {
   'Continent|globe place type': 'قارة',
   'Ocean|globe place type': 'محيط',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'رسم يدوي',
+  Hachure: 'تهشير',
+  'Cross-hatch': 'تهشير متقاطع',
+  Roughness: 'عدم انتظام الخط',
+  'Hand-drawn, two passes': 'مرسوم باليد، بتمريرتين',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'الصوت بترميز Opus لأن هذا المتصفح لا يستطيع ترميز AAC. قد يتعذّر تشغيله في بعض المشغّلات والتطبيقات.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'لا يستطيع هذا المتصفح حفظ الفيديو بصيغة {format} بهذا الحجم ومعدل الإطارات، فحُفظ بصيغة {other}. قد يتيح خفض الدقة أو معدل الإطارات حفظه بصيغة {format}.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'لا يدعم GladOffice بعد الحفظ بصيغة {format} على هذا الحاسوب، فحُفظ الفيديو بصيغة {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'لإضافة دعم MP4 (H.264 وAAC)، نفّذ {command} في الطرفية ثم أعد تشغيل GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'لإضافة دعم MP4 (H.264 وAAC)، ثبّت إضافات GStreamer من مجموعة «Bad» الخاصة بتوزيعتك، ثم أعد تشغيل GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'لإضافة دعم فيديو H.264، نفّذ {command} في الطرفية ثم أعد تشغيل GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'لإضافة دعم فيديو H.264، ثبّت إضافات GStreamer من مجموعة «Bad» الخاصة بتوزيعتك، ثم أعد تشغيل GladOffice.',
+  'Copy command': 'نسخ الأمر',
+  'Could not add {name}: this browser cannot play its video.':
+    'تعذّرت إضافة «{name}»: لا يستطيع هذا المتصفح تشغيل الفيديو الذي يحتويه.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    'تعذّرت إضافة «{name}»: لا يدعم GladOffice بعد تشغيل الفيديو الذي يحتويه على هذا الحاسوب.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'تعذّرت إضافة «{name}»: لا يستطيع GladOffice تشغيل الفيديو الذي يحتويه على هذا الحاسوب.',
 } satisfies Record<keyof typeof en, string>

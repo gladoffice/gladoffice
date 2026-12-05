@@ -2,15 +2,16 @@
 // The motion library applied to a rigged asset (docs/spec/svg-asset-library.md, 10): the
 // motion's keys are sampled with this character's own bone lengths (forward kinematics),
 // feet on the ground stay planted, and the result is written as bone and IK-target tracks.
-// Pure: project in, project out.
+// Pure: project in, project out; `ApplyMotionCommand` wraps it as one undo step.
 import { thinSamples, type BoneSample } from '../bones/bake'
 import { boneWorldMatrices, IDENTITY, poseAt, setupPose, validIk } from '../bones/pose'
 import type { Pose } from '../bones/types'
-import { flattenPathData } from '../engine/flatten'
+import { flattenPathData } from '../engine/region'
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import { applyMatrix, invertMatrix, matrixForTransform, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { AnimatableProperty, Keyframe, NodeId, Project, Vec2 } from '../model/types'
+import type { Command } from '../store/commands'
 import { isTrackOf, newTrack } from '../store/track-commands'
 import { applyClip, clipsFor } from './clips'
 import { cycleKeys, motionAt, type CycleKey } from '@gladoffice/artboard/rig'
@@ -189,6 +190,98 @@ function soleNow(s: Sole, world: Matrix) {
   for (const point of s.drawing)
     lowest = Math.max(lowest, delta.b * point.x + delta.d * point.y + delta.f - s.slack)
   return { heel, toe, kind, point: kind === 'heel' ? heel : toe, lowest }
+}
+
+/** A foot's heel or toe moving along the ground while it stays on it. */
+export interface FootSlide {
+  foot: string
+  from: number
+  to: number
+  /** how far the point moved along x in that stretch, artboard units */
+  distance: number
+}
+
+/**
+ * How close a foot's lowest point comes to the ground, and to the lowest it goes, to count as
+ * standing (artboard units): a planted foot of the motion library sits within a few units.
+ */
+const GROUNDED = 5
+/** The movement of the contact point over one stance that is a slide. */
+const SLIDE = 4
+/** The shortest time on the ground that counts as standing (ms). */
+const MIN_STANCE = 150
+/** Faster than this along the ground (units per ms) the foot is leaving, not standing. */
+const LEAVING = 0.08
+
+/**
+ * The slides of a standard rig's feet (svg-bones.md, Checks for agents): over `frames` (times
+ * and the bones' world matrices then), each stance (the foot's lowest point on its floor, the
+ * motion library's sole, for 150 ms or more) in which the point touching the ground moves
+ * along it by more than 2 units in all. A foot rolling over its heel or toe moves its contact
+ * point by nothing; a planted foot dragged along does. The feet are the bones the rig's motions
+ * list in `contact`. Empty for a document without a standard rig.
+ */
+export function footSlides(
+  project: Project,
+  frames: { time: number; world: Map<string, Matrix> }[],
+): FootSlide[] {
+  const asset = project.asset
+  const rig = asset && RIGS[asset.rig]
+  if (!rig || !project.bones) return []
+  const listed = Object.values(MOTIONS[asset.rig]?.motions ?? {}).flatMap((motion) =>
+    motion.keys.flatMap((key) => key.contact ?? []),
+  )
+  const feet = [...new Set(listed)].filter((id) => project.bones![id])
+  if (feet.length === 0) return []
+  const c = character(project, rig)
+  const slides: FootSlide[] = []
+  for (const foot of feet) {
+    const s = sole(c, foot)
+    // the drawing (or, with nothing drawn, its sole and tip), measured as soleNow does
+    const points = s.drawing.length > 0 ? s.drawing : [s.heel, s.toe, s.tip]
+    const slack = s.drawing.length > 0 ? s.slack : 0
+    const placed = frames.map((frame) => {
+      const delta = multiplyMatrices(frame.world.get(foot)!, s.inverse)
+      let lowest = 0
+      let depth = -Infinity
+      points.forEach((point, index) => {
+        const y = delta.b * point.x + delta.d * point.y + delta.f - slack
+        if (y > depth) [depth, lowest] = [y, index]
+      })
+      return { delta, lowest, depth }
+    })
+    // on the ground: near the floor (not far below it: a foot sunk into the ground is not
+    // standing on it) and near the lowest the foot goes in the animation
+    const deepest = Math.max(...placed.map((at) => at.depth))
+    const grounded = placed.map(
+      (at) => at.depth >= deepest - GROUNDED && Math.abs(at.depth - s.ground) <= GROUNDED,
+    )
+    // each step's movement of the contact point; a fast one is the foot leaving (a toe drag
+    // as it swings off), not a stance that slides
+    const steps = frames.slice(1).map((frame, i) => {
+      const point = points[placed[i].lowest]
+      const move = applyMatrix(placed[i + 1].delta, point).x - applyMatrix(placed[i].delta, point).x
+      const slow = Math.abs(move) <= LEAVING * (frame.time - frames[i].time)
+      // while the contact passes from one point to another (rolling) it does not slide
+      const same = placed[i].lowest === placed[i + 1].lowest
+      return { move: same ? move : 0, standing: grounded[i] && grounded[i + 1] && slow }
+    })
+    for (const [first, last] of runs(steps.map((step) => step.standing))) {
+      // a swinging foot that brushes the ground for a moment is no stance
+      if (frames[last + 1].time - frames[first].time < MIN_STANCE) continue
+      // the farthest the contact drifts from where it stood (small wobbles cancel out)
+      let at = 0
+      let [low, high] = [0, 0]
+      for (const step of steps.slice(first, last + 1)) {
+        at += step.move
+        ;[low, high] = [Math.min(low, at), Math.max(high, at)]
+      }
+      const distance = high - low
+      if (distance > SLIDE)
+        slides.push({ foot, from: frames[first].time, to: frames[last + 1].time, distance })
+    }
+  }
+  return slides
 }
 
 /** Planted stretches of a flag list: [first, last] index pairs. */
@@ -490,11 +583,21 @@ export function applyMotion(
 
   let tracks = project.tracks
   for (const [boneId, property] of written) {
-    const kept = thinSamples(samples.get(boneId) ?? [], TOLERANCE)
+    // each track is thinned on its own value: a bone whose y moves keeps no rotation keys
+    // for it (the redundant_keys check, svg-bones.md, found every frame kept)
+    const key = property as 'x' | 'y' | 'rotation'
+    const own = (samples.get(boneId) ?? []).map((sample) => ({
+      timeMs: sample.timeMs,
+      x: 0,
+      y: 0,
+      rotation: 0,
+      [key]: sample[key],
+    }))
+    const kept = thinSamples(own, TOLERANCE)
     const keyframes: Keyframe[] = kept.map((sample) => ({
       id: newId(),
       time: Math.round(sample.timeMs * 1000) / 1000,
-      value: sample[property as 'x' | 'y' | 'rotation'],
+      value: sample[key],
       easing: { kind: 'linear' },
     }))
     const index = tracks.findIndex((track) => isTrackOf(track, { boneId }, property))
@@ -507,4 +610,24 @@ export function applyMotion(
     tracks = index >= 0 ? tracks.map((t, j) => (j === index ? track : t)) : [...tracks, track]
   }
   return { ...project, ik, tracks, duration: Math.max(project.duration, end) }
+}
+
+/**
+ * A motion of the asset's rig written at `atMs` (docs/spec/svg-asset-library.md, 10): bone
+ * and IK-target keys as one undo step. Ids are fixed when the command is made, so a redo
+ * writes the same keys. It lives here, not with the other bone commands, so the motion
+ * library loads with the Bones panel's Motion menu, not at the editor's first open.
+ */
+export function ApplyMotionCommand(motionId: string, atMs: number): Command {
+  const prefix = crypto.randomUUID()
+  return {
+    label: 'Apply motion',
+    apply(project) {
+      let count = 0
+      return applyMotion(project, motionId, atMs, () => `${prefix}-${(count += 1)}`)
+    },
+    invert(preApplyProject) {
+      return preApplyProject
+    },
+  }
 }

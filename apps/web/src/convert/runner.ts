@@ -7,6 +7,7 @@
  */
 import type { EditorCapture, OfficeFile } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { openH264On } from '@gladoffice/platform/desktop-openh264'
 import type { BatchFile, BatchTarget, Resize } from '@gladoffice/image-editor/batch'
 import { HiddenEditorError, openHidden, type HiddenEditor } from '../hidden-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
@@ -47,9 +48,17 @@ interface ConvertedFile extends BatchFile {
   notes?: string[]
 }
 
+/** a note the files' editors gave, once, with how many times it was given */
+interface ConvertNote {
+  text: string
+  count: number
+}
+
 interface ConvertResult {
   files: ConvertedFile[]
   skipped: { name: string; reason: string }[]
+  /** the converted files' notes, each text once (`noteList`) */
+  notes: ConvertNote[]
   /** Cancel was pressed: nothing is to be exported */
   canceled: boolean
 }
@@ -77,7 +86,7 @@ export async function convertFiles(
   options: ConvertOptions = {},
 ): Promise<ConvertResult> {
   const { signal, settings = {} } = options
-  const result: ConvertResult = { files: [], skipped: [], canceled: false }
+  const result: ConvertResult = { files: [], skipped: [], notes: [], canceled: false }
   const batch = await import('@gladoffice/image-editor/batch')
   const taken = new Set<string>()
   for (const [i, job] of jobs.entries()) {
@@ -97,14 +106,22 @@ export async function convertFiles(
       })
       continue
     }
-    // a video in a browser without WebCodecs' encoder: skipped before its editor opens
-    if (choice.target.needs === 'video-encoder' && typeof VideoEncoder === 'undefined') {
+    // a video in a browser without WebCodecs' encoder: skipped before its editor opens,
+    // unless it is an MP4 the desktop app's OpenH264 writes: an editor's export (slides,
+    // design, SVG), never a video file's Save As, whose viewer uses the browser's encoders
+    // (docs/spec/desktop.md)
+    if (
+      choice.target.needs === 'video-encoder' &&
+      typeof VideoEncoder === 'undefined' &&
+      !(choice.target.ext === 'mp4' && choice.target.via === 'export' && (await openH264On()))
+    ) {
       result.skipped.push({ name: job.file.name, reason: t('convertReasonNoVideo') })
       continue
     }
     try {
       const out = await convertOne(job.file, choice, settings, options, batch)
-      const { ext } = choice.target
+      // a video is named by what was written: an MP4 the browser wrote as WebM is a .webm
+      const ext = VIDEO_EXTS[out.mimeType.split(';')[0]!] ?? choice.target.ext
       // several pages as pictures, or a folder, come as a zip: `deck-jpg.zip`;
       // a target whose own file is a zip (a dotLottie) keeps its name
       const zipped = out.mimeType === 'application/zip' && !ZIP_TARGETS.has(ext)
@@ -124,7 +141,16 @@ export async function convertFiles(
   }
   // a Cancel during the last file exports nothing either
   result.canceled = !!signal?.aborted
+  result.notes = noteList(result.files)
   return result
+}
+
+/** The files' notes in the order first given, each text once with its count (conversions.md 10.3). */
+export function noteList(files: readonly ConvertedFile[]): ConvertNote[] {
+  const counts = new Map<string, number>()
+  for (const text of files.flatMap((file) => file.notes ?? []))
+    counts.set(text, (counts.get(text) ?? 0) + 1)
+  return [...counts].map(([text, count]) => ({ text, count }))
 }
 
 /** What is exported: one `converted.zip` (compressed outputs stored), one file as itself, or nothing. */
@@ -136,6 +162,9 @@ export async function convertedOutput(files: readonly ConvertedFile[]): Promise<
   })
   return out && { id: crypto.randomUUID(), lastModified: Date.now(), ...out }
 }
+
+/** a video's extension by the type of what was written (`motionExport` falls back to the other) */
+const VIDEO_EXTS: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm' }
 
 /** targets whose own file is a zip, named as themselves */
 const ZIP_TARGETS = new Set(['zip', 'lottie'])

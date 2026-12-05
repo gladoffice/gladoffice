@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Image tab as the shell mounts it, for tests that save through its handle.
-import { onTestFinished } from 'vitest'
+import { onTestFinished, vi } from 'vitest'
 import { encodeTga } from '../src/formats/tga'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import { found, solid } from './harness'
@@ -28,6 +28,8 @@ export async function openTab(picture = solid(40, 30, [255, 255, 255, 255])) {
   onTestFinished(() => handle.dispose())
   const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
   const canvas = await found($, '[data-pe-canvas]', slow.timeout)
+  // the canvas takes presses once the mode's check has loaded
+  await vi.dynamicImportSettled()
   $('[data-image-editor]')!.focus()
   return { handle, $, canvas, dirty }
 }

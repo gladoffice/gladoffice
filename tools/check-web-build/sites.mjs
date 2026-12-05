@@ -214,8 +214,8 @@ export function fontsInSiteErrors(files, hosted) {
 /**
  * Raster pictures a site serves (`files`: its paths) that are not WebP (owner decision,
  * 2026-11-10; docs/spec/architecture.md, Pictures are WebP). Icons and line art are SVG; the
- * exceptions are the app icons, which installers and browsers want as PNG or ICO, and the
- * share pictures that link previews read, as JPEG or PNG.
+ * exceptions are the app icons, which installers and browsers want as PNG or ICO, the
+ * share pictures that link previews read, as JPEG or PNG, and the pixel pictures.
  */
 export const RASTER_EXCEPTIONS = [
   // app icons: favicon, apple-touch-icon and the web app manifest's icons
@@ -223,6 +223,9 @@ export const RASTER_EXCEPTIONS = [
   // share pictures (og:image, twitter:image): the app's and each style page's
   /^og-image\.png$/,
   /^(?:styles\/preview\/)?share\/[^/]+\.jpg$/,
+  // the picture library's pixel pictures, PNG and APNG at their grid size, in the app's copy
+  // and on a picture site (packages/templates/IMAGES.md, 11c; owner decision, 2026-12-04)
+  /^(?:templates\/img\/)?img\d+-pixel-[a-z0-9-]+\.png$/,
 ]
 const RASTER = /\.(?:png|jpe?g|gif|bmp|tiff?|avif|heic|ico)$/i
 

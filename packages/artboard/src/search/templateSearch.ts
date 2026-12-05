@@ -22,6 +22,7 @@ import {
   type StagedWords,
 } from './stage'
 import { Joined, sortDocuments, type Occurrences, type TermData } from './joined'
+import { treeFiller } from './fill-tree'
 import { decodeWords, decodeCjk, idsFingerprint } from './staged-file.mjs'
 export { foldDiacritics } from './lexicon-shards.mjs'
 export { indexTokens, isCodedCjk, tokenize, wordLength } from './stage'
@@ -307,9 +308,11 @@ function quickIndex(mini: MiniSearch<IndexedTemplate>, joined: Joined, cjkBeside
           )
         if (doc % 256 === 255) yield
       }
+      // as `tree.set`, finding a wide node's children by first character (fill-tree.ts)
+      const set = treeFiller(tree._tree)
       for (let i = 0; i < words.length; i++) {
-        tree.set(words[i]![0], words[i]![1])
-        if (i % 256 === 255) yield
+        set(words[i]![0], words[i]![1])
+        if (i % 1024 === 1023) yield
       }
     },
     /**
@@ -506,6 +509,8 @@ interface SearchPart {
   resources?: SearchResources
   loadText?: SearchSource['text']
   fileNumbers?: number[]
+  /** its words file's build (`buildFingerprint`), which its CJK file must carry too */
+  fileBuild?: string
   cjkFile?: () => Promise<Uint8Array>
   docs: IndexedTemplate[]
   words?: Generator<void, void>
@@ -589,6 +594,7 @@ function arriving(
       }
       joined.addWords(words, numbers, renumber(words, numbers))
       part.fileNumbers = numbers
+      part.fileBuild = words.build
       for (const name of words.styles) styles.add(name)
       part.resources = resources
       part.cjkFile = resources.staged.cjk
@@ -665,6 +671,10 @@ function arriving(
       try {
         if (!part.cjkFile) throw new Error('Missing template CJK index')
         const file = decodeCjk(await part.cjkFile())
+        // a CJK file from another build (the site updated since the words arrived)
+        // (a file that names no build, of the earlier format, matches nothing)
+        if (!file.build || file.build !== part.fileBuild)
+          throw new Error('Template search build changed')
         joinCjk(part, file, renumber(file, part.fileNumbers))
         return
       } catch (error) {

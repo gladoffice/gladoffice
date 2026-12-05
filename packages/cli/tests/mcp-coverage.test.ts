@@ -14,7 +14,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import { LIVE_STATIC_TOOLS } from '../src/mcp/live'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
-import { pictureLibrary } from '../src/resources'
+import { pictureLibrary, svgAssetLibrary } from '../src/resources'
 import { tempDir, writeMinimalPdf } from './helpers'
 import { FAKE_TOOLS, liveEnv, shortHome, startFakeApp } from './live-helpers'
 
@@ -87,6 +87,8 @@ const COVERED: Record<string, string> = {
   svg_read: 'svg.test.ts',
   svg_apply: 'svg.test.ts',
   svg_create: 'svg.test.ts',
+  svg_asset_search: 'svg-assets.test.ts',
+  svg_asset_insert: 'svg-assets.test.ts',
   audio_read: 'audio.test.ts',
   audio_apply: 'audio.test.ts',
   audio_check: 'audio.test.ts',
@@ -117,8 +119,10 @@ const LIVE_COVERED: Record<string, string> = {
   live_document_save: 'live.test.ts',
   live_document_save_as: 'mcp-coverage.test.ts',
   live_document_export: 'mcp-coverage.test.ts',
+  live_document_mark_saved: 'mcp-coverage.test.ts',
   live_tab_inspect: 'live.test.ts',
   live_tab_execute: 'live.test.ts',
+  live_tab_playback: 'mcp-coverage.test.ts',
 }
 
 /** A call through the server in a test: `call('x'`, `ok('x'` or `callTool({ name: 'x'`. */
@@ -171,11 +175,13 @@ const pngSize = (bytes: Buffer) => ({
 describe('MCP coverage guard', () => {
   it('every registered tool is called through the server by a test', async () => {
     const registered = (await client.listTools()).tools.map((t) => t.name).sort()
-    // the image library comes with `bun run assets:fetch`: without it there is no design_pictures
+    // the image and SVG asset libraries come with `bun run assets:fetch`: without them there
+    // is no design_pictures and no svg_asset_*
     // the Beta formats' read tools only with that switch on (tests/beta-formats.test.ts)
     const expected = Object.keys(COVERED).filter(
       (t) =>
         (t !== 'design_pictures' || pictureLibrary()) &&
+        (!t.startsWith('svg_asset_') || svgAssetLibrary(ctx.env)) &&
         (FEATURE_BETA_FORMATS || !['paged_read', 'cad_read'].includes(t)),
     )
     expect(registered).toEqual(expected.sort())
@@ -698,11 +704,11 @@ describe('live tools over MCP', () => {
       await ok('live_connect', {}, c)
       const home = app.env.GLADOFFICE_HOME!
       const src = join(home, 'In.docx')
-      writeFileSync(src, 'PK\u0003\u0004 in')
+      copyFileSync(DOCX, src)
       const opened = await ok('live_file_open', { path: src }, c)
       expect(opened).toMatchObject({ tabId: 't2', title: 'In.docx' })
       const sent = app.calls.find((x) => x.tool === 'file_open')!.input
-      expect(Buffer.from(sent.bytesBase64 as string, 'base64').toString()).toBe('PK\u0003\u0004 in')
+      expect(Buffer.from(sent.bytesBase64 as string, 'base64')).toEqual(readFileSync(DOCX))
       const both = await call('live_file_open', { path: src, recentId: 'r1' }, c)
       expect(both.isError).toBe(true)
       expect(both.text).toContain('either path or recentId')
@@ -721,14 +727,52 @@ describe('live tools over MCP', () => {
       await ok('live_document_export', { format: 'pdf', path: pdf }, c)
       expect(readFileSync(pdf).toString()).toBe('%PDF')
 
-      // without a path the app saves the tab itself, in the chosen format
-      expect(await ok('live_document_save_as', { tabId: 't1', format: 'odt' }, c)).toMatchObject({
-        saved: true,
-        name: 'Report.odt',
+      const marked = await ok(
+        'live_document_mark_saved',
+        { tabId: 't1', name: 'Report.docx', revision: 'rev-1' },
+        c,
+      )
+      expect(marked).toMatchObject({ saved: true, dirty: false })
+      const stale = await call(
+        'live_document_mark_saved',
+        { tabId: 't1', name: 'Report.docx', revision: 'old' },
+        c,
+      )
+      expect(stale.isError).toBe(true)
+      expect(stale.json()).toEqual({
+        status: 'error',
+        tool: 'live_document_mark_saved',
+        code: 'live_refused',
+        exit_code: 1,
+        message: 'Not the latest revision.',
+        detail: { app_code: 'stale' },
       })
-      expect(app.calls.at(-1)).toEqual({
-        tool: 'document_save_as',
-        input: { tabId: 't1', format: 'odt' },
+    } finally {
+      await close()
+      await app.close()
+    }
+  })
+
+  it("live_tab_playback forwards a seek in seconds to the app's tab_playback", async () => {
+    // docs/spec/shell.md, Playback control on the tab: the AI does what the tab's speaker does
+    const app = await startFakeApp()
+    const { client: c, close } = await liveClient(app.env)
+    try {
+      await ok('live_connect', {}, c)
+      const seek = { tabId: 'B', action: 'seek', position: 7.5 }
+      expect(await ok('live_tab_playback', seek, c)).toEqual({ tool: 'tab_playback', input: seek })
+      expect(app.calls.at(-1)).toEqual({ tool: 'tab_playback', input: seek })
+      // the app's refusal comes back in the error envelope
+      app.answer = () => ({
+        ok: false,
+        code: 'unsupported',
+        message: 'Nothing in this tab plays that can be controlled; see tabs_list playback.',
+      })
+      const refused = await call('live_tab_playback', { tabId: 'B', action: 'pause' }, c)
+      expect(refused.isError).toBe(true)
+      expect(refused.json()).toMatchObject({
+        tool: 'live_tab_playback',
+        detail: { app_code: 'unsupported' },
       })
     } finally {
       await close()

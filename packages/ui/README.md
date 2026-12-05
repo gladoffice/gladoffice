@@ -24,11 +24,14 @@ Many subpath exports (see `package.json`); the ones that matter:
 - The gallery frame (docs/spec/gallery-frame.md): `./gallery-dialog.css`, `./svelte/GalleryFrame.svelte`,
   `./svelte/GalleryGrid.svelte`, `./svelte/GalleryFilterSelect.svelte`, `./svelte/GalleryFilterToggle.svelte`.
 - The one AI mark (docs/spec/ai.md, AI mark): `./svelte/AiMark.svelte`, and `./ai-mark`
-  (`aiMarkTip`, `AI_MARK_PATH`, `AI_MARK_SVG`, `AI_MARK_STYLE`, its inline look) for React
+  (`aiMarkTip(lang)` and `loadAiMarkStrings(lang)` for the localized tooltip, plus
+  `AI_MARK_PATH`, `AI_MARK_SVG` and `AI_MARK_STYLE`) for React
   controls: the small star, tooltip "Uses your AI provider", on every control that sends content
   to the user's AI provider and on no on-device feature.
-- Helpers: `./plain-click`, `./popover-dismiss`, `./menu-position`, `./screentip`,
-  `./safe-external-url`, `./wheel-zoom`, `./font-list`, `./shape-library`, `./color-palette`.
+- Helpers: `./plain-click`, `./popover-dismiss` (`onPressOutside`, the one "a press outside
+  closes it" listener), `./show-modal` (`showModalWhen`, a `<dialog>` open while wanted),
+  `./menu-position`, `./screentip`, `./safe-external-url`, `./wheel-zoom`, `./font-list`,
+  `./shape-library`, `./color-palette`.
 - `./region-keys`: F6, the key between the top bar and the open editor: `isRegionKey` for the
   shell's binding, `REGION_KEYS` for every editor's Keyboard shortcuts list
   (docs/spec/accessibility.md, No trap).

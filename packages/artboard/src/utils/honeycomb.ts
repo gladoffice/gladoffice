@@ -43,19 +43,31 @@ export function hivePitch(size: number, gap: number): { dx: number; dy: number }
   return { dx: 0.75 * size + gap * HEX_RATIO, dy: HEX_RATIO * size + gap }
 }
 
-/** the square cells of `n` elements in a hive of `columns`, filling the box from its top left */
-export function hiveCells(n: number, columns: number, gap: number, box: HiveBox): HiveCell[] {
-  const C = Math.max(1, Math.min(n, Math.round(columns)))
+/** a picture or a plain shape: a hive cuts it to its cell's hexagon; anything else keeps its size */
+export const isHiveTile = (el: CanvasElement): boolean =>
+  el.type === 'image' || (el.type === 'shape' && !el.path)
+
+/** the cell size that fits `n` cells in `columns` into the box; below 1 when they cannot fit */
+function fitSize(n: number, C: number, gap: number, box: HiveBox): number {
   const R = Math.ceil(n / C)
-  const half = C > 1 ? 0.5 : 0
+  // the lower half row reaches past the last row only when that row has a second cell
+  const half = C > 1 && n - (R - 1) * C >= 2 ? 0.5 : 0
   // the width: (C - 1) pitches and one cell
   let size = (box.width - (C - 1) * gap * HEX_RATIO) / (0.75 * (C - 1) + 1)
   if (box.height !== undefined) {
-    // the height: (R - 1) rows, half a row for the lower cells, and one cell
+    // the height: (R - 1) rows, half a row for the last row's lower cells, and one cell
     const rows = R - 1 + half
     size = Math.min(size, (box.height - rows * gap) / (rows * HEX_RATIO + 1))
   }
-  size = Math.max(1, size)
+  return size
+}
+
+const columnsOf = (n: number, columns: number) => Math.max(1, Math.min(n, Math.round(columns)))
+
+/** the square cells of `n` elements in a hive of `columns`, filling the box from its top left */
+export function hiveCells(n: number, columns: number, gap: number, box: HiveBox): HiveCell[] {
+  const C = columnsOf(n, columns)
+  const size = Math.max(1, fitSize(n, C, gap, box))
   const { dx, dy } = hivePitch(size, gap)
   return Array.from({ length: n }, (_, i) => {
     const c = i % C
@@ -86,13 +98,13 @@ export function readingOrder(els: readonly CanvasElement[]): string[] {
 /** a picture is cut to the hexagon, a plain shape becomes one; anything else keeps its shape */
 function intoCell(el: CanvasElement, cell: HiveCell): void {
   el.rotation = 0
-  if (el.type === 'image' || (el.type === 'shape' && !el.path)) {
+  if (isHiveTile(el)) {
     el.x = cell.x
     el.y = cell.y
     el.width = cell.size
     el.height = cell.size
     if (el.type === 'image') el.mask = 'hexagon'
-    else el.shapeId = 'hexagon'
+    else if (el.type === 'shape') el.shapeId = 'hexagon'
     return
   }
   el.x = r2(cell.x + (cell.size - el.width) / 2)
@@ -103,7 +115,7 @@ function intoCell(el: CanvasElement, cell: HiveCell): void {
  * Place the top-level elements `ids` (two or more, in reading order) as a hive in `box`
  * (default the box around them) and group them as one hive group `groupId`, its children
  * in that order. Returns the group, or null when fewer than two distinct elements are
- * top-level elements of the page.
+ * top-level elements of the page, or when cells of at least 1 px do not fit in the box.
  */
 export function arrangeHoneycomb(
   page: Page,
@@ -112,9 +124,8 @@ export function arrangeHoneycomb(
   groupId: string,
 ): GroupElement | null {
   const order = [...new Set(ids)]
-  const els = order
-    .map((id) => page.elements.find((e) => e.id === id))
-    .filter((e): e is CanvasElement => !!e)
+  const top = new Map(page.elements.map((e) => [e.id, e]))
+  const els = order.map((id) => top.get(id)).filter((e): e is CanvasElement => !!e)
   if (els.length < 2 || els.length !== order.length) return null
   // checked before anything moves: grouping must not fail half way
   if (els.some((e) => groupDepth(e) >= MAX_GROUP_DEPTH)) return null
@@ -126,6 +137,8 @@ export function arrangeHoneycomb(
     Math.max(1, Math.round(opts.columns ?? Math.ceil(Math.sqrt(els.length)))),
   )
   const gap = Math.max(0, opts.gap ?? HIVE_GAP)
+  // a gap too wide for the box: nothing moves, rather than 1 px cells past its edge
+  if (fitSize(els.length, columnsOf(els.length, columns), gap, box) < 1) return null
   const cells = hiveCells(els.length, columns, gap, box)
   els.forEach((el, i) => intoCell(el, cells[i]!))
   if (!groupElements(page, order, groupId)) return null

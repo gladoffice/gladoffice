@@ -120,6 +120,21 @@ describe('CanvasNode', () => {
     )
     cleanup()
   })
+
+  it("a foreign label's stylesheet never reaches the editor's page", () => {
+    const markup =
+      '<foreignObject width="80" height="20"><div xmlns="http://www.w3.org/1999/xhtml">' +
+      '<style>button{display:none}</style><b>label</b></div></foreignObject>'
+    const foreign = createForeign({ id: 'label', tag: 'foreignObject', markup })
+    const project = projectWith([foreign])
+    const { container, cleanup } = render(CanvasNode, { nodes: project.nodes, id: foreign.id })
+    const drawn = container.querySelector('[data-node-type="foreign"]')!
+    expect(drawn.querySelector('b')?.textContent).toBe('label')
+    expect(document.querySelectorAll('style')).toHaveLength(0)
+    // the node keeps its markup for the saved file
+    expect(project.nodes.label).toMatchObject({ markup })
+    cleanup()
+  })
 })
 
 describe('SceneDefs', () => {

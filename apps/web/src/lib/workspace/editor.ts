@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // What editors tell the shell, and their connection: an island's channel or an in-page mount.
 import { focusTopBar } from '../../skip-link'
+import { FRAME_ESCAPE } from '../tab-playback'
 import { BackgroundCaptureDeferred } from '../../capture-state'
 import {
   type EditorContext,
   type EditorHandle,
+  type PlaybackCommand,
   isBrowserLimit,
   platform,
 } from '@gladoffice/platform'
@@ -16,6 +18,7 @@ import {
   newerField,
 } from '../../protocol'
 import { STALE_BUILD_EVENT, isStaleChunkError } from '../../stale-build'
+import { createFront } from '@gladoffice/platform/front'
 import { Tab, ai, linkedTabs, requests, workspace } from './state.svelte'
 import { type WorkspaceAgentMount, createWorkspaceAgentMount } from '../../workspace-agent'
 import {
@@ -31,7 +34,6 @@ import {
   exportForTab,
   exportFromEditor,
   fontEmbeddingAnswer,
-  lateCapture,
   saveTab,
   unsavedEdit,
 } from './save'
@@ -52,9 +54,11 @@ import { currentLang, t } from '../../i18n/runtime.svelte'
 import { editorKinds, fileKind, isViewer, kindForFile, tileKind } from '../../file-kind'
 import type { ShellKey } from '../../i18n/en'
 import { errorDetails } from '@gladoffice/platform/error-report'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { errorDetailsCopied } from '../bug-report'
 import { messageForError } from '../error-message'
 import { openLibrary } from '../libraries.svelte'
+import { libraryAddress } from '../../libraries'
 import { openMusicLibrary } from '../music-library.svelte'
 import { pageBridge } from '../page-bridge.svelte'
 import { prefetchEditor, watchActivity } from '../../prefetch'
@@ -62,9 +66,8 @@ import { noteInput, watchInput } from '../../idle'
 import { saveFormatList } from '../../save-intent'
 import { stemOf } from '../../doc-name'
 import { theme } from '../theme.svelte'
-import { pickSvgAsset } from '../svg-asset-pick'
 import { ui } from '../ui.svelte'
-import type { LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
+import type { LibraryId, LibraryInsertItem, LibraryOpenOptions } from '@gladoffice/platform'
 
 export interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
@@ -82,8 +85,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // an editor that already said its file cannot open keeps its failure panel
     if (typeof tab.failure === 'string') return
     tab.mounted = true
-    // a new editor counts its changes from 0
-    tab.editorRevision = 0
+    // a new editor counts its changes from its own start
+    tab.editorRevision = undefined
     // a slow editor that loads after all leaves no failure panel behind
     tab.failure = undefined
     void armFirstRecovery(tab)
@@ -122,9 +125,9 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.dirty = true
       tab.untouched = false
       tab.generation += 1
-      // the editor's change counter (docs/spec/agent-rpc.md, One save contract)
-      if (typeof data.revision === 'number') tab.editorRevision = data.revision
     }
+    // the editor's change counter, which a save's capture must still hold to clear `dirty`
+    if (data.revision !== undefined) tab.editorRevision = data.revision
     clearTimeout(tab.autosaveTimer)
     // an edit is input, even from a frame whose keys the shell cannot see
     if (data.dirty) noteInput()
@@ -140,6 +143,10 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.docKind = data.kind
   } else if (data.type === 'playing') {
     tab.playing = data.playing
+    tab.playback = data.detail
+  } else if (data.type === 'escape') {
+    // Escape in an editor frame closes the tab's playback popover (shell.md)
+    window.dispatchEvent(new CustomEvent(FRAME_ESCAPE))
   } else if (data.type === 'busy') {
     tab.busy = data.message
   } else if (data.type === 'serialized' || data.type === 'failed') {
@@ -156,8 +163,6 @@ function receive(tab: Tab, data: EditorToShell): void {
           )
         else request.reject(captureFailureError(data))
       }
-      // a capture the shell gave up on answered: its host may keep those bytes now
-      else lateCapture(tab, data.requestId)
     } else if (data.type === 'failed') {
       // the editor cannot open its file, perhaps after it mounted: the tab saves nothing.
       // Code that did not arrive gets the panel's own connection text, not the browser's.
@@ -181,19 +186,23 @@ function receive(tab: Tab, data: EditorToShell): void {
     const kind = (data.file && kindForFile(data.file)) || data.kind
     // a viewer has no new document, and an entry no editor opens is not its viewer's
     if (isViewer(kind) && !(data.file && kindForFile(data.file))) return
-    const created = createTab(kind, data.file, undefined, !data.background)
-    // A derived copy exists nowhere yet: closing it asks to save (a viewer never edits it).
-    if (data.file && !isViewer(kind)) created.dirty = true
-    // a template's New file: "Untitled …" of its kind, as a new document from Home
-    // (shell.md, Names never come from a template); its first save asks where
-    if (data.file && data.untitled) {
-      created.title = t(`untitled_${tileKind(kind, created.docKind)}` as ShellKey)
-      created.named = false
-      created.fromFile = false
-      created.openedAs = undefined
-      created.saveAsFirst = true
-      created.hasOwnFile = false
+    const make = (show: boolean) => {
+      const created = createTab(kind, data.file, undefined, show)
+      // A derived copy exists nowhere yet: closing it asks to save (a viewer never edits it).
+      if (data.file && !isViewer(kind)) created.dirty = true
+      // a template's New file: "Untitled …" of its kind, as a new document from Home
+      // (shell.md, Names never come from a template); its first save asks where
+      if (data.file && data.untitled) {
+        created.title = t(`untitled_${tileKind(kind, created.docKind)}` as ShellKey)
+        created.named = false
+        created.fromFile = false
+        created.openedAs = undefined
+        created.saveAsFirst = true
+      }
     }
+    // an item that could not go in, opening late: the refused items' rule (libraries.md, 3)
+    if (data.late) void import('../library-fallback').then(({ openLate }) => openLate(make))
+    else make(!data.background)
   } else if (data.type === 'open-linked' || data.type === 'linked-saved') {
     void linkedTabs().then((linked) => linked.receive(tab, data))
   } else if (data.type === 'compare-formats') {
@@ -222,6 +231,21 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.fontReport = data.fonts
   } else if (data.type === 'open-library') {
     openTabLibrary(tab, data.library, data)
+  } else if (data.type === 'library-ready') {
+    // the one write gate for a frame (libraries.md, 3): decided on the shell's own lock now
+    tab.send({
+      type: 'library-commit',
+      id: data.id,
+      run: tab.libraryPending.has(data.id) && writable(tab),
+    })
+  } else if (data.type === 'library-taken' || data.type === 'library-refused') {
+    // the editor's answer to an item: refused opens it apart (libraries.md, 3)
+    const item = tab.libraryPending.get(data.id)
+    tab.libraryPending.delete(data.id)
+    if (item && (data.type === 'library-refused' || tab.closed)) libraryRefused(item)
+    // taken by a tab whose close is under way (its unsaved question already asked): the item
+    // opens apart if the tab goes, and stays only in the tab if the close fails (review r6, r7)
+    else if (item && tab.closing) tab.libraryTakenWhileClosing.push(item)
   } else if (data.type === 'open-with') {
     void openWith(tab, data.kind)
   } else if (data.type === 'command') {
@@ -232,6 +256,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // File › Save with note… in a git folder (docs/spec/git-folder.md)
     else if (data.command === 'save-with-note') void saveTab(tab, false, { askNote: true })
     else if (data.command === 'open') void openFiles()
+    else if (data.command === 'open-here') void openFiles(undefined, tab)
     else if (data.command === 'open-folder') void openFolder()
     else if (data.command === 'palette') ui.paletteOpen = true
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
@@ -255,15 +280,27 @@ function keepNewerFile(tab: Tab): void {
 }
 
 /**
- * A library over the tab (docs/spec/libraries.md, 2 and 5): plainly, from this tab, or to
- * insert into it.
+ * The shell's file lock for library inserts (libraries.md, 3, One write gate): not edited in
+ * another window, not a read-only preview, not closing (a close already decided keeps no edit).
+ */
+const writable = (tab: Tab): boolean =>
+  !tab.openElsewhere && !tab.readOnly && !tab.closing && !tab.closed
+
+/** An editor could not take a library item: it opens as a new file, said so (libraries.md, 3). */
+function libraryRefused(item: LibraryInsertItem): void {
+  void import('../library-fallback').then((fallback) => fallback.libraryItemRefused(item))
+}
+
+/**
+ * A library over the tab (docs/spec/libraries.md, 2, 3 and 5): New file from this tab (`new`,
+ * reused when empty), or to insert into it.
  */
 function openTabLibrary(tab: Tab, library: LibraryId, options: LibraryOpenOptions = {}): void {
   openLibrary(
     library,
     options.insert
       ? { insert: tab.id, ...(options.into === 'background' ? { into: 'background' } : {}) }
-      : { from: tab.id },
+      : { new: tab.id },
   )
 }
 
@@ -323,11 +360,20 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
   return tab.agentMount
 }
 
+/**
+ * The tab's playback control: a command for an editor that reported what it plays
+ * (docs/spec/shell.md, Playback control on the tab).
+ */
+export function controlPlayback(tab: Tab, command: PlaybackCommand): void {
+  if (tab.playback) tab.send({ type: 'playback', command })
+}
+
 /** An island editor finished loading in its iframe: give it its own channel. */
 export function connect(tab: Tab): void {
   const channel = new MessageChannel()
   tab.channel = channel.port1
   tab.playing = false
+  tab.playback = undefined
   tab.busy = null
   attachAgent(tab)
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
@@ -370,6 +416,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       aiDirect: ai.direct,
       aiPrompt: ai.prompt,
       outsideAi: [...pageBridge.clients],
+      front: workspace.active === tab.id,
     } satisfies ShellToEditor,
     location.origin,
     [port],
@@ -404,6 +451,7 @@ export async function mountInPage(
   tab.agentSessionId = sessionId
   // a new editor starts silent and idle (docs/spec/shell.md, Tabs › Playing; Long actions)
   tab.playing = false
+  tab.playback = undefined
   tab.busy = null
   if (previousMount) {
     await previousMount.dispose()
@@ -426,9 +474,12 @@ export async function mountInPage(
       createLinkBridge({ send: receiveMounted, undo: () => handle?.undo?.() }),
     ))
   const captures = createCaptureKeeper()
+  // whether the tab is in front (docs/spec/shell.md, Background tabs rest)
+  const front = createFront(workspace.active === tab.id)
   tab.channel = {
     postMessage(message: ShellToEditor) {
       if (endpoint.receive(message)) return
+      if (message.type === 'front') return front.set(message.front)
       if (message.type === 'linked-save' || message.type === 'linked-undo')
         void linkBridge().then((bridge) => bridge.receive(message))
       else if (message.type === 'serialize') {
@@ -438,7 +489,7 @@ export async function mountInPage(
             const file = await captureEditor(handle, message, () =>
               receiveMounted({ type: 'capture-progress', requestId: message.requestId }),
             )
-            captures.keep(message, file)
+            captures.keep(message.requestId, message.background, file)
             receiveMounted({ type: 'serialized', requestId: message.requestId, file })
           } catch (error) {
             receiveMounted(captureFailure(error, message.requestId, messageForError(error)))
@@ -456,12 +507,22 @@ export async function mountInPage(
       } else if (message.type === 'saved') {
         const file = captures.savedFile(message)
         if (file) handle?.saved?.(file, message.revision)
-      } else if (message.type === 'release-capture') captures.release(message.capture)
-      // an item a library chose for this tab (docs/spec/libraries.md, 5)
-      else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)
-      else if (message.type === 'rename') handle?.rename?.(message.name)
+      }
+      // an item a library chose for this tab (docs/spec/libraries.md, 5): its insert runs only
+      // while the tab is writable (its file not edited in another window), else it is refused
+      else if (message.type === 'library-insert') {
+        const { item, id } = message
+        const editor = handle
+        const gate = () => !disposed && handle === editor && writable(tab) && !container.inert
+        // answered as a frame answers, whatever editor mounts meanwhile
+        const answer = (taken: boolean) =>
+          receive(tab, { type: taken ? 'library-taken' : 'library-refused', id })
+        if (!editor) answer(false)
+        else void deliverLibraryItem(editor, item, gate).then(answer, () => answer(false))
+      } else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'compare') handle?.compareWith?.(message.file)
       else if (message.type === 'document-properties') handle?.documentProperties?.()
+      else if (message.type === 'playback') handle?.playback?.(message.command)
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
@@ -494,16 +555,18 @@ export async function mountInPage(
       agentHost: agentMount.host,
       file: tab.file,
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
-      ...(tab.file && (tab.saveAsFirst || tab.asksWhere || tab.dirty) ? { unsaved: true } : {}),
+      ...(tab.file && (tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
       ...(tab.chosen ? { chosen: true } : {}),
       platform,
       lang: currentLang(),
+      front: front.signal,
       onDirty: (dirty, revision) =>
         receiveMounted({ type: 'dirty', dirty, ...(revision !== undefined ? { revision } : {}) }),
       onTitle: (title, named) =>
         receiveMounted({ type: 'title', title, ...(named ? { named: true } : {}) }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
-      onPlaying: (playing) => receiveMounted({ type: 'playing', playing }),
+      onPlaying: (playing, detail) =>
+        receiveMounted({ type: 'playing', playing, ...(detail ? { detail } : {}) }),
       onBusy: (message) => receiveMounted({ type: 'busy', message }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       onOpenFailed: (message, limit) =>
@@ -522,10 +585,11 @@ export async function mountInPage(
           file,
           ...(options?.background ? { background: true } : {}),
           ...(options?.untitled ? { untitled: true } : {}),
+          ...(options?.late ? { late: true } : {}),
         }),
-      // the SVG Vector editor's Assets button (svg-editor.md, SVG assets)
-      ...(tab.kind === 'svg' ? { pickSvgAsset: () => pickSvgAsset(tab.id) } : {}),
       openLibrary: (library, options) => openTabLibrary(tab, library, options),
+      libraryHref: (library, options) =>
+        libraryAddress({ library, ...(options?.insert ? { insert: tab.id } : { new: tab.id }) }),
       canOpen: (name, mimeType) => fileKind(name, mimeType) !== undefined,
       openLinked: (file, link) => void linkBridge().then((bridge) => bridge.open(file, link)),
       exportFile: (file) =>

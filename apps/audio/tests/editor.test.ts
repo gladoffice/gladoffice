@@ -6,8 +6,9 @@ import { writeWav } from '@gladoffice/audio-core'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { decodeFlac } from '@gladoffice/audio-core/flac-decode'
 import { mountEditor } from '../src/index'
+import { createFront } from '@gladoffice/platform/front'
 import { decodeAudio } from '../src/decode'
-import { clipEdges, clock, fitZoom, rulerLabel, waveBars } from '../src/view'
+import { clipEdges, clock, fitZoom, rulerLabel, seconds, waveBars } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
 import { SFX } from '@gladoffice/music-core/sfx-ids'
 
@@ -247,16 +248,20 @@ describe('audio editor', () => {
 
   it('Save As lists only the formats this browser encodes', async () => {
     await open()
+    // M4A by the bundled AAC encoder where the browser has none (docs/spec/audio.md, Formats)
     expect(handle!.saveFormats!().map((f) => f.id)).toEqual([
       'wav',
       'wav24',
       'flac',
       'flac24',
       'mp3',
+      'm4a',
+      'gladaudio',
+      'gladaudio_folder',
     ])
     handle!.dispose()
     document.body.replaceChildren()
-    // a browser that encodes Opus and not AAC
+    // a browser that encodes Opus and not AAC: M4A by the bundled encoder still
     vi.stubGlobal('AudioData', class {})
     vi.stubGlobal('AudioEncoder', {
       isConfigSupported: async (config: AudioEncoderConfig) => ({
@@ -270,7 +275,10 @@ describe('audio editor', () => {
       'flac',
       'flac24',
       'mp3',
+      'm4a',
       'ogg',
+      'gladaudio',
+      'gladaudio_folder',
     ])
     // Save As FLAC renames the file and writes a FLAC stream
     const flac = await handle!.save({ format: 'flac' })
@@ -305,7 +313,7 @@ describe('audio editor', () => {
     const [start, end] = [source.loopStart as number, source.loopEnd as number]
     expect(end).toBeGreaterThan(start)
     expect((source.started as number[])[1]).toBeCloseTo(start, 6)
-    expect(ctx.onPlaying).toHaveBeenCalledWith(true)
+    expect(ctx.onPlaying).toHaveBeenCalledWith(true, expect.objectContaining({ paused: false }))
     expect(button('Pause')).toBeTruthy()
     button('Stop').click()
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
@@ -356,6 +364,26 @@ describe('audio editor', () => {
       expect(host.querySelectorAll('.au-track')).toHaveLength(1)
     })
 
+    it('a recording goes on behind another tab and is kept as a track on return', async () => {
+      // docs/spec/shell.md, Background tabs rest: leaving a tab never drops a take
+      const stopTrack = stubMicrophone()
+      const front = createFront(true)
+      host = document.body.appendChild(document.createElement('div'))
+      handle = await mountEditor(host, { ...context(wavFile()), front: front.signal })
+      flushSync()
+      button('Record').click()
+      await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
+      front.set(false)
+      flushSync()
+      expect(stopTrack).not.toHaveBeenCalled()
+      front.set(true)
+      flushSync()
+      expect(host.querySelector('meter')).not.toBeNull()
+      button('Stop recording').click()
+      await vi.waitFor(() => expect(host.querySelectorAll('.au-track')).toHaveLength(2))
+      expect(host.querySelectorAll('.au-track')[1]!.textContent).toContain('Recording 1')
+    })
+
     it('the first recording takes the empty track as Recording 1; Stop ends it; the time runs', async () => {
       stubMicrophone()
       const now = vi.spyOn(performance, 'now').mockReturnValue(1000)
@@ -383,6 +411,46 @@ describe('audio editor', () => {
       flushSync()
       expect(host.querySelector('.au-track')!.textContent).toContain('Track 1')
       now.mockRestore()
+    })
+
+    it('a second Record while the microphone is asked for asks nothing more, and the close stops the one recorder', async () => {
+      const stopTrack = stubMicrophone()
+      let grant!: () => void
+      const asked = new Promise<void>((resolve) => (grant = resolve))
+      vi.mocked(navigator.mediaDevices.getUserMedia).mockImplementation(async () => {
+        await asked
+        return { getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream
+      })
+      await open(wavFile())
+      button('Record').click()
+      await vi.waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1))
+      button('Record').click()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      grant()
+      await vi.waitFor(() => expect(host.querySelector('meter')).not.toBeNull())
+      expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledTimes(1)
+      handle!.dispose()
+      handle = undefined
+      await vi.waitFor(() => expect(stopTrack).toHaveBeenCalledTimes(1))
+    })
+
+    it('a microphone granted after the tab closed is released at once and never records', async () => {
+      const stopTrack = stubMicrophone()
+      let grant!: () => void
+      const asked = new Promise<void>((resolve) => (grant = resolve))
+      vi.mocked(navigator.mediaDevices.getUserMedia).mockImplementationOnce(async () => {
+        await asked
+        return { getTracks: () => [{ stop: stopTrack }] } as unknown as MediaStream
+      })
+      const start = vi.spyOn(MediaRecorder.prototype, 'start')
+      await open(wavFile())
+      button('Record').click()
+      await vi.waitFor(() => expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalled())
+      handle!.dispose()
+      handle = undefined
+      grant()
+      await vi.waitFor(() => expect(stopTrack).toHaveBeenCalled())
+      expect(start).not.toHaveBeenCalled()
     })
   })
 
@@ -432,6 +500,9 @@ describe('audio editor', () => {
       'flac24',
       'flac',
       'mp3',
+      'm4a',
+      'gladaudio',
+      'gladaudio_folder',
     ])
     doubleByPaste()
     const saved = await handle!.save()
@@ -730,11 +801,12 @@ function selectFrames(a: number, b: number) {
   flushSync()
 }
 
-/** Effects › the effect: its dialog */
-function openEffect(name: string) {
+/** Effects › the effect: its dialog, once there (its code loads with the first effect opened) */
+async function openEffect(name: string) {
   button('Effects').click()
   flushSync()
   button(name).click()
+  await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).not.toBeNull())
   flushSync()
   return host.querySelector<HTMLElement>('[role="dialog"]')!
 }
@@ -759,13 +831,110 @@ describe('audio editor usability', () => {
   it('Preview runs the effect on the selected part, wherever it starts', async () => {
     await open(wavFile())
     selectFrames(RATE, RATE + RATE / 2)
-    openEffect('Gain')
+    await openEffect('Gain')
     const before = sources.length
     button('Preview').click()
     await vi.waitFor(() => expect(sources.length).toBe(before + 1))
     expect(host.querySelector('[role="alert"]')).toBeNull()
     // the excerpt from its start
     expect((sources.at(-1)!.started as number[])[1]).toBe(0)
+  })
+
+  it("the tab's seek keeps the loop and the buffer, and resume goes on from the pause", async () => {
+    // one animation loop at a time, and none once the tab closes
+    const frames = new Set<number>()
+    let next = 0
+    vi.stubGlobal('requestAnimationFrame', () => (frames.add(++next), next))
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id))
+    const ctx = await open(wavFile())
+    selectFrames(1000, 3000)
+    button('Loop the selection').click()
+    button('Play').click()
+    flushSync()
+    const made = buffers.length
+    for (const frame of [1500, 1800, 2000, 2200, 2500]) {
+      handle!.playback!({ action: 'seek', position: frame / RATE })
+      expect(frames.size).toBe(1)
+    }
+    // no new copy of the sound per seek, and the loop stays
+    expect(buffers.length).toBe(made)
+    let source = sources.at(-1)!
+    expect(source.loop).toBe(true)
+    expect(source.loopStart).toBeCloseTo(1000 / RATE, 6)
+    expect((source.started as number[])[1]).toBeCloseTo(2500 / RATE, 6)
+    // the loop is still the selection: a seek outside it lands at its start
+    handle!.playback!({ action: 'seek', position: 3500 / RATE })
+    expect((sources.at(-1)!.started as number[])[1]).toBeCloseTo(1000 / RATE, 6)
+    handle!.playback!({ action: 'seek', position: 2500 / RATE })
+
+    handle!.playback!({ action: 'pause' })
+    flushSync()
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false, expect.objectContaining({ paused: true }))
+    handle!.playback!({ action: 'play' })
+    await vi.waitFor(() => expect(button('Pause')).toBeTruthy())
+    source = sources.at(-1)!
+    expect(source.loop).toBe(true)
+    expect((source.started as number[])[1]).toBeCloseTo(2500 / RATE, 6)
+    expect(buffers.length).toBe(made)
+    handle!.dispose()
+    handle = undefined
+    expect(frames.size).toBe(0)
+  })
+
+  it("the tab's seek stays inside a selection played once, and stops at its end", async () => {
+    const ctx = await open(wavFile())
+    selectFrames(1000, 3000)
+    button('Play').click()
+    flushSync()
+    // before the selection: from its start, still ending at its end
+    handle!.playback!({ action: 'seek', position: 500 / RATE })
+    let started = sources.at(-1)!.started as number[]
+    expect(started[1]).toBeCloseTo(1000 / RATE, 6)
+    expect(started[2]).toBeCloseTo(2000 / RATE, 6)
+    handle!.playback!({ action: 'seek', position: 2000 / RATE })
+    started = sources.at(-1)!.started as number[]
+    expect(started[1]).toBeCloseTo(2000 / RATE, 6)
+    expect(started[2]).toBeCloseTo(1000 / RATE, 6)
+    // past its end: it stops there, never plays on to the file's end
+    const count = sources.length
+    handle!.playback!({ action: 'seek', position: 3500 / RATE })
+    flushSync()
+    expect(sources.length).toBe(count)
+    expect(button('Play')).toBeTruthy()
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+  })
+
+  it('the played range is the one that started, whatever is selected since; a paused seek past it ends playback', async () => {
+    const ctx = await open(wavFile())
+    selectFrames(1000, 3000)
+    button('Play').click()
+    flushSync()
+    // everything selected while it plays: the seek still stays inside 1000–3000
+    press('a', { ctrlKey: true })
+    handle!.playback!({ action: 'seek', position: 500 / RATE })
+    const started = sources.at(-1)!.started as number[]
+    expect(started[1]).toBeCloseTo(1000 / RATE, 6)
+    expect(started[2]).toBeCloseTo(2000 / RATE, 6)
+    // paused, a seek inside moves where Play goes on; past the end it is over, not paused
+    handle!.playback!({ action: 'pause' })
+    flushSync()
+    handle!.playback!({ action: 'seek', position: 2500 / RATE })
+    flushSync()
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false, expect.objectContaining({ paused: true }))
+    const count = sources.length
+    handle!.playback!({ action: 'seek', position: 3500 / RATE })
+    flushSync()
+    expect(sources.length).toBe(count)
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+  })
+
+  it("an effect's preview is a plain sound for the tab, which cannot resume it", async () => {
+    const ctx = await open(wavFile())
+    selectFrames(RATE, RATE + RATE / 2)
+    await openEffect('Gain')
+    button('Preview').click()
+    await vi.waitFor(() => expect(ctx.onPlaying).toHaveBeenCalled())
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
   })
 
   it('focus returns to the editor when a command disables the focused button', async () => {
@@ -802,12 +971,13 @@ describe('audio editor usability', () => {
     play.click()
     flushSync()
     expect(play.getAttribute('aria-label')).toBe('Play')
-    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+    // paused: the tab keeps a paused speaker (docs/spec/shell.md, Playback control on the tab)
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(false, expect.objectContaining({ paused: true }))
   })
 
   it('an effect shows its step before its work starts', async () => {
     const ctx = await open(wavFile())
-    openEffect('Gain')
+    await openEffect('Gain')
     button('Apply').click()
     // a task later the frame has not painted yet (no animation frames here: 100 ms)
     await new Promise((resolve) => setTimeout(resolve))
@@ -833,7 +1003,7 @@ describe('audio editor usability', () => {
     expect(sources).toHaveLength(1)
     expect(host.querySelector('.au-status')?.textContent).toBe('Working…')
     await vi.waitFor(() => expect(sources).toHaveLength(2))
-    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true, expect.anything())
     // a Stop while mixing wins
     button('Stop').click()
     button('Remove track').click()
@@ -856,7 +1026,7 @@ describe('audio editor usability', () => {
 
   it('the effect dialog takes the keyboard: focus, Tab, Enter and Escape', async () => {
     const ctx = await open(wavFile())
-    let dialog = openEffect('Gain')
+    let dialog = await openEffect('Gain')
     const field = dialog.querySelector('input')!
     expect(document.activeElement).toBe(field)
     // the editor's keys do not act behind it
@@ -882,7 +1052,7 @@ describe('audio editor usability', () => {
     expect(document.activeElement).toBe(button('Effects'))
     expect(ctx.onDirty).not.toHaveBeenCalled()
     // Enter in a field applies
-    dialog = openEffect('Gain')
+    dialog = await openEffect('Gain')
     press('Enter', {}, dialog.querySelector('input')!)
     await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
@@ -890,7 +1060,7 @@ describe('audio editor usability', () => {
 
   it('noise reduction is two numbered steps in a dialog that leaves the waveform free', async () => {
     const ctx = await open(wavFile())
-    const dialog = openEffect('Noise reduction')
+    const dialog = await openEffect('Noise reduction')
     // modeless: no backdrop, the selection can change while it is open
     expect(dialog.getAttribute('aria-modal')).toBe('false')
     expect(host.querySelector('.au-backdrop')).toBeNull()
@@ -923,7 +1093,7 @@ describe('audio editor usability', () => {
   it('Crossfade blends the parts at the cursor in one undo step', async () => {
     await open(wavFile())
     const length = () => host.querySelector('[aria-label="Playback"]')!.textContent
-    const dialog = openEffect('Crossfade')
+    const dialog = await openEffect('Crossfade')
     expect(dialog.getAttribute('aria-modal')).toBe('false')
     expect(dialog.textContent).toContain('Place the cursor where two parts meet')
     // the cursor at the very start: nothing before it to blend
@@ -995,7 +1165,7 @@ describe('audio editor usability', () => {
     // a stale message goes when a dialog opens
     button('Record').click()
     await vi.waitFor(() => expect(host.querySelector('[role="alert"]')).not.toBeNull())
-    const dialog = openEffect('Gain')
+    const dialog = await openEffect('Gain')
     expect(host.querySelector('[role="alert"]')).toBeNull()
     // every dialog says what it applies to
     expect(dialog.textContent).toContain('Applies to the selection')
@@ -1007,7 +1177,7 @@ describe('audio editor usability', () => {
     await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).toBeNull())
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
     expect(host.querySelector('[role="alert"]')).toBeNull()
-    const again = openEffect('Normalize')
+    const again = await openEffect('Normalize')
     const peak = again.querySelector('input')!
     peak.value = ''
     peak.dispatchEvent(new Event('input', { bubbles: true }))
@@ -1073,16 +1243,77 @@ describe('audio editor usability', () => {
     }
   })
 
-  it("the transport shows the length and the selection's range", async () => {
+  it("the transport row sits above the tracks with position / length and the selection's range", async () => {
     await open(wavFile())
-    const transport = () =>
-      host.querySelector('[aria-label="Playback"]')!.textContent!.replace(/\s+/g, ' ')
-    expect(transport()).toContain('Length 0:02.000')
-    expect(transport()).not.toContain('Selection')
+    const transport = host.querySelector<HTMLElement>('[aria-label="Playback"]')!
+    // its own row under the toolbar row and above the tracks, never in the More menu
+    expect(transport.parentElement).toBe(host.querySelector('.au-editor'))
+    expect(transport.previousElementSibling!.classList).toContain('au-file-row')
+    expect(transport.nextElementSibling!.classList).toContain('au-main')
+    expect(host.querySelector('.au-file-row [aria-label="Playback"]')).toBeNull()
+    // the buttons take the shared toolbar look, as Music's transport does
+    for (const name of ['Play', 'Stop', 'Loop the selection']) {
+      expect(button(name).classList).toContain('gladoffice-tool-button')
+    }
+    // the time reads "position / length", left to right in every language (as Music's clock);
+    // the full words are the tooltip and the name, in the dictionary's translated wording
+    const visible = (el: Element) =>
+      [...el.querySelectorAll('[aria-hidden="true"], .au-time')]
+        .map((part) => part.textContent)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+    const clock = transport.querySelector('.au-clock')!
+    expect(clock.getAttribute('dir')).toBe('ltr')
+    expect(visible(clock)).toBe('0:00.000 / 0:02.000')
+    const time = transport.querySelector('.au-time')!
+    expect(time.getAttribute('aria-label')).toBe('Position')
+    expect(time.getAttribute('title')).toBe('Position')
+    const length = transport.querySelector('.au-length')!
+    expect(length.getAttribute('title')).toBe('Length 0:02.000')
+    expect(length.querySelector('.visually-hidden')!.textContent).toBe('Length 0:02.000')
+    // nothing on the right without a selection
+    expect(transport.querySelector('.au-selection')).toBeNull()
     selectFrames(1000, 3000)
-    expect(transport()).toContain('Selection 0:00.125 – 0:00.375 (0:00.250)')
+    const selection = transport.querySelector('.au-selection')!
+    // the visible, translated summary is also what a screen reader reads
+    expect(selection.querySelector('[aria-hidden]')).toBeNull()
+    expect(selection.textContent).toBe('Selection 0:00.125 – 0:00.375 (0.250 s)')
+    expect(selection.getAttribute('title')).toBe(
+      'Selection start 0:00.125, end 0:00.375, length 0.250 s',
+    )
     press('Escape')
-    expect(transport()).not.toContain('Selection')
+    expect(transport.querySelector('.au-selection')).toBeNull()
+    // the length is the end less the start as they show, rounded to the millisecond:
+    // 36 frames at 8 kHz end at 0:00.005 (4.5 ms), so the length reads 0.005 s
+    selectFrames(0, 36)
+    expect(transport.querySelector('.au-selection')!.textContent).toBe(
+      'Selection 0:00.000 – 0:00.005 (0.005 s)',
+    )
+  })
+
+  it('the selection length takes the UI language number format', () => {
+    expect(seconds(0, 36 / RATE, 'en')).toBe('0.005')
+    expect(seconds(0.125, 0.375, 'de')).toBe('0,250')
+    expect(seconds(0, 1234.5, 'en')).toBe('1,234.500')
+  })
+
+  it('the transport row stays one line: the selection cuts short, the buttons and time never', async () => {
+    const editor = (await import('../src/AudioEditor.svelte?raw')).default
+    const rule = (selector: string) =>
+      editor
+        .slice(editor.indexOf(selector))
+        .slice(0, editor.slice(editor.indexOf(selector)).indexOf('}'))
+    expect(rule('.au-transport {')).toContain('flex-wrap: nowrap')
+    expect(rule('.au-clock {')).toContain('flex: none')
+    expect(rule('.au-selection {')).toMatch(/min-width: 0[\s\S]*text-overflow: ellipsis/)
+    expect(rule('.au-selection {')).toContain('margin-inline-start: auto')
+    // too narrow for both times: the length goes first, the position stays
+    expect(rule('.au-transport {')).toContain('container-type: inline-size')
+    const narrow = editor.slice(editor.indexOf('@container (max-width:'))
+    expect(narrow.slice(0, narrow.indexOf('}'))).toMatch(/\.au-length \{\s*display: none/)
+    // the buttons keep 44 px on touch
+    const touch = editor.slice(editor.indexOf('@media (pointer: coarse)'))
+    expect(touch).toMatch(/\.au-transport \.gladoffice-tool-button \{\s*width: 44px/)
   })
 
   it('with a selection Play stops at its end', async () => {
@@ -1330,6 +1561,8 @@ describe('audio editor usability', () => {
 
   it('a file this browser cannot save opens with a note that it saves as WAV', async () => {
     stubDecoder([new Float32Array(RATE).fill(0.25)])
+    // no AAC encoder and no WebAssembly for the bundled one: M4A cannot be saved
+    vi.stubGlobal('WebAssembly', undefined)
     const ctx = await open({
       id: 'm1',
       name: 'speech.m4a',
@@ -1426,7 +1659,7 @@ describe('audio long actions', () => {
   it('an effect shows Applying with the share done and its result is one undo step', async () => {
     vi.stubGlobal('Worker', FakeWorker)
     const ctx = await open(wavFile())
-    openEffect('Tempo')
+    await openEffect('Tempo')
     button('Apply').click()
     await vi.waitFor(() => expect(FakeWorker.made[0]?.posted).toHaveLength(1))
     flushSync()
@@ -1465,7 +1698,7 @@ describe('audio long actions', () => {
     const ctx = await open(wavFile())
     // a profile first: a stretch of the sound
     press('a', { ctrlKey: true })
-    const dialog = openEffect('Noise reduction')
+    const dialog = await openEffect('Noise reduction')
     button('Take the noise profile from the selection').click()
     flushSync()
     button('Apply').click()

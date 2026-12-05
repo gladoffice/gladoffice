@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Abra um arquivo de som, importe áudio para uma faixa ou grave.',
   totalLength: 'Duração {time}',
   selectionRange: 'Seleção {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Ajustar à largura',
   crossfade: 'Crossfade',
   crossfadeLength: 'Duração (s)',
@@ -147,4 +149,14 @@ export default {
   labelsExported:
     '{count, plural, one {# trecho rotulado exportado} many {# trechos rotulados exportados} other {# trechos rotulados exportados}}.',
   labelsNotKept: 'Somente arquivos WAV preservam os rótulos. Este arquivo foi salvo sem eles.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {# som do projeto não é usado por nenhum clipe e será omitido ao salvar novamente.} many {# de sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.} other {# sons do projeto não são usados por nenhum clipe e serão omitidos ao salvar novamente.}}',
+  projectUnknownEntries:
+    '{count, plural, one {# arquivo na pasta do projeto não faz parte dele e será omitido ao salvar novamente.} many {# de arquivos na pasta do projeto não fazem parte dele e serão omitidos ao salvar novamente.} other {# arquivos na pasta do projeto não fazem parte dele e serão omitidos ao salvar novamente.}}',
+  projectSourceLength:
+    '{count, plural, one {Após a decodificação, # som tinha uma duração diferente da indicada no projeto e foi ajustado.} many {Após a decodificação, # de sons tinham uma duração diferente da indicada no projeto e foram ajustados.} other {Após a decodificação, # sons tinham uma duração diferente da indicada no projeto e foram ajustados.}}',
+  projectUnplayable:
+    '{count, plural, one {Esta versão não consegue reproduzir # som do projeto. Os clipes que o usam ficam sem áudio aqui.} many {Esta versão não consegue reproduzir # de sons do projeto. Os clipes que os usam ficam sem áudio aqui.} other {Esta versão não consegue reproduzir # sons do projeto. Os clipes que os usam ficam sem áudio aqui.}}',
+  mixTooLong: 'O projeto é longo demais para fazer a mixagem na memória.',
 } satisfies Record<keyof typeof en, string>

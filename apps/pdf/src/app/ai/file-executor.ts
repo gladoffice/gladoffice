@@ -166,7 +166,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
   {
     tool: opTool(
       'pdf_ocr',
-      "Recognize the text of scanned pages and add it as an invisible, searchable and selectable text layer, like Convert > OCR. Takes several seconds per page. By default it recognizes every page that has no text yet, in English plus the user's interface language; give languages (Tesseract codes) for another language. For a long document, recognize up to about 30 pages per call.",
+      "Recognize the text of scanned pages and add it as an invisible, selectable text layer, like Convert > OCR. Takes several seconds per page. By default it recognizes every page that has no text yet, in English plus the user's interface language; give languages (Tesseract codes) for another language. For a long document, recognize up to about 30 pages per call.",
       {
         pages: { ...schema.pages(1000), description: 'One-based page numbers; default all.' },
         languages: {

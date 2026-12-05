@@ -232,6 +232,73 @@ describe('audio editor commands', () => {
     expect(out![500]).toBeCloseTo(left[500]! * 0.5, 3)
   })
 
+  it('an edit made while a save encodes stays unsaved after the shell adopts that save', async () => {
+    const left = await rampOpen(1)
+    const volume = (value: string) => {
+      const slider = controls<HTMLInputElement>('track.volume')[0]!
+      slider.value = value
+      slider.dispatchEvent(new Event('change', { bubbles: true }))
+      flushSync()
+    }
+    volume('0.5')
+    // a plain Save (the shortcut that hands back the last save when nothing changed)
+    const file = await ui.handle!.save()
+    // the edit lands after the mix was taken, before the shell reports the save adopted
+    volume('0.25')
+    ui.handle!.saved!(file, file.revision)
+    expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    const again = await ui.handle!.save()
+    expect(again.bytes).not.toBe(file.bytes)
+    expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]! * 0.25, 3)
+  })
+
+  const setVolume = (value: string) => {
+    const slider = controls<HTMLInputElement>('track.volume')[0]!
+    slider.value = value
+    slider.dispatchEvent(new Event('change', { bubbles: true }))
+    flushSync()
+  }
+
+  it('an edit made while an unchanged file is saved stays unsaved', async () => {
+    const left = await rampOpen(1)
+    // nothing changed: Save hands back the opened file
+    const file = await ui.handle!.save()
+    expect(file.bytes).toBe(ui.ctx.file.bytes)
+    setVolume('0.5')
+    ui.handle!.saved!(file, file.revision)
+    expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    const again = await ui.handle!.save()
+    expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]! * 0.5, 3)
+  })
+
+  it('a save the shell adopts as a copy of its bytes (an outside agent) still marks only what it mixed', async () => {
+    const left = await rampOpen(1)
+    setVolume('0.5')
+    const file = await ui.handle!.save({ agent: true })
+    setVolume('0.25')
+    ui.handle!.saved!({ ...file, bytes: file.bytes.slice() }, file.revision)
+    expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    const again = await ui.handle!.save()
+    expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]! * 0.25, 3)
+  })
+
+  it('a save the shell adopts after its snapshot was dropped never comes back as the unchanged file', async () => {
+    const left = await rampOpen(1)
+    setVolume('0.5')
+    const agentFile = await ui.handle!.save({ agent: true })
+    setVolume('0.25')
+    // two Duplicate tab copies push the agent's snapshot out
+    await ui.handle!.save()
+    await ui.handle!.save()
+    // back to the sound as opened: clean against the old baseline
+    click('quick.undo')
+    click('quick.undo')
+    ui.handle!.saved!({ ...agentFile, bytes: agentFile.bytes.slice() }, agentFile.revision)
+    expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    const again = await ui.handle!.save()
+    expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]!, 3)
+  })
+
   it('the Ducking button turns ducking on with settings and off again', async () => {
     await rampOpen(1)
     click('toolbar.addTrack')
@@ -267,7 +334,7 @@ describe('audio editor commands', () => {
     click('transport.stop')
     expect(sources.every((s) => !s.started || s.stopped)).toBe(true)
     expect(nameOf(button('transport.play'))).toBe('Play')
-    expect(ui.host.querySelector('[aria-label="Time"]')?.textContent).toBe('0:00.000')
+    expect(ui.host.querySelector('[aria-label="Position"]')?.textContent).toBe('0:00.000')
   })
 
   it('Zoom in halves and Zoom out doubles the time a pixel shows', async () => {

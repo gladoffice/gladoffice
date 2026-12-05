@@ -279,22 +279,17 @@ export default {
   'Show notes': 'Показать заметки',
   'Hide notes': 'Скрыть заметки',
   'Presenter view': 'Режим докладчика',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Режим докладчика: заметки и следующий слайд здесь, слайды во втором окне',
   'Slide {n} of {count}': 'Слайд {n} из {count}',
   'Elapsed time': 'Прошедшее время',
   'Restart timer': 'Перезапустить таймер',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Перетащите окно для зрителей на проектор и нажмите в нём F, чтобы открыть его на весь экран',
-  'Press F for full screen': 'Нажмите F, чтобы развернуть на весь экран',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Завершить показ',
   'Next slide': 'Следующий слайд',
   'End of slides': 'Слайды закончились',
   'Smaller text': 'Уменьшить текст',
   'Larger text': 'Увеличить текст',
   'No notes for this slide': 'Нет заметок к этому слайду',
-  'Allow pop-ups to show the slides to your audience':
-    'Разрешите всплывающие окна, чтобы показывать слайды зрителям',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Редактируемые слайды (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -568,8 +563,9 @@ export default {
   'Distribute H': 'Распр. по гориз.',
   'Distribute vertically': 'Распределить по вертикали',
   'Distribute V': 'Распр. по верт.',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Расположить в виде сот: шестиугольники в рядах со смещением',
+  Honeycomb: 'Соты',
   'Layer order': 'Порядок слоёв',
   Transform: 'Преобразовать',
   Rotate: 'Повернуть',
@@ -1189,6 +1185,8 @@ export default {
   Summary: 'Сводка',
   'Return to zoom': 'Вернуться к масштабу',
   'Slide show options': 'Параметры показа слайдов',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'С начала',
   'From current slide': 'С текущего слайда',
   'Next placeholder': 'Следующий заполнитель',
@@ -2189,6 +2187,12 @@ export default {
   'An animated {format} has no sound.': 'У анимированного {format} нет звука.',
   'An animated picture from another app is shown still in the video.':
     'Анимированное изображение из другого приложения показано в видео как неподвижное.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Некоторые звуки не удалось прочитать, они пропущены: {names}',
   'Some motion is simplified in video: {effects}': 'Часть движения в видео упрощена: {effects}',
@@ -3002,11 +3006,9 @@ export default {
   'Used characters': 'Используемые символы',
   'Info|document properties': 'Сведения',
   'Title|document properties': 'Название',
-  'Author|document properties': 'Автор',
   'Subject|document properties': 'Тема',
   'Keywords|document properties': 'Ключевые слова',
   'Category|document properties': 'Категории',
-  'Comments|document properties': 'Примечания',
   'Company|document properties': 'Организация',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Нужна более новая версия GladOffice',
@@ -3376,9 +3378,31 @@ export default {
   'Continent|globe place type': 'Континент',
   'Ocean|globe place type': 'Океан',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'набросок',
+  Hachure: 'Штриховка',
+  'Cross-hatch': 'Перекрёстная штриховка',
+  Roughness: 'Неровность штрихов',
+  'Hand-drawn, two passes': 'От руки, двойная линия',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'Звук записан в формате Opus, поскольку этот браузер не поддерживает кодирование в AAC. Некоторые проигрыватели и приложения могут не воспроизвести звук.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'При таком разрешении и частоте кадров браузер не может записать видео в формате {format}, поэтому видео сохранено в формате {other}. При меньшем разрешении или меньшей частоте кадров сохранить видео в формате {format}, возможно, удастся.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice пока не может записывать видео в формате {format} на этом компьютере, поэтому видео сохранено в формате {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'Чтобы добавить поддержку MP4 (H.264 и AAC), выполните команду {command} в терминале и перезапустите GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'Чтобы добавить поддержку MP4 (H.264 и AAC), установите набор модулей «Bad» для GStreamer для вашего дистрибутива и перезапустите GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'Чтобы добавить поддержку видео H.264, выполните команду {command} в терминале и перезапустите GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'Чтобы добавить поддержку видео H.264, установите набор модулей «Bad» для GStreamer для вашего дистрибутива и перезапустите GladOffice.',
+  'Copy command': 'Скопировать команду',
+  'Could not add {name}: this browser cannot play its video.':
+    'Не удалось добавить «{name}»: этот браузер не может воспроизвести видео из файла.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    'Не удалось добавить «{name}»: GladOffice пока не может воспроизвести видео из файла на этом компьютере.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'Не удалось добавить «{name}»: GladOffice не может воспроизвести видео из файла на этом компьютере.',
 } satisfies Record<keyof typeof en, string>

@@ -55,35 +55,17 @@ const source: OfficeFile = {
   lastModified: 1,
 }
 let finish: ((file: EditorCapture) => void) | undefined
-/** the mounted editor's context: its onDirty reports an edit to the shell */
-let editorContext: EditorContext | undefined
 async function mounted(saved?: EditorHandle['saved']) {
   const tab = workspace.createTab('docs', source)
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
-    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
-      editorContext = context
-      return {
-        save: () => new Promise((resolve) => (finish = resolve)),
-        dispose: vi.fn(),
-        ...(saved ? { saved } : {}),
-      }
-    },
+    mountEditor: async (): Promise<EditorHandle> => ({
+      save: () => new Promise((resolve) => (finish = resolve)),
+      dispose: vi.fn(),
+      ...(saved ? { saved } : {}),
+    }),
   }))
   expect(tab.mounted).toBe(true)
   return tab
-}
-/**
- * Answers the Save's capture with `file`, then the recovery copy an unsaved tab asks for at
- * the save's end (`finish` cleared first, so the copy's request is the one answered)
- */
-function answerSave(file: EditorCapture) {
-  const save = finish!
-  finish = undefined
-  save(file)
-}
-async function answerRecovery() {
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source })
 }
 /** the saving messages the tab sent its editor, in order */
 function savingMessages(send: { mock: { calls: unknown[][] } }) {
@@ -225,180 +207,69 @@ it('an editor in the shell page gets its own captured bytes with the saved file'
   expect(saved.mock.calls[0]![0].bytes).toBe(bytes)
 })
 
-it('a delivered copy is asked for as bytes for elsewhere and changes nothing in the tab', async () => {
-  // agent-rpc.md, A capture is a copy; the editor leaves the user's open dialog alone
+it("the shell clears a tab's unsaved state only for the editor's latest counter", async () => {
+  // docs/spec/agent-rpc.md, One save contract: `saved` hands the editor the counter its
+  // capture held, and a capture behind the editor's last reported counter leaves the tab unsaved
+  let context: EditorContext | undefined
   const saved = vi.fn()
-  const tab = await mounted(saved)
-  editorContext!.onDirty(true)
-  const send = vi.spyOn(tab, 'send')
-  const copying = workspace.captureTab(tab, undefined, true)
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source, bytes: new Uint8Array([4, 5, 6]) })
-  expect([...(await copying).bytes]).toEqual([4, 5, 6])
-  expect(send).toHaveBeenCalledWith(expect.objectContaining({ type: 'serialize', copy: true }))
-  expect(send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'saved' }))
-  expect(saved).not.toHaveBeenCalled()
-  expect(tab).toMatchObject({ title: 'Report.docx', dirty: true, file: source })
-  expect(f.files.save).not.toHaveBeenCalled()
-})
-
-it('the editor gets the saved file after a capture that timed out answered late', async () => {
-  // Codex r8: the shell gave up on a capture; its late answer replaced what the host keeps,
-  // so the saved file carries its bytes
-  const saved = vi.fn()
-  const tab = await mounted(saved)
-  const send = vi.spyOn(tab, 'send')
-  vi.useFakeTimers()
-  const later = workspace.captureTab(tab).catch((error: unknown) => error)
-  await vi.advanceTimersByTimeAsync(0)
-  expect(finish).toBeDefined()
-  await vi.advanceTimersByTimeAsync(120_001)
-  expect(await later).toBeInstanceOf(Error)
-  const late = finish!
-  vi.useRealTimers()
-  finish = undefined
-  const saving = workspace.saveTab(tab)
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source, bytes: new Uint8Array([4, 5, 6]) })
-  // the late answer arrives after the Save's capture, before the shell's `saved`
-  late({ ...source, bytes: new Uint8Array([7]) })
-  expect(await saving).toBe(true)
-  expect(saved).toHaveBeenCalledOnce()
-  expect([...saved.mock.calls[0]![0].bytes]).toEqual([4, 5, 6])
-  // Codex r13 P2: nothing names the late capture, so its host lets it go at once
-  const asked = send.mock.calls.map(([m]) => m).filter((m) => m.type === 'serialize')
-  expect(send).toHaveBeenCalledWith({
-    type: 'release-capture',
-    capture: (asked[0] as { requestId: string }).requestId,
-  })
-})
-
-it('an edit during a Save keeps the tab unsaved', async () => {
-  // the user edits while the old recovery copy is being removed, the save's last await
-  const tab = await mounted(vi.fn())
-  editorContext!.onDirty(true)
-  tab.recoveryFile = { ...source, id: 'recovery' }
-  let removed!: () => void
-  f.autosave.remove.mockImplementationOnce(() => new Promise<void>((done) => (removed = done)))
-  const saving = workspace.saveTab(tab)
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source, bytes: new Uint8Array([4]) })
-  await vi.waitFor(() => expect(removed).toBeDefined())
-  editorContext!.onDirty(true)
-  finish = undefined
-  removed()
-  expect(await saving).toBe(true)
-  expect(tab.dirty).toBe(true)
-  // the edit is copied for recovery again
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source })
-})
-
-it("the tab is unsaved while its editor's counter is not the saved capture's", async () => {
-  // agent-rpc.md, One save contract: the editor's counter, not its clean/dirty turns
-  const saved = vi.fn()
-  const tab = await mounted(saved)
-  editorContext!.onDirty(true, 1)
-  const first = workspace.saveTab(tab)
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source, revision: 1 })
-  expect(await first).toBe(true)
-  expect(tab.dirty).toBe(false)
-  expect(saved.mock.calls[0]![1]).toBe(1)
-  // the capture's counter never reaches the stored file
-  expect(tab.file).not.toHaveProperty('revision')
-
-  // a change reported while the next save writes, still dirty all along
-  editorContext!.onDirty(true, 2)
-  finish = undefined
-  const second = workspace.saveTab(tab)
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  editorContext!.onDirty(true, 3)
-  answerSave({ ...source, revision: 2 })
-  expect(await second).toBe(true)
-  expect(tab.dirty).toBe(true)
-  expect(saved.mock.calls[1]![1]).toBe(2)
-  await answerRecovery()
-})
-
-it('a Save As written to disk whose storage failed keeps the tab unsaved on its file', async () => {
-  // Codex r10 P1.6: the platform wrote B, then IndexedDB refused the stored copy and the
-  // handle went back to A's; the tab keeps A, unsaved, and asks for Save As next time
-  const saved = vi.fn()
-  const tab = await mounted(saved)
-  editorContext!.onDirty(true)
-  const { SavePersistenceError } = await import('@gladoffice/platform')
-  const written: OfficeFile = { ...source, name: 'B.docx' }
-  f.files.save.mockImplementationOnce(async () => {
-    throw new SavePersistenceError(
-      { file: written, method: 'file-system', persistedLocally: false },
-      new DOMException('full', 'QuotaExceededError'),
-    )
-  })
-  tab.recoveryFile = { ...source, id: 'recovery' }
-  const saving = workspace.saveTab(tab, true)
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  answerSave({ ...source })
-  expect(await saving).toBe(false)
-  expect(tab).toMatchObject({ title: 'Report.docx', dirty: true, asksWhere: true })
-  expect(tab.file).toMatchObject({ id: 'report', name: 'Report.docx' })
-  expect(saved).not.toHaveBeenCalled()
-  expect(f.autosave.remove).not.toHaveBeenCalled()
-  const notices = f.notify.mock.calls.map(([message]) =>
-    typeof message === 'function' ? message() : message,
-  )
-  expect(notices).toContain('savedButNoRecovery')
-  await answerRecovery()
-})
-
-it('a download whose storage failed keeps the tab unsaved', async () => {
-  // Codex r10 P1.5: a download is never confirmed written, and its stored copy failed
-  const saved = vi.fn()
-  const tab = await mounted(saved)
-  editorContext!.onDirty(true)
-  tab.recoveryFile = { ...source, id: 'recovery' }
-  const { SavePersistenceError } = await import('@gladoffice/platform')
-  f.files.save.mockImplementationOnce(async () => {
-    throw new SavePersistenceError(
-      { file: source, method: 'download', persistedLocally: false },
-      new DOMException('full', 'QuotaExceededError'),
-    )
-  })
-  const saving = workspace.saveTab(tab)
-  await vi.waitFor(() => expect(finish).toBeDefined())
-  answerSave({ ...source })
-  expect(await saving).toBe(false)
-  expect(tab.dirty).toBe(true)
-  expect(saved).not.toHaveBeenCalled()
-  expect(f.autosave.remove).not.toHaveBeenCalled()
-  expect(tab.recoveryFile).toMatchObject({ id: 'recovery' })
-  await answerRecovery()
-})
-
-it('a second Save of a linked tab while the first starts does nothing', async () => {
-  // Codex r9 P2.4: both calls came before the linked-tabs module loaded
-  const host = await mounted()
-  const tab = workspace.createTab('docs', { ...source, id: 'part', name: 'Part.docx' })
+  const tab = workspace.createTab('docs', source)
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
-    mountEditor: async (): Promise<EditorHandle> => ({
-      save: () => new Promise((resolve) => (finish = resolve)),
-      dispose: vi.fn(),
-    }),
+    mountEditor: async (_target: HTMLElement, ctx: EditorContext): Promise<EditorHandle> => {
+      context = ctx
+      return {
+        // a recovery copy (the tab stays unsaved after the first save) answers at once
+        save: (options) =>
+          options?.background
+            ? Promise.resolve({ ...source })
+            : new Promise((resolve) => (finish = resolve)),
+        dispose: vi.fn(),
+        saved,
+      }
+    },
   }))
-  tab.link = { hostId: host.id, linkId: 'l1', label: 'Part' }
-  const send = vi.spyOn(tab, 'send')
-  const hostSend = vi.spyOn(host, 'send')
-  const first = workspace.saveTab(tab)
-  expect(tab.saveRunning).toBe(true)
-  expect(await workspace.saveTab(tab)).toBe(false)
+  context!.onDirty(true, 2)
+  expect(tab.editorRevision).toBe(2)
+  let saving = workspace.saveTab(tab)
   await vi.waitFor(() => expect(finish).toBeDefined())
-  expect(send.mock.calls.filter(([message]) => message.type === 'serialize')).toHaveLength(1)
-  finish!({ ...source })
-  // the host closes while it writes the part: the first save ends there
-  await vi.waitFor(() =>
-    expect(hostSend).toHaveBeenCalledWith(expect.objectContaining({ type: 'linked-save' })),
-  )
-  host.dirty = false
-  await workspace.closeTab(host)
-  expect(await first).toBe(false)
+  finish!({ ...source, revision: 1 } as EditorCapture)
+  expect(await saving).toBe(true)
+  expect(tab.dirty).toBe(true)
+  expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'report' }), 1)
+  finish = undefined
+  saving = workspace.saveTab(tab)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source, revision: 2 } as EditorCapture)
+  expect(await saving).toBe(true)
+  expect(tab.dirty).toBe(false)
+  expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'report' }), 2)
+})
+
+it("an outside tool's save of a capture hands the editor that capture's own bytes", async () => {
+  // agent-rpc.md, Workspace control: the editor marks saved the revision it captured,
+  // never the one it has when the tool reports the write
+  const saved = vi.fn()
+  const tab = await mounted(saved)
+  const send = vi.spyOn(tab, 'send')
+  const capturing = workspace.captureTab(tab, undefined, true)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  // bytes for elsewhere: the editor leaves the user's open dialog alone (image-editor.md, Busy)
+  expect(send).toHaveBeenCalledWith(expect.objectContaining({ type: 'serialize', copy: true }))
+  const bytes = new Uint8Array([4, 5, 6])
+  finish!({ ...source, bytes })
+  const captured = await capturing
+  const stored: OfficeFile = { ...source, id: 'outside', bytes: bytes.slice() }
+  f.files.fromFile.mockResolvedValueOnce(stored)
+  await workspace.markTabSaved(tab, captured, tab.generation)
+  expect(saved).toHaveBeenCalledOnce()
+  expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'outside' })
+  expect(saved.mock.calls[0]![0].bytes).toBe(bytes)
+})
+
+it("an outside tool's save still sends its bytes", async () => {
+  const tab = await mounted()
+  const send = vi.spyOn(tab, 'send')
+  const stored: OfficeFile = { ...source, id: 'outside', bytes: new Uint8Array([9]) }
+  f.files.fromFile.mockResolvedValueOnce(stored)
+  await workspace.markTabSaved(tab, stored, tab.generation)
+  expect(send).toHaveBeenCalledWith({ type: 'saved', file: stored, clean: true })
 })

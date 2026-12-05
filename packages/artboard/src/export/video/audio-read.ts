@@ -24,11 +24,14 @@ interface ReadOptions {
   sfx(id: SfxId, rate: number): Float32Array | Promise<Float32Array>
   /** a synthesized clip's sound at `rate`, one or two channels (absent: none can be read) */
   synth?(s: AudioSynth, rate: number): Float32Array[] | Promise<Float32Array[]>
+  /** whether a video clip's file carries a sound track (its container read, nothing decoded) */
+  hasSound?(src: string): Promise<boolean>
 }
 
 /**
  * Every source the sounds play, by `src`, read once at `RATE` (two channels at most); the
- * names of the sounds that could not be read (a video clip without sound is not named).
+ * names of the sounds that could not be read. A video clip without sound is not named; one
+ * whose file has a sound track that could not be decoded is (`hasSound`).
  */
 export async function readSources(
   sounds: readonly PlannedSound[],
@@ -37,6 +40,16 @@ export async function readSources(
   const sources = new Map<string, Source>()
   const failed = new Set<string>()
   const skipped = new Set<string>()
+  /** a quiet source that failed: whether its file has sound after all, asked once */
+  const heard = new Map<string, Promise<boolean>>()
+  const hasSound = (src: string) => {
+    let h = heard.get(src)
+    if (!h) {
+      h = options.hasSound ? options.hasSound(src).catch(() => false) : Promise.resolve(false)
+      heard.set(src, h)
+    }
+    return h
+  }
   for (const s of sounds) {
     const key = sourceKey(s)
     if (!sources.has(key) && !failed.has(key)) {
@@ -61,7 +74,7 @@ export async function readSources(
         failed.add(key)
       }
     }
-    if (failed.has(key) && !s.quiet) skipped.add(s.name)
+    if (failed.has(key) && (!s.quiet || (await hasSound(s.src)))) skipped.add(s.name)
   }
   return { sources, skipped: [...skipped] }
 }

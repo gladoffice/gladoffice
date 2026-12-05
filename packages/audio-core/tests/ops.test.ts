@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { AudioDoc } from '../src/model'
 import { checkAudio, describeAudio } from '../src/inspect'
-import { AUDIO_OP_NAMES, applyAudioOps, audioOpCatalogBody } from '../src/ops'
+import { AUDIO_OP_NAMES, applyAudioOps } from '../src/ops'
+import { audioOpCatalogBody } from '../src/ops-catalog'
 import { peak, sine } from './helpers'
 
 const RATE = 8000
@@ -61,6 +62,7 @@ const VALID: Record<string, Record<string, unknown>> = {
   addLabel: { text: 'Intro', at: 0, to: 1 },
   setLabel: { label: 'l1', text: 'Verse' },
   removeLabel: { label: 'l1' },
+  setDocumentInfo: { title: 'Interview', authors: [{ name: 'Ana', role: 'artist' }] },
 }
 
 /** an input each op refuses, and a word the fault names */
@@ -107,6 +109,7 @@ const INVALID: Record<string, [Record<string, unknown>, string]> = {
   addLabel: [{ at: 1 }, 'text'],
   setLabel: [{ label: 'l1', at: 99 }, 'at'],
   removeLabel: [{ label: 'nope' }, 'label'],
+  setDocumentInfo: [{ license: 'not a license!' }, 'license'],
 }
 
 describe('audio ops', () => {

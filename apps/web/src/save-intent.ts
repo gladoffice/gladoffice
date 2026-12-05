@@ -67,7 +67,8 @@ export function saveFormatList(value: unknown, folders = false): SaveFormat[] | 
       (format.macros === undefined || format.macros === true) &&
       (format.export === undefined || format.export === true) &&
       (format.folder === undefined || format.folder === true) &&
-      (format.fonts === undefined || format.fonts === true),
+      (format.fonts === undefined || format.fonts === true) &&
+      (format.project === undefined || format.project === true),
   )
   return valid
     ? value
@@ -82,6 +83,7 @@ export function saveFormatList(value: unknown, folders = false): SaveFormat[] | 
             export: copy,
             folder,
             fonts,
+            project,
           }: SaveFormat) => ({
             id,
             extensions: [...extensions],
@@ -91,6 +93,7 @@ export function saveFormatList(value: unknown, folders = false): SaveFormat[] | 
             ...(copy ? { export: copy } : {}),
             ...(folder ? { folder } : {}),
             ...(fonts ? { fonts } : {}),
+            ...(project ? { project } : {}),
           }),
         )
     : undefined

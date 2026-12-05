@@ -6,6 +6,8 @@
  */
 import { parseHexColor } from '@gladoffice/ui/color'
 import type { PDFDocument, PDFFont, PDFPage } from 'pdf-lib'
+import type { EmbeddedFace, Word } from '@gladoffice/pdf-text'
+import { TATWEEL } from './lyric-text'
 import type { PrintedSystem, ScoreMeta } from './score-export'
 
 /** PDF points: A4 and US Letter */
@@ -287,6 +289,8 @@ interface Words {
   size: number
   style: TextStyle
   anchor: 'start' | 'middle' | 'end'
+  /** set right to left (`direction="rtl"`: Hebrew, Arabic and Persian lyrics) */
+  rtl?: true
 }
 
 /** Every character's embedded font, per style. */
@@ -354,15 +358,22 @@ async function standardFaces(pdf: PDFDocument, all: Words[]): Promise<Faces> {
   return faces
 }
 
-/** Text in runs of one font; a character with no face is left out. */
-function runs(text: string, fonts: Map<string, PDFFont>): { text: string; font: PDFFont }[] {
+/** Text in runs of one font; a character with no face is left out, and noted in `missing`. */
+function runs(
+  text: string,
+  fonts: Map<string, PDFFont>,
+  missing: Set<string>,
+): { text: string; font: PDFFont }[] {
   const out: { text: string; font: PDFFont }[] = []
   let space: PDFFont | undefined
   for (const char of text) {
     const font = /\s/.test(char)
       ? (out.at(-1)?.font ?? space ?? fonts.values().next().value)
       : fonts.get(char)
-    if (!font) continue
+    if (!font) {
+      if (!/\s/.test(char)) missing.add(char)
+      continue
+    }
     space = font
     const last = out.at(-1)
     if (last && last.font === font) last.text += char
@@ -371,8 +382,8 @@ function runs(text: string, fonts: Map<string, PDFFont>): { text: string; font: 
   return out
 }
 
-function setText(page: PDFPage, words: Words, faces: Faces): void {
-  const pieces = runs(words.text, faces.get(styleKey(words.style)) ?? new Map())
+function setText(page: PDFPage, words: Words, faces: Faces, missing: Set<string>): void {
+  const pieces = runs(words.text, faces.get(styleKey(words.style)) ?? new Map(), missing)
   const widths = pieces.map((piece) => safeWidth(piece.font, piece.text, words.size))
   const total = widths.reduce((a, b) => a + b, 0)
   let x =
@@ -426,6 +437,7 @@ function systemWords(placed: Placed): Words[] {
         italic: /italic|oblique/.test(inherited(text, 'font-style') ?? ''),
       },
       anchor: anchor === 'middle' || anchor === 'end' ? anchor : 'start',
+      ...(inherited(text, 'direction') === 'rtl' ? { rtl: true as const } : {}),
     })
   }
   return out
@@ -512,12 +524,14 @@ export async function scorePdf(
   meta: ScoreMeta,
   width: number,
   paper: Paper,
-  options: { standardText?: boolean } = {},
+  options: { standardText?: boolean; missing?: (chars: string) => void } = {},
 ): Promise<Uint8Array> {
   const { PDFDocument } = await import('pdf-lib')
-  const pdf = await PDFDocument.create()
+  // no CreationDate or ModDate: the same score gives the same bytes (docs/format/README.md,
+  // Common metadata); the Producer is set below
+  const pdf = await PDFDocument.create({ updateMetadata: false })
   pdf.setTitle(meta.title || 'Score', { showInWindowTitleBar: true })
-  if (meta.composer) pdf.setAuthor(meta.composer)
+  if (meta.author) pdf.setAuthor(meta.author)
   pdf.setCreator('GladOffice Music')
   pdf.setProducer('GladOffice')
   const [pageWidth, pageHeight] = PAPERS[paper]
@@ -591,10 +605,202 @@ export async function scorePdf(
     })
   for (const item of placed)
     for (const w of systemWords(item)) words.push({ page: item.page, words: w })
-  const all = words.map((w) => w.words)
-  const faces = options.standardText ? await standardFaces(pdf, all) : await embedFaces(pdf, all)
+  // right-to-left words are shaped in the GladOffice faces of their script, and so are, with
+  // the standard Times faces (the CLI's), words those faces cannot draw (CJK, Hebrew, Arabic)
+  const ltrFirst = words.filter((w) => !w.words.rtl)
+  const faces = options.standardText
+    ? await standardFaces(
+        pdf,
+        ltrFirst.map((w) => w.words),
+      )
+    : await embedFaces(
+        pdf,
+        ltrFirst.map((w) => w.words),
+      )
+  const drawsAll = (w: Words) => {
+    const own = faces.get(styleKey(w.style))
+    // the plain space only: Times (WinAnsi) cannot encode a thin or no-break space
+    return [...w.text].every((c) => c === ' ' || own?.has(c))
+  }
+  const shapes = new Set(
+    words.filter((w) => w.words.rtl || (options.standardText && !drawsAll(w.words))),
+  )
+  const shaped = [...shapes]
+  const plain = words.filter((w) => !shapes.has(w))
   const pages = Array.from({ length: count }, () => pdf.addPage([pageWidth, pageHeight]))
   for (const item of placed) await drawShapes(pages[item.page]!, item)
-  for (const item of words) setText(pages[item.page]!, item.words, faces)
+  // characters no font here can draw: never left out without the caller hearing of them
+  const missing = new Set<string>()
+  for (const item of plain) setText(pages[item.page]!, item.words, faces, missing)
+  if (shaped.length) await setShapedText(pdf, pages, shaped, missing)
+  if (missing.size) options.missing?.([...missing].join(''))
   return pdf.save()
+}
+
+/**
+ * Words in the GladOffice fonts of their scripts (docs/spec/music/score-model.md,
+ * Right-to-left lyrics): right-to-left words, and the words the standard Times faces cannot
+ * draw. Each character goes to the face slice that has it (marks, tatweels and spaces with
+ * the character before them); each piece of one slice is shaped (Arabic letters join) and
+ * kept as real text (pdf-text's shaped faces), the pieces laid out in visual order. A
+ * character no face has is left out and noted in `missing`.
+ */
+async function setShapedText(
+  pdf: PDFDocument,
+  pages: PDFPage[],
+  items: { page: number; words: Words }[],
+  missing: Set<string>,
+): Promise<void> {
+  const [{ sfntBytes, fallbackRuns }, { bidiRuns, drawWords, embedShapedFont, loadFontkit }] =
+    await Promise.all([import('@gladoffice/fonts'), import('@gladoffice/pdf-text')])
+  pdf.registerFontkit(await loadFontkit())
+  const familyOf = (c: string) => fallbackRuns(TEXT_FAMILY, c)[0]?.family ?? TEXT_FAMILY
+  /** goes with the character before it: a tatweel, a mark, a space, a joiner or a mark of direction */
+  const sticky = (c: string) =>
+    c === TATWEEL || /[\p{M}\s\p{Default_Ignorable_Code_Point}]/u.test(c)
+  /**
+   * each character's families to try, in logical order: a sticky one its letter's, then its
+   * own; another its own, then its letter's when it belongs to no script of its own
+   * (punctuation and digits such as U+061F, which only the Arabic face may draw)
+   */
+  const families = (chars: string[]) => {
+    const own = chars.map((c) => familyOf(c))
+    let last = own.find((_, i) => !sticky(chars[i]!)) ?? TEXT_FAMILY
+    return chars.map((c, i) => {
+      if (sticky(c)) return [...new Set([last, own[i]!])]
+      const tries = /\p{Script=Common}/u.test(c) ? [own[i]!, last] : [own[i]!]
+      last = own[i]!
+      return [...new Set(tries)]
+    })
+  }
+  const styles = new Map<string, { family: string; style: TextStyle; text: string }>()
+  const words = items.map(({ page, words }) => {
+    const chars = [...words.text]
+    const keys = families(chars).map((list) =>
+      list.map((family) => `${family}|${styleKey(words.style)}`),
+    )
+    keys.forEach((list, i) => {
+      for (const key of list) {
+        const entry = styles.get(key)
+        if (entry) entry.text += chars[i]
+        else styles.set(key, { family: key.split('|')[0]!, style: words.style, text: chars[i]! })
+      }
+    })
+    return { page, words, chars, keys }
+  })
+  // each family's faces (one per unicode-range slice), the space requested in each
+  const slices = new Map<string, { url: string; bytes: Uint8Array; text: string }[]>()
+  for (const [key, { family, style, text }] of styles) {
+    const result = await sfntBytes(family, style.weight, `${text} `, { italic: style.italic })
+    if (!result.ok) continue
+    slices.set(
+      key,
+      result.faces.map((face, n) => ({ url: `${key}|${n}`, bytes: face.bytes, text: face.text })),
+    )
+  }
+  interface Piece {
+    url: string
+    text: string
+    /** its bidi run's direction (Unicode bidi, the word's direction as the paragraph's) */
+    direction: 'rtl' | 'ltr'
+    word?: Word
+  }
+  /**
+   * A word's pieces in visual order, left to right: its bidi runs in visual order, each
+   * cut where the face slice changes (a right-to-left run's pieces right to left).
+   * Characters no slice has are missing.
+   */
+  const placed = words.map(({ page, words: item, chars, keys }) => {
+    const offsets: number[] = []
+    chars.reduce((at, c) => (offsets.push(at), at + c.length), 0)
+    const pieces: Piece[] = []
+    for (const run of bidiRuns(item.text, item.rtl ? 'rtl' : 'ltr')) {
+      const own: Piece[] = []
+      chars.forEach((c, i) => {
+        if (offsets[i]! < run.start || offsets[i]! >= run.end) return
+        const choices = keys[i]!.flatMap((key) => slices.get(key) ?? [])
+        const last = own.at(-1)
+        const slice =
+          (sticky(c) && last && choices.find((s) => s.url === last.url && s.text.includes(c))) ||
+          choices.find((s) => s.text.includes(c))
+        if (!slice) {
+          // a space no face has is missing too: its gap would be lost
+          missing.add(c)
+          return
+        }
+        if (last?.url === slice.url) last.text += c
+        else own.push({ url: slice.url, text: c, direction: run.direction })
+      })
+      pieces.push(...(run.direction === 'rtl' ? own.reverse() : own))
+    }
+    return { page, item, pieces }
+  })
+  const byUrl = new Map<string, Piece[]>()
+  for (const { pieces } of placed)
+    for (const piece of pieces) {
+      const list = byUrl.get(piece.url)
+      if (list) list.push(piece)
+      else byUrl.set(piece.url, [piece])
+    }
+  const faces = new Map<string, EmbeddedFace>()
+  for (const list of slices.values())
+    for (const slice of list) {
+      const pieces = byUrl.get(slice.url)
+      if (!pieces) continue
+      for (const piece of pieces)
+        piece.word = {
+          text: piece.text,
+          direction: piece.direction,
+          x: 0,
+          top: 0,
+          height: 0,
+          width: 0,
+          size: 0,
+          color: [0, 0, 0, 1],
+          face: { url: slice.url, bold: false, italic: false },
+          fakeBold: false,
+          clip: null,
+        }
+      const font = await pdf.embedFont(slice.bytes, { subset: false })
+      const shapes = await embedShapedFont(
+        pdf,
+        font,
+        slice.bytes,
+        pieces.map((piece) => piece.word!),
+      )
+      faces.set(slice.url, { font, baseline: 0, shapes })
+    }
+  // each word's pieces from its anchor, left to right in visual order (in right-to-left
+  // text, start is the right end), and written in that order: PDF readers then keep the
+  // spaces between them; the extraction order of a phrase is approximate (Beta)
+  const drawn = new Map<number, Word[]>()
+  for (const { page, item, pieces } of placed) {
+    const shapes = (piece: Piece) => faces.get(piece.url)?.shapes?.get(piece.word!)
+    const kept = pieces.filter((piece) => piece.word && shapes(piece))
+    for (const piece of kept) {
+      const shape = shapes(piece)!
+      // a character the face maps to no glyph (.notdef): drawn as nothing, so missing
+      for (const glyph of shape.glyphs)
+        if (glyph.id === 0 && glyph.text.trim()) missing.add(glyph.text)
+      piece.word!.size = item.size
+      piece.word!.top = pages[page]!.getHeight() - item.y
+      piece.word!.width = (shape.advance * item.size) / shape.unitsPerEm
+    }
+    const total = kept.reduce((sum, piece) => sum + piece.word!.width, 0)
+    const rtl = !!item.rtl
+    let x =
+      item.anchor === 'middle'
+        ? item.x - total / 2
+        : (item.anchor === 'end') === rtl
+          ? item.x
+          : item.x - total
+    for (const piece of kept) {
+      piece.word!.x = x
+      x += piece.word!.width
+    }
+    const own = drawn.get(page) ?? []
+    own.push(...kept.map((piece) => piece.word!))
+    drawn.set(page, own)
+  }
+  for (const [at, own] of drawn) await drawWords(pages[at]!, own, 1, faces)
 }

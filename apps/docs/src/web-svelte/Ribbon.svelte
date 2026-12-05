@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import {
     flushSync,
     mount,
@@ -655,22 +656,19 @@
       setDropdown(() => null)
       trigger?.focus({ preventScroll: true })
     }
-    const pointer = (event: PointerEvent) => {
-      if (!dropdown) return
-      const node = event.target as Node
-      const inside = [...root.querySelectorAll<HTMLElement>('[data-rb-panel]')].some(
-        (panel) => panel.contains(node) || panel.parentElement?.contains(node),
-      )
-      if (!inside) setDropdown(() => null)
-    }
-    const blur = () => setDropdown(() => null)
-    document.addEventListener('pointerdown', pointer, true)
+    // a panel and the control around it (its trigger) are inside; no-op while none is open
+    const offPress = onPressOutside(
+      () =>
+        [...root.querySelectorAll<HTMLElement>('[data-rb-panel]')].map(
+          (panel) => panel.parentElement ?? panel,
+        ),
+      () => setDropdown(() => null),
+      { blur: true, doc: document },
+    )
     window.addEventListener('keydown', keydown)
-    window.addEventListener('blur', blur)
     return () => {
-      document.removeEventListener('pointerdown', pointer, true)
+      offPress()
       window.removeEventListener('keydown', keydown)
-      window.removeEventListener('blur', blur)
     }
   })
   onDestroy(() => {

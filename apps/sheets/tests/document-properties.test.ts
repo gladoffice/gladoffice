@@ -4,6 +4,7 @@
 // section only; OK stores a change through the bridge, Cancel stores nothing.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import Chrome from '../src/chrome/Chrome.svelte'
 import { click, mountChromePart, type Mounted } from './chrome-harness'
 
@@ -23,7 +24,7 @@ const type = (id: string, value: string) => {
   flushSync()
 }
 
-async function open(info: Record<string, string>) {
+async function open(info: DocInfo) {
   mounted = mountChromePart(Chrome, {})
   const choose = vi.fn()
   mounted.chrome.docInfo = { read: async () => info, choose }
@@ -54,7 +55,19 @@ describe('Document properties', () => {
       [...document.querySelectorAll('[data-section="info"] [data-field]')].map((el) =>
         el.getAttribute('data-field'),
       ),
-    ).toEqual(['title', 'author', 'subject', 'keywords', 'category', 'comments', 'company'])
+    ).toEqual([
+      'title',
+      'authors',
+      'description',
+      'keywords',
+      'language',
+      'license',
+      'licenseText',
+      'source',
+      'subject',
+      'category',
+      'company',
+    ])
     expect(field('title')!.value).toBe('Budget')
     expect(field('company')!.value).toBe('Acme')
   })
@@ -75,9 +88,17 @@ describe('Document properties', () => {
     mounted = null
 
     ;({ choose } = await open({ title: 'Budget' }))
-    type('author', 'Ann')
+    click(document.querySelector('[data-author-add]')!)
+    const name = document.querySelector<HTMLInputElement>('[data-author-name]')!
+    name.value = 'Ann'
+    name.dispatchEvent(new Event('input', { bubbles: true }))
+    type('description', 'Q3')
     click(document.querySelector('[data-document-properties-ok]')!)
-    expect(choose).toHaveBeenCalledExactlyOnceWith({ title: 'Budget', author: 'Ann' })
+    expect(choose).toHaveBeenCalledExactlyOnceWith({
+      title: 'Budget',
+      description: 'Q3',
+      authors: [{ name: 'Ann' }],
+    })
     expect(mounted!.chrome.dialog).toBeNull()
   })
 })

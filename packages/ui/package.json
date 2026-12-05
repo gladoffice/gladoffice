@@ -13,6 +13,7 @@
     "./command-search/button": "./src/command-search/button.ts",
     "./file-menu-host": "./src/file-menu-host.ts",
     "./ai-mark": "./src/ai-mark.ts",
+    "./ai-mark-load": "./src/ai-mark-load.ts",
     "./ai-panel-prefs": "./src/ai-panel-prefs.ts",
     "./ai-panel-prefs.css": "./src/ai-panel-prefs.css",
     "./ai-panel-prefs-store": "./src/ai-panel-prefs-store.ts",
@@ -40,10 +41,12 @@
     "./menu-position": "./src/menu-position.ts",
     "./menu-select.css": "./src/menu-select.css",
     "./modal": "./src/modal.ts",
+    "./optional-load": "./src/optional-load.ts",
     "./pasted-html": "./src/pasted-html.ts",
     "./plain-click": "./src/plain-click.ts",
     "./region-keys": "./src/region-keys.ts",
     "./shortcut-types": "./src/shortcut-types.ts",
+    "./show-modal": "./src/show-modal.ts",
     "./user-name": "./src/user-name.ts",
     "./in-app-clicks": "./src/in-app-clicks.ts",
     "./popover-dismiss": "./src/popover-dismiss.ts",
@@ -132,7 +135,9 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
     "lucide": "^1.48.0"

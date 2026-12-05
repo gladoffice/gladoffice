@@ -92,6 +92,7 @@ export function makeContext(ed: EditorState): ToolContext {
     get lang() {
       return ed.code
     },
+    pixel: ed.pixel,
     chooseTool: (id) => void choose(ed, id),
     enterMode: (next) => enterMode(ed, next),
     exitMode: () => exitMode(ed),

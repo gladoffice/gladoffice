@@ -46,6 +46,7 @@ interface DocModel3d {
   posterOf?: string // posterKeyOf(camera, width / height) the picture was drawn for
   matrix?: number[] // the GLB's coordinates to the scene (Word's am3d:trans)
   posterPart?: string // the opened file's picture part, while the picture is that part
+  posterRId?: string // that part's relationship id: save puts the model back on its drawing
   am3d?: Record<string, unknown> // the block's other am3d parts, written back as they came
 }
 ```
@@ -116,12 +117,34 @@ programs the poster:
     body paragraph whose only content is one `am3d` `mc:AlternateContent` becomes its
     Fallback picture, the model is read (`readModel3d`), its GLB relationship and part are
     taken out, and the engine parses the result. `attachModel3d(pmJson, blocks, found)`
-    then puts `model3d` on the picture whose drawing names that Fallback picture.
+    then puts `model3d` on the picture whose drawing names that Fallback picture. Two
+    models whose Fallbacks name one relationship each get their own: the second picture is
+    given a new relationship to the same part (`two models whose pictures share one
+relationship each open with their own model`); so does a model whose Fallback names a
+    relationship an ordinary picture of the document also names, which stays a plain picture
+    (`a plain picture naming the same picture relationship as a model stays a plain
+picture`). A GLB part another relationship still names is kept: every relationships part
+    is read for it, with single- or double-quoted attributes and elements with or without a
+    namespace prefix (`a GLB a namespace-prefixed relationship names is kept when the body
+model opens`), `_rels/.rels` resolving from
+    the package root (`a GLB named by a single-quoted or package-level relationship is kept
+when the body model opens`), and each part, the body's included, is read once per open
+    whatever the number of models (`each relationships part is read once when many body
+models open`; retro-hardening review r5). The pass runs on the page before the
+    engine's zip gate, so it applies the gate's limits (`DEFAULT_ZIP_LIMITS` of
+    `@gladoffice/zip-gate`: parts, bytes a part, bytes in all) before it unpacks a part; a
+    package over them is left to the engine, which refuses it (`a part declaring more than
+the engine allows is refused before it is unpacked`). A new relationship id is one the part
+    does not hold: one more than the highest number any id ends in, whatever its form or
+    quoting, checked against every id (`a new relationship id never repeats one written in
+single quotes or in another form`).
   - **Save** (`saveModel3dDocx(bytes, pmJson)`, after `saveDocx`, before the repair pass):
-    every picture whose bytes are a 3D picture's poster gets its `am3d` Choice, its GLB
-    part and relationship, and the `glb` content type. A picture is found by its bytes
-    (a new picture's `genImage`, a new poster's `imageReplace`, else the opened part), so
-    the engine's own picture writing stays as it is.
+    each 3D picture's drawing gets its `am3d` Choice, its GLB part and relationship, and the
+    `glb` content type. An opened picture is found by its relationship id (`posterRId`,
+    while the document still names it), others by bytes (a new picture's `genImage`, a new
+    poster's `imageReplace`), so the engine's own picture writing stays as it is and a plain
+    copy of a poster never takes the model (`a plain copy of the poster before the model
+stays a plain picture after open and save`).
 
 ## Editor
 
@@ -209,6 +232,9 @@ Unit (`packages/docs-core/tests/model3d*.test.ts`):
 - `a Word 3D model alone in its paragraph opens as a 3D picture`
 - `a 3D picture written by Docs passes the OOXML schema without the am3d content`
 - `a stale poster is written without am3d:raster and opens stale`
+- `a GLB a namespace-prefixed relationship names is kept when the body model opens`
+- `a new relationship id never repeats one written in single quotes or in another form`
+- `a plain copy of the poster before the model stays a plain picture after open and save`
 - `turning the model is one undo step and re-renders the poster`
 - `a resized 3D picture has a stale poster that is drawn again without an undo step`
 - `a copied 3D picture pastes with its model`

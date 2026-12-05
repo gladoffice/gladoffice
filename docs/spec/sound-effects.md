@@ -15,7 +15,7 @@ AI use; the label's artboard dictionary key is the label with the `|sound` conte
 (`Push|sound`: "Push" is also a transition), listed in `sound/labels.ts` `SOUND_LABELS`; the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
 menu shows them by their usual name). Every sound has an author (`author` in the list, as
-templates have `author` and pieces `meta.composer`): the recipe's writer: "GPT 6.1 Sol xhigh" for Applause, "Claude Opus 5.5" for the others.
+templates have `author` and pieces a `composer` author): the recipe's writer: "GPT 6.1 Sol xhigh" for Applause, "Claude Opus 5.5" for the others.
 Every sound is synthesized; five are analysed from reference recordings (Analysed recipes).
 
 | `id`             | Label          | File name        | Length | What it is                                                                                    |
@@ -51,7 +51,10 @@ The other 79 are the SFX1 set (SFX1 below), listed after these 22.
 Since 2026-11-18 the sounds are also a library with categories, search and an address of
 its own, `#/sounds` (libraries.md, 4); since 2026-11-30 its search finds sounds for a word
 of any lexicon language through their English tags and names (libraries.md, 9; 130 of the
-292 distinct tags are lexicon concepts, 86 % of the sounds have one).
+292 distinct tags are lexicon concepts, 86 % of the sounds have one). Since 2026-12-03 the
+Audio editor's Sound effects library… opens it to insert into its tab (`#/sounds?insert=`),
+and a sound chosen there, or sent to an Audio tab from the library's mode dropdown, goes in at
+the cursor as a sound of the popover does (libraries.md, 3 and 5).
 
 ### How they are made
 
@@ -562,9 +565,9 @@ sound`, `guide audio sound lists the recipes and the built-ins' metadata` (cli
   show never renders every sound of a deck at once when it starts, so a page's first
   sound meets the 500 ms rule. A document without sounds loads none of it.
 - **Presenter view** (editors/presentation.md, Presentation › presenter view) plays the same sounds,
-  each once: in the audience window while it is open (the `AudioContext` is made in that
-  window), else in the presenter view, never in both; its toolbar has the same Mute
-  toggle. Media play commands sound only in the audience window while it is open.
+  each once, on the audience page (the editor's own page, full screen; the `AudioContext`
+  is made there), never in the presenter window; its toolbar has the same Mute toggle.
+  Media play commands sound only on the audience page.
 
 ## PowerPoint
 

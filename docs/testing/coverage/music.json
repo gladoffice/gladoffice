@@ -141,6 +141,16 @@
       "status": "covered"
     },
     {
+      "id": "op.transcribeAudio",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/cli/tests/music-hum.test.ts › music run transcribes an audio file",
+        "packages/cli/tests/music-hum.test.ts › transcribeAudio checks the destination and the size before it hears anything"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.setBarNotes",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
@@ -517,6 +527,46 @@
       "status": "covered"
     },
     {
+      "id": "op.addLyricVersion",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts:869",
+      "tests": [
+        "packages/music-core/tests/lyric-versions.test.ts › addLyricVersion names the version after its language and copies another",
+        "apps/music/tests/lyric-versions.test.ts › New version copies the shown words in the chosen language"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.renameLyricVersion",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts:882",
+      "tests": [
+        "packages/music-core/tests/lyric-versions.test.ts › renameLyricVersion and selectLyricVersion are checked as the file is",
+        "apps/music/tests/lyric-versions.test.ts › Rename and Delete act on the shown version"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteLyricVersion",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts:890",
+      "tests": [
+        "packages/music-core/tests/lyric-versions.test.ts › deleting the default version moves the default and the last one removes lyrics",
+        "apps/music/tests/lyric-versions.test.ts › Rename and Delete act on the shown version"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectLyricVersion",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts:893",
+      "tests": [
+        "packages/music-core/tests/lyric-versions.test.ts › renameLyricVersion and selectLyricVersion are checked as the file is",
+        "apps/music/tests/lyric-versions.test.ts › the Lyrics menu lists the versions and choosing one shows it in one undo step"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.harmonize",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
@@ -531,6 +581,15 @@
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
         "packages/music-core/tests/transpose-piece.test.ts › music ops transposePiece moves every note, chord symbol and key"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.stretchRhythm",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/stretch-rhythm.test.ts › music ops stretchRhythm doubles every note value and re-bars the song"
       ],
       "status": "covered"
     },
@@ -688,7 +747,7 @@
       "defined": "apps/music/src/MusicToolbar.svelte",
       "tests": [
         "apps/music/tests/audio-m4a.test.ts › music m4a writes AAC in an MP4 container through Mediabunny",
-        "apps/music/tests/audio-m4a.test.ts › music m4a is offered only where the browser encodes AAC"
+        "apps/music/tests/audio-m4a.test.ts › music m4a is offered where the browser or the bundled encoder writes AAC"
       ],
       "status": "covered"
     },
@@ -848,6 +907,16 @@
       "defined": "apps/music/src/MusicToolbar.svelte",
       "tests": [
         "apps/music/tests/mount.test.ts › music editor shows accompaniment by default and remembers the toggle per document"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.recordMelody",
+      "surface": "toolbar",
+      "defined": "apps/music/src/MusicToolbar.svelte",
+      "tests": [
+        "apps/music/tests/hum-record.test.ts › Record melody inserts as one undo step",
+        "apps/music/tests/hum-record.test.ts › Record melody never opens the microphone for a score it cannot edit"
       ],
       "status": "covered"
     },

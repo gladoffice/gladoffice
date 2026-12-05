@@ -18,6 +18,7 @@ import {
 } from '../model'
 import { applyImportMix, type MixUnit } from './import-mix'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
+import { cut, writableText } from '@gladoffice/gladformat/metadata'
 import { GM_NAMES, drumKeyForPreset, presetForProgram, programForPreset } from './gm'
 import {
   attachPedal,
@@ -219,7 +220,10 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
   const doc: MusicDoc = {
     format: 'gladmusic',
     schema: 2,
-    meta: { title: options.title ?? file.names.find(Boolean) ?? 'Untitled' },
+    // without the characters XML cannot hold, so the saved song reopens
+    meta: {
+      title: writableText(options.title ?? file.names.find(Boolean) ?? '').trim() || 'Untitled',
+    },
     global: { bpm: tempos[0]?.bpm ?? 120, timeSig: initialMeter?.sig ?? [4, 4], key: 'C major' },
     seed: 1,
     sections: [{ id: 'score', name: 'Score', bars: [] }],
@@ -228,7 +232,7 @@ export function importMidi(bytes: Uint8Array, options: ImportOptions = {}): Impo
     master: defaultMaster(),
   }
   if (doc.meta.title.length > 200) {
-    doc.meta.title = doc.meta.title.slice(0, 200)
+    doc.meta.title = cut(doc.meta.title, 200)
     report.push({
       kind: 'approximated',
       what: 'title shortened to the score format limit of 200 characters',
@@ -537,10 +541,11 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
     kind: 'dropped',
     what: 'master effects, output gain and render seed are not represented in MIDI',
   })
-  if (doc.meta.composer)
+  // the title only (interchange.md, Song metadata)
+  if (Object.keys(doc.meta).some((field) => field !== 'title'))
     report.push({
       kind: 'dropped',
-      what: 'composer metadata is not represented in this MIDI export',
+      what: 'song metadata other than the title is not represented in this MIDI export',
     })
   for (const track of doc.tracks)
     if (

@@ -24,7 +24,10 @@ export function createEditorFileBridge(options: {
         }
       })
     },
-    openNew(file: OfficeFile, open?: { background?: boolean; untitled?: boolean }): void {
+    openNew(
+      file: OfficeFile,
+      open?: { background?: boolean; untitled?: boolean; late?: boolean },
+    ): void {
       if (disposed) return
       options.send({
         type: 'new-document',
@@ -32,6 +35,7 @@ export function createEditorFileBridge(options: {
         file,
         ...(open?.background ? { background: true } : {}),
         ...(open?.untitled ? { untitled: true } : {}),
+        ...(open?.late ? { late: true } : {}),
       })
     },
     receive(message: ShellToEditor): boolean {

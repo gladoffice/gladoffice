@@ -11,18 +11,6 @@ import type { RailGroup } from './tools/registry'
 export type Section =
   'tools' | 'colors' | 'selection' | 'layers' | 'image' | 'view' | 'history' | 'file'
 
-/** the sections of the shortcuts list, in order, with their headings */
-export const SECTIONS: readonly { id: Section; name: Key }[] = [
-  { id: 'tools', name: 'shortcutTools' },
-  { id: 'colors', name: 'shortcutColors' },
-  { id: 'selection', name: 'shortcutSelection' },
-  { id: 'layers', name: 'layers' },
-  { id: 'image', name: 'imageMenu' },
-  { id: 'view', name: 'shortcutView' },
-  { id: 'history', name: 'history' },
-  { id: 'file', name: 'shortcutFile' },
-]
-
 export interface KeyRow {
   /** the action: the editor's own id, `tool:<group>`, `toolNext`, `command:<id>` or `mode:<id>` */
   id: string
@@ -58,6 +46,13 @@ const OWN: readonly KeyRow[] = [
   { id: 'resetColors', section: 'colors', keys: ['D'], label: 'resetColors' },
   { id: 'fillForeground', section: 'colors', keys: ['Alt+Backspace'], label: 'fillForeground' },
   { id: 'fillBackground', section: 'colors', keys: ['Mod+Backspace'], label: 'fillBackground' },
+  // Photoshop's Fill keys (docs/spec/image-editor.md, Tools › Content-aware fill)
+  {
+    id: 'contentAwareFill',
+    section: 'selection',
+    keys: ['Shift+Backspace', 'Shift+F5'],
+    label: 'contentAwareFill',
+  },
   { id: 'selectAll', section: 'selection', keys: ['Mod+A'], label: 'selectAll' },
   { id: 'deselect', section: 'selection', keys: ['Mod+D'], label: 'deselect' },
   { id: 'reselect', section: 'selection', keys: ['Mod+Shift+D'], label: 'reselect' },
@@ -94,7 +89,13 @@ const OWN: readonly KeyRow[] = [
   { id: 'cut', section: 'layers', keys: ['Mod+X'], label: 'cut', passive: true },
   { id: 'copy', section: 'layers', keys: ['Mod+C'], label: 'copy', passive: true },
   { id: 'paste', section: 'layers', keys: ['Mod+V'], label: 'paste', passive: true },
-  { id: 'pasteInPlace', section: 'layers', keys: ['Mod+Shift+V'], label: 'pasteInPlace', passive: true },
+  {
+    id: 'pasteInPlace',
+    section: 'layers',
+    keys: ['Mod+Shift+V'],
+    label: 'pasteInPlace',
+    passive: true,
+  },
   { id: 'repeatFilter', section: 'image', keys: ['Mod+Alt+F'], label: 'repeatFilter' },
   // the shared zoom keys (editor/ZoomBar.svelte) run these by key code too; Fit width only there
   { id: 'fit', section: 'view', keys: ['Mod+0'], label: 'fitPage' },
@@ -225,9 +226,4 @@ export function formatCombo(combo: string, mac: boolean, lang: Lang = 'en'): str
   const c = parse(combo)
   const glyphs = `${c.alt ? '⌥' : ''}${c.shift ? '⇧' : ''}${c.mod ? '⌘' : ''}`
   return platformShortcuts(glyphs + (NAMES[c.key] ?? c.key), lang, mac)
-}
-
-/** what the shortcuts list shows for a row */
-export function shownKeys(row: KeyRow, mac: boolean, lang?: Lang): string[] {
-  return (row.show ?? row.keys).map((combo) => formatCombo(combo, mac, lang))
 }

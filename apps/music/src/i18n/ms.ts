@@ -234,6 +234,9 @@ export default {
   countInOff: 'Tiada kiraan masuk',
   countInOne: 'Kiraan masuk 1 bar',
   countInTwo: 'Kiraan masuk 2 bar',
+  recordMelody: 'Rakam melodi',
+  recordMelodyTooltip:
+    'Senandungkan atau nyanyikan melodi mengikut rentak metronom untuk menulis not pada bar yang dipilih',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Papan kekunci piano',
@@ -605,4 +608,6 @@ export default {
   issueUnknownPreset:
     'Alat muzik “{preset}” tidak tersedia dalam versi ini. Trek ini dimainkan menggunakan {fallback} sebagai ganti.',
   issueUnusedParam: 'Tetapan “{parameter}” bagi {preset} tidak lagi digunakan.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

@@ -17,17 +17,16 @@ import {
   type RibbonCommandContext,
   handleRibbonCommand as handleRibbonCommandImpl,
 } from '../ribbon-actions'
-import {
-  handlePageLayoutCommand as handlePageLayoutCommandImpl,
-  handleExportPdf as handleExportPdfImpl,
-  handlePrint as handlePrintImpl,
-  type PageLayoutContext,
-} from '../page-layout-actions'
+import type { PageLayoutContext } from '../header-footer-apply'
 import { handleExportCsv as handleExportCsvImpl, type CsvExportContext } from '../csv-export'
 import { t } from '../i18n/locale'
 import { setManualCalculation, calculateNow, calculateSheet } from '../calc-options'
 import type { ChartEditData, ShapeEditChanges, ChartDialogKind } from '../WorkbookVisuals'
 import type { selectedChartEcho } from './chrome-echo'
+
+/** the Page Layout commands, Print and Export as PDF: loaded with the first of them, out of
+ * Sheets' first open */
+const pageLayout = () => import('../page-layout-actions')
 
 export interface RibbonDispatchDeps {
   readonly univerRef: RefObject<UniverRuntime | null>
@@ -121,9 +120,14 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
       visualContext,
       dataToolsContext,
       pivotContext,
-      handlePageLayoutCommand: (rest) => handlePageLayoutCommandImpl(pageLayoutContext(), rest),
-      handleExportPdf: () => handleExportPdfImpl(pageLayoutContext()),
-      handlePrint: () => handlePrintImpl(pageLayoutContext()),
+      handlePageLayoutCommand: (rest) =>
+        void pageLayout().then(
+          (actions) => actions.handlePageLayoutCommand(pageLayoutContext(), rest),
+          // a failed load (offline before the idle fetch) says why; the next use tries again
+          (error: unknown) => setMessage(error instanceof Error ? error.message : String(error)),
+        ),
+      handleExportPdf: async () => (await pageLayout()).handleExportPdf(pageLayoutContext()),
+      handlePrint: async () => (await pageLayout()).handlePrint(pageLayoutContext()),
       handleExportCsv: (format) => handleExportCsvImpl(csvExportContext(), format),
       // the HTML writer loads on use (docs/spec/conversions.md, Budgets)
       handleExportHtml: async () => {

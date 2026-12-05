@@ -15,7 +15,13 @@ import type { ToolContext } from '../context'
 const MAX_SIDE = 2048
 
 /** a `width` × `height` mask scaled (bilinear) to `toWidth` × `toHeight` */
-function scaleMask(mask: Uint8ClampedArray, width: number, height: number, toWidth: number, toHeight: number) {
+function scaleMask(
+  mask: Uint8ClampedArray,
+  width: number,
+  height: number,
+  toWidth: number,
+  toHeight: number,
+) {
   if (width === toWidth && height === toHeight) return Uint8Array.from(mask)
   const out = new Uint8Array(toWidth * toHeight)
   const kx = width / toWidth
@@ -52,18 +58,34 @@ export async function selectSubject(ctx: ToolContext): Promise<void> {
     const k = Math.min(1, MAX_SIDE / Math.max(width, height))
     const picture: Pixels =
       k < 1
-        ? fitInto(ctx.snapshot(), Math.max(1, Math.round(width * k)), Math.max(1, Math.round(height * k)))
+        ? fitInto(
+            ctx.snapshot(),
+            Math.max(1, Math.round(width * k)),
+            Math.max(1, Math.round(height * k)),
+          )
         : ctx.snapshot()
     const { findSubject } = await untilAborted(import('@gladoffice/cutout/subject'), signal)
     // the model's download share while it loads, then the search again
     const loading = wholePercents((share) =>
-      ctx.notice(share < 1 ? ctx.t('selectSubjectLoading', { percent: ctx.percent(share) }) : ctx.t('selectSubjectBusy')),
+      ctx.notice(
+        share < 1
+          ? ctx.t('selectSubjectLoading', { percent: ctx.percent(share) })
+          : ctx.t('selectSubjectBusy'),
+      ),
     )
-    const found = await findSubject(picture, (loaded, total) => loading(total ? loaded / total : 1), signal)
+    const found = await findSubject(
+      picture,
+      (loaded, total) => loading(total ? loaded / total : 1),
+      signal,
+    )
     signal.throwIfAborted()
     // the picture's size changed meanwhile (an undone crop): the mask no longer fits
     if (doc.width !== width || doc.height !== height) return ctx.notice('')
-    ctx.select(scaleMask(found, picture.width, picture.height, width, height), 'replace', 'selectSubject')
+    ctx.select(
+      scaleMask(found, picture.width, picture.height, width, height),
+      'replace',
+      'selectSubject',
+    )
     ctx.notice('')
   } catch (error) {
     ctx.notice(isPlatformCancellation(error) ? '' : ctx.t('selectSubjectFailed'))

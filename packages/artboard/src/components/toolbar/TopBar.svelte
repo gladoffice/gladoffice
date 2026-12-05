@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { ChevronDown, Download, Play, Presentation, SquarePen } from 'lucide'
+  import { ChevronDown, Download, Play, SquarePen } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import { canResize } from '../../data/presets'
   import { canBulk } from '../../utils/bulk'
@@ -12,14 +12,15 @@
   import { locale } from '../../i18n/locale.svelte'
   import { getEditorConfig } from '../config'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte'
-  import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
   import { preview } from '../responsive/preview.svelte'
   import { startShow } from '../actions'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import { saveAsTemplate } from '../panels/myTemplates.svelte'
   import { annotate } from '../../annotate/state.svelte'
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   /**
    * Top chrome bar: history, save state and the resize/export entry points. The document's
@@ -32,6 +33,10 @@
   const saveDeckAsTemplate = () => {
     if (!editor.masterView) void saveAsTemplate(config, editor.documentNow, '')
   }
+
+  /** the present menu's arrow again: a row that leaves the editor in front, or Tab, gives the
+   * focus back (ShowMenu.svelte) */
+  const toArrow = () => bar?.querySelector<HTMLElement>('[data-show-menu-button]')?.focus()
 </script>
 
 <!-- the File row (docs/spec/shell.md): its geometry is shared; buttons are 28 px (h-7); the
@@ -160,7 +165,12 @@
         class="annotate {annotate.active ? 'active' : ''}"
       >
         <Icon icon={SquarePen} size={14} />
-        <span class="label-lg">{t('Annotate for AI')}</span><AiMark lang={locale.current} />
+        <span class="label-lg">{t('Annotate for AI')}</span>{#await loadAiMark()}<span
+            style="display:inline-block;width:14px"
+            aria-hidden="true"
+          ></span>{:then { default: AiMark }}<AiMark
+            lang={locale.current}
+          />{:catch}<!-- no mark -->{/await}
       </button>
     {/if}
     {#if canResize(resolveKind(editor.doc))}
@@ -177,89 +187,48 @@
       </button>
     {/if}
 
-    <button
-      type="button"
-      title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
-      aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
-      data-command={isVideo(editor.doc) ? 'toolbar.top.Play full screen' : 'toolbar.top.Present'}
-      onclick={() => (ui.presenting = true)}
-      class="present"
-    >
-      <Icon icon={Play} size={13} />
-      <!-- a video plays full screen, not as a slide show (docs/spec/video.md, 2) -->
-      <span class="label-lg">{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span>
-    </button>
-    {#if resolveKind(editor.doc) === 'deck'}
-      <!-- Slide Show › Start: from the beginning, from here, or a custom show -->
-      <Popover align="end" width={220}>
-        {#snippet trigger(open)}
-          <IconBtn
-            small
-            data-show-menu-button
-            data-command="toolbar.top.Slide show options"
-            label={t('Slide show options')}
-            active={open}
-          >
-            <Icon icon={ChevronDown} size={14} />
-          </IconBtn>
-        {/snippet}
-        {#snippet children(close)}
-          <div class="show-menu" data-start-show>
-            <button
-              type="button"
-              class="show-item"
-              data-command="toolbar.top.From beginning"
-              onclick={() => {
-                close()
-                startShow('beginning')
-              }}>{t('From beginning')}</button
-            >
-            <button
-              type="button"
-              class="show-item"
-              data-command="toolbar.top.From current slide"
-              onclick={() => {
-                close()
-                startShow('current')
-              }}>{t('From current slide')}</button
-            >
-            {#each editor.doc.customShows ?? [] as show (show.id)}
-              <button
-                type="button"
-                class="show-item"
-                data-play-show={show.name}
-                disabled={!show.pages.length}
-                onclick={() => {
-                  close()
-                  ui.customShow = show.id
-                  ui.presenting = true
-                }}>{show.name}</button
-              >
-            {/each}
-            <div class="menu-divider"></div>
-            <button
-              type="button"
-              class="show-item"
-              data-custom-shows-open
-              data-command="toolbar.top.Custom slide show…"
-              onclick={() => {
-                close()
-                ui.dialog = 'custom-shows'
-              }}>{t('Custom slide show…')}</button
-            >
-          </div>
-        {/snippet}
-      </Popover>
+    <!-- full screen from the current slide (design-slide-tools.md, Present button and its
+         menu); a video plays full screen, not as a slide show (docs/spec/video.md, 2) -->
+    {#snippet present(split: boolean)}
       <button
         type="button"
-        title={t('Presenter view: notes and the next slide here, slides in a second window')}
-        aria-label={t('Presenter view')}
-        data-command="toolbar.top.Presenter view"
-        onclick={() => (ui.presenter = true)}
-        class="presenter"
+        title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
+        aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
+        data-command={isVideo(editor.doc) ? 'toolbar.top.Play full screen' : 'toolbar.top.Present'}
+        onclick={() => startShow('current')}
+        class="present {split ? 'split-main' : ''}"
       >
-        <Icon icon={Presentation} size={14} />
+        <Icon icon={Play} size={13} />
+        <span class="label-lg">{isVideo(editor.doc) ? t('Play full screen') : t('Present')}</span>
       </button>
+    {/snippet}
+    <!-- Slide Master view is a deck's, whatever its master pages make resolveKind say -->
+    {#if editor.masterView || resolveKind(editor.doc) === 'deck'}
+      <!-- one split button: Present, and the arrow for the other ways to start the show -->
+      <div class="present-split" data-present-split>
+        {@render present(true)}
+        <Popover align="end" width={220}>
+          {#snippet trigger(open)}
+            <button
+              type="button"
+              title={t('Slide show options')}
+              aria-label={t('Slide show options')}
+              data-show-menu-button
+              data-command="toolbar.top.Slide show options"
+              class="split-arrow {open ? 'open' : ''}"
+            >
+              <Icon icon={ChevronDown} size={14} />
+            </button>
+          {/snippet}
+          {#snippet children(close)}
+            <!-- the menu loads when it first opens, with the Custom shows dialog (its chunk);
+                 the Present button beside it starts the show without it -->
+            <LazyPart part={lazyParts.showMenu} {close} {toArrow} />
+          {/snippet}
+        </Popover>
+      </div>
+    {:else}
+      {@render present(false)}
     {/if}
 
     <button
@@ -362,6 +331,7 @@
     line-height: calc(1 / 0.75);
     font-weight: 600;
     color: var(--color-ink-700);
+    cursor: pointer;
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -427,63 +397,50 @@
     }
   }
 
-  /* a menu (docs/spec/shell.md, UI consistency: Menus) */
-  .show-menu {
+  /* Present and its arrow: one rounded box, the divider in the border's colour; each half
+     keeps its own focus ring (the editor's, editor.css) */
+  .present-split {
     display: flex;
-    flex-direction: column;
-    padding: 4px;
-    color: var(--color-ink-700);
-  }
-
-  .show-item {
-    display: block;
-    width: 100%;
-    border-radius: 5px;
-    padding: 7px 10px;
-    text-align: left;
-    font-size: 13px;
-    line-height: normal;
-  }
-
-  @media (hover: hover) {
-    .show-item:hover {
-      background-color: var(--ab-hover);
-    }
-  }
-
-  .menu-divider {
-    margin-block: 0.25rem;
-    border-top-style: solid;
-    border-top-width: 1px;
-    border-color: var(--color-ink-100);
-  }
-
-  .presenter {
-    display: none;
     height: 1.75rem;
     flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
     border-radius: 0.5rem;
     border-style: solid;
     border-width: 1px;
     border-color: var(--color-ink-200);
-    padding-inline: 0.5rem;
+  }
+
+  .present.split-main {
+    height: 100%;
+    border-style: none;
+    border-radius: 0;
+    border-start-start-radius: calc(0.5rem - 1px);
+    border-end-start-radius: calc(0.5rem - 1px);
+  }
+
+  .split-arrow {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-inline-start: 1px solid var(--color-ink-200);
+    border-start-end-radius: calc(0.5rem - 1px);
+    border-end-end-radius: calc(0.5rem - 1px);
+    padding-inline: 0.375rem;
     color: var(--color-ink-700);
+    cursor: pointer;
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
   }
 
-  @media (width >= 40rem) {
-    .presenter {
-      display: flex;
-    }
+  .split-arrow.open {
+    background-color: var(--color-ink-50);
   }
 
   @media (hover: hover) {
-    .presenter:hover {
+    .split-arrow:hover {
       background-color: var(--color-ink-50);
     }
   }

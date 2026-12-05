@@ -69,7 +69,7 @@ test('an outside client edits a document through the page bridge', async ({ page
   await send(page, { type: 'list_tools', id: 't', session: 's1' })
   const tools = (await answer(page, 'tools', 't')).tools as { name: string }[]
   expect(tools.map((tool) => tool.name)).toEqual(
-    expect.arrayContaining(['document_new', 'tab_execute', 'document_save']),
+    expect.arrayContaining(['document_new', 'tab_execute', 'document_mark_saved']),
   )
 
   await send(page, {

@@ -14,6 +14,7 @@ import {
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { PACKS } from '../src/packs'
+import { libraryPack } from '../src/packs/library'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import { mountEditor, stubBrowser } from './harness'
 
@@ -26,10 +27,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** the bare editor with every pack, and its adapter */
+/** the bare editor with every pack the Image tab has (the library's too), and its adapter */
 async function adapter() {
   const mounted = mountEditor({
-    packs: PACKS,
+    packs: [...PACKS, libraryPack(() => {})],
     target: document.body.appendChild(document.createElement('div')),
     openPicture: async () => null,
   })
@@ -90,6 +91,7 @@ const DIRECT = [
   'image.align.vCenter',
   'image.colors.reset',
   'image.colors.swap',
+  'image.edit.content-aware-fill',
   'image.edit.copy',
   'image.edit.cut',
   'image.edit.paste',
@@ -125,6 +127,7 @@ const DIRECT = [
   'image.image.levels',
   'image.image.libraryInsert',
   'image.image.photoFilter',
+  'image.image.pixel-art',
   'image.image.recognise-text',
   'image.image.remove-background',
   'image.image.rotate-180',
@@ -171,6 +174,7 @@ const DIRECT = [
   'image.tool.move',
   'image.tool.patch',
   'image.tool.pen',
+  'image.tool.pencil',
   'image.tool.picker',
   'image.tool.quickSelect',
   'image.tool.selectColor',

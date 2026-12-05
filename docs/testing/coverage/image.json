@@ -79,8 +79,9 @@
       "files": [
         "packages/image-editor/src/layers/LayersPanel.svelte"
       ],
-      "pattern": "onclick=\\{\\(\\) => (\\w+)\\(doc",
-      "prefix": "layers."
+      "pattern": "onclick=\\{\\(\\) => (?:enqueueLayer\\(ctx, \\(\\w*\\) => )?(\\w+)\\(doc",
+      "prefix": "layers.",
+      "min": 3
     },
     {
       "id": "status-bar",
@@ -121,7 +122,7 @@
       "files": [
         "packages/image-editor/src/ImageModal.svelte"
       ],
-      "pattern": "onclick=\\{[^}]*\\}[^>\\n]*data-pe-([a-z-]+)",
+      "pattern": "onclick=\\{[^}]*\\}[^>]*data-pe-([a-z-]+)",
       "prefix": "modal."
     },
     {
@@ -129,16 +130,18 @@
       "files": [
         "packages/image-editor/src/StartCard.svelte"
       ],
-      "pattern": "onclick=\\{[^\\n]*?data-pe-start-([a-z]+)",
-      "prefix": "start."
+      "pattern": "onclick=\\{[\\s\\S]*?\\}\\s+data-pe-start-([a-z]+)",
+      "prefix": "start.",
+      "min": 3
     },
     {
       "id": "file-menu",
       "files": [
         "packages/image-editor/src/shell.svelte.ts"
       ],
-      "pattern": "label: `?\\$?\\{?text\\(strings, code, '(\\w+)'\\)[^\\n]*onSelect",
-      "prefix": "file."
+      "pattern": "label: `?\\$?\\{?text\\(strings, code, '(\\w+)'\\)[^\\n]*\\s+onSelect",
+      "prefix": "file.",
+      "min": 2
     },
     {
       "id": "library-button",
@@ -160,7 +163,8 @@
     {
       "id": "agent-tools",
       "files": [
-        "packages/image-editor/src/agent/surface.ts"
+        "packages/image-editor/src/agent/surface.ts",
+        "packages/image-editor/src/agent/picture-search-tool.ts"
       ],
       "pattern": "^\\s+name: '(\\w+)',$",
       "flags": "m",
@@ -441,6 +445,18 @@
       "tests": [
         "packages/image-editor/tests/core.test.ts › a smoothed stroke trails the pointer and pressure scales the dab",
         "e2e/web/image-editor.spec.ts › the image editor draws, undoes and saves a PNG"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "tool.pencil",
+      "label": "pencil",
+      "surface": "tool",
+      "defined": "packages/image-editor/src/tools/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/pencil.test.ts › the pencil paints the exact foreground colour without anti-aliasing",
+        "packages/image-editor/tests/pencil.test.ts › a pencil stroke is one undo step",
+        "packages/image-editor/tests/pixel-art.test.ts › the mode makes the Pencil the Brush group's tool and sets the tools' pixel options"
       ],
       "status": "covered"
     },
@@ -765,7 +781,8 @@
       "surface": "menu",
       "defined": "packages/image-editor/src/packs/library.ts",
       "tests": [
-        "packages/image-editor/tests/library.test.ts › insert from the image library adds a fitted layer as one undo step",
+        "packages/image-editor/tests/library.test.ts › Insert from image library opens the shell's image library to insert here",
+        "packages/image-editor/tests/library.test.ts › a library picture sent to the Image tab is a fitted layer, one undo step, Move chosen",
         "e2e/web/image-editor-library.spec.ts › a library picture is found by a query and a kind and inserted as a layer"
       ],
       "status": "covered"
@@ -1116,6 +1133,17 @@
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
         "packages/image-editor/tests/keys.test.ts › Alt+Backspace fills the selection with the foreground and Ctrl+Backspace with the background"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.contentAwareFill",
+      "label": "contentAwareFill",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/content-aware-fill.test.ts › Shift+Backspace fills the selection by Content-aware fill",
+        "packages/image-editor/tests/content-aware-fill.test.ts › Shift+Backspace without a selection fills nothing and says to select an area first"
       ],
       "status": "covered"
     },
@@ -1505,7 +1533,7 @@
       "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/clipboard.test.ts › Ctrl+Shift+V and Edit › Paste in place put a copy at its coordinates in another picture",
-        "packages/image-editor/tests/clipboard.test.ts › the Edit menu lists Undo, Redo, Cut, Copy, Paste and Paste in place with their keys and disables what cannot run"
+        "packages/image-editor/tests/clipboard.test.ts › the Edit menu lists Undo, Redo, Cut, Copy, Paste, Paste in place and Content-aware fill with their keys and disables what cannot run"
       ],
       "status": "covered"
     },
@@ -1557,6 +1585,16 @@
       "tests": [
         "packages/image-editor/tests/long-actions.test.ts › Cancel stops a content-aware fill and leaves the layer and history unchanged",
         "e2e/web/image-editor-pending.spec.ts › the fill is one step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.pixelArt",
+      "label": "pixelArt",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
+      "tests": [
+        "packages/image-editor/tests/pixel-art.test.ts › Image › Pixel art turns the mode on and off without an undo step"
       ],
       "status": "covered"
     },
@@ -2472,17 +2510,20 @@
       "surface": "dialog",
       "defined": "packages/image-editor/src/StartCard.svelte",
       "tests": [
-        "packages/image-editor/tests/start.test.ts › Open image and Paste run File › Open and Edit › Paste"
+        "packages/image-editor/tests/start.test.ts › the start card's Open image and Image library put their choice in this blank tab",
+        "packages/image-editor/tests/start.test.ts › a new image shows the start card and a file does not",
+        "apps/web/tests/workspace-file-menu.test.ts › a blank tab's own Open puts the file in its place, no extra tab left behind"
       ],
       "status": "covered"
     },
     {
-      "id": "start.paste",
-      "label": "paste",
+      "id": "start.library",
+      "label": "libraryButton",
       "surface": "dialog",
       "defined": "packages/image-editor/src/StartCard.svelte",
       "tests": [
-        "packages/image-editor/tests/start.test.ts › Open image and Paste run File › Open and Edit › Paste"
+        "packages/image-editor/tests/start.test.ts › the start card's Open image and Image library put their choice in this blank tab",
+        "packages/image-editor/tests/start.test.ts › a new image shows the start card and a file does not"
       ],
       "status": "covered"
     },
@@ -2764,7 +2805,8 @@
       "surface": "toolbar",
       "defined": "packages/image-editor/src/ImageTab.svelte",
       "tests": [
-        "packages/image-editor/tests/library.test.ts › the library button inserts the chosen picture as a new layer in one undo step",
+        "packages/image-editor/tests/library.test.ts › Insert from image library opens the shell's image library to insert here",
+        "packages/image-editor/tests/library.test.ts › a library picture sent to the Image tab is a fitted layer, one undo step, Move chosen",
         "e2e/web/quick-access.spec.ts › image: the library button sits right after quick access"
       ],
       "status": "covered"
@@ -2906,7 +2948,7 @@
       "id": "agent.picture_search",
       "label": "picture_search",
       "surface": "ai-tool",
-      "defined": "packages/image-editor/src/agent/surface.ts",
+      "defined": "packages/image-editor/src/agent/picture-search-tool.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › offers image_read, image_apply, picture_search and guide",
         "packages/image-editor/tests/agent-ops.test.ts › searches the image library with the query, limit and kinds"

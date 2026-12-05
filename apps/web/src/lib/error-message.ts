@@ -12,6 +12,12 @@ const keys: Partial<Record<PlatformErrorCode, ShellKey>> = {
   unsupported: 'errorUnsupported',
   'wrong-extension': 'errorWrongExtension',
   'not-a-package': 'errorNotAPackage',
+  'newer-package': 'errorNewerPackage',
+  'newer-file': 'errorNewerFile',
+  'unchecked-target': 'errorUncheckedTarget',
+  'other-kind': 'errorOtherKind',
+  'permissions-not-kept': 'errorPermissionsNotKept',
+  'file-in-use': 'errorFileInUse',
 }
 
 /**

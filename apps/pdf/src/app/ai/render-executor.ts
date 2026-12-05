@@ -19,7 +19,7 @@ import { PdfAgentFailure } from './page-executor';
 import { pdfToolSummary } from './summaries';
 
 export const PDF_RENDER = renderTool(
-  'Picture of PDF pages as the viewer draws them (annotations and form fields included). pages lists one-based page numbers, up to 4 (default: the page in view).',
+  'Picture of PDF pages as the viewer draws them (annotations and form fields included).',
   {
     pages: {
       type: 'array',

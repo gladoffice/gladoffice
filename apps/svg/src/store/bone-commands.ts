@@ -15,8 +15,8 @@ import {
   reparentBone,
   setBoneSetup,
 } from '../bones/edit'
+import type { BoneView } from '../bones/edit'
 import type { BoneLocal } from '../bones/types'
-import { applyMotion } from '../library/motion'
 import type { Bone, BoneId, NodeId, Project, Vec2 } from '../model/types'
 import type { Command } from './commands'
 
@@ -50,9 +50,12 @@ export function RenameBoneCommand(boneId: BoneId, name: string): Command {
   return command('Rename bone', (project) => renameBone(project, boneId, name))
 }
 
-/** Children move to the bone's parent, parts are detached, its tracks and IK go. */
-export function RemoveBoneCommand(boneId: BoneId): Command {
-  return command('Delete bone', (project) => removeBone(project, boneId))
+/**
+ * Children move to the bone's parent, parts are detached, its tracks and IK go. `view`: the
+ * view on screen, in which the detached parts keep their look (default: Design mode's).
+ */
+export function RemoveBoneCommand(boneId: BoneId, view?: BoneView): Command {
+  return command('Delete bone', (project) => removeBone(project, boneId, view))
 }
 
 /** Keeps the bone's world place; refused under its own descendant. */
@@ -89,12 +92,13 @@ export function MoveBoneCommand(
   )
 }
 
-export function AttachNodesCommand(nodeIds: NodeId[], boneId: BoneId): Command {
-  return command('Attach to bone', (project) => attachNodes(project, nodeIds, boneId))
+/** `view`: the view on screen, in which the parts keep their look (default: Design mode's). */
+export function AttachNodesCommand(nodeIds: NodeId[], boneId: BoneId, view?: BoneView): Command {
+  return command('Attach to bone', (project) => attachNodes(project, nodeIds, boneId, view))
 }
 
-export function DetachNodesCommand(nodeIds: NodeId[]): Command {
-  return command('Detach from bone', (project) => detachNodes(project, nodeIds))
+export function DetachNodesCommand(nodeIds: NodeId[], view?: BoneView): Command {
+  return command('Detach from bone', (project) => detachNodes(project, nodeIds, view))
 }
 
 /**
@@ -141,17 +145,4 @@ export function SetBonePoseCommand(
     ...command('Pose bone', (project) => project, mergeKey),
     bonePoseChange: { boneId, values },
   }
-}
-
-/**
- * A motion of the asset's rig written at `atMs` (docs/spec/svg-asset-library.md, 10): bone
- * and IK-target keys as one undo step. Ids are fixed when the command is made, so a redo
- * writes the same keys.
- */
-export function ApplyMotionCommand(motionId: string, atMs: number): Command {
-  const prefix = crypto.randomUUID()
-  return command('Apply motion', (project) => {
-    let count = 0
-    return applyMotion(project, motionId, atMs, () => `${prefix}-${(count += 1)}`)
-  })
 }

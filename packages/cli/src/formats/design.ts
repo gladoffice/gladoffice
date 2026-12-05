@@ -4,6 +4,7 @@ import { basename, dirname, join } from 'node:path'
 import type { ArtboardDocument, DocKind, Template } from '@gladoffice/artboard/types'
 import {
   gladEntries,
+  gladFolderFormat,
   readGlad,
   readGladEntries,
   writeGlad,
@@ -38,14 +39,17 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
-import type { OpCatalogBody } from '@gladoffice/platform/op-catalog'
-import { DOC_INFO_OP, docInfoEntry } from './doc-info'
 import { modelLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { forEachModelSource, modelRefId } from '@gladoffice/artboard/template-rules/model-sources'
 import { CliError, EXIT, newerFormatError, unavailable, type Warning } from '../result'
 import { didYouMean } from '../suggest'
 import { isEmptyFolder, isGladFolder, readInput, realizedPath, writeChecked } from '../fs'
-import { readPackageFolder, writePackageFolder } from '../package-folder'
+import {
+  GLAD_LIMITS,
+  readFolderInput,
+  withUnreadNames,
+  writePackageFolder,
+} from '../package-folder'
 
 /**
  * GladOffice designs (`.glad`, the ZIP package the Design, Slides, Website & App and
@@ -101,6 +105,10 @@ export async function parseDesign(
   }
 }
 
+/** what a `.glad` folder save asks its format: the artboard's, which the app's folder save
+ * asks too (docs/spec/gladdoc.md, Ownership) */
+export { gladFolderFormat }
+
 /** a `.glad` folder's package entries; a folder that is not one is `invalid_file` */
 export async function readFolderEntries(path: string, file = path): Promise<PackageFiles> {
   if (!isGladFolder(path))
@@ -113,7 +121,8 @@ export async function readFolderEntries(path: string, file = path): Promise<Pack
         suggestion: 'a .glad folder holds a mimetype file naming the package',
       },
     )
-  const entries = readPackageFolder(path)
+  // as far as the design owns them: a note beside it, readable or not, is never read
+  const entries = await readFolderInput(path, gladFolderFormat, GLAD_LIMITS)
   // the entry without the final newline a checkout may have added (isGladFolder allows it)
   entries.set('mimetype', new TextEncoder().encode(GLAD_MIMETYPE))
   return entries
@@ -128,7 +137,9 @@ export async function readDesignFile(
   file = path,
   notes?: GladReadNotes,
 ): Promise<ArtboardDocument> {
-  if (isGladFolder(path)) return parseDesign(await readFolderEntries(path, file), file, notes)
+  // a file beside the package is warned about by its name (`notes`), never read
+  if (isGladFolder(path))
+    return parseDesign(withUnreadNames(path, await readFolderEntries(path, file)), file, notes)
   if (/\.html?$/i.test(path)) {
     throw new CliError(EXIT.file, `${file} is not a valid .glad design.`, undefined, {
       reason: 'invalid_file',
@@ -202,12 +213,13 @@ export function readNoteIssues(
         fix: 'remove it, or move another tool\'s data into "extensions"',
       }
     }),
-    // a file in the package that is not part of it: the next save leaves it out
+    // a file in the package that is not part of it: a .glad file's next save leaves it out, a
+    // folder save keeps a file the package does not own where it is
     ...(notes.extra ?? []).map((entry) => ({
       code: 'unknown_entry',
       level: 'warning' as const,
       path: 'document',
-      message: `${entry}: not part of the .glad package (a media file nothing uses, or another file); GladOffice leaves it out when it saves`,
+      message: `${entry}: not part of the .glad package (a media file nothing uses, or another file); a .glad file save leaves it out, a folder save keeps a file the package does not own in place`,
       fix: 'keep other files outside the package, or refer to the media file from the design',
     })),
   ]
@@ -276,7 +288,7 @@ export async function saveDesign(
   folder: boolean,
 ): Promise<void> {
   if (!folder) return writeChecked(output, await serializeDesign(doc))
-  await writePackageFolder(output, await gladEntries(doc))
+  await writePackageFolder(output, await gladEntries(doc), GLAD_LIMITS, gladFolderFormat)
 }
 
 // ── validation ─────────────────────────────────────────────────────────
@@ -571,19 +583,8 @@ let designCatalogCache: OpCatalog | undefined
 
 /** `guide design`: one entry per op with its JSON schema (the shared catalog, fingerprinted). */
 export function designOpCatalog(): OpCatalog {
-  // the file's Info, written by design apply itself (docs/spec/document-info.md, CLI and MCP)
-  designCatalogCache ??= withFingerprint(withDocInfoOp(designOpCatalogBody()))
+  designCatalogCache ??= withFingerprint(designOpCatalogBody())
   return designCatalogCache
-}
-
-function withDocInfoOp(body: OpCatalogBody): OpCatalogBody {
-  return {
-    ...body,
-    groups: body.groups.map((g) =>
-      g.name === 'document' ? { ...g, ops: [...g.ops, DOC_INFO_OP] } : g,
-    ),
-    ops: [...body.ops, docInfoEntry('document')],
-  }
 }
 
 /**

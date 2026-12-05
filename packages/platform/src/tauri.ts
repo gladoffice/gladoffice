@@ -7,7 +7,14 @@
 // keychain and fetch and opens files as a browser does; on Android it saves through the
 // system's document picker, with handles that write through native commands.
 import { mimeTypeForName } from './browser'
-import { UnsupportedCapabilityError } from './errors'
+import { PlatformError, UnsupportedCapabilityError } from './errors'
+
+/** How the native save starts a refusal (apps/desktop/src-tauri/src/atomic_save.rs,
+ * `PERMISSIONS_NOT_KEPT`, `FILE_IN_USE`), by the platform error code it is shown as. */
+const SAVE_REFUSALS = [
+  ['permissions-not-kept:', 'permissions-not-kept'],
+  ['file-in-use:', 'file-in-use'],
+] as const
 import { IndexedDbStorage } from './storage'
 import type {
   BrowserFileHandle,
@@ -93,6 +100,30 @@ export function windowCommand<T = void>(command: WindowCommand): Promise<T> {
   return invoke<T>(`plugin:window|${command}`, {})
 }
 
+/** How long the window's close waits for the page at most (the app's own fallback is longer). */
+const CLOSE_WAIT_MS = 10_000
+
+/**
+ * Hold the window's close, however it is asked for (the Close button, Alt+F4, the macOS
+ * window button), until `prepare` settles or 10 s have passed, then close it
+ * (docs/spec/git-folder.md, Saving: a version a save is still making).
+ */
+export async function onWindowCloseRequested(prepare: () => Promise<unknown>): Promise<void> {
+  const handler = internals()!.transformCallback(() => {
+    const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS))
+    void Promise.race([prepare().catch(() => undefined), limit]).then(() =>
+      invoke('close_window_now'),
+    )
+  })
+  // listening first: a close held once the guard is armed is always heard
+  await invoke('plugin:event|listen', {
+    event: 'close-requested',
+    target: { kind: 'Any' },
+    handler,
+  })
+  await invoke('close_guard_arm')
+}
+
 /** The desktop app's Updates and storage commands (docs/spec/desktop.md, Updates and storage). */
 export type AppCommand =
   | 'updates_get'
@@ -132,6 +163,22 @@ function pathHandle(path: string): PathHandle {
       const bytes = await invoke<ArrayBuffer>('read_file', { path })
       return new File([bytes], name, { type: mimeTypeForName(name), lastModified: Date.now() })
     },
+    // a save's check reads only the ranges it needs, never the whole file
+    async ranges() {
+      const size = await invoke<number | null>('file_size', { path })
+      if (size === null) return undefined
+      return {
+        size,
+        read: async (from: number, to: number) =>
+          new Uint8Array(
+            await invoke<ArrayBuffer>('read_file_range', {
+              path,
+              offset: from,
+              length: Math.max(0, to - from),
+            }),
+          ),
+      }
+    },
     async isSameEntry(other) {
       return (other as Partial<PathHandle> | undefined)?.path === path
     },
@@ -145,8 +192,18 @@ function pathHandle(path: string): PathHandle {
           pending = bytes
         },
         // The native side writes a sibling file and renames it, so a failed
-        // save never truncates the original.
-        close: () => invoke<void>('write_file', pending, { path: encodeURIComponent(path) }),
+        // save never truncates the original; one it refuses (Windows: the file's
+        // permissions cannot be kept, or another program holds it;
+        // docs/spec/desktop-atomic-save.md) has its own code.
+        close: () =>
+          invoke<void>('write_file', pending, { path: encodeURIComponent(path) }).catch(
+            (error: unknown) => {
+              const text = String(error)
+              const refusal = SAVE_REFUSALS.find(([start]) => text.startsWith(start))
+              if (!refusal) throw error
+              throw new PlatformError(text, refusal[1], 'Save file', { cause: error })
+            },
+          ),
       }
     },
   }
@@ -169,10 +226,12 @@ interface DocumentHandle extends BrowserFileHandle {
   readonly uri: string
 }
 
-function documentHandle(uri: string, name: string): DocumentHandle {
+function documentHandle(uri: string, name: string, created = false): DocumentHandle {
   return {
     name,
     uri,
+    writeOnly: true,
+    ...(created ? { created: true as const } : {}),
     async getFile() {
       throw new UnsupportedCapabilityError('Reading a saved document')
     },
@@ -215,9 +274,10 @@ export const tauriPickers: BrowserPickers = {
     if (!picked.length) throw cancelled()
     return picked.map(pathHandle)
   },
-  async showSaveFilePicker({ suggestedName, types }) {
+  async showSaveFilePicker({ suggestedName, types, currentPath }) {
     const path = await invoke<string | null>('pick_save_file', {
       suggestedName: suggestedName ?? null,
+      currentPath: currentPath ?? null,
       filters: filters(types) ?? [],
     })
     if (!path) throw cancelled()
@@ -240,7 +300,8 @@ export const documentPickers: BrowserPickers = {
       name: suggestedName,
     })
     if (!picked) throw cancelled()
-    return documentHandle(picked.uri, picked.name)
+    // the system's picker makes a new document for every save it picks
+    return documentHandle(picked.uri, picked.name, true)
   },
 }
 
@@ -324,14 +385,26 @@ function bodyBytes(body: BodyInit | null | undefined): Uint8Array | undefined {
 /**
  * `fetch` sent by the desktop app (docs/spec/desktop-network.md): `fetch_send` sends the
  * request (the body raw, the rest in a header), `fetch_read` hands the response body over
- * piece by piece, `fetch_cancel` aborts it. Only POST with a text or byte body; the app
- * never follows a redirect, so `redirect: 'error'` fails on one like a browser does.
+ * piece by piece, `fetch_cancel` aborts it. Only POST with a text or byte body, and GET
+ * without one (Test connection's model list); the app never follows a redirect, so
+ * `redirect: 'error'` fails on one like a browser does.
  */
 export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) => {
-  const url = input instanceof Request ? input.url : String(input)
-  const bytes = bodyBytes(init.body)
-  if ((init.method ?? 'GET').toUpperCase() !== 'POST' || !bytes)
-    throw new TypeError('The desktop app sends only POST requests with a text or byte body.')
+  // a Request carries its own method, headers, body and signal, which only `init` gives here
+  if (typeof Request !== 'undefined' && input instanceof Request)
+    throw new TypeError('The desktop app sends a URL with its options, not a Request.')
+  const url = String(input)
+  const method = (init.method ?? 'GET').toUpperCase()
+  const bytes =
+    method === 'GET' && init.body == null
+      ? new Uint8Array(0)
+      : method === 'POST'
+        ? bodyBytes(init.body)
+        : undefined
+  if (!bytes)
+    throw new TypeError(
+      'The desktop app sends only GET requests and POST requests with a text or byte body.',
+    )
   const signal = init.signal ?? undefined
   if (signal?.aborted) throw aborted()
   const id = crypto.randomUUID()
@@ -340,7 +413,7 @@ export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) 
   const finish = () => signal?.removeEventListener('abort', cancel)
   let head: FetchHead
   try {
-    const request = { id, url, headers: [...new Headers(init.headers).entries()] }
+    const request = { id, url, method, headers: [...new Headers(init.headers).entries()] }
     head = await invoke<FetchHead>('fetch_send', bytes, {
       request: encodeURIComponent(JSON.stringify(request)),
     })
@@ -428,28 +501,31 @@ export function desktopBridgeChannel(): DesktopBridgeChannel {
 }
 
 /**
- * An editor frame inside the app, and the mobile app's shell: the app's keychain and
- * fetch, nothing else. Files open and save as in a browser there.
+ * An editor frame inside the app: the app's fetch, nothing else. No keychain: only the
+ * shell reads the remembered AI key (docs/spec/ai.md, Keys stay in the shell). Files open
+ * and save as in a browser there.
  */
 export function tauriFrameOptions(): PlatformOptions {
-  return {
-    keychain: tauriKeychain,
-    fetch: desktopFetch,
-    app: isTauriMobile() ? 'mobile' : 'desktop',
-  }
+  return { fetch: desktopFetch, app: isTauriMobile() ? 'mobile' : 'desktop' }
 }
+
+/** The mobile app's shell: a frame's options and the keychain. */
+const tauriMobileShellOptions = (): PlatformOptions => ({
+  ...tauriFrameOptions(),
+  keychain: tauriKeychain,
+})
 
 export function tauriPlatformOptions(): PlatformOptions {
   const mobile = tauriMobileSystem()
   // Android saves through its document picker; iOS has none yet and downloads.
   if (mobile === 'android')
     return {
-      ...tauriFrameOptions(),
+      ...tauriMobileShellOptions(),
       pickers: () => documentPickers,
       abortIsClose: true,
       storage: pathHandleStorage(new IndexedDbStorage()),
     }
-  if (mobile) return tauriFrameOptions()
+  if (mobile) return tauriMobileShellOptions()
   return {
     pickers: () => tauriPickers,
     abortIsClose: true,

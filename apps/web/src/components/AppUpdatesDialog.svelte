@@ -5,6 +5,7 @@
   // Storage as in the Install dialog but measured and cleared by the app, and how to
   // uninstall this package. Loaded only when first opened.
   import { appCommand } from '@gladoffice/platform'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
   import { htmlLang } from '@gladoffice/i18n'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { install, installClosed } from '../lib/install.svelte'
@@ -31,10 +32,8 @@
   )
 
   $effect(() => {
-    if (install.open && dialog && !dialog.open) {
-      dialog.showModal()
+    if (showModalWhen(dialog, install.open, { close: true }))
       void updateInfo().then((answer) => (info = answer))
-    } else if (!install.open && dialog?.open) dialog.close()
   })
   watchUpdates((status) => {
     if (info) info.status = status

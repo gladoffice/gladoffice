@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { normalizeLang, platformShortcuts, type Params } from '@gladoffice/i18n'
   import { onDestroy, untrack } from 'svelte'
   import {
@@ -56,26 +57,28 @@
   let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
-  import Transpose from './Transpose.svelte'
   import NotePalette from './NotePalette.svelte'
   import BarMenu, { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './BarMenu.svelte'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
   import { readMetronome, writeMetronome, type MetronomeSettings } from './metronome'
   import { previewChords, suggestOps, type BarSpan, type ChordPreview } from './suggest'
+  import { stretchFollower, stretchOps, stretchedSelection } from './note-values.svelte'
   import { isSilent, melodyIsEmpty } from './starter'
-  import { formatIssue, trackName } from './names'
+  import { durationKey, formatIssue, trackName } from './names'
   import { fitOverlay, showPopover } from './overlay'
   import {
     barsOf,
     displayBars,
     loopRange,
+    scrubTarget,
     selectBar,
     type BarRange,
     type BarSelection,
   } from './loop'
   import { READ_ONLY, sameAddress, type Address, type MusicController } from './controller.svelte'
   import { lyricStart, sungNotes, type LyricField } from './lyrics'
+  import { withFirstVersion } from './lyric-versions'
   import LyricsField from './LyricsField.svelte'
   import { setHairpin, toggleSlur, type MarkOp, type MarkTarget } from './marks'
   import type { Player } from './player.svelte'
@@ -168,7 +171,7 @@
   })
   // the newer-version notice goes once the song is saved as this version's file (Save As)
   $effect(() => {
-    if (!controller.readOnly && untrack(() => message?.key === 'newerFile')) message = null
+    if (!controller.readOnly && untrack(() => message?.key === controller.notice)) message = null
   })
   // a new export replaces whatever the line said before; its failure comes back as `failure`
   $effect(() => {
@@ -186,7 +189,7 @@
   /** What a refused edit says, in the user's language. */
   function explain(failure: OpFailure): MusicMessage {
     const error = failure.error
-    if (error === READ_ONLY) return { key: 'newerFile' }
+    if (error === READ_ONLY) return { key: controller.notice }
     const symbol = /unknown chord symbol "([^"]*)"/.exec(error)?.[1]
     if (symbol !== undefined) return { key: 'unknownChord', params: { symbol } }
     if (/crosses the bar line/.test(error)) return { key: 'crossesBarLine' }
@@ -243,25 +246,6 @@
       duration: t(durationKey(event.dur)),
     })
   }
-  function durationKey(d: Duration): MusicKey {
-    const plain = (
-      {
-        1: 'durWhole',
-        2: 'durHalf',
-        4: 'durQuarter',
-        8: 'durEighth',
-        16: 'dur16th',
-        32: 'dur32nd',
-        64: 'dur64th',
-      } as const
-    )[d.base]
-    return d.dots === 2
-      ? (`${plain}DoubleDotted` as MusicKey)
-      : d.dots
-        ? (`${plain}Dotted` as MusicKey)
-        : plain
-  }
-
   const track = () => controller.track
 
   /** The palette's input value and voice; entered notes sound unless turned off. */
@@ -369,10 +353,7 @@
     }
     pickValue(base.dots ? { base: base.base } : { base: base.base, dots: 1 })
   }
-  /**
-   * The selected notes become rests of the same length; a selected chord note goes alone.
-   * Selected bars are cleared as a cut clears them, without copying.
-   */
+  /** Selected notes become rests (a chord note goes alone); selected bars clear, uncopied. */
   function rest(): void {
     if (!selected.length && barSelection) {
       const spans = selectedSpans() ?? []
@@ -845,24 +826,8 @@
     player.seek(seconds)
     now = player.position()
   }
-  const SCRUB_KEYS: Record<string, number> = {
-    ArrowLeft: -1,
-    ArrowDown: -1,
-    ArrowRight: 1,
-    ArrowUp: 1,
-    PageDown: -10,
-    PageUp: 10,
-  }
   function scrubKey(event: KeyboardEvent): void {
-    const step = SCRUB_KEYS[event.key]
-    const to =
-      event.key === 'Home'
-        ? 0
-        : event.key === 'End'
-          ? player.duration
-          : step === undefined
-            ? null
-            : player.position() + step
+    const to = scrubTarget(event.key, player.position(), player.duration)
     if (to === null) return
     event.preventDefault()
     seek(to)
@@ -1037,7 +1002,7 @@
   let now = $state(0)
   $effect(() => {
     void player.at
-    if (!player.playing || player.waiting) {
+    if (!player.playing || player.waiting || !player.front) {
       now = player.position()
       return
     }
@@ -1131,25 +1096,26 @@
       event.stopPropagation()
       moreValues = false
     }
-    const press = (event: Event) => {
-      if (!(event.target as Element).closest('.music-more')) moreValues = false
-    }
     window.addEventListener('keydown', key, true)
-    window.addEventListener('pointerdown', press, true)
+    const offPress = onPressOutside(
+      () => null,
+      () => (moreValues = false),
+      { selector: '.music-more' },
+    )
     return () => {
       window.removeEventListener('keydown', key, true)
-      window.removeEventListener('pointerdown', press, true)
+      offPress()
     }
   })
 
   // a press outside the context menu closes it
   $effect(() => {
     if (!menu) return
-    const close = (event: Event) => {
-      if (!(event.target as Element).closest('.music-menu')) menu = null
-    }
-    window.addEventListener('pointerdown', close, true)
-    return () => window.removeEventListener('pointerdown', close, true)
+    return onPressOutside(
+      () => null,
+      () => (menu = null),
+      { selector: '.music-menu' },
+    )
   })
 
   const firstEvent = $derived.by(() => {
@@ -1233,6 +1199,23 @@
       )
     }
   }
+
+  /** Note values ×2 or ×0.5 as one step, selected bars following; the refusal, or null. */
+  function stretch(scope: 'piece' | 'selection', factor: 2 | 0.5): string | null {
+    const [before, range] = [controller.doc, scope === 'selection' ? barsOf(barSelection) : null]
+    const spans = scope === 'selection' ? (selectedSpans() ?? []) : []
+    const result = controller.apply(stretchOps(spans, factor))
+    if ('failure' in result) return result.failure.error
+    ;[message, hint, summary, transposeAt] = [null, null, result.summary, null]
+    clearSelection() // selected notes have moved: they are not selected any more
+    if (!range) return null
+    barSelection = stretchedSelection(range, spans, before, controller.doc)
+    pickedBar = displayBars(controller.doc)[range.from] ?? null
+    stretched.hold(result.step, barSelection)
+    return null
+  }
+  // svelte-ignore state_referenced_locally
+  const stretched = stretchFollower(controller, () => barSelection, clearSelection)
 
   /** The on-screen piano: a key writes its note at the cursor; Shift adds it to the chord. */
   const PIANO_KEY = 'gladoffice.music.piano'
@@ -1413,7 +1396,7 @@
               x={spot.x}
               y={spot.y}
               size={spot.size}
-              {apply}
+              apply={(ops) => apply(withFirstVersion(controller.doc, ops, lang))}
               onMove={moveLyrics}
             />
           {/if}
@@ -1433,6 +1416,7 @@
       {onShowTempo}
       say={(next) => (message = next)}
       onLyrics={openLyrics}
+      {lang}
     />
   </div>
   {#if piano}
@@ -1565,13 +1549,18 @@
   {/if}
 
   {#if transposeAt}
-    <Transpose
-      {strings}
-      hasSelection={selected.length > 0 || !!selectedSpans()}
-      at={transposeAt}
-      onApply={transpose}
-      onClose={() => (transposeAt = null)}
-    />
+    <!-- the dialog loads when first opened, never in the first open (quality.md, Budgets) -->
+    {#await import('./Transpose.svelte') then { default: Transpose }}
+      <Transpose
+        {strings}
+        {lang}
+        hasSelection={selected.length > 0 || !!selectedSpans()}
+        at={transposeAt}
+        onApply={transpose}
+        onStretch={stretch}
+        onClose={() => (transposeAt = null)}
+      />
+    {/await}
   {/if}
 
   {#if issuesAt}

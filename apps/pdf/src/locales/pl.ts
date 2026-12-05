@@ -179,6 +179,8 @@ export default {
   'panels.properties': 'Właściwości',
   'panels.empty': 'Nic tu jeszcze nie ma',
   'panels.bookmarkDefault': 'Strona {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'Ta lista zakładek jest za długa lub zbyt głęboko zagnieżdżona, by można ją było tutaj zmienić (maksymalnie 10 000 zakładek i 64 poziomy).',
   'panels.bookmarkAdd': 'Dodaj zakładkę dla bieżącej strony',
   'panels.bookmarkRename': 'Zmień nazwę',
   'panels.bookmarkExpand': 'Rozwiń „{name}”',
@@ -494,6 +496,10 @@ export default {
   'edit.case.menu': 'Zmień wielkość liter',
   'edit.case.sentence': 'Wielka litera na początku zdania',
   'edit.image.insert': 'Obraz',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Zamień',
   'edit.image.extract': 'Wyodrębnij',
   'edit.image.rotateCw': 'Obróć w prawo',

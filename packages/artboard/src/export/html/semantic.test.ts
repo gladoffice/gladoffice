@@ -92,7 +92,7 @@ describe('the default button hover', () => {
   it('tints a button with pure white or black, away from its label, never a mid grey', () => {
     const css = linkCss()
     const tint = css.match(
-      /\.gl-hb::before\{[^}]*background:oklch\(from var\(--gl-ink,currentColor\) ([^ ]+(?: [^ ]+)*?) 0 h\)/,
+      /\.gl-ohb\)::before\{[^}]*background:oklch\(from var\(--gl-ink,currentColor\) ([^ ]+(?: [^ ]+)*?) 0 h\)/,
     )
     expect(tint).not.toBeNull()
     // the lightness the rule computes for a label of OKLCH lightness l
@@ -351,6 +351,17 @@ describe('semantic boxes and links', () => {
     expect(el('btn')!.classList.contains('gl-hb')).toBe(true)
   })
 
+  it('a link with a press of its own plays only its own press', () => {
+    const { el, html } = exported(
+      site([frame([ground({ animations: [fx('tap-press', 'hover')] }), label()])]),
+    )
+    expect(el('btn')!.classList.contains('gl-np')).toBe(true)
+    // the default press leaves it alone
+    expect(html).toMatch(/\.gl-ohb\):not\(\.gl-np\):is\(:hover,:focus-visible\):active::before\{/)
+    const plain = exported(site([frame([ground(), label()])]))
+    expect(plain.el('btn')!.classList.contains('gl-np')).toBe(false)
+  })
+
   it('a press on a box holding one link plays on that link', () => {
     // a list row (two texts, one of them a link) pressed as a whole: the press listens on
     // the link, which is what a click follows
@@ -460,15 +471,15 @@ describe('semantic boxes and links', () => {
     }
     expect(outside(never.html)).toMatch(/\.gl-oht[^{]*:is\(:hover,:focus-visible\)/)
     expect(outside(never.html)).toMatch(
-      /\.gl-ohb[^{]*:is\(:hover,:focus-visible\)::before\{opacity:\.12\}/,
+      /\.gl-ohb[^{]*:is\(:hover,:focus-visible\)::before\{opacity:0\.12\}/,
     )
     // the viewer's system decides: only under reduced motion, where the runtime drops hovers
     const system = at()
     expect(system.timeline.hover.length).toBeGreaterThan(0)
     expect(outside(system.html)).not.toContain('.gl-oht')
     expect(system.html).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[^@]*\.gl-oht/)
-    // always: its own hover plays everywhere
-    expect(at('always').html).not.toMatch(/\.gl-oh[a-z]+[^{]*:hover/)
+    // always: its own hover plays everywhere (a button's default press is not a hover)
+    expect(at('always').html).not.toMatch(/\.gl-oh[a-z]+[^{]*:hover(?![^{]*:active)/)
     // hover only: as the system's, its own hover plays unless the viewer asks for less motion
     const hover = at('hover-only')
     expect(hover.timeline.hover.length).toBeGreaterThan(0)
@@ -500,10 +511,10 @@ describe('semantic boxes and links', () => {
     expect(el('card')!.classList.contains('gl-hc')).toBe(true)
     // the moving default, outside the reduced-motion block
     expect(html).toMatch(
-      /\.gl-hc:is\(:hover,:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{translate:0 -3px\}/,
+      /@media \(hover:hover\)\{\.gl-hc:hover\{translate:0 -3px\}\}\.gl-hc:is\(:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{translate:0 -3px\}/,
     )
     expect(html).toMatch(
-      /@media \(prefers-reduced-motion:reduce\)\{[^@]*filter:brightness\(1\.08\)/,
+      /@media \(prefers-reduced-motion:reduce\)\{[^@]*@media \(hover:hover\)\{[^}]*:hover\{filter:brightness\(1\.08\)/,
     )
   })
 
@@ -539,7 +550,7 @@ describe('semantic boxes and links', () => {
     expect(el('card')!.classList.contains('gl-ohc')).toBe(true)
     expect(el('name')!.classList.contains('gl-stretch')).toBe(true)
     expect(html).toMatch(
-      /\.gl-ohc[^{]*:is\(:hover,:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{[^}]*filter:brightness\(1\.08\)/,
+      /\.gl-ohc[^{]*:is\(:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{filter:brightness\(1\.08\)/,
     )
     // nothing moves: no lift, no transition longer than 150 ms
     expect(html).not.toContain('translate:0 -3px')

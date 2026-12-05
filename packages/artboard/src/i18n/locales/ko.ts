@@ -277,22 +277,17 @@ export default {
   'Show notes': '노트 표시',
   'Hide notes': '노트 숨기기',
   'Presenter view': '발표자 보기',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    '발표자 보기: 노트와 다음 슬라이드는 여기에, 슬라이드는 두 번째 창에',
   'Slide {n} of {count}': '슬라이드 {n} / {count}',
   'Elapsed time': '경과 시간',
   'Restart timer': '타이머 다시 시작',
-  'Drag the audience window to the projector and press F there for full screen':
-    '청중 창을 프로젝터로 끌어다 놓고 그 창에서 F를 눌러 전체 화면으로 전환하세요',
-  'Press F for full screen': 'F를 눌러 전체 화면으로 보기',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': '슬라이드 쇼 끝내기',
   'Next slide': '다음 슬라이드',
   'End of slides': '슬라이드 끝',
   'Smaller text': '텍스트 작게',
   'Larger text': '텍스트 크게',
   'No notes for this slide': '이 슬라이드에는 노트가 없습니다',
-  'Allow pop-ups to show the slides to your audience':
-    '청중에게 슬라이드를 표시하려면 팝업을 허용하세요',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '편집 가능한 슬라이드 (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -567,8 +562,8 @@ export default {
   'Distribute H': '가로 간격 동일',
   'Distribute vertically': '세로 간격을 동일하게',
   'Distribute V': '세로 간격 동일',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows': '육각형을 엇갈리는 줄로 놓아 벌집 모양으로 배치',
+  Honeycomb: '벌집',
   'Layer order': '레이어 순서',
   Transform: '변형',
   Rotate: '회전',
@@ -1186,6 +1181,8 @@ export default {
   Summary: '요약',
   'Return to zoom': '확대/축소로 돌아가기',
   'Slide show options': '슬라이드 쇼 옵션',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': '처음부터',
   'From current slide': '현재 슬라이드부터',
   'Next placeholder': '다음 자리 표시자',
@@ -2172,6 +2169,12 @@ export default {
   'An animated {format} has no sound.': '애니메이션 {format}에는 소리가 없습니다.',
   'An animated picture from another app is shown still in the video.':
     '다른 앱의 애니메이션 이미지는 비디오에서 정지 상태로 표시됩니다.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     '읽을 수 없는 소리는 제외되었습니다: {names}',
   'Some motion is simplified in video: {effects}': '비디오에서 일부 모션이 단순화됩니다: {effects}',
@@ -2973,11 +2976,9 @@ export default {
   'Used characters': '사용한 문자만',
   'Info|document properties': '정보',
   'Title|document properties': '제목',
-  'Author|document properties': '만든 이',
   'Subject|document properties': '주제',
   'Keywords|document properties': '키워드',
   'Category|document properties': '범주',
-  'Comments|document properties': '메모',
   'Company|document properties': '회사',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '더 최신 버전의 GladOffice 필요',
@@ -3345,9 +3346,31 @@ export default {
   'Continent|globe place type': '대륙',
   'Ocean|globe place type': '대양',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: '스케치',
+  Hachure: '해칭',
+  'Cross-hatch': '교차 해칭',
+  Roughness: '거칠기',
+  'Hand-drawn, two passes': '손그림, 두 번 그리기',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    '이 브라우저는 AAC로 인코딩할 수 없어 오디오는 Opus 형식으로 저장됩니다. 일부 플레이어나 앱에서는 재생되지 않을 수 있습니다.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    '이 브라우저에서는 현재 크기와 프레임 속도로 {format} 형식을 쓸 수 없어 비디오를 {other} 형식으로 저장했습니다. 해상도나 프레임 속도를 낮추면 {format} 형식으로 저장할 수도 있습니다.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    '이 컴퓨터의 GladOffice에서는 아직 {format} 형식으로 쓸 수 없어 비디오를 {other} 형식으로 저장했습니다.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'MP4(H.264 및 AAC) 지원을 추가하려면 터미널에서 {command} 명령을 실행한 다음 GladOffice를 다시 시작하세요.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'MP4(H.264 및 AAC) 지원을 추가하려면 배포판에서 제공하는 GStreamer Bad 플러그인을 설치한 다음 GladOffice를 다시 시작하세요.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'H.264 비디오 지원을 추가하려면 터미널에서 {command} 명령을 실행한 다음 GladOffice를 다시 시작하세요.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'H.264 비디오 지원을 추가하려면 배포판에서 제공하는 GStreamer Bad 플러그인을 설치한 다음 GladOffice를 다시 시작하세요.',
+  'Copy command': '명령 복사',
+  'Could not add {name}: this browser cannot play its video.':
+    '“{name}” 파일을 추가할 수 없습니다. 이 브라우저에서는 해당 비디오를 재생할 수 없습니다.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    '“{name}” 파일을 추가할 수 없습니다. 이 컴퓨터의 GladOffice에서는 아직 해당 비디오를 재생할 수 없습니다.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    '“{name}” 파일을 추가할 수 없습니다. 이 컴퓨터의 GladOffice에서는 해당 비디오를 재생할 수 없습니다.',
 } satisfies Record<keyof typeof en, string>

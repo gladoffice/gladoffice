@@ -347,4 +347,67 @@ export const PROMPT_MS: PromptStrings = {
       'world-contemporary': 'satu objek dari jalanan dan skrin budaya itu',
     },
   },
+  check: {
+    strongest:
+      'Gunakan ciri gaya yang paling menonjol pada satu perkara yang patut dilihat dahulu; kekalkan teks isi dan butiran kecil ringkas serta mudah dibaca.',
+    share: 'kira-kira {pct} %',
+    ratio: 'Skala tipografi: setiap saiz {ratio} kali saiz di bawahnya.',
+    tiers: {
+      display: 'Teks paparan',
+      heading: 'Tajuk',
+      label: 'Label',
+      body: 'Teks isi',
+    },
+    cases: {
+      upper: 'huruf besar',
+      lower: 'huruf kecil',
+      title: 'huruf besar pada kata utama',
+      sentence: 'huruf besar pada awal ayat',
+      'small-caps': 'huruf besar bersaiz kecil',
+    },
+    tier: '{tier}: {case}, jarak huruf {tracking} em, tinggi baris {leading}',
+    title: 'Sebelum selesai, semak perkara berikut:',
+    colours: 'Hanya warna ini:',
+    shares: 'Hanya warna dan perkadaran ini:',
+    fonts: 'Gunakan fon dan ketebalan ini sahaja: {fonts}.',
+    pairs: 'Teks isi hanya menggunakan pasangan warna ini (4.5:1):',
+    large:
+      'Tajuk dan teks besar juga boleh menggunakan pasangan berikut dengan nisbah sekurang-kurangnya 3:1:',
+    pair: '{fg} pada {bg} ({ratio}:1)',
+    buttons:
+      'Label butang pada {bg}: tiada warna yang mencapai 4.5:1; pilihan terbaik ialah {fg} pada {ratio}:1, jadi besarkan dan tebalkan label.',
+    avoid: 'Jangan gunakan berikut',
+    preview:
+      'Jika hasil boleh dipratonton atau dirender, lihat hasilnya dan betulkan apa-apa yang melanggar senarai ini.',
+  },
+  never: {
+    items: {
+      colour: 'Set warna',
+      fonts: 'Padanan fon',
+      layout: 'Susun atur',
+      motion: 'Gerakan',
+      texture: 'Tekstur',
+      ornaments: 'Hiasan',
+      charts: 'Gaya carta',
+    },
+    hues: 'Warna utama atau aksen dalam rona ini: {hues}',
+    hue: {
+      red: 'merah',
+      orange: 'jingga',
+      yellow: 'kuning',
+      green: 'hijau',
+      cyan: 'sian',
+      blue: 'biru',
+      purple: 'ungu',
+      pink: 'merah jambu',
+    },
+    flags: {
+      gradient: 'Isian kecerunan',
+      shadow: 'Sebarang jenis bayang',
+      'soft-shadow': 'Bayang lembut dan kabur (bayang tajam yang dianjak dibenarkan)',
+      glow: 'Pendar cahaya',
+    },
+    rounded: 'Sudut bulat',
+    radius: 'Sudut dibulatkan melebihi {pct} % daripada sisi yang lebih pendek',
+  },
 }

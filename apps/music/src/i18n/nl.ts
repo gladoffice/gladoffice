@@ -239,6 +239,9 @@ export default {
   countInOff: 'Geen inteller',
   countInOne: '1 maat intellen',
   countInTwo: '2 maten intellen',
+  recordMelody: 'Melodie opnemen',
+  recordMelodyTooltip:
+    'Neurie of zing een melodie op het ritme van de metronoom om de noten vanaf de geselecteerde maat te noteren',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Pianotoetsenbord',
@@ -612,4 +615,6 @@ export default {
   issueUnknownPreset:
     'Het instrument “{preset}” ontbreekt in deze versie. Dit spoor wordt afgespeeld met {fallback}.',
   issueUnusedParam: 'De instelling “{parameter}” van {preset} wordt niet meer gebruikt.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

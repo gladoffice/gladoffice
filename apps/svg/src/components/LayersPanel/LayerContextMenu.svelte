@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { on } from 'svelte/events'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import type { NodeId } from '../../model/types'
   import { setNodesBone } from '../../store/bone-actions'
@@ -42,9 +42,11 @@
   ]
 
   $effect(() =>
-    on(window, 'pointerdown', (event) => {
-      if (!element?.contains(event.target as Node)) onClose()
-    }),
+    onPressOutside(
+      () => element,
+      () => onClose(),
+      { capture: false },
+    ),
   )
 
   function run(action: () => void) {

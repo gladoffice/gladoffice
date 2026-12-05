@@ -4,6 +4,7 @@
 /// Univer rule set of a dirty sheet and this module rewrites every
 /// `<conditionalFormatting>` section from it (mirroring the filter recipe).
 /// Highlight styles intern as new dxf entries in the stylesheet.
+import { escapeAttribute, escapeElementText } from '@gladoffice/ooxml-repair/opc'
 
 export class CfEditError extends Error {}
 
@@ -552,14 +553,7 @@ function toArgb(hexColor: string): string {
   return `FF${hexColor.replace('#', '').toUpperCase()}`
 }
 
-function escapeXmlText(input: string): string {
-  return input.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
-
-function escapeXmlAttribute(input: string): string {
-  return input
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-}
+// formula text and attribute values through the package's escapers: a carriage return,
+// tab or line feed stays a character reference
+const escapeXmlText = escapeElementText
+const escapeXmlAttribute = escapeAttribute

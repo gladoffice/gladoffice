@@ -10,6 +10,9 @@ export default {
   redo: 'Wiederholen',
   tools: 'Werkzeuge',
   brush: 'Pinsel',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Radierer',
   smudge: 'Wischfinger',
   text: 'Text',
@@ -212,7 +215,6 @@ export default {
   colorBlack: 'Schwarz',
   colorWhite: 'Weiß',
   colorGray: 'Grau',
-  libraryFailed: 'Das Bild konnte nicht geladen werden.',
   // layer model
   blendMode: 'Füllmethode',
   blendNormal: 'Normal',
@@ -452,4 +454,5 @@ export default {
   rasterizeLayer: 'Ebene rastern',
   editShape: 'Form bearbeiten',
   makeShape: 'Form erstellen',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

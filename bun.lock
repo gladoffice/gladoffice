@@ -54,6 +54,7 @@
         "prettier": "^3.9.6",
         "prettier-plugin-svelte": "^4.1.1",
         "three": "0.187.0",
+        "tsx": "^4.21.0",
         "typescript": "~6.0.3",
         "typescript-eslint": "^8.65.0",
         "vite": "^7.3.7",
@@ -241,6 +242,7 @@
         "@gladoffice/ai-web": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
@@ -248,6 +250,7 @@
         "@gladoffice/pdf-text": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/svg": "*",
         "@gladoffice/ui": "*",
         "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
         "asn1js": "^3.0.10",
@@ -321,6 +324,7 @@
         "@gladoffice/ui": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/xlsx-wasm": "*",
+        "@gladoffice/zip-gate": "*",
         "@univerjs/core": "^0.25.1",
         "@univerjs/data-validation": "^0.25.1",
         "@univerjs/design": "^0.25.1",
@@ -456,6 +460,7 @@
         "@gladoffice/docs-core": "*",
         "@gladoffice/ebook": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladdoc": "*",
         "@gladoffice/gladsheet": "*",
         "@gladoffice/html2docx": "*",
         "@gladoffice/i18n": "*",
@@ -552,6 +557,7 @@
         "@gladoffice/cutout": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/living-photo": "*",
         "@gladoffice/math-latex": "*",
@@ -603,11 +609,15 @@
       "name": "@gladoffice/audio-core",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
+        "fflate": "^0.8.3",
+        "mediabunny": "1.61.6",
       },
       "devDependencies": {
         "@types/node": "^24.10.1",
+        "ajv": "8.20.0",
         "typescript": "~6.0.3",
         "vitest": "^4.1.12",
       },
@@ -644,6 +654,7 @@
         "@gladoffice/file-parse": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/gladdoc": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/gladsheet": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/markdown-docx": "*",
@@ -740,6 +751,7 @@
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/ui": "*",
+        "@gladoffice/zip-gate": "*",
         "@tiptap/core": "3.31.0",
         "@tiptap/extensions": "3.31.0",
         "@tiptap/pm": "3.31.0",
@@ -883,6 +895,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/gladformat": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
       },
       "devDependencies": {
@@ -936,6 +949,7 @@
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/gladformat": "*",
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/ocr": "*",
@@ -1018,6 +1032,9 @@
     "packages/model-library": {
       "name": "@gladoffice/model-library",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+      },
       "devDependencies": {
         "@gladoffice/platform": "*",
         "@types/node": "^24.10.1",
@@ -1093,6 +1110,7 @@
       "name": "@gladoffice/ooxml-repair",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
@@ -1152,6 +1170,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
+        "@gladoffice/zip-gate": "*",
         "fflate": "^0.8.3",
       },
       "devDependencies": {
@@ -1304,6 +1323,7 @@
         "pngjs": "^7.0.0",
         "svelte": "^5.57.1",
         "svelte-check": "^4.7.6",
+        "tsx": "^4.21.0",
         "typescript": "~6.0.3",
         "vite": "^7.3.7",
         "vitest": "^4.1.12",
@@ -1362,7 +1382,9 @@
       "name": "@gladoffice/ui",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/gladformat": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
         "lucide": "^1.48.0",
@@ -1613,6 +1635,7 @@
       "name": "@gladoffice/viewer-video",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/audio-core": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/ui": "*",
@@ -1636,6 +1659,7 @@
       "name": "@gladoffice/xlsx-gateway",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@noble/hashes": "^2.0.1",
         "buffer": "^6.0.3",
@@ -1669,6 +1693,9 @@
         "vitest": "^4.1.12",
       },
     },
+  },
+  "patchedDependencies": {
+    "fflate@0.8.3": "patches/fflate@0.8.3.patch",
   },
   "overrides": {
     "@grpc/grpc-js": "1.14.6",

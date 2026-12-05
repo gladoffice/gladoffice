@@ -4,9 +4,9 @@
  * this hook resolves their extensionless relative imports (`./effects`) to `.ts` files.
  * Import it before the modules that need it (a dynamic `import()` after this one).
  */
-import { registerHooks } from 'node:module'
+import Module from 'node:module'
 
-registerHooks({
+Module.registerHooks({
   resolve(specifier, context, next) {
     try {
       return next(specifier, context)

@@ -349,13 +349,44 @@ export const PROMPT_EN: PromptStrings = {
     shares: 'Only these colours, each in about its share of the area:',
     fonts: 'Only these fonts and weights: {fonts}.',
     pairs: 'Body text only in these colour pairs (4.5:1):',
-    large: 'Headings and large text may also use these pairs of at least 3:1:',
+    large:
+      'Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1 (smaller headings may not):',
     pair: '{fg} on {bg} ({ratio}:1)',
     buttons:
       'Button labels on {bg}: no colour reaches 4.5:1; the best is {fg} at {ratio}:1, so set them large and bold.',
     avoid: 'None of this',
     preview:
       'If you can preview or render your result, look at it and fix anything that breaks this list.',
+  },
+  never: {
+    items: {
+      colour: 'Colour sets',
+      fonts: 'Font pairings',
+      layout: 'Layouts',
+      motion: 'Motion',
+      texture: 'Textures',
+      ornaments: 'Ornaments',
+      charts: 'Chart styles',
+    },
+    hues: 'A main or accent colour in these hues: {hues}',
+    hue: {
+      red: 'red',
+      orange: 'orange',
+      yellow: 'yellow',
+      green: 'green',
+      cyan: 'cyan',
+      blue: 'blue',
+      purple: 'purple',
+      pink: 'pink',
+    },
+    flags: {
+      gradient: 'Gradient fills',
+      shadow: 'Shadows of any kind',
+      'soft-shadow': 'Soft, blurred shadows (hard offset shadows are fine)',
+      glow: 'Glows',
+    },
+    rounded: 'Rounded corners on cards and pictures',
+    radius: 'Card and picture corners rounded more than {pct} % of the shorter side',
   },
   subject:
     'Write each image prompt as this template with `{subject}` replaced by one plain sentence that names every element that must appear, for example: "Subject: a still life on a tabletop: a round ceramic teapot, two small cups and a closed book." No text, logos or faces in images.',

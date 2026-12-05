@@ -4,10 +4,11 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import JSZip from 'jszip'
 import type { JSONContent } from '@tiptap/core'
-import type { OfficeFile, SaveFormat } from '@gladoffice/platform'
+import type { SaveFormat } from '@gladoffice/platform'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
   DocsFormatError,
   docsMainContentType,
@@ -128,6 +129,8 @@ interface DocsEncodeInput {
   title: string
   /** a converter format from the current DOCX */
   convert(format: DocsLegacyFormat, docx: Uint8Array): Promise<DocsConversionResult>
+  /** the Info chosen in the session (null: the file's own), which `.gladdoc` keeps whole */
+  info?(): DocInfo | null
 }
 interface DocsEncoded {
   bytes: Uint8Array
@@ -136,8 +139,8 @@ interface DocsEncoded {
 
 /**
  * Encode the current document as `target`. Lossy targets warn; they never refuse. Every
- * input (`docx`, `document`, `styles`) is read before the first await, so a capture's
- * snapshot holds the document as it was asked for.
+ * input (`docx`, `document`, `styles`, `info`) is read before the first await, so a
+ * capture's snapshot holds the document as it was asked for.
  */
 export async function encodeDocsAs(
   target: DocsFormat,
@@ -145,11 +148,13 @@ export async function encodeDocsAs(
 ): Promise<DocsEncoded> {
   if (isDocsFamily(target)) return repackage(await input.docx!(), target)
   if (target === 'gladdoc') {
-    // the body read now, before anything is awaited (snapshot first); the codec loads only
-    // then (docs/spec/gladdoc.md)
+    // the body and the session's Info read now, before anything is awaited (snapshot first);
+    // the codec loads only then (docs/spec/gladdoc.md). The Info keeps the roles, license,
+    // source and languages the Word package cannot hold (gladdoc.md, Info)
     const docx = input.docx!()
+    const info = input.info?.()
     const { docxToGladdocBytes } = await import('./gladdoc-format')
-    return { bytes: docxToGladdocBytes(await docx), diagnostics: [] }
+    return { bytes: docxToGladdocBytes(await docx, undefined, info), diagnostics: [] }
   }
   if (isDocsLegacy(target)) {
     const docx = await repackage(await input.docx!(), 'docx')
@@ -265,33 +270,5 @@ async function xmlPart(zip: JSZip, path: string) {
     document,
     serialize: () =>
       prolog + new XMLSerializer().serializeToString(document).replace(/^<\?xml[^>]*\?>\s*/, ''),
-  }
-}
-
-/**
- * The capture of a Save As in another format: the shell reopens the tab on the saved file
- * or writes a copy, so the notes (`warning` for the encoder's diagnostics, `unprotected` for
- * a target that cannot keep the password) travel with it and the shell shows them.
- */
-export async function saveAsCapture(
-  encoded: DocsEncoded,
-  file: { id: string; name: string; target: DocsFormat },
-  options: {
-    encrypt?: (bytes: Uint8Array) => Promise<Uint8Array>
-    warning: (diagnostics: MarkdownDiagnostic[]) => string
-    unprotected: () => string
-  },
-): Promise<OfficeFile & { notices?: string[] }> {
-  const notes = encoded.diagnostics.length ? [options.warning(encoded.diagnostics)] : []
-  let bytes = encoded.bytes
-  if (options.encrypt && isDocsFamily(file.target)) bytes = await options.encrypt(bytes)
-  else if (options.encrypt) notes.push(options.unprotected())
-  return {
-    id: file.id,
-    name: file.name,
-    bytes: bytes.slice(),
-    mimeType: docsMimeType(file.target),
-    lastModified: Date.now(),
-    ...(notes.length ? { notices: notes } : {}),
   }
 }

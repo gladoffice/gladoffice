@@ -77,8 +77,8 @@ on every machine, see [Keeping a workbook in git](#keeping-a-workbook-in-git).
 
 ## workbook.json
 
-Pretty JSON, two-space indent. It holds nothing a save changes, so two saves never conflict on
-it.
+Pretty JSON, two-space indent. It holds nothing a save changes but the workbook's Info, so two
+saves that leave the Info alone never conflict on it.
 
 | Field          | Required | Meaning |
 | -------------- | -------- | ------- |
@@ -86,6 +86,7 @@ it.
 | `schema`       | yes | `1`: the major version |
 | `minor`        | no  | the additions within `schema` the file uses, a whole number (0 when absent); GladOffice writes `0`. A reader that has a lower minor still opens the file, read-only ([Versions and extensions](#versions-and-extensions)) |
 | `name`         | no  | a label for people, set by a program that has one. GladOffice never takes it from the file or folder name (renaming a file or a folder changes no byte of it) and keeps what the file has |
+| `info`         | no  | the workbook's metadata: the common metadata of every GladOffice format ([README.md](README.md), Common metadata), see [Info](#info) |
 | `workbookPart` | yes | where the main part lives in the xlsx: `xl/workbook.xml` (its shell is `parts/xl/workbook.xml`) |
 | `defaultStyle` | no  | the style name of the default cell format; a cell in it has no style on its line |
 | `activeSheet`  | no  | the id of the sheet the workbook opens on, when it is not the first |
@@ -93,6 +94,47 @@ it.
 
 The order of the sheets is not a list here: each sheet file says its `order`, so two branches
 that add a sheet each add a file and touch nothing else.
+
+### Info
+
+`info` holds the common metadata (`title`, `description`, `keywords`, `authors`, `license`,
+`licenseText`, `source`, `language`; [README.md](README.md), Common metadata), its fields in
+that order, each left out when empty. It holds no other field: Excel's subject and category
+stay in `parts/docProps/core.xml` and its company in `parts/docProps/app.xml`.
+
+- **One place.** The writer lifts the metadata Excel keeps in `docProps/core.xml` out of
+  that part into `info`: `dc:title` (`title`), `dc:creator` (`authors`, the names joined with
+  `"; "`), `cp:keywords` (`keywords`, joined with `"; "`), `dc:description` (`description`)
+  and `dc:language` (the primary `language`). `parts/docProps/core.xml` keeps the rest. The
+  reader writes them back into `core.xml`, before its other elements and in that order, and
+  creates the part, with its relationship and content type, when the package has none.
+- **Only what reads back the same.** An element is lifted when it is the field's only element,
+  has no attributes and no child elements, is not empty, and `info` gives back exactly its
+  text: a `dc:creator` of `Ann;Bob` (which would come back as `Ann; Bob`), keywords separated
+  by commas, a language that is not a BCP 47 tag or a text over the field's limit stays in
+  `core.xml`. Reading the Info (`readGladsheetInfo(files)`) takes a field from `info` and,
+  where `info` has none, from `core.xml`.
+- **What Excel cannot hold.** `license`, `licenseText`, `source`, the authors' roles and the
+  further languages have no place in an `.xlsx`: the `.xlsx` the file decodes to leaves them
+  out. Excel holds lists as one string, so a save keeps the richer values of the version it
+  saves over (`xlsxToGladsheet(xlsx, {previous})`) where Excel's say the same: the roles when
+  the names read the same in Excel's one string (so an author `Doe;Jane` keeps its name and
+  role), the keywords, the further languages when the primary one is the
+  same, and `license`, `licenseText` and `source`. A value the `.xlsx` changed wins
+  ([README.md](README.md), Common metadata, In other formats).
+- **The Info as set.** The `info` option (`xlsxToGladsheet(xlsx, {info})`: the Info the
+  editor's Document properties or a `setDocumentInfo` set) is the one writer of the Info: its
+  fields go into `info` as they are, never through Excel's strings (a keyword `Paris, France`
+  stays one keyword), and `core.xml`'s elements of those fields are dropped (the reader writes
+  them back); a field it does not give is lifted as above. A field it gives with the string
+  `core.xml` already holds, or with the value that string reads as (keywords `a,b` for
+  `["a", "b"]`), is not a change: it is lifted as above too, so a value Excel holds
+  its own way (a `dc:title` with `xml:lang`, a language `en_US`) stays in `core.xml`
+  untouched when only another field changed. A field it changes must be valid common
+  metadata: else the save is refused with its path (`Info: language[0] is not valid`). The
+  app's save and the CLI's `sheet apply` both write through it.
+- **No times.** `info` has no created or modified time; `core.xml`'s created time stays where
+  it is, and its modified time is not stored (normalisation 3).
 
 ## The sheet file `.gst`
 
@@ -234,6 +276,15 @@ An order book after a save that inserted a row, and a summary sheet. `workbook.j
   "schema": 1,
   "minor": 0,
   "name": "Order book",
+  "info": {
+    "title": "Order book 2026",
+    "authors": [
+      {"name": "Lena Fischer"},
+      {"name": "Ravi Shah", "role": "editor"}
+    ],
+    "license": "LicenseRef-Internal",
+    "language": ["de-DE", "en"]
+  },
   "workbookPart": "xl/workbook.xml",
   "defaultStyle": "be1cb0",
   "extensions": {"com.example.planner": {"owner": "finance"}}
@@ -356,6 +407,9 @@ cell 6bme9k s97ik9 B
   formula's cell (`cell 6bme9k s97ik9 B`: the Summary sheet, the row `s97ik9`, column B)
   (below).
 - Three formats, each a file; the bold header and the money format are on the cell lines.
+- `info` is the workbook's metadata. Its `.xlsx` has the title, the authors `Lena
+  Fischer; Ravi Shah` and the language `de-DE` in `docProps/core.xml`; the editor's role, the
+  license and the second language stay here.
 - `extensions` carries another program's data, kept and written back unchanged.
 
 ## Layout marks and the check
@@ -414,7 +468,10 @@ name, rule and part, except:
 1. Cached formula results are not stored; the decoder writes them back only from `cache/`,
    and sets `fullCalcOnLoad` so the workbook recalculates when it opens.
 2. The shared-string table is rebuilt in first-use order; inline strings and `t="str"` cells
-   become shared strings; shared formulas are written out.
+   become shared strings; shared formulas are written out. In XML kept verbatim (a sheet the
+   codec cannot model, a section it does not know) a SpreadsheetML shared-string cell becomes
+   an inline string, since the table it points into is not stored; an extension's element
+   of the same name stays as it is. A prefixed shared-string table is read as if unprefixed.
 3. `calcChain.xml`, `dimension`, row `spans`, `selection`, the scroll position of a view
    (`topLeftCell`; a frozen pane's is its split), `tabSelected`, window geometry, an empty
    `definedNames`, `docProps/app.xml`, and `docProps/core.xml`'s modified time,
@@ -429,6 +486,11 @@ name, rule and part, except:
    comments and processing instructions are dropped, the XML declaration is rewritten, and
    literal line ends in text are normalised as every XML parser reads them.
 7. `[Content_Types].xml` is sorted.
+8. The elements of `docProps/core.xml` that `info` holds ([Info](#info)) are written before
+   the part's other elements, in the order `dc:title`, `dc:creator`, `cp:keywords`,
+   `dc:description`, `dc:language`, with the prefixes the part declares for their namespaces;
+   a namespace the part does not declare gets its usual prefix (`dc`, `cp`), or the first of
+   `dc1`, `dc2`… the part does not bind when that one stands for another namespace.
 
 A `.gladsheet` is not byte-identical to the `.xlsx` it came from, so a digital signature does
 not survive; encrypted workbooks cannot be read.
@@ -454,8 +516,12 @@ share ([README.md](README.md)):
   same at every minor. A writer writes the lowest minor the file actually uses (README.md,
   Versions and extensions).
 - **At the reader's own minor or lower**, a field of `workbook.json` that this version does
-  not define is refused with its path (`unknown field "colour"`). So are a `#sheet` key, a
-  line or a value the grammar does not have, with the file and line, at every minor.
+  not define is refused with its path (`unknown field "colour"`), and so is a key of `info`
+  (`unknown field "info.colour"`). So are a `#sheet` key, a line or a value the grammar does
+  not have, with the file and line, at every minor.
+- **At every minor**, a value of `info` the common metadata does not allow is refused with its
+  path (`info.authors[0].role is not valid`); a newer minor may add keys to `info`, which a
+  reader of a lower minor ignores.
 
 The one place for other data is `extensions` in `workbook.json`: an object GladOffice keeps
 verbatim, writes back when it saves and never reads.
@@ -521,7 +587,7 @@ calculate needs the values.
   | `duplicate-id` | warning | a row id used twice in a sheet |
   | `sheet-order` | warning | two sheets with the same `order` |
   | `newer-minor` | warning | a `minor` newer than the reader's: unknown fields are ignored and the file is read-only |
-  | `unknown-entry` | warning | an entry that is not part of the workbook (a note put in the folder, a file the table above does not name): a save leaves it out |
+  | `unknown-entry` | warning | an entry that is not part of the workbook (a note put in the folder, a file the table above does not name): never read; a folder save keeps it in place, a ZIP save leaves it out |
   | `rows-moved` | review | both branches moved rows of a sheet |
   | `stale-refs` | review | references written against an older row layout |
 

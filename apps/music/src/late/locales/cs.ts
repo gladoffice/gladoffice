@@ -4,4 +4,38 @@ import type { en } from './en'
 export default {
   fitWidthUpTo100: 'Přizpůsobit šířce (max. 100 %)',
   regions: 'Přepnout mezi horní lištou a editorem',
+  // Record melody (docs/spec/music/hum.md)
+  humTitle: 'Nahrát melodii',
+  humCountIn: 'Začněte zpívat po odpočtu: {beats}',
+  humRecording: 'Nahrávání. Zazpívejte nebo zabroukejte jednu melodickou linku.',
+  humLevel: 'Vstupní úroveň',
+  humStop: 'Zastavit',
+  humAnalysing: 'Rozpoznávání melodie…',
+  humSummary: 'Počet not: {notes}, počet taktů: {bars}, tónina zpěvu: {key}',
+  humPreview: 'Rozpoznané noty po jednotlivých taktech',
+  humGrid: 'Mřížka',
+  humEighths: 'Osminy',
+  humSixteenths: 'Šestnáctiny',
+  humOctave: 'Oktáva',
+  humOctaveDown: 'O oktávu níž',
+  humOctaveUp: 'O oktávu výš',
+  humAsSung: 'Podle zpěvu',
+  humAsSungTooltip: 'Zapsat noty tak, jak byly zazpívány, bez posunu na tóny stupnice dané tóniny',
+  humToKey: 'Transponovat do tóniny partitury ({key})',
+  humInsert: 'Vložit',
+  humAgain: 'Nahrát znovu',
+  humDenied:
+    'Přístup k mikrofonu byl zamítnut. V nastavení prohlížeče povolte tomuto webu používat mikrofon a zkuste to znovu.',
+  humNoMicrophone: 'Mikrofon nebyl nalezen. Připojte ho a zkuste to znovu.',
+  humUnsupported: 'V tomto prohlížeči nelze nahrávat z mikrofonu.',
+  humNothing:
+    'Žádná melodie nebyla rozpoznána. Zazpívejte nebo zabroukejte trochu hlasitěji, tón po tónu.',
+  humFailed: 'Melodii se nepodařilo nahrát: {reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

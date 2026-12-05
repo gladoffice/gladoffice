@@ -97,7 +97,10 @@ round-trip through PowerPoint`.
   larger one is scaled down, as PowerPoint compresses pictures), so every change
   previews at once. Opening it moves focus into the dialog once; closing returns focus
   to the opener. Its pixels are kept only while the dialog is open; a picture or a
-  result that arrives after it closed is dropped.
+  result that arrives after it closed is dropped, and closing it (Cancel, Apply, or the
+  editor closing: the Image editor passes a signal its teardown aborts) stops the
+  one-click model's download and run (`closing the dialog stops the one-click model it
+started`, `closing the editor closes an open Remove background dialog`).
 - **One-click remove** starts by itself when the dialog opens: U²-Net small (`u2netp`,
   fp16 weights, 2.4 MB) finds the subject and everything else becomes transparent. It
   runs in a Web Worker with onnxruntime-web (1.31.1), on WebGPU when the device has a
@@ -226,14 +229,89 @@ tweens what the slides share and fades in the rest of the new one`, `morph round
 through PowerPoint`, `every page transition, Morph included, survives saving and
 reopening`, `a template may use any page transition the editor plays, Morph included`.
 
+### Present button and its menu (Slides)
+
+Owner request, 2026-12-03 (replaces the separate Presenter view button and the menu's From
+Beginning and From Current Slide rows).
+
+- **One split button** right of Resize in a deck's top bar: one rounded rectangle with
+  Present on the left and a down arrow on the right, joined, a vertical divider between
+  them in the border's colour (theme tokens only). Each half is its own button with a
+  pointer cursor and its own keyboard focus ring. The arrow is labelled "Slide show
+  options" and says it opens a menu (`aria-haspopup`, `aria-expanded`).
+- **Present** starts the normal full-screen show from the current slide (owner decision).
+  The keys stay as they were (Starting the show, design-slides-more.md): F5 from the first
+  slide, Shift+F5 from the current one, Alt+F5 the presenter view.
+- **The arrow's menu**, in order: Normal (the same as Present: the current slide, full
+  screen); Presenter view (the notes and the next slide in a new window, the slides on
+  this page, full screen on its next click, on the other screen when there are two;
+  presentation.md,
+  Presenter view; left out below 640 px, quality.md); a divider; then, when the deck has custom shows,
+  one row per show (Custom slide shows, below); Custom Slide Show…, which opens the Custom
+  Shows dialog; and last a divider and "Loop until Esc", a checkable row
+  (`menuitemcheckbox`, checked while the deck loops).
+- **The menu's keys** (Codex review, 2026-12-04): the popup is a `role="menu"` of
+  `menuitem` rows; opened, its first row takes the focus; Down and Up move round the rows
+  shown (Up from the menu box itself goes to the last), Home and End go to the first and
+  last. Escape and Tab close it and give the focus back to the arrow (Tab then moves on
+  from there), as do Loop until Esc and Custom Slide Show…, which leave the editor in
+  front. No key pressed in the menu reaches the editor's shortcuts (an arrow would nudge
+  the selection, Enter edit its text). Alt+F5 in the show and the menu itself take any
+  document the editor reads as a deck (Slide Master view included).
+- **Loop until Esc** (owner request, 2026-12-03; PowerPoint's Set Up Slide Show › Loop
+  continuously until 'Esc'): a deck setting, `ArtboardDocument.show.loop` (`true` or
+  absent), saved in `.glad` and toggled as an undoable edit. Present, the presenter view
+  and its audience window honour it: after the last slide (of the custom show, when one
+  plays) the show goes on to the first instead of the black end screen, with that slide's
+  transition and timings as usual, so a timed show runs until Esc ends it; the presenter
+  view's next-slide preview shows the first slide on the last. A show with no other slide
+  to go to (one slide, or a custom show whose other slides are hidden) stays on its slide
+  until Esc, never on the end screen and never on a slide outside the custom show.
+  Rehearse Timings goes round once (each slide timed once), looping or not. Alt+F5 hands a
+  custom show on to the presenter view, which keeps its slides and order. Toggled in Slide
+  Master view, it is kept when the view closes. A `.glad` value other than `true` is
+  dropped on reading. PowerPoint: `p:showPr loop="1"` in presProps.xml, read on import
+  and written on export, and on save only when it changed (the same part as Show without
+  animation, motion.md 9.27); the part is edited as an XML tree, so an attribute in
+  either quote style is read and replaced (never written twice) and a new `p:showPr` goes
+  directly in `p:presentationPr`, before `p:clrMru` and `p:extLst`. A relationship to a
+  missing part gets the part written where it points; a part in Strict OOXML or not well
+  formed is left as it is (the setting is then not saved; a save note for it is a TODO).
+  A looping one-slide show waits on its slide without polling its timer. Agents set it with
+  the `setShowSettings` op (agent-editors.md), which takes any document the editor reads
+  as a deck (several landscape pages without a kind too).
+- A design keeps its plain Present button and a video its Play full screen button; neither
+  has the arrow.
+- AI parity: the button and menu are chrome; starting a show has no agent op, and none
+  changes. Loop until Esc has `setShowSettings`.
+- **Acceptance** (`packages/artboard/src/components/toolbar/top-bar.test.ts`): `the
+Present split button starts the show from the current slide`, `the present menu lists
+Normal, Presenter view, then custom shows`, `Normal presents from the current slide and
+Presenter view opens the presenter view`, `a design has no present menu`, `Loop until Esc
+is a checkable row that toggles the deck's loop and undoes`, `Loop until Esc toggled in
+Slide Master view is kept when the view closes`, `the present menu is a menu the keys move
+through, and the editor gets none of them`; (`PresentMode.controls.test.ts`) `a looping
+show goes from the last slide to the first`, `a looping show of one slide stays on it until
+Esc`, `Rehearse Timings goes round a looping show once`, `Alt+F5 hands a looping custom show
+to the presenter view`; (`PresenterView.controls.test.ts`) `a looping presenter view goes
+from the last slide to the first`, `a looping presenter view of one shown slide never says
+End of slides`; (`utils/pages.test.ts`) `a looping show goes round its shown slides, and
+stays when no other is shown`; (`glad-files.test.ts`) `show loop survives a save, and a
+malformed one is dropped`; (`pptx-artboard` `motion.test.ts`) `show loop round-trips
+through PowerPoint`, `show loop is read and written in either quote style, once`, `show
+loop puts p:showPr directly in p:presentationPr, before clrMru and extLst`;
+  (`surface-ops.test.ts`) the `setShowSettings` row and `setShowSettings takes a deck without
+a kind and refuses a design`.
+
 ### Custom slide shows (Slides P3)
 
 - **Model:** `ArtboardDocument.customShows` (`id`, `name`, `pages`: page ids in play
   order). A slide that is deleted drops out of every show.
-- **Slide show menu** (beside Present, decks only): From Beginning, From Current Slide,
-  each custom show by name, and Custom Slide Show…, PowerPoint's Custom Shows dialog: New,
-  Edit, Copy, Remove and Show. Editing a show names it and picks its slides from the deck
-  (Add, Remove, Up and Down for the order).
+- **Slide show menu** (the Present button's arrow, decks only; Present button and its
+  menu, above): after Normal and Presenter view, each custom show by name, and last Custom
+  Slide Show…, PowerPoint's Custom Shows dialog: New, Edit, Copy, Remove and Show. Editing
+  a show names it and picks its slides from the deck (Add, Remove, Up and Down for the
+  order).
 - **Playing one:** the show starts on its first slide and moves only through its slides,
   in its order (a slide listed twice plays at its first place; hidden slides stay
   hidden); Home and End go to its first and last slide. Ending the show forgets it.
@@ -286,8 +364,9 @@ presenter view takes N, P and H`.
 - **Moving around:** type a slide number and press Enter; right-click for the show menu
   (Next, Previous, Last Viewed, See All Slides, black or white screen, End Show); after
   the last slide a black screen says the show has ended, and one more click or key leaves.
-- **Presenter view:** the same tools on the presenter's slide; the audience window shows
-  the ink, the laser and the blank screen. Both windows play the builds together, and the
+- **Presenter view:** the same tools on the presenter's slide (in the presenter window);
+  the audience page (the editor's page, full screen) shows the ink, the laser and the blank
+  screen, and its own keys work as in the show (B, W, the pen and laser keys, Esc ends). Both windows play the builds together, and the
   sounds play once (Presentation › presenter view). The timer pauses, resumes and restarts; the
   time of day shows next to it; a filmstrip of every slide jumps to one.
 - **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,

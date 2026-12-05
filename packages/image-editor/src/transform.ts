@@ -59,7 +59,17 @@ function multiply(a: Matrix, b: Matrix): Matrix {
 }
 
 function inverse(m: Matrix): Matrix {
-  const [a, b, c, d, e, f, g, h, i] = m as [number, number, number, number, number, number, number, number, number]
+  const [a, b, c, d, e, f, g, h, i] = m as [
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ]
   const A = e * i - f * h
   const B = -(d * i - f * g)
   const C = d * h - e * g
@@ -94,7 +104,10 @@ export const flipV = (q: Quad): Quad => [q[3], q[2], q[1], q[0]]
 
 /** the corners turned by `degrees` (clockwise on screen) about their centre, or about `about` */
 export function rotate(q: Quad, degrees: number, about?: Point): Quad {
-  const [cx, cy] = about ?? [(q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4]
+  const [cx, cy] = about ?? [
+    (q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4,
+    (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4,
+  ]
   const r = (degrees * Math.PI) / 180
   const cos = Math.cos(r)
   const sin = Math.sin(r)
@@ -108,6 +121,13 @@ export function rotate(q: Quad, degrees: number, about?: Point): Quad {
 export function scale(q: Quad, kx: number, ky: number, about: Point): Quad {
   return q.map(([x, y]) => [about[0] + (x - about[0]) * kx, about[1] + (y - about[1]) * ky]) as Quad
 }
+
+/**
+ * the corners on whole pixels (Snap to pixels): each rounded after a millionth's rounding, so
+ * corners that differ only by floating-point error (a quarter turn's half pixels) snap alike
+ */
+export const snapQuad = (q: Quad): Quad =>
+  q.map((c) => c.map((v) => Math.round(Math.round(v * 1e6) / 1e6)) as Point) as Quad
 
 /** whether the picture point (x, y) is inside the quadrilateral (crossings of a ray to its right) */
 export function insideQuad(q: Quad, x: number, y: number): boolean {
@@ -131,7 +151,9 @@ export function moveEdge(q: Quad, edge: number, dx: number, dy: number): Quad {
   const nx = (by - ay) / len
   const ny = (ax - bx) / len
   const k = dx * nx + dy * ny
-  return q.map(([x, y], i) => (i === edge || i === (edge + 1) % 4 ? [x + nx * k, y + ny * k] : [x, y])) as Quad
+  return q.map(([x, y], i) =>
+    i === edge || i === (edge + 1) % 4 ? [x + nx * k, y + ny * k] : [x, y],
+  ) as Quad
 }
 
 /**
@@ -145,12 +167,22 @@ export function transformPixels(
   box: Box,
   quad: Quad,
   copy = false,
+  /** sampled nearest-neighbour (Pixel art's Snap to pixels): no new colours */
+  nearest = false,
 ): Uint8Array {
-  const { width, height, data } = p
+  const { lifted, liftedMask } = liftPixels(p, mask, box, copy)
+  return placePixels(p, lifted, quad, liftedMask, undefined, nearest)!
+}
+
+/**
+ * Lifts the selected pixels of `p` (all of `box` without a mask) out of it into a picture
+ * the size of `box` (`copy`: they stay in `p` too), with the mask's part in `liftedMask`.
+ */
+export function liftPixels(p: Pixels, mask: Uint8Array | null, box: Box, copy = false) {
+  const { width, data } = p
   const [bx0, by0, bx1, by1] = box
   const bw = bx1 - bx0
   const bh = by1 - by0
-  // lift the selection out
   const lifted: Pixels = { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
   const liftedMask: Pixels = { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
   for (let y = 0; y < bh; y++)
@@ -164,14 +196,32 @@ export function transformPixels(
       liftedMask.data[i] = 255
       liftedMask.data[i + 3] = m
     }
+  return { lifted, liftedMask }
+}
+
+/**
+ * Draws `lifted` mapped from its own box onto `quad` over `p` (source-over), inside `clip`
+ * (the whole picture by default); with `liftedMask`, returns the moved mask.
+ */
+export function placePixels(
+  p: Pixels,
+  lifted: Pixels,
+  quad: Quad,
+  liftedMask?: Pixels,
+  clip: Box = [0, 0, p.width, p.height],
+  /** sampled nearest-neighbour (Pixel art's Snap to pixels): no new colours */
+  nearest = false,
+): Uint8Array | null {
+  const { width, height, data } = p
+  const { width: bw, height: bh } = lifted
   const back = inverse(homography([0, 0, bw, bh], quad))
   const xs = quad.map((c) => c[0])
   const ys = quad.map((c) => c[1])
-  const dx0 = Math.max(0, Math.floor(Math.min(...xs)))
-  const dy0 = Math.max(0, Math.floor(Math.min(...ys)))
-  const dx1 = Math.min(width, Math.ceil(Math.max(...xs)))
-  const dy1 = Math.min(height, Math.ceil(Math.max(...ys)))
-  const moved = new Uint8Array(width * height)
+  const dx0 = Math.max(0, clip[0], Math.floor(Math.min(...xs)))
+  const dy0 = Math.max(0, clip[1], Math.floor(Math.min(...ys)))
+  const dx1 = Math.min(width, clip[2], Math.ceil(Math.max(...xs)))
+  const dy1 = Math.min(height, clip[3], Math.ceil(Math.max(...ys)))
+  const moved = liftedMask ? new Uint8Array(width * height) : null
   for (let y = dy0; y < dy1; y++)
     for (let x = dx0; x < dx1; x++) {
       const [sx, sy] = apply(back, x + 0.5, y + 0.5)
@@ -179,9 +229,9 @@ export function transformPixels(
       const q = y * width + x
       // sample() reuses its result array: read the mask first
       // clamped to the box, so the moved pixels keep crisp outer edges
-      const cx = Math.min(bw - 1, Math.max(0, sx - 0.5))
-      const cy = Math.min(bh - 1, Math.max(0, sy - 0.5))
-      moved[q] = sample(liftedMask, cx, cy)[3]!
+      const cx = Math.min(bw - 1, Math.max(0, nearest ? Math.floor(sx) : sx - 0.5))
+      const cy = Math.min(bh - 1, Math.max(0, nearest ? Math.floor(sy) : sy - 0.5))
+      if (moved) moved[q] = sample(liftedMask!, cx, cy)[3]!
       const s = sample(lifted, cx, cy)
       const sa = s[3]! / 255
       if (sa <= 0) continue

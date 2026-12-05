@@ -19,6 +19,7 @@ import type {
   SwatchRefs,
 } from '../types'
 import { uid } from '../utils/id'
+import { pixelScale } from '../utils/pixel-art'
 import { absoluteCommands, commandsPath } from '../utils/pathCommands'
 
 // ───────────────────────── the markup
@@ -508,9 +509,7 @@ export function assetElements(
   // a pixel asset at whole multiples of its grid (its viewBox): 4×, or the most a box takes
   const pixel = meta.pixel?.grid?.length === 2
   const scale = pixel
-    ? 'box' in size
-      ? Math.max(1, Math.floor(fit))
-      : PIXEL_ZOOM
+    ? pixelScale({ width: vw, height: vh }, 'box' in size ? size.box : undefined)
     : 'box' in size
       ? fit
       : size.width / vw
@@ -600,9 +599,6 @@ export function assetElements(
   }
   return { group, frame: { width: r2(vw * scale), height: r2(vh * scale) } }
 }
-
-/** page px per art pixel of an inserted pixel asset (section 15) */
-const PIXEL_ZOOM = 4
 
 /**
  * where slot `k` of `n` starts in a run: a millionth before k/n, so a frame sampled on the

@@ -353,4 +353,67 @@ export const PROMPT_DE: PromptStrings = {
       'world-contemporary': 'ein Gegenstand von den Straßen und Bildschirmen dieser Kultur',
     },
   },
+  check: {
+    strongest:
+      'Setzen Sie die markantesten Stilmittel bei dem einen Element ein, das zuerst auffallen soll. Fließtext und kleine Details bleiben schlicht und lesbar.',
+    share: 'etwa {pct} %',
+    ratio: 'Schriftgrößenskala: Jede Stufe ist {ratio}-mal so groß wie die darunter.',
+    tiers: {
+      display: 'Schaugröße',
+      heading: 'Überschriften',
+      label: 'Beschriftungen',
+      body: 'Fließtext',
+    },
+    cases: {
+      upper: 'nur Großbuchstaben',
+      lower: 'nur Kleinbuchstaben',
+      title: 'Titelgroßschreibung',
+      sentence: 'Großschreibung wie im Satz',
+      'small-caps': 'Kapitälchen',
+    },
+    tier: '{tier}: {case}, Zeichenabstand {tracking} em, Zeilenhöhe {leading}',
+    title: 'Prüfen Sie vor dem Abschluss',
+    colours: 'Nur diese Farben:',
+    shares: 'Nur diese Farben, jeweils ungefähr mit dem angegebenen Flächenanteil:',
+    fonts: 'Nur diese Schriftarten und Schriftstärken: {fonts}.',
+    pairs: 'Fließtext nur in diesen Farbpaaren (4.5:1):',
+    large:
+      'Überschriften und große Schrift dürfen auch diese Farbpaare mit einem Kontrast von mindestens 3:1 verwenden:',
+    pair: '{fg} auf {bg} ({ratio}:1)',
+    buttons:
+      'Schaltflächenbeschriftungen auf {bg}: Keine Farbe erreicht 4.5:1; den höchsten Kontrast hat {fg} mit {ratio}:1, daher die Beschriftung groß und fett setzen.',
+    avoid: 'Nichts davon',
+    preview:
+      'Wenn Sie eine Vorschau oder ein Rendering erzeugen können, prüfen Sie das Ergebnis und korrigieren Sie alles, was gegen diese Vorgaben verstößt.',
+  },
+  never: {
+    items: {
+      colour: 'Farbpaletten',
+      fonts: 'Schriftkombinationen',
+      layout: 'Layouts',
+      motion: 'Bewegung',
+      texture: 'Texturen',
+      ornaments: 'Ornamente',
+      charts: 'Diagrammstile',
+    },
+    hues: 'Eine Haupt- oder Akzentfarbe in diesen Farbtönen: {hues}',
+    hue: {
+      red: 'Rot',
+      orange: 'Orange',
+      yellow: 'Gelb',
+      green: 'Grün',
+      cyan: 'Cyan',
+      blue: 'Blau',
+      purple: 'Violett',
+      pink: 'Rosa',
+    },
+    flags: {
+      gradient: 'Verlaufsfüllungen',
+      shadow: 'Schatten jeder Art',
+      'soft-shadow': 'Weiche, unscharfe Schatten (harte, versetzte Schatten sind zulässig)',
+      glow: 'Leuchteffekte',
+    },
+    rounded: 'Abgerundete Ecken',
+    radius: 'Ecken mit einem Rundungsradius von mehr als {pct} % der kürzeren Seite',
+  },
 }

@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { AgentPanelLaunchPreset } from '@gladoffice/ai-web/agent-panel-launch';
-  import AiMark from '@gladoffice/ui/svelte/AiMark.svelte';
+  import { loadAiMark } from '@gladoffice/ui/ai-mark-load';
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss';
   let {
     mode,
     lang,
@@ -25,6 +26,7 @@
     onPrepare(): void;
     onAction(action: { intent: 'compose' | 'send-preset'; presetId?: string }): void;
   } = $props();
+  const markModule = loadAiMark();
   let root: HTMLDivElement;
   let menu: HTMLDetailsElement;
   let trigger: HTMLButtonElement;
@@ -49,13 +51,24 @@
       trigger.focus();
     }
   }
-  function outside(event: PointerEvent) {
-    if (menu && root && event.target instanceof Node && !root.contains(event.target))
-      menu.open = false;
-  }
+  $effect(() =>
+    onPressOutside(
+      () => root,
+      () => {
+        if (menu && root) menu.open = false;
+      },
+      { capture: false },
+    ),
+  );
 </script>
 
-<svelte:window onpointerdown={outside} />
+<!-- the decorative AI mark, loaded apart from the controls: its width is held while it loads,
+     and a failed load leaves the controls without it (ai.md, The AI mark) -->
+{#snippet aiMark()}{#await markModule}<span
+      style="display:inline-block;width:14px"
+      aria-hidden="true"
+    ></span>{:then { default: AiMark }}<AiMark {lang} />{:catch}{/await}{/snippet}
+
 <div
   bind:this={root}
   class="pdf-ai-actions"
@@ -70,7 +83,7 @@
     type="button"
     onkeydown={keydown}
     onpointerdown={prepare}
-    onclick={(event) => activate(event)}>{ask}<AiMark {lang} /></button
+    onclick={(event) => activate(event)}>{ask}{@render aiMark()}</button
   >
   <details bind:this={menu}>
     <summary
@@ -88,7 +101,7 @@
             (preset.id === 'pdf.fill-form' && !canFillForms)}
           onpointerdown={prepare}
           onclick={(event) => activate(event, preset.id)}
-          >{preset.label}<AiMark {lang} /></button
+          >{preset.label}{@render aiMark()}</button
         >
       {/each}
     </div>

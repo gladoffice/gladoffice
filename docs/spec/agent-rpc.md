@@ -252,8 +252,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   gets every tool and property. The `dock` caller is bound to the tab whose
   conversation runs: `tabId` defaults to that tab, and the bridge-only parts are left
   out of its `listTools()` and refused by `call` (`forbidden`): `tab_activate`,
-  the `activate` property of `document_new` and `file_open`,
-  `file_open`'s `name`, `bytesBase64` and `path`, `music_library_open`'s `activate`, `deliver: "bytes"` and `tab_execute`'s
+  `document_mark_saved`, the `activate` property of `document_new` and `file_open`,
+  `file_open`'s `name`, `bytesBase64` and `path`, `document_mark_saved`'s `path`, `music_library_open`'s `activate`, `deliver: "bytes"` and `tab_execute`'s
   `pictures`.
   Activating another tab would stop the dock's own run (the dock follows the active
   tab), so documents the dock opens or creates open in the background, like other AI
@@ -280,27 +280,29 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
 
 ### Tools
 
-| Tool                       | Effect | Input                                                                                  | Result                                                                                                                                                                               |
-| -------------------------- | ------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tabs_list`                | read   | —                                                                                      | `{ active, tabs: [{ id, kind, title, dirty, active, named, ready, ai, saveFormats, format? }] }`                                                                                     |
-| `tab_activate`             | edit   | `{ tabId }`                                                                            | `{ active }` (bridge only)                                                                                                                                                           |
-| `tab_close`                | edit   | `{ tabId, discard? }`                                                                  | `{ closed: true }`; a tab with unsaved changes is refused (`forbidden`) unless `discard: true`, which closes it without asking and drops its recovery copy                           |
-| `recent_list`              | read   | `{ query?, limit? }`                                                                   | `{ files: [{ id, name, kind, modified, size, starred, tabId? }] }`                                                                                                                   |
-| `templates_search`         | read   | `{ query?, limit? }`                                                                   | `{ templates: [{ id, name, description?, tags, category, width, height, pages }] }`                                                                                                  |
-| `music_library_search`     | read   | `{ query?, style?, mood?, use?, instrument?, place?, tempo?, length?, loop?, limit? }` | `{ total, pieces: [{ id, name, description, style, styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }` ([music-library.md](music-library.md))  |
-| `music_library_open`       | edit   | `{ id, activate? }`                                                                    | `{ tabId, kind, title }` once the editor has started: a copy of the piece in a new music tab                                                                                         |
-| `document_new`             | edit   | `{ kind, template?, width?, height?, name?, activate? }`                               | `{ tabId, kind, title }` once the editor has started                                                                                                                                 |
-| `file_open`                | edit   | `{ recentId \| name, bytesBase64, path?; activate? }`                                  | `{ tabId, kind, title }` once the editor has started                                                                                                                                 |
-| `document_version_history` | edit   | `{ tabId?, versionId? }`                                                               | Lists this file's saved versions newest first. With a listed id, Restore returns `{ restored: true, tabId }` for the reopened unsaved tab, or `{ restored: false }` on cancellation. |
-| `document_save`            | edit   | `{ tabId?, deliver? }`                                                                 | `{ saved: true, name, method? }` or `{ saved: false }`; `deliver: "bytes"` returns a copy `{ file, notices }`                                                                        |
-| `document_save_as`         | edit   | `{ tabId?, format?, deliver? }`                                                        | as `document_save`; `deliver: "bytes"` returns a copy `{ file, notices }`                                                                                                            |
-| `document_export`          | edit   | `{ tabId?, format?, deliver? }`                                                        | without `format`: `{ formats: [{ id, via }] }`; else `{ exported: true, name }`, `{ exported: false }` or `{ file }`                                                                 |
-| `undo`, `redo`             | edit   | `{ tabId? }`                                                                           | `{ changed }`: false when there was nothing to undo or redo                                                                                                                          |
-| `navigate`                 | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }`                              | `{ moved }`                                                                                                                                                                          |
-| `tab_inspect`              | read   | `{ tabId, selectionId? }`                                                              | the tab's `AgentContext`                                                                                                                                                             |
-| `tab_execute`              | edit   | `{ tabId, tool, input, selectionId?, pictures? }`                                      | the editor's `ToolExecution`                                                                                                                                                         |
-| `tab_end_run`              | edit   | `{ tabId }`                                                                            | `{ ended }`                                                                                                                                                                          |
-| `tab_undo_run`             | edit   | `{ tabId }`                                                                            | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                                                       |
+| Tool                       | Effect | Input                                                                                  | Result                                                                                                                                                                                                                                                                                              |
+| -------------------------- | ------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tabs_list`                | read   | —                                                                                      | `{ active, tabs: [{ id, kind, title, dirty, active, named, ready, ai, saveFormats, format?, playback? }] }`; `playback` while the tab sounds or is paused part-way: `{ playing, paused, position?, length?, seekable, controls }` (seconds)                                                         |
+| `tab_playback`             | edit   | `{ tabId?, action: play \| pause \| stop \| seek, position? }`                         | `{ action }`, sent as the tab's speaker sends it ([shell.md](shell.md), Playback control on the tab); `unsupported` when `controls` is false or a seek when not `seekable`; `invalid` for a seek without `position`, which is held to the length. The new state shows in `tabs_list` a moment later |
+| `tab_activate`             | edit   | `{ tabId }`                                                                            | `{ active }` (bridge only)                                                                                                                                                                                                                                                                          |
+| `tab_close`                | edit   | `{ tabId, discard? }`                                                                  | `{ closed: true }`; a tab with unsaved changes is refused (`forbidden`) unless `discard: true`, which closes it without asking and drops its recovery copy                                                                                                                                          |
+| `recent_list`              | read   | `{ query?, limit? }`                                                                   | `{ files: [{ id, name, kind, modified, size, starred, tabId? }] }`                                                                                                                                                                                                                                  |
+| `templates_search`         | read   | `{ query?, limit? }`                                                                   | `{ templates: [{ id, name, description?, tags, category, width, height, pages }] }`                                                                                                                                                                                                                 |
+| `music_library_search`     | read   | `{ query?, style?, mood?, use?, instrument?, place?, tempo?, length?, loop?, limit? }` | `{ total, pieces: [{ id, name, description, style, styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author }] }` ([music-library.md](music-library.md))                                                                                                                 |
+| `music_library_open`       | edit   | `{ id, activate? }`                                                                    | `{ tabId, kind, title }` once the editor has started: a copy of the piece in a new music tab                                                                                                                                                                                                        |
+| `document_new`             | edit   | `{ kind, template?, width?, height?, name?, activate? }`                               | `{ tabId, kind, title }` once the editor has started                                                                                                                                                                                                                                                |
+| `file_open`                | edit   | `{ recentId \| name, bytesBase64, path?; activate? }`                                  | `{ tabId, kind, title }` once the editor has started                                                                                                                                                                                                                                                |
+| `document_version_history` | edit   | `{ tabId?, versionId? }`                                                               | Lists this file's saved versions newest first. With a listed id, Restore returns `{ restored: true, tabId }` for the reopened unsaved tab, or `{ restored: false }` on cancellation.                                                                                                                |
+| `document_save`            | edit   | `{ tabId?, deliver? }`                                                                 | `{ saved: true, name, method? }` or `{ saved: false }`; `deliver: "bytes"` returns `{ file, notices, revision }`                                                                                                                                                                                    |
+| `document_save_as`         | edit   | `{ tabId?, format?, deliver? }`                                                        | as `document_save`; `deliver: "bytes"` returns `{ file, notices, revision? }` (`revision` only in the tab's own format)                                                                                                                                                                             |
+| `document_mark_saved`      | edit   | `{ tabId, name, revision, path? }`                                                     | `{ saved: true, name, dirty }` (bridge only)                                                                                                                                                                                                                                                        |
+| `document_export`          | edit   | `{ tabId?, format?, deliver? }`                                                        | without `format`: `{ formats: [{ id, via }] }`; else `{ exported: true, name }`, `{ exported: false }` or `{ file }`                                                                                                                                                                                |
+| `undo`, `redo`             | edit   | `{ tabId? }`                                                                           | `{ changed }`: false when there was nothing to undo or redo                                                                                                                                                                                                                                         |
+| `navigate`                 | read   | `{ tabId?, page? \| slide? \| cell? \| line? \| block? }`                              | `{ moved }`                                                                                                                                                                                                                                                                                         |
+| `tab_inspect`              | read   | `{ tabId, selectionId? }`                                                              | the tab's `AgentContext`                                                                                                                                                                                                                                                                            |
+| `tab_execute`              | edit   | `{ tabId, tool, input, selectionId?, pictures? }`                                      | the editor's `ToolExecution`                                                                                                                                                                                                                                                                        |
+| `tab_end_run`              | edit   | `{ tabId }`                                                                            | `{ ended }`                                                                                                                                                                                                                                                                                         |
+| `tab_undo_run`             | edit   | `{ tabId }`                                                                            | `{ status }`: `undone`, `not-latest` or `gone`                                                                                                                                                                                                                                                      |
 
 - **`document_new`** takes every kind Home creates: `docs`, `sheets`, `slides`, `pdf`,
   `design`, `web` (a blank site), `code`, `music` and `svg`; `width`/`height` (50 to 8,000 px) size a
@@ -344,7 +346,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   storage (recent files and recovery copies) or a place the user picks; never a path
   of its own choosing. A bridge caller may instead pass `deliver: "bytes"`: the
   tab's content in that format comes back as `{ file }` for the harness to write
-  where it likes. That is a copy (below).
+  where it likes, and the tab's saved state does not change until the caller marks it
+  saved.
 - **Pictures for a bridge caller.** A `tab_execute` result's pictures (`render` and any
   other tool's `images`) are made compact for a bridge caller: each is drawn again as a
   JPEG of quality 0.8 with its long side at most 1,280 px (never enlarged), on white.
@@ -353,54 +356,38 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   loop bounds its own pictures). An outside harness passes the result on to a model whose
   tool results have a size limit, and a picture of a slide reads as well at 1,280 px
   (`a bridge caller gets compact JPEG pictures unless it asks for full ones`).
-- **A capture is a copy** (owner decision, 2026-12-05). Bytes delivered by
-  `document_save`, `document_save_as` or `document_export` with `deliver: "bytes"` are a
-  copy of the tab: writing them anywhere never changes the tab's file, its name or its
-  unsaved state, and no tool marks a tab saved from them (the former
-  `document_mark_saved` is gone: every editor would have had to match a capture to its
-  own revisions across awaits). To save the tab's own file an agent calls `document_save`
-  or `document_save_as` without `deliver: "bytes"`: the shell writes the file and owns its
-  identity, as for the user's Save (`a delivered copy leaves the tab's file and unsaved
-state alone`).
-
-  The shell owns the tab's file (its id, name and file handle) and its saved state for
-  every save that writes: the user's Save and Save As, a linked tab's save and an agent's
-  `document_save`/`document_save_as`. A save is clean only if the tab's change counter
-  still equals the counter its capture was taken at once the save's last step has
-  finished, so an edit made while it writes keeps the tab unsaved. A Save As in another
-  format reopens the tab on the saved file only if nothing was edited by then; otherwise
-  the written file is a copy, and the tab keeps its file, its name and its edit, and its
-  next Save asks where (`a Save As in another format edited during its last step reopens
-nothing`). One save runs per tab at a time: the tab is marked busy before the save's
-  first await, and a second save does nothing (an agent's is refused as `busy`), a linked
-  tab's too (`a second Save of a linked tab while the first starts does nothing`). A
-  linked tab's save registers its request with the host before it awaits anything, so
-  the host closing at any point answers it, and the host closing makes the tab a changed
-  document (`a linked tab whose host closes while it saves stays unsaved`).
-
-  A save is confirmed only by a write the app can see: a file written through a file
-  handle, or a download whose file the browser's storage kept. When keeping it in the
-  browser's storage failed (a full IndexedDB), the save is not confirmed: the tab keeps
-  its file, its name, its handle and its unsaved edit, its recovery copy stays, the next
-  Save asks where, the storage warning shows, and closing the tab asks first. The file
-  handles the browser keeps are not rebound to the written file either, so opening the
-  original again never sends a later Save to the other file (`a Save As written to disk
-whose storage failed keeps the tab unsaved on its file`, `a download whose storage failed
-keeps the tab unsaved`, `a failed browser copy leaves the file handle as it was`).
-
-- **One save contract for every editor** (owner decision, 2026-12-05). Every editor that
+- **`document_mark_saved`** is that acknowledgement ([browser-bridge.md](browser-bridge.md)). Bytes
+  delivered by `document_save` or `document_save_as` in the tab's own format come with
+  an opaque `revision`; a conversion to another format has none (it is a copy, the tab
+  stays as it is). After writing the file, the caller sends the revision with the
+  written file's `name` (and its real `path`, kept for `open_check` as with
+  `file_open`). The tab takes that name (it must keep the delivered file's
+  extension when the editor saves several formats, as the name decides the next save's
+  format) and the delivered content as its saved state: a recent file with no file
+  handle, since the browser cannot write the harness's path, so the next Save in the
+  app asks where. Its recovery copy is removed and it is clean, unless it was edited
+  after the bytes were taken (`dirty: true`: the change counter is read before the
+  capture, so an edit landing during it counts). A revision is used once, only by the
+  caller it was given to and only while it is that tab's latest delivery; otherwise
+  `stale`. `endRuns()` forgets the revisions not used yet. The recent-file copy a bridge
+  opened or saved for a tab is replaced by its next outside save, so the recent list
+  keeps one.
+- **One save contract for every editor** (coordinator decision, 2026-12-05). Every editor that
   takes `saved` keeps a change counter (`createSaveCounter`, `@gladoffice/platform/save-counter`)
   that grows by one on every document change, also one made while the document is already
   unsaved, and reports it with the change (`onDirty(true, revision)`). A capture for a
   Save carries the counter it was taken at (`EditorCapture.revision`), and the shell's
   `saved` gives it back: the editor is saved only if its counter is still there; if it
-  moved on, the editor stays unsaved and reports its counter again. The shell's tab is
-  unsaved while the editor's last reported counter is not the saved capture's. An editor
-  gives back the saved file for an unedited document only while its counter is where
-  that save captured it. Starting over (Start drawing, a new canvas) is a change
-  (`an edit made while a save writes keeps the document unsaved`, `a save of an older
-capture marks nothing saved`, `the saved file comes back only while nothing changed`).
-  Two rules in every editor hold it, and the shell keeps its part:
+  moved on, the editor stays unsaved and reports its counter again. The shell keeps the
+  last counter its editor reported (`Tab.editorRevision`) and clears the tab's unsaved
+  state only while it is the saved capture's. An editor gives back the saved file for an
+  unedited document only while its counter is where that save captured it. Starting over
+  (Start drawing, a new canvas) is a change (`an edit made while a save writes keeps the
+document unsaved`, `a save of an older capture marks nothing saved`, `the saved file
+comes back only while nothing changed`, `the shell clears a tab's unsaved state only for
+the editor's latest counter`). The shell's own save state (copy or adopt, one commit
+  point, recovery and document identity) is open work: TODO.md, Shell save state machine.
+  Two rules hold it in every editor:
   - **Snapshot first: the committed state, taken at once.** A capture takes the document's
     state in one synchronous step, before anything is awaited, then reads the counter,
     and encodes only from that state (`counter.capture(snapshot, encode)`); an edit made
@@ -409,58 +396,23 @@ capture marks nothing saved`, `the saved file comes back only while nothing chan
     field), which counts as a change, then copies committed state only, never a transient
     preview (a 3D edit-mode preview or gizmo drag: the committed geometry; an Undo, a Redo
     or a document refresh drops the preview first, as Escape does; a geometry many meshes
-    share is copied once). Every conversion reads the document inside the snapshot, never after
-    an await (Docs' `.gladdoc` Save As), and slow work (Audio's mix) runs in the encode,
-    after the save's status and Cancel paint (`a capture reads its counter and its snapshot
-at once, before it awaits`, `input the snapshot commits is in the capture and its
-counter`, `Docs commits a cell still being typed in before %s reads it`, `a snapshot
-takes the committed mesh, never a live preview`, `Quick Access Undo over a preview drops
-it first, and a save holds the undone mesh`, `a Save mixes the sound after its
-status paints, never while it is asked`, and in each editor a test that edits during the
-    encode).
+    share is copied once). Every conversion reads the document inside the snapshot, never
+    after an await (Docs' `.gladdoc` Save As, with its Info), and slow work (Audio's mix)
+    runs in the encode, after the save's status and Cancel paint (`a capture reads its
+counter and its snapshot at once, before it awaits`, `input the snapshot commits is in the
+capture and its counter`, `Docs commits a cell still being typed in before %s reads it`,
+    `a snapshot takes the committed mesh, never a live preview`, `Quick Access Undo over a
+preview drops it first, and a save holds the undone mesh`, `a Save mixes the sound after
+its status paints, never while it is asked`, and in each editor a test that edits during
+    the encode).
   - **One change path.** The counter grows from the editor's one document-change path:
     its store's change setter, its transaction hook or its history (an undo and a redo
     included), never from a guess (a timestamp, a dirty flag turning, a return to the
     saved state, an encoding equal to the opened one). An undo back to the saved state
     is a change; so are a font embedding choice, music a template adds and an encoding
-    choice (`Docs counts an undo back to the opened %s as a change`, `every commit, undo
+    choice; a step that changes no saved bytes (the Image editor's Pixel art mode) is
+    none (`Docs counts an undo back to the opened %s as a change`, `every commit, undo
 and redo is heard as a change`).
-  - **The shell decides before it captures.** Copy or the tab's own file, and the
-    destination format, are decided before the editor is asked for anything; a copy asks
-    for a capture for elsewhere, which never cancels the editor's open dialog (`a media
-Save As in another format is decided a copy before the editor is asked`). The format the
-    user chose last decides again (a loss warning's "Save as .xlsx": `a Sheets loss
-warning's Save as .xlsx makes the written workbook the tab's file`). A Save As in another
-    format writes under a new file id. A `saved` is never sent while a change the shell
-    made itself keeps the tab unsaved (a linked tab whose host closed).
-  - **One commit point.** A save changes nothing about the tab (its unsaved state, its
-    recovery copy, its file, name and id, the session, its git folder mark and outside
-    edits) until after its last await and question; then it applies them all at once. A
-    Save As in another format reopens the tab on the saved file through the ordinary
-    close, after every question closing asks; a question cancelled there, or an edit made
-    meanwhile, leaves the tab exactly as it was, unsaved, its recovery copy kept (`a
-cross-format Save As whose reopen is cancelled leaves the tab exactly as it was`).
-  - **Flags with one meaning.** `Tab.file` is what the tab edits, by its id: its own file,
-    its converted working copy, or (a new document) its recovery copy; the file lock, the
-    session, Try again and recovery key on it. `Tab.hasOwnFile`: the tab has a real file
-    the user opened or saved; it alone decides whether a media editor's Save As in
-    another format is a copy; a recovery copy never sets it, and a rename keeps it.
-    `Tab.asksWhere`: the next Save asks where because of what happened to the file (an
-    unconfirmed write, an edit that kept a Save As from reopening, a rename the file could
-    not follow), written to the session at once. `Tab.saveAsFirst`: the next Save asks
-    where because of what the document is (a rebuilt .pptx, a newer version's file, a
-    seed). All are kept in the session (`a recovery copy is what the tab edits, keyed by
-its id, never a file of its own`, `a recovery copy does not stop a new picture adopting
-its first file in another format`, `a rename the file cannot follow keeps it the tab's
-own and asks where, in the session at once`).
-  - **Retained bytes.** The editor's host keeps one Save capture at most; a newer one
-    replaces it, and the shell releases one it will not name (`release-capture`: a
-    cancelled picker, a failed save, a copy, a reopen, a capture that answers after the
-    shell gave up on it); a closed tab's bookkeeping goes with it. The shell names a kept
-    capture only while no Save of the tab it gave up on may still answer (`the capture
-keeper holds one capture, and lets it go when the shell says so`, `a Save whose picker is
-cancelled lets its editor's host drop the capture`).
-
 - **`document_export`** lists and writes the tab's export formats: its other Save As
   formats (a conversion that leaves the tab as it is) and the formats the editor
   exports itself (`EditorHandle.exportFormats`, such as a deck's PDF). An editor export
@@ -571,7 +523,8 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
   (`apps/web/tests/control-host.test.ts`)
 - `control saves through the shell flow with the chosen format and reports a closed prompt`
 - `control hands the bytes to a bridge caller and leaves the tab unsaved`
-- `a delivered copy leaves the tab's file and unsaved state alone`
+- `control marks a tab saved with the revision of the bytes it delivered`
+- `control keeps a tab edited after the capture unsaved and refuses foreign revisions`
 - `control opens a file from bytes for a bridge caller`
 - `control converts and exports through the editor's formats`
 - `control runs the editor's own undo and refuses it during a dock run`
@@ -590,7 +543,7 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
   `the shell control closes a tab with unsaved changes only when told to discard`,
   `the shell control creates a document in the background and waits for its editor`,
   `the shell control reaches an in-page editor's own undo and navigation`,
-  `the shell control delivers a copy and the tab keeps its file and unsaved state`,
+  `the shell control marks a tab saved from delivered bytes and keeps later edits unsaved`,
   `the shell control opens bytes in a new background tab and refuses unknown types`,
   `the shell control redoes what undo took back and says when nothing is left`,
   `the shell control exports through the editor's own export with progress, as a file or bytes`,

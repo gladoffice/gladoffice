@@ -14,7 +14,7 @@ import {
   type InstrumentPreset,
 } from '../src'
 import { loadDataFromDisk } from '../src/synth/data-disk'
-import { renderVoice } from '../src/synth/instruments'
+import { renderVoice } from '../src/synth/voice-render'
 import { VOICES } from '../src/synth/instruments/index'
 import type { Voice } from '../src/synth/instruments/voice'
 import { mulberry32 } from '../src/synth/prng'

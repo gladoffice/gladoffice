@@ -29,7 +29,10 @@ describe('layers', () => {
       }
       doc.addLayer(solid(40, 30, [255, 0, 0, 255]), 'Red')
       const { edit, root, unmount } = mountEditor({ doc })
-      const eye = () => root.querySelector<HTMLButtonElement>(`[data-pe-layer="1"] [aria-label="Hide layer"], [data-pe-layer="1"] [aria-label="Show layer"]`)!
+      const eye = () =>
+        root.querySelector<HTMLButtonElement>(
+          `[data-pe-layer="1"] [aria-label="Hide layer"], [data-pe-layer="1"] [aria-label="Show layer"]`,
+        )!
       await waitFor(() => expect(eye(), `full ${full}`).not.toBeNull(), { timeout: 10_000 })
       const steps = doc.history.steps.length
       expect(doc.flatten().data.subarray(0, 4)).toEqual(new Uint8ClampedArray([255, 0, 0, 255]))
@@ -116,7 +119,7 @@ describe('layers', () => {
     expect(doc.history.steps.at(-1)!.label).toBe('stepRename')
   })
 
-  it('the status bar\'s Layers button opens the layers and history as a sheet and closes it', async () => {
+  it("the status bar's Layers button opens the layers and history as a sheet and closes it", async () => {
     const { $ } = mountEditor()
     const toggle = $<HTMLButtonElement>('[data-pe-layers-toggle]')!
     const column = $('.pe-layers')!
@@ -130,7 +133,8 @@ describe('layers', () => {
     await fireEvent.click(toggle)
     expect(column.classList.contains('pe-sheet-open')).toBe(false)
     // under 640 px the column hides and the open sheet lies over the canvas; the button shows only there
-    const phone = (source: string) => /@media \(max-width: 640px\) \{([\s\S]*?)\n {2}\}/.exec(source)![1]!
+    const phone = (source: string) =>
+      /@media \(max-width: 640px\) \{([\s\S]*?)\n {2}\}/.exec(source)![1]!
     expect(phone(layers)).toMatch(/\.pe-layers \{\s*display: none;/)
     expect(phone(layers)).toMatch(/\.pe-layers\.pe-sheet-open \{[^}]*position: absolute;/)
     expect(phone(status)).toMatch(/\.pe-status \.pe-layers-toggle \{\s*display: inline-flex;/)
@@ -152,7 +156,9 @@ describe('layers', () => {
     await fireEvent.change(field)
     expect(field.value).toBe('300')
     // the arrow opens the slider under the field
-    await fireEvent.click(field.closest('.gladoffice-slider-field')!.querySelector('.gladoffice-slider-arrow')!)
+    await fireEvent.click(
+      field.closest('.gladoffice-slider-field')!.querySelector('.gladoffice-slider-arrow')!,
+    )
     const slider = root.querySelector<HTMLInputElement>('[data-pe-size-slider]')!
     expect(slider.value).toBe('300')
     await fireEvent.input(slider, { target: { value: '40' } })

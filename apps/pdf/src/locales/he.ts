@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'מאפיינים',
   'panels.empty': 'אין כאן דבר עדיין',
   'panels.bookmarkDefault': 'עמוד {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'רשימת הסימניות גדולה מדי או כוללת יותר מדי רמות קינון מכדי לערוך אותה כאן (לכל היותר 10,000 סימניות ו-64 רמות).',
   'panels.bookmarkAdd': 'הוספת סימנייה לעמוד הנוכחי',
   'panels.bookmarkRename': 'שינוי שם',
   'panels.bookmarkExpand': 'הרחבת הסימנייה “{name}”',
@@ -483,6 +485,10 @@ export default {
   'edit.case.menu': 'שינוי רישיות',
   'edit.case.sentence': 'אות רישית בתחילת משפט',
   'edit.image.insert': 'תמונה',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'החלפה',
   'edit.image.extract': 'חילוץ',
   'edit.image.rotateCw': 'סיבוב ימינה',

@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Vyjměte prvek z toku rozložení, nastavte jeho omezení nebo jej ukotvěte při posouvání",
   "4a02176984da885c": "Změny pro tablet nebo telefon: skrytí, pořadí, velikost, text, nabídka, accordion, řádek posouvaný gestem (swipe), poměr stran ořezu (ratio), připnutá výzva k akci, reset",
   "c1cb75eba208f790": "Převeďte webovou stránku bez automatického rozložení na responzivní tím, že je zapnete (žádný prvek se nepřesune)",
-  "6546315a341d537f": "Odešlete tuto operaci samostatně. Nahradí šablonu (celkem 16 MiB). Vrátí identifikátory vyplněných stránek v pořadí řádků."
+  "6546315a341d537f": "Odešlete tuto operaci samostatně. Nahradí šablonu (celkem 16 MiB). Vrátí identifikátory vyplněných stránek v pořadí řádků.",
+  "6923bcfbfd8b2ee5": "předloha snímků a rozložení",
+  "5de2ca2cc3a9f29b": "Upraví předlohu snímků a rozložení prezentace jako v zobrazení Předloha snímků; snímky změny převezmou (tvary předlohy na všech snímcích, posunuté a přeformátované zástupné symboly, zděděná pozadí)",
+  "becacc265d2d58a6": "Přidá rozložení snímku; vrátí identifikátor rozložení (created) pro setSlideLayout",
+  "4ea6ff72ae3647c7": "Přejmenuje rozložení snímku (layout)",
+  "784c30ddab6dbd12": "Odstraní rozložení snímku (layout), které nepoužívá žádný snímek (v prezentaci musí jedno rozložení zůstat)"
 }

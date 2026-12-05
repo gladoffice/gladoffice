@@ -95,6 +95,8 @@ export default {
   emptyTrack: '사운드 파일을 열거나, 트랙으로 오디오를 가져오거나, 녹음하세요.',
   totalLength: '길이 {time}',
   selectionRange: '선택 영역 {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: '너비에 맞추기',
   crossfade: '크로스페이드',
   crossfadeLength: '길이(초)',
@@ -145,4 +147,14 @@ export default {
   exportLabels: '레이블 구간 내보내기',
   labelsExported: '레이블 구간 {count, plural, other {#개}}를 내보냈습니다.',
   labelsNotKept: '레이블은 WAV 파일에서만 유지됩니다. 이 파일은 레이블 없이 저장했습니다.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, other {프로젝트에 어떤 클립에서도 사용하지 않는 오디오가 #개 있습니다. 다음에 저장할 때 제외됩니다.}}',
+  projectUnknownEntries:
+    '{count, plural, other {프로젝트에 속하지 않는 파일이 #개 들어 있습니다. 다음에 저장할 때 제외됩니다.}}',
+  projectSourceLength:
+    '{count, plural, other {오디오 #개의 디코딩된 길이가 프로젝트에 기록된 길이와 달라 기록된 길이에 맞췄습니다.}}',
+  projectUnplayable:
+    '{count, plural, other {이 버전에서 재생할 수 없는 오디오가 #개 있습니다. 해당 오디오를 사용하는 클립은 여기에서 소리가 나지 않습니다.}}',
+  mixTooLong: '프로젝트가 너무 길어서 메모리에서 믹싱할 수 없습니다.',
 } satisfies Record<keyof typeof en, string>

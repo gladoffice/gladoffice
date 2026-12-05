@@ -8,6 +8,8 @@ import './zod-jitless'
 import { mount } from 'svelte'
 // Own the shared converter runner before any editor iframe imports it.
 import '@gladoffice/office-convert'
+// the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
+import './package-formats'
 import '@gladoffice/ui/tokens.css'
 // the shared form controls and MenuSelect look for the shell and every editor mounted in the
 // page (docs/spec/shell.md, UI consistency); Sheets, the one framed editor that uses them,
@@ -53,12 +55,18 @@ import { listenForUpdates, runUpdateCommand } from './lib/desktop-updates'
 import {
   desktopBridgeChannel,
   onDesktopOpen,
+  onWindowCloseRequested,
   platform,
   type BrowserFileHandle,
 } from '@gladoffice/platform'
 import { version } from './brand'
 import { registerServiceWorker, takeNewestWorker } from './service-worker'
-import { isStalePreload, sessionStore, STALE_BUILD_EVENT, staleChunkHandler } from './stale-build'
+import {
+  sessionStore,
+  STALE_BUILD_EVENT,
+  staleChunkHandler,
+  watchFailedChunks,
+} from './stale-build'
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -223,9 +231,7 @@ const onStaleChunk = staleChunkHandler({
       { key: 'new-release' },
     ),
 })
-window.addEventListener('vite:preloadError', (event) => {
-  if (isStalePreload(event)) void onStaleChunk()
-})
+watchFailedChunks(window, () => void onStaleChunk())
 window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.
@@ -285,6 +291,11 @@ void restoreSession(
 })
 
 if (platform.app === 'desktop') void onDesktopOpen(openFromSystem)
+// any close of the window waits for a git version a save is still making (git-folder.md, Saving)
+if (platform.app === 'desktop' && platform.gitFolder)
+  void onWindowCloseRequested(() =>
+    import('./git-folder/shell').then((git) => git.versionsSettled()),
+  ).catch((error: unknown) => console.error('GladOffice could not hold the window close', error))
 // the app's own update checks (docs/spec/desktop.md, Updates)
 if (platform.app === 'desktop')
   void listenForUpdates(({ key, version, button }) =>

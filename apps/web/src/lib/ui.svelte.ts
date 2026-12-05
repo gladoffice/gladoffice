@@ -2,6 +2,7 @@
 import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { homePageCards, type HomePageId } from '../shell-registry'
 import { hashOverlay } from './hash-overlay'
+import { historyStep } from './history-queue'
 import { openAgentDock } from './agent-dock.svelte'
 
 /** where a Home choice of the Settings dialog is kept, `hidden` when off (docs/spec/shell.md, Settings) */
@@ -58,7 +59,9 @@ export function openHomePage(id: HomePageId): void {
   ui.page = id
   ui.pageQuery = ''
   const route = homePageCards.find((card) => card.id === id)!.route
-  if (location.hash !== route) history.pushState(null, '', route)
+  void historyStep(() => {
+    if (location.hash !== route) history.pushState(null, '', route)
+  })
 }
 
 /** The Settings dialog's address (docs/spec/shell.md, Settings › Address). */
@@ -72,10 +75,13 @@ export function openSettings(): void {
   settingsAddress.pushed(SETTINGS_ROUTE)
 }
 
-/** Settings closed: back to the address it was opened over (Home's when opened by address). */
-export function settingsClosed(): void {
+/**
+ * Settings closed: back to the address it was opened over (Home's when opened by address);
+ * resolves once that Back has landed.
+ */
+export function settingsClosed(): Promise<void> {
   ui.settingsOpen = false
-  settingsAddress.closed()
+  return settingsAddress.closed()
 }
 
 /**

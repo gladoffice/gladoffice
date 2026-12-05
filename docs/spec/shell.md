@@ -15,11 +15,46 @@ From the start of the line to the end:
   system theme), the PWA icons (with a maskable one), the Apple touch icon, the share
   picture (`og-image.png`) and the desktop icons come from the same kit;
 - the open tabs;
-- **Open** (a "+" icon button right after the tabs, owner decision 2026-11-20), only while
-  Home's heading is hidden (Settings › Home): title and accessible name "Open or drop a file
-  (Ctrl+O)" (`openOrDropFile` and the platform's shortcut, ⌘O on a Mac), it does what the
-  heading's Open button does: a click opens the file picker, a file dropped on it opens (the
-  window's drop overlay takes drops everywhere), and Ctrl+O (⌘O) opens the picker as before;
+- **New tab** (the "+", owner decisions 2026-11-20 and 2026-12-05; `NewTabMenu.svelte`):
+  always shown in the app, whatever Settings › Home says, like a browser's new-tab button:
+  right after the last tab, or after the logo when no tab is open; when the tabs scroll, it
+  stays at the end of the tabs' row (`.tab-row`, which holds the tab strip and the "+"); in
+  right-to-left text it mirrors. A small icon button, 24 px with a mouse (a tab's close
+  button's size), a 44 px target on a touch screen. Title and accessible name "New tab"
+  (`newTabMenu`), `aria-haspopup="menu"`, `aria-expanded`. A click opens its menu (`role="menu"`,
+  the same name), placed under it by the shared dropdown placement (`dropdownOf`,
+  `@gladoffice/ui/menu-position`) and closed as the app's other popovers are (`dismissPopover`, `@gladoffice/ui/popover-dismiss`): the "+" toggles it, a press outside it and the "+" or a window switch closes it, and Escape closes it:
+  - a grid of four columns with one item per Home create card, in Home's order and with the
+    same feature switches (`homeCategories`; in this build Document, Spreadsheet,
+    Presentation, Design, Website & App, Video, PDF, Image, SVG Vector, Code & Text, Music &
+    Scores and Audio), icon only (the card's tile), each with the title and accessible name
+    of its card's New action ("New Doc", `action_<id>`). Each is the card's link: an
+    `<a href>` to its new link with `data-opens-document`, a plain click makes a new document
+    of that kind as the card does (`createNew`), a modified click follows the links rule
+    (Links to routes);
+  - then **Open file** (`openFile`, with the platform's Ctrl+O or ⌘O beside it), which opens
+    the file picker as Ctrl+O does.
+
+  The arrow keys move in the grid (left and right swap in right-to-left text), down from its
+  last row to Open file and from there back to the first; Home and End go to the first and
+  the last; Enter and Space choose; Escape closes it and gives the focus back to the "+"; Tab
+  closes it. The arrow keys are the menu's only while the focus is in it, and the focus moving to
+  another control (Tab, Ctrl+F6, the command palette) closes it. A press on the "+"
+  that is cancelled (released elsewhere) leaves the menu open, still closed by the "+", a
+  press outside or Escape. In forced colours the item with the keyboard focus has a 2 px `Highlight` ring.
+  Rows are 44 px targets on a touch screen. Files still open by dropping them
+  anywhere on the window and with Ctrl+O. On a phone the tabs' row never grows wider than
+  the strip's 120 px minimum and the "+": more tabs scroll in the strip, and the "+" and
+  the Menu stay in the window. Acceptance
+  (`apps/web/tests/components/header-open.test.ts`): `the "+" is always shown and opens a
+menu of the create cards and Open file`, `the "+" menu moves with the arrow keys and Escape
+gives the focus back`, `the "+" menu closes as the other menus do: the "+", a press outside,
+Escape, Tab`, `a cancelled press on the "+" leaves its menu open and still closable`, `the "+" menu
+closes when the focus moves to another control, and stays on the "+"`, `the "+"
+menu takes only its own keys`; (`e2e/web/shell-basics.spec.ts`) `the "+" menu shows which item has the keyboard focus
+in forced colours and makes a new document`; (`e2e/web/shell-phone-topbar.spec.ts`) `on a
+phone with four documents open the tabs scroll and the "+" and Menu stay in the window`;
+
 - the connection state, shown only when offline;
 - the language menu;
 - the theme toggle;
@@ -133,6 +168,38 @@ the language menu's links and opens its submenus like the app`; (`e2e/web/site-p
   (`pointer: coarse`) the bar's icon buttons are 44 px tall and up to 44 px wide,
   narrowing only as far as the bar needs and never below the 32 px of a mouse screen from
   320 px up; no page scrolls sideways from 320 px (280 px best effort).
+- **Height** (owner decisions, 2026-12-04: the bar takes less room, and one height on every
+  bar, so it never jumps between the app, the static pages, the style site and the Help
+  site). The bar is 45 px tall, 39 px at 650 px and narrower, and 46 px on touch screens
+  (`pointer: coarse`) at every width, so the 44 px touch targets (icon buttons, a tab's
+  close button) fit inside it. The tab strip starts 2 px below the bar's top and reaches
+  over the bar's 1 px bottom line, so a tab is the bar's height less 2 px: 43 px, 37 px, and
+  44 px on touch screens. The logo is 22 px tall (20 px at 650 px and narrower; its mark
+  alone, where it shows only the mark, clipped at 18 px). The height is one variable on the
+  root, `--shell-bar-height` (`apps/web/src/topbar.css`), and everything under the bar reads
+  it, never a number: the menus' max heights, the toast (One editor toast, below), the style
+  site's `--bar-height` and the developer docs' sticky contents. The macOS traffic lights are
+  centred on the 45 px bar (desktop.md).
+  Acceptance (`apps/web/tests/components/top-bar.test.ts`): `every bar has one compact height,
+read from the root`.
+- **Tabs › Look** (owner decisions, 2026-12-04 and 2026-12-05: like a browser's tabs, drawn
+  by outline). The bar is `--chrome-bg` with its 1 px bottom line in `--border`; on Home, with
+  no active tab, and on every page outside the app it is just that. While a file's tab is
+  active, the bar around it takes a faint shade, `--tab-strip-bg` (light `#F6F7F8`, dark
+  `#202020`), and the active tab keeps `--chrome-bg`, the toolbars' colour, hovered or not (a tab being renamed is the active one and keeps the shade too); the change eases
+  over 200 ms (`background-color`), at once with reduced motion. A tab has rounded
+  top corners (8 px) and at its foot two curves turning outward into the bar's bottom line,
+  drawn by its `::before` and `::after` from two properties, its outline `--tab-line` and its
+  fill `--tab-fill`, so they follow every state and mirror themselves in right-to-left text.
+  A resting tab shows neither. A hovered tab is filled with `--hover` in the tab's shape
+  (`--tab-strip-hover` on the shaded bar), the bar's line kept under it. The active tab, and a tab being dragged, are `--chrome-bg`
+  outlined in `--border`: the outline traces the rounded top and the foot curves and joins
+  the bar's bottom line, which is cut under the tab, so the tab opens into the toolbar below.
+  Resting tabs are parted by a short 1 px line in `--border` on their start side, hidden
+  beside a hovered or active tab. There is no underline; the focus ring is drawn inset. The
+  strip's inline padding holds the first and last tabs' foot curves, and bringing the active
+  tab into view keeps that padding in view. Acceptance (`apps/web/tests/components/top-bar.test.ts`):
+  `a tab's outline, fill, curves and separators come from tokens and mirror in right-to-left text`.
 - **Phones with documents open** (owner decision, 2026-11-05). Below 640 px, while at
   least one document tab is open, the logo shows its mark only (no wordmark), and the
   bar's icons are in the Menu (Narrow bar, above), so that at 320 and 390 px the tab strip has room
@@ -515,23 +582,170 @@ moves the focused tab and the order survives a reload`. Test:
     (`apps/web/tests/workspace-tabs.test.ts`).
   - **The active tab stays in view.** When the strip holds more tabs than fit, opening
     a tab or switching to one scrolls the strip, and only the strip, so the active tab
-    is wholly visible; the page and the editor do not move (UI audit, 2026-11-17).
-    Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab scrolls into view in a
-full strip without moving the page`.
+    is wholly visible; the page and the editor do not move (UI audit, 2026-11-17). So does a
+    change of the strip's width, such as a narrowed window, also while the tab is renamed; the
+    name field is never narrower than a tab (100 px), so the other tabs scroll instead. A tab
+    wider than the strip shows its inline start: its left edge, its right edge in
+    right-to-left text. Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
+scrolls into view in a full strip without moving the page`;
+    (`apps/web/tests/components/header-open.test.ts`) `the active tab comes into view from
+its inline start, in either direction`; (`apps/web/tests/components/tab-keys.test.ts`)
+    `the strip keeps the active tab in view when its width changes, from its inline start in
+right-to-left text`, `the strip keeps the tab being renamed in view when its width changes`;
+    (`e2e/web/shell-phone-topbar.spec.ts`) `narrowing the window to a phone
+keeps the active tab and its close button in view`; (`e2e/web/shell-basics.spec.ts`) `a
+tab's name field in the dark theme keeps the active tab's colour and the bar its shade`;
+    (`e2e/web/shell-phone-topbar.spec.ts`) `a tab renamed while the window narrows keeps a
+usable field in view`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
-    stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the
-    13 px close icon, in the tab's text colour, with the label "Playing audio" (`playingAudio`);
-    it is not a button. Editors report it through `EditorContext.onPlaying`, the
-    `playing` message for an editor in a frame, sent only when it changes. Sources:
-    Music's playback while it sounds (not while Play still prepares
-    the audio, nor the short sound of an entered note); in Slides and
-    Design, a video or audio clip playing unmuted, while editing or in Present, and
-    transition and effect sounds (in Present, and their ▶ preview). A remounted or
-    reloaded editor starts silent. Tests: `an editor's playing report shows and hides
-the tab's speaker` (`apps/web/tests/workspace-playing.test.ts`), `music reports
-playback to the shell's tab` (`apps/music/tests/mount.test.ts`), `an unmuted clip
-playing and an effect sound make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
+    stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, just before the
+    13 px close icon, in the tab's text colour. Editors report it through
+    `EditorContext.onPlaying`, the `playing` message for an editor in a frame, sent only
+    when it changes. Sources: Music's playback while it sounds (not while Play still
+    prepares the audio, nor the short sound of an entered note); Audio's playback; the
+    video viewer's video while it plays unmuted; in Slides, Design and Video, a video or
+    audio clip playing unmuted, while editing or in Present, and transition and effect
+    sounds (in Present, and their ▶ preview). A remounted or reloaded editor starts
+    silent. Tests: `an editor's playing report shows and hides the tab's speaker`
+    (`apps/web/tests/workspace-playing.test.ts`), `music reports playback to the shell's
+tab` (`apps/music/tests/mount.test.ts`), `an unmuted clip playing and an effect sound
+make the editor audible` (`packages/artboard/src/media/audible.test.ts`).
+  - **Playback control on the tab** (owner decision, 2026-12-03, Alpha). An editor that
+    can control what it plays reports more than "it sounds": `onPlaying(playing, detail)`
+    with `detail` = `{ paused, position, length, seekable }` (seconds; `paused`: stopped
+    part-way and Play goes on from there), the same fields in the `playing` message. It
+    reports a change of `playing`, `paused`, `seekable` or `length` at once and the moving
+    position at most 4 times a second (`playbackReporter`, `@gladoffice/platform/playback`).
+    It takes the shell's commands `play`, `pause`, `stop` and `seek` (to a position in
+    seconds) through `EditorHandle.playback`, the `playback` message for an editor in a
+    frame. A report without `detail` (an effect sound alone, an Audio effect's Preview)
+    keeps the plain speaker of above, with the label "Playing audio" (`playingAudio`),
+    which is not a button.
+    - The speaker is a button (a sibling of the tab in the strip, drawn over its own slot
+      in the tab, so no control nests inside the tab): a click pauses; on a paused tab it
+      shows the speaker without waves (Lucide `volume`) and a click plays on. The click
+      never activates or switches the tab. Its name is "Pause playback in ‹tab›"
+      (`pausePlaybackIn`) or "Resume playback in ‹tab›" (`resumePlaybackIn`). On a touch
+      screen it is a 44 px target, the tab's height, covering only its slot; a playing
+      tab is then at least 160 px wide, so a crowded strip never puts the slot over the
+      tab's tile. Between Play and the sound starting the tab stays paused (or, in Music,
+      playing while the resumed song waits for its audio), so the speaker and the popover
+      keep the focus.
+    - A 2 px line along the tab's bottom edge, in the accent token (on the selected tab
+      just above its accent border), shows the position as
+      a share of the length (0–100 %), growing from the inline start (mirrored in
+      right-to-left languages); the tab grows no taller. No length, no line.
+    - Hovering or focusing the speaker opens, after a short rest, a small popover below
+      it ("Playback in ‹tab›", `playbackIn`): Play or Pause (`playbackPlay`,
+      `playbackPause`), Stop (`playbackStop`), a position slider (`playbackPosition`,
+      spoken as "‹position› of ‹length›", `playbackPositionOf`) that seeks, and the time
+      as `m:ss / m:ss`. The slider is disabled where the editor cannot seek; a drag sends
+      at most 10 seeks a second, the latest value winning; its last value goes on release,
+      within the same limit, and a value still waiting when the popover closes goes then.
+      The popover is in the top layer (the strip's scrolling never clips it), Tab moves
+      from the speaker into it, and it closes when the pointer and the focus have left
+      both, or on Escape wherever the focus is while it is open (the focus goes back to
+      the speaker only from inside the popover), an editor frame's too: the frame tells the
+      shell of an Escape (the `escape` message) and keeps the key. Its code is a chunk of its own, loaded on
+      the first hover or focus of a speaker, never with the shell or a file's opening; the
+      service worker precaches that chunk with the shell, so the popover opens offline too
+      (coordinator, 2026-12-03; `tools/check-web-build.mjs` checks it).
+    - Sources with a transport take the commands:
+      - Music (`seek` within the score). A first Play still preparing its audio is
+        silent; a later wait for audio (a resume, a seek) keeps the tab playing.
+      - Audio: a seek while playing goes on with the same sound, loop and end (no new mix
+        or copy of it, one animation loop at most), and the selection stays; in a selection
+        played once the seek stays inside the range that started playing (a selection
+        changed since does not move it), playing or paused, and a seek past its end ends
+        playback there as its natural end does. Stop and the end let the sound's buffer go.
+        Play after a
+        pause goes on from the paused position, inside a loop too. An effect's Preview is
+        not resumable: the tab shows the plain speaker.
+      - The video viewer.
+      - The Video editor's timeline while it plays or is paused part-way: the commands
+        drive the timeline, which drives its clips and audio tracks (a timeline that plays
+        only an audio track shows the speaker too). A seek to the end stops there, and a
+        timeline played to its end is over, not paused. The timeline counts as sounding only
+        when the video has something to hear (`documentHasSound`: an audio track, a shown
+        clip neither muted nor at volume 0, or a transition or effect sound, on scenes and
+        elements that are not hidden; or a template's music still on its way); a text-only
+        video plays without a speaker. Whether there is a sound is read without reading its
+        bytes.
+      - Otherwise the artboard's clips (Slides, Design): the heard clips pause, play on and
+        stop together; `seek`, `stop` and the position follow the clip heard latest (it
+        started, or was unmuted or turned up), never a muted one. A paused clip plays on only while it is still on the page; a play the
+        browser refuses leaves the tab paused, to try again.
+    - The AI does what the speaker does (everything a user can do, AI can do): the
+      workspace control's `tab_playback` sends the same commands, and `tabs_list` shows each
+      tab's `playback` ([agent-rpc.md](agent-rpc.md), Workspace control; outside agents
+      reach it as `live_tab_playback`). The dock asks before it controls another tab's
+      playback (`use-other-tab`, as for the other cross-tab tools), and a command that is
+      already so (a pause while paused, a play while playing) changes nothing. Tests: `tab_playback controls a tab's playback as
+its speaker does, and tabs_list shows it` (`apps/web/tests/control.test.ts`), `the shell
+control lists a tab's playback and drives the editor's own transport`
+      (`apps/web/tests/control-host.test.ts`), `the dock asks before controlling another
+tab's playback, and a no leaves it playing` (`apps/web/tests/control.test.ts`),
+      `live_tab_playback forwards a seek in seconds to the app's tab_playback`
+      (`packages/cli/tests/mcp-coverage.test.ts`).
+    - Tests: `a playback report keeps its detail and a command reaches the editor`
+      (`apps/web/tests/workspace-playing.test.ts`), `an editor frame sends the playback
+detail and passes the tab's commands` (`apps/web/tests/editor-runtime-playback.test.ts`),
+      `the video reports its playback to the tab and takes the tab's commands`
+      (`packages/viewer-video/tests/open.test.ts`), `the tab's seek keeps the loop and the
+buffer, and resume goes on from the pause`, `the tab's seek stays inside a selection
+played once, and stops at its end`, `the played range is the one that started, whatever
+is selected since; a paused seek past it ends playback`, `an effect's preview is a plain sound for
+the tab, which cannot resume it` (`apps/audio/tests/editor.test.ts`), `the tab stays
+paused until a clip plays on, a refused play can be retried, a removed clip never plays`,
+      `seek and stop follow the audible clip, not a muted one`, `a clip unmuted while
+another plays becomes the one the tab follows`, `a transport (the video
+timeline) takes the commands, not the clips under it`, `the video timeline is the tab's
+transport: pause, seek, play and stop` (`packages/artboard/src/media/audible.test.ts`),
+      `the timeline is audible for the shell's tab only with something to hear, a template's
+music on its way included` (`packages/artboard/src/components/video/Timeline-transport.test.ts`),
+      `Play waits, not sounds, while the audio context resumes`
+      (`apps/music/tests/player.test.ts`),
+      `a video has sound from an unmuted clip, an audio track or an effect sound, and none
+from text` (`packages/artboard/src/sound/sounds.test.ts`), `the tab's playback popover
+chunk is in the shell precache, so it opens offline`
+      (`tools/tests/check-web-build-lazy.test.mjs`),
+      `the speaker button pauses and
+resumes without switching the tab`, `the tab's progress line follows the position`,
+      `the playback popover opens on hover and focus and closes on Escape`, `the slider is
+disabled when the editor cannot seek` (`apps/web/tests/components/tab-playback.test.ts`),
+      `a reporter sends state changes at once and the position at most 4 times a second`
+      (`packages/platform/tests/playback.test.ts`), `music takes the tab's playback commands`
+      (`apps/music/tests/mount.test.ts`), `the tab's commands pause, resume and seek the
+heard clips` (`packages/artboard/src/media/audible.test.ts`). Acceptance
+      (`e2e/web/tab-playback.spec.ts`): `a playing tab's speaker pauses and resumes the
+music without switching tabs`.
+  - **Background tabs rest** (owner decision, 2026-12-03). Every tab lives in one page, and a
+    tab behind another is only hidden, so the browser does not slow it down as it does a
+    background browser tab. The shell therefore tells each editor whether its tab is in
+    front: `EditorContext.front` (a `FrontSignal` from `@gladoffice/platform/front`) for an
+    editor in the page, the `front` message for an editor in a frame, whose runtime turns
+    it into the same signal. A tab is in front while it is the active tab; Home in front
+    puts every tab behind. A new tab opened in the background starts behind.
+    Behind, an editor stops what only the eye needs: its rendering and animation loops,
+    re-layout driven by resize or intersection observers, live previews, meters and idle
+    prefetch; in front again it resumes and draws what changed meanwhile. It keeps what
+    the user is waiting for: autosave and recovery, running exports and other long
+    actions, and sound that is playing (Music and Audio keep sounding while the score
+    scroll, playhead, waveform and meters stop; an Audio sound that ends behind leaves its
+    playhead where it stopped). A playing video is not rested yet: its preview drives the
+    scene clips and effect sounds, so it keeps following the playhead behind (an open item
+    in `TODO.md`). Leaving a tab never discards the user's work: a recording in
+    progress (Audio's Record, Music's Record melody) goes on recording behind, and its
+    dialog or take is there on return; a chord being typed in Music's chord editor is still
+    there too (both are popovers that only Escape or a press in the editor closes). The measurements behind this
+    and their results are in `docs/testing/background-tabs.md`. Tests: `the shell tells
+each editor whether its tab is in front` (`apps/web/tests/workspace-front.test.ts`), `a
+framed editor's front message reaches its context signal`
+    (`apps/web/tests/editor-runtime-front.test.ts`), `a front signal reports each change
+once` (`packages/platform/tests/front.test.ts`), the editors' own tests named in
+    `docs/testing/background-tabs.md`, and (`e2e/web/background-tabs.spec.ts`, Chromium)
+    `a hidden tab's editor runs almost no animation frames`.
   - **Names** (owner decisions, 2026-11-10). A document has one name, its tab's: the
     editors show no name field of their own (Design, Website & App and Slides lost theirs
     from the top bar). A new document is "Untitled …" in the interface language; an
@@ -2101,6 +2315,19 @@ are prefetched for offline use and not part of its opening`).
       although the PowerPoint capability that names both is in their openings (2026-11-26:
       Slides' modelled first open 8,425 → 6,596 ms; `a worker an editor starts on use is
 not part of its opening`, `tools/tests/check-web-build.test.mjs`).
+    - A worker's own lazy parts are emitted files only the worker's code names, outside
+      the page's chunk graph, so no list holds them by default (Music's synthesizer
+      instruments alone are 75 files). Those an offline first use needs are listed with
+      their reason (`workerPartsOnUse` in the kind's `kindBuild` entry, a module path as
+      for `onUseAfterOpen`): of the workers in the editor's offline list, the parts holding
+      a matching module, with their imports, join its offline list and its on-use parts,
+      never its opening. Music keeps its score importer (`onUseAfterOpen`, with the import
+      Worker its code names) and the ZIP checks that Worker loads with the first compressed
+      MusicXML (.mxl), so a first offline .mxl import finds them (2026-12-04, after the
+      ZIP checks left Music's first open; `a Music import finds the import Worker and its
+ZIP checks offline, not the synthesizer's instruments`,
+      `apps/web/tests/editor-preload.test.ts`; E2E `a compressed MusicXML file opens for the
+first time offline once the installed app prefetched Music`, `e2e/web/offline.spec.ts`).
     - Low priority, a few files at a time. Typing, clicking, scrolling or dragging, in
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
@@ -2471,9 +2698,13 @@ never shows a download bar`.
   (`EditorCapture.saveAsFormat`); the shell then uses Save As and reopens the resulting
   file, as for an explicit type choice.
   Save As then first shows a dialog with a "Save as type" list, preselected on the
-  current format (the one the editor's title names, else the tab's file's: an editor
-  that opened a file as a new copy in another format, such as Sheets' `.xlsx` copy of
-  an `.xlsb`, edits that copy), and the selected type's caution (macros removed, formatting lost,
+  current format: the format the open file's bytes are (a GladOffice package's stored
+  `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
+  `Interview` is the project, not a WAV), else the one the editor's title names, else the tab's
+  file name's (an editor that opened a file as a new copy in another format, such as Sheets'
+  `.xlsx` copy of an `.xlsb`, edits that copy); "the same format" of a Save As is judged the
+  same way. Acceptance: `Save As judges the format by the document's bytes, not its name`
+  (`apps/web/tests/workspace-save-as.test.ts`). The dialog also shows the selected type's caution (macros removed, formatting lost,
   converted). A command search entry "Save as <type>" (command-search.md › Save as and export
   types) starts the same dialog on its type instead: `saveTab(tab, true, { preselect: id })`,
   fed by the `gladoffice-save-as-request` event (`detail: { format }`) that an editor in this
@@ -2510,7 +2741,13 @@ shows the macros caution after its own`). The chosen format travels in the captu
   so recent files keep both and the tab's next Save still writes its own file. A tab with
   no file yet (never saved) has nothing to keep: it takes the written file as its own,
   still without reopening; so does a tab seeded with a file it never saved (a music-library
-  piece, a template, a `/new/` link, a Duplicate: `saveAsFirst`).
+  piece, a template, a `/new/` link, a Duplicate: `saveAsFirst`). **The editor's own project
+  is the exception** (owner decision, 2026-12-02): a format marked `SaveFormat.project` (Audio's
+  `.gladaudio`, file or folder) holds the whole document, so a Save As in it makes the written
+  file the tab's own, without reopening, even from an opened file (audio.md, Project file);
+  every flat or lossy format (WAV, FLAC, MP3, M4A, Ogg) still writes a copy. Acceptance:
+  `an Audio Save As in its own project format takes the written project as the tab’s own
+without reopening`.
   Acceptance: `an Image, Audio or Music Save As in another format writes a copy and the
 tab keeps its document`, `an Image, Audio or Music Save As in another format writes its
 copy under a new id, so the tab's next Save writes its own file`, `a never-saved picture's
@@ -2809,7 +3046,9 @@ openLinked?(file: OfficeFile, link: {
 ```
 
 The shell opens the file in a new tab of its kind, remembers the host tab, and routes that
-tab's Save to `link.save` (Save As stays a file save). It shows the "Linked to <document>"
+tab's Save to `link.save` (Save As stays a file save). A Save As in the editor's own project
+(an Audio tab saved as `.gladaudio`) makes that project the tab's file and drops the link, so
+the next Save writes the project and never puts its ZIP into the host as the clip's sound. It shows the "Linked to <document>"
 chip, tells the linked tab when the host closes (the link is dropped), asks before closing a
 host whose linked tabs have unsaved changes, and shows the host's notice after a save.
 What `save` writes back is part of the host document and is saved with it: the picture,
@@ -2941,7 +3180,8 @@ note stays as written`, `a plain notice leaves after 7 s; one asked to stay wait
   (`lazyToastHost`, `@gladoffice/ui/svelte/lazy-part`), so no editor's first open holds it; that
   toast waits for it and shows, also one sent before the editor mounted (a template's pictures
   that did not download are reported while it opens). It is a
-  pill at the top centre of the editor's frame; one toast shows at a time and a new one
+  pill at the top centre, right under the top bar (`--shell-bar-height`, Header › Height; in
+  an editor frame, which has no bar, at the frame's top); one toast shows at a time and a new one
   replaces it. Its kind is success (a tick), info or error (an exclamation mark); an
   error toast is announced at once (role `alert`), the others politely (role `status`).
   It is a manual popover, so it shows over an open modal dialog. Notices raised together
@@ -2996,8 +3236,8 @@ keep their own controls in the top bar.
 - **Home**:
   - **Show the Home heading**, a checkbox, on by default (`gladoffice.home.heading` =
     `hidden` when off). Off hides Home's heading (the title, the subtitle and the Open
-    button, `.home-heading`), and the top bar shows the **Open** "+" button after the tabs
-    (Header) in its place.
+    button, `.home-heading`). It changes nothing else: the top bar's "+" (Header › New tab)
+    is always shown (owner decision, 2026-12-05).
   - **Show descriptions on Home cards**, a checkbox, on by default
     (`gladoffice.home.descriptions` = `hidden` when off). Off hides each create card's
     description (`.card-description`) at every height.
@@ -3056,7 +3296,9 @@ keep their own controls in the top bar.
     Its estimated size shows beside the checkbox. The zip is written with fflate, which the
     repository already uses.
   - **Import** takes the `.json` or the `.zip`. A file that is not one (not JSON, not a zip
-    with `settings.json`, another version, a wrong shape) is refused with "This is not a
+    with `settings.json`, another version, a wrong shape, a zip over the limits: more than
+    20,000 entries or one declaring over 1 GiB or all over 2 GiB, checked before anything
+    is expanded, `a backup zip is read within the zip limits`) is refused with "This is not a
     GladOffice settings file." and nothing changes. Otherwise the dialog lists what the file
     holds, by category, each with a checkbox, all checked, the documents counted, and warns
     "This replaces your current settings for the checked categories."; **Import** applies
@@ -3180,8 +3422,10 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   module folder, its licences and patches left out), the OCR folder of all 21 languages
   (`pdf/tessdata/<hash>/`) and Remove Background's list and model (`cutout/<hash>/`) with
   the shared runtime's WebAssembly build (`ort/<hash>/`: `files.json`, `ort.wasm.min.mjs`
-  and its glue and binary pieces). Speech's files are not in the plan (they download on
-  first use). The WebGPU runtime is left out: without it the cut-out falls back to
+  and its glue and binary pieces), and the bundled AAC encoder's code, Worker and
+  WebAssembly with the M4A writers' chunks, on the page and in the Workers (found by their
+  modules in the Workers' graphs, with their static imports), where no editor's list holds
+  them (`aacCode`; video.md, 4 › The bundled AAC encoder). Speech's files are not in the plan (they download on first use). The WebGPU runtime is left out: without it the cut-out falls back to
   WebAssembly, so it works offline everywhere, and a device with a GPU still fetches it
   on first use. The dialog reads the plan when it opens and rounds each size: to the
   megabyte under 10 MB, to 5 MB under 100 MB, to 10 MB above (`roundedMegabytes`). A
@@ -3335,7 +3579,9 @@ Enhance runs offline on first use` (the cut-out's and the upscale's chunks and t
 flyout that reach Smart Upscale & Enhance` (each loads on use, `MODEL_ENTRIES`), `every module
 that imports Smart Upscale & Enhance is one of the entries the plan keeps`, `every package
 module the way to Smart Upscale & Enhance loads on use is kept too` (the Crop flyout's press
-gesture, `@gladoffice/ui/press-menu`), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
+  gesture, `@gladoffice/ui/press-menu`), `the full web app keeps the bundled AAC encoder: its
+code, its Worker and its WebAssembly` (video.md, 4 › The bundled AAC encoder; no editor's
+  list holds it), `a PNG or JPEG opens offline in the full web app: the modules its decode loads on use are kept` (the format sniff, the format worker, a PNG's Info reader and an animated PNG's decoder), `the agent's surface, which opens a picture for the AI, is kept too`. Home storage acceptance:
   `Home choices remain usable when browser storage is blocked` (`apps/web/tests/components/home.test.ts`);
   (`apps/web/tests/components/storage-section.test.ts`) `Storage shows the used size, the
 breakdown without empty parts and an explanation under each button`, `without the Cache API
@@ -3556,6 +3802,18 @@ dark OS preference keeps the page light`, `apps/docs/tests/doc-page-theme.test.t
   `apps/sheets/tests/light-canvas.test.ts`; `the grid shows white paper behind its
 transparent cells in a dark interface`). Univer draws the formula bar's text field
   through the same colour service, so it shows light as well.
+- **Shell dialogs open one way.** The shell dialogs opened by a state (the close, save,
+  confirm, format and bridge questions, Settings, Install, App updates, the
+  Library, the command palette and the template gallery) are native `<dialog>` elements
+  opened by `showModalWhen(dialog, wanted, { cancel, close })` (`@gladoffice/ui/show-modal`):
+  `showModal()` once while it is wanted, after setting `returnValue` to `cancel`, so
+  Escape (a close without a value) answers Cancel (Deny for the bridge) and never an
+  earlier answer; with `close`, a dialog no longer wanted closes (owner decisions,
+  2026-11-20 and 2026-12-03). Hidden data and Version history open from the same state that
+  reloads their content, so they keep their own `showModal()`. Acceptance
+  (`packages/ui/tests/show-modal-when.test.ts`): `a wanted dialog opens once with its
+cancel answer`, `an open dialog is left alone`, `a dialog no longer wanted closes only
+with close`.
 
 ## Stored settings keys
 

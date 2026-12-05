@@ -42,7 +42,7 @@ The same code (`packages/cli`, one esbuild build; [Startup](#startup)) ships thr
 how they are installed and started; their commands, protocol and files
 (`GLADOFFICE_HOME`, the endpoint directory) are the same. The MCP tool list can differ:
 a library the installation lacks hides its tools (`design_templates`, `design_pictures`,
-`music_library_search`, `music_library_open`), and a feature switch the build turns off
+`music_library_search`, `music_library_open`, `svg_asset_search`, `svg_asset_insert`), and a feature switch the build turns off
 hides its tools ([architecture.md](architecture.md#feature-switches)). What an
 installation has is in `features` ([API version and features](#api-version-and-features)).
 
@@ -59,7 +59,7 @@ installation has is in `features` ([API version and features](#api-version-and-f
 - **What every packaging carries.** The bundle's own data, with no checkout: the style data
   named styles need (`style_prompt`, `design_create` `style`, `guide style`; the English
   prompts and briefs, owner decision 2026-11-19, agent-editors.md, Design items and the
-  AI). The template, picture and music libraries are not carried; the tools that need one
+  AI). The template, picture, music and SVG asset libraries are not carried; the tools that need one
   are left out of the tool list where it is missing, so the tool list depends on what is
   installed (`tools/list` is authoritative).
   The package includes the PDF editor's fallback fonts for offline decorations.
@@ -305,15 +305,19 @@ tab. The rule:
 - **An op batch writes once.** `*_apply` writes after all its ops ran, in every mode
   ([agent-editors.md › Op batches](agent-editors.md#op-batches-every-_apply)); a strict
   batch with a rejected op and a dry run write nothing, so they are never refused here.
-- **No tab is exempt.** `live save <tab> <path>` to the path any tab has open, the saved
-  tab's own included, is refused: the app saves its own file with Save
-  (`live_tab_execute`), never through a copy written behind it.
+- **The tab being saved is exempt.** `live save <tab> <path>` may write the path that
+  tab itself has open; another tab with the same path open refuses it.
 - **Asked last.** The writer makes the bytes first (the Office repair and its picture
   conversion included), stages them in a temp file beside the target, asks the app, and
   renames the temp file over the target right after the answer; a refusal removes the
   temp file and leaves the target as it was. A locked target (Windows: antivirus, the
   indexer) is retried a few times, and the app is asked again before each retry (`a file
-a tab opens while a locked target is retried is refused`).
+a tab opens while a locked target is retried is refused`, `a file a tab opens while the
+repair runs is refused, and nothing is written`, `packages/cli/tests/write-checked.test.ts`).
+- **Malformed input is refused.** A live MCP save or export whose `tabId`, `format` or
+  `path` is given but is not a non-empty string is refused (`invalid_argument`), never
+  dropped, so it never picks the active tab (`a live save with a malformed path or tab is
+refused`, `packages/cli/tests/live.test.ts`).
 - **Routing edits into the open document automatically is not done.** File ops and the
   editors' live tools are close but not the same catalog, a connection asks the user
   first (an approval prompt in the middle of a file tool would surprise them), and the
@@ -335,14 +339,15 @@ dirty }] }`. An endpoint that does not answer in time counts as not having the f
   whether a path the caller already knows is open: no other paths cross.
 - **Who knows a path.** The desktop app knows the path of every file it opened or saved
   (its file handles hold the path). A browser tab knows a path only when the connector
-  gave it one: `live open` sends the file's real path with its bytes (the bridge-only
-  `path` property of `file_open`, [agent-rpc.md](agent-rpc.md#tools)); the tab keeps it
-  while it is open. A copy `live save` writes to a path is not the tab's file and gives
-  the tab no path. A file the user opened in the browser with the file picker has no path the
+  gave it one: `live open` sends the file's real path with its bytes and `live save`
+  with `document_mark_saved` (the bridge-only `path` property of `file_open` and
+  `document_mark_saved`, [agent-rpc.md](agent-rpc.md#tools)); the tab keeps it while it
+  is open. A file the user opened in the browser with the file picker has no path the
   page can see, so it is not protected; the skill says so.
 - **Comparing paths.** The connector sends the real path (`realpath`; for a file not
   yet written, its directory's real path and the name). The page stores real paths
-  (the desktop's pickers and launch files canonicalize them; `live open` sends them). The page compares exactly, ignoring case on Windows and macOS.
+  (the desktop's pickers and launch files canonicalize them; `live open` and `live save`
+  send them). The page compares exactly, ignoring case on Windows and macOS.
 - **Who answers.** The page answers `open_check` itself from its tabs (the page bridge
   answers it before any welcome; it reads nothing but the tabs' paths). The extension
   background sends it to every GladOffice tab and answers with the open ones once all
@@ -401,8 +406,8 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
 - **MCP.** The envelope is always the first content block (a partial batch's prose summary,
   download links and pictures follow it), and the same object is the result's
   `structuredContent`. No tool declares an `outputSchema`: one per tool would add about
-  9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget
-  (`packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
+  9 KB to `tools/list` (it is repeated for every tool), over the 80 KiB budget of the time
+  (96 KiB since 2026-12-03; `packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
   `detail` stays open.
 - **Live errors.** A refusal from the open app is the same envelope with code
   `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,
@@ -411,7 +416,7 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   `offset` set to it). A prose next step is `detail.hint`.
 - **Unavailable here.** Something this installation lacks answers code `unavailable`
   (exit 4) with `detail.needs`: `"browser"` (a local Chrome, Chromium or Edge),
-  `"app"` (only the GladOffice app runs it), `"model"`, `"library:<templates|pictures|music|styles|models>"`,
+  `"app"` (only the GladOffice app runs it), `"model"`, `"library:<templates|pictures|music|styles|models|svg-assets>"`,
   `"addon:<id>"` or `"feature:<id>"`; an optional `detail.install_hint`; and
   `detail.run_in: "live_tab_execute"` when the open app can do it (sheets editor-only ops,
   the image editor's frames and model ops). A rejected op carries `needs` and `run_in` on
@@ -448,7 +453,7 @@ envelope with its findings, not an error.
   (`API_VERSION`, `packages/cli/src/api-version.ts`). It goes up with every breaking
   change to tools, parameters, ops, fields, error or issue codes and result shapes.
 - **`features`**: `{ svg, model3d, video, browser, libraries: { templates, pictures,
-music, styles }, addons: [] }`: the build's feature switches, whether a local browser
+music, styles, svgAssets }, addons: [] }`: the build's feature switches, whether a local browser
   was found, which libraries are installed and the installed add-ons (none yet).
 - Both are in the MCP `initialize` answer as
   `capabilities.experimental.gladoffice = { api, features }`, in
@@ -511,7 +516,7 @@ exception for now: the music library's repair files and the Music editor store t
 the npm package yet). It holds no descriptions, so a wording edit changes nothing, and its keys
 are sorted: `api`; `tools` of the default build with their annotations and each parameter's
 type, enum, bounds and `required`; `tools_by_feature` (3D, SVG, Beta formats) and
-`tools_by_library` (templates, pictures, music, styles); `http_deltas`, the parameters that
+`tools_by_library` (templates, pictures, music, styles, svgAssets); `http_deltas`, the parameters that
 differ over HTTP; `resources`; `ops` per domain with each op's group, `aliases`,
 `field_aliases`, `needs` and fields (type, enum, bounds, `required`, the unit or index base a
 field's description names); `errors`, each code with its exit code; `warning_codes` and
@@ -530,7 +535,9 @@ field's description names); `errors`, each code with its exit code; `warning_cod
   required and an op that comes to need the app are **breaking**, and need `api` above the
   release's (`--released`, by default the base) and a new "Breaking" line in the
   CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
-  needs an "Added" line, including a new canonical op name. Moving the old name to
+  needs an "Added" line, including a new canonical op name. A bound (`minimum`, `maximum`,
+  `minItems`, `maxItems`) that is loosened or dropped is additive, one that is added or
+  tightened breaking. Moving the old name to
   `aliases` or `field_aliases`, annotations, the
   derived sections and a changed `usage` or `description` text (help that names a new option;
   coordinator decision, 2026-11-25) need nothing. It exits 1 with the reasons. `test:affected` runs it when
@@ -540,7 +547,7 @@ field's description names); `errors`, each code with its exit code; `warning_cod
 Acceptance: `the public API matches api/contract.json`, `the app control tools match
 api/live-tools.json`, and `tools/tests/api-diff.test.mjs` (`a name moved to aliases is
 neither breaking nor additive`, `a breaking change needs an api bump and a Breaking line; an
-addition an Added line`).
+addition an Added line`, `a dropped bound is additive, an added bound breaking`).
 
 ## Alpha scope
 
@@ -566,7 +573,7 @@ New work for the Alpha release (each a TODO.md line):
    install commands of item 2). New popup strings, and the site page, go to the Sol translator.
 5. **Open files:** `open_check` / `open_status` in the protocol package, the page
    bridge's answer, the extension's fan-out, the relay and the desktop endpoint
-   accepting it, `path` on `file_open`, and the check in the
+   accepting it, `path` on `file_open` and `document_mark_saved`, and the check in the
    CLI's writer.
 6. **Skill update** and the skill-names test.
 7. **Desktop preparation:** the sidecar, `--connector` / `--mcp` forwarding, Connect
@@ -643,10 +650,7 @@ Open files (`packages/cli/tests/open-files.test.ts` with a fake endpoint;
 
 - `a write to a file open in the app is refused with file_open_in_app and writes nothing`
 - `the refusal names the endpoint, the page and the tab and the live tools to use`
-- `a live copy to the tab's own file is refused`
-- `a file a tab opens while the repair runs is refused, and nothing is written`
-  (`packages/cli/tests/write-checked.test.ts`)
-- `a live save with a malformed path or tab is refused` (`packages/cli/tests/live.test.ts`)
+- `live save may write the path its own tab has open but not one another tab has open`
 - `a read of a file open with unsaved changes warns open_in_app_unsaved`
 - `with no endpoint running the writer asks nothing`
 - `an endpoint that does not answer in time counts as closed with a warning`
@@ -654,7 +658,7 @@ Open files (`packages/cli/tests/open-files.test.ts` with a fake endpoint;
 - `paths are compared by their real path, ignoring case on Windows and macOS`
 - `bridge protocol accepts open_check and open_status`
 - `page bridge answers open_check without a welcome and reveals only that path`
-- `live open gives the tab its real path`
+- `live open and live save give the tab its real path`
 - `extension asks every GladOffice tab and answers with the open ones`
 - `bridge host and the desktop endpoint accept open_check from socket clients`
   (`the_router_passes_open_check_to_the_page_without_a_hello` in Rust)

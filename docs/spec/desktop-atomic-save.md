@@ -20,15 +20,49 @@ systems, not ordering of simultaneous saves or crash durability on every filesys
 Directory permission changes and malicious replacement of paths in a shared writable
 directory are not a new security boundary supplied by this helper.
 
-The replacement keeps the destination's permissions: before the rename, the
-temporary file takes the permissions of the existing destination file, so a private
+The replacement keeps the destination's permissions: before any byte is written, the
+temporary file takes the permissions of the existing destination file (on Unix it is
+created owner-only, `0600`, when it replaces a file, so a private file's bytes are never
+readable by others even for a moment), so a private
 `0600` file stays private and an executable script stays executable. This is best
 effort (a file system without permission bits keeps its defaults); ownership is not
-copied. On Windows, where the only permission is the read-only attribute, a
-read-only destination already refuses the replacement, so the temporary file stays
-writable and can be removed. A new destination gets the default permissions.
+copied. On Windows a file's permissions are its ACL, which a rename would replace with
+the folder's inherited entries: an existing destination is replaced with `ReplaceFileW`,
+which keeps its ACL, attributes and streams (owner decision, 2026-12-04). A new
+destination is renamed into place and gets the folder's defaults. `ReplaceFileW` is given
+verbatim (`\\?\`, `\\?\UNC\…`) paths, so a temporary file's path past 260 characters is
+never misread as a missing one (review r18). After a failure the destination is looked at
+again (`symlink_metadata`, not followed), never judged from the error code:
 
-The production helper has no Tauri dependencies and runs under `rustc --test`.
+- gone (removed or moved aside by `ReplaceFileW`, errors 1176 and 1177, or never there):
+  the complete temporary file is renamed into place, and if that fails too it is kept and
+  named in the error, never removed (review r17);
+- still there, on a volume without persistent ACLs (`GetVolumeInformationByHandleW` lacks
+  `FILE_PERSISTENT_ACLS`) that cannot replace (`ERROR_INVALID_FUNCTION`,
+  `ERROR_NOT_SUPPORTED`, `ERROR_INVALID_PARAMETER`: some network shares, WebDAV, virtual
+  drives): a plain rename loses nothing, so the save renames (owner decision, 2026-12-04);
+- still there and held by another program (`ERROR_SHARING_VIOLATION`,
+  `ERROR_LOCK_VIOLATION`): refused, "The file is in use by another program — try again"
+  (native `file-in-use:`, platform `file-in-use`, shell `errorFileInUse`);
+- still there otherwise (access denied, `ERROR_UNABLE_TO_REMOVE_REPLACED`, a volume with
+  ACLs, any other error or a failure that is not a Win32 one): a rename would drop its ACL
+  and streams, so the save is refused, the temporary file removed and the destination
+  unchanged: "This file's permissions can't be kept — save under another name" (owner
+  decision, 2026-12-04; native `permissions-not-kept:`, platform `permissions-not-kept`,
+  shell `errorPermissionsNotKept`).
+
+Only a Win32 HRESULT (`0x8007xxxx`) gives an error code (`a win32 code is read only from a
+win32 hresult`; `a replace failure falls back only where nothing can be lost`; `replace
+paths are verbatim`; `a save whose file permissions cannot be kept is refused with its own
+code, the file unchanged`; `a save refused because another program holds the file has its
+own code`). TODO: after error 1177 the old file stays under the name `ReplaceFileW` chose;
+the save does not name or remove it. The destination is never truncated or rewritten in place. A
+read-only destination refuses the replacement, so the temporary file stays writable and
+can be removed. The Windows code needs the `windows` crate; the helper otherwise has no
+Tauri dependencies.
+
+The production helper has no Tauri dependencies and runs under `rustc --test` on Unix
+(on Windows it needs the `windows` crate: `cargo test`).
 Full Cargo tests, installed GUI save flows and macOS/Windows execution remain
 separate acceptance gates.
 
@@ -37,6 +71,13 @@ Acceptance criteria:
 - `creates and replaces complete documents`
 - `failed replacement preserves the destination`
 - `replacement keeps the destination permissions`
+- `replacement keeps the destination's ACL` (Windows, in Windows CI)
+- `a temporary file that cannot be renamed in after the destination went is kept`
+- `a replace failure falls back only where nothing can be lost`
+- `a win32 code is read only from a win32 hresult`
+- `replace paths are verbatim`
+- `a long temporary path never drops the destination's ACL` (Windows, in Windows CI)
+- `a private file's bytes are written only into a private temporary file`
 - `missing destination parent reports a write failure`
 - `concurrent saves publish complete documents without shared temporary files`
 - `non UTF8 destination names are preserved`

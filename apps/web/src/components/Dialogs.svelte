@@ -8,48 +8,21 @@
   import type FontEmbedListComponent from '@gladoffice/fonts/FontEmbedList.svelte'
   import type { ShellKey } from '../i18n/en'
   import { dialogs, type CloseAnswer } from '../lib/dialogs.svelte'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
 
   let closeDialog = $state<HTMLDialogElement>()
   let saveDialog = $state<HTMLDialogElement>()
   let confirmDialog = $state<HTMLDialogElement>()
   let formatDialog = $state<HTMLDialogElement>()
   let bridgeDialog = $state<HTMLDialogElement>()
-  let libraryUseDialog = $state<HTMLDialogElement>()
 
-  $effect(() => {
-    if (!dialogs.close || !closeDialog || closeDialog.open) return
-    // Escape closes without a value; treat it as Cancel, not the previous answer.
-    closeDialog.returnValue = 'cancel'
-    closeDialog.showModal()
-  })
-  $effect(() => {
-    if (dialogs.saveReady && !saveDialog?.open) saveDialog?.showModal()
-  })
-  $effect(() => {
-    if (!dialogs.libraryUse || !libraryUseDialog || libraryUseDialog.open) return
-    // Escape closes without a value: Cancel
-    libraryUseDialog.returnValue = 'cancel'
-    libraryUseDialog.showModal()
-  })
-  $effect(() => {
-    if (!dialogs.confirm || !confirmDialog || confirmDialog.open) return
-    confirmDialog.returnValue = 'cancel'
-    confirmDialog.showModal()
-  })
-  $effect(() => {
-    if (!dialogs.saveFormat || !formatDialog || formatDialog.open) return
-    formatDialog.returnValue = 'cancel'
-    formatDialog.showModal()
-  })
-  $effect(() => {
-    if (!bridgeDialog) return
-    // closed unanswered when every client waiting for it left
-    if (!dialogs.bridge) return void (bridgeDialog.open && bridgeDialog.close())
-    if (bridgeDialog.open) return
-    // Escape closes without a value: Deny
-    bridgeDialog.returnValue = 'deny'
-    bridgeDialog.showModal()
-  })
+  // Escape closes without a value: it answers Cancel, never the previous answer
+  $effect(() => void showModalWhen(closeDialog, dialogs.close, { cancel: 'cancel' }))
+  $effect(() => void showModalWhen(saveDialog, dialogs.saveReady))
+  $effect(() => void showModalWhen(confirmDialog, dialogs.confirm, { cancel: 'cancel' }))
+  $effect(() => void showModalWhen(formatDialog, dialogs.saveFormat, { cancel: 'cancel' }))
+  // Deny; closed unanswered when every client waiting for it left
+  $effect(() => void showModalWhen(bridgeDialog, dialogs.bridge, { cancel: 'deny', close: true }))
   const chosenFormat = $derived(
     dialogs.saveFormat?.formats.find((format) => format.id === dialogs.saveFormat?.selected),
   )
@@ -230,48 +203,6 @@
   </form>
 </dialog>
 
-<!-- a library item for a document with content (docs/spec/libraries.md, 3) -->
-<dialog
-  id="library-use-dialog"
-  class="shell-dialog gladoffice-dialog"
-  aria-labelledby="library-use-title"
-  aria-describedby="library-use-message"
-  bind:this={libraryUseDialog}
-  onclose={() =>
-    dialogs.libraryUse?.answer(
-      (['overwrite', 'new'] as const).find((value) => value === libraryUseDialog!.returnValue) ??
-        'cancel',
-    )}
->
-  <form method="dialog">
-    <div class="gladoffice-dialog-header">
-      <h2 id="library-use-title" class="gladoffice-dialog-title">
-        {dialogs.libraryUse ? t('libraryUseTitle', { name: dialogs.libraryUse.name }) : ''}
-      </h2>
-      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}
-      ></button>
-    </div>
-    <p id="library-use-message">
-      {dialogs.libraryUse ? t('libraryUseMessage', { document: dialogs.libraryUse.document }) : ''}
-    </p>
-    <div class="gladoffice-dialog-actions">
-      <button value="cancel" data-command="dialog.library-use.cancel">{t('cancel')}</button>
-      <button
-        value="overwrite"
-        class="library-use-overwrite"
-        data-command="dialog.library-use.overwrite">{t('libraryUseOverwrite')}</button
-      >
-      <!-- svelte-ignore a11y_autofocus -->
-      <button
-        value="new"
-        class="gladoffice-dialog-primary"
-        data-command="dialog.library-use.new"
-        autofocus>{t('libraryUseNew')}</button
-      >
-    </div>
-  </form>
-</dialog>
-
 <dialog
   id="bridge-dialog"
   class="shell-dialog gladoffice-dialog"
@@ -367,10 +298,5 @@
   }
   .save-format-fonts {
     margin-top: var(--space-4);
-  }
-  /* Overwrite current discards the document: the danger colour (libraries.md, 3) */
-  .library-use-overwrite {
-    border-color: var(--danger-border);
-    color: var(--danger);
   }
 </style>

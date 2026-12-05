@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Rechteck',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Linie',
-  'tool.polygon': 'Polygon',
   'tool.pen': 'Zeichenstift',
   'tool.text': 'Text',
   'tool.pan': 'Hand',
@@ -64,13 +63,9 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'An Breite anpassen',
   'canvas.fitPage': 'An Breite und Höhe anpassen',
-  'canvas.emptyTitle': 'Leerer Canvas',
-  'canvas.emptyHint': 'Wählen Sie ein Formwerkzeug, um Ihre erste Ebene zu zeichnen.',
   'canvas.hint.shape': 'Zum Zeichnen ziehen. Mit Umschalt bleiben die Proportionen erhalten.',
   'canvas.hint.line':
     'Zum Zeichnen einer Linie ziehen. Mit Umschalt rastet der Winkel in 45°-Schritten ein.',
-  'canvas.hint.polygon':
-    'Klicken, um Punkte hinzuzufügen. Zum Beenden auf den ersten Punkt klicken, doppelklicken oder die Eingabetaste drücken. Die Rücktaste entfernt den letzten Punkt, Esc bricht ab.',
   'canvas.hint.pen':
     'Klicken für eine Ecke, Ziehen für eine Kurve. Zum Schließen auf den ersten Punkt klicken, zum Beenden die Eingabetaste oder Esc drücken. Die Rücktaste entfernt den letzten Punkt.',
   'canvas.hint.text':
@@ -368,6 +363,7 @@ export default {
     'Dieser Browser kann kein MP4 schreiben, daher wurde das Video als WebM gespeichert.',
   'export.video.fallbackMp4':
     'Dieser Browser kann kein WebM schreiben, daher wurde das Video als MP4 gespeichert.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Text',
   'export.text.embed': 'Schriften einbetten',
   'export.text.embedHint': 'Text bleibt Text und sieht überall richtig aus.',
@@ -400,7 +396,6 @@ export default {
   'toast.openFailed': 'Diese Datei konnte nicht geöffnet werden.',
   'toast.importLottieFailed': 'Diese Lottie-Datei konnte nicht importiert werden.',
   'toast.placeImageFailed': 'Dieses Bild konnte nicht platziert werden.',
-  'toast.insertAssetFailed': 'Dieses Asset konnte nicht eingefügt werden.',
 
   'io.importedLottieName': 'Importierte Lottie-Datei',
 
@@ -444,7 +439,6 @@ export default {
   'shortcuts.rectangleTool': 'Rechteckwerkzeug',
   'shortcuts.ellipseTool': 'Ellipsenwerkzeug',
   'shortcuts.lineTool': 'Linienwerkzeug',
-  'shortcuts.polygonTool': 'Polygonwerkzeug',
   'shortcuts.penTool': 'Zeichenstift-Werkzeug',
   'shortcuts.textTool': 'Textwerkzeug',
   'shortcuts.handTool': 'Hand-Werkzeug',
@@ -498,7 +492,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -686,6 +679,15 @@ export default {
   'bones.ikDrivenTrack':
     'Von IK gelöst: Diese Rotationsspur wird ignoriert, solange die Beschränkung besteht',
   'bones.showBones': 'Knochen anzeigen',
+  'menu.view.onionSkin': 'Zwiebelschalenansicht',
+  'menu.view.motionPaths': 'Bewegungspfade',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Zwiebelschalenansicht ein- oder ausblenden (Animationsmodus)',
+  'onion.settings': 'Zwiebelschalenansicht',
+  'onion.before': 'Davor',
+  'onion.after': 'Danach',
+  'onion.every': 'Alle',
+  'onion.frames': 'Bilder',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Bewegung',
   'bones.motionHint': 'Bewegung: Die Figur ab dem Abspielkopf animieren',

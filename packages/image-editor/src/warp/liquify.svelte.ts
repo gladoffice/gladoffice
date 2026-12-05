@@ -66,7 +66,10 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
     const u = fx - i
     const v = fy - j
     const a = j * fw + i
-    for (const [field, k] of [[dx, 0], [dy, 1]] as const) {
+    for (const [field, k] of [
+      [dx, 0],
+      [dy, 1],
+    ] as const) {
       const top = field[a]! + (field[a + 1]! - field[a]!) * u
       const bottom = field[a + fw]! + (field[a + fw + 1]! - field[a + fw]!) * u
       out[k] = top + (bottom - top) * v
@@ -85,8 +88,13 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
         const m = mask ? mask[q]! / 255 : 1
         if (m <= 0) continue
         displacement(x, y, d)
-        const c = sample(base, Math.min(width - 1, Math.max(0, x + d[0])), Math.min(height - 1, Math.max(0, y + d[1])))
-        for (let k = 0; k < 4; k++) data[q * 4 + k] = base.data[q * 4 + k]! + (c[k]! - base.data[q * 4 + k]!) * m
+        const c = sample(
+          base,
+          Math.min(width - 1, Math.max(0, x + d[0])),
+          Math.min(height - 1, Math.max(0, y + d[1])),
+        )
+        for (let k = 0; k < 4; k++)
+          data[q * 4 + k] = base.data[q * 4 + k]! + (c[k]! - base.data[q * 4 + k]!) * m
       }
   }
   function flush() {
@@ -100,7 +108,14 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
   }
   /** the preview, at the next frame (at once without one) */
   function schedule(box: Box) {
-    dirty = dirty ? [Math.min(dirty[0], box[0]), Math.min(dirty[1], box[1]), Math.max(dirty[2], box[2]), Math.max(dirty[3], box[3])] : box
+    dirty = dirty
+      ? [
+          Math.min(dirty[0], box[0]),
+          Math.min(dirty[1], box[1]),
+          Math.max(dirty[2], box[2]),
+          Math.max(dirty[3], box[3]),
+        ]
+      : box
     if (pending) return
     if (typeof requestAnimationFrame !== 'function') return flush()
     pending = requestAnimationFrame(() => {
@@ -165,7 +180,8 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
         last = [pt.x, pt.y]
       } else {
         const steps = Math.max(1, Math.floor(dist / spacing))
-        for (let k = 1; k <= steps; k++) dab(lx + ((pt.x - lx) * k) / steps, ly + ((pt.y - ly) * k) / steps)
+        for (let k = 1; k <= steps; k++)
+          dab(lx + ((pt.x - lx) * k) / steps, ly + ((pt.y - ly) * k) / steps)
         last = [pt.x, pt.y]
       }
     }
@@ -282,7 +298,13 @@ export function liquify(ctx: ToolContext): LiquifyHandler {
       const { x, y, zoom } = ctx.view
       c.globalCompositeOperation = 'difference'
       c.beginPath()
-      c.arc(x + pointer[0] * zoom, y + pointer[1] * zoom, Math.max(1, (state.size / 2) * zoom), 0, Math.PI * 2)
+      c.arc(
+        x + pointer[0] * zoom,
+        y + pointer[1] * zoom,
+        Math.max(1, (state.size / 2) * zoom),
+        0,
+        Math.PI * 2,
+      )
       c.strokeStyle = '#fff'
       c.stroke()
     },

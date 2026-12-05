@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   artboardShared,
+  audioEffectParts,
+  audioModelParts,
   commandSearch,
   cutoutClient,
   dialogShared,
@@ -15,14 +17,19 @@ import {
   lexiconExpand,
   lightfieldEdit,
   middleClick,
+  musicNoteValues,
   opCatalog,
   pdfIdle,
+  playbackReport,
+  platformBasics,
+  editorControlChunk,
   shapeGeometry,
   sharedHelpers,
   shellEditorShared,
   synthPrng,
   uiShapes,
   upscaleParts,
+  imageOnUse,
   versionHistory,
 } from './shared-helpers'
 import { scene3dChunk } from './scene3d-chunks'
@@ -68,6 +75,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (fileLock.test(path)) return 'file-lock'
   // the light field's popover, presets and insert: one chunk on first use (config/shared-helpers.ts)
   if (lightfieldEdit.test(path)) return 'lightfield-edit'
+  // Music's Transpose dialog with the stretchRhythm engine, on first use (config/shared-helpers.ts)
+  if (musicNoteValues.test(path)) return 'music-note-values'
   // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)
   if (pdfIdle.test(path)) return 'pdf-idle'
   // the LaTeX parser, loaded after Docs opens and by the equation dialogs (config/shared-helpers.ts)
@@ -77,6 +86,12 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // Smart Upscale & Enhance, one chunk on first use, and the models worker's page side (config/shared-helpers.ts)
   if (upscaleParts.test(path)) return 'upscale'
   if (cutoutClient.test(path)) return 'cutout-client'
+  // the image editor's long actions and the small on-use parts with them (config/shared-helpers.ts)
+  if (imageOnUse.test(path)) return 'long-actions'
+  // Audio's effect dialog with the effect runner, on the first effect opened (config/shared-helpers.ts)
+  if (audioEffectParts.test(path)) return 'effect-run'
+  // Audio's model, peaks, resampler and range effects: one request in its opening (config/shared-helpers.ts)
+  if (audioModelParts.test(path)) return 'peaks'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)
@@ -98,13 +113,17 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // SVG and the viewers draw them; the Office and Artboard editors load no CSS of theirs;
   // docs/spec/shell.md, Editor families › Loading)
   if (fileMenuParts.test(path) || editorHelpers.test(path)) return 'FileMenu'
+  // the playback report of the editors that play (config/shared-helpers.ts)
+  if (playbackReport.test(path)) return 'playback'
+  // the platform's errors and text decoding, out of its entry chunk (config/shared-helpers.ts)
+  if (platformBasics.test(path)) return 'platform-text'
   // the artboard's export fonts and the list markers they read: Design's and Slides' first
   // open loads them, and the SVG editor's SVG export too, from outside the artboard; one
   // chunk instead of two split off the artboard's; with the editor's capability registry and
   // id helper (config/shared-helpers.ts, artboardShared)
   if (exportFonts.test(path) || artboardShared.test(path)) return 'export-fonts'
   // three.js (config/scene3d-chunks.ts)
-  return scene3dChunk(path)
+  return editorControlChunk(path) ?? scene3dChunk(path)
 }
 const svelteRuntime =
   /\/node_modules\/(?:svelte\/src\/(?:internal\/(?:client|shared)\/|internal\/flags\/index\.js|attachments\/|store\/|legacy\/legacy-client\.js|reactivity\/(?:create-subscriber|media-query|reactive-value)\.js|(?:constants|utils|escaping|index-client)\.js)|esm-env\/|clsx\/)/

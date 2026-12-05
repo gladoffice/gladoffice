@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'Propiedades',
   'panels.empty': 'Aún no hay nada aquí',
   'panels.bookmarkDefault': 'Página {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'Esta lista de marcadores es demasiado larga o tiene demasiados niveles para modificarla aquí (máximo: 10 000 marcadores y 64 niveles).',
   'panels.bookmarkAdd': 'Agregar marcador para la página actual',
   'panels.bookmarkRename': 'Cambiar nombre',
   'panels.bookmarkExpand': 'Expandir «{name}»',
@@ -494,6 +496,10 @@ export default {
   'edit.case.menu': 'Cambiar mayúsculas y minúsculas',
   'edit.case.sentence': 'Tipo oración',
   'edit.image.insert': 'Imagen',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Reemplazar',
   'edit.image.extract': 'Extraer',
   'edit.image.rotateCw': 'Girar a la derecha',

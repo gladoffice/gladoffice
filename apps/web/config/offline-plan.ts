@@ -49,12 +49,17 @@ export const MODEL_ENTRIES = [
   '/packages/cutout/src/',
   '/packages/image-editor/src/editor/menu-rows.ts',
   '/packages/image-editor/src/editor/PopupMenus.svelte',
+  // the editor's actions, which run the command through the document command queue
+  '/packages/image-editor/src/editor/actions.ts',
   '/packages/image-editor/src/size/upscale-command.ts',
   '/packages/image-editor/src/agent/upscale.ts',
   // the Crop flyout's press gesture, which opens the flyout with the command
-  '/packages/ui/src/press-menu.ts', // a PNG or JPEG's decode: the format sniff, and the format worker that draws a large one
+  '/packages/ui/src/press-menu.ts',
+  // a PNG or JPEG's decode: the format sniff, the format worker that draws a large one and a
+  // PNG's Info (its text chunks)
   '/packages/image-editor/src/formats/sniff.ts',
   '/packages/image-editor/src/formats/run.ts',
+  '/packages/image-editor/src/formats/png-info.ts',
   // an animated PNG's (and WebP's) frames
   '/packages/image-editor/src/animation/decode.ts',
   // the agent's surface, which opens the picture for the AI's Smart Upscale & Enhance
@@ -90,6 +95,67 @@ export function modelCode(bundle: OutputBundle): string[] {
   return [...files].sort()
 }
 
+/**
+ * The bundled AAC encoder (docs/spec/video.md, 4 › The bundled AAC encoder), which the Video
+ * viewer's Save As, the video export and the Audio and Music M4A load on use where the browser
+ * has no AAC encoder: the page's chunk with what it imports, and the emitted files of the
+ * Workers' copies, the encoder's own Worker and its WebAssembly, by name; sorted
+ */
+export function aacCode(
+  bundle: OutputBundle,
+  workers: {
+    /** each Worker chunk's modules, as `worker:<file>` (capture-worker-graph.ts) */
+    modules: Record<string, string[]>
+    /** each Worker chunk's static imports */
+    imports: Record<string, string[]>
+    /** each Worker chunk's `import()`s, followed from an M4A writer's chunk only */
+    lazy?: Record<string, string[]>
+  } = { modules: {}, imports: {} },
+): string[] {
+  const files = new Set<string>()
+  // page modules are absolute, Worker modules relative to the repository
+  const has = (list: string[]) => (id: string) =>
+    list.some((path) => `/${id.replaceAll('\\', '/')}`.endsWith(path))
+  const isAac = has(AAC_MODULES)
+  const isWriter = has(M4A_WRITERS)
+  for (const entry of Object.values(bundle))
+    if (entry.type === 'chunk' && Object.keys(entry.modules).some(isAac))
+      chunksFor(bundle, entry.fileName, files)
+    else if (entry.type === 'asset' && /(?:^|\/)fdk_aac-[^/]+\.wasm$/.test(entry.fileName))
+      files.add(entry.fileName)
+  // the Workers' own chunks with those modules, what they import statically, and what an M4A
+  // writer loads on use (Music's Mediabunny muxer); never the rest of a Worker's lazy parts
+  const pending = Object.entries(workers.modules)
+    .filter(([, modules]) => modules.some(isAac))
+    .map(([key]) => key.slice('worker:'.length))
+  while (pending.length) {
+    const file = pending.pop()!
+    if (files.has(file)) continue
+    files.add(file)
+    const key = `worker:${file}`
+    pending.push(...(workers.imports[key] ?? []))
+    if ((workers.modules[key] ?? []).some(isWriter)) pending.push(...(workers.lazy?.[key] ?? []))
+  }
+  return [...files].sort()
+}
+
+/** the M4A writers, whose own `import()`s an M4A needs (Mediabunny, the encoder) */
+const M4A_WRITERS = ['/apps/music/src/aac-encode.ts', '/apps/audio/src/encode/m4a.ts']
+
+/**
+ * The modules of the bundled AAC encoder and of the M4A writers that load it, on the page or
+ * in a Worker (the Audio editor's encode Worker, Music's, the video export's)
+ */
+const AAC_MODULES = [
+  '/packages/audio-core/src/encoders/aac-fallback.ts',
+  '/packages/audio-core/src/encoders/aac-worker.ts',
+  '/packages/audio-core/src/encoders/fdk-aac.ts',
+  '/packages/audio-core/src/encoders/m4a.ts',
+  '/packages/audio-core/src/encoders/mp4-mux.ts',
+  '/apps/audio/src/encode/m4a.ts',
+  '/apps/music/src/aac-encode.ts',
+]
+
 export function writeOfflinePlan(
   outDir: string,
   {
@@ -98,7 +164,16 @@ export function writeOfflinePlan(
     cutout,
     ort,
     code = [],
-  }: { light: string[]; ocr: string; cutout: string; ort: string; code?: string[] },
+    aac = [],
+  }: {
+    light: string[]
+    ocr: string
+    cutout: string
+    ort: string
+    code?: string[]
+    /** the bundled AAC encoder's files (`aacCode`) */
+    aac?: string[]
+  },
 ): OfflinePlan {
   const size = (path: string) => statSync(join(outDir, path)).size
   const files: string[] = [
@@ -130,6 +205,12 @@ export function writeOfflinePlan(
   const held = new Set(light)
   if (cutout)
     files.push(...code.filter((path) => !held.has(path) && existsSync(join(outDir, path))))
+  // the bundled AAC encoder's, likewise
+  files.push(
+    ...aac.filter(
+      (path) => !held.has(path) && !files.includes(path) && existsSync(join(outDir, path)),
+    ),
+  )
   const plan: OfflinePlan = {
     light: [...new Set(light)].reduce(
       (sum, path) => sum + (existsSync(join(outDir, path)) ? size(path) : 0),

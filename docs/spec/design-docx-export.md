@@ -60,6 +60,7 @@ Design pages are CSS px at 96 dpi: 1 px = 0.75 pt. An 816 × 1056 px page is Let
 | Outline-only rectangle (frames, check boxes)                                                | the rendered element captured                                       | floating picture behind the text                                  |
 | Page background, solid                                                                      | page-covering filled path                                           | full-page picture of the colour behind the text                   |
 | Picture                                                                                     | the rendered element captured (crop, filters, masks)                | inline or floating picture                                        |
+| Pixel-art picture (`pixelated`), upright, nothing drawn over it                             | its pre-scaled PNG (whole factor, nearest-neighbour) at its box     | inline or floating picture, sharp                                 |
 | Anything else: other shapes, gradients, icons, effects, charts                              | the rendered element captured                                       | floating picture behind the text                                  |
 | Table                                                                                       | its cells' characters, plus the table captured with its text hidden | text over a picture of the grid (untested)                        |
 | Rotated group, rotated, vertical or warped text                                             | captured with its element                                           | floating picture, not editable (untested)                         |
@@ -72,6 +73,8 @@ solid panels are never captured. A captured element is cut to its painted pixels
 when every pixel is opaque, else PNG. Captures other than placed pictures are marked
 synthetic, so pdf2docx floats them behind the text at their place. Elements are matched
 to their rendered nodes inside their own group (copied groups repeat element ids).
+Pixel-art pictures are pre-scaled before the pages render (editors/design-styles.md,
+Pixel-art pictures); one that is not plain is captured like any picture, its pixels sharp.
 
 ## What pdf2docx is told
 

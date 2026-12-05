@@ -1,13 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { on } from 'svelte/events'
-import {
-  createEllipse,
-  createLine,
-  createPath,
-  createPolygon,
-  createRect,
-  createText,
-} from '../model/factories'
+import { createEllipse, createLine, createPath, createRect, createText } from '../model/factories'
 import {
   getNodeWorldBBox,
   getNodeWorldMatrix,
@@ -70,9 +63,6 @@ export type { ScaleHandle } from './canvas-interaction-helpers'
  */
 export class CanvasInteraction {
   shapeDraft = $state.raw<ShapeDraft | null>(null)
-  polygonPoints = $state.raw<Vec2[]>([])
-  /** The pointer between polygon clicks: the draft draws a line to it. */
-  polygonPointer = $state.raw<Vec2 | null>(null)
   penAnchors = $state.raw<PenAnchor[]>([])
   penPointer = $state.raw<Vec2 | null>(null)
   textDraft = $state.raw<TextDraft | null>(null)
@@ -81,6 +71,8 @@ export class CanvasInteraction {
   contextMenu = $state.raw<{ x: number; y: number; nodeId: NodeId } | null>(null)
   spacePressed = $state(false)
   isPanning = $state(false)
+  /** A rotate handle drag is on: the viewport wears the rotate cursor. */
+  isRotating = $state(false)
   readonly nodeEditing: NodeEditing
   /** Guide lines of the snap in force while a move or resize drags. */
   snapGuides = $state.raw<SnapGuide[]>([])
@@ -132,10 +124,6 @@ export class CanvasInteraction {
     // A tool switch drops the drafts of the other tools.
     $effect(() => {
       const tool = this.#editor.tool.active
-      if (tool !== 'polygon' && this.polygonPoints.length > 0) {
-        this.polygonPoints = []
-        this.polygonPointer = null
-      }
       if (tool !== 'pen' && this.penAnchors.length > 0) {
         this.penAnchors = []
         this.penPointer = null
@@ -192,41 +180,25 @@ export class CanvasInteraction {
     return snapTargets(boxes, project.width, project.height)
   }
 
+  /** The event landed on the canvas (the viewport or the artboard), not on a control over it. */
+  #onCanvasSurface(event: Event): boolean {
+    const target = event.target instanceof Node ? event.target : null
+    return target === this.#workspace() || !!(target && this.#svg()?.contains(target))
+  }
+
   #removeDraftPoint = (): boolean => {
     if (this.penAnchors.length > 0) {
       this.penAnchors = this.penAnchors.slice(0, -1)
       return true
     }
-    if (this.polygonPoints.length > 0) {
-      this.polygonPoints = this.polygonPoints.slice(0, -1)
-      return true
-    }
     return false
   }
 
-  #finishPolygon(): void {
-    const raw = this.polygonPoints
-    const points =
-      raw.length > 1 && distance(raw.at(-1)!, raw.at(-2)!) < 0.001 ? raw.slice(0, -1) : raw
-    if (points.length >= 3) {
-      const origin = points[0]
-      this.#addAndSelect(
-        createPolygon({
-          points: points.map((point) => ({ x: point.x - origin.x, y: point.y - origin.y })),
-          transform: { x: origin.x, y: origin.y },
-          closed: true,
-        }),
-      )
-    } else {
-      this.#editor.tool.setTool('select')
-    }
-    this.polygonPoints = []
-    this.polygonPointer = null
-  }
-
+  /** Ends the pen draft; with fewer than two points nothing is added
+   *  (docs/spec/svg-editor.md, Pen). */
   #finishPen(closed: boolean): void {
     const anchors = this.penAnchors
-    if (anchors.length > 0) {
+    if (anchors.length >= 2) {
       const origin = anchors[0].point
       const style: Pick<PathNode, 'fill' | 'stroke'> = closed
         ? { fill: { kind: 'solid', color: '#4f8cff' }, stroke: null }
@@ -377,17 +349,13 @@ export class CanvasInteraction {
       return
     }
     if (editable) return
-    if (event.key === 'Enter' && this.polygonPoints.length > 0) {
-      event.preventDefault()
-      this.#finishPolygon()
-    } else if ((event.key === 'Enter' || event.key === 'Escape') && this.penAnchors.length > 0) {
+    if ((event.key === 'Enter' || event.key === 'Escape') && this.penAnchors.length > 0) {
       event.preventDefault()
       event.stopImmediatePropagation()
       this.#finishPen(false)
-    } else if (event.key === 'Escape' && this.polygonPoints.length > 0) {
-      this.polygonPoints = []
-      this.polygonPointer = null
-      this.#editor.tool.setTool('select')
+    } else if (event.key === 'Escape' || event.key === 'Enter') {
+      // an empty Pen draft goes back to Select too (docs/spec/svg-editor.md, Pen)
+      if (this.#editor.tool.active === 'pen') this.#editor.tool.setTool('select')
     }
   }
 
@@ -446,12 +414,6 @@ export class CanvasInteraction {
       this.shapeDraft = { tool: activeTool, start, end: start }
       return
     }
-    if (activeTool === 'polygon') {
-      const points = this.polygonPoints
-      if (points.length >= 3 && distance(start, points[0]) <= 8 / zoom) this.#finishPolygon()
-      else this.polygonPoints = [...points, start]
-      return
-    }
     if (activeTool === 'pen') {
       const anchors = this.penAnchors
       if (anchors.length >= 2 && distance(start, anchors[0].point) <= 8 / zoom) {
@@ -499,6 +461,7 @@ export class CanvasInteraction {
           nodes,
           mergeKey: nextMergeKey('rotate'),
         }
+        this.isRotating = true
       } else {
         this.#gesture = {
           kind: 'scale',
@@ -556,13 +519,10 @@ export class CanvasInteraction {
   onPointerMove = (event: CanvasPointerEvent): void => {
     if (this.nodeEditing.onPointerMove(event)) return
     const current = this.#gesture
-    // Between clicks the pen and polygon drafts follow the pointer with their next segment.
+    // Between clicks the pen draft follows the pointer with its next segment.
     if (!current) {
-      const tool = this.#editor.tool.active
-      if (tool === 'pen' && this.penAnchors.length > 0)
+      if (this.#editor.tool.active === 'pen' && this.penAnchors.length > 0)
         this.penPointer = this.toProjectPoint(event.clientX, event.clientY)
-      else if (tool === 'polygon' && this.polygonPoints.length > 0)
-        this.polygonPointer = this.toProjectPoint(event.clientX, event.clientY)
       return
     }
     if (current.pointerId !== event.pointerId) return
@@ -691,7 +651,9 @@ export class CanvasInteraction {
       })
     } else {
       const angle = Math.atan2(point.y - current.pivot.y, point.x - current.pivot.x)
-      const delta = ((angle - current.startAngle) * 180) / Math.PI
+      const free = ((angle - current.startAngle) * 180) / Math.PI
+      // Ctrl (⌘ on a Mac) turns in 15° steps, as in Inkscape (svg-editor.md, Rotate handle)
+      const delta = event.ctrlKey || event.metaKey ? Math.round(free / 15) * 15 : free
       const radians = (delta * Math.PI) / 180
       const cosine = Math.cos(radians)
       const sine = Math.sin(radians)
@@ -726,11 +688,17 @@ export class CanvasInteraction {
   onPointerUp = (event: CanvasPointerEvent): void => {
     if (this.nodeEditing.onPointerUp(event)) return
     const current = this.#gesture
+    // a second pointer may have taken over a rotate: its cursor goes with it
+    if (current?.kind !== 'rotate') this.isRotating = false
     if (!current || current.pointerId !== event.pointerId) return
+    // Ctrl pressed after the last move still snaps the turn (svg-editor.md, Rotate handle)
+    if (current.kind === 'rotate') this.onPointerMove(event)
 
     if (current.kind === 'move' && current.deselect) {
       const id = current.deselect
-      this.#editor.selection.select(this.#editor.selection.selectedIds.filter((selected) => selected !== id))
+      this.#editor.selection.select(
+        this.#editor.selection.selectedIds.filter((selected) => selected !== id),
+      )
     } else if (current.kind === 'marquee') {
       const box = normalizedBox(current.start, current.current)
       const threshold = 2 / this.#editor.viewport.zoom
@@ -797,6 +765,7 @@ export class CanvasInteraction {
       this.boneDraft = null
     }
     if (current.kind === 'pan') this.isPanning = false
+    if (current.kind === 'rotate') this.isRotating = false
     if (this.snapGuides.length > 0) this.snapGuides = []
     this.#gesture = null
     if (event.currentTarget.hasPointerCapture(event.pointerId))
@@ -804,9 +773,14 @@ export class CanvasInteraction {
   }
 
   onDoubleClick = (event: MouseEvent): void => {
-    if (this.#editor.tool.active === 'polygon' && this.polygonPoints.length >= 3) {
+    // The Pen: the double-click's two clicks placed its point twice; the second goes, and
+    // with two points placed before it the shape closes (docs/spec/svg-editor.md, Pen). Only
+    // a double-click on the canvas itself counts, not one on the controls over it.
+    if (this.#editor.tool.active === 'pen' && this.penAnchors.length > 0) {
+      if (!this.#onCanvasSurface(event)) return
       event.preventDefault()
-      this.#finishPolygon()
+      if (this.penAnchors.length >= 2) this.penAnchors = this.penAnchors.slice(0, -1)
+      if (this.penAnchors.length >= 3) this.#finishPen(true)
       return
     }
     if (this.#editTextAt(event)) return
@@ -849,7 +823,7 @@ export class CanvasInteraction {
 
   /** A right-click on a shape selects it (unless it is selected already) and opens the layer menu. */
   onContextMenu = (event: MouseEvent): void => {
-    if (this.penAnchors.length > 0 || this.polygonPoints.length > 0) {
+    if (this.penAnchors.length > 0) {
       event.preventDefault()
       return
     }

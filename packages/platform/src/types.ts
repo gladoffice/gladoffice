@@ -9,9 +9,11 @@ import type {
   NavigateTarget,
 } from './agent'
 import type { ExportSettings } from './export-settings'
+import type { RangeReader } from './write-guard'
 import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 import type { NewerFormat } from './newer-format'
+import type { FrontSignal } from './front'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -100,9 +102,17 @@ export interface EditorContext {
   onDocKind?(kind: NonNullable<DesignBlank['kind']>): void
   /**
    * Whether the document makes sound in the page now, reported when it changes: the
-   * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing).
+   * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing). With `detail`, the
+   * editor takes the tab's commands (`EditorHandle.playback`; shell.md, Playback control
+   * on the tab); report through `playbackReporter` (`@gladoffice/platform/playback`).
    */
-  onPlaying?(playing: boolean): void
+  onPlaying?(playing: boolean, detail?: PlaybackDetail): void
+  /**
+   * Whether the editor's tab is in front. Behind, the editor stops its rendering loops,
+   * observer-driven re-layout, previews and idle prefetch, and keeps autosave, running
+   * exports and playing sound (docs/spec/shell.md, Background tabs rest).
+   */
+  front?: FrontSignal
   /**
    * A long action runs that closing the tab would stop (an export): what closing stops,
    * as a sentence in the user's language; null when it ends. Closing the tab then asks
@@ -126,6 +136,8 @@ export interface EditorContext {
       | 'save'
       | 'save-as'
       | 'open'
+      /** Open, the first file in this tab's place while it is still blank (a start card) */
+      | 'open-here'
       | 'music-library'
       | 'rename'
       | 'new'
@@ -138,24 +150,31 @@ export interface EditorContext {
    * `background`: an AI output opens without taking the user away from the conversation.
    * `untitled`: a new document that is "Untitled …" of its kind, never the file's name (a
    * template's New file; docs/spec/shell.md, Names never come from a template).
+   * `late`: an item that could not go in, opening late (libraries.md, 3): shown only while a
+   * tab or Home is what the page shows, else in the background.
    */
-  openNew?(file: OfficeFile, options?: { background?: boolean; untitled?: boolean }): void
+  openNew?(
+    file: OfficeFile,
+    options?: { background?: boolean; untitled?: boolean; late?: boolean },
+  ): void
   /**
    * Whether the shell opens a file of this name and type in one of its editors or viewers,
    * judged without its bytes (an archive entry or an email attachment offers Open only then).
    */
   canOpen?(name: string, mimeType?: string): boolean
   /**
-   * The shell's SVG assets picker in insert mode (the SVG Vector editor's Assets button,
-   * docs/spec/svg-editor.md, SVG assets): the picked asset's file, or null when it closed.
-   */
-  pickSvgAsset?(): Promise<OfficeFile | null>
-  /**
-   * Open one of the shell's libraries over this editor (docs/spec/libraries.md, 2 and 5):
-   * plainly (`from` this tab: a chosen item follows the new, apply or ask rule) or, with
-   * `insert`, to insert the chosen item here (`insertLibraryItem`).
+   * Open one of the shell's libraries over this editor (docs/spec/libraries.md, 2, 3 and 5):
+   * in its New file mode (`new` this tab: a chosen item takes an empty tab's place, else
+   * opens in a new tab) or, with `insert`, to insert the chosen item here
+   * (`insertLibraryItem`).
    */
   openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
+  /**
+   * The address `openLibrary` opens for the picture, SVG asset or sound library (an editor's
+   * link to it: `<a href>` with `plainClick`, docs/spec/shell.md, Links to routes); in-page
+   * editors only.
+   */
+  libraryHref?(library: 'pictures' | 'svg-assets' | 'sounds', options?: LibraryOpenOptions): string
   /**
    * Open a part of this document (a picture, a page's music) in a new tab of its kind
    * whose Save writes back here (docs/spec/shell.md, Linked tabs).
@@ -340,6 +359,13 @@ export interface SaveFormat {
   folder?: true
   /** the format embeds fonts: Save As shows the Embed fonts row (docs/spec/font-embedding.md, 2) */
   fonts?: true
+  /**
+   * the editor's own project, which holds the whole document (`.gladaudio`): in an editor that
+   * otherwise writes another format as a copy (Image, Audio, Music), a Save As in it makes the
+   * written file the tab's own, without reopening (docs/spec/shell.md, Save as type; owner
+   * decision, 2026-12-02)
+   */
+  project?: true
 }
 
 /** The shell's libraries (docs/spec/libraries.md, 1). */
@@ -351,8 +377,18 @@ export interface LibraryOpenOptions {
 }
 /** An item a library in insert mode hands its editor (docs/spec/libraries.md, 5). */
 export type LibraryInsertItem =
-  /** a picture's bytes; `into: 'background'` for the page's background */
-  | { library: 'pictures'; file: OfficeFile; into?: 'background' }
+  /**
+   * a picture's bytes and its title in the interface language (the Image editor's layer
+   * name); `into: 'background'` for the page's background; `pixelated` for pixel art, placed
+   * at a whole multiple of its size and drawn with nearest-neighbour pixels
+   */
+  | {
+      library: 'pictures'
+      file: OfficeFile
+      name?: string
+      into?: 'background'
+      pixelated?: true
+    }
   /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
@@ -363,7 +399,37 @@ export type LibraryInsertItem =
    */
   | { library: 'templates'; id: string; lang: string }
 
+/**
+ * What an editor that controls its playback reports with `onPlaying` (docs/spec/shell.md,
+ * Playback control on the tab). Times are in seconds.
+ */
+export interface PlaybackDetail {
+  /** stopped part-way: Play goes on from `position` */
+  paused?: boolean
+  position?: number
+  /** the whole length; absent when unknown */
+  length?: number
+  /** whether the `seek` command works */
+  seekable?: boolean
+}
+
+/** A command from the tab's playback control (`EditorHandle.playback`). */
+export type PlaybackCommand =
+  { action: 'play' | 'pause' | 'stop' } | { action: 'seek'; /** seconds */ position: number }
+
+/**
+ * The synchronous last step of a library insert (libraries.md, 3): true when it went in.
+ * `cancel`, when the preparation changed editor state of its own (a PDF's edit session), puts
+ * it back when the step does not run or does not take the item.
+ */
+export type LibraryApply = (() => boolean) & { cancel?: () => void }
+
 export interface EditorHandle {
+  /**
+   * The tab's playback control (docs/spec/shell.md, Playback control on the tab): only
+   * editors that report `onPlaying` with a detail get commands.
+   */
+  playback?(command: PlaybackCommand): void
   /** Optional, guarded editor operations for the shared explicit-action agent. */
   agent?: AgentSurface
   /** The editor's batch edit queue for the shared agent panel (Docs). */
@@ -414,8 +480,15 @@ export interface EditorHandle {
   setReadOnly?(readOnly: boolean): void
   dispose(): void
   focus?(): void
-  /** Insert an item a library opened in insert mode chose, as one undoable step (libraries.md, 5). */
-  insertLibraryItem?(item: LibraryInsertItem): void | Promise<void>
+  /**
+   * Prepare an item a library opened in insert mode chose (libraries.md, 3 and 5): all slow
+   * work, changing nothing, then answer the synchronous step that checks the editor can still
+   * take it (Read Mode, permissions, still open) and inserts it as one undoable step. The
+   * shell runs that step only while the file is writable (`deliverLibraryItem`,
+   * `@gladoffice/platform/library-insert`). `false`, or a step answering false: it could not,
+   * and the shell opens the item as a new file with a notice, never dropping it.
+   */
+  insertLibraryItem?(item: LibraryInsertItem): LibraryApply | false | Promise<LibraryApply | false>
   /** Live language switch (an @gladoffice/i18n code); the page is never reloaded. */
   setLang?(lang: string): void
   setTheme?(theme: 'light' | 'dark'): void
@@ -479,6 +552,12 @@ export interface SaveOptions {
   onPick?(): void
   /** The target is known and the bytes are about to be written (or downloaded). */
   onWrite?(): void
+  /**
+   * The id of the file a copy is made from (Save As another format): the desktop dialog
+   * starts in that file's folder, the copy having an id of its own (docs/spec/desktop.md,
+   * Dialog start folder).
+   */
+  startFrom?: string
 }
 export type RenameOutcome = 'moved' | 'save-as' | 'none'
 export interface SaveResult {
@@ -707,7 +786,16 @@ export interface BrowserFileHandle {
   getFile(): Promise<File>
   /** Chromium: rename the file in its folder */
   move?(name: string): Promise<void>
+  /**
+   * the desktop app: the file read by ranges without transferring it whole, undefined when
+   * it is not there (what a save checks before writing over it)
+   */
+  ranges?(): Promise<RangeReader | undefined>
   isSameEntry?(other: unknown): Promise<boolean>
+  /** the platform never reads this document back (Android's saved documents) */
+  readonly writeOnly?: true
+  /** the picker made this file in the save that picked it (Android's document picker) */
+  readonly created?: true
   queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
   createWritable(): Promise<{
@@ -729,6 +817,8 @@ export interface BrowserPickers {
   showSaveFilePicker?(options: {
     suggestedName: string
     types?: PickerType[]
+    /** The desktop app: the path of the file a Save As started from, where the dialog starts */
+    currentPath?: string
   }): Promise<BrowserFileHandle>
   /** Chromium and the desktop app: a folder for a package's folder form (gladdoc.md) */
   showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<DirectoryHandleLike>

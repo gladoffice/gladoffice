@@ -283,7 +283,7 @@ describe('mcp server without the libraries (the npm package)', () => {
     })
     const server = await createMcpServer(ctx, {
       registry,
-      libraries: { templates: false, music: false, pictures: false },
+      libraries: { templates: false, music: false, pictures: false, svgAssets: false },
     })
     const [a, b] = InMemoryTransport.createLinkedPair()
     await server.connect(a)
@@ -296,6 +296,8 @@ describe('mcp server without the libraries (the npm package)', () => {
         'design_pictures',
         'music_library_search',
         'music_library_open',
+        'svg_asset_search',
+        'svg_asset_insert',
       ])
         expect(names).not.toContain(hidden)
       expect(names).toEqual(
@@ -557,8 +559,13 @@ describe('mcp server', () => {
     // parameters (convert, docs_apply, slides_apply, design_write) put the list 178 bytes over
     // 79 KiB at 81,074; their texts are already a few words and dropping them would leave an
     // agent guessing the value format.
-    expect(bytes).toBeLessThanOrEqual(80 * 1024)
-    expect(with3d).toBeLessThanOrEqual(80 * 1024)
+    // design read's --masters put the list one byte over at 81,921 on; with the masters,
+    // design_read, design_create, create_pptx and pdf_read texts trimmed: 77,406 off, 81,740
+    // on (2026-12-02).
+    // owner decision 2026-12-03: 96 KB, about 4k more tokens; trimming would invalidate 20
+    // translated docs pages (the build-24 merges put the list at 81,975 on, 82,151 with .gladaudio)
+    expect(bytes).toBeLessThanOrEqual(96 * 1024)
+    expect(with3d).toBeLessThanOrEqual(96 * 1024)
     expect(bytes).toBeLessThan(with3d)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })

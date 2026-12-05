@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
 import { closeHistory } from '@tiptap/pm/history'
@@ -7,10 +7,52 @@ import type { AgentContext, Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/ai/agent-surface'
+import { withLibrarySources } from '../src/renderer/ai/library-tools'
 import { addQueueAnchor, queueAnchorRange } from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { installListNumIdFill } from '../src/renderer/numbering-actions'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
+
+// the picture and SVG libraries (their sites, the network): one picture and one asset
+const PNG_1PX =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+const library = vi.hoisted(() => ({
+  search: vi.fn(),
+  /** a download the test holds: the picture arrives when it settles */
+  gate: undefined as Promise<void> | undefined,
+}))
+vi.mock('@gladoffice/image-editor/picture-search-tool', async (original) => ({
+  ...(await original<typeof import('@gladoffice/image-editor/picture-search-tool')>()),
+  searchLibraryPictures: async (input: Record<string, unknown>) => {
+    library.search(input)
+    return { pictures: [{ name: 'lake.png' }] }
+  },
+  libraryPictureFile: async (name: unknown) =>
+    (await library.gate, name === 'lake.png')
+      ? {
+          bytes: Uint8Array.from(atob(PNG_1PX), (c) => c.charCodeAt(0)),
+          mimeType: 'image/png',
+          title: 'lake',
+        }
+      : { error: `no library picture "${String(name)}": use a name from picture_search` },
+}))
+vi.mock('@gladoffice/svg/asset-tools', async (original) => ({
+  ...(await original<typeof import('@gladoffice/svg/asset-tools')>()),
+  searchSvgAssetHits: async () => ({ assets: [{ id: 'star' }] }),
+  svgAssetById: async (id: unknown) =>
+    id === 'star'
+      ? {
+          id: 'star',
+          name: 'Star.svg',
+          text: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20"/></svg>',
+        }
+      : { error: `no SVG asset "${String(id)}": use an id from svg_asset_search` },
+}))
+// no canvas here: an SVG's PNG fallback is a fixed pixel
+vi.mock('@gladoffice/docs-core/editor/svg-picture', async (original) => ({
+  ...(await original<typeof import('@gladoffice/docs-core/editor/svg-picture')>()),
+  svgPng: async () => PNG_1PX,
+}))
 
 const disposers: Array<() => void> = []
 afterEach(() =>
@@ -78,7 +120,10 @@ describe('Docs shared agent surface', () => {
     // catalog tools are the canonical ones, those with a guide topic in their compact view
     expect(context.manifest.tools[0]!.name).toBe('guide')
     for (const tool of context.manifest.tools.slice(1)) {
-      const canonical = AGENT_TOOLS.find((entry) => entry.name === tool.name)!
+      // the library searches are the image and SVG editors' own (library-tools.ts)
+      if (tool.name === 'picture_search' || tool.name === 'svg_asset_search') continue
+      // the picture inserts take the library's name and asset too (library-tools.ts)
+      const canonical = withLibrarySources(AGENT_TOOLS.find((entry) => entry.name === tool.name)!)
       if (tool.description.includes('Fields and rules: guide ')) {
         expect(Object.keys(tool.inputSchema.properties as object)).toEqual(
           Object.keys(canonical.inputSchema.properties as object),
@@ -516,9 +561,17 @@ describe('Docs shared agent surface', () => {
     disposers.push(installListNumIdFill(f.editor, (kind) => (kind === 'bullet' ? '7' : '8')))
     f.editor.commands.setContent({
       type: 'doc',
-      content: ['Update', 'Summary', 'Body text.', 'Wins', '- One', '- Two', 'Next', '1) A', '2) B'].map(
-        paragraph,
-      ),
+      content: [
+        'Update',
+        'Summary',
+        'Body text.',
+        'Wins',
+        '- One',
+        '- Two',
+        'Next',
+        '1) A',
+        '2) B',
+      ].map(paragraph),
     })
     await f.begin()
     const before = f.editor.getJSON()
@@ -774,4 +827,137 @@ it('a delayed attachment resolver cannot edit a replacement source', async () =>
   finish({ dataUrl: 'data:image/png;base64,AQID' })
   expect(await pending).toMatchObject({ ok: false, code: 'stale' })
   expect(f.editor.state.doc.childCount).toBe(3)
+})
+
+describe('library pictures and SVG assets (agent-editors.md)', () => {
+  // jsdom decodes no picture: every one is 1 × 1
+  beforeEach(() =>
+    vi.stubGlobal(
+      'Image',
+      class {
+        naturalWidth = 1
+        naturalHeight = 1
+        onload: (() => void) | null = null
+        set src(_url: string) {
+          queueMicrotask(() => this.onload?.())
+        }
+      },
+    ),
+  )
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('the Docs agent offers picture_search and svg_asset_search and inserts a library picture by name', async () => {
+    const f = fixture()
+    const tools = (await f.inspect()).manifest.tools
+    const names = tools.map((tool) => tool.name)
+    // review r6 P2: the shared filters are offered too
+    const search = tools.find((tool) => tool.name === 'picture_search')!
+    expect(Object.keys(search.inputSchema.properties as object)).toEqual(
+      expect.arrayContaining(['query', 'kinds', 'type', 'limit']),
+    )
+    expect(names).toEqual(
+      expect.arrayContaining(['picture_search', 'svg_asset_search', 'insert_picture']),
+    )
+    await f.begin()
+    const found = value(await f.call('picture_search', { query: 'lake' }))
+    expect(JSON.parse(found.output)).toEqual({ pictures: [{ name: 'lake.png' }] })
+    expect(library.search).toHaveBeenCalledWith({ query: 'lake' })
+    const assets = value(await f.call('svg_asset_search', { query: 'star' }))
+    expect(JSON.parse(assets.output)).toEqual({ assets: [{ id: 'star' }] })
+    // no attachment resolver: the library is enough
+    const inserted = value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0 }))
+    expect(inserted.mutated).toBe(true)
+    const attrs = f.editor.state.doc.child(1).attrs
+    expect(attrs.blockType).toBe('image')
+    expect(attrs.imageDataUrl).toBe(`data:image/png;base64,${PNG_1PX}`)
+    expect(attrs.genImage.altText).toBe('lake')
+    expect(attrs.imageSvg).toBeFalsy()
+    // replace_picture takes a library name too
+    value(await f.call('replace_picture', { blockIndex: 1, name: 'lake.png' }))
+  })
+
+  it('insert_picture with an SVG asset is an SVG picture', async () => {
+    const f = fixture()
+    await f.begin()
+    value(await f.call('insert_picture', { asset: 'star', afterBlockIndex: 0 }))
+    const attrs = f.editor.state.doc.child(1).attrs
+    expect(attrs.imageSvg).toMatch(/^data:image\/svg\+xml;base64,/)
+    expect(attrs.genImage.svg).toBeTruthy()
+    expect(attrs.imageDataUrl).toMatch(/^data:image\/png;base64,/)
+    // review r6 P2: the menu's size (the asset's 40 × 20), never the fallback's pixels
+    expect([attrs.imageWidthPx, attrs.imageHeightPx]).toEqual([40, 20])
+    // the model's own SVG is never kept
+    value(
+      await f.call('insert_picture', {
+        name: 'lake.png',
+        afterBlockIndex: 0,
+        svg: '<svg onload="x()"/>',
+      }),
+    )
+    expect(f.editor.state.doc.child(1).attrs.imageSvg).toBeFalsy()
+  })
+
+  it('a block edited while the library picture loads is never the one replaced', async () => {
+    // review r6 P1: replace block 1 by name, a paragraph goes in before it meanwhile
+    const f = fixture()
+    await f.begin()
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0 }))
+    let release!: () => void
+    library.gate = new Promise((done) => (release = done))
+    const pending = f.call('replace_picture', { blockIndex: 1, name: 'lake.png' })
+    await Promise.resolve()
+    f.editor.commands.insertContentAt(0, paragraph('Typed meanwhile'))
+    const typed = f.editor.state.doc
+    release()
+    library.gate = undefined
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.editor.state.doc).toBe(typed)
+  })
+
+  it('two pictures swapped while the library picture loads: nothing replaced', async () => {
+    // review r7 P1: both blocks have empty text, so only the whole document tells them apart
+    const f = fixture()
+    await f.begin()
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 0, altText: 'A' }))
+    value(await f.call('insert_picture', { name: 'lake.png', afterBlockIndex: 1, altText: 'B' }))
+    let release!: () => void
+    library.gate = new Promise((done) => (release = done))
+    const pending = f.call('replace_picture', { blockIndex: 1, name: 'lake.png' })
+    await Promise.resolve()
+    // B moves before A
+    const { doc } = f.editor.state
+    const a = doc.child(1)
+    const b = doc.child(2)
+    const from = a.nodeSize + doc.child(0).nodeSize
+    f.editor.view.dispatch(
+      f.editor.state.tr.delete(from, from + b.nodeSize).insert(doc.child(0).nodeSize, b),
+    )
+    const swapped = f.editor.state.doc
+    expect(swapped.child(1).attrs.genImage.altText).toBe('B')
+    release()
+    library.gate = undefined
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.editor.state.doc).toBe(swapped)
+  })
+
+  it('an unknown library name or asset id is refused with the search tool to use', async () => {
+    const f = fixture()
+    await f.begin()
+    const before = f.editor.state.doc
+    const unknown = await f.call('insert_picture', { name: 'nope.webp', afterBlockIndex: 0 })
+    expect(unknown).toMatchObject({ ok: false, code: 'invalid' })
+    expect(JSON.stringify(unknown)).toContain('picture_search')
+    const asset = await f.call('insert_picture', { asset: 'nope', afterBlockIndex: 0 })
+    expect(JSON.stringify(asset)).toContain('svg_asset_search')
+    // exactly one source; an SVG asset never replaces a picture
+    expect(await f.call('insert_picture', { name: 'lake.png', asset: 'star' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    expect(await f.call('replace_picture', { blockIndex: 0, asset: 'star' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    expect(f.editor.state.doc).toBe(before)
+  })
 })

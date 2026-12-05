@@ -5,6 +5,7 @@
 import { unzipSync } from 'fflate'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { applyBrowserPlan, browserEntrySource } from '../../src/web/archive-source'
+import { partCaseFixed } from '../../src/web/engine-tasks'
 import { planWorkbookChanges } from '../../src/web/save-plan'
 import {
   workbookSaveRequestSchema,
@@ -52,6 +53,17 @@ export async function save(
   return { saved: await applyBrowserPlan(client, bytes, plan), touched: plan.touchedEntries }
 }
 
+/**
+ * The package as the bridge opens it (the `partCase` engine task): entries spelled as the
+ * reader opens them, read through the engine so its size limits apply.
+ */
+export async function partCaseBytes(
+  client: XlsxWorkerClient,
+  bytes: Uint8Array,
+): Promise<Uint8Array> {
+  return (await partCaseFixed(bytes, (b, names) => client.readEntries(b, names))) ?? bytes
+}
+
 /** a package's parts by name; a producer's backslash separators read as the engine reads them */
 export function parts(bytes: Uint8Array): Record<string, Uint8Array> {
   return Object.fromEntries(
@@ -59,26 +71,17 @@ export function parts(bytes: Uint8Array): Record<string, Uint8Array> {
   )
 }
 
-/** An unedited save may only ask for a recalculation on load; every other part keeps its bytes. */
+/** An empty edit journal preserves each package part, including the workbook's XML spelling. */
 export function cleanSaveProblems(before: Uint8Array, after: Uint8Array): string[] {
   const original = parts(before)
   const saved = parts(after)
   const problems: string[] = []
-  const same = (a?: Uint8Array, b?: Uint8Array) =>
-    !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i])
-  const recalcOnly = (a: string) =>
-    a.replace(/\s*fullCalcOnLoad="1"/, '').replace(/<calcPr\s*\/>/, '')
   for (const name of new Set([...Object.keys(original), ...Object.keys(saved)])) {
-    if (same(original[name], saved[name])) continue
-    if (
-      name === 'xl/workbook.xml' &&
-      original[name] &&
-      saved[name] &&
-      recalcOnly(new TextDecoder().decode(saved[name])) ===
-        recalcOnly(new TextDecoder().decode(original[name]))
-    )
-      continue
-    problems.push(`unedited save changed ${name}`)
+    const a = original[name]
+    const b = saved[name]
+    if (!a || !b || a.length !== b.length || !a.every((byte, i) => byte === b[i])) {
+      problems.push(`unedited save changed ${name}`)
+    }
   }
   return problems
 }

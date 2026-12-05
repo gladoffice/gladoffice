@@ -18,7 +18,8 @@ a dry run of 20 templates in two deliveries (one split into 11 parts), and extra
 summary.json then says `"delivery": "A01", "series": "A"`. Deliveries are imported in
 order: the numbered ones, then series A, then B, each by number. Above 500 MB a zip is split into
 `<zip>.part001…` with a merge note (`<name>-` plus "merge note" in Chinese, `.txt`; each part's and the whole file's
-size and SHA-256). Inside:
+size and SHA-256). The importer checks expanded sizes from disk. A split delivery may
+expand to 4 GiB in total, with the same 256 MiB per-entry limit as a standalone delivery. Inside:
 
 - `files/packages/templates/templates/*.json`, `files/packages/templates/assets/img/*`,
   `files/packages/templates/assets/src/*`: new templates, pictures and picture sources (in
@@ -267,7 +268,7 @@ Run it on a branch of its own; one delivery per run, in batch order. It writes i
 1. **verify**: the zip against `<label>-SHA256.txt` beside it when there (parts joined first), every file
    against `SHA256SUMS` (a changed, missing or unlisted file under `files/` or `notes/checks/` refuses the
    delivery), `summary.json`'s hashes and templates, and the delivery layout (any other path refuses it).
-   Unpacked into `unpacked/`; nothing in it is run.
+   Selected files are hashed one at a time as they are written to the work folder and kept in `unpacked/`.
 2. **gate**, per template, with the repository's tools: the package's rules (the series' id suffix, the author
    `GPT 6.2 Astra xhigh`, no `created` or `colorScheme`, `EN: ` metadata listed in `pending-meta-ids.txt`, one
    slot record, placeholder and manifest record per frame), the validator strict (its notes count; `created`

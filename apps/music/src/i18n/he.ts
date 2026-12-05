@@ -230,6 +230,8 @@ export default {
   countInOff: 'ללא ספירה',
   countInOne: 'ספירה של תיבה אחת',
   countInTwo: 'ספירה של 2 תיבות',
+  recordMelody: 'הקלטת מנגינה',
+  recordMelodyTooltip: 'זמזמו או שירו מנגינה בקצב המטרונום כדי לרשום אותה בתיבה שנבחרה',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'מקלדת פסנתר',
@@ -599,4 +601,6 @@ export default {
   issueUnknownPreset:
     'כלי הנגינה “{preset}” אינו זמין בגרסה זו. הרצועה תתנגן באמצעות {fallback} במקומו.',
   issueUnusedParam: 'ההגדרה “{parameter}” של {preset} כבר אינה בשימוש.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

@@ -6,7 +6,7 @@ export default {
     'הורדת עיצוב, שמירה בשם, פרסום, ייצוא PNG, ייצוא JPG, ייצוא PDF, ייצוא PPTX, ייצוא MP4, ייצוא GIF, ייצוא HTML',
   'toolbar.top.Present': 'הקרנת מצגת, הצגת שקופיות, מצגת במסך מלא',
   'toolbar.top.Play full screen': 'ניגון וידאו במסך מלא, תצוגה מקדימה, צפייה בווידאו',
-  'toolbar.top.Presenter view': 'תצוגת מציג, מצב מרצה, מסך שני, הערות מציג',
+  'shortcut.Presenter view': 'תצוגת מציג, מצב מרצה, מסך שני, הערות מציג',
   'toolbar.top.Resize video': 'שינוי מידות וידאו, שינוי גודל וידאו, התאמת יחס ממדים',
   'toolbar.page.Format background': 'תמונת רקע, הגדרת רקע, החלפת רקע דף',
   'toolbar.page.Colors': 'לוח צבעים, ערכת צבעים, צבעי ערכת נושא, החלפת צבעים',

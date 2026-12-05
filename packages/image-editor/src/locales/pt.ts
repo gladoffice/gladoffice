@@ -10,6 +10,9 @@ export default {
   redo: 'Refazer',
   tools: 'Ferramentas',
   brush: 'Pincel',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Borracha',
   smudge: 'Borrar',
   text: 'Texto',
@@ -212,7 +215,6 @@ export default {
   colorBlack: 'Preto',
   colorWhite: 'Branco',
   colorGray: 'Cinza',
-  libraryFailed: 'Não foi possível carregar a imagem.',
   // layer model
   blendMode: 'Modo de mesclagem',
   blendNormal: 'Normal',
@@ -451,4 +453,5 @@ export default {
   rasterizeLayer: 'Rasterizar camada',
   editShape: 'Editar forma',
   makeShape: 'Criar forma',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

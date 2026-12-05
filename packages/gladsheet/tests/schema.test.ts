@@ -2,6 +2,7 @@
 // The published JSON Schema of workbook.json agrees with the reader: what it accepts opens, and
 // what it rejects the reader refuses (except a field a newer minor added).
 import { dec, enc } from '@gladoffice/gladformat'
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import Ajv2020 from 'ajv/dist/2020'
 import { describe, expect, it } from 'vitest'
 import { checkGladsheet, xlsxToGladsheet, type GladsheetFiles } from '../src/index'
@@ -9,7 +10,9 @@ import { gladsheetSchema } from '../src/schema'
 import { orders, xlsxOf } from './book'
 
 const ajv = new Ajv2020({ strict: true })
-const validate = ajv.compile(gladsheetSchema('https://gladoffice.com/schema/gladsheet.json'))
+const validate = ajv.compile(
+  gladsheetSchema('https://gladoffice.com/schema/gladsheet.json', METADATA_JSON_SCHEMA),
+)
 
 const real = xlsxToGladsheet(xlsxOf(orders({ rows: 3 })))
 const realJson = JSON.parse(dec(real.get('workbook.json')!))
@@ -39,10 +42,16 @@ describe('the .gladsheet JSON Schema', () => {
       minimal,
       realJson,
       { ...realJson, name: 'Book', extensions: { 'com.x': 1 } },
-    ])
+      {
+        ...realJson,
+        minor: 0,
+        info: { title: 'T', authors: [{ name: 'Ann', role: 'editor' }], language: ['fr', 'en'] },
+      },
+    ]) {
       expect(validate(json), ajv.errorsText(validate.errors)).toBe(true)
+      expect(opens(json)).toBe(true)
+    }
     expect(realJson.minor).toBe(0)
-    expect(opens(realJson)).toBe(true)
   })
 
   it('rejects what the reader refuses', () => {
@@ -57,6 +66,10 @@ describe('the .gladsheet JSON Schema', () => {
       ['a minor that is not a whole number', mutate((j) => (j.minor = 'one'))],
       ['a name that is not text', mutate((j) => (j.name = 7))],
       ['extensions that are not an object', mutate((j) => (j.extensions = []))],
+      ['info that is not an object', mutate((j) => (j.info = 'T'))],
+      ['an unknown field of info', mutate((j) => (j.info = { colour: 'red' }))],
+      ['a language that is not a list', mutate((j) => (j.info = { language: 'en' }))],
+      ['an author without a name', mutate((j) => (j.info = { authors: [{ role: 'editor' }] }))],
     ]
     for (const [what, json] of bad) {
       expect(validate(json), `the schema accepts ${what}`).toBe(false)

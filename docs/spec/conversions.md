@@ -12,25 +12,25 @@ Every family of the TODO line, checked against the code (re-checked 2026-11-12, 
 sections below were merged). "Have" means it existed before this spec; a section number
 is the gap that section filled.
 
-| Family         | Conversions                                                                                                                                                    | State                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Documents      | Word ↔ ODT, RTF, TXT, Markdown, HTML (Docs Save As); Word → PDF, HTML page, pictures (Docs Export); PDF → Word, Excel, PowerPoint, PNG, text; merge, split PDF | have                                                          |
-|                | Word and Markdown → EPUB                                                                                                                                       | 9                                                             |
-|                | pictures → PDF: AVIF, TIFF, HEIC, PSD, JPEG orientation; `.txt` → Docs                                                                                         | 8                                                             |
-| Sheets         | xlsx ↔ CSV, TSV, ODS, XLS; → PDF                                                                                                                               | have                                                          |
-|                | JSON ↔ table, → HTML                                                                                                                                           | 6                                                             |
-| Slides         | pptx → PDF, PNG, MP4 video, ODP, HTML                                                                                                                          | have                                                          |
-|                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                             | 7                                                             |
-|                | PDF → PowerPoint                                                                                                                                               | have (PDF Export)                                             |
-| Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                  | have                                                          |
-|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                               | 3 (image-editor.md, Formats)                                  |
-|                | batch convert, resize, compress                                                                                                                                | 4                                                             |
-| Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus (Audio Save As); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with)                                    | have (audio.md, viewers.md)                                   |
-| E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                | have (viewers.md, E-book)                                     |
-| Data           | JSON ↔ YAML ↔ TOML, XML, CSV                                                                                                                                   | 5                                                             |
-| Subtitles      | SRT ↔ WebVTT                                                                                                                                                   | 5                                                             |
-| Text encodings | GBK, Big5, Shift-JIS, EUC-KR, UTF-16 → UTF-8 and back; CRLF ↔ LF                                                                                               | 1                                                             |
-| Unknown files  | text in Code & Text, else magic bytes with the app, else a read-only hex viewer                                                                                | 2; an editable hex editor is Beta (TODO.md, Beta, Hex viewer) |
+| Family         | Conversions                                                                                                                                                                                                         | State                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Documents      | Word ↔ ODT, RTF, TXT, Markdown, HTML (Docs Save As); Word → PDF, HTML page, pictures (Docs Export); PDF → Word, Excel, PowerPoint, PNG, text; merge, split PDF                                                      | have                                                          |
+|                | Word and Markdown → EPUB                                                                                                                                                                                            | 9                                                             |
+|                | pictures → PDF: AVIF, TIFF, HEIC, PSD, JPEG orientation; `.txt` → Docs                                                                                                                                              | 8                                                             |
+| Sheets         | xlsx ↔ CSV, TSV, ODS, XLS; → PDF                                                                                                                                                                                    | have                                                          |
+|                | JSON ↔ table, → HTML                                                                                                                                                                                                | 6                                                             |
+| Slides         | pptx → PDF, PNG, MP4 video, ODP, HTML                                                                                                                                                                               | have                                                          |
+|                | all pages as one ZIP, handouts (Word), Design → PowerPoint and Word; paste a table                                                                                                                                  | 7                                                             |
+|                | PDF → PowerPoint                                                                                                                                                                                                    | have (PDF Export)                                             |
+| Pictures       | format to format (Image Save As), SVG → PNG (Open with Image)                                                                                                                                                       | have                                                          |
+|                | Image size, quality, ICO and BMP out, GIF frames                                                                                                                                                                    | 3 (image-editor.md, Formats)                                  |
+|                | batch convert, resize, compress                                                                                                                                                                                     | 4                                                             |
+| Audio, video   | sound: WAV, FLAC, MP3, M4A, Ogg/Opus and the project file `.gladaudio` (Audio Save As; a sound file becomes a project, as `.pptx` → `.glad`); video: WebM, MP4, GIF, a frame as PNG, the sound in Audio (Open with) | have (audio.md, viewers.md)                                   |
+| E-books        | EPUB, MOBI, AZW3, FB2, FBZ, CBZ → EPUB, AZW3, PDF, DOCX (E-book viewer Save As)                                                                                                                                     | have (viewers.md, E-book)                                     |
+| Data           | JSON ↔ YAML ↔ TOML, XML, CSV                                                                                                                                                                                        | 5                                                             |
+| Subtitles      | SRT ↔ WebVTT                                                                                                                                                                                                        | 5                                                             |
+| Text encodings | GBK, Big5, Shift-JIS, EUC-KR, UTF-16 → UTF-8 and back; CRLF ↔ LF                                                                                                                                                    | 1                                                             |
+| Unknown files  | text in Code & Text, else magic bytes with the app, else a read-only hex viewer                                                                                                                                     | 2; an editable hex editor is Beta (TODO.md, Beta, Hex viewer) |
 
 ## Rules
 
@@ -765,10 +765,19 @@ notes, dispose() }`; a failure is a `HiddenEditorError` (`timeout`, or `failed` 
   container is gone. An island's Save As goes as the `serialize` message with `agent: true`
   and `settings`; exports go through the workspace control's `exportAs` for both.
 - The runner (`apps/web/src/convert/runner.ts`): `convertFiles(jobs, { signal, progress,
-settings })` → `{ files, skipped, canceled }`, each job a `File` and its chosen
+settings })` → `{ files, skipped, notes, canceled }`, each job a `File` and its chosen
   `{ kind, target }`; `convertedOutput(files)` → the one file or `converted.zip`
   (`batchOutput` of the picture batch, with its `uniqueName`). Its outputs carry the
-  editor's notes (alerts, `notices`). A target an editor writes only through its own dialog
+  editor's notes (alerts, `notices`); `notes` (`noteList(files)`) is every note text once,
+  in the order first given, with how many times it was given. Once the output is ready and
+  the run was not canceled (Cancel while the zip is prepared shows Canceled and no notes) the
+  page lists them under the Skipped list, with the same markup and look, under the heading
+  "Notes" (`convertNotes`): each text once, and "×n" after it when it was given more than
+  once (sound saved as Opus, no H.264 so the video was saved as WebM, fallback fonts; owner
+  decision, 2026-12-04; `apps/web/tests/convert-runner.test.ts`:
+  `the files' notes reach the page once each, with how many times they were given`;
+  `apps/web/tests/components/convert-page.test.ts`:
+  `Cancel while the zip is prepared exports nothing and shows no notes`). A target an editor writes only through its own dialog
   (`via: 'ui'`) or does not offer is skipped as "{format} is not offered for this file". An
   export is asked for at once, without checking the export list first (the host asks again
   while the editor is not ready or busy; `unsupported` means not offered); a Save As is
@@ -1376,7 +1385,7 @@ browser): `convert docx→pdf writes the Docs editor's PDF with its pages and te
 a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
 unavailable, needing a browser, naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
 module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
-hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `the Sheets engine worker on the office page is the engine without its save tasks` (the page opens an xlsx and exports its PDF: the CSV open, the save plan and the Office compatibility repair that Sheets runs in its engine worker are modules that refuse there), `office pages leave out the Docs .docx save worker` (the
+hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs` (the CLI decodes a `.gladdoc` to docx and a `.gladsheet` to xlsx before the page opens it), `the Sheets engine worker on the office page is the engine without its save tasks` (the page opens an xlsx and exports its PDF: the CSV open, the save plan and the Office compatibility repair that Sheets runs in its engine worker are modules that refuse there; the hash and the part-name repair the opening asks for, `part-case-task.ts`, stay), `office pages leave out the Docs .docx save worker` (the
 page never saves a .docx; were a build asked for, its fetch of the worker fails and the build
 runs on the page, as with the Markdown worker), `office pages ship each metric-compatible face once, as
 WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
@@ -1463,9 +1472,9 @@ MCP tool and the options it passes through).
   own result comes back. A format nothing makes is refused with `detail.supported` (the
   formats of that file).
 - **Audio and music routes.** `convert` writes sound files and scores with the code of the
-  dedicated commands: `wav`/`flac` → `wav`, `flac`, `mp3` through `audio render`
-  (`exports/audio-routes.ts`, `--bits`, `--bitrate`), `gladmusic` → `wav`, `mp3`, `flac`,
-  `pdf`, `svg`, `png` through `music render` (`exports/music-routes.ts`, `--bits`, `--start`,
+  dedicated commands: `wav`/`flac` → `wav`, `flac`, `mp3`, `m4a` through `audio render`
+  (`exports/audio-routes.ts`, `--bits`, `--bitrate`), `gladmusic` → `wav`, `mp3`, `m4a`,
+  `flac`, `pdf`, `svg`, `png` through `music render` (`exports/music-routes.ts`, `--bits`, `--start`,
   `--end`, `--no-accompaniment`). An option of the other area is refused, not ignored. The
   sources the audio area reads are `AUDIO_SOURCES`, the formats the CLI decodes: WAV and FLAC
   in Node (`formats/audio.ts`), MP3, M4A, AAC, Ogg and Opus by the Audio editor's decoder in

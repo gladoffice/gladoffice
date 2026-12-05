@@ -121,43 +121,61 @@ export async function insertImageFromDataUrl(
   extra?: { widthPx: number; heightPx: number; attrs: Record<string, unknown> },
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-  const m = /^data:([^;]+);base64,(.*)$/s.exec(dataUrl)
-  if (!m) return false
-  let [mime, base64] = [m[1], m[2]]
-  if (mime === 'image/webp' || mime === 'image/avif') {
-    // Word files hold PNG or JPEG (docs/spec/architecture.md, Office compatibility on save)
-    const converted = await officeDataUrl(base64, mime)
-    if (!converted || editor.isDestroyed || !isCurrent()) return false
-    ;({ dataUrl, mime, base64 } = converted)
-  }
-  if (mime === 'image/svg+xml') {
+  if (/^data:image\/svg\+xml[;,]/.test(dataUrl)) {
     const text = svgTextOf(dataUrl)
     return text !== null && insertSvgPicture(editor, text, label, isCurrent)
   }
-  if (!/^image\/(png|jpeg|gif)$/.test(mime)) return false
   try {
-    const natural = extra
-      ? { width: extra.widthPx, height: extra.heightPx }
-      : await imageSizeOf(dataUrl)
-    if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-    const scale = Math.min(1, MAX_IMAGE_WIDTH_PX / natural.width)
-    placePicture(editor, {
-      label,
-      imageDataUrl: dataUrl,
-      imageWidthPx: Math.round(natural.width * scale),
-      imageHeightPx: Math.round(natural.height * scale),
-      genImage: {
-        base64,
-        mime,
-        widthPx: Math.round(natural.width * scale),
-        heightPx: Math.round(natural.height * scale),
-      },
-      ...extra?.attrs,
-    })
+    const size = extra && { width: extra.widthPx, height: extra.heightPx }
+    const attrs = await rasterPictureAttrs(dataUrl, label, size)
+    if (!attrs || editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
+    placePicture(editor, { ...attrs, ...extra?.attrs })
     return true
   } catch {
     return false
   }
+}
+
+/**
+ * A raster picture's attributes from a data URL: the slow work of an insert (a WebP or AVIF
+ * converted for Word, its size read), done before anything is placed (a library item's
+ * all-or-nothing insert, docs-insert-ui.md, Picture). Null when it is no picture Word holds.
+ */
+export async function rasterPictureAttrs(
+  dataUrl: string,
+  label: string,
+  size?: { width: number; height: number },
+): Promise<Record<string, unknown> | null> {
+  const m = /^data:([^;]+);base64,(.*)$/s.exec(dataUrl)
+  if (!m) return null
+  let [mime, base64] = [m[1], m[2]]
+  if (mime === 'image/webp' || mime === 'image/avif') {
+    // Word files hold PNG or JPEG (docs/spec/architecture.md, Office compatibility on save)
+    const converted = await officeDataUrl(base64, mime)
+    if (!converted) return null
+    ;({ dataUrl, mime, base64 } = converted)
+  }
+  if (!/^image\/(png|jpeg|gif)$/.test(mime)) return null
+  const natural = size ?? (await imageSizeOf(dataUrl))
+  const scale = Math.min(1, MAX_IMAGE_WIDTH_PX / natural.width)
+  const widthPx = Math.round(natural.width * scale)
+  const heightPx = Math.round(natural.height * scale)
+  return {
+    label,
+    imageDataUrl: dataUrl,
+    imageWidthPx: widthPx,
+    imageHeightPx: heightPx,
+    genImage: { base64, mime, widthPx, heightPx },
+  }
+}
+
+/** An SVG picture's attributes (its PNG fallback rasterised): the slow work of an insert. */
+export async function svgPictureAttrsFor(
+  text: string,
+  label: string,
+  rasterize: SvgRasterizer = svgPng,
+): Promise<Record<string, unknown>> {
+  return { ...(await svgPictureAttrs(text, svgFit(text, MAX_IMAGE_WIDTH_PX), rasterize)), label }
 }
 
 /**
@@ -173,9 +191,9 @@ export async function insertSvgPicture(
 ): Promise<boolean> {
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
   try {
-    const attrs = await svgPictureAttrs(text, svgFit(text, MAX_IMAGE_WIDTH_PX), rasterize)
+    const attrs = await svgPictureAttrsFor(text, label, rasterize)
     if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return false
-    placePicture(editor, { ...attrs, label })
+    placePicture(editor, attrs)
     return true
   } catch {
     return false
@@ -183,7 +201,7 @@ export async function insertSvgPicture(
 }
 
 /** a new picture block at the cursor, then a text caret after it */
-function placePicture(editor: Editor, attrs: Record<string, unknown>) {
+export function placePicture(editor: Editor, attrs: Record<string, unknown>) {
   editor
     .chain()
     .focus()

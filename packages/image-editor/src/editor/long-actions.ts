@@ -2,20 +2,23 @@
 // The image editor's long actions, loaded on their first use (docs/spec/image-editor.md,
 // Budgets): Patch and Content-aware fill, the Image menu's turns and Fit canvas, and Remove
 // background, a pasted or dropped picture's new layer and the Move tool's double-click on a
-// text. The first open keeps only the calls (src/editor/actions.ts, src/editor/pointer.ts).
+// text, the Move options' flips and turns, and Content-aware fill's hint. The first open keeps
+// only the calls (src/editor/actions.ts, src/editor/pointer.ts).
 import { modalAnswer } from './context'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { dialogAnswer } from '../tools/context'
-import type { Point } from '../transform'
+import type { Point, Quad } from '../transform'
 import { fitInto, type Layer } from '../pixels'
+import { lateText } from '../late/strings.svelte'
 import { bounds } from '../selection'
 import type { Turn } from '../size/turn'
 import { draw } from './canvas'
 import { choose } from './commands'
 import type { EditorState } from './state.svelte'
 import { textClick } from './text.svelte'
+import { renderTransform, startTransform } from './transform'
 
 /** Patch: the selection takes the texture under the dragged outline, blended at its edge */
 export async function finishPatch(
@@ -60,7 +63,18 @@ export async function finishPatch(
   }
 }
 
-/** Content-aware fill: the selection (or `mask`) filled from the rest of the picture (PatchMatch) */
+/**
+ * Content-aware fill with nothing to fill says what to do instead: select an area first, or
+ * (the tool's `outline`) draw around the object
+ */
+export function contentAwareFillHint(ed: EditorState, outline: boolean) {
+  ed.notice = lateText(ed.code, outline ? 'contentFillToolHint' : 'selectAreaFirst')
+}
+
+/**
+ * Content-aware fill: the selection (or `mask`, the Content-aware fill tool's outline) filled
+ * from the rest of the picture (PatchMatch), on the layer `target` requested
+ */
 export async function contentAwareFill(
   ed: EditorState,
   target: () => Layer | undefined,
@@ -165,6 +179,7 @@ async function removeLayerBackground(ed: EditorState, layer: Layer) {
     // the dialog has its own Cancel
     ed.notice = ''
     ed.longJob = null
+    // closed when the editor closes or another request replaces it (modalAnswer)
     const result = await modalAnswer(ed, (signal) =>
       openRemoveBackground({
         src: blob,
@@ -243,6 +258,19 @@ export async function dropPicture(ed: EditorState, file: File, signal: AbortSign
     if (!isPlatformCancellation(error)) ed.notice = ed.t('cannotOpen')
     return
   }
+}
+
+/**
+ * a flip or a rotation of the Move tool's options (ToolOptions.svelte): an adjustment of the
+ * free transform (started if need be)
+ */
+export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
+  if (!ed.moving) startTransform(ed)
+  if (!ed.moving) return
+  ed.moving = { ...ed.moving, quad: change(ed.moving.quad) }
+  ed.moving.steps.push(ed.moving.quad)
+  ed.frameNudged = -Infinity
+  renderTransform(ed)
 }
 
 /** the Move tool's double-click on text layer `i`: the Text tool opens its box (Tools › Move, Double-click on a text) */

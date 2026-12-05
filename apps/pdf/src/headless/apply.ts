@@ -36,6 +36,8 @@ import {
   rotatePages,
 } from '../engine/pdfium/pages';
 import { reorderPages } from '../engine/pdfdoc/reorder';
+import { writePdfInfo, type PdfInfo } from '../engine/pdfium/info';
+import { PDF_INFO_OP, pdfInfoPatch } from '../app/ai/info-op';
 import {
   ADD_NUMBERS,
   ADD_WATERMARK,
@@ -82,6 +84,12 @@ class Rejected extends Error {
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** Why a pdf_metadata_set input is refused, or null. */
+const infoProblem = (input: Record<string, unknown>): string | null => {
+  const patch = pdfInfoPatch(input);
+  return typeof patch === 'string' ? patch : null;
+};
 
 /** Zero-based indexes of one-based `pages`, refused past the end of a `count`-page PDF. */
 function indexes(pages: number[], count: number, what = 'this PDF'): number[] {
@@ -205,6 +213,15 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     flattenForms(state.doc);
     state.edited = true;
     return `flattened ${plural(fields, 'form field')} and the other annotations into the pages`;
+  },
+  // the Info, as the in-app tool writes it; ModDate stays, so a batch gives the same bytes
+  async [PDF_INFO_OP](input, state) {
+    if (!canModifyDocument(state.doc))
+      throw new Rejected('The owner password is required to modify this PDF');
+    const info = pdfInfoPatch(input) as PdfInfo;
+    writePdfInfo(state.doc, info);
+    state.edited = true;
+    return `set the Info (${Object.keys(info).join(', ')})`;
   },
   async pdf_pages_insert_file(input, state, env) {
     const { doc } = state;
@@ -368,9 +385,12 @@ export async function applyPdfOps(
       const { op: _op, ...input } = raw as Record<string, unknown>;
       try {
         const execute = EXECUTORS[op];
-        const problem = execute
-          ? schemaProblem(input, def.tool.inputSchema as Record<string, unknown>)
-          : null;
+        // the Info op is checked by the shared check, which says why a field is refused
+        const problem = !execute
+          ? null
+          : op === PDF_INFO_OP
+            ? infoProblem(input)
+            : schemaProblem(input, def.tool.inputSchema as Record<string, unknown>);
         if (problem) {
           const unknown = unknownFieldOf(problem);
           throw new Rejected(problem, unknown ? 'unknown_field' : 'op_rejected', unknown ?? {});

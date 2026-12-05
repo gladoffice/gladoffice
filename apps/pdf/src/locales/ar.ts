@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'الخصائص',
   'panels.empty': 'لا يوجد شيء هنا بعد',
   'panels.bookmarkDefault': 'صفحة {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'قائمة الإشارات المرجعية كبيرة جدًا أو متشعبة إلى مستويات كثيرة بحيث يتعذّر تعديلها هنا (الحد الأقصى 10,000 إشارة مرجعية و64 مستوى).',
   'panels.bookmarkAdd': 'إضافة إشارة مرجعية للصفحة الحالية',
   'panels.bookmarkRename': 'إعادة تسمية',
   'panels.bookmarkExpand': 'توسيع الإشارة المرجعية «{name}»',
@@ -485,6 +487,10 @@ export default {
   'edit.case.menu': 'تغيير حالة الأحرف',
   'edit.case.sentence': 'تكبير أول حرف من الجملة',
   'edit.image.insert': 'صورة',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'استبدال',
   'edit.image.extract': 'استخراج',
   'edit.image.rotateCw': 'تدوير لليمين',

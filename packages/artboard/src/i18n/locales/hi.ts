@@ -277,22 +277,17 @@ export default {
   'Show notes': 'नोट्स दिखाएँ',
   'Hide notes': 'नोट्स छिपाएँ',
   'Presenter view': 'प्रस्तुतकर्ता दृश्य',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'प्रस्तुतकर्ता दृश्य: नोट्स और अगली स्लाइड यहाँ, स्लाइड दूसरी विंडो में',
   'Slide {n} of {count}': '{count} में से स्लाइड {n}',
   'Elapsed time': 'बीता हुआ समय',
   'Restart timer': 'टाइमर फिर से शुरू करें',
-  'Drag the audience window to the projector and press F there for full screen':
-    'दर्शकों की विंडो को प्रोजेक्टर पर खींचें और वहाँ F दबाकर फ़ुल स्क्रीन में दिखाएँ',
-  'Press F for full screen': 'फ़ुल स्क्रीन के लिए F दबाएँ',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'स्लाइड शो समाप्त करें',
   'Next slide': 'अगली स्लाइड',
   'End of slides': 'स्लाइड समाप्त',
   'Smaller text': 'छोटा टेक्स्ट',
   'Larger text': 'बड़ा टेक्स्ट',
   'No notes for this slide': 'इस स्लाइड के लिए कोई नोट्स नहीं हैं',
-  'Allow pop-ups to show the slides to your audience':
-    'दर्शकों को स्लाइड दिखाने के लिए पॉप-अप की अनुमति दें',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'संपादन योग्य स्लाइड (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -567,8 +562,9 @@ export default {
   'Distribute H': 'क्षैतिज वितरण',
   'Distribute vertically': 'लंबवत रूप से वितरित करें',
   'Distribute V': 'लंबवत वितरण',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'षट्भुजों को जुड़ी कतारों में मधुमक्खी का छत्ता बनाते हुए सजाएँ',
+  Honeycomb: 'मधुमक्खी का छत्ता',
   'Layer order': 'लेयर क्रम',
   Transform: 'रूपांतरित करें',
   Rotate: 'घुमाएँ',
@@ -1189,6 +1185,8 @@ export default {
   Summary: 'सारांश',
   'Return to zoom': 'ज़ूम पर लौटें',
   'Slide show options': 'स्लाइड शो विकल्प',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'शुरुआत से',
   'From current slide': 'वर्तमान स्लाइड से',
   'Next placeholder': 'अगला प्लेसहोल्डर',
@@ -2178,6 +2176,12 @@ export default {
   'An animated {format} has no sound.': 'एनिमेटेड {format} में ध्वनि नहीं होती।',
   'An animated picture from another app is shown still in the video.':
     'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'कुछ ध्वनियाँ पढ़ी नहीं जा सकीं और छोड़ दी गईं: {names}',
   'Some motion is simplified in video: {effects}': 'वीडियो में कुछ गति सरल कर दी गई है: {effects}',
@@ -2983,11 +2987,9 @@ export default {
   'Used characters': 'इस्तेमाल किए गए वर्ण',
   'Info|document properties': 'जानकारी',
   'Title|document properties': 'शीर्षक',
-  'Author|document properties': 'लेखक',
   'Subject|document properties': 'विषय',
   'Keywords|document properties': 'कीवर्ड',
   'Category|document properties': 'श्रेणी',
-  'Comments|document properties': 'टिप्पणियाँ',
   'Company|document properties': 'कंपनी',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'GladOffice का नया वर्शन चाहिए',
@@ -3357,9 +3359,31 @@ export default {
   'Continent|globe place type': 'महाद्वीप',
   'Ocean|globe place type': 'महासागर',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'स्केच',
+  Hachure: 'हैचिंग',
+  'Cross-hatch': 'क्रॉस हैचिंग',
+  Roughness: 'रेखा की अनियमितता',
+  'Hand-drawn, two passes': 'हाथ से खींची, दो बार',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'इस ब्राउज़र में AAC एन्कोड नहीं हो सकता, इसलिए ऑडियो Opus में है। कुछ प्लेयर और ऐप शायद इसे न चला पाएँ।',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'यह ब्राउज़र इस आकार और फ़्रेम दर पर {format} में वीडियो नहीं लिख सकता, इसलिए वीडियो {other} में सहेजा गया। रिज़ॉल्यूशन या फ़्रेम दर घटाने पर शायद {format} में सहेजा जा सके।',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'इस कंप्यूटर पर GladOffice अभी {format} में वीडियो नहीं लिख सकता, इसलिए वीडियो {other} में सहेजा गया।',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'MP4 (H.264 और AAC) का समर्थन जोड़ने के लिए टर्मिनल में {command} चलाएँ, फिर GladOffice दोबारा शुरू करें।',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'MP4 (H.264 और AAC) का समर्थन जोड़ने के लिए अपने वितरण के GStreamer “Bad” प्लगइन इंस्टॉल करें, फिर GladOffice दोबारा शुरू करें।',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'H.264 वीडियो का समर्थन जोड़ने के लिए टर्मिनल में {command} चलाएँ, फिर GladOffice दोबारा शुरू करें।',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'H.264 वीडियो का समर्थन जोड़ने के लिए अपने वितरण के GStreamer “Bad” प्लगइन इंस्टॉल करें, फिर GladOffice दोबारा शुरू करें।',
+  'Copy command': 'कमांड कॉपी करें',
+  'Could not add {name}: this browser cannot play its video.':
+    '{name} को नहीं जोड़ सके: यह ब्राउज़र इसका वीडियो नहीं चला सकता।',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    '{name} को नहीं जोड़ सके: GladOffice इस कंप्यूटर पर अभी इसका वीडियो नहीं चला सकता।',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    '{name} को नहीं जोड़ सके: GladOffice इस कंप्यूटर पर इसका वीडियो नहीं चला सकता।',
 } satisfies Record<keyof typeof en, string>

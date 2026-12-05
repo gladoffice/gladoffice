@@ -9,6 +9,7 @@ import {
   shareText,
   typeLines,
   type CheckStrings,
+  type NeverStrings,
   type PromptArea,
   type PromptType,
 } from './style-fields'
@@ -107,6 +108,7 @@ export interface PromptLayout {
 export type FontSource = 'gladoffice' | 'google' | 'download'
 /** the scripts whose faces a prompt can name besides the Latin ones */
 export type PromptScript = 'zh' | 'ja' | 'ko'
+const CJK_SCRIPTS: readonly PromptScript[] = ['zh', 'ja', 'ko']
 export type PromptFontRole =
   'heading' | 'body' | 'accent' | `${PromptScript}-heading` | `${PromptScript}-body`
 
@@ -138,6 +140,12 @@ export interface StylePromptData {
   look: string
   accent: string
   avoid: string
+  /**
+   * What the style never uses, one sentence each, in the data's language: the build renders the
+   * style's never list (data/never.json; 4.5) and ships it outside the language buckets (8.1,
+   * Final check). Absent for a style without a list.
+   */
+  never?: string | string[]
   /** the image prompt template in the data's language (English until translated), `{subject}` once */
   image: string
   /**
@@ -207,6 +215,8 @@ export interface PromptDesign {
     outline?: { width: number; role: PromptRole; style?: 'dashed'; alpha?: number }
     /** translucent panels over a blurred background */
     glass?: boolean
+    /** corners of their own per kind of element, fractions 0–0.5 (4.2, Per-element radius) */
+    radii?: Partial<Record<'card' | 'button' | 'input' | 'image' | 'badge', number>>
   }
   /** the default texture's name, absent for none */
   texture?: string
@@ -306,6 +316,11 @@ export interface PromptStrings {
    * Final check). A language without them uses English (`stylePrompt`).
    */
   check?: CheckStrings
+  /**
+   * The words the build renders a style's never list with (4.5; 8.1, Final check). A language
+   * without them, or with a stale block, uses English.
+   */
+  never?: NeverStrings
 }
 
 /** The fixed words of a video prompt's opening line and its Motion and Video sections. */
@@ -621,7 +636,8 @@ const NEUTRAL_PHOTOS = /^(?:Natural|Naturel|自然|ナチュラル|자연스럽�
 export type Exclusion = 'text' | 'logos' | 'watermarks' | 'brands' | 'people'
 // How an English image pattern rules out each default avoid item.
 const STATED: Record<Exclusion, RegExp> = {
-  text: /\bno (?:readable )?(?:text|letter(?:s|ing))\b/i,
+  // "no readable words": the pattern keeps unreadable letter shapes, so all lettering is not avoided
+  text: /\bno (?:readable )?(?:text|letter(?:s|ing)|words)\b/i,
   logos: /\bno logos?\b/i,
   watermarks: /\bno watermarks?\b/i,
   brands: /\bno (?:real )?brands?\b/i,
@@ -794,6 +810,8 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
         names: { light: s.lightSet, dark: s.darkSet },
         // a design guide ends with its own render-and-review request (styles-site.md, Prompt)
         preview: !(o.purpose === 'user' && o.guide),
+        // a template prompt names every CJK face (its CJK line), a user prompt its Fonts section's
+        scripts: o.purpose === 'user' ? (o.fonts?.scripts ?? []) : CJK_SCRIPTS,
       }),
     )
   if (s.answerIn) out.push(s.answerIn, '')

@@ -18,6 +18,7 @@ import { DESIGN_ITEMS } from '../src/engine/design'
 import { resolveStyle, restyle } from '../src/engine/resolve'
 import { hexToOklch } from '../src/core/color'
 import { rolesOf } from '../src/engine/scheme'
+import { statesOf } from '../src/engine/states'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const readDoc = (path: string, kind?: DocKind): ArtboardDocument => {
@@ -105,8 +106,35 @@ describe('applyStyle', () => {
     expect(restyle(doc, bauhaus).doc.design).toEqual({
       items: Object.fromEntries(DESIGN_ITEMS.map((item) => [item, bauhaus.items[item]])),
       version: bauhaus.version,
+      states: statesOf(bauhaus.items.motion, bauhaus.values.motion, bauhaus.values.shapes),
     })
     expect(restyle(doc, bauhaus, { photoColour: true }).doc.design?.photoColour).toBe(true)
+  })
+
+  it('records on each page it styles the texture and ornaments it wrote, and on no other', () => {
+    const deck = deckWithMasters()
+    const marble = resolveStyle('marble-gold')
+    const first = restyle(deck, marble).doc
+    for (const page of first.pages)
+      expect(page.decor).toEqual({
+        texture: marble.items.texture,
+        ornaments: marble.items.ornaments,
+      })
+    expect(first.masters!.every((m) => m.page.decor === undefined)).toBe(true)
+    // only page 0 in Bauhaus: page 1 keeps the earlier style's record
+    const out = restyle(first, bauhaus, { pages: [0] }).doc
+    expect(out.pages[0]!.decor).toEqual({
+      texture: bauhaus.items.texture,
+      ornaments: bauhaus.items.ornaments,
+    })
+    expect(out.pages[1]!.decor).toEqual(first.pages[1]!.decor)
+    // a texture the user set is not the style's: only the ornaments are recorded
+    const own = structuredClone(first)
+    const texture = own.pages[0]!.elements.find((el) => el.deco === 'texture')!
+    texture.custom = ['fill']
+    expect(restyle(own, bauhaus, { pages: [0] }).doc.pages[0]!.decor).toEqual({
+      ornaments: bauhaus.items.ornaments,
+    })
   })
 
   it('writes the deck theme from the set most pages use', () => {

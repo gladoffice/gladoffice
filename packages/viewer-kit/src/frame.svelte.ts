@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The viewer's tab as an editor of the shell (docs/spec/viewers.md, The viewer frame). */
 import { mount, unmount } from 'svelte'
-import { isBrowserLimit } from '@gladoffice/platform'
+import { isBrowserLimit } from '@gladoffice/platform/browser-limit'
 import type {
   AgentErrorCode,
   AgentSurface,
@@ -167,6 +167,8 @@ export async function mountViewer(
         ...(notice ? { notice } : {}),
       })),
     focus: () => viewer.focus?.(),
+    // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
+    ...(viewer.playback ? { playback: (command) => viewer.playback?.(command) } : {}),
     // a viewer has no AI controls of its own: the shell's dock is the only one
     setAi() {},
     setLang(lang) {

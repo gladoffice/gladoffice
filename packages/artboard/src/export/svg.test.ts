@@ -19,6 +19,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import TextBody from '../components/canvas/TextBody.svelte'
 import type { CanvasElement, TextElement } from '../types'
 import { usage } from '../fonts/embed'
+import { readDublinCore } from '@gladoffice/gladformat/metadata-dc'
 
 it('imported paragraph markers draw on the canvas and in SVG exports', async () => {
   const { doc } = await importPptx(
@@ -837,4 +838,25 @@ it('PowerPoint line details reach the exported SVG and canvas', async () => {
   expect(drawn.container.querySelector('path')!.getAttribute('d')!.match(/M/g)).toHaveLength(2)
   expect(pageToSvg(doc, 4)).toContain('M0 216')
   cleanup()
+})
+
+it('an SVG export carries the Info as Dublin Core', () => {
+  const doc = createDocument({ width: 100, height: 100 })
+  expect(pageToSvg(doc, 0)).not.toContain('<metadata')
+  doc.info = {
+    title: 'Poster <1>',
+    authors: [{ name: 'Ann' }, { name: 'Bo', role: 'illustrator' }],
+    keywords: ['sale'],
+    license: 'CC0-1.0',
+    company: 'Not in Dublin Core',
+  }
+  const svg = new DOMParser().parseFromString(pageToSvg(doc, 0), 'image/svg+xml')
+  expect(svg.querySelector('parsererror')).toBeNull()
+  // Dublin Core holds names, not roles (docs/format/README.md, In other formats)
+  expect(readDublinCore(svg.documentElement).info).toEqual({
+    title: 'Poster <1>',
+    keywords: ['sale'],
+    authors: [{ name: 'Ann' }, { name: 'Bo' }],
+    license: 'CC0-1.0',
+  })
 })

@@ -6,14 +6,17 @@
  * glad-schema-values.ts.
  */
 import { DESIGN_ITEMS, SCHEME_ROLES } from '../types'
+import { DECOR_ITEMS } from '../types-style'
 import { PAGE_ROLES } from '../roles'
 import { THEME_SLOTS } from '../utils/theme'
 import { CLIPS_GUARD, MUSIC_SCORE_URL } from '../video/model'
 import { EASING_IDS } from '../animation/easing'
 import { CAMERA_MOVES } from './glad-transitions'
 import { GLB_DATA_URL } from '../model3d/glb-url'
+import { EASING_MAX, STATE_EASING, STATE_RANGES } from '../utils/states'
 import { FACE_STYLES, FONT_EMBED_SCOPES } from '@gladoffice/platform/font-embed'
-import { DOC_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { OFFICE_INFO_FIELDS } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import {
   atLeast0,
   autoLayout,
@@ -48,6 +51,15 @@ import {
 } from './glad-schema-values'
 
 const at = (limit: number) => range(-limit, limit)
+
+/** one hover or press look (utils/states.ts; stylepick.md 5.8.8) */
+const stateLook = obj(
+  {
+    ...Object.fromEntries(Object.entries(STATE_RANGES).map(([k, [lo, hi]]) => [k, range(lo, hi)])),
+    easing: { ...pattern(STATE_EASING), maxLength: EASING_MAX },
+  },
+  ['tint', 'lift', 'shadow', 'duration', 'easing'],
+)
 
 /** a space fly-through's vectors and poses (docs/spec/fly-through.md, 9.1) */
 const spaceDistance = range(0, 10_000_000)
@@ -399,7 +411,12 @@ export const PAGE_VALUES: Record<string, Schema> = {
 }
 
 /** a page's `app` fields */
-export const APP_PAGE_VALUES: Record<string, Schema> = { role: named(PAGE_ROLES), custom }
+export const APP_PAGE_VALUES: Record<string, Schema> = {
+  role: named(PAGE_ROLES),
+  custom,
+  // the texture and ornaments the last whole style wrote (types-style.ts PageDecor)
+  decor: { type: 'object', propertyNames: oneOf(DECOR_ITEMS), additionalProperties: str },
+}
 
 /** both colour schemes' roles as #rrggbb in lower case, every role in each */
 const schemeSet = obj(
@@ -434,6 +451,7 @@ export const DOC_VALUES: Record<string, Schema> = {
     true,
   ),
   customShows: list(obj({ id: str, name: str, pages: list(str) }, ['id', 'name', 'pages'])),
+  show: obj({ loop: { const: true } }),
   film: object,
   fonts: obj(
     {
@@ -456,14 +474,19 @@ export const DOC_VALUES: Record<string, Schema> = {
     ['embed'],
     true,
   ),
+  // the common metadata and Office's three strings (docs/format/glad.md, Info)
   info: {
     ...obj(
-      Object.fromEntries(
-        DOC_INFO_FIELDS.map((f) => [f, { type: 'string', minLength: 1, maxLength: 4096 }]),
-      ),
+      {
+        ...METADATA_JSON_SCHEMA.properties,
+        ...Object.fromEntries(
+          OFFICE_INFO_FIELDS.map((f) => [f, { type: 'string', minLength: 1, maxLength: 4096 }]),
+        ),
+      },
       [],
       true,
     ),
+    description: METADATA_JSON_SCHEMA.description,
     minProperties: 1,
   },
   layouts: list(
@@ -558,6 +581,7 @@ export const APP_DOC_VALUES: Record<string, Schema> = {
           'values',
         ]),
       },
+      states: obj({ hover: stateLook, press: stateLook }, ['hover', 'press']),
     },
     ['items', 'version'],
   ),

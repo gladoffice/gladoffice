@@ -9,6 +9,7 @@ import type { AgentToolCall } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { loadModel3dOps, needsModel3dOps } from './model3d-op-catalog'
 import { hasDesignMdOp, importDesignMdOps, type AiDesignAccess } from './design-tool'
+import { hasInfoOp, infoContextLines, setInfoOps, type AiInfoAccess } from './info-tool'
 import type { AiTrackChangesAccess } from './track-mode'
 import type { AiPageSetupAccess } from './page-setup'
 import type { AiWatermarkAccess } from './floating-ops'
@@ -17,12 +18,7 @@ import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { loadMoreOps, needsMoreOps } from './more-op-catalog'
 import type { AiNotesAccess } from './note-ops'
 import type { ParaIdLookup } from './block-ids'
-import {
-  DraftLanding,
-  type AiDocWriter,
-  type DocWriteResult,
-  type WritePosition,
-} from './doc-writer'
+import { DraftLanding, type AiDocWriter, type DocWriteResult } from './doc-writer'
 import {
   insertBlocksAfter,
   isBlankDocument,
@@ -39,12 +35,12 @@ import {
   editedExternally,
   staleSummaryOf,
   STALE_DOC_ERROR,
-  rangeError,
+  resolveWritePosition,
 } from './tools/tool-helpers'
 import { executeAsyncTool, setPictureWatermark } from './tools/image-tools'
 import { executeSyncTool } from './tools/sync-tool'
 export { AGENT_TOOLS } from './tools/agent-tools'
-export { markDocSeen, carryDocSeen } from './tools/tool-helpers'
+export { markDocSeen, carryDocSeen, resolveWritePosition } from './tools/tool-helpers'
 export { sniffImageMime } from './tools/image-tools'
 
 /**
@@ -71,6 +67,8 @@ export interface AiDocExtras {
   watermark?: AiWatermarkAccess
   trackChanges?: AiTrackChangesAccess
   design?: AiDesignAccess
+  /** File › Document properties' Info (docs/spec/document-info.md, Agents) */
+  info?: AiInfoAccess
   /** the opened file's paragraph ids, for apply_ops { id } targets (docs/spec/agent-editors.md, Docs block ids) */
   paraIdOf?: ParaIdLookup
 }
@@ -155,6 +153,34 @@ export function executeTool(
           ? fail(t('aiSumSetDesign'), done.error)
           : { output: done.output, mutated: false, summary: t('aiSumSetDesign') }, // document stores, written on save
     )
+  // the file's Info: the Document properties dialog's path, not an undo step (document-info.md, Agents)
+  if (call.name === 'apply_ops' && hasInfoOp(call.input.ops))
+    return setInfoOps(call.input, extras?.info).then((done) =>
+      'error' in done
+        ? fail(t('appDocPropsTitle'), done.error)
+        : { output: done.output, mutated: false, summary: t('appDocPropsTitle') },
+    )
+  // the context ends with the Info line, read through the host (its reader loads on use)
+  if (call.name === 'get_document_context' && extras?.info) {
+    const { info, ...rest } = extras
+    return info.read().then(async (values) => {
+      const exec = await executeTool(
+        editor,
+        call,
+        numIds,
+        track,
+        signal,
+        frozen,
+        comments,
+        hf,
+        writer,
+        pageSetup,
+        rest,
+        notes,
+      )
+      return { ...exec, output: [exec.output, ...infoContextLines(values)].join('\n') }
+    })
+  }
   // a 3D op's checks and changes load on use (docs-model3d.md, Laziness and budgets), and so
   // do the list, tab-stop and row-height ops' (docs-shared-agent.md, List numbering)
   const model3d = needsModel3dOps(call.input.ops)
@@ -212,29 +238,6 @@ export function executeTool(
   return settle(
     executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes),
   )
-}
-
-/** Where write_document drafts and lands its content, or the validation error. */
-export function resolveWritePosition(
-  editor: Editor,
-  input: Record<string, unknown>,
-): { position: WritePosition } | { error: string } {
-  const afterRaw = input.afterBlockIndex
-  if (afterRaw !== undefined && afterRaw !== null) {
-    if (
-      !Number.isInteger(afterRaw) ||
-      Number(afterRaw) < -1 ||
-      Number(afterRaw) >= editor.state.doc.childCount
-    )
-      return { error: rangeError(editor) }
-    return { position: { kind: 'after', index: Number(afterRaw) } }
-  }
-  if (isBlankDocument(editor) || input.replaceDocument === true)
-    return { position: { kind: 'whole' } }
-  return {
-    error:
-      'the document is not blank: pass afterBlockIndex to insert the new content after a block, or replaceDocument=true when the user asked to rewrite the whole document',
-  }
 }
 
 async function writeDocument(

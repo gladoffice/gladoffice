@@ -44,8 +44,9 @@ const PATH: Schema = {
 
 /** The bytes-shaped tools take paths here; everything else is the control's own schema. */
 function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } {
-  const schema = tool.inputSchema as { properties?: Schema }
+  const schema = tool.inputSchema as { properties?: Schema; required?: string[] }
   const properties = { ...((schema.properties as Schema | undefined) ?? {}) }
+  let required = schema.required ? [...schema.required] : undefined
   let description = tool.description
   const without = (...names: string[]) => names.forEach((name) => delete properties[name])
   switch (tool.name) {
@@ -58,14 +59,12 @@ function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } 
     case 'document_save':
     case 'document_save_as':
       without('deliver')
-      properties.path = {
-        ...PATH,
-        description: 'Where to write a copy (any path). Without it the app saves the tab itself.',
-      }
+      properties.path = { ...PATH, description: 'Where to write the file (any path).' }
+      required = [...(required ?? []), 'path']
       description =
         tool.name === 'document_save'
-          ? 'Without path: save the tab through the app to its own file (as Ctrl+S), so the tab is saved. With path: write a copy there; the tab keeps its file and stays unsaved.'
-          : 'Save As, optionally in another of its Save As formats (tabs_list saveFormats). Without path the app saves the tab (it may ask the user where); with path a copy is written there and the tab is unchanged.'
+          ? "Write the tab's file to path in its own format; the tab is then saved under that name."
+          : 'Write the tab to path, optionally in another of its Save As formats (tabs_list saveFormats); in its own format the tab is then saved under that name.'
       break
     case 'document_export':
       without('deliver')
@@ -79,6 +78,7 @@ function liveTool(tool: ToolInfo): { description: string; inputSchema: Schema } 
     inputSchema: {
       ...(tool.inputSchema as Schema),
       properties,
+      ...(required ? { required } : {}),
     },
   }
 }
@@ -139,12 +139,10 @@ function liveResult(tool: string, value: unknown): CallToolResult {
   return text(value)
 }
 
-/** Every live error is the CLI's error envelope (docs/spec/agent-connector.md, Results and errors). */
 /**
  * The string fields of a call the CLI writes for: one given that is no string is refused,
- * never dropped, so a malformed `path` never turns a copy into a save of the tab itself and
- * a malformed `tabId` never picks the active tab (docs/spec/browser-bridge.md); an empty one
- * is malformed too
+ * never dropped, so a malformed `tabId` never picks the active tab (docs/spec/browser-bridge.md);
+ * an empty one is malformed too
  */
 function stringArgs(args: Record<string, unknown>, keys: readonly string[]) {
   const given: Record<string, string> = {}
@@ -160,6 +158,7 @@ function stringArgs(args: Record<string, unknown>, keys: readonly string[]) {
   return given
 }
 
+/** Every live error is the CLI's error envelope (docs/spec/agent-connector.md, Results and errors). */
 function errorResult(tool: string, error: unknown): CallToolResult {
   if (error instanceof CliError) return failure(toJsonError(tool, error))
   return failure(jsonError(tool, 'conversion_failed', (error as Error).message))
@@ -266,7 +265,11 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
           return text(
             await saveToPath(
               live,
-              { ...stringArgs(args, ['tabId', 'format', 'path']), as: tool === 'document_save_as' },
+              {
+                ...stringArgs(args, ['tabId', 'format']),
+                path: stringArgs(args, ['path']).path ?? '',
+                as: tool === 'document_save_as',
+              },
               ctx,
               signal,
             ),

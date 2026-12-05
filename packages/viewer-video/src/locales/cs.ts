@@ -28,4 +28,7 @@ export default {
   noSound: 'Tento prohlížeč nedokáže zakódovat zvuk pro {format}: uložené video nemá zvuk',
   scaledDown:
     'Tento prohlížeč nedokáže zakódovat {format} v této velikosti videa: uloženo v rozlišení {width} × {height}',
+  // English until translated
+  opusSound:
+    'Zvuk je ve formátu Opus, protože tento prohlížeč neumí kódovat do AAC. Některé přehrávače a aplikace ho nemusí přehrát',
 } satisfies Record<keyof typeof en, string>

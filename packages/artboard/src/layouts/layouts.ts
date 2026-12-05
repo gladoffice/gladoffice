@@ -187,6 +187,21 @@ export function resetPage(page: Page, layout: SlideLayout): void {
   }
 }
 
+/**
+ * The layout `ref` names: an exact id first, then an id or a name in any case; a name two
+ * layouts share is 'ambiguous' (docs/spec/agent-editors.md, Slide masters and layouts).
+ */
+export function findLayout<T extends { id: string; name: string }>(
+  list: readonly T[],
+  ref: string,
+): T | 'ambiguous' | undefined {
+  const want = ref.toLowerCase()
+  const byId = list.find((l) => l.id === ref) ?? list.find((l) => l.id.toLowerCase() === want)
+  if (byId) return byId
+  const named = list.filter((l) => l.name.toLowerCase() === want)
+  return named.length > 1 ? 'ambiguous' : named[0]
+}
+
 /** the layout a slide added after this one gets: its own, Title and Content after a title */
 export function nextLayout(layouts: SlideLayout[], current: string | undefined): SlideLayout {
   const own = layouts.find((l) => l.id === current)

@@ -25,7 +25,7 @@ export const RENDER_SCALE_SCHEMA = {
   type: 'number',
   minimum: MIN_SCALE,
   maximum: MAX_SCALE,
-  description: `Picture size relative to the default (long side ${RENDER_LONG_SIDE} px). Default 1; use less for an overview, more only to read small detail.`,
+  description: `Size against the default (long side ${RENDER_LONG_SIDE} px), 1: less for an overview, more only for small detail.`,
 } as const
 
 /** The `render` catalog entry: a read tool, so it stays on read-only documents. */
@@ -36,7 +36,7 @@ export function renderTool(
   return {
     tool: {
       name: RENDER_TOOL,
-      description: `${description} Returns pictures for you to look at; use it to check layout, overflow, overlap, colors and what the user sees.`,
+      description: `${description} Returns pictures to check layout, overflow, overlap, colors and what the user sees.`,
       inputSchema: {
         type: 'object',
         properties: { ...properties, scale: RENDER_SCALE_SCHEMA },

@@ -268,7 +268,9 @@ describe('the frame strip', () => {
     expect(compose(doc).map((shot) => shot.delay)).toEqual([100, 100, 20])
     // the frames keep their own delays: the strip and every export use them
     expect(framesOf(doc.layers).map(delayOf)).toEqual([10, 19, 20])
-    expect(framePictures(doc.layers, (l) => composite(l, 40, 30)).map((f) => f.delay)).toEqual([10, 19, 20])
+    expect(framePictures(doc.layers, (l) => composite(l, 40, 30)).map((f) => f.delay)).toEqual([
+      10, 19, 20,
+    ])
   })
 
   it('onion skin is never in the output', async () => {

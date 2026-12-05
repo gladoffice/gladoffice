@@ -26,6 +26,7 @@ export const en = {
     'Open-source office suite, browser & desktop, purely static & local. Optional AI with your own API key, or Claude / Codex / other AI subscription through MCP',
   openFile: 'Open file',
   openOrDropFile: 'Open or drop a file',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Hidden items',
   hiddenHomeItemsCount: 'Hidden ({count})',
   hideHomeItem: 'Hide {name}',
@@ -122,6 +123,7 @@ export const en = {
   convertRun: 'Convert',
   convertProgress: '{current} of {total}: {name}',
   convertSkipped: 'Skipped',
+  convertNotes: 'Notes',
   convertCanceled: 'Canceled: nothing was exported.',
   convertFailed: 'Batch convert failed: {error}',
   convertSettings: 'Settings',
@@ -298,6 +300,18 @@ export const en = {
   unsavedChanges: 'Unsaved changes',
   /** the speaker on a tab whose document makes sound (docs/spec/shell.md, Tabs › Playing) */
   playingAudio: 'Playing audio',
+  /** the tab's playback control (docs/spec/shell.md, Playback control on the tab); {name}: the tab */
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  /** the popover's name */
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  /** the position slider */
+  playbackPosition: 'Position',
+  /** the slider's spoken value: two times such as 0:42 and 3:15 */
+  playbackPositionOf: '{position} of {length}',
   closeTab: 'Close {name}',
   openingWorkspace: 'Opening your workspace…',
   downloadingEditor: 'Downloading the {name} editor…',
@@ -369,6 +383,16 @@ export const en = {
   errorWrongExtension:
     'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
   errorNotAPackage: '{name} is not a GladOffice document folder.',
+  errorNewerPackage: '{name} was made by a newer GladOffice; save it in another folder.',
+  errorNewerFile: '{name} was made by a newer GladOffice; save it under another name.',
+  errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
+  errorUncheckedTarget:
+    '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
+  // a desktop save on Windows refused: a rename would drop the file's own permissions
+  // (docs/spec/desktop-atomic-save.md)
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  // a desktop save on Windows refused: another program holds the file (a sharing violation)
+  errorFileInUse: 'The file is in use by another program — try again.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   recoveryAvailableMany: 'Unsaved work from an earlier session: {n} documents.',
@@ -555,6 +579,8 @@ export const en = {
   installClearAllKept: 'Files saved on your computer are not affected.',
   installClearAllUnsaved: 'Some open tabs have unsaved changes. Save or close them first.',
   installClearAllConfirm: 'Clear all data',
+  // Clear all data could not clear something; {reason} names it (the desktop app's words)
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'How to uninstall',
   installUninstallIntro: 'A web app cannot remove itself; your browser or system does it:',
   installUninstall_chromium:
@@ -650,6 +676,8 @@ export const en = {
   saveFormat_gladsheet: 'GladOffice Spreadsheet (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice Spreadsheet Folder (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice Design Folder (.glad)',
+  saveFormat_gladaudio: 'GladOffice Audio Project (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice Audio Project Folder (.gladaudio)',
   saveFormat_lottie: 'Lottie Animation (.json)',
   saveFormat_dotlottie: 'dotLottie Animation (.lottie)',
   saveFormat_svg_optimized: 'Optimized SVG (.svg)',
@@ -687,6 +715,8 @@ export const en = {
   svgAssetsStyleMonoLine: 'Mono-line',
   svgAssetsStyleRoundedCartoon: 'Rounded cartoon',
   svgAssetsStyleShadedGame: 'Shaded game',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',
@@ -717,10 +747,16 @@ export const en = {
   libraryPictures: 'Image library',
   librarySvgAssets: 'SVG vector asset library',
   librarySounds: 'Sound effects library',
-  libraryUseTitle: 'Use {name}?',
-  libraryUseMessage: '{document} already has content.',
-  libraryUseOverwrite: 'Overwrite current',
-  libraryUseNew: 'New',
+  // the mode dropdown at the right of a library's title (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  // the Pictures | SVG switch beside it (docs/spec/libraries.md, 3)
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  // an insert target that cannot take the items now (docs/spec/libraries.md, 1)
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Version history',
   versionHistoryMenu: 'Version history…',

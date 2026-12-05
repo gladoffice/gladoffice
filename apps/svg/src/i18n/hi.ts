@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'आयत',
   'tool.ellipse': 'दीर्घवृत्त',
   'tool.line': 'रेखा',
-  'tool.polygon': 'बहुभुज',
   'tool.pen': 'पेन',
   'tool.text': 'टेक्स्ट',
   'tool.pan': 'पैन',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'ज़ूम',
   'canvas.fitWidth': 'चौड़ाई में फ़िट करें',
   'canvas.fitPage': 'चौड़ाई और ऊँचाई में फ़िट करें',
-  'canvas.emptyTitle': 'खाली कैनवास',
-  'canvas.emptyHint': 'अपनी पहली लेयर बनाने के लिए कोई आकृति टूल चुनें।',
   'canvas.hint.shape': 'बनाने के लिए ड्रैग करें। Shift अनुपात बनाए रखता है।',
   'canvas.hint.line': 'रेखा बनाने के लिए ड्रैग करें। Shift कोण को 45° पर स्नैप करता है।',
-  'canvas.hint.polygon':
-    'बिंदु जोड़ने के लिए क्लिक करें। पूरा करने के लिए पहले बिंदु पर क्लिक करें, डबल-क्लिक करें या Enter दबाएँ। Backspace आख़िरी बिंदु हटाता है, Esc रद्द करता है।',
   'canvas.hint.pen':
     'कोना बनाने के लिए क्लिक करें, वक्र बनाने के लिए ड्रैग करें। बंद करने के लिए पहले बिंदु पर क्लिक करें, पूरा करने के लिए Enter या Esc दबाएँ। Backspace आख़िरी बिंदु हटाता है।',
   'canvas.hint.text': 'जहाँ से टेक्स्ट शुरू करना हो वहाँ क्लिक करें, टाइप करें, फिर Enter दबाएँ।',
@@ -360,6 +355,7 @@ export default {
     'यह ब्राउज़र MP4 नहीं लिख सकता, इसलिए वीडियो WebM के रूप में सहेजा गया।',
   'export.video.fallbackMp4':
     'यह ब्राउज़र WebM नहीं लिख सकता, इसलिए वीडियो MP4 के रूप में सहेजा गया।',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'टेक्स्ट',
   'export.text.embed': 'फ़ॉन्ट एम्बेड करें',
   'export.text.embedHint': 'टेक्स्ट टेक्स्ट ही रहता है और हर जगह सही दिखता है।',
@@ -394,7 +390,6 @@ export default {
   'toast.openFailed': 'वह फ़ाइल खोली नहीं जा सकी।',
   'toast.importLottieFailed': 'वह Lottie फ़ाइल आयात नहीं की जा सकी।',
   'toast.placeImageFailed': 'वह इमेज सम्मिलित नहीं की जा सकी।',
-  'toast.insertAssetFailed': 'वह एसेट सम्मिलित नहीं किया जा सका।',
 
   'io.importedLottieName': 'आयातित Lottie',
 
@@ -436,7 +431,6 @@ export default {
   'shortcuts.rectangleTool': 'आयत टूल',
   'shortcuts.ellipseTool': 'दीर्घवृत्त टूल',
   'shortcuts.lineTool': 'रेखा टूल',
-  'shortcuts.polygonTool': 'बहुभुज टूल',
   'shortcuts.penTool': 'पेन टूल',
   'shortcuts.textTool': 'टेक्स्ट टूल',
   'shortcuts.handTool': 'हैंड टूल',
@@ -490,7 +484,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -668,6 +661,15 @@ export default {
   'bones.ikDrivenTrack':
     'IK द्वारा हल किया गया: जब तक कंस्ट्रेंट मौजूद है, यह रोटेशन ट्रैक अनदेखा किया जाता है',
   'bones.showBones': 'बोन दिखाएँ',
+  'menu.view.onionSkin': 'अनियन स्किन',
+  'menu.view.motionPaths': 'गति पथ',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'अनियन स्किन दिखाएँ या छिपाएँ (ऐनिमेट मोड)',
+  'onion.settings': 'अनियन स्किन',
+  'onion.before': 'पहले',
+  'onion.after': 'बाद',
+  'onion.every': 'हर',
+  'onion.frames': 'फ़्रेम',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'मोशन',
   'bones.motionHint': 'मोशन: प्लेहेड से किरदार को ऐनिमेट करें',

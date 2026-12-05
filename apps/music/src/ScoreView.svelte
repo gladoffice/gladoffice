@@ -5,6 +5,7 @@
     TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
     arrange,
+    byline,
     diatonicStep,
     pitchName,
     type ChordSlot,
@@ -106,6 +107,7 @@
 
   const t = (key: MusicKey, params?: Params) => translate(strings, key, params)
 
+  const by = $derived(byline(controller.doc.meta)) // the composers, else every author
   /** the title's field, open after a double click on the title */
   let renaming = $state(false)
   /** Enter or leaving the field sets a non-blank title; Escape keeps the old one. */
@@ -360,7 +362,7 @@
   // Systems draw one per frame, so no long task holds the page; unchanged ones are kept.
   $effect(() => {
     const list = systems
-    if (!ready) return
+    if (!ready || !player.front) return
     let frame = 0
     let index = 0
     untrack(() => {
@@ -995,7 +997,7 @@
       })
       return
     }
-    if (!player.playing || player.waiting) {
+    if (!player.playing || player.waiting || !player.front) {
       const at = player.at
       void drawn
       cursor = player.cursorVisible ? cursorAt(at) : null
@@ -1125,9 +1127,7 @@
           {controller.doc.meta.title}
         </h1>
       {/if}
-      {#if controller.doc.meta.composer}
-        <p class="music-composer">{controller.doc.meta.composer}</p>
-      {/if}
+      <p class="music-composer" hidden={!by}>{by}</p>
       {#each systems as system, index (index)}
         <div class="music-system" data-system={index}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->

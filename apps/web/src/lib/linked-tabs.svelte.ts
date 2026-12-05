@@ -5,7 +5,7 @@
  * writes it back there.
  * Loaded when an editor first opens one; the links live in memory only.
  */
-import { isPlatformCancellation } from '@gladoffice/platform'
+import { isPlatformCancellation, type EditorCapture } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { editorKinds, linkedKindFor } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
@@ -17,13 +17,11 @@ import {
   autosave,
   createTab,
   findTab,
-  releaseCapture,
+  holdsLatest,
   removeOwnRecovery,
   saveTab,
   savedMessage,
   serialize,
-  settleSaved,
-  unchangedSince,
   workspace,
   type Tab,
 } from './workspace.svelte'
@@ -76,22 +74,21 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
   const host = link && findTab(link.hostId)
   if (!link || !host) return saveTab(tab)
   tab.saving = true
-  // registered before anything is awaited, so the host closing at any point answers it
-  // (docs/spec/agent-rpc.md, A capture is a copy)
-  const requestId = crypto.randomUUID()
-  let settle!: (answer: Outcome) => void
-  const answered = new Promise<Outcome>((resolve) => (settle = resolve))
-  pending.set(requestId, { hostId: host.id, resolve: settle })
-  let taken: Awaited<ReturnType<typeof serialize>> | undefined
   try {
     await tab.recovery.pause()
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
-    taken = await serialize(tab)
-    const { notices: _notices, saveAsFormat: _format, ...file } = taken.file
-    if (pending.has(requestId))
+    const generation = tab.generation
+    const {
+      notices: _notices,
+      saveAsFormat: _format,
+      ...file
+    } = (await serialize(tab)) as EditorCapture
+    const requestId = crypto.randomUUID()
+    const answer = await new Promise<Outcome>((resolve) => {
+      pending.set(requestId, { hostId: host.id, resolve })
       host.send({ type: 'linked-save', requestId, linkId: link.linkId, file })
-    const answer = await answered
+    })
     const notices = noticesOf(tab)
     if (answer.outcome === 'gone') {
       notify(() => t(notices.gone, { document: host.title }), true, {
@@ -101,12 +98,11 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       return false
     }
     if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
-    if (unchangedSince(tab, taken)) await removeOwnRecovery(tab)
-    // after the last await: an edit reported meanwhile, or the host closing, keeps the tab
-    // unsaved
-    settleSaved(tab, taken)
-    const saved = savedMessage(tab, taken, file, !tab.dirty)
-    if (saved) tab.send(saved)
+    if (tab.generation === generation && holdsLatest(tab, file)) {
+      tab.dirty = false
+      await removeOwnRecovery(tab)
+    }
+    tab.send(savedMessage(file, file, !tab.dirty))
     notify(() => t(notices.updated), false, {
       label: () => t('linkedUndo'),
       run: () => findTab(host.id)?.send({ type: 'linked-undo' }),
@@ -117,9 +113,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
     return false
   } finally {
-    pending.delete(requestId)
     tab.saving = false
-    releaseCapture(tab, taken)
     tab.recovery.resume()
     if (tab.dirty && !tab.closed) void autosave(tab)
   }
@@ -135,12 +129,9 @@ export function hostClosed(host: Tab): void {
   const linked = workspace.tabs.filter((tab) => tab.link?.hostId === host.id)
   for (const tab of linked) {
     tab.link = undefined
-    // a change no capture holds: a save of the link that lands later leaves it unsaved
-    tab.shellChanges += 1
     tab.dirty = true
     // Save asks where: its file exists nowhere yet
     tab.saveAsFirst = true
-    tab.hasOwnFile = false
   }
   const name = host.title
   if (linked.length) notify(() => t('linkedHostClosed', { document: name }))

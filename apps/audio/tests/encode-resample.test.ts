@@ -68,6 +68,7 @@ it('Save As Ogg Opus resamples in the encode Worker and moves the channel buffer
 it('Save As M4A at a rate AAC does not take resamples in the encode Worker', async () => {
   const made = fakeWorker()
   vi.stubGlobal('AudioData', class {})
+  vi.stubGlobal('AudioEncoder', { isConfigSupported: async () => ({ supported: true }) })
   await encode('m4a', [new Float32Array(22050)], 22050)
   expect(made).toHaveLength(1)
   expect(made[0]!.message).toMatchObject({ prepare: { count: 1, to: 48000 }, rate: 22050 })

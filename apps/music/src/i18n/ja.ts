@@ -236,6 +236,9 @@ export default {
   countInOff: 'カウントインなし',
   countInOne: '1小節カウントイン',
   countInTwo: '2小節カウントイン',
+  recordMelody: 'メロディを録音',
+  recordMelodyTooltip:
+    'メトロノームに合わせて鼻歌や歌でメロディを録音し、選択した小節に音符を書き込みます。',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'ピアノ鍵盤',
@@ -605,4 +608,6 @@ export default {
   issueUnknownPreset:
     'このバージョンには楽器「{preset}」がないため、このトラックは{fallback}で再生されます。',
   issueUnusedParam: '{preset}の設定「{parameter}」は使われなくなりました。',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

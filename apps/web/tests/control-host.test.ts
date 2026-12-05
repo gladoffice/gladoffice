@@ -3,7 +3,13 @@
 // The workspace control over the real shell workspace (docs/spec/agent-rpc.md,
 // Workspace control): saving, closing, creating and the editor's own history.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { EditorHandle, EditorSaveOptions, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import type {
+  EditorContext,
+  EditorHandle,
+  EditorSaveOptions,
+  OfficeFile,
+  SaveFormat,
+} from '@gladoffice/platform'
 
 const f = vi.hoisted(() => ({
   settings: {
@@ -124,22 +130,6 @@ it('the shell control saves in the chosen format without the type dialog', async
     ...phases,
     saveAs: true,
     extensions: ['md'],
-  })
-})
-
-it("an AI Save As answers the written file's name and method, not the tab's earlier ones", async () => {
-  // Codex r10 P2: the user names the file in the picker; the reply names what was written
-  const tab = await mounted()
-  f.files.save.mockImplementationOnce(async (file: unknown) => ({
-    ...(file as OfficeFile),
-    name: 'Chosen.docx',
-  }))
-  f.files.lastSaveResult.mockImplementation(() => ({ method: 'download' }))
-  const control = host.createShellControl({ caller: 'bridge' })
-  const reply = await control.call('document_save_as', { tabId: tab.id, format: 'docx' })
-  expect(reply).toMatchObject({
-    ok: true,
-    value: { saved: true, name: 'Chosen.docx', method: 'download' },
   })
 })
 
@@ -266,6 +256,51 @@ it("the shell control reaches an in-page editor's own undo and navigation", asyn
   })
 })
 
+it("the shell control lists a tab's playback and drives the editor's own transport", async () => {
+  // docs/spec/shell.md, Playback control on the tab: what the speaker does, the AI does
+  let onPlaying: ((playing: boolean, detail?: object) => void) | undefined
+  const playback = vi.fn()
+  const tab = workspace.createTab('docs', source)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_root: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      onPlaying = context.onPlaying
+      return { save: vi.fn(), saveFormats: () => formats, dispose: vi.fn(), playback }
+    },
+  }))
+  const control = host.createShellControl({ caller: 'bridge' })
+  const listed = async () =>
+    (
+      (await control.call('tabs_list', {})) as unknown as {
+        value: { tabs: { playback?: unknown }[] }
+      }
+    ).value.tabs[0]!.playback
+  expect(await listed()).toBeUndefined()
+  onPlaying!(true, { paused: false, position: 2, length: 8, seekable: true })
+  expect(await listed()).toEqual({
+    playing: true,
+    paused: false,
+    position: 2,
+    length: 8,
+    seekable: true,
+    controls: true,
+  })
+  expect(await control.call('tab_playback', { tabId: tab.id, action: 'pause' })).toEqual({
+    ok: true,
+    value: { action: 'pause' },
+  })
+  expect(playback).toHaveBeenLastCalledWith({ action: 'pause' })
+  await control.call('tab_playback', { tabId: tab.id, action: 'seek', position: 20 })
+  // a seek past the length goes to its end
+  expect(playback).toHaveBeenLastCalledWith({ action: 'seek', position: 8 })
+  // a plain sound (an effect alone) is listed, but not controlled
+  onPlaying!(true)
+  expect(await listed()).toEqual({ playing: true, paused: false, seekable: false, controls: false })
+  expect(await control.call('tab_playback', { tabId: tab.id, action: 'pause' })).toMatchObject({
+    ok: false,
+    code: 'unsupported',
+  })
+})
+
 it('the shell control redoes what undo took back and says when nothing is left', async () => {
   let past = 1
   let future = 0
@@ -354,22 +389,51 @@ it("the shell control searches templates as Home does, by a name in any language
   })
 }, 120_000)
 
-it('the shell control delivers a copy and the tab keeps its file and unsaved state', async () => {
-  // agent-rpc.md, A capture is a copy
+it('the shell control marks a tab saved from delivered bytes and keeps later edits unsaved', async () => {
   const tab = await mounted()
   tab.dirty = true
   tab.recoveryFile = { ...source, name: 'recovery' }
   const control = host.createShellControl({ caller: 'bridge' })
   const first = (await control.call('document_save', { tabId: tab.id, deliver: 'bytes' })) as {
     ok: true
-    value: { file: { name: string } }
+    value: { file: { name: string }; revision: string }
   }
   expect(first.value.file.name).toBe('Report.docx')
-  expect(first.value).not.toHaveProperty('revision')
-  expect(tab).toMatchObject({ title: 'Report.docx', dirty: true, file: source })
+  expect(tab.dirty).toBe(true)
+  expect(
+    await control.call('document_mark_saved', {
+      tabId: tab.id,
+      name: 'Final.docx',
+      revision: first.value.revision,
+    }),
+  ).toEqual({ ok: true, value: { saved: true, name: 'Final.docx', dirty: false } })
+  expect(f.files.fromFile).toHaveBeenCalledWith(expect.objectContaining({ name: 'Final.docx' }))
+  expect(tab).toMatchObject({
+    title: 'Final.docx',
+    named: true,
+    dirty: false,
+    saveMethod: 'file-system',
+  })
+  expect(tab.file).toMatchObject({ id: 'stored-Final.docx', name: 'Final.docx' })
+  // the browser cannot write where the outside tool saved: the copy has no file handle
   expect(f.files.save).not.toHaveBeenCalled()
-  expect(f.files.fromFile).not.toHaveBeenCalled()
-  expect(f.autosave.remove).not.toHaveBeenCalled()
+  expect(f.autosave.remove).toHaveBeenCalled()
+  // an edit after the capture keeps the tab unsaved; the earlier copy leaves the recent list
+  const second = (await control.call('document_save', { tabId: tab.id, deliver: 'bytes' })) as {
+    ok: true
+    value: { revision: string }
+  }
+  tab.dirty = true
+  tab.generation += 1
+  expect(
+    await control.call('document_mark_saved', {
+      tabId: tab.id,
+      name: 'Final 2.docx',
+      revision: second.value.revision,
+    }),
+  ).toEqual({ ok: true, value: { saved: true, name: 'Final 2.docx', dirty: true } })
+  expect(tab).toMatchObject({ title: 'Final 2.docx', dirty: true })
+  expect(f.files.forget).toHaveBeenCalledWith(['stored-Final.docx'])
 })
 
 it('the shell control opens bytes in a new background tab and refuses unknown types', async () => {

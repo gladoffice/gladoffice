@@ -4,8 +4,8 @@ https://gladoffice.com
 
 This product includes software developed for GladOffice.
 
-Dot created the native-alpha pictures in template library packs PX-C01 through PX-C04 for
-GladOffice and dedicated them to CC0-1.0. Per-picture credits are in
+Dot created the native-alpha pictures in template library packs PX-C01 through PX-C04,
+PX-D01 through PX-D28 and PX-CR1 for GladOffice and dedicated them to CC0-1.0. Per-picture credits are in
 packages/templates/assets/manifest.json.
 
 GenOffice
@@ -25,6 +25,12 @@ and Caladea (Apache License 2.0, copyright Huerta Tipografica, LICENSE-APACHE) a
 for its Word and Excel to PDF pages. Its THIRD-PARTY-LICENSES.txt lists every bundled
 npm package with its licence and the reviewed texts some do not ship, such as HarfBuzz's
 for harfbuzz-subset.wasm.
+The gladoffice npm package also ships, in pdf-fonts/, the WOFF2 slices of Heebo
+(copyright 2014 The Heebo Project Authors), Noto Sans Arabic (copyright 2022 The Noto
+Project Authors), Noto Sans SC (copyright 2014-2021 Adobe, with Reserved Font Name
+'Source') and Source Serif 4 (copyright 2014-2023 Adobe, with Reserved Font Name
+'Source'), each under the SIL Open Font License 1.1 with its OFL.txt beside it, for its
+PDF fallback text and the music score PDF's shaped words.
 
 PDF editor
 
@@ -308,10 +314,17 @@ it adapts are in packages/stylepick/LICENSE and packages/stylepick/NOTICE.
 
 SVG library artwork
 
-Dot (GPT-6.2 Astra xhigh) drew the SVG-G01 through SVG-G08 and SVG-H01
-illustrations, icons, decorations, backgrounds and patterns for GladOffice and
-supplied the SVG-GR1 and SVG-GR2 redraws. The artwork is dedicated to the public
-domain under CC0 1.0 Universal.
+Dot (GPT-6.2 Astra xhigh) drew the SVG-G01 through SVG-G08, SVG-H01 and
+SVG-H02v2 through SVG-H65v2 illustrations, icons, decorations, backgrounds and
+patterns for GladOffice and supplied the SVG-GR1 and SVG-GR2 redraws. Duet
+(Claude Opus 5.5) drew the SVG-H66v2 through SVG-H85v2 drawings for Dot's briefs.
+The artwork is dedicated to the public domain under CC0 1.0 Universal. Dot (GPT-6.2
+Astra xhigh) also drew the 394 pixel assets of the PG1 series under CC0 1.0; the
+template picture library carries them as PNG and APNG pictures made from the same
+sources.
+
+The map outlines (the world, the continents and regions) are made with Natural
+Earth (naturalearthdata.com), free vector map data in the public domain.
 
 Phosphor Icons
 
@@ -355,6 +368,30 @@ only sanitizes PCM; upstream flushes the tail and writes gapless metadata. The
 LAME-style tag describes the metadata format; LAME is not included. Full
 dependency and Rust runtime licenses are in licenses/THIRD-PARTY-NOTICES.txt.
 
+AAC encoder (fdk-aac-free)
+
+Where the browser cannot encode AAC, the sound of MP4 videos and M4A files is encoded with
+fdk-aac-free 2.0.3, the "Third-Party Modified Version of the Fraunhofer FDK AAC Codec
+Library for Android" that Fedora distributes, from which the HE-AAC parts were removed
+(https://src.fedoraproject.org/rpms/fdk-aac-free). GladOffice uses its AAC-LC encoder only,
+compiled unmodified to WebAssembly (packages/audio-core/src/encoders/fdk_aac.wasm) with
+GladOffice's own Apache-2.0 C interface and build script (tools/aac-wasm). It is
+Copyright 1995 - 2018 Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V.,
+under the Software License for The Fraunhofer FDK AAC Codec Library for Android, whose
+complete text is in tools/aac-wasm/LICENSE-FDK-AAC.txt and in
+licenses/THIRD-PARTY-NOTICES.txt. That licence grants no patent licence. GladOffice charges
+no fee for it, and Fraunhofer does not endorse GladOffice.
+
+Source offer: the complete source code of the encoder is available free of charge as the
+unmodified release archive fdk-aac-free-2.0.3.tar.gz (SHA-512
+d5dcb11d95acd3671fe0d92f5a4954b3f25faf0937d7f94a02bec9d7e556b321f4e3205b91fe40b3475f04ee9f879609c6419a6c699f5d854658c9a6f8b524f1),
+from GladOffice at
+https://github.com/gladoffice/gladoffice/releases/download/source-fdk-aac-free-2.0.3/fdk-aac-free-2.0.3.tar.gz
+and from Fedora at
+https://src.fedoraproject.org/repo/pkgs/fdk-aac-free/fdk-aac-free-2.0.3.tar.gz/sha512/d5dcb11d95acd3671fe0d92f5a4954b3f25faf0937d7f94a02bec9d7e556b321f4e3205b91fe40b3475f04ee9f879609c6419a6c699f5d854658c9a6f8b524f1/fdk-aac-free-2.0.3.tar.gz.
+The interface and the build that make the WebAssembly file from it are in tools/aac-wasm in
+GladOffice's source (https://github.com/gladoffice/gladoffice/tree/main/tools/aac-wasm).
+
 Music library scores and synthesized sound
 
 The music library ships note data (.gladmusic), not recordings. The original
@@ -372,7 +409,11 @@ for CC0 and public-domain score encodings, and to the libraries and contributors
 who preserve public-domain prints. Each classical score names its own sources
 in meta.source. Pachelbel's Canon credits the CC0 Bonds encoding and the
 public-domain Seiffert edition and Berlin manuscript available through IMSLP
-(https://imslp.org/). Only CC0 or public-domain score material ships.
+(https://imslp.org/). Happy Birthday to You is transcribed from Mildred J. Hill's
+Good-Morning to All in Song Stories for the Kindergarten (Chicago: Clayton F.
+Summy Co., 1896, p. 3), from the public-domain scan at the Internet Archive
+(https://archive.org/details/SongStoriesForTheKindergarten), with the traditional
+birthday words. Only CC0 or public-domain score material ships.
 
 Music instrument references
 

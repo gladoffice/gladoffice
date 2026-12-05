@@ -94,15 +94,10 @@ export class Pkg {
     this.reachedAtOpen = this.reach()
   }
 
-  /** null when the bytes are not a readable package */
-  static open(bytes: Uint8Array): Pkg | null {
-    let data: Record<string, Uint8Array>
-    try {
-      data = unzipSync(bytes)
-    } catch {
-      return null
-    }
-    return '[Content_Types].xml' in data ? new Pkg(bytes, data) : null
+  static open(bytes: Uint8Array, data: Record<string, Uint8Array> = unzipSync(bytes)): Pkg {
+    if (!('[Content_Types].xml' in data))
+      throw new Error('Cannot read the Office package. Re-save the file in Office and try again.')
+    return new Pkg(bytes, data)
   }
 
   has = (name: string) => name in this.data && !this.removed.has(name)
@@ -273,7 +268,7 @@ export class Pkg {
         { level: /\.(xml|rels|bin|vml)$/i.test(n) ? 6 : 0, mtime: times.get(n) ?? fallback },
       ]
     }
-    return repairPackage(zipSync(entries), kind, { convertPicture: null })
+    return repairPackage(zipSync(entries), kind, { convertPicture: null, input: null })
   }
 }
 

@@ -277,21 +277,17 @@ export default {
   'Show notes': '显示备注',
   'Hide notes': '隐藏备注',
   'Presenter view': '演示者视图',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    '演示者视图：备注和下一张幻灯片显示在此处，幻灯片显示在第二个窗口',
   'Slide {n} of {count}': '第{n} / {count}张幻灯片',
   'Elapsed time': '已用时间',
   'Restart timer': '重新计时',
-  'Drag the audience window to the projector and press F there for full screen':
-    '把观众窗口拖到投影仪上，在该窗口按F键即可全屏显示',
-  'Press F for full screen': '按F键全屏显示',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': '结束放映',
   'Next slide': '下一张幻灯片',
   'End of slides': '幻灯片放映结束',
   'Smaller text': '缩小文字',
   'Larger text': '放大文字',
   'No notes for this slide': '此幻灯片没有备注',
-  'Allow pop-ups to show the slides to your audience': '请允许弹出窗口，以便向观众展示幻灯片',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '可编辑的演示文稿(.pptx)',
   '{count} elements could not be exported to PowerPoint': '有{count}个元素无法导出到PowerPoint',
@@ -562,8 +558,8 @@ export default {
   'Distribute H': '水平分布',
   'Distribute vertically': '垂直分布',
   'Distribute V': '垂直分布',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows': '将六边形交错排列成蜂巢',
+  Honeycomb: '蜂巢',
   'Layer order': '图层顺序',
   Transform: '变换',
   Rotate: '旋转',
@@ -1177,6 +1173,8 @@ export default {
   Summary: '摘要',
   'Return to zoom': '返回缩放定位',
   'Slide show options': '幻灯片放映选项',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': '从头开始',
   'From current slide': '从当前幻灯片开始',
   'Next placeholder': '下一个占位符',
@@ -2119,6 +2117,12 @@ export default {
   'An animated {format} has no sound.': '动画{format}没有声音。',
   'An animated picture from another app is shown still in the video.':
     '来自其他应用的动画图片在视频中以静态形式显示。',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}': '部分声音无法读取，已略过：{names}',
   'Some motion is simplified in video: {effects}': '视频中部分动效已简化：{effects}',
   'Exported. {notes}': '已导出。{notes}',
@@ -2876,11 +2880,9 @@ export default {
   'Used characters': '仅嵌入所用字符',
   'Info|document properties': '信息',
   'Title|document properties': '标题',
-  'Author|document properties': '作者',
   'Subject|document properties': '主题',
   'Keywords|document properties': '关键字',
   'Category|document properties': '类别',
-  'Comments|document properties': '备注',
   'Company|document properties': '公司',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '需要更高版本的GladOffice',
@@ -3243,9 +3245,31 @@ export default {
   'Continent|globe place type': '大洲',
   'Ocean|globe place type': '海洋',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: '手绘',
+  Hachure: '排线',
+  'Cross-hatch': '交叉排线',
+  Roughness: '粗糙度',
+  'Hand-drawn, two passes': '手绘双线',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    '此浏览器无法编码AAC，因此音频采用Opus。部分播放器和应用可能无法播放。',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    '此浏览器无法按当前尺寸和帧率输出{format}，因此视频已保存为{other}。降低分辨率或帧率后，或许能保存为{format}。',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice在这台计算机上暂时无法写入{format}，因此视频已保存为{other}。',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    '要添加MP4（H.264和AAC）支持，请在终端运行{command}，然后重启GladOffice。',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    '要添加MP4（H.264和AAC）支持，请安装发行版提供的GStreamer Bad插件组，然后重启GladOffice。',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    '要添加H.264视频支持，请在终端运行{command}，然后重启GladOffice。',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    '要添加H.264视频支持，请安装发行版提供的GStreamer Bad插件组，然后重启GladOffice。',
+  'Copy command': '复制命令',
+  'Could not add {name}: this browser cannot play its video.':
+    '无法添加“{name}”：此浏览器无法播放其中的视频。',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    '无法添加“{name}”：GladOffice在这台计算机上暂时无法播放其中的视频。',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    '无法添加“{name}”：GladOffice在这台计算机上无法播放其中的视频。',
 } satisfies Record<keyof typeof en, string>

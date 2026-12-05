@@ -23,8 +23,8 @@ const SUBCOMMANDS: [string, string, string][] = [
   ['open', '<path>', 'open a file of this computer in a new tab'],
   [
     'save',
-    '<tab> [path] [--format f]',
-    'without path the app saves the tab itself; with path a copy is written there and the tab is unchanged (--format: another of its Save As formats)',
+    '<tab> <path> [--format f]',
+    'write the tab to path (in its own format the tab is then saved; --format: another of its Save As formats)',
   ],
   ['export', '<tab> <format> <path>', 'write an export or converted copy of the tab'],
   ['inspect', '<tab>', "the tab's AI context: its own tools, text and selection"],
@@ -123,13 +123,18 @@ async function perform(
       const format = flagString(args, 'format')
       const saved = await saveToPath(
         session,
-        { tabId: a, ...(b !== undefined ? { path: b } : {}), ...(format ? { format } : {}) },
+        { tabId: a, path: b, ...(format ? { format } : {}) },
         ctx,
       )
       // without --json stdout stays one JSON value; the answer carries them anyway
       if (!flagBool(args, 'json')) return saved
       for (const notice of (saved.notices as string[] | undefined) ?? [])
         ctx.warn({ code: 'save_notice', message: notice })
+      if (saved.markError)
+        ctx.warn({
+          code: 'not_marked_saved',
+          message: `the file was written but the tab was not marked saved: ${(saved.markError as JsonObject).message}`,
+        })
       return saved
     }
     case 'export':

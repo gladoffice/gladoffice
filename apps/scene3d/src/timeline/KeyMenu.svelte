@@ -2,6 +2,7 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import type { Ease } from '@gladoffice/scene3d-core/anim'
   import type { TimelineState } from './model.svelte'
 
@@ -40,14 +41,11 @@
 
   $effect(() => {
     void tick().then(() => items()[0]?.focus())
-    const away = (event: PointerEvent) => {
-      if (!panel?.contains(event.target as Node)) onClose()
-    }
-    const timer = setTimeout(() => window.addEventListener('pointerdown', away))
-    return () => {
-      clearTimeout(timer)
-      window.removeEventListener('pointerdown', away)
-    }
+    return onPressOutside(
+      () => panel,
+      () => onClose(),
+      { defer: true, capture: false },
+    )
   })
 
   function keydown(event: KeyboardEvent) {

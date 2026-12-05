@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Persegi panjang',
   'tool.ellipse': 'Elips',
   'tool.line': 'Garis',
-  'tool.polygon': 'Poligon',
   'tool.pen': 'Pena',
   'tool.text': 'Teks',
   'tool.pan': 'Geser',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Sesuaikan dengan lebar',
   'canvas.fitPage': 'Sesuaikan dengan lebar dan tinggi',
-  'canvas.emptyTitle': 'Kanvas kosong',
-  'canvas.emptyHint': 'Pilih alat bentuk untuk menggambar layer pertama Anda.',
   'canvas.hint.shape': 'Seret untuk menggambar. Shift mempertahankan proporsi.',
   'canvas.hint.line': 'Seret untuk menggambar garis. Shift mengunci sudut ke kelipatan 45°.',
-  'canvas.hint.polygon':
-    'Klik untuk menambah titik. Klik titik pertama, klik ganda, atau tekan Enter untuk selesai. Backspace menghapus titik terakhir, Escape membatalkan.',
   'canvas.hint.pen':
     'Klik untuk sudut, seret untuk kurva. Klik titik pertama untuk menutup, tekan Enter atau Escape untuk selesai. Backspace menghapus titik terakhir.',
   'canvas.hint.text': 'Klik di tempat teks akan dimulai, ketik, lalu tekan Enter.',
@@ -361,6 +356,7 @@ export default {
     'Browser ini tidak dapat menulis MP4, sehingga video disimpan sebagai WebM.',
   'export.video.fallbackMp4':
     'Browser ini tidak dapat menulis WebM, sehingga video disimpan sebagai MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Teks',
   'export.text.embed': 'Sematkan font',
   'export.text.embedHint': 'Teks tetap berupa teks dan tampil benar di mana saja.',
@@ -394,7 +390,6 @@ export default {
   'toast.openFailed': 'Tidak dapat membuka file tersebut.',
   'toast.importLottieFailed': 'Tidak dapat mengimpor file Lottie tersebut.',
   'toast.placeImageFailed': 'Tidak dapat menyisipkan gambar itu.',
-  'toast.insertAssetFailed': 'Tidak dapat menyisipkan aset itu.',
 
   'io.importedLottieName': 'Lottie yang diimpor',
 
@@ -436,7 +431,6 @@ export default {
   'shortcuts.rectangleTool': 'Alat persegi panjang',
   'shortcuts.ellipseTool': 'Alat elips',
   'shortcuts.lineTool': 'Alat garis',
-  'shortcuts.polygonTool': 'Alat poligon',
   'shortcuts.penTool': 'Alat pena',
   'shortcuts.textTool': 'Alat teks',
   'shortcuts.handTool': 'Alat tangan',
@@ -490,7 +484,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -668,6 +661,15 @@ export default {
   'bones.attachedTo': 'Terpasang ke {name}',
   'bones.ikDrivenTrack': 'Diselesaikan oleh IK: track rotasi ini diabaikan selama constraint ada',
   'bones.showBones': 'Tampilkan tulang',
+  'menu.view.onionSkin': 'Kulit bawang',
+  'menu.view.motionPaths': 'Lintasan gerak',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Tampilkan atau sembunyikan kulit bawang (mode Animasi)',
+  'onion.settings': 'Kulit bawang',
+  'onion.before': 'Sebelum',
+  'onion.after': 'Sesudah',
+  'onion.every': 'Setiap',
+  'onion.frames': 'bingkai',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Gerakan',
   'bones.motionHint': 'Gerakan: animasikan karakter mulai dari playhead',

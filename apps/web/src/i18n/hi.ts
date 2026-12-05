@@ -26,6 +26,7 @@ export default {
     'ब्राउज़र और डेस्कटॉप के लिए ओपन-सोर्स ऑफ़िस सूट। पूरी तरह स्टैटिक, आपके डिवाइस पर चलता है। AI वैकल्पिक है: अपनी API कुंजी से या MCP के ज़रिए Claude, Codex या किसी अन्य AI की सदस्यता से',
   openFile: 'फ़ाइल खोलें',
   openOrDropFile: 'फ़ाइल खोलें या छोड़ें',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'छिपाए गए आइटम',
   hiddenHomeItemsCount: 'छिपे हुए ({count})',
   hideHomeItem: '{name} छिपाएँ',
@@ -119,6 +120,7 @@ export default {
   convertRun: 'बदलें',
   convertProgress: '{total} में से {current}: {name}',
   convertSkipped: 'छोड़ी गई फ़ाइलें',
+  convertNotes: 'Notes',
   convertCanceled: 'रद्द किया गया: कुछ भी निर्यात नहीं हुआ।',
   convertFailed: 'बैच रूपांतरण विफल रहा: {error}',
   convertSettings: 'सेटिंग',
@@ -257,6 +259,14 @@ export default {
   statusClean: 'सभी बदलाव सहेजे गए हैं',
   unsavedChanges: 'बिना सहेजे बदलाव',
   playingAudio: 'ऑडियो चल रहा है',
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  playbackPosition: 'Position',
+  playbackPositionOf: '{position} of {length}',
   closeTab: '{name} बंद करें',
   openingWorkspace: 'आपका वर्कस्पेस खुल रहा है…',
   downloadingEditor: '{name} एडिटर डाउनलोड हो रहा है…',
@@ -440,6 +450,8 @@ export default {
   errorWrongExtension:
     'ऐसा फ़ाइल नाम चुनें जो .{extension} पर समाप्त हो। एक्सटेंशन बदलने से फ़ाइल परिवर्तित नहीं होती।',
   errorNotAPackage: '“{name}” GladOffice दस्तावेज़ फ़ोल्डर नहीं है।',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '“{name}” पर स्टार लगाएँ',
   unstarFile: '“{name}” से स्टार हटाएँ',
   removeRecent: '“{name}” को सूची से हटाएँ',
@@ -537,6 +549,7 @@ export default {
   installClearAllKept: 'आपके कंप्यूटर पर सहेजी गई फ़ाइलों पर कोई असर नहीं पड़ता।',
   installClearAllUnsaved: 'कुछ खुले टैब में बिना सहेजे बदलाव हैं। पहले उन्हें सहेजें या बंद करें।',
   installClearAllConfirm: 'सारा डेटा साफ़ करें',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'अनइंस्टॉल कैसे करें',
   installUninstallIntro: 'वेब ऐप खुद को नहीं हटा सकता; यह काम आपका ब्राउज़र या सिस्टम करता है:',
   installUninstall_chromium:
@@ -629,6 +642,16 @@ export default {
   saveFormat_gladsheet: 'GladOffice स्प्रेडशीट (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice स्प्रेडशीट फ़ोल्डर (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice डिज़ाइन फ़ोल्डर (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice ऑडियो प्रोजेक्ट (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice ऑडियो प्रोजेक्ट फ़ोल्डर (.gladaudio)',
+  errorNewerPackage:
+    '{name} को GladOffice के इससे नए संस्करण में बनाया गया था। इसे किसी दूसरे फ़ोल्डर में सहेजें।',
+  errorNewerFile:
+    '{name} को GladOffice के इससे नए संस्करण में बनाया गया था। इसे किसी दूसरे नाम से सहेजें।',
+  errorOtherKind: '{name} में दूसरे प्रकार का GladOffice दस्तावेज़ है। कोई दूसरा नाम चुनें।',
+  errorUncheckedTarget:
+    '{name} को पढ़कर यह जाँचना संभव नहीं हुआ कि यह GladOffice के नए संस्करण का प्रोजेक्ट तो नहीं है। इसे किसी दूसरे नाम से सहेजें।',
   saveFormat_lottie: 'Lottie एनिमेशन (.json)',
   saveFormat_dotlottie: 'dotLottie एनिमेशन (.lottie)',
   saveFormat_svg_optimized: 'अनुकूलित SVG (.svg)',
@@ -665,6 +688,8 @@ export default {
   svgAssetsStyleMonoLine: 'एकसमान मोटाई की रेखाएँ',
   svgAssetsStyleRoundedCartoon: 'गोल किनारों वाले कार्टून',
   svgAssetsStyleShadedGame: 'छायांकित गेम आर्ट',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',
@@ -694,10 +719,14 @@ export default {
   libraryPictures: 'इमेज लाइब्रेरी',
   librarySvgAssets: 'SVG वेक्टर एसेट लाइब्रेरी',
   librarySounds: 'ध्वनि प्रभाव लाइब्रेरी',
-  libraryUseTitle: '{name} का उपयोग करें?',
-  libraryUseMessage: '{document} में पहले से सामग्री है।',
-  libraryUseOverwrite: 'मौजूदा को ओवरराइट करें',
-  libraryUseNew: 'नया',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'वर्शन इतिहास',
   versionHistoryMenu: 'वर्शन इतिहास…',
@@ -724,7 +753,7 @@ export default {
   settingsAskNote: 'सहेजते समय नोट माँगें',
   gitFolderDisable: 'इतिहास रखना बंद करें',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'क्या डिस्क पर मौजूद {name} की जगह {time} वाला वर्शन रखें? वही अगला वर्शन बन जाएगा।',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'फ़ॉन्ट एम्बेड करें',
   fontEmbedList: 'एम्बेड करने के लिए फ़ॉन्ट',
@@ -777,7 +806,7 @@ export default {
   openElsewhereSaveBlocked:
     '“{name}” दूसरी विंडो में खुली है, इसलिए इसे यहाँ सहेजा नहीं गया। पहले “यहाँ संपादित करें” चुनें।',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} के लिए GladOffice का नया वर्शन चाहिए',
+  newerFile: 'यह फ़ाइल GladOffice के नए वर्शन में बनी है। इसे खोलने के लिए GladOffice अपडेट करें।',
+  newerFileGet: 'GladOffice का सबसे नया वर्शन लें',
 } satisfies ShellStrings

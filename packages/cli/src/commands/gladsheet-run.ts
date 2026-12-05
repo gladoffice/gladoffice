@@ -4,6 +4,7 @@ import { checkGladsheet, gladsheetToXlsx, type GladsheetIssue } from '@gladoffic
 import { flagBool } from '../args'
 import { resolveInput } from '../fs'
 import { readGladsheet, writeGladsheet } from '../formats/gladsheet'
+import { withUnreadNames } from '../package-folder'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 
@@ -22,13 +23,16 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       suggestion: 'run `gladoffice help gladsheet`',
     })
   const path = resolveInput(file, ctx, 'xlsx')
-  const source = readGladsheet(path)
+  const source = await readGladsheet(path)
   if (!source)
     throw new CliError(EXIT.file, `${basename(path)} is not a .gladsheet`, undefined, {
       reason: 'invalid_file',
       suggestion: 'give a .gladsheet file or folder (it holds a mimetype entry)',
     })
-  let issues = checkGladsheet(source.files)
+  // a file beside a folder's package is warned about by its name, never read
+  const checked = (files: typeof source.files) =>
+    checkGladsheet(source.form === 'folder' ? withUnreadNames(path, files) : files)
+  let issues = checked(source.files)
   let rewritten: Record<string, unknown> | undefined
   // a person checked the named cells: the file is written again with the marks collapsed
   if (flagBool(args, 'reviewed') && !issues.some((i) => i.severity === 'error')) {
@@ -37,7 +41,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       previous: source.files,
       reviewed: true,
     })
-    issues = checkGladsheet(readGladsheet(path)!.files)
+    issues = checked((await readGladsheet(path))!.files)
   }
   const failing = issues.filter((i) => i.severity !== 'warning')
   const lines = issues.map(issueLine)

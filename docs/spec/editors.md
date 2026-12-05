@@ -92,6 +92,7 @@ heading and its acceptance test names; the anchors below keep old links to this 
   - <a id="equations-slides-p3"></a>[Equations (Slides P3)](editors/design-slide-tools.md#equations-slides-p3)
   - <a id="zoom-slides-p3"></a>[Zoom (Slides P3)](editors/design-slide-tools.md#zoom-slides-p3)
   - <a id="morph-slides-p3"></a>[Morph (Slides P3)](editors/design-slide-tools.md#morph-slides-p3)
+  - <a id="present-button-and-its-menu-slides"></a>[Present button and its menu (Slides)](editors/design-slide-tools.md#present-button-and-its-menu-slides)
   - <a id="custom-slide-shows-slides-p3"></a>[Custom slide shows (Slides P3)](editors/design-slide-tools.md#custom-slide-shows-slides-p3)
   - <a id="slide-show-tools-slides-p2"></a>[Slide show tools (Slides P2)](editors/design-slide-tools.md#slide-show-tools-slides-p2)
 - [Editors: Design, animation and video export](editors/design-animation.md)

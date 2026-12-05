@@ -3,6 +3,7 @@
 // The Export dialog's formats without the dialog (docs/spec/conversions.md, 10.7): the
 // workspace control's `exportAs` runs the dialog's own export functions with the given settings.
 import type { OfficeFile, Platform } from '@gladoffice/platform'
+import { readFileSync } from 'node:fs'
 import { unzipSync } from 'fflate'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from './mount'
@@ -18,6 +19,30 @@ const calls = vi.hoisted(() => ({
   html: [] as { kind: string; format?: string }[],
   video: [] as Record<string, unknown>[],
   bundles: [] as Record<string, unknown>[],
+  /** what the next video export's notice says (`exportVideo`'s notes) */
+  videoNotes: [] as string[],
+  /** whether this browser writes WebP frames (`canEncodeWebpFrames`) */
+  webp: true,
+  /** the desktop app's OpenH264 switch (docs/spec/desktop.md, OpenH264 from Cisco) */
+  openH264: false,
+  /** what an MP4 export writes when OpenH264 does (a real MP4); else the WebM fallback */
+  mp4: null as Uint8Array | null,
+}))
+
+/** an MP4's top-level boxes when their sizes add up to the whole file, else null */
+function topBoxes(bytes: Uint8Array): string[] | null {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const names: string[] = []
+  let at = 0
+  for (; at + 8 <= bytes.length && view.getUint32(at) >= 8; at += view.getUint32(at))
+    names.push(String.fromCharCode(...bytes.subarray(at + 4, at + 8)))
+  return at === bytes.length ? names : null
+}
+
+vi.mock('./export/video/webp-probe', () => ({ canEncodeWebpFrames: async () => calls.webp }))
+vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
+  ...(await original<typeof import('@gladoffice/platform/desktop-openh264')>()),
+  openH264On: async () => calls.openH264,
 }))
 
 // drawing pages needs a browser: the pictures stand in for them
@@ -78,13 +103,21 @@ vi.mock('./export/video', () => ({
       calls.video.push(opts)
       hooks.onProgress(1, 2, false)
       hooks.onProgress(2, 2, false)
+      if (opts.format === 'mp4' && calls.mp4)
+        return {
+          blob: new Blob([calls.mp4 as BlobPart], { type: 'video/mp4' }),
+          ext: 'mp4',
+          notes: ['openh264'],
+          simplified: [],
+          skipped: [],
+        }
       // a browser that writes only WebM falls back to it
       const ext = opts.format === 'mp4' ? 'webm' : opts.format === 'apng' ? 'png' : opts.format
       const type = { gif: 'image/gif', png: 'image/apng', webp: 'image/webp' }[ext] ?? 'video/webm'
       return {
         blob: new Blob(['v'], { type }),
         ext,
-        notes: [],
+        notes: calls.videoNotes,
         simplified: [],
         skipped: [],
       }
@@ -278,6 +311,15 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
       perPage: 5000,
       pages: [0, 1, 2],
     })
+    expect((video as OfficeFile & { notices?: string[] }).notices).toBeUndefined()
+    // the dialog's notice comes along: a fallback to WebM and Opus sound are told
+    calls.videoNotes = ['fallback', 'no-h264', 'opus-sound']
+    const told = (await handle.exportAs!('mp4')) as OfficeFile & { notices?: string[] }
+    calls.videoNotes = []
+    expect(told.notices).toEqual([
+      'Exported. This browser cannot write MP4, so the video was saved as WebM. The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
+    ])
+    calls.video.splice(1)
     // GIF: 720 px wide at 15 fps by default, the deck's aspect kept
     const gif = await handle.exportAs!('gif')
     expect(gif).toMatchObject({ name: 'Talk.gif', mimeType: 'image/gif' })
@@ -307,6 +349,23 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     vi.stubGlobal('VideoEncoder', undefined)
     await expect(handle.exportAs!('mp4')).rejects.toThrow('This browser cannot write video')
     expect(calls.video).toHaveLength(2)
+    // the Linux desktop app with OpenH264 on: the MP4 is started without one; WebM is not
+    calls.openH264 = true
+    // a real, playable MP4 (3 s of H.264), as OpenH264 and Mediabunny write it
+    // (from the package folder, where the tests run; jsdom's import.meta.url is no file URL)
+    calls.mp4 = new Uint8Array(readFileSync('../../e2e/web/fixtures/motion/clip.mp4'))
+    try {
+      const mp4 = await handle.exportAs!('mp4')
+      expect(calls.video[2]).toMatchObject({ format: 'mp4' })
+      expect(mp4).toMatchObject({ name: 'Talk.mp4', mimeType: 'video/mp4' })
+      expect(mp4.bytes).toEqual(calls.mp4)
+      expect(topBoxes(mp4.bytes)).toEqual(['ftyp', 'moov', 'free', 'mdat'])
+      await expect(handle.exportAs!('webm')).rejects.toThrow('This browser cannot write video')
+      expect(calls.video).toHaveLength(3)
+    } finally {
+      calls.openH264 = false
+      calls.mp4 = null
+    }
     handle.dispose()
   })
   it('the artboard exports APNG, animated WebP, HyperFrames and Remotion without its dialog', async () => {
@@ -324,6 +383,11 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     const webp = await handle.exportAs!('webp')
     expect(webp).toMatchObject({ name: 'Talk.webp', mimeType: 'image/webp' })
     expect(calls.video[1]).toMatchObject({ format: 'webp', resolution: 405, fps: 15, sound: false })
+    // a browser that writes no WebP frames: WebP is not offered, and nothing is started
+    calls.webp = false
+    await expect(handle.exportAs!('webp')).rejects.toMatchObject({ code: 'unsupported' })
+    expect(calls.video).toHaveLength(2)
+    calls.webp = true
     // HyperFrames: the dialog's call, name and notices (fonts, motion kept at its end state)
     const frames = (await handle.exportAs!('hyperframes')) as OfficeFile & { notices?: string[] }
     expect(frames).toMatchObject({ name: 'Talk-hyperframes.zip', mimeType: 'application/zip' })

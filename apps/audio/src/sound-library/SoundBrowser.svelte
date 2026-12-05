@@ -6,7 +6,7 @@
      category and search (the shell's address) and hears of every change; the shell's library
      dialog holds it. Its strings are its own dictionary; the sounds' names are the artboard's. -->
 <script lang="ts">
-  import { onDestroy, untrack } from 'svelte'
+  import { onDestroy, untrack, type Snippet } from 'svelte'
   import GalleryFrame, { type GalleryCategory } from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
   import { uiLang } from '@gladoffice/i18n/lazy-strings'
@@ -30,6 +30,7 @@
     onView,
     onpick,
     busy = null,
+    headingAside,
   }: {
     /** the interface language */
     lang: string
@@ -45,6 +46,8 @@
     onpick: (sound: { id: SfxId; name: string }) => void | Promise<void>
     /** the id of the sound being placed: its card shows busy, the others wait */
     busy?: string | null
+    /** the host's control at the right of the heading (the shell's mode dropdown) */
+    headingAside?: Snippet
   } = $props()
 
   /** a category of the library's, or All for anything else */
@@ -199,6 +202,7 @@
     report()
   }}
   heading={chosen ? categoryNames[chosen] : t('title')}
+  {headingAside}
   labels={{ categories: t('categories'), all: t('all'), search: t('search'), clear: t('clear') }}
   status={t('count', { count: shown.length })}
   statusAttrs={{ role: 'status', 'data-sound-library-status': '' }}

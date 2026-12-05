@@ -447,10 +447,8 @@ export const ar = {
   dlgDocPropsTitle: 'خصائص المستند',
   dlgDocInfo: 'معلومات',
   dlgDocInfoTitle: 'العنوان',
-  dlgDocInfoAuthor: 'الكاتب',
   dlgDocInfoSubject: 'الموضوع',
   dlgDocInfoKeywords: 'الكلمات الأساسية',
   dlgDocInfoCategory: 'الفئة',
-  dlgDocInfoComments: 'التعليقات',
   dlgDocInfoCompany: 'الشركة',
 } satisfies Record<keyof typeof zh, string>

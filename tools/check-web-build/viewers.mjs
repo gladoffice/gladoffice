@@ -420,6 +420,30 @@ export function convertErrors(report, preload = {}) {
   return onUseErrors(report, preload, convertModules)
 }
 
+const aiMarkPattern = /packages\/ui\/src\/(?:ai-mark(?:\.ts|-locales\/)|svelte\/AiMark\.svelte)/
+
+/**
+ * The shared mark and its language files load with the first visible provider control: not
+ * in the initial shell or a first open, and not in the idle preload either (its `likely` and
+ * `onUse` lists), which fetches them for an open tab without a provider.
+ */
+export function aiMarkErrors(report, preload = {}) {
+  const errors = onUseErrors(report, preload, [{ name: 'The AI mark', pattern: aiMarkPattern }])
+  for (const [list, lists] of [
+    ['likely', preload.likely ?? {}],
+    ['on-use', preload.onUse ?? {}],
+  ])
+    for (const [kind, files] of Object.entries(lists))
+      for (const file of files) {
+        const modules = report.modules[file] ?? report.modules[`worker:${file}`] ?? []
+        const found = modules
+          .map((id) => id.replaceAll('\\', '/'))
+          .find((id) => aiMarkPattern.test(id))
+        if (found) errors.push(`The AI mark entered the ${kind} ${list} preload: ${found}`)
+      }
+  return errors
+}
+
 /** Version history's store, actions and dialog (docs/spec/version-history.md, Code and budgets) */
 const versionHistoryModules = [
   {
@@ -442,7 +466,34 @@ const fileLockModules = [
     name: 'The same-file lock',
     pattern: /apps\/web\/src\/(?:lib\/workspace\/file-lock|components\/OpenElsewhereStrip\.svelte)/,
   },
+  // the tab's playback popover, a chunk of its own loaded on the first hover or focus of a
+  // speaker: also in neither the shell nor a first open (shell.md, Playback control on the tab)
+  {
+    name: "The tab's playback popover",
+    pattern: /apps\/web\/src\/components\/TabPlaybackPanel\.svelte/,
+  },
 ]
+
+/**
+ * The tab's playback popover loads on first hover, but opens offline too: its chunk is in the
+ * service worker's shell precache (docs/spec/shell.md, Playback control on the tab).
+ */
+export function playbackPrecacheErrors(report, shellFiles) {
+  // a Windows build names modules and files with backslashes
+  const slashes = (path) => path.replaceAll('\\', '/')
+  const precached = new Set(shellFiles.map(slashes))
+  const chunks = Object.entries(report.modules)
+    .filter(([, modules]) =>
+      modules.some((id) =>
+        /apps\/web\/src\/components\/TabPlaybackPanel\.svelte/.test(slashes(id)),
+      ),
+    )
+    .map(([chunk]) => slashes(chunk.replace(/^worker:/, '')))
+  if (!chunks.length) return ["The tab's playback popover is in no chunk"]
+  return chunks
+    .filter((file) => !precached.has(file))
+    .map((file) => `The tab's playback popover (${file}) is not in the shell precache`)
+}
 
 /** The same-file lock loads after a file opens: none of it is in the initial shell or a first open. */
 export function fileLockErrors(report, preload = {}) {

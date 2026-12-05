@@ -11,6 +11,7 @@ import {
   type EditorContext,
   type EditorHandle,
   type EditorKind,
+  type LibraryApply,
 } from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
@@ -33,7 +34,8 @@ import { createAgentWriterClient } from './agent-writer-rpc'
 import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
-import { isStaleChunkError, isStalePreload } from './stale-build'
+import { isStaleChunkError, watchFailedChunks } from './stale-build'
+import { createFront } from '@gladoffice/platform/front'
 import {
   copyText,
   errorDetails,
@@ -46,6 +48,7 @@ import {
   type ErrorReport,
 } from '@gladoffice/platform/error-report'
 import type { FontEmbedState } from '@gladoffice/platform/font-embed'
+import { prepareLibraryStep, runLibraryStep } from '@gladoffice/platform/library-insert'
 import { version } from './brand'
 import type {} from '@gladoffice/ui/file-menu-host'
 import type { DesignService } from '@gladoffice/artboard/style-service'
@@ -56,6 +59,9 @@ const focusGuard = installFocusGuard(window)
 // middle, Ctrl and ⌘ clicks on links inside the editor follow the shell's setting; the rule
 // loads after the first paint, so it is in no first open (config/shared-helpers.ts, middleClick)
 setTimeout(() => void import('./middle-click').then((module) => module.followMiddleClicks()), 0)
+// the libraries' search in any language for this frame's agents too (libraries.md, 9; the
+// same chunk): the lexicon itself loads on the first search
+setTimeout(() => void import('./library-search').then((module) => module.provideLibrarySearch()), 0)
 // File › New lists Ctrl+N only where the page receives it (docs/spec/shell.md)
 globalThis.gladofficeFileMenu = { app: !!platform.app, fromTemplate: false, openWith: [] }
 // uncaught errors in this frame show nothing; the next report names the last one
@@ -171,6 +177,12 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   files = createEditorFileBridge({ kind: message.kind, send })
   let currentTheme = message.theme
   let currentLang: Lang = isLang(message.lang) ? message.lang : 'en'
+  /** the shell said the file is edited in another window: library items are refused */
+  let readOnly = false
+  /** library items prepared and waiting for the shell's `library-commit`, by id */
+  const prepared = new Map<string, LibraryApply>()
+  // whether the tab is in front (docs/spec/shell.md, Background tabs rest)
+  const front = createFront(message.front !== false)
   applyDocumentLanguage(currentLang)
   setTheme(currentTheme)
   const agentEndpoint = createEditorAgentEndpoint({
@@ -251,7 +263,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         const file = await captureEditor(handle, data, () =>
           send({ type: 'capture-progress', requestId: data.requestId }),
         )
-        captures.keep(data, file)
+        captures.keep(data.requestId, data.background, file)
         send({ type: 'serialized', requestId: data.requestId, file })
       } catch (error) {
         send(captureFailure(error, data.requestId, messageForError(error)))
@@ -265,8 +277,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         // no list: the shell hides the row and the stored setting holds
       }
       send({ type: 'font-embedding', requestId: data.requestId, ...(state ? { state } : {}) })
-    } else if (data.type === 'release-capture') captures.release(data.capture)
-    else if (data.type === 'saved') {
+    } else if (data.type === 'saved') {
       const file = captures.savedFile(data)
       if (!file) return
       // The event first: Docs listens for it with `clean`, and its handle call that
@@ -290,8 +301,34 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       // Version history's Compare with current (docs/spec/version-history.md)
       handle?.compareWith?.(data.file)
     } else if (data.type === 'library-insert') {
-      // an item an insert-mode library chose for this tab (libraries.md, 5)
-      void handle?.insertLibraryItem?.(data.item)
+      // an item an insert-mode library chose for this tab (libraries.md, 3 and 5): prepared
+      // here, then the shell decides on its own file lock (`library-commit`); an item the
+      // editor cannot take is refused and the shell opens it as a new file
+      const { item, id } = data
+      const editor = handle
+      const refuse = () => send({ type: 'library-refused', id })
+      if (!editor || readOnly) refuse()
+      else
+        void prepareLibraryStep(editor, item).then((step) => {
+          if (!step || handle !== editor) {
+            step?.cancel?.()
+            return refuse()
+          }
+          prepared.set(id, step)
+          send({ type: 'library-ready', id })
+        })
+    } else if (data.type === 'library-commit') {
+      // the shell's lock, as it stood when it answered: its port delivers this before any
+      // later read-only message, so the step runs before the tab can become read-only here
+      const step = prepared.get(data.id)
+      prepared.delete(data.id)
+      if (step)
+        send({
+          type: runLibraryStep(step, data.run && handle !== undefined)
+            ? 'library-taken'
+            : 'library-refused',
+          id: data.id,
+        })
     } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)
@@ -299,7 +336,10 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
+    } else if (data.type === 'front') {
+      front.set(data.front)
     } else if (data.type === 'read-only') {
+      readOnly = data.readOnly
       // an editor with no read-only state of its own takes no input at all (shell.md)
       if (handle?.setReadOnly) handle.setReadOnly(data.readOnly)
       else document.body.inert = data.readOnly
@@ -331,6 +371,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'document-properties') handle?.documentProperties?.()
+    // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
+    else if (data.type === 'playback') handle?.playback?.(data.command)
     else if (data.type === 'focus') {
       // asked while the editor loads, it takes the focus as it mounts: a hand-over after
       // 'mounted' would come a round trip and the editor's first tasks late, and the first
@@ -364,6 +406,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       file: message.file,
       platform,
       lang: currentLang,
+      front: front.signal,
       ...(message.template ? { template: message.template } : {}),
       ...(message.template && message.templateLang ? { templateLang: message.templateLang } : {}),
       ...(blank ? { blank } : {}),
@@ -383,7 +426,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onTitle: (title: string, named?: boolean) =>
         send({ type: 'title', title, ...(named ? { named: true as const } : {}) }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),
-      onPlaying: (playing: boolean) => send({ type: 'playing', playing }),
+      onPlaying: (playing, detail) =>
+        send({ type: 'playing', playing, ...(detail ? { detail } : {}) }),
       onBusy: (message: string | null) => send({ type: 'busy', message }),
       onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
       onOpenFailed: (message: string, limit?: boolean) =>
@@ -452,11 +496,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
 })
 
 // A lazy chunk of this frame failed to load (Present, an export): the shell decides
-// whether to reload for a new release; a lazy module that threw is not one. The editor
-// still handles its own failure.
-window.addEventListener('vite:preloadError', (event) => {
-  if (isStalePreload(event)) send({ type: 'stale-build' })
-})
+// whether to reload for a new release; a lazy module that threw is not one, nor a decorative
+// part's failed load (the AI mark). The editor still handles its own failure.
+watchFailedChunks(window, () => send({ type: 'stale-build' }))
 
 // Capture before the upstream renderer shortcuts so a browser save always uses
 // the shell's file handle, and never a legacy desktop IPC action.
@@ -471,6 +513,8 @@ window.addEventListener(
       send({ type: 'command', command: 'leave-editor' })
       return
     }
+    // the shell's open popover closes too (shell.md, Playback control on the tab)
+    if (event.key === 'Escape') send({ type: 'escape' })
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return
     const key = event.key.toLowerCase()
     const command =

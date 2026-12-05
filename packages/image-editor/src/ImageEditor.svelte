@@ -4,12 +4,13 @@
   import { EditorNotReadyError } from '@gladoffice/platform'
   import { onDestroy, untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
   import type { OpenDialog, Pack, ToolContext } from './tools/context'
   import { FIT_UP_TO } from './view'
-  import { onCopy, onDragOver, onDrop, onPaste, pasteFromMenu } from './editor/actions'
+  import { onCopy, onDragOver, onDrop, onPaste } from './editor/actions'
   import { docChanged, draw, recomposite } from './editor/canvas'
   import {
     editing as editingNow,
@@ -80,8 +81,12 @@
     packs?: readonly Pack[]
     /** the most the fit zooms a small picture in (800 %; tests that place points at 100 % pass 1) */
     zoomUpTo?: number
-    /** a new, blank image: the start card, whose Open image is the host's File › Open (Start card) */
-    start?: { open(): void }
+    /**
+     * a new, blank image: the start card, whose Open image and Image library are the host's,
+     * each putting its choice in this blank tab's place (Start card); without `library` the
+     * card has no Image library
+     */
+    start?: { open(): void; library?(): void; libraryHref?: string }
     /** a long action closing the tab would stop, or null when it ended (`EditorContext.onBusy`) */
     onBusy?: (message: string | null) => void
   } = $props()
@@ -128,6 +133,12 @@
   // an edit refused on a locked layer says so (Layer model › Lock)
   doc.onLocked = () => (ed.notice = ed.t('layerLocked'))
   $effect(() => untrack(() => recomposite(ed)))
+  // a small opened picture opens in Pixel art mode (docs/spec/image-editor.md, Pixel art)
+  // (the canvas waits for it, so a first press never paints with the soft Brush)
+  if (doc.openedAs !== undefined && doc.width <= 256 && doc.height <= 256) {
+    ed.loadingTool = true
+    void import('./pixel/mode').then((m) => m.opened(ed)).finally(() => (ed.loadingTool = false))
+  }
 
   // fit on open and when the viewport first gets a size; fit again when it changes size (the
   // frame strip opening under it) while the view is still the fitted one (not zoomed or panned)
@@ -332,13 +343,11 @@
   // menu button, such as another rail group's, closes it)
   $effect(() => {
     if (!ed.flyout && !ed.menu) return
-    const outside = (e: PointerEvent) => {
-      const target = e.target as HTMLElement | null
-      if (!target?.closest('.gladoffice-menu, [aria-haspopup][aria-expanded="true"]'))
-        closePopups(ed)
-    }
-    window.addEventListener('pointerdown', outside, true)
-    return () => window.removeEventListener('pointerdown', outside, true)
+    return onPressOutside(
+      () => null,
+      () => closePopups(ed),
+      { selector: '.gladoffice-menu, [aria-haspopup][aria-expanded="true"]' },
+    )
   })
 
   /** a rail group's flyout and the New adjustment layer menu: their module loads when one
@@ -449,10 +458,8 @@
                 ed.starting = false
                 start.open()
               }}
-              onPaste={() => {
-                ed.starting = false
-                void pasteFromMenu(ed)
-              }}
+              onLibrary={start.library ? () => start.library?.() : undefined}
+              libraryHref={start.libraryHref}
               onDraw={(width, height, transparent) =>
                 ed.enqueue(() => card.startDrawing(ed, width, height, transparent))}
             />
@@ -490,6 +497,13 @@
               class="pe-text-button pe-notice-cancel"
               onclick={() => ed.longJob?.abort()}
               data-pe-long-cancel>{ed.t('cancel')}</button
+            >
+          {:else if ed.notice && ed.notice === ed.noticeClose}
+            <button
+              type="button"
+              class="pe-text-button pe-notice-cancel"
+              onclick={() => (ed.notice = '')}
+              data-pe-notice-close>{ed.t('close')}</button
             >
           {/if}
         </div>

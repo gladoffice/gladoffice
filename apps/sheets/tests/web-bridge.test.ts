@@ -10,12 +10,20 @@ import type { OfficeFile } from '@gladoffice/platform'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 
+import { loadXlsxEngine, XlsxTestEngine } from './xlsx-wasm-engine'
+
+const archive = new XlsxTestEngine()
+const checkedEntries = vi.fn(async (bytes: Uint8Array, names: string[]) =>
+  (await archive.archive()).readEntries(bytes, names),
+)
+
 const worker = vi.hoisted(() => ({
   opened: [] as string[],
   closed: [] as string[],
   failOpen: new Set<string>(),
   files: [] as { name: string; bytes: Uint8Array }[],
   calamine: [] as Uint8Array[],
+  csvWorkbook: new Uint8Array([7, 7]) as Uint8Array,
   csv: [] as {
     text: string
     skeleton: Uint8Array
@@ -31,9 +39,20 @@ const worker = vi.hoisted(() => ({
   /** heavy work that ran on the page instead */
   onPage: [] as string[],
   tasks: [] as string[],
+  /** the generated flag of each archive read in a worker task */
+  generated: [] as boolean[],
   /** Records `name` as page work unless a worker task is running. */
   offPage(name: string) {
     if (!this.inTask) this.onPage.push(name)
+  },
+}))
+
+/** the final bytes each save checked against a fresh open's limits, and whether to refuse */
+const reopen = vi.hoisted(() => ({ refuse: false, checked: [] as Uint8Array[] }))
+vi.mock('../src/web/reopen-check', () => ({
+  assertReopens(bytes: Uint8Array) {
+    reopen.checked.push(bytes)
+    if (reopen.refuse) throw new Error('refused: could not be opened again')
   },
 }))
 
@@ -47,6 +66,15 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       const { sheetsTasks } = await import('../src/web/engine-tasks')
       const context = {
         call: (command: string, ...values: unknown[]) => {
+          // the archive reads (the part-name check's relationships too), with the session's
+          // generated flag recorded
+          if (command === 'archiveManifest' || command === 'readEntries') {
+            worker.generated.push(values.at(-1) === true)
+            const [bytes, names] = values as [Uint8Array, string[]]
+            return command === 'readEntries'
+              ? checkedEntries(bytes, names)
+              : archive.archive().then((engine) => engine.archiveManifest(bytes))
+          }
           if (command !== 'openCsv') throw new Error(`no fake for ${command}`)
           const [text, skeleton, name, , delimiter] = values as [
             Uint8Array,
@@ -70,6 +98,10 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
         worker.inTask = false
       }
     }
+    readEntries = checkedEntries
+    async archiveManifest(bytes: Uint8Array) {
+      return (await archive.archive()).archiveManifest(bytes)
+    }
     async open(bytes: Uint8Array, name: string) {
       if (worker.failOpen.has(name)) throw new Error(`cannot open ${name}`)
       worker.files.push({ name, bytes })
@@ -88,7 +120,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       worker.opened.push(sessionId)
       return {
         metadata: { sessionId, name, sheets: [] },
-        bytes: new Uint8Array([7, 7]),
+        bytes: worker.csvWorkbook,
         truncatedRows: 3,
         truncatedColumns: false,
       }
@@ -179,10 +211,14 @@ const noConverter = () =>
   fakeConverter({ writes: [], run: () => Promise.reject(new Unavailable()) })
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
 
+const officeInput = await new JSZip()
+  .file('[Content_Types].xml', '<Types/>')
+  .file('xl/workbook.xml', '<workbook/>')
+  .generateAsync({ type: 'uint8array' })
 const book = (name = 'Book.xlsx') => ({
   id: name,
   name,
-  bytes: new Uint8Array([1, 2, 3]),
+  bytes: /\.xl[st][xm]$/i.test(name) ? officeInput : new Uint8Array([1, 2, 3]),
   mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   lastModified: 1,
 })
@@ -193,8 +229,13 @@ async function mount({
   container,
   onOpeningProgress = vi.fn(),
   delimited,
+  unchanged = false,
+  fails,
 }: {
   file?: OfficeFile
+  unchanged?: boolean
+  /** the editor's save fails with this reason */
+  fails?: string
   delimited?: import('../src/web/bridge').SheetsBridgeOptions['delimited']
   converter?: Converter
   container?: HTMLElement
@@ -228,10 +269,13 @@ async function mount({
   let edits = 0
   api.onCloseSaveRequest(async (request: { background?: boolean }) => {
     requests.push(request)
+    if (fails !== undefined) return api.reportCloseSaveResult(false, fails)
     const web = (window as any).gladofficeWeb
-    await web.runSave(() =>
-      api.saveWorkbookEdits({ sessionId: metadata.sessionId, reopen, edits: [edits] }),
-    )
+    if (unchanged) web.useOriginalBytes()
+    else
+      await web.runSave(() =>
+        api.saveWorkbookEdits({ sessionId: metadata.sessionId, reopen, edits: [edits] }),
+      )
     api.reportCloseSaveResult(true)
   })
   return {
@@ -257,6 +301,10 @@ beforeEach(() => {
   worker.files.length = 0
   worker.calamine.length = 0
   worker.csv.length = 0
+  worker.csvWorkbook = new Uint8Array([7, 7])
+  worker.generated.length = 0
+  reopen.refuse = false
+  reopen.checked.length = 0
   worker.failOpen.clear()
   worker.planned = new Uint8Array([9, 9])
   worker.writes = 0
@@ -266,7 +314,7 @@ beforeEach(() => {
 })
 
 describe('saving through the shell', () => {
-  it('a save writes the chosen Info and leaves an unchanged file as it was', async () => {
+  it("reads workbook properties from the engine's checked parts", async () => {
     // a workbook package whose core.xml names a title (docs/spec/document-info.md)
     const zip = new JSZip()
     zip.file(
@@ -286,15 +334,22 @@ describe('saving through the shell', () => {
     const { bridge, onDirty } = await mount({ file: { ...book(), bytes } })
     const { readDocInfo } = await import('@gladoffice/ooxml-repair/doc-info')
     expect(await bridge.docInfo.read()).toEqual({ title: 'Budget' })
+    expect(checkedEntries).toHaveBeenCalledWith(bytes, ['docProps/core.xml'])
     // no choice: the save is as before
     const plain = (await bridge.save()).bytes
     expect(readDocInfo(plain)).toEqual({ title: 'Budget' })
     onDirty.mockClear()
-    bridge.docInfo.choose({ title: 'Budget 2027', company: 'Acme' })
+    const chosen = {
+      title: 'Budget 2027',
+      keywords: ['plan', 'q3'],
+      authors: [{ name: 'Ann' }],
+      company: 'Acme',
+    }
+    bridge.docInfo.choose(chosen)
     expect(onDirty).toHaveBeenCalledWith(true)
-    expect(await bridge.docInfo.read()).toEqual({ title: 'Budget 2027', company: 'Acme' })
+    expect(await bridge.docInfo.read()).toEqual(chosen)
     const saved = (await bridge.save()).bytes
-    expect(readDocInfo(saved)).toEqual({ title: 'Budget 2027', company: 'Acme' })
+    expect(readDocInfo(saved)).toEqual(chosen)
     bridge.dispose()
   })
 
@@ -316,6 +371,72 @@ describe('saving through the shell', () => {
     expect(await saved.file('xl/worksheets/sheet1.xml')!.async('string')).toContain(
       '<cols><col min="1" max="1" width="9"/></cols><sheetData/>',
     )
+    bridge.dispose()
+  })
+
+  it('Save As and recovery repair a generated CSV workbook above the Office input limit', async () => {
+    const { DEFAULT_ZIP_LIMITS } = await import('@gladoffice/zip-gate')
+    const csv = new TextEncoder().encode('Name,Count\nTea,42')
+    const { blankXlsxBuffer } = await vi.importActual<
+      typeof import('@gladoffice/xlsx-gateway/gateway/csv-import')
+    >('@gladoffice/xlsx-gateway/gateway/csv-import')
+    const engine = await loadXlsxEngine()
+    try {
+      worker.csvWorkbook = engine.open_csv(
+        csv,
+        await blankXlsxBuffer('Data'),
+        'Data.csv',
+        'en',
+      ).bytes
+    } finally {
+      engine.free()
+    }
+    const { bridge } = await mount({ file: { ...book('Data.csv'), bytes: csv }, unchanged: true })
+    const before = DEFAULT_ZIP_LIMITS.maxPartBytes
+    Object.assign(DEFAULT_ZIP_LIMITS, { maxPartBytes: 1 })
+    try {
+      await expect(repairPackage(worker.csvWorkbook, 'xlsx')).rejects.toThrow(/limit/)
+      for (const options of [{ background: true }, { format: 'xlsx' }]) {
+        const saved = await bridge.save(options)
+        const out = await JSZip.loadAsync(saved.bytes)
+        expect(saved.name).toBe('Data.xlsx')
+        expect(await out.file('xl/worksheets/sheet1.xml')!.async('string')).toContain('<v>42</v>')
+      }
+    } finally {
+      Object.assign(DEFAULT_ZIP_LIMITS, { maxPartBytes: before })
+      bridge.dispose()
+    }
+  })
+
+  it('every save checks its final workbook against a fresh open, recovery copies included', async () => {
+    const { bridge } = await mount({
+      file: { ...book('Data.csv'), bytes: new Uint8Array([1]) },
+      unchanged: true,
+    })
+    for (const options of [{ background: true }, { format: 'xlsx' }]) {
+      reopen.checked.length = 0
+      const saved = await bridge.save(options)
+      // the bytes checked are the ones returned, after every step that can change them
+      expect(reopen.checked.at(-1)).toBe(saved.bytes)
+    }
+    reopen.refuse = true
+    await expect(bridge.save({ background: true })).rejects.toThrow(/could not be opened again/)
+    bridge.dispose()
+  })
+
+  it("a refused capture carries the editor's reason to the shell", async () => {
+    const reason = "The saved workbook would exceed the browser's 256 MiB expanded limit."
+    const { bridge } = await mount({ fails: reason })
+    await expect(bridge.save({ background: true })).rejects.toThrow(reason)
+    bridge.dispose()
+  })
+
+  it("Document Properties reads a generated workbook's parts without the Office input limits", async () => {
+    const { bridge } = await mount({ file: { ...book('Data.csv'), bytes: new Uint8Array([1]) } })
+    worker.generated.length = 0
+    await bridge.docInfo.read().catch(() => undefined)
+    expect(worker.generated.length).toBeGreaterThan(0)
+    expect(worker.generated.every(Boolean)).toBe(true)
     bridge.dispose()
   })
 
@@ -351,7 +472,10 @@ describe('saving through the shell', () => {
     const { bridge } = await mount()
     await bridge.save()
     await bridge.save({ background: true })
-    expect(worker.tasks.filter((task) => task !== 'digest')).toEqual(['planSave', 'repair'])
+    expect(worker.tasks.filter((task) => task !== 'digest' && task !== 'partCase')).toEqual([
+      'planSave',
+      'repair',
+    ])
     expect(worker.writes).toBe(1)
     expect(repairPackage).toHaveBeenCalledTimes(1)
     expect(worker.onPage).toEqual([])
@@ -705,6 +829,17 @@ describe('the office converter', () => {
       extensions: ['xlsm'],
       mimeType: 'application/vnd.ms-excel.sheet.macroEnabled.12',
     })
+  })
+
+  it('Save As ods checks the converted bytes', async () => {
+    const { bridge } = await mount({ converter: fakeConverter() })
+    const saved = await bridge.save({ format: 'ods' })
+    // the converter's own output is what a fresh open would read
+    expect(text(saved.bytes)).toBe('xlsx>ods')
+    expect(reopen.checked.at(-1)).toBe(saved.bytes)
+    reopen.refuse = true
+    await expect(bridge.save({ format: 'ods' })).rejects.toThrow(/could not be opened again/)
+    bridge.dispose()
   })
 
   it('saving as xls converts the workbook and later saves keep xls', async () => {

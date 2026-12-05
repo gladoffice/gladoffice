@@ -8,6 +8,7 @@ import { classifyStatus, readErrorBody, type ProviderProblem } from './provider-
 import { object, array, string } from './provider-stream'
 import { providerFetch, validateConfiguration } from './settings'
 import type { AiConfiguration } from './types'
+import { platform } from '@gladoffice/platform'
 
 export type ConnectionTest =
   | {
@@ -49,6 +50,9 @@ export async function testConnection(
   signal?: AbortSignal,
 ): Promise<ConnectionTest> {
   const config = validateConfiguration(input)
+  // the desktop and mobile apps' transport sends only POST (docs/spec/desktop-network.md):
+  // there the test is one tiny completion
+  if (platform.network) return completionTest(config, signal)
   const model = encodeURIComponent(config.model.replace(/^models\//, ''))
   const [url, headers]: [string, Record<string, string>] =
     config.provider === 'anthropic'
@@ -84,7 +88,11 @@ export async function testConnection(
       return completionTest(config, signal)
     return { ok: false, problem }
   }
-  if (config.provider !== 'custom') return { ok: true, listed: true }
+  if (config.provider !== 'custom') {
+    // the answer itself is not needed: let it go, so the desktop app closes the request
+    await response.body?.cancel().catch(() => undefined)
+    return { ok: true, listed: true }
+  }
   let entries: Record<string, unknown>[]
   try {
     entries = array(object(await response.json()).data).map(object)

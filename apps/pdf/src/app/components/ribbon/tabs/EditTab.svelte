@@ -23,6 +23,7 @@
     FlipHorizontal2,
     FlipVertical2,
     ImagePlus,
+    Images,
     Italic,
     Lock,
     LockOpen,
@@ -30,11 +31,15 @@
     RotateCcw,
     RotateCw,
     SendToBack,
+    Shapes,
     SquareSplitVertical,
     Trash2,
     Type,
+    Upload,
     WrapText,
   } from 'lucide';
+  import { FEATURE_SVG } from '@gladoffice/platform/features';
+  import { linkHost } from '@/app/editor/link-host';
   import RibbonGroup from '../RibbonGroup.svelte';
   import RibbonStack from '../RibbonStack.svelte';
   import RibbonButton from '../RibbonButton.svelte';
@@ -73,6 +78,8 @@
   });
   const sel = selectionActions(editorStore);
   const actions = editActions();
+  /** the shell's libraries, to insert into this PDF (absent outside the shell) */
+  const openLibrary = linkHost.openLibrary;
   const tool = $derived(view.current.tool);
   const setTool = viewStore.getState().setTool;
   const ts = $derived(c.state);
@@ -221,12 +228,41 @@
     onclick={() => setTool(tool === 'addText' ? 'edit' : 'addText')}
     testId="edit-type-text"
   />
-  <RibbonButton
+  <!-- Insert image: Upload image, or a picture or an SVG asset from the shell's libraries,
+       which open to insert here (docs/spec/pdf-image-tools.md, Insert image) -->
+  <RibbonMenuButton
     icon={ImagePlus}
     label={t('edit.image.insert')}
     command="ribbon.edit.image.insert"
-    onclick={() => void actions.insertImage()}
     testId="edit-insert-image"
+    entries={[
+      {
+        icon: Upload,
+        label: t('edit.image.upload'),
+        command: 'ribbon-menu.edit.image.upload',
+        onSelect: () => void actions.insertImage(),
+      },
+      ...(openLibrary
+        ? [
+            {
+              icon: Images,
+              label: t('edit.image.imageLibrary'),
+              command: 'ribbon-menu.edit.image.imageLibrary',
+              onSelect: () => openLibrary('pictures', { insert: true }),
+            },
+            ...(FEATURE_SVG
+              ? [
+                  {
+                    icon: Shapes,
+                    label: t('edit.image.svgLibrary'),
+                    command: 'ribbon-menu.edit.image.svgLibrary',
+                    onSelect: () => openLibrary('svg-assets', { insert: true }),
+                  },
+                ]
+              : []),
+          ]
+        : []),
+    ]}
   />
 </RibbonGroup>
 <RibbonGroup label={t('edit.groups.image')}>

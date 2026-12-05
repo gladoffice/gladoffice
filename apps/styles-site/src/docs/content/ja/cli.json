@@ -287,5 +287,7 @@
   "cb949c8d68a93565": "create --blank/search：design、deck、site、app、video（書き出しとプレゼンテーションの方法を決定。既定値はdesign）。作成時はwebsiteをsiteの別名として使えます。",
   "443578dc1c5a6a11": "apply, conform --apply：元のファイルを上書きせず、このパスに書き出します（importScoreには--outまたは--forceが必要）。作成・オープン時は新しい.gladmusicファイルを指定します（必須）。レンダリング時は音声または楽譜ファイルを指定します（必須）。",
   "d6e46d5e3ec79234": "エージェントが操作や仕様を書く前に必要な操作リファレンスとデザインガイドを表示します。`guide`だけを実行すると、すべての分野とそのグループが一覧表示されます。`guide search \"<words>\"`で操作やトピックを探し、`guide style <style-id>`でビジュアルスタイルの解説やAIプロンプトを読みます。グループ以外のトピック：slides design|spec、design design|video-motion|fly-through-recipes|check|fonts。",
-  "4894dcdb30b357f1": "分野を横断して操作とguideのトピックを検索"
+  "4894dcdb30b357f1": "分野を横断して操作とguideのトピックを検索",
+  "6abe9c3e8a0c0129": "read：プレゼンテーションのページではなく、スライドマスターとレイアウトを取得する。0ページがマスターで、続いて各レイアウトとそのプレースホルダー、スライドが並ぶ。編集にはmasters操作を使う",
+  "3429e42c3aa48c5e": "pictures：この種類の画像だけを返す（photo、illustration、painted、texture、…）"
 }

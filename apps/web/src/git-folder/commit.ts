@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A save in a git folder becomes a version (docs/spec/git-folder.md, Saving in a git folder):
 // what the save changed, its message, and the large-file notice. No shell state here.
-import { unzipSync } from 'fflate'
+import { unpackPackage } from '@gladoffice/platform/package-folder'
 import type { GitFolderHost, OfficeFile } from '@gladoffice/platform'
 import { commitSummary, saveMessage, summaryEntries, withNote } from './messages'
 
@@ -33,8 +33,7 @@ function filesOf(
 ): ReadonlyMap<string, Uint8Array> {
   if (saved.form !== 'folder') return new Map([['', saved.bytes]])
   if (entries) return entries
-  const unzipped = unzipSync(saved.bytes, { filter: (file) => !file.name.endsWith('/') })
-  return new Map(Object.entries(unzipped))
+  return unpackPackage(saved.bytes)
 }
 
 /** the files reported this session, by path and entry */

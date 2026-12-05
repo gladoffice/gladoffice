@@ -1,14 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from '../vendor/lucide/icons'
+  import { RotateCcw } from '../vendor/lucide/icons'
+  import { FlipHorizontal2, FlipVertical2, RotateCw } from '../vendor/lucide/late-icons'
   import Icon from '../Icon.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import AiFillOption from '../tools/ai-fill/AiFillOption.svelte'
   import { flipH, flipV, rotate } from '../transform'
   import { contentAwareFill } from './actions'
-  import { removeBackground } from './long-actions'
+  import { removeBackground, transformBy } from './long-actions'
   import type { EditorState } from './state.svelte'
-  import { cancelTransform, commitTransform, startTransform, transformBy } from './transform'
+  import { cancelTransform, commitTransform, startTransform } from './transform'
   // the Move tool's Rotate by angle… and Transform buttons
   import { IS_MAC } from '@gladoffice/i18n'
   import { formatCombo } from '../keys'
@@ -160,11 +161,13 @@
 {:else if ed.tool === 'patch'}
   <span class="pe-hint">{ed.t('patchSourceHint')}</span>
 {:else if ed.tool === 'contentAwareFill'}
+  <span class="pe-hint" data-pe-fill-hint>{lateText(ed.code, 'contentFillToolHint')}</span>
   <button
     type="button"
     class="pe-text-button"
     onclick={() => contentAwareFill(ed)}
     disabled={ed.busy || !ed.hasSelection}
+    title={lateText(ed.code, ed.hasSelection ? 'contentAwareFillTip' : 'selectAreaFirst')}
     data-pe-fill>{ed.t('fillSelection')}</button
   >
   <AiFillOption lang={ed.code} disabled={ed.busy} />

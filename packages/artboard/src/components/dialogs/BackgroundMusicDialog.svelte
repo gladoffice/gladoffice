@@ -5,7 +5,7 @@
   import { LibraryFiles, queryLibrary, type LibraryResult } from '@gladoffice/music-library'
   import { PreviewPlayer } from '@gladoffice/music-library/view'
   import type { MusicDoc } from '@gladoffice/music-core'
-  import { readMusicText } from '@gladoffice/music-core/file-text'
+  import { openMusicFile } from '@gladoffice/music-core/file'
   import { Pause, Play } from 'lucide'
   import { Upload } from '../../vendor/lucide/icons'
   import { editor } from '../../store/editorStore.svelte'
@@ -186,10 +186,14 @@
       // the page's own music keeps its record (an edited score with it); a piece starts one
       const record: MusicSource =
         pick.kind === 'library' ? { piece: pick.piece.id, name: pick.piece.name } : pick.music
-      const score = new TextDecoder().decode((await backgroundMusicScore(record))!)
+      const stored = (await backgroundMusicScore(record))!
+      const score = new TextDecoder().decode(stored)
       // the synthesizer's progress, for the status line (shell.md, Long actions)
       const progressive = { render: (doc: MusicDoc) => player.render(doc, (d) => (done = d)) }
-      const { trim, ...bytes } = await renderMusicClip(readMusicText(score), o, progressive)
+      // a page's stored score is the document's: its bytes through the strict gate (UTF-8,
+      // kept sounds checked), as Music opens them
+      const { doc } = await openMusicFile(stored)
+      const { trim, ...bytes } = await renderMusicClip(doc, o, progressive)
       // the score goes with the music as it is now (docs/spec/video.md, 1, Score snapshot)
       const source = { ...record, score: record.score ?? scoreDataUrl(score), trim }
       return { ...bytes, source, seconds: trim.end - trim.start }

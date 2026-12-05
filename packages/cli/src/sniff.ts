@@ -3,12 +3,26 @@
 // truncated file, a text file renamed .docx, a legacy or encrypted file and a workbook given
 // to a Word command each get one sentence saying so (docs/spec/ai.md, Outside agents),
 // instead of the parser's "end of central directory not found".
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from 'node:fs'
+import {
+  closeSync,
+  constants as fsConstants,
+  existsSync,
+  fstatSync,
+  lstatSync,
+  openSync,
+  readSync,
+  statSync,
+} from 'node:fs'
 import { basename, join } from 'node:path'
+import { readAt, type ZipSource } from '@gladoffice/platform/file-zip'
 import { GLADDOC_MIMETYPE, isGladdocZip } from '@gladoffice/gladdoc/sniff'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from '@gladoffice/gladsheet/sniff'
-import { isGladPackage } from '@gladoffice/platform/zip-head'
-import { FAMILY, readZipDirectory, readZipEntryText } from './limits'
+import {
+  GLADAUDIO_MIMETYPE,
+  isGladaudioPackage,
+  isGladPackage,
+} from '@gladoffice/platform/zip-head'
+import { FAMILY, PACKAGE_LIMITS, readPartBytes, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
 
 export type OfficeFamily = 'docx' | 'xlsx' | 'pptx'
@@ -29,11 +43,57 @@ const MAIN_PART: Record<string, OfficeFamily> = {
   'ppt/presentation.xml': 'pptx',
 }
 
-function head(path: string, length: number): Buffer {
-  const fd = openSync(path, 'r')
+/**
+ * `read` with `path` opened once, without waiting, and its size; undefined when it is not a
+ * regular file. A FIFO put in a file's place after its check is never waited on, and nothing
+ * after the open names the path again.
+ */
+export function withOpen<T>(path: string, read: (fd: number, size: number) => T): T | undefined {
+  const fd = openSync(path, fsConstants.O_RDONLY | (fsConstants.O_NONBLOCK ?? 0))
   try {
-    const buf = Buffer.alloc(length)
-    return buf.subarray(0, readSync(fd, buf, 0, length, 0))
+    const stat = fstatSync(fd)
+    return stat.isFile() ? read(fd, stat.size) : undefined
+  } finally {
+    closeSync(fd)
+  }
+}
+
+/** The first `length` bytes of an open file. */
+function headOf(fd: number, length: number): Buffer {
+  const buf = Buffer.alloc(length)
+  return buf.subarray(0, readSync(fd, buf, 0, length, 0))
+}
+
+/** The first `length` bytes of `path` (none unless it is a regular file), opened without waiting. */
+const head = (path: string, length: number): Buffer =>
+  withOpen(path, (fd) => headOf(fd, length)) ?? Buffer.alloc(0)
+
+/** The most a package folder's `mimetype` file may hold: a media type and a line end. */
+const MAX_MIMETYPE_BYTES = 256
+
+/**
+ * The text of a package folder's `mimetype` file, or undefined unless it is a small regular
+ * file: a link is not followed, a large file is never read to learn it is not one, and a FIFO
+ * put in its place after the check is opened without waiting and not read.
+ */
+export function folderMimetype(dir: string): string | undefined {
+  const path = join(dir, 'mimetype')
+  const stat = lstatSync(path, { throwIfNoEntry: false })
+  if (!stat?.isFile() || stat.size > MAX_MIMETYPE_BYTES) return undefined
+  let fd: number
+  try {
+    fd = openSync(
+      path,
+      fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0),
+    )
+  } catch {
+    return undefined
+  }
+  try {
+    if (!fstatSync(fd).isFile()) return undefined
+    const buf = Buffer.alloc(MAX_MIMETYPE_BYTES + 1)
+    const got = readSync(fd, buf, 0, buf.length, 0)
+    return got > MAX_MIMETYPE_BYTES ? undefined : buf.subarray(0, got).toString('latin1')
   } finally {
     closeSync(fd)
   }
@@ -57,14 +117,14 @@ const MAIN_TYPE: [RegExp, OfficeFamily][] = [
  * the engines resolve it (docx-engine resolveMainDocumentPath).
  */
 function mainPartByRelationship(
-  path: string,
   entries: NonNullable<ReturnType<typeof readZipDirectory>>['entries'],
+  text: (entry: (typeof entries)[number]) => string | null,
 ): OfficeFamily | undefined {
   const find = (name: string) => entries.find((e) => e.name === name)
   const relsEntry = find('_rels/.rels')
   const typesEntry = find('[Content_Types].xml')
-  const rels = relsEntry && readZipEntryText(path, relsEntry)
-  const types = typesEntry && readZipEntryText(path, typesEntry)
+  const rels = relsEntry && text(relsEntry)
+  const types = typesEntry && text(typesEntry)
   if (!rels || !types) return undefined
   for (const rel of rels.match(/<Relationship\b[^>]*>/g) ?? []) {
     if (!/Type="[^"]*\/officeDocument"/.test(rel) || /TargetMode="External"/.test(rel)) continue
@@ -80,10 +140,21 @@ function mainPartByRelationship(
   return undefined
 }
 
-/** The family the file's own parts say, or what is wrong with it. */
-function sniffOffice(path: string): { family: OfficeFamily } | { problem: string } {
-  if (statSync(path).size === 0) return { problem: 'is empty (0 bytes)' }
-  const start = head(path, 512)
+type Sniffed = { family: OfficeFamily } | { problem: string }
+
+/** The family the file's own parts say, or what is wrong with it: read through one handle. */
+const sniffOffice = (path: string): Sniffed =>
+  withOpen(path, sniffOpen) ?? { problem: 'is not a regular file' }
+
+/** Identify an open file or the byte snapshot clean will write. */
+function sniffOpen(
+  source: ZipSource,
+  size: number,
+  family?: OfficeFamily,
+  parts?: Record<string, Buffer>,
+): Sniffed {
+  if (size === 0) return { problem: 'is empty (0 bytes)' }
+  const start = readAt(source, 0, Math.min(512, size))
   if (isGladPackage(start))
     return {
       problem:
@@ -100,17 +171,20 @@ function sniffOffice(path: string): { family: OfficeFamily } | { problem: string
         'is a GladOffice workbook (.gladsheet), not an Office package; read it with `gladoffice sheet read` or make an .xlsx with `gladoffice convert <file> --to xlsx`',
     }
   if (start[0] === 0x50 && start[1] === 0x4b) {
-    const dir = readZipDirectory(path)
+    const dir = readZipDirectory(source, family && PACKAGE_LIMITS[family])
     if (!dir)
       return {
         problem:
           'is cut off: its ZIP directory is missing (an incomplete download or copy); get the whole file again',
       }
+    if (parts) for (const entry of dir.entries) parts[entry.name] = readPartBytes(source, entry)
     for (const entry of dir.entries) {
       const family = MAIN_PART[entry.name]
       if (family) return { family }
     }
-    const named = mainPartByRelationship(path, dir.entries)
+    const named = mainPartByRelationship(dir.entries, (entry) =>
+      readZipEntryText(source, entry, parts?.[entry.name]),
+    )
     if (named) return { family: named }
     return {
       problem:
@@ -139,10 +213,11 @@ export type PackageForm = 'zip' | 'folder'
 const GIT_PACKAGES = {
   gladdoc: { mimetype: GLADDOC_MIMETYPE, isZip: isGladdocZip },
   gladsheet: { mimetype: GLADSHEET_MIMETYPE, isZip: isGladsheetZip },
+  gladaudio: { mimetype: GLADAUDIO_MIMETYPE, isZip: isGladaudioPackage },
 }
 
 /**
- * Whether `path` is a `.gladdoc` or `.gladsheet` (`kind`), whatever its name: a folder by
+ * Whether `path` is a `.gladdoc`, `.gladsheet` or `.gladaudio` (`kind`), whatever its name: a folder by
  * its `mimetype` file, a file by its stored `mimetype` entry.
  */
 export function packageForm(
@@ -152,14 +227,7 @@ export function packageForm(
   if (!existsSync(path)) return undefined
   const { mimetype, isZip } = GIT_PACKAGES[kind]
   const stat = statSync(path)
-  if (stat.isDirectory()) {
-    const entry = join(path, 'mimetype')
-    return existsSync(entry) &&
-      statSync(entry).isFile() &&
-      readFileSync(entry, 'latin1').trim() === mimetype
-      ? 'folder'
-      : undefined
-  }
+  if (stat.isDirectory()) return folderMimetype(path)?.trim() === mimetype ? 'folder' : undefined
   return stat.isFile() && stat.size > 0 && isZip(head(path, 512)) ? 'zip' : undefined
 }
 
@@ -169,12 +237,14 @@ export function packageForm(
  * docx it is.
  */
 export function sniffFormat(path: string): OfficeFamily | 'pdf' | 'glad' | undefined {
-  if (statSync(path).size === 0) return undefined
-  const start = head(path, 512)
-  if (start.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf'
-  if (isGladPackage(start)) return 'glad'
-  const found = sniffOffice(path)
-  return 'family' in found ? found.family : undefined
+  return withOpen(path, (fd, size) => {
+    if (size === 0) return undefined
+    const start = headOf(fd, 512)
+    if (start.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf'
+    if (isGladPackage(start)) return 'glad'
+    const found = sniffOpen(fd, size)
+    return 'family' in found ? found.family : undefined
+  })
 }
 
 /**
@@ -182,15 +252,22 @@ export function sniffFormat(path: string): OfficeFamily | 'pdf' | 'glad' | undef
  * or than its own extension says. A file whose extension is not an Office one and that is not
  * a ZIP package is left to the command (sheet read takes a CSV).
  */
-export function assertOfficeInput(path: string, ext: string, expected?: OfficeFamily): void {
+export function assertOfficeInput(
+  path: string,
+  ext: string,
+  expected?: OfficeFamily,
+  opened?: { source: ZipSource; size: number; parts: Record<string, Buffer> },
+): void {
   const named = FAMILY[ext]
   const want = expected ?? named
   if (!want) return
   // a .gladdoc under any name is a Word document to the docs commands (formats/gladdoc.ts),
   // a .gladsheet a workbook to the sheet commands (formats/gladsheet.ts)
-  if (want === 'docx' && packageForm(path, 'gladdoc')) return
-  if (want === 'xlsx' && packageForm(path, 'gladsheet')) return
-  const found = sniffOffice(path)
+  if (!opened && want === 'docx' && packageForm(path, 'gladdoc')) return
+  if (!opened && want === 'xlsx' && packageForm(path, 'gladsheet')) return
+  const found = opened
+    ? sniffOpen(opened.source, opened.size, want, opened.parts)
+    : sniffOffice(path)
   const name = basename(path)
   if ('problem' in found) {
     if (!named) return

@@ -18,6 +18,7 @@ import {
   pdfPictureDecoderErrors,
   pictureBatchErrors,
   convertErrors,
+  aiMarkErrors,
   versionHistoryErrors,
   pictureFirstOpen,
   imageEditorChecks,
@@ -34,7 +35,37 @@ import {
   svgArtworkErrors,
   flyThroughLazyErrors,
   flyThroughRuntimeChecks,
+  playbackPrecacheErrors,
 } from '../check-web-build.mjs'
+
+test("the tab's playback popover chunk is in the shell precache, so it opens offline", () => {
+  const report = {
+    modules: {
+      'assets/index.js': ['/repo/apps/web/src/components/Header.svelte'],
+      'assets/TabPlaybackPanel.js': ['/repo/apps/web/src/components/TabPlaybackPanel.svelte'],
+    },
+  }
+  assert.deepEqual(
+    playbackPrecacheErrors(report, ['index.html', 'assets/index.js', 'assets/TabPlaybackPanel.js']),
+    [],
+  )
+  assert.deepEqual(playbackPrecacheErrors(report, ['index.html', 'assets/index.js']), [
+    "The tab's playback popover (assets/TabPlaybackPanel.js) is not in the shell precache",
+  ])
+  // a Windows build: backslashes in the module ids and the file names
+  const windows = {
+    modules: {
+      'assets\\TabPlaybackPanel.js': [
+        'C:\\repo\\apps\\web\\src\\components\\TabPlaybackPanel.svelte',
+      ],
+    },
+  }
+  assert.deepEqual(playbackPrecacheErrors(windows, ['assets/TabPlaybackPanel.js']), [])
+  assert.deepEqual(playbackPrecacheErrors(windows, ['assets\\TabPlaybackPanel.js']), [])
+  assert.deepEqual(playbackPrecacheErrors({ modules: {} }, []), [
+    "The tab's playback popover is in no chunk",
+  ])
+})
 
 test('Docs fails the build when its navigation pane, text-file, chart, shape-gallery or Ask AI parts enter the opening', () => {
   const parts = [
@@ -51,6 +82,7 @@ test('Docs fails the build when its navigation pane, text-file, chart, shape-gal
     '/r/packages/ui/src/shape-clip.ts',
     '/r/packages/ui/src/shape-library.ts',
     '/r/apps/docs/src/web-svelte/AiAskPopover.svelte',
+    '/r/apps/docs/src/web-svelte/ContextMenu.svelte',
   ]
   const report = {
     modules: {
@@ -145,7 +177,7 @@ test("the library browser stays out of the image editor's first open", () => {
         '/r/packages/image-editor/src/ImageEditor.svelte',
         '/r/packages/image-editor/src/packs/library.ts',
       ],
-      'assets/browser.js': ['/r/packages/image-editor/src/library/LibraryBrowser.svelte'],
+      'assets/browser.js': ['/r/packages/image-editor/src/library/actions.ts'],
       'assets/picture-library.js': [
         '/r/packages/templates/src/picture-library.ts',
         '/r/packages/templates/src/picture-rank.ts',
@@ -160,10 +192,7 @@ test("the library browser stays out of the image editor's first open", () => {
       firstOpen: { image: ['assets/picture.js', file] },
     })
     assert.ok(errors.length >= 1)
-    assert.match(
-      errors.join(),
-      /first open: .*(library\/LibraryBrowser\.svelte|picture-library\.ts)/,
-    )
+    assert.match(errors.join(), /first open: .*(library\/actions\.ts|picture-library\.ts)/)
   }
 })
 
@@ -1176,6 +1205,43 @@ test('Batch convert loads with its page, never in the shell or a first open', ()
   assert.deepEqual(errors, [
     'The hidden editor host entered the initial shell: /r/apps/web/src/hidden-editor.ts',
     'fflate entered the initial shell: /r/node_modules/fflate/esm/browser.js',
+  ])
+})
+
+test("the AI mark and its tooltip dictionaries stay out of every editor's first open", () => {
+  const file = 'assets/shared.js'
+  for (const id of [
+    'packages/ui/src/ai-mark.ts',
+    'packages/ui/src/svelte/AiMark.svelte',
+    'packages/ui/src/ai-mark-locales/en.ts',
+  ]) {
+    const report = { modules: { [file]: [id] }, firstOpen: { docs: [file] } }
+    const preload = { opening: { slides: [file] } }
+    assert.deepEqual(aiMarkErrors(report, preload), [
+      `The AI mark entered the docs first open: ${id}`,
+      `The AI mark entered the slides first open: ${id}`,
+    ])
+  }
+})
+
+test("the AI mark stays out of the idle preload's likely and on-use lists", () => {
+  const id = 'packages/ui/src/svelte/AiMark.svelte'
+  const report = {
+    modules: {
+      'assets/AiMark.js': [id],
+      'assets/review.js': ['apps/docs/src/web-svelte/Review.svelte'],
+    },
+  }
+  // a chunk that only imports the mark on use is no preload of it
+  const clean = { likely: { docs: ['assets/review.js'] }, onUse: { docs: ['assets/review.js'] } }
+  assert.deepEqual(aiMarkErrors(report, clean), [])
+  const preload = {
+    likely: { sheets: ['assets/AiMark.js'] },
+    onUse: { docs: ['assets/AiMark.js'] },
+  }
+  assert.deepEqual(aiMarkErrors(report, preload), [
+    `The AI mark entered the sheets likely preload: ${id}`,
+    `The AI mark entered the docs on-use preload: ${id}`,
   ])
 })
 

@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Hình chữ nhật',
   'tool.ellipse': 'Hình elip',
   'tool.line': 'Đường thẳng',
-  'tool.polygon': 'Đa giác',
   'tool.pen': 'Bút',
   'tool.text': 'Văn bản',
   'tool.pan': 'Bàn tay',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Thu phóng',
   'canvas.fitWidth': 'Vừa chiều rộng',
   'canvas.fitPage': 'Vừa chiều rộng và chiều cao',
-  'canvas.emptyTitle': 'Khung vẽ trống',
-  'canvas.emptyHint': 'Chọn một công cụ hình để vẽ lớp đầu tiên của bạn.',
   'canvas.hint.shape': 'Kéo để vẽ. Giữ Shift để giữ nguyên tỷ lệ.',
   'canvas.hint.line': 'Kéo để vẽ đường thẳng. Giữ Shift để căn khớp góc theo bước 45°.',
-  'canvas.hint.polygon':
-    'Nhấp để thêm điểm. Nhấp điểm đầu tiên, nhấp đúp hoặc nhấn Enter để hoàn tất. Backspace xóa điểm cuối, Escape hủy.',
   'canvas.hint.pen':
     'Nhấp để tạo góc, kéo để tạo đường cong. Nhấp điểm đầu tiên để đóng, nhấn Enter hoặc Escape để hoàn tất. Backspace xóa điểm cuối.',
   'canvas.hint.text': 'Nhấp vào vị trí bắt đầu văn bản, nhập nội dung, rồi nhấn Enter.',
@@ -362,6 +357,7 @@ export default {
     'Trình duyệt này không thể ghi MP4 nên video đã được lưu dưới dạng WebM.',
   'export.video.fallbackMp4':
     'Trình duyệt này không thể ghi WebM nên video đã được lưu dưới dạng MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Văn bản',
   'export.text.embed': 'Nhúng phông chữ',
   'export.text.embedHint': 'Văn bản vẫn là văn bản và hiển thị đúng ở mọi nơi.',
@@ -395,7 +391,6 @@ export default {
   'toast.openFailed': 'Không thể mở tệp đó.',
   'toast.importLottieFailed': 'Không thể nhập tệp Lottie đó.',
   'toast.placeImageFailed': 'Không thể chèn hình ảnh đó.',
-  'toast.insertAssetFailed': 'Không thể chèn tài nguyên đó.',
 
   'io.importedLottieName': 'Lottie đã nhập',
 
@@ -437,7 +432,6 @@ export default {
   'shortcuts.rectangleTool': 'Công cụ Hình chữ nhật',
   'shortcuts.ellipseTool': 'Công cụ Hình elip',
   'shortcuts.lineTool': 'Công cụ Đường thẳng',
-  'shortcuts.polygonTool': 'Công cụ Đa giác',
   'shortcuts.penTool': 'Công cụ Bút',
   'shortcuts.textTool': 'Công cụ Văn bản',
   'shortcuts.handTool': 'Công cụ Bàn tay',
@@ -491,7 +485,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -670,6 +663,15 @@ export default {
   'bones.attachedTo': 'Đã gắn vào {name}',
   'bones.ikDrivenTrack': 'Do IK giải: track xoay này bị bỏ qua khi ràng buộc còn tồn tại',
   'bones.showBones': 'Hiện xương',
+  'menu.view.onionSkin': 'Chồng khung hình',
+  'menu.view.motionPaths': 'Đường chuyển động',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Hiện hoặc ẩn các khung hình chồng lên nhau (chế độ Hoạt ảnh)',
+  'onion.settings': 'Chồng khung hình',
+  'onion.before': 'Trước',
+  'onion.after': 'Sau',
+  'onion.every': 'Cứ mỗi',
+  'onion.frames': 'khung hình',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Chuyển động',
   'bones.motionHint': 'Chuyển động: tạo hoạt ảnh cho nhân vật từ đầu phát',

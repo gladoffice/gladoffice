@@ -24,16 +24,38 @@ const joinPath = (folder: string, name: string) =>
 /**
  * A package folder the folder dialog granted, shaped like a File System Access directory
  * handle so the same package code reads and writes it; the native commands stay inside the
- * granted folder.
+ * granted folder. `root`: the folder the dialog gave, which every folder below it keeps: a
+ * removal looks at each folder between it and the entry again, never through a link.
  */
-export function pathDirectoryHandle(path: string, deps: TauriFolderDeps): PathDirectoryHandle {
+export function pathDirectoryHandle(
+  path: string,
+  deps: TauriFolderDeps,
+  root = path,
+): PathDirectoryHandle {
   const { invoke } = deps
   return {
     kind: 'directory',
     name: path.split(/[\\/]/).pop() || path,
     path,
     async *values() {
-      yield* await invoke<{ name: string; kind: 'file' | 'directory' }[]>('list_dir', { path })
+      // what a File System Access handle lists: files and folders, each file's size with it,
+      // so a package's limits hold before a file is read
+      const listed = await invoke<{ name: string; kind: string; size?: number }[]>('list_dir', {
+        path,
+      })
+      for (const entry of listed)
+        if (entry.kind === 'file' || entry.kind === 'directory')
+          yield {
+            name: entry.name,
+            kind: entry.kind,
+            ...(entry.size === undefined ? {} : { size: entry.size }),
+          }
+    },
+    listUpTo: (limit) => invoke('list_dir', { path, limit }),
+    async readUpTo(name, max) {
+      return new Uint8Array(
+        await invoke<ArrayBuffer>('read_file', { path: joinPath(path, name), max }),
+      )
     },
     async getFileHandle(name) {
       return deps.fileHandle(joinPath(path, name))
@@ -41,9 +63,11 @@ export function pathDirectoryHandle(path: string, deps: TauriFolderDeps): PathDi
     async getDirectoryHandle(name, options) {
       const inner = joinPath(path, name)
       if (options?.create) await invoke<void>('make_dir', { path: inner })
-      return pathDirectoryHandle(inner, deps)
+      return pathDirectoryHandle(inner, deps, root)
     },
-    removeEntry: (name) => invoke<void>('remove_path', { path: joinPath(path, name) }),
+    removeEntry: (name) => invoke<void>('remove_path', { path: joinPath(path, name), root }),
+    removeKind: (name, kind) =>
+      invoke<void>('remove_path', { path: joinPath(path, name), kind, root }),
     async isSameEntry(other) {
       return (other as Partial<PathDirectoryHandle> | undefined)?.path === path
     },

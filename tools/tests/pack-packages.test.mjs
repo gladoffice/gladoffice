@@ -94,6 +94,24 @@ it('packs ooxml-repair: its JSON data export is left out and the bundle carries 
   }
 })
 
+it('bundles a dependency the monorepo patches, so the packed package keeps the patch', async (t) => {
+  // fflate carries the stored-block length check (patches/fflate@0.8.3.patch); ooxml-repair
+  // unzips with it
+  const out = mkdtempSync(join(tmpdir(), 'pack-patched-'))
+  t.after(() => rmSync(out, { recursive: true, force: true }))
+  await packPackages(['ooxml-repair'], { out })
+  const pkgDir = join(out, 'ooxml-repair')
+  const manifest = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'))
+  assert.equal(manifest.dependencies?.fflate, undefined)
+  assert.match(readFileSync(join(pkgDir, 'LICENSE-fflate'), 'utf8'), /MIT/)
+  const modules = files(join(pkgDir, 'dist')).filter((p) => p.endsWith('.js'))
+  for (const path of modules)
+    assert.doesNotMatch(readFileSync(path, 'utf8'), /from\s*['"]fflate['"]/, path)
+  assert.ok(
+    modules.some((path) => readFileSync(path, 'utf8').includes('invalid stored block lengths')),
+  )
+})
+
 describe('pack-packages manifests', () => {
   it('a workspace dependency is pinned to the version of that package and the private flag is dropped', () => {
     const m = publishedManifest('docx-engine')
@@ -146,6 +164,25 @@ describe('pack-packages manifests', () => {
       const pkg = { name: '@gladoffice/fixture', dependencies: { 'left-pad': '1.3.0' } }
       await bundle(pkg, pkgDir, [entry], dist)
       assert.ok(existsSync(join(dist, 'index.js')))
+    } finally {
+      rmSync(pkgDir, { recursive: true, force: true })
+    }
+  })
+
+  it('a patched dependency is bundled only when declared, and named for its licence', async () => {
+    const pkgDir = mkdtempSync(join(tmpdir(), 'pack-packages-patched-'))
+    try {
+      mkdirSync(join(pkgDir, 'src'))
+      const entry = join(pkgDir, 'src', 'index.ts')
+      writeFileSync(entry, "import { zipSync } from 'fflate'\nexport const used = zipSync\n")
+      const dist = join(pkgDir, 'dist')
+      await assert.rejects(
+        bundle({ name: '@gladoffice/fixture' }, pkgDir, [entry], dist),
+        /imports fflate but does not depend on fflate/,
+      )
+      const pkg = { name: '@gladoffice/fixture', peerDependencies: { fflate: '0.8.3' } }
+      assert.deepEqual([...(await bundle(pkg, pkgDir, [entry], dist))], ['fflate'])
+      assert.doesNotMatch(readFileSync(join(dist, 'index.js'), 'utf8'), /from\s*['"]fflate['"]/)
     } finally {
       rmSync(pkgDir, { recursive: true, force: true })
     }

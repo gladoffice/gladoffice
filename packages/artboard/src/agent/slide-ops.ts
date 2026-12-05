@@ -20,7 +20,8 @@ import { sequenceClashes } from '../animation/sequence'
 import { SFX_IDS, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import { replaceAll } from '../find/find'
 import { applyFooter, footerOf, type FooterOptions } from '../footer/footer'
-import { applyLayout, layoutsOf } from '../layouts/layouts'
+import { findLayout, layoutsOf } from '../layouts/layouts'
+import { placeOnLayout } from '../masters/masters'
 import { addSection, moveSection, removeSection, sectionRanges } from '../sections/sections'
 import type {
   AnimationEffect,
@@ -33,6 +34,8 @@ import type {
   TransitionEffect,
 } from '../types'
 import { movePage } from '../utils/arrange'
+import { setShowLoop } from '../utils/pages'
+import { resolveKind } from '../export/html/kind'
 import {
   copyBackground,
   hideBackgroundGraphics,
@@ -311,6 +314,15 @@ export const SLIDE_OP_SCHEMAS = {
   moveSection: z
     .object({ op: z.literal('moveSection'), id: z.string(), dir: z.enum(['up', 'down']) })
     .describe('Move a section with its slides past the neighbouring section'),
+  setShowSettings: z
+    .object({
+      op: z.literal('setShowSettings'),
+      loop: z
+        .boolean()
+        .optional()
+        .describe('Loop until Esc: after the last slide the show starts again at the first'),
+    })
+    .describe("A deck's Set Up Slide Show settings; unset fields keep the setting"),
 } as const
 
 type SlideOp = {
@@ -480,15 +492,15 @@ export function applySlideOp(
     case 'setSlideLayout': {
       const page = doc.pages[pageIndex(doc, op.page)]!
       const layouts = layoutsOf(doc)
-      const wanted = op.layout.toLowerCase()
-      const layout = layouts.find(
-        (l) => l.id.toLowerCase() === wanted || l.name.toLowerCase() === wanted,
-      )
-      if (!layout)
-        throw new OpError(`no layout "${op.layout}"`, 'target_not_found', {
-          available: layouts.map((l) => l.id),
-        })
-      applyLayout(page, layout)
+      const layout = findLayout(layouts, op.layout)
+      if (typeof layout !== 'object')
+        throw new OpError(
+          layout ? `two layouts are named "${op.layout}": give its id` : `no layout "${op.layout}"`,
+          layout ? 'op_rejected' : 'target_not_found',
+          { available: layouts.map((l) => l.id) },
+        )
+      // as Change Layout: the layout's shapes and its placeholders' styles come along
+      placeOnLayout(doc, page, layout)
       return { op: op.op, page: page.id }
     }
     case 'moveSlide': {
@@ -596,6 +608,14 @@ export function applySlideOp(
         throw new OpError(`the section is already the ${op.dir === 'up' ? 'first' : 'last'}`)
       moveSection(doc, op.id, by)
       return { op: op.op, id: op.id }
+    }
+    case 'setShowSettings': {
+      // a deck as the editor sees it (several landscape pages without a kind too)
+      if (resolveKind(doc) !== 'deck')
+        throw new OpError('slide show settings are for a presentation')
+      if (op.loop !== undefined) setShowLoop(doc, op.loop)
+      // design_read shows the settings (`show`)
+      return { op: op.op }
     }
   }
 }

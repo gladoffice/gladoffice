@@ -4,6 +4,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import { DEFAULT_LOUDNESS_TARGET, describeAudio } from '@gladoffice/audio-core/inspect'
 import { applyAudioOps } from '@gladoffice/audio-core/ops'
+import { AAC_RATES } from '@gladoffice/audio-core/encoders/aac-choice'
 import {
   AUDIO_CHECKS,
   audioIssueDrafts,
@@ -16,14 +17,17 @@ import {
   type AudioRenderFormat,
   type OpenedAudio,
 } from '../formats/audio'
+import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
+import { packageForm } from '../sniff'
 import { opSuggestion, type OpFailure } from '../op-errors'
 import { rejectedBatch, runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 
-const VERBS = ['read', 'apply', 'check', 'render']
+const VERBS = ['read', 'apply', 'check', 'render', 'pack', 'unpack']
 /** what `audio apply` writes: the lossless formats, and MP3 at 192 kbit/s */
 const APPLY_FORMATS = ['wav', 'flac', 'mp3'] as const
 /** The warning codes `audio apply` gives (docs/spec/audio.md, Length, gaps and the loudness ceiling). */
@@ -62,6 +66,10 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       return check(file, args, ctx)
     case 'render':
       return render(file, args, ctx)
+    case 'pack':
+      return (await import('./audio-pack')).pack(file, args.positionals[2], args, ctx)
+    case 'unpack':
+      return (await import('./audio-pack')).unpack(file, args.positionals[2], ctx)
     default:
       throw new CliError(
         EXIT.usage,
@@ -80,6 +88,13 @@ async function load(
   ctx: CommandContext,
 ): Promise<{ path: string } & OpenedAudio> {
   const path = resolveInput(file, ctx)
+  // a .gladaudio file or folder opens with its tracks (docs/format/gladaudio.md, Interop)
+  const form = packageForm(path, 'gladaudio')
+  if (form) {
+    const { openProject } = await import('../formats/audio-project')
+    const project = await openProject(path, form, ctx.env)
+    return { path, doc: project.doc, format: 'gladaudio', bits: project.info.bits, project }
+  }
   return { path, ...(await openAudio(readInput(path), path, ctx.env)) }
 }
 
@@ -100,7 +115,7 @@ function bitrateFlag(args: ParsedArgs, format: string): number | undefined {
   if (format !== 'mp3')
     throw new CliError(EXIT.usage, '--bitrate is for MP3 only', undefined, {
       reason: 'invalid_argument',
-      suggestion: 'use --bits for WAV or FLAC',
+      suggestion: 'use --bits for WAV or FLAC; M4A is AAC-LC at 192 kbit/s, as the app writes it',
     })
   const kbps = Number(raw)
   if (!(MP3_BITRATES as readonly number[]).includes(kbps))
@@ -114,8 +129,35 @@ function bitrateFlag(args: ParsedArgs, format: string): number | undefined {
 }
 
 async function read(file: string | undefined, ctx: CommandContext): Promise<CommandResult> {
-  const { path, doc, format } = await load(file, ctx)
-  const info = describeAudio(doc)
+  const { path, doc, format, project } = await load(file, ctx)
+  const described = describeAudio(doc)
+  // a track's pan and colour, and its clips' ids, where the project file has them
+  const info = {
+    ...described,
+    tracks: described.tracks.map((t, i) => {
+      const track = doc.tracks[i]!
+      return {
+        ...t,
+        ...(track.pan ? { pan: track.pan } : {}),
+        ...(track.colour !== undefined ? { colour: track.colour } : {}),
+        clips: t.clips.map((c, k) => {
+          const id = track.clips[k]?.id
+          return id ? { id, ...c } : c
+        }),
+      }
+    }),
+  }
+  const projectDetail = project && {
+    project: {
+      form: project.form,
+      bits: project.info.bits,
+      ...(project.info.name !== undefined ? { name: project.info.name } : {}),
+      ...(project.info.newer ? { newer: project.info.newer, readOnly: true } : {}),
+      ...(project.warnings.length
+        ? { warnings: project.warnings.map((w) => `${w.code}: ${w.message}`) }
+        : {}),
+    },
+  }
   const tracks = info.tracks
     .map(
       (t) =>
@@ -124,7 +166,7 @@ async function read(file: string | undefined, ctx: CommandContext): Promise<Comm
     .join('\n')
   return {
     summary: `${basename(path)}: ${format}, ${info.seconds} s, ${info.sampleRate} Hz, ${info.channels} channel(s), ${info.tracks.length} track(s)${info.labels ? `, ${info.labels.length} label(s)` : ''}\n${tracks}`,
-    detail: { format, ...info },
+    detail: { format, ...info, ...projectDetail },
   }
 }
 
@@ -133,7 +175,7 @@ async function apply(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, format, bits } = await load(file, ctx)
+  const { path, doc, format, bits, project } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'audio')
   const tracks = doc.tracks.map((t) => t.id)
@@ -149,7 +191,7 @@ async function apply(
       const r = await applyAudioOps(doc, some, {
         load: async (name) => {
           const input = resolveInput(name, ctx)
-          return loadForDoc(doc, readInput(input), input, ctx.env)
+          return loadForDoc(doc, undefined, input, ctx.env)
         },
         // speech for a tts op, made on use (docs/spec/tts.md, 9)
         speak: async (request) => (await import('../formats/speech')).speak(request, ctx.env),
@@ -191,8 +233,17 @@ async function apply(
         },
       ]
     : []
-  const issues = audioIssueDrafts(doc)
+  // a project too long to mix in memory is still edited; only the mix checks are skipped
+  let issues: ReturnType<typeof audioIssueDrafts> = []
+  let skipped: string | undefined
+  try {
+    issues = audioIssueDrafts(doc)
+  } catch (error) {
+    if ((error as Error | null)?.name !== 'MixTooLongError') throw error
+    skipped = (error as Error).message
+  }
   const check = {
+    ...(skipped ? { skipped } : {}),
     errors: issues.filter((i) => i.level === 'error').length,
     warnings: issues.filter((i) => i.level === 'warning').length,
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`) } : {}),
@@ -237,6 +288,31 @@ async function apply(
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
+  const summaryTail = `${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}${peakSummary ? `. ${peakSummary} The separate loudness check compares the mix with its default ${db(DEFAULT_LOUDNESS_TARGET, 0)} LUFS target.` : ''}`
+  // a project stays a project in its own form; --out x.gladaudio (or --folder) makes one
+  // (docs/format/gladaudio.md, Interop)
+  const folder = flagBool(args, 'folder')
+  const asProject =
+    out === undefined
+      ? project !== undefined
+      : folder ||
+        isPackagePath(output, '.gladaudio') ||
+        packageForm(output, 'gladaudio') === 'folder'
+  if (asProject) {
+    if (out === undefined && project?.info.newer) throw readOnlyPackage(output)
+    const form = out === undefined ? project!.form : outputForm(out, output, folder)
+    const depth = bitsFlag(args)
+    const info = { ...(project?.info ?? { bits }), ...(depth ? { bits: depth } : {}) }
+    const { saveProject } = await import('../formats/audio-project')
+    // a newer project is never written over, --force or not (writeChecked's check)
+    const written = await saveProject(output, doc, info, form)
+    return done({
+      summary: `applied ${applied} op(s) to ${basename(output)} (project)${summaryTail}`,
+      outputPath: output,
+      detail: { ...detail, project: written, hint: 'run `gladoffice audio read` to confirm' },
+      ...(warnings.length ? { warnings } : {}),
+    })
+  }
   const ext = extname(output).slice(1).toLowerCase()
   // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
   const asked = out === undefined ? format : ext
@@ -250,12 +326,15 @@ async function apply(
       { supported: APPLY_FORMATS },
       {
         reason: 'unsupported',
-        suggestion: 'use an --out ending in .wav, .flac or .mp3',
+        suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
-  await writeChecked(output, await encodeMix(doc, target, bitsFlag(args) ?? bits))
+  await writeChecked(
+    output,
+    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta),
+  )
   return done({
-    summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}${peakSummary ? `. ${peakSummary} The separate loudness check compares the mix with its default ${db(DEFAULT_LOUDNESS_TARGET, 0)} LUFS target.` : ''}`,
+    summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,
     outputPath: output,
     detail: { ...detail, hint: 'run `gladoffice audio read` to confirm' },
     ...(warnings.length ? { warnings } : {}),
@@ -273,8 +352,15 @@ async function check(
     throw new CliError(EXIT.usage, '--target must be LUFS below 0, such as -16', undefined, {
       reason: 'invalid_argument',
     })
-  const { path, doc } = await load(file, ctx)
-  return checkResult(path, audioIssueDrafts(doc, target), AUDIO_CHECKS)
+  const { path, doc, project } = await load(file, ctx)
+  if (!project) return checkResult(path, audioIssueDrafts(doc, target), AUDIO_CHECKS)
+  // a project: the strict reader already ran; its warnings beside the sound checks
+  const { projectIssueDrafts, PROJECT_CHECKS } = await import('../formats/audio-project')
+  return checkResult(
+    path,
+    [...projectIssueDrafts(project.warnings), ...audioIssueDrafts(doc, target)],
+    [...PROJECT_CHECKS, ...AUDIO_CHECKS],
+  )
 }
 
 async function render(
@@ -283,6 +369,7 @@ async function render(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const { path, doc, bits } = await load(file, ctx)
+  const tags = doc.meta
   const out = flagString(args, 'out')
   if (!out)
     throw new CliError(EXIT.usage, 'missing --out <path>', undefined, {
@@ -302,17 +389,20 @@ async function render(
   const kbps = bitrateFlag(args, format)
   const depth = bitsFlag(args) ?? bits
   if (flagBool(args, 'labels'))
-    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps })
+    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags })
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
-  await writeChecked(output, await encodeMix(doc, format as AudioRenderFormat, depth, kbps))
+  // a newer project is never written over, whatever is rendered into its name (writeChecked)
+  await writeChecked(output, await encodeMix(doc, format as AudioRenderFormat, depth, kbps, tags))
   return {
     summary: `rendered the mix of ${basename(path)} → ${basename(output)}`,
     outputPath: output,
     detail: {
       format,
-      ...(format === 'mp3' ? { bitrate: kbps ?? 192 } : { bits: depth }),
+      // M4A: AAC-LC at 192 kbit/s, as the app writes it
+      ...(format === 'mp3' || format === 'm4a' ? { bitrate: kbps ?? 192 } : { bits: depth }),
       seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
-      sampleRate: doc.sampleRate,
+      // the file's rate: M4A takes 44.1 or 48 kHz and resamples others to 48 kHz
+      sampleRate: format === 'm4a' && !AAC_RATES.includes(doc.sampleRate) ? 48000 : doc.sampleRate,
     },
   }
 }
@@ -331,9 +421,16 @@ async function renderLabels(
     format,
     depth,
     kbps,
-  }: { doc: OpenedAudio['doc']; format: string; depth: 16 | 24; kbps?: number },
+    tags,
+  }: {
+    doc: OpenedAudio['doc']
+    format: string
+    depth: 16 | 24
+    kbps?: number
+    tags?: SoundTags
+  },
 ): Promise<CommandResult> {
-  const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps)
+  const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags)
   if (!parts.length)
     throw new CliError(EXIT.usage, `${basename(path)} has no range labels`, undefined, {
       reason: 'invalid_argument',

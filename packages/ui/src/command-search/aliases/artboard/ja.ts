@@ -6,7 +6,7 @@ export default {
     '書き出し, エクスポート, ダウンロード, 別形式で保存, PNG, JPG, PDF, PPTX, MP4, GIF, HTML',
   'toolbar.top.Present': 'スライドショー, 全画面プレゼン, 発表を開始, スライドを再生',
   'toolbar.top.Play full screen': '全画面で再生, 動画プレビュー, フルスクリーン, 動画を見る',
-  'toolbar.top.Presenter view': '発表者表示, 発表者ツール, 発表者ビュー, 発表者ノート, 2画面',
+  'shortcut.Presenter view': '発表者表示, 発表者ツール, 発表者ビュー, 発表者ノート, 2画面',
   'toolbar.top.Resize video': '動画のサイズ変更, 解像度, 縦横比, アスペクト比',
   'toolbar.page.Format background': '背景の書式設定, 背景画像, 壁紙',
   'toolbar.page.Colors': '配色, カラーパレット, テーマの色, 色を変える',

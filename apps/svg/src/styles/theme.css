@@ -35,6 +35,17 @@
   --svg-thumb-ring: rgb(0 0 0 / 60%);
   --svg-checker-dark: #c9ced6;
   --svg-checker-light: #ffffff;
+  /* Animate mode's view aids (svg-bones.md, Onion skin and motion paths): the ghosts before
+     the playhead warm, after it cool, and the motion path; each theme has its own */
+  --svg-onion-before: #d9480f;
+  --svg-onion-after: #1971c2;
+  --svg-motion-path: #c2255c;
+  /* The rotate cursor (svg-editor.md, Rotate handle): an open three-quarter circle with an
+     arrowhead, black in a white outline so it reads on light and dark; grab as fallback */
+  --svg-rotate-cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5a7 7 0 1 1-7 7' stroke='white' stroke-width='4.5'/%3E%3Cpath d='M1.5 12.5 5 7.5l3.5 5z' fill='white' stroke='white' stroke-width='2.5'/%3E%3Cpath d='M12 5a7 7 0 1 1-7 7' stroke='black' stroke-width='2'/%3E%3Cpath d='M1.5 12.5 5 7.5l3.5 5z' fill='black'/%3E%3C/svg%3E")
+      12 12,
+    grab;
 
   /* Layout: the panels, as in Design; bars and controls are the suite's sizes */
   --svg-tool-rail-width: 40px;
@@ -46,4 +57,8 @@
 /* Dark: the page's shadow on the dark canvas. setTheme mirrors the shell's theme here. */
 .gladoffice-svg[data-theme='dark'] {
   --svg-shadow: #000000;
+  /* a step lighter: still clear on a white page, and on a dark one */
+  --svg-onion-before: #f76707;
+  --svg-onion-after: #339af0;
+  --svg-motion-path: #e64980;
 }

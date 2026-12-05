@@ -2,7 +2,7 @@
 /** Compressed audio export, isolated from playback in a short-lived module Worker. */
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { runWorkerTask } from '@gladoffice/platform/worker-task'
-import { supportsAac } from './aac-encode'
+import { writesM4a } from './aac-encode'
 
 export type AudioFormat = 'mp3' | 'ogg' | 'm4a' | 'flac'
 
@@ -21,8 +21,8 @@ export async function audioExportFormats(): Promise<AudioFormat[]> {
     () => async () => false,
   )
   if (await supportsOpus()) formats.push('ogg')
-  // AAC through the browser's encoder; hidden where there is none (Firefox)
-  if (await supportsAac()) formats.push('m4a')
+  // AAC through the browser's encoder, else the bundled one (Firefox, Chromium on Linux)
+  if (await writesM4a()) formats.push('m4a')
   // our own FLAC encoder needs only the Worker
   formats.push('flac')
   return formats

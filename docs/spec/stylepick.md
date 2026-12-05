@@ -174,6 +174,48 @@ them. Their names, keywords, descriptions and prompt data in the other languages
 translation package. Test: `the pixel game family: two scene styles and the moss-4 swatch
 (owner, 2026-11-19)` (`packages/stylepick/tests/vocabulary.test.ts`).
 
+**Thirteen more styles** (owner, 2026-12-02; from the style-library studies). Looks people ask for
+by name that no style covered by meaning. The catalogue grows to 1,126 styles:
+
+| id                         | English name             | Category                                   | Family               | Not to be confused with                                                                                             |
+| -------------------------- | ------------------------ | ------------------------------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `korean-minimal`           | Korean minimal           | graphic-design/contemporary-graphic        | `world-contemporary` | `japandi` (wood, low furniture), `dansaekhwa` (painting), `scandi`, `quiet-luxury`                                  |
+| `e-ink`                    | E-ink screen             | digital-internet/pixel-retro-computing     | `digital`            | `dither-1bit` (black and white pixels only), `monochrome-ui` (high contrast), `lcd-segment`                         |
+| `vhs`                      | VHS home video           | photography/film-analog                    | `photo`              | `analog-horror` (dread), `crt-screen` (the tube), `glitch` (digital errors)                                         |
+| `tokyo-night-street`       | Tokyo night street       | aesthetics-subcultures/settings-moods      | `east-asian`         | `hk-neon-signage` (stacked signs over wide streets), `cyberpunk` (sci-fi), `anime-ova-80s`, `neon`                  |
+| `terminal-session`         | Terminal session         | digital-internet/pixel-retro-computing     | `digital`            | `ascii` (pictures from characters), `crt-screen`, `dark-tech`, `prof-devtools` (a profession convention)            |
+| `marble-gold`              | White marble and gold    | architecture-interiors/interiors-furniture | `design`             | `art-deco` (gold on deep colour), `faux-finish` (painted imitation), `quiet-luxury`, `hollywood-regency`            |
+| `kinetic-type`             | Kinetic typography       | graphic-design/contemporary-graphic        | `design`             | `kinetic` (moving sculpture), `swiss`, `hand-lettering`, `glitch`                                                   |
+| `soft-utility-ui`          | Soft utility UI          | graphic-design/interface-styles            | `design`             | `neumorphism` (extruded), `bento-grid` (tile mosaic), `glassmorphism`, `material`, `flat-tile-ui`                   |
+| `monochrome-ui`            | Monochrome UI            | graphic-design/interface-styles            | `design`             | `dark-tech` (glow), `neo-brutalism` (offset shadows), `e-ink` (low contrast), `swiss`                               |
+| `academic-paper`           | Typeset academic paper   | printmaking/print-ephemera                 | `print`              | `prof-research-lab` (a profession convention), `swiss`, `editorial`                                                 |
+| `magic-circle`             | Magic circle geometry    | aesthetics-subcultures/dark-gothic         | `genre`              | `witchy` (cosy, no occult symbols), `epic-fantasy`, `art-deco`; never real religious symbols                        |
+| `mediterranean-terracotta` | Mediterranean terracotta | aesthetics-subcultures/settings-moods      | `world-contemporary` | `italian-riviera` (pastel, umbrellas), `cycladic-whitewash` (white and blue), `greek-vase`, `boho`                  |
+| `cutaway-diorama`          | Cut-away diorama         | digital-internet/vector-3d                 | `digital`            | `isometric` (flat vector, no section), `toy-diorama` (photographed toys), `immersive-3d` (floating island), `voxel` |
+
+Each states the neighbour it is not in its definition (`Avoid`), description and keywords, has
+everyday English aliases (`names/en.json`), reviewed defaults for all eleven items
+(`data/default-overrides.json`, colour from its swatch) and a motion family, and stimulus batch 7
+(still and scene; Dot's STYLES14-P pictures, imported 2026-12-02 on `img2`, with a person picture
+for `korean-minimal`, `vhs`, `tokyo-night-street` and `mediterranean-terracotta`).
+What a style must never do is worded in its `Avoid` section; the hard rules among
+them are also in `data/never.json` (4.5) for the strict ones (`monochrome-ui`, `e-ink`,
+`terminal-session`, `soft-utility-ui`, `korean-minimal`, `magic-circle`, `kinetic-type`,
+`academic-paper`, `cutaway-diorama`). Fonts follow the definitions: `academic-paper` is serif on
+serif (`bodoni-moda-newsreader`), `terminal-session` one monospaced face
+(`jetbrains-mono-jetbrains-mono`, added for it; its name is the family's in every language, and
+it suits only `digital-internet/pixel-retro-computing`, with no temperament, so it moves no other
+style's default). `korean-minimal`'s Avoid wins over its first reviewed shape (owner decisions,
+2026-12-02 and 2026-12-04): its default shapes option is `square` (square corners on cards,
+pictures and controls, no shadow) instead of `soft`, since the definition ("Keep radii small",
+no shadows) also wins over `crisp`'s rounded controls, and its never list has the `shadow` and
+`soft-shadow` flags (test `korean-minimal defaults to square shapes: small radii and no shadow
+(owner, 2026-12-04)`, `packages/stylepick/tests/items-never.test.ts`). Not added: a product-design marker style (the `marker-sketch` style is to be
+widened instead); every other candidate was new by meaning. Their names,
+keywords, descriptions and prompt data in the other languages come from a translation package;
+their pictures and coverage templates (8.1) from Dot. Test: `thirteen more styles, each with a
+family, a category and its swatch (owner, 2026-12-02)` (`packages/stylepick/tests/vocabulary.test.ts`).
+
 ## 4. Item libraries
 
 Every option has an id, names in the 21 interface languages, the temperament and tags it
@@ -225,7 +267,16 @@ Field names refer to `packages/artboard/src/types.ts`.
   chromatic colour the swatch names (ukiyo-e's Prussian blue; at least L 0.22), else L 0.3 at
   the primary's hue. Written to `data/items/style-colours.json` by
   `tools/items/build-colour.ts`; the validator checks every style has one and every id in
-  `defaults.json` exists. Text on ground at least 4.5:1, muted text at least 3:1.
+  `defaults.json` exists. Text on ground at least 4.5:1, muted text at least 3:1. Some roles
+  are tuned by hand (2026-12-02), kept as the generator's input (`HAND_TUNED` in
+  `tools/lib/colour.ts`) so a rerun of `build-colour.ts` keeps them: the dark sets of
+  `monochrome-ui` (a black ground, white as the main colour for inverted blocks with black
+  labels, two distinct greys) and `e-ink` (a dark warm grey ground with low-contrast pale grey
+  text, the main colour a mid grey that carries white labels at 4.5:1), `soft-utility-ui`'s
+  white cards (light surface), and the pale tinted light grounds, surfaces, muted text and lines
+  of `ascii`, `wireframe`, `rave-flyer`, `led-matrix`, `cassette-futurism` and `net-art` (their
+  swatches lead with a saturated screen green or amber). Test: `a rerun of the generator writes
+the committed palettes, hand-tuned roles included` (`packages/stylepick/tests/items-colour.test.ts`).
 - **Font pairing**: `{ heading, body, accent? }`, each `{ family, weight }`, plus
   `scripts: Record<Script, { heading, body }>` for zh-Hans, zh-Hant, ja, ko, arabic,
   hebrew, devanagari, thai, cyrillic, greek. Every family exists in `packages/fonts` with the
@@ -244,6 +295,34 @@ width: { divider, border, ornamentLine, connector }, caps, role, glow? }`, writt
 imageBorder?: { width, role, alpha?, bottom? } }`, `shadow` as `{ x, y, blur, role, alpha, inner? }`,
   `outline` with `style?` and `alpha?`, `glow` as `{ role, size }`; every option carries `radius`; `radius` as a fraction of the shorter side (written as `adjust.adj`
   on rounded rectangles and `radius` on images), `mask` one of the 19 `MASKS` or `none`. Starts from the nine byeskills shapes.
+  **Per-element radius** (owner request, 2026-12-02): an optional `radii?: Partial<Record<'card' |
+'button' | 'input' | 'image' | 'badge', number>>`, each a fraction of the shorter side (0–0.5,
+  0.5 is a pill or a circle), gives one kind of element its own corner: square cards with pill
+  buttons, Bauhaus round medallions, Swiss square everything. A role it leaves out takes
+  `radius` (cards, pictures, as before `radii` existed) or, for buttons and badges, the
+  template's own corners, which the plate remembers (5.8.5); `input` has no canvas element and reaches only the DESIGN.md and tokens
+  (8.1). The engine writes it (5.8.4 Frame, 5.8.5 card and plates). Seeded on seven options
+  (below); the validator checks every value is in 0–0.5 and every key a role.
+
+  | Option           | `radii`                                     | Reads as                                         |
+  | ---------------- | ------------------------------------------- | ------------------------------------------------ |
+  | `square`         | button 0, input 0, badge 0                  | Swiss: square everything                         |
+  | `square-outline` | button 0, input 0, badge 0                  | the same, outlined (De Stijl, pop art)           |
+  | `brutal`         | button 0, input 0, badge 0                  | square controls under the hard shadow            |
+  | `hard-offset`    | button 0, input 0, badge 0                  | the same                                         |
+  | `crisp`          | button 0.5, input 0.12, badge 0.5           | near-square cards with pill buttons              |
+  | `pill`           | card 0.06, button 0.5, input 0.5, badge 0.5 | pill controls, cards no longer stadiums          |
+  | `circle-frame`   | card 0, button 0.5, input 0.5, badge 0.5    | Bauhaus medallions: round pictures, square cards |
+
+  Styles pointed at these by `data/default-overrides.json` (2026-12-02): `bauhaus`,
+  `memphis` → `circle-frame`; `constructivism` → `hard-offset`; with the styles whose
+  reviewed or scored default already is one of them (`de-stijl`, `pop-art` on
+  `square-outline`; `swiss`, `jp-modernist`, `neo-geo`, `brutalist`, `editorial`,
+  `minimalism`, `flat-tile-ui`, `lit-modernism` on `square`; `neo-brutalism` on `brutal`;
+  `prof-saas` on `crisp`) that makes fifteen. The data version (`version.json`) is 2. Which other styles should
+  move to one of these options is bulk work for Codex (the `shapes` entry of
+  `default-overrides.json`, `{ to, why }`).
+
 - **Layout**: `{ density: 'sparse' | 'medium' | 'dense'; align: 'left' | 'center' | 'mixed';
 whitespace: number; grid: 'strict' | 'loose' | 'free'; pictureShare: number }`. It never
   moves elements. The values and the package's standalone layout scorer remain in
@@ -252,7 +331,14 @@ whitespace: number; grid: 'strict' | 'loose' | 'free'; pictureShare: number }`. 
 picture, other } (ms), stagger, emphasis?,
 transition: PageTransition, reduced }`, effects from `AnimationEffect`, `reduced` the same
   shape with fades only. From the five byeskills motion personalities, about three
-  intensities each.
+  intensities each. An optional `states?: { hover?: Partial<StateLook>; press?:
+Partial<StateLook> }` tunes how buttons, cards and pictures answer the pointer in a web
+  export (5.8.8, Interaction states); what it leaves out comes from the option's family. An
+  optional `easing: 'steps(n)'` makes every entrance move in n held steps instead of the
+  effect's own easing: `stop-motion` and `stop-motion-type` have `steps(4)`, as the stop-motion
+  personality says, so e-ink's stepped alternatives never fade smoothly (test: `stop-motion
+options enter in four visible steps, never a smooth fade (e-ink)`,
+  `packages/stylepick/tests/engine-motion.test.ts`).
 - **Texture**: `{ kind, scale, strength, role }` or none. Tiles are generated by stylepick as
   SVG or PNG data in the colour of `role` (no tint field is needed) and written to the
   page's `deco: 'texture'` element; kinds include paper, grain, halftone, linen, kraft,
@@ -337,8 +423,19 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
 - **Flags** cover what option ids do not: `gradient` (a gradient fill), `shadow` (any shadow),
   `soft-shadow` (a shadow with blur; hard offset shadows stay allowed), `glow`. An option
   breaks a flag by its values: a shapes option with a shadow or glow, a lines option with a glow,
-  a shapes option whose `radius` is over `maxRadius`, a colour option whose primary, accent or
-  accent 2 (light or dark set) is in a `hues` family. Hue families are the HSL hue of a colour
+  a shapes option whose card or picture corner is over `maxRadius` (cards: `radii.card ??
+radius`; pictures: `radii.image ?? radius` without a mask or under `rounded-rect`, and under a
+  corner mask the mask's own corner, `MASK_CORNERS` in `style-never.ts`, the table the `style`
+  check reads too: `pill` and `arch` 0.5, `squircle` 0.22; any other mask is a shape, not a
+  corner, and a circle is not a rounded corner: on `circle-frame` the 0.5 is the circle itself;
+  coordinator decision, 2026-12-02; retro review the same day: a circle option's card radius
+  counts like any card's). The never sentences say so: "Rounded corners on cards and pictures",
+  "Card and picture corners rounded more than N % of the shorter side". Controls (buttons, badges, inputs) keep their own
+  `radii` and `maxRadius` does not limit them: the owner gave Bauhaus `circle-frame` with its
+  pill controls (default-overrides.json, 2026-12-02), and `design_check`'s `style` check leaves
+  button and badge plates out the same way, reading them with the same `platesOf` (5.8.5), so a
+  small decoration inside a button is counted. A colour option breaks `hues` when its primary,
+  accent or accent 2 (light or dark set) is in one of those families. Hue families are the HSL hue of a colour
   that is not neutral (`hueFamily`, `packages/artboard/src/agent/style-never.ts`; the same
   function the `style` check of `design_check` uses).
 - **Who gets a list.** Only styles with clear hard rules, about 200: art movements
@@ -350,9 +447,27 @@ type Hue = 'red' | 'orange' | 'yellow' | 'green' | 'cyan' | 'blue' | 'purple' | 
   clockpunk), `printmaking/*` and single styles with a strict technique elsewhere (marker sketch in
   `drawing/line-drawing`). Loose styles (most folk, photo,
   literature, profession and painting styles) keep no list; a style without a record is
-  allowed everything. 150 styles have a list (2026-12-02: a seed of 66 movement and interface
-  styles, then 84 drafted for the families above); the styles of those families left empty
-  have no sure hard rule.
+  allowed everything. 159 styles have a list (2026-12-02: a seed of 66 movement and interface
+  styles, then 84 drafted for the families above, then nine of the thirteen of 3, Thirteen more styles);
+  the styles of those families left empty have no sure hard rule. A style whose list rules out
+  every hue (`monochrome-ui`, `e-ink`) finds no palette of the colour library neutral in every
+  role, so its own palette is its only colour choice (the one exception to three to six
+  choices). No style offers another style's own palette: `design_check` reads the document's
+  style from its `from-style:` colour, so a borrowed palette would check it against the wrong
+  never list. Test: `no style offers another style's own palette; a style that never uses a
+hue keeps its own only` (`packages/stylepick/tests/items-defaults.test.ts`). `e-ink` never
+  moves smoothly (no fades, slides or springs); where it must move, as in a video, its
+  alternatives are the stepped `stop-motion` and `stop-motion-type` (test: `e-ink changes in
+steps: its video moves in stop motion, never with smooth slides`, `tests/prompt-video.test.ts`).
+  A corner cap limits cards and pictures, never controls (coordinator decision, 2026-12-03,
+  with fix/retro-stylepick); control shape is curated per style instead: every capped style
+  but Bauhaus (round medallions with pill controls, owner, 2026-12-02) lists the pill-control
+  shapes `crisp` and `circle-frame` among its never shapes, since no capped definition asks for
+  pill buttons. Constructivism lists only `crisp`: its photos are cut into circles, a picture
+  mask its prompt must not forbid; `circle-frame` stays out of its choices by ranking, which the
+  test guards (coordinator, 2026-12-03). Tests: `only bauhaus offers pill-control shapes among
+the styles with a corner cap` (`tests/items-never.test.ts`) and `no style's prompt asks for a
+shape its never list forbids` (`tests/prompt-never.test.ts`).
 - **Defaults never break it.** `build-defaults` drops every option a style's list rules out
   before ranking, so neither the default nor an alternative (`data/defaults.json`) uses one; a
   reviewed override that names one is a test failure. The validator checks that every listed
@@ -657,13 +772,13 @@ doc.design?.photoColour ?? false`. `src`, crop and flips are never written. A fu
 absolute box covers ≥ 80 % of the page) is a background, not a framed photo: `mask` and the border,
 `shadow` and `glow` are deleted and `radius` is 0; only the photo treatment applies.
 
-| Property                     | Value                                                                                                                                                                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mask`, `radius`             | `none`, `rounded-rect` → `mask` deleted, `radius` = round(`radius` × shorter side); `circle` → `radius: 'circle'`, `mask` deleted; other `MASKS` id → `mask` = id, `radius: 0`; `radius` absent → the element's own |
-| `borderColor`, `borderWidth` | `imageBorder` → `c(role)` at its alpha, `width`; absent → both deleted                                                                                                                                              |
-| `shadow` · `glow`            | `{x, y, blur, color: c(role) at alpha, inner?}` · `{color: c(role), size}`; absent → deleted                                                                                                                        |
-| `filters` (photoColour)      | `{...NEUTRAL_FILTERS, ...photos.filters}`                                                                                                                                                                           |
-| `recolor` (photoColour)      | `duotone-from-palette {dark, light}` → `{kind: 'duotone', colors: [c(dark), c(light)]}`; other values as given; absent → deleted                                                                                    |
+| Property                     | Value                                                                                                                                                                                                                                  |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mask`, `radius`             | `none`, `rounded-rect` → `mask` deleted, `radius` = round((`radii.image` ?? `radius`) × shorter side); `circle` → `radius: 'circle'`, `mask` deleted; other `MASKS` id → `mask` = id, `radius: 0`; `radius` absent → the element's own |
+| `borderColor`, `borderWidth` | `imageBorder` → `c(role)` at its alpha, `width`; absent → both deleted                                                                                                                                                                 |
+| `shadow` · `glow`            | `{x, y, blur, color: c(role) at alpha, inner?}` · `{color: c(role), size}`; absent → deleted                                                                                                                                           |
+| `filters` (photoColour)      | `{...NEUTRAL_FILTERS, ...photos.filters}`                                                                                                                                                                                              |
+| `recolor` (photoColour)      | `duotone-from-palette {dark, light}` → `{kind: 'duotone', colors: [c(dark), c(light)]}`; other values as given; absent → deleted                                                                                                       |
 
 **Icon** (`generated.kind === 'icon'`; others untouched): `generated.library`, `weight` (both explicit),
 `color` = `c(role)`, `accent` = `c(accentRole)` or deleted, `strokeWidth` = `LUCIDE_STROKE[weight]`
@@ -691,15 +806,15 @@ the band the option meant, and never drops below the width where drawn lines los
 depends only on the item, never on the element's old width, so the round trip holds. `L.caps` →
 `strokeCap` on shape outlines (butt → `flat`); lines have no cap field and `L.glow` no target: advisory.
 
-| deco            | `shape`                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `line`                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `ground`        | fill `ground`; `page.background` → `ground` on every styled page                                                                                                                                                                                                                                                                                                                                                                                                                   | —                                                         |
-| `accent`        | fill `primary`                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `stroke` = `c('primary')`                                 |
-| `card`          | fill `surface`; on `rect`/`rounded-rect`: `radius` > 0 → `shapeId: 'rounded-rect'`, `adjust.adj` = round(`radius` × 100000), max 50000; 0 → `rect`, `adjust` deleted; absent → untouched; `shadow`, `glow` as frames; `outline` → `stroke` `c(role)` at alpha, `strokeWidth`, `strokeStyle` = `outline.style ?? L.strokeStyle`, `strokeCompound` and drawn fields from L; none → `strokeWidth: 0`, `stroke`, `strokeStyle`, `strokeCap`, `strokeCompound` and drawn fields deleted | —                                                         |
-| `divider`       | filled bar: fill `L.role`; outlined: S(divider)                                                                                                                                                                                                                                                                                                                                                                                                                                    | S(divider)                                                |
-| `border`        | S(border), fill untouched                                                                                                                                                                                                                                                                                                                                                                                                                                                          | S(border)                                                 |
-| `ornament-line` | S(ornament-line), fill untouched                                                                                                                                                                                                                                                                                                                                                                                                                                                   | S(ornament-line)                                          |
-| `connector`     | filled (arrow, chevron): fill; outlined: S(connector); colour `muted` when `L.role` is `line` _J_                                                                                                                                                                                                                                                                                                                                                                                  | S(connector), same colour; caps and `connector` untouched |
+| deco            | `shape`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `line`                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `ground`        | fill `ground`; `page.background` → `ground` on every styled page                                                                                                                                                                                                                                                                                                                                                                                                                                   | —                                                         |
+| `accent`        | fill `primary`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `stroke` = `c('primary')`                                 |
+| `card`          | fill `surface`; on `rect`/`rounded-rect`: R = `radii.card` ?? `radius`; R > 0 → `shapeId: 'rounded-rect'`, `adjust.adj` = round(R × 100000), max 50000; 0 → `rect`, `adjust` deleted; absent → untouched; `shadow`, `glow` as frames; `outline` → `stroke` `c(role)` at alpha, `strokeWidth`, `strokeStyle` = `outline.style ?? L.strokeStyle`, `strokeCompound` and drawn fields from L; none → `strokeWidth: 0`, `stroke`, `strokeStyle`, `strokeCap`, `strokeCompound` and drawn fields deleted | —                                                         |
+| `divider`       | filled bar: fill `L.role`; outlined: S(divider)                                                                                                                                                                                                                                                                                                                                                                                                                                                    | S(divider)                                                |
+| `border`        | S(border), fill untouched                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | S(border)                                                 |
+| `ornament-line` | S(ornament-line), fill untouched                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | S(ornament-line)                                          |
+| `connector`     | filled (arrow, chevron): fill; outlined: S(connector); colour `muted` when `L.role` is `line` _J_                                                                                                                                                                                                                                                                                                                                                                                                  | S(connector), same colour; caps and `connector` untouched |
 
 **Hand-drawn accent fills** (B4, 2026-12-02): an `accent` shape also gets `fillSketch` =
 `{ style: L.fillSketch }` when the lines option names one, and loses it (deleted) when it does
@@ -711,6 +826,52 @@ sketchy lines option fills accent shapes with hachure and another option removes
 `drawing` (part of an illustration: chart strokes, icon strokes, seams drawn as lines): never written,
 neither stroke kind nor colour, so a style never restyles half a drawing. Other element types with
 these kinds are untouched. Ornaments: 5.8.6; texture: 5.8.7.
+
+**Button and badge plates** (per-element radius, 2026-12-02; review fixes the same day): a
+group is a button when its one text is a `cta`, a badge when it is a `tag`, everything else in
+it is a shape or a generated icon, and it is control-sized: at most four times as tall as that
+text's box and at most 96 px tall (`plateKind`). Four boxes because a normal 56–78 px button is
+3–4 times its 18–22 px label (three boxes missed 1,370 of them); the 96 px cap because the
+label factor alone lets a full-width web bar with one cta through: the 100–210 px bars and
+panels are over the cap, the 1,240 × 96 bars with a 22 px label over four boxes, while a
+slide's large button (620 × 96, label 44) is still one. A card or panel holding a cta link
+among other texts, or much taller than it, is no button (the first rule, any group with a cta or
+tag text and a plate, matched 573 large groups, taller than 120 px or over 60,000 px², in 210
+templates, which became stadiums). Its plate is a `ground`, `accent` or `card` shape among the group's own children
+that is a `rect`, `rounded-rect` or `pill`, with no `adjust` but `adj`, covering at least 80 %
+of the group's box (the part of the box it lies over, not its own area: a plate as large as the
+button but pushed aside is none). `plateKind` and `platesOf` live in
+`packages/artboard/src/agent/plates.ts`, shared with `design_check`'s `style` check (4.5).
+
+Before any write the plate remembers the template's corners once, `plateCorners: { shapeId,
+adj? }`, as drawn (`adj` clamped to 0–50000, as the renderer clamps it) (artboard `ShapeElement`, an app field of the `.glad` file, read back only with one of
+the three shape ids and `adj` 0–50000; owned by the shapes item); later styles never overwrite
+it. A document styled before this change has no `plateCorners`: its plates record the
+corners they have when the next style is applied (an earlier style's, not the template's),
+and keep those from then on. After the deco writes, with `radii.button` (or `radii.badge`) R: R > 0 →
+`shapeId: 'rounded-rect'`, `adjust.adj` = round(R × 100000), max 50000 (0.5 is the pill); 0 →
+`rect`, `adjust` deleted. Without R the plate gets its remembered corners back (a card plate's
+card corners give way to them). So a style without its own button corners leaves the
+template's buttons as designed, and the result never depends on an earlier style (5.8.12).
+Corners set by hand (`adjust` in `custom`, 5.2) stay on a plate or a card, shape id included,
+since a new shape id would hide them. Only geometry, roles and the remembered corners are read.
+Acceptance (`engine-radii.test.ts`): `a plate keeps corners set by hand, remembers them as
+drawn, and must lie over the group`,
+`a card takes radii.card over radius`, `a picture takes radii.image over radius`, `a button
+plate takes radii.button and a badge plate radii.badge`, `a plate without radii keeps the
+template corners`, `a card holding a cta link is no button`, `a button up to four label boxes
+and 96 px tall is a button`, `a bar over 96 px or four label boxes is no button`, `round trip:
+a square option then another equals the other directly`, `applyItems with shapes writes the
+plate's corners and nothing else`; `gladoffice-file.test.ts`: `a plate's template corners
+survive saving, and malformed ones are dropped`. A scan of all 12,275 templates (2026-12-02,
+the review fixes): it counts groups (pages and masters, nested groups too) whose one text is a
+cta or tag, with only shapes and icons beside it, and a plate as above. There are 13,544 in
+2,891 templates; `plateKind` takes 13,403 of them in 2,855 templates (three label boxes took
+12,033 in 2,528) and leaves 141: 76 over 96 px (100–410 px bars and panels) and 65 over four
+label boxes (mostly 1,240 × 96 web bars with a 22 px label). Of the first rule's 573 large
+groups, the 104 still taken are one-cta bars at most 96 px tall, wide enough to pass 60,000
+px²; no card or panel is among them. 71 of the buttons are 900 px or wider, 17 of them
+82–96 px tall: full-width cta bars (one cta filling the plate), which restyle as wide buttons.
 
 **Accent on accent** (2026-11-15; the motion round's trials found a poster's mountains vanishing
 into their sky, both `accent`): an accent shape whose backdrop (5.8.2) is an accent shape of
@@ -791,6 +952,42 @@ duration.text, delay: 0, trigger: 'auto', order: N + j}]` (N entrances, j their 
 - `page.transition` = `transition`, or deleted; unless page `custom` has `'transition'`. `reduced` is
   not written (no field; the player drops all animation under `prefers-reduced-motion`).
 
+**Interaction states** (owner request, 2026-12-02). How a web export's buttons, cards
+and pictures answer hover and press is written as numbers into `doc.design.states` whenever
+the motion or the shapes item is written (`applyStyle`, `applyItems` with either, Start
+blank): `{ hover: StateLook, press: StateLook }`, `StateLook = { tint, lift, shadow,
+duration, easing }` (artboard `types.ts`): `tint` the share of white or black a button's fill
+takes (0–0.4), `lift` px a card or picture rises (negative: sinks; a negative press lift sinks
+buttons too),
+`shadow` the blur in px of the soft shadow a lifted card or picture casts (0: none),
+`duration` ms, `easing` a CSS timing function. `statesOf(motionId, motion, shapes)`
+(`src/engine/states.ts`): the motion option's family (its id up to the family name; an
+unknown or absent motion is `smooth`, the export's defaults) gives every number, the option's
+own `states` overrides them, then the shapes item adds depth: a soft drop shadow (blur > 0,
+not inner) makes the hover shadow its blur × 1.5 (at most 48) while the hover lifts; a hard
+offset shadow (blur 0, not inner) makes the press sink by its `|y|` (the element presses into
+its shadow; a shadow cast upwards never makes a press rise).
+
+| Family        | Hover tint · lift · shadow · ms · easing            | Press tint · lift · ms · easing                 |
+| ------------- | --------------------------------------------------- | ----------------------------------------------- |
+| `none`        | 0.1 · 2 · 0 · 120 · `ease-out`                      | 0.18 · 0 · 80 · `ease-out`                      |
+| `calm`        | 0.08 · 2 · 0 · 240 · `cubic-bezier(.25,.1,.25,1)`   | 0.14 · 0 · 120 · `ease-out`                     |
+| `smooth`      | 0.12 · 3 · 0 · 200 · `cubic-bezier(.2,.7,.3,1)`     | 0.2 · 1 · 100 · `ease-out`                      |
+| `spring`      | 0.14 · 5 · 0 · 260 · `cubic-bezier(.34,1.56,.64,1)` | 0.22 · −1 · 90 · `cubic-bezier(.34,1.56,.64,1)` |
+| `stop-motion` | 0.16 · 3 · 0 · 160 · `steps(2,end)`                 | 0.24 · −1 · 80 · `steps(1,end)`                 |
+| `showcase`    | 0.12 · 6 · 0 · 320 · `cubic-bezier(.16,1,.3,1)`     | 0.2 · 2 · 140 · `cubic-bezier(.16,1,.3,1)`      |
+| `editorial`   | 0.08 · 0 · 0 · 180 · `ease-out`                     | 0.14 · 0 · 100 · `ease-out`                     |
+| `cinematic`   | 0.1 · 2 · 0 · 400 · `cubic-bezier(.4,0,.2,1)`       | 0.16 · 0 · 160 · `cubic-bezier(.4,0,.2,1)`      |
+
+The press `shadow` is 0. The export reads them (editors/website-app.md, Semantic boxes and
+links) and keeps its reduced-motion and `never` rules: nothing moves and every change is at
+once. A document with no `states` (As designed) keeps the export's defaults, the `smooth` row.
+Acceptance (`engine-states.test.ts`): `a motion family gives the hover and press numbers`, `an
+option's own states override its family`, `a soft shadow deepens the hover and a hard shadow
+sinks the press`, `a hard shadow cast upwards still sinks the press`, `applyItems with motion
+or shapes records the states`, `applyItems with
+colour alone keeps them`.
+
 #### 5.8.9 Decks
 
 For `doc.kind === 'deck'`, `doc.theme` = `{ name: style name.en, colors, fonts: { major: heading
@@ -870,7 +1067,13 @@ for documents being edited (5.8.11); this is their one use.
   and their fixes: absent values mean deleted (5.8.2); hidden ornaments become the canonical blank
   and boxes never change (5.8.6); texture has a fixed id and index (5.8.7); light/dark rule 1
   (5.8.3); runs rewritten by presence, never compared with the base or dropped; body, label and
-  button weights never written; icon names through canonical pairs.
+  button weights never written; icon names through canonical pairs; a button's or badge's plate
+  remembers the template's corners on its first write (`plateCorners`, never overwritten) and
+  takes them back under a style without its own (5.8.5).
+- Recorded exception (2026-12-02): a picture border's colour written without a known colour
+  (5.9: the colours there are are kept, a new border takes the page ink) does not round-trip
+  when the style in between has no border: the template's border colour is gone, so the border
+  comes back in the page ink. With a recorded colour option it round-trips.
 - Not covered: photoColour switched between applications; data of another hash. The guarantee holds
   for one data hash: when the previous colour option cannot be fetched (removed in newer data, an
   offline miss) the caller passes none, rule 1 is skipped and rule 2 decides.
@@ -929,8 +1132,15 @@ applyItems(doc, choice: { [item]: { id, values } }, options?: {
   pages?, previousColour?, current?: { [item]: values }, photoColour? })
   → { doc, refit, reicon }
 doc.design = { items: { [item]: id }, version, photoColour? }   // no style id
+page.decor = { texture?, ornaments? }   // what the last whole style wrote on the page
 designOf(doc)   // the record (an older file's style becomes design at .glad load)
 ```
+
+`page.decor` holds the texture and ornaments options a whole style wrote on that page
+(`applyStyle`, Start blank; only the pages it styled, never a master; no `texture` when the user
+set the page's own, which the style leaves). `applyItems` writes neither and keeps it, so
+`design_check`'s style check finds, page by page, a texture or ornament set kept from an earlier
+style (owner decision, 2026-12-04; agent-editors.md, Design critic).
 
 - **Ownership.** Every property the 5.8 write maps touch has one owner item (`ownerOf` in
   `src/engine/items.ts`):
@@ -939,7 +1149,8 @@ designOf(doc)   // the record (an older file's style becomes design at .glad loa
     fills of grounds, accents and cards;
   - lines: the strokes of dividers, borders, ornament lines and connectors, and divider and
     connector fills;
-  - shapes: a card's corner, shadow, glow and outline, and a picture's mask, radius, border,
+  - shapes: a card's corner, shadow, glow and outline, a button's or badge's plate corners
+    (and, with motion, `design.states`), and a picture's mask, radius, border,
     shadow and glow;
   - photos: filters and recolour (with `photoColour`);
   - icons: a generated icon;
@@ -1035,7 +1246,8 @@ follow.
   a Dot delivery or any new template; plus the 2,549 style pictures (a still life and a
   landscape for every style, a person for 379), imported into `packages/templates/assets/img/`
   with 600×400 thumbnails in `img/thumb/` and records in `assets/manifest.json` (IMAGES.md ›
-  Style pictures).
+  Style pictures). The thirteen styles of 2026-12-02 added 30 (Dot's STYLES14-P on `img2`: 13
+  still, 13 scene, 4 person); the stimuli manifest holds 2,640 rows.
 - **Person pictures** (byeskills B43, Tom 2026-10-19; restored 2026-10-21): a third
   stimulus picture for the 379 styles that draw people (the former families photography,
   painting, drawing, printmaking, art movements, animation and comics, genre, and the East
@@ -1269,7 +1481,10 @@ keys and ids keep `picture`. It has three audiences, and each prompt is worded f
   one website template. `tools/style-coverage.mjs` still counts templates per style and
   category only and does not check this. For the five styles of 3 (Five more styles) and
   Masonry, the templates this rule still requires (a website and a presentation for each style
-  as far as missing, a website for Masonry: nine) are made in the Beta samples job.
+  as far as missing, a website for Masonry: nine) are made in the Beta samples job. For the
+  thirteen styles of 3 (Thirteen more styles) Dot makes a website and a presentation each, and a
+  website built on the Honeycomb layout (a hive section; owner, 2026-12-02); in the motion-led styles
+  (`kinetic-type`, `vhs`, `terminal-session`, `tokyo-night-street`) both templates move.
 - **`user`**: someone who copies the prompt into their own AI. It has no internal plans or CJK
   notes, and ends with the style's "as a light touch". With `plan: true` and a `kind` (the
   style site's Made for choice, styles-site.md, Prompt; owner decision 2026-10-31) it opens
@@ -1367,7 +1582,7 @@ translated pattern cannot be read for.
 
 The paragraph ends with a changeable default aspect ratio of `3:2` and an avoid list:
 text or lettering, logos, watermarks, real brands and real people, each left out when the
-English pattern (`imageRules` for a translated one) already rules it out (`no text`, `no logos`, `no people`…), plus
+English pattern (`imageRules` for a translated one) already rules it out (`no text`, `no logos`, `no people`…; `no readable words` rules out text or lettering too, since such a pattern keeps unreadable letter shapes, as in kinetic typography), plus
 image-relevant parts of the style's own `avoid`. For the four regression styles: Memphis keeps gradients,
 realism, muted earth tones and subtle minimalism, dropping its busy-page clause (including
 the translated equivalent); ink wash keeps its whole list (seals/calligraphy, coloured
@@ -1407,7 +1622,8 @@ render pitfalls and sound palettes were dropped in that review).
   `createPrompts` reads both and merges them, a missing fields file only dropping the numbers.
   The styles site builds its own buckets from `promptData` and so carries them in each. The
   validator (`checkFields`, `bun run validate`) refuses an unknown style,
-  role, tier, case or key and a value out of range. The bulk is Codex's (Alpha); ten styles are
+  role, tier, case or key, a value out of range, and an entry, `area`, `type` or tier that is
+  not an object (each style checked on its own, so one bad entry never stops the rest). The bulk is Codex's (Alpha); ten styles are
   seeded by hand (art-deco, bauhaus, crayon-book, glassmorphism, ink-wash, memphis,
   neo-brutalism, pixel-8bit, prof-record-label, swiss).
   - `area`: each palette role's share of a design's area, 0–1, for any of `ground`, `surface`,
@@ -1424,26 +1640,46 @@ render pitfalls and sound palettes were dropped in that review).
   style's ratio and line heights over the density's defaults. No field goes into a video
   prompt's Motion or Video sections, so their budget (Video, Length) is unchanged.
 - **Strongest moves.** Every user and template prompt (any kind, any length; not AI prompts and
-  not a DESIGN.md) ends The look with one generic line, worded for every kind (a page, a deck,
-  a video, a card): "Spend the style's strongest moves on the one thing to see first; running
+  not a DESIGN.md, and not a picture prompt, which is the same for every purpose) ends The look
+  with one generic line, worded for every kind (a page, a deck, a video, a card): "Spend the style's strongest moves on the one thing to see first; running
   text and small details stay plain and readable."
 - **Before you finish, check** (B2). A full user or template prompt of any kind but picture,
   and every DESIGN.md, ends the style's own text with this section, before any "answer in"
   line, example links and design guide (which stay after everything else). It is made from the
   data only and names no tool, in this order:
   - the colours of each set the prompt shows (a DESIGN.md names them "Light scheme" and "Dark
-    scheme", as its colour tokens do), each with its share where the style has one, and the
-    derived label colour on the main colour (`on-primary`) where the palette does not hold it;
-  - the font families and weights (Latin roles);
+    scheme", as its colour tokens do), each with its share where the style has one (one hex in
+    two roles, as ink wash's text and main colour, is listed once with the shares added up),
+    and the derived label colour on the main colour (`on-primary`) where the palette does not
+    hold it;
+  - the font families and weights: the Latin roles' and those of the CJK scripts the prompt
+    names faces for (a template prompt's CJK line names all three; a user prompt's Fonts
+    section its own language's; a DESIGN.md its own language's), so the check never forbids a
+    face the prompt asks for;
   - "Body text only in these colour pairs (4.5:1)": the DESIGN.md pairs (one `PAIRS` list) that
     reach 4.5:1, by hex and ratio, de-duplicated;
-  - "Headings and large text may also use these pairs of at least 3:1": the pairs from 3:1 to
-    4.5:1;
+  - "Text of at least 24 px, or 18.7 px bold, may also use these pairs of at least 3:1
+    (smaller headings may not)": the pairs from 3:1 to 4.5:1 (WCAG's large text; a 21 px
+    heading is not large). A DESIGN.md's Never section then lists only the pairs below 3:1, so
+    it never forbids a pair this line allows;
   - where the label colour on the main colour stays below 4.5:1 (it is already the better of
     white and the dark text), a line naming that best pair and its ratio, to set labels large
     and bold, never silence;
   - the style's `avoid` and, where the data has one, its `never` items (feature-detected: a
-    string or a list of strings);
+    string or a list of strings). The build renders each never list (4.5) into the prompt
+    data's `never` in every data language (`tools/prompts/never.ts`): the flags, the hue
+    families and the largest corner as sentences from `PromptStrings.never` (a language
+    without that block, or with a stale one, uses English), then one sentence per item naming
+    its options by their names in that language (English where one is missing; the lines,
+    shapes, photos and icons labels are the prompt's own). The static data ships them outside
+    the language buckets, in `<hash>/never/<lang>/<bucket>.json` (`neverSentencesPath`), since the
+    English buckets have no room for them; `createPrompts` merges that file, and a missing one
+    only leaves the check without them (an AI prompt, which has no check, does not read it; a
+    fields or never file that is there but is not valid JSON is an error, never a quiet gap). The styles site and the CLI read the same data
+    (`promptData`; the CLI bundles `never/en`). Acceptance (`tests/prompt-never.test.ts`):
+    `a style's never items are in its final check, by option name, in English and German`,
+    `a style without a never list gets no never items`, `the static data ships the never
+items outside the language buckets, and the adapter merges them`;
   - "If you can preview or render your result, look at it and fix anything that breaks this
     list." A prompt with a design guide leaves this line out, since the guide ends with its own
     render-and-review request (`REVIEW_REQUEST`, styles-site.md, Prompt); `withGuide` drops it
@@ -1454,7 +1690,9 @@ render pitfalls and sound palettes were dropped in that review).
 - **Strings.** One optional `PromptStrings.check` block (the strongest-moves line, the share,
   ratio, tier and case words, and the check list's words). A language without it, or with a
   stale one (a key missing at any depth, `complete`), uses the English block, as `video`; the
-  parity test checks it where present. Translation: Dot.
+  parity test checks it where present. One optional `PromptStrings.never` block (the item
+  labels the prompt has no other word for, the hue names, the flags and the corner sentences)
+  works the same way, separately, so a check translation never goes stale for it. Translation: Dot.
 - **CLI.** The bundled CLI carries `<hash>/fields/` beside the English prompt and brief buckets
   (`packages/cli/build.mjs`), so an installed CLI or MCP server prints the numbers.
 - **Avoid, written to stop confusion and drift** (for Codex's bulk; no new field or section, so
@@ -1476,7 +1714,11 @@ template prompts only`, `the static data ships the fields once, outside the lang
 and the adapter merges them`, `the final check lists body-text pairs at 4.5:1, large-text pairs at
 3:1 and the best button label`, `a design guide drops the check list's look-and-fix line, and
 withGuide does the same`, `a stale translation of the check words falls back to English, nested
-keys included`, `a language without the check words uses English`; CLI
+keys included`, `a language without the check words uses English`, `the final check names one
+colour once, lists the CJK faces the prompt names, and the template tool falls back to English
+words` (the template-authoring tool, `tools/prompts/style-prompt.ts`, composes through
+`stylePrompt` as the app does), `a DESIGN.md never forbids a pair its final check allows for
+large text`; CLI
 (`packages/cli/tests/dist.test.ts`): `the bundle carries the English style data: style_prompt
 works without a checkout` (with the fields folder).
 
@@ -1625,7 +1867,19 @@ from the style's data by rules: no AI at build or run time.
      base step 4 for dense, 8 otherwise, as `--space-*` tokens); radii, border and shadow
      from the style's shape record (`data/shapes.json`: radius, border, shadow, surface) as
      `--radius-sm/md/lg/full`, `--border`, `--shadow-1/2` (none when the shape says none);
-     the line style.
+     the line style. A shape option with `radii` (4.2) adds `--radius-<role>` for each role
+     it names whose corner the recipes would not draw anyway (card, button, input, badge;
+     square controls on a square option and pill controls on a `pill` one need none, so the
+     prompt data carries only the rest; 0.5 is 9999 px, else the fraction × 160 px as `md`,
+     1–32), and the component recipes take their corners from them (buttons, inputs, cards,
+     chips), the same corners the engine gives the canvas's plates and cards (5.8.5); without
+     `radii` nothing changes (2026-12-02), and a template's buttons keep their own corners on
+     the canvas, which a DESIGN.md (written for a new design, not a template) cannot name. A
+     shape option whose mask is not a rectangle but that has `radii` still gives the
+     components their corners.
+     Acceptance (`tests/tokens-radii.test.ts`): `a shape with radii adds a radius token per
+role`, `the component recipes take their corners from the role tokens`, `a shape without
+radii writes the tokens as before`.
   5. **Components** (UI): buttons (primary, secondary, ghost), inputs and selects, cards,
      navigation bar, tags/chips, links, tables, dialogs; each with its colours, radius,
      border, padding from the tokens, and its states: hover, active, focus-visible (a 2 px
@@ -1688,6 +1942,7 @@ DesignMdTheme`:
       small?: number
     } // px
     radius?: { sm?: number; md?: number; lg?: number } // px; 9999 or 50% is "full"
+    radii?: Partial<Record<'card' | 'button' | 'input' | 'image' | 'badge', number>> // px
     border?: { width: number; colour?: string }
     shadow?: boolean // whether the system uses shadows at all
     found: string[] // what was read, for the result line
@@ -1721,7 +1976,10 @@ ItemOption<ColourValues>` with id `designmd:<hash of the values>`: the engine's 
   pair fails (then `found` says so). `fontOption(theme, has)`: heading and body families looked up
   by name (case and spacing ignored) in the font catalogue the app already has (`has(family)`);
   a family we do not serve falls back to the document's current font for that role and is
-  named in the result. `shapeValues(theme)`: corner radius (md), border width and whether
+  named in the result. `shapeValues(theme)`: corner radius (md), each kind of element's own
+  corner (`radii`, from tokens naming `card`, `button`, `input`, `image` or `badge`, as a
+  GladOffice DESIGN.md writes `--radius-card` and `--radius-button`; never a candidate for md,
+  so square cards and pill buttons come back as they went out), border width and whether
   shadows are drawn, laid over the document's current shapes option. `docTheme(theme)`: for
   Docs, the six accent and four text/background colours of a document theme (accent1 =
   primary, accent2 = secondary, accent3 = accent, the rest mixed from them; dk1 = text,
@@ -1975,7 +2233,8 @@ dist-style-bundles/
   `--weight-{heading, body, bold}`;
   `--leading-{heading, body, cjk}`;
   `--space-1` to `--space-9`;
-  `--radius-{sm, md, lg, full}`;
+  `--radius-{sm, md, lg, full}`, then `--radius-{card, button, input, badge}` for the
+  roles the prompt data's `radii` names (8.1);
   `--border`, `--rule`, `--shadow-1`, `--shadow-2`.
 - **tokens.css.** One `:root` block with the leading scheme's colours and every other
   token, then the other scheme's colours under `@media (prefers-color-scheme: …)`; a style

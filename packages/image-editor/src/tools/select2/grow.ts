@@ -76,8 +76,9 @@ export class QuickGrow {
         this.painted[q] = 1
         for (let c = 0; c < 4; c++) {
           const v = data[q * 4 + c]!
-          this.sum[c] += v
-          this.squares[c] += v * v
+          // (`!`: Sheets compiles this file with noUncheckedIndexedAccess)
+          this.sum[c] = this.sum[c]! + v
+          this.squares[c] = this.squares[c]! + v * v
         }
         this.n++
         seeds.push(q)

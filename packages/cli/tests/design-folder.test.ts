@@ -11,6 +11,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -129,6 +130,55 @@ describe('design pack and unpack', () => {
       'mimetype',
       expect.stringMatching(/^pages\//),
     ])
+  })
+
+  it('unpack keeps a file the previous design does not list (notes.txt beside a .glad)', async () => {
+    const dir = tempDir()
+    const { file, folder } = await unpacked(dir)
+    writeFileSync(join(folder, 'notes.txt'), 'mine')
+    const ops = join(dir, 'rm.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'removeElement', id: 'pic' }]))
+    expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
+    const r = await run(['design', 'unpack', file, folder, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(files(folder)).toEqual([
+      'document.json',
+      'kind',
+      'mimetype',
+      'notes.txt',
+      expect.stringMatching(/^pages\//),
+    ])
+    expect(readFileSync(join(folder, 'notes.txt'), 'utf-8')).toBe('mine')
+  })
+
+  it.skipIf(process.platform === 'win32')(
+    'unpack probes a destination whose mimetype is a FIFO without waiting for a writer',
+    async () => {
+      const dir = tempDir()
+      const file = await made(dir)
+      const folder = join(dir, 'dest.glad')
+      mkdirSync(folder)
+      execFileSync('mkfifo', [join(folder, 'mimetype')])
+      const r = await run(['design', 'unpack', file, folder, '--json'])
+      // not a .glad folder, and not empty: refused, at once
+      expect(r.code).not.toBe(0)
+      expect(r.stdout).toMatch(/holds other files/)
+    },
+    30_000,
+  )
+
+  it('unpack run again after a save that stopped is refused: save under another name', async () => {
+    const dir = tempDir()
+    const { file, folder } = await unpacked(dir)
+    // the new manifest was written, the removal of a stale page was not: the reader refuses
+    // the unlisted page, so the previous manifest owns nothing
+    const page = files(folder).find((n) => n.startsWith('pages/'))!
+    writeFileSync(join(folder, 'pages', 'stale.json'), readFileSync(join(folder, page)))
+    const before = files(folder)
+    const refused = await run(['design', 'unpack', file, folder, '--json'])
+    expect(refused.code).not.toBe(0)
+    expect(refused.stdout).toMatch(/save under another name/)
+    expect(files(folder)).toEqual(before)
   })
 
   it('pack and unpack refuse a broken document and write nothing', async () => {

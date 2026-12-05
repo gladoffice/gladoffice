@@ -109,7 +109,7 @@ export default {
   builtOnPictures:
     'ONNX Runtime, U²-Net (mengalih keluar latar belakang imej) dan MI-GAN (mengalih keluar objek dan kecacatan; model ini dilatih menggunakan set data Places2, yang ditawarkan oleh pengarangnya untuk penyelidikan akademik dan pendidikan);',
   builtOnUpscale:
-    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
+    'Real-ESRGAN (untuk membesarkan gambar; pembangunnya melatih model ini menggunakan set gambar DF2K dan OST. DIV2K, sebahagian daripada DF2K, “disediakan untuk tujuan penyelidikan akademik sahaja”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba dan pypinyin (teks ke pertuturan luar talian; data latihan suara Cina Kokoro dilesenkan daripada LongMaoData).',
   enginesText:
@@ -191,4 +191,11 @@ export default {
   questionsText:
     'Cadangan dan soalan dialu-alukan sebagai isu dan perbincangan di GitHub ({github}) atau melalui e-mel kepada {email}.',
   updated: 'Kemas kini terakhir: {date}',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  openH264Heading: 'OpenH264 (desktop app on Linux)',
+  openH264Text:
+    'On Linux, the desktop app can use “{credit}” to export MP4 when the system has no H.264 encoder. It is never part of a GladOffice download: only after you turn it on in Settings › Video export does the app download it, directly from Cisco. Cisco provides it under its own licence, which includes its AVC/H.264 patent licence for personal use and uses that earn no money: {license}.',
+  openH264LicenseLink: 'OpenH264 binary licence',
+  desktopOpenH264:
+    'On Linux, if you turn on OpenH264 in Settings › Video export, the desktop app downloads that video codec from Cisco (ciscobinary.openh264.org), sending nothing beyond its version number. Nothing is downloaded while it is off, and turning it off deletes it.',
 } satisfies SiteStrings

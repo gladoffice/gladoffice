@@ -10,7 +10,7 @@
 // has none, and the page does not call them there. Likewise the Android app's document
 // picker commands answer on the desktop and on iOS that they have none.
 use std::borrow::Cow;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
@@ -27,6 +27,9 @@ mod agent_confirm;
 mod agents;
 #[cfg(desktop)]
 mod local_agents;
+// where the open and save dialogs start (docs/spec/desktop.md, Dialog start folder)
+#[cfg(desktop)]
+mod start_folder;
 #[cfg(desktop)]
 mod user_path;
 mod atomic_save;
@@ -35,7 +38,10 @@ pub use atomic_save::write_atomically;
 mod launch_files;
 pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
 
+mod close_guard;
 mod granted_paths;
+mod grants;
+pub use grants::Grants;
 mod package_folders;
 // git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
 mod git_folder;
@@ -54,6 +60,9 @@ mod fetch;
 // device font bytes (docs/spec/font-embedding.md, 8. Device font bytes)
 mod fonts;
 mod keychain;
+// the Linux webview's environment and distribution (docs/spec/desktop.md, Linux media)
+pub mod linux_webview;
+mod openh264; // OpenH264 from Cisco, opt-in, Linux (docs/spec/desktop.md)
 mod storage;
 mod usercontent;
 pub mod updates;
@@ -72,106 +81,12 @@ pub struct Keychain(Arc<dyn keychain::Backend>);
 #[derive(Default)]
 pub struct LaunchFiles(pub Mutex<LaunchQueue>);
 
-/// The only paths `read_file` and `write_file` may touch, saved across restarts. Never the
-/// app's own folders: the local agent settings and the granted paths live there.
-#[derive(Default)]
-pub struct Grants {
-    paths: Mutex<GrantedPaths>,
-    file: Mutex<Option<PathBuf>>,
-    private: Mutex<Vec<PathBuf>>,
-}
 
-impl Grants {
-    /// Adopt the list saved by an earlier run, keeping anything granted meanwhile.
-    fn load(&self, file: Option<PathBuf>) {
-        let mut entries = file
-            .as_ref()
-            .and_then(|file| std::fs::read(file).ok())
-            .and_then(|bytes| serde_json::from_slice::<Vec<String>>(&bytes).ok())
-            .unwrap_or_default();
-        let mut granted = self.paths.lock().unwrap();
-        entries.extend(granted.entries().iter().cloned());
-        *granted = GrantedPaths::new(entries);
-        *self.file.lock().unwrap() = file;
-    }
-
-    /// The app's own folders, refused whatever is granted.
-    fn protect(&self, dirs: Vec<PathBuf>) {
-        *self.private.lock().unwrap() = dirs;
-    }
-
-    fn private(&self, path: &str) -> bool {
-        granted_paths::inside(path, &self.private.lock().unwrap())
-    }
-
-    fn grant(&self, paths: &[String]) {
-        let mut granted = self.paths.lock().unwrap();
-        let mut changed = false;
-        for path in paths.iter().filter(|path| !self.private(path)) {
-            changed |= granted.grant(path);
-        }
-        self.persist(changed, &granted);
-    }
-
-    /// A package folder the user picked (package_folders.rs): what is inside it is granted.
-    fn grant_folder(&self, path: &str) {
-        if self.private(path) {
-            return;
-        }
-        let mut granted = self.paths.lock().unwrap();
-        let changed = granted.grant_folder(path);
-        self.persist(changed, &granted);
-    }
-
-    fn persist(&self, changed: bool, granted: &GrantedPaths) {
-        if let (true, Some(file)) = (changed, &*self.file.lock().unwrap()) {
-            // A lost list only means asking through a dialog again after a restart.
-            if let Ok(bytes) = serde_json::to_vec(granted.entries()) {
-                let _ = file.parent().map(std::fs::create_dir_all);
-                let _ = write_atomically(file, &bytes);
-            }
-        }
-    }
-
-    /// Clear all data: no path is granted any more, now or after a restart.
-    fn forget(&self) {
-        *self.paths.lock().unwrap() = GrantedPaths::new(Vec::new());
-        if let Some(file) = &*self.file.lock().unwrap() {
-            let _ = std::fs::remove_file(file);
-        }
-    }
-
-    /// A path inside a granted package folder, for the folder commands.
-    fn check_folder(&self, path: &str) -> Result<(), String> {
-        if !self.private(path) && self.paths.lock().unwrap().allows_in_folder(path) {
-            Ok(())
-        } else {
-            Err("GladOffice can only use folders you opened or saved with it. Open the folder again.".into())
-        }
-    }
-
-    fn is_granted_folder(&self, path: &str) -> bool {
-        self.paths.lock().unwrap().is_folder(path)
-    }
-
-    fn check(&self, path: &str) -> Result<(), String> {
-        if !self.private(path) && self.paths.lock().unwrap().allows(path) {
-            Ok(())
-        } else {
-            Err("GladOffice can only use files you opened or saved with it. Open the file again.".into())
-        }
-    }
-}
-
-/// Files are granted one by one, document folders with what they hold.
+/// Files are granted one by one, document folders with what they hold; the list is saved
+/// once for the whole batch.
 fn grant_opened(grants: &Grants, opened: &[Opened]) {
-    for item in opened {
-        if item.folder {
-            grants.grant_folder(&item.path);
-        } else {
-            grants.grant(std::slice::from_ref(&item.path));
-        }
-    }
+    let paths = |folder: bool| opened.iter().filter(move |item| item.folder == folder).map(|item| item.path.as_str());
+    grants.grant_all(paths(false), paths(true));
 }
 
 #[cfg(desktop)]
@@ -206,8 +121,14 @@ struct DialogFilter {
 fn file_dialog(
     app: &AppHandle,
     filters: Vec<DialogFilter>,
+    grants: &Grants,
+    current_path: Option<&str>,
+    suggested_name: Option<&str>,
 ) -> tauri_plugin_dialog::FileDialogBuilder<tauri::Wry> {
     let mut dialog = app.dialog().file();
+    if let Some(folder) = start_folder::start_in(app, grants, current_path, suggested_name) {
+        dialog = dialog.set_directory(folder);
+    }
     for filter in filters {
         let extensions: Vec<&str> = filter.extensions.iter().map(String::as_str).collect();
         dialog = dialog.add_filter(filter.name, &extensions);
@@ -230,7 +151,7 @@ async fn pick_open_files(
     multiple: bool,
     filters: Vec<DialogFilter>,
 ) -> Result<Vec<String>, String> {
-    let dialog = file_dialog(&app, filters);
+    let dialog = file_dialog(&app, filters, &grants, None, None);
     // Parented like the dialog plugin's own open command: not on Linux.
     #[cfg(any(windows, target_os = "macos"))]
     let dialog = dialog.set_parent(&window);
@@ -243,6 +164,9 @@ async fn pick_open_files(
     };
     let paths: Vec<String> = picked.into_iter().filter_map(chosen).collect();
     grants.grant(&paths);
+    if let Some(first) = paths.first() {
+        start_folder::remember(&app, first);
+    }
     Ok(paths)
 }
 
@@ -253,15 +177,21 @@ async fn pick_save_file(
     window: tauri::Window,
     grants: State<'_, Grants>,
     suggested_name: Option<String>,
+    // the file a Save As started from: only where the dialog starts, never a grant
+    current_path: Option<String>,
     filters: Vec<DialogFilter>,
 ) -> Result<Option<String>, String> {
-    let mut dialog = file_dialog(&app, filters).set_parent(&window);
-    if let Some(name) = suggested_name {
+    // only a plain name: the dialogs look it up beside the start folder
+    let name = suggested_name.as_deref().and_then(start_folder::plain_name);
+    let mut dialog =
+        file_dialog(&app, filters, &grants, current_path.as_deref(), name).set_parent(&window);
+    if let Some(name) = name {
         dialog = dialog.set_file_name(name);
     }
     let path = dialog.blocking_save_file().and_then(chosen);
     if let Some(path) = &path {
         grants.grant(std::slice::from_ref(path));
+        start_folder::remember(&app, path);
     }
     Ok(path)
 }
@@ -298,11 +228,9 @@ pub fn body_bytes(body: &InvokeBody) -> Option<Cow<'_, [u8]>> {
 }
 
 #[tauri::command]
-fn read_file(grants: State<'_, Grants>, path: String) -> Result<Response, String> {
+fn read_file(grants: State<'_, Grants>, path: String, max: Option<u64>) -> Result<Response, String> {
     grants.check(&path)?;
-    std::fs::read(&path)
-        .map(Response::new)
-        .map_err(|error| format!("Cannot read {path}: {error}"))
+    package_folders::read_at_most(Path::new(&path), max).map(Response::new)
 }
 
 /// The bytes are the request body; the percent-encoded path is a header.
@@ -540,6 +468,9 @@ fn clear_app_data() -> Result<(), String> {
 struct FetchRequest {
     id: String,
     url: String,
+    /// POST (the default) or GET
+    #[serde(default)]
+    method: Option<String>,
     headers: Vec<(String, String)>,
 }
 
@@ -556,7 +487,8 @@ async fn fetch_send(fetches: State<'_, Fetches>, request: Request<'_>) -> Result
     let head: FetchRequest =
         serde_json::from_str(&percent_decode(head)?).map_err(|_| "The request is not valid.".to_string())?;
     let body = body_bytes(request.body()).ok_or("The request has no body.")?.into_owned();
-    fetches.start(&head.id, &head.url, &head.headers, body).await
+    let method = head.method.as_deref().unwrap_or("POST");
+    fetches.send(&head.id, method, &head.url, &head.headers, body).await
 }
 
 #[tauri::command]
@@ -586,21 +518,6 @@ pub fn percent_decode(text: &str) -> Result<String, String> {
     String::from_utf8(out).map_err(|error| error.to_string())
 }
 
-/// WebKitGTK serves the app under its custom scheme, which it never makes cross-origin
-/// isolated, whatever COOP and COEP say; the office converter's threads need
-/// SharedArrayBuffer, so the webview gets it through JavaScriptCore's option, read from the
-/// environment by the web process the app starts (docs/spec/desktop.md, What the app
-/// carries). Windows' WebView2 isolates the page through the headers.
-pub const LINUX_WEBVIEW_ENV: (&str, &str) = ("JSC_useSharedArrayBuffer", "1");
-
-#[cfg(target_os = "linux")]
-fn enable_shared_memory() {
-    let (name, value) = LINUX_WEBVIEW_ENV;
-    if std::env::var_os(name).is_none() {
-        std::env::set_var(name, value);
-    }
-}
-
 /// What the window-state plugin saves and restores: everything but the decorations. The tab
 /// row is the title bar on Windows and Linux, so a state saved by an earlier build must not
 /// bring the native one back (docs/spec/desktop.md, Window frame).
@@ -613,11 +530,32 @@ pub fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]
-    enable_shared_memory();
+    linux_webview::set_webview_env();
+    // a name that is not UTF-8 would make the single-instance hand-over panic: start again
+    // without it (launch_files.rs, utf8_relaunch)
+    #[cfg(desktop)]
+    if let Some(args) = launch_files::utf8_relaunch(std::env::args_os()) {
+        // the next start is named `gladoffice` and given only UTF-8 arguments: never a loop;
+        // a start that cannot be made exits with its cause, never reaching the plugin's panic
+        let started = std::env::current_exe()
+            .map_err(|error| error.to_string())
+            .and_then(|exe| launch_files::relaunch_command(&exe, args))
+            .and_then(|mut command| command.spawn().map_err(|error| error.to_string()));
+        match started {
+            Ok(_) => std::process::exit(0),
+            Err(error) => {
+                eprintln!("GladOffice could not start again without a name that is not UTF-8: {error}");
+                std::process::exit(1);
+            }
+        }
+    }
     let builder = tauri::Builder::default()
         .manage(LaunchFiles::default())
         .manage(Grants::default())
-        .manage(Fetches::default());
+        .manage(Fetches::default())
+        .manage(openh264::OpenH264::default())
+        .manage(close_guard::CloseGuard::default())
+        .on_window_event(close_guard::on_window_event);
     #[cfg(not(target_os = "android"))]
     let builder = builder.manage(Keychain(Arc::new(keychain::SystemKeychain)));
     #[cfg(desktop)]
@@ -655,6 +593,7 @@ pub fn run() {
                         agents.stop_all();
                     }
                     webview.state::<Fetches>().cancel_all();
+                    webview.state::<close_guard::CloseGuard>().page_loading();
                 }
             }
         })
@@ -676,7 +615,11 @@ pub fn run() {
             git_folder::git_read,
             git_folder::git_compare,
             git_folder::git_set_note,
+            close_guard::close_guard_arm,
+            close_guard::close_window_now,
             read_file,
+            package_folders::file_size,
+            package_folders::read_file_range,
             write_file,
             pick_save_document,
             write_document,
@@ -702,7 +645,16 @@ pub fn run() {
             agents::agent_stop,
             agents::agent_settings_get,
             agents::agent_settings_set,
-            fonts::font_file
+            fonts::font_file,
+            linux_webview::linux_distro,
+            openh264::openh264_status,
+            openh264::openh264_enable,
+            openh264::openh264_refresh,
+            openh264::openh264_disable,
+            openh264::openh264_start,
+            openh264::openh264_encode,
+            openh264::openh264_finish,
+            openh264::openh264_licence
         ])
         .setup(|app| {
             // the app's own settings (local agents, granted paths) are never a document
@@ -718,7 +670,7 @@ pub fn run() {
             let store: Box<dyn git_folder::GitStore> = Box::new(git_folder::Unavailable);
             app.manage(git_folder::GitFolders::new(list, store));
             let cwd = std::env::current_dir().unwrap_or_default();
-            let files = openable_paths(std::env::args(), &cwd);
+            let files = openable_paths(std::env::args_os(), &cwd);
             grant_opened(&app.state::<Grants>(), &files);
             app.state::<LaunchFiles>().0.lock().unwrap().deliver(files);
             // updates (docs/spec/desktop.md, Updates): a waiting Windows installer runs
@@ -806,6 +758,27 @@ mod tests {
         after.load(Some(list));
         assert!(after.check(&document).is_ok());
         assert!(after.check(&dir.join("other.docx").to_string_lossy()).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn files_opened_together_save_the_granted_list_once() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-grants-batch-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("Report.gladdoc")).unwrap();
+        let mut opened: Vec<Opened> = (0..20)
+            .map(|index| {
+                let path = dir.join(format!("{index}.docx"));
+                std::fs::write(&path, b"x").unwrap();
+                Opened { path: path.to_string_lossy().into_owned(), folder: false }
+            })
+            .collect();
+        opened.push(Opened { path: dir.join("Report.gladdoc").to_string_lossy().into_owned(), folder: true });
+        let grants = Grants::default();
+        grants.load(Some(dir.join("data").join("granted-paths.json")));
+        grant_opened(&grants, &opened);
+        assert_eq!(grants.saves.load(std::sync::atomic::Ordering::Relaxed), 1);
+        assert!(opened.iter().all(|item| grants.check(&item.path).is_ok()));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -966,15 +939,6 @@ mod tests {
         }
         let source = include_str!("lib.rs");
         assert!(source.contains(".with_state_flags(window_state_flags())"));
-    }
-
-    #[test]
-    fn the_linux_webview_gets_shared_memory_for_the_converter() {
-        assert_eq!(LINUX_WEBVIEW_ENV, ("JSC_useSharedArrayBuffer", "1"));
-        let source = include_str!("lib.rs");
-        let run = source.split("pub fn run() {").nth(1).unwrap();
-        // before Tauri starts the web process, which inherits the environment
-        assert!(run.find("enable_shared_memory();").unwrap() < run.find("tauri::Builder").unwrap());
     }
 
     #[test]

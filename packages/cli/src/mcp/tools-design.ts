@@ -13,9 +13,9 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): ids, roles, section kinds, post metadata, geometry in page px, text styles, fills, image sources (data URLs summarized), alt text and {{field}} placeholders; a video also its timeline. design_apply ops target these ids and page indexes.',
+      'Pages and elements of a GladOffice design (.glad: Design, Website & App, Slides, Video): ids, roles, section kinds, post metadata, geometry in page px, text styles, fills, image sources (data URLs summarized), alt text and {{field}} placeholders; a video also its timeline. design_apply ops use these ids and page indexes.',
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
-    options: ['page'],
+    options: ['page', 'masters'],
   },
   {
     name: 'design_apply',
@@ -62,7 +62,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (an installed library id or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries detail.stylePrompt. Then design_read for ids and design_apply to fill it, including page and element roles, section kinds and alt text on websites.',
+      'Create a .glad design from a template (an installed library id or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries detail.stylePrompt. Then design_read for ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
@@ -114,6 +114,11 @@ export const DESIGN_TOOLS: ToolSpec[] = [
         key: 'kind',
         choices: ['deck', 'design', 'site', 'app', 'video'],
         description: 'deck, design, site, app or video',
+      },
+      {
+        key: 'lang',
+        description:
+          "the query's language (en, fr, zh, zh-TW, ja, ko, es…): templates named in it come first; default en",
       },
       'limit',
     ],

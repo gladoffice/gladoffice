@@ -241,6 +241,9 @@ export default {
   countInOff: 'Sin cuenta previa',
   countInOne: 'Cuenta previa de 1 compás',
   countInTwo: 'Cuenta previa de 2 compases',
+  recordMelody: 'Grabar melodía',
+  recordMelodyTooltip:
+    'Tararea o canta una melodía al ritmo del metrónomo para escribirla a partir del compás seleccionado',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Teclado de piano',
@@ -614,4 +617,6 @@ export default {
   issueUnknownPreset:
     'Esta versión no incluye el instrumento «{preset}». En su lugar, la pista se reproduce con {fallback}.',
   issueUnusedParam: 'Ya no se usa el ajuste «{parameter}» de {preset}.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

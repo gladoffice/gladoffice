@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Prostokąt',
   'tool.ellipse': 'Elipsa',
   'tool.line': 'Linia',
-  'tool.polygon': 'Wielokąt',
   'tool.pen': 'Pióro',
   'tool.text': 'Tekst',
   'tool.pan': 'Przesuwanie',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Powiększenie',
   'canvas.fitWidth': 'Dopasuj do szerokości',
   'canvas.fitPage': 'Dopasuj do szerokości i wysokości',
-  'canvas.emptyTitle': 'Puste płótno',
-  'canvas.emptyHint': 'Wybierz narzędzie kształtu, aby narysować pierwszą warstwę.',
   'canvas.hint.shape': 'Przeciągnij, aby narysować. Klawisz Shift zachowuje proporcje.',
   'canvas.hint.line': 'Przeciągnij, aby narysować linię. Klawisz Shift przyciąga kąt do 45°.',
-  'canvas.hint.polygon':
-    'Kliknij, aby dodać punkty. Kliknij pierwszy punkt, kliknij dwukrotnie lub naciśnij Enter, aby zakończyć. Backspace usuwa ostatni punkt, Esc anuluje.',
   'canvas.hint.pen':
     'Kliknij, aby dodać punkt narożny, przeciągnij, aby utworzyć krzywą. Kliknij pierwszy punkt, aby zamknąć; naciśnij Enter lub Esc, aby zakończyć. Backspace usuwa ostatni punkt.',
   'canvas.hint.text':
@@ -365,6 +360,7 @@ export default {
     'Ta przeglądarka nie może zapisać MP4, więc wideo zapisano jako WebM.',
   'export.video.fallbackMp4':
     'Ta przeglądarka nie może zapisać WebM, więc wideo zapisano jako MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Tekst',
   'export.text.embed': 'Osadź czcionki',
   'export.text.embedHint': 'Tekst pozostaje tekstem i wszędzie wygląda poprawnie.',
@@ -398,7 +394,6 @@ export default {
   'toast.openFailed': 'Nie udało się otworzyć tego pliku.',
   'toast.importLottieFailed': 'Nie udało się zaimportować tego pliku Lottie.',
   'toast.placeImageFailed': 'Nie udało się umieścić tego obrazu.',
-  'toast.insertAssetFailed': 'Nie udało się wstawić tego zasobu.',
 
   'io.importedLottieName': 'Zaimportowany Lottie',
 
@@ -442,7 +437,6 @@ export default {
   'shortcuts.rectangleTool': 'Narzędzie Prostokąt',
   'shortcuts.ellipseTool': 'Narzędzie Elipsa',
   'shortcuts.lineTool': 'Narzędzie Linia',
-  'shortcuts.polygonTool': 'Narzędzie Wielokąt',
   'shortcuts.penTool': 'Narzędzie Pióro',
   'shortcuts.textTool': 'Narzędzie Tekst',
   'shortcuts.handTool': 'Narzędzie Rączka',
@@ -496,7 +490,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -681,6 +674,15 @@ export default {
   'bones.ikDrivenTrack':
     'Rozwiązywane przez IK: ta ścieżka obrotu jest ignorowana, dopóki istnieje ograniczenie',
   'bones.showBones': 'Pokaż kości',
+  'menu.view.onionSkin': 'Przebitka',
+  'menu.view.motionPaths': 'Ścieżki ruchu',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Pokaż lub ukryj przebitkę (tryb animacji)',
+  'onion.settings': 'Przebitka',
+  'onion.before': 'Przed',
+  'onion.after': 'Po',
+  'onion.every': 'Co',
+  'onion.frames': 'klatek',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Ruch',
   'bones.motionHint': 'Ruch: animuj postać od głowicy odtwarzania',

@@ -37,8 +37,10 @@ import { readableLink } from '../utils/links'
 import { sanitizeComments } from '../utils/comments'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
+import { keepDecor } from './glad-decor'
 import { keepWebsite } from './glad-semantics'
 import { SHADOW_ALIGNS } from '../utils/shadow'
+import { isInteractionStates } from '../utils/states'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
 import { isViewBox } from '../utils/generated'
@@ -63,8 +65,7 @@ import { isCatalogName } from '@gladoffice/platform/catalog-name'
 import { checkSchemaAndFields, dropStrays, elementProblem, isFiniteNumber } from './glad-strict'
 import { fillDefaults, GLAD_DEFAULTS, omitDefaults } from './glad-defaults'
 import { fontsEntry, sanitizeFonts } from './glad-fonts'
-import { isEmptyInfo, sanitizeInfo } from './glad-info'
-import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { infoEntry, sanitizeInfo } from './glad-info'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
@@ -92,7 +93,7 @@ export function documentObject(doc: ArtboardDocument): Record<string, unknown> {
     ...(layouts && !hasLayoutPages(doc) ? { layouts } : {}),
     ...prunedFlyThroughs(doc),
     ...fontsEntry(fonts),
-    ...(isEmptyInfo(info) ? {} : { info: cleanDocInfo(info!) }),
+    ...infoEntry(info),
     format: GLAD_FORMAT,
     schema: GLAD_SCHEMA_VERSION,
   })
@@ -486,6 +487,7 @@ function sanitizeBasics(el: CanvasElement) {
         delete e[key]
     for (const k of ['cropX', 'cropY'] as const) if (!isFiniteNumber(el[k])) el[k] = image[k]
     sanitizeLiving(e) // Living Photo: cleaned, or dropped (living-photo.md, 2)
+    if (e.pixelated !== undefined && typeof e.pixelated !== 'boolean') delete e.pixelated
     if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = image.cropScale
   }
   sanitizeSlot(el) // a slot is an empty frame's, a fit a video's (docs/spec/video.md, 11, Slots)
@@ -580,6 +582,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template
   sanitizeMotion(raw)
+  // Set Up Slide Show: only `loop: true` (design-slide-tools.md, Present button and its menu)
+  if (raw.show !== undefined)
+    if ((raw.show as { loop?: unknown } | null)?.loop === true) raw.show = { loop: true }
+    else delete raw.show
   if (raw.defaultShape !== undefined) {
     if (!validDefaultShape(raw.defaultShape)) delete raw.defaultShape
     else
@@ -958,6 +964,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
       )
     if (!ok) delete (raw.design as Record<string, unknown>).imported
   }
+  // hover and press in the style's numbers (stylepick.md 5.8.8); out of range: dropped
+  const states = (raw.design as Record<string, unknown> | undefined)?.states
+  if (states !== undefined && !isInteractionStates(states))
+    delete (raw.design as Record<string, unknown>).states
   // the deck's theme: every colour slot and both fonts, or none
   if (raw.theme !== undefined) {
     const th = raw.theme as Record<string, unknown> | null
@@ -1029,6 +1039,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
     if (p.role !== undefined && !isCatalogName(p.role)) delete p.role
     sanitizeCustom(p)
+    keepDecor(p)
     keepGrain(page)
     if (
       p.advanceAfter !== undefined &&

@@ -277,21 +277,17 @@ export default {
   'Show notes': 'แสดงบันทึกย่อ',
   'Hide notes': 'ซ่อนบันทึกย่อ',
   'Presenter view': 'มุมมองผู้นำเสนอ',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'มุมมองผู้นำเสนอ: บันทึกย่อและสไลด์ถัดไปอยู่ที่นี่ สไลด์แสดงในหน้าต่างที่สอง',
   'Slide {n} of {count}': 'สไลด์ {n} จาก {count}',
   'Elapsed time': 'เวลาที่ผ่านไป',
   'Restart timer': 'เริ่มตัวจับเวลาใหม่',
-  'Drag the audience window to the projector and press F there for full screen':
-    'ลากหน้าต่างสำหรับผู้ชมไปยังโปรเจกเตอร์ แล้วกด F ที่หน้าต่างนั้นเพื่อแสดงเต็มหน้าจอ',
-  'Press F for full screen': 'กด F เพื่อแสดงเต็มหน้าจอ',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'สิ้นสุดการนำเสนอ',
   'Next slide': 'สไลด์ถัดไป',
   'End of slides': 'สิ้นสุดสไลด์',
   'Smaller text': 'ข้อความเล็กลง',
   'Larger text': 'ข้อความใหญ่ขึ้น',
   'No notes for this slide': 'ไม่มีบันทึกย่อสำหรับสไลด์นี้',
-  'Allow pop-ups to show the slides to your audience': 'อนุญาตป็อปอัปเพื่อแสดงสไลด์ให้ผู้ชมดู',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -564,8 +560,8 @@ export default {
   'Distribute H': 'กระจายแนวนอน',
   'Distribute vertically': 'กระจายในแนวตั้ง',
   'Distribute V': 'กระจายแนวตั้ง',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows': 'จัดเรียงหกเหลี่ยมเป็นแถวสลับกันให้ประกบเป็นรังผึ้ง',
+  Honeycomb: 'รังผึ้ง',
   'Layer order': 'ลำดับเลเยอร์',
   Transform: 'แปลงรูปทรง',
   Rotate: 'หมุน',
@@ -1182,6 +1178,8 @@ export default {
   Summary: 'สรุป',
   'Return to zoom': 'กลับไปยังซูม',
   'Slide show options': 'ตัวเลือกการนำเสนอสไลด์',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'จากต้น',
   'From current slide': 'จากสไลด์ปัจจุบัน',
   'Next placeholder': 'พื้นที่ที่สำรองไว้ถัดไป',
@@ -2156,6 +2154,12 @@ export default {
   'An animated {format} has no sound.': '{format} เคลื่อนไหวไม่มีเสียง',
   'An animated picture from another app is shown still in the video.':
     'รูปภาพเคลื่อนไหวจากแอปพลิเคชันอื่นจะแสดงเป็นภาพนิ่งในวิดีโอ',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'อ่านเสียงบางรายการไม่ได้และข้ามไป: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2940,11 +2944,9 @@ export default {
   'Used characters': 'เฉพาะอักขระที่ใช้',
   'Info|document properties': 'ข้อมูล',
   'Title|document properties': 'ชื่อเรื่อง',
-  'Author|document properties': 'ผู้เขียน',
   'Subject|document properties': 'หัวข้อ',
   'Keywords|document properties': 'คำสำคัญ',
   'Category|document properties': 'ประเภท',
-  'Comments|document properties': 'ข้อคิดเห็น',
   'Company|document properties': 'บริษัท',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'ต้องใช้ GladOffice เวอร์ชันใหม่กว่า',
@@ -3311,9 +3313,31 @@ export default {
   'Continent|globe place type': 'ทวีป',
   'Ocean|globe place type': 'มหาสมุทร',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'สเก็ตช์',
+  Hachure: 'แรเงาด้วยเส้นขนาน',
+  'Cross-hatch': 'แรเงาด้วยเส้นไขว้',
+  Roughness: 'ความสั่นของเส้น',
+  'Hand-drawn, two passes': 'วาดด้วยมือแบบลากสองรอบ',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'เสียงใช้ Opus เพราะเบราว์เซอร์นี้เข้ารหัส AAC ไม่ได้ เครื่องเล่นและแอปบางตัวจึงอาจเล่นเสียงไม่ได้',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'เบราว์เซอร์นี้บันทึกเป็น {format} ที่ขนาดและอัตราเฟรมนี้ไม่ได้ จึงบันทึกวิดีโอเป็น {other} หากลดความละเอียดหรืออัตราเฟรมลง อาจบันทึกเป็น {format} ได้',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice ยังบันทึกเป็น {format} บนคอมพิวเตอร์เครื่องนี้ไม่ได้ จึงบันทึกวิดีโอเป็น {other}',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'หากต้องการเพิ่มการรองรับ MP4 (H.264 และ AAC) ให้เรียกใช้ {command} ในเทอร์มินัล แล้วเริ่ม GladOffice ใหม่',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'หากต้องการเพิ่มการรองรับ MP4 (H.264 และ AAC) ให้ติดตั้งชุดปลั๊กอิน GStreamer Bad ของลินุกซ์ดิสทริบิวชันที่ใช้อยู่ แล้วเริ่ม GladOffice ใหม่',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'หากต้องการเพิ่มการรองรับวิดีโอ H.264 ให้เรียกใช้ {command} ในเทอร์มินัล แล้วเริ่ม GladOffice ใหม่',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'หากต้องการเพิ่มการรองรับวิดีโอ H.264 ให้ติดตั้งชุดปลั๊กอิน GStreamer Bad ของลินุกซ์ดิสทริบิวชันที่ใช้อยู่ แล้วเริ่ม GladOffice ใหม่',
+  'Copy command': 'คัดลอกคำสั่ง',
+  'Could not add {name}: this browser cannot play its video.':
+    'เพิ่ม {name} ไม่ได้ เพราะเบราว์เซอร์นี้เล่นวิดีโอในไฟล์ไม่ได้',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    'เพิ่ม {name} ไม่ได้ เพราะ GladOffice ยังเล่นวิดีโอในไฟล์บนคอมพิวเตอร์เครื่องนี้ไม่ได้',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'เพิ่ม {name} ไม่ได้ เพราะ GladOffice เล่นวิดีโอในไฟล์บนคอมพิวเตอร์เครื่องนี้ไม่ได้',
 } satisfies Record<keyof typeof en, string>

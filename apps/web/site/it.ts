@@ -111,7 +111,7 @@ export default {
   builtOnPictures:
     'ONNX Runtime, U²-Net (rimozione dello sfondo delle immagini) e MI-GAN (rimozione di oggetti e imperfezioni; il modello è stato addestrato con il set di dati Places2, che gli autori mettono a disposizione per la ricerca accademica e l’istruzione);',
   builtOnUpscale:
-    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
+    'Real-ESRGAN (ingrandimento delle immagini; gli autori hanno addestrato il modello sulle raccolte di immagini DF2K e OST. DIV2K, che fa parte di DF2K, è «disponibile esclusivamente per la ricerca accademica»);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba e pypinyin (sintesi vocale offline; i dati di addestramento delle voci cinesi di Kokoro sono stati concessi in licenza da LongMaoData).',
   enginesText:
@@ -193,4 +193,11 @@ export default {
   questionsText:
     'Suggerimenti e domande sono benvenuti come segnalazioni e discussioni su GitHub ({github}) o via email a {email}.',
   updated: 'Ultimo aggiornamento: {date}',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  openH264Heading: 'OpenH264 (desktop app on Linux)',
+  openH264Text:
+    'On Linux, the desktop app can use “{credit}” to export MP4 when the system has no H.264 encoder. It is never part of a GladOffice download: only after you turn it on in Settings › Video export does the app download it, directly from Cisco. Cisco provides it under its own licence, which includes its AVC/H.264 patent licence for personal use and uses that earn no money: {license}.',
+  openH264LicenseLink: 'OpenH264 binary licence',
+  desktopOpenH264:
+    'On Linux, if you turn on OpenH264 in Settings › Video export, the desktop app downloads that video codec from Cisco (ciscobinary.openh264.org), sending nothing beyond its version number. Nothing is downloaded while it is off, and turning it off deletes it.',
 } satisfies SiteStrings

@@ -5,7 +5,7 @@
  * rejected ops in `music apply`.
  */
 import { basename } from 'node:path'
-import { applyMusicOps, serialize, type MusicDoc } from '@gladoffice/music-core'
+import { applyMusicOps, serializeReadable, type MusicDoc } from '@gladoffice/music-core'
 import {
   ConformError,
   conformPlan,
@@ -155,7 +155,17 @@ export async function conform(
     fresh: out !== undefined,
   })
   refuseNewerInPlace(doc, path, output)
-  await writeChecked(output, serialize(result.doc))
+  // never a file that does not open again (format-ops.md, setBar)
+  let bytes: Uint8Array
+  try {
+    bytes = serializeReadable(result.doc)
+  } catch (error) {
+    throw new CliError(
+      EXIT.usage,
+      `the result would not open as a score (${error instanceof Error ? error.message : String(error)}); nothing was written`,
+    )
+  }
+  await writeChecked(output, bytes)
   const issues = musicIssueDrafts(result.doc)
   const errors = issues.filter((i) => i.level === 'error').length
   return {

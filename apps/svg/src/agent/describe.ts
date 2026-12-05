@@ -7,17 +7,10 @@
  * is cut (its length stated) unless the layer is asked for by id.
  */
 import { didYouMean } from '@gladoffice/platform/op-catalog'
-import { orderedBoneIds, poseAt } from '../bones/pose'
+import { orderedBoneIds, poseAt, validIk } from '../bones/pose'
 import { displayProjectAt } from '../engine/apply'
-import type {
-  Easing,
-  KeyframeValue,
-  NodeId,
-  Paint,
-  Project,
-  SceneNode,
-  Stroke,
-} from '../model/types'
+import { CHECKS_LISTED, checkAnimation, easingOp } from './animation-check'
+import type { KeyframeValue, NodeId, Paint, Project, SceneNode, Stroke } from '../model/types'
 
 export interface DescribeOptions {
   /** only these layers (with their contents) and their tracks, path data in full */
@@ -234,19 +227,6 @@ function nodeOut(project: Project, id: NodeId, full: Set<NodeId>, seen: Set<Node
   return out
 }
 
-function easingOut(easing: Easing): unknown {
-  switch (easing.kind) {
-    case 'linear':
-      return undefined
-    case 'hold':
-      return 'hold'
-    case 'preset':
-      return easing.name
-    case 'bezier':
-      return [r(easing.p1.x), r(easing.p1.y), r(easing.p2.x), r(easing.p2.y)]
-  }
-}
-
 function valueOut(value: KeyframeValue, full: boolean): unknown {
   if (typeof value === 'number') return r(value)
   return value.length > PATH_CHARS && !full
@@ -265,6 +245,30 @@ function subtree(project: Project, ids: NodeId[]): Set<NodeId> {
   }
   ids.forEach(visit)
   return out
+}
+
+/**
+ * The next step of a half-made rig (svg-bones.md, Checks for agents): bones with no part
+ * attached, or IK whose targets have no keys. Null otherwise.
+ */
+function rigHint(project: Project): string | null {
+  const bones = orderedBoneIds(project)
+  if (bones.length === 0) return null
+  if (!Object.values(project.nodes).some((node) => node.boneId)) {
+    const layer = project.rootIds.find((id) => project.nodes[id]) ?? 'layer'
+    const bone = bones.find((id) => project.bones![id]!.length > 0) ?? bones[0]
+    return `no layer is attached to a bone yet, so the bones move nothing: attach the parts, e.g. ${JSON.stringify({ op: 'attach', ids: [layer], bone })}`
+  }
+  const chains = validIk(project)
+  const keyed = new Set(project.tracks.filter((t) => t.keyframes.length).map((t) => t.boneId))
+  if (chains.length === 0 || chains.some((constraint) => keyed.has(constraint.targetId)))
+    return null
+  const target = project.bones![chains[0]!.targetId]!
+  const keys = [
+    { time: 0, value: r(target.x) },
+    { time: Math.min(500, project.duration), value: r(target.x + 40) },
+  ]
+  return `the IK targets have no keys: key a target to move its limb, e.g. ${JSON.stringify({ op: 'setKeys', bone: target.id, property: 'x', keys })}`
 }
 
 /** Thrown for an id the document does not have; the message names the nearest one. */
@@ -311,6 +315,8 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
     },
     ...(options.time === undefined ? {} : { at: r(options.time) }),
     layers,
+    // the drawing's Info (svg-editor.md, File format, Info)
+    ...(project.info ? { info: project.info as Json } : {}),
   }
 
   const bones = project.bones ?? {}
@@ -349,12 +355,20 @@ export function describeSvgObject(project: Project, options: DescribeOptions = {
       ...(track.boneId === undefined ? { node: track.nodeId } : { bone: track.boneId }),
       property: track.property,
       keys: track.keyframes.map((key) => {
-        const easing = easingOut(key.easing)
+        const easing = easingOp(key.easing)
         const value = valueOut(key.value, full.has(track.nodeId))
         return easing === undefined ? [r(key.time), value] : [r(key.time), value, easing]
       }),
     }))
   if (tracks.length) out.tracks = tracks
+
+  if (!asked) {
+    const checks = checkAnimation(project)
+    if (checks.length) out.checks = checks.slice(0, CHECKS_LISTED)
+    if (checks.length > CHECKS_LISTED) out.checksMore = checks.length - CHECKS_LISTED
+    const hint = rigHint(project)
+    if (hint) out.hint = hint
+  }
 
   if (options.selection) {
     const { layers: selected, bone } = options.selection

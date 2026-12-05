@@ -284,8 +284,9 @@ and sharing data of Search engines, below.
 themes, with or without today's theme sheet`.
 - **Footer** (owner decision, 2026-11-02). Every page, 404 included, ends with the main
   site's footer (shell.md, Site footer): the GladOffice logo with its wordmark (to the main
-  site's home, `/`), Styles (`aria-current="page"` on every page of the style site), Help, About,
-  Privacy, Licenses and GitHub, with the same labels and addresses as the static pages in
+  site's home, `/`), Styles (`aria-current="page"` on every page of the style site), Help,
+  Licenses, Privacy, About and GitHub (the top bar's order, owner decision 2026-11-20), then
+  the licence line (shell.md, Site footer), with the same labels and addresses as the static pages in
   the page language (Portuguese and Italian take the link labels as the top bar does). It
   is rendered with the top bar by `siteChrome` into `.cache/chrome.json` and placed by
   `src/layouts/Page.astro` after `<main>`; its CSS is the app's `site-footer.css`. It
@@ -541,7 +542,11 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       ends, after the example links, with the full design guide (`DESIGN_GUIDE`,
       `packages/artboard/src/agent/design-guide.ts`; ai.md, Design rules) under the heading
       "Design guide", both in the prompt's language where translated, else in English
-      (`stylePrompt` with `guide`; stylepick.md 8.1). The translations are
+      (`stylePrompt` with `guide`; stylepick.md 8.1). The exported guide, rules and motion
+      guide assume the user has not installed GladOffice: they name no GladOffice tool, CLI,
+      MCP or check, and the guide opens without the product name (owner rule, 2026-12-02;
+      `tests/prompt-guide-translations.test.ts`: `the exported guide, rules and motion guide
+name no GladOffice tool, CLI, MCP or check`). The translations are
       `src/guides/<lang>.json` (`packages/stylepick/src/prompt/guide-source.ts`: the guide, the rules, their
       headings, the closing review request, and per item the hash of the English it was made from), one per language,
       each a dynamic import of its own; zh-TW is generated from zh (`tools/zh-tw.mjs`,

@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The build's view of a kind (`KindBuild`) and the rules several kinds share, split out of the
+ * shell registry (shell-registry.ts re-exports the types; docs/spec/architecture.md, Shell
+ * registry). Data and types only: Node reads it directly with the registry
+ * (tools/check-web-build/first-open-time.mjs).
+ */
+
+/** What the build and its check need of a kind (quality.md, Budgets); the shell never reads it. */
+export interface KindBuild {
+  /**
+   * its entry module from the repository root, whose chunk is its editor (`editorSources`,
+   * config/build-env.ts): islands load from apps/<kind>/src/web/index.ts, page editors from
+   * their package entry
+   */
+  source: string
+  /** `island`: an editor frame (editor-runtime.ts); `page`: in the shell page (page-editors.ts) */
+  mount: 'island' | 'page'
+  /**
+   * its first open's modelled time in ms on the reference profile (quality.md, Budgets,
+   * First-open time; `editor-preload.json` → `opening`, the editor's own files after the
+   * shell and the editor bootstrap). Set on 2026-11-21 at the batch36 build's value plus
+   * 3 %, rounded down to 10 ms, and lowered (never raised) the same way on 2026-11-28 (bundle
+   * regroup: Docs, Slides, Design, Audio); an editor over is trimmed or deferred, never budgeted in. Unset for a kind no build has measured yet (the 3D editor,
+   * off in every Alpha build): its first build with it on fails until it is set.
+   */
+  firstOpenMs?: number
+  /** a viewer's, Audio's or the 3D editor's own code (viewers.md and audio.md, Budgets) */
+  ownCode?: RegExp
+  /** first-open code of that own code, Brotli (viewers.md, Budgets) */
+  firstOpenBrotli?: number
+  /**
+   * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor
+   * before the first open): the lazy parts it is very likely to need soon, each a module path
+   * with its reason. Rare or heavy parts (OCR, the office converter, AI, other languages, rare
+   * dialogs) load on first use. A matching chunk brings its static imports; its own lazy
+   * imports count only when they match too. Written to `editor-preload.json` → `likely`
+   * (config/editor-preload.ts), in this file's order of kinds.
+   */
+  likelyAfterOpen?: AfterOpenRule[]
+  /**
+   * What an open editor loads on first use, never at its opening, and very likely soon: the
+   * idle preload fetches it first for the editors of open tabs, on an unmetered connection
+   * only (docs/spec/shell.md, Idle preload of the main editors). Same form as above; only for
+   * a kind with `likelyAfterOpen`. Written to `editor-preload.json` → `onUse`.
+   */
+  onUseAfterOpen?: AfterOpenRule[]
+  /**
+   * Worker scripts that code of its opening names but starts only on use (a worker script
+   * is an emitted file, put on every list whose code names it, config/editor-preload.ts):
+   * kept in its offline list and its on-use parts, never in its opening (docs/spec/shell.md,
+   * Idle preload of the main editors). Each a pattern of the worker's file name, with why.
+   */
+  workersOnUse?: WorkerOnUseRule[]
+  /**
+   * A worker's own lazy parts, emitted files that only the worker's code names: those of a
+   * worker in its offline list holding a module that matches, with their imports, are kept in
+   * its offline list and its on-use parts. Other lazy parts of its workers stay out (Music's
+   * synthesizer instruments are 75 files; docs/spec/shell.md, Idle preload of the main editors).
+   */
+  workerPartsOnUse?: AfterOpenRule[]
+}
+
+/** a worker script an editor starts on use: the pattern of its file name, and why */
+export interface WorkerOnUseRule {
+  worker: RegExp
+  why: string
+}
+
+/** a lazy part an opened editor fetches while idle: the module path that marks it, and why */
+export interface AfterOpenRule {
+  module: RegExp
+  why: string
+}
+
+/**
+ * the file workers of the artboard editor and Docs (`workersOnUse`): their openings name them,
+ * but each starts on use, with a .pptx save or open, a .glad open or save, a .docx save
+ * (docs/spec/quality.md, Long actions › Saves and opens off the page)
+ */
+export const artboardWorkers: WorkerOnUseRule[] = [
+  { worker: /(?:^|\/)pptxSave\.worker-[^/]+\.js$/, why: 'saves a deck onto its .pptx' },
+  { worker: /(?:^|\/)pptxImport\.worker-[^/]+\.js$/, why: 'opens a .pptx' },
+  { worker: /(?:^|\/)glad\.worker-[^/]+\.js$/, why: 'reads and writes a .glad file' },
+]
+export const docsWorkers: WorkerOnUseRule[] = [
+  { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
+]
+
+/**
+ * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
+ * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
+ */
+export const artboardOnUse: AfterOpenRule[] = [
+  {
+    module:
+      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/(?:ChartDataDialog|ChartControls|ShowMenu)|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
+    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the mode bars except Annotate for AI, the colour picker and the wheel pager',
+  },
+]
+
+// Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
+export const websiteOnUse: AfterOpenRule = {
+  module:
+    /\/packages\/artboard\/src\/components\/(?:panels\/(?:StandardPagesBlock|GeneratedBadge|SiteAddMenu)|dialogs\/PostDetailsDialog)\.svelte$/,
+  why: "a website's Standard pages block, Auto-generated mark, add menu and Post details",
+}
+
+/** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
+export const pdfOutput: AfterOpenRule[] = [
+  { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },
+  { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
+  { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
+]

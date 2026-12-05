@@ -81,6 +81,9 @@ function aliased(change, next) {
   return false
 }
 
+/** an input's bounds: dropping one loosens the input (additive), adding one tightens it (breaking) */
+const BOUNDS = new Set(['minimum', 'maximum', 'minItems', 'maxItems'])
+
 /**
  * Each difference with its class: `breaking`, `additive` or `neutral`.
  * @param {any} prev
@@ -90,23 +93,23 @@ export function classify(prev, next) {
   const { api: _a, ...left } = prev
   const { api: _b, ...right } = next
   return differences(left, right).map((change) => {
-    const leaf = change.path.split('.').at(-1)
+    const leaf = change.path.split('.').at(-1) ?? ''
     let kind = 'additive'
     if (NEUTRAL.test(change.path)) kind = 'neutral'
     // an input no longer required, or an op that no longer needs the app, is an addition
     else if (change.kind === 'removed')
       kind =
-        leaf === 'required' || leaf === 'needs'
+        leaf === 'required' || leaf === 'needs' || BOUNDS.has(leaf)
           ? 'additive'
           : aliased(change, next)
             ? 'neutral'
             : 'breaking'
     else if (change.kind === 'added') {
-      // a new input that must be sent, or an op that now needs the app
+      // a new input that must be sent, an op that now needs the app, or a new bound on an input
       const required =
         change.value?.required === true &&
         /\.(?:params|fields|properties)\.[^.]+$/.test(change.path)
-      if (required || leaf === 'required' || leaf === 'needs') kind = 'breaking'
+      if (required || leaf === 'required' || leaf === 'needs' || BOUNDS.has(leaf)) kind = 'breaking'
     } else if (leaf === 'minimum' || leaf === 'minItems')
       kind = change.to < change.from ? 'additive' : 'breaking'
     else if (leaf === 'maximum' || leaf === 'maxItems')

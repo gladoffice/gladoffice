@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Cari operasi dan topik guide merentas domain",
   "4bedfbc1df7aecb5": "nama kumpulan atau operasi; untuk slides: design | spec; untuk design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Sunting skor .gladmusic dengan satu kelompok operasi yang disenaraikan dalam guide(\"music\"). Baca guide(\"music\", <group>) terlebih dahulu untuk mengetahui medannya. Operasi menyasarkan ID dan indeks yang disenaraikan oleh alat *_read yang sepadan. detail.check mengira penemuan alat semakan. importScore memerlukan laluan output baharu.",
-  "49ccca92e13eb6f0": "apply, conform apply: tulis di laluan ini dan bukan menulis ganti pada laluan asal (importScore memerlukan out atau force)"
+  "49ccca92e13eb6f0": "apply, conform apply: tulis di laluan ini dan bukan menulis ganti pada laluan asal (importScore memerlukan out atau force)",
+  "89c0df2fc5a07ae1": "hanya gambar jenis ini (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "baca induk slaid dan susun atur pembentangan (halaman 0 ialah induk, diikuti susun atur dengan ruang isian dan slaid masing-masing), bukan halaman biasa; edit dengan operasi masters"
 }

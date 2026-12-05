@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, afterAll } from 'vitest'
-import { MODEL_ENTRIES, modelCode, writeOfflinePlan } from '../config/offline-plan'
+import { MODEL_ENTRIES, aacCode, modelCode, writeOfflinePlan } from '../config/offline-plan'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -135,6 +135,108 @@ describe('offline plan', () => {
     expect(paths).not.toContain('cutout/c0ffee/migan_pipeline_fp16.onnx')
   })
 
+  it('the full web app keeps the bundled AAC encoder: its code, its Worker and its WebAssembly', () => {
+    // docs/spec/video.md, 4 › The bundled AAC encoder: loaded on use by the Video viewer's
+    // Save As, the video export and the Audio and Music M4A, on the page and in their Workers
+    const chunk = (fileName: string, modules: string[], imports: string[] = []) => ({
+      type: 'chunk' as const,
+      fileName,
+      modules: Object.fromEntries(modules.map((id) => [id, {}])),
+      imports,
+      code: '',
+    })
+    const asset = (fileName: string) => ({ type: 'asset' as const, fileName })
+    const bundle = {
+      'assets/viewer.js': chunk('assets/viewer.js', ['/repo/packages/viewer-video/src/encode.ts']),
+      'assets/aac-fallback-a1.js': chunk(
+        'assets/aac-fallback-a1.js',
+        ['/repo/packages/audio-core/src/encoders/aac-fallback.ts'],
+        ['assets/mediabunny.js'],
+      ),
+      'assets/mediabunny.js': chunk('assets/mediabunny.js', ['/repo/node_modules/mediabunny/x.js']),
+      // the Workers' chunks are emitted assets, as is the encoder's binary
+      'assets/fallback-b2.js': asset('assets/fallback-b2.js'),
+      'assets/custom-coder-b3.js': asset('assets/custom-coder-b3.js'),
+      'assets/aac-worker-c3.js': asset('assets/aac-worker-c3.js'),
+      'assets/m4a-f6.js': asset('assets/m4a-f6.js'),
+      'assets/mux-f7.js': asset('assets/mux-f7.js'),
+      'assets/fdk_aac-d4.wasm': asset('assets/fdk_aac-d4.wasm'),
+      'assets/worker-e5.js': asset('assets/worker-e5.js'),
+      'assets/video.worker-e6.js': asset('assets/video.worker-e6.js'),
+      'assets/aac-encode-g1.js': asset('assets/aac-encode-g1.js'),
+      'assets/index-g2.js': asset('assets/index-g2.js'),
+      'assets/shared-g3.js': asset('assets/shared-g3.js'),
+      'assets/bloom-e7.js': asset('assets/bloom-e7.js'),
+    }
+    // the Workers' graphs (capture-worker-graph.ts): their modules and static imports, whatever
+    // the chunks are named (the video export's copy of the fallback imports a Worker-only
+    // Mediabunny chunk; the Audio editor's Worker loads its M4A chunk on use)
+    const workers = {
+      modules: {
+        'worker:assets/fallback-b2.js': ['packages/audio-core/src/encoders/aac-fallback.ts'],
+        'worker:assets/custom-coder-b3.js': ['node_modules/mediabunny/custom-coder.js'],
+        'worker:assets/aac-worker-c3.js': ['packages/audio-core/src/encoders/aac-worker.ts'],
+        'worker:assets/m4a-f6.js': ['apps/audio/src/encode/m4a.ts'],
+        'worker:assets/mux-f7.js': ['packages/audio-core/src/encoders/mp4-mux.ts'],
+        'worker:assets/worker-e5.js': ['apps/audio/src/encode/worker.ts'],
+        'worker:assets/video.worker-e6.js': ['packages/artboard/src/export/video/video.worker.ts'],
+        'worker:assets/aac-encode-g1.js': ['apps/music/src/aac-encode.ts'],
+        'worker:assets/index-g2.js': ['node_modules/mediabunny/dist/modules/src/index.js'],
+        'worker:assets/shared-g3.js': ['node_modules/mediabunny/dist/modules/src/misc.js'],
+        'worker:assets/bloom-e7.js': ['packages/artboard/src/export/video/bloom.ts'],
+      },
+      imports: {
+        'worker:assets/fallback-b2.js': ['assets/custom-coder-b3.js'],
+        'worker:assets/m4a-f6.js': ['assets/mux-f7.js'],
+        'worker:assets/worker-e5.js': [],
+        'worker:assets/video.worker-e6.js': [],
+        'worker:assets/index-g2.js': ['assets/shared-g3.js'],
+      },
+      // an M4A writer's own `import()`s (Music loads Mediabunny's muxer so), not the export's
+      lazy: {
+        'worker:assets/aac-encode-g1.js': ['assets/index-g2.js'],
+        'worker:assets/fallback-b2.js': ['assets/video.worker-e6.js'],
+        'worker:assets/video.worker-e6.js': ['assets/bloom-e7.js'],
+      },
+    }
+    const code = aacCode(bundle as never, workers)
+    expect(code).toEqual([
+      'assets/aac-encode-g1.js',
+      'assets/aac-fallback-a1.js',
+      'assets/aac-worker-c3.js',
+      'assets/custom-coder-b3.js',
+      'assets/fallback-b2.js',
+      'assets/fdk_aac-d4.wasm',
+      'assets/index-g2.js',
+      'assets/m4a-f6.js',
+      'assets/mediabunny.js',
+      'assets/mux-f7.js',
+      'assets/shared-g3.js',
+    ])
+    const out = tempDir('gladoffice-offline-plan-')
+    for (const path of code) file(out, path, 10)
+    // without the models in this build too, and what the light copy holds is not added
+    const paths = writeOfflinePlan(out, {
+      light: ['assets/mediabunny.js'],
+      ocr: '',
+      cutout: '',
+      ort: '',
+      aac: code,
+    }).files.map((f) => f.path)
+    expect(paths).toEqual([
+      'assets/aac-encode-g1.js',
+      'assets/aac-fallback-a1.js',
+      'assets/aac-worker-c3.js',
+      'assets/custom-coder-b3.js',
+      'assets/fallback-b2.js',
+      'assets/fdk_aac-d4.wasm',
+      'assets/index-g2.js',
+      'assets/m4a-f6.js',
+      'assets/mux-f7.js',
+      'assets/shared-g3.js',
+    ])
+  })
+
   it("the full web app keeps the models' code: Smart Upscale & Enhance runs offline on first use", () => {
     // the build's chunks: the upscale chunk and the cut-out client (with the worker it names)
     // hold the models' code; the editor's and the shared runtime's are in every editor's list
@@ -246,7 +348,9 @@ describe('offline plan', () => {
       }
     // the command itself and the cut-out package are entries too
     const missing = found.filter((path) => !MODEL_ENTRIES.some((start) => path.includes(start)))
-    expect(found.length).toBeGreaterThanOrEqual(4)
+    // the editor's actions (which the Image menu and the Crop flyout call), the command and
+    // the agent's op
+    expect(found.length).toBeGreaterThanOrEqual(3)
     expect(missing).toEqual([])
   })
 
@@ -296,9 +400,10 @@ describe('offline plan', () => {
       'animation/frames', // GIF
       'formats/orient', // a HEIC or a camera RAW turned upright
     ])
-    const used = [...(body('decode') + body('drawn')).matchAll(/import\('\.\/([^']+)'\)/g)].map(
-      (m) => m[1]!,
-    )
+    // `decode` reads a PNG's Info and hands the file to `decodeFile`, which tells its format
+    const used = [
+      ...(body('decode') + body('decodeFile') + body('drawn')).matchAll(/import\('\.\/([^']+)'\)/g),
+    ].map((m) => m[1]!)
     expect(used).toContain('formats/sniff')
     const missing = [...new Set(used)].filter(
       (path) =>

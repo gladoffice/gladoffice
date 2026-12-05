@@ -12,6 +12,7 @@ import tableGuide from './prompts/guides/table.md?raw'
 import pivotGuide from './prompts/guides/pivot.md?raw'
 import shapeImageGuide from './prompts/guides/shape-image.md?raw'
 import type { GuideTopic } from '@gladoffice/platform/op-catalog'
+import { docInfoOpLine } from '@gladoffice/ooxml-repair/doc-info-op'
 
 /**
  * On-demand prompt guides: the base system prompt stays small, the guide tool's
@@ -53,8 +54,9 @@ const GUIDE_CATALOG: Readonly<Record<string, GuideEntry>> = {
   },
   data: {
     description:
-      'Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates, Text to Columns, Subtotal, Goal Seek, calculation mode',
-    content: dataGuide,
+      "Data tools: hyperlinks, AutoFilter, conditional formatting, data validation, defined names, Remove Duplicates, Text to Columns, Subtotal, Goal Seek, calculation mode; the workbook's Info (setDocumentInfo)",
+    // the workbook's Info, the shared Office op (docs/spec/document-info.md, Agents)
+    content: `${dataGuide.trim()}\n\n## setDocumentInfo\n\n${docInfoOpLine('propose_operations', 'get_workbook_context')}\n`,
   },
   'financial-formatting': {
     description:

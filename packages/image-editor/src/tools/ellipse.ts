@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Ellipse select (docs/spec/image-editor.md, Selection tools): dragging draws an ellipse in
 // the dragged box, Shift while dragging keeps a circle, a click without a drag deselects.
-import { ellipseMask, type SelectMode } from '../selection'
+import type { SelectMode } from '../selection'
+import { ellipseMask } from '../selection-shapes'
 import type { Point } from '../transform'
 import type { ToolFactory, ToolHandler } from './context'
 import Hint from './select/Hint.svelte'
@@ -13,7 +14,10 @@ export const ellipse: ToolFactory = (ctx) => {
   const corner = ({ from, to, circle }: NonNullable<typeof drag>): Point => {
     if (!circle) return to
     const side = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]))
-    return [from[0] + Math.sign(to[0] - from[0] || 1) * side, from[1] + Math.sign(to[1] - from[1] || 1) * side]
+    return [
+      from[0] + Math.sign(to[0] - from[0] || 1) * side,
+      from[1] + Math.sign(to[1] - from[1] || 1) * side,
+    ]
   }
   const handler: ToolHandler & { hint: 'selectHint' } = {
     hint: 'selectHint',
@@ -37,7 +41,8 @@ export const ellipse: ToolFactory = (ctx) => {
       const [bx, by] = corner(d)
       if (near(ctx.view, d.from, [bx, by], 3)) {
         if (d.mode === 'replace') ctx.setSelection(null)
-      } else ctx.select(ellipseMask(ctx.doc.width, ctx.doc.height, d.from[0], d.from[1], bx, by), d.mode)
+      } else
+        ctx.select(ellipseMask(ctx.doc.width, ctx.doc.height, d.from[0], d.from[1], bx, by), d.mode)
       ctx.draw()
     },
     cancel() {
@@ -53,7 +58,10 @@ export const ellipse: ToolFactory = (ctx) => {
       const points: Point[] = []
       for (let i = 0; i <= n; i++) {
         const a = (i / n) * Math.PI * 2
-        points.push([(ax + bx) / 2 + (Math.abs(bx - ax) / 2) * Math.cos(a), (ay + by) / 2 + (Math.abs(by - ay) / 2) * Math.sin(a)])
+        points.push([
+          (ax + bx) / 2 + (Math.abs(bx - ax) / 2) * Math.cos(a),
+          (ay + by) / 2 + (Math.abs(by - ay) / 2) * Math.sin(a),
+        ])
       }
       strokeOutline(c, ctx.view, points, true)
     },

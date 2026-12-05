@@ -26,6 +26,7 @@ export default {
     'ブラウザーでもデスクトップでも使えるオープンソースのオフィススイート。完全に静的な構成で、ローカルで動作します。AIの利用は任意。自分のAPIキーを使うか、MCP経由でClaudeやCodexなどのAIサブスクリプションを利用できます',
   openFile: 'ファイルを開く',
   openOrDropFile: 'ファイルを開くかドロップ',
+  newTabMenu: 'New tab',
   hiddenHomeItems: '非表示の項目',
   hiddenHomeItemsCount: '非表示（{count}）',
   hideHomeItem: '{name}を非表示',
@@ -119,6 +120,7 @@ export default {
   convertRun: '変換',
   convertProgress: '{total}件中{current}件目：{name}',
   convertSkipped: 'スキップしたファイル',
+  convertNotes: 'Notes',
   convertCanceled: 'キャンセルしました：何もエクスポートされていません。',
   convertFailed: '一括変換に失敗しました：{error}',
   convertSettings: '設定',
@@ -258,6 +260,14 @@ export default {
   statusClean: '未保存の変更はありません',
   unsavedChanges: '未保存の変更',
   playingAudio: '音声を再生中',
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  playbackPosition: 'Position',
+  playbackPositionOf: '{position} of {length}',
   closeTab: '{name}を閉じる',
   openingWorkspace: 'ワークスペースを開いています…',
   downloadingEditor: '{name}エディターをダウンロード中…',
@@ -446,6 +456,8 @@ export default {
   errorWrongExtension:
     'ファイル名は.{extension}で終わるようにしてください。拡張子を変更してもファイルは変換されません。',
   errorNotAPackage: '「{name}」はGladOffice文書フォルダーではありません。',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '「{name}」にスターを付ける',
   unstarFile: '「{name}」のスターを外す',
   removeRecent: '「{name}」をリストから削除',
@@ -543,6 +555,7 @@ export default {
   installClearAllKept: 'お使いのコンピューターに保存したファイルには影響しません。',
   installClearAllUnsaved: '未保存の変更があるタブがあります。先に保存するか閉じてください。',
   installClearAllConfirm: 'すべてのデータを消去',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'アンインストールの方法',
   installUninstallIntro:
     'ウェブアプリは自分自身を削除できません。ブラウザーまたはシステムから削除します：',
@@ -638,6 +651,17 @@ export default {
   saveFormat_gladsheet: 'GladOfficeブック(.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOfficeブックフォルダー(.gladsheet)',
   saveFormat_glad_folder: 'GladOfficeデザインフォルダー(.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOfficeオーディオプロジェクト(.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOfficeオーディオプロジェクトフォルダー(.gladaudio)',
+  errorNewerPackage:
+    '「{name}」は新しいバージョンのGladOfficeで作成されています。別のフォルダーに保存してください。',
+  errorNewerFile:
+    '「{name}」は新しいバージョンのGladOfficeで作成されています。別の名前で保存してください。',
+  errorOtherKind:
+    '「{name}」には別の種類のGladOffice文書が入っています。別の名前を選んでください。',
+  errorUncheckedTarget:
+    '「{name}」を読み取れず、新しいバージョンのGladOfficeで作成されたプロジェクトかどうか確認できません。別の名前で保存してください。',
   saveFormat_lottie: 'Lottieアニメーション(.json)',
   saveFormat_dotlottie: 'dotLottieアニメーション(.lottie)',
   saveFormat_svg_optimized: '最適化SVG(.svg)',
@@ -674,6 +698,8 @@ export default {
   svgAssetsStyleMonoLine: 'モノライン',
   svgAssetsStyleRoundedCartoon: '丸みのあるカートゥーン',
   svgAssetsStyleShadedGame: '陰影付きゲーム風',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',
@@ -703,10 +729,14 @@ export default {
   libraryPictures: '画像ライブラリ',
   librarySvgAssets: 'SVGベクター素材ライブラリ',
   librarySounds: '効果音ライブラリ',
-  libraryUseTitle: '{name}を使用しますか？',
-  libraryUseMessage: '{document}にはすでに内容があります。',
-  libraryUseOverwrite: '現在のものを上書き',
-  libraryUseNew: '新規作成',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'バージョン履歴',
   versionHistoryMenu: 'バージョン履歴…',
@@ -733,7 +763,7 @@ export default {
   settingsAskNote: '保存時にメモを入力するか確認',
   gitFolderDisable: '履歴の保存を停止',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    '{time}のバージョンでディスク上の{name}を置き換えますか？復元した内容が次のバージョンになります。',
   createCardName: '{name}、{description}：{action}',
   fontEmbedToggle: 'フォントを埋め込む',
   fontEmbedList: '埋め込むフォント',
@@ -786,7 +816,8 @@ export default {
   openElsewhereSaveBlocked:
     '「{name}」は別のウィンドウで開いているため、このウィンドウでは保存されませんでした。先に「ここで編集」を選んでください。',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name}を開くには新しいGladOfficeが必要',
+  newerFile:
+    'このファイルは、より新しいバージョンのGladOfficeで作成されました。GladOfficeを更新してから開いてください。',
+  newerFileGet: '最新版のGladOfficeを入手',
 } satisfies ShellStrings

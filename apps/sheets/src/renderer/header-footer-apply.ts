@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The page-layout context and Insert › Header & Footer's OK, apart from the Page Layout
+ * commands and PDF export (page-layout-actions.ts, which re-exports both): the dialog's
+ * OK answers at once, while the commands load with their first use, out of Sheets' first
+ * open (quality.md, Budgets).
+ */
+import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
+import { isSheetRemoved, journalSize, recordPageSetup } from './edit-journal'
+import type { HeaderFooterResult } from './dialog-models'
+import { t } from './i18n/locale'
+import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+
+/** The App refs/state the page-layout actions need; built fresh per call. */
+export interface PageLayoutContext {
+  univerRef: { readonly current: UniverRuntime | null }
+  /// The App's live ref (not a snapshot): loadVisibleRange's staleness
+  /// guards compare against `.current` after awaits.
+  lazyWorkbookRef: { current: LazyWorkbookState | null }
+  setMessage: (message: string) => void
+  setPendingEdits: (count: number) => void
+  /// Re-renders the Page Break Preview overlay when page geometry changed.
+  refreshPageBreakPreview?: () => void
+  /// Re-queues the floating visuals' install so a print right after load finds
+  /// their frames; optional for callers without visuals.
+  requestVisualInstall?: () => void
+  /// Page-setup edits run as set_page_setup ops through the shared executor.
+  runOps: (
+    ops: readonly WorkbookOperation[],
+    successMessage?: string | null,
+  ) => Promise<ApplyOutcome>
+}
+
+/// Insert → Header & Footer OK: journals the printed header/footer of the
+/// active sheet; the save writes the worksheet's <headerFooter> element.
+export function handleApplyHeaderFooter(
+  ctx: PageLayoutContext,
+  result: HeaderFooterResult,
+): string | null {
+  const state = ctx.lazyWorkbookRef.current
+  if (!state) return t('appHfNeedsFile')
+  const sheetId = ctx.univerRef.current?.univerAPI
+    .getActiveWorkbook()
+    ?.getActiveSheet()
+    ?.getSheetId()
+  if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) {
+    return t('appActiveSheetUnavailable')
+  }
+  recordPageSetup(state.editJournal, sheetId, { header: result.header, footer: result.footer })
+  ctx.setPendingEdits(journalSize(state.editJournal))
+  ctx.setMessage(t('appHfUpdated'))
+  return null
+}

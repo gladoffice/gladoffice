@@ -16,7 +16,7 @@ import { flyThroughOf, flyThroughStops } from '../edit'
 import { pageShot, type FlyThroughShot } from '../shot'
 import { withStill } from '../still'
 import type { FlyThroughData } from './runtime'
-import { dataUrlBytes } from '../../sound/sounds'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
 import { fillToCss } from '../../utils/fills'
 
 /** the CSS of a page with a fly-through: the live layer replaces the slides' stills and fills */

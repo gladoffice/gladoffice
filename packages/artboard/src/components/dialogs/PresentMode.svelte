@@ -6,8 +6,9 @@
   import { ChevronLeft, ChevronRight, Volume2, VolumeX, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { hiddenNext, pageHeight, showOrder, stepShown } from '../../utils/pages'
+  import { hiddenNext, nextShown, pageHeight, showOrder, stepShown } from '../../utils/pages'
   import { safeLinkUrl, slideStep } from '../../utils/links'
+  import { resolveKind } from '../../export/html/kind'
   import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { artboardPlayer } from '../../animation/player'
@@ -37,6 +38,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { choiceDialog } from '../overlays.svelte'
+  import { focusShow, startPresenter } from '../actions'
 
   /**
    * Full-screen presenter: one page at a time, scaled to fit.
@@ -54,9 +56,10 @@
   /** a custom show plays only its slides, in its order, from its first */
   const order = untrack(() => showOrder(editor.doc, ui.customShow))
   let index = $state(order?.[0] ?? untrack(() => editor.pageIndex))
-  // however the show ends, the next one plays every slide again
+  // however the show ends, the next one plays every slide again (but the presenter view
+  // that Alt+F5 hands the show to plays the same custom show)
   $effect(() => () => {
-    ui.customShow = null
+    if (!ui.presenter) ui.customShow = null
   })
   let nav = $state<Nav>('forward')
   let size = $state({ w: window.innerWidth, h: window.innerHeight })
@@ -124,10 +127,13 @@
     untrack(() => sounds.prepare(near))
   })
 
+  /** Alt+F5 hands the show to presenter view, which keeps the screen full */
+  let handOff = false
   const exit = () => {
     // once: leaving full screen after the page's own Esc comes back here
     if (!ui.presenting) return
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+    if (document.fullscreenElement && !handOff)
+      void document.exitFullscreen().catch(() => undefined)
     if (rehearsing) {
       record()
       ui.rehearse = false
@@ -223,8 +229,11 @@
     go(i, 'forward')
     zooming = true
   }
-  /** the next or previous page the talk shows (hidden slides are skipped) */
-  const nextIndex = $derived(stepShown(doc.pages, index, 1, order))
+  /** Loop until Esc; Rehearse Timings goes round once, so each slide is timed once */
+  const looping = $derived(!rehearsing && !!doc.show?.loop)
+  /** the next or previous page the talk shows (hidden slides are skipped); a show that
+   * loops until Esc goes on from its last slide to its first, not to the end screen */
+  const nextIndex = $derived(nextShown(doc.pages, index, looping, order))
   const prevIndex = $derived(stepShown(doc.pages, index, -1, order))
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
@@ -240,7 +249,8 @@
       return go(back.to, 'back')
     }
     if (nextIndex !== index) go(nextIndex, 'forward')
-    else ended = true
+    // a looping show of one slide stays on it until Esc
+    else if (!looping) ended = true
   }
   const back = () => {
     if (ended) ended = false
@@ -285,8 +295,11 @@
   }
 
   $effect(() => {
-    // Reading View plays in the window; the show takes the screen
-    if (!ui.reading) root.requestFullscreen?.().catch(() => undefined)
+    // Reading View plays in the window; the show takes the screen: the whole page, so that
+    // Alt+F5 hands it to presenter view without asking again (presentation.md, Presenter view)
+    if (!ui.reading) document.documentElement.requestFullscreen?.()?.catch(() => undefined)
+    // the keys are the show's, not the field the editor had focused
+    focusShow(root)
     poke()
     const onResize = () => (size = { w: window.innerWidth, h: window.innerHeight })
     // Escape in full screen (docs/spec/editors/presentation.md, Interactive slides): where
@@ -353,10 +366,14 @@
       // on a long page the up/down arrows scroll it instead of turning pages
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       // Alt+F5: the presenter view of a deck, at the slide on show
-      if (e.key === 'F5' && e.altKey && doc.kind === 'deck') {
+      if (e.key === 'F5' && e.altKey && resolveKind(doc) === 'deck') {
         e.preventDefault()
+        // the custom show playing goes on in the presenter view
+        const show = ui.customShow
+        handOff = true
         exit()
-        ui.presenter = true
+        ui.customShow = show
+        startPresenter()
         return
       }
       const move = showMove(e.key, !(e.ctrlKey || e.metaKey || e.altKey))
@@ -430,9 +447,12 @@
           if (stopped || index !== shown) return
           if (paused || tools.tool !== 'arrow' || tools.screen !== 'none' || menu || grid)
             return tick()
+          const builds = clickAt
           forward()
-          // still on this slide (a build played): wait again
-          if (index === shown && !ended) tick()
+          // still on this slide (a build played): wait again; a looping show of one slide
+          // with nothing left to play stays put without polling
+          if (index === shown && !ended && !(looping && nextIndex === index && clickAt === builds))
+            tick()
         }, ms)
       }
       if (nav === 'back') {
@@ -519,6 +539,7 @@
 <div
   bind:this={root}
   role="presentation"
+  tabindex="-1"
   class="present-mode"
   class:long
   style:cursor={chrome ? 'default' : 'none'}
@@ -756,6 +777,7 @@
     position: fixed;
     inset: 0;
     z-index: 120;
+    outline-style: none;
     display: flex;
     justify-content: center;
     background-color: var(--color-show);

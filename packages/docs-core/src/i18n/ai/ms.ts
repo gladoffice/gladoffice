@@ -82,6 +82,9 @@ export const ms = {
   aiSumInsertSectionBreak: 'Pemisah seksyen disisipkan',
   aiSumApplyCommands: 'Guna perintah pemformatan',
   aiSumFindText: 'Carian dokumen dilakukan',
+  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  aiSumPictureSearch: 'Searched the picture library for “{query}”',
+  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
   aiSumReadGuide: 'Panduan penyuntingan dibaca',
   aiSumRenderedPage: 'Halaman {pages} dirender',
   aiSumRenderedPages: 'Halaman {pages} dirender',

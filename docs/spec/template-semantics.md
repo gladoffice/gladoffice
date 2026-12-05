@@ -1830,8 +1830,8 @@ one unchanged` (`packages/artboard/src/components/panels/templates.test.ts`).
   library that the Templates panel's Open template library opens (libraries.md, 5) is used
   exactly as the panel's tile is: the same dialog with the same choices for the same
   editor and document, and the same code (`useLibraryTemplate`), its Language list
-  starting at the language the library's preview chose. The shell's own Overwrite current /
-  New question is not asked for it. Tests: `a template from the library offers the
+  starting at the language the library's preview chose. (The shell asks no question of its
+  own: libraries.md, 3.) Tests: `a template from the library offers the
 Templates panel's choices: a deck with content and a video`
   (`packages/artboard/src/components/panels/libraries.test.ts`).
 - **A video** (owner decision, 2026-11-21) never keeps content: another video template's

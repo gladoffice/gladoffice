@@ -101,15 +101,22 @@ export function staticFiles(): Map<string, string> {
   const styleIds = readJson<{ id: string }[]>('data/styles.json')
     .map((s) => s.id)
     .filter((id) => defaultsOf(id))
+  // the never lists' sentences too go in buckets of their own per language, which keeps the
+  // language buckets within their size (8.1, Final check)
   for (const lang of PROMPT_DATA_LANGS as readonly (DataLang | 'zh-TW')[]) {
     const buckets = new Map<number, Record<string, StylePromptData>>()
+    const nevers = Array.from({ length: BRIEF_BUCKETS }, () => ({}) as Record<string, unknown>)
     for (const id of styleIds) {
       const b = briefBucket(id)
-      const { area: _a, type: _t, ...data } = promptData(id, lang)
+      const { area: _a, type: _t, never, ...data } = promptData(id, lang)
       buckets.set(b, { ...(buckets.get(b) ?? {}), [id]: data })
+      if (never) nevers[b]![id] = never
     }
     for (const [b, data] of [...buckets].sort(([a], [c]) => a - c))
       plain.set(`prompt/${lang}/${String(b).padStart(2, '0')}.json`, JSON.stringify(data))
+    nevers.forEach((n, i) =>
+      plain.set(`never/${lang}/${String(i).padStart(2, '0')}.json`, JSON.stringify(n)),
+    )
   }
   const fields = Array.from({ length: BRIEF_BUCKETS }, () => ({}) as Record<string, StyleFields>)
   for (const id of styleIds) {

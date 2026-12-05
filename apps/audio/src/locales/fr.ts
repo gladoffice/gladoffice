@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Ouvrez un fichier audio, importez-en un dans une piste ou lancez un enregistrement.',
   totalLength: 'Durée {time}',
   selectionRange: 'Sélection {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Ajuster à la largeur',
   crossfade: 'Fondu enchaîné',
   crossfadeLength: 'Durée (s)',
@@ -149,4 +151,14 @@ export default {
     '{count, plural, one {# plage marquée exportée.} many {# plages marquées exportées.} other {# plages marquées exportées.}}',
   labelsNotKept:
     'Seuls les fichiers WAV conservent les marqueurs. Ce fichier a été enregistré sans ses marqueurs.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {# son du projet n’est utilisé par aucun clip et sera omis au prochain enregistrement.} many {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.} other {# sons du projet ne sont utilisés par aucun clip et seront omis au prochain enregistrement.}}',
+  projectUnknownEntries:
+    '{count, plural, one {# fichier présent dans le projet n’en fait pas partie et sera omis au prochain enregistrement.} many {# fichiers présents dans le projet n’en font pas partie et seront omis au prochain enregistrement.} other {# fichiers présents dans le projet n’en font pas partie et seront omis au prochain enregistrement.}}',
+  projectSourceLength:
+    '{count, plural, one {Après décodage, # son avait une durée différente de celle indiquée dans le projet. Sa durée a été ajustée.} many {Après décodage, # sons avaient une durée différente de celle indiquée dans le projet. Leur durée a été ajustée.} other {Après décodage, # sons avaient une durée différente de celle indiquée dans le projet. Leur durée a été ajustée.}}',
+  projectUnplayable:
+    '{count, plural, one {Cette version ne peut pas lire # son du projet. Les clips qui l’utilisent restent silencieux ici.} many {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.} other {Cette version ne peut pas lire # sons du projet. Les clips qui les utilisent restent silencieux ici.}}',
+  mixTooLong: 'Ce projet est trop long pour être mixé en mémoire.',
 } satisfies Record<keyof typeof en, string>

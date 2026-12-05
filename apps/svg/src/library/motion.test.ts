@@ -5,10 +5,9 @@ import { boneWorldMatrices, poseAt, setupPose } from '../bones/pose'
 import { applyMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
 import { readSvgFile } from '../io/svg-file'
 import type { Project } from '../model/types'
-import { ApplyMotionCommand } from '../store/bone-commands'
 import { Editor } from '../store/editor.svelte'
 import { MOTIONS, type Motion } from './index'
-import { applyMotion, drawnOutline, motionsFor, rootTravel } from './motion'
+import { ApplyMotionCommand, applyMotion, drawnOutline, motionsFor, rootTravel } from './motion'
 import { ACCOUNTANT, CAT, DOG, FOX, GOBLIN, PERSON } from './testing'
 
 const open = (text: string) => readSvgFile(text, 'asset.svg').project

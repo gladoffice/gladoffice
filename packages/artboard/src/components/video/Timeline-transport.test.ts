@@ -9,6 +9,7 @@ import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createPage, createShape } from '../../utils/factory'
 import Timeline from './Timeline.svelte'
 import { timeline } from './state.svelte'
+import { templateMusicReady, waitForTemplateMusic } from '../template-music-wait.svelte'
 
 vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn() }) }))
 globalThis.ResizeObserver ??= class {
@@ -162,5 +163,35 @@ it('Esc in the tracks drops the selected audio clip', async () => {
   expect(timeline.clip).toBeNull()
   expect(clip.getAttribute('aria-pressed')).toBe('false')
   expect(editor.doc.audio).toMatchObject([{ id: 'a1', start: 0, duration: 4000 }])
+  view.unmount()
+})
+
+it("the timeline is audible for the shell's tab only with something to hear, a template's music on its way included", async () => {
+  // docs/spec/shell.md, Playback control on the tab
+  loadVideo()
+  const view = render(Timeline)
+  flushSync()
+  expect(timeline.audible).toBe(false)
+  const clip = {
+    id: 'm1',
+    track: 'music' as const,
+    src: 'whoosh',
+    name: 'Music',
+    start: 0,
+    duration: 4000,
+  }
+  let settle: () => void = () => {}
+  waitForTemplateMusic(
+    [clip],
+    editor.doc,
+    editor.past,
+    new Promise<void>((done) => (settle = done)),
+  )
+  flushSync()
+  expect(timeline.audible).toBe(true)
+  settle()
+  await templateMusicReady()
+  flushSync()
+  expect(timeline.audible).toBe(false)
   view.unmount()
 })

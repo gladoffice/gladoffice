@@ -94,6 +94,8 @@ export default {
   emptyTrack: 'Hãy mở tệp âm thanh, nhập âm thanh vào một rãnh hoặc ghi âm.',
   totalLength: 'Độ dài {time}',
   selectionRange: 'Vùng chọn {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Vừa chiều rộng',
   crossfade: 'Hòa trộn chéo',
   crossfadeLength: 'Độ dài (giây)',
@@ -145,4 +147,14 @@ export default {
   exportLabels: 'Xuất các đoạn có nhãn',
   labelsExported: 'Đã xuất {count, plural, other {# đoạn có nhãn}}.',
   labelsNotKept: 'Nhãn chỉ được lưu trong tệp WAV. Tệp này đã được lưu mà không có nhãn.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, other {Trong dự án có # âm thanh không được đoạn nào phát. Lần lưu tới sẽ bỏ qua những âm thanh này.}}',
+  projectUnknownEntries:
+    '{count, plural, other {Có # tệp nằm trong dự án nhưng không thuộc về dự án. Các tệp này sẽ bị bỏ qua ở lần lưu tiếp theo.}}',
+  projectSourceLength:
+    '{count, plural, other {Có # âm thanh sau khi giải mã có thời lượng khác với thời lượng ghi trong dự án. Thời lượng đã được điều chỉnh cho khớp.}}',
+  projectUnplayable:
+    '{count, plural, other {Phiên bản này không phát được # âm thanh trong dự án. Các đoạn dùng những âm thanh này sẽ không có tiếng tại đây.}}',
+  mixTooLong: 'Dự án quá dài nên không thể trộn âm thanh trong bộ nhớ.',
 } satisfies Record<keyof typeof en, string>

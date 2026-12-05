@@ -13,15 +13,20 @@ import {
   MusicFileError,
   parseChord,
   parseKey,
+  isMusicPackage,
   readMusicFile,
   PRESET_NAMES,
   renderScore,
+  soundTags,
   type Issue,
   type IssueCode,
   type MusicDoc,
   type TimeSig,
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
+import { readMusicPackage } from '@gladoffice/music-core/package'
+// the strict check of kept instrument sounds, which the app loads on use
+import '@gladoffice/music-core/voice-check'
 import { encodeFlacAudio } from '@gladoffice/music-core/flac'
 import { starterScore } from '@gladoffice/music/starter'
 import type {
@@ -39,10 +44,11 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
-import { bravuraPath, musicLibraryDir, musicModelsDir } from '../resources'
+import { bravuraPath, configureLocalFontFiles, musicLibraryDir, musicModelsDir } from '../resources'
 import { CliError, EXIT, newerFormatError, unavailable } from '../result'
 import { encodeSound } from './audio'
 import { didYouMean } from '../suggest'
+import { withTags } from '@gladoffice/audio-core/tags'
 import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 /**
@@ -54,13 +60,19 @@ import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
 // ── files ──────────────────────────────────────────────────────────────
 
-/** Scores read from a file of a newer minor version (format-ops.md, File format › Versions). */
+/**
+ * Scores read from a file of a newer minor version (format-ops.md, File format › Versions)
+ * or from a package with samples (Kept instrument sounds): `packaged` holds the latter.
+ */
 const newer = new WeakSet<MusicDoc>()
+const packaged = new WeakSet<MusicDoc>()
 
 export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
   try {
-    const read = readMusicFile(bytes)
-    if (read.newer) newer.add(read.doc)
+    const isPackage = typeof bytes !== 'string' && isMusicPackage(bytes)
+    const read = isPackage ? readMusicPackage(bytes) : readMusicFile(bytes)
+    if (read.newer || isPackage) newer.add(read.doc)
+    if (isPackage) packaged.add(read.doc)
     return read.doc
   } catch (err) {
     const newerFile = newerFormatError(err)
@@ -88,7 +100,9 @@ export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string)
   if (newer.has(doc) && resolve(input) === resolve(output))
     throw new CliError(
       EXIT.usage,
-      `${input}: made by a newer GladOffice; it opens read-only, so it is not written back in place`,
+      packaged.has(doc)
+        ? `${input}: a package with sampled instruments, which this version cannot play yet; it opens read-only, so it is not written back in place`
+        : `${input}: made by a newer GladOffice; it opens read-only, so it is not written back in place`,
       undefined,
       {
         reason: 'invalid_file',
@@ -101,9 +115,10 @@ export function refuseNewerInPlace(doc: MusicDoc, input: string, output: string)
 export function musicSummary(doc: MusicDoc) {
   const bars = doc.sections.reduce((n, s) => n + s.bars.length, 0)
   const issues = checkScore(doc)
+  const { transcription: _transcription, ...meta } = doc.meta
   return {
-    title: doc.meta.title,
-    ...(doc.meta.composer ? { composer: doc.meta.composer } : {}),
+    // the title and the common metadata (docs/spec/music/format-ops.md, Song metadata)
+    ...meta,
     bpm: doc.global.bpm,
     key: doc.global.key,
     meter: doc.global.timeSig.join('/'),
@@ -129,7 +144,7 @@ const MUSIC_GUIDE_INTRO = [
   'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
   'Pitches are MIDI numbers or names ("F#5", in paste clips too); durations "1" "2" "4" "8" "16" "32" "64" (whole = 1) with "." or ".." for dots, or {base, dots?}. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
-  'Writing a melody: setBarNotes takes bars in the text `music read` prints for a track, the .gladmusic file\'s event grammar ("C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2.": | between bars, r a rest, C4+E4 a chord, ~ a tie, @0.8 a velocity, ;marks after an event such as p, staccato, 3:2/8 for a tuplet, lyric=Twin-, v2: before voice 2); a short bar is filled with rests, an overfull one is refused with the beats still free.',
+  'Writing a melody: setBarNotes takes bars in the text `music read` prints for a track, the .gladmusic file\'s event grammar ("C5/4;mf;(1 D5/8 E5/8 F5/4. G5/8;1) | D5/16;acciaccatura C5/4 r/2.": | between bars, r a rest, C4+E4 a chord, ~ a tie, @0.8 a velocity, ;marks after an event such as p, staccato, 3:2/8 for a tuplet, lyric[en]=Twin- for a syllable of lyric version en, v2: before voice 2); a short bar is filled with rests, an overfull one is refused with the beats still free.',
   `${FIELD_NOTATION} \`gladoffice music read <file>\` shows the section ids, tracks and notes.`,
   'Music for a film cut: music_conform turns the anchor times (hits, accents, a stop) into bars whose lines land on them and gives the ops; music_read with timeline gives the start second of every bar; setSectionMix cutTails makes a gap silent (no release or reverb from before); music_render without end stops at the end of the score.',
   'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with music_create (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
@@ -176,6 +191,7 @@ const CODES = {
   'slur-open': true,
   'unknown-preset': true,
   'unused-param': true,
+  'voice-unplayable': true,
 } satisfies Record<IssueCode, true>
 
 /** Every check `music check` runs (the checker's issue codes). */
@@ -352,13 +368,13 @@ export function newSong(options: NewSongOptions): MusicDoc {
 
 // ── render ─────────────────────────────────────────────────────────────
 
-export const RENDER_FORMATS = ['wav', 'mp3', 'ogg', 'flac', 'pdf', 'svg', 'png'] as const
+export const RENDER_FORMATS = ['wav', 'mp3', 'm4a', 'ogg', 'flac', 'pdf', 'svg', 'png'] as const
 export type RenderFormat = (typeof RENDER_FORMATS)[number]
 
 /** Why a render format is not available here (null: it is). */
 export function unavailableReason(format: RenderFormat): string | null {
   if (format === 'ogg')
-    return 'Ogg Opus needs the WebCodecs AudioEncoder, which Node does not have; render MP3, FLAC or WAV, or export Ogg from the GladOffice app'
+    return 'Ogg Opus needs the WebCodecs AudioEncoder, which Node does not have; render MP3, M4A, FLAC or WAV, or export Ogg from the GladOffice app'
   return null
 }
 
@@ -405,7 +421,7 @@ const dbfs = (x: number) => (x > 0 ? Math.round(20 * Math.log10(x) * 10) / 10 : 
 
 export async function renderMusic(
   doc: MusicDoc,
-  format: 'wav' | 'mp3' | 'flac',
+  format: 'wav' | 'mp3' | 'm4a' | 'flac',
   options: RenderOptions,
 ): Promise<{ bytes: Uint8Array; detail: Record<string, unknown> }> {
   await loadMusicData(doc)
@@ -437,19 +453,26 @@ export async function renderMusic(
   const frames = buffer.left.length
   const rms = frames ? Math.sqrt(sum / (2 * frames)) : 0
   const bits = options.bits ?? (format === 'flac' ? 24 : 16)
-  const bytes =
+  const encoded =
     format === 'wav'
       ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       : format === 'flac'
         ? encodeFlacAudio(buffer, bits)
-        : await encodeSound([buffer.left, buffer.right], buffer.sampleRate, 'mp3', {
-            kbps: options.kbps,
+        : // MP3 at `kbps`; M4A as the app writes it (AAC-LC, 192 kbit/s)
+          await encodeSound([buffer.left, buffer.right], buffer.sampleRate, format, {
+            ...(format === 'mp3' ? { kbps: options.kbps } : {}),
           })
+  // the song's metadata in the file's own tags (docs/spec/music/interchange.md, Song metadata)
+  const bytes = withTags(encoded, soundTags(doc.meta))
   return {
     bytes,
     detail: {
       format,
-      ...(format === 'mp3' ? { bitrate: options.kbps ?? 192 } : { bits }),
+      ...(format === 'mp3'
+        ? { bitrate: options.kbps ?? 192 }
+        : format === 'm4a'
+          ? { bitrate: 192 }
+          : { bits }),
       seconds: Math.round((frames / buffer.sampleRate) * 1000) / 1000,
       sampleRate: buffer.sampleRate,
       peakDb: dbfs(peak),
@@ -461,13 +484,14 @@ export async function renderMusic(
 
 /**
  * The editor's score export (apps/music/src/score-export.ts, docs/spec/music.md, Score PDF
- * and image) in jsdom: Bravura from disk, the PDF's words in the standard Times faces,
+ * and image) in jsdom: Bravura from disk, the PDF's words in the standard Times faces
+ * (right-to-left lyrics shaped in the GladOffice fonts of their script, from disk),
  * a PNG drawn from the SVG in a local browser (the diagram renderer's page).
  */
 export async function renderScoreFile(
   doc: MusicDoc,
   format: 'pdf' | 'svg' | 'png',
-  options: { accompaniment: boolean },
+  options: { accompaniment: boolean; allowMissingFonts?: boolean },
 ): Promise<{ bytes: Uint8Array; detail: Record<string, unknown> }> {
   const font = bravuraPath()
   if (!font)
@@ -479,8 +503,19 @@ export async function renderScoreFile(
   await ensureDom()
   const fontBytes = new Uint8Array(readFileSync(font))
   await measureTextWithoutCanvas(fontBytes)
-  const { exportScore } = await import('@gladoffice/music/score-export')
+  // Hebrew, Arabic and Persian lyrics: the GladOffice faces of their script, read from disk
+  if (format === 'pdf') configureLocalFontFiles()
+  const { exportScore, isRtlText } = await import('@gladoffice/music/score-export')
   const { en } = await import('@gladoffice/music/strings')
+  const hasRtlLyrics = (score: MusicDoc) =>
+    score.sections.some((section) =>
+      section.bars.some((bar) =>
+        Object.values(bar.notes).some((events) =>
+          events.some((e) => e.lyric?.some((l) => isRtlText(l.text))),
+        ),
+      ),
+    )
+  let missing = ''
   const svgOrPdf = await exportScore(doc, format === 'png' ? 'svg' : format, {
     lang: 'en',
     strings: en,
@@ -488,11 +523,34 @@ export async function renderScoreFile(
     accompaniment: options.accompaniment,
     musicFont: async () => fontBytes,
     standardText: true,
+    missing: (chars) => (missing = chars),
   })
   const detail: Record<string, unknown> = { format, accompaniment: options.accompaniment }
   if (format === 'pdf') {
+    // never a PDF that silently leaves words out
+    if (missing && !options.allowMissingFonts)
+      throw new CliError(
+        EXIT.usage,
+        `the PDF would leave out characters no font here can draw: ${[...missing].join(' ')}`,
+        { missing },
+        {
+          reason: 'unsupported',
+          suggestion:
+            'set GLADOFFICE_FONTS_DIR to the GladOffice fonts (packages/fonts/hosted), render --format svg or png, or pass --allow-missing-fonts to write the PDF without them',
+        },
+      )
     const { PDFDocument } = await import('pdf-lib')
     detail.pages = (await PDFDocument.load(svgOrPdf)).getPageCount()
+    const warnings: string[] = []
+    if (missing) {
+      detail.missing = missing
+      warnings.push(`characters left out (no font for them here): ${[...missing].join(' ')}`)
+    }
+    if (hasRtlLyrics(doc))
+      warnings.push(
+        'right-to-left lyrics are drawn shaped and in order; the order in which PDF readers extract mixed-direction text from them is approximate',
+      )
+    if (warnings.length) detail.warnings = warnings
     return { bytes: svgOrPdf, detail }
   }
   if (format === 'svg') return { bytes: svgOrPdf, detail }
@@ -658,6 +716,8 @@ export async function searchLibrary(
 export async function libraryPiece(
   env: NodeJS.ProcessEnv,
   id: string,
+  /** a song's words in this language when the library has them (music-library.md, Lyrics) */
+  lang?: string,
 ): Promise<{ text: string; doc: MusicDoc; entry: LibraryPiece }> {
   const { files } = await libraryFiles(env)
   // the main catalogue, else the shards' (docs/spec/music-library.md, Lookup by id)
@@ -672,7 +732,7 @@ export async function libraryPiece(
         : 'run `gladoffice music search <words>` for piece ids',
     })
   }
-  const text = await files.piece(id)
+  const text = await files.piece(id, lang)
   return { text, doc: parseMusic(text, `library piece ${id}`), entry: found.piece }
 }
 

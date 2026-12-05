@@ -148,9 +148,27 @@ export class Joined {
     }
   }
 
-  /** Tree insertion order, independent of which category arrived first. */
+  /**
+   * Tree insertion order, independent of which category arrived first: by `first`, the
+   * words put in their first documents' order (a counting sort), then each document's words
+   * by their place among its category's keys.
+   */
   ordered(): [string, Occurrences][] {
-    return [...this.words].sort((a, b) => a[1].first - b[1].first)
+    const docs = this.lengths.length / FIELDS.length
+    const ends = new Int32Array(docs + 1)
+    for (const { first } of this.words.values()) ends[Math.floor(first / FIRST_SPAN) + 1]++
+    for (let doc = 0; doc < docs; doc++) ends[doc + 1]! += ends[doc]!
+    const next = ends.slice(0, docs)
+    const out = new Array<[string, Occurrences]>(this.words.size)
+    for (const entry of this.words) out[next[Math.floor(entry[1].first / FIRST_SPAN)]!++] = entry
+    for (let doc = 0; doc < docs; doc++) {
+      const start = ends[doc]!,
+        end = ends[doc + 1]!
+      if (end - start < 2) continue
+      const words = out.slice(start, end).sort((a, b) => a[1].first - b[1].first)
+      for (let i = 0; i < words.length; i++) out[start + i] = words[i]!
+    }
+    return out
   }
 
   /**

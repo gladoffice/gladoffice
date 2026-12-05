@@ -71,14 +71,6 @@ export function selectLayer(ed: EditorState, index: number, target: 'pixels' | '
     void ed.enqueue(select)
   } else ed.interact(select)
 }
-export async function newAdjustmentLayer(ed: EditorState, id: string) {
-  captureSelection(ed)
-  const surface = ed.doc.captureSurface()
-  await ed.enqueue(async () => {
-    await layersModel(ed)
-    await (await import('../layers/adjustment.svelte')).newAdjustmentLayer(ed.ctx, id, surface)
-  })
-}
 
 // ---- commands ----
 /** an edit that finishPending would apply and close: a mode, the Move frame, a text box or a tool's pending operation */
@@ -156,8 +148,12 @@ export function pendingOp(ed: EditorState): Pending | null {
 /** a pointer gesture under way (a stroke, an outline, a drag) */
 const gesture = (ed: EditorState) =>
   Boolean(ed.pointerTool || ed.stroke || ed.marquee || ed.lasso || ed.patchDrag)
-/** Undo and Redo follow a pending operation's adjustments, then the document history. */
+/**
+ * Ctrl/⌘+Z (Shift+Z, Y), Edit › Undo and Redo and the hosts': inside a pending operation its
+ * last adjustment, else the last step, in the document's queue (Busy)
+ */
 function stepHistory(ed: EditorState, direction: 'undo' | 'redo') {
+  // a long action is writing its step
   if (ed.busy) return
   const pending = pendingOp(ed)
   if (pending) {

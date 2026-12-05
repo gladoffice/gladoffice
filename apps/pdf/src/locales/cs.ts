@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'Vlastnosti',
   'panels.empty': 'Zatím tu nic není',
   'panels.bookmarkDefault': 'Stránka {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'Seznam záložek je příliš dlouhý nebo má příliš mnoho úrovní vnoření. Zde lze upravit nejvýše 10 000 záložek v 64 úrovních.',
   'panels.bookmarkAdd': 'Přidat záložku pro aktuální stránku',
   'panels.bookmarkRename': 'Přejmenovat',
   'panels.bookmarkExpand': 'Rozbalit „{name}“',
@@ -490,6 +492,10 @@ export default {
   'edit.case.menu': 'Změnit velikost písmen',
   'edit.case.sentence': 'Věty začínají velkým písmenem',
   'edit.image.insert': 'Obrázek',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Nahradit',
   'edit.image.extract': 'Extrahovat',
   'edit.image.rotateCw': 'Otočit doprava',

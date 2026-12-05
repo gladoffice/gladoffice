@@ -22,7 +22,12 @@
     "./conform": "./src/conform.ts",
     "./synth/master": "./src/synth/master.ts",
     "./synth/prng": "./src/synth/prng.ts",
-    "./file-text": "./src/file-text.ts"
+    "./file-text": "./src/file-text.ts",
+    "./file": "./src/file.ts",
+    "./package": "./src/file-package.ts",
+    "./voice-check": "./src/synth/voice-check.ts",
+    "./hum": "./src/hum/index.ts",
+    "./hum-hear": "./src/hum/hear.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

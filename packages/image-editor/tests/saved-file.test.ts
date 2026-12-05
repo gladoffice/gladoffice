@@ -134,8 +134,8 @@ it('a Save after Start drawing writes the new canvas, not the one saved before',
 })
 
 it('an undo asked while a save encodes changes neither its bytes nor its counter', async () => {
-  // Codex r11 (snapshot first): the layers and the counter are read together, at once, and
-  // the save's hold refuses an undo until the bytes are made, so they always agree
+  // Codex r11 (snapshot first): the layers and the counter are read together, at once; an
+  // undo asked once the Save has its turn waits behind it in the document's queue (Busy)
   const { handle, canvas, dirty } = await openTab()
   clickPixel(canvas, 3, 5)
   await nextPaint()
@@ -144,13 +144,11 @@ it('an undo asked while a save encodes changes neither its bytes nor its counter
   const capture = await saving
   await nextPaint()
   expect(at(decodeTga(capture.bytes), 3, 5)).toEqual(black)
+  // the undo landed after the capture: a change the save does not hold
   handle.saved!(capture, capture.revision)
   await nextPaint()
-  // saved is what the picture shows: the next Save gives the same bytes back
-  expect((await handle.save()).bytes).toBe(capture.bytes)
-  // an undo after the save is a change again
-  expect(handle.undo!()).toBe(true)
-  await nextPaint()
   expect(dirty.at(-1)).toBe(true)
-  expect(at(decodeTga((await handle.save()).bytes), 3, 5)).not.toEqual(black)
+  const next = await handle.save()
+  expect(next.revision).toBeGreaterThan(capture.revision!)
+  expect(at(decodeTga(next.bytes), 3, 5)).not.toEqual(black)
 })

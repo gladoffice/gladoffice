@@ -95,8 +95,9 @@ export class XlsxWorkerClient {
     name = 'workbook.xlsx',
     locale = 'en',
     shortDateFormat?: string,
+    generated = false,
   ): Promise<T> {
-    return this.request('open', [this.hold(bytes), name, locale, shortDateFormat])
+    return this.request('open', [this.hold(bytes), name, locale, shortDateFormat, generated])
   }
   /**
    * CSV text (UTF-8) opened as a one-sheet workbook on `skeleton`, the blank package
@@ -124,7 +125,17 @@ export class XlsxWorkerClient {
     sheetId: string
     range: CellRange
   }): Promise<T> {
-    return this.request('readRange', [input.sessionId, input.sheetId, input.range])
+    return this.request<T>('readRange', [input.sessionId, input.sheetId, input.range]).then(
+      (range) => {
+        // the worker boxes a long text its cells share, so it crosses once (host.ts boxTexts)
+        const cells = (range as { cells?: Array<{ value?: unknown }> } | null)?.cells
+        for (const cell of Array.isArray(cells) ? cells : []) {
+          const box = cell.value
+          if (typeof box === 'object' && box !== null && 'boxed' in box) cell.value = box.boxed
+        }
+        return range
+      },
+    )
   }
   readFormulaCells<T = unknown>(input: { sessionId: string; sheetId: string }): Promise<T> {
     return this.request('readFormulaCells', [input.sessionId, input.sheetId])

@@ -5,6 +5,8 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
 import type { SelectionScope } from '../protocol'
+import { isBlankDocument } from '../protocol/context'
+import type { WritePosition } from '../doc-writer'
 import type { ToolExecution } from '../tools'
 
 export const fail = (summary: string, output: string): ToolExecution => ({
@@ -146,6 +148,33 @@ export const STALE_DOC_ERROR =
 
 export function rangeError(editor: Editor): string {
   return `block index invalid or out of range (the document has ${editor.state.doc.childCount} blocks); call get_document_context for fresh indexes`
+}
+
+/**
+ * Where write_document drafts and lands its content, or the validation error. Here, not in
+ * `../tools`, so the draft writer reads it without the tool executors, which load with an
+ * agent's first call.
+ */
+export function resolveWritePosition(
+  editor: Editor,
+  input: Record<string, unknown>,
+): { position: WritePosition } | { error: string } {
+  const afterRaw = input.afterBlockIndex
+  if (afterRaw !== undefined && afterRaw !== null) {
+    if (
+      !Number.isInteger(afterRaw) ||
+      Number(afterRaw) < -1 ||
+      Number(afterRaw) >= editor.state.doc.childCount
+    )
+      return { error: rangeError(editor) }
+    return { position: { kind: 'after', index: Number(afterRaw) } }
+  }
+  if (isBlankDocument(editor) || input.replaceDocument === true)
+    return { position: { kind: 'whole' } }
+  return {
+    error:
+      'the document is not blank: pass afterBlockIndex to insert the new content after a block, or replaceDocument=true when the user asked to rewrite the whole document',
+  }
 }
 
 export function validRange(

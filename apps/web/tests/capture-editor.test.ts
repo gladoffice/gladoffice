@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it, vi } from 'vitest'
 import type { EditorHandle, OfficeFile } from '@gladoffice/platform'
-import { captureEditor, createCaptureKeeper } from '../src/capture-editor'
+import { captureEditor } from '../src/capture-editor'
 
 const file: OfficeFile = {
   id: 'capture-source',
@@ -28,61 +28,6 @@ it('editor capture forwards explicit and omitted user-save purposes', async () =
   expect(await captureEditor(handle, { background: false })).toBe(file)
   expect(await captureEditor(handle, {})).toBe(file)
   expect(handle.save.mock.calls).toEqual([[{ background: false }], [{ background: undefined }]])
-})
-
-it('the capture keeper hands its bytes over once, and only for the capture it keeps', () => {
-  const keeper = createCaptureKeeper()
-  keeper.keep({ requestId: 'r1', background: false }, file)
-  const meta = { id: 'b', name: 'B.md', mimeType: 'text/markdown', lastModified: 1 }
-  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'r0', clean: true })).toBe(
-    undefined,
-  )
-  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'r1', clean: true })?.bytes).toBe(
-    file.bytes,
-  )
-  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'r1', clean: true })).toBe(
-    undefined,
-  )
-  // bytes the shell sent go to the editor as they are
-  const sent = { ...meta, bytes: new Uint8Array([1]) }
-  expect(keeper.savedFile({ type: 'saved', file: sent, clean: true })).toBe(sent)
-})
-
-it('the capture keeper holds one capture, and lets it go when the shell says so', () => {
-  // Codex r12 P2: at most one retained capture per tab; a cancelled picker releases it
-  const keeper = createCaptureKeeper()
-  const meta = { id: 'b', name: 'B.md', mimeType: 'text/markdown', lastModified: 1 }
-  keeper.keep({ requestId: 'first', background: false }, file)
-  keeper.keep({ requestId: 'second', background: false }, { ...file, bytes: new Uint8Array([7]) })
-  // a newer capture replaces the one kept
-  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'first', clean: true })).toBe(
-    undefined,
-  )
-  keeper.keep({ requestId: 'third', background: false }, file)
-  // a release names its capture: another's leaves it
-  keeper.release('second')
-  keeper.release('third')
-  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'third', clean: true })).toBe(
-    undefined,
-  )
-  // a saved message with the bytes frees the capture too
-  keeper.keep({ requestId: 'fourth', background: false }, file)
-  keeper.savedFile({ type: 'saved', file: { ...meta, bytes: file.bytes }, clean: true })
-  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'fourth', clean: true })).toBe(
-    undefined,
-  )
-})
-
-it('a copy that answers late never replaces the bytes a Save keeps', () => {
-  const keeper = createCaptureKeeper()
-  keeper.keep({ requestId: 'save', background: false }, file)
-  // a slow copy for elsewhere (timed out in the shell) finishes before `saved` arrives
-  keeper.keep({ requestId: 'copy', copy: true }, { ...file, bytes: new Uint8Array([9]) })
-  keeper.keep({ requestId: 'recovery', background: true }, { ...file, bytes: new Uint8Array([8]) })
-  const meta = { id: 'b', name: 'B.md', mimeType: 'text/markdown', lastModified: 1 }
-  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'save', clean: true })?.bytes).toBe(
-    file.bytes,
-  )
 })
 
 it('editor capture supports existing zero-argument saves', async () => {

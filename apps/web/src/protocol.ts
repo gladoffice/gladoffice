@@ -12,6 +12,8 @@ import type {
   FontSubstitution,
   ImportSummary,
   OfficeFile,
+  PlaybackCommand,
+  PlaybackDetail,
   SaveFormat,
 } from '@gladoffice/platform'
 import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
@@ -59,7 +61,11 @@ export type ShellToEditor =
       outsideAi?: string[]
       /** Shell-minted per mount; never supplied by a tool or document. */
       agentSessionId: string
+      /** the tab is in front (docs/spec/shell.md, Background tabs rest); true when absent */
+      front?: boolean
     }
+  /** the tab came to the front or went behind (`EditorContext.front`) */
+  | { type: 'front'; front: boolean }
   /** `format`: the type a user Save As chose (docs/spec/shell.md, Save as type) */
   | {
       type: 'serialize'
@@ -80,9 +86,8 @@ export type ShellToEditor =
   /** `revision`: the editor's change counter the saved capture held (One save contract) */
   | { type: 'saved'; file: OfficeFile; clean: boolean; revision?: number }
   /**
-   * The file a Save wrote from the editor's capture `capture` (its `serialize` request id),
-   * when the shell is certain the editor's host still keeps that capture: the bytes stay with
-   * the host, which hands its own back (`savedFile`)
+   * The file a Save wrote from the editor's capture `capture` (its `serialize` request id):
+   * the bytes stay with the editor's host, which hands its own back (`savedFile`)
    */
   | {
       type: 'saved'
@@ -91,8 +96,6 @@ export type ShellToEditor =
       clean: boolean
       revision?: number
     }
-  /** the shell will not name the Save capture `capture`: the host frees its bytes */
-  | { type: 'release-capture'; capture: string }
   /**
    * A save running past 1 s: `status` ("Saving…" in the user's language) for the editor's
    * status line, then no `status` when it ends (docs/spec/shell.md, Saving shows on the tab)
@@ -118,6 +121,8 @@ export type ShellToEditor =
   | { type: 'print' }
   /** open File › Document properties (Inspect document's Edit…; docs/spec/document-info.md) */
   | { type: 'document-properties' }
+  /** the tab's playback control (`EditorHandle.playback`; shell.md, Playback control on the tab) */
+  | { type: 'playback'; command: PlaybackCommand }
   | { type: 'theme'; theme: 'light' | 'dark' }
   /** the file is edited in another window, or no longer (shell.md, Same file in several windows) */
   | { type: 'read-only'; readOnly: boolean }
@@ -138,8 +143,16 @@ export type ShellToEditor =
       inspectDocument?: string
     }
   | { type: 'dispose' }
-  /** an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5) */
-  | { type: 'library-insert'; item: LibraryInsertItem }
+  /**
+   * an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5); `id`
+   * names it in the editor's answer (`library-taken` or `library-refused`)
+   */
+  | { type: 'library-insert'; item: LibraryInsertItem; id: string }
+  /**
+   * the shell's answer to `library-ready` `id` (libraries.md, 3, One write gate): `run` when
+   * the tab is writable now; the frame runs or cancels the prepared step in this handler
+   */
+  | { type: 'library-commit'; id: string; run: boolean }
 
 export type EditorToShell =
   | AgentRpcResponse
@@ -179,8 +192,16 @@ export type EditorToShell =
   | { type: 'title'; title: string; named?: true }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */
   | { type: 'doc-kind'; kind: NonNullable<DesignBlank['kind']> }
-  /** the document makes sound in the page, or stopped (`EditorContext.onPlaying`) */
-  | { type: 'playing'; playing: boolean }
+  /**
+   * the document makes sound in the page, or stopped; with `detail`, the tab controls its
+   * playback (`EditorContext.onPlaying`)
+   */
+  | { type: 'playing'; playing: boolean; detail?: PlaybackDetail }
+  /**
+   * Escape pressed in the editor: an open popover of the shell closes too (the tab's
+   * playback popover; shell.md, Playback control on the tab). The editor still has the key.
+   */
+  | { type: 'escape' }
   /** a long action closing would stop runs, or ended (`EditorContext.onBusy`) */
   | { type: 'busy'; message: string | null }
   | { type: 'serialized'; requestId: string; file: OfficeFile }
@@ -219,6 +240,8 @@ export type EditorToShell =
       file?: OfficeFile
       background?: boolean
       untitled?: boolean
+      /** an item that could not go in, opening late: shown only over a tab or Home (libraries.md, 3) */
+      late?: boolean
     }
   | {
       type: 'command'
@@ -226,6 +249,8 @@ export type EditorToShell =
         | 'save'
         | 'save-as'
         | 'open'
+        /** a blank tab's own Open (the Image start card): the file takes this tab's place */
+        | 'open-here'
         | 'palette'
         | 'music-library'
         | 'rename'
@@ -245,6 +270,14 @@ export type EditorToShell =
     }
   /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */
   | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
+  /**
+   * the answer to `library-insert` `id` (libraries.md, 3): taken, or refused (the shell opens
+   * it apart); an item still unanswered when its tab closes opens apart too
+   */
+  | { type: 'library-taken'; id: string }
+  | { type: 'library-refused'; id: string }
+  /** an editor frame prepared item `id`: the shell checks its lock and answers `library-commit` */
+  | { type: 'library-ready'; id: string }
   /** a part of the document in a linked tab (docs/spec/shell.md, Linked tabs) */
   | { type: 'open-linked'; linkId: string; file: OfficeFile; label: string; unsaved?: boolean }
   /** the editor's answer to `linked-save` */

@@ -1,38 +1,38 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { DEFAULT_ZIP_LIMITS, readCentralDirectory, type ZipLimits } from '@gladoffice/zip-gate'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx } from '../src/index'
 import { buildDocx, IMAGE_PARAGRAPH_XML } from './helpers/build-docx'
 
-/** overwrite the declared uncompressed size of every central-directory record */
-function patchCentralSizes(bytes: Uint8Array, size: number): Uint8Array {
-  const out = bytes.slice()
-  const dv = new DataView(out.buffer, out.byteOffset, out.byteLength)
-  for (let i = 0; i + 28 <= out.length; i++) {
-    if (out[i] === 0x50 && out[i + 1] === 0x4b && out[i + 2] === 0x01 && out[i + 3] === 0x02) {
-      dv.setUint32(i + 24, size, true)
-    }
-  }
-  return out
-}
-
 const PLAIN_PARA = '<w:p><w:r><w:t>hello</w:t></w:r></w:p>'
 
 describe('zip bomb protection', () => {
-  it('rejects a part whose declared uncompressed size exceeds the per-part limit', async () => {
+  it.each([
+    {
+      title: 'rejects a part whose declared uncompressed size exceeds the per-part limit',
+      limit: 'maxPartBytes',
+      error: /part .* declares/,
+    },
+    {
+      title: 'rejects an archive whose total declared uncompressed size exceeds the limit',
+      limit: 'maxTotalBytes',
+      error: /total uncompressed/,
+    },
+  ] as const)('$title', async ({ limit, error }) => {
     const bytes = await buildDocx({ bodyXml: PLAIN_PARA })
-    const bomb = patchCentralSizes(bytes, 600 * 1024 * 1024)
-    await expect(parseDocx(bomb)).rejects.toThrow(/zip rejected.*uncompressed/)
-  })
-
-  it('rejects an archive whose total declared uncompressed size exceeds the limit', async () => {
-    const bytes = await buildDocx({ bodyXml: PLAIN_PARA })
-    const zip = await JSZip.loadAsync(bytes)
-    expect(Object.values(zip.files).filter((f) => !f.dir).length).toBeGreaterThanOrEqual(4)
-    // each part under the 256 MiB part limit, four or more past the 512 MiB total
-    const bomb = patchCentralSizes(bytes, 200 * 1024 * 1024)
-    await expect(parseDocx(bomb)).rejects.toThrow(/total uncompressed/)
+    const limits: ZipLimits = DEFAULT_ZIP_LIMITS
+    const entries = readCentralDirectory(bytes, limits.maxParts)
+    const largest = Math.max(...entries.map((entry) => entry.usize))
+    const previous = limits[limit]
+    // At the total boundary each part still fits on its own.
+    limits[limit] = limit === 'maxTotalBytes' ? largest : largest - 1
+    try {
+      await expect(parseDocx(bytes)).rejects.toThrow(error)
+    } finally {
+      limits[limit] = previous
+    }
   })
 
   it('rejects an archive with too many parts', async () => {

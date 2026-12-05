@@ -12,7 +12,7 @@
   import GalleryFrame from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
   import { watchQueryPositions, type QueryPositions } from '@gladoffice/platform/search-lexicon'
-  import { untrack } from 'svelte'
+  import { untrack, type Snippet } from 'svelte'
   import {
     SVG_ASSET_CATEGORIES,
     SVG_ASSET_STYLES,
@@ -20,6 +20,7 @@
     loadSvgAssetThumbs,
     loadSvgAssets,
     pixelTileScale,
+    prepareSvgNames,
     type SvgAsset,
     type SvgAssetCategory,
     type SvgAssetStyle,
@@ -63,6 +64,8 @@
     href?: (category: string | undefined) => string
     /** the user changed the category or the search */
     onView?: (view: { category?: string; query: string }) => void
+    /** the host's control at the right of the heading (the shell's mode dropdown) */
+    headingAside?: Snippet
   }
   let {
     lang,
@@ -74,6 +77,7 @@
     query: wantedQuery,
     href,
     onView,
+    headingAside,
   }: Props = $props()
 
   /** a category id of the library's, or All for anything else */
@@ -126,10 +130,28 @@
   $effect(() => watchQueryPositions(query, lang, (found) => (expanded = found)))
   const positions = $derived(expanded?.query === query ? expanded.positions : undefined)
 
+  // the names index, built in slices on the first search (libraries.md, 10); the results
+  // take the names' order once it is in
+  let named = $state.raw<readonly SvgAsset[] | null>(null)
+  $effect(() => {
+    const list = assets
+    if (!list || !query.trim() || named === list) return
+    let alive = true
+    void prepareSvgNames(list).then(() => {
+      if (alive) named = list
+    })
+    return () => {
+      alive = false
+    }
+  })
+
   const hasStyles = $derived(!!assets?.some((asset) => asset.style))
-  const result = $derived(
-    assets ? filterSvgAssets(assets, { query, category, style, moving, positions }) : null,
-  )
+  const result = $derived.by(() => {
+    void named
+    return assets
+      ? filterSvgAssets(assets, { query, category, style, moving, positions, lang })
+      : null
+  })
   // a new result list starts again with its first page
   let shown = $derived.by(() => {
     void result
@@ -202,6 +224,7 @@
       report()
     }}
     heading={category ? labels.categories[category] : labels.title}
+    {headingAside}
     labels={{
       categories: labels.categoriesTitle,
       all: labels.all,

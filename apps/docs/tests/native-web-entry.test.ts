@@ -1,24 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { webcrypto } from 'node:crypto'
+import { expect, it, vi } from 'vitest'
 import { runInNewContext } from 'node:vm'
 import { flushSync } from 'svelte'
-import type { Editor } from '@tiptap/core'
-import { closeHistory, undoDepth } from '@tiptap/pm/history'
+import { undoDepth } from '@tiptap/pm/history'
 import JSZip from 'jszip'
 import * as CFB from 'cfb'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { buildDocx, NESTED_TABLE_XML } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { htmlDir, htmlLang } from '@gladoffice/i18n'
 import type {
   AgentWriterPort,
   AgentWriterUpdate,
   BrowserFileHandle,
-  EditorContext,
-  EditorHandle,
   OfficeFile,
   PlatformStorage,
   StoreName,
@@ -31,33 +26,38 @@ import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
 import { validateDocsFamily } from '../src/web/docs-formats'
 import { decryptDocx, isEncryptedPackage } from '../src/web/docx-crypto'
+import { openedGitFileInfo } from '../src/web/git-file-info'
+// These tests mount the production entry and its real document/editor tree
+// (tests/helpers/native-entry.ts shims only unavailable browser APIs and local source URLs).
+import {
+  acknowledge,
+  append,
+  bridge,
+  cleanups,
+  context,
+  docx,
+  DOCX_MIME,
+  editorReady,
+  observers,
+  open,
+  sourceUrls,
+  useNativeEntry,
+  xml,
+} from './helpers/native-entry'
 
-// These tests mount the production entry and its real document/editor tree.
-// Only unavailable browser layout/font APIs and local source URLs are shimmed.
-const cleanups: (() => void | Promise<void>)[] = []
-const sourceUrls = new Map<string, Blob>()
-const observers: { disconnect: ReturnType<typeof vi.fn> }[] = []
-let urlId = 0
-const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-const bridge = () =>
-  (
-    window as unknown as {
-      __gladofficeDocs?: {
-        editor: Editor
-        getStatus(): string
-        exportHtml(): Promise<boolean>
-      }
-    }
-  ).__gladofficeDocs
 // The host the entry hands its controller, read back for the host's own cases.
-const hosts = vi.hoisted(() => ({ last: undefined as DocsHost | undefined }))
+const hosts = vi.hoisted(() => ({
+  last: undefined as DocsHost | undefined,
+  controller: undefined as
+    import('../src/renderer/document-controller.svelte').DocumentController | undefined,
+}))
 vi.mock('../src/renderer/document-controller.svelte', async (original) => {
   const actual = await original<typeof import('../src/renderer/document-controller.svelte')>()
   return {
     ...actual,
     createDocumentController: (options: Parameters<typeof actual.createDocumentController>[0]) => {
       hosts.last = options.host
-      return actual.createDocumentController(options)
+      return (hosts.controller = actual.createDocumentController(options))
     },
   }
 })
@@ -89,184 +89,7 @@ vi.mock('../src/renderer/parse-off-thread', async (original) => {
   }
 })
 
-beforeEach(() => {
-  if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
-  localStorage.clear()
-  sourceUrls.clear()
-  observers.length = 0
-  document.title = ''
-  vi.stubGlobal('CSS', { escape: (value: string) => value })
-  vi.stubGlobal('matchMedia', (media: string) =>
-    Object.assign(new EventTarget(), {
-      matches: false,
-      media,
-      onchange: null,
-      addListener() {},
-      removeListener() {},
-    }),
-  )
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      disconnect = vi.fn()
-      constructor() {
-        observers.push(this)
-      }
-      observe() {}
-      unobserve() {}
-    },
-  )
-  Object.defineProperty(document, 'fonts', {
-    configurable: true,
-    value: Object.assign(new EventTarget(), {
-      status: 'loaded',
-      ready: Promise.resolve(),
-      check: () => true,
-      load: async () => [],
-    }),
-  })
-  Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [] })
-  Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
-    configurable: true,
-    value: () => new DOMRect(),
-  })
-  Element.prototype.scrollTo ??= () => {}
-  Element.prototype.scrollIntoView ??= () => {}
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (input: RequestInfo | URL) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-      const blob = sourceUrls.get(url)
-      if (!blob) throw new Error(`Unexpected request from the Docs entry: ${url}`)
-      const bytes = await new Promise<ArrayBuffer>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(reader.result as ArrayBuffer)
-        reader.onerror = () => reject(reader.error)
-        reader.readAsArrayBuffer(blob)
-      })
-      return new Response(bytes, { headers: { 'Content-Type': blob.type } })
-    }),
-  )
-  // Explicitly unconfigured; the actual AI bridge need not read unavailable IndexedDB.
-  vi.stubGlobal(
-    'URL',
-    class extends URL {
-      static createObjectURL(blob: Blob) {
-        const url = `blob:docs-entry-${++urlId}`
-        sourceUrls.set(url, blob)
-        return url
-      }
-      static revokeObjectURL(url: string) {
-        sourceUrls.delete(url)
-      }
-    },
-  )
-})
-afterEach(async () => {
-  for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
-  flushSync()
-  streaming.callbacks = null
-  const requestedUrls = vi
-    .mocked(fetch)
-    .mock.calls.map(([input]) =>
-      typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
-    )
-  // only local blobs, and the converter's same-origin deployment manifest
-  const manifest = new URL('convert/manifest.json', document.baseURI).href
-  expect(requestedUrls.every((url) => url.startsWith('blob:docs-entry-') || url === manifest)).toBe(
-    true,
-  )
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-  document.body.replaceChildren()
-  delete (window as unknown as Record<string, unknown>).__gladofficeDocs
-})
-
-function context(file: OfficeFile): EditorContext {
-  return {
-    file,
-    lang: 'en',
-    onDirty: vi.fn(),
-    onTitle: vi.fn(),
-    exportFile: vi.fn(async () => false),
-    platform: {
-      files: {
-        open: vi.fn(async () => []),
-        openHandles: vi.fn(async () => []),
-        save: vi.fn(async (saved) => saved),
-        export: vi.fn(async () => 'download' as const),
-        fromFile: vi.fn(),
-        get: vi.fn(),
-        recent: vi.fn(async () => []),
-        forget: vi.fn(async () => {}),
-        lastSaveResult: vi.fn(),
-      },
-      settings: { get: vi.fn(async (_key, fallback) => fallback), set: vi.fn() },
-      autosave: { put: vi.fn(), get: vi.fn(), list: vi.fn(async () => []), remove: vi.fn() },
-      dialogs: { confirm: vi.fn(async () => true), alert: vi.fn() },
-    },
-  }
-}
-async function docx(): Promise<OfficeFile> {
-  const zip = await JSZip.loadAsync(await buildBlankDocx())
-  const xml = await zip.file('word/document.xml')!.async('string')
-  zip.file(
-    'word/document.xml',
-    xml.replace('<w:p/>', '<w:p><w:r><w:t>Original document.</w:t></w:r></w:p>'),
-  )
-  zip.file(
-    'customXml/untouched.xml',
-    '<extension vendor="test">Keep this exact archive.</extension>',
-  )
-  return {
-    id: 'entry-source',
-    name: 'Source.docx',
-    mimeType: DOCX_MIME,
-    lastModified: 1234,
-    bytes: await zip.generateAsync({ type: 'uint8array' }),
-  }
-}
-async function open(file?: OfficeFile, sessionId?: string, extra: Partial<EditorContext> = {}) {
-  const ctx = { ...context(file ?? (await docx())), ...extra }
-  if (sessionId) ctx.agentSessionId = sessionId
-  const target = document.body.appendChild(document.createElement('div'))
-  const handle = await mountEditor(target, ctx)
-  let disposed = false
-  const dispose = async () => {
-    if (disposed) return
-    disposed = true
-    handle.dispose()
-    await Promise.resolve()
-    flushSync()
-  }
-  cleanups.push(dispose)
-  return { ctx, target, handle, dispose }
-}
-async function editorReady(text = 'Original document.') {
-  await vi.waitFor(() => {
-    flushSync()
-    expect(bridge()?.editor?.isDestroyed, bridge()?.getStatus()).toBe(false)
-    expect(bridge()?.editor.state.doc.textContent, bridge()?.getStatus()).toContain(text)
-  })
-  return bridge()!.editor
-}
-function append(editor: Editor, text: string) {
-  flushSync(() => {
-    editor.view.dispatch(
-      closeHistory(editor.state.tr).insertText(text, editor.state.doc.content.size - 1),
-    )
-  })
-}
-async function xml(file: OfficeFile) {
-  return (await JSZip.loadAsync(file.bytes)).file('word/document.xml')!.async('string')
-}
-function acknowledge(handle: EditorHandle, file: OfficeFile & { revision?: number }) {
-  expect(handle.saved, 'The native entry must accept the shell persistence receipt').toBeTypeOf(
-    'function',
-  )
-  flushSync(() => handle.saved!(file, file.revision))
-}
+useNativeEntry(() => (streaming.callbacks = null))
 
 it('Docs browser entry saves edits made while a DOCX is progressively opening', async () => {
   const original = await docx()
@@ -867,7 +690,8 @@ it('Docs browser entry exposes guarded real tools and revokes before controller 
   expect(context.value.document).toContain('Original document.')
   const names = context.value.manifest.tools.map((tool) => tool.name)
   expect(names).toContain('set_header_footer')
-  expect(names).not.toContain('insert_picture')
+  // library pictures need no attachment reader (agent-editors.md, Library pictures in Docs)
+  expect(names).toEqual(expect.arrayContaining(['insert_picture', 'picture_search']))
   expect(names).not.toContain('write_document')
   handle.setAi?.(true)
   expect(await surface.beginRun({ runId: 'native-run', attachmentIds: [] })).toMatchObject({
@@ -1207,7 +1031,9 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
       }
       return {
         name: options.suggestedName,
-        getFile: vi.fn(),
+        // a new file from the save picker reads back empty, as in a browser (the newer-project
+        // check reads the target before writing over it, gladaudio.md, Versions)
+        getFile: vi.fn(async () => new File([], options.suggestedName)),
         createWritable: async () => writer,
       }
     })
@@ -1981,4 +1807,51 @@ it('a .gladdoc of this minor asks for no Save As', async () => {
   await editorReady()
   expect(onSaveAsFirst).not.toHaveBeenCalled()
   expect(bridge()!.getStatus()).not.toBe(translate('en', 'appDocsGladdocNewer'))
+})
+
+it('a .gladdoc keeps the Info Word cannot hold through an edit', async () => {
+  // docs/spec/gladdoc.md, Docs editor, Info
+  const { docxToGladdoc, packGladdoc, unpackGladdoc } = await import('@gladoffice/gladdoc')
+  const files = docxToGladdoc((await docx()).bytes)
+  const json = JSON.parse(new TextDecoder().decode(files.get('document.json')))
+  const info = {
+    title: 'Report',
+    authors: [{ name: 'Ann', role: 'editor' }],
+    license: 'MIT',
+    language: ['fr', 'en'],
+  }
+  files.set('document.json', new TextEncoder().encode(JSON.stringify({ ...json, info })))
+  const { handle } = await open({
+    id: 'gladdoc-info',
+    name: 'Info.gladdoc',
+    mimeType: GLADDOC_MIME,
+    lastModified: 1,
+    bytes: packGladdoc(files),
+  })
+  const editor = await editorReady()
+  // File › Document properties gets it in full
+  expect(openedGitFileInfo()).toMatchObject(info)
+  append(editor, ' Edited.')
+  const capture = await handle.save({ format: 'gladdoc' })
+  const saved = new TextDecoder().decode(unpackGladdoc(capture.bytes).get('document.json'))
+  expect(JSON.parse(saved).info).toMatchObject(info)
+})
+
+it('Save As .gladdoc from a docx keeps the Info chosen in the session', async () => {
+  // docs/spec/gladdoc.md, Docs editor, Info: roles, license and languages Word cannot hold
+  const { handle } = await open()
+  await editorReady()
+  const info = {
+    title: 'Report',
+    authors: [{ name: 'Ann', role: 'editor' }],
+    license: 'MIT',
+    licenseText: 'Use it freely.',
+    source: 'https://example.org/report',
+    language: ['fr', 'en'],
+  }
+  flushSync(() => hosts.controller!.fileCtxRef.current.setDocInfo!(info))
+  await vi.waitFor(() => expect(hosts.controller!.fileCtxRef.current.docInfo).toEqual(info))
+  const capture = await handle.save({ format: 'gladdoc' })
+  const { readGladdocInfo, unpackGladdoc } = await import('@gladoffice/gladdoc')
+  expect(readGladdocInfo(unpackGladdoc(capture.bytes))).toMatchObject(info)
 })

@@ -188,10 +188,13 @@ it('tokens.json is a DTCG file', async () => {
       }
     }
     walk(json, '')
-    // colours per scheme, families, sizes, weights, line heights, spaces and radii
+    // colours per scheme, families, sizes, weights, line heights, spaces and radii (the four
+    // steps and one per role the shape's radii name)
     const schemes = Object.keys(json.color).length
     const families = Object.keys(json.font.family).length
-    expect(tokens).toBe(9 * schemes + families + 8 + 3 + 3 + 9 + 4)
+    const radii = Object.keys(json.radius).length
+    expect(radii - 4).toBeLessThanOrEqual(5)
+    expect(tokens).toBe(9 * schemes + families + 8 + 3 + 3 + 9 + radii)
     // a colour's components are its hex
     const bg = json.color.light?.bg ?? json.color.dark.bg
     const hex = bg.$value.components

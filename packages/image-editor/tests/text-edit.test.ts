@@ -141,7 +141,7 @@ describe('a text keeps a transform', () => {
   }
   /** the Move tool's free transform of the active layer's content box onto `change(box)`, applied */
   async function transform(doc: PictureDoc, change: (q: Quad) => Quad) {
-    const ed = { doc } as EditorState
+    const ed = { doc, pixel: { snap: false } } as unknown as EditorState
     const frame = startTransform(ed)!
     frame.quad = change(frame.quad)
     transformPixels(frame.layer.pixels, frame.mask, frame.box, frame.quad)

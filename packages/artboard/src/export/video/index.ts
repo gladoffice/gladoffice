@@ -12,10 +12,12 @@ import { t } from '../../i18n'
 import { pageHeight } from '../../utils/pages'
 import { isVideo } from '../../video/model'
 import { pictureFonts } from '../rasterize'
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import {
   browserEncoders,
   chooseAudioCodec,
   chooseEncoder,
+  mp4FallbackNote,
   soundNote,
   gifSink,
   recorderSink,
@@ -23,15 +25,18 @@ import {
   type FrameSink,
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
+import { nativeH264, openH264Note, runsOnPage, useOpenH264 } from './openh264'
 import { simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
+import { videoTags } from './tags'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
 import { planAudio, type PlannedSound } from './audio-plan'
 import { RATE, framesIn, sourceKey, type AudioJob } from './audio-mix'
 import { readSources, type Decoded } from './audio-read'
-import { dataUrlBytes } from '../../sound/sounds'
+import { dataUrlBytes } from '@gladoffice/platform/base64'
+import { probeSound } from '../../media/probe'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
 import { filmJob } from './look'
@@ -62,9 +67,14 @@ interface VideoExportOptions {
  * (recorded in real time), `morph` (played as a fade), `poster` (a clip showed its poster),
  * `no-sound` (the browser could not write the sound), `gif-no-sound` (a GIF of a document
  * with sound), `image-no-sound` (an APNG or animated WebP of a document with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
+ * `opus-sound` (an MP4 whose sound is Opus: the browser encodes no AAC), `no-h264` (WebCodecs
+ * has no H.264 encoder, so an MP4 became WebM; says nothing itself, it tells `fallback`'s cause),
+ * `mp4-size` (its H.264 encoder refuses only this size or frame rate; tells `fallback`'s cause),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
- * living picture is drawn still: no WebGL in the worker or on the page).
+ * living picture is drawn still: no WebGL in the worker or on the page), `openh264` (written
+ * by the desktop app's OpenH264: Cisco's credit), `openh264-offer` and `openh264-unavailable`
+ * (MP4 fell back to WebM with the switch off, or on but failed; openh264.ts).
  */
 type VideoNote =
   | 'fallback'
@@ -75,9 +85,15 @@ type VideoNote =
   | 'gif-no-sound'
   | 'image-no-sound'
   | 'sound-skipped'
+  | 'opus-sound'
+  | 'no-h264'
+  | 'mp4-size'
   | 'simplified'
   | 'artwork-still'
   | 'living-still'
+  | 'openh264'
+  | 'openh264-offer'
+  | 'openh264-unavailable'
 
 interface VideoExportResult {
   blob: Blob
@@ -126,6 +142,7 @@ async function audioJob(
   plan: VideoPlan,
   codec: AudioJob['codec'],
   loudness: number | null,
+  signal?: AbortSignal,
 ): Promise<{ job: AudioJob | null; skipped: string[] }> {
   const { renderSfx } = await import('@gladoffice/music-core/sfx')
   const { sources, skipped } = await readSources(sounds, {
@@ -133,6 +150,8 @@ async function audioJob(
     sfx: (id, rate) => renderSfx(id, rate),
     synth: async (s, rate) =>
       (await import('@gladoffice/audio-core/sound-clip')).renderSynthClip(s, rate),
+    // a clip whose sound track the browser cannot decode is named in the notice
+    hasSound: probeSound,
   })
   const playing = sounds.filter((s) => sources.has(sourceKey(s)))
   if (!playing.length) return { job: null, skipped }
@@ -143,7 +162,7 @@ async function audioJob(
     frames: framesIn(plan.duration),
   }
   // the film's loudness (docs/spec/video.md, 4, Loudness): normalised before the encoder mixes
-  return { job: loudness === null ? job : masterMix(job, loudness), skipped }
+  return { job: loudness === null ? job : await masterMix(job, loudness, signal), skipped }
 }
 
 /** the pictures a page's layers hand to a worker (moved, not copied) */
@@ -173,7 +192,13 @@ export async function exportVideo(
   const plan = planVideo(doc, { pages: opts.pages, perPage: opts.perPage })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
-  const env = await browserEncoders(size.width, size.height, opts.fps)
+  // the Linux desktop app's OpenH264 from Cisco, for an MP4 WebCodecs cannot write (desktop.md)
+  // (only for a size it can encode; a Cancel stops waiting for its download)
+  const openh264 = nativeH264(size.width, size.height, hooks.signal)
+  const env = {
+    ...(await browserEncoders(size.width, size.height, opts.fps)),
+    ...(openh264 ? { openh264 } : {}),
+  }
   // an APNG or animated WebP: the browser writes each frame, our writer the file
   const choice: ExportChoice | null =
     opts.format === 'apng' || opts.format === 'webp'
@@ -185,7 +210,19 @@ export async function exportVideo(
   const notes = new Set<VideoNote>(plan.notes as VideoNote[])
   if ((choice.kind === 'webcodecs' || choice.kind === 'recorder') && choice.fallback)
     notes.add('fallback')
+  // an MP4 written as WebM: no H.264 encoder even at 720p30 (what the Linux desktop app's
+  // advice fixes), or one that refuses only this size or frame rate
+  const why =
+    opts.format === 'mp4' && choice.kind !== 'image'
+      ? await mp4FallbackNote(opts.format, choice, env)
+      : null
+  if (why) notes.add(why)
   if (choice.kind === 'recorder') notes.add('recorder')
+  const native = choice.kind === 'webcodecs' && !!choice.openh264
+  if (choice.kind !== 'image') {
+    const note = openH264Note(opts.format, choice, openh264?.state() ?? 'unknown')
+    if (note) notes.add(note)
+  }
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
   // an animated SVG without the SVG editor's metadata is drawn still (svg-editor.md)
@@ -201,8 +238,17 @@ export async function exportVideo(
     const note = choice.kind === 'image' ? 'image-no-sound' : soundNote(choice, codec)
     if (note) notes.add(note)
     else if (codec) {
-      ;({ job: audio, skipped } = await audioJob(sounds, plan, codec, loudnessTarget(doc)))
+      ;({ job: audio, skipped } = await audioJob(
+        sounds,
+        plan,
+        codec,
+        loudnessTarget(doc),
+        hooks.signal,
+      ))
       if (skipped.length) notes.add('sound-skipped')
+      // MP4 sound is AAC where the browser encodes it (docs/spec/video.md, 4)
+      if (audio && choice.kind === 'webcodecs' && choice.container === 'mp4' && codec !== 'aac')
+        notes.add('opus-sound')
     }
   }
   if (hooks.signal?.aborted) throw abortError()
@@ -218,6 +264,9 @@ export async function exportVideo(
     ...(audio ? { audio } : {}),
     ...(opts.quality ? { quality: opts.quality } : {}),
   }
+  // the document's Info in the file (docs/format/README.md, In other formats)
+  const tags = videoTags(doc.info)
+  if (tags) job.tags = tags
   // the film post (docs/spec/motion/film-post.md): motion blur and the look
   const film = filmJob(filmOf(doc), opts.fps, {
     animatedImage: still,
@@ -226,7 +275,12 @@ export async function exportVideo(
   if (film) job.film = film
   // the captions (docs/spec/video.md, 10): drawn over the frames, each pictured on its turn
   const spans = opts.captions ? captionSpans(doc, plan) : []
-  const measurer = spans.length ? await captionMeasurer(doc) : undefined
+  // a stalled font request never holds a Cancel
+  const measurer = spans.length
+    ? await untilAborted(captionMeasurer(doc), hooks.signal).catch((error: unknown) => {
+        throw hooks.signal?.aborted ? abortError() : error
+      })
+    : undefined
   if (spans.length) job.captions = spans
   // one page at a time, sharing the page-picture fonts; each kept until the frames let go
   const fonts = pictureFonts()
@@ -291,15 +345,25 @@ export async function exportVideo(
     skipped,
   })
 
+  // a Cancel during the awaits above (the caption font) came before the frames listen for it
+  if (hooks.signal?.aborted) throw abortError()
+  // OpenH264 and MediaRecorder run on the page: a worker has no IPC to the app
+  let release: (() => void) | null = null
   try {
-    if (choice.kind !== 'recorder' && workerCanRun()) {
+    if (
+      choice.kind !== 'recorder' &&
+      !(choice.kind !== 'image' && runsOnPage(choice)) &&
+      workerCanRun()
+    ) {
       const fromWorker = await inWorker(job, choice, source, hooks, (n) =>
         notes.add(n as VideoNote),
       )
       if (fromWorker) return done(fromWorker)
     }
+    if (native) release = await useOpenH264()
     return done(await onPage(job, choice, source, hooks, (n) => notes.add(n as VideoNote)))
   } finally {
+    release?.()
     closeAll()
   }
 }
@@ -326,7 +390,7 @@ async function onPage(
   else if (choice.kind === 'gif') sink = gifSink(canvas, job.fps)
   else if (choice.kind === 'image')
     sink = (await import('./animated-image')).animatedImageSink(canvas, choice.format, job.fps)
-  else sink = await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality)
+  else sink = await webCodecsSink(canvas, choice, job.fps, job.audio, job.quality, job.tags, note)
   try {
     await runFrames(job, source, canvas, sink, {
       onProgress: (d, t) => hooks.onProgress(d, t, recorder),

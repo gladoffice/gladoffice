@@ -70,7 +70,7 @@ async function importKenney(kits) {
     const dir = join(work, `kenney-${kit.kit}`)
     mkdirSync(dir, { recursive: true })
     const zip = await kenney.downloadKit(kit.kit, dir)
-    const files = kenney.readKit(zip)
+    const files = await kenney.readKit(zip)
     const licenceText = kenney.kitLicence(files)
     const packId = `kenney-${kit.kit}`
     const previous = catalogue.packs.find((p) => p.id === packId)

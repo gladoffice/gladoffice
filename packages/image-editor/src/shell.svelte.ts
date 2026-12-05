@@ -4,14 +4,8 @@
  * a normal tab, with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
-import {
-  BrowserLimitError,
-  EditorNotReadyError,
-  type EditorCapture,
-  type EditorContext,
-  type EditorHandle,
-  type SaveFormat,
-} from '@gladoffice/platform'
+import type { EditorCapture, EditorContext, EditorHandle, SaveFormat } from '@gladoffice/platform'
+import { BrowserLimitError, EditorNotReadyError } from '@gladoffice/platform/browser-limit'
 import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createSaveCounter } from '@gladoffice/platform/save-counter'
@@ -22,7 +16,7 @@ import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ImageTab from './ImageTab.svelte'
-import { dialogRequests, dialogAnswer, type OpenDialog, type ToolContext } from './tools/context'
+import { dialogRequests, type OpenDialog, type ToolContext } from './tools/context'
 import type { FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
 
 /**
@@ -116,6 +110,8 @@ export async function mountEditor(
       )
     : null
   const doc = decoded ? docFrom(decoded, en.background) : blankDoc()
+  // an opened picture: a small one opens in Pixel art mode (docs/spec/image-editor.md, Pixel art)
+  if (original) doc.openedAs = original.name
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
@@ -125,8 +121,15 @@ export async function mountEditor(
     file: original,
     unsaved: converted,
   })
-  // counted from the history's one change path: a step, an undo, a redo, Start drawing
-  doc.history.onMove = () => counter.changed()
+  // counted from the history's one change path: a step, an undo, a redo, Start drawing; a
+  // step that changes no saved bytes (the Pixel art mode) is no change (image-editor.md)
+  let savedAt = doc.history.savedRevision
+  doc.history.onMove = () => {
+    if (doc.history.savedRevision === savedAt) return
+    savedAt = doc.history.savedRevision
+    counter.changed()
+  }
+  const openLibrary = context.openLibrary?.bind(context)
   const props = $state({
     doc,
     lang: context.lang,
@@ -167,8 +170,24 @@ export async function mountEditor(
     openPicture: pickPicture,
     fileItems: [] as FileMenuItem[],
     library: undefined as { label: string; tooltip: string } | undefined,
-    // a new, blank image shows the start card (docs/spec/image-editor.md, Start card)
-    ...(original ? {} : { start: { open: () => context.request?.('open') } }),
+    // Insert from image library: the shell's image library to insert here (Image library)
+    ...(openLibrary ? { openLibrary: () => openLibrary('pictures', { insert: true }) } : {}),
+    // a new, blank image shows the start card (docs/spec/image-editor.md, Start card): its
+    // Open image… and Image library put the choice in this blank tab's place
+    ...(original
+      ? {}
+      : {
+          start: {
+            open: () => context.request?.('open-here'),
+            ...(openLibrary
+              ? {
+                  library: () => openLibrary('pictures'),
+                  // its address, so the control is a link (shell.md, Links to routes)
+                  libraryHref: context.libraryHref?.('pictures') ?? '#/pictures',
+                }
+              : {}),
+          },
+        }),
   })
   // Export frames… (docs/spec/image-editor.md, Full image editor → Formats): the layers
   // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
@@ -292,52 +311,11 @@ export async function mountEditor(
   // the save options chosen last on Save As for this file, by type, kept for Save and an
   // AI's save (docs/spec/image-editor.md, Full image editor → Formats, Save options)
   const chosen = new Map<SaveType, SaveOptions>()
+  // where the card starts loads with the save options (formats/save-options.ts), the card
+  // with its asking (formats/ask-options.ts)
   const saveOptions = () => import('./formats/save-options')
-  /** where the card starts for `type`: the options chosen last for this file and type, else the defaults */
-  async function optionsFor(type: SaveType): Promise<SaveOptions> {
-    return (
-      chosen.get(type) ??
-      (await saveOptions()).startOptions(
-        type,
-        doc.layers.some((l) => l.delay !== undefined),
-      )
-    )
-  }
-  /** Save As with options: the card with the file size they make; null on Cancel */
+  /** a Save As request: a second one cancels the first's open options card (Busy) */
   const nextSaveRequest = dialogRequests()
-  async function askOptions(
-    type: SaveType,
-    signal: AbortSignal,
-    onProgress?: () => void,
-  ): Promise<SaveOptions | null> {
-    const editor = props.editor
-    if (!editor) return optionsFor(type)
-    const [{ default: Quality }, start] = await Promise.all([
-      import('./formats/Quality.svelte'),
-      optionsFor(type),
-    ])
-    // the shell's capture waits for an answer: the card keeps it alive
-    const alive = setInterval(() => onProgress?.(), 20_000)
-    try {
-      return await dialogAnswer<SaveOptions>((done, replaced) =>
-        editor.openDialog(
-          Quality,
-          {
-            type,
-            start,
-            frames: doc.layers.filter((l) => !l.kind && l.visible).length,
-            timed: doc.layers.some((l) => l.delay !== undefined),
-            measure: async (o: SaveOptions) =>
-              (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, o)).size,
-            done,
-          },
-          { centred: true, replaced, signal },
-        ),
-      )
-    } finally {
-      clearInterval(alive)
-    }
-  }
 
   /**
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
@@ -353,10 +331,16 @@ export async function mountEditor(
     const editor = props.editor
     editor?.context().hold('save')
     try {
-      // the layers and the counter read together, at once (snapshot first); the hold keeps
-      // the layers' pixels as they are until the bytes are made
+      // the layers, the Info and the counter read together, at once (snapshot first); the
+      // hold keeps the layers' pixels as they are until the bytes are made
       return await counter.capture(
-        () => ({ layers: doc.layers, width: doc.width, height: doc.height, active: doc.active }),
+        () => ({
+          layers: doc.layers,
+          width: doc.width,
+          height: doc.height,
+          active: doc.active,
+          info: doc.info,
+        }),
         async (picture) => {
           const blob = await (
             await codec()
@@ -368,7 +352,12 @@ export async function mountEditor(
             options,
             picture.active,
           )
-          const bytes = new Uint8Array(await blob.arrayBuffer())
+          const encoded = new Uint8Array(await blob.arrayBuffer())
+          // the picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info), loaded on use
+          const bytes =
+            type === 'image/png' && picture.info
+              ? (await import('./formats/png-info')).withPngInfo(encoded, picture.info)
+              : encoded
           return { id: fileId, name: fileName, bytes, mimeType: type, lastModified: Date.now() }
         },
       )
@@ -419,11 +408,27 @@ export async function mountEditor(
         // a plain Save takes the options chosen last for the file's type (the codec's defaults
         // otherwise: a GIF's frames keep their own delays)
         let picked = chosen.get(type)
-        if (format && !options?.background && (await saveOptions()).hasOptions(type)) {
-          // an AI's save asks nothing (agent-rpc.md, No editor dialog on an AI save)
-          const answer = options?.agent
-            ? await optionsFor(type)
-            : await askOptions(type, request!, options?.onProgress)
+        const choosing = format && !options?.background
+        // the card's code loads beside the options' (an AI's save asks nothing: agent-rpc.md, No
+        // editor dialog on an AI save)
+        const [cards, askOptions] = await Promise.all([
+          choosing ? saveOptions() : null,
+          choosing && !options?.agent
+            ? import('./formats/ask-options').then((m) => m.askOptions)
+            : null,
+        ])
+        if (cards?.hasOptions(type)) {
+          const answer = askOptions
+            ? await askOptions(
+                props.editor,
+                chosen,
+                doc,
+                type,
+                codec,
+                request!,
+                options?.onProgress,
+              )
+            : cards.optionsFor(chosen, doc, type)
           if (answer === null) throw new DOMException('Save canceled', 'AbortError')
           if (!options?.agent) chosen.set(type, answer)
           picked = answer
@@ -498,6 +503,19 @@ export async function mountEditor(
     },
     setAi(_available, pictures) {
       readsPictures = pictures ?? true
+    },
+    // a picture the shell's image library chose for this tab (libraries.md, 5): decoded, then
+    // the step the shell runs while the file is writable; false when it cannot go in, for the
+    // shell to open it as a new file
+    async insertLibraryItem(item) {
+      const ctx = props.editor?.context()
+      if (item.library !== 'pictures' || !ctx) return false
+      const { prepareLibraryPicture } = await import('./library/actions')
+      return prepareLibraryPicture(
+        ctx,
+        item.file,
+        item.name ?? item.file.name.replace(/\.[^.]+$/, ''),
+      )
     },
     ...(agent ? { agent } : {}),
     dispose() {

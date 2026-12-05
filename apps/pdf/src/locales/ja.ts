@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'プロパティ',
   'panels.empty': 'まだ何もありません',
   'panels.bookmarkDefault': '{page}ページ',
+  'panels.bookmarkOutlineTooLarge':
+    'ブックマークの数が多すぎるか、階層が深すぎるため、ここでは変更できません（上限は10,000件、64階層です）。',
   'panels.bookmarkAdd': '現在のページのしおりを追加',
   'panels.bookmarkRename': '名前の変更',
   'panels.bookmarkExpand': '「{name}」を展開',
@@ -492,6 +494,10 @@ export default {
   'edit.case.menu': '大文字/小文字の変更',
   'edit.case.sentence': '文頭を大文字',
   'edit.image.insert': '画像',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': '置換',
   'edit.image.extract': '抽出',
   'edit.image.rotateCw': '右に回転',

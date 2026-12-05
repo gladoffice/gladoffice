@@ -10,6 +10,9 @@ export default {
   redo: 'Ripristina',
   tools: 'Strumenti',
   brush: 'Pennello',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Gomma',
   smudge: 'Sfumino',
   text: 'Testo',
@@ -210,7 +213,6 @@ export default {
   colorBlack: 'Nero',
   colorWhite: 'Bianco',
   colorGray: 'Grigio',
-  libraryFailed: 'Impossibile caricare l’immagine.',
   // layer model
   blendMode: 'Metodo di fusione',
   blendNormal: 'Normale',
@@ -450,4 +452,5 @@ export default {
   rasterizeLayer: 'Rasterizza livello',
   editShape: 'Modifica forma',
   makeShape: 'Crea forma',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

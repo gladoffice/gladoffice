@@ -105,3 +105,15 @@ describe('slots', () => {
     }
   })
 })
+
+describe('pixel-art pictures', () => {
+  it('the canvas draws a pixelated picture with nearest-neighbour pixels, a plain one smooth', () => {
+    const src = 'data:image/png;base64,iVBORw0KGgo='
+    const smooth = draw(createImage({ src, width: 64, height: 64 }))
+    expect(smooth.querySelector('img')!.getAttribute('style')).not.toContain('image-rendering')
+    const sprite = draw(createImage({ src, width: 64, height: 64, pixelated: true }))
+    expect(sprite.querySelector('img')!.getAttribute('style')).toContain(
+      'image-rendering: pixelated',
+    )
+  })
+})

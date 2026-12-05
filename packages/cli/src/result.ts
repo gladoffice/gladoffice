@@ -64,7 +64,7 @@ export type Needs =
   | 'browser'
   | 'app'
   | 'model'
-  | `library:${'templates' | 'pictures' | 'music' | 'styles' | 'models'}`
+  | `library:${'templates' | 'pictures' | 'music' | 'styles' | 'models' | 'svg-assets'}`
   | `addon:${string}`
   | `feature:${string}`
 

@@ -94,6 +94,8 @@ export default {
   emptyTrack: '打开声音文件，将音频导入音轨，或开始录音。',
   totalLength: '时长{time}',
   selectionRange: '所选内容{from} – {to}({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: '适应宽度',
   crossfade: '交叉淡化',
   crossfadeLength: '时长(秒)',
@@ -142,4 +144,14 @@ export default {
   exportLabels: '导出标记区间',
   labelsExported: '已导出{count, plural, other {#个标记区间}}。',
   labelsNotKept: '只有WAV文件可保留标记。此文件已保存，未包含标记。',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, other {项目中有#段声音未被任何片段使用，下次保存时将不再保留。}}',
+  projectUnknownEntries:
+    '{count, plural, other {项目中有#个文件并非项目的一部分，下次保存时将不再保留。}}',
+  projectSourceLength:
+    '{count, plural, other {有#段声音解码后的时长与项目记录不符，已按记录的时长调整。}}',
+  projectUnplayable:
+    '{count, plural, other {当前版本无法播放项目中的#段声音。使用这些声音的片段在此不会发声。}}',
+  mixTooLong: '此项目太长，无法在内存中混音。',
 } satisfies Record<keyof typeof en, string>

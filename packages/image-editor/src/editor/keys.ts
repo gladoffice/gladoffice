@@ -83,6 +83,8 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
     resetColors: () => resetColors(ed),
     fillForeground: () => fillWith(ed, 'foreground'),
     fillBackground: () => fillWith(ed, 'background'),
+    // without a selection the fill says to select an area first
+    contentAwareFill: () => void contentAwareFill(ed),
     selectAll: () => selectAll(ed),
     deselect: () => deselect(ed),
     reselect: () => reselect(ed),

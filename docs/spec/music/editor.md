@@ -139,7 +139,9 @@ selected bars as cut does, without copying`.
   level and mute through Mix for (Tracks in the panel); the master (reverb, drive, gain, limiter, and "Gentle compression" with
   its amount, a slider shown while it is on; turning it off stores 0, turning it on
   stores the default 1); song settings (title,
-  composer, key, time signature, pickup, Show tempo on the score, the changes at the
+  composer: the song's `composer` authors, shown joined with `"; "` and split at `;` when
+  changed, the other authors kept, one `setMeta {authors}`; acceptance `the Song tab's
+composer field edits the composer authors and keeps the others`; key, time signature, pickup, Show tempo on the score, the changes at the
   selected bar); the Marks tab (Editing marks). The Tracks tab adds, deletes, copies and
   reorders tracks (Tracks in the panel).
 - **Transport**: a Play/Pause toggle, a separate Stop button, loop, a position scrubber, the metronome and count-in
@@ -603,10 +605,21 @@ Versions) opens with what this version does not know left out, and the status li
 copy you can edit." (`newerFile`). Every edit is refused with the same line, the AI's
 too (`MusicController.readOnly`). The file is never saved over: the editor asks the
 shell for `onSaveAsFirst`, so the tab's first Save opens the save picker, and a recovery
-copy is the file's own bytes. The Save As writes this version's file (schema 2.0, without
-what was left out); once it is written (`saved`), the tab edits that copy normally.
+copy is the file's own bytes. The Save As writes this version's file (schema 2.0 or 2.1,
+without what was left out); once it is written (`saved`), the tab edits that copy normally.
 Acceptance (`apps/music/tests/mount.test.ts`): `a file of a newer minor version opens
 read-only until Save As`.
+
+A `.gladmusic` package with sampled instruments (reserved for Beta; music.md, Instrument
+sounds as data) opens its score the same way, read-only until Save As, with "This song
+uses sampled instruments, which this version cannot play yet. It is read-only here; use
+Save As to keep a copy without the samples." (`sampledFile`) in place of `newerFile`, so
+the samples are never saved away.
+
+The Master tab (`MasterPanel.svelte`) ends with **Keep the instrument sounds in the file**
+(`keepSounds`, off for a new song; `setMaster {keepSounds}`; music.md, Instrument sounds
+as data). It is checked when a track keeps its voice. A track's sound sliders show the
+kept voice's parameters when it keeps one.
 
 The same refusal holds while the file is edited in another window (shell.md, Same file in
 several windows: `EditorHandle.setReadOnly`, `MusicController.lockedElsewhere`), Undo and Redo
@@ -821,6 +834,37 @@ step: the whole song runs `transposePiece` (notes, chord symbols and keys); sele
 notes run `transpose {semitones}` over their range; selected bars run `transpose` over
 those bars of every notes track (chords and keys stay).
 
+**Note values** (owner decision, 2026-12-03): a small second section of the same dialog,
+"Note values: **Double** / **Halve**", with the same Whole song / Selection choice. A
+button applies at once, as one undo step: the whole song runs `stretchRhythm {factor}`
+(factor 2 or 0.5), the selection runs it over the selected bars (bars clicked, or the
+bars of the selected notes), every notes track together, one op per span, the last span
+first so the bar numbers of the others hold. The time signature and the tempo stay; the
+music is re-barred (`stretchRhythm` in format-ops.md, Song ops). The bar selection then
+follows the stretched bars (from the same bar, as many as the stretch made or merged in
+the spans' sections), with the bar commands working on it; a note selection is cleared,
+as its notes have moved; and undoing the stretch clears the selection it made, so a
+following Delete never reaches bars the selection no longer means; with Selection
+checked and nothing selected any more (an Undo while the dialog is open), Apply, Double
+and Halve are disabled, never applied to the whole song instead. A refusal keeps the
+dialog open and says why in it (`role="alert"`): "Some notes are already as short as
+they can be written (64ths), so the note values cannot be halved." (`noteValuesTooShort`),
+"A tuplet would cross a bar line. Change the tuplet first." (`noteValuesTuplet`), or
+"The note values cannot be changed here." (`noteValuesRefused`). The dialog loads on its
+first use, with its words (the late dictionary), so the editor's first open does not
+carry it; it is on Music's `onUseAfterOpen` list (apps/web/src/shell-registry.ts), so the
+offline download has it for a first use without a network. The `stretchRhythm` engine is
+not in the first open either (Claude review r5): music-core loads it on use
+(`loadStretchRhythm`, joining the dialog's chunk); the dialog, the AI panel and the command
+line load it before they send the op, and an op sent before it loaded is refused with
+"send it again". Tests
+(`apps/music/tests/ui2.test.ts`): `music transpose dialog doubles or halves note values
+for the whole song or the selection`, `music transpose dialog says why note values
+cannot be halved`; (`apps/music/tests/note-values.test.ts`): `music note values stretch
+the later spans of a section first, each span once`, `music note values keep the
+selection on the stretched bars`; (`apps/music/tests/editor.test.ts`): `doubling the note
+values of selected notes leaves nothing selected`.
+
 ### Song settings: key, time, pickup and tempo
 
 - **Tempo lives in the transport** (owner, 2026-10-25): the BPM field there is the
@@ -828,7 +872,13 @@ those bars of every notes track (chords and keys stay).
   20–300 (`BPM_RANGE`), or none, is refused: the field shows the song's tempo again and
   the status line says "Tempo must be between 20 and 300." (`tempoRange`). Test
   (`apps/music/tests/editor.test.ts`): `the tempo field refuses a value out of range,
-names the limits and shows the tempo in use`. The score shows no
+names the limits and shows the tempo in use`. **The written tempos follow**
+  (owner decision, 2026-12-03; until then the field changed the song's tempo only): a
+  new tempo scales every tempo written in the score (bar tempos, ramps, mid-bar tempos)
+  by the same ratio, new over old, as `setGlobal {bpm}` does (format-ops.md, Song ops),
+  in the same undo step, so a piece with a ritardando or a faster middle section keeps
+  its shape. Test (`apps/music/tests/editor.test.ts`): `the tempo field scales the
+written tempos with the song's tempo as one undo step`. The score shows no
   opening tempo mark unless **Show tempo on the score** (Song tab, off by default) is
   on; tempo changes written in bars (`tempo`, ramps, mid-bar tempos) always show. The
   choice is remembered per document in this browser
@@ -992,6 +1042,11 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
   cannot be written (its note has become a rest meanwhile, as an agent's edit through the
   live surface can do); other keys that are refused keep the field where it is.
 
+- **Right-to-left syllables** (2026-12-03): the field has `dir="auto"`, so Hebrew, Arabic
+  and Persian are typed and shown right to left. The keys work as in the table: a hyphen
+  splits an Arabic-script word between notes, and the score adds the joining tatweels when
+  it draws the word (Score model, Right-to-left lyrics); the field writes the text as
+  typed, with no tatweels added.
 - **Touch and the on-screen keyboard**: the field is a real `<input>` (`inputmode="text"`,
   `enterkeyhint="next"`, autocapitalise and autocorrect off), so a phone's keyboard opens
   for it and its Enter key leaves. On-screen keyboards often send no key codes for Space
@@ -1009,6 +1064,32 @@ text, syllabic, extend}` when the syllable changed (its text, `syllabic` or `ext
 - **Verses**: up to 8, as in the model; ↓ from a verse with no syllables after it on the
   score opens the next verse anyway, and an empty new verse is not stored until a
   syllable is written.
+- **Lyric versions** (owner decision, 2026-12-03; format-ops.md, Lyric versions): the
+  Marks tab has a **Lyrics version** list under the Lyrics button (a native select, like the
+  tab's other lists), showing the version the score shows ("English", or "English · Party
+  words" when it has a name; the language's name in the interface language, from
+  `Intl.DisplayNames`). It lists the song's versions, then **New version…**, **Rename…** and
+  **Delete version**. Choosing a version shows it: one `selectLyricVersion` op, so the
+  version shown is always the song's default, the one saved as the default and the one
+  exports write (one undo step, like every edit). **New version…** opens a small form under
+  the list with **Language** (the 21 interface languages, by name) and an optional
+  **Name**; Apply adds a version that copies the shown one (`addLyricVersion {lang, name,
+copyFrom}`) and shows it, in one undo step. **Rename…** opens the same form for the shown
+  version (`renameLyricVersion` on that version; choosing another version closes the form).
+  A version whose id is an action's word (`delete`) is a version like any other.
+  **Delete version** removes the shown version and its words (`deleteLyricVersion`, one undo
+  step) and shows the default that follows. A song without versions shows the menu with
+  only **New version…**; the lyrics field writes into the shown version, and the first
+  syllable typed into a song without versions first adds one in the interface language
+  (`zh-Hant` for Traditional Chinese), in the same undo step. Strings: `lyricsVersions`,
+  `lyricsNewVersion`, `lyricsRenameVersion`, `lyricsDeleteVersion`,
+  `lyricsVersionLanguage`, `lyricsVersionName` (English until translated). Tests
+  (`apps/music/tests/lyric-versions.test.ts`): `the Lyrics menu lists the versions and
+choosing one shows it in one undo step`, `New version copies the shown words in the chosen
+language`, `Rename and Delete act on the shown version`, `the first syllable of a song
+without words adds a version in the interface language`, `the score draws the default
+version alone`, `lyric languages and labels follow the interface language`, `a version whose
+id is an action word is chosen, and Rename stays on its version`.
 - **Not in scope**: lyrics on rests or grace notes (the model refuses them), lyrics of
   the auto tracks, and editing several syllables at once (a selection of many notes
   starts at its first).
@@ -1177,10 +1258,21 @@ on the existing surface and attached as `selectionId`. The shell opens and focus
 shared dock/composer for this tab. Opening it sends no provider request and changes no
 score. All edits still use the existing `music_apply` tool below.
 
+The surface (its tools, the op catalogue's guide and the score text) is not in Music's first
+open (quality.md, First-open time): it loads with the first agent call or the first AI
+press (`apps/music/src/agent/lazy.ts`), and is on Music's `onUseAfterOpen` list for an
+offline first use. The press captures the selection it was made on; the request goes out
+once the surface has loaded, and without a `selectionId` if it cannot load (a failed load
+is tried again on the next press).
+
 Acceptance (`apps/music/tests/mount.test.ts`): `music AI button follows provider
 availability`, `music AI button opens the shared composer for its mount session`,
 `music AI button captures selected notes for the shared composer`, `music AI button
-requires a mount session and agent host`. The batch undo test is `music surface applies
+requires a mount session and agent host`; (`apps/music/tests/agent-lazy.test.ts`)
+`captures the selection of the AI press once the surface has loaded`, `opens the composer
+without a selection when the surface cannot load, and tries again`, `captures nothing after
+the editor is closed`; (`apps/music/tests/hum-first-open.test.ts`) `Music's editor reaches
+no agent surface and no ABC or MIDI converter statically`. The batch undo test is `music surface applies
 ops as one undoable step` (`apps/music/tests/surface.test.ts`). Mocked-provider browser
 acceptance: `music toolbar opens the shared dock and answers with music tools`
 (`e2e/web/music.spec.ts`).
@@ -1188,13 +1280,20 @@ acceptance: `music toolbar opens the shared dock and answers with music tools`
 Created with `createAgentSurface` only when `context.agentSessionId` is present, domain
 `music`:
 
-- `music_read {section?}`: the score as compact text (meta, global, form, tracks with
-  their settings, each section's bar changes, chords and notes) plus the check issues.
+- `music_read {section?}`: the score as compact text (meta, global, form, the lyric versions
+  with their ids, languages, names and the default (`Lyric versions (default en): en (en), de
+(de, "Fest")`, or `none`), whether the instrument sounds are kept in the file, tracks with
+  their settings, each section's bar changes, chords and notes) plus the check issues. The
+  song's metadata is the line `Metadata: {…}` under the title, the fields `setMeta` takes
+  (format-ops.md, Song metadata; none, no line); `music_apply {setMeta}` sets them through
+  the editor's undoable path like every op (AI parity, owner decision 2026-12-03; acceptance
+  `music surface sets the song metadata as one undoable step and reads it back`,
+  `apps/music/tests/surface.test.ts`). The CLI and MCP `music_read` print the same text.
   One notation (owner, 2026-11-25): the strings are the file's own (`docs/format/gladmusic.md`).
   A bar's line is `  bar 3 | C G@3 tempo=90`, the bar string as the file writes it
   (nothing after the number when the bar has none); under it each notes track's events in
   the bar as the file writes them (`    melody: E5/8;3:2/8 D5/8 C5/8 B4/4 A4/4 r/4 v2: G4/2. r/4`,
-  the event grammar: `@0.8` velocities, `;mf`, `;staccato`, `;(1`, `;lyric=Twin-`, …), and
+  the event grammar: `@0.8` velocities, `;mf`, `;staccato`, `;(1`, `;lyric[en]=Twin-`, …), and
   pattern overrides as pattern strings (`    pad in this bar: pad low=48`; a section's
   and a track's pattern too). Pitch spelling follows the bar's key. `setBarNotes` takes
   the event text back (format-ops.md, Op catalog).

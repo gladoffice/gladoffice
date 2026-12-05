@@ -17,7 +17,6 @@ export const GROUPS = [
       ['shortcuts.keys.rectangle', 'shortcuts.rectangleTool'],
       ['shortcuts.keys.ellipse', 'shortcuts.ellipseTool'],
       ['shortcuts.keys.line', 'shortcuts.lineTool'],
-      ['shortcuts.keys.polygon', 'shortcuts.polygonTool'],
       ['shortcuts.keys.pen', 'shortcuts.penTool'],
       ['shortcuts.keys.text', 'shortcuts.textTool'],
       ['bones.toolKey', 'bones.toolShortcut'],
@@ -59,6 +58,7 @@ export const GROUPS = [
     labelKey: 'shortcuts.group.view',
     rows: [
       ['shortcuts.keys.toggleMode', 'shortcuts.toggleMode'],
+      ['shortcuts.keys.onionSkin', 'shortcuts.onionSkin'],
       ['shortcuts.keys.zoomIn', 'shortcuts.zoomIn'],
       ['shortcuts.keys.zoomOut', 'shortcuts.zoomOut'],
       ['shortcuts.keys.zoomFit', 'shortcuts.zoomFit'],

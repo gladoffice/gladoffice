@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': '長方形',
   'tool.ellipse': '楕円形',
   'tool.line': '直線',
-  'tool.polygon': '多角形',
   'tool.pen': 'ペン',
   'tool.text': 'テキスト',
   'tool.pan': '手のひら',
@@ -64,13 +63,9 @@ export default {
   'canvas.zoomSlider': 'ズーム',
   'canvas.fitWidth': '幅に合わせる',
   'canvas.fitPage': '幅・高さに合わせる',
-  'canvas.emptyTitle': '空のキャンバス',
-  'canvas.emptyHint': 'シェイプツールを選択して、最初のレイヤーを描きます。',
   'canvas.hint.shape': 'ドラッグして描画します。Shiftキーを押すと縦横比を維持します。',
   'canvas.hint.line':
     'ドラッグして直線を描画します。Shiftキーを押すと角度が45°刻みにスナップします。',
-  'canvas.hint.polygon':
-    'クリックしてポイントを追加します。最初のポイントをクリックするか、ダブルクリックするか、Enterキーを押すと完了します。Backspaceキーで最後のポイントを削除、Escキーでキャンセルします。',
   'canvas.hint.pen':
     'クリックでコーナー、ドラッグでカーブを作成します。最初のポイントをクリックすると閉じ、EnterキーまたはEscキーを押すと完了します。Backspaceキーで最後のポイントを削除します。',
   'canvas.hint.text': 'テキストを開始する位置をクリックし、入力してから、Enterキーを押します。',
@@ -361,6 +356,7 @@ export default {
   'export.video.fallbackWebm':
     'このブラウザーはMP4を書き出せないため、ビデオをWebMで保存しました。',
   'export.video.fallbackMp4': 'このブラウザーはWebMを書き出せないため、ビデオをMP4で保存しました。',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'テキスト',
   'export.text.embed': 'フォントを埋め込む',
   'export.text.embedHint': 'テキストのままで、どこでも正しく表示されます。',
@@ -394,7 +390,6 @@ export default {
   'toast.openFailed': 'そのファイルを開けませんでした。',
   'toast.importLottieFailed': 'そのLottieファイルをインポートできませんでした。',
   'toast.placeImageFailed': 'その画像を配置できませんでした。',
-  'toast.insertAssetFailed': 'その素材を挿入できませんでした。',
 
   'io.importedLottieName': 'インポートしたLottie',
 
@@ -436,7 +431,6 @@ export default {
   'shortcuts.rectangleTool': '長方形ツール',
   'shortcuts.ellipseTool': '楕円形ツール',
   'shortcuts.lineTool': '直線ツール',
-  'shortcuts.polygonTool': '多角形ツール',
   'shortcuts.penTool': 'ペンツール',
   'shortcuts.textTool': 'テキストツール',
   'shortcuts.handTool': '手のひらツール',
@@ -490,7 +484,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -664,6 +657,15 @@ export default {
   'bones.attachedTo': '{name}にアタッチ済み',
   'bones.ikDrivenTrack': 'IKで解決：コンストレイントがある間、この回転トラックは無視されます',
   'bones.showBones': 'ボーンを表示',
+  'menu.view.onionSkin': 'オニオンスキン',
+  'menu.view.motionPaths': 'モーションパス',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'オニオンスキンを表示または非表示（アニメーションモード）',
+  'onion.settings': 'オニオンスキン',
+  'onion.before': '前',
+  'onion.after': '後',
+  'onion.every': '間隔',
+  'onion.frames': 'フレーム',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'モーション',
   'bones.motionHint': 'モーション：再生ヘッドの位置からキャラクターを動かします',

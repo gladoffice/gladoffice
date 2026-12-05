@@ -41,7 +41,8 @@
   import ShapeControls from './ShapeControls.svelte'
   import SliderRow from './SliderRow.svelte'
   import TableControls from './TableControls.svelte'
-  import ChartControls from './ChartControls.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import MediaControls from './MediaControls.svelte'
   import EmbedControls from './EmbedControls.svelte'
   import Model3dControls from '../../model3d/Model3dControls.svelte'
@@ -120,7 +121,8 @@
       {/if}
       <TableControls table={first as TableElement} />
     {:else if single && first.type === 'chart'}
-      <ChartControls el={first} />
+      <!-- loaded when a chart is first selected (lazy-parts.ts) -->
+      <LazyPart part={lazyParts.chartControls} el={first} />
     {:else if single && first.type === 'media'}
       <MediaControls el={first} />
     {:else if single && first.type === 'embed'}
@@ -295,28 +297,30 @@
               {/each}
             </div>
 
-            {#if ids.length >= 3}
+            {#if ids.length >= 2}
               <div class="distribute-grid">
-                <button
-                  type="button"
-                  title={t('Distribute horizontally')}
-                  data-command="toolbar.context.Distribute H"
-                  class={DISTRIBUTE}
-                  onclick={() => editor.distributeSelection('h')}
-                >
-                  <Icon icon={AlignHorizontalDistributeCenter} size={13} />
-                  {t('Distribute H')}
-                </button>
-                <button
-                  type="button"
-                  title={t('Distribute vertically')}
-                  data-command="toolbar.context.Distribute V"
-                  class={DISTRIBUTE}
-                  onclick={() => editor.distributeSelection('v')}
-                >
-                  <Icon icon={AlignVerticalDistributeCenter} size={13} />
-                  {t('Distribute V')}
-                </button>
+                {#if ids.length >= 3}
+                  <button
+                    type="button"
+                    title={t('Distribute horizontally')}
+                    data-command="toolbar.context.Distribute H"
+                    class={DISTRIBUTE}
+                    onclick={() => editor.distributeSelection('h')}
+                  >
+                    <Icon icon={AlignHorizontalDistributeCenter} size={13} />
+                    {t('Distribute H')}
+                  </button>
+                  <button
+                    type="button"
+                    title={t('Distribute vertically')}
+                    data-command="toolbar.context.Distribute V"
+                    class={DISTRIBUTE}
+                    onclick={() => editor.distributeSelection('v')}
+                  >
+                    <Icon icon={AlignVerticalDistributeCenter} size={13} />
+                    {t('Distribute V')}
+                  </button>
+                {/if}
                 <button
                   type="button"
                   title={t('Arrange as hexagons in interlocking rows')}

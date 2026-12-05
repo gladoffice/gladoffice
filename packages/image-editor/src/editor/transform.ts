@@ -7,7 +7,7 @@ import type { Key } from '../i18n'
 import type { Layer } from '../pixels'
 import { Adjustments, type Pending } from '../pending'
 import { bounds, shiftMask } from '../selection'
-import { boxQuad, contentBox, transformPixels, type Box, type Quad } from '../transform'
+import { boxQuad, contentBox, snapQuad, transformPixels, type Box, type Quad } from '../transform'
 import { rebuildAnts, recomposite } from './canvas'
 import { setSelection } from './select'
 import { captureSelection } from './commands'
@@ -60,6 +60,7 @@ export function startTransform(
   framed = true,
   copy = false,
   layer = ed.doc.layer,
+  // null: the layer's content box even with a selection (Align)
   mask = ed.doc.selection,
 ) {
   const { doc } = ed
@@ -85,36 +86,40 @@ export function startTransform(
     join: null,
   })
 }
+/** the frame's corners on whole pixels with Snap to pixels (Pixel art) */
+const snapped = (ed: EditorState, q: Quad): Quad => (ed.pixel.snap ? snapQuad(q) : q)
 export function renderTransform(ed: EditorState) {
+  // a drag's live picture (./move-live.ts) gives way to the moved pixels themselves
+  ed.live?.drop()
   const { doc, moving } = ed
   if (!moving) return
   const p = moving.layer.pixels
   p.data.set(moving.base)
-  const moved = transformPixels(p, moving.mask, moving.box, moving.quad, moving.copy)
+  const moved = transformPixels(
+    p,
+    moving.mask,
+    moving.box,
+    snapped(ed, moving.quad),
+    moving.copy,
+    ed.pixel.snap,
+  )
   if (moving.mask) {
     doc.selection = moved
     rebuildAnts(ed)
   }
   recomposite(ed)
 }
-/** a flip or a rotation of the Move tool's options: an adjustment of the free transform (started if need be) */
-export function transformBy(ed: EditorState, change: (q: Quad) => Quad) {
-  if (!ed.moving) startTransform(ed)
-  if (!ed.moving) return
-  ed.moving = { ...ed.moving, quad: change(ed.moving.quad) }
-  ed.moving.steps.push(ed.moving.quad)
-  ed.frameNudged = -Infinity
-  renderTransform(ed)
-}
 export function commitTransform(ed: EditorState) {
   if (!ed.moving) return
+  // a commit during a drag (Enter, Apply, a step) applies the frame where it is now
+  if (ed.grab) renderTransform(ed)
   const { edit, quad, box, join, mask, layer } = ed.moving
   // every adjustment stepped back: nothing to apply
   if (quad.every(([x, y], i) => x === boxQuad(box)[i]![0] && y === boxQuad(box)[i]![1]))
     return cancelTransform(ed)
   ed.moving = null
   ed.grab = null
-  mapShape(ed, layer, edit, box, quad, mask)
+  mapShape(ed, layer, edit, box, snapped(ed, quad), mask)
   // an Alt-drag's move joins the duplicate's step
   if (join) ed.doc.commitInto(edit, join)
   else ed.doc.commit(edit)
@@ -140,6 +145,7 @@ function mapShape(
 export function cancelTransform(ed: EditorState) {
   const { doc, moving } = ed
   if (!moving) return
+  ed.live?.drop()
   moving.layer.pixels.data.set(moving.base)
   doc.selection = moving.mask
   ed.moving = null

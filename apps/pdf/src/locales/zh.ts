@@ -176,6 +176,8 @@ export default {
   'panels.properties': '属性',
   'panels.empty': '此处暂无内容',
   'panels.bookmarkDefault': '第{page}页',
+  'panels.bookmarkOutlineTooLarge':
+    '此书签列表过大或嵌套过深，无法在此修改（最多支持10,000个书签、64层嵌套）。',
   'panels.bookmarkAdd': '为当前页添加书签',
   'panels.bookmarkRename': '重命名',
   'panels.bookmarkExpand': '展开“{name}”',
@@ -476,6 +478,10 @@ export default {
   'edit.case.menu': '更改大小写',
   'edit.case.sentence': '句首字母大写',
   'edit.image.insert': '图片',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': '替换',
   'edit.image.extract': '提取',
   'edit.image.rotateCw': '向右旋转',

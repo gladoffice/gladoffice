@@ -177,6 +177,8 @@ export const en = {
   'panels.properties': 'Properties',
   'panels.empty': 'Nothing here yet',
   'panels.bookmarkDefault': 'Page {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'This bookmark list is too large or too deeply nested to change here (at most 10,000 bookmarks, 64 levels).',
   'panels.bookmarkAdd': 'Add bookmark for the current page',
   'panels.bookmarkRename': 'Rename',
   'panels.bookmarkExpand': 'Expand {name}',
@@ -488,6 +490,10 @@ export const en = {
   'edit.case.menu': 'Change case',
   'edit.case.sentence': 'Sentence case',
   'edit.image.insert': 'Image',
+  // Insert image's menu (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Replace',
   'edit.image.extract': 'Extract',
   'edit.image.rotateCw': 'Rotate right',

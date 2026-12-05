@@ -26,6 +26,40 @@
         "type": "object"
       }
     },
+    "live_document_mark_saved": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tabId",
+          "name",
+          "revision"
+        ],
+        "type": "object"
+      }
+    },
     "live_document_new": {
       "effect": "edit",
       "inputSchema": {
@@ -185,6 +219,10 @@
           "id": {
             "maxLength": 256,
             "minLength": 1,
+            "type": "string"
+          },
+          "lang": {
+            "maxLength": 15,
             "type": "string"
           }
         },
@@ -504,6 +542,36 @@
         },
         "required": [
           "tabId"
+        ],
+        "type": "object"
+      }
+    },
+    "live_tab_playback": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "play",
+              "pause",
+              "stop",
+              "seek"
+            ],
+            "type": "string"
+          },
+          "position": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
         ],
         "type": "object"
       }

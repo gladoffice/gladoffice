@@ -13,6 +13,7 @@ export const WORKBOOK_FIELDS = [
   'schema',
   'minor',
   'name',
+  'info',
   'workbookPart',
   'defaultStyle',
   'activeSheet',

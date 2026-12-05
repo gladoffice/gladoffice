@@ -8,6 +8,7 @@
  * the faces it already embeds and its stored setting. The status logic and the faces come
  * from `@gladoffice/fonts/embed`; the writers are the formats' own (WRITERS below).
  */
+import { assertPackageWithinLimits } from '../limits'
 import JSZip from 'jszip'
 import { parseFontTable, readEmbeddedFonts } from '@gladoffice/docx-engine'
 import { fromBase64 } from '@gladoffice/platform/base64'
@@ -168,6 +169,7 @@ async function writer(target: FontTarget): Promise<FontWriter> {
 /** the uses, stored faces, setting and embedded families of a saved file */
 export async function readFileFonts(bytes: Uint8Array, target: FontTarget): Promise<FileFonts> {
   if (target === 'glad') return readGlad(bytes)
+  assertPackageWithinLimits(bytes, target)
   const zip = await JSZip.loadAsync(bytes)
   return target === 'docx' ? readDocx(zip) : readPptx(zip)
 }

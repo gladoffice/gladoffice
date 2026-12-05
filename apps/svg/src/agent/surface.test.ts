@@ -216,6 +216,43 @@ describe('svg agent surface', () => {
     expect(editor.document.project.nodes).toEqual({})
   })
 
+  it('svg_apply setDocumentInfo is one history step and svg_read shows it', async () => {
+    const { editor, surface, begin, call, end } = setup()
+    expect(editor.document.unsaved).toBe(false)
+    await begin('info')
+    const set = await call('info', 'svg_apply', {
+      ops: [
+        { op: 'setDocumentInfo', title: 'Harbour', authors: [{ name: 'Ada', role: 'artist' }] },
+        { op: 'setDocumentInfo', license: 'CC0-1.0', language: ['en'] },
+      ],
+    })
+    expect(set.isError).toBeFalsy()
+    const info = {
+      title: 'Harbour',
+      authors: [{ name: 'Ada', role: 'artist' }],
+      license: 'CC0-1.0',
+      language: ['en'],
+    }
+    expect(editor.document.project.info).toEqual(info)
+    expect(editor.document.unsaved).toBe(true)
+    const read = await call('info', 'svg_read', {})
+    expect(JSON.parse(read.output).info).toEqual(info)
+    // an Office-only field is refused with the reason, and nothing changes
+    const refused = await call('info', 'svg_apply', {
+      ops: [{ op: 'setDocumentInfo', subject: 'Boats' }],
+    })
+    expect(refused.isError).toBe(true)
+    expect(refused.output).toContain('only Office documents and designs have it')
+    // the same Info again is no change
+    const same = await call('info', 'svg_apply', {
+      ops: [{ op: 'setDocumentInfo', title: 'Harbour' }],
+    })
+    expect(JSON.parse(same.output)).toMatchObject({ applied: true, changed: false })
+    await end('info')
+    expect(await surface.undoRun({ runId: 'info' })).toEqual({ ok: true, value: 'undone' })
+    expect(editor.document.project.info).toBeUndefined()
+  })
+
   it('svg_read offers a picture only when the model reads pictures', async () => {
     const picture = vi.fn(async () => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]))
     let reads = false

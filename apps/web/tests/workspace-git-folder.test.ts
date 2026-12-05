@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // Git folders through the shell's real save, restore and stop (docs/spec/git-folder.md).
-import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type {
   EditorCapture,
   EditorContext,
@@ -251,17 +251,14 @@ it("in a git folder Save As to a package's other form is a copy that makes no ve
   expect((f.files.save.mock.calls[0]![0] as OfficeFile).id).not.toBe('deck')
   expect(tab.file!.id).toBe('deck')
   expect(f.git.commit).not.toHaveBeenCalled()
-  // another format is an ordinary Save As, a version where it went; its file has an id of
-  // its own, which the tab takes once the save is confirmed (Codex r11 P1.4)
+  // another format is an ordinary Save As: the tab's own file, a version where it went
   f.files.save.mockImplementationOnce(async (file: unknown) => {
     const { form: _form, ...written } = file as OfficeFile
     return { ...written, name: 'Deck.pptx' }
   })
   expect(await workspace.saveTab(tab, true, { format: 'pptx' })).toBe(true)
   await settle()
-  const written = f.files.save.mock.calls[1]![0] as OfficeFile
-  expect(written.id).not.toBe('deck')
-  expect(workspace.workspace.tabs.some((other) => other.file?.id === written.id)).toBe(true)
+  expect((f.files.save.mock.calls[1]![0] as OfficeFile).id).toBe('deck')
   expect(f.git.commit).toHaveBeenCalledOnce()
 })
 
@@ -315,6 +312,29 @@ it('Restore reopens the version unsaved and writes nothing; its Save asks first 
   expect(f.askConfirm).not.toHaveBeenCalled()
 })
 
+it("a restored audio project version packs only the files the folder reader reads, never the user's tracked notes or an unnamed sound", async () => {
+  const { unpackPackage } = await import('@gladoffice/platform/package-folder')
+  const text = (value: string) => new TextEncoder().encode(value)
+  const media = 'media/0123456789abcdef.wav'
+  f.git.read.mockResolvedValueOnce(
+    new Map([
+      ['mimetype', text('application/vnd.gladoffice.audio+zip')],
+      ['notes.txt', text("the user's own\n")],
+      ['project.json', text(JSON.stringify({ schema: 1, sources: [{ file: media }] }))],
+      [media, text('RIFF')],
+      // tracked, owned by name, never read by the folder reader: a cue sheet and an unnamed take
+      ['media/0123456789abcdee.cue', text('FILE')],
+      ['media/0123456789abcded.wav', text('RIFF')],
+    ]),
+  )
+  const version = { id: 'c0', time: 5, message: 'Save: song.gladaudio' }
+  const bytes = await shell.readGitVersion('/work/song.gladaudio', version)
+  expect([...unpackPackage(bytes).keys()].sort()).toEqual([media, 'mimetype', 'project.json'])
+  // the snapshot opens as the folder does
+  const { unzipAudioPackage } = await import('@gladoffice/platform/audio-package')
+  expect([...unzipAudioPackage(bytes).keys()].sort()).toEqual([media, 'mimetype', 'project.json'])
+})
+
 it("an outside agent's edits are a version only while the folder keeps history and no save covered them", async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   try {
@@ -361,38 +381,103 @@ it('a note shown cut short is never edited from that text', async () => {
   expect(f.git.setNote).not.toHaveBeenCalled()
 })
 
-it('a Save As in another format edited during its last step reopens nothing', async () => {
-  // Codex r9 P2.9: the edit lands while the new file's git folder is looked up
+it("an outside agent's own save is committed as the bytes it wrote", async () => {
   const tab = await mounted()
-  tab.saveFormats = [
-    { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
-    { id: 'txt', extensions: ['txt'], mimeType: 'text/plain' },
-  ]
-  let written = false
-  let found: ((folder: string | null) => void) | undefined
-  f.files.save.mockImplementationOnce(async (file: unknown) => {
-    written = true
-    return { ...(file as OfficeFile), name: 'Report.txt' }
-  })
-  const lookup = f.git.folderOf.getMockImplementation()!
-  onTestFinished(() => void f.git.folderOf.mockImplementation(lookup))
-  f.git.folderOf.mockImplementation((path: string) =>
-    written
-      ? new Promise<string | null>((resolve) => (found = resolve))
-      : Promise.resolve([...f.folders].find((folder) => path.startsWith(folder)) ?? null),
+  const written = { ...source, bytes: new Uint8Array([9]) }
+  await shell.commitOutsideSave(tab, '/work/report', written)
+  expect(f.git.commit).toHaveBeenCalledWith(
+    '/work/report',
+    'AI: outside agent (save)',
+    svgFile([9]),
   )
-  const saving = workspace.saveTab(tab, true, { format: 'txt' })
-  await vi.waitFor(() => expect(found).toBeDefined())
-  tab.generation += 1
-  tab.dirty = true
-  found!(null)
-  expect(await saving).toBe(true)
+})
+
+it("closing right after an outside agent's save waits for its version", async () => {
+  const tab = await mounted()
+  const lookup = f.git.folderOf.getMockImplementation()!
+  const waiting: (() => void)[] = []
+  const found = () => waiting.splice(0).forEach((resolve) => resolve())
+  f.git.folderOf.mockImplementation(
+    (path: string) =>
+      new Promise<void>((resolve) => waiting.push(resolve)).then(() => lookup(path)) as ReturnType<
+        typeof lookup
+      >,
+  )
+  const written = { ...source, bytes: new Uint8Array([9]) }
+  let marked = false
+  // the tab is marked saved (clean, Saved shown) before the folder is looked up
+  const saving = shell.commitOutsideSave(tab, '/work/report', written, async () => {
+    marked = true
+  })
+  await vi.waitFor(() => expect(marked).toBe(true))
+  let settled = false
+  void shell.versionsSettled().then(() => (settled = true))
   await settle()
-  expect(workspace.workspace.tabs).toContain(tab)
-  expect(tab).toMatchObject({ closed: false, dirty: true, asksWhere: true })
-  // Codex r10 P2: and it keeps its own file and name, never the new format's
-  expect(tab.title).toBe('Report.svg')
-  expect(tab.file).toMatchObject({ id: 'report', name: 'Report.svg' })
+  expect(settled).toBe(false)
+  f.git.folderOf.mockImplementation(lookup)
+  found()
+  await saving
+  await settle()
+  expect(f.git.commit).toHaveBeenCalled()
+  expect(settled).toBe(true)
+})
+
+it("an outside save leaves a later edit's pending version", async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  try {
+    const tab = await mounted()
+    const lookup = f.git.folderOf.getMockImplementation()!
+    const waiting: (() => void)[] = []
+    f.git.folderOf.mockImplementation(
+      (path: string) =>
+        new Promise<void>((resolve) => waiting.push(resolve)).then(() =>
+          lookup(path),
+        ) as ReturnType<typeof lookup>,
+    )
+    const save = vi.fn((edited: Tab, message: string) =>
+      workspace.saveTab(edited, false, { agent: true, message }),
+    )
+    const written = { ...source, bytes: new Uint8Array([9]) }
+    const saving = shell.commitOutsideSave(
+      tab,
+      '/work/report',
+      written,
+      async () => {},
+      shell.outsideEditsSeen(),
+    )
+    await vi.advanceTimersByTimeAsync(0)
+    // another edit arrives after the save captured its bytes, before its folder is known
+    tab.dirty = true
+    shell.noteOutsideEdit(tab, 'design_apply', save)
+    f.git.folderOf.mockImplementation(lookup)
+    waiting.splice(0).forEach((resolve) => resolve())
+    await saving
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(save).toHaveBeenCalledWith(tab, 'AI: outside agent (design_apply)')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('an edit between the capture and the mark keeps its own version', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  try {
+    const tab = await mounted()
+    const save = vi.fn((edited: Tab, message: string) =>
+      workspace.saveTab(edited, false, { agent: true, message }),
+    )
+    // the agent takes the bytes (revision A) ...
+    const captured = shell.outsideEditsSeen()
+    // ... another edit B lands before the agent marks A saved
+    tab.dirty = true
+    shell.noteOutsideEdit(tab, 'design_set', save)
+    const written = { ...source, bytes: new Uint8Array([9]) }
+    await shell.commitOutsideSave(tab, '/work/report', written, async () => {}, captured)
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(save).toHaveBeenCalledWith(tab, 'AI: outside agent (design_set)')
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it('an AI save outside a git folder writes nothing', async () => {
@@ -418,4 +503,83 @@ it('Stop keeping history: later saves keep local versions and the history stays'
   expect(f.store.record).toHaveBeenCalledOnce()
   // nothing removed the folder's history: its versions are still listed
   expect(await f.git.log()).toHaveLength(1)
+})
+
+it('a version Restore reopened still asks before its Save after history stopped', async () => {
+  const tab = await mounted()
+  const version = { id: 'c0', time: 5, message: 'Save: Report.svg' }
+  const next = await shell.restoreGitVersion(tab, '/work/report', version, 'then')
+  await mount(next!, next!.file!, next!.file!.bytes)
+  await shell.disableGitFolder(next!)
+  f.askConfirm.mockResolvedValueOnce(false)
+  expect(await workspace.saveTab(next!)).toBe(false)
+  expect(f.askConfirm).toHaveBeenLastCalledWith(
+    expect.objectContaining({ message: 'gitRestoreConfirm' }),
+  )
+  expect(f.files.save).not.toHaveBeenCalled()
+})
+
+it('a tab opened from Recent files after a restart recalls its path before the git lookup', async () => {
+  // no handle known until the platform recalls the stored one
+  let recalled = false
+  f.files.path.mockImplementation((id: string) => (recalled ? `/work/${id}` : undefined))
+  const recall = vi.fn(async () => void (recalled = true))
+  Object.assign(f.files, { recall })
+  try {
+    const tab = await mounted()
+    await settle()
+    expect(recall).toHaveBeenCalledWith('report')
+    expect(tab.inGitFolder).toBe(true)
+  } finally {
+    delete (f.files as { recall?: unknown }).recall
+  }
+})
+
+it('closing the window waits for the version a save is still making', async () => {
+  let finish: (id: string) => void = () => {}
+  f.git.commit.mockImplementation(() => new Promise((resolve) => (finish = resolve)))
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  let settled = false
+  void shell.versionsSettled().then(() => (settled = true))
+  await settle()
+  expect(settled).toBe(false)
+  finish('c1')
+  await settle()
+  expect(settled).toBe(true)
+})
+
+it('closing right after Saved waits for the git lookup and the version it starts', async () => {
+  const tab = await mounted()
+  // the tab is clean and Saved shows while the destination's folder is still looked up
+  let found: (folder: string | null) => void = () => {}
+  const lookup = f.git.folderOf.getMockImplementation()!
+  const writes = f.files.save.mock.calls.length
+  // the lookups before the write answer; the one after it (where the save went) waits
+  let waiting = false
+  f.git.folderOf.mockImplementation((path: string) => {
+    if (f.files.save.mock.calls.length === writes) return lookup(path)
+    waiting = true
+    return new Promise((resolve) => (found = resolve)).then(() => lookup(path)) as ReturnType<
+      typeof lookup
+    >
+  })
+  let commit: (id: string) => void = () => {}
+  f.git.commit.mockImplementation(() => new Promise((resolve) => (commit = resolve)))
+  const saving = workspace.saveTab(tab)
+  // written, and looking up where it went
+  await vi.waitFor(() => expect(waiting).toBe(true))
+  let settled = false
+  void shell.versionsSettled().then(() => (settled = true))
+  await settle()
+  expect(settled).toBe(false)
+  f.git.folderOf.mockImplementation(lookup)
+  found(null)
+  await settle()
+  expect(settled).toBe(false)
+  commit('c1')
+  expect(await saving).toBe(true)
+  await settle()
+  expect(settled).toBe(true)
 })

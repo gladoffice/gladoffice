@@ -10,6 +10,9 @@ export default {
   redo: 'ביצוע חוזר',
   tools: 'כלים',
   brush: 'מכחול',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'מחק',
   smudge: 'מריחה',
   text: 'טקסט',
@@ -209,7 +212,6 @@ export default {
   colorBlack: 'שחור',
   colorWhite: 'לבן',
   colorGray: 'אפור',
-  libraryFailed: 'לא ניתן לטעון את התמונה.',
   // layer model
   blendMode: 'מצב מיזוג',
   blendNormal: 'רגיל',
@@ -447,4 +449,5 @@ export default {
   rasterizeLayer: 'המרת שכבה לפיקסלים',
   editShape: 'עריכת צורה',
   makeShape: 'יצירת צורה',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

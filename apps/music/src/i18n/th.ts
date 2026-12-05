@@ -230,6 +230,8 @@ export default {
   countInOff: 'ไม่นับนำ',
   countInOne: 'นับนำ 1 ห้อง',
   countInTwo: 'นับนำ 2 ห้อง',
+  recordMelody: 'บันทึกทำนอง',
+  recordMelodyTooltip: 'ฮัมหรือร้องทำนองตามจังหวะเมโทรนอมเพื่อเขียนโน้ตลงในห้องเพลงที่เลือก',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'คีย์บอร์ดเปียโน',
@@ -598,4 +600,6 @@ export default {
   clef_tenor: 'กุญแจโด (เทเนอร์)',
   issueUnknownPreset: 'เวอร์ชันนี้ไม่มีเครื่องดนตรี “{preset}” แทร็กจึงใช้เสียง {fallback} แทน',
   issueUnusedParam: 'เลิกใช้การตั้งค่า “{parameter}” ของ {preset} แล้ว',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

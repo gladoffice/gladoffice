@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'サウンドファイルを開くか、トラックにオーディオを読み込むか、録音してください。',
   totalLength: '長さ{time}',
   selectionRange: '選択範囲{from} – {to}({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: '幅に合わせる',
   crossfade: 'クロスフェード',
   crossfadeLength: '長さ(秒)',
@@ -148,4 +150,14 @@ export default {
   labelsExported: '{count, plural, other {#件のラベル範囲を書き出しました。}}',
   labelsNotKept:
     'ラベルを保存できるのはWAVファイルのみです。このファイルはラベルなしで保存しました。',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, other {どのクリップでも使われていない音声が#件あります。次回の保存時にプロジェクトから除外されます。}}',
+  projectUnknownEntries:
+    '{count, plural, other {プロジェクトに属さないファイルが#件含まれています。次回の保存時に除外されます。}}',
+  projectSourceLength:
+    '{count, plural, other {デコード後の長さがプロジェクトの記録と異なる音声が#件あったため、記録された長さに合わせました。}}',
+  projectUnplayable:
+    '{count, plural, other {このバージョンで再生できない音声が#件あります。それらを使うクリップはここでは無音になります。}}',
+  mixTooLong: 'プロジェクトが長すぎるため、メモリ内でミックスできません。',
 } satisfies Record<keyof typeof en, string>

@@ -95,6 +95,8 @@ export default {
   emptyTrack: 'יש לפתוח קובץ אודיו, לייבא אודיו לרצועה או להקליט.',
   totalLength: 'אורך {time}',
   selectionRange: 'בחירה {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'התאמה לרוחב',
   crossfade: 'מיזוג הדרגתי',
   crossfadeLength: 'אורך (שנ׳)',
@@ -147,4 +149,14 @@ export default {
   labelsExported:
     '{count, plural, one {מספר הטווחים המתויגים שיוצאו: #.} two {יוצאו # טווחים מתויגים.} other {יוצאו # טווחים מתויגים.}}',
   labelsNotKept: 'תוויות נשמרות רק בקובצי WAV. הקובץ הזה נשמר בלעדיהן.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {יש בפרויקט # מקור שמע ששום קליפ לא משמיע. הוא לא ייכלל בשמירה הבאה.} two {יש בפרויקט # מקורות שמע ששום קליפ לא משמיע. הם לא ייכללו בשמירה הבאה.} other {יש בפרויקט # מקורות שמע ששום קליפ לא משמיע. הם לא ייכללו בשמירה הבאה.}}',
+  projectUnknownEntries:
+    '{count, plural, one {נמצא בפרויקט # קובץ שאינו חלק ממנו. הוא לא ייכלל בשמירה הבאה.} two {נמצאו בפרויקט # קבצים שאינם חלק ממנו. הם לא ייכללו בשמירה הבאה.} other {נמצאו בפרויקט # קבצים שאינם חלק ממנו. הם לא ייכללו בשמירה הבאה.}}',
+  projectSourceLength:
+    '{count, plural, one {בפענוח התברר שאורכו של # מקור שמע שונה מהאורך הרשום בפרויקט. האורך הותאם.} two {בפענוח התברר שאורכם של # מקורות שמע שונה מהאורך הרשום בפרויקט. אורכם הותאם.} other {בפענוח התברר שאורכם של # מקורות שמע שונה מהאורך הרשום בפרויקט. אורכם הותאם.}}',
+  projectUnplayable:
+    '{count, plural, one {בגרסה זו אי אפשר להשמיע # מקור שמע בפרויקט, ולכן הקליפים שלו שקטים כאן.} two {בגרסה זו אי אפשר להשמיע # מקורות שמע בפרויקט, ולכן הקליפים שלהם שקטים כאן.} other {בגרסה זו אי אפשר להשמיע # מקורות שמע בפרויקט, ולכן הקליפים שלהם שקטים כאן.}}',
+  mixTooLong: 'הפרויקט ארוך מכדי לבצע את המיקס שלו בזיכרון.',
 } satisfies Record<keyof typeof en, string>

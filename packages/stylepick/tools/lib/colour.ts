@@ -47,10 +47,72 @@ export function coloursFromStyles(styleIds: string[], root: string): ItemOption<
   const luminance = new Map(styles.map((s) => [s.id, s.temperament.luminance]))
   return styleIds.map((id) => {
     const defined = definitionSwatch(id, root)
-    return defined
+    const option = defined
       ? colourFromDefinition(id, defined, { darkLed: (luminance.get(id) ?? 0) <= -1 })
       : colourFromSwatch(id, [...new Set(swatches.get(id) ?? [])])
+    const tuned = HAND_TUNED[id]
+    if (tuned)
+      option.values = {
+        light: { ...option.values.light, ...tuned.light },
+        dark: { ...option.values.dark, ...tuned.dark },
+      }
+    return option
   })
+}
+
+/**
+ * Roles tuned by hand over the generated palette (docs/spec/stylepick.md 4.2, Colour), kept here
+ * so a rerun of `build-colour.ts` keeps them.
+ */
+const HAND_TUNED: Record<
+  string,
+  { light?: Partial<ColourValues['light']>; dark?: Partial<ColourValues['dark']> }
+> = {
+  // a black ground, white as the main colour for inverted blocks with black labels, two greys
+  'monochrome-ui': {
+    dark: {
+      ground: '#0A0A0A',
+      surface: '#1C1C1C',
+      text: '#F5F5F5',
+      muted: '#9E9E9E',
+      primary: '#FFFFFF',
+      accent: '#BDBDBD',
+      accent2: '#7A7A7A',
+      line: '#3A3A3A',
+    },
+  },
+  // a dark warm grey ground, low-contrast pale grey text, a mid grey main colour for white labels
+  'e-ink': {
+    dark: {
+      ground: '#2C2C2A',
+      surface: '#383835',
+      text: '#C8C7C2',
+      muted: '#8E8D89',
+      primary: '#767674',
+      accent: '#A9A8A3',
+      accent2: '#5C5C59',
+      line: '#444441',
+    },
+  },
+  // white cards on the light grey canvas
+  'soft-utility-ui': { light: { surface: '#FFFFFF' } },
+  // pale tinted light grounds instead of the swatch's saturated screen green or amber
+  ascii: { light: { ground: '#EFFAF0', surface: '#DFF1E0', muted: '#5E6E5F', line: '#C1D9C2' } },
+  wireframe: {
+    light: { ground: '#EFFBF1', surface: '#DDF1E1', muted: '#5D6E60', line: '#BFD9C4' },
+  },
+  'rave-flyer': {
+    light: { ground: '#F0FAEF', surface: '#E1F1DE', muted: '#606E5D', line: '#C3D8C0' },
+  },
+  'led-matrix': {
+    light: { ground: '#FDF6EA', surface: '#F6EAD5', muted: '#726756', line: '#DFCFB4' },
+  },
+  'cassette-futurism': {
+    light: { ground: '#F0FAEF', surface: '#E1F1DE', muted: '#606E5D', line: '#C3D8C0' },
+  },
+  'net-art': {
+    light: { ground: '#F0FAEF', surface: '#E0F1DE', muted: '#5F6E5E', line: '#C3D8C0' },
+  },
 }
 
 export const colourFromStyle = (styleId: string, root: string) =>

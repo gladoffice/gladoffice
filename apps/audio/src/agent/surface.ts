@@ -7,8 +7,8 @@
  */
 import {
   AudioDoc,
+  fitChannels,
   isSilent,
-  remap,
   resample,
   type Channels,
   type Track,
@@ -21,10 +21,10 @@ import { synthGuideLines } from '@gladoffice/music-core/sfx-synth'
 import { VOICES } from '@gladoffice/tts'
 import {
   applyAudioOpsSync,
-  audioOpCatalogBody,
   LAZY_EFFECT_NAMES,
   type AudioSelection,
 } from '@gladoffice/audio-core/ops'
+import { audioOpCatalogBody } from '@gladoffice/audio-core/ops-catalog'
 import { applyLengthOp } from '@gladoffice/audio-core/gate'
 import type {
   AgentHostPort,
@@ -130,7 +130,7 @@ function deletedSeconds(
 ): DestructiveNotice | null {
   if (!Array.isArray(input.ops)) return null
   const { doc } = controller
-  const copy = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels)
+  const copy = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels, doc.meta)
   const same = (c: Channels) => c
   const silent = () => [new Float32Array(0)]
   const files = new Map(
@@ -183,14 +183,25 @@ async function loadAttachment(
   readAttachment: AgentHostPort['readAttachment'],
   file: string,
 ): Promise<Channels> {
-  const { bytes } = await readRunAttachment(readAttachment, run, file, SOUND_TYPES)
+  const { bytes, name } = await readRunAttachment(readAttachment, run, file, SOUND_TYPES)
   const decoded = await decodeAudio(bytes).catch(() => {
     throw new Error(`${file} could not be decoded`)
   })
-  return remap(
-    resample(decoded.channels, decoded.sampleRate, controller.rate),
-    controller.doc.channelCount,
+  // only the fewer channels are resampled: mixed down first, spread after
+  const channels = fitChannels(decoded.channels, controller.doc.channelCount, (c) =>
+    resample(c, decoded.sampleRate, controller.rate),
   )
+  // a project keeps the file's own bytes, as for Import audio (docs/format/gladaudio.md, Media),
+  // unless they are a video's (`keepImported` tells by the bytes, never by the name)
+  if (!decoded.mixed)
+    (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
+      bytes,
+      rate: decoded.sampleRate,
+      channels: decoded.channels.length,
+      frames: decoded.channels[0]?.length ?? 0,
+      name,
+    })
+  return channels
 }
 
 export function createAudioAgentSurface(

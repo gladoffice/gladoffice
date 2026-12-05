@@ -111,7 +111,7 @@ export default {
   builtOnPictures:
     'ONNX Runtime, U²-Net (suppression de l’arrière-plan des images) et MI-GAN (suppression d’objets et d’imperfections ; entraîné sur le jeu de données Places2, que ses auteurs mettent à disposition pour la recherche universitaire et l’enseignement) ;',
   builtOnUpscale:
-    'Real-ESRGAN (upscaling pictures; its authors trained it on the DF2K and OST picture sets, and DIV2K, part of DF2K, is "made available for academic research purpose only");',
+    'Real-ESRGAN (agrandissement d’images ; ses auteurs l’ont entraîné sur les jeux d’images DF2K et OST. DIV2K, qui fait partie de DF2K, est « mis à disposition uniquement à des fins de recherche universitaire ») ;',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba et pypinyin (synthèse vocale hors ligne ; les données d’entraînement des voix chinoises de Kokoro ont été concédées sous licence par LongMaoData) ;',
   enginesText:
@@ -193,4 +193,11 @@ export default {
   questionsText:
     'Vous pouvez proposer des suggestions et poser des questions dans les tickets et les discussions sur GitHub ({github}) ou par e-mail à {email}.',
   updated: 'Dernière mise à jour : {date}',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  openH264Heading: 'OpenH264 (desktop app on Linux)',
+  openH264Text:
+    'On Linux, the desktop app can use “{credit}” to export MP4 when the system has no H.264 encoder. It is never part of a GladOffice download: only after you turn it on in Settings › Video export does the app download it, directly from Cisco. Cisco provides it under its own licence, which includes its AVC/H.264 patent licence for personal use and uses that earn no money: {license}.',
+  openH264LicenseLink: 'OpenH264 binary licence',
+  desktopOpenH264:
+    'On Linux, if you turn on OpenH264 in Settings › Video export, the desktop app downloads that video codec from Cisco (ciscobinary.openh264.org), sending nothing beyond its version number. Nothing is downloaded while it is off, and turning it off deletes it.',
 } satisfies SiteStrings

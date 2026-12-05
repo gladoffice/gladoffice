@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A length that stays put (docs/spec/audio.md, AI › Length, gaps and the loudness ceiling).
 import { describe, expect, it } from 'vitest'
-import { AudioDoc } from '../src/model'
+import { AudioDoc, isSilent } from '../src/model'
 import { applyAudioOps } from '../src/ops'
 import { peak, sine } from './helpers'
 
@@ -32,14 +32,13 @@ describe('length', () => {
     expect(all.length).toBe(3 * RATE)
   })
 
-  it('silent clips share one buffer of zeros', async () => {
+  it('a silence is one clip that holds no samples', async () => {
     const doc = voice(20)
     await run(doc, [{ op: 'silence', from: 1, to: 20 }])
     const silent = doc.tracks[0]!.clips.filter((c) => c.at >= RATE)
-    // 19 s at 8 kHz is 152,000 frames: three clips of one shared 64 Ki-frame buffer
-    expect(silent.length).toBe(Math.ceil((19 * RATE) / 65536))
-    expect(new Set(silent.map((c) => c.source)).size).toBe(1)
-    expect(silent[0]!.source[0]!.length).toBe(65536)
+    expect(silent.map((c) => c.length)).toEqual([19 * RATE])
+    expect(isSilent(silent[0]!.source)).toBe(true)
+    expect(silent[0]!.source[0]!.length).toBe(0)
     expect(doc.length).toBe(20 * RATE)
   })
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 import type { OfficeFile, Platform } from '@gladoffice/platform'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { strToU8, zipSync, type Zippable } from 'fflate'
@@ -267,7 +268,9 @@ describe('mountEditor', () => {
     const handle = await mountEditor(container(), ctx)
     // a blank's own name is no real name: the shell keeps its "Untitled …"
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Unbenanntes Design')
-    await handle.insertLibraryItem!({ library: 'templates', id: template.id, lang: 'en' })
+    const item = { library: 'templates', id: template.id, lang: 'en' } as const
+    expect(await deliverLibraryItem(handle, item, () => true)).toBe(true)
+    await vi.waitFor(() => expect(editor.doc.pages[0]!.elements).toHaveLength(1))
     flushSync()
     expect(editor.doc.pages[0]!.elements.map((e) => (e as { text?: string }).text)).toEqual([
       'Sewn',

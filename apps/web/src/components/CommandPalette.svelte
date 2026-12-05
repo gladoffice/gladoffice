@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { LANGS } from '@gladoffice/i18n'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
   import { homeCategories } from '../file-kind'
   import { nativeLanguageNames } from '../language'
   import { t } from '../i18n/runtime.svelte'
@@ -94,10 +95,9 @@
   })
 
   $effect(() => {
-    if (open && dialog && !dialog.open) {
+    if (showModalWhen(dialog, open)) {
       query = ''
       selected = 0
-      dialog.showModal()
     }
   })
   $effect(() => {

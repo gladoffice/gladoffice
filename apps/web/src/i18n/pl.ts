@@ -26,6 +26,7 @@ export default {
     'Pakiet biurowy o otwartym kodzie, w wersji przeglądarkowej i komputerowej, w pełni statyczny i lokalny. Opcjonalna AI z własnym kluczem API lub przez MCP z subskrypcją usługi AI, takiej jak Claude czy Codex',
   openFile: 'Otwórz plik',
   openOrDropFile: 'Otwórz lub upuść plik',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Ukryte elementy',
   hiddenHomeItemsCount: 'Ukryte ({count})',
   hideHomeItem: 'Ukryj {name}',
@@ -119,6 +120,7 @@ export default {
   convertRun: 'Konwertuj',
   convertProgress: '{current} z {total}: {name}',
   convertSkipped: 'Pominięte pliki',
+  convertNotes: 'Notes',
   convertCanceled: 'Anulowano: nic nie wyeksportowano.',
   convertFailed: 'Konwersja zbiorcza nie powiodła się: {error}',
   convertSettings: 'Ustawienia',
@@ -258,6 +260,14 @@ export default {
   statusClean: 'Brak niezapisanych zmian',
   unsavedChanges: 'Niezapisane zmiany',
   playingAudio: 'Trwa odtwarzanie dźwięku',
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  playbackPosition: 'Position',
+  playbackPositionOf: '{position} of {length}',
   closeTab: 'Zamknij {name}',
   openingWorkspace: 'Otwieranie przestrzeni roboczej…',
   downloadingEditor: 'Pobieranie edytora ({name})…',
@@ -445,6 +455,8 @@ export default {
   errorWrongExtension:
     'Wybierz nazwę pliku kończącą się na .{extension}. Zmiana rozszerzenia nie konwertuje pliku.',
   errorNotAPackage: '„{name}” nie jest folderem dokumentu GladOffice.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Oznacz „{name}” gwiazdką',
   unstarFile: 'Usuń gwiazdkę z „{name}”',
   removeRecent: 'Usuń „{name}” z listy',
@@ -545,6 +557,7 @@ export default {
   installClearAllUnsaved:
     'Niektóre otwarte karty mają niezapisane zmiany. Najpierw je zapisz lub zamknij.',
   installClearAllConfirm: 'Wyczyść wszystkie dane',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Jak odinstalować',
   installUninstallIntro:
     'Aplikacja internetowa nie może sama się usunąć; robi to przeglądarka lub system:',
@@ -641,6 +654,15 @@ export default {
   saveFormat_gladsheet: 'Skoroszyt GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder skoroszytu GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder projektu GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'Projekt audio GladOffice (.gladaudio)',
+  saveFormat_gladaudio_folder: 'Folder projektu audio GladOffice (.gladaudio)',
+  errorNewerPackage:
+    '„{name}” utworzono w nowszej wersji GladOffice. Zapisz projekt w innym folderze.',
+  errorNewerFile: '„{name}” utworzono w nowszej wersji GladOffice. Zapisz plik pod inną nazwą.',
+  errorOtherKind: '„{name}” zawiera dokument GladOffice innego typu. Wybierz inną nazwę.',
+  errorUncheckedTarget:
+    'Nie udało się odczytać „{name}”, aby sprawdzić, czy to nie projekt z nowszej wersji GladOffice. Zapisz projekt pod inną nazwą.',
   saveFormat_lottie: 'Animacja Lottie (.json)',
   saveFormat_dotlottie: 'Animacja dotLottie (.lottie)',
   saveFormat_svg_optimized: 'Zoptymalizowany obraz SVG (.svg)',
@@ -677,6 +699,8 @@ export default {
   svgAssetsStyleMonoLine: 'Stała grubość linii',
   svgAssetsStyleRoundedCartoon: 'Zaokrąglona kreskówka',
   svgAssetsStyleShadedGame: 'Cieniowana grafika gier',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',
@@ -706,10 +730,14 @@ export default {
   libraryPictures: 'Biblioteka obrazów',
   librarySvgAssets: 'Biblioteka wektorowych zasobów SVG',
   librarySounds: 'Biblioteka efektów dźwiękowych',
-  libraryUseTitle: 'Użyć: {name}?',
-  libraryUseMessage: '{document} zawiera już treść.',
-  libraryUseOverwrite: 'Nadpisz bieżący',
-  libraryUseNew: 'Nowy',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Historia wersji',
   versionHistoryMenu: 'Historia wersji…',
@@ -736,7 +764,7 @@ export default {
   settingsAskNote: 'Pytaj o notatkę przy zapisywaniu',
   gitFolderDisable: 'Nie zachowuj historii',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Zastąpić plik {name} na dysku wersją z {time}? Będzie ona następną wersją w historii.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Osadź czcionki',
   fontEmbedList: 'Czcionki do osadzenia',
@@ -789,7 +817,8 @@ export default {
   openElsewhereSaveBlocked:
     'Plik „{name}” jest otwarty w innym oknie, dlatego nie został tutaj zapisany. Najpierw wybierz „Edytuj tutaj”.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: 'Plik {name} wymaga nowszej wersji GladOffice',
+  newerFile:
+    'Ten plik utworzono w nowszej wersji GladOffice. Zaktualizuj GladOffice, aby go otworzyć.',
+  newerFileGet: 'Pobierz najnowszą wersję GladOffice',
 } satisfies ShellStrings

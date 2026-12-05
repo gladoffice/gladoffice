@@ -26,41 +26,20 @@ export function captureEditor(
 }
 
 /**
- * A host's last capture for a Save (not a recovery copy's, nor a copy for elsewhere, which a
- * Save's `saved` never names): its bytes stay here, so the shell's `saved` for it names the
- * capture instead of sending the bytes back, and the editor gets its own array again
- * (docs/spec/quality.md, Saves and opens off the page). One capture at most: a newer one
- * replaces it, and the shell's `release-capture` (a cancelled picker, a failed save) or its
- * `saved` frees it. The shell names a capture only while no older Save of the tab may still
- * answer, so a late answer replacing it is never one the shell names.
+ * A host's last capture for a Save (not a recovery copy's): its bytes stay here, so the
+ * shell's `saved` for it names the capture instead of sending the bytes back, and the editor
+ * gets its own array again (docs/spec/quality.md, Saves and opens off the page).
  */
 export function createCaptureKeeper() {
-  let kept: { id: string; bytes: Uint8Array } | undefined
+  let kept: { requestId: string; bytes: Uint8Array } | undefined
   return {
-    keep(
-      request: Pick<
-        Extract<ShellToEditor, { type: 'serialize' }>,
-        'requestId' | 'background' | 'copy'
-      >,
-      file: OfficeFile,
-    ): void {
-      if (request.background || request.copy) return
-      kept = { id: request.requestId, bytes: file.bytes }
+    keep(requestId: string, background: boolean | undefined, file: OfficeFile): void {
+      if (!background) kept = { requestId, bytes: file.bytes }
     },
-    /** the shell will not name capture `id`: its bytes go */
-    release(id: string): void {
-      if (kept?.id === id) kept = undefined
-    },
-    /**
-     * the saved file with its bytes; undefined for a capture this host no longer keeps (the
-     * shell leaves the bytes out only when it is certain this host keeps them)
-     */
+    /** the saved file with its bytes; undefined for a capture this host no longer keeps */
     savedFile(message: Extract<ShellToEditor, { type: 'saved' }>): OfficeFile | undefined {
-      if (!('capture' in message)) {
-        kept = undefined
-        return message.file
-      }
-      if (kept?.id !== message.capture) return undefined
+      if (!('capture' in message)) return message.file
+      if (kept?.requestId !== message.capture) return undefined
       const { bytes } = kept
       kept = undefined
       return { ...message.file, bytes }

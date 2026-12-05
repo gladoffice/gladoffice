@@ -44,6 +44,13 @@ interface OpenAnswer {
   unanswered: Endpoint[]
 }
 
+/** The tab `live save` writes for: it may write the path it has open itself. */
+export interface OwnTab {
+  pid: number
+  pageId: string
+  tabId: string
+}
+
 /** What one command run gives the open-file checks (set by `runCli`). */
 interface OpenScope {
   env: NodeJS.ProcessEnv
@@ -143,19 +150,24 @@ function warnUnanswered(current: OpenScope | undefined, unanswered: Endpoint[]):
   }
 }
 
+/** The environment of the command being run (its GLADOFFICE_ALLOWED_ROOTS), else the process's. */
+export const scopeEnv = (): NodeJS.ProcessEnv => scope.getStore()?.env ?? process.env
+
 /**
- * Refuse to write a real path a GladOffice tab has open (`file_open_in_app`), whichever tab:
- * a live copy never targets an open file, the tab's own included (docs/spec/browser-bridge.md).
- * Called by the CLI's only writer, and by a live copy before it asks the tab for anything.
+ * Refuse to write a real path a GladOffice tab has open (`file_open_in_app`), except
+ * the tab `own` that is being saved. Called by the CLI's only writer.
  */
 export async function assertNotOpen(
   real: string,
-  options: { env?: NodeJS.ProcessEnv } = {},
+  options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
+  const { own } = options
   const current = scope.getStore()
   const answer = await askOpen(options.env ?? current?.env ?? process.env, real)
   warnUnanswered(current, answer.unanswered)
-  const hit = answer.open[0]
+  const hit = answer.open.find(
+    (tab) => !own || tab.pid !== own.pid || tab.pageId !== own.pageId || tab.tabId !== own.tabId,
+  )
   if (!hit) return
   throw new CliError(
     EXIT.usage,

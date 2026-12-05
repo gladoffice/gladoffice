@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
-  import { on } from 'svelte/events'
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { EASING_PRESETS } from '../../engine/easing'
 
   import { ikBoneIds } from '../../bones/pose'
@@ -318,12 +318,14 @@
 
   $effect(() => {
     if (!contextMenu) return
-    return on(window, 'pointerdown', (event) => {
-      if (!contextMenuElement?.contains(event.target as Node)) {
+    return onPressOutside(
+      () => contextMenuElement,
+      () => {
         contextMenu = null
         easingSubmenuOpen = false
-      }
-    })
+      },
+      { capture: false },
+    )
   })
 
   function timeX(time: number): number {

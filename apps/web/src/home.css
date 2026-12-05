@@ -591,6 +591,10 @@ a.card-templates {
   overflow-wrap: anywhere;
   pointer-events: none;
 }
+/* one line per list: "Exports: …" and "Saves: …" never run together */
+.card-format-tooltip-label {
+  display: block;
+}
 .card-format-tooltip-hint {
   display: block;
   margin-top: 3px;

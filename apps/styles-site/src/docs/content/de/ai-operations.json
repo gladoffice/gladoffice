@@ -71,5 +71,6 @@
   "0ed739fd14bbe9b4": "Ebenen hinzufügen, duplizieren, löschen, umbenennen und neu anordnen; Sichtbarkeit, Deckkraft, Mischmodus, Gruppe, Maske, Zusammenführen, aktive Ebene, Ebenenstil; Pixel verschieben und transformieren; Ebene durch Kopie, Auswahl löschen",
   "9fc2c5b94064f739": "Füllung, Verlauf, Form, Text; Pinsel-, Radiergummi- und Wischstriche entlang von Punkten. Sie bearbeiten nur die Pixel der Ebene, nie ihre Maske. editText ändert eine Textebene; shapeLayer fügt eine bearbeitbare Formebene hinzu",
   "07a5a5a78069e4d5": "Seiten (pages) drehen, löschen, neu anordnen, nummerieren oder mit Wasserzeichen versehen",
-  "c7c665413ae846f8": "Wasserzeichen auf Seiten"
+  "c7c665413ae846f8": "Wasserzeichen auf Seiten",
+  "6923bcfbfd8b2ee5": "Folienmaster und Layouts"
 }

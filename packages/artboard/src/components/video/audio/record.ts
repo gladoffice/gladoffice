@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Voice lane's Record (docs/spec/video.md, 3. Audio rows): the microphone, asked for
 // only when Record is pressed, recorded with MediaRecorder (as media/screenRecording.ts
-// records the screen), with a level for the meter while it records.
+// records the screen), with a level for the meter while it records. The microphone itself
+// is the shared @gladoffice/platform/microphone (Music's Record melody opens it too).
+import {
+  canOpenMicrophone,
+  deniedMicrophone,
+  openMicrophone,
+  releaseMicrophone,
+} from '@gladoffice/platform/microphone'
 
 export interface VoiceTake {
   /** end the recording */
@@ -12,25 +19,11 @@ export interface VoiceTake {
   done: Promise<Blob | null>
 }
 
+export { deniedMicrophone, openMicrophone, releaseMicrophone }
+
 /** the browser can record from a microphone */
 export const canRecordVoice = (): boolean =>
-  typeof navigator !== 'undefined' &&
-  !!navigator.mediaDevices?.getUserMedia &&
-  typeof MediaRecorder !== 'undefined'
-
-/** ask for the microphone; rejects when the user declines or there is none */
-export const openMicrophone = (): Promise<MediaStream> =>
-  navigator.mediaDevices.getUserMedia({ audio: true })
-
-/** whether an error from `openMicrophone` means the user (or the browser) said no */
-export const deniedMicrophone = (error: unknown): boolean =>
-  error instanceof DOMException &&
-  (error.name === 'NotAllowedError' || error.name === 'SecurityError')
-
-/** stop using the microphone (the browser's indicator goes off) */
-export const releaseMicrophone = (stream: MediaStream): void => {
-  for (const track of stream.getTracks()) track.stop()
-}
+  canOpenMicrophone() && typeof MediaRecorder !== 'undefined'
 
 /** Record `stream` until `stop`: WebM with Opus where the browser writes it, else MP4. */
 export function recordVoice(stream: MediaStream): VoiceTake {

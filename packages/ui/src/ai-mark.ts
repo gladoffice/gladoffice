@@ -5,7 +5,9 @@
 // OCR, local speech, trace, the Smart fill) never show it. Svelte controls use
 // `svelte/AiMark.svelte`; React draws `AI_MARK_PATH` in a span with `AI_MARK_STYLE`. Its look
 // is inline, so it adds no CSS to any editor's first open.
-import { normalizeLang, type Lang } from '@gladoffice/i18n'
+import { reactiveStrings } from './svelte/reactive-strings.svelte'
+import en from './ai-mark-locales/en'
+import { optionalOnce } from './optional-load'
 
 /** the star's outline: lucide's Astroid, the shell's AI button (tests/ai-mark.test.ts), filled */
 export const AI_MARK_PATH =
@@ -17,8 +19,21 @@ export const AI_MARK_SVG = `<svg viewBox="0 0 24 24" width="10" height="10" fill
 export const AI_MARK_STYLE =
   'display:inline-flex;flex:none;align-items:center;vertical-align:middle;line-height:0;margin-inline-start:4px;color:var(--color-brand-secondary)'
 
-/** The tooltip, English until the next translation package (listed in the commit). */
-const TIPS: Partial<Record<Lang, string>> = { en: 'Uses your AI provider' }
+// a tooltip dictionary is decorative too: fetched once per page, a failed load keeps English
+// until the next page load and never reloads
+const dictionary = reactiveStrings(
+  en,
+  Object.fromEntries(
+    Object.entries(
+      import.meta.glob<{ default: typeof en }>([
+        './ai-mark-locales/*.ts',
+        '!./ai-mark-locales/en.ts',
+      ]),
+    ).map(([path, load]) => [path, optionalOnce(load)]),
+  ),
+)
+/** The locale's strings for React, and the reactive tooltip for Svelte. */
+export const loadAiMarkStrings = dictionary.stringsFor
 export function aiMarkTip(lang: string): string {
-  return TIPS[normalizeLang(lang)] ?? TIPS.en!
+  return dictionary.text(lang, 'tip')
 }

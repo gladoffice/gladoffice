@@ -17,7 +17,9 @@ export const FIELDS_FILE = 'data/prompt-fields.json'
 
 const isNumber = (v: unknown, min: number, max: number): v is number =>
   typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max
-const keysOf = (v: unknown) => (v && typeof v === 'object' ? Object.keys(v) : [])
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === 'object' && !Array.isArray(v)
+const keysOf = (v: unknown) => (isObject(v) ? Object.keys(v) : [])
 
 /** Every problem with the fields file's entries, as `<style>: <message>`; [] when it is valid. */
 export function checkFields(raw: unknown, styleIds: ReadonlySet<string>): string[] {
@@ -26,10 +28,15 @@ export function checkFields(raw: unknown, styleIds: ReadonlySet<string>): string
   for (const [id, entry] of Object.entries(raw as Record<string, unknown>)) {
     const err = (message: string) => errors.push(`${id}: ${message}`)
     if (!styleIds.has(id)) err('unknown style')
+    if (!isObject(entry)) {
+      err('must be an object')
+      continue
+    }
     for (const key of keysOf(entry))
       if (key !== 'area' && key !== 'type') err(`unknown field ${key}`)
-    const { area, type } = (entry ?? {}) as { area?: unknown; type?: unknown }
-    if (area !== undefined) {
+    const { area, type } = entry as { area?: unknown; type?: unknown }
+    if (area !== undefined && !isObject(area)) err('area must be an object')
+    else if (area !== undefined) {
       let sum = 0
       for (const role of keysOf(area)) {
         const v = (area as Record<string, unknown>)[role]
@@ -39,8 +46,9 @@ export function checkFields(raw: unknown, styleIds: ReadonlySet<string>): string
       }
       if (sum > 1.0001) err(`area shares sum to ${+sum.toFixed(3)}, more than 1`)
     }
-    if (type !== undefined) {
-      const t = type as Record<string, unknown>
+    if (type !== undefined && !isObject(type)) err('type must be an object')
+    else if (type !== undefined) {
+      const t = type
       if (!isNumber(t.ratio, 1.05, 1.7)) err('type.ratio must be a number from 1.05 to 1.7')
       for (const key of keysOf(type)) {
         if (key === 'ratio') continue
@@ -48,7 +56,11 @@ export function checkFields(raw: unknown, styleIds: ReadonlySet<string>): string
           err(`type: unknown tier ${key}`)
           continue
         }
-        const tier = t[key] as Record<string, unknown>
+        const tier = t[key]
+        if (!isObject(tier)) {
+          err(`type.${key} must be an object`)
+          continue
+        }
         for (const k of keysOf(tier))
           if (!['tracking', 'case', 'lineHeight'].includes(k)) err(`type.${key}: unknown key ${k}`)
         if (!isNumber(tier?.tracking, -0.1, 0.3))

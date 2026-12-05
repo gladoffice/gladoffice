@@ -98,12 +98,16 @@ test.describe('the first template search in All', () => {
     failing.on('request', (request) => {
       if (/\/search\/invitation\.json$/.test(request.url())) texts.push(request.url())
     })
-    await failing.route('**/search/invitation.idx', (route) =>
-      route.fulfill({ status: 503, body: 'Unavailable' }),
-    )
+    // the failure is served (retro review: the test must not pass without one)
+    let failed = 0
+    await failing.route('**/search/invitation.idx', (route) => {
+      failed++
+      return route.fulfill({ status: 503, body: 'Unavailable' })
+    })
     await timeSearch(failing, 'birthday')
     await expect(gallery(failing).getByTestId('template-count')).toHaveText(count!)
     expect(await cardIds(failing)).toEqual(ids)
+    expect(failed).toBeGreaterThan(0)
     expect(texts).toHaveLength(1)
     await failing.context().close()
   })

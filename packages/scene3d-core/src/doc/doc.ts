@@ -235,12 +235,10 @@ export class SceneDoc {
     return doc
   }
 
-  /** a GLB with GladOffice extras */
+  /** a GLB with GladOffice extras; `snapshot` reads the scene at once and writes it on call */
   async save(): Promise<Uint8Array> {
     return saveDoc(this)
   }
-
-  /** the scene read now, at once; the call writes the GLB of that copy (snapshot first) */
   snapshot(): () => Promise<Uint8Array> {
     return snapshotDoc(this)
   }
@@ -330,10 +328,7 @@ export class SceneDoc {
     return `a${n}`
   }
 
-  /**
-   * reads a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif) for `add` or
-   * `map`; `options.renderer` transcodes a model's KTX2 textures
-   */
+  /** a model (glb, gltf, obj, stl) or picture for `add` or `map`; `options.renderer`: KTX2 */
   async addAsset(bytes: Uint8Array, name: string, options: LoadOptions = {}): Promise<string> {
     const ext = extension(name)
     let asset: Asset

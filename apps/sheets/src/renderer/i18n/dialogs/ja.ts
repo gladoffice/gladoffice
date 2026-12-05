@@ -448,10 +448,8 @@ export const ja = {
   dlgDocPropsTitle: '文書のプロパティ',
   dlgDocInfo: '情報',
   dlgDocInfoTitle: 'タイトル',
-  dlgDocInfoAuthor: '作成者',
   dlgDocInfoSubject: 'サブタイトル',
   dlgDocInfoKeywords: 'キーワード',
   dlgDocInfoCategory: '分類',
-  dlgDocInfoComments: 'コメント',
   dlgDocInfoCompany: '会社名',
 } satisfies Record<keyof typeof zh, string>

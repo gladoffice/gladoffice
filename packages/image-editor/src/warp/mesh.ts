@@ -27,7 +27,8 @@ export interface MeshHandler extends ToolHandler {
 /** the points of an n × n grid over `box`, row by row */
 function gridPoints([x0, y0, x1, y1]: Box, n: number): Point[] {
   const out: Point[] = []
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) out.push([x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * j) / n])
+  for (let j = 0; j <= n; j++)
+    for (let i = 0; i <= n; i++) out.push([x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * j) / n])
   return out
 }
 
@@ -93,7 +94,9 @@ function lift(p: Pixels, mask: Uint8Array | null, box: Box): Lifted {
   const bh = by1 - by0
   const rest = new Uint8ClampedArray(data)
   const lifted: Pixels = { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
-  const liftedMask: Pixels | null = mask ? { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) } : null
+  const liftedMask: Pixels | null = mask
+    ? { width: bw, height: bh, data: new Uint8ClampedArray(bw * bh * 4) }
+    : null
   for (let y = 0; y < bh; y++)
     for (let x = 0; x < bw; x++) {
       const q = (y + by0) * width + x + bx0
@@ -111,7 +114,12 @@ function lift(p: Pixels, mask: Uint8Array | null, box: Box): Lifted {
  * Draws the lifted pixels through the mesh onto the layer (as it was without them); returns
  * the moved mask when there is a selection.
  */
-function render(p: Pixels, from: Lifted, mesh: ReturnType<typeof fineMesh>, scratch: Uint8ClampedArray): Uint8Array | null {
+function render(
+  p: Pixels,
+  from: Lifted,
+  mesh: ReturnType<typeof fineMesh>,
+  scratch: Uint8ClampedArray,
+): Uint8Array | null {
   const { width, height, data } = p
   const { lifted, mask } = from
   const [bx0, by0, bx1, by1] = from.box
@@ -128,8 +136,23 @@ function render(p: Pixels, from: Lifted, mesh: ReturnType<typeof fineMesh>, scra
   let dy0 = height
   let dx1 = 0
   let dy1 = 0
-  const triangle = (a: number, b: number, c: number, ua: number, va: number, ub: number, vb: number, uc: number, vc: number) => {
-    const ax = xs[a]!, ay = ys[a]!, bx = xs[b]!, by = ys[b]!, cx = xs[c]!, cy = ys[c]!
+  const triangle = (
+    a: number,
+    b: number,
+    c: number,
+    ua: number,
+    va: number,
+    ub: number,
+    vb: number,
+    uc: number,
+    vc: number,
+  ) => {
+    const ax = xs[a]!,
+      ay = ys[a]!,
+      bx = xs[b]!,
+      by = ys[b]!,
+      cx = xs[c]!,
+      cy = ys[c]!
     const det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
     if (Math.abs(det) < 1e-9) return
     const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx)))
@@ -174,7 +197,8 @@ function render(p: Pixels, from: Lifted, mesh: ReturnType<typeof fineMesh>, scra
       if (sa <= 0) continue
       const da = data[i + 3]! / 255
       const oa = sa + da * (1 - sa)
-      for (let c = 0; c < 3; c++) data[i + c] = (scratch[i + c]! * sa + data[i + c]! * da * (1 - sa)) / oa
+      for (let c = 0; c < 3; c++)
+        data[i + c] = (scratch[i + c]! * sa + data[i + c]! * da * (1 - sa)) / oa
       data[i + 3] = oa * 255
     }
   return moved
@@ -260,7 +284,9 @@ export const meshWarp: ToolFactory = (ctx) => {
         return ctx.exitMode?.()
       }
       if (doc.lockedLayer()) return ctx.exitMode?.()
-      const box = doc.selection ? bounds(doc.selection, doc.width, doc.height) : ([0, 0, doc.width, doc.height] as Box)
+      const box = doc.selection
+        ? bounds(doc.selection, doc.width, doc.height)
+        : ([0, 0, doc.width, doc.height] as Box)
       if (!box) return ctx.exitMode?.()
       const edit = doc.begin('meshWarp')
       if (!edit) return

@@ -3,6 +3,7 @@
      dialog's frame. Loaded the first time it opens; each change is stored and applies at once. -->
 <script lang="ts">
   import { platform } from '@gladoffice/platform'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
   import { t } from '../i18n/runtime.svelte'
   import { settingsClosed, ui } from '../lib/ui.svelte'
   import {
@@ -21,6 +22,7 @@
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
   import SettingsBackup from './SettingsBackup.svelte'
+  import SettingsOpenH264 from './SettingsOpenH264.svelte'
 
   let dialog = $state<HTMLDialogElement>()
   /** read from storage on each click, so it lives here, not in the shell's state */
@@ -32,8 +34,7 @@
   let askNote = $state(readLocalPref(ASK_NOTE_KEY) === 'on')
 
   $effect(() => {
-    if (ui.settingsOpen && dialog && !dialog.open) dialog.showModal()
-    else if (!ui.settingsOpen && dialog?.open) dialog.close()
+    showModalWhen(dialog, ui.settingsOpen, { close: true })
   })
   $effect(() => {
     if (!ui.settingsOpen || !platform.gitFolder) return
@@ -162,6 +163,8 @@
         {/each}
       </select>
     </section>
+    <!-- OpenH264 from Cisco, the Linux desktop app only (desktop.md) -->
+    <SettingsOpenH264 />
     <SettingsBackup />
   </div>
 </dialog>

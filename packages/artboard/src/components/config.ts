@@ -49,11 +49,12 @@ export interface EditorConfig {
    * open a brand-new document the editor derived from the open one (e.g. "create
    * resized copies"). The copies feature is hidden when absent. `untitled`: a template's
    * New file, which the shell names "Untitled …" of its kind (shell.md, Names never come
-   * from a template).
+   * from a template). `late`: a template the tab could no longer take, opening late: the
+   * shell shows it only over a tab or Home (libraries.md, 3).
    */
   onCreateDocument?: (
     doc: ArtboardDocument,
-    options?: { untitled?: boolean },
+    options?: { untitled?: boolean; late?: boolean },
   ) => void | Promise<void>
   /**
    * ask the user's AI provider (Website & App "Generate semantic code"); the button is

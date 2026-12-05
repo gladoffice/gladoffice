@@ -4,10 +4,10 @@
      their counts; the top bar has the search box, the Kind, Orientation and Type selects, the twelve
      colour swatches and Transparent background; the grid of thumbnails grows by 60 as it
      scrolls. A click or Enter chooses. The host gives the first category and search (the
-     shell's address) and hears of every change; the editor's own dialog (LibraryBrowser) and
-     the shell's library dialog both hold it. Its strings are its own dictionary. -->
+     shell's address) and hears of every change; the shell's library dialog holds it. Its
+     strings are its own dictionary. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { untrack, type Snippet } from 'svelte'
   import GalleryFilterSelect from '@gladoffice/ui/svelte/GalleryFilterSelect.svelte'
   import GalleryFilterToggle from '@gladoffice/ui/svelte/GalleryFilterToggle.svelte'
   import GalleryFrame, { type GalleryCategory } from '@gladoffice/ui/svelte/GalleryFrame.svelte'
@@ -39,6 +39,7 @@
     onpick,
     busy = null,
     heading: title,
+    headingAside,
   }: {
     /** the interface language */
     lang: string
@@ -58,6 +59,8 @@
     busy?: string | null
     /** the heading under All: the host's title (Image library by default) */
     heading?: string
+    /** the host's control at the right of the heading (the shell's mode dropdown) */
+    headingAside?: Snippet
   } = $props()
 
   type Names = Awaited<ReturnType<LibraryModule['pictureNames']>>
@@ -261,6 +264,8 @@
       name: hit.name,
       url: library.pictureLibrary.url(hit.name),
       title: pictureTitle(hit),
+      // a native pixel-art picture: hosts draw it with nearest-neighbour pixels (Pixel art)
+      ...(hit.pixelated ? { pixelated: true } : {}),
     })
   }
 </script>
@@ -275,6 +280,7 @@
   {query}
   {onQuery}
   {heading}
+  {headingAside}
   labels={{
     categories: lt('libraryCategories'),
     all: lt('libraryAll'),
@@ -379,6 +385,7 @@
           <span class="pe-library-thumb"
             ><img
               src={library?.pictureLibrary.url(hit.name, { thumb: hit.thumb })}
+              class:pe-library-pixelated={hit.pixelated}
               alt=""
               loading="lazy"
               decoding="async"
@@ -472,6 +479,10 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+  /* a pixel-art picture (16–256 px) scaled up with square pixels (image-editor.md, Pixel art) */
+  .pe-library-thumb img.pe-library-pixelated {
+    image-rendering: pixelated;
   }
   .pe-library-name {
     display: block;

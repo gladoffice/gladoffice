@@ -16,7 +16,8 @@ import type { Extensible } from './types-extensions'
 import type { FontsDoc, InfoDoc } from './types-fonts'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings, PageCamera } from './types-motion'
-export type { DocMotion, FilmBloom, FilmSettings, MotionPolicy, PageCamera } from './types-motion'
+export type * from './types-motion'
+import type { DesignStates, PageDecor, PlateMarks } from './types-style'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
 import type { PagePost, SiteDoc } from './site/settings'
@@ -30,10 +31,12 @@ export type * from './types-video'
 import type { LightFieldElement } from './types-lightfield'
 import type { FlyThrough, FlyThroughHolder } from './types-fly-through'
 export type * from './types-lightfield'
-import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
+import type { ImageFilters, ImageRecolor, ImageZoom, PictureLook } from './types-image'
 export * from './types-image'
 import type { SketchFill } from './types-sketch'
 export * from './types-sketch'
+import type { CustomShow, ShowSettings } from './types-show'
+export type * from './types-show'
 
 export type Fill = string | GradientFill
 
@@ -1000,7 +1003,7 @@ export interface MasterPage {
   page: Page
 }
 
-export interface ImageElement extends ElementBase, Effects, AssetProvenance, LivingImage, Grainy {
+export interface ImageElement extends ElementBase, Effects, AssetProvenance, PictureLook, Grainy {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
@@ -1085,7 +1088,7 @@ export interface GeneratedQr {
 
 export type GeneratedImage = GeneratedIcon | GeneratedQr
 
-export interface ShapeElement extends ElementBase, Effects {
+export interface ShapeElement extends ElementBase, Effects, PlateMarks {
   type: 'shape'
   /** id into the shape library */
   shapeId: string
@@ -1130,13 +1133,6 @@ export interface ShapeElement extends ElementBase, Effects {
   flipV?: boolean
   /** a native SVG asset's shape: the swatches its colours name (svg-asset-library.md, 11) */
   swatch?: SwatchRefs
-}
-
-/** a custom slide show: its slides as page ids, in play order */
-export interface CustomShow {
-  id: string
-  name: string
-  pages: string[]
 }
 
 /** a ruler guide: a vertical line at x = `pos`, or a horizontal one at y = `pos` (page px) */
@@ -1508,7 +1504,7 @@ export type CanvasElement =
 
 export type ElementType = CanvasElement['type']
 
-export interface Page extends Grainy, Extensible, FlyThroughHolder {
+export interface Page extends Grainy, Extensible, FlyThroughHolder, PageDecor {
   id: string
   background: Fill
   elements: CanvasElement[]
@@ -1573,7 +1569,7 @@ export interface DocTheme {
  * the design items a document carries (`ArtboardDocument.design`; docs/spec/
  * template-semantics.md, Visual styles): the option of each item the user chose
  */
-export interface DocDesign {
+export interface DocDesign extends DesignStates {
   items: Partial<Record<DesignItem, string>>
   /** the item data's version */
   version: number
@@ -1608,6 +1604,8 @@ export interface ArtboardDocument extends SiteDoc, Extensible, FontsDoc, InfoDoc
   guides?: Guide[]
   /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
   customShows?: CustomShow[]
+  /** a deck's Set Up Slide Show settings (design-slide-tools.md, Present button and its menu) */
+  show?: ShowSettings
   kind?: DocKind
   /** a video's audio clips, any number (docs/spec/video.md, Audio tracks) */
   audio?: AudioClip[]

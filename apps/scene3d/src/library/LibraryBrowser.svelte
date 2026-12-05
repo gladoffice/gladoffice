@@ -113,6 +113,7 @@
           category: category || null,
           source: source || null,
           positions,
+          lang,
         })
       : [],
   )

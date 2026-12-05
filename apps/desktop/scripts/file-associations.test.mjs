@@ -18,6 +18,7 @@ const own = {
     mime: 'application/vnd.gladoffice.spreadsheet+zip',
     type: 'com.gladoffice.gladsheet',
   },
+  gladaudio: { mime: 'application/vnd.gladoffice.audio+zip', type: 'com.gladoffice.gladaudio' },
   gladmusic: { mime: 'application/vnd.gladoffice.music+json' },
 }
 const isOwn = (association) => association.ext.some((ext) => ext in own)
@@ -76,10 +77,35 @@ test('GladOffice owns its own formats and names both forms macOS declares', () =
     assert.ok(!file.conforms.includes('com.apple.package'), ext)
   }
   // each package format's MIME type is the `mimetype` entry its format spec names
-  for (const ext of ['gladdoc', 'gladsheet']) {
+  for (const ext of ['gladdoc', 'gladsheet', 'gladaudio']) {
     const spec = read(`../../../docs/format/${ext}.md`)
     assert.match(spec, new RegExp(`Media type\\s*\\|\\s*\`${own[ext].mime.replace('+', '\\+')}\``))
   }
+})
+
+test('GladOffice owns .gladaudio, both forms', () => {
+  const association = associations.find((entry) => entry.ext.includes('gladaudio'))
+  assert.deepEqual(association, {
+    ext: ['gladaudio'],
+    name: 'GladOffice audio project',
+    mimeType: 'application/vnd.gladoffice.audio+zip',
+    contentTypes: ['com.gladoffice.gladaudio', 'com.gladoffice.gladaudio.zip'],
+    role: 'Editor',
+    rank: 'Owner',
+  })
+  const declared = exportedTypes()
+  assert.ok(declared.get('com.gladoffice.gladaudio').conforms.includes('com.apple.package'))
+  assert.ok(declared.get('com.gladoffice.gladaudio.zip').conforms.includes('public.zip-archive'))
+  // Linux tells the ZIP form by its stored mimetype at offset 30, and by its name
+  const xml = read('../src-tauri/resources/gladoffice.xml')
+  const type =
+    /<mime-type type="application\/vnd\.gladoffice\.audio\+zip">([\s\S]*?)<\/mime-type>/.exec(xml)
+  assert.ok(type, 'gladoffice.xml defines the audio project type')
+  assert.match(type[1], /offset="30" value="mimetypeapplication\/vnd\.gladoffice\.audio\+zip"/)
+  assert.match(type[1], /<glob pattern="\*\.gladaudio"\/>/)
+  // Windows keeps it GladOffice's on install and cleans it on uninstall
+  const nsh = read('../src-tauri/windows/file-associations.nsh')
+  assert.match(nsh, /!insertmacro \$\{MACRO\} "gladaudio" "GladOffice audio project"/)
 })
 
 test('every other format registers GladOffice only as an alternate handler', () => {
@@ -130,7 +156,7 @@ test('the Windows installer hook keeps the earlier default for every format Glad
 // The hooks run on a model of the user's registry, in the order Tauri's installer runs
 // them around its own APP_ASSOCIATE and APP_UNASSOCIATE (FileAssociation.nsh).
 const DOCX = 'Software\\Classes\\.docx'
-const WORD = 'Word document'
+const WORD = 'Word document (GladOffice)'
 
 function windowsMachine() {
   const nsh = read('../src-tauri/windows/file-associations.nsh')
@@ -215,6 +241,7 @@ function windowsMachine() {
       each((key, name) => {
         write(key, `${name}_backup`, readValue(key, ''))
         write(key, '', name)
+        write(`Software\\Classes\\${name}\\shell\\open\\command`, '', 'GladOffice.exe "%1"')
       })
       run('NSIS_HOOK_POSTINSTALL')
     },
@@ -272,6 +299,44 @@ test('uninstalling after the user chose GladOffice puts back the default kept at
   machine.write(DOCX, '', WORD)
   machine.uninstall()
   assert.equal(machine.read(DOCX, ''), 'Word.Document.12')
+})
+
+test('another program whose class has a plain name keeps its default and its class', () => {
+  const machine = windowsMachine()
+  const MD = 'Software\\Classes\\.md'
+  machine.write(MD, '', 'Markdown')
+  machine.write('Software\\Classes\\Markdown\\shell\\open\\command', '', 'Editor.exe "%1"')
+  machine.install()
+  assert.equal(machine.read(MD, ''), 'Markdown')
+  assert.equal(
+    machine.read('Software\\Classes\\Markdown\\shell\\open\\command', ''),
+    'Editor.exe "%1"',
+  )
+  machine.uninstall()
+  assert.equal(machine.read(MD, ''), 'Markdown')
+  assert.equal(
+    machine.read('Software\\Classes\\Markdown\\shell\\open\\command', ''),
+    'Editor.exe "%1"',
+  )
+  // every class the installer writes is GladOffice's by its name
+  for (const association of associations)
+    assert.match(association.name, /^GladOffice |\(GladOffice\)$/)
+})
+
+test('updating and then uninstalling leaves no own format pointing at a removed class', () => {
+  const GLADDOC = 'Software\\Classes\\.gladdoc'
+  const machine = windowsMachine()
+  machine.install()
+  machine.install()
+  assert.equal(machine.read(GLADDOC, ''), 'GladOffice text document')
+  machine.uninstall()
+  assert.ok(!machine.keyExists(GLADDOC))
+  // a default another program set for an own format after the install stays
+  const other = windowsMachine()
+  other.install()
+  other.write(GLADDOC, '', 'Other.Gladdoc')
+  other.uninstall()
+  assert.equal(other.read(GLADDOC, ''), 'Other.Gladdoc')
 })
 
 test('uninstalling leaves no key of GladOffice behind, for its own formats too', () => {

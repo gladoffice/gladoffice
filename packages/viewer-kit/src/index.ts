@@ -4,7 +4,7 @@
  * row with Open and Save As, the viewer's content below it, and Save As through the
  * viewer's converters. A viewer never edits its file.
  */
-import type { SaveFormat } from '@gladoffice/platform'
+import type { PlaybackCommand, SaveFormat } from '@gladoffice/platform'
 
 export { mountViewer } from './frame.svelte'
 
@@ -28,6 +28,8 @@ export interface Viewer {
   mountActions?(target: HTMLElement): () => void
   setLang?(lang: string): void
   focus?(): void
+  /** the tab's playback control (`EditorHandle.playback`; docs/spec/shell.md) */
+  playback?(command: PlaybackCommand): void
   /**
    * what the agent reads (docs/spec/viewers.md, AI): a dynamic import of the viewer's
    * reader module, loaded with the first agent call, never with the viewer

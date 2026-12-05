@@ -1,17 +1,18 @@
 ---
 id: marker-sketch
 dimension: style
-summary: "Garisan pen dakwat yang laju dengan beberapa sapuan penanda alkohol yang melimpah melepasinya, pudar menjadi kertas kosong di tepi."
+summary: "Garis pena pantas dan sapuan pen penanda hujung pahat berlapis lut sinar, dengan putih kertas dibiarkan sebagai sorotan."
+source: {"summary":"c160ca64","how":"87144f7c","accent":"1bbcc051","avoid":"7f2ceb1b","prompt":"ea4c0351"}
 ---
 
 ## How it works
-Lukis dahulu dengan pen dakwat dalam garisan yang laju dan yakin yang melepasi di bucu, bergoyang pada garis menegak yang panjang dan membiarkan sesetengah tepi terbuka. Kemudian tambah sapuan penanda alkohol dalam tiga atau empat warna serta kelabu hangat, dilukis dalam coretan selari yang pantas dan melimpah sedikit melepasi garisan. Warnakan kawasan tumpuan sahaja secara padat; ke arah tepi biarkan ia pudar menjadi garisan kosong dan kertas putih, dengan sekurang-kurangnya satu pertiga halaman dibiarkan putih.
+Lukis dahulu dengan garis pena pantas yang melepasi bucu; bina bentuk objek dengan garis panduan halus dan elips. Sapukan pen penanda hujung pahat secara pantas dan selari. Ulang warna lut sinar yang sama dua atau tiga kali pada sisi bayang, hingga terkeluar daripada garis. Biarkan putih kertas untuk sorotan, warnakan kawasan tumpuan dengan padat dan pudarkan selebihnya menjadi garis sahaja, menggunakan tiga atau empat warna serta julat ton kelabu.
 
 ## As an accent
-Ambil hanya garisan pen yang longgar dengan satu warna penanda yang melimpah melepasinya.
+Ambil hanya garis pena yang bebas dengan satu warna pen penanda berlapis yang terkeluar daripada garis.
 
 ## Avoid
-Garisan vektor yang kemas, warna merentasi seluruh halaman, perspektif sempurna bergaris pembaris, lebih daripada lima warna.
+Garis vektor yang kemas, kecerunan semburan halus, sorotan yang dicat, warna pada seluruh halaman.
 
 ## Image prompt template
-`Lakaran bandar yang longgar tentang {subject}: garisan pen dakwat yang pantas dengan sapuan penanda alkohol yang melimpah sedikit di luar garisan, tiga atau empat warna penanda serta kelabu hangat, tepi bertenaga yang tidak siap, kertas putih kelihatan di sebaliknya. Tiada teks, tiada logo, tiada wajah.`
+`Lakaran pen penanda bagi {subject}: garis pena pantas dengan sapuan pen penanda alkohol hujung pahat yang berlapis lut sinar dalam dua atau tiga laluan, tiga atau empat warna penanda serta julat ton kelabu, putih kertas dibiarkan untuk sorotan, tepi pudar menjadi garis sahaja. Tiada teks, tiada logo, tiada wajah.`

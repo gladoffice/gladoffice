@@ -1,10 +1,26 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { feather } from './select'
+  import { feather as featherMask } from '../selection-shapes'
+  import { captureSelection } from './commands'
+  import { setSelection } from './select'
   import type { EditorState } from './state.svelte'
 
   /** Select › Feather: a row with its radius field, after the fills (Menus beside File) */
   let { ed, close }: { ed: EditorState; close: () => void } = $props()
+
+  /**
+   * the selection's edge softened by the radius, one step named Feather: the selection and
+   * radius at the click, in the command's own turn (Busy)
+   */
+  function feather() {
+    captureSelection(ed)
+    const radius = ed.featherRadius
+    const { selection, geometry, width, height } = ed.doc
+    return ed.enqueue(() => {
+      if (selection && ed.doc.geometry === geometry)
+        setSelection(ed, featherMask(selection, width, height, radius), false, 'feather')
+    })
+  }
 </script>
 
 <div role="separator"></div>
@@ -16,10 +32,17 @@
     data-command="image.select.feather"
     onclick={() => {
       close()
-      feather(ed)
+      feather()
     }}><span class="gladoffice-menu-label">{ed.t('feather')}</span></button
   >
-  <input type="number" min="1" max="200" bind:value={ed.featherRadius} class="pe-number" aria-label={ed.t('feather')} />
+  <input
+    type="number"
+    min="1"
+    max="200"
+    bind:value={ed.featherRadius}
+    class="pe-number"
+    aria-label={ed.t('feather')}
+  />
 </div>
 
 <style>

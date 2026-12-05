@@ -2,7 +2,15 @@
 // design_check's `style` check (docs/spec/agent-editors.md, Design critic; stylepick.md 4.5).
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement } from '../types'
-import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
+import {
+  createDocument,
+  createGroup,
+  createImage,
+  createLine,
+  createShape,
+  createText,
+} from '../utils/factory'
+import { applyTableStyle, createTable } from '../utils/table'
 import { critiqueDesign, estimateLayouter } from './critic'
 import { documentStyle, hueFamily, type StyleRules } from './style-never'
 
@@ -171,12 +179,10 @@ describe('design critic: style', () => {
     })
     photo.role = 'picture'
     const d = doc([grain, corner, photo])
-    // a whole style's record (restyled texture grain-fine on Bauhaus)
-    Object.assign(d.design!.items, {
-      texture: 'grain-fine',
-      ornaments: 'flourish',
-      layout: 'masonry',
-    })
+    // the page's record: texture grain-fine and ornaments flourish kept from an earlier style
+    // after the design items moved to Bauhaus (page.decor)
+    d.pages[0]!.decor = { texture: 'grain-fine', ornaments: 'flourish' }
+    Object.assign(d.design!.items, { layout: 'masonry' })
     const rules: StyleRules = {
       style: 'bauhaus',
       never: {
@@ -194,6 +200,257 @@ describe('design critic: style', () => {
     expect(byMessage(/ornaments option flourish/)?.ids).toEqual(['corner'])
     expect(byMessage(/layout option masonry/)?.fix).toContain('asymmetric')
     expect(byMessage(/^corners rounder/)?.ids).toEqual(['photo'])
+  })
+
+  it("style reads each page's recorded texture: a page the last style left keeps its own", () => {
+    const texture = (id: string) => {
+      const el = createShape({ id, x: 0, y: 0, width: 1920, height: 1080 })
+      el.deco = 'texture'
+      return el
+    }
+    const rules: StyleRules = {
+      style: 'korean-minimal',
+      never: { texture: ['grain-fine'] },
+      own: { texture: 'paper' },
+    }
+    // page 1 restyled in the current style; page 2 left with an earlier style's texture
+    const d = doc([texture('restyled')])
+    d.pages[0]!.decor = { texture: 'paper' }
+    d.pages.push({ id: 'p2', background: '#F1ECE0', elements: [texture('kept')] })
+    d.pages[1]!.decor = { texture: 'grain-fine' }
+    const issues = styleIssues(d, rules)
+    expect(issues).toHaveLength(1)
+    expect(issues[0]!.message).toMatch(/texture option grain-fine/)
+    expect(issues[0]!.ids).toEqual(['kept'])
+    expect(issues[0]!.fix).toContain("style's own texture is paper")
+  })
+
+  it('style flags a pill shape and a table cell, and leaves control plates and logos alone', () => {
+    const pill = createShape({
+      id: 'pill',
+      shapeId: 'pill',
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 40,
+      fill: '#D2342A',
+    })
+    // a button: a pill plate under a cta label keeps the shapes option's control corners
+    const plate = createShape({
+      id: 'plate',
+      shapeId: 'pill',
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 48,
+      fill: '#D2342A',
+    })
+    plate.deco = 'accent'
+    const label = createText({ id: 'label', text: 'Buy', x: 20, y: 12, width: 160, fontSize: 20 })
+    label.role = 'cta'
+    // a small accent dot inside the button covers far less than 80 % of it: no plate, counted
+    const dot = createShape({
+      id: 'dot',
+      shapeId: 'pill',
+      x: 170,
+      y: 14,
+      width: 20,
+      height: 20,
+      fill: '#D2342A',
+    })
+    dot.deco = 'accent'
+    const button = createGroup({
+      id: 'button',
+      x: 100,
+      y: 300,
+      width: 200,
+      height: 48,
+      children: [plate, label, dot],
+    })
+    const table = createTable({ rows: 1, cols: 2 })
+    table.id = 'table'
+    table.x = 600
+    table.y = 100
+    table.rows[0]!.cells[0]!.fill = {
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { color: '#1F8A3B', offset: 0 },
+        { color: '#FFFFFF', offset: 1 },
+      ],
+    }
+    const logo = createImage({ id: 'logo', src: '', x: 1200, y: 100, width: 200, height: 100 })
+    logo.role = 'logo'
+    const d = doc([pill, button, table, logo], { shapes: 'card-shadow', photos: 'card-shadow' })
+    const issues = styleIssues(d, {
+      ...RULES,
+      never: { ...RULES.never, photos: ['card-shadow'], maxRadius: 0 },
+    })
+    const byMessage = (re: RegExp) => issues.find((i) => re.test(i.message))
+    expect(byMessage(/^corners rounder/)?.ids).toEqual(['pill', 'dot'])
+    expect(byMessage(/^a gradient fill/)?.ids).toEqual(['table'])
+    expect(byMessage(/^green colour/)?.ids).toEqual(['table'])
+    expect(issues.flatMap((i) => i.ids)).not.toContain('logo')
+  })
+
+  it('style counts a card holding a cta, table look colours and every never hue', () => {
+    // a card (a rounded ground, a title and a cta, 300 px tall) is no control
+    const ground = createShape({
+      id: 'ground',
+      shapeId: 'rounded-rect',
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 300,
+      fill: '#E2DED3',
+      adjust: { adj: 10000 },
+    })
+    ground.deco = 'card'
+    const title = createText({ id: 'title', text: 'Plans', x: 20, y: 20, width: 300, fontSize: 32 })
+    title.role = 'heading'
+    const cta = createText({ id: 'cta', text: 'Buy', x: 20, y: 240, width: 120, fontSize: 18 })
+    cta.role = 'cta'
+    const card = createGroup({
+      id: 'card',
+      x: 100,
+      y: 100,
+      width: 400,
+      height: 300,
+      children: [ground, title, cta],
+    })
+    // the orange header comes from the table look, not from a cell fill
+    const table = createTable({ rows: 2, cols: 2 })
+    table.id = 'table'
+    table.x = 600
+    table.y = 100
+    applyTableStyle(table, 'orange-header')
+    table.borderWidth = 0
+    // a table with green and pink cells: two hues, two findings
+    const two = createTable({ rows: 1, cols: 2 })
+    two.id = 'two'
+    two.x = 600
+    two.y = 600
+    two.rows[0]!.cells[0]!.fill = '#1F8A3B'
+    two.rows[0]!.cells[1]!.fill = '#FF3EA5'
+    const issues = styleIssues(doc([card, table, two]), {
+      ...RULES,
+      never: { hues: ['orange', 'green', 'pink'], maxRadius: 0.02 },
+    })
+    const byMessage = (re: RegExp) => issues.find((i) => re.test(i.message))
+    expect(byMessage(/^corners rounder/)?.ids).toEqual(['ground'])
+    expect(byMessage(/^orange colour/)?.ids).toEqual(['table'])
+    expect(byMessage(/^green colour/)?.ids).toEqual(['two'])
+    expect(byMessage(/^pink colour/)?.ids).toEqual(['two'])
+  })
+
+  it('style leaves out table defaults every cell overrides, and counts those it draws', () => {
+    // green default text and borders, but the one run is black and all four borders black
+    const covered = createTable({ rows: 1, cols: 1 })
+    covered.id = 'covered'
+    covered.x = 100
+    covered.y = 100
+    covered.color = '#1F8A3B'
+    covered.borderColor = '#1F8A3B'
+    covered.borderWidth = 1
+    const black = { color: '#111111', width: 1 }
+    covered.rows[0]!.cells[0] = {
+      text: 'Total',
+      paragraphs: [{ runs: [{ text: 'Total', color: '#111111' }] }],
+      borders: { top: black, right: black, bottom: black, left: black },
+    }
+    // the same defaults drawn: a run without its own colour, the table's border on its edges
+    const drawn = createTable({ rows: 1, cols: 1 })
+    drawn.id = 'drawn'
+    drawn.x = 100
+    drawn.y = 400
+    drawn.color = '#1F8A3B'
+    drawn.borderColor = '#FF3EA5'
+    drawn.borderWidth = 1
+    drawn.rows[0]!.cells[0] = { text: 'Total' }
+    // black runs, but the list marker inherits the green default
+    const bullet = createTable({ rows: 1, cols: 1 })
+    bullet.id = 'bullet'
+    bullet.x = 100
+    bullet.y = 700
+    bullet.color = '#1F8A3B'
+    bullet.borderWidth = 0
+    bullet.rows[0]!.cells[0] = {
+      text: 'Item',
+      paragraphs: [
+        {
+          marker: { text: '•', x: 0, indent: 20, width: 10, height: 10 },
+          runs: [{ text: 'Item', color: '#111111' }],
+        },
+      ],
+    }
+    // a green underlined space between two black words: its underline is drawn
+    const space = createTable({ rows: 1, cols: 1 })
+    space.id = 'space'
+    space.x = 600
+    space.y = 700
+    space.color = '#111111'
+    space.borderWidth = 0
+    space.rows[0]!.cells[0] = {
+      text: 'a b',
+      paragraphs: [
+        {
+          runs: [{ text: 'a' }, { text: ' ', color: '#1F8A3B', underline: true }, { text: 'b' }],
+        },
+      ],
+    }
+    const issues = styleIssues(doc([covered, drawn, bullet, space]), {
+      ...RULES,
+      never: { hues: ['green', 'pink'] },
+    })
+    const byMessage = (re: RegExp) => issues.find((i) => re.test(i.message))
+    expect(byMessage(/^green colour/)?.ids).toEqual(['drawn', 'bullet', 'space'])
+    expect(byMessage(/^pink colour/)?.ids).toEqual(['drawn'])
+  })
+
+  it("style says on every finding when the style's own options could not be loaded", () => {
+    const card = createShape({ id: 'card', x: 100, y: 100, width: 400, height: 300 })
+    card.deco = 'card'
+    const issues = styleIssues(doc([card], { shapes: 'card-shadow' }), {
+      ...RULES,
+      own: {},
+      ownUnread: true,
+    })
+    expect(issues.find((i) => /shapes option/.test(i.message))?.fix).toMatch(
+      /choose another shapes option \(the bauhaus style's own options could not be loaded/,
+    )
+    // only a shadow breaks a rule: its fix carries the note too
+    const shadowed = createShape({ id: 'shadowed', x: 100, y: 100, width: 400, height: 300 })
+    shadowed.shadow = { x: 0, y: 6, blur: 20, color: '#00000030' }
+    const shadow = styleIssues(doc([shadowed]), { ...RULES, own: {}, ownUnread: true })
+    expect(shadow.find((i) => /^a shadow/.test(i.message))?.fix).toMatch(
+      /^remove the shadow \(the bauhaus style's own options could not be loaded/,
+    )
+    // only the page background's gradient breaks a rule: the note is there too
+    const page = doc([])
+    page.pages[0]!.background = {
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { color: '#F1ECE0', offset: 0 },
+        { color: '#E2DED3', offset: 1 },
+      ],
+    }
+    const gradient = styleIssues(page, { ...RULES, own: {}, ownUnread: true })
+    expect(gradient.find((i) => /gradient page background/.test(i.message))?.fix).toMatch(
+      /\(the bauhaus style's own options could not be loaded/,
+    )
+  })
+
+  it('style counts every element that breaks a rule and lists the first 12', () => {
+    const shapes = Array.from({ length: 30 }, (_, i) => {
+      const s = createShape({ id: `s${i}`, x: 10 + i * 60, y: 100, width: 50, height: 50 })
+      s.fill = '#E2DED3'
+      s.shadow = { x: 0, y: 6, blur: 20, color: '#00000030' }
+      return s
+    })
+    const shadow = styleIssues(doc(shapes)).find((i) => /^a shadow/.test(i.message))!
+    expect(shadow.message).toMatch(/30 element\(s\)$/)
+    expect(shadow.ids).toEqual(shapes.slice(0, 12).map((s) => s.id))
   })
 
   it('hue families follow the hue and leave neutrals out', () => {

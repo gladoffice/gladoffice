@@ -184,6 +184,70 @@ describe('audio agent', () => {
     expect(await savedSeconds(h)).toBe(2)
   })
 
+  it("the agent sets the project's tags with setDocumentInfo through the editor's undo, and reads them back", async () => {
+    const h = await open()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const result = await call(agent, 'audio_apply', {
+      ops: [
+        {
+          op: 'setDocumentInfo',
+          title: 'Interview',
+          authors: [{ name: 'Ana', role: 'artist' }],
+          album: 'Talks',
+        },
+      ],
+    })
+    expect(result.isError).toBeFalsy()
+    expect(result.mutated).toBe(true)
+    expect(JSON.parse((await call(agent, 'audio_read')).output).meta).toEqual({
+      title: 'Interview',
+      authors: [{ name: 'Ana', role: 'artist' }],
+      album: 'Talks',
+    })
+    // a malformed field is refused as the CLI refuses it
+    const bad = await call(agent, 'audio_apply', {
+      ops: [{ op: 'setDocumentInfo', license: 'not a license!' }],
+    })
+    expect(bad.isError).toBe(true)
+    await agent.endRun({ runId: 'r1' })
+    // a sound saved from the tab carries the tags
+    const wav = new TextDecoder('latin1').decode((await h.save({ format: 'wav' })).bytes)
+    expect(wav).toContain('INAM')
+    expect(wav).toContain('Interview')
+    // one step of the editor's own history
+    expect(h.undo!()).toBe(true)
+    const undone = new TextDecoder('latin1').decode((await h.save({ format: 'wav' })).bytes)
+    expect(undone).not.toContain('Interview')
+  })
+
+  it("a sound the agent adds from an attachment keeps its own bytes in the project, as Import audio's does", async () => {
+    const take = wavFile(1)
+    const host = document.body.appendChild(document.createElement('div'))
+    const ctx = context(wavFile())
+    ctx.agentHost = {
+      requestAgent: vi.fn(),
+      readAttachment: vi.fn(async () => ({
+        ok: true as const,
+        value: { name: 'take.wav', bytes: take.bytes },
+      })),
+    }
+    handle = await mountEditor(host, ctx)
+    flushSync()
+    const agent = handle.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: ['a1'] })
+    const result = await call(agent, 'audio_apply', {
+      ops: [{ op: 'addTrack', name: 'Take', file: 'attachment:0' }],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    const saved = await handle.save({ format: 'gladaudio' })
+    const { unzipSync, strFromU8 } = await import('fflate')
+    const json = strFromU8(unzipSync(saved.bytes)['project.json']!)
+    expect(json).toContain('"name": "take.wav"')
+    expect(json).not.toContain('"origin": "render"')
+  })
+
   it('silence at the end keeps the length in the editor', async () => {
     const h = await open()
     const agent = h.agent!

@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "여러 영역에서 작업과 guide 주제 검색",
   "4bedfbc1df7aecb5": "그룹 또는 작업 이름. 슬라이드: design | spec. 디자인: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "guide(\"music\")에 나열된 작업을 묶어서 .gladmusic 악보를 편집합니다. 필드는 먼저 guide(\"music\", <group>)에서 확인하세요. 작업 대상은 해당 *_read 도구가 나열하는 ID와 인덱스입니다. detail.check는 검사에서 발견된 항목 수를 셉니다. importScore에는 새 출력 경로가 필요합니다.",
-  "49ccca92e13eb6f0": "apply, conform apply: 원본을 덮어쓰지 않고 여기에 기록(importScore에는 out 또는 force 필요)"
+  "49ccca92e13eb6f0": "apply, conform apply: 원본을 덮어쓰지 않고 여기에 기록(importScore에는 out 또는 force 필요)",
+  "89c0df2fc5a07ae1": "지정한 유형의 이미지만 선택합니다(photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "프레젠테이션의 페이지 대신 슬라이드 마스터와 레이아웃을 확인합니다(0페이지에는 마스터가 나오고, 그 뒤에 각 레이아웃과 해당 자리 표시자 및 슬라이드가 이어집니다). 편집하려면 masters 작업을 사용합니다."
 }

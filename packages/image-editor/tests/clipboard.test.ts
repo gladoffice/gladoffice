@@ -218,7 +218,7 @@ describe('paste', () => {
     expect(doc.layers).toHaveLength(1)
   })
 
-  it('the Edit menu lists Undo, Redo, Cut, Copy, Paste and Paste in place with their keys and disables what cannot run', async () => {
+  it('the Edit menu lists Undo, Redo, Cut, Copy, Paste, Paste in place and Content-aware fill with their keys and disables what cannot run', async () => {
     const { root, $ } = mountEditor()
     await clickMenu($, 'edit')
     const rows = [
@@ -231,8 +231,9 @@ describe('paste', () => {
       'Copy Ctrl+C',
       'Paste Ctrl+V',
       'Paste in place Ctrl+Shift+V',
+      'Content-aware fill Shift+Backspace',
     ])
-    expect(rows.map((r) => r.disabled)).toEqual([true, true, false, false, false, false])
+    expect(rows.map((r) => r.disabled)).toEqual([true, true, false, false, false, false, true])
   })
 
   it('Edit › Undo and Edit › Redo step through the history', async () => {

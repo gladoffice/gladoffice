@@ -240,6 +240,9 @@ export default {
   countInOff: 'Nessun conteggio iniziale',
   countInOne: 'Conteggio iniziale di 1 battuta',
   countInTwo: 'Conteggio iniziale di 2 battute',
+  recordMelody: 'Registra melodia',
+  recordMelodyTooltip:
+    'Canta o canticchia una melodia a tempo con il metronomo per trascriverla a partire dalla battuta selezionata',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Tastiera del pianoforte',
@@ -613,4 +616,6 @@ export default {
   issueUnknownPreset:
     'Questa versione non include lo strumento “{preset}”. Al suo posto, la traccia usa {fallback}.',
   issueUnusedParam: 'L’impostazione “{parameter}” di {preset} non è più in uso.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

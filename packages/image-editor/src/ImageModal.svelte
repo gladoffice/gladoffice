@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { Redo2, Undo2 } from './vendor/lucide/icons'
+  import { Redo2, Undo2 } from './vendor/lucide/late-icons'
   import Question from './Question.svelte'
   import Icon from './Icon.svelte'
   import { decode, encode } from './codec'
@@ -62,7 +62,10 @@
       (picture) => {
         if (!open) return
         type = picture.type
-        doc = docFrom(picture, en.background)
+        const opened = docFrom(picture, en.background)
+        // a small picture opens in Pixel art mode, remembered by its address (Pixel art)
+        opened.openedAs = typeof from === 'string' ? from : ''
+        doc = opened
       },
       (error) => {
         if (open) failed = error?.name === 'HeicUnsupported' ? 'heicUnsupported' : 'cannotOpen'

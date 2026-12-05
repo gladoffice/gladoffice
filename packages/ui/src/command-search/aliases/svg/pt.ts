@@ -35,7 +35,6 @@ export default {
   'svg.tool.rect': 'inserir retângulo, desenhar quadrado, caixa',
   'svg.tool.ellipse': 'inserir círculo, desenhar elipse, oval',
   'svg.tool.line': 'inserir linha, desenhar reta, traço',
-  'svg.tool.polygon': 'polígono, triângulo, pentágono, hexágono',
   'svg.tool.pen': 'caneta vetorial, desenhar caminho, curva Bézier, caminho vetorial',
   'svg.tool.text': 'ferramenta de texto, escrever, inserir rótulo, fonte',
   'svg.tool.bone': 'ferramenta de osso, articulação, esqueleto, criar rig',

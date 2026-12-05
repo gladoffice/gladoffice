@@ -2,8 +2,9 @@
 /**
  * The sound ops' full notes and insertSynth's parameter schema (docs/spec/sound-effects.md,
  * What the agent sees), for the hosts that load later (the CLI, the agent surface): they pass
- * `soundGuide(...)` to `audioOpCatalogBody`. Kept out of `./ops-sound`, which the editor's
- * first open carries with only short notes; each recipe checks its own parameters anyway.
+ * `soundGuide(...)` to `audioOpCatalogBody` (`./ops-catalog`). Kept out of `./ops-sound`,
+ * which the editor's first open carries without notes; each recipe checks its own parameters
+ * anyway.
  */
 import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import type { SoundGuide } from './ops-sound'

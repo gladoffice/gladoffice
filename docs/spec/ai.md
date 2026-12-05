@@ -90,7 +90,18 @@ results`.
     empty) (`a preset saves its own address even when the endpoint field is empty`).
   - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
     Changing the provider keeps the key the user typed and clears only the model
-    (`changing the provider keeps the key`).
+    (`changing the provider keeps the key`). A saved key is different (owner decision,
+    2026-12-03): it is bound to the origin it was saved for. Once the provider or the address
+    points to another origin, the key field is cleared and the key must be typed again before
+    Test connection or Save; another path on the same origin keeps it (`a saved key is cleared
+once the address points to another origin`). Test connection and Save never send it to
+    another origin, whatever the dialog did since (a Copy prompt saved in between, a pasted
+    key whose spaces Save trimmed): only a key typed since counts as typed (`a saved key is
+bound to its origin whatever path the dialog took`). A typed key is bound the moment Save
+    is pressed, before the configuration is installed or storage answers, and gets its old
+    binding back if the save fails and no later save or test has started since (`a typed key
+is bound to its origin the moment Save is pressed, before storage answers`, `an older save
+that fails never unbinds the key a later save bound`).
   - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
     (`a pasted chat/completions suffix is stripped`).
   - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the
@@ -124,7 +135,9 @@ always`, `the dock tells the transport its editor's domain`).
     only on that click): one cheap request with the form's values, not saved: `GET
 /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
     endpoints (a custom endpoint without `/models` gets one completion of at most 16
-    tokens instead). It answers in plain words: connected and the model is available
+    tokens instead; so does every provider in the desktop and mobile apps, whose transport
+    sends only POST: `Test connection sends only a POST through the desktop app's fetch`).
+    It answers in plain words: connected and the model is available
     (and whether it reads pictures, when the provider says), connected but the model is
     not listed, or one of the provider problems below (`Test connection reports key,
 address and model problems in plain words`). Provider response text is never shown.
@@ -158,7 +171,12 @@ them`).
     configuration without the key (`KEY_HELD_BY_SHELL` in its place) and sends its provider
     requests through the shell: `window.__gladofficeAiShell` (frozen, neither replaceable
     nor removable) checks that the request goes to the configured provider's origin and
-    puts the key into its headers; the frame gets the response. Limits, stated plainly:
+    puts the key into its headers; the frame gets the response. A frame that saves the
+    configuration back with `KEY_HELD_BY_SHELL` keeps the shell's key only while the
+    provider's origin stays the same; another provider or endpoint needs the key typed
+    again (`a frame cannot move the shell's key to another provider or endpoint`); the
+    shell checks and saves one plain copy of what the frame sent, read once. On the
+    desktop an editor frame's platform has no keychain. Limits, stated plainly:
     any script running on the app's origin can still use the configured provider through
     the shell, read IndexedDB itself, or read the settings dialog while it is open; this is
     one layer, and the real guard is that no outside markup runs on the origin
@@ -201,7 +219,38 @@ key says so`.
     Annotate for AI, Generate semantic code and Music's AI button. On-device features never
     show it: background removal, select subject, OCR, local speech, trace, the image
     editor's Smart fill (MI-GAN; the checkbox called "AI" until this decision,
-    image-editor.md) and its Smart Upscale & Enhance (Real-ESRGAN, on the device; image-editor.md). The tooltip is English until the next translation package.
+    image-editor.md) and its Smart Upscale & Enhance (Real-ESRGAN, on the device; image-editor.md).
+    The mark and its controls load when first shown. Opening an editor or
+    its Review tab without a provider does not fetch the mark, and the idle preload does not
+    fetch it either. The mark is decorative: its width (14 px) is held while it loads, so the
+    control does not grow when it arrives, and a failed load leaves the control without the
+    mark, never hidden or blocked, with no toast, and never reloads the page: every control,
+    Svelte or React, loads it through one loader with one cache (`@gladoffice/ui/ai-mark-load`,
+    `loadAiMark`), whose failed load is marked as optional, and the shell's handler for failed
+    chunks (architecture.md, A release removes the previous release's lazy chunks) skips it.
+    The mark loads once per page: a failed load is remembered and tried again on the next page
+    load (browsers keep a failed module for the page anyway). Sheets' Ask AI measures its place
+    again when the held width goes. Its tooltip loads from the selected language's dictionary
+    (English until it arrives); a dictionary is fetched once per page too, and one that cannot
+    load leaves English until the next page load, again without a reload; the Docs right-click items keep their
+    `data-tip` attribute meanwhile and fill it when the mark arrives.
+    The production build checks `the AI mark and its tooltip dictionaries stay out of every
+editor's first open` and `the AI mark stays out of the idle preload's likely and on-use lists`
+    (`tools/tests/check-web-build-lazy.test.mjs`). Acceptance for a failed load: `PDF Ask AI and
+its presets appear without the AI mark when the mark cannot load`
+    (`apps/pdf/tests/app/pdf-ai-mark-failure.test.ts`), `Slides Check spelling and Translate
+appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
+    and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
+    (`apps/sheets/tests/ai-mark-failure.test.ts`; a failed load never takes the Sheets editor down),
+    `Sheets Ask AI is placed for its width without the mark once the mark has failed` (the same
+    file), `the AI mark keeps its English tooltip when the French dictionary cannot load` and
+    `the one AI mark loader gives the Svelte mark and its React parts from one load`
+    (`packages/ui/tests/ai-mark-tooltip.test.ts`), `a failed optional load is remembered for the
+page and marked as optional` (`packages/ui/tests/optional-load.test.ts`) and `a failed load of
+an optional chunk never reloads, a required chunk still does` (`apps/web/tests/stale-build.test.ts`).
+    Browser acceptance (`e2e/web/ai-visibility.spec.ts`): `docs: no AI is visible until a
+provider is configured`, `sheets: no AI is visible until a provider is configured`,
+    `slides: no AI is visible until a provider is configured`.
     Acceptance (`apps/web/tests/ai-mark.test.ts`): `every control that sends content to the AI
 provider shows the one AI mark`, `no on-device feature shows the AI mark`, `the AI mark is the
 AI button's star, filled, with the tooltip Uses your AI provider`.
@@ -1466,7 +1515,9 @@ by its margin`).
     auto layout the flow order stays and an in-flow element moves past its out-of-flow
     siblings (agent-editors.md, Arrange; run D of the same check lost its fixing turn to
     nine refusals "inside a group").
-  - `design search <query> [--category c] [--kind k] [--limit n]`,
+  - `design search <query> [--category c] [--kind k] [--lang code] [--limit n]` (`--lang`: the
+    query's language, whose template names come first; default English: editors/design.md,
+    Names first),
     `design apply-template <file> --template <id|file.json> [--sample-content]` and
     `design write <file> --content <file|-> [--template <id|file.json>]`: the template
     tools above (Content first and template tools); MCP `design_templates`,
@@ -1514,6 +1565,39 @@ apply-template report partial when content found no slot`).
     itself; SVG pictures are not attached) as image content, as `render` attaches pages
     (`picture search lists library pictures with existing local paths`, `picture search
 finds pictures for a topic in another language`).
+  - **Library SVG assets** (owner rule, everything a user can do, AI can do; 2026-12-04):
+    `svg assets <query> [--lang code] [--limit n]` and MCP `svg_asset_search {query, lang?,
+limit?}` find the GladOffice SVG assets (icons, illustrations, characters, loaders,
+    badges, patterns, maps; the SVG Vector editor's samples and the SVG asset library)
+    with the in-app agents' search (`svgAssetHits` of `@gladoffice/artboard/agent/svg-asset-tools`
+    over `@gladoffice/svg/samples`: names and tags in `lang` or English, the template
+    lexicon for a word of any language, the set styles' assets first; svg-editor.md, SVG
+    assets). The files are read from disk, never fetched: the library from
+    `GLADOFFICE_SVG_LIBRARY` (a folder with `index.json`, `bundles/` and `translations/`),
+    else the checkout's `apps/svg/library/` (`bun run assets:fetch`), the samples from the
+    checkout's `apps/svg/samples/files/`, the lexicon from `packages/templates/src/search/`.
+    Without the library's `index.json` the command answers `unavailable` (`needs:
+"library:svg-assets"`), `features.libraries.svgAssets` is false and the MCP server
+    lists neither tool. Each hit is the in-app hit (`id`, `name` in `lang`, `tags`,
+    `style`, `animated`, `aspect`) with `path`, the sample's `.svg` file, or for a library
+    asset (kept in a bundle of its category and style, no file of its own) `bundle`, the
+    bundle's JSON whose `assets[id]` is the SVG text (`svg assets finds assets by words in
+another language`, `svg assets without the library answers unavailable`).
+    `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang
+code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file, asset, id?,
+page?, width?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
+    place or to `--out`, as the apply commands write: an `.svg` drawing gets the asset as
+    one group of editable shapes with fresh ids, centred on the artboard and at most 80 % of
+    it, as the SVG editor's Assets button inserts it (`withAsset`, `@gladoffice/svg/insert-asset`;
+    `--id`, `--page` and `--width` are refused there); a `.glad` design (file or folder)
+    gets it as the design agent's `svg_asset_insert` puts it, an SVG picture (its own
+    bytes as a data URL): into the image element `--id`, cropped to its frame, else as a
+    new picture centred on page `--page` (0-based, default 0), `--width` px wide (default
+    40 % of the page). Any other file is refused (`invalid_argument`), and so is an unknown
+    id, with a message that names `svg_asset_search` (`target_not_found`). `detail` names
+    the asset and the new group or the element (`svg insert-asset puts an asset into a
+drawing as one group`, `svg insert-asset puts an asset into a design as a picture`,
+    `svg insert-asset refuses an unknown asset and another kind of file`).
   - **Template pictures** (`asset:<file>`; bug found 2026-11-28 by the 3D space lead). A
     template names its pictures `asset:<file>` ([libraries.md](libraries.md); the validator
     reports one in a document, [agent-editors.md](agent-editors.md)), and a design the CLI
@@ -1566,7 +1650,7 @@ path goes into a deck with addPicture and into a design as an image src`).
     `guide("music", <group>)` (music/cli-and-acceptance.md › Command line and MCP).
   - `audio read|apply|check|render` for WAV and FLAC files (Node has no other decoder;
     other inputs say so); MCP `audio_read`, `audio_apply`, `audio_check`,
-    `audio_render` (WAV, FLAC, MP3) and `guide("audio", <group>)` (audio.md › AI).
+    `audio_render` (WAV, FLAC, MP3, M4A) and `guide("audio", <group>)` (audio.md › AI).
   - **Viewers** (read-only; [viewers.md](viewers.md), AI): `ebook read`, `email read`,
     `notebook read`, `calendar read`, `archive read`, `font read`, and in Beta `paged read`
     (DjVu, XPS) and `cad read` (DXF; only with `FEATURE_BETA_FORMATS` on,

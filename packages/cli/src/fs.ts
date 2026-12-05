@@ -27,9 +27,10 @@ import {
 } from 'node:path'
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
-import { assertOfficeInput, packageForm, type OfficeFamily } from './sniff'
-import { assertNotOpen, noteInput } from './open-files'
+import { assertOfficeInput, folderMimetype, packageForm, type OfficeFamily } from './sniff'
+import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
+import { assertWritable } from './write-guard'
 
 const MISSING: ErrorHints = { reason: 'missing_argument' }
 
@@ -112,6 +113,14 @@ export function absolutePath(path: string, ctx: PathContext): string {
   return isAbsolute(expanded) ? expanded : resolve(ctx.cwd, expanded)
 }
 
+export function resolveInputPath(path: string | undefined, ctx: PathContext): string {
+  if (!path) throw new CliError(EXIT.usage, 'missing <file> argument', undefined, MISSING)
+  const abs = absolutePath(path, ctx)
+  assertAllowed(abs, ctx.env, 'read')
+  if (!existsSync(abs)) throw new CliError(EXIT.file, `file not found: ${abs}`)
+  return abs
+}
+
 /**
  * An input file, checked: inside the allowed roots, present, and within the package
  * limits. A command that reads an Office file passes `office`: its kind (`docx`, `xlsx`,
@@ -124,16 +133,15 @@ export function resolveInput(
   ctx: PathContext,
   office?: OfficeFamily | 'any',
 ): string {
-  if (!path) throw new CliError(EXIT.usage, 'missing <file> argument', undefined, MISSING)
-  const abs = absolutePath(path, ctx)
-  assertAllowed(abs, ctx.env, 'read')
-  if (!existsSync(abs)) throw new CliError(EXIT.file, `file not found: ${abs}`)
+  const abs = resolveInputPath(path, ctx)
   // the folder form of a .gladdoc is a Word document's input (docs/spec/gladdoc.md), of a
   // .gladsheet a workbook's (docs/spec/gladsheet.md); a `.glad` folder is a design wherever a
   // `.glad` file is (docs/spec/ai.md, The folder form)
   const folder =
     ((office === 'docx' || office === 'any') && packageForm(abs, 'gladdoc') === 'folder') ||
     ((office === 'xlsx' || office === 'any') && packageForm(abs, 'gladsheet') === 'folder') ||
+    // a `.gladaudio` folder is a project wherever a file is (docs/format/gladaudio.md)
+    packageForm(abs, 'gladaudio') === 'folder' ||
     isGladFolder(abs)
   if (folder) {
     noteInput(realizedPath(abs))
@@ -152,19 +160,23 @@ const RENAME_RETRIES = 4
 
 /**
  * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
- * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), whichever tab has it.
- * The bytes are made and staged first (the Office repair, a picture conversion); the app is
- * asked last, and the staged file replaces the target right after its answer (asked again
- * before each retry of a locked target).
+ * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), except for the tab
+ * `own` that is being saved. The bytes are made and staged first (the Office repair, a
+ * picture conversion); the app is asked last, and the staged file replaces the target
+ * right after its answer (asked again before each retry of a locked target).
  */
 export async function writeChecked(
   abs: string,
   bytes: Uint8Array | string,
-  options: { env?: NodeJS.ProcessEnv } = {},
+  options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
   const staged = stageOutput(abs, await officeRepaired(abs, bytes))
   try {
-    await replaceChecked(staged, abs, () => assertNotOpen(realizedPath(abs), options))
+    await replaceChecked(staged, abs, async () => {
+      await assertNotOpen(realizedPath(abs), options)
+      // never over an audio project of a newer version, whatever is written (write-guard.ts)
+      await assertWritable(abs)
+    })
   } catch (err) {
     rmSync(staged, { force: true })
     throw err
@@ -215,7 +227,8 @@ export function writeOutput(abs: string, bytes: Uint8Array | string): void {
 
 /** The bytes in a temp file beside `abs`, with its mode: what `replaceOutput` puts in place. */
 function stageOutput(abs: string, bytes: Uint8Array | string): string {
-  const tmp = join(dirname(abs), `.${basename(abs)}.${randomBytes(6).toString('hex')}.tmp`)
+  // a short name: a 255-byte file name must still leave room for its temporary file
+  const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
   const mode = existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
@@ -315,10 +328,7 @@ export function extension(path: string): string {
 export function isGladFolder(abs: string): boolean {
   try {
     if (!statSync(abs).isDirectory()) return false
-    const mimetype = join(abs, 'mimetype')
-    return (
-      existsSync(mimetype) && readFileSync(mimetype, 'utf8').replace(/\r?\n$/, '') === GLAD_MIMETYPE
-    )
+    return folderMimetype(abs)?.replace(/\r?\n$/, '') === GLAD_MIMETYPE
   } catch {
     return false
   }

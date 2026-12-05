@@ -18,7 +18,6 @@ import {
 } from '@gladoffice/platform/agent-render'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { OpExecutorContext } from '../op-executor'
-import { sheetPrintPayload } from '../page-layout-actions'
 
 export const SHEETS_RENDER = renderTool(
   'Picture of the active sheet. Without range or print: the grid as the user sees it now (the visible rows and columns, charts, pictures and the selection). range (A1 on the active sheet, e.g. A1:H40) or print: true lays it out as it prints, with its Page Layout settings, and returns up to 4 pages.',
@@ -167,6 +166,9 @@ async function printedPages(
       'busy',
       'The workbook has not finished loading; render the visible grid or retry shortly.',
     )
+  // the print layout loads with the first printed render, out of Sheets' first open; a failed
+  // load is the call's error as it stands, not a layout refusal
+  const { sheetPrintPayload } = await import('../page-layout-actions')
   let payload
   try {
     payload = await sheetPrintPayload({}, worksheet, ctx.state, range ? [range] : undefined)

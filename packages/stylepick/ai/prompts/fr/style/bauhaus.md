@@ -9,13 +9,13 @@ source: {"prompt":"d9054934"}
 ---
 
 ## Technique
-Reconstruisez le sujet avec un cercle, un carré et un triangle en aplats rouge, jaune et bleu, tenus par de lourdes barres noires et de fins filets. Posez-les sur une grille asymétrique avec une diagonale forte, et laissez vide au moins un tiers du papier blanc cassé. Ajoutez un fragment de photomontage noir et blanc ou une zone de trame tissée pour le contraste. Imprimez à plat avec un léger grain de lithographie ; composez le texte en linéale géométrique simple, tout en minuscules, aligné sur les barres.
+Recomposez le sujet à partir d’un cercle, d’un carré et d’un triangle en aplats rouge, jaune et bleu, réunis par d’épaisses barres noires et des filets fins. Disposez-les sur une grille asymétrique dominée par une diagonale et laissez au moins un tiers du papier blanc cassé vide. Ajoutez un fragment de photomontage en noir et blanc ou un petit morceau de grille tissée pour créer un contraste. Imprimez en aplats d’encre sans grain et composez le texte éventuel dans une police géométrique sans empattement, toute en minuscules et alignée sur les barres.
 
 ## En appoint
 N’empruntez qu’une lourde barre noire qui traverse en diagonale un cercle de couleur primaire.
 
 ## À éviter
-Dégradés et ombres, empattements décoratifs, mises en page centrées et symétriques, primaires adoucies en pastel, ornement.
+Dégradés, ombres, cartes aux coins arrondis, empattements décoratifs, compositions centrées, couleurs primaires pastel, orange, vert, cyan, violet ou rose, ornements.
 
 ## Modèle de prompt d’image
 `Composition d’affiche Bauhaus représentant {subject} : cercle, carré et triangle en rouge, jaune et bleu avec de lourdes barres noires, disposition diagonale asymétrique sur papier lithographique blanc cassé, encre en aplat, un fragment de photomontage en noir et blanc ou une petite plage de grille tissée. Pas de texte, pas de lettres, pas de logo, pas de visage.`

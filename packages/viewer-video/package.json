@@ -16,6 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/audio-core": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",

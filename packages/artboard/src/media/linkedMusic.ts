@@ -7,7 +7,7 @@
  * keeping the element's volume, loop and effect. Loaded when first used.
  */
 import type { EditorContext } from '@gladoffice/platform'
-import { readMusicText } from '@gladoffice/music-core/file-text'
+import { openMusicFile } from '@gladoffice/music-core/file'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement, MediaElement } from '../types'
 import { GLADMUSIC_MIME, backgroundMusicScore, renderMusicClip } from './backgroundMusic'
@@ -42,7 +42,8 @@ export async function openLinkedMusic(
       label: name,
       async save(file) {
         if (!clipById(id)) return 'gone'
-        const doc = readMusicText(new TextDecoder().decode(file.bytes))
+        // through the strict gate: a kept sound is checked before it renders (music.md)
+        const { doc } = await openMusicFile(file.bytes)
         // Apply's own render (BackgroundMusicDialog), with the trim and fades Apply baked in
         const { PreviewPlayer } = await import('@gladoffice/music-library/view')
         const player = new PreviewPlayer()

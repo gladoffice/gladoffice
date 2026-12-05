@@ -6,8 +6,24 @@
   flex: 0 0 auto;
   vertical-align: middle;
 }
+/* The bar's height (docs/spec/shell.md, Header › Height; owner, 2026-12-04), one for every
+   bar: the app, the static pages, the style site and the Help site. It is set on the root,
+   so whatever sits under the bar reads it: menus, toasts, the style site's sticky panes. The
+   tabs start 2 px below the top; on touch screens a tab and an icon button are 44 px. */
+:root {
+  --shell-bar-height: 45px;
+}
+@media (max-width: 650px) {
+  :root {
+    --shell-bar-height: 39px;
+  }
+}
+@media (pointer: coarse) {
+  :root {
+    --shell-bar-height: 46px;
+  }
+}
 .shell-bar {
-  --shell-bar-height: 64px;
   font-family: var(--font-ui);
   font-size: 16px;
   line-height: normal;
@@ -23,6 +39,22 @@
   border-bottom: 1px solid var(--border);
   background: var(--chrome-bg);
   position: relative;
+  transition: background-color 0.2s ease;
+}
+/* a file's tab is active: the bar around it takes a faint shade, the tab keeps the toolbars'
+   colour (docs/spec/shell.md, Header › Tabs › Look); Home's bar is the plain one. A tab
+   being renamed is the active one. */
+.shell-bar:has(.tab:is([aria-selected='true'], .tab-rename)) {
+  background: var(--tab-strip-bg);
+}
+.shell-bar:has(.tab:is([aria-selected='true'], .tab-rename))
+  .tab:not([aria-selected='true']):hover {
+  --tab-fill: var(--tab-strip-hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-bar {
+    transition: none;
+  }
 }
 .brand {
   display: flex;
@@ -43,7 +75,7 @@
 }
 .gladoffice-logo {
   display: block;
-  height: 28px;
+  height: 22px;
   width: auto;
 }
 .gladoffice-logo-ring {
@@ -370,12 +402,11 @@ details:not([open]) > .menu-pop {
 }
 @media (max-width: 650px) {
   .shell-bar {
-    --shell-bar-height: 56px;
     gap: 13px;
     padding: 0 12px;
   }
   .gladoffice-logo {
-    height: 24px;
+    height: 20px;
   }
   .shell-tools {
     gap: 2px;
@@ -389,14 +420,27 @@ summary:is(.language-button, .info-button)::-webkit-details-marker {
   display: none;
 }
 
+/* the tabs, then the app's "+" right after the last one, like a browser's new-tab button;
+   the row takes the bar's free room, the tabs scroll inside it and the "+" stays at its end
+   (docs/spec/shell.md, Header › New tab) */
+.tab-row {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
 .tab-strip {
   align-self: stretch;
   display: flex;
   align-items: stretch;
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
-  gap: 3px;
-  padding-top: 10px;
+  /* the tabs start 2 px below the bar's top and reach over its bottom line, which the active
+     tab covers; the inline padding keeps the first and last tabs' foot curves in the strip */
+  margin-block-end: -1px;
+  margin-inline-start: -8px;
+  padding: 2px 8px 0;
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -451,7 +495,9 @@ summary:is(.language-button, .info-button)::-webkit-details-marker {
   }
   .brand:not(.brand-section) {
     box-sizing: content-box;
-    width: 21px;
+    /* the 20 px logo's mark; with the brand's end padding the clip stops short of the
+       wordmark */
+    width: 18px;
     overflow: hidden;
   }
   .brand:not(.brand-section) .gladoffice-logo {
@@ -681,7 +727,7 @@ summary.bar-menu-button::-webkit-details-marker {
 @media (max-width: 639.98px) {
   .shell-bar:has(.tab-strip > .tab) .brand:not(.brand-section) {
     box-sizing: content-box;
-    width: 24px;
+    width: 18px;
     overflow: hidden;
   }
   .shell-bar:has(.tab-strip > .tab) .brand:not(.brand-section) .gladoffice-logo {
@@ -689,6 +735,30 @@ summary.bar-menu-button::-webkit-details-marker {
   }
   .tab-strip:has(> .tab) {
     min-width: 120px;
+  }
+  /* the row holds that strip and the "+", never the whole width of the tabs: they scroll */
+  .tab-row:has(.tab-strip > .tab) {
+    min-width: calc(120px + var(--bar-open-size));
+  }
+}
+
+/* The "+" (NewTabMenu.svelte): the size of a tab's close button with a mouse, a 44 px target
+   on a touch screen */
+.tab-row {
+  --bar-open-size: 24px;
+}
+#bar-open-button {
+  flex: none;
+  width: var(--bar-open-size);
+  height: var(--bar-open-size);
+}
+#bar-open-button .icon {
+  width: 16px;
+  height: 16px;
+}
+@media (pointer: coarse) {
+  .tab-row {
+    --bar-open-size: 44px;
   }
 }
 

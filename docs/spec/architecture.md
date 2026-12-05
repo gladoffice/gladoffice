@@ -68,6 +68,11 @@ interface EditorContext {
   exportFile?(file: OfficeFile): Promise<boolean> // save an export via the shell; false if closed
   blank?: DesignBlank // a new design's canvas (Home's Website & App card)
   onImportReport?(summary: ImportSummary): void // what opening a .pptx found
+  front?: FrontSignal // whether the tab is in front; behind, the editor rests (shell.md, Background tabs rest)
+}
+interface FrontSignal {
+  readonly front: boolean
+  watch(listener: (front: boolean) => void): () => void // each change; returns unwatch
 }
 interface EditorHandle {
   save(options?: { background?: boolean }): Promise<OfficeFile> // serialize only; the shell writes the file
@@ -101,7 +106,7 @@ Acceptance criteria:
 - **Editor frames** (Docs, Sheets, PDF, Design and Slides) run in a
   same-origin iframe (`editor.html`). The shell talks to the island over one
   `MessageChannel`, using `initialize`, `serialize`, `saved`, `theme`, `lang`, `ai`,
-  `focus`, `exported` and `dispose` (and from the island `new-document`, `export` and
+  `focus`, `front`, `exported` and `dispose` (and from the island `new-document`, `export` and
   `import-report`). The island runtime turns these into the `EditorHandle` calls
   above. A Save's `saved` names the capture it wrote instead of sending the bytes back:
   the host keeps its last Save capture's bytes and hands the editor its own array
@@ -200,6 +205,87 @@ before unzipping`. A directory entry carries no data; one that inflates to any b
     since an unzip would inflate it outside the gate's count (`refuses a directory name
 that carries data, which an unzip would still inflate`, `accepts ordinary empty
 directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
+    The ZIP gate reserves each regular entry's declared uncompressed size before inflation.
+    A shorter result still consumes that reservation, and a longer result is refused. The
+    CLI package reader and both DOCX readers use the same directory checks, counting
+    directories toward the entry limit. The file-backed readers check the directory before
+    reading part data and cap each inflate at the entry's declaration. Payload reads use chunks
+    of at most 4,096 bytes. CLI preflight checks stored ranges without reading their payloads.
+    A DEFLATE entry with both sizes zero is empty. In a stored DEFLATE block, NLEN must be
+    the one's complement of LEN. Directory entries must expand to zero bytes. Lazy DOCX
+    accepts the ZIP64 layouts resolved by the shared directory reader. Before reading the
+    original media, restoration checks the destination declarations and reserves space for
+    the restored parts and the output ZIP together. DOCX neutralizes Unicode
+    Path fields using checked metadata, then meters the final bytes once. The rewritten
+    directory must be separate from the part data retained for an unchanged save.
+    XPS, FBZ, legacy .glad routing and external asset imports reserve the archive total
+    before extraction, including entries skipped by a filter. Sheets reads Document
+    Properties through the workbook engine. Readers that unzip original Office files,
+    including inspection and save-time repair, check the same bytes they open. CLI inspection
+    reads checked parts once from one open file. Clean inspects and writes the same byte
+    snapshot. Failed inspection reports an error. Sheets reads a generated workbook's
+    session (a CSV's package) without the Office input limits, but every workbook it writes,
+    recovery copies included, must pass the checks a fresh open applies (128 MiB file,
+    256 MiB declared expanded, 10,000 parts), checked on its xlsx after repair, macro removal
+    and Document Properties, and again on the bytes written for .gladsheet, .ods (the ZIP
+    checks) and .xls (its length). A larger one is refused with that reason, never written: a
+    recovery capture keeps the previous recovery copy and the tab's notice gives the reason.
+    Every original the engine's calamine converter reads that is not an OLE2 .xls (an XLSB,
+    and an ODS when LibreOffice is unavailable) passes the same checks, every part decoded once
+    to its declaration, before calamine reads it, whatever its first bytes. LibreOffice
+    converts an ODS in its own frame and does not apply these checks to the original. Document Properties reads a generated
+    workbook's parts with the session's own limits. A DEFLATE file entry with both sizes
+    zero is empty, as a directory is. The Kenney importer loads its ZIP reader through tsx,
+    so it runs on Node 22.12. Restoring
+    lazy DOCX media charges a deflated part its compressed size, retained and written once
+    each. A packed package bundles any dependency the monorepo patches (npm cannot apply the
+    patch) and ships its licence beside its own. Offline delivery checks
+    read from disk and use the split workflow budget for joined deliveries. The Dot importer
+    writes and hashes one picture at a time. A delta without navigation changes can complete
+    the navigation step on Node 22.12.
+
+    Acceptance tests
+
+    - `charges short deflated entries their full declarations against the total`
+    - `the CLI refuses a directory with a nonzero declaration before inflating parts`
+    - `the lazy DOCX reader counts directories before reading the central directory`
+    - `the DOCX loader refuses an over-budget total before inflating the first part`
+    - `reads the payload of word/ in bounded chunks`
+    - `reads the payload of word/document.xml in bounded chunks`
+    - `opens a ZIP64 document for lazy media`
+    - `meters a document with a Unicode Path field once`
+    - `refuses an XPS over the package entry limit`
+    - `refuses an FBZ over the package entry limit`
+    - `skips legacy routing for a package over its entry limit`
+    - `reads workbook properties from the engine's checked parts`
+    - `inspects the workbook through one open handle and one payload pass`
+    - `inspection reports an unreadable workbook as an error`
+    - `Save As and recovery repair a generated CSV workbook above the Office input limit`
+    - `reserves the total before extracting a delivery or model kit`
+    - `refuses an over-budget package before repairing an original workbook`
+    - `checks the package budget before unpacking a template delta`
+    - `checks and extracts an on-disk delivery without reading the whole ZIP`
+    - `split deliveries reserve the batch total before reading picture payloads`
+    - `accepts a payload-free DEFLATE directory`
+    - `refuses a DEFLATE block with an invalid length complement`
+    - `preflights stored media without reading its payload`
+    - `completes the delta nav step without module hooks`
+    - `clean inspects and writes one workbook snapshot`
+    - `reserves all restored parts and the output ZIP before reading media`
+    - `writes and hashes delivery pictures on disk`
+    - `Save As and recovery keep edits to a generated CSV workbook`
+    - `browser_refuses_to_write_a_workbook_a_fresh_open_would_refuse`
+    - `charges deflated restored media at their compressed size`
+    - `bundles a dependency the monorepo patches, so the packed package keeps the patch`
+    - `a patched dependency is bundled only when declared, and named for its licence`
+    - `every save checks its final workbook against a fresh open, recovery copies included`
+    - `Save As ods checks the converted bytes`
+    - `refuses a package above the 10,000-part limit`
+    - `a refused capture carries the editor's reason to the shell`
+    - `Document Properties reads a generated workbook's parts without the Office input limits`
+    - `browser_checks_an_xlsb_before_converting_it`
+    - `accepts a payload-free DEFLATE file entry as empty`
+    - `opens a Kenney ZIP without module.registerHooks (Node 22.12)`
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the
@@ -366,7 +452,7 @@ package's folders, licences and convert script and installs the repository's fra
     real WebAssembly engine in a worker thread and the browser's save plan; the edit
     changes one cell of the first worksheet (a workbook of chart sheets alone gets no
     edit). Every other value, formula and sheet name must survive; an
-    unedited package keeps its bytes but for `fullCalcOnLoad`.
+    unedited save keeps every package part byte-identical.
   - Decks (`packages/pptx-artboard/tests/corpus.test.ts`, acceptance
     `pptx corpus imports with a report and no crash` and
     `pptx corpus stays schema-valid after every element moves by 1 px`): the import
@@ -375,6 +461,19 @@ package's folders, licences and convert script and installs the repository's fra
   - PDF (`apps/pdf/tests/engine/corpus-roundtrip.test.ts`, acceptance
     `pdf corpus round-trips`): `saveDocument` unedited and after a note is added; page
     count, page text, annotations and intact signatures must survive.
+  - The round-trip harness (`tools/roundtrip`, `node tools/roundtrip/run.mjs --format
+<docx|xlsx|pptx>`) runs the Word, workbook and deck paths above file by file in
+    worker processes with a time limit per file and a memory cap, against this checkout
+    or another branch's (`--repo`), and adds edits into a table cell and a content
+    control and a typed word in a slide's text box. Besides the checks above it counts
+    what an edit must keep (content controls, bookmarks, tracked changes, comments,
+    fields; sheets, defined names, validations, conditional formats; slides, shapes,
+    connectors), refuses new duplicate revision ids and unpaired bookmarks, and requires
+    an unedited save to rewrite no part and an edited one to rewrite only the edited part
+    and bookkeeping parts. Results go to `../tmp/roundtrip/<run>/` as JSON lines and a
+    summary (`tools/roundtrip/README.md`). Acceptance (`tools/roundtrip/tests/roundtrip.test.mjs`):
+    `a Word file round-trips through the Docs code and a broken file is refused`,
+    `an edit that drops a content control, a bookmark end or reuses a revision id is reported`.
     Password-protected files are counted apart.
   - Designs (`packages/artboard/src/export/glad-corpus.test.ts`, acceptance
     `every design opens, saves stable, keeps an edit and exports SVG and HTML`, and
@@ -934,7 +1033,10 @@ opens offline after the converter was used once`.
     then threw while it ran: only a failed load counts (`isStaleChunkError`), since a reload
     brings such an error back and the notice below would then stay after every reload
     (`apps/web/tests/stale-build.test.ts`: `an error a lazy module throws is not a new
-release`). Before reloading
+release`). Nor does a decorative part's failed load (the AI mark, ai.md): its loader marks
+    the error as optional, and the handler checks a task after the event, once the loader has
+    seen it (`a failed load of an optional chunk never reloads, a required chunk still does`).
+    Before reloading
     it asks the browser for the newest service worker and lets a new one take over
     (`APPLY_UPDATE`): the worker in control answers page loads with its own release's
     shell, so a plain reload would bring back the old page. A reload is claimed in
@@ -998,6 +1100,12 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     ([editors/design-objects.md](editors/design-objects.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
     besides the user's AI provider these are the only third-party requests, and only
     after the user presses Preview; nothing in the editor loads them by default.
+    One more, in the Linux desktop app only (owner-approved exception, 2026-12-02): after
+    the user turns on Settings › Video export › "OpenH264 Video Codec provided by Cisco
+    Systems, Inc.", the app's Rust code downloads Cisco's pinned OpenH264 binary from
+    `https://ciscobinary.openh264.org/` (Cisco's patent licence requires that Cisco's own
+    file reach the user's device directly), and nothing else from there
+    ([desktop.md](desktop.md#openh264-from-cisco)).
   - **Outside content** (owner decision, 2026-11-23; audit of opened files,
     `../tmp/sec-open-files/`). Rule: never insert outside HTML or SVG markup into an app
     page: either parse it into our own model and render from data, or sanitise it with an
@@ -1288,13 +1396,15 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
   manifest's `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, and outside the
   web build the desktop, Android and browser-extension icons); the share pictures that
   link previews read stay JPEG or PNG (`og-image.png`, the style pages'
-  `styles/preview/share/*.jpg`). A picture that goes into an exported file becomes JPEG or
+  `styles/preview/share/*.jpg`); the picture library's pixel pictures stay PNG and APNG at
+  their native grid size (`img<N>-pixel-<asset id>.png`; owner decision, 2026-12-04;
+  `packages/templates/IMAGES.md`, section 11c). A picture that goes into an exported file becomes JPEG or
   PNG as it is exported (Office compatibility on save, above). The picture sources in
   `packages/templates/assets/src/` stay lossless PNG and are never published. Pictures
   inside a third-party bundle (data URLs in a dependency's code) are not ours to change.
   Checked by `tools/check-web-build.mjs` over `dist` and every site built beside it;
-  acceptance: `a raster picture that is not WebP fails the build check, except app icons
-and share pictures` (`tools/tests/check-web-build.test.mjs`).
+  acceptance: `a raster picture that is not WebP fails the build check, except app icons,
+share pictures and pixel pictures` (`tools/tests/check-web-build.test.mjs`).
 - **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; its own Worker 2026-11-13).
   `https://gladoffice.com/styles/`, a static-assets Worker of its own on the `/styles` routes
   of the one domain (Hosting, above): `bun run build:styles-site`
@@ -1971,11 +2081,13 @@ the picture site`, `a picture's name gives its picture site`).
     `schema/gladsheet-1.0.json` (`application/schema+json`, JSON Schema 2020-12), generated at build time
     by `gladdocSchema()` and `gladsheetSchema()` (`packages/gladdoc/src/schema.ts`,
     `packages/gladsheet/src/schema.ts`, from the tables in each package's `fields.ts`, which has no
-    imports so the site build can load it). They describe the fields of the reader's minor: a field
+    imports so the site build can load it, and the `info` block's schema from
+    `@gladoffice/gladformat/metadata`, a module without imports that Node loads as it is). They
+    describe the fields of the reader's minor: a field
     a newer minor added is rejected by the schema and still opens, read-only
     (docs/spec/gladdoc.md, one forward-compatibility rule).
   - **The `.gladmusic` JSON Schema** of the envelope: `schema/gladmusic.json` and
-    `schema/gladmusic-2.0.json` (`application/schema+json`, JSON Schema 2020-12), made by
+    `schema/gladmusic-2.1.json` (`application/schema+json`, JSON Schema 2020-12), made by
     `gladmusicSchema()` (`packages/music-core/src/file-schema.ts`) and kept as data in
     `file-schema.json` (`bun run gen:gladmusic-schema`; a test keeps it current), which the build
     publishes (the schema's code reaches packages Node cannot load with the Vite config; the
@@ -2609,6 +2721,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/Dropdown.svelte`                      | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
 | `@gladoffice/ui/svelte/Icon.svelte`                          | A lucide icon from its data (status bars, the PDF and design editors)                 |
 | `@gladoffice/ui/modal`                                       | `modal` action (native modal `<dialog>`: Tab wrap, Escape, focus) and `onBackdrop`    |
+| `@gladoffice/ui/show-modal`                                  | `showModalWhen`: a shell `<dialog>` open while wanted (docs/spec/shell.md)            |
 | `@gladoffice/ui/svelte/MenuSelect.svelte`                    | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
 | `@gladoffice/ui/svelte/EditableMenuSelect.svelte`            | Font name and size box; Enter or clicking away commits, Escape reverts                |
 | `@gladoffice/ui/svelte/ColorPicker.svelte`                   | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
@@ -2621,7 +2734,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/reactive-strings`                     | `reactiveStrings`: a lazy dictionary whose labels follow when their language arrives  |
 | `@gladoffice/ui/toast-bus`                                   | `showToast` (success, error, info; action, duration), `setToastEmitter`; per frame    |
 | `@gladoffice/ui/FileMenu.svelte`                             | The shared File menu                                                                  |
-| `@gladoffice/ui/popover-dismiss`                             | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
+| `@gladoffice/ui/popover-dismiss`                             | `onPressOutside`, `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`          |
 | `@gladoffice/ui/color`                                       | The suite's one colour parser (`parseColor`, `formatColor`, CSS names) and the HSV    |
 | `@gladoffice/ui/color-palette`                               | The Word palette rows, `swatchGridMove` (its arrow keys), `normalizeSwatchHex`        |
 | `@gladoffice/ui/shape-library`                               | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
@@ -2651,6 +2764,36 @@ they cannot stop it.) Acceptance (`apps/sheets/tests/popover-escape.test.ts`):
 `Escape in an open palette inside a dialog closes only the palette`,
 `Escape in an open list inside a dialog closes only the list`,
 `Escape in an open ribbon menu inside a dialog closes only the menu`.
+
+A press outside an open popover, menu or panel closes it through one helper,
+`onPressOutside(inside, close, options)` from `@gladoffice/ui/popover-dismiss` (it returns
+the teardown, so it fits a `$effect` or a React effect); no component writes its own window
+listener and `contains` test for it (owner decisions, 2026-11-20 and 2026-12-03). A press is
+inside when the event's composed path holds one of the `inside` elements (a target in a
+shadow root, or one an earlier handler removed, still counts) or, with `selector`, an
+element that matches it (a nested popover rendered elsewhere). Options: `event`
+(`pointerdown` by default, `mousedown`, or `both`), `capture` (on by default: the grid and
+the canvases stop their own presses), `defer` (listen from the next task, so the press that
+opened it does not close it), `escape` (Escape closes it and goes no further, also while
+text is being composed, as the callers did before: Video's Caption style closes with its
+font picker), `blur`
+(window blur closes it: a press inside an iframe never reaches the page and only moves the
+focus) and `doc` (the document to listen in, for a popover inside an iframe, such as Docs'
+dialogs). A press that starts inside and is dragged outside keeps it open.
+`installPopoverDismiss` and `dismissPopover` are built on it. A listener that does more
+than close (a press that also selects, or that only closes on some targets) stays its own.
+Acceptance (`packages/ui/tests/press-outside.test.ts`):
+`a press inside keeps it open and a press outside closes it`,
+`a press in a nested popover rendered elsewhere keeps the parent open`,
+`a press inside a shadow root in it keeps it open`,
+`a press on a target an earlier handler removed still counts as inside`,
+`a drag that starts inside and ends outside keeps it open`,
+`a press in an iframe closes it through window blur`,
+`a popover inside an iframe listens to the iframe's document`,
+`a deferred one ignores the press that opened it`,
+`mousedown and both listen to those events`,
+`Escape closes it only with escape on, and stops there`,
+`the teardown removes every listener`.
 
 In an open `MenuSelect` list, ArrowDown and ArrowUp (which also open it from the
 trigger, starting at the applied value), Home and End move focus through the entries;

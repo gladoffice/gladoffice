@@ -303,10 +303,11 @@ describe('the video motion guide', () => {
     // how to make it: the tool-neutral twin only
     for (const part of [
       'How to make it',
-      'npx -y gladoffice setup',
+      'a video editor or a motion tool',
+      'CSS or JS animation',
       'pure function of time',
-      'ffmpeg',
-      'cannot run code',
+      'encoded to video',
+      'If you cannot make video',
     ])
       expect(VIDEO_MOTION_NEUTRAL, part).toContain(part)
     expect(GUIDE).not.toContain('How to make it')
@@ -481,7 +482,11 @@ describe('the video motion guide', () => {
       })
     // the twin is one text: its "How to make it" block (outside AIs only: GladOffice, code or
     // a plan; owner-approved 2026-11-21), then the core sections and the recipes in one
-    const opText = `${VIDEO_MOTION_SOURCE}\n${VIDEO_RECIPES_SOURCE}`
+    // the count of GladOffice's built-in sounds is the op guide's alone (the twin names no tool)
+    const opText = `${VIDEO_MOTION_SOURCE}\n${VIDEO_RECIPES_SOURCE}`.replace(
+      'the 101 built-in sounds',
+      'the built-in sounds',
+    )
     const how = VIDEO_MOTION_NEUTRAL_SOURCE.indexOf('Motion for a video:')
     expect(VIDEO_MOTION_NEUTRAL_SOURCE.startsWith('How to make it')).toBe(true)
     const neutralText = VIDEO_MOTION_NEUTRAL_SOURCE.slice(how)
@@ -502,5 +507,12 @@ describe('the video motion guide', () => {
     expect(VIDEO_MOTION_NEUTRAL_SOURCE).not.toMatch(names)
     expect(VIDEO_MOTION_NEUTRAL).toContain(ARROW_POINTER_SRC)
     expect(VIDEO_MOTION_NEUTRAL).toContain(HAND_POINTER_SRC)
+  })
+
+  it('names no GladOffice tool, CLI, MCP or check in the tool-neutral twin', () => {
+    // owner rule, 2026-12-02: an exported prompt or guide assumes GladOffice is not installed
+    const ours =
+      /GladOffice|gladoffice|\bMCP\b|\bCLI\b|design[_ ](?:check|read|apply)|\bnpx\b|\bmcp install\b|\bguide design\b|ffmpeg/i
+    expect(VIDEO_MOTION_NEUTRAL_SOURCE).not.toMatch(ours)
   })
 })

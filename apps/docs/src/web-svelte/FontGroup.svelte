@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte'
   import type { Editor } from '@tiptap/core'
   import FontPicker from '@gladoffice/fonts/FontPicker.svelte'
@@ -366,19 +367,17 @@
         cancel()
     })
   })
-  onMount(() => {
-    const outside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.contains(event.target)) cancel()
-    }
-    const blur = () => cancel()
-    const doc = root.ownerDocument
-    doc.addEventListener('pointerdown', outside)
-    doc.defaultView?.addEventListener('blur', blur)
-    return () => {
-      doc.removeEventListener('pointerdown', outside)
-      doc.defaultView?.removeEventListener('blur', blur)
-    }
-  })
+  onMount(() =>
+    onPressOutside(
+      () => root,
+      () => cancel(),
+      {
+        capture: false,
+        blur: true,
+        doc: root.ownerDocument,
+      },
+    ),
+  )
   onDestroy(() => {
     disposed = true
     clearTimeout(comboTimer)

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Inspect and remove hidden data (docs/spec/office-hidden-data.md): the entry the editors
 // load on use and the CLI calls. DOM-free.
+import { assertOfficeZip } from '../office-zip'
 import {
   customXml,
   externalLinks,
@@ -57,10 +58,17 @@ const HANDLERS: Record<Kind, Partial<Record<HiddenCategory, Handler>>> = {
   },
 }
 
-/** The categories a package holds, in list order; none for bytes that are not a package. */
+/** Inspect the parts that the CLI has already read through its file gate. */
+export function inspectHiddenParts(parts: Record<string, Uint8Array>, kind: Kind): HiddenFinding[] {
+  return inspect(Pkg.open(new Uint8Array(), parts), kind)
+}
+
 export async function inspectHiddenData(bytes: Uint8Array, kind: Kind): Promise<HiddenFinding[]> {
-  const pkg = Pkg.open(bytes)
-  if (!pkg) return []
+  await assertOfficeZip(bytes, kind)
+  return inspect(Pkg.open(bytes), kind)
+}
+
+function inspect(pkg: Pkg, kind: Kind): HiddenFinding[] {
   const out: HiddenFinding[] = []
   for (const category of HIDDEN_DATA_CATEGORIES) {
     const found = HANDLERS[kind][category]?.inspect(pkg)
@@ -77,10 +85,11 @@ export async function removeHiddenData(
   bytes: Uint8Array,
   kind: Kind,
   categories: readonly HiddenCategory[],
+  checkedParts?: Record<string, Uint8Array>,
 ): Promise<Uint8Array> {
   if (!categories.length) return bytes
-  const pkg = Pkg.open(bytes)
-  if (!pkg) return bytes
+  if (!checkedParts) await assertOfficeZip(bytes, kind)
+  const pkg = Pkg.open(bytes, checkedParts)
   for (const category of HIDDEN_DATA_CATEGORIES) {
     const handler = HANDLERS[kind][category]
     if (handler && categories.includes(category) && handler.inspect(pkg)) handler.remove(pkg)

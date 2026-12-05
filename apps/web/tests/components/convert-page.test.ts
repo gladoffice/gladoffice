@@ -37,6 +37,7 @@ beforeEach(() => {
           mimeType: 'application/octet-stream',
         })),
         skipped: [],
+        notes: [],
         canceled: false,
       }
     }),
@@ -135,6 +136,31 @@ it('one format for all marks the files that cannot be written in it', async () =
   expect(skipped.textContent).toContain('blob.bin')
 })
 
+it("the run's notes show once each under Notes, with a count when repeated", async () => {
+  const target = show('to=pdf')
+  await add(target, 'a.docx', 'b.docx')
+  expect(target.querySelector('[data-convert-notes]')).toBeNull()
+  vi.mocked(engine.convertFiles).mockResolvedValueOnce({
+    files: [{ name: 'a.pdf', bytes: new Uint8Array([1]), mimeType: 'application/pdf' }],
+    skipped: [],
+    notes: [
+      { text: 'Some fonts could not be downloaded', count: 2 },
+      { text: 'an alert', count: 1 },
+    ],
+    canceled: false,
+  })
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1))
+  flushSync()
+  const notes = target.querySelector<HTMLElement>('[data-convert-notes]')!
+  expect(notes.querySelector('h2')!.textContent).toBe('Notes')
+  expect(
+    [...notes.querySelectorAll('li')].map((li) =>
+      [...li.querySelectorAll('span')].map((span) => span.textContent),
+    ),
+  ).toEqual([['Some fonts could not be downloaded', '×2'], ['an alert']])
+})
+
 it('a format per type offers only each category’s real targets', async () => {
   const target = show()
   await add(target, 'report.docx', 'photo.png', 'song.mp3')
@@ -145,7 +171,8 @@ it('a format per type offers only each category’s real targets', async () => {
   const menu = (category: string) =>
     formatMenu(target.querySelector<HTMLElement>(`[data-convert-target="${category}"]`)!)
   expect(target.querySelectorAll('[data-convert-target]')).toHaveLength(3)
-  expect(menu('audio').values()).toEqual(['wav', 'flac', 'mp3', 'm4a', 'ogg'])
+  // the project file last (conversions.md, the Audio, video row)
+  expect(menu('audio').values()).toEqual(['wav', 'flac', 'mp3', 'm4a', 'ogg', 'gladaudio'])
   expect(menu('images').values()).toContain('webp')
   expect(menu('images').values()).not.toContain('docx')
   expect(menu('docs').values()).toContain('pdf')
@@ -227,7 +254,7 @@ it('the page shows progress at once, and Cancel exports nothing', async () => {
   engine.convertFiles = vi.fn<ConvertEngine['convertFiles']>(
     (_jobs, { signal }) =>
       new Promise((resolve) => {
-        release = () => resolve({ files: [], skipped: [], canceled: !!signal?.aborted })
+        release = () => resolve({ files: [], skipped: [], notes: [], canceled: !!signal?.aborted })
       }),
   )
   const target = show('to=pdf')
@@ -242,6 +269,43 @@ it('the page shows progress at once, and Cancel exports nothing', async () => {
   release()
   await vi.waitFor(() => expect(target.querySelector('[data-convert-cancel]')).toBeNull())
   expect(target.textContent).toContain('Canceled: nothing was exported.')
+  expect(exportFile).not.toHaveBeenCalled()
+})
+
+it('Cancel while the zip is prepared exports nothing and shows no notes', async () => {
+  vi.mocked(engine.convertFiles).mockResolvedValueOnce({
+    files: [
+      { name: 'a.pdf', bytes: new Uint8Array([1]), mimeType: 'application/pdf' },
+      { name: 'b.pdf', bytes: new Uint8Array([1]), mimeType: 'application/pdf' },
+    ],
+    skipped: [],
+    notes: [{ text: 'an alert', count: 2 }],
+    canceled: false,
+  })
+  // the zip module still loading when Cancel is pressed
+  let release: () => void = () => {}
+  engine.convertedOutput = vi.fn<ConvertEngine['convertedOutput']>(
+    () =>
+      new Promise((resolve) => {
+        release = () =>
+          resolve({
+            id: 'out',
+            lastModified: 0,
+            name: 'converted.zip',
+            bytes: new Uint8Array([1]),
+            mimeType: 'application/zip',
+          })
+      }),
+  )
+  const target = show('to=pdf')
+  await add(target, 'a.docx', 'b.docx')
+  fireEvent.click(target.querySelector('[data-convert-run]')!)
+  await vi.waitFor(() => expect(engine.convertedOutput).toHaveBeenCalled())
+  fireEvent.click(target.querySelector('[data-convert-cancel]')!)
+  release()
+  await vi.waitFor(() => expect(target.querySelector('[data-convert-cancel]')).toBeNull())
+  expect(target.textContent).toContain('Canceled: nothing was exported.')
+  expect(target.querySelector('[data-convert-notes]')).toBeNull()
   expect(exportFile).not.toHaveBeenCalled()
 })
 

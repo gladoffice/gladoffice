@@ -324,5 +324,7 @@
   "4894dcdb30b357f1": "Cerca operazioni e argomenti di guide in tutti i domini",
   "4bedfbc1df7aecb5": "un gruppo o il nome di un’operazione; per slides: design | spec; per design: design | video-motion | video-recipes | video-explainer | fly-through-recipes | keyframes | check | fonts",
   "f2a9d6241505da97": "Modifica una partitura .gladmusic con un lotto di operazioni elencate in guide(\"music\"). Consulta prima guide(\"music\", <group>) per i relativi campi. Le operazioni usano gli ID e gli indici indicati dallo strumento *_read corrispondente. detail.check conta i risultati del controllo. importScore richiede un nuovo percorso di output.",
-  "49ccca92e13eb6f0": "apply, conform apply: salva qui invece di sovrascrivere il file di origine (importScore richiede out o force)"
+  "49ccca92e13eb6f0": "apply, conform apply: salva qui invece di sovrascrivere il file di origine (importScore richiede out o force)",
+  "89c0df2fc5a07ae1": "solo immagini di questo tipo (photo, illustration, painted, texture, …)",
+  "cc9dea3fa6e06c46": "lo schema diapositiva e i layout di una presentazione anziché le sue pagine (la pagina 0 è lo schema; seguono i layout con i rispettivi segnaposto e diapositive). Per modificarli, usa le operazioni di masters"
 }

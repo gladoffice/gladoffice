@@ -6,6 +6,8 @@
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import type { PictureDoc } from './doc'
   import ImageEditor from './ImageEditor.svelte'
+  import { PACKS } from './packs'
+  import { libraryPack } from './packs/library'
   import type { ToolContext } from './tools/context'
   import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 
@@ -24,6 +26,7 @@
     openPicture,
     fileItems = [],
     library,
+    openLibrary,
     start,
     onBusy,
     editor = $bindable(),
@@ -44,8 +47,13 @@
     fileItems?: FileMenuItem[]
     /** the library button's label and tooltip (Insert from image library) */
     library?: { label: string; tooltip: string }
+    /**
+     * the host's image library to insert here (Insert from image library and the library
+     * button; docs/spec/image-editor.md, Image library); without it neither shows
+     */
+    openLibrary?: () => void
     /** a new, blank image: the start card (docs/spec/image-editor.md, Start card) */
-    start?: { open(): void }
+    start?: { open(): void; library?(): void; libraryHref?: string }
     /** a long action closing the tab would stop (`EditorContext.onBusy`) */
     onBusy?: (message: string | null) => void
     editor?:
@@ -83,7 +91,7 @@
       separator={false}
     />
     <!-- the library button after Quick access (docs/spec/shell.md, Editor families › Library button) -->
-    {#if library}
+    {#if library && openLibrary}
       <LibraryButton
         label={library.label}
         tooltip={library.tooltip}
@@ -118,6 +126,7 @@
     {openPicture}
     {start}
     {onBusy}
+    packs={openLibrary ? [...PACKS, libraryPack(openLibrary)] : PACKS}
   />
 </div>
 

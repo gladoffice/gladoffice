@@ -5,7 +5,6 @@ import {
   clearSelected,
   combine,
   copySelected,
-  feather as featherMask,
   fillSelected,
   invert as invertMask,
   type SelectMode,
@@ -14,7 +13,7 @@ import { draw, rebuildAnts } from './canvas'
 import type { Key } from '../i18n'
 import { capturePaintTarget } from './lock'
 import { releaseHeld } from './pointer'
-import { captureSelection, editing } from './commands'
+import { captureSelection, editing, settle } from './commands'
 import type { EditorState } from './state.svelte'
 
 /**
@@ -50,6 +49,12 @@ export function select(
   previous = ed.doc.selection,
 ) {
   const { doc } = ed
+  // without Anti-alias (Pixel art) a new selection of the five outline tools is hard, on whole pixels
+  if (
+    !ed.pixel.antiAlias &&
+    /^(selectRect|selectEllipse|lasso|lassoPolygon|lassoMagnetic)$/.test(label)
+  )
+    mask = mask.map((v) => (v < 128 ? 0 : 255))
   const next = combine(previous, mask, mode)
   setSelection(ed, bounds(next, doc.width, doc.height) ? next : null, mode === 'replace', label)
 }
@@ -75,15 +80,6 @@ export function invert(ed: EditorState) {
   return ed.enqueue(() => {
     if (ed.doc.geometry === geometry)
       setSelection(ed, invertMask(selection, ed.doc.width * ed.doc.height), false, 'invert')
-  })
-}
-export function feather(ed: EditorState) {
-  captureSelection(ed)
-  const radius = ed.featherRadius
-  const { selection, geometry, width, height } = ed.doc
-  return ed.enqueue(() => {
-    if (selection && ed.doc.geometry === geometry)
-      setSelection(ed, featherMask(selection, width, height, radius), false, 'feather')
   })
 }
 /**
@@ -119,9 +115,12 @@ export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
     if (layer) ed.doc.edit('stepFill', (p) => fillSelected(p, selection, color), layer)
   })
 }
+/** the pending transform (a Move drag held included) is applied before its pixels are copied */
 export function layerViaCopy(ed: EditorState) {
   const surface = requestSurface(ed)
   return ed.enqueue(() => {
+    // a Move drag still held is applied first
+    settle(ed)
     const { target, selection } = surface()
     const layer = target()
     if (layer)

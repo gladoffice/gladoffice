@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultProject, createForeign, createRect } from '../model/factories'
 import type { Project } from '../model/types'
-import { bone, boneTrack, makeProject, rect } from '../bones/testing'
+import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
 import { deserializeProject, serializeProject } from './project-file'
 
 /** A project file as this editor wrote it before bones existed. */
@@ -180,6 +180,29 @@ describe('project files', () => {
     const restored = deserializeProject(serializeProject(project))
     expect(restored.warnings).toEqual([])
     expect(restored.project).toEqual(project)
+  })
+
+  it('refuses a group that contains itself, directly or through its descendants (review 2026-12-05)', () => {
+    const project = makeProject({
+      bones: [bone('arm', null, 0, 0, 0, 50)],
+      nodes: [group('box', ['inner'], {}), group('inner', ['part'], {}), rect('part', {}, 'arm')],
+      rootIds: ['box'],
+    })
+    const value = JSON.parse(serializeProject(project)) as {
+      nodes: Record<string, { children?: string[] }>
+    }
+    const withChildren = (id: string, children: string[]) =>
+      JSON.stringify({
+        ...value,
+        nodes: { ...value.nodes, [id]: { ...value.nodes[id], children } },
+      })
+    expect(() => deserializeProject(withChildren('box', ['box', 'inner']))).toThrow(
+      /contains itself/,
+    )
+    expect(() => deserializeProject(withChildren('inner', ['part', 'box']))).toThrow(
+      /contains itself/,
+    )
+    expect(() => deserializeProject(JSON.stringify(value))).not.toThrow()
   })
 
   it('rejects malformed new fields', () => {

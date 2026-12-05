@@ -9,10 +9,16 @@ import { boxMask, clickMenu, mountEditor, press, stubBrowser } from './harness'
 const seen: Record<string, string> = {}
 let notice = () => ''
 
-const dialogs = { opened: 0 }
+const dialogs = { opened: 0, signal: undefined as AbortSignal | undefined, hold: false }
 vi.mock('@gladoffice/cutout', () => ({
-  openRemoveBackground: async () => {
+  openRemoveBackground: async (options: { signal?: AbortSignal }) => {
     dialogs.opened++
+    dialogs.signal = options.signal
+    // a held dialog stays open until its signal closes it
+    if (dialogs.hold)
+      return new Promise((resolve) =>
+        options.signal?.addEventListener('abort', () => resolve(null)),
+      )
     return { pixels: { width: 40, height: 30, data: new Uint8ClampedArray(40 * 30 * 4) } }
   },
 }))
@@ -20,7 +26,11 @@ vi.mock('@gladoffice/cutout', () => ({
 // is cancelled; only a fill that finishes writes the layer
 let release = () => {}
 let fills = 0
-async function held(p: { data: Uint8ClampedArray }, onProgress?: (share: number) => void, signal?: AbortSignal) {
+async function held(
+  p: { data: Uint8ClampedArray },
+  onProgress?: (share: number) => void,
+  signal?: AbortSignal,
+) {
   fills++
   onProgress?.(0.4)
   await new Promise<void>((resolve, reject) => {
@@ -56,9 +66,25 @@ vi.mock('../src/patch', async (actual) => ({
 
 /** the 40 × 30 picture sits at (180, 135) at 100 %: a drag in picture pixels on the canvas */
 async function dragOn(canvas: HTMLElement, from: [number, number], to: [number, number]) {
-  await fireEvent.pointerDown(canvas, { clientX: 180 + from[0], clientY: 135 + from[1], button: 0, buttons: 1, pointerId: 1 })
-  await fireEvent.pointerMove(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], buttons: 1, pointerId: 1 })
-  await fireEvent.pointerUp(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], button: 0, pointerId: 1 })
+  await fireEvent.pointerDown(canvas, {
+    clientX: 180 + from[0],
+    clientY: 135 + from[1],
+    button: 0,
+    buttons: 1,
+    pointerId: 1,
+  })
+  await fireEvent.pointerMove(canvas, {
+    clientX: 180 + to[0],
+    clientY: 135 + to[1],
+    buttons: 1,
+    pointerId: 1,
+  })
+  await fireEvent.pointerUp(canvas, {
+    clientX: 180 + to[0],
+    clientY: 135 + to[1],
+    button: 0,
+    pointerId: 1,
+  })
 }
 
 /** the Patch tool with a selection, dragged to a source 10 px below it */
@@ -88,7 +114,9 @@ describe('long actions', () => {
   it('remove background says so before its dialog and after Apply', async () => {
     const { doc, $ } = mountEditor()
     notice = () => $('.pe-notice')?.textContent ?? ''
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (done: BlobCallback) {
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+      done: BlobCallback,
+    ) {
       seen.encode = notice()
       done(new Blob([new Uint8Array([1])], { type: 'image/png' }))
     })
@@ -101,6 +129,25 @@ describe('long actions', () => {
     expect(seen.encode).toBe('Removing the background…')
     expect(seen.apply).toBe('Removing the background…')
     await waitFor(() => expect(notice()).toBe(''))
+  })
+
+  it('closing the editor closes an open Remove background dialog', async () => {
+    const { $, unmount } = mountEditor()
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done: BlobCallback) =>
+      done(new Blob([new Uint8Array([1])], { type: 'image/png' })),
+    )
+    dialogs.hold = true
+    try {
+      const before = dialogs.opened
+      await clickMenu($, 'image')
+      await fireEvent.click($('[data-pe-remove-background]')!)
+      await waitFor(() => expect(dialogs.opened).toBe(before + 1))
+      expect(dialogs.signal?.aborted).toBe(false)
+      unmount()
+      expect(dialogs.signal?.aborted).toBe(true)
+    } finally {
+      dialogs.hold = false
+    }
   })
 
   it('the Select by colour options open the same Remove background as the Image menu', async () => {
@@ -188,7 +235,7 @@ describe('long actions', () => {
     await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
   })
 
-  it("the Patch preview is built once per offset, not at every redraw", async () => {
+  it('the Patch preview is built once per offset, not at every redraw', async () => {
     // a whole-picture selection's preview is a loop over every pixel: the marching ants
     // redraw every 120 ms, and rebuilding it each time starved the pointer under load
     const { $ } = mountEditor()
@@ -210,7 +257,13 @@ describe('long actions', () => {
         }
       },
     )
-    await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 145, button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerDown(canvas, {
+      clientX: 190,
+      clientY: 145,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
     await fireEvent.pointerMove(canvas, { clientX: 195, clientY: 145, buttons: 1, pointerId: 1 })
     // several marching-ants redraws at the same offset
     await new Promise((resolve) => setTimeout(resolve, 600))
@@ -250,7 +303,9 @@ describe('long actions', () => {
     const before = new Uint8ClampedArray(doc.layer.pixels.data)
     // the layer's encoding for the dialog is held until the test lets it go
     let encoded = () => {}
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (done: BlobCallback) {
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+      done: BlobCallback,
+    ) {
       encoded = () => done(new Blob([new Uint8Array([1])], { type: 'image/png' }))
     })
     dialogs.opened = 0
@@ -268,7 +323,9 @@ describe('long actions', () => {
     expect(doc.layer.pixels.data).toEqual(before)
     // the editor takes input again
     await clickMenu($, 'image')
-    expect($<HTMLButtonElement>('[data-pe-remove-background]')!.hasAttribute('disabled')).toBe(false)
+    expect($<HTMLButtonElement>('[data-pe-remove-background]')!.hasAttribute('disabled')).toBe(
+      false,
+    )
   })
 
   it('Undo does nothing while a content-aware fill runs', async () => {
@@ -283,9 +340,13 @@ describe('long actions', () => {
     expect(doc.history.steps.map((s) => s.label)).toEqual(['brush'])
     expect(doc.layer.pixels.data[0]).toBe(9)
     await clickMenu($, 'edit')
-    expect(document.querySelector<HTMLButtonElement>('[data-pe-menu="edit"] [data-pe-undo]')!.disabled).toBe(true)
+    expect(
+      document.querySelector<HTMLButtonElement>('[data-pe-menu="edit"] [data-pe-undo]')!.disabled,
+    ).toBe(true)
     release()
-    await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['brush', 'contentAwareFill']))
+    await waitFor(() =>
+      expect(doc.history.steps.map((s) => s.label)).toEqual(['brush', 'contentAwareFill']),
+    )
     expect(doc.history.position).toBe(2)
   })
 

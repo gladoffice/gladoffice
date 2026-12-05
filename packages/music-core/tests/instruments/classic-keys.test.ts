@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
 import { defaultParams, parseMusicFile, serializeText, checkScore } from '../../src'
-import { CLASSIC_KEYS, classicModel, renderVoice } from '../../src/synth/instruments'
+import { CLASSIC_KEYS, classicModel } from '../../src/synth/instruments'
+import { renderVoice } from '../../src/synth/voice-render'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
 import { dataFilesFor } from '../../src/synth/load-data'
 import { dataOf } from '../../src/synth/data'

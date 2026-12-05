@@ -242,6 +242,9 @@ export default {
   countInOff: 'Kein Einzähler',
   countInOne: '1 Takt einzählen',
   countInTwo: '2 Takte einzählen',
+  recordMelody: 'Melodie aufnehmen',
+  recordMelodyTooltip:
+    'Eine Melodie zum Metronom summen oder singen und ab dem ausgewählten Takt als Noten eintragen',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klaviatur',
@@ -615,4 +618,6 @@ export default {
   issueUnknownPreset:
     'Das Instrument „{preset}“ fehlt in dieser Version. Die Spur verwendet stattdessen den Klang „{fallback}“.',
   issueUnusedParam: 'Die Einstellung „{parameter}“ für {preset} wird nicht mehr verwendet.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

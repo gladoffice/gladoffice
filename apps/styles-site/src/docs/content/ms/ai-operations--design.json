@@ -118,5 +118,10 @@
   "0a843fed330264c4": "Keluarkan elemen daripada aliran susun atur, tetapkan kekangannya atau tetapkan kedudukannya semasa menatal",
   "4a02176984da885c": "Perubahan pada tablet atau telefon: sembunyi, turutan, saiz, teks, menu, accordion, baris swipe, ratio pangkasan, seruan tindakan yang kekal kelihatan, reset",
   "c1cb75eba208f790": "Jadikan halaman responsif: tukar halaman laman web yang tiada susun atur automatik supaya menggunakannya (tiada elemen beralih tempat)",
-  "6546315a341d537f": "Hantar operasi ini secara berasingan. Gantikan templat (jumlah 16 MiB). Mengembalikan ID halaman yang telah diisi mengikut turutan baris."
+  "6546315a341d537f": "Hantar operasi ini secara berasingan. Gantikan templat (jumlah 16 MiB). Mengembalikan ID halaman yang telah diisi mengikut turutan baris.",
+  "6923bcfbfd8b2ee5": "induk slaid dan susun atur",
+  "5de2ca2cc3a9f29b": "Edit induk slaid dan susun atur pembentangan seperti dalam paparan Induk Slaid; slaid mengikut perubahan (bentuk induk pada setiap slaid, kedudukan dan gaya ruang isian dikemas kini, latar diwarisi)",
+  "becacc265d2d58a6": "Tambah susun atur slaid; ID susun atur yang dicipta (created) dikembalikan untuk setSlideLayout",
+  "4ea6ff72ae3647c7": "Namakan semula susun atur slaid (layout)",
+  "784c30ddab6dbd12": "Padam susun atur slaid (layout) yang tidak digunakan oleh mana-mana slaid (pembentangan mesti mengekalkan sekurang-kurangnya satu susun atur)"
 }

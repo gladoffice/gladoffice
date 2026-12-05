@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Segi Empat Tepat',
   'tool.ellipse': 'Elips',
   'tool.line': 'Garis',
-  'tool.polygon': 'Poligon',
   'tool.pen': 'Pen',
   'tool.text': 'Teks',
   'tool.pan': 'Pan',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Zum',
   'canvas.fitWidth': 'Suaikan mengikut lebar',
   'canvas.fitPage': 'Suaikan mengikut lebar dan tinggi',
-  'canvas.emptyTitle': 'Kanvas kosong',
-  'canvas.emptyHint': 'Pilih alat bentuk untuk melukis lapisan pertama anda.',
   'canvas.hint.shape': 'Seret untuk melukis. Shift mengekalkan perkadaran.',
   'canvas.hint.line': 'Seret untuk melukis garis. Shift melekapkan sudut pada 45°.',
-  'canvas.hint.polygon':
-    'Klik untuk menambah titik. Klik titik pertama, klik dua kali atau tekan Enter untuk selesai. Backspace memadam titik terakhir, Escape membatalkan.',
   'canvas.hint.pen':
     'Klik untuk sudut, seret untuk lengkung. Klik titik pertama untuk menutup, tekan Enter atau Escape untuk selesai. Backspace memadam titik terakhir.',
   'canvas.hint.text': 'Klik di tempat teks patut bermula, taip, kemudian tekan Enter.',
@@ -362,6 +357,7 @@ export default {
     'Pelayar ini tidak dapat menulis MP4, jadi video disimpan sebagai WebM.',
   'export.video.fallbackMp4':
     'Pelayar ini tidak dapat menulis WebM, jadi video disimpan sebagai MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Teks',
   'export.text.embed': 'Benamkan fon',
   'export.text.embedHint': 'Teks kekal sebagai teks dan kelihatan betul di mana-mana.',
@@ -395,7 +391,6 @@ export default {
   'toast.openFailed': 'Tidak dapat membuka fail itu.',
   'toast.importLottieFailed': 'Tidak dapat mengimport fail Lottie itu.',
   'toast.placeImageFailed': 'Tidak dapat menyisipkan imej itu.',
-  'toast.insertAssetFailed': 'Tidak dapat menyisipkan aset itu.',
 
   'io.importedLottieName': 'Lottie diimport',
 
@@ -438,7 +433,6 @@ export default {
   'shortcuts.rectangleTool': 'Alat Segi Empat Tepat',
   'shortcuts.ellipseTool': 'Alat Elips',
   'shortcuts.lineTool': 'Alat Garis',
-  'shortcuts.polygonTool': 'Alat Poligon',
   'shortcuts.penTool': 'Alat Pen',
   'shortcuts.textTool': 'Alat Teks',
   'shortcuts.handTool': 'Alat Tangan',
@@ -492,7 +486,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -677,6 +670,15 @@ export default {
   'bones.attachedTo': 'Dilekatkan pada {name}',
   'bones.ikDrivenTrack': 'Diselesaikan oleh IK: trek putaran ini diabaikan selagi kekangan wujud',
   'bones.showBones': 'Tunjukkan tulang',
+  'menu.view.onionSkin': 'Kulit bawang',
+  'menu.view.motionPaths': 'Laluan gerakan',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Tunjukkan atau sembunyikan kulit bawang (mod Animasi)',
+  'onion.settings': 'Kulit bawang',
+  'onion.before': 'Sebelum',
+  'onion.after': 'Selepas',
+  'onion.every': 'Setiap',
+  'onion.frames': 'bingkai',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Gerakan',
   'bones.motionHint': 'Gerakan: animasikan watak bermula dari kepala main',

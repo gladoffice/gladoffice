@@ -21,6 +21,7 @@ import {
   removeEndpoint,
   writeEndpointManifest,
 } from '@gladoffice/bridge-protocol/node'
+import { strToU8, zipSync } from 'fflate'
 import { afterAll } from 'vitest'
 import { liveDirectory } from '../src/live/client'
 
@@ -104,6 +105,25 @@ export const FAKE_TOOLS: ToolInfo[] = [
     }),
   },
   {
+    name: 'document_mark_saved',
+    effect: 'edit',
+    description: 'Mark the tab saved.',
+    inputSchema: object({ tabId: str, name: str, revision: str }, ['tabId', 'name', 'revision']),
+  },
+  {
+    name: 'tab_playback',
+    effect: 'edit',
+    description: 'Play, pause, stop or seek what a tab plays.',
+    inputSchema: object(
+      {
+        tabId: str,
+        action: { type: 'string', enum: ['play', 'pause', 'stop', 'seek'] },
+        position: { type: 'number', minimum: 0 },
+      },
+      ['action'],
+    ),
+  },
+  {
     name: 'tab_inspect',
     effect: 'read',
     description: "Read a tab's AI context.",
@@ -151,7 +171,27 @@ export interface FakeApp {
 }
 
 const ok = (value: Json): Reply => ({ ok: true, value })
-export const DOCX_BYTES = Buffer.from('PK\u0003\u0004 fake docx')
+const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+/**
+ * A minimal Word package the tab delivers: a real zip, since a save checks Office bytes before
+ * its repair (ooxml-repair repairPackage), and one the repair leaves as it is.
+ */
+export const DOCX_BYTES = Buffer.from(
+  zipSync(
+    {
+      '[Content_Types].xml': strToU8(
+        `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+      ),
+      '_rels/.rels': strToU8(
+        `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+      ),
+      'word/document.xml': strToU8(
+        `${XML}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p/></w:body></w:document>`,
+      ),
+    },
+    { mtime: new Date(Date.UTC(2020, 0, 1)) },
+  ),
+)
 
 function defaultAnswer({ tool, input }: FakeCall): Reply {
   switch (tool) {
@@ -160,16 +200,22 @@ function defaultAnswer({ tool, input }: FakeCall): Reply {
     case 'document_save':
     case 'document_save_as': {
       const format = (input.format as string | undefined) ?? 'docx'
-      // saved through the app: the tab's own file
-      if (input.deliver !== 'bytes') return ok({ saved: true, name: `Report.${format}` })
       const file = {
         name: `Report.${format}`,
         mimeType: 'application/octet-stream',
         size: DOCX_BYTES.byteLength,
         base64: DOCX_BYTES.toString('base64'),
       }
-      return ok({ file, notices: format === 'docx' ? ['Comments were kept.'] : [] })
+      return ok(
+        format === 'docx'
+          ? { file, notices: ['Comments were kept.'], revision: 'rev-1' }
+          : { file, notices: [] },
+      )
     }
+    case 'document_mark_saved':
+      return input.revision === 'rev-1'
+        ? ok({ saved: true, name: input.name as string, dirty: false })
+        : { ok: false, code: 'stale', message: 'Not the latest revision.' }
     case 'document_export':
       return input.format
         ? ok({

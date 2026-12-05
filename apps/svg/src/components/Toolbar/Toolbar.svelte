@@ -26,12 +26,6 @@
       shortcutKey: 'shortcuts.keys.ellipse',
     },
     { name: 'line', labelKey: 'tool.line', icon: 'line', shortcutKey: 'shortcuts.keys.line' },
-    {
-      name: 'polygon',
-      labelKey: 'tool.polygon',
-      icon: 'polygon',
-      shortcutKey: 'shortcuts.keys.polygon',
-    },
     { name: 'pen', labelKey: 'tool.pen', icon: 'pen', shortcutKey: 'shortcuts.keys.pen' },
     { name: 'text', labelKey: 'tool.text', icon: 'text', shortcutKey: 'shortcuts.keys.text' },
     { name: 'bone', labelKey: 'bones.tool', icon: 'bone', shortcutKey: 'bones.toolKey' },

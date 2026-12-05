@@ -9,7 +9,6 @@ import { fnv1a } from '../animation/random'
 import { effectsOf } from '../animation/effects'
 import type { ArtboardDocument, CanvasElement, EffectSound, ImportedSound } from '../types'
 import type { Step } from '../animation/timeline'
-import { fromBase64 } from '@gladoffice/platform/base64'
 
 export { SFX, isSfxId, sfxInfo }
 
@@ -70,6 +69,30 @@ export function documentSounds(doc: Pick<ArtboardDocument, 'pages'>): Map<string
   return out
 }
 
+/**
+ * Whether the document has anything to hear: an audio track not at volume 0, a shown clip
+ * neither muted nor at volume 0, or a transition or effect sound. A video without one shows
+ * no speaker on the shell's tab while it plays (docs/spec/shell.md, Playback control on the tab).
+ */
+export function documentHasSound(doc: Pick<ArtboardDocument, 'pages' | 'audio'>): boolean {
+  if (doc.audio?.some((clip) => clip.volume !== 0)) return true
+  // only what plays: hidden pages and elements are skipped; a sound's bytes are never read
+  // (an imported one may be megabytes), only whether there is one
+  const heard = (els: readonly CanvasElement[]): boolean =>
+    els.some(
+      (el) =>
+        !el.hidden &&
+        ((el.type === 'group' && heard(el.children)) ||
+          (el.type === 'media' && el.volume !== 0 && el.clip?.muted !== true) ||
+          effectsOf(el).some(
+            (a) => (a.trigger === 'auto' || a.trigger === 'click') && a.sound !== undefined,
+          )),
+    )
+  return doc.pages.some(
+    (page) => !page.hidden && (page.transitionSound !== undefined || heard(page.elements)),
+  )
+}
+
 /** the sounds of page `index` and of the next page, which a show readies as it shows the page */
 export function nearSounds(doc: Pick<ArtboardDocument, 'pages'>, index: number): EffectSound[] {
   const out = new Map<string, EffectSound>()
@@ -85,11 +108,6 @@ export const idleSlice = (f: () => void) =>
   typeof requestIdleCallback === 'function'
     ? void requestIdleCallback(f, { timeout: 1000 })
     : void setTimeout(f, 0)
-
-/** the bytes of a data URL (an imported sound's `src`) */
-export function dataUrlBytes(src: string): Uint8Array {
-  return fromBase64(src.slice(src.indexOf(',') + 1))
-}
 
 /**
  * When each step of a group the player plays starts, for the steps that sound: their

@@ -64,6 +64,86 @@ test('on a phone with a document open the active tab and its close button fit be
   await expect(page.locator('header #bar-menu-button')).toBeVisible()
 })
 
+test('on a phone with four documents open the tabs scroll and the "+" and Menu stay in the window', async ({
+  page,
+}) => {
+  // docs/spec/shell.md, Header › New tab and Phones with documents open
+  await startMobile(page, 'en')
+  for (let i = 1; i <= 4; i++) {
+    await dropFile(page, `Phone tab ${i}.txt`, Buffer.from(`tab ${i}`), 'text/plain')
+    await editor(page, 'code')
+  }
+  await expect(page.locator('.tab')).toHaveCount(4)
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    const label = `${width}`
+    const strip = page.locator('.tab-strip')
+    expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth), label).toBe(true)
+    for (const selector of ['#bar-open-button', 'header #bar-menu-button']) {
+      await expect(page.locator(selector), `${label} ${selector}`).toBeVisible()
+      const rect = await box(page, selector)
+      expect(rect.x, `${label} ${selector}`).toBeGreaterThanOrEqual(0)
+      expect(rect.x + rect.width, `${label} ${selector}`).toBeLessThanOrEqual(width + 0.5)
+    }
+    // the "+" follows the strip, the Menu comes after it
+    const plus = await box(page, '#bar-open-button')
+    const stripBox = await box(page, '.tab-strip')
+    expect(plus.x, label).toBeGreaterThanOrEqual(stripBox.x + stripBox.width - 0.5)
+    expect((await box(page, 'header #bar-menu-button')).x, label).toBeGreaterThanOrEqual(
+      plus.x + plus.width - 0.5,
+    )
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), label).toBe(width)
+  }
+})
+
+test('narrowing the window to a phone keeps the active tab and its close button in view', async ({
+  page,
+}) => {
+  // docs/spec/shell.md, Tabs › The active tab stays in view
+  await startMobile(page, 'en')
+  await page.setViewportSize({ width: 1280, height: 844 })
+  for (let i = 1; i <= 4; i++) {
+    await dropFile(page, `N${i}.txt`, Buffer.from(`n ${i}`), 'text/plain')
+    await editor(page, 'code')
+  }
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('N4')
+  await page.setViewportSize({ width: 320, height: 844 })
+  const inView = async () => {
+    const strip = await box(page, '.tab-strip')
+    // the whole tab, its leading edge and its close button
+    const tab = await box(page, '.tab[aria-selected="true"]')
+    return tab.x >= strip.x - 0.5 && tab.x + tab.width <= strip.x + strip.width + 0.5
+  }
+  await expect.poll(inView).toBe(true)
+})
+
+test('a tab renamed while the window narrows keeps a usable field in view', async ({ page }) => {
+  // docs/spec/shell.md, Header › Tabs › Names and The active tab stays in view
+  await startMobile(page, 'en')
+  await page.setViewportSize({ width: 1280, height: 844 })
+  for (let i = 1; i <= 4; i++) {
+    await dropFile(page, `R${i}.txt`, Buffer.from(`r ${i}`), 'text/plain')
+    await editor(page, 'code')
+  }
+  await page.locator('.tab[aria-selected="true"] .tab-title').dblclick()
+  const field = page.locator('.tab-rename')
+  await expect(field).toBeFocused()
+  await page.setViewportSize({ width: 320, height: 844 })
+  // as wide as a tab at least, and wholly in the strip: the other tabs scroll instead
+  await expect
+    .poll(async () => {
+      const strip = await box(page, '.tab-strip')
+      const rect = await box(page, '.tab-rename')
+      return (
+        rect.width >= 99.5 &&
+        rect.x >= strip.x - 0.5 &&
+        rect.x + rect.width <= strip.x + strip.width + 0.5
+      )
+    })
+    .toBe(true)
+  await expect(field).toBeFocused()
+})
+
 test("the app's Home keeps the wordmark on a phone until a document opens, its icons in the Menu", async ({
   page,
 }) => {

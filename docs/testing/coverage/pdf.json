@@ -469,7 +469,38 @@
         "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Image does nothing when the picker is closed"
       ],
       "status": "covered",
-      "note": "The file picker and the browser decode are mocked (imagePicking); the centring, the selection, the saved bytes and undo are real."
+      "note": "A menu: Upload image, Image library, SVG library (pdf-image-tools.md, Insert image). The file picker and the browser decode are mocked (imagePicking); the centring, the selection, the saved bytes and undo are real."
+    },
+    {
+      "id": "ribbon-menu.edit.image.upload",
+      "label": "Image › Upload image…",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Image inserts the picked file centred on the current page, selected, saved and undoable"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.image.imageLibrary",
+      "label": "Image › Image library…",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Insert image's Image library and SVG library open the shell's libraries to insert here",
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › a library picture sent to the PDF is placed on the current page as Upload image places it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ribbon-menu.edit.image.svgLibrary",
+      "label": "Image › SVG library…",
+      "surface": "ribbon",
+      "defined": "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+      "tests": [
+        "apps/pdf/tests/app/cov-edit-object-ribbon.test.ts › Insert image's Image library and SVG library open the shell's libraries to insert here"
+      ],
+      "status": "covered"
     },
     {
       "id": "ribbon.edit.image.replace",
@@ -4650,6 +4681,16 @@
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
         "packages/cli/tests/pdf-apply.test.ts › pdf apply splits by ranges into files next to the output and leaves the source alone"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_metadata_set",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "packages/cli/tests/pdf-info.test.ts › pdf apply sets the Info and pdf read reports it",
+        "packages/gladformat/tests/metadata-op.test.ts › a domain takes a subset of the fields under a name of its own"
       ],
       "status": "covered"
     },

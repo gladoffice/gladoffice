@@ -295,6 +295,11 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
         tabs.moves.push({ name: name(op.sheetId), position: op.position })
         break
       case 'duplicateSheet': {
+        // the writer copies the source from the file: a tab this batch adds has none there
+        // (one recreated under a deleted name would copy the deleted tab)
+        if (!before.sheets.some((sheet) => sheet.id === op.sheetId)) {
+          reject(i, op.op, 'the sheet is added in this batch; duplicate it in a later batch')
+        }
         const source = name(op.sheetId)
         const taken = new Set([
           ...file.order,

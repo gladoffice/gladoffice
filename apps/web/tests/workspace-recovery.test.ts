@@ -269,43 +269,6 @@ it('a session saved with a picture tab restores it in Image', async () => {
   expect(restored).toEqual([['photo-tab', 'image', 'Holiday', true, true, 'png']])
 })
 
-it('a tab whose next Save asks where still asks after a reload', async () => {
-  // Codex r11 P2: kept in the session, apart from "no file of its own yet"
-  await storage.write([
-    {
-      store: 'files',
-      key: 'notes',
-      value: { id: 'notes', file: officeFile('notes', 'Notes.txt', 'txt'), accessedAt: 1 },
-    },
-  ])
-  await platform.settings.set('shell.session', {
-    tabs: [
-      {
-        id: 'a',
-        kind: 'docs',
-        fileId: 'report',
-        title: 'Report.docx',
-        dirty: true,
-        asksWhere: true,
-      },
-      {
-        id: 'b',
-        kind: 'code',
-        fileId: 'notes',
-        title: 'Notes.txt',
-        dirty: false,
-        saveAsFirst: true,
-      },
-    ],
-    active: 'a',
-  })
-  await workspace.restoreSession('a')
-  expect(workspace.workspace.tabs.map((tab) => [tab.id, tab.asksWhere, tab.saveAsFirst])).toEqual([
-    ['a', true, false],
-    ['b', false, true],
-  ])
-})
-
 it('a successful save removes an older recovery copy so a reload opens the saved file', async () => {
   let content = 'v0'
   const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
@@ -906,54 +869,7 @@ it('an unsaved new document comes back after a crash', async () => {
   const restored = workspace.workspace.tabs[0]!
   expect(restored.kind).toBe('code')
   expect(text(restored.file)).toBe('first line\nsecond line')
-  // its recovery copy is what it edits, never a file of its own (Codex r12)
-  expect(restored.hasOwnFile).toBe(false)
   expect(restored.dirty).toBe(true)
-})
-
-it('a recovery copy is what the tab edits, keyed by its id, never a file of its own', async () => {
-  // Codex r12 P1 and r13 P1: hasOwnFile alone decides copy or adopt; the lock, the session
-  // and Try again key on the tab's file, the recovery copy's id for a new document
-  await workspace.restoreSession('home')
-  let content = 'v1'
-  const opened = workspace.createTab('docs', (await platform.files.get('report'))!)
-  const context = await mount(opened, () => officeFile('report', 'Report.docx', content))
-  context.onDirty(true)
-  await workspace.autosave(opened)
-  expect(opened.hasOwnFile).toBe(true)
-  const fresh = workspace.createTab('code')
-  const ctx = await mount(fresh, () => officeFile('new-note', 'Untitled.md', content))
-  content = 'draft'
-  ctx.onDirty(true)
-  await workspace.autosave(fresh)
-  expect(fresh.file?.id).toBe('new-note')
-  expect(fresh.hasOwnFile).toBe(false)
-  const written = vi.spyOn(platform.settings, 'set')
-  await workspace.prepareReload()
-  const session = written.mock.calls.filter(([key]) => key === 'shell.session').at(-1)![1]
-  expect(session).toMatchObject({
-    tabs: expect.arrayContaining([
-      expect.objectContaining({ id: fresh.id, fileId: 'new-note', hasOwnFile: false }),
-    ]),
-  })
-})
-
-it('a rename the file cannot follow keeps it the tab’s own and asks where, in the session at once', async () => {
-  // Codex r12: rename sets only asksWhere, written to the session without waiting
-  await workspace.restoreSession('home')
-  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
-  await mount(tab, () => officeFile('report', 'Report.docx', 'v0'))
-  vi.spyOn(platform.files, 'rename').mockResolvedValue('save-as')
-  const written = vi.spyOn(platform.settings, 'set')
-  await workspace.renameTab(tab, 'Memo')
-  expect(tab).toMatchObject({ asksWhere: true, saveAsFirst: false, hasOwnFile: true })
-  const sessions = written.mock.calls.filter(([key]) => key === 'shell.session')
-  expect(sessions.at(-1)?.[1]).toMatchObject({
-    tabs: [expect.objectContaining({ id: tab.id, asksWhere: true })],
-  })
-  expect(sessions.at(-1)?.[1]).not.toMatchObject({
-    tabs: [expect.objectContaining({ hasOwnFile: false })],
-  })
 })
 
 it('a recovery copy that cannot be written is reported once and the tab stays unsaved', async () => {

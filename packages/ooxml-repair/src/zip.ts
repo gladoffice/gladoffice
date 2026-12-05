@@ -2,6 +2,8 @@
 // A zip's central directory read without inflating it: entry names, times and the stored data
 // of the DEFLATE entries (repairPackage inflates the large ones itself; dropMacros keeps times).
 
+// The Office package limits are office-zip.ts: has-macros reads this file without them.
+
 /**
  * Each entry's modification time from the zip's central directory, so a rebuilt package
  * keeps them instead of taking the clock (two saves of the same content give the same
@@ -69,8 +71,7 @@ export function zipDirectory(bytes: Uint8Array): Map<string, Entry> {
       const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true)
       if (start + stored <= bytes.length) data = bytes.subarray(start, start + stored)
     }
-    if (!found.has(name))
-      found.set(name, { name, time: when, data, size: data.length ? size : -1 })
+    if (!found.has(name)) found.set(name, { name, time: when, data, size: data.length ? size : -1 })
     at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true)
   }
   return found

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
   // Install GladOffice (docs/spec/shell.md, Install): the desktop app and the web app,
   // full or light, side by side; the browser's own prompt where it offers one, else the
   // reader's install steps. Loaded only when first opened.
@@ -57,10 +58,7 @@
   let steps = $state<HTMLElement>()
 
   $effect(() => {
-    if (install.open && dialog && !dialog.open) {
-      dialog.showModal()
-      void loadPlan()
-    } else if (!install.open && dialog?.open) dialog.close()
+    if (showModalWhen(dialog, install.open, { close: true })) void loadPlan()
   })
 
   /** Storage (docs/spec/shell.md, Install › Storage): the browser's caches */

@@ -18,16 +18,22 @@ import { capturePaintTarget } from './lock'
 import { bounds, clearSelected } from '../selection'
 import type { EditorState } from './state.svelte'
 
-/** Content-aware fill of the selection (or `mask`), loaded on first use (long-actions.ts) */
+/**
+ * Content-aware fill of the selection, or of the Content-aware fill tool's `outline` (null: an
+ * outline round no pixel), loaded on first use (long-actions.ts). Nothing to fill says what to
+ * do instead: select an area first, or (the tool) draw around the object.
+ */
 export function contentAwareFill(
   ed: EditorState,
-  outline?: Uint8Array,
+  outline?: Uint8Array | null,
   target = capturePaintTarget(ed.ctx),
 ) {
   if (ed.busy) return
-  if (!outline) releaseHeld(ed)
-  const mask = outline ?? captureSelection(ed)
-  if (!mask) return
+  const tool = outline !== undefined
+  if (!tool) releaseHeld(ed)
+  const mask = tool ? outline : captureSelection(ed)
+  if (!mask || !bounds(mask, ed.doc.width, ed.doc.height))
+    return void import('./long-actions').then((m) => m.contentAwareFillHint(ed, tool))
   const smart = fillMode.ai
   return ed.enqueue(async () => {
     ed.hold('content-aware-fill')
@@ -145,11 +151,13 @@ function ours(ed: EditorState, e: ClipboardEvent) {
  * step named Cut); nothing is cleared when the write fails. `refused` is what the status
  * bar says then.
  */
-function copyPixels(ed: EditorState, cut: boolean, refused: string) {
+export function copyPixels(ed: EditorState, cut: boolean, refused: string) {
   releaseHeld(ed)
   const { doc } = ed
   const target = doc.captureTarget()
   const mask = captureSelection(ed)
+  // a Move drag held: its live pixels are not in the layer yet; applied where they show first
+  if (ed.grab) doc.settle()
   const layer = target()
   if (!layer) return
   if (layer.kind) {
@@ -172,8 +180,6 @@ function copyPixels(ed: EditorState, cut: boolean, refused: string) {
     { ready: written, finish: cut, press: cut },
   )
 }
-export const copyFromMenu = (ed: EditorState, cut: boolean) =>
-  void copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') }))
 /** Ctrl/⌘+C, Ctrl/⌘+X: text selected on the page stays the browser's */
 export function onCopy(ed: EditorState, e: ClipboardEvent) {
   const text = window.getSelection()

@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'Proprietà',
   'panels.empty': 'Ancora nulla qui',
   'panels.bookmarkDefault': 'Pagina {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'L’elenco dei segnalibri è troppo lungo o ha troppi livelli per poterlo modificare qui (massimo 10.000 segnalibri e 64 livelli).',
   'panels.bookmarkAdd': 'Aggiungi un segnalibro per la pagina corrente',
   'panels.bookmarkRename': 'Rinomina',
   'panels.bookmarkExpand': 'Espandi «{name}»',
@@ -493,6 +495,10 @@ export default {
   'edit.case.menu': 'Cambia maiuscole/minuscole',
   'edit.case.sentence': 'Maiuscolo come nelle frasi',
   'edit.image.insert': 'Immagine',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Sostituisci',
   'edit.image.extract': 'Estrai',
   'edit.image.rotateCw': 'Ruota a destra',

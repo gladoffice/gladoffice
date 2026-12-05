@@ -2,8 +2,15 @@
 // The music domain of the CLI (docs/spec/music.md, Command line and MCP).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
-import { exportAbc, exportMusicXml, parseMusicFile, serializeText } from '@gladoffice/music-core'
+import {
+  exportAbc,
+  exportMusicXml,
+  newScore,
+  parseMusicFile,
+  serializeText,
+} from '@gladoffice/music-core'
 import { scoreText } from '@gladoffice/music-core/score-text'
 import { renderMusic } from '../src/formats/music'
 import { run, tempDir } from './helpers'
@@ -11,6 +18,11 @@ import { run, tempDir } from './helpers'
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
 
+/** An MP3's frames after its ID3v2 tag (the song's metadata) */
+const afterId3 = (b: Uint8Array) =>
+  b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33
+    ? b.subarray(10 + ((b[6]! << 21) | (b[7]! << 14) | (b[8]! << 7) | b[9]!))
+    : b
 const q = (pitch: number) => ({ pitch, dur: { base: 4 } })
 /** Twinkle's first two bars as a notes clip */
 const TWINKLE = {
@@ -145,7 +157,7 @@ describe('music command', () => {
     expect(r.code).toBe(0)
     const ok = r.json()
     expect(ok.summary).toContain('song.gladmusic')
-    expect(ok.summary).toContain('100 BPM, C major, 4/4')
+    expect(ok.summary).toMatch(/", 100 BPM, C major, 4\/4/)
     expect(ok.detail.text).toBe(scoreText(parseMusicFile(readFileSync(path))))
     expect(ok.detail).toMatchObject({ sections: 1, bars: 8, tracks: 7, issues: 0 })
     const human = await run(['music', 'read', path, '--section', 'a'], { cwd: dir, env })
@@ -211,6 +223,7 @@ describe('music command', () => {
     const path = await song(dir)
     const ops = writeOps(dir, [
       { op: 'paste', section: 'a', bar: 1, clip: TWINKLE },
+      { op: 'addLyricVersion', lang: 'en' },
       { op: 'setLyrics', section: 'a', bar: 1, text: 'Twin-kle twin-kle lit-tle star' },
       { op: 'setExpression', section: 'a', bar: 1, note: 1, dyn: 'mf' },
       { op: 'harmonize', section: 'a', bar: 1, toBar: 2 },
@@ -221,21 +234,24 @@ describe('music command', () => {
       { op: 'setTrackName', track: 'arp', name: 'Harp' },
       { op: 'setTrackMix', track: 'pad', gainDb: -18 },
       { op: 'setMaster', compression: 0.5 },
-      { op: 'setMeta', title: 'Twinkle', composer: 'Trad.' },
+      { op: 'setMeta', title: 'Twinkle', authors: [{ name: 'Trad.', role: 'composer' }] },
     ])
     const dry = await cli(['music', 'apply', path, '--ops', ops, '--dry-run'], dir)
     expect(dry.code, dry.stdout).toBe(0)
     expect(parseMusicFile(readFileSync(path)).meta.title).not.toBe('Twinkle')
     const r = await cli(['music', 'apply', path, '--ops', ops], dir)
     expect(r.code, r.stdout).toBe(0)
-    expect(r.json().detail).toMatchObject({ ops: 12, check: { errors: 0 } })
-    expect(r.json().detail.records).toHaveLength(12)
+    expect(r.json().detail).toMatchObject({ ops: 13, check: { errors: 0 } })
+    expect(r.json().detail.records).toHaveLength(13)
     const doc = parseMusicFile(readFileSync(path))
-    expect(doc.meta).toMatchObject({ title: 'Twinkle', composer: 'Trad.' })
+    expect(doc.meta).toMatchObject({
+      title: 'Twinkle',
+      authors: [{ name: 'Trad.', role: 'composer' }],
+    })
     expect(doc.sections[0]!.bars).toHaveLength(9)
     expect(doc.tracks.find((t) => t.id === 'arp')).toMatchObject({ kind: 'notes', name: 'Harp' })
     expect(doc.sections[0]!.bars[0]!.notes.melody![0]!.lyric).toEqual([
-      { text: 'Twin', syllabic: 'begin' },
+      { text: 'Twin', version: 'en', syllabic: 'begin' },
     ])
   })
 
@@ -292,6 +308,52 @@ describe('music command', () => {
     expect(written.sections[0].bars[0].glow).toBeUndefined()
   })
 
+  it('music apply refuses a bar change that would leave an unreadable score (the read-back stays a safety net)', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const setup = writeOps(dir, [
+      { op: 'setBar', section: 'a', bar: 2, tempoAt: [{ at: 144, bpm: 90 }] },
+    ])
+    expect((await cli(['music', 'apply', path, '--ops', setup], dir)).code).toBe(0)
+    const before = readFileSync(path, 'utf8')
+    // the bar change would leave tick 144 in a 96-tick bar: it is refused, in best-effort
+    // too, and nothing is written
+    const ops = writeOps(dir, [
+      { op: 'setBar', section: 'a', bar: 2, timeSig: [2, 4] },
+      { op: 'stretchRhythm', factor: 2, section: 'a', bar: 1, toBar: 1 },
+    ])
+    const r = await cli(['music', 'apply', path, '--ops', ops, '--mode', 'best-effort'], dir)
+    expect(r.stdout).toContain("would lie past the bar's new length")
+    if (r.code === 0) expect(parseMusicFile(readFileSync(path))).toBeTruthy()
+    else expect(readFileSync(path, 'utf8')).toBe(before)
+  })
+
+  it('music apply stretches the rhythm and scales the written tempos', async () => {
+    const dir = tempDir()
+    const path = await song(dir)
+    const before = parseMusicFile(readFileSync(path))
+    const bars = before.sections[0]!.bars.length
+    const bpm = before.global.bpm
+    const ops = writeOps(dir, [
+      { op: 'setBar', section: 'a', bar: 2, tempo: 60 },
+      { op: 'setGlobal', bpm: bpm + 20 },
+      { op: 'stretchRhythm', factor: 2 },
+    ])
+    const r = await cli(['music', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const after = parseMusicFile(readFileSync(path))
+    expect(after.global.bpm).toBe(bpm + 20)
+    expect(after.sections[0]!.bars).toHaveLength(bars * 2)
+    // bar 2 now starts at bar 3, its tempo scaled with the song's
+    expect(after.sections[0]!.bars[2]!.tempo).toBe(Math.round((60 * (bpm + 20)) / bpm))
+    const halve = writeOps(dir, [
+      { op: 'stretchRhythm', factor: 0.5, section: 'a', bar: 1, toBar: 2 },
+    ])
+    const back = await cli(['music', 'apply', path, '--ops', halve], dir)
+    expect(back.code, back.stdout).toBe(0)
+    expect(parseMusicFile(readFileSync(path)).sections[0]!.bars).toHaveLength(bars * 2 - 1)
+  })
+
   it('music check lists the checker findings', async () => {
     const dir = tempDir()
     const path = await song(dir)
@@ -325,17 +387,43 @@ describe('music command', () => {
     expect(bytes.readUInt16LE(34)).toBe(24)
     const mp3 = await cli(['music', 'render', path, '--out', 'a.mp3', '--end', '3'], dir)
     expect(mp3.code, mp3.stdout).toBe(0)
-    const m = readFileSync(join(dir, 'a.mp3'))
+    const tagged = readFileSync(join(dir, 'a.mp3'))
+    // the song's title in an ID3v2.4 tag first (interchange.md, Song metadata)
+    expect(tagged.subarray(0, 4).toString('latin1')).toBe('ID3\x04')
+    expect(tagged.includes('TIT2')).toBe(true)
+    const m = afterId3(tagged)
     // an MPEG audio frame sync
     expect(m[0]).toBe(0xff)
     expect(m[1]! & 0xe0).toBe(0xe0)
     expect(m.length).toBeGreaterThan(20_000)
   })
 
+  it('music render writes M4A (AAC-LC) with the bundled encoder, without a browser', async () => {
+    // docs/spec/music/interchange.md, M4A: the app's own M4A, by the same fdk-aac encoder
+    const dir = tempDir()
+    const path = await song(dir)
+    const r = await cli(['music', 'render', path, '--out', 'a.m4a', '--end', '2'], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({ format: 'm4a', bitrate: 192, sampleRate: 44100 })
+    expect(r.json().detail.peakDb).toBeGreaterThan(-30)
+    const bytes = readFileSync(join(dir, 'a.m4a'))
+    expect(bytes.subarray(4, 8).toString()).toBe('ftyp')
+    const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS })
+    const track = (await input.getPrimaryAudioTrack())!
+    expect((await track.getDecoderConfig())?.codec).toBe('mp4a.40.2')
+    expect(await track.getSampleRate()).toBe(44100)
+    expect(await track.getNumberOfChannels()).toBe(2)
+    expect(await track.computeDuration()).toBeGreaterThanOrEqual(2)
+    expect(await track.computeDuration()).toBeLessThan(2 + 1024 / 44100)
+    input.dispose()
+  })
+
   it('music render MP3 takes the given bitrate', async () => {
     const dir = tempDir()
     const doc = parseMusicFile(readFileSync(await song(dir)))
-    const { bytes, detail } = await renderMusic(doc, 'mp3', { end: 2, kbps: 128 })
+    const rendered = await renderMusic(doc, 'mp3', { end: 2, kbps: 128 })
+    const { detail } = rendered
+    const bytes = afterId3(rendered.bytes)
     expect(detail).toMatchObject({ format: 'mp3', bitrate: 128 })
     // the first frame's header: MPEG-1 layer III, bitrate index 9 (128 kbit/s)
     expect(bytes[0]).toBe(0xff)
@@ -386,6 +474,71 @@ describe('music command', () => {
     expect(text).toMatch(/^<\?xml[^>]*>\n<svg /)
     expect(text).toContain('class="music-glyph"')
     expect(text).toContain('Lantern Waltz')
+  })
+
+  it('music render PDF keeps Hebrew and Arabic lyrics as shaped text in the GladOffice fonts', async () => {
+    const dir = tempDir()
+    const doc = newScore('RTL lyrics')
+    for (const bar of doc.sections[0]!.bars)
+      bar.notes.melody = [0, 1, 2, 3].map(() => ({ pitch: 67, dur: { base: 4 as const } }))
+    const words: [string, ('begin' | 'end')?][] = [
+      ['יום'],
+      ['הו', 'begin'],
+      ['לדת', 'end'],
+      ['שמח,'],
+      ['س', 'begin'],
+      ['نة', 'end'],
+      ['حلوة'],
+      ['جميل'],
+    ]
+    const sung = doc.sections[0]!.bars.flatMap((b) => b.notes.melody!)
+    words.forEach(([text, syllabic], i) => {
+      sung[i]!.lyric = [{ text, version: 'und', ...(syllabic ? { syllabic } : {}) }]
+    })
+    doc.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
+    writeFileSync(join(dir, 'rtl.gladmusic'), serializeText(doc))
+    const pdf = await cli(['music', 'render', 'rtl.gladmusic', '--out', 'rtl.pdf'], dir)
+    expect(pdf.code, pdf.stdout).toBe(0)
+    const { pdfToText } = await import('@gladoffice/file-parse')
+    const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'rtl.pdf'))))
+    // jeem after hah: letters sharing an outline still read back as themselves
+    for (const word of ['יום', 'הו', 'לדת', 'שמח', 'نة', 'حلوة', 'جميل'])
+      expect(text).toContain(word)
+    expect(pdf.json().detail.warnings.join(' ')).toMatch(/right-to-left lyrics/)
+  })
+
+  it('music render PDF refuses to leave out characters no font draws, unless told to', async () => {
+    const dir = tempDir()
+    const doc = newScore('Missing glyphs')
+    for (const bar of doc.sections[0]!.bars)
+      bar.notes.melody = [0, 1, 2, 3].map(() => ({ pitch: 67, dur: { base: 4 as const } }))
+    const sung = doc.sections[0]!.bars.flatMap((b) => b.notes.melody!)
+    // Syriac: right to left, and no GladOffice font draws it; CJK: Times does not, a GladOffice face does
+    // a thin space: no WinAnsi code, so its word goes the shaped way too
+    ;['ܫܠܡ', '卡农', 'day', 'A\u{2009}B', 'שלום!'].forEach(
+      (text, i) => (sung[i]!.lyric = [{ text, version: 'und' }]),
+    )
+    doc.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
+    writeFileSync(join(dir, 'gaps.gladmusic'), serializeText(doc))
+    const refused = await cli(['music', 'render', 'gaps.gladmusic', '--out', 'gaps.pdf'], dir)
+    expect(refused.code).toBe(1)
+    expect(refused.json().code).toBe('unsupported')
+    expect(refused.json().message).toContain('ܫ')
+    expect(refused.json().message).not.toContain('卡')
+    expect(existsSync(join(dir, 'gaps.pdf'))).toBe(false)
+    const allowed = await cli(
+      ['music', 'render', 'gaps.gladmusic', '--out', 'gaps.pdf', '--allow-missing-fonts'],
+      dir,
+    )
+    expect(allowed.code, allowed.stdout).toBe(0)
+    expect([...allowed.json().detail.missing].sort()).toEqual([...'ܫܠܡ'].sort())
+    const { pdfToText } = await import('@gladoffice/file-parse')
+    const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'gaps.pdf'))))
+    expect(text).toContain('卡农')
+    expect(text).toContain('day')
+    expect(text).toMatch(/A\s?B/)
+    // the text face draws the sign, the Hebrew face the letters: both there
+    expect(text).toMatch(/שלום.*!|!.*שלום/)
   })
 
   it('music render draws a PNG score in a local browser or says it needs one', async () => {

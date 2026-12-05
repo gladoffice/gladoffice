@@ -9,13 +9,16 @@ import {
   type EditorKind,
   type FontSubstitution,
   type ImportSummary,
+  type LibraryInsertItem,
   type OfficeFile,
+  type PlaybackDetail,
   type SaveFormat,
   platform,
 } from '@gladoffice/platform'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import type { RecentSort } from '../../recent-order'
+import { historyStep } from '../history-queue'
 import { RecoveryQueue, hasRecoveryChanges } from '../../recovery'
 import type { EditorToShell, ShellToEditor } from '../../protocol'
 import type { WorkspaceAgentMount } from '../../workspace-agent'
@@ -50,11 +53,6 @@ export interface SessionTab {
   renamed?: boolean
   /** Restore reopened it on a version (`Tab.restoredFrom`): its Save still asks first */
   restoredFrom?: string
-  /** its next Save asks where (`Tab.asksWhere`, `Tab.saveAsFirst`) */
-  asksWhere?: boolean
-  saveAsFirst?: boolean
-  /** false: no file of its own yet (`Tab.hasOwnFile`); absent: it has one if its file is stored */
-  hasOwnFile?: false
 }
 interface SavedSession {
   tabs: SessionTab[]
@@ -141,12 +139,10 @@ export class Tab {
   agentMount?: WorkspaceAgentMount
   generation = 0
   /**
-   * the editor's change counter, as it last reported it (docs/spec/agent-rpc.md, One save
-   * contract); 0 from each mount on
+   * The change counter the editor reported last (docs/spec/agent-rpc.md, One save contract):
+   * a save clears `dirty` only while its capture holds it; none from an editor without one
    */
-  editorRevision = 0
-  /** changes the shell made itself (a linked tab's host closed): no capture holds them */
-  shellChanges = 0
+  editorRevision?: number
   /** the `generation` the last recovery copy holds: the 15 s capture skips a tab still at it */
   copiedGeneration = -1
   closed = false
@@ -181,8 +177,8 @@ export class Tab {
    */
   renamed = false
   /**
-   * The real path an outside tool gave with `file_open` (bridge only): kept only to answer
-   * `open_check` (docs/spec/agent-connector.md).
+   * The real path an outside tool gave with `file_open` or `document_mark_saved`
+   * (bridge only): kept only to answer `open_check` (docs/spec/agent-connector.md).
    */
   agentPath?: string
   /**
@@ -202,6 +198,11 @@ export class Tab {
   /** the document makes sound in the page: the tab shows a speaker (docs/spec/shell.md, Playing) */
   playing = $state(false)
   /**
+   * what the editor plays, when it lets the tab control it: paused, position, length
+   * (docs/spec/shell.md, Playback control on the tab); undefined while silent
+   */
+  playback = $state.raw<PlaybackDetail>()
+  /**
    * what closing would stop: a long action the editor reports (`EditorContext.onBusy`);
    * closing asks first (docs/spec/shell.md, Long actions)
    */
@@ -213,6 +214,16 @@ export class Tab {
   openElsewhere = $state(false)
   /** opened to look at only: a git folder's Preview (docs/spec/git-folder.md) */
   readOnly = false
+  /**
+   * library items sent to this tab's editor and not answered yet, by their message id
+   * (libraries.md, 3): one still here when the tab closes opens as a new file
+   */
+  libraryPending = new Map<string, LibraryInsertItem>()
+  /**
+   * items its editor took while the tab's close was under way: they open apart once the tab
+   * is removed, and are forgotten when the close fails (the tab stays with them; review r7)
+   */
+  libraryTakenWhileClosing: LibraryInsertItem[] = []
   /** Restore reopened it on the version of this time: its next Save asks first (git-folder.md) */
   restoredFrom?: string
   /** name, time and size of the file as opened: a second pick of it is this tab */
@@ -222,26 +233,8 @@ export class Tab {
   source?: OfficeFile
   /** Slides: what opening a .pptx found, shown above the editor */
   importSummary = $state<ImportSummary | undefined>()
-  /**
-   * The next save asks where because of what the document is: a rebuilt .pptx, a newer
-   * GladOffice's file, a seed it must not be saved over (a library piece, a template)
-   */
+  /** the next save asks where, even for an opened file (a rebuilt .pptx) */
   saveAsFirst = false
-  /**
-   * The next save asks where because of what happened to the tab's file: a write the shell
-   * could not confirm (agent-rpc.md, A capture is a copy), a Save As in another format an
-   * edit kept from reopening, a rename the file could not follow. Kept in the session at
-   * once (`setAsksWhere`).
-   */
-  asksWhere = false
-  /**
-   * The tab has a real file of its own, one the user opened or saved: a media editor's Save
-   * As in another format is then a copy, and otherwise the tab's file. It alone decides
-   * that: `file` is what the tab edits (its recovery copy too, whose id the lock, the session
-   * and Try again key on), which a recovery copy never makes its own; a rename keeps it
-   * (shell.md, Save as type).
-   */
-  hasOwnFile: boolean
   /**
    * The tab was reopened on the file its editor just wrote, where the user picked it (a
    * cross-format Save As): an import report does not make its next save ask where.
@@ -266,6 +259,11 @@ export class Tab {
    * `linkId` of the host tab's document. In memory only, never in the session.
    */
   link = $state<{ hostId: string; linkId: string; label: string }>()
+  /**
+   * The recent-file copy of what an outside AI tool opened or saved in this tab
+   * (`markTabSaved`): its next save replaces it, so the recent list keeps one.
+   */
+  outsideFileId?: string
 
   constructor(
     readonly id: string,
@@ -277,8 +275,6 @@ export class Tab {
     this.title = title
     this.file = file
     this.dirty = dirty
-    // a tab opened on a file has it; a seed (a template, a library piece) says otherwise
-    this.hasOwnFile = !!file
   }
 
   /** The save state shown in the tab tooltip. */
@@ -326,8 +322,6 @@ export const requests = new Map<
     reject: (reason: Error) => void
     timer: number
     background: boolean
-    /** a capture for a Save, whose bytes the editor's host keeps (`createCaptureKeeper`) */
-    kept: boolean
   }
 >()
 /** read by `restoreSession`, which yields to a navigation made meanwhile */
@@ -374,12 +368,19 @@ export function activate(id: string, updateRoute = true): void {
     const previous = activeTab()
     if (previous) dropAgentLaunch(previous)
     void previous?.agentMount?.deactivate()
+    // behind, an editor rests (docs/spec/shell.md, Background tabs rest)
+    previous?.send({ type: 'front', front: false })
+    findTab(id)?.send({ type: 'front', front: true })
   }
   workspace.active = id
   const tab = findTab(id)
   tab?.send({ type: 'focus' })
   if (id === 'home') void refreshRecent()
-  if (updateRoute && location.hash !== `#/${id}`) history.pushState(null, '', `#/${id}`)
+  // through the shell's history queue: never pushed onto an entry a Back is still leaving
+  if (updateRoute)
+    void historyStep(() => {
+      if (location.hash !== `#/${id}`) history.pushState(null, '', `#/${id}`)
+    })
   scheduleSession()
 }
 
@@ -409,9 +410,6 @@ function saveSession(): Promise<void> {
         dirty: tab.dirty,
         ...(tab.renamed ? { renamed: true } : {}),
         ...(tab.restoredFrom !== undefined ? { restoredFrom: tab.restoredFrom } : {}),
-        ...(tab.asksWhere ? { asksWhere: true } : {}),
-        ...(tab.saveAsFirst ? { saveAsFirst: true } : {}),
-        ...(tab.hasOwnFile ? {} : { hasOwnFile: false }),
       })),
     active: workspace.active,
   }
@@ -420,15 +418,6 @@ function saveSession(): Promise<void> {
     .catch((error) =>
       notify(() => t('rememberTabsFailed', { error: messageForError(error) }), true),
     )
-}
-
-/**
- * The tab's next Save asks where (`Tab.asksWhere`), kept in the session at once: a clean
- * tab makes no recovery copy that would write the session later.
- */
-export function setAsksWhere(tab: Tab): void {
-  tab.asksWhere = true
-  if (restoreFinished) void saveSession()
 }
 
 export function scheduleSession(): void {
@@ -524,9 +513,7 @@ const withCopiesLimit = (text: string): string =>
  * Recovery copies no restored tab claims, offered once in one notice (docs/spec/shell.md,
  * Recovery): Restore opens them all, Discard removes each one no window rewrote since.
  */
-function offerRecovery(
-  unclaimed: { recovery: OfficeFile; kind: EditorKind; own: boolean }[],
-): void {
+function offerRecovery(unclaimed: { recovery: OfficeFile; kind: EditorKind }[]): void {
   const [first] = unclaimed
   notify(
     () =>
@@ -540,18 +527,17 @@ function offerRecovery(
       {
         label: () => t('restore'),
         run: () => {
-          for (const { recovery, kind, own } of unclaimed) {
-            const tab = createTab(kind, recovery, {
-              id: crypto.randomUUID(),
-              kind,
-              fileId: recovery.id,
-              title: recovery.name,
-              dirty: true,
-            })
-            // a copy of a document never saved is no file of its own
-            tab.hasOwnFile = own
-            restoredFrom(tab, recovery)
-          }
+          for (const { recovery, kind } of unclaimed)
+            restoredFrom(
+              createTab(kind, recovery, {
+                id: crypto.randomUUID(),
+                kind,
+                fileId: recovery.id,
+                title: recovery.name,
+                dirty: true,
+              }),
+              recovery,
+            )
         },
       },
       {
@@ -594,20 +580,17 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       const tab = createTab(saved.kind, file, { ...saved, dirty }, false)
       tab.restoredFrom = saved.restoredFrom
-      tab.asksWhere = !!saved.asksWhere
-      if (saved.saveAsFirst) tab.saveAsFirst = true
-      tab.hasOwnFile = saved.hasOwnFile ?? !!original
       if (recovery) restoredFrom(tab, recovery)
       if (dirty) recovered += 1
     }
-    const unclaimed: { recovery: OfficeFile; kind: EditorKind; own: boolean }[] = []
+    const unclaimed: { recovery: OfficeFile; kind: EditorKind }[] = []
     for (const recovery of await platform.autosave.list()) {
       if (workspace.tabs.some((tab) => tab.file?.id === recovery.id)) continue
       const original = await platform.files.get(recovery.id)
       await learnGladKind(recovery.bytes)
       const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
-      unclaimed.push({ recovery, kind, own: !!original })
+      unclaimed.push({ recovery, kind })
     }
     if (unclaimed.length) offerRecovery(unclaimed)
     if (navigationVersion === navigationAtStart)

@@ -5,8 +5,15 @@
 /// attributes), and maintains the sheet-scoped `_xlnm.Print_Area` defined
 /// name in workbook.xml. Untouched attributes and elements stay verbatim.
 
+import { withoutSpans } from '@gladoffice/ooxml-repair/opc'
 import { columnIndex, parseRange } from '../domain/cell-address'
 import { parseSheetElements } from './xlsx-sheets'
+import {
+  appendToWorkbookChild,
+  definedNameMarkup,
+  definedNameSpans,
+  withoutEmptyWorkbookChild,
+} from './xlsx-workbook-xml'
 
 export class PageSetupError extends Error {}
 
@@ -495,49 +502,29 @@ export function applyPrintAreas(
     }
   }
   // An emptied definedNames section is dropped entirely rather than written empty.
-  return xml.replace(/<definedNames>\s*<\/definedNames>|<definedNames\s*\/>/, '')
+  return withoutEmptyWorkbookChild(xml, 'definedNames')
 }
 
+/// The sheet's `name` entry replaced (or removed for null), read and written by span with
+/// the section's prefix (an empty `<definedNames/>`, as Google Sheets exports, is opened).
 function setSheetScopedName(
   workbookXml: string,
   name: string,
   sheetIndex: number,
   reference: string | null,
 ): string {
-  const escapedName = name.replace(/\./g, '\\.')
-  const namePattern = new RegExp(
-    `<definedName[^>]*name="${escapedName}"[^>]*localSheetId="${sheetIndex}"[^>]*>[\\s\\S]*?</definedName>` +
-      `|<definedName[^>]*localSheetId="${sheetIndex}"[^>]*name="${escapedName}"[^>]*>[\\s\\S]*?</definedName>`,
+  const xml = withoutSpans(
+    workbookXml,
+    definedNameSpans(workbookXml).filter(
+      (element) => element.name === name && element.localSheetId === sheetIndex,
+    ),
   )
-  const xml = workbookXml.replace(namePattern, '')
   if (reference === null) return xml
-  const element =
-    `<definedName name="${name}" localSheetId="${sheetIndex}">` +
-    `${escapeXml(reference)}</definedName>`
-  // Google Sheets exports an empty self-closing `<definedNames/>`.
-  const empty = /<definedNames\b[^>]*\/>/.exec(xml)
-  if (empty) {
-    return (
-      xml.slice(0, empty.index) +
-      `<definedNames>${element}</definedNames>` +
-      xml.slice(empty.index + empty[0].length)
-    )
-  }
-  const section = /<definedNames\b[^>]*>/.exec(xml)
-  if (section) {
-    const at = section.index + section[0].length
-    return xml.slice(0, at) + element + xml.slice(at)
-  }
-  // Schema order: definedNames follows sheets (and functionGroups/externalReferences).
-  const anchor =
-    /<externalReferences\b[^>]*>[\s\S]*?<\/externalReferences>|<externalReferences\b[^>]*\/>/.exec(
-      xml,
-    ) ??
-    /<functionGroups\b[^>]*>[\s\S]*?<\/functionGroups>|<functionGroups\b[^>]*\/>/.exec(xml) ??
-    /<\/sheets>|<sheets\b[^>]*\/>/.exec(xml)
-  if (!anchor) throw new PageSetupError('workbook.xml has no sheets section.')
-  const at = anchor.index + anchor[0].length
-  return `${xml.slice(0, at)}<definedNames>${element}</definedNames>${xml.slice(at)}`
+  const added = appendToWorkbookChild(xml, 'definedNames', (prefix) =>
+    definedNameMarkup(prefix, name, sheetIndex, escapeXml(reference)),
+  )
+  if (added === undefined) throw new PageSetupError('workbook.xml has no sheets section.')
+  return added
 }
 
 /// "1:3" → "$1:$3" (title rows), "A:B" → "$A:$B" (title columns), or both
@@ -596,14 +583,12 @@ function existingTitleSpans(
   workbookXml: string,
   sheetIndex: number,
 ): { rows?: string; cols?: string } {
-  const pattern = new RegExp(
-    `<definedName[^>]*name="_xlnm\\.Print_Titles"[^>]*localSheetId="${sheetIndex}"[^>]*>([\\s\\S]*?)</definedName>` +
-      `|<definedName[^>]*localSheetId="${sheetIndex}"[^>]*name="_xlnm\\.Print_Titles"[^>]*>([\\s\\S]*?)</definedName>`,
+  const match = definedNameSpans(workbookXml).find(
+    (element) => element.name === '_xlnm.Print_Titles' && element.localSheetId === sheetIndex,
   )
-  const match = pattern.exec(workbookXml)
   if (!match) return {}
   const out: { rows?: string; cols?: string } = {}
-  for (const part of unescapeXml(match[1] ?? match[2] ?? '').split(',')) {
+  for (const part of match.text.split(',')) {
     const ref = part
       .slice(part.lastIndexOf('!') + 1)
       .replace(/\$/g, '')
@@ -656,12 +641,4 @@ function escapeXml(value: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-}
-
-function unescapeXml(value: string): string {
-  return value
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
 }

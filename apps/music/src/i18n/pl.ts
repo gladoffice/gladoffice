@@ -240,6 +240,9 @@ export default {
   countInOff: 'Bez odliczania',
   countInOne: 'Odliczanie 1 taktu',
   countInTwo: 'Odliczanie 2 taktów',
+  recordMelody: 'Nagraj melodię',
+  recordMelodyTooltip:
+    'Zanuć lub zaśpiewaj melodię w rytm metronomu, aby zapisać ją od wybranego taktu',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klawiatura fortepianu',
@@ -611,4 +614,6 @@ export default {
   issueUnknownPreset:
     'W tej wersji nie ma instrumentu „{preset}”. Zamiast niego na ścieżce słychać instrument „{fallback}”.',
   issueUnusedParam: 'Ustawienie „{parameter}” instrumentu „{preset}” nie jest już używane.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

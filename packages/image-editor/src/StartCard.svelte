@@ -4,7 +4,12 @@
   import type { EditorState } from './editor/state.svelte'
 
   /** Start drawing: the blank picture at the chosen size and background, not an undo step */
-  export function startDrawing(ed: EditorState, width: number, height: number, transparent: boolean) {
+  export function startDrawing(
+    ed: EditorState,
+    width: number,
+    height: number,
+    transparent: boolean,
+  ) {
     ed.starting = false
     const first = blank(width, height)
     if (!transparent) first.data.fill(255)
@@ -13,24 +18,29 @@
 </script>
 
 <script lang="ts">
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { MAX_SIDE } from './doc'
   import type { Key } from './i18n'
 
   /**
    * The start card of a new image (docs/spec/image-editor.md, Start card and canvas size):
-   * Open image, Paste, and the new picture's size and background with Start drawing. Its
-   * whole surface takes the pointer, so a press on its blank parts does nothing; only a press
-   * on the canvas outside it reaches the tool. Loaded when a new image first opens.
+   * Open image, Image library, and the new picture's size and background with Start drawing.
+   * Its whole surface takes the pointer, so a press on its blank parts does nothing; only a
+   * press on the canvas outside it reaches the tool. Loaded when a new image first opens.
    */
   let {
     t,
     onOpen,
-    onPaste,
+    onLibrary,
+    libraryHref = '#/pictures',
     onDraw,
   }: {
     t: (key: Key, params?: Record<string, string | number>) => string
     onOpen: () => void
-    onPaste: () => void
+    /** the host's image library for this blank tab; none: no Image library link */
+    onLibrary?: () => void
+    /** that library's address (`#/pictures?new=<tab>`): the control is a link to it */
+    libraryHref?: string
     onDraw: (width: number, height: number, transparent: boolean) => void
   } = $props()
 
@@ -44,7 +54,9 @@
   let width = $state(1200)
   let height = $state(800)
   let background = $state<'white' | 'transparent'>('white')
-  const preset = $derived(PRESETS.some(([w, h]) => w === width && h === height) ? `${width}x${height}` : '')
+  const preset = $derived(
+    PRESETS.some(([w, h]) => w === width && h === height) ? `${width}x${height}` : '',
+  )
 
   const side = (n: number) => Math.min(MAX_SIDE, Math.max(1, Math.round(n)))
   /** a number typed in a field (an empty or half-typed field changes nothing) */
@@ -58,8 +70,20 @@
 <section class="pe-start" aria-labelledby={headingId} data-pe-start>
   <h2 id={headingId}>{t('newImage')}</h2>
   <div class="pe-start-actions">
-    <button type="button" class="pe-text-button" onclick={onOpen} data-pe-start-open>{t('openImage')}</button>
-    <button type="button" class="pe-text-button" onclick={onPaste} data-pe-start-paste>{t('paste')}</button>
+    <button type="button" class="pe-text-button" onclick={onOpen} data-pe-start-open
+      >{t('openImage')}</button
+    >
+    <!-- a link to the library's address; a modified click is the browser's (a new tab) -->
+    {#if onLibrary}<a
+        href={libraryHref}
+        class="pe-text-button pe-start-link"
+        onclick={(event) => {
+          if (!plainClick(event)) return
+          event.preventDefault()
+          onLibrary()
+        }}
+        data-pe-start-library>{t('libraryButton')}</a
+      >{/if}
   </div>
   <div class="pe-start-size">
     <label
@@ -80,11 +104,27 @@
     >
     <label
       >{t('width')}
-      <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={width} oninput={(e) => typed(e, (n) => (width = n))} data-pe-start-width /></label
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={width}
+        oninput={(e) => typed(e, (n) => (width = n))}
+        data-pe-start-width
+      /></label
     >
     <label
       >{t('height')}
-      <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={height} oninput={(e) => typed(e, (n) => (height = n))} data-pe-start-height /></label
+      <input
+        type="number"
+        class="pe-number"
+        min="1"
+        max={MAX_SIDE}
+        value={height}
+        oninput={(e) => typed(e, (n) => (height = n))}
+        data-pe-start-height
+      /></label
     >
     <label
       >{t('background')}
@@ -94,8 +134,11 @@
       </select></label
     >
   </div>
-  <button type="button" class="pe-text-button pe-primary" onclick={() => onDraw(width, height, background === 'transparent')} data-pe-start-draw
-    >{t('startDrawing')}</button
+  <button
+    type="button"
+    class="pe-text-button pe-primary"
+    onclick={() => onDraw(width, height, background === 'transparent')}
+    data-pe-start-draw>{t('startDrawing')}</button
   >
 </section>
 
@@ -124,6 +167,21 @@
   .pe-start-actions {
     display: flex;
     gap: 8px;
+  }
+  /* the Image library link looks as the card's buttons do (ImageEditor.svelte's button rule) */
+  .pe-start-link {
+    cursor: pointer;
+    color: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-6, 6px);
+  }
+  .pe-start-link:hover {
+    background: var(--bg-hover);
   }
   .pe-start-size {
     display: grid;

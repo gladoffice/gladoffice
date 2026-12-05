@@ -5,7 +5,7 @@ export default {
   'toolbar.top.Export': '다운로드, 다른 이름으로 저장, 게시, PNG, JPG, PDF, PPTX, MP4, GIF, HTML',
   'toolbar.top.Present': '슬라이드 쇼, 슬라이드쇼, 전체 화면 발표, 프레젠테이션 모드',
   'toolbar.top.Play full screen': '동영상 미리보기, 전체 화면 재생, 영상 재생',
-  'toolbar.top.Presenter view': '발표자 모드, 발표자 도구, 보조 화면, 발표 노트 보기',
+  'shortcut.Presenter view': '발표자 모드, 발표자 도구, 보조 화면, 발표 노트 보기',
   'toolbar.top.Resize video': '영상 크기 변경, 가로세로 비율, 화면 비율, 종횡비',
   'toolbar.page.Format background': '배경 설정, 배경 이미지, 배경 서식',
   'toolbar.page.Colors': '색 바꾸기, 색상 팔레트, 배색, 테마 색',

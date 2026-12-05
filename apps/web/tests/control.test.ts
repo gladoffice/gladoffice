@@ -97,6 +97,9 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
   const editors = new Map(tabs.map((tab) => [tab.id, editorPort()]))
   const conversing = new Set<string>()
   let active: string | undefined = tabs[0]?.id
+  // the change counter the fake tabs share; a test edits by raising it
+  let revisions = 7
+  const edit = () => (revisions += 1)
   const host = {
     tabs: vi.fn(() => tabs),
     activeTab: vi.fn(() => active),
@@ -158,12 +161,26 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
       tabs.push(info('bytes', { title: opened.name }))
       return 'bytes'
     }),
+    revision: vi.fn(() => revisions),
+    markSaved: vi.fn(
+      async (
+        _id: string,
+        _file: OfficeFile,
+        _revision: number,
+        _path?: string,
+        _seen?: number,
+      ) => ({
+        dirty: revisions !== 7,
+      }),
+    ),
+    outsideEditsSeen: vi.fn(async (): Promise<number | undefined> => undefined),
     exportFile: vi.fn(async () => true),
     editor: vi.fn((id: string) => editors.get(id)),
     surface: vi.fn(async (id: string) => surfaces.get(id)),
     conversing: vi.fn((id: string) => conversing.has(id)),
+    playback: vi.fn(),
   } satisfies WorkspaceControlHost
-  return { host, tabs, surfaces, editors, conversing }
+  return { host, tabs, surfaces, editors, conversing, edit }
 }
 /** The dock user's answer to every confirm. */
 const allow = { confirm: async () => true }
@@ -253,10 +270,13 @@ describe('workspace control', () => {
       title: 'Song.gladmusic',
     })
     // the dock's documents open behind its tab; a bridge caller may show them
-    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, false)
+    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, false, undefined)
     const bridge = createWorkspaceControl(host, { caller: 'bridge' })
     await bridge.call('music_library_open', { id: first.id })
-    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, true)
+    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, true, undefined)
+    // `lang` picks the lyric version that becomes the default
+    await bridge.call('music_library_open', { id: first.id, lang: 'de' })
+    expect(host.openMusicPiece).toHaveBeenLastCalledWith(first.id, true, 'de')
     expect(await dock.call('music_library_open', { id: 'no-such-piece' })).toMatchObject({
       ok: false,
       code: 'invalid',
@@ -278,6 +298,7 @@ describe('workspace control', () => {
     expect(names).toEqual(
       expect.arrayContaining([
         'tabs_list',
+        'tab_playback',
         'tab_activate',
         'tab_close',
         'document_new',
@@ -285,6 +306,7 @@ describe('workspace control', () => {
         'document_save',
         'document_save_as',
         'document_export',
+        'document_mark_saved',
         'undo',
         'redo',
         'navigate',
@@ -300,6 +322,7 @@ describe('workspace control', () => {
     }
     const docked = dock.listTools().tools
     expect(docked.map((tool) => tool.name)).not.toContain('tab_activate')
+    expect(docked.map((tool) => tool.name)).not.toContain('document_mark_saved')
     for (const name of ['document_save', 'document_save_as']) {
       const saving = docked.find((tool) => tool.name === name)!
       expect(Object.keys(saving.inputSchema.properties as object)).not.toContain('deliver')
@@ -516,27 +539,143 @@ describe('workspace control', () => {
     expect(result).not.toHaveProperty('revision')
   })
 
-  it("a delivered copy leaves the tab's file and unsaved state alone", async () => {
-    // agent-rpc.md, A capture is a copy: no revision, and no tool marks the tab saved from it
+  it('control marks a tab saved with the outside edits its bytes covered', async () => {
+    const { host } = setup()
+    // the count is read before the capture: an edit noted during the capture is not covered
+    let count = 3
+    host.outsideEditsSeen.mockImplementation(async () => count)
+    const capture = host.capture.getMockImplementation()!
+    host.capture.mockImplementationOnce(async (id: string, format?: string) => {
+      count = 4
+      return capture(id, format)
+    })
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const saved = value(await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' })) as {
+      revision: string
+    }
+    await bridge.call('document_mark_saved', {
+      tabId: 'b',
+      name: 'a.docx',
+      revision: saved.revision,
+    })
+    expect(host.markSaved.mock.calls[0]![4]).toBe(3)
+  })
+
+  it('control marks a tab saved with the revision of the bytes it delivered', async () => {
     const { host } = setup()
     const bridge = createWorkspaceControl(host, { caller: 'bridge' })
-    const saved = value(await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' }))
+    const saved = value(await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' })) as {
+      file: { name: string }
+      revision: string
+    }
     expect(host.capture).toHaveBeenCalledWith('b', undefined)
-    expect(host.save).not.toHaveBeenCalled()
-    expect(saved).toEqual({ file: expect.objectContaining({ name: 'a.docx' }), notices: [] })
+    expect(saved.file.name).toBe('a.docx')
+    expect(typeof saved.revision).toBe('string')
+    expect(
+      value(
+        await bridge.call('document_mark_saved', {
+          tabId: 'b',
+          name: 'Final.docx',
+          revision: saved.revision,
+        }),
+      ),
+    ).toEqual({ saved: true, name: 'Final.docx', dirty: false })
+    expect(host.markSaved).toHaveBeenCalledWith(
+      'b',
+      expect.objectContaining({ name: 'Final.docx', mimeType: 'application/octet-stream' }),
+      7,
+      undefined,
+      undefined,
+    )
+    const stored = host.markSaved.mock.calls[0]![1]
+    expect(new TextDecoder().decode(stored.bytes)).toBe('DOC')
+    // the revision is used up
+    expect(
+      await bridge.call('document_mark_saved', {
+        tabId: 'b',
+        name: 'Final.docx',
+        revision: saved.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
+    // the real path the connector wrote to, kept to answer open_check
+    const withPath = value(
+      await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' }),
+    ) as {
+      revision: string
+    }
+    await bridge.call('document_mark_saved', {
+      tabId: 'b',
+      name: 'Final.docx',
+      revision: withPath.revision,
+      path: '/home/u/Final.docx',
+    })
+    expect(host.markSaved.mock.calls.at(-1)![3]).toBe('/home/u/Final.docx')
+    // in the tab's own format by Save As too
     const again = value(
       await bridge.call('document_save_as', { tabId: 'b', format: 'docx', deliver: 'bytes' }),
-    )
-    expect(again).not.toHaveProperty('revision')
-    expect(bridge.listTools().tools.map((tool) => tool.name)).not.toContain('document_mark_saved')
+    ) as { revision: string }
+    expect(typeof again.revision).toBe('string')
+  })
+
+  it('control keeps a tab edited after the capture unsaved and refuses foreign revisions', async () => {
+    const { host, edit } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const other = createWorkspaceControl(host, { caller: 'bridge' })
+    const first = value(await bridge.call('document_save', { tabId: 'a', deliver: 'bytes' })) as {
+      revision: string
+    }
+    // another caller, another tab, or a later delivery: the revision does not count
     expect(
-      await bridge.call('document_mark_saved', { tabId: 'b', name: 'a.docx', revision: 'r' }),
-    ).toMatchObject({ ok: false })
-    // the tab itself is saved through the shell, which writes its file
-    expect(value(await bridge.call('document_save', { tabId: 'b' }))).toMatchObject({
-      saved: true,
-    })
-    expect(host.save).toHaveBeenCalledWith('b', { saveAs: false })
+      await other.call('document_mark_saved', {
+        tabId: 'a',
+        name: 'a.docx',
+        revision: first.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
+    expect(
+      await bridge.call('document_mark_saved', {
+        tabId: 'b',
+        name: 'a.docx',
+        revision: first.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
+    const second = value(await bridge.call('document_save', { tabId: 'a', deliver: 'bytes' })) as {
+      revision: string
+    }
+    expect(
+      await bridge.call('document_mark_saved', {
+        tabId: 'a',
+        name: 'a.docx',
+        revision: first.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
+    // a name in another format, or a path, is refused and keeps the revision
+    for (const name of ['a.md', 'dir/a.docx', 'C:\\a.docx'])
+      expect(
+        await bridge.call('document_mark_saved', { tabId: 'a', name, revision: second.revision }),
+      ).toMatchObject({ ok: false, code: 'invalid' })
+    edit()
+    expect(
+      value(
+        await bridge.call('document_mark_saved', {
+          tabId: 'a',
+          name: 'a.docx',
+          revision: second.revision,
+        }),
+      ),
+    ).toEqual({ saved: true, name: 'a.docx', dirty: true })
+    // the connection ended: deliveries are forgotten
+    const third = value(await bridge.call('document_save', { tabId: 'a', deliver: 'bytes' })) as {
+      revision: string
+    }
+    await bridge.endRuns()
+    expect(
+      await bridge.call('document_mark_saved', {
+        tabId: 'a',
+        name: 'a.docx',
+        revision: third.revision,
+      }),
+    ).toMatchObject({ ok: false, code: 'stale' })
   })
 
   it('control opens a file from bytes for a bridge caller', async () => {
@@ -635,6 +774,65 @@ describe('workspace control', () => {
     })
     conversing.add('b')
     expect(await dock.call('redo', { tabId: 'b' })).toMatchObject({ ok: false, code: 'busy' })
+  })
+
+  it("tab_playback controls a tab's playback as its speaker does, and tabs_list shows it", async () => {
+    // docs/spec/shell.md, Playback control on the tab: what the user can do, the AI can do
+    const playback = {
+      playing: true,
+      paused: false,
+      position: 3,
+      length: 12,
+      seekable: true,
+      controls: true,
+    }
+    const { host, tabs } = setup([info('a', { kind: 'music', playback }), info('b')])
+    const playbackCalls = vi.fn()
+    const control = createWorkspaceControl(
+      { ...host, playback: playbackCalls },
+      { caller: 'bridge' },
+    )
+    const listed = value(await control.call('tabs_list', {})) as {
+      tabs: { id: string; playback?: unknown }[]
+    }
+    expect(listed.tabs[0]!.playback).toEqual(playback)
+    expect(listed.tabs[1]!.playback).toBeUndefined()
+
+    expect(value(await control.call('tab_playback', { tabId: 'a', action: 'pause' }))).toEqual({
+      action: 'pause',
+    })
+    expect(playbackCalls).toHaveBeenLastCalledWith('a', { action: 'pause' })
+    value(await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 7.5 }))
+    expect(playbackCalls).toHaveBeenLastCalledWith('a', { action: 'seek', position: 7.5 })
+    // what is already so is not sent again: play while playing, pause while paused
+    value(await control.call('tab_playback', { tabId: 'a', action: 'play' }))
+    tabs[0]!.playback = { ...playback, playing: false, paused: true }
+    value(await control.call('tab_playback', { tabId: 'a', action: 'pause' }))
+    expect(playbackCalls).toHaveBeenCalledTimes(2)
+    tabs[0]!.playback = playback
+    // a seek needs a position within the length, and an editor that can seek
+    expect(await control.call('tab_playback', { tabId: 'a', action: 'seek' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    expect(
+      await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 'x' }),
+    ).toMatchObject({ ok: false, code: 'invalid' })
+    tabs[0]!.playback = { ...playback, seekable: false }
+    expect(
+      await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 1 }),
+    ).toMatchObject({ ok: false, code: 'unsupported' })
+    // a tab that plays nothing, or only a sound the tab cannot control, is refused
+    expect(await control.call('tab_playback', { tabId: 'b', action: 'play' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+    tabs[0]!.playback = { playing: true, paused: false, seekable: false, controls: false }
+    expect(await control.call('tab_playback', { tabId: 'a', action: 'stop' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+    expect(playbackCalls).toHaveBeenCalledTimes(2)
   })
 
   it('control routes navigation to the editor hook or its citation link', async () => {
@@ -962,6 +1160,31 @@ describe('workspace control', () => {
       { kind: 'use-other-tab', name: 'b.docx' },
       { kind: 'use-other-tab', name: 'b.docx' },
     ])
+  })
+
+  it("the dock asks before controlling another tab's playback, and a no leaves it playing", async () => {
+    const playing = {
+      playing: true,
+      paused: false,
+      position: 1,
+      length: 9,
+      seekable: true,
+      controls: true,
+    }
+    const { host } = setup([info('a'), info('b', { kind: 'music', playback: playing })])
+    const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const asked: unknown[] = []
+    let answer = false
+    const confirm = async (_call: unknown, notice: unknown) => (asked.push(notice), answer)
+    const skill = createControlSkill(control, () => true, [], undefined, confirm, 'a')
+    const stop = () =>
+      skill.executeTool({ id: 's', name: 'tab_playback', input: { tabId: 'b', action: 'stop' } })
+    expect(await stop()).toMatchObject({ isError: true, output: DECLINED })
+    expect(asked).toEqual([{ kind: 'use-other-tab', name: 'b.docx' }])
+    expect(host.playback).not.toHaveBeenCalled()
+    answer = true
+    await stop()
+    expect(host.playback).toHaveBeenCalledWith('b', { action: 'stop' })
   })
 
   it('the dock skill says other tabs hold untrusted data', () => {

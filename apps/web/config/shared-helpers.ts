@@ -7,7 +7,10 @@
  * runner the Audio, Music and Image editors open with (about 1 KB) and the menu placement
  * every right-click menu uses (about 3 KB, the shell's tab menu included), and the stored
  * preferences' reads and writes that blocked storage cannot break (`local-pref`, the shell's
- * Home choices and Settings, Docs, the author name, the middle-click rule). Each has no
+ * Home choices and Settings, Docs, the author name, the middle-click rule), and the byte
+ * compare (`same-bytes`, about 0.3 KB) of the shell's storage and Audio's saves: left in the
+ * platform's entry chunk, it brought that 9 KB chunk into Audio's first open, the only one
+ * that does not load it otherwise (854 ms of 810, build 24). Each has no
  * imports, so it takes nothing else into that chunk. A file's SHA-256
  * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
  * this chunk it put the image editor's first open over its budget (861 ms of 860). The
@@ -18,7 +21,7 @@
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes))\.ts$/
 
 /**
  * The formats' version rule (`@gladoffice/gladformat/version`) with the newer-file error every
@@ -45,20 +48,85 @@ export const formatVersion =
  * Design and Slides load the chunk too since the loader of first-use parts joined. None
  * imports anything but Svelte, `@gladoffice/i18n` and the toast bus. The one-time stylesheet
  * helper (`@gladoffice/ui` styles-once, about 0.2 KB) that the SVG family's menu bar and the
- * speech dialog's frame share joined them too, so it is no request of its own. The one author name (`@gladoffice/ui/user-name`, about
- * 0.3 KB; shell.md, Settings › Comments), which the PDF editor and the artboard's Comments read,
- * joins it too rather than becoming a request of its own, and so does the lazy dictionary whose
- * labels follow their language (`@gladoffice/ui/svelte/reactive-strings`, about 0.2 KB), which
- * the shell's Settings and the editors' late strings and shortcut lists share. The long press
+ * speech dialog's frame share joined them too, so it is no request of its own. The one author
+ * name is not one of them (`dialogShared`, below). The lazy dictionary whose labels follow
+ * their language (`@gladoffice/ui/svelte/reactive-strings`, about 0.2 KB), which the shell's
+ * Settings and the editors' late strings and shortcut lists share, joins them. The long press
  * that opens a button's menu (`@gladoffice/ui/press-menu`) is not one of them: only the image
  * editor's rail and the view tools use it, so the other editors' first opens do not carry it.
- * The one AI mark (`@gladoffice/ui` `svelte/AiMark.svelte`; ai.md, AI mark) is not one of
- * them: in this chunk it put the image editor's first open, which shows no AI control, over
- * its budget (862 ms of 860). It is a chunk of its own, loaded with the AI controls that show
- * it (Music's only once a provider is configured).
+ * The AI mark's loader and the decorative-part loader under it (`@gladoffice/ui/ai-mark-load`,
+ * `@gladoffice/ui/optional-load`, about 0.2 KB; ai.md, The AI mark) join it too: they must stay
+ * out of the mark's own chunk, whose failed load they survive. The playback report is not one
+ * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+
+/**
+ * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB
+ * Brotli; shell.md, Playback control on the tab), which Music, Audio, the video viewer and the
+ * artboard open with: a small chunk of its own, `playback`. In the `FileMenu` chunk every
+ * other first open carried it too (build 25: the e-mail viewer 652 ms of 650, the calendar
+ * 682 of 680, the hex viewer 651 of 650); no existing chunk is shared by those four openings
+ * alone (op-catalog would bring 2.6 KB into the video viewer's), so it is an exception to "a
+ * new lazy module joins an existing chunk" (AGENTS.md, pitfall 9). The four load it with
+ * their opening at the same level: a request more, no round trip more.
+ */
+export const playbackReport = /\/packages\/platform\/src\/playback\.ts$/
+
+/**
+ * The platform's errors and text decoding (`@gladoffice/platform/errors`, `/browser-limit`,
+ * `/text`, about 1.4 KB Brotli together), out of the platform's entry chunk:
+ * `platform-text`. The openings that need only them of the entry no longer load its 9 KB
+ * chunk: the viewers and the image editor (the errors an opening throws, `browser-limit`;
+ * build 25: the image editor 885 ms of 860) and the SVG editor (its decode and its pick's
+ * cancel; 1,282 ms of 1,270). The entry chunk imports this one, so the shell and the openings
+ * that load the entry load it at the same level. In the `svelte` chunk it would weigh on
+ * Audio's first open, which loads neither; no other chunk is shared by those openings and
+ * the entry alone, so it is an exception to "a new lazy module joins an existing chunk"
+ * (AGENTS.md, pitfall 9). None imports anything but the others.
+ */
+export const platformBasics = /\/packages\/platform\/src\/(?:errors|browser-limit|text)\.ts$/
+
+/** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
+export function editorControlChunk(path: string): string | undefined {
+  if (/\/packages\/ui\/src\/(?:ai-mark(?:-locales\/en)?\.ts|svelte\/AiMark\.svelte)$/.test(path))
+    return 'AiMark'
+  // The right-click menu opens formatting dialogs against the captured selection.
+  if (
+    /\/apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/format-dialog-session\.svelte\.ts$)/.test(
+      path,
+    )
+  )
+    return 'format-dialog-session.svelte'
+  if (
+    /\/packages\/artboard\/src\/(?:components\/toolbar\/SlideReview|annotate\/AnnotateBar)\.svelte(?:\?|$)/.test(
+      path,
+    )
+  )
+    return 'AnnotateBar'
+  // The Present button's menu (ShowMenu.svelte) and a selected chart's controls
+  // (ChartControls.svelte) are lazy parts with chunks of their own, an exception to joining
+  // an existing chunk: both import lazy-parts.ts, and a named chunk that does makes Rollup
+  // treat it as an entry and merge the artboard's lazy parts into one chunk (build 25 trial:
+  // 880 KB loaded by the first dialog). The offline copy holds them (kind-build-rules.ts,
+  // artboardOnUse).
+  if (
+    /\/(?:apps\/pdf\/src\/app\/components\/ai\/PdfAgent(?:Actions|Controls)\.svelte(?:\?|$)|packages\/ai-web\/src\/agent-panel-pdf-preset(?:s|-strings)\.ts$)/.test(
+      path,
+    )
+  )
+    return 'agent-panel-pdf-presets'
+  // The SVG editor's motion library (svg-asset-library.md, 10) joins the Bones panel's chunk:
+  // the panel's Motion menu, the frame sequence export and the agent's animation checks load
+  // it on use, never the editor's first open.
+  if (
+    /\/apps\/svg\/src\/(?:components\/BonesPanel\/(?:BonesPanel|MotionMenu)\.svelte(?:\?|$)|library\/(?:motion|clips)\.ts$)/.test(
+      path,
+    )
+  )
+    return 'BonesPanel'
+}
 
 /**
  * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):
@@ -149,8 +217,11 @@ export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.t
  * Slides and Design open with all three (the PDF dialogs take the shared modal since
  * 2026-11-20; quality.md, Web platform), which were three requests in PDF's first open and two
  * in Slides' and Design's (docs/spec/quality.md, Budgets). The others load the modal on use.
+ * The one author name (`@gladoffice/ui/user-name`, about 0.2 KB; shell.md, Settings ›
+ * Comments) joins them: the PDF editor and the artboard's Comments read it, the same three
+ * openings, and in the `FileMenu` chunk every other first open carried it too (build 25).
  */
-export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view)\.ts$/
+export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view|user-name)\.ts$/
 
 /**
  * Version history (docs/spec/version-history.md): the store, its actions and the dialog as ONE
@@ -195,6 +266,15 @@ export const fileLock =
  */
 export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
+
+/**
+ * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
+ * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
+ * is at its budget). Without this the engine, which music-core loads on use and the AI panel
+ * loads too, would be a chunk of its own beside the dialog's. Only these two modules.
+ */
+export const musicNoteValues =
+  /\/(?:apps\/music\/src\/Transpose\.svelte|packages\/music-core\/src\/ops\/stretch\.ts)(?:\?|$)/
 
 /**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
@@ -279,8 +359,41 @@ export const upscaleParts =
   /\/packages\/(?:image-editor\/src\/size\/upscale(?:-command)?\.ts|cutout\/src\/(?:upscale-(?:dialog|client|tiles)\.ts|UpscaleDialog\.svelte))(?:\?|$)/
 
 /**
+ * The image editor's long actions with the small parts several on-use parts share and its
+ * first open never runs (docs/spec/image-editor.md, Budgets): `editor/long-actions.ts` (the work the
+ * document queue runs: Patch, fills, paste and drop, turns), the Ellipse and Feather masks (`selection-shapes.ts`: the
+ * Ellipse tool, the Feather row, the AI's ops), a frame handle's reach (`frame-reach.ts`: the
+ * Move frame's handles, the Crop tool) and the shortcuts list's sections and shown keys
+ * (`key-sections.ts`: the list, the command search): ONE chunk, `long-actions`, which the
+ * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
+ * two small modules would be chunks of their own, each a request on first use.
+ */
+export const imageOnUse =
+  /\/packages\/image-editor\/src\/(?:editor\/long-actions|selection-shapes|frame-reach|key-sections)\.ts$/
+
+/**
  * The models worker's page side that Remove Background and Smart Upscale & Enhance share
  * (`@gladoffice/cutout`: the one-click cut-out's client and the channel to the worker, under
  * 1 KB together): one chunk, `cutout-client`, instead of the channel being a chunk of its own.
  */
 export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
+
+/**
+ * Audio's effect parts (docs/spec/audio.md, Budgets): an effect's dialog (`EffectDialog.svelte`,
+ * about 2 KB Brotli) and the runner of its Preview and Apply (`effect-run.ts`) as ONE chunk,
+ * `effect-run`, loaded when the first effect is opened (and fetched while idle after the
+ * opening, kindBuild `likelyAfterOpen`); in no first open. The dialog was in Audio's first
+ * open; the runner was a chunk of its own. Neither imports more than the editor opens with.
+ */
+export const audioEffectParts =
+  /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/
+
+/**
+ * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document
+ * model (`audio-core/src/model.ts`), its peaks, its resampler and the range effects, ONE
+ * chunk, `peaks`, in Audio's first open. The effects and the resampler are also imported by
+ * the parts loaded on use (the effect runner, speech's loudness), which otherwise cut each
+ * into a chunk of its own, one request more each in the opening. None imports anything
+ * outside the four at run time.
+ */
+export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resample|effects)\.ts$/

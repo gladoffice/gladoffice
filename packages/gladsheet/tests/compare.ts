@@ -261,8 +261,11 @@ export function facts(bytes: Uint8Array): Facts {
         root.kids = kidsEl(root).filter(
           (k) => !(attr(k, 'Type') ?? '').endsWith('/extended-properties'),
         )
+      // the order of core.xml's elements is not content (normalisation 8, Info)
       if (p.startsWith('docProps/core'))
-        root.kids = kidsEl(root).filter((k) => !CORE_NOISE.has(k.name))
+        root.kids = kidsEl(root)
+          .filter((k) => !CORE_NOISE.has(k.name))
+          .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
       v = canon(root)
     } catch {
       v = 'bytes ' + Array.from(pkg[p]!.slice(0, 64)).join(',') + ' ' + pkg[p]!.length

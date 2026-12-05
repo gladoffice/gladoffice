@@ -136,7 +136,7 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   refuses; owner decision, 2026-11-17), never by the drawer.
 - `category`: `people`, `animals`, `objects`, `vehicles`, `buildings`, `nature`,
   `symbols` (section 5), and `tiles` for pixel assets only. `style`: `flat-cut`,
-  `mono-line`, `rounded-cartoon`, `shaded-game` (section 4), one of the four set styles
+  `mono-line`, `rounded-cartoon`, `shaded-game`, `isometric`, `hand-drawn` (section 4), one of the four set styles
   `humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape` (section 4, Set styles), or
   `pixel` (section 15).
 - `view`: `side` (side elevation; a character faces right, toward +x), `front` (faces
@@ -195,7 +195,7 @@ Opus 5.5 high`, and the bard Opus drew from scratch is `Claude Opus 5.5 high`. F
 ## 3. Swatches
 
 Each asset has **4–6 named swatches** (mono-line, which has one line colour and at most
-two fills, has 2–4). A swatch has an `id`, a base `color` and at most
+two fills, has 2–4; hand-drawn, an ink and a few washes, has 2–6). A swatch has an `id`, a base `color` and at most
 three `tones` (named variants of the same material: `shade`, `deep`, `light`, `rim`).
 An element names its colour as `data-gladoffice-swatch="<id>"` (the base) or
 `"<id>.<tone>"`; the colour written in the attribute is exactly that value, so the file
@@ -244,7 +244,8 @@ draws correctly anywhere without any tooling.
 
 ## 4. Styles
 
-Four styles, the four set styles below and the pixel style of section 15; one asset is in exactly one. Every style follows the drawing craft of
+Six styles (the first four, and `isometric` and `hand-drawn`, added by the owner on
+2026-12-03), the four set styles below and the pixel style of section 15; one asset is in exactly one. Every style follows the drawing craft of
 packages/templates/AUTHORING.md (recipe 28): real proportions, one view per drawing,
 verticals vertical, the two or three features that make a subject recognisable drawn so
 they read at 240 px, clean arcs and smooth Béziers, every line landing on another line or
@@ -257,12 +258,17 @@ line weights below. Name the object on that individual unfilled shape with
   around filled shapes (a stroke only where a thin line is the object: a bicycle tube, a
   stem, a cord, a spoke), no gradients, at most one flat darker tone for a fold or an
   underside. At most three line weights, capped at 14, 8 and 4 for tubes, inner lines and details.
+  New drawings take the thin end of each band (owner, 2026-12-04: thinner lines): about 10 for a
+  tube or a silhouette line, 6 for a line that outlines or separates a form, 3 or less for a fine
+  mark; the caps stay, so existing assets stay valid.
   Adult proportions. Reference: the five Astra pilot assets (the package's
   `reference/astra/`) and the Larkspur look. Do: big quiet shapes, two or three tones
   per material. Don't: outlines, textures, more than one shading tone, tiny details
   that vanish at 240 px.
-- **`mono-line` — mono-line.** Use one stroke weight for the whole drawing, 24 or 20 for a busy
-  scene, with a hard maximum of 28 (owner decision, 2026-12-01). Use round caps and
+- **`mono-line` — mono-line.** Use one stroke weight of 20 for the whole drawing (owner,
+  2026-12-04: thinner lines; 24, or 20 for a busy scene, before), with a hard maximum of 28
+  (owner decision, 2026-12-01): 24 is no longer offered for new assets, and existing assets at 24
+  stay valid. Use round caps and
   joins and the `outline` swatch for all lines; fill
   little or none: at most two flat fill swatches as colour patches behind the lines.
   **Paper under-fill on limbs** (owner, 2026-11-17, from the mono-line masters): each limb
@@ -278,8 +284,9 @@ line weights below. Name the object on that individual unfilled shape with
   (Astra A/B, 2026-11-17): arms and legs start under the jacket's or the hem's outline
   (the sleeve and trouser lines continue the body's contour); a limb root is never drawn
   as a circle (it reads as a shoulder pad and closes a loop between the thighs).
-- **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14–18
-  for the silhouette, 8–10 inside, maximum 20) along the silhouette and every part edge (checker
+- **`rounded-cartoon` — rounded cartoon.** A thick dark outline (`outline` swatch, 14
+  for the silhouette and 8 inside for new drawings (owner, 2026-12-04: thinner lines; 14–18 and
+  8–10 before, so existing assets stay valid), maximum 20) along the silhouette and every part edge (checker
   `cartoon-outline`: a part whose visible edge is less than half outlined, or a figure
   under 90 %, warns; a stroke hidden under a fill drawn later does not count; a cast shadow on the
   ground, in a `shadow` or `ground` swatch or a flat ellipse on the lowest edge, needs no
@@ -311,6 +318,43 @@ line weights below. Name the object on that individual unfilled shape with
   radial gradients, more than three tones per material, shading that crosses a joint.
   Trial in the pilot (5–10 assets, characters and creatures); the owner decides after the
   pilot whether it becomes a family of 100–200.
+- **`isometric` — isometric (owner, 2026-12-03).** Objects, buildings and small scenes in a
+  true isometric projection: the three axes are vertical and 30° above the horizontal on
+  either side (the 2:1 pixel ratio, 26.57°, is allowed instead, but one drawing never mixes
+  the two). No perspective: parallel edges stay parallel and verticals stay vertical, whatever
+  their depth. Each face is one flat fill; a material shows at most three tones, one for the
+  top, one for the left and one for the right face (light from the upper left: the top
+  lightest, the left in between, the right darkest), written as the swatch's base and two of
+  its tones. Curves are allowed where the object is round (an isometric circle is an ellipse
+  whose width is √3 times its height). No outlines round filled shapes, no gradients, at most
+  three stroke widths as flat-cut (14, 8, 4) for thin objects (a pole, a cable), no filters,
+  blur or masks (section 1 forbids them in every style). `view: "three-quarter"`; `rig`
+  `none` or `parts` (the standard rigs are side and front views, so isometric characters wait).
+  Size limit 40 KB. Do: build every object from boxes on the three axes, keep the same light on
+  every face. Don't: a vanishing point, a fourth tone, a face shaded with a gradient.
+  Checker (`isometric`, errors): `iso-faces`, a swatch drawn in more than three colours;
+  `iso-angle`, a drawing that mixes the 30° and the 2:1 axes, or whose straight edges
+  (path, polygon, polyline, rect and line edges at least 12 units long; curves are not
+  measured) are more than 20 % off the axes, by length: an edge is on an axis when its
+  direction is within 2° of 0°, 90° or ±30° (or ±26.57°); a gable or a ramp may be off the
+  axes, a whole drawing may not. Warnings: `iso-angle` over 5 % off the axes, or no straight
+  edge on the 30° axes at all. `view` and `rig` outside the rule above are `style` errors.
+- **`hand-drawn` — hand-drawn (owner, 2026-12-03).** The look of a felt pen or a brush on
+  paper: irregular lines with a slight wobble, made as stroked paths with round caps and round
+  joins or as filled paths (a brush stroke that swells and thins), loose flat colour patches
+  that need not meet the lines, and optional hatching for shade. Every painted shape is a
+  `<path>` (no `circle`, `rect`, `ellipse`, `line`, `polygon` or `polyline`: a geometric
+  primitive reads as a machine line). A limited palette: 2–6 swatches and at most eight
+  colours in the file. Strokes 3–16 units wide on the 1000-unit side, at most three widths;
+  no gradients, no raster, no filters, no text. `rig` `none` or `parts` (as isometric). Size
+  limit 80 KB (wobbly paths have more points). Do: lines that overshoot or stop short a
+  little, one ink colour, a few patches of wash. Don't: perfect circles and straight rulers,
+  outlines of even width around every fill, more colours than a pen case.
+  Checker (`hand-drawn`, errors): `hand-path`, a painted shape that is not a path;
+  `hand-stroke`, a stroke without round caps and joins, or a width under 3 or over 16;
+  `hand-palette`, more than eight colours; more than three stroke widths is a `style` error.
+  Warning: `hand-wobble`, when fewer than 40 % of the drawn path segments are curves (the
+  lines look ruled).
 
 ### Set styles (owner, 2026-11-21)
 
@@ -918,7 +962,9 @@ one decimal, the ground line, the scale class and range, a humanoid's drawn heig
 2 mm per unit, the style's stroke rules (mono-line one width, flat-cut no outline on
 filled shapes beyond three widths, no gradients outside shaded-game and the two Kenney set
 styles; the `humaaans` and `open-peeps` set styles follow flat-cut's; a shaded-game figure
-with all four of the swatches skin, cloth, leather and metal, `materials`, section 3),
+with all four of the swatches skin, cloth, leather and metal, `materials`, section 3; the
+isometric rules `iso-faces` and `iso-angle` and the hand-drawn rules `hand-path`,
+`hand-stroke` and `hand-palette`, section 4),
 padding (section 5),
 exposed joint caps (section 6, 300° or more), parts below the ground in a shipped pose
 (section 6, Poses); from the asset-craft study (section 6, Construction): a foot or paw
@@ -955,6 +1001,13 @@ good drawings only at the wrist, ankle, paw and trunk joints.
 The motions of each standard rig are one JSON file beside the rig,
 `packages/artboard/src/rig/motions/<rig>.json` (`@gladoffice/svg/library`, `MOTIONS`), loaded
 with the SVG Vector editor or the platformer fly-through's hero picker, never in an initial bundle.
+The code that applies them (`apps/svg/src/library/motion.ts` with its pixel clips, `clips.ts`,
+and the `ApplyMotionCommand` the Motion menu runs) loads with the Bones panel, the frame
+sequence export or the agent's animation checks, never at the SVG Vector editor's first open
+(`SVG first open holds no motion library`, `tools/tests/check-web-build.test.mjs`). The Bones
+panel's chunk holds it (the path flattener it shares with the boolean ops is in their `region`
+chunk), and it is one of the editor's on-use parts (`onUseAfterOpen` in
+`apps/web/src/shell-registry.ts`), so the installed app keeps it for a first use offline.
 
 ```json
 {
@@ -1058,7 +1111,9 @@ document opened from an asset (section 11):
   extra bones (`x-…`) are left alone, except a ball or wheel on the root (section 6, Extra bones
   and other creatures), whose rotation track rolls it with the travel. Keys in the motion's time span on those tracks are
   replaced; samples a straight line between neighbours reproduces within 0.1° or 0.1
-  units are dropped. Linear easing between the kept keys.
+  units are dropped, each track on its own values (2026-12-02: a bone whose y moves no
+  longer keeps a rotation key per frame; found by the `redundant_keys` check,
+  svg-bones.md). Linear easing between the kept keys.
 - The whole application is **one undo step**.
 
 ## 11. Opening an asset in the SVG Vector editor
@@ -1137,6 +1192,11 @@ document opened from an asset (section 11):
 
 ## 13. Native insert (Design, Slides, Website & App, Video)
 
+The shell's SVG vector asset library (`#/svg-assets`) chooses where an asset goes with its
+mode dropdown (owner decision, 2026-12-03; libraries.md, 3): New file (a new SVG Vector tab,
+or an empty one it was opened from), or Insert into an open SVG Vector, Design, Slides,
+Website & App or Video tab, as below there and as the Assets button in the SVG Vector editor.
+
 - An asset in this format (it has `<gladoffice:asset>` metadata) chosen from the SVG assets
   source, or dropped or uploaded as a file, is inserted as **native elements**, not as one
   SVG picture: one group element named after the asset, holding one group per bone group
@@ -1161,7 +1221,8 @@ document opened from an asset (section 11):
   Uploads as every picture is, and clicking it inserts it natively. The SVG assets that
   are the SVG Vector editor's own files (the current samples, without the metadata) are
   still placed as SVG pictures, as today (svg-editor.md, SVG assets); so is the AI's
-  `svg_asset_insert`, for now.
+  `svg_asset_insert`, for now, the CLI's and MCP's into a `.glad` too (ai.md, Outside
+  agents, Library SVG assets).
 - **Recolour:** every shape keeps its swatch references (`swatch`: `{ fill, stroke, stops }`,
   each a reference as `data-gladoffice-swatch` writes it, `primary` or `primary.shade`;
   `stops` one per gradient stop), and the asset group keeps the asset's swatches
@@ -1425,9 +1486,9 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   git; optional, as the model library's, until its first pack is published):
   `bundles/<category>--<style>.json`, `index.json` and `translations/<lang>.json` plus
   `translations/pending.json`. Nothing else: no file per asset and no thumbnails (owner,
-  2026-11-17), so the folder holds at most 7 × 8 bundles (the four styles and the four set
+  2026-11-17), so the folder holds at most 7 × 10 bundles (the six styles and the four set
   styles, section 4), the pixel style's 8 (section 15), the index and the 21 translation
-  files (86 files), however many assets it has; the template site's file cap
+  files (100 files), however many assets it has; the template site's file cap
   (`tools/check-web-build.mjs`) never grows with the library.
 - **A bundle** holds one category's assets in one style: `{ "version": 1, "assets": {
 "<id>": "<the SVG text>" } }`, ids in code-point order, each text the asset as approved,
@@ -1578,7 +1639,25 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   language): `searchSvgAssets(assets, query, positions?)` and `filterSvgAssets`'s
   `positions` take the query's positions, whose words and English concepts must each start a
   word of the asset's names or tags; those assets come after the ones the query's own words
-  find, with the same set-style rule. The picker asks for the positions on its first search
+  find, with the same set-style rule. The assets the query names come first
+  (libraries.md, 10, Search order; owner decision, 2026-12-02): by the shared name tiers
+  over the asset's name in the reader's language and in English (the name is the query, starts with it at a word boundary, or holds every query word as a whole word), the set
+  styles' assets first within each tier (owner decision, 2026-12-02); then the rest in the
+  order above. Only the order changes. The fly-through panel's library follows the interface
+  language (its list loaded once per language; a late list of a language left behind is
+  never applied), and the agent tools load each language's list once a session. A list the
+  network left partial (the samples alone, or English names) is used once and loaded again
+  on the next search. The names index is built in slices before a search uses it
+  (`prepareSvgNames`: the picker, the fly-through panels and the agent tools); until then a
+  search keeps the order above. Acceptance
+  (`apps/svg/src/samples.test.ts`): `the asset the query names comes first`,
+  `names first changes only the order of the assets`; `names its assets in the language the
+interface has now` (`packages/artboard/src/components/fly-through/strip/library.test.ts`),
+  `repeated searches in a language reuse one asset list`, `a list without the library is
+loaded again on the next search` (`packages/artboard/src/agent/svg-assets-tools.test.ts`),
+  `a search uses the names index only once it is built, in slices` (`apps/svg/src/samples.test.ts`),
+  `the heroes keep the names of the interface language's list when an older one comes late`
+  (`packages/artboard/src/components/fly-through/strip/Panel.test.ts`). The picker asks for the positions on its first search
   (`watchQueryPositions`), and so do the in-app agent's `svg_asset_search` and the
   fly-through's layer and strip pickers (`queryPositions`). Covered: the assets' English
   tags and names that are lexicon concepts (2,680 distinct tags, 52 % of them concepts, 99 %
@@ -1588,7 +1667,8 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   `a cross-language hit comes after the hits of the query's own words`;
   (`apps/svg/src/assets/AssetPicker.test.ts`) `the picker finds assets for a word of another language`.
 - **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
-  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, the four
+  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, Isometric,
+  Hand-drawn (section 4; owner, 2026-12-03), the four
   set styles Humaaans, Open Peeps, Kenney Toon and Kenney Shape (section 4; their names are
   the sets' and may stay untranslated), Pixel art, section 15; a style no asset has is not
   offered) and **Category** (All categories and the eight categories, Tiles
@@ -1602,7 +1682,7 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   section 11). The picker shows a library tile's SVG itself (`loadSvgAssetThumbs`), and
   asks only for the tiles it shows: the page of tiles on screen, so a category or a search
   loads the bundles of the assets it shows, never the others. New strings: the two labels, the two "All" options (two strings: a language may
-  inflect "all" by the noun) and the seventeen option names (nine styles, eight categories),
+  inflect "all" by the noun) and the nineteen option names (eleven styles, eight categories),
   in every language; every host passes them with its other picker strings (`labels.style`,
   `labels.category`, `labels.allStyles`, `labels.allCategories`, `labels.styles[style]`,
   `labels.categories[category]`). A sample has no style or category: choosing one hides
@@ -1651,10 +1731,35 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   only the changed values are rewritten in the template's text (tools/lib/json-text-edit.mjs), every other byte kept. An asset whose
   redraw no longer fits the film (another view, a part missing) stays on its recorded pack
   and is logged for a new drawing; its elements keep their `assetPack`.
+- **Map outlines** (owner decision, 2026-12-03). The world, the seven continents and a few
+  regions are drawn in-house from Natural Earth (public domain; assets-sources.md, Map data) by
+  `node tools/svg-assets/natural-earth.mjs --data <folder> --out <folder>`, which reads the
+  unzipped `ne_50m_land` and `ne_110m_geography_regions_polys` downloads with its own shapefile
+  reader (`lib/shapefile.mjs`; the download is data, nothing in it runs) and writes one asset
+  per map, checked as it is written. Land only, as one filled shape: the land polygons are
+  filled into a raster at 4 cells per unit, the wanted cells traced back to rings
+  (`lib/outline.mjs`), so there is no inner border, and simplified (Douglas-Peucker, the
+  smallest tolerance from 0.45 units that keeps the file under 20 KB; islands under 4 square
+  units are left out). No country border, name, label, flag or claim. A **continent** is the
+  land nearest to Natural Earth's continent and island-group areas of that `REGION`
+  (Lambert azimuthal equal-area about its centre; Oceania keeps land between 110° E and 180°
+  and 50° S and the equator, so the far Pacific islands do not shrink Australia); the
+  **world** is Equal Earth without Antarctica; a **region** (Southeast Asia, East Asia, South
+  Asia, the Middle East, Central America, the Caribbean, the Mediterranean, Scandinavia) is the
+  land inside a rectangular frame round a longitude and latitude box, cut straight at the
+  frame, not a set of countries. Each is a `symbols` asset, `mono-line`, `view: "top"`, `rig:
+"none"`, no size, id `symbols-map-<map>-mono-line`, two swatches of one colour (`ground`, the
+  land fill, and `outline`, the 3-unit coastline on a group round it, so a recolour of either
+  gives an outlined map), author `GladOffice (Natural Earth data)`, CC0-1.0 like the rest of
+  the library. Acceptance (`tools/svg-assets/tests/natural-earth.test.mjs`): `the shapefile
+reader reads polygon rings and dBASE fields`, `the shapefile reader refuses a record that runs
+past the file`, `traced cells give one ring per area and keep diagonal neighbours apart`, `a
+continent map keeps only its own land and passes the checker without warnings`, `a framed
+region map cuts the land at its frame and passes the checker without warnings`.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing
-bundles`, `the library adds at most 86 files, whatever its size`, `import refuses an asset with checker
+bundles`, `the library adds at most 100 files, whatever its size`, `import refuses an asset with checker
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
 holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
 with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
@@ -1785,8 +1890,8 @@ data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every o
   frame in no clip), `size` (over 24 KB; 40 KB fails), `pixel-moss`, `tile-seam` on a lone
   `fill` or `wrap-x` tile.
 - **Library** (section 14): pixel assets go into `<category>--pixel.json` bundles like any
-  style; `tiles` exists only in pixel, so the library holds at most 7 × 9 + 1 bundles, the
-  index and the translations: 86 files (section 14). The import tool also requires `<id>.px` beside
+  style; `tiles` exists only in pixel, so the library holds at most 7 × 11 + 1 bundles, the
+  index and the translations: 100 files (section 14). The import tool also requires `<id>.px` beside
   `<id>.svg`, refuses an SVG that is not the build of that `.px`, and copies the `.px` to
   `apps/svg/pixel-sources/`.
 - **Hosts.** No new control anywhere (owner, 2026-11-19); a pixel asset is placed at whole
@@ -1819,6 +1924,33 @@ fps` ms), each slot's frame at opacity 1 and the others at 0, every keyframe eas
     the playhead, the clip repeated to the document's end (at least once; the document
     grows to fit), one undo step, and shows Animate mode, as a standard rig's motion does.
     The animated SVG, Lottie and video exports play them as they play hold keys.
+- **Pictures** (owner, 2026-12-04). Every pixel asset is also a picture of the picture
+  library (`packages/templates/IMAGES.md`, section 11c): it stays in the SVG library, and
+  `tools/svg-assets/pixel/raster.mjs` makes its picture from the same `.px` (the `.px` stays
+  the one source; the SVG and the picture both derive from it). A still is a **PNG** at its
+  native grid size (one image pixel per art pixel), RGBA, `.` fully transparent, every other
+  pixel its palette colour, opaque. Every animated asset (`rig: frames`, 144 of the 394) is an
+  **APNG** at its native size (owner, 2026-12-04) that plays its **first clip that moves**:
+  the first clip in play order (as the hosts' native insert does, Hosts above) unless that
+  clip holds one frame only (`idle = closed`, 28 assets), then the next clip in order that
+  shows two frames or more (`open = closed opening open`); when no clip moves, every frame
+  once in file order. It loops forever (`num_plays` 0): one APNG frame per slot of the clip, consecutive repeats of one frame
+  merged into one APNG frame with the summed delay, each slot `1000 / fps` ms (the delay is
+  written exactly as `slots / fps` seconds: `delay_num` the slots, `delay_den` the fps). The
+  first APNG frame is the default image (what a reader without APNG shows and the library's
+  thumbnail draws): the clip's first frame. Every APNG frame covers the whole grid and
+  replaces the one before (`dispose_op` none, `blend_op` source). The bytes are deterministic (filter 0 on
+  every row, zlib level 9, no time or text chunk): the same `.px` gives the same file.
+  `node tools/svg-assets/pixel/raster.mjs <file.px | folder>... [--out dir]` writes
+  `<id>.png`; the picture import (IMAGES.md, section 11c) calls the same function. The PNG
+  writer is `tools/svg-assets/pixel/png.mjs`, shared with `compose.mjs`. Acceptance
+  (`tools/svg-assets/pixel/tests/raster.test.mjs`): `a still pixel asset becomes a PNG at
+its grid size whose pixels are the SVG's`, `an animated pixel asset becomes a looping APNG
+of its first clip, each frame the SVG's frame group, delays from the fps`, `consecutive
+repeats of a frame merge into one APNG frame`, `a first clip that holds one frame is passed
+over for the next clip that moves`, `the transparent pixels stay transparent`,
+  `every library pixel asset rasterises to the pixels of its SVG`, `a second run gives the
+same bytes`.
 - **Originality.** Our own designs only: no known game's characters, items, blocks, pipes,
   HUD layouts, level layouts or console palettes (the plan's not-like list, carried in each
   Dot package and in each list row's `not_like`).
@@ -1827,7 +1959,7 @@ built by the converter passes the checker`, `a pixel SVG that is not the convert
 build fails pixel-source`, `a pixel colour outside its palette fails`, `tile pieces of a
 set whose facing edges differ fail tile-seam`, `a lone fill tile whose opposite edges
 differ warns`, `two touching materials that fall to one moss shade warn`, `pixel bundles
-and the tiles category raise the library to 86 files`, `import requires the .px beside a
+and the tiles category raise the library to 100 files`, `import requires the .px beside a
 pixel SVG, refuses a mismatch and copies the .px to the sources`;
   (`tools/svg-assets/pixel/tests/*.test.mjs`) the `.px` format, the converter, the editor's
   round trip; hosts: `a pixel asset inserts at 4× its grid with one part group per frame`,
@@ -1878,6 +2010,21 @@ pixel tile at a whole scale`.
 - `a move between subpaths draws nothing, and Z draws the closing edge`
 - `the joint-recipe references pass with no joint or held-prop problem`
 - `a character-large or character-small humanoid fills the box instead of 2 mm per unit`
+
+`tools/svg-assets/tests/styles.test.mjs` (`node --test`; the isometric and hand-drawn styles,
+section 4, with hand-made fixtures in `tests/fixtures/styles/`):
+
+- `a valid isometric crate and a valid isometric house pass`
+- `an isometric drawing in perspective fails iso-angle`
+- `an isometric drawing that mixes the 30° and the 2:1 axes fails iso-angle`
+- `an isometric swatch in four colours fails iso-faces`
+- `isometric refuses gradients, outlines round filled shapes, a standard rig and a side view`
+- `a valid hand-drawn mug and a valid hand-drawn leaf pass`
+- `a hand-drawn circle, rect or line element fails hand-path`
+- `a hand-drawn stroke with square caps or outside 3 to 16 fails hand-stroke`
+- `a hand-drawn file with more than eight colours fails hand-palette`
+- `hand-drawn takes two to six swatches and 80 KB`
+- `ruled hand-drawn lines warn hand-wobble`
 - `shaded-outline warns on a hard contour of dark strokes`
 - `cartoon-outline warns when rounded-cartoon parts lose their dark outline`
 - `cartoon-outline skips fill edges on the viewBox border (P4 layered scenes)`

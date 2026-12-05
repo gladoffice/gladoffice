@@ -723,9 +723,10 @@ describe('sheet duplicate save', () => {
   it('re-points cloned names when the source is renamed or the copy is placed first', async () => {
     const mutation = await applyCellEditsToXlsx(await buildScopedNamesFixture(), [], [], [], {
       renames: [{ sheetName: 'Data', newName: 'Numbers' }],
+      // the source by its final name (the save renames first)
       additions: [
-        { name: 'Numbers (2)', sourceSheetName: 'Data' },
-        { name: 'Numbers (3)', sourceSheetName: 'Data' },
+        { name: 'Numbers (2)', sourceSheetName: 'Numbers' },
+        { name: 'Numbers (3)', sourceSheetName: 'Numbers' },
       ],
       removals: [],
       order: ['Numbers (2)', 'Other', 'Numbers', 'My Sheet', 'Numbers (3)'],

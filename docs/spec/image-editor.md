@@ -63,15 +63,25 @@ Usability review I-N2a and I-N2b: a new image was a fixed white 1200 × 800 shee
 hint and no way to choose its size.
 
 - **Start card.** A new Image tab (File › New, Home's card, `#/new/image`: a tab without a
-  file) shows a card in the middle of the canvas: **New image**, then **Open image…** (the
-  shared File › Open), **Paste** (Edit › Paste: the clipboard's picture as a new layer) and
-  the new picture's size: **Width** and **Height** (1–4096 px), a **Size** list of presets
+  file) shows a card in the middle of the canvas: **New image**, then **Open image…** (File ›
+  Open into this tab: the shell's `open-here` request; the first file chosen takes this blank
+  tab's place, never a second tab beside it; Settings opened while the file is read closes
+  first, so the picture shows at its own address, review round 4), **Image library** (the shell's image library in
+  its **New file** mode for this tab, `#/pictures?new=<tabId>`: the card means the tab is
+  blank, so the chosen picture **replaces** this blank tab's document and becomes its image at
+  the picture's own size, never a second tab and never a layer on the blank sheet; owner
+  decisions, 2026-12-03, which replaced the card's Paste button, while Edit › Paste stays;
+  without the shell there is no Image library button; it is a link, `<a href>` to that
+  address with `plainClick`, from `EditorContext.libraryHref`) and the new picture's size:
+  **Width** and **Height** (1–4096 px), a **Size** list of presets
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
   blank picture that size and background and hides the card; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean. The card goes
-  for good at the first edit of any kind (a stroke, a paste, an AI op), at the first press
-  on the canvas, and when Open image or Paste is chosen. The card's whole surface takes the
+  for good at the first edit of any kind (a stroke, a paste, a library picture, an AI op),
+  at the first press on the canvas, and when Open image is chosen; Image library only asks
+  the shell, so leaving the library without a choice leaves the card (a choice replaces the
+  whole tab). No library code loads with the card. The card's whole surface takes the
   pointer: a press on its blank parts does nothing (the card stays and no tool acts), and
   only a press on the canvas outside the card reaches the tool (owner decision, 2026-11-20),
   so a user who simply starts painting beside the card paints at once on the white
@@ -94,8 +104,11 @@ hint and no way to choose its size.
 
 Acceptance (`tests/start.test.ts`): `a new image shows the start card and a file does
 not`, `Start drawing makes the picture the chosen size and background without an undo
-step`, `the start card goes at the first edit`, `the start card's Open image and Paste run
-File › Open and Edit › Paste`; (`tests/image-size.test.ts`): `canvas size extends and cuts
+step`, `the start card goes at the first edit`, `the start card's Open image and Image
+library put their choice in this blank tab`; (`apps/web/tests/workspace-file-menu.test.ts`)
+`a blank tab's own Open puts the file in its place, no extra tab left behind`;
+(`apps/web/tests/library-choose.test.ts`) `an item from its own editor applies to an empty
+document in its tab`; (`tests/image-size.test.ts`): `canvas size extends and cuts
 every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-editor-start.spec.ts`):
 `a new image starts at a chosen size from the start card and Canvas size extends it`.
 
@@ -127,7 +140,11 @@ down as the app does`; test depth, 2026-11-19).
   never undoes a step before it (Pending operations, below).
 - **Zoom and pan:** the picture fits the window when it opens; Ctrl/⌘+wheel or a pinch
   (which arrives as Ctrl+wheel) zooms about the pointer over the canvas (10 %–3200 %), the
-  wheel scrolls, Space-drag or a middle-button drag pans. Past 200 % pixels draw sharp.
+  wheel scrolls, Space-drag or a middle-button drag pans. **Above 100 % every pixel draws as a
+  crisp square** (nearest-neighbour: the canvas's smoothing is off; owner decision, 2026-12-04;
+  before it, past 200 %), the playing frame and the onion skin too; at or below 100 % the
+  picture is smoothed as before. There is no option: it is display only, for every picture
+  (Pixel art, below).
   **A small picture opens zoomed in** (owner decision, 2026-11-14, #17; usability review
   I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit width
   & height and Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so
@@ -415,6 +432,43 @@ stays editable`.
 - **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.
+  **Live pixels** (owner, 2026-12-04; Photoshop's and Photopea's): during a drag (a Move, an
+  Alt-drag's duplicate, or a drag of the free transform's frame or handles: move, scale,
+  rotate, distort) the moved pixels show at the pointer's position every frame, not only the
+  frame's outline; the original place shows what is beneath; what shows matches what the
+  release applies (layer opacity, mask, blend mode and layer style included). A drag never
+  composites the whole picture each frame. At its first move the moved pixels are lifted out
+  of the layer once. **Fast way** (the active layer and every visible layer above it plain:
+  normal blend, no mask, no style, not in a group; the active layer at 100 % opacity and the
+  target, no animation view): the picture up to the active layer is composited once, the
+  visible layers above once (cropped to their content, none when there is nothing above),
+  and each paint draws the moved pixels, mapped to the frame, between the two (a distorted
+  frame as two triangles until the release resamples it exactly). **Layer model's way** (a
+  layer mask as the target, an opacity under 100 %, or the layer model needed by the active
+  layer or a visible layer above it): each frame, at most once per animation frame, puts
+  the lifted pixels at the frame and composites only the area the frame touched, widened by
+  the layer style's reach (shadow, glow, outside stroke). **Frame only**, as before the
+  change: when the moved area is over 16 MP or the picture over 32 MP, when a frame of the
+  layer model's way would touch more than 2 MP (the pixels then wait at their last place),
+  or when the browser gives no canvas to draw on. The marching ants stay at the selection's
+  place until the release. Enter, Apply or any step during a drag applies the pixels where
+  they show; so do Copy, Cut and Ctrl/⌘+J, before they read the layer. The code loads with the Move tool (`src/editor/move-live.ts`), not with the
+  editor. Acceptance (`tests/move-live.test.ts`): `a Move drag shows the layer's pixels at
+the pointer before the release`, `a Move drag shows a selection's pixels at the pointer
+and what is beneath at their place`, `a drag of a layer under another keeps the upper
+layer on top`, `a drag on a picture with the layer model shows the pixels at the
+pointer`, `a Move drag composites the picture once, not every frame`, `a Move drag of a
+shape layer shows its drawing at the pointer`, `a Move drag of a text layer shows its
+lettering at the pointer`, `an Alt-drag shows the duplicate at the pointer and the
+original in place`, `a drag of a corner handle shows the scaled pixels`, `a drag just
+outside a corner shows the turned pixels`, `a Move drag of a layer mask shows the masked
+picture`, `a Move drag at 50 % opacity shows what the release gives`, `a Move drag of a
+layer with a drop shadow leaves no trail and cuts no shadow`, `the layer model's frames
+composite only the area they touch`, `above the limits a drag shows only its frame, as
+before`, `Escape during a drag puts the picture back`, `Enter during a drag applies the
+pixels where they show`, `Copy during a drag takes the pixels where they show`, `Cut
+during a drag takes the pixels where they show`, `Ctrl+J during a drag takes the pixels
+where they show`.
   **Auto-select** (owner, 2026-11-23; Photoshop's and Photopea's Auto-Select Layer, always
   on, no option): without a selection, a press on the canvas first makes the topmost visible
   layer with a visible pixel under the pointer (alpha of at least 8 of 255, through the
@@ -575,8 +629,28 @@ preview finds the selection's box and runs once per selection, not at every offs
   (long actions, owner 2026-11-13).
 - **Content-aware fill** (owner, 2026-11-11; the former paint-over patch): fills the
   current selection from the rest of the picture by PatchMatch (Barnes et al. 2009, coarse
-  to fine, 7 × 7 patches) in a worker, loaded the first time it is used. A toolbar button
-  next to Feather; disabled without a selection. One undo step. While it runs, Undo and
+  to fine, 7 × 7 patches) in a worker, loaded the first time it is used. One step, as in
+  Photoshop (owner, 2026-12-04): select the object, run the fill, and the selection is filled
+  at once from the area round it; the selection stays. Where it is: **Select › Content-aware
+  fill** (the Select menu's fills group, just above Feather; `data-pe-menu-fill`), **Edit ›
+  Content-aware fill** (after Paste; `data-pe-edit-fill`), and Shift+Backspace or Shift+F5
+  (Photoshop's Fill keys; the browser's Shift+F5 reload does not run while the editor has
+  the keys). Without a selection the two menu rows are disabled and their tooltip says
+  "Select an area first" (`selectAreaFirst`); with one it says "Fill the selection from the
+  area around it" (`contentAwareFillTip`). The keys without a selection fill nothing and the
+  notice says "Select an area first". (Until 2026-12-04 this line spoke of a toolbar button
+  next to Feather: the first version of 2026-11-11 had one in the selection options row,
+  and the same day the tools series moved it into the Content-aware fill tool's options,
+  below; Feather itself moved into the Select menu.) The Healing group's **Content-aware fill
+  tool** (Tool rail) is the other way in: it fills the inside of an outline drawn with it.
+  Patch, which copies another area into the selection, is a tool of its own (above), never
+  this fill. Acceptance (`tests/content-aware-fill.test.ts`): `Select › Content-aware fill
+fills a brush dot inside a rectangle selection at once`, `Edit › Content-aware fill fills
+the selection at once too`, `Content-aware fill is disabled without a selection and says
+to select an area first`, `Shift+Backspace fills the selection by Content-aware fill`,
+  `Shift+Backspace without a selection fills nothing and says to select an area first`,
+  `the agent's contentAwareFill fills the selection round a brush dot as the menu does`.
+  One undo step. While it runs, Undo and
   Redo do nothing (they never undo the step before it). While it runs the notice
   says how much of the fill is done, "Filling… 40%" (usability review, 2026-11-13; owner,
   2026-11-13): the share of the patch searches done, each pyramid level weighed by the
@@ -586,7 +660,8 @@ preview finds the selection's box and runs once per selection, not at every offs
   the notice clears and shows no error, and the layer and the history are as they were
   before the fill (no step is recorded). The spot healing brush shows the same notice and
   Cancel. One long action runs at a time: while one runs, the keys that would start
-  another (Enter, Ctrl/⌘+Alt+F) do nothing, so its Cancel and Escape stay with it.
+  another (Enter, Shift+Backspace, Shift+F5, Ctrl/⌘+Alt+F) do nothing, so its Cancel and
+  Escape stay with it.
   Texture, not blur (owner, 2026-11-11: no AI model, no new dependency, no WASM; tuned by
   `packages/image-editor/bench/patch-quality.ts`, 2026-11-12): each finer level takes its
   first colours from the coarser level's matches scaled up, copied from its own pixels
@@ -628,7 +703,10 @@ browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.
     is every model pixel over a selected pixel, grown by one pixel), runs the model in a worker
     of its own (`src/ai-fill.worker.ts`), scales the answer back and writes only the selected
     pixels, mixed in by the selection's value; alpha is kept. A big hole in a big photo comes
-    back softer than PatchMatch's fill.
+    back softer than PatchMatch's fill. The worker is shared by every Picture tab and its
+    replies carry no request id, so fills queue and run one at a time; a queued fill's Cancel
+    ends it at once (`two fills at once (two tabs) each get their own answer from the shared
+worker`).
   - The model sits beside Remove Background's in the models' versioned folder
     (`cutout/<hash>/`) and runs on the build's one onnxruntime-web 1.31.1 (`ort/<hash>/`,
     `@gladoffice/heavy-files/ort`, opened as Remove Background opens it; architecture.md, Heavy
@@ -727,7 +805,7 @@ before Zoom out and H and Z still choose them`.
 | Crop       | C      | Crop; Smart Upscale & Enhance… (a command, below a separator)     |
 | Eyedropper | I      | Colour picker                                                     |
 | Healing    | J      | Spot healing brush, Healing brush, Patch, Content-aware fill      |
-| Brush      | B      | Brush                                                             |
+| Brush      | B      | Brush, Pencil                                                     |
 | Stamp      | S      | Clone stamp                                                       |
 | Eraser     | E      | Eraser                                                            |
 | Fill       | G      | Gradient, Paint bucket                                            |
@@ -757,8 +835,17 @@ the status bar's zoom group, not on the rail (above).
   the Zoom out mode a click zooms out and Alt-click in; the button then shows the zoom-out
   icon. Ctrl+Space held always zooms in (Alt: out), whatever the mode.
 - **Content-aware fill tool:** draws a freehand outline like Lasso and fills its inside on
-  release; with a selection, the options bar's **Fill selection** button (or Enter) fills
-  it. The same fill is in the Select menu.
+  release, from the area round it: draw round the object to remove it. The outline makes no
+  selection and the fill never reads the selection as its source (a selection made before
+  is left as it was). The options bar says so first, "Draw around the object to remove it"
+  (`contentFillToolHint`, owner 2026-12-04: a user who dragged a rectangle with this tool
+  saw nothing happen and no word why); a drag whose outline holds no pixel (a straight drag,
+  a click) fills nothing and the notice shows the same words. With a selection, the options
+  bar's **Fill selection** button (or Enter) fills it; its tooltip is the Select menu row's
+  (Content-aware fill). The same fill is in the Select and Edit menus. Acceptance
+  (`tests/content-aware-fill.test.ts`): `the Content-aware fill tool fills the inside of an
+outline drawn round a brush dot`, `a straight drag with the Content-aware fill tool fills
+nothing and shows how to use the tool`.
 - **Options bar:** always one row of a fixed height, whatever the tool (it never wraps;
   when the window is too narrow it scrolls sideways, and then a pending Cancel and Apply
   (transform, crop, warp) stay stuck at its end edge until applied; usability review,
@@ -784,7 +871,7 @@ options bar is a slider field`.
   `image.filter.<command id>`), each hung under its button (while one is open, pointing at another
   button opens that one; Escape closes it and gives its button the focus back).
   They are the shared `MenuBar` (packages/ui/src/svelte/MenuBar.svelte), Feather its
-  `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste),
+  `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste, Paste in place | Content-aware fill),
   Select (the selection rows | the fills and Select subject | Feather), Image (see below),
   Layer (Rasterize layer only, owner 2026-11-23; the Layers panel's other commands could join
   it later), Filter (each pack's filters).
@@ -897,7 +984,7 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
 - **Paint bucket:** a click fills, with the foreground colour, the pixels within the
   **Tolerance** (0–100 %, 15) of the clicked colour, connected to it (**Contiguous**, on)
   or everywhere. Options also: Opacity, **All layers** (compare against the visible picture
-  instead of the active layer).
+  instead of the active layer), **Anti-alias** (on; Pixel art, below).
 - **Gradient:** a drag from the start point to the end point draws the gradient over the
   layer (or the selection); a line shows the drag; Shift keeps it to multiples of 45°.
   Options: **Type** (Linear, Radial, Angle, Diamond), **Colours** (Foreground to background,
@@ -942,6 +1029,97 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   filled from the pixels round it by the content-aware fill (the patch worker), searching
   only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Options:
   Size, Smart (Content-aware fill, AI mode). One undo step.
+
+## Pixel art (owner decision, 2026-12-04; Alpha)
+
+Pixel art is drawn one pixel at a time, with exact colours, and must never be smoothed. The
+display draws every pixel square above 100 % for every picture (Document, Zoom and pan); the
+rest is a per-picture **Pixel art mode**.
+
+- **Where it is kept** (decided here, 2026-12-04): the mode is the open picture's own setting,
+  `PictureDoc.pixelArt`, for the session. No format the editor saves (PNG, JPEG, WebP, AVIF,
+  TIFF, PSD, GIF) has a place for an editor setting, and the editor keeps no picture settings
+  beside its files, so it is not written into the file; a picture opened again is judged again
+  (below). Turning it on or off is not an edit: no undo step, and the picture stays unsaved or
+  saved as it was. The editor mirrors it in its own reactive state (`ed.pixel.on`) and follows
+  a change the AI makes (`pixelArt` op) at the end of its batch.
+- **Image › Pixel art** (a checkbox row, `image.image.pixel-art`, `data-pe-pixel-art`, in a
+  group of its own after Remove background… and Recognize text…) turns it on and off. Its label
+  is a late string, so the editor's first open does not grow.
+- **Turned on by itself** when a picture is opened (a file in an Image tab, a library picture,
+  the Edit image modal; not a new image from the start card, not the command line) whose size
+  is at most **256 × 256 px**, which every library pixel asset is (packages/templates/IMAGES.md,
+  Pixel pictures): the notice says **Pixel art mode on** with a close button
+  (`data-pe-notice-close`, the editor's Close label) that dismisses it; the next notice replaces
+  it. Turning the mode off is remembered for that picture for the page's life (the picture's
+  key: the file's name and size in a tab, the picture's address in the modal), so opening it
+  again in the same session leaves the mode off and shows no notice.
+- **What the mode changes** (each one stays adjustable in its tool's options; turning the mode
+  on sets them, turning it off sets them back):
+  - **Pixel grid**: from 800 % zoom up, a line one screen pixel wide on every pixel edge of the
+    visible picture, in the `--pixel-grid` theme token (light and dark themes, packages/ui
+    tokens.css). While the mode is on the status bar shows a **Pixel grid** toggle button
+    (`aria-pressed`, `data-pe-pixel-grid`, before Hand) that hides and shows it for this picture.
+  - **Pencil** (new tool, the Brush group, B and Shift+B): a square tip of whole pixels,
+    **Size** 1–64 px (default 1), no anti-aliasing and no blending: each pixel under the tip
+    takes the foreground colour exactly, opaque; the **right button** erases the pixels under
+    the tip exactly (transparent; on a layer mask it paints black). The tip at a point covers
+    the pixel under it and, for a larger size, the square of that size about it (its top-left
+    `size − 1` halved down to the left and up). A drag joins its positions with straight pixel
+    lines (Bresenham), so a fast drag leaves no gap; Shift-click draws a straight line from the
+    last point of the last stroke; Alt-click picks the visible colour into the foreground. It
+    keeps to the selection, hard: only pixels selected at 50 % or more change. One undo step a
+    stroke ("Pencil"). With the mode on, the Pencil is the Brush group's tool: the rail shows
+    it, and it is chosen when the Brush was the current tool; off, the Brush comes back.
+  - **Eraser › Pixel** (a checkbox after the eraser's own options, `data-pe-eraser-pixel`): the
+    eraser clears whole pixels to transparent under a square tip of the brush size (rounded,
+    at least 1 px), with no softness, opacity or smoothing, joined as the Pencil's. On with the
+    mode.
+  - **Paint bucket**: **Tolerance** 0 (exact colour) and **Anti-alias** off (a new checkbox,
+    `data-pe-bucket-antialias`, on by default: the fill as before). Off, the filled pixels are
+    hard: a pixel of a soft selection is filled when it is selected at 50 % or more, fully.
+  - **Image size…**: **Resampling** (`data-pe-size-resample`): Smooth (as before, the default)
+    or **Nearest neighbor** (each new pixel takes the colour of the old pixel its centre falls
+    in; no new colours), the default with the mode on.
+  - **Snap to pixels** (the Move tool's options, `data-pe-snap-pixels`): a Move drag moves by
+    whole pixels, and the free transform's corners land on whole pixels and its pixels are
+    sampled nearest-neighbour, so moving, flipping, turning by 90° and scaling by whole factors
+    keep every pixel as it was. On with the mode.
+  - **Anti-alias** for the selections (`data-pe-select-antialias`, in the options of
+    Rectangle select, Ellipse select, Lasso, Polygonal lasso and Magnetic lasso; on by default):
+    off, a new selection is hard, on whole pixels (a pixel is in when the antialiased outline
+    covers 50 % or more of it). Off with the mode.
+- **The image library's pixel pictures** (IMAGES.md, Pixel pictures; their browse hits carry
+  `pixelated`): the picture browser draws their thumbnails with square pixels
+  (`image-rendering: pixelated`) and its pick carries `pixelated: true`, which the design hosts
+  place with their `pixelated` flag (editors/design-styles.md, Pixel-art pictures); opened in an
+  Image tab they are at most 256 × 256 px, so the mode turns on as above. Acceptance
+  (`tests/library.test.ts`): `a pixel-art picture draws its thumbnail crisp and its pick says
+pixelated`.
+- **Animated pixel pictures** (a library pixel asset with frames is an APNG) open as the frames
+  group of Animation (below): one frame a layer with its delay, onion skin and playback as for
+  any animation; the Eyedropper and the frame strip are unchanged.
+- **AI parity** (AI, Pixel art ops): the ops `pixelArt`, `pencil`, `setPixels` and `bucket`,
+  and `imageSize`'s `resample`.
+- **Lazy loading** (Budgets): the mode's code, the grid, the Pencil, the options' checkboxes and
+  the agent's pixel ops are modules of their own (`src/pixel/`), loaded when the mode first turns
+  on, the Pencil is first chosen or a tool with a pixel option is first chosen. The first open
+  carries only the editor's pixel options state, the size check on opening and the calls into
+  those modules.
+
+Acceptance (`tests/pixel-art.test.ts`): `above 100 % the canvas draws pixels without
+smoothing, at or below it smoothed`, `Image › Pixel art turns the mode on and off without an
+undo step`, `a picture of at most 256 × 256 px opens in pixel art mode with a notice that can be
+dismissed`, `a larger picture and a new image open without it`, `turning the mode off is
+remembered for that picture in the session`, `the mode makes the Pencil the Brush group's tool
+and sets the tools' pixel options`, `the pixel grid shows from 800 % and its button hides it`;
+(`tests/pencil.test.ts`): `the pencil paints the exact foreground colour without anti-aliasing`,
+`a fast drag leaves no gap`, `the right button erases exactly`, `the size is a square of whole
+pixels`, `the pencil keeps to a hard selection`, `Shift-click draws a line from the last point`,
+`a pencil stroke is one undo step`; (`tests/pixel-options.test.ts`): `the eraser's pixel mode
+clears whole pixels`, `the bucket without anti-aliasing fills a soft selection hard`, `nearest
+neighbor resizing makes no new colours`, `with Snap to pixels a move and a 2× scale keep every
+pixel`, `a selection without anti-aliasing is hard on whole pixels`.
 
 ## Adjustments (owner, 2026-11-11)
 
@@ -1085,6 +1263,7 @@ form of the platform.
 | Ctrl+A, Ctrl+D, Ctrl+Shift+D, Ctrl+Shift+I   | select all, deselect, reselect, invert the selection                                                                                      |
 | Delete, Backspace                            | clear the selection's pixels                                                                                                              |
 | Alt+Backspace, Ctrl+Backspace                | fill the selection (or the layer) with the foreground, background                                                                         |
+| Shift+Backspace, Shift+F5                    | content-aware fill of the selection (Tools › Content-aware fill)                                                                          |
 | Arrows; Shift+arrows                         | move the selection's outline (Move tool: the layer's or selection's pixels) by 1 px; 10 px                                                |
 | Ctrl+T, Ctrl+Alt+Shift+T                     | free transform (the Move tool with its frame)                                                                                             |
 | Ctrl+J                                       | layer via copy (the selection's pixels, or the layer, as a new layer)                                                                     |
@@ -1174,7 +1353,8 @@ Following the owner's decision on rich Photoshop-like shortcuts.
   copy or cut in a text field, or with text selected on the page, stays the browser's.
   When the write fails the status bar says the image could not be copied.
 - **Edit menu** (owner, 2026-11-12): beside File, before Select (Menus beside File): Undo, Redo, Cut,
-  Copy, Paste, each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
+  Copy, Paste (and Paste in place), then Content-aware fill (owner, 2026-12-04; Tools ›
+  Content-aware fill), each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
   every menu here). Undo and Redo run the editor's own undo and redo (the keys' and the
   QuickAccess buttons') and are disabled when there is nothing to undo or redo; while an
   operation is pending, Undo is enabled (it steps back inside the operation) and Redo only
@@ -1202,7 +1382,7 @@ Acceptance (`packages/image-editor/tests/clipboard.test.ts`):
 - `a paste into a text field stays in the field`
 - `Edit › Paste adds the clipboard's picture as a layer`
 - `Edit › Paste says to press Ctrl+V when the clipboard cannot be read`
-- `the Edit menu lists Undo, Redo, Cut, Copy, Paste and Paste in place with their keys and disables what cannot run`
+- `the Edit menu lists Undo, Redo, Cut, Copy, Paste, Paste in place and Content-aware fill with their keys and disables what cannot run`
 - `the selected pixels are cropped to the selection's bounds with its edge as alpha`
 - `Ctrl+C puts the selected pixels on the clipboard as a PNG and changes nothing`
 - `Ctrl+C without a selection copies the whole layer`
@@ -1231,7 +1411,10 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
   `commands.ts` pending operations, Undo, modes and tool choice, `actions.ts` the clipboard,
   the drop and the calls of the long actions, which `long-actions.ts` holds and which load on
   first use (Patch, Content-aware fill, the turns, Fit canvas, Remove background, a pasted
-  or dropped picture's layer, the Move tool's double-click on a text; Budgets), `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
+  or dropped picture's layer, the Move tool's double-click on a text, the Move options' flips
+  and turns and Content-aware fill's hint; the document queue of Busy that runs them,
+  `command-queue.svelte.ts` with `prepareCommand` in `pointer.ts`, stays; fetched while
+  idle after the first open, `likelyAfterOpen`, never in it; Budgets), `keys.ts`, `popups.ts`, `context.ts` the tools' context), and the options bar,
   the tool rail, the Layers column, the status bar and the popup menus are child components
   there, each with the styles of its own elements (architecture refactor, 2026-11-15). No file
   of the editor is over about 800 lines.
@@ -1252,9 +1435,21 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
   (`#/new/image?library`, below), whose choice becomes that new image. It replaced the
   former "Open from image library" row next to Open.
 - **Since 2026-11-18** New from image library… and Home's count open the shell's image
-  library at `#/pictures` (libraries.md); a chosen picture follows its rule (3): applied in
-  an empty tab, asked about in one with content. The two items here describe the earlier
-  flow; the editor's own Insert from image library (a layer) keeps the browser.
+  library at `#/pictures` (libraries.md); New from image library… opens it at
+  `#/pictures?new=<tabId>` and a chosen picture follows its rule (3): applied in an empty
+  tab, a new tab beside one with content (never a question, since 2026-12-03). The two items
+  here describe the earlier flow.
+- **Since 2026-12-03** (owner decision) the editor has **no browser of its own**: Insert from
+  image library and the library button open the shell's image library at
+  `#/pictures?insert=<tabId>` (`EditorContext.openLibrary('pictures', { insert: true })`;
+  libraries.md, 3 and 5), whose mode dropdown starts on Insert into this tab. The chosen
+  picture comes back as `insertLibraryItem`, is decoded, and is placed as below by the step
+  the shell runs while the file is writable (libraries.md, 3, One write gate; acceptance `a
+file taken by another window while the item was prepared gets nothing`,
+  `packages/image-editor/tests/library.test.ts`). Without the shell (the
+  Edit image modal of Docs, Sheets, PDF and the design editors) there is no Insert from
+  image library: the command and the button exist only where the host can open the library
+  (the Image tab).
 - **`#/new/image?library`** (Home's Image card count; shell.md, Library count buttons;
   owner decision, 2026-11-15): a new Image tab whose browser opens at once in the Open mode
   (the shell's tab template `library`, as `#/new/3d?scenes`). The chosen picture becomes
@@ -1265,11 +1460,12 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
 - **The library button** (Image tab only, right after Quick access; shell.md, Editor
   families › Library button; owner decision, 2026-11-17): **Image library**, a pictures
   icon, tooltip "Insert from image library"; it runs Insert from image library.
-- **Insert from image library** (the Image menu; Image tab and Edit image modal):
+- **Insert from image library** (the Image menu; the Image tab only):
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
-  can be moved and transformed at once. One undo step.
-- **The browser** is a dialog with (since 2026-11-17 in the gallery frame, with the subject
+  can be moved and transformed at once. One undo step. A picture that cannot be read says
+  "The image could not be loaded." over the canvas.
+- **The browser** (the shell's image library view, `PictureBrowser`) is a dialog with (since 2026-11-17 in the gallery frame, with the subject
   groups as its category rail: [gallery-frame.md](gallery-frame.md), The image library browser):
   - one text box that searches everything: subject, styles (their names and aliases),
     keywords (typical pictures' tags among them), colour names and kind, through the
@@ -2038,56 +2234,24 @@ one chunk on use; the worker side stays out`.
       or size changes render the latest waiting style before the following command.
       Save compares document revisions. Undo to the oldest retained state still includes
       evicted edits and requires encoding when that revision differs from the saved one.
-      The shell owns the tab's file and its saved state (agent-rpc.md, A capture is a copy);
-      the editor follows what `saved` tells it, by the one save contract (agent-rpc.md, One
-      save contract): every new place in the history (a step, an undo, a redo, Start
-      drawing) counts one more, each capture carries the count it was read at, and `saved`
-      marks the picture saved only while its count is still the capture's, checked in the
-      editor's own turn (`saved marks the place of the last Save capture, not a later
-copy's`). It always takes the file's id and name, so the next Save writes that file.
+      Every capture carries the revision it was read at, and only the editor's own capture
+      can mark that revision saved: a saved file whose bytes the editor did not capture (an
+      outside agent's write rebuilt by the shell, a capture its host no longer keeps) marks
+      nothing saved. The shell names the capture in every `saved` message it can (a Save,
+      a linked tab's Save, `document_mark_saved`).
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
       preview (Layer Style, an adjustment) is ever written. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
-      and answers "not ready" while one is open; a recovery copy waits as before. The same
-      check runs again when the capture's turn comes: a Save that finds a dialog open then
-      (requested while an agent's batch held the editor, or opened by a command queued
-      ahead) cancels it and runs the dialog's restoring step inside its own turn, ahead of
-      every command queued behind the Save, then captures (`a command queued behind Save
-never copies the preview Save cancels`); bytes for elsewhere refuse. A dialog a
-      command opens in its turn (a PDF page chooser, a new adjustment layer's) while a Save
-      waits behind it, or one that holds such a turn already when the Save is asked for
-      (Remove Background's, while it holds the editor), is cancelled at once inside that
-      turn, its restoring step too, so the step lands ahead of the Save and the Save never
-      writes the cancelled preview; bytes for elsewhere waiting there answer "not ready" at
-      once (`a Save waiting behind an import cancels the page chooser it opens`, `a Save asked
-for while a new adjustment layer's dialog loads never writes its preview`, `a Save asked
-for over Remove Background's open dialog cancels it and saves`). Start drawing on the
-      start card is a new place in the history (no undo step), so a Save captured before
-      it never marks the new canvas saved, and a Save finished before it never answers the
-      next Save with the earlier canvas (`a Save captured before Start drawing never marks
-the new canvas saved`, `a Save after Start drawing writes the new canvas, not the one saved
-before`). Enter that applies a pending transform, crop or tool operation leaves its
-      selection for the commands requested over it, as a command's settling does, and so
-      does Escape that cancels one (`Delete over a pending transform committed with Enter
-keeps the selection shown at the key`, `Delete over a pending transform cancelled with
-Escape keeps the selection shown at the key`). A command requested while a dialog holds the
+      and answers "not ready" while one is open; a recovery copy waits as before. A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
-      change the document only in a queue turn. A menu command, Repeat Filter, Fill
-      (Alt/Ctrl+Backspace), Delete and Layer via Copy requested over a pending crop or other
-      pending operation act on their requested layer and the selection in the document that
-      operation leaves: the selection right after that operation is applied, in whichever turn
-      applies it, so a selection change a command queued between makes (a Deselect pressed
-      first while Copy runs) does not reach them (`Delete over a pending transform keeps the
-selection shown at the key, after a queued Deselect`). Other commands that take their layer at the request (New adjustment
-      layer, Remove Background, Align, a tool's mode) still apply only the pending operation
-      there (TODO.md). Repeat Filter
+      change the document only in a queue turn. A command requested over a pending crop or
+      other pending operation acts on the document that operation leaves, Repeat Filter
+      included. Repeat Filter
       closes an open polygon before capturing its mask. Cancelling a new adjustment layer
       never removes the last layer. Undo run refuses before settling anything when the
       run's steps are not the latest. A run ended while the agent surface loads stays
-      ended, a second run the surface refuses as busy leaves the first one running, and a run
-      whose surface fails to load is forgotten (`a run whose surface fails to load is not kept`). A
-      picture search touches no document and takes no turn. Opening a layered
+      ended. A picture search touches no document and takes no turn. Opening a layered
       file starts loading its type layers' fonts and waits for them at most 1.5 s, so a
       transform redraws them in their own face; a slow or failing font site never holds
       the open.
@@ -2116,7 +2280,17 @@ selection shown at the key, after a queued Deselect`). Other commands that take 
       read the settled picture. Save waits for earlier edits even on an apparently unchanged
       document. Encoding holds the editor after format options are confirmed. The saved
       history place is the one read for encoding, so an edit during the subsequent write
-      stays unsaved. A recovery copy is declined while busy and never ends a held press. _While held:_
+      stays unsaved. A recovery copy is declined while busy and never ends a held press.
+
+      The newer edits follow the same order: a picture the shell's image library inserts
+      (its decode before the turn, its layer in one), Pixel art's pencil, pixel eraser and
+      Snap to pixels inside the gesture or transform that owns the turn, Image Size with its
+      Resampling, and Content-aware fill's hint when there is nothing to fill (no turn). A
+      step that changes no saved bytes (the Pixel art mode) leaves the saved revision as it
+      was. The queue's code (`command-queue.svelte.ts`, `prepareCommand`) is in the first
+      open; the long actions it runs (`src/editor/long-actions.ts`) stay out of it, fetched
+      while idle after it, and `inertExcept` stays in the first open, so the editor is inert in
+      the same frame a hold is taken. _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
       covers every control (menus and Feather, options, mode buttons, Layers column, frame
@@ -2153,10 +2327,7 @@ selection shown at the key, after a queued Deselect`). Other commands that take 
       - `selecting another layer ends Mesh Warp on its original layer`
       - `two queued Move arrows move the selection twice`
       - `a saved file the editor did not capture marks nothing saved`
-      - `a saved file the editor did not capture still becomes the file the next Save writes`
       - `Save never writes the preview of an open Layer Style`
-      - `a Save requested while an agent batch holds the editor never writes the Layer Style preview`
-      - `bytes for elsewhere requested behind a command still refuse the dialog it opens`
       - `Save As never writes the preview of the Layer Style its options dismiss`
       - `Recognize Text applies a visible Free Transform as its own step first`
       - `cancelling a new adjustment layer never leaves the picture without layers`
@@ -2165,23 +2336,20 @@ selection shown at the key, after a queued Deselect`). Other commands that take 
       - `a press in Mesh Warp over another layer keeps warping the selected one`
       - `a refused Undo run leaves the pending crop open`
       - `a run stopped while the agent loads is not accepted afterwards`
-      - `a second run the surface refuses leaves the first one running`
-        (`packages/image-editor/tests/agent.test.ts`)
       - `a picture search takes no document turn`
       - `opening a PSD loads its type layers' fonts before a transform can redraw them`
       - `Image Size replaces an unanswered PDF page chooser`
       - `bytes for elsewhere leave the user's open dialog alone`
       - `Repeat Filter after a pending crop filters the cropped canvas`
-      - `Alt+Backspace after a pending crop fills the cropped canvas`
-      - `Delete after a pending crop clears the cropped canvas`
-      - `Layer via Copy after a pending crop copies the cropped canvas`
       - `a PSD opens while its type layers' fonts are still loading`
+      - `an outside tool's save of a capture hands the editor that capture's own bytes`
+        (`apps/web/tests/workspace-saving.test.ts`)
       - `two queued Marquee arrows move the selection twice`
       - `a stale Apply leaves the pending crop open and cancellable`
       - `a displaced adjustment dialog removes only its own layer`
       - `the second PDF page chooser replaces the first and imports its chosen page`
       - `Save at the oldest retained history row encodes the evicted stroke`
-      - `a later copy's capture cannot mark an earlier saved file at its revision`
+      - `a later capture cannot mark an earlier saved file at its revision`
       - `a shape fill changed after Save enters the next save`
       - `requesting Save As again cancels the first options and opens the second`
       - `the text color slider renders only its latest value before capture`
@@ -2299,7 +2467,7 @@ person does changes the picture`, `a tool's code loading during an agent's run n
 hold: the canvas stays shut`, `a press held when an agent's edit starts ends as its release would:
 a stroke, Blur's, the wand's selection`, `an agent's edit starts after a text commit waiting for
 its font: the text never joins it`, `a press held is a reason for a recovery copy to wait: held()
-until its release`, `a step taken after undoing back from the saved one is a change, the same number of steps or not` (`core.test.ts`), `Save As encodes under its own hold, after its options are confirmed: nothing changes the picture meanwhile`, `a dialog request replaced before it shows is answered as cancelled at once (a second PDF page chooser)`, `a press while a release is still running is not taken: no half-started press`, `the question's Rasterize acts on the layer it was asked for, whichever is chosen meanwhile` (`shape-layers.test.ts`), `Save with a stroke still held on an unchanged file saves the stroke, not the file as opened`, `Save during an agent's batch waits until it has ended, and saves what is left (stopped: rolled back)`, `the PDF page chooser, replaced by another or closed, answers Cancel: no import waits for it`, `a dialog marked data-busy-exempt that mounts while the editor is busy takes input (Remove Background)`, `Rasterize acts on the layer active at the click, after the edits before it land`, `a Move drag held while a paste decodes is rendered first, then the paste lands (Busy)` (`clipboard.test.ts`), `pressed twice, the second waits for the first: each blurs what the one before left` (Repeat Filter, `filters.test.ts`), `Make shape creates its captured path before the following command reads the layer` (Make shape, `pen.test.ts`), `Apply and Save read the picture only after a text waiting for its font has landed (landed)`, `a run stopped while it waits for another long action applies nothing and holds nothing`, `a Move drag held when a run starts is rendered where it was dragged before its frame is applied`, `a paste still decoding when a run starts lands before it`, `a control mounted while the editor is busy takes no input either`, `Enter never applies a dialog's OK while the editor is busy`, `Repeat Filter reads the pixels left by the preceding command` (Repeat Filter, `filters.test.ts`), `a text commit still drawing (its font loading) when Enhance ends:
+until its release`, `a step taken after undoing back from the saved one is a change, the same number of steps or not`, `marked saved at the point its picture was read: a step after it stays a change` (`core.test.ts`), `Save As encodes under its own hold, after its options are confirmed: nothing changes the picture meanwhile`, `a dialog request replaced before it shows is answered as cancelled at once (a second PDF page chooser)`, `a press while a release is still running is not taken: no half-started press`, `the question's Rasterize acts on the layer it was asked for, whichever is chosen meanwhile` (`shape-layers.test.ts`), `Save with a stroke still held on an unchanged file saves the stroke, not the file as opened`, `Save during an agent's batch waits until it has ended, and saves what is left (stopped: rolled back)`, `the PDF page chooser, replaced by another or closed, answers Cancel: no import waits for it`, `a dialog marked data-busy-exempt that mounts while the editor is busy takes input (Remove Background)`, `Rasterize acts on the layer active at the click, after the edits before it land`, `a Move drag held while a paste decodes is rendered first, then the paste lands (Busy)` (`clipboard.test.ts`), `pressed twice, the second waits for the first: each blurs what the one before left` (Repeat Filter, `filters.test.ts`), `Make shape creates its captured path before the following command reads the layer` (Make shape, `pen.test.ts`), `Apply and Save read the picture only after a text waiting for its font has landed (landed)`, `a run stopped while it waits for another long action applies nothing and holds nothing`, `a Move drag held when a run starts is rendered where it was dragged before its frame is applied`, `a paste still decoding when a run starts lands before it`, `a control mounted while the editor is busy takes no input either`, `Enter never applies a dialog's OK while the editor is busy`, `Repeat Filter reads the pixels left by the preceding command` (Repeat Filter, `filters.test.ts`), `a text commit still drawing (its font loading) when Enhance ends:
 the result is a new layer, the text kept`, `while the dialog is open, no key or paste outside it reaches the picture`,
     `a group's layer changed meanwhile gets the result inside its group`, `a text whose source
 changed meanwhile, with the same pixels, keeps its source: the result is a new layer`, `the
@@ -2525,6 +2693,25 @@ with a permissive licence); load everything on use.
   status bar's own −, percentage, + and Fit buttons it replaces leave the first open,
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
+- **Build-24 tier move** (2026-12-04, after Smart Upscale & Enhance grew the first open):
+  Busy's `landed` and `quiesce` joined the long actions (`src/editor/long-actions.ts`, fetched
+  while idle, `likelyAfterOpen`; build 25 replaced both with the document queue, Busy), and
+  so does the Move options' `transformBy`; the icons only
+  parts loaded on use draw (the Layers panel's group chevrons and folder, the Move options'
+  flips and turn, the Edit picture modal's Undo and Redo) join `vendor/lucide/late-icons.ts`;
+  New adjustment layer's call moves into its menu (`PopupMenus.svelte`), Select › Feather's
+  into its row (`FeatherRow.svelte`), and the shortcuts list's sections into
+  `src/key-sections.ts` (the list and Help's keyboard page). No chunk is added.
+  Second round (2026-12-04, on the integration tip): the shortcuts list's shown keys join
+  `src/key-sections.ts` (the command search reads them too), the Ellipse and Feather masks
+  leave `src/selection.ts` for `src/selection-shapes.ts` (the Ellipse tool, the Feather row,
+  the AI's ops), a frame handle's reach leaves `src/view.ts` for `src/frame-reach.ts` (the Move
+  frame's handles, the Crop tool), and all three travel in the long actions' chunk
+  (`imageOnUse`, apps/web/config/shared-helpers.ts), fetched while idle; Edit › Cut and Copy's
+  call moves into the menu rows, where Save As's card starts into
+  `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
+  own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
+  `vendor/lucide/late-icons.ts`.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 96 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the
@@ -2849,6 +3036,43 @@ radius?, sides?, points?, lineWidth?}` (group `paint`): a new **shape layer** ab
     width, 1–100 px (default 4). A box or line with nothing to draw, or a missing box or
     ends, is rejected. The existing `shape` op still paints a rectangle or ellipse into the
     layer's pixels; its note points to `shapeLayer` for an editable shape.
+- **Pixel art ops** (owner decision, 2026-12-04; Pixel art), group `pixel`, through the
+  existing `image_apply`; each paints the active (or given) pixel layer's pixels, never its
+  mask, exactly (no anti-aliasing, no blending), keeps to the selection hard (selected at 50 %
+  or more) and is a history step of its own inside the batch's one undo step:
+  - `pixelArt {on}`: the picture's Pixel art mode, a step of the batch without pixels (so the
+    editor hears of it, and a rejected batch or its undo brings the mode back; review,
+    2026-12-04). The step changes no saved bytes (`Step.noPixels`): a saved picture stays
+    saved, so a Save never re-encodes it for the mode alone. The editor follows the mode
+    once the batch has landed, never during it, so a rejected batch leaves the tools'
+    settings as they were. `setPixels` and `bucket` keep only the tiles they change for undo,
+    and a pixel already of its colour is no change (no step, Redo kept). In the app the editor follows it
+    (tools' pixel options, the Pencil, the grid); on the command line it lives for the batch
+    only (no file keeps it) and sets the defaults below. `image_read` says `pixel art: on`.
+  - `pencil {points, color?, size?, erase?, layer?}`: the Pencil's stroke along `[x, y]`
+    points (1–2000), each point the pixel it falls in, joined by straight pixel lines; `color`
+    a colour (`#rrggbb`, "foreground" or "background"; default the foreground), `size` 1–64
+    whole pixels (default 1), `erase` true clears the pixels to transparent instead. Step
+    "Pencil".
+  - `setPixels {pixels?, rows?, palette?, x?, y?, layer?}`: exact pixels. `pixels` is a list of
+    `{x, y, color}` (up to 65,536); `rows` a list of strings, one character a pixel, from
+    (`x`, `y`) (default 0, 0) to the right and down, each character a key of `palette` (an
+    object of one-character keys to colours) and `.` or a space leaving the pixel as it is. A
+    colour is `#rrggbb`, `#rrggbbaa` or "transparent". A pixel outside the picture is rejected
+    with `out_of_range`, a character not in the palette with its row and column; the whole
+    op changes nothing then. Step "Set pixels".
+  - `bucket {x, y, color?, tolerance?, contiguous?, antiAlias?, layer?}`: the Paint bucket at
+    the pixel (`x`, `y`): `tolerance` 0–100 % (default 0 in pixel art mode, else 15),
+    `contiguous` (default true), `antiAlias` (default false in pixel art mode, else true).
+    A point outside the picture is rejected. Step "Paint bucket".
+  - `imageSize` takes `resample`: `smooth` or `nearest` (default `nearest` in pixel art mode,
+    else `smooth`), as the dialog's Resampling.
+    Acceptance (`tests/agent-pixel.test.ts`): `setPixels writes exact colours from a list and
+from rows with a palette`, `setPixels rejects a pixel outside the picture and an unknown
+character, changing nothing`, `pencil ops paint and erase exact pixels with no gap`, `bucket
+fills exact colour without anti-aliasing`, `imageSize with nearest makes no new colours`,
+    `pixelArt sets the defaults of the later ops and image_read shows it`; CLI
+    (`packages/cli/tests/image.test.ts`): `image apply draws pixel art in a PNG on disk`.
 - **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
   selected, black elsewhere; all white without a selection); a layer with a mask rejects a
   second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
@@ -3251,6 +3475,11 @@ arrives is a plain click. What the open text box asks of the options bar
 and its editing (`src/text/TextBox.svelte`, `src/text/runs.ts`, `src/text/editing.svelte.ts`)
 and the Text tool's options (`src/text/TextToolOptions.svelte`) load with the Text tool:
 the options when it is first chosen, the box when a box first opens (2026-11-23).
+Pixel art (2026-12-04) adds nothing to the first open but a few hundred bytes: the editor's
+pixel options state, the size check on opening, the canvas's grid call and the calls from the
+pointer, the selection and the transform into `src/pixel/`, which loads when the mode first
+turns on, the Pencil is first chosen or a tool with a pixel option is first chosen; its menu
+row and labels are late strings, and the Pencil's rail entry its name.
 
 ## Acceptance (test names)
 
@@ -3350,9 +3579,9 @@ Image library (`tests/library.test.ts`):
 - `with a German interface the picture browser finds pictures for a Chinese and a Spanish word`
   (`packages/templates/src/picture-library.test.ts`)
 - `the library browser shows 60 pictures and more as it scrolls`
-- `insert from the image library adds a fitted layer as one undo step and chooses Move`
-- `open from the image library opens the picture as a new document`
-- `a new image with the library template opens the browser and the choice becomes its image`
+- `Insert from image library opens the shell's image library to insert here`
+- `a library picture sent to the Image tab is a fitted layer, one undo step, Move chosen`
+- `the Edit image modal has no Insert from image library`
 - `the library new link makes an Image tab with the library template` (`apps/web/tests/new-links.test.ts`)
 
 Hosts (`apps/docs`, `apps/sheets`, `packages/artboard`, `apps/pdf`):

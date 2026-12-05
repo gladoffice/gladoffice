@@ -8,7 +8,7 @@ import {
   paramSpecs,
   type Track,
 } from '@gladoffice/music-core'
-import { formatIssue, trackName } from '../src/names'
+import { formatIssue, paramLabel, trackName } from '../src/names'
 import { en } from '../src/strings'
 import { INSTRUMENT_NAMES } from '@gladoffice/music-library/instrument-names'
 
@@ -24,6 +24,13 @@ describe('music names', () => {
   })
 })
 
+describe('music kept voice parameters', () => {
+  it("a kept voice's own parameter without a label shows its name", () => {
+    expect(paramLabel('airMix', en)).toBe('airMix')
+    expect(paramLabel(Object.keys(paramSpecs('piano'))[0]!, en)).not.toBe('')
+  })
+})
+
 describe('music issue list', () => {
   it('the issue list explains an unknown preset and an unused parameter', () => {
     const doc = newScore()
@@ -35,6 +42,27 @@ describe('music issue list', () => {
     expect(texts).toEqual([
       `${trackName(doc.tracks[0]!, en)}: The setting “wobble” of ${en.preset_epiano} is no longer used.`,
       `${trackName(doc.tracks[1]!, en)}: This version has no instrument “gone”; the track plays as ${en.preset_pad}.`,
+    ])
+  })
+
+  it('the issue list explains a voice it cannot play', () => {
+    const doc = newScore()
+    const keep = (track: Track, type: string, engine = 1) =>
+      (track.instrument = {
+        ...track.instrument,
+        engine,
+        voice: { params: {}, nodes: [{ id: 'out', type }] },
+      })
+    keep(doc.tracks[0]!, 'sampler')
+    keep(doc.tracks[1]!, 'granular')
+    keep(doc.tracks[2]!, 'model:piano', 2)
+    const texts = checkScore(doc)
+      .filter((i) => i.code === 'voice-unplayable')
+      .map((i) => formatIssue(i, doc, en))
+    expect(texts).toEqual([
+      `${trackName(doc.tracks[0]!, en)}: This file uses sampled instruments, which this version cannot play yet; the track plays as ${en.preset_epiano}.`,
+      `${trackName(doc.tracks[1]!, en)}: The sound kept for this track needs a newer GladOffice; the track plays as ${en.preset_pad}.`,
+      `${trackName(doc.tracks[2]!, en)}: The sound kept for this track needs a newer GladOffice; the track plays as ${en.preset_pluck}.`,
     ])
   })
 })

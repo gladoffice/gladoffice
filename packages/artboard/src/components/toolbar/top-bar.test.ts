@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The top bar's show and File menu commands (docs/spec/editors.md): Slide Show › From
-// beginning and From current slide, Resize video, and File › Save as template.
+// The top bar's show and File menu commands (docs/spec/editors.md): the Present split button
+// and its menu (design-slide-tools.md), Resize video, and File › Save as template.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument } from '../../types'
 import { createDocument, createShape } from '../../utils/factory'
@@ -32,14 +32,18 @@ vi.mock('../config', async (original) => ({
 let bar: ReturnType<typeof render> | undefined
 afterEach(() => {
   ui.presenting = false
+  ui.presenter = false
+  ui.customShow = null
   ui.dialog = null
   bar?.unmount()
   bar = undefined
   document.body.replaceChildren()
 })
 
-function open(kind: ArtboardDocument['kind'], pages = 1) {
+function open(kind: ArtboardDocument['kind'], pages = 1, shows: string[] = []) {
   const doc = { ...createDocument({ width: 1280, height: 720 }), kind }
+  // each custom show plays the first slide
+  doc.customShows = shows.map((name, i) => ({ id: `show${i}`, name, pages: [doc.pages[0]!.id] }))
   editor.loadDoc(doc)
   for (let i = 1; i < pages; i++) editor.addPage()
   bar = render(TopBar)
@@ -62,25 +66,201 @@ const press = async (b: HTMLElement) => {
   await fireEvent.click(b)
   flushSync()
 }
-const showMenu = () => press(command('Slide show options'))
+/** the arrow opens the present menu, which loads on first use (ShowMenu.svelte) */
+const showMenu = async () => {
+  await press(command('Slide show options'))
+  await vi.waitFor(() => expect(document.querySelector('[data-start-show]')).not.toBeNull())
+  flushSync()
+}
 
-describe('Slide show', () => {
-  it('From beginning presents from the first slide', async () => {
+describe('the Present split button (design-slide-tools.md, Present button and its menu)', () => {
+  /** the rows of the open present menu as text, a divider as — */
+  const rows = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-start-show] > *')].map((row) =>
+      row.getAttribute('role') === 'separator' ? '—' : row.textContent!.trim(),
+    )
+
+  it('the Present split button starts the show from the current slide', async () => {
+    open('deck', 3)
+    editor.setPageIndex(1)
+    const present = command('Present')
+    const arrow = command('Slide show options')
+    // one box: Present on the left, the arrow on the right
+    const split = present.closest<HTMLElement>('[data-present-split]')
+    expect(split).not.toBeNull()
+    expect(split!.contains(arrow)).toBe(true)
+    expect(present.compareDocumentPosition(arrow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(arrow.getAttribute('aria-haspopup')).toBe('true')
+    expect(arrow.getAttribute('aria-expanded')).toBe('false')
+    // no separate Presenter view button any more
+    expect(document.querySelector('.presenter')).toBeNull()
+    await press(present)
+    expect(ui.presenting).toBe(true)
+    expect(ui.presenter).toBe(false)
+    expect(editor.pageIndex).toBe(1)
+  })
+
+  it('the present menu loads on use, out of the first open (Slides first-open CSS)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { fileURLToPath } = await import('node:url')
+    const read = (path: string) =>
+      readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+    expect(read('./TopBar.svelte')).not.toMatch(/import ShowMenu|from '\.\/ShowMenu\.svelte'/)
+    expect(read('../lazy-parts.ts')).toContain(
+      "showMenu: lazyPart(() => import('./toolbar/ShowMenu.svelte'))",
+    )
+  })
+
+  it('the present menu lists Normal, Presenter view, then custom shows', async () => {
+    open('deck', 3, ['Short', 'Long'])
+    await showMenu()
+    expect(command('Slide show options').getAttribute('aria-expanded')).toBe('true')
+    expect(rows()).toEqual([
+      'Normal',
+      'Presenter view',
+      '—',
+      'Short',
+      'Long',
+      'Custom slide show…',
+      '—',
+      'Loop until Esc',
+    ])
+    // a custom show plays as before
+    await press(document.querySelector<HTMLElement>('[data-play-show="Long"]')!)
+    expect(ui.customShow).toBe('show1')
+    expect(ui.presenting).toBe(true)
+  })
+
+  it('without custom shows the present menu ends with Custom slide show…', async () => {
+    open('deck', 2)
+    await showMenu()
+    expect(rows()).toEqual([
+      'Normal',
+      'Presenter view',
+      '—',
+      'Custom slide show…',
+      '—',
+      'Loop until Esc',
+    ])
+    await press(command('Custom slide show…'))
+    expect(ui.dialog).toBe('custom-shows')
+  })
+
+  it("Loop until Esc is a checkable row that toggles the deck's loop and undoes", async () => {
+    open('deck', 2)
+    const loop = async () => {
+      await showMenu()
+      return command('Loop until Esc')
+    }
+    let row = await loop()
+    expect(row.getAttribute('role')).toBe('menuitemcheckbox')
+    expect(row.getAttribute('aria-checked')).toBe('false')
+    await press(row)
+    expect(editor.doc.show).toEqual({ loop: true })
+    row = await loop()
+    expect(row.getAttribute('aria-checked')).toBe('true')
+    await press(row)
+    expect(editor.doc.show).toBeUndefined()
+    // each toggle is an edit of its own
+    editor.undo()
+    flushSync()
+    expect(editor.doc.show).toEqual({ loop: true })
+    editor.undo()
+    flushSync()
+    expect(editor.doc.show).toBeUndefined()
+  })
+
+  it('Loop until Esc toggled in Slide Master view is kept when the view closes', async () => {
+    open('deck', 2)
+    editor.enterMasterView()
+    flushSync()
+    await showMenu()
+    await press(command('Loop until Esc'))
+    editor.closeMasterView()
+    flushSync()
+    expect(editor.doc.show).toEqual({ loop: true })
+  })
+
+  it('the present menu is a menu the keys move through, and the editor gets none of them', async () => {
+    open('deck', 2)
+    // the editor's shortcuts listen on the window (shortcuts.ts): nudging a selected shape
+    // with an arrow, Enter editing its text
+    const reached: string[] = []
+    const editorKeys = (e: KeyboardEvent) => reached.push(e.key)
+    window.addEventListener('keydown', editorKeys)
+    onTestFinished(() => window.removeEventListener('keydown', editorKeys))
+    const arrow = command('Slide show options')
+    arrow.focus()
+    await showMenu()
+    const menu = document.querySelector<HTMLElement>('[data-start-show]')!
+    expect(menu.getAttribute('role')).toBe('menu')
+    const items = [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]')]
+    expect(items.map((i) => i.textContent!.trim())).toEqual([
+      'Normal',
+      'Presenter view',
+      'Custom slide show…',
+      'Loop until Esc',
+    ])
+    // the first row takes the focus; the arrows, Home and End move it round
+    expect(document.activeElement).toBe(items[0])
+    const down = (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      document.activeElement!.dispatchEvent(event)
+      flushSync()
+      return event
+    }
+    const pressed = down('ArrowDown')
+    expect(document.activeElement).toBe(items[1])
+    expect(pressed.defaultPrevented).toBe(true)
+    down('End')
+    expect(document.activeElement).toBe(items[3])
+    down('ArrowDown')
+    expect(document.activeElement).toBe(items[0])
+    down('ArrowUp')
+    expect(document.activeElement).toBe(items[3])
+    down('Home')
+    expect(document.activeElement).toBe(items[0])
+    // the keys stayed in the menu
+    expect(reached).toEqual([])
+    // from the menu box itself, Up goes to the last row
+    menu.focus()
+    down('ArrowUp')
+    expect(document.activeElement).toBe(items[3])
+    // Escape closes it and gives the focus back to the arrow
+    down('Escape')
+    expect(document.querySelector('[data-start-show]')).toBeNull()
+    expect(document.activeElement).toBe(arrow)
+    // as do Tab and Loop until Esc, which leave the editor in front
+    await showMenu()
+    down('Tab')
+    expect(document.querySelector('[data-start-show]')).toBeNull()
+    expect(document.activeElement).toBe(arrow)
+    await showMenu()
+    await press(command('Loop until Esc'))
+    expect(document.activeElement).toBe(arrow)
+  })
+
+  it('Normal presents from the current slide and Presenter view opens the presenter view', async () => {
     open('deck', 3)
     editor.setPageIndex(2)
     await showMenu()
-    await press(command('From beginning'))
+    await press(command('Normal'))
     expect(ui.presenting).toBe(true)
-    expect(editor.pageIndex).toBe(0)
+    expect(ui.presenter).toBe(false)
+    expect(editor.pageIndex).toBe(2)
+    ui.presenting = false
+    await showMenu()
+    await press(command('Presenter view'))
+    expect(ui.presenter).toBe(true)
+    expect(ui.presenting).toBe(false)
+    expect(editor.pageIndex).toBe(2)
   })
 
-  it('From current slide presents from the slide on screen', async () => {
-    open('deck', 3)
-    editor.setPageIndex(1)
-    await showMenu()
-    await press(command('From current slide'))
-    expect(ui.presenting).toBe(true)
-    expect(editor.pageIndex).toBe(1)
+  it('a design has no present menu', () => {
+    open('design')
+    expect(command('Present')).toBeDefined()
+    expect(document.querySelector('[data-show-menu-button]')).toBeNull()
+    expect(document.querySelector('[data-present-split]')).toBeNull()
   })
 })
 
@@ -104,7 +284,10 @@ describe('File menu', () => {
     editor.addElements([createShape({ fill: '#123456' })])
     await fileMenu()
     await press(fileItem('Save as template'))
-    await vi.waitFor(() => expect(lastToast()?.text).toMatch(/^Saved as a template: /))
+    // the .glad writer loads on first use: cold, under load, it can take over a second
+    await vi.waitFor(() => expect(lastToast()?.text).toMatch(/^Saved as a template: /), {
+      timeout: 10_000,
+    })
     const saved = myTemplates.list[0]!
     expect(lastToast()?.text).toBe(`Saved as a template: ${saved.name}`)
     expect(JSON.stringify(saved)).toContain('#123456')

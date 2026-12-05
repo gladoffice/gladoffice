@@ -179,6 +179,8 @@ export default {
   'panels.properties': 'Свойства',
   'panels.empty': 'Пока ничего нет',
   'panels.bookmarkDefault': 'Страница {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'Этот список закладок слишком велик или в нём слишком много уровней вложенности для редактирования здесь (до 10 000 закладок, максимум 64 уровня).',
   'panels.bookmarkAdd': 'Добавить закладку для текущей страницы',
   'panels.bookmarkRename': 'Переименовать',
   'panels.bookmarkExpand': 'Развернуть «{name}»',
@@ -493,6 +495,10 @@ export default {
   'edit.case.menu': 'Регистр',
   'edit.case.sentence': 'Как в предложениях',
   'edit.image.insert': 'Изображение',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Заменить',
   'edit.image.extract': 'Извлечь',
   'edit.image.rotateCw': 'Повернуть вправо',

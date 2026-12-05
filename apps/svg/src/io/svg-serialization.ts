@@ -14,6 +14,7 @@ import {
   type Transform,
 } from '../model/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { dublinCoreMarkup } from '@gladoffice/gladformat/metadata-dc'
 
 export function formatSvgNumber(value: number): string {
   if (!Number.isFinite(value)) return '0'
@@ -692,8 +693,9 @@ export function backgroundRect(project: Pick<Project, 'width' | 'height' | 'back
 }
 
 /**
- * `metadata` is trusted markup written first inside the root (the GladOffice project model).
- * The artboard background is drawn below the content unless `background` is false.
+ * `metadata` is trusted markup written first inside the root (the GladOffice project model),
+ * the info's Dublin Core right after it (@gladoffice/gladformat/metadata-dc). The artboard background is drawn below
+ * the content unless `background` is false.
  */
 export function serializeSvgRoot(
   project: Project,
@@ -718,5 +720,6 @@ export function serializeSvgRoot(
   const definitionMarkup = `${preserved?.defs ?? ''}${definitions}`
   const defs = definitionMarkup ? `<defs>${definitionMarkup}</defs>` : ''
   const ground = background ? backgroundRect(project) : ''
-  return `<svg${serializeAttributes(attributes)}>${metadata}${head}${defs}${ground}${content}</svg>`
+  const info = dublinCoreMarkup(project.info)
+  return `<svg${serializeAttributes(attributes)}>${metadata}${info}${head}${defs}${ground}${content}</svg>`
 }

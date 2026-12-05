@@ -26,6 +26,7 @@ export default {
     'Quelloffenes Büropaket für Browser und Desktop, rein statisch und lokal. Optionale KI mit eigenem API-Schlüssel oder per MCP mit einem Abo für Claude, Codex oder andere KI-Dienste',
   openFile: 'Datei öffnen',
   openOrDropFile: 'Datei öffnen oder ablegen',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Ausgeblendete Elemente',
   hiddenHomeItemsCount: 'Ausgeblendet ({count})',
   hideHomeItem: '{name} ausblenden',
@@ -120,6 +121,7 @@ export default {
   convertRun: 'Konvertieren',
   convertProgress: '{current} von {total}: {name}',
   convertSkipped: 'Übersprungene Dateien',
+  convertNotes: 'Notes',
   convertCanceled: 'Abgebrochen: Es wurde nichts exportiert.',
   convertFailed: 'Die Stapelkonvertierung ist fehlgeschlagen: {error}',
   convertSettings: 'Einstellungen',
@@ -261,6 +263,14 @@ export default {
   statusClean: 'Keine ungespeicherten Änderungen',
   unsavedChanges: 'Ungespeicherte Änderungen',
   playingAudio: 'Audio wird wiedergegeben',
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  playbackPosition: 'Position',
+  playbackPositionOf: '{position} of {length}',
   closeTab: '{name} schließen',
   openingWorkspace: 'Ihr Arbeitsbereich wird geöffnet…',
   downloadingEditor: 'Editor ({name}) wird heruntergeladen…',
@@ -451,6 +461,8 @@ export default {
   errorWrongExtension:
     'Wählen Sie einen Dateinamen, der auf .{extension} endet. Das Ändern der Erweiterung konvertiert die Datei nicht.',
   errorNotAPackage: '„{name}“ ist kein GladOffice-Dokumentordner.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '„{name}“ mit einem Stern markieren',
   unstarFile: 'Stern von „{name}“ entfernen',
   removeRecent: '„{name}“ aus der Liste entfernen',
@@ -555,6 +567,7 @@ export default {
   installClearAllUnsaved:
     'Einige geöffnete Tabs enthalten ungespeicherte Änderungen. Speichere oder schließe sie zuerst.',
   installClearAllConfirm: 'Alle Daten löschen',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'So deinstallierst du die App',
   installUninstallIntro:
     'Eine Web-App kann sich nicht selbst entfernen; das übernehmen dein Browser oder dein System:',
@@ -652,6 +665,17 @@ export default {
   saveFormat_gladsheet: 'GladOffice-Arbeitsmappe (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice-Arbeitsmappenordner (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice-Designordner (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice-Audioprojekt (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice-Audioprojektordner (.gladaudio)',
+  errorNewerPackage:
+    '„{name}“ wurde mit einer neueren Version von GladOffice erstellt. Speichern Sie es in einem anderen Ordner.',
+  errorNewerFile:
+    '„{name}“ wurde mit einer neueren Version von GladOffice erstellt. Speichern Sie es unter einem anderen Namen.',
+  errorOtherKind:
+    '„{name}“ enthält ein GladOffice-Dokument eines anderen Typs. Wählen Sie einen anderen Namen.',
+  errorUncheckedTarget:
+    '„{name}“ konnte nicht gelesen werden. Daher lässt sich nicht prüfen, ob das Projekt mit einer neueren Version von GladOffice erstellt wurde. Speichern Sie es unter einem anderen Namen.',
   saveFormat_lottie: 'Lottie-Animation (.json)',
   saveFormat_dotlottie: 'dotLottie-Animation (.lottie)',
   saveFormat_svg_optimized: 'Optimiertes SVG (.svg)',
@@ -688,6 +712,8 @@ export default {
   svgAssetsStyleMonoLine: 'Monoline',
   svgAssetsStyleRoundedCartoon: 'Abgerundeter Cartoon',
   svgAssetsStyleShadedGame: 'Schattierte Spielgrafik',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',
@@ -717,10 +743,14 @@ export default {
   libraryPictures: 'Bildbibliothek',
   librarySvgAssets: 'SVG-Vektor-Asset-Bibliothek',
   librarySounds: 'Soundeffekt-Bibliothek',
-  libraryUseTitle: '{name} verwenden?',
-  libraryUseMessage: '{document} enthält bereits Inhalt.',
-  libraryUseOverwrite: 'Aktuelles überschreiben',
-  libraryUseNew: 'Neu',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Versionsverlauf',
   versionHistoryMenu: 'Versionsverlauf…',
@@ -749,7 +779,7 @@ export default {
   settingsAskNote: 'Beim Speichern nach einer Notiz fragen',
   gitFolderDisable: 'Verlauf nicht mehr speichern',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    '{name} auf dem Datenträger durch die Version vom Zeitpunkt {time} ersetzen? Sie wird zur nächsten Version.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Schriftarten einbetten',
   fontEmbedList: 'Einzubettende Schriftarten',
@@ -804,7 +834,8 @@ export default {
   openElsewhereSaveBlocked:
     '„{name}“ ist in einem anderen Fenster geöffnet und wurde deshalb hier nicht gespeichert. Wähle zuerst „Hier bearbeiten“.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} benötigt eine neuere Version von GladOffice',
+  newerFile:
+    'Diese Datei wurde mit einer neueren Version von GladOffice erstellt. Aktualisieren Sie GladOffice, um sie zu öffnen.',
+  newerFileGet: 'Neueste Version von GladOffice installieren',
 } satisfies ShellStrings

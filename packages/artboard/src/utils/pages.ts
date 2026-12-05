@@ -153,6 +153,28 @@ export function stepShown(pages: Page[], from: number, dir: 1 | -1, order?: numb
   return from
 }
 
+/**
+ * The slide Next turns to in a show: `stepShown` forward, and from the last slide the
+ * first again when the show loops until Esc (design-slide-tools.md, Present button and
+ * its menu). `from` itself at the end of a show that does not loop, and when no other slide
+ * is shown (one slide, or a custom show whose other slides are hidden).
+ */
+export function nextShown(pages: Page[], from: number, loop: boolean, order?: number[]): number {
+  const next = stepShown(pages, from, 1, order)
+  if (next !== from || !loop) return next
+  const first = stepShown(pages, -1, 1, order)
+  return first < 0 ? from : first
+}
+
+/** Loop until Esc on or off (a deck's `show.loop`; an empty `show` is left out). */
+export function setShowLoop(doc: ArtboardDocument, loop: boolean): void {
+  const show = { ...doc.show }
+  if (loop) show.loop = true
+  else delete show.loop
+  if (Object.keys(show).length) doc.show = show
+  else delete doc.show
+}
+
 /** PowerPoint's H in a show: the slide after `from` (in the show's order) when it is hidden, else null. */
 export function hiddenNext(pages: Page[], from: number, order?: number[]): number | null {
   const next = order ? order[order.indexOf(from) + 1] : from + 1

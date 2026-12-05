@@ -279,22 +279,17 @@ export default {
   'Show notes': 'Pokaż notatki',
   'Hide notes': 'Ukryj notatki',
   'Presenter view': 'Widok prezentera',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Widok prezentera: notatki i następny slajd tutaj, slajdy w drugim oknie',
   'Slide {n} of {count}': 'Slajd {n} z {count}',
   'Elapsed time': 'Czas, który upłynął',
   'Restart timer': 'Uruchom licznik ponownie',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Przeciągnij okno dla publiczności na projektor i naciśnij tam F, aby przejść na pełny ekran',
-  'Press F for full screen': 'Naciśnij F, aby przejść na pełny ekran',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Zakończ pokaz',
   'Next slide': 'Następny slajd',
   'End of slides': 'Koniec slajdów',
   'Smaller text': 'Mniejszy tekst',
   'Larger text': 'Większy tekst',
   'No notes for this slide': 'Brak notatek do tego slajdu',
-  'Allow pop-ups to show the slides to your audience':
-    'Zezwól na wyskakujące okna, aby pokazać slajdy publiczności',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Edytowalne slajdy (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -570,8 +565,9 @@ export default {
   'Distribute H': 'Rozmieść poz.',
   'Distribute vertically': 'Rozmieść w pionie',
   'Distribute V': 'Rozmieść pion.',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Rozmieść w plaster miodu: sześciokąty w zazębiających się rzędach',
+  Honeycomb: 'Plaster miodu',
   'Layer order': 'Kolejność warstw',
   Transform: 'Przekształć',
   Rotate: 'Obróć',
@@ -1190,6 +1186,8 @@ export default {
   Summary: 'Podsumowanie',
   'Return to zoom': 'Wróć do powiększenia',
   'Slide show options': 'Opcje pokazu slajdów',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Od początku',
   'From current slide': 'Od bieżącego slajdu',
   'Next placeholder': 'Następny symbol zastępczy',
@@ -2200,6 +2198,12 @@ export default {
   'An animated {format} has no sound.': 'Animowany {format} nie ma dźwięku.',
   'An animated picture from another app is shown still in the video.':
     'Animowany obraz z innej aplikacji jest w wideo pokazywany jako nieruchomy.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Nie udało się odczytać niektórych dźwięków i pominięto je: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3015,11 +3019,9 @@ export default {
   'Used characters': 'Użyte znaki',
   'Info|document properties': 'Informacje',
   'Title|document properties': 'Tytuł',
-  'Author|document properties': 'Autor',
   'Subject|document properties': 'Temat',
   'Keywords|document properties': 'Słowa kluczowe',
   'Category|document properties': 'Kategoria',
-  'Comments|document properties': 'Komentarze',
   'Company|document properties': 'Firma',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Wymaga nowszej wersji GladOffice',
@@ -3389,9 +3391,31 @@ export default {
   'Continent|globe place type': 'Kontynent',
   'Ocean|globe place type': 'Ocean',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'szkic',
+  Hachure: 'Kreskowanie',
+  'Cross-hatch': 'Kreskowanie krzyżowe',
+  Roughness: 'Nieregularność kresek',
+  'Hand-drawn, two passes': 'Odręczna, podwójna linia',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'Dźwięk zapisano w formacie Opus, ponieważ ta przeglądarka nie może kodować w AAC. Niektóre odtwarzacze i aplikacje mogą go nie odtworzyć.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'Ta przeglądarka nie może zapisać filmu w formacie {format} przy tej rozdzielczości i liczbie klatek na sekundę. Film zapisano w formacie {other}. Obniżenie rozdzielczości lub liczby klatek na sekundę może umożliwić zapis w formacie {format}.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice nie może jeszcze zapisywać plików w formacie {format} na tym komputerze. Film zapisano w formacie {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'Aby dodać obsługę MP4 (H.264 i AAC), uruchom polecenie {command} w terminalu, a następnie uruchom ponownie GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'Aby dodać obsługę MP4 (H.264 i AAC), zainstaluj dostępny w swojej dystrybucji zestaw wtyczek GStreamer „bad”, a następnie uruchom ponownie GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'Aby dodać obsługę wideo H.264, uruchom polecenie {command} w terminalu, a następnie uruchom ponownie GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'Aby dodać obsługę wideo H.264, zainstaluj dostępny w swojej dystrybucji zestaw wtyczek GStreamer „bad”, a następnie uruchom ponownie GladOffice.',
+  'Copy command': 'Kopiuj polecenie',
+  'Could not add {name}: this browser cannot play its video.':
+    'Nie udało się dodać „{name}”: ta przeglądarka nie może odtworzyć wideo z tego pliku.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    'Nie udało się dodać „{name}”: GladOffice nie może jeszcze odtworzyć wideo z tego pliku na tym komputerze.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    'Nie udało się dodać „{name}”: GladOffice nie może odtworzyć wideo z tego pliku na tym komputerze.',
 } satisfies Record<keyof typeof en, string>

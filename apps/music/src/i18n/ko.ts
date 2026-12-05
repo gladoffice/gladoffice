@@ -232,6 +232,9 @@ export default {
   countInOff: '카운트인 없음',
   countInOne: '1마디 카운트인',
   countInTwo: '2마디 카운트인',
+  recordMelody: '멜로디 녹음',
+  recordMelodyTooltip:
+    '메트로놈에 맞춰 멜로디를 흥얼거리거나 노래하면 선택한 마디에 음표가 입력됩니다.',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: '피아노 건반',
@@ -601,4 +604,6 @@ export default {
   issueUnknownPreset:
     '이 버전에는 “{preset}” 악기가 없어 트랙 재생 시 {fallback} 악기를 대신 사용합니다.',
   issueUnusedParam: '{preset}의 “{parameter}” 설정은 더 이상 사용되지 않습니다.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

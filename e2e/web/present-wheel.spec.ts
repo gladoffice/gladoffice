@@ -5,7 +5,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ElementAnimation } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, openPresenterView } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 /** three slides, a click build on the first */
@@ -84,25 +84,27 @@ test('the wheel steps through a build and to the next slide, and back', async ({
 
 test('the wheel pages the presenter view and the audience window', async ({ page, context }) => {
   const frame = await open(page)
-  const audience = context.waitForEvent('page')
-  await frame.getByRole('button', { name: 'Presenter view' }).click()
-  const popup = await audience
-  const slide = popup.locator('[data-audience-slide]')
+  const opened = context.waitForEvent('page')
+  await openPresenterView(frame)
+  const popup = await opened
+  // the slides on the editor's page, the presenter view in the new window
+  const slide = frame.locator('[data-audience-slide]')
   await expect(slide).toHaveAttribute('data-index', '0')
-  await page.mouse.move(640, 360)
+  await expect(popup.locator('[data-presenter]')).toBeVisible()
+  await popup.mouse.move(200, 200)
   // the build, then the next slide
-  await page.mouse.wheel(0, 120)
-  await expect(frame.locator('[data-presenter-slide] [data-el-id="build"]')).not.toHaveClass(
+  await popup.mouse.wheel(0, 120)
+  await expect(popup.locator('[data-presenter-slide] [data-el-id="build"]')).not.toHaveClass(
     /artboard-anim-hidden/,
   )
-  await quiet(page)
-  await page.mouse.wheel(0, 120)
+  await quiet(popup)
+  await popup.mouse.wheel(0, 120)
   await expect(slide).toHaveAttribute('data-index', '1')
-  // the wheel over the audience window steps the same show back
-  await quiet(page)
-  await popup.mouse.move(200, 200)
-  await popup.mouse.wheel(0, -120)
+  // the wheel over the audience page steps the same show back
+  await quiet(popup)
+  await page.mouse.move(640, 360)
+  await page.mouse.wheel(0, -120)
   await expect(slide).toHaveAttribute('data-index', '0')
-  await frame.locator('[data-presenter]').press('Escape')
+  await popup.locator('[data-presenter]').press('Escape')
   await expect.poll(() => popup.isClosed()).toBe(true)
 })

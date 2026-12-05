@@ -43,14 +43,6 @@ export const Brush: IconNode = [
   ['path', { d: 'M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031' }],
 ]
 
-export const ChevronDown: IconNode = [
-  ['path', { d: 'm6 9 6 6 6-6' }],
-]
-
-export const ChevronRight: IconNode = [
-  ['path', { d: 'm9 18 6-6-6-6' }],
-]
-
 export const Circle: IconNode = [
   ['circle', { cx: '12', cy: '12', r: '10' }],
 ]
@@ -152,34 +144,6 @@ export const Flame: IconNode = [
   ['path', { d: 'M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4' }],
 ]
 
-export const FlipHorizontal2: IconNode = [
-  ['path', { d: 'M10 12H8' }],
-  ['path', { d: 'M16 12h-2' }],
-  ['path', { d: 'M22 12h-2' }],
-  ['path', { d: 'M4 12H2' }],
-  [
-    'path',
-    { d: 'M7.298 20.288A1 1 0 008 22h8a1 1 0 00.703-1.712l-3.991-3.99a1 1 0 00-1.424-.001z' },
-  ],
-  ['path', { d: 'M7.298 3.712A1 1 0 018 2h8a1 1 0 01.703 1.712l-3.991 3.99a1 1 0 01-1.424.001z' }],
-]
-
-export const FlipVertical2: IconNode = [
-  ['path', { d: 'M12 14v2' }],
-  ['path', { d: 'M12 20v2' }],
-  ['path', { d: 'M12 2v2' }],
-  ['path', { d: 'M12 8v2' }],
-  [
-    'path',
-    { d: 'M20.288 16.703A1 1 0 0022 16V8a1 1 0 00-1.712-.703l-3.99 3.991a1 1 0 00-.001 1.424z' },
-  ],
-  ['path', { d: 'M3.712 16.703A1 1 0 012 16V8a1 1 0 011.712-.703l3.99 3.991a1 1 0 01.001 1.424z' }],
-]
-
-export const Folder: IconNode = [
-  ['path', { d: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' }],
-]
-
 export const Hand: IconNode = [
   ['path', { d: 'M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2' }],
   ['path', { d: 'M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2' }],
@@ -249,6 +213,11 @@ export const PaintBucket: IconNode = [
   ['path', { d: 'm8.5 4.5 2.148-2.148a1.205 1.205 0 0 1 1.704 0l7.296 7.296a1.205 1.205 0 0 1 0 1.704l-7.592 7.592a3.615 3.615 0 0 1-5.112 0l-3.888-3.888a3.615 3.615 0 0 1 0-5.112L5.67 7.33' }],
 ]
 
+export const Pencil: IconNode = [
+  ['path', { d: 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z' }],
+  ['path', { d: 'm15 5 4 4' }],
+]
+
 export const Pentagon: IconNode = [
   ['path', { d: 'M10.83 2.38a2 2 0 0 1 2.34 0l8 5.74a2 2 0 0 1 .73 2.25l-3.04 9.26a2 2 0 0 1-1.9 1.37H7.04a2 2 0 0 1-1.9-1.37L2.1 10.37a2 2 0 0 1 .73-2.25z' }],
 ]
@@ -281,19 +250,9 @@ export const RectangleCircle: IconNode = [
   ['circle', { cx: '14', cy: '12', r: '8' }],
 ]
 
-export const Redo2: IconNode = [
-  ['path', { d: 'm15 14 5-5-5-5' }],
-  ['path', { d: 'M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13' }],
-]
-
 export const RotateCcw: IconNode = [
   ['path', { d: 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' }],
   ['path', { d: 'M3 3v5h5' }],
-]
-
-export const RotateCw: IconNode = [
-  ['path', { d: 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8' }],
-  ['path', { d: 'M21 3v5h-5' }],
 ]
 
 export const Slash: IconNode = [
@@ -383,11 +342,6 @@ export const Type: IconNode = [
   ['path', { d: 'M9 20h6' }],
 ]
 
-export const Undo2: IconNode = [
-  ['path', { d: 'M9 14 4 9l5-5' }],
-  ['path', { d: 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11' }],
-]
-
 export const Wand: IconNode = [
   ['path', { d: 'M15 4V2' }],
   ['path', { d: 'M15 16v-2' }],
@@ -411,10 +365,6 @@ export const WandSparkles: IconNode = [
   ['path', { d: 'M11 3H9' }],
 ]
 
-export const X: IconNode = [
-  ['path', { d: 'M18 6 6 18' }],
-  ['path', { d: 'm6 6 12 12' }],
-]
 
 export const ZoomIn: IconNode = [
   ['circle', { cx: '11', cy: '11', r: '8' }],

@@ -81,6 +81,9 @@ export const ko = {
   aiSumInsertSectionBreak: '구역 나누기 삽입',
   aiSumApplyCommands: '서식 명령 실행',
   aiSumFindText: '문서 검색',
+  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  aiSumPictureSearch: 'Searched the picture library for “{query}”',
+  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
   aiSumReadGuide: '편집 가이드 읽기',
   aiSumRenderedPage: '페이지 {pages} 렌더링',
   aiSumRenderedPages: '페이지 {pages} 렌더링',

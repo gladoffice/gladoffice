@@ -43,6 +43,7 @@ import {
 } from './shared'
 import type { DocsHost } from './host'
 import { bindFontEmbedding, currentFontEmbedding, storeFontEmbedding } from './font-embedding'
+import { setGitFileInfo } from './git-file-info'
 import { documentProperties } from '../renderer/document-properties.svelte'
 import type { MarkdownSaveReceipt } from './markdown-session'
 import { installEditState } from './edit-state'
@@ -69,14 +70,8 @@ import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
-import {
-  DOCS_EXPORT_FORMATS,
-  GLADDOC_FOLDER,
-  docsSaveFormats,
-  encodeDocsAs,
-  saveAsCapture,
-  savedName,
-} from './save-as'
+import { DOCS_EXPORT_FORMATS, GLADDOC_FOLDER, docsSaveFormats } from './save-as'
+import type { CaptureAsMount } from './capture-as'
 import type { DecryptedDocx } from './docx-crypto'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
@@ -94,7 +89,7 @@ import '@gladoffice/ui/dropdown.css'
 import '@gladoffice/ui/ribbon-collapse.css'
 import '@gladoffice/ui/ai-panel-prefs.css'
 import '@gladoffice/ui/image-viewer.css'
-import { linkHost } from '../web-svelte/link-host'
+import { useHostLinks } from '../web-svelte/link-host'
 import '../renderer/tiptap.css'
 import '../renderer/styles.css'
 import '../renderer/styles-table-dialogs.css'
@@ -133,11 +128,7 @@ export async function mountEditor(
       : error
   let disposed = false
   const cleanups: Array<() => void> = []
-  // the shell's linked tabs (docs/spec/image-editor.md, Linked tab)
-  linkHost.openLinked = context.openLinked
-  cleanups.push(() => {
-    if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined
-  })
+  cleanups.push(useHostLinks(context)) // the shell's linked tabs and libraries (link-host.ts)
   let agent: ReturnType<typeof createDocsAgentMount>
   const dispose = () => {
     if (disposed) return
@@ -680,75 +671,21 @@ export async function mountEditor(
     }
     window.addEventListener('gladoffice-saving', saving)
     cleanups.push(() => window.removeEventListener('gladoffice-saving', saving))
-    /**
-     * Save As in another format (docs/spec/docs-format-entry.md): the current document
-     * encoded as `target`. Nothing is remembered for adoption: the shell reopens the
-     * saved file (or keeps this tab, for a text type written as a copy), and an
-     * acknowledgement in another format never relabels this session.
-     */
-    async function captureAs(
-      target: NonNullable<ReturnType<typeof docsFormatForName>>,
-      keepAlive?: () => void,
-    ) {
-      await waitUntilReady()
-      if (disposed || !controller) throw closedError()
-      await controller.prepareSave()
-      if (disposed) throw closedError()
-      const owner = controller.doc?.parsed
-      const name = savedName(
-        session.file ? session.name : (controller.doc?.fileName ?? session.name),
-        target,
-      )
-      // encodeDocsAs reads the body, its settings or the file as it is called, before it
-      // awaits: with the counter, at once (snapshot first)
-      return changes.capture(
-        () =>
-          encodeDocsAs(target, {
-            title: name.replace(/\.[^.]+$/, ''),
-            docx: async () =>
-              isDocsFamily(sourceFormat) &&
-              session.file &&
-              !controller!.hasUnsavedChanges &&
-              !encryption
-                ? session.file.bytes
-                : (await controller!.snapshotSave()()).bytes,
-            document: () => controller!.editor.getJSON(),
-            styles: () => controller!.ribbonStyles,
-            convert: (format, bytes) =>
-              convert(
-                {
-                  direction: 'export',
-                  format,
-                  bytes,
-                  isCurrent: () => !disposed && controller?.doc?.parsed === owner,
-                },
-                true,
-                keepAlive,
-              ),
-          }),
-        async (encoding) => {
-          const encoded = await encoding.catch((error: unknown) => {
-            throw localized(error)
-          })
-          if (disposed) throw closedError()
-          reportFormat(encoded.diagnostics)
-          const file = await saveAsCapture(
-            encoded,
-            { id: session.id, name, target },
-            {
-              encrypt: encryption ? (bytes) => encryption!.encrypt(bytes) : undefined,
-              warning: (items) =>
-                translate(currentLanguage, 'appDocsFormatWarning', {
-                  details: diagnosticDetails(items),
-                }),
-              unprotected: () =>
-                translate(currentLanguage, 'appDocsSavedWithoutPassword', { format: target }),
-            },
-          )
-          if (disposed) throw closedError()
-          return file
-        },
-      )
+    // Save As in another format (capture-as.ts) reads the mount's state through getters
+    const captureAsMount: CaptureAsMount = {
+      session,
+      sourceFormat,
+      changes,
+      controller: () => controller,
+      disposed: () => disposed,
+      encryption: () => encryption,
+      language: () => currentLanguage,
+      waitUntilReady,
+      closedError,
+      localized,
+      reportFormat,
+      diagnosticDetails,
+      convert,
     }
     async function captureCurrent(
       background = false,
@@ -768,7 +705,9 @@ export async function mountEditor(
         throw new Error(
           translate(currentLanguage, 'appDocsSaveAsUnsupported', { format: String(format) }),
         )
-      if (!background && target !== sourceFormat) return captureAs(target, keepAlive)
+      // Save As in another format loads with its first use (Docs' onUseAfterOpen)
+      if (!background && target !== sourceFormat)
+        return (await import('./capture-as')).captureAs(captureAsMount, target, keepAlive)
       await waitUntilReady()
       if (disposed || !controller) throw closedError()
       if (markdown) {
@@ -804,7 +743,10 @@ export async function mountEditor(
       const snapshot = (committed: boolean) =>
         !committed && !controller!.hasUnsavedChanges && session.file && !newerGladdoc
           ? { receipt: controller!.captureSaveReceipt()! }
-          : { write: controller!.snapshotSave() }
+          : {
+              write: controller!.snapshotSave(),
+              info: controller!.fileCtxRef.current.docInfo,
+            }
       return changes.capture(snapshot, async (taken) => {
         if (taken.receipt) return keep(session.makeFile(session.file!.bytes), taken)
         const result = await taken.write()
@@ -815,11 +757,11 @@ export async function mountEditor(
           bytes = converted.bytes
           reportFormat(converted.diagnostics)
         }
-        // ids carry from the file as it was opened or last saved (docs/spec/gladdoc.md)
+        // ids and Info carry from the file as it was opened or last saved (docs/spec/gladdoc.md)
         if (sourceFormat === 'gladdoc') {
           const codec = await import('./gladdoc-format')
           try {
-            bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes)
+            bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes, taken.info)
           } catch (error) {
             throw localized(error)
           }
@@ -846,7 +788,10 @@ export async function mountEditor(
           : (await controller.serializeDocument({ embedFonts: false })).bytes
       },
     })
-    cleanups.push(() => bindFontEmbedding(null))
+    cleanups.push(
+      () => bindFontEmbedding(null),
+      () => setGitFileInfo(null),
+    )
     const handle: EditorHandle = {
       get agent() {
         return agent?.surface
@@ -863,6 +808,12 @@ export async function mountEditor(
       },
       get agentTrack() {
         return agent?.track
+      },
+      insertLibraryItem(item) {
+        const current = () => (disposed ? undefined : controller?.editor)
+        const at = current()?.state // the place, taken before anything loads (docs-insert-ui.md)
+        const load = import('../web-svelte/library-insert')
+        return load.then((m) => m.insertInto(current, item, at))
       },
       // the workspace control's Undo and Redo (agent-rpc.md), without moving focus out of the dock
       undo() {

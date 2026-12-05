@@ -1,4 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script module lang="ts">
+  import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
+
+  /**
+   * An effect's dialog, loaded with the first effect opened (docs/spec/audio.md, Budgets),
+   * once for every Audio tab of the page
+   */
+  const effectDialog = lazyPart(() => import('./EffectDialog.svelte'))
+</script>
+
 <script lang="ts">
   import { tick } from 'svelte'
   import {
@@ -27,11 +37,10 @@
   import MenuBar, { type MenuBarMenu, type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ToolbarOverflow, { type ToolbarGroup } from '@gladoffice/ui/svelte/ToolbarOverflow.svelte'
   import type { AudioController } from './controller.svelte'
-  import EffectDialog from './EffectDialog.svelte'
   import { EFFECTS, type Effect } from './effects'
   import { uiLang } from './i18n'
   import Track from './Track.svelte'
-  import { clock, fitZoom, rulerLabel } from './view'
+  import { clock, fitZoom, rulerLabel, seconds } from './view'
 
   /** The Audio editor (docs/spec/audio.md, Editor): File row, toolbar, tracks, transport. */
   let {
@@ -70,6 +79,18 @@
 
   const tracks = $derived((void c.version, c.doc.tracks))
   const length = $derived((void c.version, c.doc.length))
+  // the transport's words for the tooltip and the name (docs/spec/audio.md, Where am I)
+  const totalLength = $derived(t('totalLength', { time: clock(length / c.rate) }))
+  const selectionSeconds = $derived(
+    t('seconds', { n: seconds(c.selection.start / c.rate, c.selection.end / c.rate, c.lang) }),
+  )
+  const selectionTip = $derived(
+    t('selectionTip', {
+      from: clock(c.selection.start / c.rate),
+      to: clock(c.selection.end / c.rate),
+      length: selectionSeconds,
+    }),
+  )
   /** the timeline shown: the document and a screen more */
   const span = $derived(Math.max(length, c.rate) + width * c.zoom)
 
@@ -225,9 +246,22 @@
     root?.querySelector<HTMLElement>('[data-au-sounds]')?.focus()
   }
 
-  function openEffect(entry: Effect) {
+  async function openEffect(entry: Effect) {
     menuOpen = null
     c.message = ''
+    if (!effectDialog.component) {
+      // the dialog's code comes with the first effect: Working… meanwhile, Effects disabled;
+      // a failed load says why in the toolbar, as a failed Preview does
+      c.busy = true
+      try {
+        await effectDialog.load()
+      } catch (error) {
+        c.message = error instanceof Error ? error.message : String(error)
+        return
+      } finally {
+        c.busy = false
+      }
+    }
     dialog = entry
   }
 
@@ -320,7 +354,7 @@
       label: t(entry.id),
       disabled: c.busy,
       command: `effect.${entry.id}`,
-      run: () => openEffect(entry),
+      run: () => void openEffect(entry),
     }))
   /** Edit's speech row, above the labels: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
   const speechEntries = (): MenuBarRow[] => [
@@ -549,6 +583,59 @@
       >
     {/if}
   </div>
+  <!-- the transport: its own row above the tracks, never folded into More (docs/spec/audio.md,
+       Editor); the buttons take the shared toolbar look, as Music's transport does -->
+  <div class="au-transport" role="toolbar" aria-label={t('transport')}>
+    <!-- one button, so the focus stays on it from Play to Pause -->
+    <button
+      type="button"
+      class="gladoffice-tool-button"
+      data-command="transport.play"
+      aria-label={c.playing ? t('pause') : t('play')}
+      title={c.playing ? t('pause') : t('play')}
+      onclick={() => c.togglePlay()}><Icon icon={c.playing ? Pause : Play} size={16} /></button
+    >
+    <button
+      type="button"
+      class="gladoffice-tool-button"
+      data-command="transport.stop"
+      aria-label={t('stop')}
+      title={t('stop')}
+      onclick={() => (c.recording ? void c.toggleRecord() : c.stop())}
+      ><Icon icon={Square} size={16} /></button
+    >
+    <button
+      type="button"
+      class="gladoffice-tool-button"
+      data-command="transport.loop"
+      aria-label={t('loop')}
+      title={t('loop')}
+      aria-pressed={c.loop}
+      onclick={() => c.toggleLoop()}><Icon icon={Repeat} size={16} /></button
+    >
+    <!-- "position / length", left to right in every language (as Music's clock); the full
+         words are the tooltip and the name (Where am I) -->
+    <span class="au-clock" dir="ltr">
+      <output class="au-time" aria-label={t('time')} title={t('time')}
+        >{clock(c.recording ? c.elapsed : c.playhead / c.rate)}</output
+      >
+      <span class="au-length" title={totalLength}
+        ><span aria-hidden="true">/ {clock(length / c.rate)}</span><span class="visually-hidden"
+          >{totalLength}</span
+        ></span
+      >
+    </span>
+    {#if c.hasRange}
+      <!-- read as shown, in the translated words; the tooltip spells it out -->
+      <span class="au-selection" title={selectionTip}
+        >{t('selectionRange', {
+          from: clock(c.selection.start / c.rate),
+          to: clock(c.selection.end / c.rate),
+          length: selectionSeconds,
+        })}</span
+      >
+    {/if}
+  </div>
   <div class="au-main" onwheel={wheel}>
     <div class="au-ruler-row">
       <div class="au-corner"></div>
@@ -580,53 +667,10 @@
       </div>
     </div>
   </div>
-  <div class="au-transport" role="toolbar" aria-label={t('transport')}>
-    <!-- one button, so the focus stays on it from Play to Pause -->
-    <button
-      type="button"
-      class="au-icon"
-      data-command="transport.play"
-      aria-label={c.playing ? t('pause') : t('play')}
-      title={c.playing ? t('pause') : t('play')}
-      onclick={() => c.togglePlay()}><Icon icon={c.playing ? Pause : Play} size={16} /></button
-    >
-    <button
-      type="button"
-      class="au-icon"
-      data-command="transport.stop"
-      aria-label={t('stop')}
-      title={t('stop')}
-      onclick={() => (c.recording ? void c.toggleRecord() : c.stop())}
-      ><Icon icon={Square} size={16} /></button
-    >
-    <button
-      type="button"
-      class="au-icon"
-      data-command="transport.loop"
-      aria-label={t('loop')}
-      title={t('loop')}
-      aria-pressed={c.loop}
-      onclick={() => c.toggleLoop()}><Icon icon={Repeat} size={16} /></button
-    >
-    <output class="au-time" aria-label={t('time')}
-      >{clock(c.recording ? c.elapsed : c.playhead / c.rate)}</output
-    >
-    <!-- the length and the selection's range (docs/spec/audio.md, Where am I) -->
-    <span class="au-span">{t('totalLength', { time: clock(length / c.rate) })}</span>
-    {#if c.hasRange}
-      <span class="au-span"
-        >{t('selectionRange', {
-          from: clock(c.selection.start / c.rate),
-          to: clock(c.selection.end / c.rate),
-          length: clock((c.selection.end - c.selection.start) / c.rate),
-        })}</span
-      >
-    {/if}
-  </div>
   <!-- a modeless dialog leaves Effects free: another effect opens its own dialog -->
   {#key dialog}
-    {#if dialog}
-      <EffectDialog controller={c} effect={dialog} onClose={() => void backToEffects()} />
+    {#if dialog && effectDialog.component}
+      <effectDialog.component controller={c} effect={dialog} onClose={() => void backToEffects()} />
     {/if}
   {/key}
 </div>
@@ -731,22 +775,45 @@
   .au-hscroll div {
     height: 1px;
   }
+  /* one line at every width: the selection cuts short, the buttons and the time never */
   .au-transport {
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 4px;
-    padding: 6px 8px;
-    border-top: 1px solid var(--border);
+    min-width: 0;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--border);
     background: var(--chrome-bg);
+    /* its own width decides when " / length" gives way (below) */
+    container-type: inline-size;
   }
-  .au-time {
+  /* too narrow for "1:00:00.000 / 2:00:00.000" beside three 44 px buttons: the length goes
+     first and the position stays */
+  @container (max-width: 400px) {
+    .au-length {
+      display: none;
+    }
+  }
+  .au-clock {
+    flex: none;
     margin-inline-start: 8px;
     font-variant-numeric: tabular-nums;
     font-size: var(--text-sm);
+    white-space: nowrap;
   }
-  .au-span {
-    margin-inline-start: 8px;
+  .au-length {
+    color: var(--text-secondary);
+  }
+  .au-selection {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-inline-start: auto;
+    padding-inline-start: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
     font-size: var(--text-sm);
     color: var(--text-secondary);
@@ -805,7 +872,8 @@
     .au-editor :global(input[type='number']) {
       min-height: 44px;
     }
-    .au-editor :global(.au-icon) {
+    .au-editor :global(.au-icon),
+    .au-transport .gladoffice-tool-button {
       width: 44px;
       min-width: 44px;
       height: 44px;

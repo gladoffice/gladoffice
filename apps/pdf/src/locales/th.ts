@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'คุณสมบัติ',
   'panels.empty': 'ยังไม่มีรายการ',
   'panels.bookmarkDefault': 'หน้า {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'รายการบุ๊กมาร์กนี้ใหญ่เกินไปหรือซ้อนกันหลายระดับเกินกว่าจะแก้ไขที่นี่ได้ (สูงสุด 10,000 บุ๊กมาร์ก ซ้อนได้ 64 ระดับ)',
   'panels.bookmarkAdd': 'เพิ่มบุ๊กมาร์กสำหรับหน้าปัจจุบัน',
   'panels.bookmarkRename': 'เปลี่ยนชื่อ',
   'panels.bookmarkExpand': 'ขยาย “{name}”',
@@ -486,6 +488,10 @@ export default {
   'edit.case.menu': 'เปลี่ยนตัวพิมพ์เล็ก/ใหญ่',
   'edit.case.sentence': 'ขึ้นต้นประโยคด้วยตัวพิมพ์ใหญ่',
   'edit.image.insert': 'รูปภาพ',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'แทนที่',
   'edit.image.extract': 'แยก',
   'edit.image.rotateCw': 'หมุนไปทางขวา',

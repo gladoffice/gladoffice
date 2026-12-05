@@ -10,6 +10,9 @@ export default {
   redo: 'Opnieuw',
   tools: 'Gereedschappen',
   brush: 'Penseel',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Gum',
   smudge: 'Uitsmeren',
   text: 'Tekst',
@@ -211,7 +214,6 @@ export default {
   colorBlack: 'Zwart',
   colorWhite: 'Wit',
   colorGray: 'Grijs',
-  libraryFailed: 'De afbeelding kon niet worden geladen.',
   // layer model
   blendMode: 'Overvloeimodus',
   blendNormal: 'Normaal',
@@ -450,4 +452,5 @@ export default {
   rasterizeLayer: 'Laag rasteren',
   editShape: 'Vorm bewerken',
   makeShape: 'Vorm maken',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

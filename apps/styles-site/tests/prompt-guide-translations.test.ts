@@ -46,6 +46,15 @@ it('the guide and rules follow the prompt language where translated, else Englis
   })
 })
 
+it('the exported guide, rules and motion guide name no GladOffice tool, CLI, MCP or check', async () => {
+  // owner rule, 2026-12-02: an exported prompt or guide assumes GladOffice is not installed
+  const ours =
+    /GladOffice|gladoffice|\bMCP\b|\bCLI\b|design[_ ](?:check|read|apply)|\bnpx\b|\bmcp install\b|\bguide design\b|ffmpeg/i
+  for (const short of [false, true])
+    expect((await guideFrom(undefined, short)).text, `short ${short}`).not.toMatch(ours)
+  expect((await motionFrom(undefined, undefined)).text).not.toMatch(ours)
+})
+
 it('the motion guide follows the prompt language where translated, else English', async () => {
   // styles-site.md, Prompt, Video motion guide
   const own = { source: {}, review: 'Prüfe es.' }

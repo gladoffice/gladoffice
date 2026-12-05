@@ -21,7 +21,7 @@ import {
   type VoiceNo,
   type WrittenAlter,
 } from '@gladoffice/music-core'
-import { isRest, type Clef, type StaffEvent } from './staff-events'
+import { beatKey, isRest, type Clef, type StaffEvent } from './staff-events'
 
 /** Accompaniment notes: a lighter document ink, the same in both themes and in exports. */
 export const LIGHT_INK = '#5c5c5c'
@@ -31,7 +31,7 @@ export const STAVE_Y = 144
 /** From one staff's top to the next one's, with room for ledger lines between them. */
 export const STAFF_GAP = 152
 /** Lyrics: the words' size, a verse's line height, and their baseline below the staff. */
-export const LYRIC_SIZE = 12
+export { LYRIC_SIZE } from './lyric-text'
 export const LYRIC_LINE = 20
 export const LYRIC_GAP = 26
 /** below the dynamics and hairpins a staff has, and below its pedal marks */
@@ -231,4 +231,58 @@ export const timeX = (line: Placed[], p: Placed, tick: number) => {
     if (tick < t1) return x0 + ((tick - t0) / (t1 - t0)) * (x1 - x0)
   }
   return grid.at(-1)![1]
+}
+
+/** What a note without words takes in a bar at the least: its notehead and some space. */
+const NOTE_ROOM = 24
+
+/**
+ * Keeps room for a bar's syllables beside their noteheads (Lyrics on the score): VexFlow's
+ * formatter never sets notes closer than their modifiers' widths, so the widths take the
+ * syllables' room once the real modifiers (accidentals, dots, marks) have been placed. A
+ * bar too narrow for its syllables even alone on a system (`width`, its notes' room) gets
+ * the room scaled down, so the notes stay inside it and only the words may touch. Voices
+ * and staves share the bar's beats: a beat needs its widest syllable's room once.
+ */
+export function reserveLyricRooms(
+  voices: { notes: StaveNote[]; rooms: { left: number; right: number }[]; starts: number[] }[],
+  width: number,
+): void {
+  // the widest room at each beat with words, and a notehead's room for each other beat of
+  // any voice (a faster voice without words needs its columns too)
+  const widest = new Map<number, number>()
+  const bare = new Set<number>()
+  for (const { rooms, starts } of voices) {
+    rooms.forEach((r, i) => {
+      const at = beatKey(starts[i]!)
+      if (r.left) widest.set(at, Math.max(widest.get(at) ?? 0, r.left + r.right))
+      else bare.add(at)
+    })
+  }
+  for (const at of widest.keys()) bare.delete(at)
+  const words = [...widest.values()].reduce((sum, w) => sum + w, 0)
+  if (!words) return
+  // VexFlow pads every beat's column on both sides (TickContext padding 1)
+  const heads = NOTE_ROOM * (1 + bare.size) + 2 * widest.size
+  const fit = Math.max(0, Math.min(1, (width - heads) / words))
+  for (const { notes, rooms } of voices) reserve(notes, rooms, fit)
+}
+
+function reserve(notes: StaveNote[], rooms: { left: number; right: number }[], fit: number) {
+  notes.forEach((note, i) => {
+    const room = rooms[i]!
+    if (!room.left) return
+    const preFormat = note.preFormat.bind(note)
+    note.preFormat = () => {
+      preFormat()
+      const context = note.getModifierContext()
+      if (!context) return
+      const state = context.getState()
+      const half = note.getGlyphWidth() / 2
+      state.leftShift = Math.max(state.leftShift, room.left * fit - half)
+      state.rightShift = Math.max(state.rightShift, room.right * fit - half)
+      // the context's width is the sum of both, read as part of the note's width
+      ;(context as unknown as { width: number }).width = state.leftShift + state.rightShift
+    }
+  })
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
 import { unzipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorKind, SaveFormat } from '@gladoffice/platform'
@@ -35,7 +36,22 @@ let behaviour: {
   save?: (format: string) => Promise<unknown>
 } = { saveFormats: [], exportFormats: [] }
 const format = (id: string): SaveFormat => ({ id, extensions: [id], mimeType: 'x/y' })
+/** an MP4's top-level boxes when their sizes add up to the whole file, else null */
+function topBoxes(bytes: Uint8Array): string[] | null {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const names: string[] = []
+  let at = 0
+  for (; at + 8 <= bytes.length && view.getUint32(at) >= 8; at += view.getUint32(at))
+    names.push(String.fromCharCode(...bytes.subarray(at + 4, at + 8)))
+  return at === bytes.length ? names : null
+}
 const openHidden = vi.hoisted(() => vi.fn())
+/** the desktop app's OpenH264 switch (docs/spec/desktop.md, OpenH264 from Cisco) */
+const openH264 = vi.hoisted(() => ({ on: false }))
+vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
+  ...(await original<typeof import('@gladoffice/platform/desktop-openh264')>()),
+  openH264On: async () => openH264.on,
+}))
 vi.mock('../src/hidden-editor', async (original) => ({
   ...(await original<typeof import('../src/hidden-editor')>()),
   openHidden,
@@ -52,7 +68,7 @@ vi.mock('@gladoffice/image-editor/batch', async (original) => ({
 const pictureToPdf = vi.hoisted(() => vi.fn(async () => new TextEncoder().encode('%PDF-1.7')))
 vi.mock('@gladoffice/pdf/picture-pdf', () => ({ pictureToPdf }))
 
-const { convertFiles, convertedOutput } = await import('../src/convert/runner')
+const { convertFiles, convertedOutput, noteList } = await import('../src/convert/runner')
 
 const target = (over: Partial<ConversionTarget> & { id: string }): ConversionTarget => ({
   ext: over.id,
@@ -232,6 +248,29 @@ it('an Export target calls exportAs', async () => {
   expect(new TextDecoder().decode(result.files[0]!.bytes)).toBe('deck.pptx→pdf')
 })
 
+it("the files' notes reach the page once each, with how many times they were given", async () => {
+  const result = await convertFiles([job('a.pptx', docsPdf), job('b.pptx', docsPdf)])
+  expect(result.notes).toEqual([
+    { text: 'an alert', count: 2 },
+    { text: 'Some fonts could not be downloaded', count: 2 },
+  ])
+  // no notes: an empty list
+  expect(
+    noteList([{ name: 'x.pdf', bytes: new Uint8Array(), mimeType: 'application/pdf' }]),
+  ).toEqual([])
+  // in the order first said; the same text twice in one file counts twice
+  expect(
+    noteList([
+      { name: 'a.ogg', bytes: new Uint8Array(), mimeType: 'audio/ogg', notes: ['Opus', 'Opus'] },
+      { name: 'b.webm', bytes: new Uint8Array(), mimeType: 'video/webm', notes: ['WebM'] },
+      { name: 'c.ogg', bytes: new Uint8Array(), mimeType: 'audio/ogg', notes: ['Opus'] },
+    ]),
+  ).toEqual([
+    { text: 'Opus', count: 3 },
+    { text: 'WebM', count: 1 },
+  ])
+})
+
 it('an Export target is asked for at once, whatever the export list says while opening', async () => {
   // an island's list may not have come yet: the export is not checked against it
   behaviour.exportFormats = []
@@ -364,6 +403,43 @@ it("an Export target passes the chosen settings and reports the export's progres
   expect(hosts[2]!.exportAs).toHaveBeenCalledWith('gif', undefined, { width: 720, fps: 15 })
 })
 
+it('an MP4 written as WebM is named .webm and keeps its notice', async () => {
+  openHidden.mockImplementationOnce(async (file: { name: string }, kind: EditorKind) => {
+    const host: FakeHost = {
+      name: file.name,
+      kind,
+      pageEditor: false,
+      save: vi.fn(),
+      exportAs: vi.fn(async () => ({
+        id: 'x',
+        name: 'deck.webm',
+        bytes: new Uint8Array([1]),
+        mimeType: 'video/webm',
+        notices: ['Exported. This browser cannot write MP4, so the video was saved as WebM.'],
+      })),
+    }
+    hosts.push(host)
+    return {
+      notes: [],
+      ...host,
+      saveFormats: () => [],
+      exportFormats: async () => [],
+      dispose: async () => {},
+    }
+  })
+  const mp4 = {
+    kind: 'slides' as const,
+    target: target({ id: 'mp4', options: 'video', needs: 'video-encoder' }),
+  }
+  vi.stubGlobal('VideoEncoder', class {})
+  const result = await convertFiles([job('deck.pptx', mp4)])
+  expect(result.files[0]).toMatchObject({
+    name: 'deck.webm',
+    mimeType: 'video/webm',
+    notes: ['Exported. This browser cannot write MP4, so the video was saved as WebM.'],
+  })
+})
+
 it('a video target is skipped where the browser has no video encoder', async () => {
   expect(typeof (globalThis as { VideoEncoder?: unknown }).VideoEncoder).toBe('undefined')
   const webm = {
@@ -376,6 +452,60 @@ it('a video target is skipped where the browser has no video encoder', async () 
   // skipped before its editor opened; GIF needs no encoder
   expect(openHidden).toHaveBeenCalledTimes(1)
   expect(result.files.map((file) => file.name)).toEqual(['wave.gif'])
+})
+
+it("an MP4 target is converted without a VideoEncoder where the desktop app's OpenH264 is on", async () => {
+  expect(typeof (globalThis as { VideoEncoder?: unknown }).VideoEncoder).toBe('undefined')
+  openH264.on = true
+  const mp4 = {
+    kind: 'svg' as const,
+    target: target({ id: 'mp4', options: 'video', needs: 'video-encoder' }),
+  }
+  const webm = {
+    kind: 'svg' as const,
+    target: target({ id: 'webm', options: 'video', needs: 'video-encoder' }),
+  }
+  // a video file saved as MP4 goes through the video viewer's own encoders, never OpenH264
+  const clip = {
+    kind: 'video' as const,
+    target: target({ id: 'mp4', via: 'save', needs: 'video-encoder' }),
+  }
+  // what the SVG editor's headless export answers: a real, playable MP4 (3 s of H.264)
+  const ftyp = new Uint8Array(
+    readFileSync(new URL('../../../e2e/web/fixtures/motion/clip.mp4', import.meta.url)),
+  )
+  behaviour.exportFormats = [format('mp4')]
+  openHidden.mockImplementationOnce(async (file: { name: string }) => ({
+    notes: [],
+    save: vi.fn(),
+    exportAs: vi.fn(async () => ({
+      id: 'x',
+      name: 'out.mp4',
+      bytes: ftyp,
+      mimeType: 'video/mp4',
+      lastModified: 1,
+    })),
+    saveFormats: () => [],
+    exportFormats: async () => [format('mp4')],
+    dispose: async () => void events.push(`removed ${file.name}`),
+  }))
+  const result = await convertFiles([
+    job('wave.svg', mp4),
+    job('wave.svg', webm),
+    job('clip.webm', clip),
+  ])
+  openH264.on = false
+  // the MP4 is written (OpenH264); WebM and the clip still need the browser's encoder
+  expect(openHidden).toHaveBeenCalledTimes(1)
+  expect(result.files).toHaveLength(1)
+  expect(result.files[0]).toMatchObject({ name: 'wave.mp4', mimeType: 'video/mp4' })
+  // the whole file, its boxes complete: ftyp, moov (the track), mdat (the frames)
+  expect(result.files[0]!.bytes).toEqual(ftyp)
+  expect(topBoxes(result.files[0]!.bytes)).toEqual(['ftyp', 'moov', 'free', 'mdat'])
+  expect(result.skipped).toEqual([
+    { name: 'wave.svg', reason: 'This browser cannot write video' },
+    { name: 'clip.webm', reason: 'This browser cannot write video' },
+  ])
 })
 
 it('a page-image zip keeps its .zip name', async () => {

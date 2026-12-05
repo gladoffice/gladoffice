@@ -351,4 +351,67 @@ export const PROMPT_IT: PromptStrings = {
       'world-contemporary': 'un solo oggetto delle strade e degli schermi di quella cultura',
     },
   },
+  check: {
+    strongest:
+      'Riserva i tratti più marcati dello stile all’unico elemento da notare per primo; lascia semplici e leggibili il corpo del testo e i piccoli dettagli.',
+    share: 'circa {pct} %',
+    ratio: 'Scala tipografica: ogni dimensione è {ratio} volte quella immediatamente inferiore.',
+    tiers: {
+      display: 'Titoli d’impatto',
+      heading: 'Titoli',
+      label: 'Etichette',
+      body: 'Corpo del testo',
+    },
+    cases: {
+      upper: 'tutto maiuscolo',
+      lower: 'tutto minuscolo',
+      title: 'maiuscole da titolo',
+      sentence: 'maiuscole come in una frase',
+      'small-caps': 'maiuscoletto',
+    },
+    tier: '{tier}: {case}, spaziatura dei caratteri {tracking} em, interlinea {leading}',
+    title: 'Prima di concludere, controlla',
+    colours: 'Solo questi colori:',
+    shares: 'Solo questi colori, ciascuno all’incirca nella proporzione di superficie indicata:',
+    fonts: 'Solo questi caratteri tipografici e pesi: {fonts}.',
+    pairs: 'Corpo del testo solo con queste coppie di colori (4.5:1):',
+    large:
+      'Per i titoli e il testo grande puoi usare anche queste coppie con contrasto di almeno 3:1:',
+    pair: '{fg} su {bg} ({ratio}:1)',
+    buttons:
+      'Etichette dei pulsanti su {bg}: nessun colore raggiunge 4.5:1; il migliore è {fg} con {ratio}:1, quindi usa testo grande e in grassetto.',
+    avoid: 'Niente di tutto questo',
+    preview:
+      'Se puoi visualizzare un’anteprima o renderizzare il risultato, esaminalo e correggi tutto ciò che non rispetta questo elenco.',
+  },
+  never: {
+    items: {
+      colour: 'Palette di colori',
+      fonts: 'Abbinamenti di caratteri',
+      layout: 'Impaginazioni',
+      motion: 'Movimento',
+      texture: 'Texture',
+      ornaments: 'Ornamenti',
+      charts: 'Stili dei grafici',
+    },
+    hues: 'Un colore principale o d’accento in queste tonalità: {hues}',
+    hue: {
+      red: 'rosso',
+      orange: 'arancione',
+      yellow: 'giallo',
+      green: 'verde',
+      cyan: 'ciano',
+      blue: 'blu',
+      purple: 'viola',
+      pink: 'rosa',
+    },
+    flags: {
+      gradient: 'Riempimenti sfumati',
+      shadow: 'Ombre di qualsiasi tipo',
+      'soft-shadow': 'Ombre morbide e sfocate (sono ammesse le ombre nette e spostate)',
+      glow: 'Aloni luminosi',
+    },
+    rounded: 'Angoli arrotondati',
+    radius: 'Angoli con raggio superiore al {pct} % del lato corto',
+  },
 }

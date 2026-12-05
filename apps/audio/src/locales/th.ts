@@ -94,6 +94,8 @@ export default {
   emptyTrack: 'เปิดไฟล์เสียง นำเข้าเสียงลงในแทร็ก หรือบันทึกเสียง',
   totalLength: 'ความยาว {time}',
   selectionRange: 'ส่วนที่เลือก {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'พอดีความกว้าง',
   crossfade: 'ครอสเฟด',
   crossfadeLength: 'ความยาว (วินาที)',
@@ -145,4 +147,14 @@ export default {
   exportLabels: 'ส่งออกช่วงที่ติดป้ายกำกับ',
   labelsExported: '{count, plural, other {ส่งออกช่วงที่ติดป้ายกำกับแล้ว # ช่วง}}',
   labelsNotKept: 'เก็บป้ายกำกับได้เฉพาะในไฟล์ WAV เท่านั้น ไฟล์นี้บันทึกโดยไม่มีป้ายกำกับ',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, other {ในโปรเจกต์มีเสียง # รายการที่ไม่มีคลิปใดใช้ ระบบจะไม่รวมเสียงเหล่านี้เมื่อบันทึกครั้งถัดไป}}',
+  projectUnknownEntries:
+    '{count, plural, other {มีไฟล์ # ไฟล์ที่ไม่ใช่ส่วนหนึ่งของโปรเจกต์ปะปนอยู่ ระบบจะไม่รวมไฟล์เหล่านี้เมื่อบันทึกครั้งถัดไป}}',
+  projectSourceLength:
+    '{count, plural, other {เสียง # รายการมีความยาวหลังถอดรหัสไม่ตรงกับที่ระบุในโปรเจกต์ จึงปรับความยาวให้ตรงกันแล้ว}}',
+  projectUnplayable:
+    '{count, plural, other {รุ่นนี้เล่นเสียง # รายการในโปรเจกต์ไม่ได้ คลิปที่ใช้เสียงเหล่านี้จึงไม่มีเสียงเมื่อเล่นที่นี่}}',
+  mixTooLong: 'โปรเจกต์นี้ยาวเกินกว่าจะมิกซ์เสียงในหน่วยความจำได้',
 } satisfies Record<keyof typeof en, string>

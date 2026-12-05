@@ -13,7 +13,6 @@ import {
   type JsonSchema,
   normalizeOps,
   opAliasIndex,
-  type OpCatalogBody,
   OpError,
   type OpFailure,
   rejectedOp,
@@ -35,68 +34,26 @@ import {
   reverse,
 } from './effects'
 import { mix } from './mix'
-import { AudioDoc, type Channels, type Clipboard, type Ducking, isSilent } from './model'
+import {
+  AudioDoc,
+  type Channels,
+  type Clipboard,
+  isSilent,
+  READ_ONLY,
+  type TrackPatch,
+} from './model'
 import { applyLabelOp, isLabelOp } from './ops-labels'
-import { isSoundOp, type SoundGuide, soundNote } from './ops-sound'
+import { applyMetaOp, META_OP, metaOpFault } from './ops-meta'
+import { isSoundOp } from './ops-sound'
 import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
-import { AUDIO_OP_NAMES, type AudioOpName, GROUPS, OPS, type OpSpec, schemaOf } from './op-specs'
+import { AUDIO_OP_NAMES, type AudioOpName, OPS, type OpSpec, schemaOf } from './op-specs'
 
+// The agents' catalogue (audioOpCatalogBody) is `./ops-catalog`: re-exported here it would
+// carry every op's note and example into the editor's first open.
 export { AUDIO_OP_NAMES, type AudioOpName }
 export { LAZY_EFFECT_NAMES } from './ops-effects'
-
-let cached:
-  | { ids: readonly string[]; voices: readonly string[]; sound?: SoundGuide; body: OpCatalogBody }
-  | undefined
-
-/**
- * The catalogue: one entry per op with its JSON schema (the agent's tools, the guide).
- * `sfxIds`, the built-in sounds' ids, become insertSound's enum and `voiceIds` tts's: the
- * agent surface and the CLI pass them; this module imports no list, so the editor's first
- * open carries none. `sound`, the recipes' parameters and the built-ins' lengths, peaks and
- * bands, joins the sound ops' notes (`soundNote`).
- */
-export function audioOpCatalogBody(
-  sfxIds: readonly string[] = [],
-  voiceIds: readonly string[] = [],
-  sound?: SoundGuide,
-): OpCatalogBody {
-  if (cached?.ids === sfxIds && cached.voices === voiceIds && cached.sound === sound)
-    return cached.body
-  const withEnum = (schema: JsonSchema, field: string, ids: readonly string[]): JsonSchema => {
-    const prop = schema.properties?.[field]
-    return prop && ids.length
-      ? { ...schema, properties: { ...schema.properties, [field]: { ...prop, enum: [...ids] } } }
-      : schema
-  }
-  const withIds = (schema: JsonSchema) =>
-    withEnum(withEnum(schema, 'sound', sfxIds), 'voice', voiceIds)
-  const body: OpCatalogBody = {
-    domain: 'audio',
-    groups: GROUPS.map((g) => ({
-      ...g,
-      ops: AUDIO_OP_NAMES.filter((op) => OPS[op].group === g.name),
-    })),
-    ops: GROUPS.flatMap((g) =>
-      AUDIO_OP_NAMES.filter((op) => OPS[op].group === g.name).map((op) => {
-        const spec: OpSpec = OPS[op]
-        const schema = withParams(withIds(schemaOf(op)), op, sound)
-        return {
-          op,
-          group: g.name,
-          signature: signatureOf(schema),
-          note: soundNote(op, spec.note, sound),
-          schema,
-          ...(spec.example ? { examples: [spec.example] } : {}),
-          ...(spec.fieldAliases ? { fieldAliases: spec.fieldAliases } : {}),
-        }
-      }),
-    ),
-  }
-  cached = { ids: sfxIds, voices: voiceIds, sound, body }
-  return body
-}
 
 let aliasEntries: { op: string; fieldAliases?: Record<string, string> }[] | undefined
 
@@ -107,16 +64,6 @@ function canonicalAudioOps(ops: readonly unknown[]): readonly unknown[] {
     fieldAliases: (OPS[op] as OpSpec).fieldAliases,
   }))
   return normalizeOps(opAliasIndex(aliasEntries), ops)
-}
-
-/** insertSynth's schema with every recipe parameter, when the host's guide has them */
-function withParams(schema: JsonSchema, op: string, sound?: SoundGuide): JsonSchema {
-  const params = schema.properties?.params
-  if (op !== 'insertSynth' || !params || !sound?.params) return schema
-  return {
-    ...schema,
-    properties: { ...schema.properties, params: { ...params, properties: { ...sound.params } } },
-  }
 }
 
 const usageOf = (name: AudioOpName) => `Usage: ${name} ${signatureOf(schemaOf(name))}`
@@ -204,7 +151,10 @@ export function parseAudioOp(raw: unknown): AudioOp {
     throw new OpError('an op must be an object', 'op_rejected', {
       usage: usageOf(name as AudioOpName),
     })
-  const fault = checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>)
+  const fault =
+    name === META_OP
+      ? metaOpFault(raw as Record<string, unknown>)
+      : checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>)
   if (fault) throw rejectedOp(fault, { usage: usageOf(name as AudioOpName) })
   return raw as AudioOp
 }
@@ -697,10 +647,10 @@ function applyOne(state: State, op: AudioOp): string {
     }
     case 'setTrack': {
       const id = trackOf(state, op)
-      const keys = ['name', 'volume', 'mute', 'solo', 'ducking'] as const
+      const keys = ['name', 'volume', 'pan', 'mute', 'solo', 'ducking', 'colour'] as const
       const patch = Object.fromEntries(
         keys.filter((k) => op[k] !== undefined).map((k) => [k, op[k] ?? undefined]),
-      ) as { name?: string; volume?: number; mute?: boolean; solo?: boolean; ducking?: Ducking }
+      ) as TrackPatch
       if (!Object.keys(patch).length)
         throw new OpError(`setTrack: give at least one of ${keys.join(', ')}`, 'op_rejected', {
           usage: usageOf(op.op),
@@ -711,6 +661,7 @@ function applyOne(state: State, op: AudioOp): string {
     default: {
       if (isLabelOp(op.op))
         return applyLabelOp(doc, { ...op, op: op.op }, state.selection, usageOf(op.op))
+      if (op.op === META_OP) return applyMetaOp(doc, op)
       const name = op.op as LazyEffectName
       const run = need(state.modules.effects?.[name], op)
       return effect(state, op, LAZY_EFFECTS[name].label(op), (c, r) => run(c, r, op))
@@ -765,7 +716,8 @@ export function applyAudioOpsSync(
   modules: AudioOpModules = {},
 ): AudioOpsResult {
   const rawOps = canonicalAudioOps(ops)
-  const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels)
+  if (doc.readOnly) return readOnly(rawOps)
+  const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels, doc.meta)
   const selection = env.selection ?? { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
   const state: State = {
     doc: scratch,
@@ -787,8 +739,9 @@ export function applyAudioOpsSync(
       return failure(index, rawOps[index], err)
     }
   }
-  const changed = scratch.tracks !== doc.tracks || scratch.labels !== doc.labels
-  if (changed) doc.commit(scratch.tracks, scratch.labels)
+  const changed =
+    scratch.tracks !== doc.tracks || scratch.labels !== doc.labels || scratch.meta !== doc.meta
+  if (changed) doc.commit(scratch.tracks, scratch.labels, scratch.meta)
   const after = doc.length
   const sized = rawOps.some((op) => (op as { op?: unknown } | null)?.op === 'setLength')
   const lengthened =
@@ -805,6 +758,16 @@ export function applyAudioOpsSync(
   }
 }
 
+/** a batch on a read-only document (a newer minor's project): refused at its first op */
+const readOnly = (ops: readonly unknown[]): AudioOpsResult => ({
+  failure: {
+    index: 0,
+    op: String((ops[0] as { op?: unknown } | undefined)?.op ?? '?'),
+    error: READ_ONLY,
+    reason: 'op_rejected',
+  },
+})
+
 const lengthNote = (from: number, to: number) => ({
   from,
   to,
@@ -817,6 +780,22 @@ export async function applyAudioOps(
   given: readonly unknown[],
   env: AudioOpEnv = {},
 ): Promise<AudioOpsResult> {
+  // a read-only document refuses before anything loads (the step checks it again)
+  if (doc.readOnly) return readOnly(canonicalAudioOps(given))
+  const prepared = await prepareAudioOps(given, env)
+  return 'failure' in prepared
+    ? prepared
+    : applyAudioOpsSync(doc, prepared.ops, env, prepared.modules)
+}
+
+/**
+ * Checks every op and loads what the batch needs (code, files, speech), changing nothing:
+ * the parsed ops and the modules `applyAudioOpsSync` runs them with, or the first failure.
+ */
+export async function prepareAudioOps(
+  given: readonly unknown[],
+  env: AudioOpEnv = {},
+): Promise<{ failure: OpFailure } | { ops: AudioOp[]; modules: AudioOpModules }> {
   const rawOps = canonicalAudioOps(given)
   if (!rawOps.length)
     return {
@@ -879,5 +858,5 @@ export async function applyAudioOps(
       )
     }
   }
-  return applyAudioOpsSync(doc, ops, env, modules)
+  return { ops, modules }
 }

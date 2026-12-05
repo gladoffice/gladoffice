@@ -353,11 +353,11 @@ describe('hidden slides', () => {
     ui.presenter = true
     flushSync()
     await tick()
-    const console_ = document.body.querySelector<HTMLElement>('[data-presenter]')!
+    await tick()
+    const console_ = popup.contentDocument!.querySelector<HTMLElement>('[data-presenter]')!
     console_.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     flushSync()
-    const audience = popup.contentDocument!
-    expect(audience.querySelector('[data-audience-slide]')?.getAttribute('data-index')).toBe('2')
+    expect(document.querySelector('[data-audience-slide]')?.getAttribute('data-index')).toBe('2')
     console_.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     flushSync()
     windowOpen.mockRestore()
@@ -368,8 +368,8 @@ describe('hidden slides', () => {
 })
 
 describe('presenter view', () => {
-  it('shows the notes and the next slide here, and the slide in the audience window', async () => {
-    // an iframe stands in for the audience pop-up
+  it('shows the slide here, and the notes and the next slide in the presenter window', async () => {
+    // an iframe stands in for the presenter's pop-up
     const popup = document.body.appendChild(document.createElement('iframe'))
     const windowOpen = vi.spyOn(window, 'open').mockReturnValue(popup.contentWindow)
     await open(deck)
@@ -381,10 +381,11 @@ describe('presenter view', () => {
     ui.presenter = true
     flushSync()
     await tick()
-    const console_ = document.body.querySelector<HTMLElement>('[data-presenter]')!
+    await tick()
+    const console_ = popup.contentDocument!.querySelector<HTMLElement>('[data-presenter]')!
     expect(console_.textContent).toContain('Say hello')
     expect(console_.querySelector('[data-next-slide]')).not.toBeNull()
-    const audience = popup.contentDocument!
+    const audience = document
     expect(audience.querySelector('[data-audience-slide]')?.getAttribute('data-index')).toBe('0')
     console_.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     flushSync()

@@ -51,10 +51,9 @@ import { routeChromeShortcut } from '../chrome-key-route'
 import { runCellsChoice } from '../insert-delete-cells'
 import type { StatusBarFunc } from '../status-bar-stats'
 import {
-  activeSheetPdfRequest,
   handleApplyHeaderFooter as handleApplyHeaderFooterImpl,
   type PageLayoutContext,
-} from '../page-layout-actions'
+} from '../header-footer-apply'
 import { activeSheetCsvRequest, withSaveStatus, type CsvExportContext } from '../csv-export'
 import { t } from '../i18n/locale'
 import { solveGoalSeek } from '../goal-seek'
@@ -163,7 +162,9 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     saveAs: () => void handleSave('save-as'),
     undo: () => handleUndo(),
     redo: handleRedo,
-    pdfExportRequest: () => activeSheetPdfRequest(pageLayoutContext()),
+    // the PDF layout loads with the first export (page-layout-actions.ts)
+    pdfExportRequest: async () =>
+      (await import('../page-layout-actions')).activeSheetPdfRequest(pageLayoutContext()),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
     textSaveRequest: (format) =>
       withSaveStatus(csvExportContext(), format, async () =>

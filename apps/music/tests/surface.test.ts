@@ -12,6 +12,7 @@ import type {
 } from '@gladoffice/platform'
 import { createAgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { parseMusicFile } from '@gladoffice/music-core'
+import { writeWav } from '@gladoffice/audio-core'
 import { mountEditor } from '../src/index'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 
@@ -63,6 +64,25 @@ async function open(
   const undoRun = async (runId: string) => value(await agent.undoRun({ runId }))
   const score = async () => parseMusicFile((await handle.save()).bytes)
   return { handle, context, agent, value, run, undoRun, score }
+}
+
+const RATE = 22_050
+/** A sung line in stereo at 120 BPM, one quarter per pitch from 0 s, a breath between. */
+function sungWav(pitches: number[]): Uint8Array {
+  const quarter = 0.5
+  const left = new Float32Array(Math.round((pitches.length * quarter + 0.5) * RATE))
+  pitches.forEach((midi, n) => {
+    const f = 440 * 2 ** ((midi - 69) / 12)
+    const from = Math.round(n * quarter * RATE)
+    const length = Math.round((quarter - 0.06) * RATE)
+    for (let i = 0; i < length; i++) {
+      const env = Math.min(1, i / 400, (length - i) / 400)
+      const t = i / RATE
+      left[from + i] =
+        0.3 * env * (Math.sin(2 * Math.PI * f * t) + 0.4 * Math.sin(4 * Math.PI * f * t))
+    }
+  })
+  return writeWav([left, left.slice()], RATE)
 }
 
 const firstNote = (doc: Awaited<ReturnType<typeof parseMusicFile>>) =>
@@ -159,6 +179,33 @@ describe('music agent surface', () => {
     handle.dispose()
   })
 
+  it('music surface sets the song metadata as one undoable step and reads it back', async () => {
+    const { run, handle, score } = await open()
+    const meta = {
+      description: 'A morning song',
+      keywords: ['dawn'],
+      authors: [{ name: 'Ann', role: 'lyricist' }],
+      license: 'CC-BY-4.0',
+      licenseText: 'Credit Ann',
+      source: 'https://example.org/song',
+      language: ['zh', 'en'],
+    }
+    const [applied] = await run('edit', [
+      { name: 'music_apply', input: { ops: [{ op: 'setMeta', ...meta }] } },
+    ])
+    expect(applied!.mutated).toBe(true)
+    expect((await score()).meta).toEqual({ title: '晨光 Morning Light', ...meta })
+    const [read] = await run('read', [{ name: 'music_read', input: {} }])
+    expect(String(read!.output)).toContain(`Metadata: ${JSON.stringify(meta)}`)
+    // the editor's own undo restores the metadata it had
+    expect(await handle.undo!()).toBe(true)
+    expect((await score()).meta).toEqual({
+      title: '晨光 Morning Light',
+      authors: [{ name: 'GladOffice', role: 'composer' }],
+    })
+    handle.dispose()
+  })
+
   it('imports an attached score and restores the previous score with Undo', async () => {
     const registry = createAgentAttachmentRegistry('score-import')
     const [picked] = registry.register([
@@ -248,6 +295,282 @@ describe('music agent surface', () => {
       expect(result.isError).toBe(true)
       expect(result.output).toContain('changed during import')
       expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  // docs/spec/music/hum.md, Agent and command line › In the editor's AI panel
+  it("the editor's agent transcribes an attached audio file as one undo step", async () => {
+    const readAttachment = vi.fn(async () => ({
+      ok: true as const,
+      value: { name: 'hum.wav', bytes: sungWav([67, 69, 71, 72]) },
+    }))
+    const { handle, agent, value, score } = await open('transcribe', {
+      readAttachment,
+      requestAgent: vi.fn(),
+    })
+    try {
+      const before = await score()
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const result = value(
+        await agent.execute({
+          runId: 'hum',
+          call: {
+            id: 'apply',
+            name: 'music_apply',
+            input: {
+              ops: [
+                {
+                  op: 'transcribeAudio',
+                  file: 'attachment:0',
+                  section: 'a',
+                  bar: 1,
+                  track: 'melody',
+                  asSung: true,
+                  bpm: 120,
+                  downbeat: 0,
+                },
+              ],
+            },
+          },
+        }),
+      )
+      expect(result.isError, result.output).toBeFalsy()
+      expect(result.mutated).toBe(true)
+      expect(readAttachment).toHaveBeenCalledOnce()
+      const written = (await score()).sections
+        .find((s) => s.id === 'a')!
+        .bars[0]!.notes.melody!.filter((e) => e.pitch !== null)
+        .map((e) => e.pitch)
+      expect(written).toEqual([67, 69, 71, 72])
+      value(await agent.endRun({ runId: 'hum' }))
+      // the melody is one step: one Undo takes it away
+      expect(await handle.undo!()).toBe(true)
+      expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent refuses transcribeAudio without an attached WAV or FLAC", async () => {
+    const readAttachment = vi.fn(async () => ({
+      ok: true as const,
+      value: { name: 'hum.wav', bytes: new TextEncoder().encode('ID3 not a wave') },
+    }))
+    const { handle, agent, value, score } = await open('transcribe', {
+      readAttachment,
+      requestAgent: vi.fn(),
+    })
+    try {
+      const before = await score()
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const send = async (ops: unknown[]) =>
+        value(
+          await agent.execute({
+            runId: 'hum',
+            call: { id: String(Math.random()), name: 'music_apply', input: { ops } },
+          }),
+        )
+      const op = { op: 'transcribeAudio', file: 'attachment:0', section: 'a', bar: 1 }
+      // a path on a disk is not an attachment
+      const path = await send([{ ...op, file: 'hum.wav' }])
+      expect(path.isError).toBe(true)
+      expect(path.output).toContain('not a file attached')
+      // with another op it is not alone
+      const mixed = await send([op, { op: 'setMeta', title: 'x' }])
+      expect(mixed.isError).toBe(true)
+      expect(mixed.output).toContain('alone')
+      // that refusal comes first, as on the command line, whatever else is wrong
+      const after = await send([{ op: 'setNote', section: 'a', bar: 999, note: 1 }, op])
+      expect(JSON.parse(after.output).failure).toMatchObject({
+        index: 1,
+        op: 'transcribeAudio',
+        error: 'Send transcribeAudio alone with an audio file.',
+      })
+      // a mistyped destination is said before the file is read
+      const missing = await send([{ ...op, section: 'nowhere' }])
+      expect(missing.isError).toBe(true)
+      expect(readAttachment).not.toHaveBeenCalled()
+      // compressed or other audio is refused by its first bytes
+      const mp3 = await send([op])
+      expect(mp3.isError).toBe(true)
+      expect(mp3.output).toContain('is not a WAV or FLAC file')
+      expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  /** a mount whose agent reads `take` as the attached file, and a transcribeAudio call */
+  async function withTake(take: () => Promise<Uint8Array> | Uint8Array) {
+    const readAttachment = vi.fn(async () => ({
+      ok: true as const,
+      value: { name: 'hum.wav', bytes: await take() },
+    }))
+    const opened = await open('transcribe', { readAttachment, requestAgent: vi.fn() })
+    const op = (bar: number) => ({
+      op: 'transcribeAudio',
+      file: 'attachment:0',
+      section: 'a',
+      bar,
+      track: 'melody',
+      asSung: true,
+      bpm: 120,
+      downbeat: 0,
+    })
+    const send = async (bar: number, onProgress?: () => void) =>
+      opened.value(
+        await opened.agent.execute(
+          { runId: 'hum', call: { id: `b${bar}`, name: 'music_apply', input: { ops: [op(bar)] } } },
+          onProgress ? { onProgress } : undefined,
+        ),
+      )
+    return { ...opened, readAttachment, op, send }
+  }
+
+  it("the editor's agent asks before a transcription writes over notes", async () => {
+    const { handle, agent, value, score, op } = await withTake(() => sungWav([67]))
+    try {
+      const doc = await score()
+      const bars = doc.sections.find((s) => s.id === 'a')!.bars
+      const filled = bars.filter((b) => b.notes.melody?.some((e) => e.pitch !== null)).length
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const notice = value(
+        await agent.assess!({
+          runId: 'hum',
+          call: { id: 'ask', name: 'music_apply', input: { ops: [op(1)] } },
+        }),
+      )
+      expect(filled).toBeGreaterThan(0)
+      expect(notice).toEqual({ kind: 'delete-content', count: filled, unit: 'bars' })
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent transcribes a two-bar take at the last bar as one undo step", async () => {
+    const { handle, agent, value, score, send } = await withTake(() =>
+      sungWav([67, 69, 71, 72, 74, 72, 71, 69]),
+    )
+    try {
+      const before = await score()
+      const last = before.sections.find((s) => s.id === 'a')!.bars.length
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const result = await send(last)
+      expect(result.isError, result.output).toBeFalsy()
+      const bars = (await score()).sections.find((s) => s.id === 'a')!.bars
+      expect(bars).toHaveLength(last + 1)
+      const sung = (b: number) => bars[b - 1]!.notes.melody!.filter((e) => e.pitch !== null)
+      expect(sung(last).map((e) => e.pitch)).toEqual([67, 69, 71, 72])
+      expect(sung(last + 1).map((e) => e.pitch)).toEqual([74, 72, 71, 69])
+      value(await agent.endRun({ runId: 'hum' }))
+      // one Undo takes away the notes and the added bar
+      expect(await handle.undo!()).toBe(true)
+      expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent reports a transcription's progress", async () => {
+    // a slow read of the attachment (25 seconds) reports the call alive while it lasts
+    const progress = vi.fn()
+    const { handle, agent, value, send } = await withTake(() => {
+      const before = progress.mock.calls.length
+      vi.advanceTimersByTime(25_000)
+      expect(progress.mock.calls.length - before).toBeGreaterThanOrEqual(2)
+      return sungWav([67, 69])
+    })
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    try {
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      expect((await send(1, progress)).isError).toBeFalsy()
+      // and the analysis itself reports how far it has come
+      expect(progress.mock.calls.some(([p]) => p.done > 0)).toBe(true)
+    } finally {
+      vi.useRealTimers()
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent stops a transcription at its own deadline", async () => {
+    // an attachment read that never ends: the call ends at 9 minutes, before the dock's cap
+    const { handle, agent, value, score, send } = await withTake(
+      () => new Promise<Uint8Array>(() => {}),
+    )
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] })
+    try {
+      const before = await score()
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const progress = vi.fn()
+      const pending = send(1, progress)
+      await vi.advanceTimersByTimeAsync(9 * 60_000 + 1)
+      const result = await pending
+      expect(result.isError).toBe(true)
+      expect(result.output).toContain('took too long')
+      // alive all along: a report every 10 seconds
+      expect(progress.mock.calls.length).toBeGreaterThanOrEqual(50)
+      vi.useRealTimers()
+      expect(await score()).toEqual(before)
+    } finally {
+      vi.useRealTimers()
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent does not write a take over a score changed after it was allowed", async () => {
+    const { handle, agent, value, score, run, op, readAttachment } = await withTake(() =>
+      sungWav([67, 69, 71, 72]),
+    )
+    try {
+      await run('first', [
+        { name: 'music_apply', input: { ops: [{ op: 'setMeta', title: 'Edited' }] } },
+      ])
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      // the dock asks about the bars at risk, then the user's Undo lands before Allow
+      value(
+        await agent.assess!({
+          runId: 'hum',
+          call: { id: 'ask', name: 'music_apply', input: { ops: [op(1)] } },
+        }),
+      )
+      expect(await handle.undo!()).toBe(true)
+      const before = await score()
+      const result = value(
+        await agent.execute({
+          runId: 'hum',
+          call: { id: 'go', name: 'music_apply', input: { ops: [op(1)] } },
+        }),
+      )
+      expect(result.isError).toBe(true)
+      expect(result.output).toContain('changed after this transcription was allowed')
+      expect(readAttachment).not.toHaveBeenCalled()
+      expect(await score()).toEqual(before)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it("the editor's agent does not write a take over a score edited while it was read", async () => {
+    let edit: () => Promise<unknown> = async () => {}
+    const { handle, agent, value, score, run, send } = await withTake(async () => {
+      await edit()
+      return sungWav([67, 69, 71, 72])
+    })
+    try {
+      const original = await score()
+      await run('first', [
+        { name: 'music_apply', input: { ops: [{ op: 'setMeta', title: 'Edited' }] } },
+      ])
+      // the user's Undo lands while the attachment is read
+      edit = async () => handle.undo!()
+      value(await agent.beginRun({ runId: 'hum', attachmentIds: ['take'] }))
+      const result = await send(1)
+      expect(result.isError).toBe(true)
+      expect(result.output).toContain('The score changed while the take was read or heard')
+      // the Undo stands, and no take was written over it
+      expect(await score()).toEqual(original)
     } finally {
       handle.dispose()
     }

@@ -29,4 +29,7 @@ export default {
     'Ce navigateur ne peut pas encoder le son pour {format} : la vidéo enregistrée n’a pas de son',
   scaledDown:
     'Ce navigateur ne peut pas encoder {format} à cette taille de vidéo : elle a été enregistrée en {width} × {height}',
+  // English until translated
+  opusSound:
+    'Le son est au format Opus, car ce navigateur ne peut pas encoder en AAC. Certains lecteurs et applications risquent de ne pas pouvoir le lire',
 } satisfies Record<keyof typeof en, string>

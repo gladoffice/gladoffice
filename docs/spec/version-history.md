@@ -25,8 +25,8 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
   saved bytes as a version of that file: the time of the save, the name, the type, the size
   and a SHA-256 digest of the bytes.
 - **Not kept:** a copy (an export format, Image, Audio and Music writing another format, a
-  viewer's conversion), an export, a linked tab's save into its host, a copy an outside tool
-  wrote itself (`deliver: "bytes"`). None of these changes the
+  viewer's conversion), an export, a linked tab's save into its host, an outside tool's save
+  (`markTabSaved`, which stores the file under a new id each time). None of these changes the
   tab's own file.
 - **The file is the recent file.** Versions belong to the platform file id the shell uses for
   Recent files (`OfficeFile.id`), which a file keeps across saves and Save As.

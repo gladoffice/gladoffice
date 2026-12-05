@@ -29,8 +29,12 @@
   import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
   import type { HomePageId } from './shell-registry'
   import { addressWithoutConvertQuery, convertQuery } from './convert-route'
-  import { followMusicLibraryRoute, musicLibrary } from './lib/music-library.svelte'
-  import { followLibraryRoute, libraries, libraryClosed } from './lib/libraries.svelte'
+  import {
+    followMusicLibraryRoute,
+    musicLibrary,
+    musicLibraryLeft,
+  } from './lib/music-library.svelte'
+  import { followLibraryRoute, libraries, libraryClosed, libraryLeft } from './lib/libraries.svelte'
   import { pageBridge } from './lib/page-bridge.svelte'
   import type { ShellToEditor } from './protocol'
   import { notify } from './lib/notices.svelte'
@@ -187,6 +191,9 @@
     const library = libraryLinkAddress(location.hash)
     if (library) history.replaceState(history.state, '', library)
     const route = readHashRoute(location.hash)
+    // an address that leaves a library (Settings, Install, a page) voids its choice (libraries.md, 3)
+    libraryLeft(location.hash)
+    musicLibraryLeft(location.hash)
     // the Install dialog shows over Home; any other address closes it (shell.md, Install › Address)
     if (followInstallRoute(location.hash) || followDialogRoute(route)) {
       activate('home', false)

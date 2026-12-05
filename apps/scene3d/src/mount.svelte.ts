@@ -124,7 +124,7 @@ export async function mountEditor(
             .filter(Boolean)
             .join(', ') || controller.t('aiChanged'),
         recipes: agentRecipes,
-        library: ownLibrary,
+        library: ownLibrary(() => controller.lang),
         // the render tool only where the shell opens new tabs
         ...(context.openNew
           ? {

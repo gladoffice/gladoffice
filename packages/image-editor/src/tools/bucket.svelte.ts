@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Paint bucket (docs/spec/image-editor.md, Paint tools): a click fills, with the foreground
 // colour, the pixels within the tolerance of the clicked colour, connected to it or everywhere,
-// inside the selection; All layers compares against the visible picture.
+// inside the selection; All layers compares against the visible picture. Without Anti-alias
+// (Pixel art) the fill is hard: a pixel selected at 50 % or more is filled fully.
 import { capturePaintTarget } from '../editor/lock'
 import { bounds, fillSelected, selectByColor } from '../selection'
 import type { ToolFactory, ToolHandler } from './context'
@@ -14,14 +15,19 @@ export interface BucketState {
   /** 1–100 */
   opacity: number
   allLayers: boolean
+  /** off: the filled pixels are hard (Pixel art) */
+  antiAlias: boolean
 }
 export interface BucketHandler extends ToolHandler {
   state: BucketState
 }
 
+/** the bucket's Tolerance and Anti-alias as Pixel art mode wants them, on or off */
+const modeDefaults = (on: boolean) => ({ tolerance: on ? 0 : 15, antiAlias: !on })
+
 export const bucket: ToolFactory = (ctx): BucketHandler => {
   const state = $state<BucketState>({
-    tolerance: 15,
+    ...modeDefaults(ctx.doc.pixelArt),
     contiguous: true,
     opacity: 100,
     allLayers: false,
@@ -41,10 +47,11 @@ export const bucket: ToolFactory = (ctx): BucketHandler => {
         state.tolerance,
         state.contiguous,
       )
-      const opacity = state.opacity / 100
+      const k = state.opacity / 100
       for (let i = 0; i < area.length; i++) {
-        if (area[i])
-          area[i] = Math.round(area[i]! * opacity * (doc.selection ? doc.selection[i]! / 255 : 1))
+        if (!area[i]) continue
+        const selected = doc.selection ? doc.selection[i]! / 255 : 1
+        area[i] = Math.round(area[i]! * k * (state.antiAlias ? selected : selected >= 0.5 ? 1 : 0))
       }
       return ctx.enqueue(() => {
         const layer = target()
@@ -58,6 +65,9 @@ export const bucket: ToolFactory = (ctx): BucketHandler => {
     amount(percent) {
       state.opacity = percent
       return true
+    },
+    pixelArt(on) {
+      Object.assign(state, modeDefaults(on))
     },
   }
 }

@@ -65,9 +65,11 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   Audio, 24-bit (.flac)", as it does for WAV: owner decision #39, 2026-11-14; test
   `Audio's 24-bit FLAC has its own label beside the 24-bit WAV`,
   `apps/web/tests/components/save-format-labels.test.ts`), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
-  As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
-  encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
-  muxer; a format the browser cannot encode is not listed; the Opus encoder takes the
+  As MP3; never an LGPL one), M4A/AAC (`m4a`: the browser's WebCodecs `AudioEncoder`, else
+  the bundled AAC-LC encoder, video.md 4 › The bundled AAC encoder, so it is listed wherever
+  WebAssembly runs; our own small MP4 writer either way, its edit list hiding the encoder's
+  priming) and OGG/Opus (`ogg`) where the browser encodes it (WebCodecs with the Ogg
+  muxer; a format that cannot be encoded is not listed; the Opus encoder takes the
   `ogg` bitstream format where the browser has it and the plain `opus` one otherwise, as
   Chromium does; Save As offers OGG only when that same check of the encoder's own settings,
   `@gladoffice/audio-core/encoders/opus-config`, passes).
@@ -92,8 +94,13 @@ kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bit
   encode in a Worker. M4A and Ogg Opus mix down and resample (Opus always to 48 kHz, AAC
   from a rate other than 44.1 or 48 kHz) in the same encode Worker, the mix's channel
   buffers moved there and back in a transfer list, never copied; the browser's WebCodecs
-  encoder then runs on the page, where every browser that lists the format has it. Without
-  a Worker (tests) the resample runs on the page. Acceptance
+  encoder then runs on the page. Where the browser has no AAC encoder, M4A is one job in
+  the encode Worker: mix, resample, the bundled encoder (with progress; Cancel terminates
+  the Worker) and the MP4 writer. Without a Worker (tests) all of it runs on the page.
+  Acceptance (`apps/audio/tests/m4a-fallback.test.ts`): `Save As offers M4A with the bundled
+AAC encoder where the browser has none`, `Save As M4A without the browser AAC encoder
+encodes in the encode Worker with the bundled one`, `Save As M4A uses the browser AAC
+encoder first`. Acceptance
   (`apps/audio/tests/encode-resample.test.ts`): `Save As Ogg Opus resamples in the encode
 Worker and moves the channel buffers there`, `Save As M4A at a rate AAC does not take
 resamples in the encode Worker`, `Cancel during the resample terminates the encode Worker`.
@@ -106,9 +113,11 @@ resamples in the encode Worker`, `Cancel during the resample terminates the enco
   an MP3 handed out never replaces the lossless master; the next Save writes the tab's own
   format. Acceptance: `Save As in another format leaves the editor's name and format for
 the next Save`.
-- **Muted tracks are left out, and a save says so** (owner decision #26, A-N10,
-  2026-11-14): the saved file is the mix, so a muted track, and beside a soloed track every
-  track not soloed, is not in it. Save and Save As then carry a notice
+- **Muted tracks are left out of a sound file, and a save says so** (owner decision #26,
+  A-N10, 2026-11-14; since 2026-12-02 only for the sound formats: a `.gladaudio` keeps every
+  track): a saved WAV, FLAC, MP3, M4A or Ogg is the mix, so a muted track, and beside a
+  soloed track every track not soloed, is not in it. Save and Save As in those formats then
+  carry a notice
   (`EditorCapture.notices`, `mutedLeftOut`): "1 muted track was left out of the saved
   file." (an ICU plural). Empty tracks are not counted; a recovery copy says nothing.
   Acceptance: `a save says how many muted tracks were left out of the file`.
@@ -116,11 +125,70 @@ the next Save`.
   and saves as WAV. An empty document saves in every format: Ogg Opus writes a valid
   file of zero length (its headers, one packet, the last granule at the pre-skip).
 
+## Project file (`.gladaudio`, owner decisions 2026-12-02)
+
+The editor's own file, [docs/format/gladaudio.md](../format/gladaudio.md): every track, clip,
+label and sound of the document, the sounds kept as the bytes they were imported as. Alpha.
+
+- **Open.** A `.gladaudio` (a file, or a folder with its `mimetype`, which the platform packs)
+  opens with its tracks, clips, labels and project fields. Its reader
+  (`@gladoffice/audio-core/project`) loads only when the opened bytes are a project (the
+  stored `mimetype` at offset 30), never in the first open of a sound file. The sounds the
+  clips play decode one at a time with the step "Decoding…" and Cancel, as a sound file
+  does: WAV and FLAC with audio-core's readers, the rest with the browser's decoder. A
+  refused project shows "X is empty or damaged." (the reader's detail in the error's
+  `cause`); a newer major the
+  shell's newer-file panel; a newer minor opens and is read-only until Save As: no edit is
+  possible, from the toolbar, the keyboard or the agent (`AudioDoc.readOnly`; its ops are
+  refused), a recovery copy is the file itself (`EditorContext.onSaveAsFirst`, and the
+  shell's newer-minor strip through `onImportReport({ newer })`). What the reader found (a
+  sound no clip plays, a file that is not part of the project, a sound of another length, a
+  newer minor's sound this version cannot play) shows in the status line once the project is
+  open, one sentence a kind with its count. A project larger than 32 MiB shows "Decoding…"
+  and Cancel while its sounds are checked against their names.
+- **Save and Save As.** Save on a project writes the project (`.gladaudio`, in its own form,
+  file or folder). Save As lists "GladOffice Audio Project (.gladaudio)" and, where folders
+  are written, "GladOffice Audio Project Folder (.gladaudio)" (`gladaudio`,
+  `gladaudio_folder`, marked `SaveFormat.project`) after the sound formats, for a sound file
+  too. **Save As a project switches the tab to it** (owner decision, 2026-12-02): from an
+  opened sound file too, the written project becomes the tab's document (its name, its
+  format; the next Save writes the project), without reopening. This is the one exception to
+  "Media keep their document" (shell.md, Save as type), which still holds for the flat and
+  lossy formats: Save As WAV, FLAC, MP3, M4A or Ogg writes a copy. A project save keeps every
+  track and label, so it carries no muted-tracks or labels notice. Save As a
+  sound format from a project writes the mix, a copy: the tab stays the project, as Save As in
+  another format always does (Formats). The sounds the clips play are written as they came:
+  an imported file's own bytes (`keepSourceMedia`, noted where Import, Join, a recording or
+  the opening decodes a file), and an effect's result as a 24-bit FLAC (a float WAV past ±1),
+  encoded at its first save and kept.
+- **Tags.** The project's `meta` (the common metadata of docs/format/README.md, plus album and
+  date; docs/format/gladaudio.md, The project's tags) is written into a rendered WAV
+  (`LIST INFO`), FLAC (Vorbis comment), Ogg Opus (`OpusTags`) and MP3 (ID3v2.4) by
+  `@gladoffice/audio-core/tags`; M4A gets none. This version keeps `meta` and has no dialog
+  for it; the in-app AI, a live tab, the CLI and MCP set it with the catalogue's
+  `setDocumentInfo` (AI, below). A sound file saved or rendered from a document with tags
+  carries them too.
+- **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
+  its tracks at the document's rate and channels.
+- **Recovery** copies of a project tab are projects.
+- **CLI and MCP**: `audio read`, `apply`, `check`, `render`, `pack` and `unpack` (CLI and
+  MCP, below; gladaudio.md, Interop).
+
+Acceptance: `apps/audio/tests/project.test.ts`: `a .gladaudio opens with its tracks and
+labels and saves them back`, `Save As a sound file from a project writes the mix and the tab
+stays the project`, `a newer-minor project is read-only until Save As`, `Save As .gladaudio
+from an opened sound file makes the project the document`, `Import audio takes a project as
+its mix`; `apps/web/tests/workspace-save-as.test.ts`: `an Audio Save As in its own project
+format takes the written project as the tab’s own without reopening`; E2E
+(`e2e/web/audio-project.spec.ts`): `a two-track project with a label saves as .gladaudio and
+opens again the same` (the tab is then the project, and Save writes it).
+
 ## Document
 
-Tracks, each a list of clips (a slice of decoded samples at a position; gain and fades
-are effects that write new samples). One track for an opened file. The mix is the sum of
-the tracks with each track's volume, mute and solo. Edits are undoable operations that keep sample buffers by
+Tracks, each a list of clips (a slice of decoded samples at a position, with an optional
+gain and fades in and out, each with a curve; the editor's own Gain and Fade effects write
+new samples). One track for an opened sound file. The mix is the sum of
+the tracks with each track's volume, pan (the Balance law), mute and solo. Edits are undoable operations that keep sample buffers by
 reference (an undo step stores ranges, never copies of a whole long file where a slice
 suffices). Sample rate and channel count are the first file's; other files are resampled
 on import.
@@ -154,25 +222,40 @@ on import.
   trailing groups fold into the **More** (…) menu at the toolbar's end
   (`ToolbarOverflow`), which lists their commands as rows, in order and parted by
   dividers (the menus group, last to fold, lists Edit's and Effects' rows); the row
-  never wraps. Then the tracks with their waveforms (peaks drawn on a canvas, zoom and
-  scroll, a time ruler), and a transport (play, pause, stop, loop the selection, the
-  time). A file opens with the whole sound fitting the width; an empty document shows
-  ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
+  never wraps. Under it the **transport** is a row of its own, full width, directly above
+  the tracks (owner decision, 2026-12-03); it never folds into More. From the left: Play
+  (Pause while playing), Stop and Loop the selection, in the shared toolbar look of
+  Music's transport (`gladoffice-tool-button`: no border at rest, `--hover` on hover, the
+  kind colour on its 14 % fill when pressed); then the time as "position / length",
+  "0:01.250 / 0:08.600"; at the row's end, only while there is a selection, the selection
+  (Where am I). The row stays one line at every width: the selection is cut short with an
+  ellipsis; below 400 px of row " / length" gives way (a container query) and the position
+  stays; the buttons (44 px on touch) never hide. The time reads left to right in every
+  language (`dir="ltr"`, as Music's clock). Then the tracks with their waveforms
+  (peaks drawn on a canvas, zoom and scroll, a time ruler). A file opens with the whole
+  sound fitting the width; an empty document shows ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
   hour on; the ruler writes "0:00.5", "0:02", "1:00:00".
 
 - **Where am I** (owner decision #16, A-N1, A-N3, A-N8, 2026-11-14). An empty track
   shows one line in its waveform area: "Open a sound file, import one into a track, or
   record." (`emptyTrack`; it takes no clicks, the track still selects), centred, with no
   zero line through it: a track without clips draws no waveform, while a track with clips
-  keeps its zero line, also over its silent stretches (owner, 2026-11-17). Beside the
-  time, the transport shows the sound's length, "Length 0:08.000" (`totalLength`), and with a
-  selection its start, end and length, "Selection 0:02.000 – 0:04.000 (0:02.000)"
-  (`selectionRange`), in the time's format. With a selection and Loop off, Play plays
+  keeps its zero line, also over its silent stretches (owner, 2026-11-17). The transport
+  shows the position and the sound's length as "0:01.250 / 0:08.600"; the position's
+  tooltip and accessible name are "Position" (`time`), the length's "Length 0:08.600"
+  (`totalLength`). With a selection the row's end shows its start, end and length,
+  "Selection 0:02.000 – 0:04.000 (2.000 s)" (`selectionRange`), which is also what a
+  screen reader reads, with "Selection start 0:02.000, end 0:04.000, length 2.000 s"
+  (`selectionTip`) as its tooltip; without a selection nothing shows there (owner
+  decision, 2026-12-03). The length is the end less the start as they show, both rounded
+  to the millisecond, in the UI language's number format ("2,000 s" in German; `seconds`).
+  Acceptance also: `the selection length takes the UI language number format`. With a selection and Loop off, Play plays
   the selection and stops at its end (from the playhead when it is inside the selection,
   else from its start); with Loop on it goes round it as before; with only the cursor it
   plays to the end. Acceptance: `an empty track says how sound comes in`, `an empty track
-draws no zero line under its hint`, `the transport shows the length and the selection's
-range`, `with a selection Play stops at its end`.
+draws no zero line under its hint`, `the transport row sits above the tracks with
+position / length and the selection's range`, `the transport row stays one line: the
+selection cuts short, the buttons and time never`, `with a selection Play stops at its end`.
 - **Selection**: drag on a track to select a time range; click to place the cursor (while
   playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
   on or off while playing is heard at once.
@@ -223,7 +306,11 @@ the sound on both sides of the point and shortens the track`.
   same undo step. Stop recording, or the transport's Stop, ends it. A microphone the
   browser blocked (`NotAllowedError`) says so and where to allow it; any other failure
   says the microphone is not available. A message in the toolbar is about the last
-  command: the next click on a button clears it.
+  command: the next click on a button clears it. A microphone the browser grants after the
+  editor closed is released at once and never records (`a microphone granted after the tab
+closed is released at once and never records`). A second Record while the browser still
+  asks does nothing: one request, one recorder (`a second Record while the microphone is
+asked for asks nothing more, and the close stops the one recorder`).
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
 - **Sound effects** (owner decisions, 2026-11-17): the **Sound effects** library button
@@ -292,7 +379,18 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
   status is a live region (`role="status"`) that is there before its first message, and a
   **Cancel** button (`cancel`) sits beside it while the action runs. A cancelled action
   leaves the sound, the selection's track and the undo history as they were and writes
-  nothing.
+  nothing. A save marks clean the state it mixed, not the state when the shell adopts the
+  file: an edit made while the encoder ran stays unsaved, and the next Save writes it
+  (`an edit made while a save encodes stays unsaved after the shell adopts that save`). This
+  holds for an unchanged file handed back as it is (`an edit made while an unchanged file is
+saved stays unsaved`) and for a file the shell adopts as a copy of its bytes, matched by
+  content (`a save the shell adopts as a copy of its bytes (an outside agent) still marks
+only what it mixed`); a file no recent save handed out marks nothing clean, and unless it
+  is the file already held the tab stays unsaved and Save writes the sound again rather than
+  handing that file back (`a save the shell adopts after its snapshot was dropped never comes
+back as the unchanged file`). The
+  mix adds each track's clips straight into the output; only a ducking track is rendered
+  whole (its level drives the others), so a long mix holds no buffer per track.
   - **Effects** (`applyingEffect`, "Applying {effect}…"): Apply runs the effect's op on a
     copy of the selected part (or the whole track) in a Worker, as Preview runs it on the
     page; its result replaces the range as one undo step and becomes the selection. Noise
@@ -489,7 +587,7 @@ changed since the save.
   a text is "Marker n"; the reader loads only when the file has a `cue ` chunk). FLAC, MP3,
   M4A and Ogg do not keep them: Save or Save As in one of those with labels in the document
   carries the notice "Labels are kept only in WAV files; this file was saved without them."
-  The multitrack project file (owner decision 2026-11-18, `.gladaudio`) will keep them too.
+  The multitrack project file (`.gladaudio`, Project file) keeps them too.
 - **Agent, CLI and MCP** (group `labels`): `addLabel` (`text`; `at`, `to` in seconds, default
   the selection), `setLabel` (`label`; `text`, `at`, `to`: a moved range keeps its length
   unless `to` is given) and `removeLabel` (`label`); a time past the sound, `to` before `at`
@@ -519,8 +617,8 @@ user's.
   `paste`, `delete`, `trim`, `split`, `crossfade` (at a point; Editor › Crossfade), `join` (a file
   after the end), `silence`, `gain`,
   `normalize`, `fadeIn`, `fadeOut`, `loudnessMatch`, `noiseReduction`, `removeSilence`,
-  `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, mute,
-  solo, ducking), `select`, `insertSound` (a built-in sound effect by its id from
+  `tempo`, `pitch`, `eq`, `reverse`, `addTrack`, `removeTrack`, `setTrack` (volume, pan,
+  mute, solo, ducking, colour: the project file's track fields), `select`, `insertSound` (a built-in sound effect by its id from
   sound-effects.md, Sounds, at `at` seconds, by default the cursor, on the track, by
   default the selected one; what follows moves later; in a document without tracks a new
   track named `name`, by default the sound's English name; owner decision, 2026-11-17),
@@ -529,7 +627,12 @@ user's.
   `mode`, insertSound inserting and insertSynth overlaying by default:
   sound-effects.md, Placed and synthesized sounds),
   `tts` (text spoken offline and inserted as `insertSound` inserts a sound, made before the
-  batch by the host's `speak`; [tts.md](tts.md), 9).
+  batch by the host's `speak`; [tts.md](tts.md), 9), `setDocumentInfo` (group `info`, the
+  project's tags: the fields and checks of every domain's setDocumentInfo, the common metadata
+  with `album` and `date` in place of Office's three; `""` or `[]` removes one; Tags, above).
+  The tags are part of the document (`AudioDoc.meta`, one undo step with the rest of the
+  batch, a change marks the document unsaved), and the agent's view of the document
+  (`describeAudio`, `audio_read`) gives them as `meta`.
   `insertSound` loads the synthesizer with the batch that needs it and renders the sound at
   the document's rate, a mono clip heard on every channel. The op module imports no list of
   sounds, so the Audio editor's first open carries none (the ids chunk is shared with the
@@ -624,10 +727,23 @@ wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the
   the CLI hands the MP3 WASM's bytes in as `wasm` (`encodeSound`, `formats/audio.ts`, for
   `audio render` and `music render` alike), and an MP3 encoder failure there is
   `conversion_failed` (exit 3; `packages/cli/tests/audio.test.ts`: `an MP3 encoder failure
-exits with the conversion code`). Ogg Opus and M4A stay in the browser
-  (WebCodecs). The bytes are those of the earlier separate paths. Acceptance:
-  `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV, FLAC and
-MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`.
+exits with the conversion code`). M4A there is the bundled AAC encoder's (video.md, 4 › The
+  bundled AAC encoder; AI parity, 2026-12-03): `encodeAudio(…, 'm4a', { wasm })` mixes down
+  to at most two channels, resamples a rate other than 44.1 or 48 kHz to 48 kHz and writes
+  AAC-LC at 192 kbit/s with our own MP4 writer (`encoders/m4a.ts` with `mp4-mux.ts`, which
+  the editor's M4A uses too), no browser needed; the CLI hands in `fdk_aac.wasm` (`audio
+render` and `music render` write `.m4a`, also through `convert`; `--bitrate` stays MP3's).
+  The editor's own Save As M4A asks the browser's AAC encoder first. Ogg Opus stays in the
+  browser (WebCodecs). The WAV, FLAC and MP3 bytes are those of the earlier separate paths.
+  Acceptance: `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV,
+FLAC and MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`,
+  `encodeAudio writes M4A with the bundled AAC encoder, no browser needed`;
+  `packages/cli/tests/audio.test.ts`: `audio_render writes M4A (AAC-LC) with the bundled
+encoder, without a browser` (its `sampleRate` is the file's: an 8 kHz source is written at
+  48 kHz); `apps/audio/tests/muxers.test.ts`: `the M4A writer takes an hour of packets` (no
+  argument list per packet). An M4A carries no project meta as tags (only WAV, FLAC, MP3 and
+  Ogg do). The live tab's `document_export` lists the Audio and Music
+  editors' own formats, so it offers M4A wherever the app writes it.
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;
@@ -664,8 +780,9 @@ peaks down (the audio POC of 2026-11-20 and its stage 2).
 - **A silent end still counts.** A track's end is the end of its last clip, and silence at
   the end is a clip too: `silence` and `gate` up to a track's end, and `setLength` past
   it, leave silent clips there, so silencing up to the end keeps the track's length (a
-  16.0 s file silenced from 15.9 s stays 16.0 s). The silent clips point at one shared buffer of zeros (64 Ki
-  frames, mono; a longer stretch is several clips), so silence costs no memory per second.
+  16.0 s file silenced from 15.9 s stays 16.0 s). A silence of any length is one clip that
+  holds no samples; its zeros are made only where something mixes or copies it, so silence
+  costs no memory per second.
   A silent clip holds no sound: the agent's `delete-content` question counts what `silence`
   and `gate` take, at the end too.
 - **The end, shown rounded.** Times are shown to 1 ms. A `from`, `to` or `at` at most 1 ms
@@ -706,7 +823,7 @@ peaks down (the audio POC of 2026-11-20 and its stage 2).
   `detail.dependent` counts them under the first rejection (`{count, indexes, note}`).
 
 Acceptance: `packages/audio-core/tests/length.test.ts`: `silence up to the end keeps the
-length`, `silent clips share one buffer of zeros`, `a time within 1 ms past the end is the
+length`, `a silence is one clip that holds no samples`, `a time within 1 ms past the end is the
 end`, `setLength cuts every track and pads a shorter document with silence`, `a batch that
 lengthens the document says so, and setLength keeps it quiet`;
 `packages/audio-core/tests/gate.test.ts`: `gate silences every track between from and to
@@ -755,9 +872,14 @@ shorter sound on the page`.
 
 viewers.md, Budgets: the editor's first open at most 150 KiB Brotli; the MP3 encoder,
 the FLAC encoder, the muxers, noise reduction and the tempo and pitch code each load on
-first use and stay out of the first open; so do the effect runner and its Worker
-(`effect-run.ts`, `effect.worker.ts`), with the first Preview or Apply of an effect
-(`Audio's first open holds no effect Worker`, tools/check-web-build).
+first use and stay out of the first open; so do the effect Worker (`effect.worker.ts`), with
+the first Preview or Apply of an effect, and an effect's dialog with the effect runner (one
+chunk, `effect-run`: `EffectDialog.svelte`, `effect-run.ts`), with the first effect opened:
+the Effects rows are disabled and the toolbar says "Working…" while it loads, a failed load
+says why there and the next try loads it again. The editor fetches that chunk while idle
+after its opening (kindBuild `likelyAfterOpen`), so it is usually there by the first click
+and in the installed app's offline copy (`Audio's first open holds no effect Worker`,
+tools/check-web-build; `apps/audio/tests/effect-dialog-load.test.ts`).
 
 ## Acceptance
 

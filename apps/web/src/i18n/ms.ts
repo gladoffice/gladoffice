@@ -27,6 +27,7 @@ export default {
     'Set perisian pejabat sumber terbuka untuk pelayar dan desktop, sepenuhnya statik dan berjalan secara setempat. AI tersedia sebagai pilihan: gunakan kunci API anda sendiri atau sambungkan langganan Claude, Codex atau perkhidmatan AI lain melalui MCP',
   openFile: 'Buka fail',
   openOrDropFile: 'Buka atau lepaskan fail',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Item tersembunyi',
   hiddenHomeItemsCount: 'Tersembunyi ({count})',
   hideHomeItem: 'Sembunyikan {name}',
@@ -120,6 +121,7 @@ export default {
   convertRun: 'Tukar',
   convertProgress: '{current} daripada {total}: {name}',
   convertSkipped: 'Fail yang dilangkau',
+  convertNotes: 'Notes',
   convertCanceled: 'Dibatalkan: tiada apa yang dieksport.',
   convertFailed: 'Penukaran kelompok gagal: {error}',
   convertSettings: 'Tetapan',
@@ -259,6 +261,14 @@ export default {
   statusClean: 'Tiada perubahan yang belum disimpan',
   unsavedChanges: 'Perubahan belum disimpan',
   playingAudio: 'Audio sedang dimainkan',
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  playbackPosition: 'Position',
+  playbackPositionOf: '{position} of {length}',
   closeTab: 'Tutup {name}',
   openingWorkspace: 'Membuka ruang kerja anda…',
   downloadingEditor: 'Memuat turun editor {name}…',
@@ -445,6 +455,8 @@ export default {
   errorWrongExtension:
     'Pilih nama fail yang berakhir dengan .{extension}. Menukar sambungan tidak menukar format fail.',
   errorNotAPackage: '“{name}” bukan folder dokumen GladOffice.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: 'Tandakan “{name}” dengan bintang',
   unstarFile: 'Alih keluar bintang daripada “{name}”',
   removeRecent: 'Alih keluar “{name}” daripada senarai',
@@ -545,6 +557,7 @@ export default {
   installClearAllUnsaved:
     'Sesetengah tab yang dibuka mempunyai perubahan yang belum disimpan. Simpan atau tutup tab tersebut dahulu.',
   installClearAllConfirm: 'Kosongkan semua data',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: 'Cara menyahpasang',
   installUninstallIntro:
     'Aplikasi web tidak boleh membuang dirinya sendiri; pelayar atau sistem anda yang melakukannya:',
@@ -638,6 +651,16 @@ export default {
   saveFormat_gladsheet: 'Hamparan GladOffice (.gladsheet)',
   saveFormat_gladsheet_folder: 'Folder hamparan GladOffice (.gladsheet)',
   saveFormat_glad_folder: 'Folder reka bentuk GladOffice (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'Projek audio GladOffice (.gladaudio)',
+  saveFormat_gladaudio_folder: 'Folder projek audio GladOffice (.gladaudio)',
+  errorNewerPackage:
+    '{name} dibuat menggunakan versi GladOffice yang lebih baharu. Simpan dalam folder lain.',
+  errorNewerFile:
+    '{name} dibuat menggunakan versi GladOffice yang lebih baharu. Simpan dengan nama lain.',
+  errorOtherKind: '{name} mengandungi dokumen GladOffice daripada jenis lain. Pilih nama lain.',
+  errorUncheckedTarget:
+    '{name} tidak dapat dibaca untuk memastikan projek itu bukan daripada versi GladOffice yang lebih baharu. Simpan dengan nama lain.',
   saveFormat_lottie: 'Animasi Lottie (.json)',
   saveFormat_dotlottie: 'Animasi dotLottie (.lottie)',
   saveFormat_svg_optimized: 'SVG dioptimumkan (.svg)',
@@ -674,6 +697,8 @@ export default {
   svgAssetsStyleMonoLine: 'Garisan seragam',
   svgAssetsStyleRoundedCartoon: 'Kartun bulat',
   svgAssetsStyleShadedGame: 'Seni permainan berlorek',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',
@@ -703,10 +728,14 @@ export default {
   libraryPictures: 'Pustaka imej',
   librarySvgAssets: 'Pustaka aset vektor SVG',
   librarySounds: 'Pustaka kesan bunyi',
-  libraryUseTitle: 'Gunakan {name}?',
-  libraryUseMessage: '{document} sudah mempunyai kandungan.',
-  libraryUseOverwrite: 'Tulis ganti yang semasa',
-  libraryUseNew: 'Baharu',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: 'Sejarah versi',
   versionHistoryMenu: 'Sejarah versi…',
@@ -733,7 +762,7 @@ export default {
   settingsAskNote: 'Minta nota ketika menyimpan',
   gitFolderDisable: 'Berhenti menyimpan sejarah',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    'Pulihkan {name} pada cakera kepada versi {time}? Hasilnya menjadi versi seterusnya.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: 'Benamkan fon',
   fontEmbedList: 'Fon untuk dibenamkan',
@@ -787,7 +816,8 @@ export default {
   openElsewhereSaveBlocked:
     'Fail “{name}” sudah dibuka dalam tetingkap lain, jadi fail itu tidak disimpan di sini. Pilih “Edit di sini” dahulu.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name} memerlukan GladOffice yang lebih baharu',
+  newerFile:
+    'Fail ini dibuat dengan versi GladOffice yang lebih baharu. Kemas kini GladOffice untuk membukanya.',
+  newerFileGet: 'Muat turun GladOffice terkini',
 } satisfies ShellStrings

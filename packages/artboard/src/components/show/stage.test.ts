@@ -2,21 +2,13 @@
 // What the show's windows share (docs/spec/editors.md, Presenter view; docs/spec/sound-effects.md).
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Step } from '../../animation/timeline'
-import { showSounds, soundWindow } from './stage'
+import { showSounds } from './stage'
 
 afterEach(() => vi.useRealTimers())
 
 const step = (delay: number, sound?: string) => ({ id: 'a', delay, sound }) as unknown as Step
 
 describe('show stage', () => {
-  it("the show's sounds play in the audience window while it is open, else in the presenter's", () => {
-    const presenter = { closed: false } as Window
-    const audience = { closed: false } as Window
-    expect(soundWindow(audience, presenter)).toBe(audience)
-    expect(soundWindow(null, presenter)).toBe(presenter)
-    expect(soundWindow({ closed: true } as Window, presenter)).toBe(presenter)
-  })
-
   it('each sounding step plays once, at its summed delay, and a new page drops the rest', () => {
     vi.useFakeTimers()
     const played: unknown[] = []

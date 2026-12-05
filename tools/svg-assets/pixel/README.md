@@ -12,6 +12,7 @@ Node 20 or later (`insert.mjs`: 22.18 or later), no dependencies, no network.
 
 ```bash
 node tools/svg-assets/pixel/build.mjs <file.px | folder>... [--out dir]          # .px → <id>.svg
+node tools/svg-assets/pixel/raster.mjs <file.px | folder>... [--out dir]         # .px → <id>.png (APNG when animated)
 node tools/svg-assets/pixel/validate.mjs <file.px | folder>... [--list list.json] [--report r.md]
 node tools/svg-assets/pixel/preview.mjs <file.px | folder>... [--map m.pxmap]... --out sheet.html
 node tools/svg-assets/pixel/seams.mjs <file.px | folder>... [--report r.md]       # tile seams across a set
@@ -97,6 +98,26 @@ gggGgggGggGgggGg
   (the swappable parts of svg-asset-library.md section 8); every group after the first has
   `opacity="0"`, so any browser shows the first frame.
 - The SVG is at most 40 KB (a warning above 24 KB).
+
+## The PNG and APNG it makes
+
+`raster.mjs` makes the asset's picture for the picture library (svg-asset-library.md
+section 15, Pictures; `packages/templates/IMAGES.md` section 11c) from the same `.px`:
+
+- A still is an RGBA PNG at the grid size, one image pixel per art pixel: `.` fully
+  transparent, every other letter its palette colour, opaque.
+- An animated asset is always an APNG at the grid size. It plays its **first clip that
+  moves** forever (`num_plays` 0): the first clip, or, when that one holds a single frame
+  (`idle = closed`), the next clip with two frames or more; with no such clip, every frame
+  once in file order. One APNG frame per slot, consecutive repeats of a frame merged into one
+  frame with the summed delay, a slot lasting `1000 / fps` ms (written exactly: `delay_num`
+  the slots, `delay_den` the fps). The first APNG frame, the clip's first frame, is also the
+  default image a reader without APNG shows. Each frame covers the grid and replaces the one
+  before (`dispose_op` 0, `blend_op` 0).
+- The bytes are deterministic: filter 0 on every row, zlib level 9, no time or text chunks.
+
+`png.mjs` is the PNG and APNG writer (CRC-32 and chunks of its own; `node:zlib` deflates),
+shared with `compose.mjs`. Node built-ins only, like the other tools here.
 
 ## The validator
 

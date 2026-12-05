@@ -11,6 +11,7 @@ import {
   loadCatalog,
   searchCatalog,
 } from './catalogSearch'
+import { fetchNamesFor } from '../i18n/template-names'
 import { Stager, toIndexed } from '../search/stage'
 import { encodeStaged, idsFingerprint } from '../search/staged-file.mjs'
 import { lexiconBucket } from '../search/lexicon-shards.mjs'
@@ -283,6 +284,308 @@ describe('searchCatalog', () => {
     expect(new Set(loaded).size).toBe(loaded.length)
     expect(loaded.length).toBeLessThan(count)
     for (const term of terms) expect(loaded).toContain(lexiconBucket(term, count))
+  })
+})
+
+// docs/spec/editors/design.md, Templates › Names first
+describe('names first', () => {
+  const rows: TemplateMeta[] = (
+    [
+      ['deck', 'Lantern Festival Below Deck', ['lantern', 'below', 'lantern', 'below']],
+      ['sequel', 'The Lantern Below: Second Dive', ['story']],
+      ['exact', 'The Lantern Below', ['story']],
+      ['tags', 'Harbour Night', ['lantern', 'below', 'lantern']],
+      ['one', 'Lantern Walk', ['lantern']],
+      ['french', 'Harbour Story', ['lantern', 'below'], { fr: { name: 'La lanterne du port' } }],
+    ] as const
+  ).map(([id, name, tags, i18n]) => ({
+    ...meta,
+    id,
+    name,
+    category: 'presentation',
+    tags: [...tags],
+    ...(i18n ? { i18n } : {}),
+  }))
+  // with search data, as every real library has: its query expansion drops function words
+  const libraryOf = (): TemplateLibrary => ({
+    index: rows,
+    loadCategory: async () => rows,
+    loadSearchResources: async () => ({ categoryTerms: { presentation: ['slides'] } }),
+    load: vi.fn(),
+  })
+
+  it('a template named by the query comes first, then names holding the phrase', async () => {
+    const library = libraryOf()
+    const ids = await searchCatalog(library, 'The Lantern  BELOW', 'en')
+    expect(ids.slice(0, 2)).toEqual(['exact', 'sequel'])
+    // then the names holding each query word as a whole word, before the tag matches
+    expect(ids[2]).toBe('deck')
+    expect(ids.indexOf('tags')).toBeGreaterThan(2)
+  })
+
+  it('a name matches without its function words required', async () => {
+    const library = libraryOf()
+    // "the" is no required word: the names holding both words come before a tag match
+    const ids = await searchCatalog(library, 'lantern below', 'en')
+    expect(new Set(ids.slice(0, 3))).toEqual(new Set(['exact', 'sequel', 'deck']))
+    expect(ids.indexOf('tags')).toBeGreaterThan(2)
+    expect((await searchCatalog(library, 'the lantern below deck', 'en'))[0]).toBe('deck')
+    // a name in another language counts, its function words ("du") aside
+    expect((await searchCatalog(library, 'lanterne port', 'fr'))[0]).toBe('french')
+  })
+
+  it('names first changes only the order', async () => {
+    const library = libraryOf()
+    const engine = await getCatalogSearch(library)
+    for (const query of ['The Lantern Below', 'lantern', 'below deck', 'harbour', 'zzqx']) {
+      const ids = await searchCatalog(library, query, 'en')
+      expect([...ids].sort(), query).toEqual([...engine.search(query)].sort())
+    }
+  })
+
+  // review of 2026-12-02: whole words only
+  const short: TemplateMeta[] = (
+    [
+      ['catalogue', 'Catalogue Spring Sale', ['cat', 'car', 'pet', 'gato']],
+      ['cartagena', 'Cartagena Card', ['cat', 'car', 'pet']],
+      [
+        'breakfast',
+        'Breakfast Menu',
+        ['cat', 'car', 'pet', 'gato'],
+        { fr: { name: 'Petit-déjeuner' } },
+      ],
+      ['cat-day', 'International Cat Day', ['cat']],
+      ['car-wash', 'Car Wash Flyer', ['car']],
+      ['pet-shop', 'The Pet Shop', ['pet']],
+    ] as const
+  ).map(([id, name, tags, i18n]) => ({
+    ...meta,
+    id,
+    name,
+    category: 'poster',
+    tags: [...tags],
+    ...(i18n ? { i18n } : {}),
+  }))
+  const shortLibrary = (extra: Partial<TemplateLibrary> = {}): TemplateLibrary => ({
+    index: short,
+    loadCategory: async () => short,
+    loadSearchResources: async () => ({ categoryTerms: { poster: ['affiche'] } }),
+    load: vi.fn(),
+    ...extra,
+  })
+
+  it('a short query does not promote names that only contain it inside a word', async () => {
+    const library = shortLibrary()
+    const engine = await getCatalogSearch(library)
+    for (const [query, lang, named] of [
+      ['cat', 'en', 'cat-day'],
+      ['car', 'en', 'car-wash'],
+      ['pet', 'fr', 'pet-shop'],
+    ] as const) {
+      const ids = await searchCatalog(library, query, lang)
+      // the whole word comes first, every other template in the search's order
+      expect(ids, query).toEqual([named, ...engine.search(query).filter((id) => id !== named)])
+    }
+  })
+
+  it('a one-letter query keeps the engine order', async () => {
+    const library = shortLibrary()
+    const engine = await getCatalogSearch(library)
+    for (const query of ['c', 'p', 'the', 'a'])
+      expect(await searchCatalog(library, query, 'en'), query).toEqual(engine.search(query))
+  })
+
+  it('a name from the names files counts', async () => {
+    // Spanish names live in the catalogue's names files, not in the metadata
+    const library = shortLibrary({
+      loadNames: async (_category: string, lang: string): Promise<Record<string, string>> =>
+        lang === 'es' ? { breakfast: 'Desayuno con gato' } : {},
+    })
+    expect((await searchCatalog(library, 'gato', 'es'))[0]).toBe('breakfast')
+    // in another language that name is not the template's
+    expect((await searchCatalog(library, 'gato', 'fr'))[0]).toBe('catalogue')
+  })
+
+  // owner decision, 2026-12-02: the names files are not in the search index
+  it("a name in the interface language's names file finds its template", async () => {
+    const library = shortLibrary({
+      loadNames: async (_category: string, lang: string): Promise<Record<string, string>> =>
+        lang === 'es'
+          ? { cartagena: 'Gato', breakfast: 'Desayuno con gato', 'pet-shop': 'Tienda de mascotas' }
+          : {},
+    })
+    const engine = await getCatalogSearch(library)
+    expect(engine.search('mascotas')).toEqual([])
+    expect(await searchCatalog(library, 'mascotas', 'es')).toEqual(['pet-shop'])
+    expect(await searchCatalog(library, 'tienda de mascotas', 'es')).toEqual(['pet-shop'])
+    // added in its tier: the exact name first, then the names holding the word, then the rest
+    expect(engine.search('gato')).not.toContain('cartagena')
+    expect(await searchCatalog(library, 'gato', 'es')).toEqual([
+      'cartagena',
+      'breakfast',
+      ...engine.search('gato').filter((id) => id !== 'breakfast'),
+    ])
+  })
+
+  // reviews of 2026-12-02
+  it('the results never wait for the names files', async () => {
+    const library = shortLibrary({ loadNames: () => new Promise<Record<string, string>>(() => {}) })
+    const engine = await getCatalogSearch(library)
+    expect(await searchCatalog(library, 'gato', 'es')).toEqual(engine.search('gato'))
+  })
+
+  it('a names file that fails is asked for again only in another language', async () => {
+    const loadNames = vi.fn(
+      async (_category: string, lang: string): Promise<Record<string, string>> => {
+        if (lang === 'en') return {}
+        throw new Error('offline')
+      },
+    )
+    // the cards' own names come in the interface language (template-names.ts): not these
+    const asked = () => loadNames.mock.calls.filter(([, lang]) => lang !== 'en').length
+    const library = shortLibrary({ loadNames })
+    const engine = await getCatalogSearch(library)
+    for (const query of ['gato', 'gatos', 'cat'])
+      expect(await searchCatalog(library, query, 'es'), query).toEqual(
+        // names first by the template names alone
+        await searchCatalog(shortLibrary(), query, 'es'),
+      )
+    expect(asked()).toBe(1)
+    await searchCatalog(library, 'gato', 'ja')
+    await searchCatalog(library, 'gato', 'es')
+    expect(asked()).toBe(3)
+    expect(engine.search('gato').length).toBeGreaterThan(0)
+  })
+
+  // second review: a failure is per file and per language, forgotten on any language change
+  it('a failed names file is asked for again after a change to English and back, not for another scope', async () => {
+    let offline = true
+    const loadNames = vi.fn(
+      async (_category: string, lang: string): Promise<Record<string, string>> => {
+        if (lang === 'en' || !offline) return {}
+        throw new Error('offline')
+      },
+    )
+    const asked = (category: string) =>
+      loadNames.mock.calls.filter(([c, lang]) => c === category && lang === 'es').length
+    const flyer = { ...short[0]!, id: 'flyer-gato', name: 'Gato Flyer', category: 'flyer' }
+    const all = [...short, flyer]
+    const library = shortLibrary({
+      loadNames,
+      index: all,
+      loadCategory: async (category: string) => all.filter((m) => m.category === category),
+    })
+    await searchCatalog(library, 'gato', 'es')
+    expect(asked('poster')).toBe(1)
+    // another scope in the same language asks for no file again
+    await searchCatalog(library, 'gato', 'es', ['poster'])
+    expect(asked('poster')).toBe(1)
+    // English, then Spanish again: the failed file is asked for again
+    offline = false
+    await searchCatalog(library, 'gato', 'en')
+    await searchCatalog(library, 'gato', 'es')
+    expect(asked('poster')).toBe(2)
+    expect(asked('flyer')).toBe(2)
+  })
+
+  // third review: the switch is seen even when no search runs in between
+  it('a failed names file is asked for again after a language switch with no search between', async () => {
+    let offline = true
+    const library = shortLibrary({
+      loadNames: async (_category: string, lang: string): Promise<Record<string, string>> => {
+        if (lang !== 'es') return {}
+        if (offline) throw new Error('offline')
+        return { 'pet-shop': 'Tienda de mascotas' }
+      },
+    })
+    expect(await searchCatalog(library, 'mascotas', 'es')).toEqual([])
+    offline = false
+    fetchNamesFor('en')
+    fetchNamesFor('es')
+    try {
+      expect(await searchCatalog(library, 'mascotas', 'es')).toEqual(['pet-shop'])
+    } finally {
+      fetchNamesFor('en')
+    }
+  })
+
+  it('a search replaced before its names arrive builds no names index', async () => {
+    let arrive: ((names: Record<string, string>) => void) | undefined
+    const library = shortLibrary({
+      loadNames: (_category: string, lang: string) =>
+        lang === 'es'
+          ? new Promise<Record<string, string>>((resolve) => (arrive = resolve))
+          : Promise.resolve({}),
+    })
+    const engine = await getCatalogSearch(library)
+    // the catalogue's engine carries its names-first order (catalogEngine)
+    const { namesFirst } = engine as typeof engine & {
+      namesFirst: import('../search/names-first').TemplateNamesFirst
+    }
+    const prepare = vi.spyOn(namesFirst, 'prepare')
+    const replaced = new AbortController()
+    await searchCatalog(library, 'gato', 'es', undefined, replaced.signal)
+    replaced.abort()
+    arrive!({})
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(prepare).not.toHaveBeenCalled()
+    prepare.mockRestore()
+  })
+
+  it('a search replaced while its names index builds ranks no names', async () => {
+    const loadNames = vi.fn(
+      async (_category: string, _lang: string): Promise<Record<string, string>> => ({}),
+    )
+    const library = shortLibrary({ loadNames })
+    const engine = await getCatalogSearch(library)
+    const replaced = new AbortController()
+    const search = engine.search.bind(engine)
+    const spy = vi.spyOn(engine, 'search').mockImplementation((query) => {
+      const ids = search(query)
+      replaced.abort()
+      return ids
+    })
+    expect(await searchCatalog(library, 'gato', 'es', undefined, replaced.signal)).toEqual([])
+    spy.mockRestore()
+  })
+
+  it('a one-character query or one of stop words alone loads no names', async () => {
+    const loadNames = vi.fn(
+      async (_category: string, _lang: string): Promise<Record<string, string>> => ({}),
+    )
+    const library = shortLibrary({ loadNames })
+    for (const query of ['g', 'de', 'el', 'de la']) await searchCatalog(library, query, 'es')
+    expect(loadNames.mock.calls.filter(([, lang]) => lang === 'es')).toEqual([])
+  })
+
+  // retro review of template-search-2: a query typed over runs no search
+  it('a search whose query was replaced reads no index', async () => {
+    const library = shortLibrary()
+    const engine = await getCatalogSearch(library)
+    const search = vi.spyOn(engine, 'search')
+    const replaced = new AbortController()
+    const ids = searchCatalog(library, 'cat', 'en', undefined, replaced.signal)
+    replaced.abort()
+    expect(await ids).toEqual([])
+    expect(search).not.toHaveBeenCalled()
+    // a search that is not replaced answers
+    expect(
+      await searchCatalog(library, 'cat', 'en', undefined, new AbortController().signal),
+    ).not.toEqual([])
+    search.mockRestore()
+  })
+
+  it('a names file of another language adds nothing', async () => {
+    const library = shortLibrary({
+      loadNames: async (_category: string, lang: string): Promise<Record<string, string>> =>
+        lang === 'es' ? { cartagena: 'Gato', 'pet-shop': 'Tienda de mascotas' } : {},
+    })
+    const engine = await getCatalogSearch(library)
+    for (const lang of ['en', 'fr'])
+      for (const query of ['mascotas', 'gato'])
+        expect([...(await searchCatalog(library, query, lang))].sort(), query).toEqual(
+          [...engine.search(query)].sort(),
+        )
   })
 })
 

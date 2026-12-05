@@ -151,6 +151,189 @@ describe('package rules', () => {
       'Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/a.png"',
     )
   })
+
+  it('keeps a relationship and an override whose part differs only in letter case', () => {
+    const parts = docx('<w:p/>', {
+      '_rels/.rels': strToU8(
+        ROOT_RELS.replace('Target="word/document.xml"', 'Target="word/Document.xml"'),
+      ),
+    })
+    parts['[Content_Types].xml'] = strToU8(
+      CT(DOC_CT.replace('/word/document.xml', '/WORD/document.xml')),
+    )
+    // neither the relationship nor the override is dropped or added to: nothing changes
+    expect(Object.keys(repairDocx(parts))).toEqual([])
+  })
+
+  it("keeps a mis-cased part's referenced relationship and a literally escaped target", () => {
+    const rel = (id: string, target: string) =>
+      `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${target}"/>`
+    const parts = docx('', {
+      'word/_rels/document.xml.rels': strToU8(
+        `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel('rId6', 'media/gone.png')}${rel('rId7', 'assets/notes%20page.xml')}</Relationships>`,
+      ),
+      'word/assets/notes%20page.xml': strToU8('<notes/>'),
+    })
+    // the document is stored as word/Document.xml and refers to rId6
+    parts['word/Document.xml'] = strToU8(
+      body('<w:p><w:hyperlink r:id="rId6"><w:r><w:t>Hi</w:t></w:r></w:hyperlink></w:p>'),
+    )
+    delete parts['word/document.xml']
+    const out = repairDocx(parts)
+    const rels = out['word/_rels/document.xml.rels']
+    if (rels) {
+      expect(strFromU8(rels)).toContain('Id="rId6"')
+      expect(strFromU8(rels)).toContain('Id="rId7"')
+    }
+  })
+
+  const documentRels = (...relationships: string[]) =>
+    strToU8(
+      `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationships.join('')}</Relationships>`,
+    )
+  const relsAfter = (out: Parts, parts: Parts) =>
+    strFromU8(out['word/_rels/document.xml.rels'] ?? parts['word/_rels/document.xml.rels']!)
+
+  it('a target spelled with an XML escape names the part stored with that character', () => {
+    const parts = docx('<w:p/>', {
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/R&amp;D.png"/>',
+      ),
+      'word/media/R&D.png': new Uint8Array([137, 80, 78, 71]),
+    })
+    expect(relsAfter(repairDocx(parts), parts)).toContain('Id="rId6"')
+  })
+
+  it('a reference in single quotes keeps its relationship', () => {
+    const parts = docx(
+      "<w:p><w:hyperlink r:id='rId6'><w:r><w:t>Hi</w:t></w:r></w:hyperlink></w:p>",
+      {
+        'word/_rels/document.xml.rels': documentRels(
+          '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/gone.png"/>',
+        ),
+      },
+    )
+    expect(relsAfter(repairDocx(parts), parts)).toContain('Id="rId6"')
+  })
+
+  it('a part stored with a literal percent escape gets the override its relationship needs', () => {
+    const parts = docx('<w:p/>', {
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header%20odd.xml"/>',
+      ),
+      'word/header%20odd.xml': strToU8(`<w:hdr ${W}/>`),
+    })
+    const types = strFromU8(repairDocx(parts)['[Content_Types].xml']!)
+    expect(types).toContain(
+      '<Override PartName="/word/header%20odd.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>',
+    )
+  })
+
+  it('an override for a part stored with an ampersand stays well-formed', () => {
+    const HEADER = 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml'
+    const parts = docx('<w:p/>', {
+      '[Content_Types].xml': strToU8(
+        CT(`${DOC_CT}<Override PartName="/word/R&amp;D.xml" ContentType="${HEADER}"/>`),
+      ),
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="R&amp;D.xml"/>',
+      ),
+      'word/R&D.xml': strToU8(`<w:hdr ${W}/>`),
+    })
+    const out = repairDocx(parts)
+    const types = strFromU8(out['[Content_Types].xml'] ?? parts['[Content_Types].xml']!)
+    expect(types).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#)/)
+    expect(types.match(/R&amp;D\.xml/g)).toHaveLength(1)
+  })
+
+  it('a vendor relationship type never gets an Office content type', () => {
+    const parts = docx('<w:p/>', {
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="https://vendor.example/relationships/styles" Target="../customXml/item1.xml"/>',
+      ),
+      'customXml/item1.xml': strToU8('<vendor/>'),
+    })
+    const out = repairDocx(parts)
+    const types = strFromU8(out['[Content_Types].xml'] ?? parts['[Content_Types].xml']!)
+    expect(types).not.toContain('/customXml/item1.xml')
+  })
+
+  it('an id written with a character reference keeps its relationship', () => {
+    const parts = docx(
+      '<w:p><w:hyperlink r:id="rId&#49;"><w:r><w:t>Hi</w:t></w:r></w:hyperlink></w:p>',
+      {
+        'word/_rels/document.xml.rels': documentRels(
+          '<Relationship Id="rId&#49;" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/gone.png"/>',
+        ),
+      },
+    )
+    expect(relsAfter(repairDocx(parts), parts)).toContain('Id="rId&#49;"')
+  })
+
+  it("an added override takes the content-types namespace under the Types element's own prefix", () => {
+    const CT_NS = 'http://schemas.openxmlformats.org/package/2006/content-types'
+    const parts = docx('<w:p/>', {
+      // the root prefixed `x`, the prefix SpreadsheetML usually takes
+      '[Content_Types].xml': strToU8(
+        CT(DOC_CT)
+          .replace(`<Types xmlns="${CT_NS}"`, `<x:Types xmlns:x="${CT_NS}"`)
+          .replace('</Types>', '</x:Types>')
+          .replaceAll('<Default ', '<x:Default ')
+          .replaceAll('<Override ', '<x:Override '),
+      ),
+      'word/_rels/document.xml.rels': documentRels(
+        '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
+      ),
+      'word/header1.xml': strToU8(`<w:hdr ${W}/>`),
+    })
+    const types = strFromU8(repairDocx(parts)['[Content_Types].xml']!)
+    expect(types).toMatch(
+      /<x:Override PartName="\/word\/header1\.xml" ContentType="[^"]+header\+xml"\/>/,
+    )
+    expect(types).not.toContain('spreadsheetml')
+  })
+
+  it('a duplicate relationship id the source references is never renumbered', () => {
+    const parts = docx(
+      '<w:p><w:hyperlink r:id="rId6"><w:r><w:t>Hi</w:t></w:r></w:hyperlink></w:p>',
+      {
+        'word/_rels/document.xml.rels': documentRels(
+          '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://a.example/" TargetMode="External"/>' +
+            '<Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://b.example/" TargetMode="External"/>',
+        ),
+      },
+    )
+    const rels = relsAfter(repairDocx(parts), parts)
+    expect(rels.match(/Id="rId6"/g)).toHaveLength(2)
+  })
+
+  it('repair reads each referenced relationship id once', () => {
+    // 20,000 links: a scan of the whole document per id would take minutes
+    const count = 20_000
+    const ids = Array.from({ length: count }, (_, i) => `rId${i + 10}`)
+    const parts = docx(
+      ids
+        .map((id) => `<w:p><w:hyperlink r:id="${id}"><w:r><w:t>x</w:t></w:r></w:hyperlink></w:p>`)
+        .join(''),
+      {
+        'word/_rels/document.xml.rels': documentRels(
+          ids
+            .map(
+              (id) =>
+                `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://a.example/${id}" TargetMode="External"/>`,
+            )
+            .join('') +
+            // a dangling one nothing names is still dropped, one the document names kept
+            '<Relationship Id="rIdGone" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/none.png"/>',
+        ),
+      },
+    )
+    const started = performance.now()
+    const rels = relsAfter(repairDocx(parts), parts)
+    expect(performance.now() - started).toBeLessThan(5_000)
+    expect(rels).not.toContain('rIdGone')
+    expect(rels.match(/TargetMode="External"/g)).toHaveLength(count)
+  })
 })
 
 describe('repairPptx and repairXlsx', () => {
@@ -243,4 +426,16 @@ describe('repairPackage', () => {
       null,
     ])
   })
+})
+
+it('refuses an over-budget package before repairing an original workbook', async () => {
+  const { DEFAULT_ZIP_LIMITS } = await import('@gladoffice/zip-gate')
+  const before = DEFAULT_ZIP_LIMITS.maxParts
+  Object.assign(DEFAULT_ZIP_LIMITS, { maxParts: 1 })
+  try {
+    const bytes = zipSync({ 'xl/workbook.xml': strToU8('<workbook/>'), 'a.txt': strToU8('A') })
+    await expect(repairPackage(bytes, 'xlsx')).rejects.toThrow(/limit/)
+  } finally {
+    Object.assign(DEFAULT_ZIP_LIMITS, { maxParts: before })
+  }
 })

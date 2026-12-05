@@ -2,6 +2,8 @@
 // docx -> .gladdoc entries (docs/format/gladdoc.md).
 import { newStats, encodeBlock, type Cx, type Headings, type Stats } from './blocks'
 import { lfEntries, stableJson } from '@gladoffice/gladformat'
+import type { Metadata } from '@gladoffice/gladformat/metadata'
+import { liftCoreInfo } from '@gladoffice/ooxml-repair/doc-info-lift'
 import { isTextEntry } from './check'
 import {
   GLADDOC_MINOR,
@@ -24,7 +26,8 @@ import {
   headingsOf,
   lastParaId,
 } from './load'
-import { dec, enc, sha256, shortOf } from './opc'
+import { dec, enc, packagePart, sha256, shortOf } from './opc'
+import { rawNamed } from './refs'
 import { reconcile } from './reconcile'
 import { plainKey } from './symbolic'
 import { attr, kidsEl, parseXml, prettyXml, type XEl } from './xml'
@@ -37,6 +40,12 @@ export interface EncodeOptions {
   wrap?: boolean
   /** the document's name (default: the previous one's) */
   name?: string
+  /**
+   * the document's Info as the editor or the CLI set it, written into `info` as it is, with
+   * what Word cannot hold (roles, license, source, further languages, keywords with a comma).
+   * Without it, the previous version's `info` is kept where the docx says the same.
+   */
+  info?: Metadata
 }
 
 const CONTAINER_KIND: Record<string, string> = {
@@ -115,6 +124,13 @@ function encodeWithStats(
   const prev = previousOf(options.previous && lfEntries(options.previous, isTextEntry))
   const loaded = loadNormalized(docx, prev.numbering, prev.numUse)
   const { parts, persisted, relTypes, names } = loaded
+  // the core.xml metadata moves into `info`, with what Word cannot hold (gladdoc.md, Info)
+  const core = packagePart(persisted, 'core-properties')
+  const info = liftCoreInfo(
+    core ? parts.get(core) : undefined,
+    options.info ?? prev.doc?.info,
+    !!options.info,
+  )
   const files = new Map<string, Uint8Array>()
   const putText = (n: string, s: string) => files.set(n, enc(s))
   const raw = new RawStore()
@@ -272,11 +288,11 @@ function encodeWithStats(
     if (pre !== undefined && pre >= blks.length) lines.push('#body')
     putText(file, lines.join('\n') + '\n')
   }
-  // one raw/ entry per fragment that is still referenced
+  // one raw/ entry per fragment that is still referenced, as the decoder reads the blocks
+  // (`rawNamed`): never a sentence that only looks like a reference
   const referenced = new Set<string>()
   for (const [f, v] of files)
-    if (f.endsWith('.gdt'))
-      for (const m of dec(v).matchAll(/(?:[ {]x=|⟦x:)([0-9a-f]{16})/g)) referenced.add(m[1]!)
+    if (f.endsWith('.gdt')) for (const h of rawNamed(dec(v), f).keys()) referenced.add(h)
   for (const h of [...referenced].sort()) putText(`raw/${h}.xml`, raw.get(h) + '\n')
   for (const [n, d] of loaded.verbatim) files.set('parts/' + n, d)
   putText('parts/[Content_Types].xml', prettyXml(loaded.contentTypes))
@@ -291,6 +307,7 @@ function encodeWithStats(
     schema: GLADDOC_SCHEMA,
     minor: GLADDOC_MINOR,
     ...(name ? { name } : {}),
+    ...(Object.keys(info).length ? { info } : {}),
     wrap,
     parts: metas,
     relTypes: Object.fromEntries(Object.entries(allRel).sort(([a], [b]) => (a < b ? -1 : 1))),

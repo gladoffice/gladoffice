@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Eine Audiodatei öffnen, Audio in eine Spur importieren oder aufnehmen.',
   totalLength: 'Länge {time}',
   selectionRange: 'Auswahl {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'An Breite anpassen',
   crossfade: 'Überblenden',
   crossfadeLength: 'Länge (s)',
@@ -149,4 +151,14 @@ export default {
     '{count, plural, one {# markierter Bereich exportiert.} other {# markierte Bereiche exportiert.}}',
   labelsNotKept:
     'Marken bleiben nur in WAV-Dateien erhalten. Diese Datei wurde ohne Marken gespeichert.',
+  // English until translated (docs/spec/audio.md, Project file)
+  projectUnusedSources:
+    '{count, plural, one {# Klang im Projekt wird von keinem Clip verwendet und beim nächsten Speichern weggelassen.} other {# Klänge im Projekt werden von keinem Clip verwendet und beim nächsten Speichern weggelassen.}}',
+  projectUnknownEntries:
+    '{count, plural, one {# enthaltene Datei gehört nicht zum Projekt und wird beim nächsten Speichern weggelassen.} other {# enthaltene Dateien gehören nicht zum Projekt und werden beim nächsten Speichern weggelassen.}}',
+  projectSourceLength:
+    '{count, plural, one {Bei # Klang wich die Länge nach dem Decodieren von der Projektangabe ab und wurde angepasst.} other {Bei # Klängen wich die Länge nach dem Decodieren von der Projektangabe ab und wurde angepasst.}}',
+  projectUnplayable:
+    '{count, plural, one {Diese Version kann # Klang im Projekt nicht abspielen. Die zugehörigen Clips bleiben hier stumm.} other {Diese Version kann # Klänge im Projekt nicht abspielen. Die zugehörigen Clips bleiben hier stumm.}}',
+  mixTooLong: 'Dieses Projekt ist zu lang, um es im Arbeitsspeicher abzumischen.',
 } satisfies Record<keyof typeof en, string>

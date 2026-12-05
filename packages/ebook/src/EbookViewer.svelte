@@ -8,6 +8,7 @@
    * bookmarks and notes are kept per book (reader-state.ts).
    */
   import { onMount, untrack } from 'svelte'
+  import { whileFront, type FrontSignal } from '@gladoffice/platform/front'
   import type { FoliateBook, FoliateTocItem } from './foliate'
   import { listenersRun, relayLinks, type LinkRelay } from './frame-relay'
   import { en, text, uiLang, type Key, type Strings } from './i18n'
@@ -29,12 +30,15 @@
     stateKey,
     lang,
     strings = en,
+    front,
   }: {
     book: FoliateBook
     /** where the book's position and notes are kept */
     stateKey: string
     lang: string
     strings?: Strings
+    /** the tab is in front; behind, the page poll rests (docs/spec/shell.md) */
+    front?: FrontSignal
   } = $props()
 
   const t = (key: Key, params?: Record<string, string | number>) =>
@@ -249,7 +253,7 @@
       if (element.book?.isExternal?.(href)) openExternal(raw)
       else void element.goTo(href)
     }
-    const poll = setInterval(() => {
+    const readPages = () => {
       refocus()
       for (const [index, relay] of relays) {
         const link = relay.clicked()
@@ -269,7 +273,13 @@
         }
       }
       if (selection) selection = null
-    }, 300)
+    }
+    // only while the tab is in front: behind, nobody clicks or selects in the pages
+    // (docs/spec/shell.md, Background tabs rest)
+    const stopPoll = whileFront(front, () => {
+      const poll = setInterval(readPages, 300)
+      return () => clearInterval(poll)
+    })
     element.addEventListener('draw-annotation', (event) => {
       const { draw } = (event as CustomEvent).detail
       draw(Overlayer.highlight, { color: HIGHLIGHT })
@@ -297,7 +307,7 @@
     })()
     return () => {
       closed = true
-      clearInterval(poll)
+      stopPoll()
       window.removeEventListener('blur', blur)
       clearTimeout(timer)
       observer.disconnect()

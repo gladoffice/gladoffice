@@ -17,7 +17,9 @@
     FONT_CATEGORIES,
     SCRIPT_FILTERS,
     fontInfo,
+    fontRankReady,
     isCjkScript,
+    loadFontRank,
     searchFonts,
     supportsCjk,
     type FontInfo,
@@ -101,11 +103,27 @@
     }
   })
 
+  // the names-first order's code loads with the first search, not with the first open
+  // (catalog.ts, loadFontRank); until it is in, or when its load fails, popularity alone
+  let ranked = $state(fontRankReady())
+  $effect(() => {
+    if (!query.trim() || ranked) return
+    let live = true
+    void loadFontRank().then((ok) => {
+      if (live && ok) ranked = true
+    })
+    return () => {
+      live = false
+    }
+  })
+
   const gladoffice = $derived.by(() => {
     const results = searchFonts(query, cjkMode ? 'all' : category, {
       limit: 2000,
       script: script === 'all' ? undefined : script,
       cjkStyle: cjkMode && cjkStyle !== 'all' ? cjkStyle : undefined,
+      lang,
+      namesFirst: ranked,
     })
     if (query.trim() || filtering) return results
     // no filter: a curated set first, then everything by popularity

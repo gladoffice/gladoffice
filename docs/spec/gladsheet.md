@@ -36,6 +36,22 @@ productised); the public reference for readers and writers is
   writer checks that decoding gives back the original text, else it keeps the A1 text.
 - **Verify or fall back.** A sheet the codec cannot model rides as one raw part; what the
   text does not model is verbatim OOXML (`#x` lines, `parts/`). No xlsx feature is dropped.
+  Only an `si` in the SpreadsheetML namespace takes a table index (`a vendor si in another
+namespace takes no shared-string index`). When a raw sheet keeps its indexes (it does not
+  parse, its inlining passes the limit, or a cell's index is not in the table), the table is
+  kept, normalized to its SpreadsheetML `si`, and the export's modelled strings follow it in
+  the same part and relationship (`a raw sheet that keeps its shared-string indexes keeps the
+table`; `a kept table and modelled string cells export as one table with one relationship`).
+  A macro sheet or dialog sheet rides verbatim and keeps its indexes too, so a shared-string
+  cell in it keeps the table the same way (`a macrosheet kept verbatim keeps its shared-string
+text`, `a dialogsheet kept verbatim keeps its shared-string text`; retro review r7), its `t`
+  read as XML decodes it, character references too (`a macrosheet whose cell says t="%s" alone
+keeps its shared-string text`; retro review r8).
+  Otherwise its shared-string cells become inline strings (the table is not stored), each `<si>` put
+  in the cell's SpreadsheetML prefix with the table's other namespace declarations it uses;
+  a declaration that would rebind that prefix moves, with its uses, to a free prefix (`an
+inline string keeps its namespace when the table used its prefix for another`,
+  retro-hardening review r5).
 
 ## Conventions shared with `.glad` and `.gladdoc`
 
@@ -56,6 +72,12 @@ stays an error. A minor adds only fields of `workbook.json` and new entries; a c
 `.gst` text or to what a field means is a new major. GladOffice publishes minor 0 and writes
 `"minor": 0`.
 
+**Info** (owner decision, 2026-12-03, Alpha; part of 1.0, as nothing was released). `workbook.json`'s `info` is the common
+metadata, as `.gladdoc`'s `document.json` holds it ([gladdoc.md](gladdoc.md), Info;
+docs/format/gladsheet.md, Info): the encoder lifts the core.xml metadata into it, keeps what
+Excel cannot hold from the `info` option or the previous version, and the decoder writes it back
+into `docProps/core.xml`, with the same shared code (`@gladoffice/ooxml-repair/doc-info-lift`).
+
 **Line ends and names** (2026-11-25). Every text entry reads as LF whatever its line ends (a
 checkout with `core.autocrlf` may convert a folder: `lfEntries`); a folder writer leaves a CRLF
 file alone when only its line ends differ and keeps CRLF in a file it changes (gladdoc.md,
@@ -74,7 +96,7 @@ alone:
 | Extension    | `.gladsheet` (a ZIP file, or a folder conventionally named `<name>.gladsheet`) |
 | Media type   | `application/vnd.gladoffice.spreadsheet+zip` (the `mimetype` entry)            |
 | `kind` entry | none: a `.gladsheet` has one kind, and `mimetype` identifies it                |
-| Version      | `"schema": 1`, `"minor": 0` in `workbook.json` (`"format": "gladsheet"`)       |
+| Version      | `"schema": 1`, `"minor": 1` in `workbook.json` (`"format": "gladsheet"`)       |
 
 The media type follows `.gladdoc`'s full word (`…document+zip`); the proof of concept's
 `…sheet+zip` and its `kind` entry are not used.
@@ -161,11 +183,15 @@ shares with `@gladoffice/gladdoc` (XML tokenizer and canonical writer, determini
 stable JSON, conflict-marker line, safe entry paths, random ids) lives in one place,
 `packages/gladformat` (Apache-2.0, core), moved out of `packages/gladdoc`, not copied.
 
-- `xlsxToGladsheet(xlsx: Uint8Array, options?: { previous?: GladsheetFiles; name?: string; reviewed?: boolean; cache?: boolean }): GladsheetFiles`
+- `xlsxToGladsheet(xlsx: Uint8Array, options?: { previous?: GladsheetFiles; name?: string; reviewed?: boolean; cache?: boolean; info?: Metadata }): GladsheetFiles`
   — `previous` is what the file held before this save: sheets keep their ids (by name, then
   by order), rows keep theirs (longest common subsequence by content, then similarity in
   order), style files are never removed, layout marks are written (above). `cache` writes the
-  `cache/` sidecar from the xlsx's cached values.
+  `cache/` sidecar from the xlsx's cached values. `info` is the workbook's Info as the editor or
+  the CLI holds it; without it the previous version's `info` gives what Excel cannot hold.
+- `readGladsheetInfo(files: GladsheetFiles): DocInfo` — the workbook's Info
+  (docs/spec/document-info.md): `info` over the values `parts/docProps/core.xml` still holds,
+  and Excel's subject, category and company.
 - `gladsheetToXlsx(files: GladsheetFiles): Uint8Array` — a valid xlsx, counters allocated
   here, `fullCalcOnLoad` set; cached values written back only from `cache/`.
 - `packGladsheet(files)` / `unpackGladsheet(zip)` — the ZIP form.
@@ -211,6 +237,9 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   written.
 - **Save.** A tab whose format is `gladsheet` saves `.gladsheet`, encoded with the files it
   opened (or last saved) as `previous`: a one-cell edit changes one line and no ids.
+- **Info.** File › Document properties reads a `.gladsheet` tab's Info with
+  `readGladsheetInfo` from the file it opened or last saved (roles, license, source, every
+  language), and a save passes the Info chosen in the session as the encoder's `info`.
 - **Save As.** Save as type lists "GladOffice Spreadsheet (.gladsheet)" always (full
   fidelity: the tab reopens on the saved file) and, where folders can be written,
   "GladOffice Spreadsheet Folder (.gladsheet)", exactly as `.gladdoc`'s folder form
@@ -242,7 +271,9 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   `.gladsheet` output (with `--force`) gives its ids to the rows and sheets that survive.
 - `sheet read` / `sheet apply` / `sheet check` and the MCP tools `sheet_read`, `sheet_apply`,
   `sheet_check` and `convert` accept a `.gladsheet` file or folder; `sheet apply` writes back
-  in the same form, carrying ids and writing layout marks.
+  in the same form, carrying ids and writing layout marks. On a `.gladsheet`, `sheet read`'s
+  `detail.info` is `readGladsheetInfo`, and `setDocumentInfo` patches that Info, which the save
+  keeps as `info`.
 - `gladoffice gladsheet check <path>` runs `checkGladsheet` and names each issue with its file
   and line or its cells; errors and review issues exit non-zero, warnings alone exit 0.
   `--reviewed` (after a person checked the named cells) rewrites the file with the marks
@@ -284,7 +315,12 @@ current schema and one pinned to its version, each with its own address`,
 `both branches moving rows of one sheet is a review issue`,
 `a formula written against an older row layout is a review issue`,
 `a merge of value edits and a row insert raises no review issue`,
-`reviewed collapses the marks`.
+`reviewed collapses the marks`, and the Info tests (`tests/info.test.ts`): `info round-trips
+every field and the xlsx holds what Excel can`, `an xlsx's core.xml metadata is lifted into info
+and written back`, `a workbook without metadata has no info`, `a bad or unknown info field is
+refused with its path`,
+`the previous version's or the given info keeps what Excel cannot hold`, `a decoded file without
+core.xml gets one with its relationship and content type`.
 In `packages/cli/tests/gladsheet-merge.test.ts` (real CLI edits through the engine, a
 temporary repository, skipped without `git`):
 `git merge of two branches merges cleanly where the proof of concept merged, every clean merge reopens valid, and every silent corruption is a review issue`
@@ -316,7 +352,8 @@ gladsheet of a newer minor opens read-only: check warns and no write goes over i
 `convert xlsx to gladsheet and back`, `convert to a gladsheet folder`, `sheet read and
 apply accept a gladsheet file and folder`, `gladsheet check names a conflict marker`,
 `gladsheet check reports a review issue and --reviewed clears it`,
-`a gladsheet with macros converts to xlsm with them and to xlsx without them`.
+`a gladsheet with macros converts to xlsm with them and to xlsx without them`, `a .gladdoc and
+a .gladsheet keep the Info setDocumentInfo writes` (`packages/cli/tests/doc-info.test.ts`).
 
 Macros: `dropMacros removes the VBA project from an xlsm and a docm`, `dropMacros leaves a
 package without macros as it is` (`packages/ooxml-repair/tests/macros.test.ts`); `a workbook

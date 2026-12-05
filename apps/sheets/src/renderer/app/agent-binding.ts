@@ -7,6 +7,7 @@ import type { OpExecutorContext } from '../op-executor'
 import type { PlanContext } from '../plan-operations'
 import type { FrozenSelection } from '../ai/tools'
 import type { WorkbookReadContext } from '../ai/workbook-readers'
+import type { DocInfoAccess } from '@gladoffice/ooxml-repair/doc-info-op'
 
 interface SheetsAgentDeps {
   readonly agentBinding: SheetsAgentBinding | undefined
@@ -24,6 +25,8 @@ interface SheetsAgentDeps {
     state: LazyWorkbookState,
   ) => OpExecutorContext
   readonly handleAiCitationRef: RefObject<(href: string) => void>
+  /** File › Document properties' Info, as the dialog reads and stores it (the bridge's) */
+  readonly docInfo?: () => DocInfoAccess | undefined
 }
 
 /// Registers the Sheets surface with the shell agent dock and routes citation links to
@@ -41,6 +44,7 @@ export function registerSheetsAgent(deps: SheetsAgentDeps): (() => void) | undef
     lazyWorkbookRef,
     opExecutorContext,
     handleAiCitationRef,
+    docInfo,
   } = deps
   if (!agentBinding) return
   const openWorkbookFiles = window.desktopApi?.openWorkbookFilesForMerge
@@ -56,6 +60,7 @@ export function registerSheetsAgent(deps: SheetsAgentDeps): (() => void) | undef
         ? { readAttachment: (request) => readAttachment.call(agentBinding.host, request) }
         : {}),
       ...(agentBinding.openNew ? { openNew: agentBinding.openNew } : {}),
+      ...(docInfo ? { info: docInfo } : {}),
       planContext,
       readers: () => createSheetsSkillDeps(readContext(), planContext(), setMessage),
       selection: () => (aiScopeDismissedRef.current ? null : aiScopeRef.current),

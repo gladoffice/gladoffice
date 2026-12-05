@@ -62,7 +62,7 @@ import {
   type StatusBarFunc,
   type StatusBarStatsFilter,
 } from './status-bar-stats'
-import { type PageLayoutContext } from './page-layout-actions'
+import type { PageLayoutContext } from './header-footer-apply'
 import { type CsvExportContext } from './csv-export'
 import { handleSave as handleSaveImpl, type SaveContext } from './save-actions'
 import {
@@ -112,10 +112,12 @@ const AiSelectionAsk = lazy(() =>
 )
 
 export function App({
+  aiAvailable,
   queuedWorkbookAtBoot = false,
   chrome,
   agentBinding,
 }: {
+  aiAvailable: boolean
   queuedWorkbookAtBoot?: boolean
   /** The shell agent dock's binding: the shared surface, launches and citations. */
   agentBinding?: SheetsAgentBinding
@@ -452,6 +454,7 @@ export function App({
         lazyWorkbookRef,
         opExecutorContext,
         handleAiCitationRef,
+        docInfo: () => chrome.docInfo,
       }),
     // The controller's mutable workbook/selection state lives in refs. Remounting
     // on every React render would lose a run's frozen selection and receipts.
@@ -759,9 +762,12 @@ export function App({
       window.desktopApi?.reportCloseSaveResult?.(false)
       return
     }
-    const result = await web.runSave(() => handleSaveImpl(saveContext(), background))
+    let reason: string | undefined
+    const result = await web.runSave(() =>
+      handleSaveImpl(saveContext(), background, (message) => (reason = message)),
+    )
     if (result === 'unchanged') web.useOriginalBytes()
-    window.desktopApi?.reportCloseSaveResult?.(result !== 'failed')
+    window.desktopApi?.reportCloseSaveResult?.(result !== 'failed', reason)
   }
   function sortColumnOptions(): { label: string; colIndex: number }[] {
     const range = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveRange()
@@ -922,7 +928,7 @@ export function App({
     chrome.publish(snapshot)
   })
 
-  return aiSelectionAskAnchor && aiScopeChip.range ? (
+  return aiAvailable && aiSelectionAskAnchor && aiScopeChip.range ? (
     <Suspense fallback={null}>
       <AiSelectionAsk
         anchor={aiSelectionAskAnchor}

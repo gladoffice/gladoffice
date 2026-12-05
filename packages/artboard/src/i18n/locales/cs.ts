@@ -278,22 +278,17 @@ export default {
   'Show notes': 'Zobrazit poznámky',
   'Hide notes': 'Skrýt poznámky',
   'Presenter view': 'Zobrazení předvádějícího',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Zobrazení předvádějícího: poznámky a další snímek zde, snímky ve druhém okně',
   'Slide {n} of {count}': 'Snímek {n} z {count}',
   'Elapsed time': 'Uplynulý čas',
   'Restart timer': 'Restartovat časovač',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Přetáhněte okno pro publikum na projektor a stisknutím F tam přepněte na celou obrazovku',
-  'Press F for full screen': 'Stiskněte F pro celou obrazovku',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Ukončit prezentaci',
   'Next slide': 'Další snímek',
   'End of slides': 'Konec snímků',
   'Smaller text': 'Menší text',
   'Larger text': 'Větší text',
   'No notes for this slide': 'K tomuto snímku nejsou žádné poznámky',
-  'Allow pop-ups to show the slides to your audience':
-    'Povolte vyskakovací okna, aby se snímky zobrazily publiku',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Upravitelné snímky (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -567,8 +562,9 @@ export default {
   'Distribute H': 'Rozmístit vodor.',
   'Distribute vertically': 'Rozmístit svisle',
   'Distribute V': 'Rozmístit svisle',
-  'Arrange as hexagons in interlocking rows': 'Arrange as hexagons in interlocking rows',
-  Honeycomb: 'Honeycomb',
+  'Arrange as hexagons in interlocking rows':
+    'Uspořádat do včelí plástve: šestiúhelníky v prokládaných řadách',
+  Honeycomb: 'Včelí plástev',
   'Layer order': 'Pořadí vrstev',
   Transform: 'Transformovat',
   Rotate: 'Otočit',
@@ -1187,6 +1183,8 @@ export default {
   Summary: 'Souhrn',
   'Return to zoom': 'Zpět na přiblížení',
   'Slide show options': 'Možnosti prezentace',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Od začátku',
   'From current slide': 'Od aktuálního snímku',
   'Next placeholder': 'Další zástupný symbol',
@@ -2184,6 +2182,12 @@ export default {
   'An animated {format} has no sound.': 'Animovaný {format} nemá zvuk.',
   'An animated picture from another app is shown still in the video.':
     'Animovaný obrázek z jiné aplikace se ve videu zobrazí jako nehybný.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Některé zvuky nešlo načíst a byly vynechány: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2987,11 +2991,9 @@ export default {
   'Used characters': 'Použité znaky',
   'Info|document properties': 'Informace',
   'Title|document properties': 'Název',
-  'Author|document properties': 'Autor',
   'Subject|document properties': 'Předmět',
   'Keywords|document properties': 'Klíčová slova',
   'Category|document properties': 'Kategorie',
-  'Comments|document properties': 'Komentáře',
   'Company|document properties': 'Společnost',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Vyžaduje novější verzi GladOffice',
@@ -3360,9 +3362,31 @@ export default {
   'Continent|globe place type': 'Světadíl',
   'Ocean|globe place type': 'Oceán',
   // ── hand-drawn fills and the two-pass outline (English until translated)
-  sketch: 'sketch',
-  Hachure: 'Hachure',
-  'Cross-hatch': 'Cross-hatch',
-  Roughness: 'Roughness',
-  'Hand-drawn, two passes': 'Hand-drawn, two passes',
+  sketch: 'skica',
+  Hachure: 'Šrafování',
+  'Cross-hatch': 'Křížové šrafování',
+  Roughness: 'Nepravidelnost tahů',
+  'Hand-drawn, two passes': 'Ručně kreslená, dvojitá čára',
+  // ── missing codecs (English until translated)
+  'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
+    'Zvuk je ve formátu Opus, protože tento prohlížeč neumí kódovat do AAC. Některé přehrávače a aplikace ho nemusí přehrát.',
+  'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
+    'Při tomto rozlišení a snímkové frekvenci prohlížeč neumí zapisovat ve formátu {format}, proto se video uložilo jako {other}. S nižším rozlišením nebo snímkovou frekvencí může být formát {format} dostupný.',
+  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
+    'GladOffice na tomto počítači zatím neumí zapisovat ve formátu {format}, proto se video uložilo jako {other}.',
+  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
+    'Podporu MP4 (H.264 a AAC) přidáte spuštěním příkazu {command} v terminálu. Poté restartujte GladOffice.',
+  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'Chcete-li přidat podporu MP4 (H.264 a AAC), nainstalujte z vaší distribuce zásuvné moduly GStreamer ze sady „bad“ a poté restartujte GladOffice.',
+  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
+    'Podporu videa H.264 přidáte spuštěním příkazu {command} v terminálu. Poté restartujte GladOffice.',
+  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
+    'Chcete-li přidat podporu videa H.264, nainstalujte z vaší distribuce zásuvné moduly GStreamer ze sady „bad“ a poté restartujte GladOffice.',
+  'Copy command': 'Zkopírovat příkaz',
+  'Could not add {name}: this browser cannot play its video.':
+    '„{name}“ nelze přidat: tento prohlížeč neumí přehrát video v tomto souboru.',
+  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
+    '„{name}“ nelze přidat: GladOffice na tomto počítači zatím neumí přehrát video v tomto souboru.',
+  'Could not add {name}: GladOffice cannot play its video on this computer.':
+    '„{name}“ nelze přidat: GladOffice na tomto počítači neumí přehrát video v tomto souboru.',
 } satisfies Record<keyof typeof en, string>

@@ -18,6 +18,7 @@ import type {
   EditorKind,
   NavigateTarget,
   OfficeFile,
+  PlaybackCommand,
   Reply,
   SaveFormat,
 } from '@gladoffice/platform'
@@ -60,6 +61,19 @@ export interface ControlTabInfo {
   saveFormats: string[]
   /** The format the tab is in now, when the editor offers several. */
   format?: string
+  /**
+   * What the tab plays, while it plays or is paused part-way (docs/spec/shell.md, Playback
+   * control on the tab): seconds; `controls` false for a sound `tab_playback` cannot control.
+   */
+  playback?: ControlPlayback
+}
+export interface ControlPlayback {
+  playing: boolean
+  paused: boolean
+  position?: number
+  length?: number
+  seekable: boolean
+  controls: boolean
 }
 export interface ControlRecentFile {
   id: string
@@ -128,8 +142,11 @@ export interface WorkspaceControlHost {
   templates(query: string, limit: number): Promise<ControlTemplate[]>
   /** The music library's search and filters (docs/spec/music-library.md, Agent tools). */
   musicLibrary(request: MusicLibraryRequest): Promise<{ total: number; pieces: Json[] }>
-  /** A copy of a library piece in a new music tab; rejects with a `ControlError` for an unknown id. */
-  openMusicPiece(id: string, activate: boolean): Promise<string>
+  /**
+   * A copy of a library piece in a new music tab, its lyric version in `lang` (default the
+   * interface language) the default; rejects with a `ControlError` for an unknown id.
+   */
+  openMusicPiece(id: string, activate: boolean, lang?: string): Promise<string>
   versionHistory(
     tabId: string,
     versionId?: string,
@@ -146,11 +163,24 @@ export interface WorkspaceControlHost {
     tabId: string,
     options: { saveAs: boolean; format?: string; signal?: AbortSignal },
   ): Promise<SaveOutcome>
-  /**
-   * The tab's content in a Save As format, written nowhere: a copy, so the tab keeps its file
-   * and its unsaved state whatever the caller does with it (docs/spec/agent-rpc.md).
-   */
+  /** The tab's content in a Save As format, written nowhere; the tab stays as it is. */
   capture(tabId: string, format?: string): Promise<OfficeFile & { notices?: string[] }>
+  /** The tab's change counter: it grows with every edit. */
+  revision(tabId: string): number
+  /**
+   * The tab was saved by the caller (a file it captured when the counter was `revision`):
+   * it takes the file as its saved state, and is clean unless edited since. `seen`: what
+   * `outsideEditsSeen` said when the file was captured.
+   */
+  markSaved(
+    tabId: string,
+    file: OfficeFile,
+    revision: number,
+    path?: string,
+    seen?: number,
+  ): Promise<{ dirty: boolean }>
+  /** The outside agent's edits noted so far (a git folder's count), read before a capture. */
+  outsideEditsSeen?(): Promise<number | undefined>
   /**
    * Open bytes the caller read as a new tab; rejects with a `ControlError` it cannot open.
    * `path` (bridge only) is the file's real path, kept to answer `open_check`.
@@ -167,6 +197,8 @@ export interface WorkspaceControlHost {
   surface(tabId: string, signal?: AbortSignal): Promise<AgentSurface | undefined>
   /** The tab's own dock conversation is running. */
   conversing(tabId: string): boolean
+  /** The tab's playback control, as its speaker sends it (docs/spec/shell.md). */
+  playback(tabId: string, command: PlaybackCommand): void
   /**
    * An outside agent (a bridge caller) ran `tool` in the tab: in a git folder its edits
    * become their own version (docs/spec/git-folder.md, AI edits).
@@ -249,6 +281,8 @@ function checkFileName(name: string): void {
   if (/[/\\]/.test(name) || [...name].some((c) => c < ' ') || name === '.' || name === '..')
     throw new ControlError('invalid', 'name must be a file name without folders.')
 }
+const extension = (name: string) =>
+  name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : ''
 const json = (value: unknown): Json => JSON.parse(JSON.stringify(value)) as Json
 const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
 const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
@@ -271,6 +305,14 @@ interface HeldRun {
   runId: string
   surface: AgentSurface
 }
+/** Bytes handed to the caller in the tab's own format, until it marks them saved. */
+interface Delivery {
+  token: string
+  file: OfficeFile
+  revision: number
+  /** the outside edits noted when the bytes were taken: what their version covers */
+  seen?: number
+}
 
 export function createWorkspaceControl(
   host: WorkspaceControlHost,
@@ -283,6 +325,8 @@ export function createWorkspaceControl(
   /** Runs this caller began in other tabs, by tab id, and the last one per tab. */
   const held = new Map<string, HeldRun>()
   const last = new Map<string, HeldRun>()
+  /** The latest delivery per tab id. */
+  const delivered = new Map<string, Delivery>()
 
   const tab = (requested: unknown): ControlTabInfo => {
     const wanted = typeof requested === 'string' ? requested : (own ?? host.activeTab())
@@ -340,12 +384,19 @@ export function createWorkspaceControl(
     return format as string
   }
   /**
-   * The tab's content for the caller to write: a copy, which never changes the tab's file or
-   * its unsaved state (docs/spec/agent-rpc.md, Workspace control).
+   * The tab's content for the caller to write. In the tab's own format it comes with a
+   * revision for `document_mark_saved`; the counter is read first, so an edit landing
+   * during the capture leaves the tab unsaved.
    */
   const deliverBytes = async (target: ControlTabInfo, format: string | undefined) => {
+    const revision = host.revision(target.id)
+    const seen = await host.outsideEditsSeen?.()
     const { notices = [], ...file } = await host.capture(target.id, format)
-    return { file: fileJson(file), notices }
+    const result = { file: fileJson(file), notices }
+    if (format !== undefined && format !== (target.format ?? target.saveFormats[0])) return result
+    const token = globalThis.crypto.randomUUID()
+    delivered.set(target.id, { token, file, revision, ...(seen === undefined ? {} : { seen }) })
+    return { ...result, revision: token }
   }
   const exportFormats = async (target: ControlTabInfo) => {
     const converted = target.saveFormats.filter(
@@ -462,6 +513,7 @@ export function createWorkspaceControl(
       const tabId = await host.openMusicPiece(
         input.id as string,
         bridge && input.activate !== false,
+        input.lang as string | undefined,
       )
       return started(tabId, signal)
     },
@@ -564,6 +616,32 @@ export function createWorkspaceControl(
       const exported = await host.exportFile(file, signal)
       return exported ? { exported, name: file.name } : { exported }
     },
+    async document_mark_saved(input) {
+      const target = tab(input.tabId)
+      const delivery = delivered.get(target.id)
+      if (!delivery || delivery.token !== input.revision)
+        throw new ControlError(
+          'stale',
+          'This is not the latest revision delivered for this tab; take the bytes again.',
+        )
+      const name = input.name as string
+      checkFileName(name)
+      // the name decides the format the tab saves in next (its title)
+      if (target.saveFormats.length && extension(name) !== extension(delivery.file.name))
+        throw new ControlError(
+          'invalid',
+          `The file is ${extension(delivery.file.name) || 'without an extension'}; its name must keep that extension.`,
+        )
+      delivered.delete(target.id)
+      const { dirty } = await host.markSaved(
+        target.id,
+        { ...delivery.file, name },
+        delivery.revision,
+        typeof input.path === 'string' ? input.path : undefined,
+        delivery.seen,
+      )
+      return { saved: true, name, dirty }
+    },
     async undo(input) {
       const target = tab(input.tabId)
       if (host.conversing(target.id))
@@ -575,6 +653,32 @@ export function createWorkspaceControl(
         )
       await endRun(target.id)
       return { changed: unwrap(await editor(target).undo({})) }
+    },
+    async tab_playback(input) {
+      // the tab's speaker and its popover, for the AI (docs/spec/shell.md, Playback control
+      // on the tab): only what the tab itself can control
+      const target = tab(input.tabId)
+      const playing = target.playback
+      if (!playing?.controls)
+        throw new ControlError(
+          'unsupported',
+          'Nothing in this tab plays that can be controlled; see tabs_list playback.',
+        )
+      const action = input.action as PlaybackCommand['action']
+      // what is already so changes nothing: a second pause keeps it paused where it is
+      if ((action === 'pause' && !playing.playing) || (action === 'play' && playing.playing))
+        return { action }
+      if (action !== 'seek') {
+        host.playback(target.id, { action })
+        return { action }
+      }
+      if (typeof input.position !== 'number')
+        throw new ControlError('invalid', 'A seek needs position, in seconds.')
+      if (!playing.seekable)
+        throw new ControlError('unsupported', 'What this tab plays cannot be sought.')
+      const position = Math.max(0, Math.min(input.position, playing.length ?? input.position))
+      host.playback(target.id, { action, position })
+      return { action }
     },
     async redo(input) {
       const target = tab(input.tabId)
@@ -697,6 +801,7 @@ export function createWorkspaceControl(
       }
     },
     async endRuns() {
+      delivered.clear()
       await Promise.all([...held.keys()].map(endRun))
     },
   }
@@ -712,6 +817,8 @@ const OTHER_TAB_TOOLS = new Set([
   'undo',
   'redo',
   'document_version_history',
+  // another tab's playback is the user's, as its speaker is
+  'tab_playback',
 ])
 
 const dockOffers = (name: string, kind: string | undefined): boolean =>

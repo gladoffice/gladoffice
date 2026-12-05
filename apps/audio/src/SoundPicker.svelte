@@ -4,6 +4,7 @@
   import { Play } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { SFX, type SfxId } from '@gladoffice/music-core/sfx-ids'
   import { soundLabelsIn } from '@gladoffice/artboard/sound/label-names'
   import type { AudioController } from './controller.svelte'
@@ -63,16 +64,13 @@
   })
 
   // a click outside closes it
-  onMount(() => {
-    const away = (event: PointerEvent) => {
-      if (!root?.contains(event.target as Node)) onclose()
-    }
-    const timer = setTimeout(() => window.addEventListener('pointerdown', away))
-    return () => {
-      clearTimeout(timer)
-      window.removeEventListener('pointerdown', away)
-    }
-  })
+  onMount(() =>
+    onPressOutside(
+      () => root,
+      () => onclose(),
+      { defer: true, capture: false },
+    ),
+  )
 
   function keydown(event: KeyboardEvent) {
     if (event.key !== 'Escape') return
@@ -86,13 +84,16 @@
     void c.insertSound(id, label)
   }
 
-  /** the library opens in the shell; a modified click is the browser's (a new tab) */
+  /**
+   * the library opens in the shell, to insert here at the cursor as the popover's sounds do
+   * (libraries.md, 3 and 5); a modified click is the browser's (a new tab)
+   */
   function library(event: MouseEvent) {
     const open = c.openLibrary
     if (!open || !plainClick(event)) return
     event.preventDefault()
     onclose()
-    open('sounds')
+    open('sounds', { insert: true })
   }
 </script>
 

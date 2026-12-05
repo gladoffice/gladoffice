@@ -1,17 +1,18 @@
 ---
 id: new-wave
 dimension: style
-summary: "Campi di colore stratificati, strisce a retino e blocchi inclinati che rompono la griglia di proposito, con accenti neon su nero."
+summary: "Tipografia svizzera che rompe gli schemi: righe a gradini sopra retini sovrapposti in ciano, magenta e giallo su carta chiara."
+source: {"summary":"b76ac1b4","how":"1707996e","accent":"9e12618e","avoid":"b6e53884","prompt":"db33c938"}
 ---
 
 ## How it works
-Sovrapponi campi di colore piatto, strisce fotografiche a retino, carta a quadretti e piccoli segni come ghirigori, punti e triangoli. Rompi la griglia di proposito: inclina i blocchi da cinque a quindici gradi, lascia che gli elementi si sovrappongano e escano dal bordo, scala le forme a gradini come una scalinata. Lavora su nero o bianco con due o tre accenti neon, rosa acceso, giallo elettrico o blu brillante. Distribuisci gli elementi su tutta l’inquadratura con piccoli spazi.
+Parti da una griglia svizzera e rompila di proposito. Disponi il testo in righe ben distanziate, come gradini di una scala; alterna dimensioni e pesi nella stessa riga e incornicia o sottolinea le parole con filetti spessi. Sovrapponi retini trasparenti ciano, magenta e gialli, in modo da creare nuovi colori in sovrastampa. Aggiungi frammenti a retino grosso e inclina leggermente alcuni blocchi. Mantieni il fondo in carta chiara con caratteri neri e scostamenti di registro visibili.
 
 ## As an accent
-Prendi in prestito solo una pila inclinata di blocchi sovrapposti con un accento neon.
+Prendi in prestito solo una riga di testo scalata a gradini sopra retini sovrapposti ciano e magenta.
 
 ## Avoid
-Simmetria centrata e ordinata, morbidezza pastello, render 3D, tramonti synthwave e cromature, così tanti strati da far sparire il soggetto.
+Neon su nero, aloni luminosi, sfumature, ombre proiettate morbide, tramonti e cromature synthwave, simmetria centrata e ordinata, sovrapposizioni così numerose da rendere il testo illeggibile.
 
 ## Image prompt template
-`Grafica new wave anni Ottanta che mostra {subject}: campi di colore piatto stratificati, strisce a retino e texture di carta a quadretti, blocchi sovrapposti e inclinati che rompono la griglia, piccoli ghirigori e triangoli, accenti rosa acceso e giallo elettrico su nero. Nessun testo, nessun logo, nessun volto.`
+`Grafica new wave svizzera degli anni 1980 con {subject}: retini trasparenti ciano, magenta e gialli sovrapposti in sovrastampa, frammenti fotografici a retino grosso, blocchi scalati a gradini e filetti spessi su una griglia volutamente spezzata, fondo di carta chiara bianco sporco e scostamenti di registro visibili. Nessun testo, nessuna lettera, nessun logo, nessun volto.`

@@ -3,8 +3,10 @@
 import {
   barEvents,
   TICKS_PER_QUARTER,
+  VOICE_NUMBERS,
   parseKey,
   sectionContexts,
+  shownLyrics,
   spell,
   trackClef,
   type Bar,
@@ -15,7 +17,9 @@ import {
   type TimeSig,
 } from '@gladoffice/music-core'
 import type { BarSpec, DrawnBar, StaffSpec, SystemSpec } from './notation'
+import { lyricRoom, settleLyrics } from './lyric-text'
 import {
+  beatKey,
   CLEF_TOP,
   drumStroke,
   fromNote,
@@ -121,6 +125,11 @@ export function sectionNotation(doc: MusicDoc, section: Section, tempo = false) 
   })
 }
 
+/** A note's own room in a bar: its rhythmic space, a chord's extra width. */
+const noteSpace = (e: StaffEvent) =>
+  SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1) +
+  (e.pitches && e.pitches.length > 1 ? 6 : 0)
+
 function natural(bar: FlowBar): number {
   const rhythm = Math.max(
     0,
@@ -128,24 +137,52 @@ function natural(bar: FlowBar): number {
       Math.max(
         0,
         ...staffVoices(events).map((v) =>
-          timeStaff(events, v).reduce(
-            (sum, { event: e }) =>
-              sum +
-              SPACE[e.dur.base]! * (e.grace ? 0.65 : 1) * (e.dur.dots ? 1.15 : 1) +
-              (e.pitches && e.pitches.length > 1 ? 6 : 0),
-            0,
-          ),
+          timeStaff(events, v).reduce((sum, { event: e }) => sum + noteSpace(e), 0),
         ),
       ),
     ),
   )
   // A sparse long bar still occupies more rhythmic space than a pickup or a 3/4 bar.
-  return 28 + Math.max(rhythm, (34 * bar.ticks) / TICKS_PER_QUARTER)
+  return 28 + Math.max(rhythm, sungBeats(bar), (34 * bar.ticks) / TICKS_PER_QUARTER)
+}
+
+/**
+ * A bar with words (Lyrics on the score): staves and voices share its beats, so each beat
+ * is as wide as its widest note or syllable there, counted once; 0 for a bar without words.
+ */
+function sungBeats(bar: FlowBar): number {
+  const beats = new Map<string, number>()
+  let words = false
+  for (const events of bar.events)
+    for (const v of staffVoices(events)) {
+      const timed = timeStaff(events, v)
+      const sung = timed.map(({ event: e }) => (isRest(e) || e.grace ? { lyric: undefined } : e))
+      const room = sung.some((e) => e.lyric?.length) ? lyricRoom(sung) : []
+      if (room.length) words = true
+      const graces = new Map<number, number>()
+      timed.forEach(({ event: e, start }, i) => {
+        // grace notes have their own columns before their beat
+        const at = beatKey(start)
+        const g = e.grace ? (graces.get(at) ?? 0) + 1 : 0
+        graces.set(at, g)
+        const key = `${at}/${g}`
+        const need = Math.max(noteSpace(e), (room[i]?.left ?? 0) + (room[i]?.right ?? 0))
+        beats.set(key, Math.max(beats.get(key) ?? 0, need))
+      })
+    }
+  return words ? [...beats.values()].reduce((sum, w) => sum + w, 0) : 0
 }
 
 /** A notes track's staff events in one bar; a drum voice's notes become kit strokes. */
 export function trackBarEvents(doc: MusicDoc, bar: Bar, track: string, ticks: number) {
-  const events = barEvents(doc, bar, track, ticks).map(fromNote)
+  const events = barEvents(doc, bar, track, ticks).map((note) => {
+    const event = fromNote(note)
+    // the score shows the default lyric version alone (format-ops.md, Lyric versions)
+    if (!event.lyric) return event
+    const { lyric: _, ...rest } = event
+    const shown = shownLyrics(note, doc)
+    return shown.length ? { ...rest, lyric: shown } : rest
+  })
   const preset = doc.tracks.find((t) => t.id === track)?.instrument.preset
   return preset && isDrumPreset(preset) ? events.map(drumStroke(preset)) : events
 }
@@ -170,6 +207,19 @@ export function flowSystems(
   fillLast = FILL_LAST,
 ): LaidSystem[] {
   const usable = Math.max(160, Math.floor(width) - 2 * MARGIN)
+  // each voice's verses decide their syllables' drawn text across system breaks
+  staves.forEach((_, s) => {
+    for (const v of VOICE_NUMBERS)
+      settleLyrics(
+        bars.flatMap((bar) =>
+          (bar.events[s] ?? []).some((e) => e.lyric && (e.voice ?? 1) === v)
+            ? timeStaff(bar.events[s]!, v)
+                .map((t) => t.event)
+                .filter((e) => !isRest(e) && !e.grace)
+            : [],
+        ),
+      )
+  })
   const keyAt = (b: FlowBar) => parseKey(b.key) ?? parseKey('C major')!
   const changedKey = (i: number) => i > 0 && bars[i]!.key !== bars[i - 1]!.key
   let shownTime = ''

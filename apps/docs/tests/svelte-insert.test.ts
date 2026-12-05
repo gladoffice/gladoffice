@@ -321,7 +321,11 @@ it('Docs Svelte Insert cancels stale menus and deferred picture insertion', asyn
   expect(view.props.editor.state.doc).toBe(original)
   let resolve!: (value: { name: string; mime: string; base64: string }) => void
   view.props.pickImage = () => new Promise((result) => (resolve = result))
+  // Insert › Image's Upload image… row (docs-insert-ui.md, Picture)
   await view.click('ribbonPicture')
+  view.target.querySelector<HTMLButtonElement>('[data-command="insert.Picture.upload"]')!.click()
+  await tick()
+  expect(resolve).toBeTypeOf('function')
   view.props.documentKey = 'next'
   resolve({ name: 'Test', mime: 'image/png', base64: 'YQ==' })
   await tick()

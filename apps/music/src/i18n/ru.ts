@@ -239,6 +239,9 @@ export default {
   countInOff: 'Без вступительного счёта',
   countInOne: 'Счёт в 1 такт',
   countInTwo: 'Счёт в 2 такта',
+  recordMelody: 'Записать мелодию',
+  recordMelodyTooltip:
+    'Напойте мелодию со словами или без них в такт метроному, чтобы записать ноты с выбранного такта',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Клавиатура фортепиано',
@@ -610,4 +613,6 @@ export default {
   issueUnknownPreset:
     'В этой версии нет инструмента «{preset}». Вместо него на дорожке звучит «{fallback}».',
   issueUnusedParam: 'Настройка «{parameter}» инструмента «{preset}» больше не используется.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

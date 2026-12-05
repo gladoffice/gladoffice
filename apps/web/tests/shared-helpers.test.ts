@@ -28,6 +28,9 @@ describe('shared helpers in the svelte chunk', () => {
       'packages/ui/src/menu-position.ts',
       // the stored preferences' safe reads and writes: the shell, Docs and the editor helpers
       'packages/platform/src/local-pref.ts',
+      // the byte compare of the shell's storage and Audio's saves: in the platform's entry
+      // chunk it brought that 9 KB chunk into Audio's first open, the only one without it
+      'packages/platform/src/same-bytes.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
@@ -57,10 +60,11 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/svelte/lazy-part.svelte.ts',
       // the one-time stylesheet helper of the menu bar and the dialog frame styles
       'packages/ui/src/styles-once.ts',
-      // the one author name the PDF editor and the artboard's Comments read
-      'packages/ui/src/user-name.ts',
       // the lazy dictionary whose labels follow their language (Settings, late strings, lists)
       'packages/ui/src/svelte/reactive-strings.svelte.ts',
+      // the AI mark's loader, which must survive a failed load of the mark's own chunk
+      'packages/ui/src/ai-mark-load.ts',
+      'packages/ui/src/optional-load.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
@@ -76,6 +80,7 @@ describe("the editors' shared helpers", () => {
         imports.every((name) =>
           [
             './index',
+            './optional-load',
             '@gladoffice/ui/toast-bus',
             '@gladoffice/i18n/lazy-strings',
             // in the svelte chunk, which every opening loads
@@ -87,7 +92,7 @@ describe("the editors' shared helpers", () => {
     // the one AI mark (ai.md, AI mark) stays out of this chunk: the image editor, which shows no
     // AI control, loads it at first open
     for (const file of ['packages/ui/src/ai-mark.ts', 'packages/ui/src/svelte/AiMark.svelte'])
-      expect(sharedLibraryChunk(`/repo/${file}`), file).not.toBe('FileMenu')
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('AiMark')
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
     // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
     // owner-delegated, 2026-11-20); it imports only the platform and its own rule
@@ -115,9 +120,50 @@ describe("the editors' shared helpers", () => {
         ),
       ).toBe(true)
     }
+    // the playback report of Music, Audio, the video viewer and the artboard (shell.md): a
+    // chunk of its own, so the openings that never play do not carry it; it imports nothing
+    const playback = 'packages/platform/src/playback.ts'
+    expect(editorHelpers.test(`/repo/${playback}`)).toBe(false)
+    expect(sharedLibraryChunk(`/repo/${playback}`)).toBe('playback')
+    expect(readFileSync(resolve(repo, playback), 'utf8')).not.toMatch(
+      /^\s*import\s(?!type\s)[^'"]*['"]/m,
+    )
+    // the platform's errors and text decoding, out of its entry chunk: the viewers, the image
+    // editor and the SVG editor open with them alone; they import nothing but each other
+    for (const file of [
+      'packages/platform/src/errors.ts',
+      'packages/platform/src/browser-limit.ts',
+      'packages/platform/src/text.ts',
+    ]) {
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('platform-text')
+      const imports = [
+        ...readFileSync(resolve(repo, file), 'utf8').matchAll(
+          /^(?:import|export)\s(?!type\s)[^;'"]*\sfrom\s'([^']+)'/gm,
+        ),
+      ].map((match) => match[1])
+      expect(
+        imports.every((name) => name === './browser-limit'),
+        file,
+      ).toBe(true)
+    }
+    expect(sharedLibraryChunk('/repo/packages/platform/src/text-legacy.ts')).toBeUndefined()
     // the package part path loads on use only (PowerPoint and 3D import)
     expect(editorHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
     expect(editorHelpers.test('/repo/packages/platform/tests/escape.test.ts')).toBe(false)
+  })
+})
+
+describe("Audio's effect chunk", () => {
+  it('the effect dialog joins the effect runner, one chunk on the first effect opened', () => {
+    for (const file of [
+      'apps/audio/src/EffectDialog.svelte',
+      'apps/audio/src/EffectDialog.svelte?svelte&type=style&lang.css',
+      'apps/audio/src/effect-run.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('effect-run')
+    // the Effects menu's list stays in the first open; the Worker is bundled on its own
+    expect(sharedLibraryChunk('/repo/apps/audio/src/effects.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/apps/audio/src/effect.worker.ts')).toBeUndefined()
   })
 })
 
@@ -208,8 +254,9 @@ describe('command search', () => {
 })
 
 describe('the dialog chunk', () => {
-  it('the modal contract, its Tab wrap and the in-view attachments are one chunk', () => {
-    for (const name of ['modal', 'dialog-tab', 'in-view']) {
+  it('the modal contract, its Tab wrap, the in-view attachments and the author name are one chunk', () => {
+    // the author name: the PDF editor and the artboard's Comments, the openings of this chunk
+    for (const name of ['modal', 'dialog-tab', 'in-view', 'user-name']) {
       expect(dialogShared.test(`/repo/packages/ui/src/${name}.ts`)).toBe(true)
       expect(sharedLibraryChunk(`/repo/packages/ui/src/${name}.ts`)).toBe('dialog-tab')
     }
@@ -256,6 +303,22 @@ describe('Smart Upscale & Enhance', () => {
     for (const file of ['worker.ts', 'protocol.ts', 'RemoveBackgroundDialog.svelte', 'folder.ts'])
       expect(sharedLibraryChunk(`/repo/packages/cutout/src/${file}`), file).toBeUndefined()
     expect(sharedLibraryChunk('/repo/packages/image-editor/src/size/resize.ts')).toBeUndefined()
+  })
+})
+
+describe('the image editor on use', () => {
+  it('the long actions, the Ellipse and Feather masks and the shortcuts list keys are one chunk; the first open keeps its own', () => {
+    for (const file of [
+      'editor/long-actions.ts',
+      'selection-shapes.ts',
+      'frame-reach.ts',
+      'key-sections.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBe(
+        'long-actions',
+      )
+    for (const file of ['selection.ts', 'keys.ts', 'editor/pointer.ts', 'shortcut-list.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBeUndefined()
   })
 })
 

@@ -30,9 +30,8 @@ import {
   type Template,
   type TemplateMeta,
 } from '../types'
-import { categoryOfKind, docKindFor, forEachElement, kindFamily, pageHeight } from '../utils/pages'
+import { categoryOfKind, docKindFor, forEachElement, kindFamily } from '../utils/pages'
 import { uid } from '../utils/id'
-import { createImage } from '../utils/factory'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
@@ -50,9 +49,15 @@ import {
   writeContent,
   type WriteResult,
 } from './content'
-import { readGuide } from '@gladoffice/platform/op-catalog'
-import { findSvgAsset, svgAssetHits } from './svg-asset-tools'
+import { OpError, readGuide } from '@gladoffice/platform/op-catalog'
+import {
+  fillWithSvgPicture,
+  findSvgAsset,
+  svgAssetHits,
+  svgPictureElement,
+} from './svg-asset-tools'
 import { applyDesignOpsInPlace, describeDesign, loadedGroups, newErrors } from './design-ops'
+import { readMasters } from './master-ops'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
@@ -489,9 +494,8 @@ export function createArtboardAgentSurface(
   }
   const describe = (page?: number) => {
     const doc = store.documentNow
-    const described = describeDesign(doc, page)
-    // the recorded design items (agent-editors.md, Design items and the AI)
-    const summary = doc.design ? { ...described, design: doc.design.items } : described
+    // with the recorded design items and decor (agent-editors.md, Design items and the AI)
+    const summary = describeDesign(doc, page)
     if (doc.kind !== 'deck') return summary
     return {
       ...summary,
@@ -699,6 +703,15 @@ export function createArtboardAgentSurface(
         }
         case 'design_read': {
           const doc = store.documentNow
+          // a deck's slide master and layouts (agent-editors.md, Slide masters and layouts)
+          if (input.masters === true)
+            try {
+              const output = readMasters(doc, input.page, READ_CHARS)
+              return { output, summary: 'Read the masters' }
+            } catch (error) {
+              if (!(error instanceof OpError)) throw error
+              return rejected({ error: error.message }, 'Masters not read')
+            }
           const page = input.page === undefined ? undefined : pageIndexOf(doc, input.page)
           const text = json(describe(page))
           // too large whole: the page in view in full, the others as an index
@@ -863,23 +876,12 @@ export function createArtboardAgentSurface(
             )
           }
           if (run.signal.aborted) return stopped()
-          const { src, aspect } = picture
           if (frameId !== undefined) {
             const current = imageTarget(store.documentNow, frameId)
             if (typeof current === 'string') return rejected({ error: current }, 'Rejected')
             const next = produce(store.doc, (draft) => {
               const el = locate(draft as ArtboardDocument, frameId)?.el
-              if (el?.type !== 'image') return
-              el.generated = undefined
-              el.src = src
-              delete el.picture
-              delete el.pictureOrigin
-              if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
-              el.naturalAspect = aspect
-              el.cropX = 0.5
-              el.cropY = 0.5
-              el.cropScale = 1
-              delete el.stretch
+              if (el?.type === 'image') fillWithSvgPicture(el, picture)
             })
             edit(run.id, () => install(next))
             return edited(
@@ -890,19 +892,7 @@ export function createArtboardAgentSurface(
           const doc = store.documentNow
           const pageIndex = Math.min(store.pageIndex, doc.pages.length - 1)
           const page = doc.pages[pageIndex]!
-          const height = pageHeight(doc, page)
-          const asked = typeof input.width === 'number' && input.width > 0 ? input.width : 0
-          const width = Math.round(asked || doc.width * 0.4)
-          const tall = Math.round(width / (aspect || 1))
-          const element = createImage({
-            src,
-            naturalAspect: aspect,
-            name: asset.name,
-            width,
-            height: tall,
-            x: Math.round((doc.width - width) / 2),
-            y: Math.round((height - tall) / 2),
-          })
+          const element = svgPictureElement(doc, page, picture, asset.name, input.width)
           const next = produce(store.doc, (draft) => {
             draft.pages[pageIndex]!.elements.push(element as never)
           })

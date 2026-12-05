@@ -29,4 +29,7 @@ export default {
     'Ta przeglądarka nie może zakodować dźwięku dla formatu {format}: zapisany film nie ma dźwięku',
   scaledDown:
     'Ta przeglądarka nie może zakodować formatu {format} przy tym rozmiarze filmu: zapisano w rozmiarze {width} × {height}',
+  // English until translated
+  opusSound:
+    'Dźwięk zapisano w formacie Opus, ponieważ ta przeglądarka nie może kodować w AAC. Niektóre odtwarzacze i aplikacje mogą go nie odtworzyć',
 } satisfies Record<keyof typeof en, string>

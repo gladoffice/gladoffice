@@ -46,7 +46,6 @@ export default {
   'insert.table': '插入表格，绘制表格网格，选择行列数',
   'insert.table-dialog': '自定义表格，设置表格行列数，指定表格尺寸',
   'insert.Picture': '插入图片，导入照片，添加图片',
-  'insert.svgAssets': '矢量素材库，SVG插图，剪贴画，图标',
   'insert.Chart': '插入图表，绘制数据图，数据可视化',
   'insert.shape': '插入形状，添加矩形，画圆，画箭头',
   'insert.textBox': '插入文本框，添加文字框，文本标签',

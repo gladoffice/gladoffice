@@ -10,6 +10,7 @@ import type { Matrix } from '../model/geometry'
 import { createEllipse, createGroup, createPath, createRect } from '../model/factories'
 import type { AnimTrack, Easing, Project, Transform } from '../model/types'
 import fixture from './__fixtures__/inkscape-sample.svg?raw'
+import { type Drawn, type Layer, playerNode } from './export-testing'
 import { exportLottie } from './lottie-export'
 import { importSvg } from './svg-import'
 
@@ -88,128 +89,7 @@ function plainProject(): Project {
   }
 }
 
-// A small Lottie evaluator, as players compute a layer's matrix.
-
-interface LottieKey {
-  t: number
-  s: unknown
-  e?: unknown
-  h?: number
-  o?: { x: number; y: number }
-  i?: { x: number; y: number }
-}
-interface LottieProperty {
-  a: number
-  k: unknown
-}
-type Layer = Record<string, unknown> & { ind: number; ty: number; parent?: number }
-
 const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
-
-function numbers(value: unknown): number[] {
-  return Array.isArray(value) ? (value as number[]) : [value as number]
-}
-
-/** The cubic Bezier easing `(0,0) o i (1,1)` at `x`, solved by bisection. */
-function bezierAt(o: { x: number; y: number }, i: { x: number; y: number }, x: number): number {
-  const coordinate = (t: number, p1: number, p2: number) =>
-    3 * (1 - t) * (1 - t) * t * p1 + 3 * (1 - t) * t * t * p2 + t * t * t
-  let low = 0
-  let high = 1
-  for (let step = 0; step < 80; step += 1) {
-    const middle = (low + high) / 2
-    if (coordinate(middle, o.x, i.x) < x) low = middle
-    else high = middle
-  }
-  return coordinate((low + high) / 2, o.y, i.y)
-}
-
-function valueAt(property: LottieProperty, frame: number): number[] {
-  if (property.a !== 1) return numbers(property.k)
-  const keys = property.k as LottieKey[]
-  if (frame <= keys[0].t) return numbers(keys[0].s)
-  for (let index = 0; index < keys.length; index += 1) {
-    const key = keys[index]
-    const next = keys[index + 1]
-    if (!next) return numbers(key.s)
-    if (frame >= next.t) continue
-    if (key.h === 1) return numbers(key.s)
-    const eased = bezierAt(key.o!, key.i!, (frame - key.t) / (next.t - key.t))
-    const start = numbers(key.s)
-    const end = numbers(key.e ?? next.s)
-    return start.map((value, axis) => value + (end[axis] - value) * eased)
-  }
-  return numbers(keys.at(-1)!.s)
-}
-
-/** `translate(p) · rotate(r) · skew(sk) · scale(s) · translate(-a)`, as Lottie players do. */
-function layerMatrix(layer: Layer, frame: number): Matrix {
-  const ks = layer.ks as Record<string, LottieProperty>
-  expect(valueAt(ks.sa, frame)[0]).toBe(0)
-  const [ax, ay] = valueAt(ks.a, frame)
-  const [px, py] = valueAt(ks.p, frame)
-  const [sx, sy] = valueAt(ks.s, frame)
-  const radians = (valueAt(ks.r, frame)[0] * Math.PI) / 180
-  const skew = (valueAt(ks.sk, frame)[0] * Math.PI) / 180
-  const cos = Math.cos(radians)
-  const sin = Math.sin(radians)
-  const steps: Matrix[] = [
-    { ...IDENTITY, e: px, f: py },
-    { a: cos, b: sin, c: -sin, d: cos, e: 0, f: 0 },
-    { ...IDENTITY, c: -Math.tan(skew) },
-    { ...IDENTITY, a: sx / 100, d: sy / 100 },
-    { ...IDENTITY, e: -ax, f: -ay },
-  ]
-  return steps.reduce(multiplyMatrices)
-}
-
-function worldMatrix(layers: Layer[], layer: Layer, frame: number, depth = 0): Matrix {
-  expect(depth).toBeLessThan(layers.length)
-  const own = layerMatrix(layer, frame)
-  if (layer.parent === undefined) return own
-  const parent = layers.find((candidate) => candidate.ind === layer.parent)
-  expect(parent).toBeDefined()
-  return multiplyMatrices(worldMatrix(layers, parent!, frame, depth + 1), own)
-}
-
-interface Drawn {
-  matrix: Matrix
-  opacity: number
-}
-
-/** The shape groups from a layer's contents down to the node's group (outermost first). */
-function groupPath(items: unknown, nodeId: string): Layer[] | null {
-  if (!Array.isArray(items)) return null
-  for (const item of items as Layer[]) {
-    if (item.ty !== ('gr' as unknown)) continue
-    if (item.smId === nodeId) return [item]
-    const inner = groupPath(item.it, nodeId)
-    if (inner) return [item, ...inner]
-  }
-  return null
-}
-
-/**
- * Where and how opaque a player draws the node: the layer chain's matrices, then the
- * shape groups' `tr`. Opacity is the shape layer's own (parents do not pass it down)
- * times the groups' `tr` opacity.
- */
-function playerNode(layers: Layer[], nodeId: string, frame: number): Drawn {
-  for (const layer of layers) {
-    if (layer.ty !== 4) continue
-    const path = layer.smId === nodeId ? [] : groupPath(layer.shapes, nodeId)
-    if (!path) continue
-    let matrix = worldMatrix(layers, layer, frame)
-    let opacity = valueAt((layer.ks as Record<string, LottieProperty>).o, frame)[0] / 100
-    for (const group of path) {
-      const transform = (group.it as Layer[]).find((item) => item.ty === ('tr' as unknown))!
-      matrix = multiplyMatrices(matrix, layerMatrix({ ...group, ks: transform }, frame))
-      opacity *= valueAt((transform as Record<string, LottieProperty>).o, frame)[0] / 100
-    }
-    return { matrix, opacity }
-  }
-  throw new Error(`node ${nodeId} is not drawn`)
-}
 
 function sampledNode(project: Project, nodeId: string, timeMs: number) {
   const overrides = sampleProject(project, timeMs).get(nodeId) ?? {}
@@ -459,6 +339,224 @@ describe('Lottie export with bones', () => {
         expect(partError(grouped, groupLayers, id, time)).toBeLessThan(1e-3)
       }
     }
+  })
+
+  it('a jump (two keys at one time) in a bone or layer position plays as the sampler draws it', () => {
+    // found by the long random sessions (seed 221): the key before a jump was lost
+    const jump = (id: string, keys: [number, number][]) => boneTrack(id, 'y', keys)
+    const project = makeProject({
+      bones: [bone('arm', null, 100, 100, 0, 50)],
+      nodes: [rect('part', { x: 90, y: 90 }, 'arm'), rect('box', { x: 10, y: 10 })],
+      tracks: [
+        // a jump inside the span and one at its end
+        jump('arm', [
+          [0, 100],
+          [400, 120],
+          [400, 160],
+          [1000, 170],
+          [1000, 130],
+        ]),
+        {
+          id: 'box-x',
+          nodeId: 'box',
+          property: 'x',
+          keyframes: [
+            keyframe('b0', 0, 10, { kind: 'linear' }),
+            keyframe('b1', 550, 60, { kind: 'linear' }),
+            keyframe('b2', 550, 20, { kind: 'linear' }),
+            keyframe('b3', 1000, 40, { kind: 'linear' }),
+          ],
+        },
+      ],
+    })
+    const layers = exportedLayers(project)
+    // every frame of the 24 fps project (the jumps fall between frames)
+    for (let frame = 0; frame <= 60; frame += 1) {
+      const time = (frame * 1000) / 24
+      for (const id of ['part', 'box'])
+        expect(partError(project, layers, id, time), `${id} at ${time}`).toBeLessThan(1e-3)
+    }
+  })
+
+  it('a jump on a frame shows the value arriving before it on that frame (review 2026-12-03)', () => {
+    for (const fps of [24, 30]) {
+      const project = {
+        ...makeProject({
+          bones: [bone('arm', null, 100, 100, 0, 50)],
+          nodes: [rect('part', { x: 90, y: 90 }, 'arm'), rect('box', { x: 10, y: 10 })],
+          tracks: [
+            boneTrack('arm', 'y', [
+              [0, 100],
+              [500, 120],
+              [500, 160],
+              [1000, 170],
+            ]),
+            {
+              id: 'box-x',
+              nodeId: 'box',
+              property: 'x',
+              keyframes: [
+                keyframe('b0', 0, 0, { kind: 'linear' }),
+                keyframe('b1', 500, 10, { kind: 'linear' }),
+                keyframe('b2', 500, 100, { kind: 'linear' }),
+                keyframe('b3', 1000, 100, { kind: 'linear' }),
+              ],
+            },
+          ],
+        }),
+        fps,
+      }
+      const layers = exportedLayers(project)
+      // 500 ms is frame 12 at 24 fps and frame 15 at 30 fps
+      for (let frame = 0; frame <= fps; frame += 1) {
+        const time = (frame * 1000) / fps
+        for (const id of ['part', 'box'])
+          expect(partError(project, layers, id, time), `${id} at ${time}`).toBeLessThan(1e-3)
+      }
+    }
+  })
+
+  it('a jump at the end of one axis and keys a hair apart keep their order and values (review 2026-12-04)', () => {
+    const linear = { kind: 'linear' } as const
+    const track = (property: 'x' | 'y', keys: [number, number][]): AnimTrack => ({
+      id: `box-${property}`,
+      nodeId: 'box',
+      property,
+      keyframes: keys.map(([time, value], index) =>
+        keyframe(`${property}${index}`, time, value, linear),
+      ),
+    })
+    const cases: AnimTrack[][] = [
+      // x jumps at its last key (frame 15 at 30 fps) while y goes on to 1000 ms
+      [
+        track('x', [
+          [0, 0],
+          [500, 10],
+          [500, 100],
+        ]),
+        track('y', [
+          [0, 0],
+          [1000, 50],
+        ]),
+      ],
+      // a jump a hair before the next key
+      [
+        track('x', [
+          [0, 0],
+          [499.99999, 10],
+          [499.99999, 20],
+          [500, 30],
+          [1000, 40],
+        ]),
+      ],
+    ]
+    for (const tracks of cases) {
+      const project = {
+        ...makeProject({
+          bones: [bone('arm', null, 0, 0, 0, 10)],
+          nodes: [rect('box', {})],
+          tracks,
+        }),
+        fps: 30,
+      }
+      const layers = exportedLayers(project)
+      // every keyframe list in the file is in time order
+      const visit = (value: unknown): void => {
+        if (Array.isArray(value)) {
+          const times = value.flatMap((item) =>
+            item && typeof item === 'object' && typeof (item as { t?: unknown }).t === 'number'
+              ? [(item as { t: number }).t]
+              : [],
+          )
+          expect(times, JSON.stringify(times)).toEqual([...times].sort((a, b) => a - b))
+          value.forEach(visit)
+        } else if (value && typeof value === 'object') Object.values(value).forEach(visit)
+      }
+      visit(layers)
+      for (let frame = 0; frame <= 30; frame += 1) {
+        const time = (frame * 1000) / 30
+        expect(partError(project, layers, 'box', time), `box at ${time}`).toBeLessThan(1e-3)
+      }
+    }
+  })
+
+  it('a split position writes a one-key axis as a static value and an axis keyed at one time as a jump (review 2026-12-05)', () => {
+    const linear = { kind: 'linear' } as const
+    const track = (property: 'x' | 'y', keys: [number, number][]): AnimTrack => ({
+      id: `box-${property}`,
+      nodeId: 'box',
+      property,
+      keyframes: keys.map(([time, value], index) =>
+        keyframe(`${property}${index}`, time, value, linear),
+      ),
+    })
+    const cases: AnimTrack[][] = [
+      // x jumps, y has one key: lottie-web cannot play a one-key animated property
+      [
+        track('x', [
+          [0, 0],
+          [500, 10],
+          [500, 100],
+          [1000, 100],
+        ]),
+        track('y', [[300, 42]]),
+      ],
+      // every key of x at 500 ms (frame 15), y going on to 1000 ms: the sampler shows 10 at
+      // 500 ms and 100 after it
+      [
+        track('x', [
+          [500, 10],
+          [500, 100],
+        ]),
+        track('y', [
+          [0, 0],
+          [1000, 50],
+        ]),
+      ],
+      // review 2026-12-06: a jump a hair before frame 1 (33.3333… ms) shows its later value
+      // on frame 1, where the sampler shows it
+      [
+        track('x', [
+          [33.333333, 0],
+          [33.333333, 100],
+        ]),
+        track('y', [
+          [0, 0],
+          [1000, 50],
+        ]),
+      ],
+      [
+        track('x', [
+          [0, 0],
+          [33.333333, 0],
+          [33.333333, 100],
+          [1000, 100],
+        ]),
+      ],
+    ]
+    for (const tracks of cases) {
+      const project = {
+        ...makeProject({
+          bones: [bone('arm', null, 0, 0, 0, 10)],
+          nodes: [rect('box', {})],
+          tracks,
+        }),
+        fps: 30,
+      }
+      const layers = exportedLayers(project)
+      for (let frame = 0; frame <= 30; frame += 1) {
+        const time = (frame * 1000) / 30
+        expect(partError(project, layers, 'box', time), `box at ${time}`).toBeLessThan(1e-3)
+      }
+    }
+    const position = (
+      exportedLayers({
+        ...makeProject({ bones: [], nodes: [rect('box', {})], tracks: cases[0]! }),
+        fps: 30,
+      }).find((layer) => layer.smId === 'box')!.ks as { p: { y: unknown } }
+    ).p
+    // static, a number (its value, plus the anchor offset, is checked frame by frame above)
+    expect(position.y).toEqual({ a: 0, k: expect.any(Number) })
   })
 
   it('a project without bones exports no bone layers and no extra nulls', () => {

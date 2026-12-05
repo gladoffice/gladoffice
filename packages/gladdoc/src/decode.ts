@@ -6,14 +6,16 @@ import { lfEntries } from '@gladoffice/gladformat'
 import { checkStructure, isTextEntry, readChecked } from './check'
 import { type PartMeta } from './document'
 import { errorOf, GladdocError } from './errors'
-import { CONTAINERS, parseBlocks, type Blk } from './gdt'
+import { CONTAINERS, containerAttrs, parseBlocks, type Blk } from './gdt'
 import { RawStore } from './inline'
 import { KNOWN_PART_TYPES, KNOWN_REL_TYPES, MEDIA_TYPES } from './known'
 import { BODY_ROOTS, SET_PARTS, headingsOf, lastParaId, sortPart } from './load'
+import { newCoreWith, putCoreInfo } from '@gladoffice/ooxml-repair/doc-info-lift'
 import {
   dec,
   enc,
   hexId,
+  packagePart,
   relativeTarget,
   relsPathOf,
   buildRels,
@@ -92,15 +94,9 @@ export function decodeChecked(entries: GladdocFiles): Uint8Array {
   })
   const decodeAny = (b: Blk, cx: Cx, path: string): XEl => {
     if (!CONTAINERS.has(b.kind)) return decodeBlock(b, cx, path)
-    const a = new Map(b.attrs)
-    const xid = a.get('xid')
-    const attrs: [string, string][] = [['w:id', typeof xid === 'string' ? xid : b.id]]
-    for (const [k, v] of b.attrs)
-      if (k !== 'xid' && k !== 'done' && k !== 'parent')
-        attrs.push([k.includes(':') ? k : 'w:' + k, String(v)])
     return el(
       'w:' + b.kind,
-      attrs,
+      containerAttrs(b),
       b.kids.map((k) => decodeAny(k, cx, path)),
     )
   }
@@ -186,20 +182,34 @@ export function decodeChecked(entries: GladdocFiles): Uint8Array {
       cexRoot.kids.push(el('w15:commentEx', a))
     }
   }
-  // a prefix the markup uses without a declaration (r: for a hyperlink in a hand-written file)
-  for (const [n, root] of parts) declareNamespaces(root, n)
-  return assemble(files, doc.relTypes ?? {}, parts)
-}
-
-/** Relationships, content types and the ZIP. */
-function assemble(
-  files: GladdocFiles,
-  relTypes: Record<string, string>,
-  parts: Map<string, XEl>,
-): Uint8Array {
   const rootLines = (files.has('rels.txt') ? dec(files.get('rels.txt')!) : '')
     .split('\n')
     .filter(Boolean)
+  // the metadata in `info` goes back into docProps/core.xml (docs/format/gladdoc.md, Info)
+  if (doc.info) {
+    const named = packagePart(rootLines, 'core-properties')
+    const core = parts.get(named ?? 'docProps/core.xml')
+    if (core) putCoreInfo(core, doc.info)
+    else if (!files.has('parts/' + (named ?? 'docProps/core.xml'))) {
+      const made = newCoreWith(doc.info)
+      if (made) {
+        parts.set(named ?? 'docProps/core.xml', made)
+        if (!named) rootLines.push('\tcore-properties\tdocProps/core.xml')
+      }
+    }
+  }
+  // a prefix the markup uses without a declaration (r: for a hyperlink in a hand-written file)
+  for (const [n, root] of parts) declareNamespaces(root, n)
+  return assemble(files, rootLines, doc.relTypes ?? {}, parts)
+}
+
+/** Relationships (`rootLines`: rels.txt's), content types and the ZIP. */
+function assemble(
+  files: GladdocFiles,
+  rootLines: string[],
+  relTypes: Record<string, string>,
+  parts: Map<string, XEl>,
+): Uint8Array {
   const mainLine = rootLines
     .map((l) => l.split('\t'))
     .find((l) => l[0] === '' && l[1] === 'officeDocument')

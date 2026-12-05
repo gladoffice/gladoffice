@@ -1776,6 +1776,17 @@
       "status": "covered"
     },
     {
+      "id": "editor-command.open-here",
+      "surface": "editor-command",
+      "defined": "apps/web/src/protocol.ts",
+      "tests": [
+        "apps/web/tests/workspace-file-menu.test.ts › a blank tab's own Open puts the file in its place, no extra tab left behind",
+        "apps/web/tests/workspace-file-menu.test.ts › Settings opened while Open image reads the file closes, and the picture takes the blank tab's entry (review r4)",
+        "packages/image-editor/tests/start.test.ts › a new image shows the start card and a file does not"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "editor-message.export",
       "label": "an export saved through the shell",
       "surface": "editor-command",
@@ -2589,36 +2600,25 @@
       "manual": true
     },
     {
-      "id": "dialog.library-use.cancel",
-      "label": "Use {name}? › Cancel",
+      "id": "library-dialog.mode",
+      "label": "Image, SVG vector asset or sound effects library: mode (New file, Insert into a tab)",
       "surface": "dialog",
-      "defined": "apps/web/src/components/Dialogs.svelte",
+      "defined": "apps/web/src/components/LibraryDialog.svelte",
       "tests": [
-        "apps/web/tests/library-choose.test.ts › Cancel leaves the document and the library as they were"
+        "apps/web/tests/components/library-dialog.test.ts › the mode dropdown lists New file and the tabs that can insert",
+        "apps/web/tests/components/library-dialog.test.ts › changing the mode replaces the address and the item goes to the chosen tab",
+        "e2e/web/libraries.spec.ts › the image library's mode inserts into another open tab"
       ],
       "status": "covered",
       "manual": true
     },
     {
-      "id": "dialog.library-use.overwrite",
-      "label": "Use {name}? › Overwrite current",
+      "id": "library-dialog.switch",
+      "label": "Image or SVG vector asset library: Pictures | SVG switch",
       "surface": "dialog",
-      "defined": "apps/web/src/components/Dialogs.svelte",
+      "defined": "apps/web/src/components/LibraryDialog.svelte",
       "tests": [
-        "apps/web/tests/library-choose.test.ts › an item from its own editor asks before overwriting a document with content",
-        "e2e/web/libraries.spec.ts › a template chosen for a design with content offers the Templates panel's choices"
-      ],
-      "status": "covered",
-      "manual": true
-    },
-    {
-      "id": "dialog.library-use.new",
-      "label": "Use {name}? › New",
-      "surface": "dialog",
-      "defined": "apps/web/src/components/Dialogs.svelte",
-      "tests": [
-        "apps/web/tests/library-choose.test.ts › an item from its own editor asks before overwriting a document with content",
-        "e2e/web/libraries.spec.ts › a template chosen for a design with content offers the Templates panel's choices"
+        "apps/web/tests/components/library-dialog.test.ts › the Pictures | SVG switch keeps the search words and the mode"
       ],
       "status": "covered",
       "manual": true

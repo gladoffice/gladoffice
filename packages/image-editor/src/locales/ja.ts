@@ -10,6 +10,9 @@ export default {
   redo: 'やり直し',
   tools: 'ツール',
   brush: 'ブラシ',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: '消しゴム',
   smudge: '指先',
   text: 'テキスト',
@@ -209,7 +212,6 @@ export default {
   colorBlack: '黒',
   colorWhite: '白',
   colorGray: 'グレー',
-  libraryFailed: '画像を読み込めませんでした。',
   // layer model
   blendMode: '描画モード',
   blendNormal: '通常',
@@ -448,4 +450,5 @@ export default {
   rasterizeLayer: 'レイヤーをラスタライズ',
   editShape: 'シェイプを編集',
   makeShape: 'シェイプを作成',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

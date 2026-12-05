@@ -180660,5 +180660,2105 @@
     "leftZoneL": 0.901,
     "status": "accepted",
     "license": "CC0-1.0"
+  },
+  {
+    "id": "korean-minimal--still",
+    "style": "korean-minimal",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Calm contemporary Korean minimal photograph of the subject described below: soft natural daylight from a window, ivory, oat and pale greige surfaces, plaster walls and pale stone, simple ceramics and linen, gentle soft shadows, slightly lifted blacks, matte quiet mood, one muted dusty-blue or sage accent. No text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, arranged sparsely on a pale plaster ledge with wide empty space between the objects. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a plain ivory plaster wall) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. A compact triangular arrangement photographed from a mild three-quarter angle. The plain closed dusty-blue hardcover book lies flat in the front, rotated to clearly show its cover, spine and a well-defined ivory page stack facing the viewer; it should look unmistakably like a book, not a plinth. The whole round pot with its little cups and clean unleafed citrus half near it are directly behind the front book, as is a short vase with a small tight bunch of wildflower stems. Keep ALL those features snugly together in a little group from 49% to 80% of the canvas width. Wide empty ivory plaster and pale stone to its left and its right. 1536×1024 true 3:2.",
+    "attempts": 7,
+    "createdAt": "2026-12-02T03:02:45.612Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 69946,
+    "thumbBytes": 15494,
+    "sha256": "6b44733d5e47dc6d96fdeac094ba32066b5d4bad49759276a2460f61bf67c01f",
+    "palette": [
+      {
+        "hex": "#CDC1B5",
+        "oklch": [
+          0.817,
+          0.021,
+          68
+        ],
+        "area": 0.804
+      },
+      {
+        "hex": "#BBAE9E",
+        "oklch": [
+          0.757,
+          0.027,
+          73
+        ],
+        "area": 0.089
+      },
+      {
+        "hex": "#A39E94",
+        "oklch": [
+          0.701,
+          0.015,
+          85
+        ],
+        "area": 0.056
+      },
+      {
+        "hex": "#93836B",
+        "oklch": [
+          0.618,
+          0.04,
+          78
+        ],
+        "area": 0.035
+      },
+      {
+        "hex": "#665B4A",
+        "oklch": [
+          0.477,
+          0.03,
+          79
+        ],
+        "area": 0.016
+      }
+    ],
+    "meanL": 0.795,
+    "meanC": 0.023,
+    "leftZoneL": 0.809,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 full-size inspection, exact square crop and derived thumb count a round ceramic pot with lid/spout, exactly two small cups, a citrus half, full wildflower stems in a short vase, and a closed unmarked dusty-blue book. All are well inset; the pale plaster on the left stays calm. Ceramics, book, tabletop and four corners show no lettering, stamps, labels or brands. Matte ivory/oat daylight and its muted accent fit Korean minimal. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "korean-minimal--scene",
+    "style": "korean-minimal",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Calm contemporary Korean minimal photograph of the subject described below: soft natural daylight from a window, ivory, oat and pale greige surfaces, plaster walls and pale stone, simple ceramics and linen, gentle soft shadows, slightly lifted blacks, matte quiet mood, one muted dusty-blue or sage accent. No text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line; the house is a simple modern house of pale render with a flat or low roof, seen in soft overcast daylight, the hills pale and hazy. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a pale, almost empty sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Show the scene from farther uphill with a 35 mm-equivalent wide shot: a very small whole plaster house and a complete moderately sized tree pair grouped as an island at 64% of frame width. Limit all discrete features to the band from 47% to 83% across, notably every branch and the end of a short low stone fence section that runs beside the winding path. The 16% at the RIGHT edge is just softly receding hills or open sky, the left 40% is natural sky and distant soft horizon, not an overlay. True scene photographed on 1536×1024 3:2, no border.",
+    "attempts": 3,
+    "createdAt": "2026-12-02T02:55:21.289Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 113176,
+    "thumbBytes": 27912,
+    "sha256": "3b12e3967b0c7bcdf0709bc8da3dbc37735f417b28924dc23a9e381a0adbde37",
+    "palette": [
+      {
+        "hex": "#D0D1D8",
+        "oklch": [
+          0.862,
+          0.01,
+          280
+        ],
+        "area": 0.325
+      },
+      {
+        "hex": "#DBDADF",
+        "oklch": [
+          0.891,
+          0.007,
+          295
+        ],
+        "area": 0.306
+      },
+      {
+        "hex": "#96937D",
+        "oklch": [
+          0.66,
+          0.032,
+          101
+        ],
+        "area": 0.188
+      },
+      {
+        "hex": "#B0B0AE",
+        "oklch": [
+          0.757,
+          0.003,
+          106
+        ],
+        "area": 0.105
+      },
+      {
+        "hex": "#7B7A66",
+        "oklch": [
+          0.575,
+          0.03,
+          105
+        ],
+        "area": 0.076
+      }
+    ],
+    "meanL": 0.799,
+    "meanC": 0.016,
+    "leftZoneL": 0.829,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 full, exact square, framing guide and resized thumbnail show a winding pale path, complete simple-roof plaster house, complete tall spreading tree, nearby low dry-stone wall, soft cloud forms and hazy distant ridges. The title area is mostly quiet sky and muted soft hillside. No signage or reflections with glyphs, no logos or motifs in corners or on the house. Soft restrained sage with matte daylight reads Korean minimal. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "korean-minimal--person",
+    "style": "korean-minimal",
+    "theme": "person",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Calm contemporary Korean minimal photograph of the subject described below: soft natural daylight from a window, ivory, oat and pale greige surfaces, plaster walls and pale stone, simple ceramics and linen, gentle soft shadows, slightly lifted blacks, matte quiet mood, one muted dusty-blue or sage accent. No text, no logos. Subject: one adult person, about thirty years old, short dark hair, a plain light sweater and dark trousers, sits in an armchair beside a tall window, reading an open book held in both hands; a small side table with a cup stands next to the chair, in a pale plaster room with linen curtains in soft daylight. Seen from the side in three-quarter view, the figure visible from head to knees, calm expression, eyes on the book. Landscape 3:2 composition. Place the person and the chair in the right 60% of the frame and keep the left 40% calm and low in detail so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): the person, book, chair and window must sit completely inside that square with some margin. Every listed element must be present and recognizable. Exactly one person: an ordinary adult who resembles no real or famous person, in modest everyday clothing. No text, letters or numbers anywhere, including the book; no signatures, seals, watermarks, logos or brand marks. Not in the style of any specific living artist, and not a copy of any existing artwork. Step three times farther back into the room and frame a compact vignette well within 46%–84% horizontally and 10%–90% vertically. Show the entire tall narrow window with all four frame edges, an entire small armchair with both arms and feet, one seated adult with knees and shoes, open blank book held naturally with two separate hands, a small round pedestal side table and its single cup with handle, all well clear of the frame. No objects at all in the left 40% or furthest right 15%; these are softly lit plain matte pale plaster. 1536×1024 photo, truly 3:2.",
+    "attempts": 3,
+    "createdAt": "2026-12-02T02:52:40.181Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 56194,
+    "thumbBytes": 14826,
+    "sha256": "fe00a3f94cf57b77bbab89798f0c4b09b573142c76de4905dd903614281b00cc",
+    "palette": [
+      {
+        "hex": "#B8AA9C",
+        "oklch": [
+          0.746,
+          0.026,
+          67
+        ],
+        "area": 0.429
+      },
+      {
+        "hex": "#AD9E8F",
+        "oklch": [
+          0.708,
+          0.028,
+          67
+        ],
+        "area": 0.392
+      },
+      {
+        "hex": "#DCD8C9",
+        "oklch": [
+          0.881,
+          0.021,
+          95
+        ],
+        "area": 0.082
+      },
+      {
+        "hex": "#95816F",
+        "oklch": [
+          0.617,
+          0.036,
+          64
+        ],
+        "area": 0.067
+      },
+      {
+        "hex": "#3E3630",
+        "oklch": [
+          0.339,
+          0.015,
+          59
+        ],
+        "area": 0.029
+      }
+    ],
+    "meanL": 0.722,
+    "meanC": 0.027,
+    "leftZoneL": 0.734,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 full, exact square, guide and matching thumbnail: exactly one anonymous adult with two coherent arms/hands holding an open unmarked book, seated in a full armchair by the complete tall curtained window and a pedestal side table with one cup. All five subjects sit right of the calm plaster zone; visible hands, clothing, shoes, cup, page/spine, window and corners show no unwanted symbols or brands. The single muted cushion accent and softly lit matte plaster suit Korean minimal. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "e-ink--still",
+    "style": "e-ink",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Image shown on an electronic paper display, the subject described below: matte paper-white ground, soft charcoal and a few grey levels only, low contrast, fine ordered dithering in smooth areas, slightly flattened tones, no backlight glow, a faint ghost of a previous image. No colour, no text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, drawn as a greyscale picture filling the display edge to edge. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain paper-white display area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Keep the closed small book complete with unmistakable gray page fore-edge facing the camera, fully right of center, and let the teapot, two cups, cut citrus and wildflower vase cluster directly above and behind it. Every subject, including the book left spine, must be in the narrower 49%–82% band with no detail ever inside the left 43%; right 17% open neutral paper. Bright matte e-paper white with fine ordered grey dither and faint image ghost, no colour. True 1536×1024 landscape 3:2.",
+    "attempts": 4,
+    "createdAt": "2026-12-02T03:06:45.672Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 76908,
+    "thumbBytes": 15466,
+    "sha256": "4e38c13c01550b6087d672e8a9c9b319c18dd4036cdae7d2c942d478f8c17c30",
+    "palette": [
+      {
+        "hex": "#E9E7E8",
+        "oklch": [
+          0.93,
+          0.003,
+          345
+        ],
+        "area": 0.758
+      },
+      {
+        "hex": "#D2D0D0",
+        "oklch": [
+          0.859,
+          0.002,
+          17
+        ],
+        "area": 0.075
+      },
+      {
+        "hex": "#A3A1A2",
+        "oklch": [
+          0.711,
+          0.003,
+          345
+        ],
+        "area": 0.069
+      },
+      {
+        "hex": "#B8B6B7",
+        "oklch": [
+          0.778,
+          0.003,
+          345
+        ],
+        "area": 0.067
+      },
+      {
+        "hex": "#888888",
+        "oklch": [
+          0.627,
+          0,
+          0
+        ],
+        "area": 0.033
+      }
+    ],
+    "meanL": 0.889,
+    "meanC": 0.002,
+    "leftZoneL": 0.931,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 full size, exact square, framing guide and derived thumbnail show a round spouted and lidded ceramic pot, exactly two cups, a citrus half, a short stemmed-wildflower vase and a shut plain book. All are wholly inside the square and to the right of the title line, including the leftmost delicate petal. Quiet near-neutral e-paper grain and faint previous-image ghosts only, no glow or high contrast. Book, cup surfaces and all corners show no legible glyphs or marks. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "e-ink--scene",
+    "style": "e-ink",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Image shown on an electronic paper display, the subject described below: matte paper-white ground, soft charcoal and a few grey levels only, low contrast, fine ordered dithering in smooth areas, slightly flattened tones, no backlight glow, a faint ghost of a previous image. No colour, no text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn as a greyscale picture filling the display edge to edge. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain paper-white sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Zoom out greatly: draw all six features as ONE small landscape vignette centered at two-thirds of the canvas width. The whole roof, chimney and house wall, large tree canopy, COMPLETE finite low stone wall, visible winding path, and a few clouds must all be enclosed in the central-right 36% band between 47% and 83% of the horizontal frame. Pale empty margins to BOTH sides, with the final 16% at right entirely blank near-white display ground. Fine ordered dots in grayscale only; rendered edge to edge on a true 1536×1024 3:2 canvas.",
+    "attempts": 3,
+    "createdAt": "2026-12-02T02:53:23.470Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 145974,
+    "thumbBytes": 11342,
+    "sha256": "976f935e951102df1ad9d7a45fbedb8734f7460749df5363dca76baa70157528",
+    "palette": [
+      {
+        "hex": "#E8E6E7",
+        "oklch": [
+          0.927,
+          0.003,
+          345
+        ],
+        "area": 0.854
+      },
+      {
+        "hex": "#AAAAAA",
+        "oklch": [
+          0.738,
+          0,
+          0
+        ],
+        "area": 0.046
+      },
+      {
+        "hex": "#D4D2D3",
+        "oklch": [
+          0.866,
+          0.003,
+          345
+        ],
+        "area": 0.04
+      },
+      {
+        "hex": "#BDBDBD",
+        "oklch": [
+          0.798,
+          0,
+          0
+        ],
+        "area": 0.033
+      },
+      {
+        "hex": "#969696",
+        "oklch": [
+          0.673,
+          0,
+          0
+        ],
+        "area": 0.027
+      }
+    ],
+    "meanL": 0.904,
+    "meanC": 0.002,
+    "leftZoneL": 0.926,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 full size, exact square and matching thumb show a winding path, simple-roof house, complete tree, low stone wall, two clouds and the distant hills, all comfortably inset. Left has only faint paper-display grain and ghosting. Muted visually neutral grey e-paper, not high-contrast interface or glowing screen; no legible marks around the roof, wall or corners. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "vhs--still",
+    "style": "vhs",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Still frame from a 1980s or 1990s home videotape recording of the subject described below: soft low-resolution picture, colours bleeding slightly sideways, chroma shift, a wobbling band of tracking noise along the bottom edge, fine horizontal lines and grain, warm washed colours with lifted blacks and a slight colour cast, handheld framing with a slight tilt. No text, no timestamps, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, filmed on a kitchen table at home in warm lamp light. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a soft blurred wall) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Pull the handheld camera back considerably. Make the entire compact still life occupy only x=44% to 86% of the full width, with real blurred wall and plain subtle wood table spanning uninterrupted across the whole left 40%. Place the round teapot inboard at the left of the right-hand group, its handle facing inward, two visible cups and exactly one cut citrus half clustered in center, short vase with three wildflowers behind, and the whole closed unmarked book directly in front of the cups; leave ample blank margin after the book, vase and pot. Soft cozy tape chroma bleed, subdued tracking noise only at bottom, no glyphs.",
+    "attempts": 2,
+    "createdAt": "2026-12-02T02:56:39.889Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 69776,
+    "thumbBytes": 19154,
+    "sha256": "31bf72aac074f0b2232a591b5f5137e55277567ff26d7ff8b957100069c3dbb5",
+    "palette": [
+      {
+        "hex": "#94593F",
+        "oklch": [
+          0.525,
+          0.087,
+          44
+        ],
+        "area": 0.372
+      },
+      {
+        "hex": "#BA7E5B",
+        "oklch": [
+          0.646,
+          0.089,
+          51
+        ],
+        "area": 0.291
+      },
+      {
+        "hex": "#AA6F55",
+        "oklch": [
+          0.598,
+          0.084,
+          44
+        ],
+        "area": 0.233
+      },
+      {
+        "hex": "#F3A459",
+        "oklch": [
+          0.782,
+          0.131,
+          62
+        ],
+        "area": 0.056
+      },
+      {
+        "hex": "#6F3D2E",
+        "oklch": [
+          0.418,
+          0.075,
+          37
+        ],
+        "area": 0.048
+      }
+    ],
+    "meanL": 0.587,
+    "meanC": 0.089,
+    "leftZoneL": 0.582,
+    "status": "accepted",
+    "review": "w3: Firefox 144.0.2; full size and square crop; Counted the round spouted teapot, two separate small cups, citrus half, short vase with stems, and complete closed blank book safely in the square; quiet wall and unpatterned tabletop on the left, warm chroma bleed and bottom tracking give domestic VHS rather than CRT or horror. Four native corners, book, china, lamp and reflections carry no glyphs, timecode or labels, and the thumbnail matches; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "vhs--scene",
+    "style": "vhs",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Still frame from a 1980s or 1990s home videotape recording of the subject described below: soft low-resolution picture, colours bleeding slightly sideways, chroma shift, a wobbling band of tracking noise along the bottom edge, fine horizontal lines and grain, warm washed colours with lifted blacks and a slight colour cast, handheld framing with a slight tilt. No text, no timestamps, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, filmed from a garden on a summer afternoon. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (soft hazy sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Use a distant, wide summer garden VHS composition with a small cluster entirely contained inside x50–82%: the tree behind and immediately left of cottage, both fully outlined; quiet faded ground and sky on whole left 40%. The uninterrupted low stone fence is a very short freestanding section along the LEFT side of the winding path, from x51% to x67%, with both endposts visually obvious and far inside the crop, and absolutely no fence or post on the right of the path. The entire path is narrow through x55–76%, one complete cloud pair over the cottage, faint far hills. Leave visible field margin around the complete grouping (including at right). Authentic subtle bottom VHS tracking and no timestamps.",
+    "attempts": 3,
+    "createdAt": "2026-12-02T03:10:06.884Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 118358,
+    "thumbBytes": 40710,
+    "sha256": "3136de4837e5f8353190c1bb39ba576722edd298db65a51fde82a5908ef443e2",
+    "palette": [
+      {
+        "hex": "#AE9BAD",
+        "oklch": [
+          0.712,
+          0.034,
+          328
+        ],
+        "area": 0.284
+      },
+      {
+        "hex": "#C4A8AB",
+        "oklch": [
+          0.757,
+          0.033,
+          11
+        ],
+        "area": 0.265
+      },
+      {
+        "hex": "#A7855E",
+        "oklch": [
+          0.639,
+          0.068,
+          70
+        ],
+        "area": 0.235
+      },
+      {
+        "hex": "#8E7053",
+        "oklch": [
+          0.567,
+          0.057,
+          65
+        ],
+        "area": 0.124
+      },
+      {
+        "hex": "#6A5944",
+        "oklch": [
+          0.475,
+          0.039,
+          73
+        ],
+        "area": 0.091
+      }
+    ],
+    "meanL": 0.667,
+    "meanC": 0.048,
+    "leftZoneL": 0.709,
+    "status": "accepted",
+    "review": "w3: Firefox 144.0.2; full size and square crop; A visibly curving path leads to the complete roofed cottage, one large complete tree, both low wall posts, two separate clouds and distant rolling hills; all remain recognizable and uncut in the square, with a narrow positive gap at the right roof tip. Calm hazy sky/grass on the left, dropped contrast and authentic bottom-edge tracking; all four corners, roof/window and downscaled thumbnail remain free of timestamp, glyph, logo or watermark; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "vhs--person",
+    "style": "vhs",
+    "theme": "person",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Still frame from a 1980s or 1990s home videotape recording of the subject described below: soft low-resolution picture, colours bleeding slightly sideways, chroma shift, a wobbling band of tracking noise along the bottom edge, fine horizontal lines and grain, warm washed colours with lifted blacks and a slight colour cast, handheld framing with a slight tilt. No text, no timestamps, no logos. Subject: one adult person, about thirty years old, short dark hair, a plain light sweater and dark trousers, sits in an armchair beside a tall window, reading an open book held in both hands; a small side table with a cup stands next to the chair, filmed at home in the evening by warm lamp light. Seen from the side in three-quarter view, the figure visible from head to knees, calm expression, eyes on the book. Landscape 3:2 composition. Place the person and the chair in the right 60% of the frame and keep the left 40% calm and low in detail so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): the person, book, chair and window must sit completely inside that square with some margin. Every listed element must be present and recognizable. Exactly one person: an ordinary adult who resembles no real or famous person, in modest everyday clothing. No text, letters or numbers anywhere, including the book; no signatures, seals, watermarks, logos or brand marks. Not in the style of any specific living artist, and not a copy of any existing artwork. Wide VHS room shot from farther back. Compose as one tight group between x49% and x80%, leaving plain warm plaster throughout the left 40%. Place the small side table physically on the LEFT of the chair, centered under the left half of the complete tall window: pedestal or four short legs, whole table footprint easily visible with its plain cup. The window is fully framed with wall space above and below, the reader in a complete armchair sits directly in front and slightly right of the window; the chair rightmost arm and feet are no farther than x82%. One ordinary adult, two anatomically natural hands, grips both sides of a blank open book; shoes also visible so chair and reader are definitively uncropped. Do not place furniture farther right, no text or readouts. Warm washed authentic home video texture and fine tracking strip at bottom.",
+    "attempts": 3,
+    "createdAt": "2026-12-02T03:10:38.163Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 93128,
+    "thumbBytes": 27122,
+    "sha256": "710d824e0e6cb4d45fcf33451eba6025b1ebe2c62faae0e5e5ade86ddce4a4a2",
+    "palette": [
+      {
+        "hex": "#D3834E",
+        "oklch": [
+          0.684,
+          0.12,
+          53
+        ],
+        "area": 0.38
+      },
+      {
+        "hex": "#B3704C",
+        "oklch": [
+          0.609,
+          0.099,
+          48
+        ],
+        "area": 0.308
+      },
+      {
+        "hex": "#8C573E",
+        "oklch": [
+          0.51,
+          0.08,
+          46
+        ],
+        "area": 0.161
+      },
+      {
+        "hex": "#553631",
+        "oklch": [
+          0.368,
+          0.046,
+          30
+        ],
+        "area": 0.136
+      },
+      {
+        "hex": "#FACA86",
+        "oklch": [
+          0.866,
+          0.101,
+          75
+        ],
+        "area": 0.015
+      }
+    ],
+    "meanL": 0.593,
+    "meanC": 0.099,
+    "leftZoneL": 0.625,
+    "status": "accepted",
+    "review": "w3: Firefox 144.0.2; full size and square crop; One fictional reader with two natural hand grips on the open blank book sits in the complete armchair; a tall window has four edges, and the complete low table, its legs and cup are visible inside the square. Left stays a largely quiet amber wall/floor with just the table's leftmost edge close to the 40% guide; native hand, page, window and corner checks find no timestamps, text, logos, or unwanted figure, while warm color bleed and bottom tracking read as home VHS and the thumbnail matches; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "tokyo-night-street--still",
+    "style": "tokyo-night-street",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Night photograph of the subject described below, set in a narrow Tokyo side street just after rain: wet surfaces reflecting vertical light-box signs, red paper lanterns, glowing vending machines and warm bar windows with cloth curtains, overhead wires, deep blue-black shadows with warm amber and red light and cool cyan glows, soft haze, shallow depth of field and bokeh. Signs as blurred light shapes with no readable characters. No text, no logos, no brand names, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, standing on the counter of a small bar open to the street, lit by a red paper lantern, with the wet street and blurred signs behind. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a dark, softly blurred wall) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork.\n\nComposition correction: use a real unlit wall as foreground covering ALL of the left 45% from top to bottom. The boundary of that wall starts the alley around the image MIDPOINT, not a third of the way across; no vending machine, sign or bright light is visible to the left of that edge. Put the small tabletop group in the half to the right at x=52–85% with the full blank closed book compactly in front of both visibly separate small cups, inboard of the low wildflower vase and round teapot, and one citrus half showing its cut face. In the narrow alley and counter on the right show an unmarked red paper lantern and ivory curtain, blurred featureless lights in cyan and gold, and wet non-letter-shaped blue/amber reflections.",
+    "attempts": 4,
+    "createdAt": "2026-12-02T02:45:59.023Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 114462,
+    "thumbBytes": 33148,
+    "sha256": "eaeb1fc6f5bbeb3cff0118bf115e06e444ea37a43dfe48be2cebd01648965769",
+    "palette": [
+      {
+        "hex": "#261912",
+        "oklch": [
+          0.228,
+          0.025,
+          49
+        ],
+        "area": 0.65
+      },
+      {
+        "hex": "#46332A",
+        "oklch": [
+          0.34,
+          0.032,
+          47
+        ],
+        "area": 0.164
+      },
+      {
+        "hex": "#8A4727",
+        "oklch": [
+          0.475,
+          0.102,
+          45
+        ],
+        "area": 0.087
+      },
+      {
+        "hex": "#DE6C38",
+        "oklch": [
+          0.658,
+          0.157,
+          43
+        ],
+        "area": 0.086
+      },
+      {
+        "hex": "#4CBCD2",
+        "oklch": [
+          0.74,
+          0.105,
+          213
+        ],
+        "area": 0.012
+      }
+    ],
+    "meanL": 0.31,
+    "meanC": 0.051,
+    "leftZoneL": 0.229,
+    "status": "accepted",
+    "review": "w4: Firefox 144.0.2; full size and square crop; Firefox full/guide/square and thumbnail: one whole rounded ceramic pot with loop handle, exactly two small cups, one cut yellow citrus, short flower vase and closed blank book are safely inside. Dark plaster remains at left; rain-slick amber/cyan reflections and red lantern establish the street. The lantern, unmarked fabric, blurred light panels, book, reflections and corners show no glyphs or brands; silhouettes remain readable in thumbnail.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "tokyo-night-street--scene",
+    "style": "tokyo-night-street",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Night photograph of the subject described below, set in a narrow Tokyo side street just after rain: wet surfaces reflecting vertical light-box signs, red paper lanterns, glowing vending machines and warm bar windows with cloth curtains, overhead wires, deep blue-black shadows with warm amber and red light and cool cyan glows, soft haze, shallow depth of field and bokeh. Signs as blurred light shapes with no readable characters. No text, no logos, no brand names, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line; the path is a narrow wet lane between small houses, the house a small two-storey wooden house with a lit window and a lantern by the door, the tree a single street tree, the fence a low bamboo fence, and above the roofs a dark night sky with a few lit clouds over distant city lights at the horizon. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (dark night sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork.\n\nFinal composition focus: set camera genuinely far back, then put the compact small house itself at the center of the image's right HALF, not the center of the entire frame. Grow one full, narrow street tree immediately BEHIND the roof, its upper canopy and lower trunk beside the wall readable as one tree, with the crown wholly behind the middle of the right-side group. Show the house, tree, SHORT bamboo fence and fully legible winding curved lane within x=48–85%. Leave a very wide complete, uninterrupted left 44% of subtly graded blue-black night sky and natural haze without trees, foreground leaves or highlights. Small clouds directly above the compact house, distant low hills between roof and dark foreground. Authentic narrow wet Tokyo lane curving by that house. Keep only blurred letter-free red lanterns, ivory/cyan light boxes, unprinted curtains, and amber/blue wet reflections.",
+    "attempts": 5,
+    "createdAt": "2026-12-02T02:47:33.960Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 124496,
+    "thumbBytes": 38676,
+    "sha256": "99bd70d26114831b113399300078ad0087457fca92dfe6805ccf006de7596e85",
+    "palette": [
+      {
+        "hex": "#0F1E34",
+        "oklch": [
+          0.234,
+          0.047,
+          258
+        ],
+        "area": 0.543
+      },
+      {
+        "hex": "#1A1814",
+        "oklch": [
+          0.21,
+          0.008,
+          85
+        ],
+        "area": 0.192
+      },
+      {
+        "hex": "#343132",
+        "oklch": [
+          0.317,
+          0.005,
+          355
+        ],
+        "area": 0.17
+      },
+      {
+        "hex": "#714F3F",
+        "oklch": [
+          0.46,
+          0.053,
+          46
+        ],
+        "area": 0.059
+      },
+      {
+        "hex": "#BEA078",
+        "oklch": [
+          0.723,
+          0.065,
+          74
+        ],
+        "area": 0.036
+      }
+    ],
+    "meanL": 0.274,
+    "meanC": 0.044,
+    "leftZoneL": 0.232,
+    "status": "accepted",
+    "review": "w4: Firefox 144.0.2; full size and square crop; Firefox full/guide/square and thumbnail: square preserves a wet curving lane, small lit gabled house, entire large tree, complete short bamboo fence, dark distant ridge and several distinct wispy clouds. Calm navy left has only subdued far-off lights. Nothing legible on lanterns, signs, pavement reflections, vending panel or corners; blue/amber contrast and tree already read at thumbnail.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "tokyo-night-street--person",
+    "style": "tokyo-night-street",
+    "theme": "person",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Night photograph of the subject described below, set in a narrow Tokyo side street just after rain: wet surfaces reflecting vertical light-box signs, red paper lanterns, glowing vending machines and warm bar windows with cloth curtains, overhead wires, deep blue-black shadows with warm amber and red light and cool cyan glows, soft haze, shallow depth of field and bokeh. Signs as blurred light shapes with no readable characters. No text, no logos, no brand names. Subject: one adult person, about thirty years old, short dark hair, a plain light sweater and dark trousers, sits in an armchair beside a tall window, reading an open book held in both hands; a small side table with a cup stands next to the chair, inside a small café by a tall window at night, with the wet street and blurred light-box signs outside. Seen from the side in three-quarter view, the figure visible from head to knees, calm expression, eyes on the book. Landscape 3:2 composition. Place the person and the chair in the right 60% of the frame and keep the left 40% calm and low in detail so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): the person, book, chair and window must sit completely inside that square with some margin. Every listed element must be present and recognizable. Exactly one person: an ordinary adult who resembles no real or famous person, in modest everyday clothing. No text, letters or numbers anywhere, including the book; no signatures, seals, watermarks, logos or brand marks. Not in the style of any specific living artist, and not a copy of any existing artwork.\n\nPull the camera back far enough to see the entire armchair including both sides, the full small side table, and all four edges of ONE separate tall window with clear wall above, below, left and right. Fit the whole group within x=44–87% and y=10–89% of the image, leaving an organically shaded indigo plaster wall on the left 40%; the window sits behind the diner, not on the left edge. Keep the modest fictional reader, two natural hands under the open blank book and both knees unobscured. Outside this window, unmarked soft rectangles and lanterns glow over wet blue-black asphalt with reflections, no writing or signs made of strokes.",
+    "attempts": 2,
+    "createdAt": "2026-12-02T02:37:48.326Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 99906,
+    "thumbBytes": 26560,
+    "sha256": "c92818f83a5c022992f9c1a267a9bd7eb872bfa548f83c469c4232dd86d5107d",
+    "palette": [
+      {
+        "hex": "#292532",
+        "oklch": [
+          0.275,
+          0.024,
+          299
+        ],
+        "area": 0.459
+      },
+      {
+        "hex": "#533B33",
+        "oklch": [
+          0.377,
+          0.037,
+          39
+        ],
+        "area": 0.291
+      },
+      {
+        "hex": "#2E1B11",
+        "oklch": [
+          0.244,
+          0.035,
+          48
+        ],
+        "area": 0.18
+      },
+      {
+        "hex": "#9E6D4A",
+        "oklch": [
+          0.578,
+          0.08,
+          56
+        ],
+        "area": 0.06
+      },
+      {
+        "hex": "#CED2D8",
+        "oklch": [
+          0.862,
+          0.009,
+          258
+        ],
+        "area": 0.011
+      }
+    ],
+    "meanL": 0.323,
+    "meanC": 0.038,
+    "leftZoneL": 0.279,
+    "status": "accepted",
+    "review": "w4: Firefox 144.0.2; full size and square crop; Firefox full/guide/square and thumbnail: one whole seated adult, brown armchair, wooden side table with one cup and the tall framed window all clear of the crop. Both hands naturally wrap the blank book; the tall window has all four edge lines and shows wet cyan/amber shop light. Its illuminated panels, curtain, reflections, clothing and four corners contain no legible glyphs or logos. Low-detail indigo plaster remains on the left; thumb retains figure and cup.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "terminal-session--still",
+    "style": "terminal-session",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Flat screen view of a command-line terminal session about the subject described below: a dark window of crisp monospaced lines in light grey with green prompt lines and amber and cyan highlights, the subject drawn inside the window as a simple picture made of solid block characters and box-drawing lines in the signal colours, no curvature, no glow. Text as blurred unreadable monospaced lines. No readable words, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, drawn in the window as a block-character picture above a few unreadable output lines. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty dark window area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Draw compactly within ONE small flat colored terminal panel strictly between x=45% and x=86% of the full width; leave all of the left 40% blank matte dark with no bright prompts. All five object types are wholly inside that panel with visible border margin: a round complete teapot with distinct spout and handle, exactly two complete little cups, one visibly halved citrus, one short vase and three flowers, plus a complete closed blank book on the tabletop directly in front of the cups, not to the right of the vase. Build the still life from clean filled square pixels and use smooth short horizontal abstract dash-strips only for output, never letter or number shapes.",
+    "attempts": 2,
+    "createdAt": "2026-12-02T02:58:07.686Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 31948,
+    "thumbBytes": 14568,
+    "sha256": "422a58f3a0fef2beee176c53f9e74c7931d0bc9d356671cf8b6464d7862e0f5f",
+    "palette": [
+      {
+        "hex": "#101014",
+        "oklch": [
+          0.175,
+          0.008,
+          286
+        ],
+        "area": 0.842
+      },
+      {
+        "hex": "#B4CEBA",
+        "oklch": [
+          0.826,
+          0.039,
+          152
+        ],
+        "area": 0.046
+      },
+      {
+        "hex": "#986B12",
+        "oklch": [
+          0.56,
+          0.111,
+          78
+        ],
+        "area": 0.043
+      },
+      {
+        "hex": "#45463F",
+        "oklch": [
+          0.391,
+          0.012,
+          114
+        ],
+        "area": 0.035
+      },
+      {
+        "hex": "#57969A",
+        "oklch": [
+          0.632,
+          0.065,
+          201
+        ],
+        "area": 0.034
+      }
+    ],
+    "meanL": 0.247,
+    "meanC": 0.019,
+    "leftZoneL": 0.175,
+    "status": "accepted",
+    "review": "w3: Firefox 144.0.2; full size and square crop; One round pot with lid, spout and handle, two separate cups, one cut citrus section, a short three-stem vase and complete closed book all fit within the square; dark empty left, flat frame and gray/amber/cyan/green block forms retain the terminal feel without CRT or ASCII glyph drawing. Four native corners, command bars, picture surfaces and faithful thumbnail show no readable letters, numbers, credentials, paths or logos; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "terminal-session--scene",
+    "style": "terminal-session",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Flat screen view of a command-line terminal session about the subject described below: a dark window of crisp monospaced lines in light grey with green prompt lines and amber and cyan highlights, the subject drawn inside the window as a simple picture made of solid block characters and box-drawing lines in the signal colours, no curvature, no glow. Text as blurred unreadable monospaced lines. No readable words, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn in the window as a block-character picture above a few unreadable output lines. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (empty dark window area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Use a complete inset terminal panel as a compact landscape; fit the whole composition, including the big tree's crown and trunk, every cloud and both ends of the fence, within x=45% to x=87%, so there is a broad dark margin on either side of the panel including the whole left 40% with no bright prompt. Place tree just behind and to the left of the house, centered, with short fully visible winding path and short fence segment. Put a pair of compact clouds above the cottage inside the panel, with a soft block-silhouette horizon. Preserve squared terminal pixels and at most four flat signal colors; output rows are short abstract dashes, not letters or digits.",
+    "attempts": 2,
+    "createdAt": "2026-12-02T02:58:43.524Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 32952,
+    "thumbBytes": 16670,
+    "sha256": "594d190f96074cfa765d9ffec62b5b8495c0c82b331c8a74dc528e8b7f3e16f1",
+    "palette": [
+      {
+        "hex": "#07090A",
+        "oklch": [
+          0.138,
+          0.004,
+          227
+        ],
+        "area": 0.841
+      },
+      {
+        "hex": "#212526",
+        "oklch": [
+          0.261,
+          0.006,
+          214
+        ],
+        "area": 0.064
+      },
+      {
+        "hex": "#066B76",
+        "oklch": [
+          0.483,
+          0.081,
+          207
+        ],
+        "area": 0.05
+      },
+      {
+        "hex": "#08BB4F",
+        "oklch": [
+          0.692,
+          0.196,
+          149
+        ],
+        "area": 0.028
+      },
+      {
+        "hex": "#B7860E",
+        "oklch": [
+          0.651,
+          0.131,
+          82
+        ],
+        "area": 0.017
+      }
+    ],
+    "meanL": 0.188,
+    "meanC": 0.017,
+    "leftZoneL": 0.142,
+    "status": "accepted",
+    "review": "w3: Firefox 144.0.2; full size and square crop; A winding amber path meets the roofed house with door and window; the whole tree, two low fence sections, two cyan clouds and distant ridges fit comfortably inside the square. Quiet dark left and a flat cyan frame with sparse solid monospace bars and green chevrons evoke a terminal without CRT glow; four native corners and the matching thumbnail show no lettering, labels, credentials, numbers or logos; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "marble-gold--still",
+    "style": "marble-gold",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Luxurious still photograph of the subject described below on polished white marble with soft grey veins, thin accents of brushed and polished gold, bright even light with soft reflections, clean symmetrical composition, cool white and warm gold. No text, no logos, no monograms, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book; the teapot and cups are white porcelain with thin gold rims, standing on a white marble counter with a thin gold inlay strip. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain polished white marble) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork.\n\nFix the recurring right-edge error by placing the teapot on the LEFT of the right-side arrangement, turning its handle inward toward the center of the group. Show the two little cups and a cut citrus half in front, a closed plain book at center foreground, and a small short vase of wild flowers as the rightmost object. Shoot a wider environmental tabletop photograph: the entire compact group must fit between x=47% and x=82%, with 18% empty polished white marble visible to its right and a bare left 40%. Keep subtle veining and slim brushed gold rims and inlay, bright cool even light, no ceramic or book marks of any kind.",
+    "attempts": 5,
+    "createdAt": "2026-12-02T02:47:07.192Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 57542,
+    "thumbBytes": 19522,
+    "sha256": "8783a124a1872c75af4d9108a7bbc8d9732c0e9838c50a9b1f665d66cd6d165e",
+    "palette": [
+      {
+        "hex": "#E3E4E8",
+        "oklch": [
+          0.919,
+          0.006,
+          275
+        ],
+        "area": 0.458
+      },
+      {
+        "hex": "#DCDADB",
+        "oklch": [
+          0.89,
+          0.003,
+          345
+        ],
+        "area": 0.335
+      },
+      {
+        "hex": "#C0B7AA",
+        "oklch": [
+          0.783,
+          0.021,
+          77
+        ],
+        "area": 0.145
+      },
+      {
+        "hex": "#AB987F",
+        "oklch": [
+          0.69,
+          0.042,
+          75
+        ],
+        "area": 0.048
+      },
+      {
+        "hex": "#826636",
+        "oklch": [
+          0.527,
+          0.075,
+          79
+        ],
+        "area": 0.014
+      }
+    ],
+    "meanL": 0.872,
+    "meanC": 0.011,
+    "leftZoneL": 0.88,
+    "status": "accepted",
+    "review": "w4: Firefox 144.0.2; full size and square crop; Firefox full/guide/square and thumbnail: round porcelain teapot with intact gold-rimmed handle and spout, exactly two gold-rimmed cups, a lemon half, rounded short vase of wildflowers and closed blank book all fit. Only the tiny end of the spout reaches into the guide by about 8 px; the left still reads as open pale marble, not busy. No marks in book, ceramics, reflections or corners; high-key thumbnail still separates the props.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "marble-gold--scene",
+    "style": "marble-gold",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Luxurious still photograph of the subject described below on polished white marble with soft grey veins, thin accents of brushed and polished gold, bright even light with soft reflections, clean symmetrical composition, cool white and warm gold. No text, no logos, no monograms, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line; the house is a small white classical pavilion with marble walls and slim gold details, the path paved in white marble, the fence a low white balustrade with gold caps, in bright clean daylight. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (pale bright sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork.\n\nPhoto from across the plaza at very broad establishing scale, without any big nearby objects. Make the complete shade tree centered at 57% and no wider than 14% of the whole image, and the little white-marble house centered at 74% and no wider than 16%. These are clear small landmarks at sensible distance, not a broad foreground canopy. Put a complete short balustrade immediately left of a clearly visible S-path, both small and between x=47–82%; neither runs to any image edge. Show two complete small clouds directly above this tree and house between x=52–79%, and distant gentle hills. The whole left 40% is only soft plain natural marble plaza and sky. Thin gold trims, subdued grey stone veins, elegant bright photo, no broad gold.",
+    "attempts": 8,
+    "createdAt": "2026-12-02T02:54:54.788Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 80034,
+    "thumbBytes": 23502,
+    "sha256": "5738749a7099dd60f8f55acddd9953a0254fa43a68c3e1cfed9ba4682d654f68",
+    "palette": [
+      {
+        "hex": "#DFE8F3",
+        "oklch": [
+          0.927,
+          0.018,
+          253
+        ],
+        "area": 0.406
+      },
+      {
+        "hex": "#CDDBEB",
+        "oklch": [
+          0.886,
+          0.027,
+          252
+        ],
+        "area": 0.337
+      },
+      {
+        "hex": "#AECBEC",
+        "oklch": [
+          0.832,
+          0.056,
+          252
+        ],
+        "area": 0.204
+      },
+      {
+        "hex": "#9AA695",
+        "oklch": [
+          0.711,
+          0.028,
+          136
+        ],
+        "area": 0.033
+      },
+      {
+        "hex": "#677144",
+        "oklch": [
+          0.529,
+          0.067,
+          119
+        ],
+        "area": 0.02
+      }
+    ],
+    "meanL": 0.878,
+    "meanC": 0.03,
+    "leftZoneL": 0.917,
+    "status": "accepted",
+    "review": "w4: Firefox 144.0.2; full size and square crop; Firefox full/guide/square and thumbnail: both gold edges of the winding marble path, a complete small hip-roof pavilion, full broad-crowned tree, short balustrade with both capped ends, clear rolling horizon and exactly two distinct complete clouds remain within square. Open blue sky, faint ridge and continuous white marble keep the left calm. No letters or logos in façade, reflective floor, sky or corners; thumbnail retains the path and architecture.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "kinetic-type--still",
+    "style": "kinetic-type",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Bold kinetic typography frame about the subject described below: the subject shown as flat graphic shapes surrounded by huge heavy sans-serif letterforms caught mid-motion, cropped at the edges, tilted, stretched and overlapping, with motion blur along their direction, repeated outlined and solid letter shapes, two or three strong flat colours with a hard colour split. Letter shapes as abstract graphic forms with no readable words. No logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, each object a flat bold silhouette with large abstract letter shapes sweeping past it. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (one flat colour field) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Set all five objects on one narrow stepped rectangular table entirely from x=47% to 82% and y=41% to 75%, including the rightmost wildflower tips and closed book's corners. In order use teapot, the two separated cups in front, cut citrus, and a small vase immediately above a narrow closed book below it; keep the five groups smaller than usual so they occupy only one third of the total frame. Preview the square crop before finishing: all 5 objects and their constituent details need large full margin on each side. Flat electric blue and bright melon-orange, with detached diagonal strips and sliced partial curves suggesting a heavy kinetic letterform that never reconnects; no complete alphabet or number-shaped outline. Exactly flat empty electric blue on the entire left 43%; every dominant stroke must begin after 45%.",
+    "attempts": 5,
+    "createdAt": "2026-12-02T03:02:54.728Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 66590,
+    "thumbBytes": 27370,
+    "sha256": "ff6875e0c4ed3306d5d32407eb59cbb9121e1b77f34877940b9a00936730eb32",
+    "palette": [
+      {
+        "hex": "#0102EA",
+        "oklch": [
+          0.424,
+          0.293,
+          264
+        ],
+        "area": 0.693
+      },
+      {
+        "hex": "#FA7315",
+        "oklch": [
+          0.706,
+          0.188,
+          48
+        ],
+        "area": 0.209
+      },
+      {
+        "hex": "#BF5B4A",
+        "oklch": [
+          0.59,
+          0.132,
+          31
+        ],
+        "area": 0.035
+      },
+      {
+        "hex": "#4A26AB",
+        "oklch": [
+          0.409,
+          0.195,
+          287
+        ],
+        "area": 0.032
+      },
+      {
+        "hex": "#823F7A",
+        "oklch": [
+          0.475,
+          0.121,
+          332
+        ],
+        "area": 0.031
+      }
+    ],
+    "meanL": 0.49,
+    "meanC": 0.257,
+    "leftZoneL": 0.426,
+    "status": "accepted",
+    "review": "w5: Firefox 144.0.2; full size and square crop; w5, Firefox 144.0.2: full size, true square, guides and same-image thumbnail retain the compact table, a round lid-and-spout teapot, exactly two cups, a whole citrus half, a short vase with complete wildflower stems, and a closed blank book. Wide calm cobalt left; energetic two-color cropped ribbon fragments and motion trails are abstract, not recognizable letters, numbers, symbols or logos. All required objects have clear square margin.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "kinetic-type--scene",
+    "style": "kinetic-type",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Bold kinetic typography frame about the subject described below: the subject shown as flat graphic shapes surrounded by huge heavy sans-serif letterforms caught mid-motion, cropped at the edges, tilted, stretched and overlapping, with motion blur along their direction, repeated outlined and solid letter shapes, two or three strong flat colours with a hard colour split. Letter shapes as abstract graphic forms with no readable words. No logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn as flat bold silhouettes with large abstract letter shapes sweeping across the sky. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (one flat colour field) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Make the entire tiny picture vignette strictly miniature, not a close shot. Use an illustrated framing drawn on a 12-column poster grid: cols 1–5 fill only with continuous red-orange ground; place the tree at col 7, the gable roof/door+window/cottage at col 8, the short visible two-post fence only col 9 (never col 10); keep the entire wall to the left of the blank right 15%. Put two small clouds literally directly over that tree and roof, the little S path ends nearby under the house, and a thin undulating horizon. Around it in the upper/right two-thirds, extrude oversized half arc strokes and parallel directional bars from a completely broken, unreadable kinetic layout. No identifiable alphabet silhouettes or numerals, no words. The fully visible vignette is compact and contained, so no component extends past 83% canvas width. Two colors only: deep indigo and a warm flat orange ground.",
+    "attempts": 9,
+    "createdAt": "2026-12-02T03:07:29.720Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 54866,
+    "thumbBytes": 22076,
+    "sha256": "b8aa80bb649637083252c318869c3b9fe0d92cd3fe4ef012fe08459e0f0888a3",
+    "palette": [
+      {
+        "hex": "#F8561D",
+        "oklch": [
+          0.667,
+          0.208,
+          37
+        ],
+        "area": 0.828
+      },
+      {
+        "hex": "#240A70",
+        "oklch": [
+          0.279,
+          0.154,
+          281
+        ],
+        "area": 0.091
+      },
+      {
+        "hex": "#C34232",
+        "oklch": [
+          0.559,
+          0.168,
+          30
+        ],
+        "area": 0.03
+      },
+      {
+        "hex": "#8D3145",
+        "oklch": [
+          0.452,
+          0.125,
+          10
+        ],
+        "area": 0.028
+      },
+      {
+        "hex": "#561C5B",
+        "oklch": [
+          0.345,
+          0.12,
+          324
+        ],
+        "area": 0.023
+      }
+    ],
+    "meanL": 0.616,
+    "meanC": 0.198,
+    "leftZoneL": 0.658,
+    "status": "accepted",
+    "review": "w5: Firefox 144.0.2; full size and square crop; w5, Firefox 144.0.2: full size, true square, guides and matching thumbnail retain the tile-roof cottage with door/window, whole tree, winding path, low brick wall and small separate fence, two clouds and hill silhouettes with generous crop margin. Two colors, segmented motion arcs and stretched fragments only, no intact letter, numeral or mark. Closest valid composition after nine generations: the leftmost 429 px are fully clear, while the lower wall/skyline and several moving accents extend roughly 51 px and 42 px respectively into the right edge of the nominal x0–479 title zone. Main tree and house remain fully to the right; the square itself is not tight.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "soft-utility-ui--still",
+    "style": "soft-utility-ui",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Clean flat render of a friendly mobile app interface about the subject described below: light grey canvas, white cards with large rounded corners and very soft shadows, the subject shown as a simple soft illustration inside the largest card, big bold numbers as blurred shapes, a progress ring, pill-shaped buttons, small filled icons in tinted circles, one clear blue accent and one soft coral or mint accent. Text as blurred unreadable shapes. No readable words, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, shown as one soft illustration in a large white card on a phone screen, with two small cards below. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain light grey canvas) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Important visual correction: no drawn numeral shape, no character silhouette, no writing, and no readable or blurry two-digit pair anywhere. In place of numerical readouts use only long uniform rectangular pale-gray placeholder bars with comfortably rounded endpoints. Make the same small three-card UI centered at 64% of the overall image width, total card width 37%, one large card and two small cards. All still-life items wholly inset with the small blank book complete. Interface colored ONLY blue and mint with neutrals; no coral/peach/orange icons or bars in the UI chrome. Low-detail neutral gray extends uninterrupted left of all three cards. Wide 1536×1024 canvas.",
+    "attempts": 4,
+    "createdAt": "2026-12-02T02:47:09.738Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 22930,
+    "thumbBytes": 8956,
+    "sha256": "c1972a03d50aec5d3899b8e8815715e99c9c1b662aa426014f0cbc8866c5c55d",
+    "palette": [
+      {
+        "hex": "#E9E8EB",
+        "oklch": [
+          0.933,
+          0.004,
+          301
+        ],
+        "area": 0.701
+      },
+      {
+        "hex": "#FDFBF9",
+        "oklch": [
+          0.989,
+          0.003,
+          68
+        ],
+        "area": 0.2
+      },
+      {
+        "hex": "#E3D9C4",
+        "oklch": [
+          0.888,
+          0.03,
+          86
+        ],
+        "area": 0.068
+      },
+      {
+        "hex": "#85D9B1",
+        "oklch": [
+          0.821,
+          0.1,
+          162
+        ],
+        "area": 0.016
+      },
+      {
+        "hex": "#5DA4F7",
+        "oklch": [
+          0.709,
+          0.142,
+          254
+        ],
+        "area": 0.014
+      }
+    ],
+    "meanL": 0.935,
+    "meanC": 0.01,
+    "leftZoneL": 0.933,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 at full size, exact square and derived thumbnail: counted one lidded round ceramic teapot, two small cups, lime half, low vase with intact wildflower stems, and closed cream book; all have crop room. Left is calm soft grey, white rounded cards have blue/mint accents and only smooth bars or filled icons. UI, objects, marks and all edges show no readable text, numerals, brands or hardware likeness. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "soft-utility-ui--scene",
+    "style": "soft-utility-ui",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Clean flat render of a friendly mobile app interface about the subject described below: light grey canvas, white cards with large rounded corners and very soft shadows, the subject shown as a simple soft illustration inside the largest card, big bold numbers as blurred shapes, a progress ring, pill-shaped buttons, small filled icons in tinted circles, one clear blue accent and one soft coral or mint accent. Text as blurred unreadable shapes. No readable words, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, shown as one soft illustration in a large white card on a phone screen, with two small cards below. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain light grey canvas) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Actual wide canvas 1536×1024. Draw a small device-agnostic rounded app dashboard, not a physical phone, no notch or hardware: only one large white card above two identical smaller cards, fully contained between x45% and 86% with generous surrounding neutral gray. Inside the top card scale the whole winding-path scene down and keep clear air on both sides of the complete house and fully uncut tree crown, with wall/fence beside the path, three contained clouds and a small low ridge. Do not fill the frame. Interface colors neutral plus only bright blue and soft mint; no coral UI. Labels as soft horizontal forms only, no readable characters.",
+    "attempts": 2,
+    "createdAt": "2026-12-02T02:41:48.202Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 25868,
+    "thumbBytes": 10616,
+    "sha256": "379ebcc8bbe8f3e890e2ea18015f3ac1a9622c683817f147a8c1144922115412",
+    "palette": [
+      {
+        "hex": "#E8EAEC",
+        "oklch": [
+          0.936,
+          0.003,
+          248
+        ],
+        "area": 0.823
+      },
+      {
+        "hex": "#BBDAEB",
+        "oklch": [
+          0.871,
+          0.04,
+          232
+        ],
+        "area": 0.087
+      },
+      {
+        "hex": "#A5CC84",
+        "oklch": [
+          0.799,
+          0.105,
+          132
+        ],
+        "area": 0.051
+      },
+      {
+        "hex": "#94A26B",
+        "oklch": [
+          0.687,
+          0.078,
+          120
+        ],
+        "area": 0.029
+      },
+      {
+        "hex": "#1A9CFD",
+        "oklch": [
+          0.677,
+          0.176,
+          248
+        ],
+        "area": 0.009
+      }
+    ],
+    "meanL": 0.915,
+    "meanC": 0.019,
+    "leftZoneL": 0.929,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 full size, exact square and derived thumbnail retain the entire illustrated roofed house, tree canopy and trunk, S-path, low stone/wood fence, two clouds and distant blue hills in the inset card. The left grey field is quiet; rounded white cards, ring, mint/blue controls, no hardware branding, and only illegible blurred UI shapes, including corners. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "monochrome-ui--still",
+    "style": "monochrome-ui",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Clean flat render of a monochrome user interface about the subject described below: black, white and neutral greys only, crisp 1px hairlines on a strict grid, the subject shown as a black-and-white photograph in the main panel, square outlined controls, an inverted black block with white shapes for emphasis, high contrast, no colour. Text as blurred unreadable shapes. No readable words, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, shown as a black-and-white photograph in the main panel of a desktop screen layout. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain white interface area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Inset the entire rectangular grayscale photo between 42% and 88% of full canvas width, ensuring generous blank tabletop inside the photo on ALL sides, especially 35px after the whole closed book. Show full book, full flower/petals in its own short stemmed vase, full round lidded and spouted teapot, two distinct small cups, and cut citrus on the same plain tabletop. Keep every object inside 43–86% of canvas width. White calm left interface may have very faint blurred bars only. Draw only neutral grayscale and simple geometric square, circle, and triangle controls; no X, recognizable sign, or letter anywhere.",
+    "attempts": 2,
+    "createdAt": "2026-12-02T02:41:23.890Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 29430,
+    "thumbBytes": 9582,
+    "sha256": "fbb56b24cfddc899fa27d2daea7d4a3b664354d5c40d9adcd1f6c63d34bde021",
+    "palette": [
+      {
+        "hex": "#FDFDFD",
+        "oklch": [
+          0.994,
+          0,
+          0
+        ],
+        "area": 0.528
+      },
+      {
+        "hex": "#BFBFBF",
+        "oklch": [
+          0.805,
+          0,
+          0
+        ],
+        "area": 0.299
+      },
+      {
+        "hex": "#D5D5D5",
+        "oklch": [
+          0.873,
+          0,
+          0
+        ],
+        "area": 0.106
+      },
+      {
+        "hex": "#878787",
+        "oklch": [
+          0.623,
+          0,
+          0
+        ],
+        "area": 0.044
+      },
+      {
+        "hex": "#505050",
+        "oklch": [
+          0.431,
+          0,
+          0
+        ],
+        "area": 0.024
+      }
+    ],
+    "meanL": 0.894,
+    "meanC": 0,
+    "leftZoneL": 0.978,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 at full size, exact square and derived thumbnail: round lid-and-spout pot, two distinct cups, half citrus, stemmed wildflowers in a low vase and a complete shut blank book (about 30 px inside the square) all count. White calm left field has only faint unreadable smudges and hairline borders. High-contrast neutral photo UI with square/inverted controls; no readable glyphs or marks in chrome, reflection, pottery, book or corners. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "monochrome-ui--scene",
+    "style": "monochrome-ui",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Clean flat render of a monochrome user interface about the subject described below: black, white and neutral greys only, crisp 1px hairlines on a strict grid, the subject shown as a black-and-white photograph in the main panel, square outlined controls, an inverted black block with white shapes for emphasis, high contrast, no colour. Text as blurred unreadable shapes. No readable words, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, shown as a black-and-white photograph in the main panel of a desktop screen layout. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain white interface area) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Strongest requirement: this is a quiet white background with a SMALL postage-stamp-sized desktop UI card entirely in the right half, not a close-up of a big window. At the actual 1536×1024 generation size the entire interface must fit a square only 525 pixels wide, centered at pixel x1035; there is no UI, photograph, stripe, or visible detail anywhere between x0 and x750. Keep large continuous white margins on ALL sides of the rectangular hairline photo frame. No conventional window chrome, just four tiny square geometric controls below the picture. Inside the picture frame show a DISTANT overall viewpoint: a smaller complete house with stone wall and S-curve path, and a smaller complete tree to its right with visible clear sky around every branch. Keep three short clouds and the low ridge fully inset. No real digits, letters or X controls; pure neutrals only.",
+    "attempts": 6,
+    "createdAt": "2026-12-02T02:57:09.746Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 28266,
+    "thumbBytes": 8150,
+    "sha256": "0f7fb2b83d6b2e2cefad16c0d169e8fa1d3d6a6ad7cd96667ec603bf813f0999",
+    "palette": [
+      {
+        "hex": "#FEFEFE",
+        "oklch": [
+          0.997,
+          0,
+          0
+        ],
+        "area": 0.844
+      },
+      {
+        "hex": "#A8A8A8",
+        "oklch": [
+          0.732,
+          0,
+          0
+        ],
+        "area": 0.046
+      },
+      {
+        "hex": "#565656",
+        "oklch": [
+          0.453,
+          0,
+          0
+        ],
+        "area": 0.039
+      },
+      {
+        "hex": "#D2D2D2",
+        "oklch": [
+          0.864,
+          0,
+          0
+        ],
+        "area": 0.038
+      },
+      {
+        "hex": "#878787",
+        "oklch": [
+          0.623,
+          0,
+          0
+        ],
+        "area": 0.034
+      }
+    ],
+    "meanL": 0.946,
+    "meanC": 0,
+    "leftZoneL": 0.997,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 checked full size, exact square and derived thumbnail. Centered inset photo retains the entire tree crown and trunk with margin, a complete roofed house, winding path, boundary wall, three clouds and distant hills. The featureless white left field stays calm. Hairline outlined square controls and one inverted black button are monochrome; no legible marks in the scene, controls or four corners. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "academic-paper--still",
+    "style": "academic-paper",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Flat scan of a typeset scientific paper page about the subject described below: white paper, a centred title block, two justified columns of fine book serif text as blurred unreadable lines, the subject shown as a numbered figure drawn in thin black lines with a caption line below it, a centred display equation as an unreadable line with a number in the right margin, a table with three horizontal rules. Text as blurred unreadable lines. No readable words, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, drawn as a fine black line drawing in a figure across the right column. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (blurred lines of the left text column) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Generate an actual WIDE horizontal 3:2 raster (1536 pixels wide × 1024 high), not a square or portrait page; treat this as a landscape journal-page spread filling that horizontal canvas, with no paper page outline. Set the abstract rows in the left column as pale continuous low-contrast streaks, with generous clean gaps; simulate serif hierarchy without drawing any real letter, word or figure number, including the title, caption, equation and all table cells. Inside the right column inset the thin-line still-life figure and all of its required objects between 43% and 87% of the full canvas width, with each of the two cups spatially distinct, the book blank, and plenty of margin to the right of the whole closed book.",
+    "attempts": 2,
+    "createdAt": "2026-12-02T02:42:14.652Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 39558,
+    "thumbBytes": 13280,
+    "sha256": "9e13db6c20f655007c157b03496b6efcc47a38481156fab5672a2d6d716d73fd",
+    "palette": [
+      {
+        "hex": "#FEFEFE",
+        "oklch": [
+          0.997,
+          0,
+          0
+        ],
+        "area": 0.537
+      },
+      {
+        "hex": "#F5F5F5",
+        "oklch": [
+          0.97,
+          0,
+          0
+        ],
+        "area": 0.161
+      },
+      {
+        "hex": "#E0E0E0",
+        "oklch": [
+          0.907,
+          0,
+          0
+        ],
+        "area": 0.138
+      },
+      {
+        "hex": "#ECECEC",
+        "oklch": [
+          0.943,
+          0,
+          0
+        ],
+        "area": 0.134
+      },
+      {
+        "hex": "#C4C4C4",
+        "oklch": [
+          0.82,
+          0,
+          0
+        ],
+        "area": 0.03
+      }
+    ],
+    "meanL": 0.967,
+    "meanC": 0,
+    "leftZoneL": 0.968,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 full size, exact square and derived thumbnail: thin-line drawing has a round lidded pot, two open cups, half citrus, vase with full stems and shut unmarked book with square margin. Two columns, three table rules and a blurred equation placeholder clearly read as a typeset paper. Header, caption, equation area, table, book and all corners contain no legible glyphs or marks; left column remains light and low-detail by design. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "academic-paper--scene",
+    "style": "academic-paper",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Flat scan of a typeset scientific paper page about the subject described below: white paper, a centred title block, two justified columns of fine book serif text as blurred unreadable lines, the subject shown as a numbered figure drawn in thin black lines with a caption line below it, a centred display equation as an unreadable line with a number in the right margin, a table with three horizontal rules. Text as blurred unreadable lines. No readable words, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn as a fine black line drawing in a figure across the right column. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (blurred lines of the left text column) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Actual horizontal 3:2 canvas, 1536×1024. Make the ink figure small: its whole landscape vignette begins at 45% of the canvas width and ends at 86%, with its complete tree crown no further than 83%. An extra one-inch empty paper gutter beyond the entire right-side figure is visible. Scale down the entire drawing within that figure, not just the house; include a balanced tree, whole house with path to door, fully bounded short masonry fence, cloud outlines and low hills. Keep the unmistakable two-column academic article, three-rule table and abstract figure caption, but use only uniform blurred bands for all textual shapes; no glyph silhouettes. Keep left forty percent calm with fewer pale justified rules.",
+    "attempts": 3,
+    "createdAt": "2026-12-02T02:48:23.141Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 29846,
+    "thumbBytes": 10888,
+    "sha256": "ecef85fa3bf20fbaf98752e580dc2da8a81d97947e4d2cd4752b5ca83fb188c7",
+    "palette": [
+      {
+        "hex": "#FDFDFD",
+        "oklch": [
+          0.994,
+          0,
+          0
+        ],
+        "area": 0.665
+      },
+      {
+        "hex": "#EEEEEE",
+        "oklch": [
+          0.949,
+          0,
+          0
+        ],
+        "area": 0.139
+      },
+      {
+        "hex": "#DEDEDE",
+        "oklch": [
+          0.901,
+          0,
+          0
+        ],
+        "area": 0.114
+      },
+      {
+        "hex": "#CFCFCF",
+        "oklch": [
+          0.855,
+          0,
+          0
+        ],
+        "area": 0.065
+      },
+      {
+        "hex": "#ACACAC",
+        "oklch": [
+          0.744,
+          0,
+          0
+        ],
+        "area": 0.016
+      }
+    ],
+    "meanL": 0.965,
+    "meanC": 0,
+    "leftZoneL": 0.976,
+    "status": "accepted",
+    "review": "w6: Firefox 144.0.2; full size and square crop; Firefox 144.0.2 full size and exact square retain the entire right-column thin ink figure with a winding path, roofed house, one whole tree, masonry wall, three clouds and distant hills. The same elements are recognizable in the derived thumbnail. Left blocks are low-detail blurred column lines; title, caption, equation marker, three-rule table, figure and four corners have no legible type, numerals or marks. PASS.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "magic-circle--still",
+    "style": "magic-circle",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Esoteric geometric diagram of the subject described below: the subject drawn in fine lines at the centre of concentric circles, nested triangles, squares and star polygons, rings of small invented glyphs and tick marks, radiating lines, crescent moons and small orbiting planets, fine precise antique gold and ivory lines as if drawn with compass and ruler, deep near-black violet ground with faint star dust. Glyphs invented and unreadable. No real religious symbols, no text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, each object drawn in fine gold lines inside the central circle. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (deep violet ground with faint stars) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. The illustrated circle should look like a SMALL loose medallion in a much wider empty violet page, NOT a poster-filling ornament or full-height border. Show the ENTIRE complete circular outline with all tick marks and rays in only the middle THIRD of the total width, anchored at horizontal 67%, vertical 50%: about 470 pixels diameter on a 1536×1024 canvas. The compass detail should end before 83% on the right with open dark space beyond it, and begin after 49% on the left. Only a short radius of tiny adjacent gold ticks, with no longer outside rays. No characters: tiny open geometric crescents, dots and separated triangular tips; nested rotated squares with no interlocking triangles. Inside, leave six separate silhouettes for the teapot, two cups, half citrus, a wildflower vase, and a shut blank book.",
+    "attempts": 4,
+    "createdAt": "2026-12-02T02:47:22.686Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 61426,
+    "thumbBytes": 18648,
+    "sha256": "14092f3305cafae4bbb14e4257708a0f0069ee53558f7977d295c9d2ee40299f",
+    "palette": [
+      {
+        "hex": "#18061E",
+        "oklch": [
+          0.168,
+          0.054,
+          317
+        ],
+        "area": 0.796
+      },
+      {
+        "hex": "#1A091C",
+        "oklch": [
+          0.176,
+          0.045,
+          323
+        ],
+        "area": 0.106
+      },
+      {
+        "hex": "#38252B",
+        "oklch": [
+          0.29,
+          0.03,
+          359
+        ],
+        "area": 0.048
+      },
+      {
+        "hex": "#271522",
+        "oklch": [
+          0.226,
+          0.037,
+          338
+        ],
+        "area": 0.04
+      },
+      {
+        "hex": "#604840",
+        "oklch": [
+          0.425,
+          0.036,
+          39
+        ],
+        "area": 0.01
+      }
+    ],
+    "meanL": 0.179,
+    "meanC": 0.051,
+    "leftZoneL": 0.168,
+    "status": "accepted",
+    "review": "w1: Firefox 144.0.2; full size and square crop; Firefox exact full, guide, crop and thumbnail show the complete gold compass diagram and all six subjects with clean inboard margins: lidded round teapot, exactly two cups, citrus half, a low wildflower vase and a shut unmarked book. The small orbiting planets, crescent figures, tick band and invented constellation-dot motifs are geometric ornaments rather than readable marks. No real glyphs, logos or religious symbols. Quiet violet left title area remains open; gold-lined motifs and subject silhouettes remain distinct at 600×400.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "magic-circle--scene",
+    "style": "magic-circle",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Esoteric geometric diagram of the subject described below: the subject drawn in fine lines at the centre of concentric circles, nested triangles, squares and star polygons, rings of small invented glyphs and tick marks, radiating lines, crescent moons and small orbiting planets, fine precise antique gold and ivory lines as if drawn with compass and ruler, deep near-black violet ground with faint star dust. Glyphs invented and unreadable. No real religious symbols, no text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, drawn in fine gold lines inside a large circle diagram. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (deep violet ground with faint stars) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Make this a small full compass medallion on an otherwise empty violet landscape-format page, centered near 67% width and 50% height, wholly contained between 47% and 87% width. All ticks are short. For the 'invented glyphs' use only little solid dot clusters, tiny closed lozenges or ovals, and groups of small parallel ticks; absolutely no crosses, letterlike shapes, recognizable digits, zodiac, runes, or plus symbols. Use an octagonal arrangement of separated triangle points and nested rotated squares. Keep the roofed house, full tree silhouette with space around canopy, S-shaped path, low fence, three complete clouds, and distant hills legible and set well within the inner ring.",
+    "attempts": 4,
+    "createdAt": "2026-12-02T02:48:45.480Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 99974,
+    "thumbBytes": 31370,
+    "sha256": "8594c3703ee6229bf564e71b97c4dea48b506cc34a6d6a579c9067bbb4f6f07e",
+    "palette": [
+      {
+        "hex": "#180323",
+        "oklch": [
+          0.165,
+          0.069,
+          312
+        ],
+        "area": 0.806
+      },
+      {
+        "hex": "#220F23",
+        "oklch": [
+          0.206,
+          0.047,
+          325
+        ],
+        "area": 0.065
+      },
+      {
+        "hex": "#37212B",
+        "oklch": [
+          0.28,
+          0.037,
+          351
+        ],
+        "area": 0.062
+      },
+      {
+        "hex": "#4D3431",
+        "oklch": [
+          0.353,
+          0.037,
+          27
+        ],
+        "area": 0.047
+      },
+      {
+        "hex": "#67493A",
+        "oklch": [
+          0.434,
+          0.048,
+          48
+        ],
+        "area": 0.021
+      }
+    ],
+    "meanL": 0.189,
+    "meanC": 0.062,
+    "leftZoneL": 0.165,
+    "status": "accepted",
+    "review": "w1: Firefox 144.0.2; full size and square crop; Independently viewed Firefox full, guide, square and thumb: the fine gold nested diagram and house, whole tree with air around its canopy, low fence and winding path, mountains and three clouds all fit the 800-pixel square with margins. The earlier 7-like glyph is gone; the remaining accents are rotational tick groups, tilted ovals and dot clusters, not readable characters, brands or religious emblems. The quiet violet left field is intact; only the far-left tip of an ornamental triangle reaches the 40% guide. Scene silhouettes and medallion stay recognizable at thumbnail size.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "mediterranean-terracotta--still",
+    "style": "mediterranean-terracotta",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Warm Mediterranean photograph of the subject described below: unglazed terracotta and clay, rough lime plaster walls in sand and ochre, olive branches, lemons and rosemary, one deep sea-blue accent, strong low afternoon sunlight with crisp warm shadows, matte earthy textures. No text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book; the teapot and cups are unglazed terracotta, standing on a terracotta-tiled table against a plaster wall, with an olive branch in the vase. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (a plain sunlit plaster wall) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. A decidedly pulled-back 40 mm room photograph with a very small still life in the right middle, occupying only one quarter of the total landscape frame. Leave actual space both in the first 43% AND along the rightmost 17% (just quiet naturally textured warm plaster in both). The complete miniature visual cluster ranges from x=52% to x=81%: on the terracotta tiles, put a narrow horizontal blank sea-blue closed book directly below the pear-shaped ceramic teapot (not to its right), tightly pair two small cups in front, a lemon half beside them, and a short wildflower+olive vase tucked immediately behind and LEFT of the teapot so the stems rise above the pot in the center of the single cluster. All five silhouettes legible and complete, including all flower tips. Entire still life shifted well away from the right edge. Golden afternoon photograph.",
+    "attempts": 5,
+    "createdAt": "2026-12-02T03:06:34.535Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 177086,
+    "thumbBytes": 39278,
+    "sha256": "92eba671b258ae822c8094c73c3e9d80539b92ce7542527381a1b4d41e2d11da",
+    "palette": [
+      {
+        "hex": "#DC9650",
+        "oklch": [
+          0.729,
+          0.121,
+          64
+        ],
+        "area": 0.387
+      },
+      {
+        "hex": "#EBAC62",
+        "oklch": [
+          0.789,
+          0.117,
+          69
+        ],
+        "area": 0.264
+      },
+      {
+        "hex": "#BA7639",
+        "oklch": [
+          0.627,
+          0.114,
+          60
+        ],
+        "area": 0.169
+      },
+      {
+        "hex": "#925A2B",
+        "oklch": [
+          0.521,
+          0.096,
+          58
+        ],
+        "area": 0.136
+      },
+      {
+        "hex": "#563A24",
+        "oklch": [
+          0.375,
+          0.052,
+          58
+        ],
+        "area": 0.044
+      }
+    ],
+    "meanL": 0.684,
+    "meanC": 0.113,
+    "leftZoneL": 0.746,
+    "status": "accepted",
+    "review": "w5: Firefox 144.0.2; full size and square crop; w5, Firefox 144.0.2: full size, exact square, guides and same-image thumbnail retain a lidded/spouted round earthenware teapot, exactly two distinct terracotta cups, one cut lemon, a low vase with intact olive and wildflower stems, and one unmarked closed sea-blue book. Everything has clear crop margin. Soft ochre plaster and continuous terracotta tabletop leave the whole left title area quiet; no text or product marks in the corners, vessels or cover.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "mediterranean-terracotta--scene",
+    "style": "mediterranean-terracotta",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Warm Mediterranean photograph of the subject described below: unglazed terracotta and clay, rough lime plaster walls in sand and ochre, olive branches, lemons and rosemary, one deep sea-blue accent, strong low afternoon sunlight with crisp warm shadows, matte earthy textures. No text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line; the house has ochre lime-plaster walls, a curved clay-tile roof and a sea-blue shutter, the tree is an old olive tree, the wall a low dry-stone wall with terracotta pots, the hills dry and golden. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (clear warm sky) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. A distant landscape photo of ochre cottage and olive as a relatively tiny visual subject from 60 metres back. Key objects occupy only the middle-right span x=50%–79%. Place the whole olive crown above and to the left of the house, but not at the left margin; the silhouetted full roof and right edge of the cottage including window and full wooden doorway have large empty field and sky past them. A winding gravel footpath reaches the center-front door with a short low capped stone wall with terracotta rosemary/lemons on one side; show BOTH ends of wall. Wide continuous calm golden field and softly fading hills below a broad pale sky. Exactly two clearly separated small cream clouds near x=56% and x=73%, unmarked sky and a subdued horizon from x=0% through x=44%. All high detail pushed away from all crop edges. Natural Mediterranean warmth, one open blue shutter.",
+    "attempts": 9,
+    "createdAt": "2026-12-02T03:06:00.219Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 181702,
+    "thumbBytes": 43278,
+    "sha256": "0378ed3507db7bf37e44356491e5d896bcfba3f13c329767fe8e9a1cb41865c9",
+    "palette": [
+      {
+        "hex": "#BAB6B5",
+        "oklch": [
+          0.779,
+          0.005,
+          34
+        ],
+        "area": 0.297
+      },
+      {
+        "hex": "#CF8C4A",
+        "oklch": [
+          0.695,
+          0.116,
+          63
+        ],
+        "area": 0.213
+      },
+      {
+        "hex": "#DFC6AA",
+        "oklch": [
+          0.84,
+          0.047,
+          70
+        ],
+        "area": 0.198
+      },
+      {
+        "hex": "#A16C35",
+        "oklch": [
+          0.576,
+          0.098,
+          65
+        ],
+        "area": 0.194
+      },
+      {
+        "hex": "#684722",
+        "oklch": [
+          0.427,
+          0.069,
+          67
+        ],
+        "area": 0.098
+      }
+    ],
+    "meanL": 0.699,
+    "meanC": 0.063,
+    "leftZoneL": 0.739,
+    "status": "accepted",
+    "review": "w5: Firefox 144.0.2; full size and square crop; w5, Firefox 144.0.2: full size, true square, guides and matching thumbnail. Entire tile-roof cottage with clearly separate doorway and sea-blue shutter, one whole olive tree, winding path to the door, complete low stone wall, two clouds and distant ridges all survive with crop margin. Natural afternoon color and matte clay; no glyphs or marks on building, vessels, corners or elsewhere. Closest valid composition after nine generations: the upper roughly two-thirds of the left is naturally quiet, while the wall enters the lower nominal title zone by about 65 px and the outermost foliage tips by about 10 px. Actual square is not tight.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "mediterranean-terracotta--person",
+    "style": "mediterranean-terracotta",
+    "theme": "person",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Warm Mediterranean photograph of the subject described below: unglazed terracotta and clay, rough lime plaster walls in sand and ochre, olive branches, lemons and rosemary, one deep sea-blue accent, strong low afternoon sunlight with crisp warm shadows, matte earthy textures. No text, no logos. Subject: one adult person, about thirty years old, short dark hair, a plain light sweater and dark trousers, sits in an armchair beside a tall window, reading an open book held in both hands; a small side table with a cup stands next to the chair, by a tall window with a sea-blue shutter open to the afternoon sun, on terracotta floor tiles. Seen from the side in three-quarter view, the figure visible from head to knees, calm expression, eyes on the book. Landscape 3:2 composition. Place the person and the chair in the right 60% of the frame and keep the left 40% calm and low in detail so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): the person, book, chair and window must sit completely inside that square with some margin. Every listed element must be present and recognizable. Exactly one person: an ordinary adult who resembles no real or famous person, in modest everyday clothing. No text, letters or numbers anywhere, including the book; no signatures, seals, watermarks, logos or brand marks. Not in the style of any specific living artist, and not a copy of any existing artwork. Back the camera away to show a complete small armchair, its legs, reader head and knees, the tall narrow four-edged blue-shuttered window behind, and the entire small side table with cup. Arrange all between 44% and 87% of the width, with sky and plaster margin above the four visible window edges and room below the furniture. Show the reader's two plausible hands gripping two visible outer corners of an open blank book, hands unobscured; no printed or decorative marks.",
+    "attempts": 2,
+    "createdAt": "2026-12-02T02:45:43.742Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 152192,
+    "thumbBytes": 41570,
+    "sha256": "43f854dc3e4a51bfd78b0feb6aa2f6d2030a00c7678736f427277310c93892e3",
+    "palette": [
+      {
+        "hex": "#B57741",
+        "oklch": [
+          0.623,
+          0.105,
+          60
+        ],
+        "area": 0.43
+      },
+      {
+        "hex": "#995F33",
+        "oklch": [
+          0.541,
+          0.096,
+          56
+        ],
+        "area": 0.284
+      },
+      {
+        "hex": "#61452E",
+        "oklch": [
+          0.415,
+          0.052,
+          60
+        ],
+        "area": 0.129
+      },
+      {
+        "hex": "#D9B586",
+        "oklch": [
+          0.794,
+          0.075,
+          74
+        ],
+        "area": 0.102
+      },
+      {
+        "hex": "#2D201B",
+        "oklch": [
+          0.258,
+          0.022,
+          42
+        ],
+        "area": 0.054
+      }
+    ],
+    "meanL": 0.57,
+    "meanC": 0.092,
+    "leftZoneL": 0.604,
+    "status": "accepted",
+    "review": "w5: Firefox 144.0.2; full size and square crop; w5, Firefox 144.0.2: full size, true square, guides and exact thumbnail. One fictional adult with both normal arms and hands around one blank open book (four wrapped fingers per hand, thumbs naturally concealed inside), one complete armchair, all four sides of the tall blue-shuttered window and the complete side table with one cup inside the crop. Sunlit terracotta and warm continuous plaster stay calm on the left, no lettering or branding in corners, pages or window.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "cutaway-diorama--still",
+    "style": "cutaway-diorama",
+    "theme": "still",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Soft 3D render of the subject described below as a cut-away diorama: a square block cut out of the ground and seen from a three-quarter view above, the subject as a detailed miniature scene on top, the cut sides showing layers of grass, soil, rock, roots and pipes in cross-section, a thin base under the block, floating over a plain soft-coloured backdrop with a soft shadow, smooth matte materials, warm sunlight and gentle global illumination. No text, no logos, no faces. Subject: a still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book, set on top of a small square block whose cut sides show a wooden tabletop in cross-section over soil and stone layers. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain soft backdrop) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. Use a true wide 3:2 canvas, not 4:3, and pull back the whole composition: fit the small block, all five kinds of still-life objects and the entire sprig silhouette between 46% and 87% of the full width, with air above, below and to its right. The entire left 40% stays one naturally lit peach studio backdrop.",
+    "attempts": 2,
+    "createdAt": "2026-12-02T02:35:55.135Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 60934,
+    "thumbBytes": 19848,
+    "sha256": "a038d7c9e1fa38372fef38c1ab5b027c7462bcce1627db243b3490a8bd635698",
+    "palette": [
+      {
+        "hex": "#F7B79B",
+        "oklch": [
+          0.832,
+          0.084,
+          45
+        ],
+        "area": 0.71
+      },
+      {
+        "hex": "#EBA884",
+        "oklch": [
+          0.787,
+          0.093,
+          49
+        ],
+        "area": 0.104
+      },
+      {
+        "hex": "#B58161",
+        "oklch": [
+          0.647,
+          0.079,
+          52
+        ],
+        "area": 0.084
+      },
+      {
+        "hex": "#885E43",
+        "oklch": [
+          0.52,
+          0.068,
+          53
+        ],
+        "area": 0.055
+      },
+      {
+        "hex": "#603C28",
+        "oklch": [
+          0.394,
+          0.06,
+          49
+        ],
+        "area": 0.048
+      }
+    ],
+    "meanL": 0.773,
+    "meanC": 0.084,
+    "leftZoneL": 0.833,
+    "status": "accepted",
+    "review": "w1: Firefox 144.0.2; full size and square crop; Firefox full-size, guided and x300–1099 square checks show the round lidded teapot and its uninterrupted spout, exactly two small cups, half citrus, wildflowers in a short vase and a closed blank book. The entire sculpted platform with soil, stone, roots and distinct pipe runs is inside square; the left title area is quiet warm peach. The matte three-dimensional miniature remains legible in the exact 600×400 thumbnail. No letters, brand marks, or visible generation defects.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
+  },
+  {
+    "id": "cutaway-diorama--scene",
+    "style": "cutaway-diorama",
+    "theme": "scene",
+    "batch": 7,
+    "method": "image",
+    "generator": "Dot: image_gen; model not reported",
+    "prompt": "Soft 3D render of the subject described below as a cut-away diorama: a square block cut out of the ground and seen from a three-quarter view above, the subject as a detailed miniature scene on top, the cut sides showing layers of grass, soil, rock, roots and pipes in cross-section, a thin base under the block, floating over a plain soft-coloured backdrop with a soft shadow, smooth matte materials, warm sunlight and gentle global illumination. No text, no logos, no faces. Subject: an outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line, all on top of one square block whose cut sides show grass, soil, rock, roots and a water pipe in cross-section; the sky is the plain backdrop with a few soft clouds. Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (plain soft backdrop) so text can sit there. The page crops a square from 25% to 92% of the width (object-position 75% 50%): every required element must sit completely inside that square with some margin. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork. The 3:2 frame is a pulled-back catalog shot with a single very small complete miniature, less than 38% of the entire picture width and roughly half the canvas height, centered only slightly to the right at 66% of image width. Put the larger tree behind and just LEFT of the house so the full irregular canopy is clearly INBOARD above the slab, never over its right edge; the compact detached clouds and small distant hills sit immediately above or behind the slab, and no graphic element touches the left quiet background or comes near the right edge. Faint naturally lit soft blue studio background everywhere outside that tiny complete composition.",
+    "attempts": 4,
+    "createdAt": "2026-12-02T02:43:20.607Z",
+    "width": 1200,
+    "height": 800,
+    "bytes": 65952,
+    "thumbBytes": 20530,
+    "sha256": "0ffb8a6575bf50e9399f5d803bbc372582854b5f08e7043756edce2d3413c888",
+    "palette": [
+      {
+        "hex": "#A6C3E0",
+        "oklch": [
+          0.805,
+          0.052,
+          248
+        ],
+        "area": 0.809
+      },
+      {
+        "hex": "#67563E",
+        "oklch": [
+          0.464,
+          0.043,
+          76
+        ],
+        "area": 0.06
+      },
+      {
+        "hex": "#867B6A",
+        "oklch": [
+          0.588,
+          0.028,
+          79
+        ],
+        "area": 0.058
+      },
+      {
+        "hex": "#BD9C4F",
+        "oklch": [
+          0.707,
+          0.104,
+          86
+        ],
+        "area": 0.054
+      },
+      {
+        "hex": "#EBC297",
+        "oklch": [
+          0.84,
+          0.074,
+          68
+        ],
+        "area": 0.019
+      }
+    ],
+    "meanL": 0.768,
+    "meanC": 0.056,
+    "leftZoneL": 0.806,
+    "status": "accepted",
+    "review": "w1: Firefox 144.0.2; full size and square crop; Firefox full, guided and square panels show a coherent winding stone path to the small roofed house, one large complete tree beside it, fence sections, open blue sky with clouds, and a receding hill ridge. The complete miniature cutaway section shows roots, layered earth, stone and a connected blue pipe. All required forms sit with room in x300–1099. The left title area is open blue apart from soft, undistracting cast shadow near the base. Readable in the exact thumbnail; no text, logos or discernible defects.; PASS",
+    "license": "CC0-1.0",
+    "site": 2
   }
 ]

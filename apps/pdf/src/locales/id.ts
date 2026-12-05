@@ -178,6 +178,8 @@ export default {
   'panels.properties': 'Properti',
   'panels.empty': 'Belum ada apa pun di sini',
   'panels.bookmarkDefault': 'Halaman {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'Daftar markah ini terlalu besar atau memiliki terlalu banyak tingkat untuk diubah di sini (maksimal 10.000 markah, 64 tingkat).',
   'panels.bookmarkAdd': 'Tambahkan markah untuk halaman saat ini',
   'panels.bookmarkRename': 'Ubah nama',
   'panels.bookmarkExpand': 'Perluas “{name}”',
@@ -493,6 +495,10 @@ export default {
   'edit.case.menu': 'Ubah huruf besar/kecil',
   'edit.case.sentence': 'Huruf kapital di awal kalimat',
   'edit.image.insert': 'Gambar',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Ganti',
   'edit.image.extract': 'Ekstrak',
   'edit.image.rotateCw': 'Putar ke kanan',

@@ -24,7 +24,8 @@ pub struct ArchiveEntry {
 }
 
 /// Streams an entry through the XML parser and reports whether `needle`
-/// occurs in its decoded text nodes. Constant memory: entity references are
+/// occurs, in any letter case, in its decoded text nodes, CDATA or attribute values (a
+/// hyperlink keeps its target in `location`). Constant memory: entity references are
 /// decoded (openpyxl writes CJK as `&#NNNN;`), consecutive text events
 /// accumulate until the enclosing element closes, and oversized runs keep a
 /// sliding tail. Lets the gateway skip rewriting entries too large to patch
@@ -39,6 +40,8 @@ pub(crate) fn entry_text_contains(
     const RUN_CAP: usize = 1 << 20;
     let mut reader = quick_xml::Reader::from_reader(std::io::BufReader::new(entry));
     let mut buf = Vec::new();
+    let needle = needle.to_lowercase();
+    let needle = needle.as_str();
     let mut run = String::new();
     loop {
         let event = reader
@@ -49,10 +52,19 @@ pub(crate) fn entry_text_contains(
                 let decoded = text
                     .decode()
                     .map_err(|error| SidecarError::Workbook(error.to_string()))?;
-                run.push_str(&decoded);
+                run.push_str(&decoded.to_lowercase());
             }
             Event::GeneralRef(reference) => {
-                run.push_str(&crate::general_ref_text(&reference)?);
+                run.push_str(&crate::general_ref_text(&reference)?.to_lowercase());
+            }
+            // a sparkline source may be written as CDATA
+            Event::CData(data) => {
+                run.push_str(&String::from_utf8_lossy(&data).to_lowercase());
+            }
+            Event::Start(ref element) | Event::Empty(ref element)
+                if attributes_contain(element, reader.decoder(), needle)? =>
+            {
+                return Ok(true);
             }
             Event::Eof => return Ok(run.contains(needle)),
             _ => {
@@ -75,6 +87,23 @@ pub(crate) fn entry_text_contains(
         }
         buf.clear();
     }
+}
+
+fn attributes_contain(
+    element: &quick_xml::events::BytesStart<'_>,
+    decoder: quick_xml::encoding::Decoder,
+    needle: &str,
+) -> Result<bool, SidecarError> {
+    for attribute in element.attributes() {
+        let attribute = attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
+        let value = attribute
+            .decode_and_unescape_value(decoder)
+            .map_err(|error| SidecarError::Workbook(error.to_string()))?;
+        if value.to_lowercase().contains(needle) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 pub(crate) fn validate_edit_sets(
@@ -316,7 +345,7 @@ mod tests {
     }
 
     fn names(bytes: &[u8]) -> Vec<String> {
-        browser::manifest(bytes)
+        browser::manifest(bytes, false)
             .unwrap()
             .into_iter()
             .map(|entry| entry.name)
@@ -324,7 +353,7 @@ mod tests {
     }
 
     fn read_entry(bytes: &[u8], name: &str) -> String {
-        let entries = browser::read_entries(bytes, &[name.into()]).unwrap();
+        let entries = browser::read_entries(bytes, &[name.into()], false).unwrap();
         String::from_utf8(entries[0].bytes.clone()).unwrap()
     }
 
@@ -380,8 +409,8 @@ mod tests {
         )
         .unwrap();
 
-        let before = browser::manifest(&source).unwrap();
-        let after = browser::manifest(&saved).unwrap();
+        let before = browser::manifest(&source, false).unwrap();
+        let after = browser::manifest(&saved, false).unwrap();
         assert_eq!(
             names(&source),
             ["keep/a.xml", "remove/c.xml", "replace/b.xml"]
@@ -402,7 +431,7 @@ mod tests {
         assert_eq!(read_entry(&saved, "replace/b.xml"), "<b>new</b>");
         assert_eq!(read_entry(&saved, "added/d.xml"), "<d>added</d>");
         assert_eq!(read_entry(&saved, "keep/a.xml"), "<a>untouched</a>");
-        assert!(browser::read_entries(&saved, &["remove/c.xml".into()]).is_err());
+        assert!(browser::read_entries(&saved, &["remove/c.xml".into()], false).is_err());
     }
 
     #[test]
@@ -444,23 +473,61 @@ mod tests {
             &source,
             &["refs.xml".into(), "plain.xml".into()],
             "\u{91c7}\u{8d2d}",
+            false,
         )
         .unwrap();
         assert_eq!(matches, ["refs.xml"]);
 
-        let ascii = browser::scan_entries(&source, &["plain.xml".into()], "12").unwrap();
+        let ascii = browser::scan_entries(&source, &["plain.xml".into()], "12", false).unwrap();
         assert_eq!(ascii, ["plain.xml"]);
+    }
+
+    #[test]
+    fn scans_text_and_attributes_in_any_letter_case() {
+        let source = zip_of(&[
+            ("upper.xml", "<sheet><f>DATA!A1</f></sheet>"),
+            (
+                "link.xml",
+                "<sheet><hyperlinks><hyperlink ref=\"A1\" location=\"Data!A1\"/></hyperlinks></sheet>",
+            ),
+            ("none.xml", "<sheet><f>Other!A1</f></sheet>"),
+            (
+                "cdata.xml",
+                "<sheet><xm:f><![CDATA[Data!A2:C2]]></xm:f></sheet>",
+            ),
+            (
+                "single.xml",
+                "<sheet><cfvo type=\"formula\" val='&#68;ata!A1'/></sheet>",
+            ),
+        ]);
+        let matches = browser::scan_entries(
+            &source,
+            &[
+                "upper.xml".into(),
+                "link.xml".into(),
+                "none.xml".into(),
+                "cdata.xml".into(),
+                "single.xml".into(),
+            ],
+            "Data",
+            false,
+        )
+        .unwrap();
+        assert_eq!(
+            matches,
+            ["upper.xml", "link.xml", "cdata.xml", "single.xml"]
+        );
     }
 
     #[test]
     fn extracts_requested_entries_and_reports_manifest() {
         let source = build_fixture();
-        let manifest = browser::manifest(&source).unwrap();
+        let manifest = browser::manifest(&source, false).unwrap();
         assert_eq!(manifest.len(), 3);
         assert!(manifest.iter().all(|entry| entry.uncompressed_size > 0));
 
         assert_eq!(read_entry(&source, "replace/b.xml"), "<b>old</b>");
-        let error = browser::read_entries(&source, &["missing.xml".into()]).unwrap_err();
+        let error = browser::read_entries(&source, &["missing.xml".into()], false).unwrap_err();
         assert!(error.to_string().contains("missing"));
     }
 }

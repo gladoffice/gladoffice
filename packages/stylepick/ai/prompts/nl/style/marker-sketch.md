@@ -1,17 +1,18 @@
 ---
 id: marker-sketch
 dimension: style
-summary: "Snelle vulpenlijnen met een paar wassingen van alcoholstift die erbuiten lopen en aan de randen overgaan in blank papier."
+summary: "Snelle penlijnen en transparant gelaagde stiftstreken met beitelpunt, met wit papier als hooglicht."
+source: {"summary":"c160ca64","how":"87144f7c","accent":"1bbcc051","avoid":"7f2ceb1b","prompt":"ea4c0351"}
 ---
 
 ## How it works
-Teken eerst met een vulpen in snelle, zelfverzekerde lijnen die in de hoeken doorschieten, op lange verticalen trillen en sommige randen open laten. Voeg daarna wassingen van alcoholstiften toe in drie of vier kleuren plus een warm grijs, aangebracht in snelle parallelle streken die iets buiten de lijnen lopen. Kleur alleen het brandpunt dicht in; laat het naar de randen toe overgaan in kale lijnen en wit papier, en laat minstens een derde van de pagina wit.
+Teken eerst met snelle penlijnen die bij hoeken doorlopen; zet een object op met lichte constructielijnen en ellipsen. Breng de stift met beitelpunt in snelle, evenwijdige streken aan en ga twee of drie keer met dezelfde transparante kleur over de schaduwzijde, ook buiten de lijnen. Laat wit papier vrij als hooglicht, kleur het aandachtsgebied dicht in en laat de rest geleidelijk terugvallen op kale lijnen. Gebruik drie of vier kleuren plus een reeks grijstinten.
 
 ## As an accent
-Leen alleen de losse pennenlijn met één stiftkleur die erbuiten loopt.
+Neem alleen de losse penlijn over met één gelaagde stiftkleur die over de lijn heen loopt.
 
 ## Avoid
-Nette vectorlijnen, kleur over de hele pagina, perfect met liniaal getrokken perspectief, meer dan vijf kleuren.
+Keurige vectorlijnen, gespoten kleurverlopen, geschilderde hooglichten, kleur over de hele pagina.
 
 ## Image prompt template
-`Losse stadsschets van {subject}: snelle vulpenlijnen met wassingen van alcoholstiften die iets buiten de lijnen lopen, drie of vier stiftkleuren plus warm grijs, energieke onafgemaakte randen, wit papier dat erdoorheen schemert. Geen tekst, geen logo’s, geen gezichten.`
+`Schets met stiften van {subject}: snelle penlijnen met transparante streken van een alcoholstift met beitelpunt in twee of drie lagen, drie of vier stiftkleuren en een reeks grijstinten, wit papier als hooglicht en randen die vervagen tot kale lijnen. Geen tekst, geen logo’s, geen gezichten.`

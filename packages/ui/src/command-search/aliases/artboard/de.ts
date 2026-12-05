@@ -7,7 +7,7 @@ export default {
   'toolbar.top.Present':
     'bildschirmpräsentation, folien abspielen, diashow, präsentationsmodus, vollbild',
   'toolbar.top.Play full screen': 'video abspielen, vorschau im vollbild, video ansehen',
-  'toolbar.top.Presenter view':
+  'shortcut.Presenter view':
     'referentenansicht, moderatorenansicht, zweiter bildschirm, foliennotizen',
   'toolbar.top.Resize video': 'videogröße ändern, seitenverhältnis, videoformat, abmessungen',
   'toolbar.page.Format background': 'hintergrundbild, seitenhintergrund, hintergrund gestalten',

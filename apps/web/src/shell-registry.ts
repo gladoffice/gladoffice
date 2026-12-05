@@ -10,6 +10,17 @@ import type { DesignBlank, EditorKind } from '@gladoffice/platform'
 import type { FeatureSwitch } from '@gladoffice/platform/features'
 
 export type { FeatureSwitch }
+// the build view of a kind and the rules several kinds share: kind-build-rules.ts (with its .ts
+// extension, because Node reads this file directly)
+import {
+  artboardOnUse,
+  artboardWorkers,
+  docsWorkers,
+  pdfOutput,
+  websiteOnUse,
+  type KindBuild,
+} from './kind-build-rules.ts'
+export type { AfterOpenRule, KindBuild, WorkerOnUseRule } from './kind-build-rules.ts'
 
 /**
  * The format a link starts a document in. `xlsx` and `docx` are Sheets' and Docs' own
@@ -280,9 +291,10 @@ export const kindRegistry = {
     feature: 'svg',
   },
   // sound files (docs/spec/audio.md, Formats): a new one saves as WAV; AAC is decoded by
-  // the browser but not written back, Opus is (the Ogg Opus type)
+  // the browser but not written back, Opus is (the Ogg Opus type); .gladaudio is the
+  // editor's own project, a file or a folder (docs/format/gladaudio.md)
   audio: {
-    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus'],
+    extensions: ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'gladaudio'],
     typical: 3,
     saves: 'wav',
     openOnly: ['aac'],
@@ -299,6 +311,7 @@ export const kindRegistry = {
       'audio/x-flac',
       'audio/ogg',
       'audio/opus',
+      'application/vnd.gladoffice.audio+zip',
     ],
   },
   // the viewers (docs/spec/viewers.md, Kinds), never on a Home card, in the Other viewers
@@ -410,29 +423,9 @@ export const kindRegistry = {
   hex: { extensions: [], typical: 0, viewer: true, mimeTypes: [] },
 } satisfies Record<EditorKind, KindEntry>
 
-/**
- * Formats more than one editor opens, the first being the default (file-kind.ts,
- * `editorChoiceFor`, which documents each; docs/spec/editors.md, Code & Text › Editor
- * choice). The conversion table reads them too (docs/spec/conversions.md, 10.1).
- */
-export interface OpenWithChoice {
-  id: 'markdown' | 'delimited' | 'html' | 'svg' | 'video' | 'json' | 'model' | 'text'
-  extensions: readonly string[]
-  editors: readonly EditorKind[]
-}
-export const openWithChoices: readonly OpenWithChoice[] = [
-  { id: 'markdown', extensions: ['md', 'markdown'], editors: ['code', 'docs'] },
-  { id: 'delimited', extensions: ['csv', 'tsv'], editors: ['sheets', 'code'] },
-  { id: 'html', extensions: ['html', 'htm'], editors: ['code', 'docs'] },
-  { id: 'svg', extensions: ['svg'], editors: ['svg', 'code', 'image'] },
-  // Docs reads plain text (docs/spec/conversions.md, 8. PDF)
-  { id: 'text', extensions: ['txt'], editors: ['code', 'docs'] },
-  // the Video viewer plays it; Audio opens its sound (docs/spec/audio.md, Formats)
-  { id: 'video', extensions: ['mp4', 'webm', 'mov', 'm4v'], editors: ['video', 'audio'] },
-  { id: 'json', extensions: ['json'], editors: ['code', 'sheets'] },
-  // the viewer shows it; the 3D editor edits it (docs/spec/scene3d.md)
-  { id: 'model', extensions: ['glb', 'gltf', 'obj', 'stl'], editors: ['model', 'scene3d'] },
-]
+// the "Open with" table: formats more than one editor opens; with its .ts extension, because
+// Node reads this file directly (tools/check-web-build/first-open-time.mjs)
+export { openWithChoices, type OpenWithChoice } from './open-with-choices.ts'
 
 /** the kinds whose entry has `viewer: true` */
 export type ViewerKindOf<R = typeof kindRegistry> = {
@@ -636,106 +629,6 @@ export const homePageCards = [
 /** a page card's id, which is also its route's name */
 export type HomePageId = (typeof homePageCards)[number]['id']
 
-/** What the build and its check need of a kind (quality.md, Budgets); the shell never reads it. */
-export interface KindBuild {
-  /**
-   * its entry module from the repository root, whose chunk is its editor (`editorSources`,
-   * config/build-env.ts): islands load from apps/<kind>/src/web/index.ts, page editors from
-   * their package entry
-   */
-  source: string
-  /** `island`: an editor frame (editor-runtime.ts); `page`: in the shell page (page-editors.ts) */
-  mount: 'island' | 'page'
-  /**
-   * its first open's modelled time in ms on the reference profile (quality.md, Budgets,
-   * First-open time; `editor-preload.json` → `opening`, the editor's own files after the
-   * shell and the editor bootstrap). Set on 2026-11-21 at the batch36 build's value plus
-   * 3 %, rounded down to 10 ms, and lowered (never raised) the same way on 2026-11-28 (bundle
-   * regroup: Docs, Slides, Design, Audio); an editor over is trimmed or deferred, never budgeted in. Unset for a kind no build has measured yet (the 3D editor,
-   * off in every Alpha build): its first build with it on fails until it is set.
-   */
-  firstOpenMs?: number
-  /** a viewer's, Audio's or the 3D editor's own code (viewers.md and audio.md, Budgets) */
-  ownCode?: RegExp
-  /** first-open code of that own code, Brotli (viewers.md, Budgets) */
-  firstOpenBrotli?: number
-  /**
-   * What an opened editor fetches while idle once it has loaded (docs/spec/shell.md, No editor
-   * before the first open): the lazy parts it is very likely to need soon, each a module path
-   * with its reason. Rare or heavy parts (OCR, the office converter, AI, other languages, rare
-   * dialogs) load on first use. A matching chunk brings its static imports; its own lazy
-   * imports count only when they match too. Written to `editor-preload.json` → `likely`
-   * (config/editor-preload.ts), in this file's order of kinds.
-   */
-  likelyAfterOpen?: AfterOpenRule[]
-  /**
-   * What an open editor loads on first use, never at its opening, and very likely soon: the
-   * idle preload fetches it first for the editors of open tabs, on an unmetered connection
-   * only (docs/spec/shell.md, Idle preload of the main editors). Same form as above; only for
-   * a kind with `likelyAfterOpen`. Written to `editor-preload.json` → `onUse`.
-   */
-  onUseAfterOpen?: AfterOpenRule[]
-  /**
-   * Worker scripts that code of its opening names but starts only on use (a worker script
-   * is an emitted file, put on every list whose code names it, config/editor-preload.ts):
-   * kept in its offline list and its on-use parts, never in its opening (docs/spec/shell.md,
-   * Idle preload of the main editors). Each a pattern of the worker's file name, with why.
-   */
-  workersOnUse?: WorkerOnUseRule[]
-}
-
-/** a worker script an editor starts on use: the pattern of its file name, and why */
-export interface WorkerOnUseRule {
-  worker: RegExp
-  why: string
-}
-
-/** a lazy part an opened editor fetches while idle: the module path that marks it, and why */
-export interface AfterOpenRule {
-  module: RegExp
-  why: string
-}
-
-/**
- * the file workers of the artboard editor and Docs (`workersOnUse`): their openings name them,
- * but each starts on use, with a .pptx save or open, a .glad open or save, a .docx save
- * (docs/spec/quality.md, Long actions › Saves and opens off the page)
- */
-const artboardWorkers: WorkerOnUseRule[] = [
-  { worker: /(?:^|\/)pptxSave\.worker-[^/]+\.js$/, why: 'saves a deck onto its .pptx' },
-  { worker: /(?:^|\/)pptxImport\.worker-[^/]+\.js$/, why: 'opens a .pptx' },
-  { worker: /(?:^|\/)glad\.worker-[^/]+\.js$/, why: 'reads and writes a .glad file' },
-]
-const docsWorkers: WorkerOnUseRule[] = [
-  { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
-]
-
-/**
- * the artboard editor's parts that load when first shown (`onUseAfterOpen`;
- * docs/spec/editors/design.md, First open; packages/artboard/src/components/lazy-parts.ts)
- */
-const artboardOnUse: AfterOpenRule[] = [
-  {
-    module:
-      /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/ChartDataDialog|panels\/(?:(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|MyTemplates)|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/artboard\/src\/annotate\/AnnotateBar\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
-    why: 'the dialogs, the show, the sorter and outline views, the side panels but Templates, the bars of a mode, the colour picker and the wheel pager',
-  },
-]
-
-// Design's website parts (`onUseAfterOpen`): the idle on-use fetch and the offline copy
-const websiteOnUse: AfterOpenRule = {
-  module:
-    /\/packages\/artboard\/src\/components\/(?:panels\/(?:StandardPagesBlock|GeneratedBadge|SiteAddMenu)|dialogs\/PostDetailsDialog)\.svelte$/,
-  why: "a website's Standard pages block, Auto-generated mark, add menu and Post details",
-}
-
-/** the lazy parts that write an exported PDF (`likelyAfterOpen`) */
-const pdfOutput: AfterOpenRule[] = [
-  { module: /\/node_modules\/pdf-lib\//, why: 'writes the PDF of Print and Export as PDF' },
-  { module: /\/packages\/pdf-text\/src\//, why: 'embeds the fonts of an exported PDF' },
-  { module: /\/node_modules\/modern-screenshot\//, why: 'draws pages for PDF and PNG export' },
-]
-
 export const kindBuild = {
   docs: {
     source: '/apps/docs/src/web/index.ts',
@@ -755,6 +648,14 @@ export const kindBuild = {
         module: /\/node_modules\/@noble\/hashes\/sha2\.js$/,
         why: 'SHA-256 for every Save that changes the file (new picture names and drawing ids)',
       },
+      {
+        module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
+        why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
+      },
+      {
+        module: /\/packages\/i18n\/src\/search-rank\.ts$/,
+        why: 'the names-first order of the font search (fonts catalog.ts, loadFontRank) and the command search; until it is in, the font search keeps the popularity order',
+      },
     ],
     onUseAfterOpen: [
       {
@@ -769,12 +670,29 @@ export const kindBuild = {
       },
       {
         module:
-          /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel|AiAskPopover)\.svelte$/,
-        why: 'the side panels and the Ask AI popover (docs-panels.ts); not Markdown tools, which only a Markdown file shows',
+          /\/apps\/docs\/src\/web-svelte\/(?:NavigationPane|CommentsPanel|StylesPane|ComparePanel)\.svelte$/,
+        why: 'the side panels except Ask AI, which waits for a provider, and Markdown tools, which wait for a Markdown file',
       },
       {
         module: /\/node_modules\/marked\/lib\/marked\.esm\.js$/,
         why: 'the Markdown parser of a plain-text paste that looks like Markdown (markdown-paste.ts)',
+      },
+      {
+        module: /\/packages\/docs-core\/src\/ai\/tools\.ts$/,
+        why: "the agent tools' executors, loaded with an agent's first tool call (agent-surface.ts)",
+      },
+      {
+        module: /\/apps\/docs\/src\/renderer\/ai\/render\.ts$/,
+        why: "the agent's render tool, its drawing loaded with the first render (docs-shared-agent.md, Render)",
+      },
+      {
+        module: /\/apps\/docs\/src\/web\/capture-as\.ts$/,
+        why: 'Save As in another format (docs-format-entry.md), loaded with its first use',
+      },
+      {
+        module:
+          /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
+        why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset an insert_picture names (agent-editors.md, Library pictures and SVG assets in Docs and PDF; library-tools.ts), so a first offline call finds them",
       },
     ],
     workersOnUse: docsWorkers,
@@ -843,6 +761,13 @@ export const kindBuild = {
         why: 'the PDFium worker that draws and searches pages, started when the open page is idle',
       },
     ],
+    onUseAfterOpen: [
+      {
+        module:
+          /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
+        why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset a pdf_image_insert names (agent-editors.md, Library pictures and SVG assets in Docs and PDF), so a first offline call finds them",
+      },
+    ],
   },
   design: {
     source: '/apps/web/src/artboard-island.ts',
@@ -876,6 +801,40 @@ export const kindBuild = {
       },
       ...pdfOutput,
     ],
+    onUseAfterOpen: [
+      {
+        module: /\/apps\/music\/src\/(hum\/HumRecord|Transpose)\.svelte$/,
+        why: 'Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md) and the Transpose dialog with Note values (music/editor.md), so a first offline use finds them',
+      },
+      {
+        module: /\/apps\/music\/src\/import-score\.ts$/,
+        why: 'Open and Import of MusicXML, MXL, MIDI and ABC with the import Worker its code names, and Export as MusicXML, MIDI and ABC (music/interchange.md), so a first offline import or export finds them',
+      },
+      {
+        module: /\/apps\/music\/src\/agent\/surface\.ts$/,
+        why: "the agent surface, which the first agent call or AI press loads (music.md, AI), so a local provider's first offline use finds it",
+      },
+      {
+        module: /\/packages\/music-core\/src\/synth\/voice-check\.ts$/,
+        why: 'the check of kept instrument sounds, which opening a song that keeps them loads (music.md, Instrument sounds as data), so a first offline open finds it',
+      },
+      {
+        module: /\/packages\/music-core\/src\/file-package\.ts$/,
+        why: 'the reader of a .gladmusic package with samples (format-ops.md, Kept instrument sounds), so a first offline open finds it',
+      },
+    ],
+    workerPartsOnUse: [
+      {
+        module: /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$/,
+        why: 'the ZIP checks the import Worker loads with the first compressed MusicXML (.mxl), so a first offline .mxl import finds them',
+      },
+    ],
+    workersOnUse: [
+      {
+        worker: /(?:^|\/)audio-worker-[^/]+\.js$/,
+        why: 'encodes an audio export (MP3, Ogg, M4A, FLAC; music.md, Audio), started by Export',
+      },
+    ],
   },
   image: {
     source: '/packages/image-editor/src/shell.svelte.ts',
@@ -883,19 +842,46 @@ export const kindBuild = {
     firstOpenMs: 860,
     likelyAfterOpen: [
       {
-        module: /\/packages\/image-editor\/src\/codec\.ts$/,
-        why: 'the decoders and encoders: an opened file, every Save and export (image-editor.md, Budgets)',
+        module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
+        why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
       },
     ],
   },
   // the SVG editor (svg-editor.md, Shell)
-  svg: { source: '/apps/svg/src/index.ts', mount: 'page', firstOpenMs: 1270 },
+  svg: {
+    source: '/apps/svg/src/index.ts',
+    mount: 'page',
+    firstOpenMs: 1270,
+    onUseAfterOpen: [
+      {
+        module: /\/apps\/svg\/src\/anim-overlay\//,
+        why: 'the onion skin and motion paths (View menu; svg-bones.md)',
+      },
+      {
+        module: /\/apps\/svg\/src\/library\/motion\.ts$/,
+        why: 'the Bones panel with the motion library its Motion menu applies (svg-asset-library.md, 10)',
+      },
+    ],
+  },
   // the viewers and Audio (viewers.md, Budgets)
   audio: {
     source: '/apps/audio/src/index.ts',
     mount: 'page',
     // 865 -> 810 ms: bundle regroup, lower-only re-set (measured 796 ms + 3 %, 2026-11-28)
     firstOpenMs: 810,
+    likelyAfterOpen: [
+      {
+        module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
+        why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
+      },
+    ],
+    workersOnUse: [
+      {
+        // apps/audio/src/encode/worker.ts; the effect Worker is effect.worker-*.js
+        worker: /(?:^|\/)worker-[^/]+\.js$/,
+        why: 'the encode Worker (audio.md, Formats), started by the first Save, Export or WebCodecs resample',
+      },
+    ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },

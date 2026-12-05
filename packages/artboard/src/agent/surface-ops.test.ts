@@ -697,6 +697,11 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(doc().pages[0]!.id).toBe('p2'),
   ],
   [
+    'setShowSettings',
+    [{ op: 'setShowSettings', loop: true }],
+    () => expect(doc().show).toEqual({ loop: true }),
+  ],
+  [
     'arrange places elements in a row, a column and a grid inside a box',
     [
       {
@@ -715,6 +720,19 @@ const CASES: [string, unknown[], () => void][] = [
         [740, 200, 300],
       ])
     },
+  ],
+  [
+    'arrange takes a row gap wider than 2,000 px',
+    [
+      {
+        op: 'arrange',
+        ids: ['a', 'b'],
+        layout: 'row',
+        box: { x: 0, y: 0, width: 4000, height: 100 },
+        gap: 2200,
+      },
+    ],
+    () => expect([el('a').width, el('b').x]).toEqual([900, 3100]),
   ],
   [
     'arrange a column without fitting keeps the sizes',
@@ -797,6 +815,11 @@ const CASES: [string, unknown[], () => void][] = [
     'renameDocument renames the document and its first save',
     [{ op: 'renameDocument', name: 'Q3 review' }],
     () => expect(doc().name).toBe('Q3 review'),
+  ],
+  [
+    "setDocumentInfo sets the document's Info",
+    [{ op: 'setDocumentInfo', title: 'Q3', authors: [{ name: 'Ada' }], company: 'Acme' }],
+    () => expect(doc().info).toEqual({ title: 'Q3', authors: [{ name: 'Ada' }], company: 'Acme' }),
   ],
 ]
 
@@ -948,6 +971,56 @@ describe('design ops through the artboard agent surface', () => {
       expect(serializeDoc(editor.doc)).toBe(before)
       expect(editor.past).toHaveLength(0)
     }
+  })
+
+  it('setDocumentInfo is one undo step and design_read shows the Info', async () => {
+    const source = deck()
+    source.info = { title: 'Old', keywords: ['a'], subject: 'S' }
+    const { before, output, undo } = await apply(
+      'info',
+      [
+        {
+          op: 'setDocumentInfo',
+          title: 'Q3 review',
+          keywords: [],
+          language: ['en'],
+          license: 'CC-BY-4.0',
+        },
+      ],
+      source,
+    )
+    expect(output.applied).toBe(true)
+    const info = { title: 'Q3 review', license: 'CC-BY-4.0', language: ['en'], subject: 'S' }
+    expect(doc().info).toEqual(info)
+    // one undo step, as the dialog's OK, which Undo run takes back
+    expect(editor.past).toHaveLength(1)
+    expect(await undo()).toBe('undone')
+    expect(serializeDoc(editor.doc)).toBe(before)
+    // design_read gives the Info
+    const { agent, value } = open({ ...source, info })
+    value(await agent.beginRun({ runId: 'read', attachmentIds: [] }))
+    const read = value(
+      await agent.execute({ runId: 'read', call: { id: 'r', name: 'design_read', input: {} } }),
+    )
+    expect(JSON.parse(read.output).info).toEqual(info)
+    value(await agent.endRun({ runId: 'read' }))
+    // a refused op changes nothing
+    const bad = await apply('bad', [{ op: 'setDocumentInfo', author: 'Ada' }], source)
+    expect(bad.result.isError).toBe(true)
+    expect(bad.result.output).toContain('use authors')
+    expect(serializeDoc(editor.doc)).toBe(bad.before)
+  })
+
+  // docs/spec/agent-editors.md, setShowSettings: a deck as the editor sees it
+  it('setShowSettings takes a deck without a kind and refuses a design', async () => {
+    const plain = deck()
+    delete plain.kind
+    const { output } = await apply('loop', [{ op: 'setShowSettings', loop: true }], plain)
+    expect(output.applied).toBe(true)
+    expect(doc().show).toEqual({ loop: true })
+    const design = createDocument({ width: 100, height: 100 })
+    const refused = await apply('design', [{ op: 'setShowSettings', loop: true }], design)
+    expect((refused.output.failure as { error: string }).error).toMatch(/presentation/)
   })
 
   it('the fixture deck is valid', () => {

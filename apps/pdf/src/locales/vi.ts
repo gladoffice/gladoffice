@@ -177,6 +177,8 @@ export default {
   'panels.properties': 'Thuộc tính',
   'panels.empty': 'Chưa có gì ở đây',
   'panels.bookmarkDefault': 'Trang {page}',
+  'panels.bookmarkOutlineTooLarge':
+    'Danh sách dấu trang quá lớn hoặc có quá nhiều cấp lồng nhau nên không sửa được tại đây (tối đa 10.000 dấu trang, 64 cấp).',
   'panels.bookmarkAdd': 'Thêm dấu trang cho trang hiện tại',
   'panels.bookmarkRename': 'Đổi tên',
   'panels.bookmarkExpand': 'Mở rộng “{name}”',
@@ -489,6 +491,10 @@ export default {
   'edit.case.menu': 'Đổi kiểu chữ hoa/thường',
   'edit.case.sentence': 'Viết hoa chữ đầu câu',
   'edit.image.insert': 'Hình ảnh',
+  // English until translated (docs/spec/pdf-image-tools.md, Insert image)
+  'edit.image.upload': 'Upload image…',
+  'edit.image.imageLibrary': 'Image library…',
+  'edit.image.svgLibrary': 'SVG library…',
   'edit.image.replace': 'Thay thế',
   'edit.image.extract': 'Trích xuất',
   'edit.image.rotateCw': 'Xoay phải',

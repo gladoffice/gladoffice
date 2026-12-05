@@ -25,6 +25,7 @@ import { listSections } from '../formats/docx-sections'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { checkGladdoc } from '@gladoffice/gladdoc'
 import {
+  docsInfo,
   docsInput,
   gladdocDocx,
   isGladdocPath,
@@ -40,7 +41,7 @@ import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from 
 import { opSuggestion } from '../op-errors'
 import { embedFontsFlag } from '../embed-fonts'
 import { embedFontsInto, fontsField } from '../formats/font-embed'
-import { docInfoPatch, withInfoPatch } from '../formats/doc-info'
+import { docInfoPatch, patchedInfo, warnInfoNotKept, withInfoPatch } from '../formats/doc-info'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -94,7 +95,8 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'docx')
-  const docx = docsInput(path).docx
+  const input = await docsInput(path)
+  const { docx } = input
   const doc = await openDocument(docx)
   try {
     const count = doc.editor.state.doc.childCount
@@ -121,8 +123,8 @@ async function read(
     if (flagBool(args, 'notes')) detail.notes = listNotes(doc)
     // each family with its embedding status, and the stored setting (font-embedding.md, 6)
     detail.fonts = await fontsField(docx, 'docx')
-    // the file's Info (docs/spec/document-info.md, CLI and MCP)
-    detail.info = readDocInfo(docx)
+    // the file's Info (docs/spec/document-info.md, CLI and MCP); a .gladdoc's in full
+    detail.info = docsInfo(input, path)
     return { summary: `${basename(path)}: ${count} blocks`, detail }
   } finally {
     closeDocument(doc)
@@ -133,7 +135,7 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   const path = resolveInput(file, ctx, 'docx')
   // a .gladdoc is checked as a package first (a merge left a conflict marker): those issues
   // come alone, as its docx cannot be read until they are fixed
-  const gladdoc = readGladdoc(path)
+  const gladdoc = await readGladdoc(path)
   const own: IssueDraft[] = (gladdoc ? checkGladdoc(gladdoc.files) : []).map((i) => ({
     code: `gladdoc_${i.code}`,
     level: i.severity,
@@ -165,7 +167,7 @@ async function apply(
   const dryRun = flagBool(args, 'dry-run')
   const mode = batchMode(args)
   const trackAuthor = trackFlag(args)
-  const input = docsInput(path)
+  const input = await docsInput(path)
   const doc = await openDocument(input.docx)
   try {
     let outcome: DocOpsOutcome
@@ -222,22 +224,29 @@ async function apply(
     const fonts = embedFontsFlag(args)
     const plain = await saveDocument(doc)
     const embedded = fonts && (await embedFontsInto(plain, 'docx', fonts, ctx))
-    // setDocumentInfo: its fields over the Info the file had (doc-info.ts)
+    // setDocumentInfo: its fields over the Info the file had (doc-info.ts); a .gladdoc keeps
+    // what Word cannot hold (docs/spec/gladdoc.md, Info)
     const info = docInfoPatch(ops)
     const saved = await withInfoPatch(embedded ? embedded.bytes : plain, 'docx', info, input.docx)
+    const rich = info && patchedInfo(docsInfo(input, path), info)
     // a .gladdoc is written back in its form, carrying the ids of the files it held
     const gladdoc =
       out === undefined && input.gladdoc
         ? await writeGladdoc(output, saved, {
             form: input.gladdoc.form,
             previous: input.gladdoc.files,
+            info: rich,
           })
         : out !== undefined && isGladdocPath(out)
           ? await writeGladdoc(output, saved, {
               form: outputForm(out, output),
               previous: input.gladdoc?.files,
+              info: rich,
             })
           : (await writeChecked(output, saved), undefined)
+    // a docx reports the Info it holds, and what of the op it does not keep
+    const held = info && !gladdoc ? readDocInfo(saved) : rich
+    if (info && rich && held && !gladdoc) warnInfoNotKept(ctx.warn, 'docx', info, rich, held)
     return batchResult(
       {
         summary: `applied ${results.length} of ${ops.length} ops to ${basename(output)}`,
@@ -248,7 +257,7 @@ async function apply(
           blocks: doc.editor.state.doc.childCount,
           ...(gladdoc ? { gladdoc } : {}),
           ...(embedded ? { fonts: { embedded: embedded.embedded, kept: embedded.kept } } : {}),
-          ...(info ? { info: readDocInfo(saved) } : {}),
+          ...(held ? { info: held } : {}),
         },
       },
       counts,

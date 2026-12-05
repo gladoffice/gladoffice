@@ -127,10 +127,8 @@ test('generate narration adds a voice clip and word-timed captions', async ({ pa
   const mp4 = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(mp4)
 
-  // AAC where the browser encodes it, else Opus (docs/spec/video.md, 6)
-  let report = verify(mp4, glad, 'aac')
-  const audio = report.checks.find((c) => c.name.startsWith('audio'))
-  if (audio?.status === 'failed' && audio.detail === 'opus') report = verify(mp4, glad, 'opus')
+  // AAC: the browser's encoder, else the bundled one (docs/spec/video.md, 4 and 6)
+  const report = verify(mp4, glad, 'aac')
   // a blank test video holds one frame, so the frozen-picture warning is expected: only
   // failures count, and the sound must be there
   expect(report.checks.filter((c) => c.status === 'failed')).toEqual([])

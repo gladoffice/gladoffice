@@ -33,6 +33,12 @@ import {
 import { clickPixel, openTab, pointer, slow } from './tab-harness'
 
 vi.mock('@gladoffice/fonts', () => ({ ensureFont: vi.fn() }))
+// the opened 40 × 30 pictures stay out of Pixel art mode, which a small opened picture starts
+// in (Pixel art): these tests use the default tools and their options (tests/pixel-art.test.ts)
+vi.mock('../src/pixel/mode', async (actual) => ({
+  ...(await actual<typeof import('../src/pixel/mode')>()),
+  opened: async () => {},
+}))
 // the format worker's answers, on the page (jsdom has no Worker)
 vi.mock('../src/formats/run', () => ({
   runFormat: async (request: never) =>

@@ -185,6 +185,7 @@ Code art can be gorgeous when it commits to a medium:
 | `width` · `height` · `bytes` | measured by the tools; the validator re-checks them                                                                                                                 |
 | `description`                | optional alt-text style description                                                                                                                                 |
 | `medium`                     | optional: how the picture is made, one of the 13 medium ids of section 12 (`medium`); import tools keep a sidecar's `medium`                                        |
+| `pixelated`                  | optional, `true` only: a pixel picture drawn nearest-neighbour at any size (section 11c); only on a `.png` of medium `pixel-art`                                    |
 
 The tools fill this in — don't edit sizes by hand. Never pass off a copyrighted image as generated;
 only CC0 or self-generated images go into the store. API keys are never written to the manifest or logs.
@@ -234,7 +235,8 @@ by how well its subject and style match a slot. Besides the template pictures it
 **style pictures**: for every visual style a still life (`still`) and a landscape (`scene`),
 and for the styles that draw people a reader by a window (`person`), all 1200×800, made in
 byeskills (Codex and Dot) and reviewed one by one there. 2,549 were imported on 2026-10-20:
-1,085 still, 1,085 scene, 379 person.
+1,085 still, 1,085 scene, 379 person. Dot's STYLES14-P added 30 on 2026-12-02 for the
+thirteen new styles, on `img2` (13 still, 13 scene, 4 person; 2,640 stimuli rows in all).
 
 - **Files**: `assets/img/<style>--<theme>.webp`, the name the style picker uses
   (`<style>--<theme>`, with `.webp` for `pictureUrl`); no `img<N>-` prefix, so they are on
@@ -421,6 +423,80 @@ a transparent ground.
 labels`, `takes a reviewer subject and leaves skipped pictures out`, `refuses a slot picture
 whose sidecar or frame does not match`.
 
+## 11c. Pixel pictures (the SVG library's pixel assets)
+
+The 394 pixel assets of the SVG library (style `pixel`, docs/spec/svg-asset-library.md
+section 15) are also pictures of the picture library (owner decision, 2026-12-04). They stay
+in the SVG library; the picture is made from the same `.px` source
+(`apps/svg/pixel-sources/<id>.px`) by `tools/svg-assets/pixel/raster.mjs`: the 250 stills as
+**PNG**, the 144 animated assets as **APNG** that plays its first clip that moves, looping, both at the
+native grid size (one image pixel per art pixel; section 15, Pictures, has the rules). PNG is
+allowed here although the other library pictures are WebP (owner decision, 2026-12-04): WebP
+has no lossless animation that every browser and office suite reads, and a native-size PNG
+of a few colours is a few hundred bytes. The validator's PNG rules are the raster ones
+(at most 400 KB, longest side at most 2400 px).
+
+- **Files**: `assets/img/img2-pixel-<asset id>.png` on the open picture site
+  (`img2-pixel-animals-pf-small-fox-pixel.png`; the asset id ends in `-pixel` already, the
+  prefix says the family in every listing).
+- **Records**: `assets/manifest.json` with the fields of section 9: `kind` `illustration`,
+  `method` `code`, `source` the `.px` relative to `assets/`
+  (`../../../apps/svg/pixel-sources/<id>.px`), `generator`
+  `tools/svg-assets/pixel/raster.mjs`, `author` the `.px` header's `author`, `CC0-1.0`, the
+  import day as `createdAt`, `description` the SVG library's English name of the asset
+  (no new text per asset), `medium` `pixel-art`, and these:
+
+  | field       | meaning                                                                    |
+  | ----------- | -------------------------------------------------------------------------- |
+  | `origin`    | `pixel`                                                                    |
+  | `pixelated` | `true`: drawn nearest-neighbour (`image-rendering: pixelated`) at any size |
+  | `tags`      | the SVG library record's English tags                                      |
+
+  `pixelated` is the marker the hosts draw crisp by, not the medium: an AI-painted picture in
+  a "pixel-art style" has the medium `pixel-art` but no `pixelated`, and is drawn smooth.
+  The validator accepts `pixelated` only as `true`, only on a `.png` of medium `pixel-art`.
+  The label in `packages/stylepick/data/picture-subjects.json` comes by rules from the
+  asset's category and its name and tags (no hand labelling): stylepick's `subjectOf` over
+  the name and the tags, kept when its group is one the category allows, else the
+  category's own subject (`PIXEL_SUBJECTS`, `tools/images/import-pixel-pictures.mjs`):
+  people in `people` (else `people/portrait`), animals in `animals` (else
+  `animals/wildlife`), nature in `nature` or `food` (else `nature/forest-plants`), buildings in
+  `city` or `nature` (else `city/buildings`), objects in `home`, `city`, `business`, `learning`
+  or `arts` (else `sport/games-toys`), tiles in `nature` (else `abstract/texture-pattern`),
+  vehicles always `city/transport` and symbols (interface pieces and effects) always
+  `sport/games-toys`.
+
+- **In the library** (section 12): its `subjectSentence` is its description, its keywords the
+  lexicon concepts of the description and the tags, then the tags (as a typical picture's),
+  its `pixelated` is `true`, and it is **not suggested** (`library: false`, reason `pixel`):
+  a game sprite never enters a Suggested ranking or a restyle of a template, whose frames
+  want a picture of a subject in the template's style; it is browsed and searched like
+  every other picture (the browser, `picture_search` with a kind or a type, `design
+pictures --type vector`; the Type filter puts it under Vector). The names and tags in other
+  languages are the SVG library's: its tags became lexicon concepts with the SVG library's
+  (lexicon job LX1, `lexicon/sources/library-concepts.json`), so a search in any language
+  finds them through the lexicon as it finds the SVG assets.
+- **Import**, idempotent:
+
+  ```bash
+  node tools/images/import-pixel-pictures.mjs --date 2026-12-04 [--dry-run]
+  node scripts/build-index.mjs   # or build-library.mjs, then the browser index
+  ```
+
+  It reads every `.px` of `apps/svg/pixel-sources/` and its record in the SVG library
+  (`apps/svg/library/index.json`: the English name and tags; a `.px` without a library record,
+  or one that does not compile, stops the run before anything is written), makes the PNG or
+  APNG, and writes the new or changed pictures, their records and labels; running it again
+  changes nothing (a picture's `createdAt` stays the day it was first imported).
+
+- Tests (`src/pixel-pictures.test.ts`): `imports pixel assets as PNG and APNG pictures with
+their records and labels`, `a second import changes nothing`, `refuses a .px without a library
+record`, `a label comes from the name when the category allows its group, else the
+category's subject`; (`src/picture-library.test.ts`) `a pixel picture is pixelated, never
+suggested, with its name and tags`, `the pixelated flag goes through the index rows to the
+browse hit`, `the pixel pictures are in the package index, pixelated, browsed and searched
+but never suggested`; (`src/assets-core.test.ts`) `the manifest's pixelated is true only on a pixel-art PNG`.
+
 ## 12. Image library records
 
 The image library (`docs/spec/stylepick.md`, Image library) needs, for every picture, what
@@ -451,18 +527,19 @@ line keeps the diff of a delivery to the lines it adds.
 }
 ```
 
-| field               | meaning                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sha256`, `bytes`   | the picture's hash and size when it was measured; another hash measures it again                                                                                                                                                                                                                                                                                                                                     |
-| `aspect`            | width / height from the manifest, three decimals                                                                                                                                                                                                                                                                                                                                                                     |
-| `palette`           | up to five main colours, most area first (measured, below)                                                                                                                                                                                                                                                                                                                                                           |
-| `textSide`          | where text can sit: `left`, `right`, `top`, `bottom`, `center` (a calm middle in a busy border), `any` (calm all over) or `none` (measured, below)                                                                                                                                                                                                                                                                   |
-| `cutout`            | `true` for a figure on a transparent ground (8 % or more of the picture transparent); absent otherwise                                                                                                                                                                                                                                                                                                               |
-| `styles`            | style ids: a style picture's own; a template picture's the union of the `styles` (picker styles, never `looks`) of the templates that use it, sorted                                                                                                                                                                                                                                                                 |
-| `subjectSentence`   | the prompt's `Subject:` sentence as written (AUTHORING.md, Restylable templates), without the label and the final full stop; absent when the prompt has none                                                                                                                                                                                                                                                         |
-| `subject`           | a subject id of stylepick's list (`packages/stylepick/data/subjects.json`, `<group>/<subject>`): the picture's label in `packages/stylepick/data/picture-subjects.json` (every picture of the manifest is labelled; new ones by stylepick's `tools/subjects/label-shards.ts`), else the one its `Subject:` sentence or description names by keywords (stylepick's `subjectOf`), else a style picture's own `subject` |
-| `flags`, `thumb`    | the manifest's `flags`; `true` when the manifest records a thumbnail                                                                                                                                                                                                                                                                                                                                                 |
-| `library`, `reason` | `library: false` for a picture the library leaves out, with why: `listed` (in `assets/library-exclude.json`), `kind` (a `texture`, `pattern` or `graphic`), `unused` (no template uses it), `role` (used as a `logo`, `icon`, `qr`, `chart` or `video`, or never as a `picture`), `decoration` (used with a `deco` kind: a texture, an ornament…). Style pictures are always in                                      |
+| field               | meaning                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sha256`, `bytes`   | the picture's hash and size when it was measured; another hash measures it again                                                                                                                                                                                                                                                                                                                                        |
+| `aspect`            | width / height from the manifest, three decimals                                                                                                                                                                                                                                                                                                                                                                        |
+| `palette`           | up to five main colours, most area first (measured, below)                                                                                                                                                                                                                                                                                                                                                              |
+| `textSide`          | where text can sit: `left`, `right`, `top`, `bottom`, `center` (a calm middle in a busy border), `any` (calm all over) or `none` (measured, below)                                                                                                                                                                                                                                                                      |
+| `cutout`            | `true` for a figure on a transparent ground (8 % or more of the picture transparent); absent otherwise                                                                                                                                                                                                                                                                                                                  |
+| `styles`            | style ids: a style picture's own; a template picture's the union of the `styles` (picker styles, never `looks`) of the templates that use it, sorted                                                                                                                                                                                                                                                                    |
+| `subjectSentence`   | the prompt's `Subject:` sentence as written (AUTHORING.md, Restylable templates), without the label and the final full stop; absent when the prompt has none                                                                                                                                                                                                                                                            |
+| `subject`           | a subject id of stylepick's list (`packages/stylepick/data/subjects.json`, `<group>/<subject>`): the picture's label in `packages/stylepick/data/picture-subjects.json` (every picture of the manifest is labelled; new ones by stylepick's `tools/subjects/label-shards.ts`), else the one its `Subject:` sentence or description names by keywords (stylepick's `subjectOf`), else a style picture's own `subject`    |
+| `flags`, `thumb`    | the manifest's `flags`; `true` when the manifest records a thumbnail                                                                                                                                                                                                                                                                                                                                                    |
+| `pixelated`         | `true` when the manifest says so (a pixel picture, section 11c); absent otherwise                                                                                                                                                                                                                                                                                                                                       |
+| `library`, `reason` | `library: false` for a picture the library leaves out, with why: `listed` (in `assets/library-exclude.json`), `kind` (a `texture`, `pattern` or `graphic`), `unused` (no template uses it), `role` (used as a `logo`, `icon`, `qr`, `chart` or `video`, or never as a `picture`), `decoration` (used with a `deco` kind: a texture, an ornament…), `pixel` (a pixel picture, section 11c). Style pictures are always in |
 
 `assets/library-exclude.json` (name → why, in a few words) lists the pictures with decoration or
 texture baked in (stylepick step 4): frames, wreaths and borders around an empty middle,
@@ -618,7 +695,11 @@ browse order (docs/spec/libraries.md, 8): how many templates use the picture, an
 day as a position in `days` (the manifest's `createdAt` dates, newest first; −1 for none),
 and last its medium as a position in `mediums` (`index.json`; −1 for none).
 Flag 16 marks a typical picture (`origin: "typical"`); flags 32, 64 and 128 give its form
-from the manifest's `kind`: photo, illustration, texture or pattern (a graphic has none). The pictures that
+from the manifest's `kind`: photo, illustration, texture or pattern (a graphic has none); flag
+256 marks a pixelated picture (the record's `pixelated`, section 11c), which the decoded entry
+and every hit the library hands out (`choose`, `candidates`, `search`, `browse`) carry as
+`pixelated: true` (absent otherwise), so the picture browser, its thumbnails and the hosts'
+placement and exports draw it nearest-neighbour. The pictures that
 are not suggested are in shards of their own, `extra-1.json`, `extra-2.json`… (in name
 order, as many as keep each within the budget), listed in `index.json` as `extra`; a
 ranking never loads them, browsing and searching load every shard. The subject sentences
@@ -694,7 +775,15 @@ library record`.
 
 ## 13. Cut-outs
 
-Dot's PX-C01 through PX-C04 deliveries supply native-alpha PNGs for the picture library (section 11a).
+Dot's PX-C01 through PX-C04, PX-D01 through PX-D28 and PX-CR1 deliveries supply native-alpha PNGs for the picture library (section 11a).
+Every PX-D and PX-CR1 sidecar carries the brief's `medium`; the import refuses a missing or unknown value and keeps
+it in the manifest record (section 9). A picture whose WebP stays over 400,000 bytes at the encoder's lowest quality
+step is left out, and so is a clear object (glass, film, clear plastic) that keeps a baked white haze, which shows as a
+grey cloud on a dark ground and as a solid white fill on a light one. A PX-D or PX-CR1 record keeps the subject tags of its brief, not the meta tags every brief
+carries (`transparent background`, `isolated subject`, `wide composition`, `vertical composition`,
+`square composition`, `photograph`, `illustration`); a medium label that the picture contradicts is corrected in
+the record, not in the sidecar. Each keyword shard keeps its own gzip budget (section 12) and the builder adds a
+shard when one would pass it: a search reads only the shard of each query token (coordinator decision, 2026-12-02).
 Review the whole subject on light and dark backgrounds and its edges at native size.
 At least 8 % of the pixels must have alpha below 16, with fully transparent padding on
 every side as specified in the brief. Reject baked checkerboards, white or black mattes

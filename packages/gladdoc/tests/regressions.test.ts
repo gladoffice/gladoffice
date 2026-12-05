@@ -4,12 +4,9 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { parseDocx } from '@gladoffice/docx-engine'
-import {
-  checkGladdoc,
-  docxToGladdoc,
-  gladdocToDocx,
-  type GladdocFiles,
-} from '../src/index'
+import { checkGladdoc, docxToGladdoc, gladdocToDocx, type GladdocFiles } from '../src/index'
+import { GladdocError } from '../src/errors'
+import { parseBlocks } from '../src/gdt'
 import { MIMETYPE } from '../src/known'
 import { compareDocx } from './compare'
 
@@ -105,7 +102,11 @@ describe('found by the Word corpus', () => {
 })
 
 /** a hand-written .gladdoc: the root declares only what its author thought of */
-function handWritten(gdt: string, extra: Record<string, string> = {}, rootAttrs = ''): GladdocFiles {
+function handWritten(
+  gdt: string,
+  extra: Record<string, string> = {},
+  rootAttrs = '',
+): GladdocFiles {
   const json = JSON.stringify({
     format: 'gladdoc',
     schema: 1,
@@ -176,5 +177,23 @@ describe('a hand-written file is decoded to a package Word can open', () => {
     )
     expect(checkGladdoc(files)).toEqual([])
     expect(documentXml(gladdocToDocx(files))).toContain('xmlns:foo="urn:example:foo"')
+  })
+
+  it('a block indented under one that holds no blocks is refused, not dropped', () => {
+    // a merge that indents the second paragraph one level made it a child the decoder ignored
+    const ok = ['00000001 p | one', '00000002 p | two']
+    expect(() => parseBlocks(ok, 'body/a.gdt')).not.toThrow()
+    for (const parent of ['00000001 p | one', '00000001 h1 | one', '00000001 raw x=r1'])
+      expect(() => parseBlocks([parent, '  00000002 p | two'], 'body/a.gdt')).toThrow(GladdocError)
+    // a table holds rows, a row cells, a cell blocks
+    expect(() => parseBlocks(['00000001 tbl', '  00000002 p | stray'], 'body/a.gdt')).toThrow(
+      GladdocError,
+    )
+    expect(() =>
+      parseBlocks(
+        ['00000001 tbl', '  00000002 row', '    00000003 cell', '      00000004 p | in'],
+        'body/a.gdt',
+      ),
+    ).not.toThrow()
   })
 })

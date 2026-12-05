@@ -154,6 +154,44 @@ Acceptance cases:
 - `PDF image resizing applies gesture deltas without committing hit-area padding`
 - `PDF image no-move resizing stays inert after an earlier resize`
 
+## Insert image
+
+Owner decision, 2026-12-03: the Edit tab's **Image** button (`ribbon.edit.image.insert`)
+is a menu of three: **Upload image…** (the file picker, as the button was before;
+`ribbon-menu.edit.image.upload`), **Image library…** and **SVG library…**
+(`ribbon-menu.edit.image.imageLibrary`, `ribbon-menu.edit.image.svgLibrary`). The two
+libraries are the shell's (libraries.md), opened to insert into this PDF tab
+(`EditorContext.openLibrary(…, { insert: true })`, kept in `linkHost.openLibrary`); they
+show only where the host has them, and SVG library only with `FEATURE_SVG` on. The chosen
+item comes back as `insertLibraryItem` and goes the uploaded image's way
+(`editActions().insertImageFile`): decoded by the browser (an SVG asset rasterised at its
+own size; the PDF holds no vector SVG), placed on the current page centred at 40 % of its
+width, selected, one undo step (`InsertImageCommand`). A PDF that is not in edit mode (left
+on its Home ribbon, or chosen from the library's mode dropdown) first waits for its document
+to load, decodes the image (an undecodable one leaves the ribbon, the tool and the PDF as
+they were, review round 4) and then enters the edit session as the Edit tab does
+(`insertLibraryImage`; also from the Hand tool a session was left in). All or nothing: the
+shell runs the last step only while the file is writable (libraries.md, 3, One write gate);
+that one synchronous step checks the PDF open at that moment (edit preparation may have replaced the
+object, which is no protection change) is the one the session edits and may be changed, and
+places it. A PDF whose permissions forbid changes (installed meanwhile too), no session, or
+an undecodable picture: `insertLibraryItem` answers `false` and the shell opens the item as a
+new file with its notice (libraries.md, 3), never dropped in silence. The libraries' code loads with the
+shell's library, never in the PDF editor's first open.
+
+Acceptance cases (`apps/pdf/tests/app/cov-edit-object-ribbon.test.ts`):
+
+- `Image inserts the picked file centred on the current page, selected, saved and undoable`
+- `Insert image's Image library and SVG library open the shell's libraries to insert here`
+- `a library picture sent to the PDF is placed on the current page as Upload image places it`
+- `a library picture for a PDF outside edit mode enters the edit session first`
+- `a library picture for a PDF left in the Hand tool goes back to editing first`
+- `a PDF whose permissions forbid changes takes no library picture`
+- `a protection installed while the picture decodes: nothing placed, refused`
+- `a picture that cannot be decoded is refused, nothing placed`
+- `an undecodable picture leaves a PDF on its Home ribbon as it was`
+- `a file taken by another window while the item was prepared gets nothing`
+
 ## Object commands on the Edit tab
 
 Delete, Lock/Unlock, the four order buttons, Rotate / flip, Align and Distribute act

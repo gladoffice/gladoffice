@@ -237,6 +237,9 @@ export default {
   countInOff: 'Bez počítání',
   countInOne: 'Počítat 1 takt',
   countInTwo: 'Počítat 2 takty',
+  recordMelody: 'Nahrát melodii',
+  recordMelodyTooltip:
+    'Zabroukejte nebo zazpívejte melodii v rytmu metronomu. Noty se zapíšou od vybraného taktu',
   bpm: 'BPM',
   // on-screen piano
   pianoKeyboard: 'Klavírní klávesnice',
@@ -608,4 +611,6 @@ export default {
   issueUnknownPreset:
     'V této verzi chybí nástroj „{preset}“. Při přehrávání stopy se místo něj použije nástroj „{fallback}“.',
   issueUnusedParam: 'Nastavení „{parameter}“ nástroje „{preset}“ se už nepoužívá.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

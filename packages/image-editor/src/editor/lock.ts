@@ -15,6 +15,7 @@ const CHANGES_LAYER: ReadonlySet<ToolId> = new Set<ToolId>([
   'heal',
   'patch',
   'brush',
+  'pencil',
   'stamp',
   'eraser',
   'gradient',
@@ -47,7 +48,13 @@ export function capturePaintTarget(ctx: ToolContext, target = ctx.doc.captureTar
 }
 
 /** the tools whose Alt-press only samples (a colour, a clone source): it never changes the layer */
-const SAMPLES_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>(['brush', 'eraser', 'stamp', 'heal'])
+const SAMPLES_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>([
+  'brush',
+  'pencil',
+  'eraser',
+  'stamp',
+  'heal',
+])
 
 /**
  * true when the press of the active tool must not start: its layer is locked (with the

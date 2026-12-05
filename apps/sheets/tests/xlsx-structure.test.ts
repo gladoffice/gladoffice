@@ -618,6 +618,80 @@ describe('shiftTablePart', () => {
 })
 
 describe('calcChain invalidation', () => {
+  it('a cell edit drops a mis-cased calculation chain', async () => {
+    const source = await JSZip.loadAsync(await buildStructureFixture())
+    const rels = 'xl/_rels/workbook.xml.rels'
+    const types = '[Content_Types].xml'
+    const chain = await source.file('xl/calcChain.xml')!.async('nodebuffer')
+    source.remove('xl/calcChain.xml')
+    source.file('xl/CalcChain.xml', chain)
+    source.file(
+      rels,
+      (await source.file(rels)!.async('text')).replace(
+        'Target="calcChain.xml"',
+        'Target="CalcChain.xml"',
+      ),
+    )
+    source.file(
+      types,
+      (await source.file(types)!.async('text')).replace(
+        'PartName="/xl/calcChain.xml"',
+        'PartName="/XL/CALCCHAIN.XML"',
+      ),
+    )
+    const saved = await applyCellEditsToXlsx(await source.generateAsync({ type: 'nodebuffer' }), [
+      { sheetName: SHEET, row: 1, column: 3, writeValue: true, cell: { value: 42 } },
+    ])
+    const zip = await JSZip.loadAsync(saved.buffer)
+    expect(Object.keys(zip.files).filter((name) => /calcchain/i.test(name))).toEqual([])
+    expect(await zip.file(types)!.async('text')).not.toMatch(/calcchain/i)
+    expect(await zip.file(rels)!.async('text')).not.toMatch(/calcchain/i)
+  })
+
+  it('an edited save of a byte-order-marked workbook sets fullCalcOnLoad', async () => {
+    const source = await JSZip.loadAsync(await buildStructureFixture())
+    const workbook = 'xl/workbook.xml'
+    const xml = await source.file(workbook)!.async('text')
+    expect(xml).not.toMatch(/fullCalcOnLoad|<\w+:workbook/)
+    const bom = String.fromCharCode(0xfeff)
+    source.file(workbook, Buffer.from(bom + xml))
+    const saved = await applyCellEditsToXlsx(await source.generateAsync({ type: 'nodebuffer' }), [
+      { sheetName: SHEET, row: 1, column: 3, writeValue: true, cell: { value: 42 } },
+    ])
+    const zip = await JSZip.loadAsync(saved.buffer)
+    const stored = await zip.file(workbook)!.async('text')
+    const text = stored.startsWith(bom) ? stored.slice(1) : stored
+    expect(text).toMatch(/<calcPr\b[^>]*fullCalcOnLoad="1"/)
+    // well-formed: the declaration first, no stray byte-order mark, one workbook root
+    expect(text).toMatch(/^<\?xml[^>]*\?>\s*<workbook\b[\s\S]*<\/workbook>\s*$/)
+    expect(text).not.toContain(bom)
+    expect(text.match(/<calcPr\b/g)).toHaveLength(1)
+  })
+
+  it('a cell edit drops the calculation chain with an absolute relationship target', async () => {
+    const source = await JSZip.loadAsync(await buildStructureFixture())
+    const rels = 'xl/_rels/workbook.xml.rels'
+    const xml = await source.file(rels)!.async('text')
+    const external =
+      '<Relationship Id="link" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="/xl/calcChain.xml" TargetMode="External"/>'
+    source.file(
+      rels,
+      xml
+        .replace('Target="calcChain.xml"', 'Target="/xl/calcChain.xml"')
+        .replace('</Relationships>', external + '</Relationships>'),
+    )
+    const saved = await applyCellEditsToXlsx(await source.generateAsync({ type: 'nodebuffer' }), [
+      { sheetName: SHEET, row: 1, column: 3, writeValue: true, cell: { value: 42 } },
+    ])
+    const zip = await JSZip.loadAsync(saved.buffer)
+    expect(await zip.file('xl/worksheets/sheet1.xml')!.async('text')).toContain('<v>42</v>')
+    expect(zip.file('xl/calcChain.xml')).toBeNull()
+    expect(await zip.file('[Content_Types].xml')!.async('text')).not.toContain('calcChain')
+    const relationships = await zip.file(rels)!.async('text')
+    expect(relationships).toContain(external)
+    expect(relationships).not.toContain('/relationships/calcChain')
+  })
+
   it('a plain cell edit — formula cell turned into a literal — also drops calcChain', async () => {
     const mutation = await applyCellEditsToXlsx(
       await buildStructureFixture(),
@@ -776,6 +850,15 @@ describe('structural save integration', () => {
       { createFolders: false },
     )
     zip.file('xl/drawings/drawing1.xml', DRAWING_XML, { createFolders: false })
+    // the drawing's chart: a chart is the part a chart relationship names
+    zip.file(
+      'xl/drawings/_rels/drawing1.xml.rels',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rIdC" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart1.xml"/>' +
+        '</Relationships>',
+      { createFolders: false },
+    )
     zip.file('xl/tables/table1.xml', anchoredTable, { createFolders: false })
     zip.file('xl/charts/chart1.xml', anchoredChart, { createFolders: false })
     return zip.generateAsync({ type: 'nodebuffer' })

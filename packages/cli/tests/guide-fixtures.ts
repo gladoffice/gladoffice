@@ -329,7 +329,7 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     return {
       command: 'design',
       file: 'd.glad',
-      groupFiles: { flyThrough: 'deck.glad', layout: 'site.glad' },
+      groupFiles: { flyThrough: 'deck.glad', layout: 'site.glad', masters: 'deck.glad' },
     }
   },
 
@@ -350,11 +350,27 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
         'apply',
         'song.gladmusic',
         '--ops',
-        ops(dir, [{ op: 'paste', section: 'a', bar: 1, clip }]),
+        // two lyric versions, English the shown one, for the lyric examples
+        ops(dir, [
+          { op: 'paste', section: 'a', bar: 1, clip },
+          { op: 'addLyricVersion', lang: 'en' },
+          { op: 'addLyricVersion', lang: 'de' },
+          { op: 'selectLyricVersion', version: 'en' },
+        ]),
       ],
       dir,
     )
     writeFileSync(join(dir, 'tune.abc'), 'X:1\nT:Tune\nM:4/4\nL:1/4\nK:C\nC D E F |\n')
+    // transcribeAudio's hum: four sung notes, G4 A4 B4 C5, half a second each
+    const rate = 16_000
+    const hum = new Float32Array(rate * 2)
+    ;[67, 69, 71, 72].forEach((midi, n) => {
+      const f = 440 * 2 ** ((midi - 69) / 12)
+      for (let i = 0; i < rate * 0.44; i++)
+        hum[n * (rate / 2) + i] =
+          0.3 * Math.min(1, i / 200) * Math.sin((2 * Math.PI * f * i) / rate)
+    })
+    writeFileSync(join(dir, 'hum.wav'), writeWav([hum], rate))
     return { command: 'music', file: 'song.gladmusic', ids: { 'attachment:0': 'tune.abc' } }
   },
 

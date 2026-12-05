@@ -460,6 +460,16 @@
       "note": "the CASES row renameDocument of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
     },
     {
+      "id": "op.setShowSettings",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setShowSettings of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
       "id": "op.renameSection",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/slide-ops.ts",
@@ -817,6 +827,48 @@
       ],
       "status": "covered",
       "note": "the CASES row setSlideLayout of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
+      "id": "op.editMasters",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/master-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/master-ops.test.ts › editMasters adds a logo to the master and every slide shows it",
+        "packages/artboard/src/agent/master-ops.test.ts › editMasters changes the default title font and the slides' titles follow",
+        "packages/artboard/src/agent/master-ops.test.ts › editMasters moves a layout placeholder and the slides on it follow",
+        "packages/artboard/src/agent/master-ops.test.ts › master ops through the surface are one undo step",
+        "packages/pptx-artboard/tests/master-ops-export.test.ts › a master edited by the agent exports as real master and layout parts, not copies on each slide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/master-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/master-ops.test.ts › addLayout renameLayout and removeLayout change the layouts slides can use",
+        "packages/pptx-artboard/tests/master-ops-export.test.ts › a master edited by the agent exports as real master and layout parts, not copies on each slide"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.renameLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/master-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/master-ops.test.ts › addLayout renameLayout and removeLayout change the layouts slides can use"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeLayout",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/master-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/master-ops.test.ts › addLayout renameLayout and removeLayout change the layouts slides can use",
+        "packages/artboard/src/agent/master-ops.test.ts › removeLayout refuses a layout slides are on"
+      ],
+      "status": "covered"
     },
     {
       "id": "op.setTableCell",
@@ -1717,7 +1769,8 @@
       "defined": "packages/artboard/src/agent/surface.ts",
       "tests": [
         "packages/artboard/src/agent/surface-ops.test.ts › design_read shows what the ops change",
-        "packages/artboard/src/agent/surface-tools.test.ts › gives the page in view in full and an index of the others"
+        "packages/artboard/src/agent/surface-tools.test.ts › gives the page in view in full and an index of the others",
+        "packages/artboard/src/agent/master-ops.test.ts › master ops through the surface are one undo step"
       ],
       "status": "covered"
     },

@@ -49,7 +49,6 @@ export default {
   'insert.table': 'tabel invoegen, rijen en kolommen kiezen, tabelraster',
   'insert.table-dialog': 'tabel afmetingen instellen, aangepaste tabel, aantal rijen en kolommen',
   'insert.Picture': 'afbeelding invoegen, foto toevoegen, plaatje invoegen',
-  'insert.svgAssets': 'SVG-bibliotheek, illustraties, pictogrammen, clipart',
   'insert.Chart': 'grafiek invoegen, diagram invoegen, gegevensgrafiek',
   'insert.shape': 'vorm invoegen, rechthoek, cirkel, pijl tekenen',
   'insert.textBox': 'tekstvak invoegen, tekstkader, zwevende tekst',

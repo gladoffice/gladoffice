@@ -30,7 +30,7 @@ export const newKinds = (withSvg = FEATURE_SVG): NewKind[] =>
 // ---- the catalog ----
 
 export type Schema = {
-  type: 'object' | 'string' | 'integer' | 'boolean' | 'array'
+  type: 'object' | 'string' | 'integer' | 'number' | 'boolean' | 'array'
   items?: Schema
   maxItems?: number
   description?: string
@@ -60,13 +60,15 @@ const id = (description: string): Schema => ({
   maxLength: 256,
   description,
 })
-const tabId = id('A tab id from tabs_list. Defaults to the tab of this conversation.')
+const tabId = id(
+  "A tab id from tabs_list. Without it: in the app's AI panel, the tab of this conversation; for an outside agent, the tab active when the call runs (give tabId to be sure).",
+)
 const bridgeTabId = id('A tab id from tabs_list.')
 const deliver: Schema = {
   type: 'string',
   enum: ['picker', 'bytes'],
   description:
-    '"picker" (default) saves through the app: the open file, a picker or a download. "bytes" returns the file as base64 for the caller to write: a copy, so the tab keeps its file and stays unsaved; saving the tab itself is deliver "picker".',
+    '"picker" (default) saves through the app: the open file, a picker or a download. "bytes" returns the file as base64 for the caller to write; the tab stays unsaved until document_mark_saved.',
 }
 /** The bridge-only real path a tab keeps to answer `open_check` (docs/spec/agent-connector.md). */
 const realPath: Schema = {
@@ -107,8 +109,24 @@ export const TOOLS: ToolSpec[] = [
     name: 'tabs_list',
     effect: 'read',
     description:
-      'List the open tabs: id, kind (docs, sheets, slides, pdf, design, code), title, unsaved changes, whether the editor has started and has AI tools, and its Save As formats.',
+      'List the open tabs: id, kind (docs, sheets, slides, pdf, design, code), title, unsaved changes, whether the editor has started and has AI tools, its Save As formats, and, while it plays sound or is paused part-way, playback: { playing, paused, position?, length? (seconds), seekable, controls } (controls false: a sound tab_playback cannot control).',
     properties: {},
+  },
+  {
+    name: 'tab_playback',
+    effect: 'edit',
+    description:
+      "Control what a tab plays, as the tab's speaker does: play, pause, stop, or seek to a position in seconds. Only a tab whose tabs_list playback has controls: true; seek only when seekable. The new state shows in tabs_list a moment later.",
+    properties: {
+      tabId,
+      action: { type: 'string', enum: ['play', 'pause', 'stop', 'seek'] },
+      position: {
+        type: 'number',
+        minimum: 0,
+        description: 'For seek: seconds from the start, at most the length.',
+      },
+    },
+    required: ['action'],
   },
   {
     name: 'tab_activate',
@@ -206,6 +224,12 @@ export const TOOLS: ToolSpec[] = [
       'Open a copy of a music library piece in a new music tab and wait until its editor has started; then tab_inspect and tab_execute (music_read, music_apply) edit it.',
     properties: {
       id: id('A piece id from music_library_search.'),
+      lang: {
+        type: 'string',
+        maxLength: 15,
+        description:
+          "A language tag such as de or zh-TW: the piece's lyric version in that language becomes the default (default: the interface language).",
+      },
       activate: { type: 'boolean', description: 'Show the new tab (default true).' },
     },
     required: ['id'],
@@ -291,6 +315,20 @@ export const TOOLS: ToolSpec[] = [
       deliver,
     },
     bridgeOnly: ['deliver'],
+  },
+  {
+    name: 'document_mark_saved',
+    effect: 'edit',
+    description:
+      'After writing a file from deliver "bytes" in the tab\'s own format: mark the tab saved under that name. dirty is true when the tab changed after the bytes were taken.',
+    properties: {
+      tabId: bridgeTabId,
+      name: fileName('The written file name with its extension (no folders).'),
+      revision: id('The revision that came with the bytes.'),
+      path: realPath,
+    },
+    required: ['tabId', 'name', 'revision'],
+    bridgeOnly: true,
   },
   {
     name: 'undo',
@@ -422,8 +460,11 @@ export function problem(schema: Schema, value: unknown, path: string): string | 
   }
   if (schema.type === 'boolean')
     return typeof value === 'boolean' ? undefined : `${path} must be true or false.`
-  if (schema.type === 'integer') {
-    if (!Number.isSafeInteger(value)) return `${path} must be a whole number.`
+  if (schema.type === 'integer' || schema.type === 'number') {
+    if (schema.type === 'integer' ? !Number.isSafeInteger(value) : !Number.isFinite(value))
+      return schema.type === 'integer'
+        ? `${path} must be a whole number.`
+        : `${path} must be a number.`
     const number = value as number
     if (schema.minimum !== undefined && number < schema.minimum)
       return `${path} must be at least ${schema.minimum}.`

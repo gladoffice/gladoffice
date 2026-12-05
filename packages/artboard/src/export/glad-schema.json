@@ -3401,27 +3401,70 @@
           "minLength": 1,
           "maxLength": 4096
         },
-        "author": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "keywords": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "authors": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "an SPDX license expression"
+        },
+        "licenseText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "source": {
           "type": "string",
           "minLength": 1,
           "maxLength": 4096
+        },
+        "language": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$"
+          }
         },
         "subject": {
           "type": "string",
           "minLength": 1,
           "maxLength": 4096
         },
-        "keywords": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4096
-        },
         "category": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4096
-        },
-        "comments": {
           "type": "string",
           "minLength": 1,
           "maxLength": 4096
@@ -3433,6 +3476,7 @@
         }
       },
       "additionalProperties": false,
+      "description": "Common metadata (docs/format/README.md, Common metadata)",
       "minProperties": 1
     },
     "kind": {
@@ -3569,6 +3613,14 @@
         }
       },
       "minItems": 1
+    },
+    "show": {
+      "type": "object",
+      "properties": {
+        "loop": {
+          "const": true
+        }
+      }
     },
     "site": {
       "type": "object",
@@ -3905,6 +3957,74 @@
                   },
                   "values": {
                     "type": ["object", "array"]
+                  }
+                }
+              }
+            },
+            "states": {
+              "type": "object",
+              "required": ["hover", "press"],
+              "properties": {
+                "hover": {
+                  "type": "object",
+                  "required": ["tint", "lift", "shadow", "duration", "easing"],
+                  "properties": {
+                    "tint": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.4
+                    },
+                    "lift": {
+                      "type": "number",
+                      "minimum": -12,
+                      "maximum": 24
+                    },
+                    "shadow": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "duration": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "pattern": "^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|1(?:\\.0+)?|\\.\\d+)\\s*,\\s*-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)\\s*,\\s*(?:0(?:\\.\\d+)?|1(?:\\.0+)?|\\.\\d+)\\s*,\\s*-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)\\s*\\)|steps\\(\\s*(?:[1-9]\\d{0,2}(?:\\s*,\\s*(?:start|end|jump-start|jump-end|jump-both))?|(?:[2-9]|[1-9]\\d{1,2})\\s*,\\s*jump-none)\\s*\\))$",
+                      "maxLength": 64
+                    }
+                  }
+                },
+                "press": {
+                  "type": "object",
+                  "required": ["tint", "lift", "shadow", "duration", "easing"],
+                  "properties": {
+                    "tint": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 0.4
+                    },
+                    "lift": {
+                      "type": "number",
+                      "minimum": -12,
+                      "maximum": 24
+                    },
+                    "shadow": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "duration": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "easing": {
+                      "type": "string",
+                      "pattern": "^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|cubic-bezier\\(\\s*(?:0(?:\\.\\d+)?|1(?:\\.0+)?|\\.\\d+)\\s*,\\s*-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)\\s*,\\s*(?:0(?:\\.\\d+)?|1(?:\\.0+)?|\\.\\d+)\\s*,\\s*-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)\\s*\\)|steps\\(\\s*(?:[1-9]\\d{0,2}(?:\\s*,\\s*(?:start|end|jump-start|jump-end|jump-both))?|(?:[2-9]|[1-9]\\d{1,2})\\s*,\\s*jump-none)\\s*\\))$",
+                      "maxLength": 64
+                    }
                   }
                 }
               }
@@ -7123,6 +7243,9 @@
         "opacity": {
           "$ref": "#/$defs/element-opacity"
         },
+        "pixelated": {
+          "type": "boolean"
+        },
         "poster": {
           "$ref": "#/$defs/element-poster"
         },
@@ -9010,6 +9133,20 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
               "examples": ["corner", "divider", "sticker", "edge", "frame"]
+            },
+            "plateCorners": {
+              "type": "object",
+              "required": ["shapeId"],
+              "properties": {
+                "shapeId": {
+                  "enum": ["rect", "rounded-rect", "pill"]
+                },
+                "adj": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 50000
+                }
+              }
             },
             "role": {
               "type": "string",
@@ -14376,6 +14513,15 @@
               "minItems": 1,
               "maxItems": 64,
               "uniqueItems": true
+            },
+            "decor": {
+              "type": "object",
+              "propertyNames": {
+                "enum": ["texture", "ornaments"]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
             },
             "role": {
               "type": "string",

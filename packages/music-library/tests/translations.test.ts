@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nameHash, namesFiles, PACKAGE, sourceHash } from '../scripts/names'
 import { entryProblems } from '../scripts/translations'
+import { AWAITING_TRANSLATORS } from './awaiting-translators'
 
 let root: string | undefined
 afterEach(() => root && rmSync(root, { recursive: true, force: true }))
@@ -105,9 +106,13 @@ describe('translations', () => {
   it('every classical piece has current names and descriptions in all six served languages', () => {
     const catalog = JSON.parse(readFileSync(join(PACKAGE, 'library/catalog.json'), 'utf8'))
     const { descriptions } = JSON.parse(readFileSync(join(PACKAGE, 'library/search.json'), 'utf8'))
-    const classical = catalog.pieces.filter(
+    const awaiting: readonly string[] = AWAITING_TRANSLATORS.pieces
+    const all = catalog.pieces.filter(
       (piece: { collection?: string }) => piece.collection === 'classical',
     ) as { id: string; name: string }[]
+    expect(all).toHaveLength(233)
+    for (const id of awaiting) expect(all.map((piece) => piece.id)).toContain(id)
+    const classical = all.filter((piece) => !awaiting.includes(piece.id))
     const english = new Map(
       classical.map((piece) => [
         piece.id,
@@ -115,11 +120,11 @@ describe('translations', () => {
       ]),
     )
     const current = namesFiles(english)
-    expect(classical).toHaveLength(232)
     for (const lang of ['zh', 'zh-TW', 'fr', 'es', 'ja', 'ko']) {
       const names = current.get(lang)!.pieces
       const served = JSON.parse(readFileSync(join(PACKAGE, `library/i18n/${lang}.json`), 'utf8'))
       expect(Object.keys(names), lang).toHaveLength(classical.length)
+      for (const id of awaiting) expect(served.pieces[id], `${lang}: ${id}`).toBeUndefined()
       for (const { id } of classical) {
         expect(names[id]![0].trim(), `${lang}: ${id} name`).not.toBe('')
         expect(names[id]![1].trim(), `${lang}: ${id} description`).not.toBe('')

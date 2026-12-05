@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":"glad-svg-asset","schema":1,"id":"objects-box-ruled-hand-drawn","name":"Box drawn with a ruler","tags":["box","parcel","package","delivery"],"category":"objects","style":"hand-drawn","view":"front","rig":"none","ground":null,"size":{"class":"box","height":400},"swatches":[{"id":"outline","color":"#2B2A33"},{"id":"primary","color":"#C99A5B"}],"bones":{},"poses":{},"author":"Claude Opus 5.5 medium"}</gladoffice:asset></metadata>
+<path d="M80 200 L920 200 L920 900 L80 900 Z" fill="#C99A5B" data-gladoffice-swatch="primary"/>
+<path d="M70 196 L924 204 L916 904 L84 896 L70 196 M500 200 L500 900 M80 420 L920 420" fill="none" stroke="#2B2A33" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</svg>

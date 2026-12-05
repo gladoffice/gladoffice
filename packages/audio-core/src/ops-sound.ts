@@ -2,7 +2,7 @@
 /**
  * The catalogue's sound ops (docs/spec/sound-effects.md, Placed and synthesized sounds):
  * a built-in sound effect (`insertSound`) or a synthesized one (`insertSynth`) placed by
- * seconds on a track. Only the schemas and notes live here, so the editor's first open
+ * seconds on a track. Only the schemas live here (their notes are `./op-notes`), so the editor's first open
  * carries no synthesizer; `./sound-place` (loaded with a batch that uses one of these ops)
  * places them, and the recipes load from `@gladoffice/music-core` on use. The hosts that
  * load later (the CLI, the agent surface) pass the recipes' parameters and the built-ins'
@@ -46,7 +46,6 @@ const PLACE: Record<string, JsonSchema> = {
 export const SOUND_OPS = {
   insertSound: {
     group: 'sound',
-    note: "Place a built-in sound effect (`sound`, its id) at `at` seconds; `mode` insert by default (what follows moves later). The placement fields and every sound's length, peak and band: guide audio sound.",
     fields: {
       sound: { type: 'string', description: "the sound effect's id" },
       ...PLACE,
@@ -54,11 +53,9 @@ export const SOUND_OPS = {
       mode: oneOf(['insert', 'overlay'], 'default insert'),
     },
     required: ['sound'],
-    example: '{"op":"insertSound","sound":"whoosh","at":3.5,"align":"peak"}',
   },
   insertSynth: {
     group: 'sound',
-    note: 'Place a synthesized sound (`recipe` with its `params`) at `at` seconds; `mode` overlay by default (nothing moves). The recipes, their parameters and the placement fields: guide audio sound.',
     fields: {
       recipe: oneOf(SYNTH_RECIPE_NAMES, 'the recipe'),
       // each recipe checks its own parameters; the hosts' guide adds their schema (soundGuide)
@@ -68,8 +65,6 @@ export const SOUND_OPS = {
       mode: oneOf(['insert', 'overlay'], 'default overlay'),
     },
     required: ['recipe'],
-    example:
-      '{"op":"insertSynth","recipe":"impact","at":2,"params":{"freq":80,"toFreq":40},"reverbSend":0.3}',
   },
 }
 

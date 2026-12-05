@@ -3,7 +3,9 @@
 // `platform.gitFolder` exists, by a save, a mount, an AI session or Version history. Nothing
 // here writes, moves or removes the user's files: history is read, and each save adds to it.
 import { type GitVersion, type OfficeFile, platform } from '@gladoffice/platform'
-import { packPackage } from '@gladoffice/platform/package-folder'
+import { packPackage, packageMimetype } from '@gladoffice/platform/package-folder'
+import { referencedMedia } from '@gladoffice/platform/audio-package'
+import { GLADAUDIO_MIMETYPE } from '@gladoffice/platform/zip-head'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import { htmlLang } from '@gladoffice/i18n'
 import { currentLang, t } from '../i18n/runtime.svelte'
@@ -28,13 +30,17 @@ import { pageBridge } from '../lib/page-bridge.svelte'
 export { askNoteOnSave } from './prefs'
 
 const host = () => platform.gitFolder
-/** the tab's file on disk: its handle's path, else the path an outside agent saved it to */
-const pathOf = (tab: Tab, file = tab.file) =>
-  (file ? platform.files.path?.(file.id) : undefined) ??
-  (file === tab.file ? tab.agentPath : undefined)
+/**
+ * The tab's file on disk: its handle's path, else the path an outside agent saved it to. A
+ * file opened again (Recent files, a restored session) has its stored handle recalled first.
+ */
+async function pathOf(tab: Tab): Promise<string | undefined> {
+  if (tab.file) await platform.files.recall?.(tab.file.id).catch(() => undefined)
+  return (tab.file ? platform.files.path?.(tab.file.id) : undefined) ?? tab.agentPath
+}
 
 /** The tab is in a git folder, or no longer: its File menu offers Save with note… then. */
-export function markGitFolder(tab: Tab, inside: boolean): void {
+function mark(tab: Tab, inside: boolean): void {
   if (tab.inGitFolder === inside) return
   tab.inGitFolder = inside
   if (tab.mounted) tab.send({ type: 'file-menu', ...fileMenuState(tab) })
@@ -55,13 +61,35 @@ function queued<T>(path: string, run: () => Promise<T>): Promise<T> {
   return next
 }
 
+/**
+ * The versions under way, made: what closing the window waits for, since a save's tab is
+ * clean before its version is committed (docs/spec/git-folder.md, Saving).
+ */
+export async function versionsSettled(): Promise<void> {
+  while (queues.size || saves.size) await Promise.all([...queues.values(), ...saves])
+}
+
+/**
+ * Saves under way, from their write until their version is queued: the tab is clean and
+ * Saved shows before the destination's folder is looked up.
+ */
+const saves = new Set<Promise<void>>()
+export function holdVersions(): () => void {
+  let release = () => {}
+  const save = new Promise<void>((resolve) => (release = resolve))
+  saves.add(save)
+  return () => {
+    saves.delete(save)
+    release()
+  }
+}
+
 /** Where the tab's next save goes in a git folder, if it is in one (and its mark). */
-export async function planGitSave(tab: Tab, file = tab.file): Promise<GitSave | undefined> {
+export async function planGitSave(tab: Tab): Promise<GitSave | undefined> {
   const git = host()
-  if (!git || !file) return undefined
-  const plan = await gitSavePlan(git, pathOf(tab, file)).catch(() => undefined)
-  // a file the tab is not on yet (a Save As in another format, before it reopens) marks nothing
-  if (file === tab.file) markGitFolder(tab, !!plan)
+  if (!git || !tab.file) return undefined
+  const plan = await gitSavePlan(git, await pathOf(tab)).catch(() => undefined)
+  mark(tab, !!plan)
   return plan
 }
 
@@ -139,7 +167,13 @@ const outside = outsideEdits<Tab>((tab, tools) => {
  * so they make no `AI:` version of their own later (an edit the user makes after that save
  * is the user's).
  */
-export const savedOutsideEdits = (tab: Tab): void => outside.cancel(tab)
+export const savedOutsideEdits = (tab: Tab, seen?: number): void => outside.cancel(tab, seen)
+
+/**
+ * The outside agent's calls noted so far: what a save passes to `savedOutsideEdits` once it
+ * completes, so an edit that arrived after it captured the document stays its own version.
+ */
+export const outsideEditsSeen = (): number => outside.seen()
 
 /**
  * An outside agent (the bridge, MCP) changed the tab with `tool`: once its calls rest, a tab
@@ -157,12 +191,40 @@ export function noteOutsideEdit(
 /** The outside agent's run on the tab ended: its pending edits become their version now. */
 export const endOutsideEdits = (tab: Tab): void => outside.end(tab)
 
+/**
+ * An outside agent saved the tab itself (the CLI's `live save`: it wrote `path` and marked the
+ * tab saved): a git folder there keeps the bytes the agent wrote as its `AI:` version.
+ */
+export async function commitOutsideSave(
+  tab: Tab,
+  path: string,
+  file: OfficeFile,
+  /** marks the tab saved: a close from then on waits for the version, as after the app's save */
+  markSaved?: () => Promise<void>,
+  /** `outsideEditsSeen()` when the agent took the bytes: the edits they cover, and no later one */
+  seen?: number,
+): Promise<void> {
+  const release = holdVersions()
+  try {
+    await markSaved?.()
+    const git = host()
+    if (!git) return
+    const plan = await gitSavePlan(git, path).catch(() => undefined)
+    if (!plan) return
+    // not knowing what the bytes cover, every pending edit keeps its own version
+    if (seen !== undefined) outside.cancel(tab, seen)
+    await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
+  } finally {
+    release()
+  }
+}
+
 /** Stop keeping history (docs/spec/git-folder.md): saves no longer commit; the history stays. */
 export async function disableGitFolder(tab: Tab): Promise<void> {
-  const path = pathOf(tab)
+  const path = await pathOf(tab)
   if (!host() || !path) return
   await host()!.disable(path)
-  markGitFolder(tab, false)
+  mark(tab, false)
 }
 
 /** Version history in a git folder: the tab's path, or undefined outside one. */
@@ -172,10 +234,19 @@ export async function gitHistoryPath(tab: Tab): Promise<string | undefined> {
 
 export const gitVersions = (path: string): Promise<GitVersion[]> => host()!.log(path)
 
-/** A version's bytes: a single file as it is, a package folder's files packed (`packPackage`). */
+/**
+ * A version's bytes: a single file as it is, a package folder's files packed (`packPackage`);
+ * of an audio project only the files the folder reader reads: `mimetype`, `project.json` and the
+ * sounds it names (a file of the user's that git tracks in the folder, or a sound it does not
+ * name, is never packed: docs/spec/git-folder.md).
+ */
 export async function readGitVersion(path: string, version: GitVersion): Promise<Uint8Array> {
   const files = await host()!.read(path, version.id)
-  return files.get('') ?? packPackage(files)
+  const single = files.get('')
+  if (single) return single
+  if (packageMimetype(files) !== GLADAUDIO_MIMETYPE) return packPackage(files)
+  const read = referencedMedia(files.get('project.json')).add('mimetype').add('project.json')
+  return packPackage(new Map([...files].filter(([name]) => read.has(name))))
 }
 
 /**
@@ -257,7 +328,7 @@ export async function askRestoredSave(tab: Tab): Promise<string | undefined | fa
  */
 export async function enableGitFolder(tab: Tab): Promise<boolean> {
   const git = host()
-  const path = pathOf(tab)
+  const path = await pathOf(tab)
   if (!git || !path) return false
   const folder = await git.pickFolder()
   if (!folder) return false
@@ -274,7 +345,7 @@ export async function enableGitFolder(tab: Tab): Promise<boolean> {
     )
     return false
   }
-  markGitFolder(tab, true)
+  mark(tab, true)
   try {
     await queued(path, () => git.commit(path, saveMessage([{ name: tab.file?.name ?? tab.title }])))
   } catch (error) {

@@ -49,7 +49,6 @@ export default {
   'insert.table': 'wstaw tabelę, siatka tabeli, wiersze i kolumny',
   'insert.table-dialog': 'rozmiar tabeli, własna tabela, ustaw liczbę wierszy i kolumn',
   'insert.Picture': 'wstaw obraz, dodaj zdjęcie, PNG, JPG',
-  'insert.svgAssets': 'biblioteka ilustracji, clipart, ikony, naklejki',
   'insert.Chart': 'wstaw wykres, narysuj wykres, diagram',
   'insert.shape': 'wstaw kształt, prostokąt, koło, strzałka, rysunek',
   'insert.textBox': 'pole tekstowe, ramka tekstowa, pływający tekst',

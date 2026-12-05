@@ -7,7 +7,7 @@
  * image (SVG, PNG). Loaded only on these exports.
  */
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
-import { TICKS_PER_WHOLE, type MusicDoc } from '@gladoffice/music-core'
+import { TICKS_PER_WHOLE, byline, type MusicDoc } from '@gladoffice/music-core'
 import { layoutScore } from './full-score'
 import { cursorX, PRINT_FILL_LAST, type LaidSystem } from './layout'
 import { trackName } from './names'
@@ -19,6 +19,7 @@ import { escapeMarkup } from '@gladoffice/platform/escape'
 
 type ScoreFormat = 'pdf' | 'svg' | 'png'
 export { paperFor } from './score-pdf'
+export { isRtlText } from './lyric-text'
 
 interface ScoreExportOptions {
   lang: string
@@ -31,10 +32,13 @@ interface ScoreExportOptions {
   tempo?: boolean
   /**
    * Hosts without the app's files (the CLI): the Bravura bytes, and the PDF's text in
-   * the standard Times faces instead of the GladOffice fonts
+   * the standard Times faces instead of the GladOffice fonts (right-to-left lyrics still
+   * in the GladOffice faces of their script, when the host can read them)
    */
   musicFont?: () => Promise<Uint8Array>
   standardText?: boolean
+  /** PDF: hears the characters no font could draw (left out of the PDF), if any */
+  missing?: (chars: string) => void
   /** hears the share of the systems drawn after each one, short of the whole */
   progress?: (share: number) => void
   /** aborting it stops the export before the next system or step */
@@ -105,14 +109,22 @@ export async function exportScore(
     options.musicFont,
   )
   signal?.throwIfAborted()
-  const meta = { title: doc.meta.title, composer: doc.meta.composer ?? '' }
+  // the song's metadata on the score (interchange.md, Song metadata)
+  const meta = {
+    title: doc.meta.title,
+    composer: byline(doc.meta),
+    author: (doc.meta.authors ?? []).map((a) => a.name).join('; '),
+  }
   if (format === 'pdf')
     return scorePdf(
       systems,
       meta,
       width,
       paperFor(options.locale ?? globalThis.navigator?.language ?? options.lang),
-      { standardText: options.standardText === true },
+      {
+        standardText: options.standardText === true,
+        ...(options.missing ? { missing: options.missing } : {}),
+      },
     )
   const svg = scoreSvg(systems, meta)
   return format === 'svg' ? new TextEncoder().encode(svg.text) : await scorePng(svg)
@@ -511,7 +523,10 @@ async function outlineMusicGlyphs(
 
 export interface ScoreMeta {
   title: string
+  /** the byline at the top right: the composers, else every author (`byline`) */
   composer: string
+  /** every author's name, joined with "; " (the PDF's Author) */
+  author?: string
 }
 
 /**

@@ -92,8 +92,10 @@
       return
     }
     let alive = true
+    // a query typed over reads no index (catalogSearch.ts)
+    const replaced = new AbortController()
     pending = true
-    void searchCatalog(library, q, lang, inScope)
+    void searchCatalog(library, q, lang, inScope, replaced.signal)
       .then((ids) => {
         if (!alive) return
         hits = ids
@@ -106,6 +108,7 @@
       })
     return () => {
       alive = false
+      replaced.abort()
     }
   })
 

@@ -81,6 +81,9 @@ export const he = {
   aiSumInsertSectionBreak: 'מעבר מקטע הוסף',
   aiSumApplyCommands: 'החלת פקודות עיצוב',
   aiSumFindText: 'בוצע חיפוש במסמך',
+  // English until translated (docs/spec/agent-editors.md, Library pictures and SVG assets in Docs and PDF)
+  aiSumPictureSearch: 'Searched the picture library for “{query}”',
+  aiSumSvgAssetSearch: 'Searched the SVG library for “{query}”',
   aiSumReadGuide: 'נקרא מדריך העריכה',
   aiSumRenderedPage: 'רונדר עמוד {pages}',
   aiSumRenderedPages: 'רונדרו עמודים {pages}',

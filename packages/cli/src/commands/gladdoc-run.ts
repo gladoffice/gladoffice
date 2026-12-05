@@ -3,6 +3,7 @@ import { basename } from 'node:path'
 import { checkGladdoc } from '@gladoffice/gladdoc'
 import { resolveInput } from '../fs'
 import { readGladdoc } from '../formats/gladdoc'
+import { withUnreadNames } from '../package-folder'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 
@@ -14,13 +15,16 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       suggestion: 'run `gladoffice help gladdoc`',
     })
   const path = resolveInput(file, ctx, 'docx')
-  const source = readGladdoc(path)
+  const source = await readGladdoc(path)
   if (!source)
     throw new CliError(EXIT.file, `${basename(path)} is not a .gladdoc`, undefined, {
       reason: 'invalid_file',
       suggestion: 'give a .gladdoc file or folder (it holds a mimetype entry)',
     })
-  const issues = checkGladdoc(source.files)
+  // a file beside a folder's package is warned about by its name, never read
+  const issues = checkGladdoc(
+    source.form === 'folder' ? withUnreadNames(path, source.files) : source.files,
+  )
   const errors = issues.filter((i) => i.severity === 'error')
   const lines = issues.map(
     (i) => `${i.path}${i.line ? `:${i.line}` : ''}: ${i.severity}: ${i.message}`,

@@ -26,6 +26,7 @@ export default {
     '브라우저와 데스크톱에서 쓰는 오픈 소스 오피스 제품군. 정적 파일만으로 로컬에서 실행됩니다. AI가 필요하면 내 API 키를 쓰거나 MCP를 통해 Claude, Codex 등 구독 중인 AI를 연결하세요',
   openFile: '파일 열기',
   openOrDropFile: '파일 열기 또는 끌어다 놓기',
+  newTabMenu: 'New tab',
   hiddenHomeItems: '숨긴 항목',
   hiddenHomeItemsCount: '숨김 ({count})',
   hideHomeItem: '{name} 숨기기',
@@ -118,6 +119,7 @@ export default {
   convertRun: '변환',
   convertProgress: '{total}개 중 {current}번째: {name}',
   convertSkipped: '건너뛴 파일',
+  convertNotes: 'Notes',
   convertCanceled: '취소됨: 내보낸 항목이 없습니다.',
   convertFailed: '일괄 변환에 실패했습니다: {error}',
   convertSettings: '설정',
@@ -258,6 +260,14 @@ export default {
   statusClean: '저장되지 않은 변경 내용 없음',
   unsavedChanges: '저장되지 않은 변경 내용',
   playingAudio: '오디오 재생 중',
+  pausePlaybackIn: 'Pause playback in {name}',
+  resumePlaybackIn: 'Resume playback in {name}',
+  playbackIn: 'Playback in {name}',
+  playbackPlay: 'Play',
+  playbackPause: 'Pause',
+  playbackStop: 'Stop',
+  playbackPosition: 'Position',
+  playbackPositionOf: '{position} of {length}',
   closeTab: '{name} 닫기',
   openingWorkspace: '작업 공간을 여는 중…',
   downloadingEditor: '{name} 편집기 다운로드 중…',
@@ -440,6 +450,8 @@ export default {
   errorWrongExtension:
     '파일 이름을 .{extension}(으)로 끝나게 지정하세요. 확장명을 바꿔도 파일이 변환되지는 않습니다.',
   errorNotAPackage: '‘{name}’ 폴더는 GladOffice 문서 폴더가 아닙니다.',
+  errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
+  errorFileInUse: 'The file is in use by another program — try again.',
   starFile: '“{name}”에 별표 표시',
   unstarFile: '“{name}”의 별표 해제',
   removeRecent: '목록에서 “{name}” 제거',
@@ -536,6 +548,7 @@ export default {
   installClearAllUnsaved:
     '열려 있는 일부 탭에 저장되지 않은 변경 내용이 있습니다. 먼저 저장하거나 닫으세요.',
   installClearAllConfirm: '모든 데이터 지우기',
+  installClearAllFailed: 'Some data could not be cleared: {reason}',
   installUninstall: '삭제 방법',
   installUninstallIntro: '웹 앱은 스스로 삭제할 수 없으며, 브라우저나 시스템에서 삭제해야 합니다:',
   installUninstall_chromium:
@@ -624,6 +637,16 @@ export default {
   saveFormat_gladsheet: 'GladOffice 통합 문서 (.gladsheet)',
   saveFormat_gladsheet_folder: 'GladOffice 통합 문서 폴더 (.gladsheet)',
   saveFormat_glad_folder: 'GladOffice 디자인 폴더 (.glad)',
+  // English until translated (docs/format/gladaudio.md)
+  saveFormat_gladaudio: 'GladOffice 오디오 프로젝트 (.gladaudio)',
+  saveFormat_gladaudio_folder: 'GladOffice 오디오 프로젝트 폴더 (.gladaudio)',
+  errorNewerPackage:
+    '더 최신 버전의 GladOffice에서 만든 파일입니다: “{name}”. 다른 폴더에 저장하세요.',
+  errorNewerFile:
+    '더 최신 버전의 GladOffice에서 만든 파일입니다: “{name}”. 다른 이름으로 저장하세요.',
+  errorOtherKind: '“{name}”에 다른 종류의 GladOffice 문서가 들어 있습니다. 다른 이름을 선택하세요.',
+  errorUncheckedTarget:
+    '“{name}” 파일을 읽을 수 없어 더 최신 버전의 GladOffice에서 만든 프로젝트인지 확인하지 못했습니다. 다른 이름으로 저장하세요.',
   saveFormat_lottie: 'Lottie 애니메이션 (.json)',
   saveFormat_dotlottie: 'dotLottie 애니메이션 (.lottie)',
   saveFormat_svg_optimized: '최적화된 SVG (.svg)',
@@ -660,6 +683,8 @@ export default {
   svgAssetsStyleMonoLine: '모노라인',
   svgAssetsStyleRoundedCartoon: '둥근 만화풍',
   svgAssetsStyleShadedGame: '음영이 있는 게임풍',
+  svgAssetsStyleIsometric: 'Isometric',
+  svgAssetsStyleHandDrawn: 'Hand-drawn',
   svgAssetsStyleHumaaans: 'Humaaans',
   svgAssetsStyleOpenPeeps: 'Open Peeps',
   svgAssetsStyleKenneyToon: 'Kenney Toon',
@@ -689,10 +714,14 @@ export default {
   libraryPictures: '이미지 라이브러리',
   librarySvgAssets: 'SVG 벡터 에셋 라이브러리',
   librarySounds: '효과음 라이브러리',
-  libraryUseTitle: '{name}을(를) 사용하시겠습니까?',
-  libraryUseMessage: '{document}에 이미 내용이 있습니다.',
-  libraryUseOverwrite: '현재 문서 덮어쓰기',
-  libraryUseNew: '새로 만들기',
+  // English until translated (docs/spec/libraries.md, 3)
+  libraryMode: 'When you choose an item',
+  libraryModeNew: 'New file',
+  libraryModeInsert: 'Insert into {name}',
+  librarySwitch: 'Library',
+  librarySwitchPictures: 'Pictures',
+  librarySwitchSvg: 'SVG',
+  libraryInsertUnavailable: 'That tab cannot take items now, so a choice opens a new file.',
   // Version history (docs/spec/version-history.md)
   versionHistory: '버전 기록',
   versionHistoryMenu: '버전 기록…',
@@ -718,7 +747,7 @@ export default {
   settingsAskNote: '저장할 때 메모를 남길지 묻기',
   gitFolderDisable: '기록 보관 중지',
   gitRestoreConfirm:
-    'Replace {name} on disk with the version of {time}? It becomes the next version.',
+    '디스크에 있는 {name} 파일을 {time} 버전으로 바꿀까요? 복원한 버전이 다음 버전이 됩니다.',
   createCardName: '{name}, {description}: {action}',
   fontEmbedToggle: '글꼴 포함',
   fontEmbedList: '포함할 글꼴',
@@ -771,7 +800,8 @@ export default {
   openElsewhereSaveBlocked:
     '“{name}” 파일이 다른 창에 열려 있어 이 창에서는 저장되지 않았습니다. 먼저 “여기서 편집”을 선택하세요.',
   // English until translated (docs/spec/shell.md, A file of a newer version)
-  newerFileTitle: '{name} needs a newer GladOffice',
-  newerFile: 'This file was made with a newer version of GladOffice. Update GladOffice to open it.',
-  newerFileGet: 'Get the latest GladOffice',
+  newerFileTitle: '{name}을 열려면 더 최신 GladOffice가 필요합니다',
+  newerFile:
+    '이 파일은 더 최신 버전의 GladOffice에서 만들었습니다. 파일을 열려면 GladOffice를 업데이트하세요.',
+  newerFileGet: '최신 GladOffice 받기',
 } satisfies ShellStrings

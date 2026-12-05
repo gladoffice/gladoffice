@@ -22,7 +22,7 @@ import type {
 import { withBackgroundMusic } from '../media/backgroundMusic'
 import { setParagraphs } from '../text/runs'
 import { createDocument, createPage, cloneElement, UNTITLED_DESIGN } from '../utils/factory'
-import { applyLayout, layoutElements, layoutsOf, resetPage } from '../layouts/layouts'
+import { layoutsOf, resetPage } from '../layouts/layouts'
 import { uid } from '../utils/id'
 import { deleteComment } from '../utils/comments'
 import { clamp } from '../utils/geometry'
@@ -36,7 +36,7 @@ import { findContainer, findElement, forEachElement, pageHeight, replacePage } f
 import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
 import { shapeGeometry } from '../data/shapes'
 import { withMasters } from '../masters/derive'
-import { masterGraphicsFor, propagateMasters } from '../masters/masters'
+import { masterGraphicsFor, placeOnLayout, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
   keepSections,
@@ -371,8 +371,7 @@ class EditorStore {
     this.dirty = false
   }
 
-  /** the one change path, told at once of every change (agent-rpc.md, One save contract) */
-  onChange: (() => void) | null = null
+  onChange: (() => void) | null = null // told of every change at once (agent-rpc.md, One save contract)
   changed() {
     this.dirty = true
     this.#changes += 1
@@ -438,9 +437,8 @@ class EditorStore {
     if (!view) return
     this.#clearModes()
     const closed = this.#closedDoc()
-    // any change made in the view (a master edit, a font setting) was counted when made, and
-    // a save meanwhile wrote this closed document: closing is no change of its own; opening
-    // and closing with none leaves the deck as it was
+    // a change in the view (a master edit, Loop until Esc…) was counted when made and a save
+    // wrote this closed document: closing is none; opening and closing alone changes nothing
     const changed = this.#changes !== view.changes
     this.masterView = null
     this.doc = changed ? closed : view.before
@@ -507,21 +505,19 @@ class EditorStore {
     this.#gestureStart ??= this.doc
   }
 
-  /** `back`: the document as the gesture found it, no undo step (a change all the same) */
-  endGesture(back = false) {
+  endGesture(back = false /* the document as the gesture found it, no undo step */) {
     const start = this.#gestureStart
     this.#gestureStart = null
     this.snapLines = []
     // a no-op gesture (no mutation) must NOT create a phantom undo step,
     // wipe the redo stack, or flip the dirty flag
-    if (back && start && this.doc !== start) {
-      this.doc = start
-      this.changed()
-    } else if (start && this.doc !== start) {
+    if (!start || this.doc === start) return
+    if (back) this.doc = start
+    else {
       this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), start]
       this.future = []
-      this.changed()
     }
+    this.changed()
   }
 
   // ───────────────────────── selection
@@ -925,7 +921,7 @@ class EditorStore {
    * (utils/honeycomb.ts) */
   honeycombSelection() {
     const ids = readingOrder(this.selectedElements)
-    if (ids.length < 3) return
+    if (ids.length < 2) return
     const groupId = uid()
     let made = false
     this.#mutate((d) => {
@@ -1046,11 +1042,8 @@ class EditorStore {
       const page = createPage(typeof background === 'string' ? background : '#ffffff')
       // pages of a long web page stay long
       if (height !== undefined) page.height = height
-      if (layout) {
-        // the layout's background graphics below its placeholders, as on an imported slide
-        page.elements = [...(masterGraphicsFor(d, layout.id) ?? []), ...layoutElements(layout)]
-        page.layout = layout.id
-      }
+      // the layout's background graphics below its placeholders, as on an imported slide
+      if (layout) placeOnLayout(d, page, layout)
       d.pages.splice(at, 0, page)
     })
     this.pageIndex = at
@@ -1060,18 +1053,7 @@ class EditorStore {
   /** Change Layout on the current page: placeholders move by role, the rest stays */
   applyPageLayout(layout: SlideLayout) {
     const at = this.pageIndex
-    this.#mutate((d) => {
-      const page = d.pages[at]!
-      // the new layout's background graphics replace the old one's (hidden stay hidden)
-      const copies = masterGraphicsFor(d, layout.id)
-      applyLayout(page, layout)
-      if (!copies) return
-      const hidden = page.elements.some((el) => el.master && el.hidden)
-      page.elements = [
-        ...copies.map((el) => (hidden ? { ...el, hidden: true } : el)),
-        ...page.elements.filter((el) => !el.master),
-      ]
-    })
+    this.#mutate((d) => placeOnLayout(d, d.pages[at]!, layout))
   }
 
   // ───────────────────────── comments

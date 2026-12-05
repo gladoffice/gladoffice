@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import { neutralizeForMount } from '../io/svg-preserve'
+import { canvasMarkup, neutralizeForMount } from '../io/svg-preserve'
 import type { SvgRect } from '../model/types'
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
@@ -54,7 +54,8 @@ function elementAtPath(root: Element, path: number[]): Element | null {
  * its root element. The clone keeps the source document intact for the verbatim
  * serialisation the importer needs, and it carries only what the import allowlist
  * keeps (`neutralizeForMount`): no scripts, event handlers, frames or remote
- * references — mounting runs in the real page, where those would fire.
+ * references — mounting runs in the real page, where those would fire — and no
+ * `<metadata>` or other namespace's element, which measuring does not need.
  */
 function mountedRootFor(source: Document): Element | null {
   if (mounted?.source === source && mounted.root.isConnected) return mounted.root
@@ -86,11 +87,13 @@ function measureInDocument(element: Element): SvgRect | null {
 }
 
 function measureStandalone(markup: string): SvgRect | null {
+  // built detached and neutralised like the whole document, then attached
+  const group = document.createElementNS(SVG_NAMESPACE, 'g')
+  group.innerHTML = trustedHtml(canvasMarkup(markup))
+  neutralizeForMount(group)
   const host = createHost()
   try {
-    const group = document.createElementNS(SVG_NAMESPACE, 'g')
     host.appendChild(group)
-    group.innerHTML = trustedHtml(markup)
     return boxOf(group)
   } finally {
     host.remove()

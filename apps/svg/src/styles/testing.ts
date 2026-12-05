@@ -3,10 +3,9 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-/** The editor stylesheet without comments. */
-export function editorCss(): string {
+/** The editor stylesheet (or its tokens, `theme.css`) without comments. */
+export function editorCss(name = './global.css'): string {
   // a URL built from a variable, so the bundler leaves it alone
-  const name = './global.css'
   return readFileSync(fileURLToPath(new URL(name, import.meta.url)), 'utf8').replace(
     /\/\*[\s\S]*?\*\//g,
     '',

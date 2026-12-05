@@ -16,10 +16,23 @@ export interface WavAudio {
 const tag = (bytes: Uint8Array, at: number) => String.fromCharCode(...bytes.subarray(at, at + 4))
 
 export function isWav(bytes: Uint8Array): boolean {
-  return bytes.length >= 12 && ['RIFF', 'RF64', 'BW64'].includes(tag(bytes, 0)) && tag(bytes, 8) === 'WAVE'
+  return (
+    bytes.length >= 12 &&
+    ['RIFF', 'RF64', 'BW64'].includes(tag(bytes, 0)) &&
+    tag(bytes, 8) === 'WAVE'
+  )
 }
 
-export function readWav(bytes: Uint8Array): WavAudio {
+/** What a WAV's header says, before any sample is decoded. */
+export interface WavHeader {
+  sampleRate: number
+  /** channels */
+  count: number
+  frames: number
+}
+
+/** `check` hears the header before the samples are held, and may throw to refuse them. */
+export function readWav(bytes: Uint8Array, check?: (header: WavHeader) => void): WavAudio {
   if (!isWav(bytes)) throw new Error('Not a WAV file.')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let format = 0,
@@ -48,6 +61,7 @@ export function readWav(bytes: Uint8Array): WavAudio {
       if (![1, 2, 3, 4, 8].includes(width) || align < width * count)
         throw new Error('This WAV encoding is not supported.')
       const frames = Math.floor(Math.min(size, bytes.length - body) / align)
+      check?.({ sampleRate, count, frames })
       const channels = Array.from({ length: count }, () => new Float32Array(frames))
       for (let i = 0; i < frames; i++)
         for (let c = 0; c < count; c++) {

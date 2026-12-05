@@ -605,10 +605,8 @@ export const ja = {
   appFontEmbedScopeCharacters: '使用する文字のみ',
   appDocInfo: '情報',
   appDocInfoTitle: 'タイトル',
-  appDocInfoAuthor: '作成者',
   appDocInfoSubject: 'サブタイトル',
   appDocInfoKeywords: 'キーワード',
   appDocInfoCategory: '分類',
-  appDocInfoComments: 'コメント',
   appDocInfoCompany: '会社名',
 } satisfies Record<keyof typeof zh, string>

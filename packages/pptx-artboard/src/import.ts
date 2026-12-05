@@ -27,6 +27,7 @@ import {
   getSlideHidden,
   getSlideNotes,
   openPptx,
+  unescapeXml,
   type SlideElement,
 } from '@gladoffice/pptx-engine'
 import { buildRenderSlide, type RenderNode } from '@gladoffice/pptx-render'
@@ -40,7 +41,7 @@ import { tableStyleContext } from './table-styles'
 import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
 import { readCustomShows } from './custom-shows'
-import { readShowAnimation } from './show-props'
+import { readShowAnimation, readShowLoop } from './show-props'
 import { EMU_PER_PX } from './units'
 import { partPath } from '@gladoffice/platform/part-path'
 import { readComments } from './comments'
@@ -106,7 +107,8 @@ function deckLayouts(infos: SlideLayoutInfo[], width: number, height: number): S
     const byRole = placeholderRoles(info.placeholders, height * EMU_PER_PX)
     return {
       id: info.path,
-      name: info.name,
+      // the engine reads `<p:cSld name>` as written: `&amp;` and the like decoded here
+      name: unescapeXml(info.name),
       placeholders: info.placeholders.flatMap((p, i) => {
         const role = byRole.get(i)
         if (!role) return []
@@ -418,7 +420,7 @@ export async function importPptxWithPictures(
           deck.size.cy,
         )
     } else if (render.background.kind !== 'none') page.background = fill(render.background, ctx)
-    const mp: MasterPage = { id: uid(), name: part.name, kind: part.kind, page }
+    const mp: MasterPage = { id: uid(), name: unescapeXml(part.name), kind: part.kind, page }
     if (part.kind === 'layout') {
       mp.layout = part.partPath
       const xml = archive.readText(part.partPath) ?? ''
@@ -456,6 +458,8 @@ export async function importPptxWithPictures(
   if (customShows) doc.customShows = customShows
   // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
   if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
+  // Loop continuously until 'Esc' (design-slide-tools.md, Present button and its menu)
+  if (readShowLoop(opened)) doc.show = { ...doc.show, loop: true }
   // the deck's font embedding is the document's setting (docs/spec/font-embedding.md, 1)
   const fontEmbedding = readFontEmbedding(archive)
   if (fontEmbedding) doc.fonts = fontEmbedding

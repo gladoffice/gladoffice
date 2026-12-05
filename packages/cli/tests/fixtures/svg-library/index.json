@@ -1,0 +1,23 @@
+{
+  "format": "glad-svg-library",
+  "schema": 1,
+  "license": "CC0-1.0",
+  "assets": [
+    {
+      "id": "animals-black-cat-flat-cut",
+      "name": "Black cat",
+      "tags": ["black", "cat", "animal", "pet"],
+      "category": "animals",
+      "style": "flat-cut",
+      "view": "side",
+      "rig": "none",
+      "author": "test fixture",
+      "size": null,
+      "width": 200,
+      "height": 100,
+      "swatches": 0,
+      "poses": [],
+      "batch": null
+    }
+  ]
+}

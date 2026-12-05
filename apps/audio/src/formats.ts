@@ -2,15 +2,22 @@
 /**
  * What the Audio editor saves (docs/spec/audio.md, Formats): WAV and FLAC with our own
  * writers, MP3 and Ogg Opus with the encoders the music editor shares
- * (`@gladoffice/audio-core/encoders/*`), M4A with our own MP4 writer; M4A and Ogg only
- * where the browser's WebCodecs encoder makes them. Every encoder loads on its Save As.
+ * (`@gladoffice/audio-core/encoders/*`), M4A with our own MP4 writer (AAC from the browser's
+ * WebCodecs encoder, else the bundled one); Ogg only where the browser's WebCodecs encoder
+ * makes it. Every encoder loads on its Save As.
  */
 import type { SaveFormat } from '@gladoffice/platform'
 import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audio-core'
 import { runWorkerTask } from '@gladoffice/platform/worker-task'
 import type { EncodeJob } from './encode/worker'
 
-export type FormatId = 'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg'
+export type FormatId =
+  'wav' | 'wav24' | 'flac' | 'flac24' | 'mp3' | 'm4a' | 'ogg' | 'gladaudio' | 'gladaudio_folder'
+
+/** the editor's own project, a file or a folder (docs/spec/audio.md, Project file) */
+const PROJECT_MIME = 'application/vnd.gladoffice.audio+zip'
+export const isProjectFormat = (id: FormatId): boolean =>
+  id === 'gladaudio' || id === 'gladaudio_folder'
 
 export const FORMATS: (SaveFormat & { id: FormatId })[] = [
   { id: 'wav', extensions: ['wav'], mimeType: 'audio/wav' },
@@ -20,6 +27,15 @@ export const FORMATS: (SaveFormat & { id: FormatId })[] = [
   { id: 'mp3', extensions: ['mp3'], mimeType: 'audio/mpeg', notice: 'lossy' },
   { id: 'm4a', extensions: ['m4a'], mimeType: 'audio/mp4', notice: 'lossy' },
   { id: 'ogg', extensions: ['ogg', 'opus'], mimeType: 'audio/ogg', notice: 'lossy' },
+  // every track, clip, label and sound (docs/spec/audio.md, Project file)
+  { id: 'gladaudio', extensions: ['gladaudio'], mimeType: PROJECT_MIME, project: true },
+  {
+    id: 'gladaudio_folder',
+    extensions: ['gladaudio'],
+    mimeType: PROJECT_MIME,
+    folder: true,
+    project: true,
+  },
 ]
 
 /**
@@ -34,12 +50,13 @@ export const BITRATES: Partial<
 }
 
 /** what the files pickers offer */
-export const ACCEPT = '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.mp4,.webm,audio/*'
+export const ACCEPT = '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.gladaudio,.mp4,.webm,audio/*'
 
 /** the AAC encoder takes these rates; others are resampled to 48 kHz */
 const aacRate = (rate: number) => (rate === 44100 || rate === 48000 ? rate : 48000)
 
-export const AAC_BITRATE = 192000
+/** `AAC_BITRATE` of `@gladoffice/audio-core/encoders/aac-choice`, kept out of the first open */
+const AAC_BITRATE = 192000
 
 export function aacConfig(rate: number, channels: number): AudioEncoderConfig {
   return {
@@ -50,7 +67,8 @@ export function aacConfig(rate: number, channels: number): AudioEncoderConfig {
   }
 }
 
-async function encodes(config: AudioEncoderConfig): Promise<boolean> {
+/** whether the browser's own WebCodecs encoder takes `config` */
+export async function encodes(config: AudioEncoderConfig): Promise<boolean> {
   if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false
   try {
     return !!(await AudioEncoder.isConfigSupported(config)).supported
@@ -69,7 +87,8 @@ export async function availableFormats(
   bits: 16 | 24 = 16,
 ): Promise<SaveFormat[]> {
   const [aac, opus] = await Promise.all([
-    encodes(aacConfig(rate, channels)),
+    // the browser's AAC encoder, else the bundled one, which needs only WebAssembly
+    typeof WebAssembly !== 'undefined' || encodes(aacConfig(rate, channels)),
     // the encoder's own check, so a format offered here is one Save As can write; loaded
     // with the probe, never in the first open. Offline it may be out of reach: no Ogg then
     // (docs/spec/quality.md, Data safety)
@@ -95,9 +114,12 @@ export function formatOf(
   name: string,
   formats: readonly SaveFormat[],
   bits: 16 | 24,
+  /** a project read from a folder saves back as a folder */
+  form?: 'folder',
 ): FormatId | undefined {
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase()
   const id = formats.find((f) => ext && f.extensions.includes(ext))?.id as FormatId | undefined
+  if (id === 'gladaudio' && form === 'folder') return 'gladaudio_folder'
   if (id === 'wav' || id === 'wav24') return bits === 24 ? 'wav24' : 'wav'
   if (id === 'flac' || id === 'flac24') return bits === 24 ? 'flac24' : 'flac'
   return id
@@ -137,7 +159,17 @@ export async function encode(
     progress?.(share)
   }
   if (id === 'm4a') {
-    const { numberOfChannels, sampleRate } = aacConfig(rate, channels.length)
+    const config = aacConfig(rate, channels.length)
+    // the bundled encoder where the browser has none: mix, resample, encode and write in the
+    // encode Worker (docs/spec/audio.md, Formats)
+    if (typeof Worker !== 'undefined' && !(await encodes(config))) {
+      const { bytes } = await inWorker<{ bytes: Uint8Array }>(
+        { id, channels, rate },
+        { ...(signal ? { signal } : {}), ...(progress ? { progress } : {}) },
+      )
+      return bytes
+    }
+    const { numberOfChannels, sampleRate } = config
     const pcm = await prepare(channels, rate, numberOfChannels, sampleRate, signal)
     return (await import('./encode/m4a')).encodeM4a(pcm, sampleRate, chunk)
   }

@@ -20,7 +20,9 @@ Each table row is one source: its `id`, its name, the licences a record may name
 which a provenance record names it. The guard matches them case-insensitively:
 
 - music: against the `url` of `meta.source` (and of each entry of `meta.source.others`) of
-  every classical piece in `packages/music-library/library/pieces/`;
+  every classical piece in `packages/music-library/library/pieces/`; a whole `https://` URL
+  matches only that exact URL, and `piece:<id>` limits the row to that piece (a one-item
+  approval);
 - sounds: against the text of every `source` field of the instruments and sound effects in
   `packages/music-core/src/`;
 - pictures: against the `method` of every record of `packages/templates/assets/manifest.json`.
@@ -31,14 +33,15 @@ Owner policy (2026-10-24) and `docs/spec/music/interchange.md`, Classical and pu
 imports: notes come only from programmatic conversion of a machine-readable score, or OMR
 of a public-domain scan. A score's `meta.source.license` is `CC0` or `public-domain`.
 
-| Id            | Source                                         | Licence                | Condition                                                                                                                                                               | Recorded as                                                  |
-| ------------- | ---------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `openscore`   | OpenScore (Lieder, String Quartets, Orchestra) | `cc0`                  | CC0. The Hauptstimme (OpenScore Orchestra) score layer only, never its textual annotation layers.                                                                       | `github.com/OpenScore/`, `github.com/MarkGotham/Hauptstimme` |
-| `mutopia`     | Mutopia Project                                | `public-domain`        | Only entries marked Public Domain.                                                                                                                                      | `mutopiaproject.org`                                         |
-| `imslp`       | IMSLP                                          | `public-domain`, `cc0` | Public-domain scans read by OMR with automated checks, or a file IMSLP hosts that is itself marked CC0 or Public Domain (an encoding or engraving), never a CC-BY file. | `imslp.org`                                                  |
-| `pdmx`        | PDMX (MuseScore uploads)                       | `cc0`, `public-domain` | Only scores individually marked CC0 by their uploader, with the MuseScore score id recorded. See the PDMX rights review in `ASSET-MODIFICATIONS.md`.                    | `musescore.com/score/`                                       |
-| `noctave`     | Noctave                                        | `cc0`                  | Only encodings Noctave marks CC0. Taken in with the owner's ready-encoding batches (2026-10-26).                                                                        | `noctavepiano.com`                                           |
-| `sightreader` | SightReader PianoXML anthology                 | `public-domain`        | Only scores whose own rights field reads Public Domain (the repository's MIT licence covers its code). Taken in with the owner's ready-encoding batches (2026-10-26).   | `github.com/sightreader/`                                    |
+| Id                     | Source                                                                 | Licence                | Condition                                                                                                                                                                   | Recorded as                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `openscore`            | OpenScore (Lieder, String Quartets, Orchestra)                         | `cc0`                  | CC0. The Hauptstimme (OpenScore Orchestra) score layer only, never its textual annotation layers.                                                                           | `github.com/OpenScore/`, `github.com/MarkGotham/Hauptstimme`                                       |
+| `mutopia`              | Mutopia Project                                                        | `public-domain`        | Only entries marked Public Domain.                                                                                                                                          | `mutopiaproject.org`                                                                               |
+| `imslp`                | IMSLP                                                                  | `public-domain`, `cc0` | Public-domain scans read by OMR with automated checks, or a file IMSLP hosts that is itself marked CC0 or Public Domain (an encoding or engraving), never a CC-BY file.     | `imslp.org`                                                                                        |
+| `pdmx`                 | PDMX (MuseScore uploads)                                               | `cc0`, `public-domain` | Only scores individually marked CC0 by their uploader, with the MuseScore score id recorded. See the PDMX rights review in `ASSET-MODIFICATIONS.md`.                        | `musescore.com/score/`                                                                             |
+| `noctave`              | Noctave                                                                | `cc0`                  | Only encodings Noctave marks CC0. Taken in with the owner's ready-encoding batches (2026-10-26).                                                                            | `noctavepiano.com`                                                                                 |
+| `sightreader`          | SightReader PianoXML anthology                                         | `public-domain`        | Only scores whose own rights field reads Public Domain (the repository's MIT licence covers its code). Taken in with the owner's ready-encoding batches (2026-10-26).       | `github.com/sightreader/`                                                                          |
+| `archive-song-stories` | Internet Archive: Song Stories for the Kindergarten (Hill, Summy 1896) | `public-domain`        | This one item, marked public domain, for Happy Birthday to You only: transcribed by eye from p. 3 by the owner's decision (2026-12-03; music-library.md, Classical pieces). | `https://archive.org/details/SongStoriesForTheKindergarten`, `piece:classical-hill-happy-birthday` |
 
 The 16 PDMX scores that carry the Public Domain Mark 1.0 instead of CC0 are covered by the
 `public-domain` licence of the `pdmx` row (PDMX rights review, `ASSET-MODIFICATIONS.md`).
@@ -95,6 +98,17 @@ CC0-1.0 (section 14 there).
 | `open-peeps`               | Open Peeps (Pablo Stanley) | `cc0`   | The author's own release (openpeeps.com, Gumroad), never Blush's copy; coloured only with the set's official palette. | `open-peeps`               |
 | `kenney-toon-characters-1` | Kenney, Toon Characters 1  | `cc0`   | The kit's `License.txt` reads Creative Commons Zero.                                                                  | `kenney-toon-characters-1` |
 | `kenney-shape-characters`  | Kenney, Shape Characters   | `cc0`   | The kit's `License.txt` reads Creative Commons Zero.                                                                  | `kenney-shape-characters`  |
+
+## Map data
+
+The SVG library's map outlines (owner decision, 2026-12-03; `docs/spec/svg-asset-library.md`,
+14, Map outlines) are drawn by `tools/svg-assets/natural-earth.mjs` from these datasets, read
+from a local download with GladOffice's own shapefile reader. Land only: no country border,
+name, flag or claim is drawn. Not read by the guard (the assets name it in their `author`).
+
+| Id              | Source                                                                                                                                                                                                 | Licence         | Condition                                                                                                                                                                                                                                                                                       | Recorded as                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `natural-earth` | Natural Earth (naturalearthdata.com), version 4.1.0 of 1:50m Land (`ne_50m_land.zip`) and 5.0.0 of 1:110m Geography Regions (`ne_110m_geography_regions_polys.zip`), from `naciscdn.org/naturalearth/` | `public-domain` | Natural Earth is in the public domain ("No permission is needed to use Natural Earth"). Used: the land polygons (coastlines) and, to assign land to a continent, the continent and island-group areas' `REGION` field. The admin-0 country layer is not used. The derived outlines are CC0-1.0. | `GladOffice (Natural Earth data)` |
 
 ## 3D models
 

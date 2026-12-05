@@ -191,7 +191,7 @@
       ],
       "pattern": "@render action\\(\\s*'ribbon(\\w+)'",
       "prefix": "insert.",
-      "min": 8
+      "min": 7
     },
     {
       "id": "b-insert-menus",
@@ -2834,24 +2834,45 @@
       "id": "insert.Picture",
       "label": "Image",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/Insert.svelte:514",
+      "defined": "apps/docs/src/web-svelte/Insert.svelte:489",
       "tests": [
         "apps/docs/tests/coverage-b-insert.test.ts › Insert › Image inserts the picked picture into the document, one undo step",
         "apps/docs/tests/svelte-ribbon.test.ts › uses injected Insert image and View window capabilities"
       ],
+      "status": "covered",
+      "note": "opens the menu of Upload image, Image library and SVG library (docs-insert-ui.md, Picture)"
+    },
+    {
+      "id": "insert.Picture.upload",
+      "label": "Image › Upload image…",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Insert.svelte",
+      "tests": [
+        "apps/docs/tests/coverage-b-insert.test.ts › Insert › Image inserts the picked picture into the document, one undo step"
+      ],
       "status": "covered"
     },
     {
-      "id": "insert.svgAssets",
-      "label": "SVG assets",
+      "id": "insert.Picture.imageLibrary",
+      "label": "Image › Image library…",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/Insert.svelte:527",
+      "defined": "apps/docs/src/web-svelte/Insert.svelte",
       "tests": [
-        "apps/docs/tests/svg-picture.test.ts › an SVG asset is inserted as an svg picture fitted to the column",
+        "apps/docs/tests/coverage-b-insert.test.ts › Insert › Image's Image library and SVG library open the shell's libraries to insert here"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "insert.Picture.svgLibrary",
+      "label": "Image › SVG library…",
+      "surface": "ribbon",
+      "defined": "apps/docs/src/web-svelte/Insert.svelte",
+      "tests": [
+        "apps/docs/tests/coverage-b-insert.test.ts › Insert › Image's Image library and SVG library open the shell's libraries to insert here",
+        "apps/docs/tests/svg-picture.test.ts › an SVG asset from the SVG library is inserted as an svg picture fitted to the column",
         "e2e/web/docs-svg.spec.ts › an SVG asset inserted in Docs appears as an svg picture"
       ],
-      "status": "covered",
-      "note": "picker panel from @gladoffice/svg/asset-picker; insertSvgAsset in web-svelte/svg-assets.ts"
+      "status": "covered"
     },
     {
       "id": "insert.3dModel",

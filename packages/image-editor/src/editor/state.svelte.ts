@@ -127,7 +127,12 @@ export class EditorState {
   /** a tool's or a mode's code loading: the canvas waits for it (not the busy lock) */
   loadingTool = $state(false)
   notice = $state('')
+  /** a notice with a close button while it shows (Pixel art mode on) */
+  noticeClose = $state('')
+  /** Pixel art (src/pixel/): the mode as the editor shows it, the grid, and the tools' pixel options */
+  pixel = $state({ on: false, grid: true, antiAlias: true, snap: false, eraser: false })
   showUpscale: (() => void) | null = null
+  /** aborted when the editor closes: a dialog it opened (Remove background) closes with it */
   readonly lifetime = new AbortController()
   /** the running long job's Cancel (the notice's Cancel and Escape), while it can be stopped */
   longJob = $state<AbortController | null>(null)
@@ -262,7 +267,7 @@ export class EditorState {
   zoomOut = $state(false)
   altDown = $state(false)
   pan: { x: number; y: number; vx: number; vy: number } | null = null
-  stroke: { stroke: Stroke; edit: TileEdit; smoother: Smoother } | null = null
+  stroke: { stroke: Pick<Stroke, 'to' | 'box'>; edit: TileEdit; smoother: Smoother } | null = null
   /** the handler that got the pointer down, which gets its move and up */
   pointerTool: ToolHandler | null = null
   lastDown = { time: 0, x: 0, y: 0, clicks: 0 }
@@ -330,6 +335,20 @@ export class EditorState {
   nudged: { time: number; step: Step | null; layer?: Layer } = { time: -Infinity, step: null }
   /** the last nudge of the free transform's frame (a run of them is one adjustment) */
   frameNudged = -Infinity
+  /**
+   * A drag's live picture (Move › Live pixels; ./move-live.ts, loaded with the Move tool), set
+   * at the drag's first move: `frame` shows the pixels at the frame, `paint` draws them over
+   * the composite, `rebuild` composites again during the drag (false: an ordinary recomposite
+   * does), `drop` frees it.
+   */
+  live: {
+    grab: object
+    edit: TileEdit
+    frame(): void
+    paint(ctx: CanvasRenderingContext2D, x: number, y: number, zoom: number): void
+    rebuild(): boolean
+    drop(): void
+  } | null = null
 
   // ---- modes (Liquify's full-canvas mode, Move's Warp) ----
   /** the mode under way, which has taken the canvas from the tool's own handler */

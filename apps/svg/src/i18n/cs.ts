@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Obdélník',
   'tool.ellipse': 'Elipsa',
   'tool.line': 'Úsečka',
-  'tool.polygon': 'Mnohoúhelník',
   'tool.pen': 'Pero',
   'tool.text': 'Text',
   'tool.pan': 'Posun',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Přiblížení',
   'canvas.fitWidth': 'Přizpůsobit šířce',
   'canvas.fitPage': 'Přizpůsobit šířce a výšce',
-  'canvas.emptyTitle': 'Prázdné plátno',
-  'canvas.emptyHint': 'Vyberte nástroj pro tvar a nakreslete svou první vrstvu.',
   'canvas.hint.shape': 'Tažením nakreslíte tvar. Shift zachová proporce.',
   'canvas.hint.line': 'Tažením nakreslíte úsečku. Shift přichytí úhel na 45°.',
-  'canvas.hint.polygon':
-    'Klepnutím přidáváte body. Dokončíte klepnutím na první bod, poklepáním nebo stisknutím Enter. Backspace odebere poslední bod, Esc akci zruší.',
   'canvas.hint.pen':
     'Klepnutím vytvoříte roh, tažením křivku. Klepnutím na první bod cestu uzavřete, stisknutím Enter nebo Esc ji dokončíte. Backspace odebere poslední bod.',
   'canvas.hint.text': 'Klepněte tam, kde má text začínat, napište ho a stiskněte Enter.',
@@ -363,6 +358,7 @@ export default {
     'Tento prohlížeč neumí zapisovat MP4, proto bylo video uloženo jako WebM.',
   'export.video.fallbackMp4':
     'Tento prohlížeč neumí zapisovat WebM, proto bylo video uloženo jako MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Text',
   'export.text.embed': 'Vložit písma',
   'export.text.embedHint': 'Text zůstane textem a všude vypadá správně.',
@@ -395,7 +391,6 @@ export default {
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',
   'toast.placeImageFailed': 'Tento obrázek se nepodařilo vložit.',
-  'toast.insertAssetFailed': 'Tuto grafiku se nepodařilo vložit.',
 
   'io.importedLottieName': 'Importované Lottie',
 
@@ -438,7 +433,6 @@ export default {
   'shortcuts.rectangleTool': 'Nástroj Obdélník',
   'shortcuts.ellipseTool': 'Nástroj Elipsa',
   'shortcuts.lineTool': 'Nástroj Úsečka',
-  'shortcuts.polygonTool': 'Nástroj Mnohoúhelník',
   'shortcuts.penTool': 'Nástroj Pero',
   'shortcuts.textTool': 'Nástroj Text',
   'shortcuts.handTool': 'Nástroj Ruka',
@@ -492,7 +486,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',
@@ -671,6 +664,15 @@ export default {
   'bones.ikDrivenTrack':
     'Řešeno pomocí IK: tato rotační stopa je ignorována, dokud omezení existuje',
   'bones.showBones': 'Zobrazit kosti',
+  'menu.view.onionSkin': 'Průsvit sousedních snímků',
+  'menu.view.motionPaths': 'Trajektorie pohybu',
+  'shortcuts.keys.onionSkin': '⇧O',
+  'shortcuts.onionSkin': 'Zobrazit nebo skrýt průsvit sousedních snímků (režim animace)',
+  'onion.settings': 'Průsvit sousedních snímků',
+  'onion.before': 'Před',
+  'onion.after': 'Po',
+  'onion.every': 'Každých',
+  'onion.frames': 'snímků',
   // Motion library (docs/spec/svg-asset-library.md, 10 and 11)
   'bones.motion': 'Pohyb',
   'bones.motionHint': 'Pohyb: animujte postavu od přehrávací hlavy',

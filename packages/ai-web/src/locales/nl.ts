@@ -3,8 +3,8 @@ import type { AiPanelStrings } from './en'
 
 export default {
   settingsSummary: 'AI-provider en lokale sleutelinstellingen',
-  statusKeyRemembered: 'key remembered',
-  statusKeySession: 'key for this session only',
+  statusKeyRemembered: 'sleutel onthouden',
+  statusKeySession: 'sleutel alleen voor deze sessie',
   byokTitle: 'Gebruik je eigen sleutel',
   byokNote:
     'GladOffice heeft geen AI-server, account of tegoed. Alleen Verzenden en Verbinding testen nemen contact op met de gekozen provider, die kosten voor het gebruik kan rekenen.',

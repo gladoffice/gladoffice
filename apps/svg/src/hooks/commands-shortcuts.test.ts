@@ -288,19 +288,7 @@ describe('drawing tools', { timeout: 30_000 }, () => {
     expect(draft.getAttribute('d')).toBe('M 0 0 C 0 0 100 50 100 50')
   })
 
-  it('the polygon draws a line to the pointer between clicks', () => {
-    const { editor, viewport, click } = setup()
-    editor.tool.setTool('polygon')
-    flushSync()
-    click(100, 100)
-    fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 200, clientY: 150 })
-    flushSync()
-    expect(viewport.querySelector('.path-draft polyline')!.getAttribute('points')).toBe(
-      '100,100 200,150',
-    )
-  })
-
-  it('Ctrl+Z and Backspace remove the last pen or polygon point', () => {
+  it('Ctrl+Z and Backspace remove the last pen point', () => {
     const { editor, viewport, key, click } = setup()
     editor.selection.select(['a'])
     editor.tool.setTool('pen')
@@ -317,13 +305,6 @@ describe('drawing tools', { timeout: 30_000 }, () => {
     // the document and the selection are untouched
     expect(editor.document.project.nodes.a).toBeDefined()
     expect(editor.document.canUndo()).toBe(false)
-
-    editor.tool.setTool('polygon')
-    flushSync()
-    click(100, 100)
-    click(200, 100)
-    key({ key: 'Backspace' })
-    expect(viewport.querySelector('.path-draft polyline')!.getAttribute('points')).toBe('100,100')
   })
 
   it('the active drawing tool shows its hint', () => {
@@ -332,8 +313,6 @@ describe('drawing tools', { timeout: 30_000 }, () => {
     editor.tool.setTool('pen')
     flushSync()
     expect(view.container.querySelector('.canvas-hints')!.textContent).toContain('Enter')
-    editor.tool.setTool('polygon')
-    flushSync()
     expect(view.container.querySelector('.canvas-hints')!.textContent).toContain('double-click')
   })
 })
