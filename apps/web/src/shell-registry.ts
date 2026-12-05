@@ -681,6 +681,11 @@ export const kindBuild = {
         module: /\/packages\/docs-core\/src\/ai\/tools\.ts$/,
         why: "the agent tools' executors, loaded with an agent's first tool call (agent-surface.ts)",
       },
+      {
+        module:
+          /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
+        why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset an insert_picture names (agent-editors.md, Library pictures and SVG assets in Docs and PDF; library-tools.ts), so a first offline call finds them",
+      },
     ],
     workersOnUse: docsWorkers,
   },

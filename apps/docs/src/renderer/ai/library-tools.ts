@@ -4,19 +4,20 @@
  * pictures and SVG assets in Docs and PDF): `picture_search` and `svg_asset_search`, and an
  * `insert_picture` / `replace_picture` that names a library item (`name`, `asset`) in place
  * of an attachment. The item is made as Insert › Picture's Image library… and SVG library…
- * make it (a WebP converted for Word; an SVG asset as an SVG picture over its PNG).
+ * make it (a WebP converted for Word; an SVG asset as an SVG picture over its PNG). The
+ * catalog lists the searches' definitions at once; their code (the image editor's and the
+ * SVG editor's) loads on the first call, never in Docs' first open (kindBuild's
+ * `onUseAfterOpen` keeps it for a first offline call).
  */
 import type { AgentToolCapability, AgentToolDef, ToolExecution } from '@gladoffice/platform'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { rasterPictureAttrs, svgPictureAttrsFor } from '@gladoffice/docs-core/editor/image-actions'
 import type { SvgRasterizer } from '@gladoffice/docs-core/editor/svg-picture'
 import { t } from '@gladoffice/docs-core/i18n/locale'
-import {
-  libraryPictureFile,
-  pictureSearchTool,
-  searchLibraryPictures,
-} from '@gladoffice/image-editor/picture-search-tool'
-import { searchSvgAssetHits, svgAssetById, svgAssetSearchTool } from '@gladoffice/svg/asset-tools'
+import { SVG_ASSET_SEARCH_TOOL, pictureSearchTool } from '@gladoffice/platform/library-search-tools'
+
+const pictureSearch = () => import('@gladoffice/image-editor/picture-search-tool')
+const svgAssets = () => import('@gladoffice/svg/asset-tools')
 
 /** the shared search with a shorter description (its fields all kept): Docs' manifest has a byte budget */
 const brief = (tool: AgentToolCapability, description: string): AgentToolCapability => ({
@@ -30,7 +31,7 @@ export const DOCS_LIBRARY_TOOLS: AgentToolCapability[] = [
     'Find GladOffice library pictures (never generated) by words in any language; kinds reach textures, patterns, graphics, decorations, logos; type filters (photo, 3d…). Then insert_picture {name}.',
   ),
   brief(
-    svgAssetSearchTool,
+    SVG_ASSET_SEARCH_TOOL,
     'Find GladOffice SVG assets (icons, illustrations, characters) by words in any language; for people prefer humaaans, open-peeps, kenney-toon, kenney-shape. Then insert_picture {asset}.',
   ),
 ]
@@ -73,8 +74,8 @@ export async function runDocsLibraryTool(
 ): Promise<ToolExecution> {
   const found =
     name === 'picture_search'
-      ? await searchLibraryPictures(input)
-      : await searchSvgAssetHits(input, lang)
+      ? await (await pictureSearch()).searchLibraryPictures(input)
+      : await (await svgAssets()).searchSvgAssetHits(input, lang)
   const query = String(input.query ?? '')
   const summary = t(name === 'picture_search' ? 'aiSumPictureSearch' : 'aiSumSvgAssetSearch', {
     query,
@@ -114,7 +115,7 @@ export async function libraryPictureInput(
 ): Promise<{ input: Record<string, unknown> } | { error: string }> {
   const { name, asset, svg: _ignored, ...rest } = input
   if (source === 'name') {
-    const file = await libraryPictureFile(name)
+    const file = await (await pictureSearch()).libraryPictureFile(name)
     if ('error' in file) return file
     const attrs = await rasterPictureAttrs(
       `data:${file.mimeType};base64,${toBase64(file.bytes)}`,
@@ -125,7 +126,7 @@ export async function libraryPictureInput(
     const altText = rest.altText ?? file.title
     return { input: { ...rest, url: attrs.imageDataUrl, altText } }
   }
-  const found = await svgAssetById(asset, lang)
+  const found = await (await svgAssets()).svgAssetById(asset, lang)
   if ('error' in found) return found
   const label = found.name.replace(/\.svg$/i, '')
   try {
