@@ -89,13 +89,13 @@
     id: () => editingTextId,
     value: () => interaction.textDraft?.value ?? '',
   })
-  // a change to that layer's text from outside (undo, an agent, the layer deleted, another
-  // document) ends the edit without committing (docs/spec/svg-editor.md, Text)
-  const editedNode = $derived(editingTextId ? project.nodes[editingTextId] : undefined)
-  const openedText = $derived(interaction.textDraft?.opened)
+  // any change to that layer from outside (undo, an agent, the layer replaced, hidden,
+  // locked or deleted, another document) ends the edit without committing
+  // (docs/spec/svg-editor.md, Text)
+  const editedLayer = $derived(interaction.textDraft?.layer)
   $effect(() => {
-    if (!editingTextId) return
-    if (editedNode?.type !== 'text' || editedNode.text !== openedText)
+    void project
+    if (editingTextId && !interaction.isEditingLayerIntact(editingTextId, editedLayer))
       untrack(() => interaction.endTextFromOutside())
   })
   // the box follows its layer as drawn: moved, animated or restyled while it is open

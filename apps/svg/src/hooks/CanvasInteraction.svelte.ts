@@ -16,7 +16,7 @@ import {
   type SnapGuide,
   type SnapTargets,
 } from '../model/snap'
-import type { NodeId, PathNode, Project, Vec2 } from '../model/types'
+import type { NodeId, PathNode, Project, TextNode, Vec2 } from '../model/types'
 import { boneTip } from '../bones/edit'
 import {
   addBoneByDrag,
@@ -234,10 +234,11 @@ export class CanvasInteraction {
     if (nodeId) {
       // an edit in place: one undo step; an empty input keeps the old text, and a box left
       // untouched commits nothing (an undo or an agent's edit meanwhile stays)
-      const { edited } = this.textDraft
+      const { edited, layer } = this.textDraft
       this.textDraft = null
+      if (!edited || !this.isEditingLayerIntact(nodeId, layer)) return
       const node = this.#editor.document.project.nodes[nodeId]
-      if (!edited || node?.type !== 'text' || !value.trim() || value === node.text) return
+      if (node?.type !== 'text' || !value.trim() || value === node.text) return
       const command = SetNodePropsCommand([nodeId], { text: value })
       command.label = 'Edit text'
       this.#editor.document.execute(command)
@@ -257,7 +258,16 @@ export class CanvasInteraction {
   }
 
   /**
-   * The edited layer's text changed from outside (undo, redo, an agent, the layer deleted,
+   * Whether the layer edited in place is still the one the box opened on, and editable: not
+   * replaced, changed, hidden, locked or removed from outside (docs/spec/svg-editor.md, Text).
+   */
+  isEditingLayerIntact(nodeId: NodeId, layer: TextNode | undefined): boolean {
+    const project = this.#editor.document.project
+    return project.nodes[nodeId] === layer && isEditableNode(project, nodeId)
+  }
+
+  /**
+   * The edited layer changed from outside (undo, redo, an agent, the layer deleted,
    * another document): the edit ends without committing and the canvas takes the focus.
    */
   endTextFromOutside(): void {
@@ -291,7 +301,7 @@ export class CanvasInteraction {
     this.textDraft = {
       point: { x: matrix.e, y: matrix.f },
       value: node.text,
-      opened: node.text,
+      layer: node,
       edited: false,
       nodeId,
       // the drawn text as the canvas shows it (docs/spec/svg-editor.md, Text)
@@ -452,7 +462,6 @@ export class CanvasInteraction {
       this.textDraft = {
         point: start,
         value: 'Text',
-        opened: 'Text',
         edited: false,
         box: textEditBoxFor(createText(), { a: 1, b: 0, c: 0, d: 1, e: start.x, f: start.y }),
       }

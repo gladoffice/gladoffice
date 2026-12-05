@@ -7,7 +7,7 @@ import { NO_BACKGROUND } from '../../model/background'
 import { createBlankProject, createRect, createText } from '../../model/factories'
 import { SetNodePropsCommand } from '../../store/commands'
 import { Editor, editorContext } from '../../store/editor.svelte'
-import { RemoveNodesCommand } from '../../store/structure-commands'
+import { AddNodeCommand, RemoveNodesCommand } from '../../store/structure-commands'
 import { editorCss } from '../../styles/testing'
 import CanvasStage from './CanvasStage.svelte'
 
@@ -86,16 +86,35 @@ describe('text in place', () => {
     }
   })
 
-  it('the box follows its layer when the layer moves while it is open', () => {
-    const { editor, view, editInPlace } = withText()
-    editInPlace()
+  it('the box follows its layer as drawn while the playhead moves', () => {
+    const label = createText({ id: 'label', text: 'Hello', transform: { x: 100, y: 200 } })
+    const editor = new Editor({
+      project: {
+        ...createBlankProject(),
+        duration: 1000,
+        nodes: { label },
+        rootIds: ['label'],
+        tracks: [
+          {
+            id: 'track',
+            nodeId: 'label',
+            property: 'x',
+            keyframes: [
+              { id: 'a', time: 0, value: 100, easing: { kind: 'linear' } },
+              { id: 'b', time: 1000, value: 300, easing: { kind: 'linear' } },
+            ],
+          },
+        ],
+      },
+    })
+    const view = render(CanvasStage, { context: editorContext(editor) })
+    const viewport = view.container.querySelector('.canvas-viewport') as HTMLDivElement
+    document.elementFromPoint = () => view.container.querySelector('[data-node-id="label"]')
+    fireEvent.dblClick(viewport, { clientX: 10, clientY: 10 })
+    flushSync()
     const box = () => view.container.querySelector<HTMLElement>('.canvas-text-box')
     const before = box()!.style.left
-    editor.document.execute(
-      SetNodePropsCommand(['label'], {
-        transform: { ...editor.document.project.nodes.label!.transform, x: 150 },
-      }),
-    )
+    editor.playback.seek(500)
     flushSync()
     expect(box()).not.toBeNull()
     expect(box()!.style.left).not.toBe(before)
@@ -151,6 +170,43 @@ describe('text in place', () => {
     const node = editor.document.project.nodes.label
     expect(node.type === 'text' && node.text).toBe('From the agent')
     expect(document.activeElement).toBe(viewport)
+  })
+
+  it('a layer replaced, moved, hidden or locked from outside ends the edit without committing', () => {
+    const changes: Array<(editor: Editor) => void> = [
+      // removed and added again with the same id and text, in one step
+      (editor) => {
+        editor.document.execute(RemoveNodesCommand(['label']))
+        editor.document.execute(
+          AddNodeCommand(createText({ id: 'label', text: 'Hello', transform: { x: 5, y: 5 } })),
+        )
+      },
+      (editor) =>
+        editor.document.execute(
+          SetNodePropsCommand(['label'], {
+            transform: { ...editor.document.project.nodes.label!.transform, x: 150 },
+          }),
+        ),
+      (editor) => editor.document.execute(SetNodePropsCommand(['label'], { visible: false })),
+      (editor) => editor.document.execute(SetNodePropsCommand(['label'], { locked: true })),
+    ]
+    for (const change of changes) {
+      const { editor, view, viewport, editInPlace } = withText()
+      const input = editInPlace()!
+      input.value = 'Draft'
+      fireEvent.input(input)
+      change(editor)
+      // Enter before the canvas has redrawn: the draft still goes nowhere
+      fireEvent.keyDown(input, { key: 'Enter' })
+      fireEvent.blur(input)
+      flushSync()
+      const node = editor.document.project.nodes.label
+      expect(node?.type === 'text' && node.text).toBe('Hello')
+      expect(view.container.querySelector('.canvas-text-box')).toBeNull()
+      expect(document.activeElement).toBe(viewport)
+      view.unmount()
+      document.body.replaceChildren()
+    }
   })
 
   it('deleting the layer being edited closes the box and gives the focus to the canvas', () => {

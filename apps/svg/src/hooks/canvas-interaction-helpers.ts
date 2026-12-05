@@ -3,7 +3,7 @@
 // gesture merge keys, and the geometry helpers for selection, scaling and the pen tool.
 import { applyMatrix, normalizedBox, type BBox } from '../model/geometry'
 import { snapGuides, type SnapGuide, type SnapTargets } from '../model/snap'
-import type { BoneId, NodeId, Project, Transform, Vec2 } from '../model/types'
+import type { BoneId, NodeId, Project, TextNode, Transform, Vec2 } from '../model/types'
 import type { TransformSnapshot } from '../store/move'
 import type { TextEditBox } from './text-edit-box'
 
@@ -26,11 +26,15 @@ export interface TextDraft {
   /** The baseline start of the input, in artboard units. */
   point: Vec2
   value: string
-  /** The layer's text when the box opened, and whether it was typed into since. */
-  opened: string
+  /** Whether the box was typed into since it opened. */
   edited: boolean
   /** The text layer edited in place; a new text layer when absent. */
   nodeId?: NodeId
+  /**
+   * That layer as it was when the box opened: any change to it from outside (another
+   * object in its place) ends the edit without committing.
+   */
+  layer?: TextNode
   /** Where the editing box draws the text (text-edit-box.ts). */
   box: TextEditBox
 }

@@ -542,8 +542,8 @@ opening`).
   included), so CSS puts the baseline where the drawing has it, and its left edge and
   width are the run's, measured again whenever the drawing changes (a keystroke, a style); a text
   with a set length (`textLength`) has the box's letters scaled across to the run.
-  The box follows its layer while it is open: moved, restyled or animated (each frame
-  while playing), it is placed again from the layer as drawn. The edited layer's
+  The box follows its layer as drawn while it is open: animated, it is placed again on each
+  frame while playing or seeking. The edited layer's
   selection handles are hidden while its box is open, so they cover no letter; a press
   inside the box places the caret and keeps it open. Its frame is an outline, so it moves
   no letter; its input reaches an em past its end and a quarter em above and below (its
@@ -556,9 +556,10 @@ opening`).
   **Keeping the edit:** Enter or a press outside keeps it, Escape drops it; while an input
   method composes, Enter and Escape belong to it and leave the box open. A box left
   untouched keeps nothing, so an undo while it is open stays undone. Any change to the
-  layer's text from outside while it is open (undo, redo, an agent, the layer deleted,
-  another document) ends the edit without keeping it; the box closes and the canvas takes
-  the focus. One line only: a text with lines of its own (`tspan`s with `x`, `y`, `dx` or
+  layer from outside while it is open (undo, redo, an agent; the layer replaced, even by
+  one with the same id and text, moved, restyled, hidden, locked or deleted, or a parent
+  hidden or locked; another document) ends the edit without keeping it, and a draft kept
+  in that moment goes nowhere; the box closes and the canvas takes the focus. One line only: a text with lines of its own (`tspan`s with `x`, `y`, `dx` or
   `dy`) is kept as imported markup and is not
   edited in place.
 - **Gradient direction:** the gradient editor has an **Angle** field (degrees, 0 runs left
@@ -1926,13 +1927,14 @@ converts text to outlines or keeps font names`
 - `Escape or an empty input keeps the old text`
 - `an untouched box commits nothing, so an undo while it is open stays undone`
 - `a change to the layer's text from outside ends the edit without committing`
+- `a layer replaced, moved, hidden or locked from outside ends the edit without committing`
 - `deleting the layer being edited closes the box and gives the focus to the canvas`
 - `a press inside the box keeps it open`
 - `Enter and Escape while an input method composes leave the box open`
 - `the edited layer's selection handles are hidden while its box is open`
 - `a font family is set as one property, never as style text`
 - `a double-click on a canvas control over a text does not edit the text`
-- `the box follows its layer when the layer moves while it is open`
+- `the box follows its layer as drawn while the playhead moves`
 - (`src/hooks/text-edit-box.test.ts`) `the box's baseline starts at the text's anchor at any
 zoom`, `a turned and scaled text keeps its turn in the transform and its scale in the type
 size`, `a new centred or end-anchored text is shifted by its share of the box, caret room
