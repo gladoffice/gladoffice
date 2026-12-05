@@ -732,11 +732,12 @@ export async function createSheetsBridge(
     if (savePromise) return savePromise
     if (queued) {
       // the editor has not shown it yet: the file as opened, without converted values
-      const bytes = valuesChangedSessions.has(current.metadata.sessionId)
+      const stripped = valuesChangedSessions.has(current.metadata.sessionId)
         ? await (await import('./formula-results')).withoutFormulaValues(client, current.file.bytes)
-        : current.file.bytes.slice()
-      capturedFrom = current.file.bytes
-      return { ...current.file, bytes }
+        : undefined
+      // the repair runs on the bytes handed out (Codex review 12)
+      capturedFrom = stripped ?? current.file.bytes
+      return { ...current.file, bytes: stripped ?? current.file.bytes.slice() }
     }
     exporting = true
     useOriginal = false

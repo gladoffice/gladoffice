@@ -584,3 +584,40 @@ it('a workbook opened from another format saves without its converted values', a
   expect(first).toMatch(/<f>A1\*3<\/f>/)
   expect(/<c r="B1"[^>]*>[\s\S]*?<\/c>/.exec(first)![0]).not.toContain('<v>')
 })
+
+// Codex review 12: a capture before the editor shows the workbook repairs the stripped bytes
+it('a converted workbook captured before the editor shows it saves without its values', async () => {
+  class Unavailable extends Error {}
+  const bridge = await createSheetsBridge(
+    {
+      file: {
+        id: 'ods',
+        name: 'book.ods',
+        bytes: odsWithFormulas(),
+        mimeType: '',
+        lastModified: 0,
+      },
+      platform: createPlatform(),
+      lang: 'en',
+      onDirty: () => {},
+      onTitle: () => {},
+      exportFile: async () => false,
+    },
+    {
+      converter: async () =>
+        ({
+          convert: async () => Promise.reject(new Unavailable()),
+          available: async () => false,
+          ConverterUnavailableError: Unavailable,
+        }) as unknown as Awaited<ReturnType<LoadConverter>>,
+    },
+  )
+  bridges.push(bridge)
+  for (let round = 0; round < 2; round += 1) {
+    const saved = unzipSync((await bridge.save({ background: false })).bytes)
+    const sheetPart = Object.keys(saved).find((name) => /^xl\/worksheets\/[^/]+\.xml$/.test(name))!
+    const xml = new TextDecoder().decode(saved[sheetPart])
+    expect(xml).toMatch(/<f>A1\*3<\/f>/)
+    expect(/<c r="B1"[^>]*>[\s\S]*?<\/c>/.exec(xml)![0]).not.toContain('<v>')
+  }
+})
