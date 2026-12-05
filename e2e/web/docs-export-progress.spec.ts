@@ -60,7 +60,14 @@ async function progressUntilDownload(
     // a read that timed out (the throttled frame busy rendering) saw nothing: look again
     if (text === null) continue
     expect(text, 'the running export shows its progress').toMatch(words)
-    if (shown) await expect(previewStatus).toBeVisible()
+    // the export closes its preview as it ends, a moment before the download event: then
+    // the file has arrived, which ends the watch (build-25 run: the wait outlived the file)
+    if (shown)
+      await expect
+        .poll(async () => !!download || (await previewStatus.isVisible()), {
+          message: 'the preview shows the progress until the file arrives',
+        })
+        .toBe(true)
     checks += 1
     await page.waitForTimeout(250)
   }

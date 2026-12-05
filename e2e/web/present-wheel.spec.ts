@@ -5,7 +5,13 @@
 import { expect, test, type Page } from '@playwright/test'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ElementAnimation } from '../../packages/artboard/src/types'
-import { dropFile, editor, fallbackFileApis, openPresenterView } from './helpers'
+import {
+  dropFile,
+  editor,
+  endShowFromPresenter,
+  fallbackFileApis,
+  openPresenterView,
+} from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 /** three slides, a click build on the first */
@@ -105,6 +111,6 @@ test('the wheel pages the presenter view and the audience window', async ({ page
   await page.mouse.move(640, 360)
   await page.mouse.wheel(0, -120)
   await expect(slide).toHaveAttribute('data-index', '0')
-  await popup.locator('[data-presenter]').press('Escape')
+  await endShowFromPresenter(popup)
   await expect.poll(() => popup.isClosed()).toBe(true)
 })

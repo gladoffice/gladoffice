@@ -124,6 +124,13 @@ it("an item that replaces an empty tab takes that tab's history entry", async ()
   // takes that entry over, without one of its own
   expect(close).toHaveBeenCalledWith('img')
   expect(host.findTab('new-1')).toMatchObject({ shown: false })
+  // the empty tab is in front again as soon as the library has closed onto its entry, not a
+  // task later at the Back's hashchange: the template gallery shows over Home, and a Home in
+  // front made the new tab push an entry of its own over the closed tab's (build-25 E2E)
+  expect(host.activate).toHaveBeenCalledWith('img')
+  expect(vi.mocked(host.activate).mock.invocationCallOrder[0]).toBeLessThan(
+    vi.mocked(host.takeEntry).mock.invocationCallOrder[0]!,
+  )
   expect(host.takeEntry).toHaveBeenCalledWith('new-1', 'img')
   expect(host.show).not.toHaveBeenCalled()
   expect(ids()).toEqual(['new-1'])

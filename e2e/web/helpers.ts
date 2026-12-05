@@ -348,6 +348,20 @@ export async function openPresenterView(frame: FrameLocator): Promise<void> {
 }
 
 /**
+ * Escape in the presenter window ends the show: the window closes on the key's way down, so
+ * the key's release can find no page (build-25 run). Only a window still open is a failure;
+ * the caller checks that it closed.
+ */
+export async function endShowFromPresenter(popup: Page): Promise<void> {
+  await popup
+    .locator('[data-presenter]')
+    .press('Escape')
+    .catch((error: unknown) => {
+      if (!popup.isClosed()) throw error
+    })
+}
+
+/**
  * Sets the test's colour scheme on the page itself, after a first load. Playwright's
  * Firefox drops a context's emulated colour scheme when the site's COOP header moves
  * that load into a new browsing context group; a page-level one survives navigation.

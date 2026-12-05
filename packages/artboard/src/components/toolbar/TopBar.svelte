@@ -398,34 +398,30 @@
   }
 
   /* Present and its arrow: one rounded box, the divider in the border's colour; each half
-     keeps its own focus ring (the editor's, editor.css) */
+     keeps its own focus ring (the editor's, editor.css). Each half draws its part of the
+     box, so both are the File row's 28 px buttons (docs/spec/shell.md, The File row) */
   .present-split {
     display: flex;
-    height: 1.75rem;
     flex-shrink: 0;
     align-items: stretch;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
   }
 
   .present.split-main {
-    height: 100%;
-    border-style: none;
-    border-radius: 0;
-    border-start-start-radius: calc(0.5rem - 1px);
-    border-end-start-radius: calc(0.5rem - 1px);
+    border-inline-end-style: none;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
 
   .split-arrow {
     display: flex;
+    height: 1.75rem;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-inline-start: 1px solid var(--color-ink-200);
-    border-start-end-radius: calc(0.5rem - 1px);
-    border-end-end-radius: calc(0.5rem - 1px);
+    border: 1px solid var(--color-ink-200);
+    border-radius: 0;
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
     padding-inline: 0.375rem;
     color: var(--color-ink-700);
     cursor: pointer;

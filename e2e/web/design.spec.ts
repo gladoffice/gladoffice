@@ -16,6 +16,7 @@ import {
   featureVideo,
   keepColorScheme,
   openFile,
+  endShowFromPresenter,
   openPresenterView,
   repoRoot,
   saveDownload,
@@ -616,7 +617,7 @@ test('a deck shows a slide rail and speaker notes, and notes survive save', asyn
   await expect(frame.locator('[data-show-screen="black"]')).toBeVisible()
   await presenter.press('b')
   await expect(frame.locator('[data-show-screen]')).toHaveCount(0)
-  await presenter.press('Escape')
+  await endShowFromPresenter(popup)
   await expect(audience).toHaveCount(0)
   await expect.poll(() => popup.isClosed()).toBe(true)
 })

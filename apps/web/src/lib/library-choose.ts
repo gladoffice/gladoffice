@@ -173,6 +173,10 @@ export async function chooseLibraryItem(
   // library closes back onto that entry, the item's tab is made unshown and takes it over
   await close(blank.id)
   if (!ticket()) return 'void'
+  // back on its entry, the empty tab is in front now, not a task later at the Back's
+  // hashchange: the template gallery shows over Home, which would leave the new tab unshown
+  // and give it an entry of its own over the closed tab's
+  host.activate(blank.id)
   const tab = make(false)
   if (!tab || tab === blank) return 'new'
   const replaced = await host.replace(blank, tab)
