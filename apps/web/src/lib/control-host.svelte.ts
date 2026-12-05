@@ -19,6 +19,7 @@ import { homeCategories, isViewer } from '../file-kind'
 import { hiddenCategory, shownLibrary } from '../template-counts'
 import { routeFile } from '../route-file'
 import { libraryPieceFile } from './music-library.svelte'
+import { findShellControls, showShellControl } from './shell-controls'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import {
   activate,
@@ -376,11 +377,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       void import('../git-folder/shell').then((git) => git.endOutsideEdits(tab))
     },
     // the header's and Home's controls (docs/spec/command-search.md, The assistant asks where)
-    shellControls: {
-      find: (query, limit) =>
-        import('./shell-controls').then((shell) => shell.findShellControls(query, limit)),
-      show: (id) => import('./shell-controls').then((shell) => shell.showShellControl(id)),
-    },
+    shellControls: { find: findShellControls, show: showShellControl },
   }
 }
 

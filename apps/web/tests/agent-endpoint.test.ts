@@ -378,34 +378,20 @@ it("editor endpoint answers an export hook's own failure with its message and le
 })
 
 it("the editor endpoint answers findControls and showControl from the editor's quick access, and unsupported without one", async () => {
+  // the answers themselves: packages/ui/tests/command-search-assistant.test.ts
   const bold = { id: 'home.bold', name: 'Bold', path: ['Home'], place: 'ribbon' as const }
   const root = { nodeName: 'root' } as unknown as Node
-  assistant.findControls.mockImplementation(async (at: Node) => (at === root ? [bold] : undefined))
-  assistant.showControl.mockImplementation(async (at: Node, id: string) =>
-    at !== root ? undefined : id === 'home.bold' ? { ...bold, shown: true } : null,
-  )
+  assistant.findControls.mockResolvedValue({ ok: true, value: [bold] })
+  assistant.showControl.mockResolvedValue({ ok: true, value: { ...bold, shown: true } })
   const control = editorControlFor(handle, () => root)
   expect(await control.findControls!({ query: 'bold', limit: 3 })).toEqual({
     ok: true,
     value: [bold],
   })
-  expect(assistant.findControls).toHaveBeenCalledWith(root, 'bold', 3)
-  expect(await control.showControl!({ id: 'home.bold' })).toEqual({
-    ok: true,
-    value: { ...bold, shown: true },
-  })
-  expect(await control.showControl!({ id: 'other' })).toMatchObject({ ok: false, code: 'invalid' })
-  expect(await control.findControls!({ query: ' ' })).toMatchObject({ ok: false, code: 'invalid' })
-  // a viewer (no quick access in its root) and a hidden editor (no root at all)
-  const viewer = editorControlFor(handle, () => ({ nodeName: 'viewer' }) as unknown as Node)
-  for (const port of [viewer, editorControlFor(handle)]) {
-    expect(await port.findControls!({ query: 'bold' })).toMatchObject({
-      ok: false,
-      code: 'unsupported',
-    })
-    expect(await port.showControl!({ id: 'home.bold' })).toMatchObject({
-      ok: false,
-      code: 'unsupported',
-    })
-  }
+  expect(assistant.findControls).toHaveBeenCalledWith(root, { query: 'bold', limit: 3 })
+  expect(await control.showControl!({ id: 'home.bold' })).toMatchObject({ ok: true })
+  expect(assistant.showControl).toHaveBeenCalledWith(root, { id: 'home.bold' })
+  // a hidden editor has no root: the entry answers unsupported
+  await editorControlFor(handle).findControls!({ query: 'bold' })
+  expect(assistant.findControls).toHaveBeenLastCalledWith(undefined, { query: 'bold' })
 })
