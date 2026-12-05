@@ -76,6 +76,15 @@ export function booleanShapes(
     const refusal = booleanRefusal(node)
     if (refusal) throw new OpError(refusal)
   }
+  const lead = nodes[0]!
+  // the result is painted from the model; a paint the SVG writer takes from a kept attribute
+  // instead (currentColor, inherit…) is refused, never guessed, before any outline is read
+  // (svg-editor.md, Basic shapes)
+  if (keepsPreservedPaint(lead, 'fill') || keepsPreservedPaint(lead, 'stroke')) {
+    throw new KeptPaintError(
+      `the colour of "${lead.id}", the bottom shape, is kept from the file as written; set its fill and stroke, then try again`,
+    )
+  }
   const [first, ...rest] = nodes.map((node) => nodeRegion(project, node, clip))
   const region =
     mode === 'union'
@@ -85,14 +94,6 @@ export function booleanShapes(
         : mode === 'intersect'
           ? clip.intersection(first!, ...rest)
           : clip.xor(first!, ...rest)
-  const lead = nodes[0]!
-  // the result is painted from the model; a paint the SVG writer takes from a kept attribute
-  // instead (currentColor, inherit…) is refused, never guessed (svg-editor.md, Basic shapes)
-  if (keepsPreservedPaint(lead, 'fill') || keepsPreservedPaint(lead, 'stroke')) {
-    throw new KeptPaintError(
-      `the colour of "${lead.id}", the bottom shape, is kept from the file as written; set its fill and stroke, then try again`,
-    )
-  }
   const parentWorld = getNodeParentWorldMatrix(project, lead.id)
   const toLocal = invertMatrix(parentWorld)
   if (!toLocal) throw new OpError(`"${lead.id}" sits in a group scaled to nothing`)

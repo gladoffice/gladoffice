@@ -183,6 +183,24 @@ describe('boolean ops', () => {
     }
   })
 
+  it('the kept-paint refusal comes before the outlines are read', async () => {
+    const bottom = createPath({
+      id: 'bottom',
+      d: 'M0 0H10V10H0Z',
+      fill: { kind: 'none' },
+      attrs: { fill: 'currentColor' },
+    })
+    // compact arc flags the outline reader does not take (Codex r7)
+    const top = createPath({ id: 'top', d: 'M0 10A10 10 0 0110 0H0Z' })
+    const result = await applySvgOps(
+      { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
+      [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+    )
+    expect(result).toMatchObject({
+      failure: { error: expect.stringContaining('is kept from the file as written') },
+    })
+  })
+
   it("a boolean result drops the bottom layer's kept animations", async () => {
     const bottom = createPath({
       id: 'bottom',
