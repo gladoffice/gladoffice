@@ -17,6 +17,7 @@
   } from './color'
   import type ColorControlsComponent from './ColorControls.svelte'
   import { popoverPlacement } from '../../utils/popover-placement'
+  import NumberInput from '../NumberInput.svelte'
 
   let colorEditSequence = 0
   /** loaded on the first opening of any colour picker, then shared by all */
@@ -183,12 +184,6 @@
     if (kind === 'linear-gradient') emit(defaultGradient(colorString))
     if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
   }
-
-  /** A radial field's number, or null while it is empty or not a number. */
-  function fieldNumber(input: HTMLInputElement): number | null {
-    const value = Number(input.value)
-    return input.value !== '' && Number.isFinite(value) ? value : null
-  }
 </script>
 
 <div class="color-picker" bind:this={root}>
@@ -257,21 +252,21 @@
           <div class="gradient-stop-controls">
             <label>
               <span>{t('color.stop')}</span>
-              <input
-                type="number"
-                min="0"
-                max="100"
+              <NumberInput
+                fieldKey="gradient-stop"
+                min={0}
+                max={100}
                 value={Math.round(gradient.stops[stopIndex].offset * 100)}
-                onfocus={beginEdit}
-                oninput={(event) =>
-                  emit({
-                    ...gradient,
-                    stops: gradient.stops.map((stop, index) =>
-                      index === stopIndex
-                        ? { ...stop, offset: clamp(Number(event.currentTarget.value) / 100) }
-                        : stop,
-                    ),
-                  })}
+                onChange={(value, key) =>
+                  onChange(
+                    {
+                      ...gradient,
+                      stops: gradient.stops.map((stop, index) =>
+                        index === stopIndex ? { ...stop, offset: clamp(value / 100) } : stop,
+                      ),
+                    },
+                    key,
+                  )}
               />
             </label>
             <button
@@ -306,41 +301,33 @@
             >
               <label>
                 <span>{t('color.centerX')}</span>
-                <input
-                  type="number"
-                  step="1"
+                <NumberInput
+                  fieldKey="gradient-center-x"
+                  step={1}
                   value={gradient.center.x}
-                  onfocus={beginEdit}
-                  oninput={(event) => {
-                    const x = fieldNumber(event.currentTarget)
-                    if (x !== null) emit({ ...gradient, center: { ...gradient.center, x } })
-                  }}
+                  onChange={(x, key) =>
+                    onChange({ ...gradient, center: { ...gradient.center, x } }, key)}
                 />
               </label>
               <label>
                 <span>{t('color.centerY')}</span>
-                <input
-                  type="number"
-                  step="1"
+                <NumberInput
+                  fieldKey="gradient-center-y"
+                  step={1}
                   value={gradient.center.y}
-                  onfocus={beginEdit}
-                  oninput={(event) => {
-                    const y = fieldNumber(event.currentTarget)
-                    if (y !== null) emit({ ...gradient, center: { ...gradient.center, y } })
-                  }}
+                  onChange={(y, key) =>
+                    onChange({ ...gradient, center: { ...gradient.center, y } }, key)}
                 />
               </label>
               <label>
                 <span>{t('color.radius')}</span>
-                <input
-                  type="number"
-                  min="0.1"
-                  step="1"
+                <NumberInput
+                  fieldKey="gradient-radius"
+                  min={0.1}
+                  step={1}
                   value={gradient.radius}
-                  onfocus={beginEdit}
-                  oninput={(event) => {
-                    const radius = fieldNumber(event.currentTarget)
-                    if (radius !== null && radius > 0) emit({ ...gradient, radius })
+                  onChange={(radius, key) => {
+                    if (radius > 0) onChange({ ...gradient, radius }, key)
                   }}
                 />
               </label>
@@ -349,18 +336,13 @@
             <div class="gradient-vector-grid gradient-angle">
               <label>
                 <span>{t('color.angle')}</span>
-                <input
-                  type="number"
-                  min="0"
-                  max="359"
-                  step="1"
+                <NumberInput
+                  fieldKey="gradient-angle"
+                  min={0}
+                  max={359}
+                  step={1}
                   value={gradientAngle(gradient)}
-                  onfocus={beginEdit}
-                  oninput={(event) => {
-                    const angle = Number(event.currentTarget.value)
-                    if (event.currentTarget.value !== '' && Number.isFinite(angle))
-                      emit(gradientAtAngle(gradient, angle, box))
-                  }}
+                  onChange={(angle, key) => onChange(gradientAtAngle(gradient, angle, box), key)}
                 />
               </label>
               <div class="gradient-angle-presets" role="group" aria-label={t('color.anglePresets')}>

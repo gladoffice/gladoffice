@@ -2,7 +2,7 @@
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
 
-  import { nextMergeKey } from './fields'
+  import NumberInput from '../NumberInput.svelte'
   import type { KeyframeControl } from './fields'
   import KeyframeButton from './KeyframeButton.svelte'
   const editor = getEditor()
@@ -34,21 +34,6 @@
     keyframe?: KeyframeControl
     disabled?: boolean
   } = $props()
-
-  let mergeKey = ''
-  /**
-   * What the user typed, shown until the field is left: the model may read the value back
-   * differently (an angle of 3 equal to the other one makes the ellipse whole, shown as
-   * 360), and the next key must add to what was typed, not to that.
-   */
-  let typed = $state<string | null>(null)
-
-  function commit() {
-    if (typed !== null && mergeKey) onCommit?.(mergeKey)
-    typed = null
-    // the next edit, in a field still focused after Enter, is an undo step of its own
-    mergeKey = nextMergeKey(fieldKey)
-  }
 </script>
 
 <!-- the number field is the shared form control: no spin buttons (shell.md, UI consistency) -->
@@ -62,31 +47,17 @@
 >
   <span>{label}</span>
   <span class="property-input-wrap"
-    ><input
+    ><NumberInput
       aria-label={label}
-      type="number"
-      inputmode="decimal"
-      value={typed ?? value}
+      {value}
+      {fieldKey}
+      {onChange}
+      {onCommit}
       {min}
       {max}
       {step}
       {disabled}
       placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
-      onfocus={() => {
-        mergeKey = nextMergeKey(fieldKey)
-      }}
-      onblur={commit}
-      onkeydown={(event) => {
-        if (event.key === 'Enter') commit()
-      }}
-      oninput={(event) => {
-        typed = event.currentTarget.value
-        if (event.currentTarget.value === '') return
-        const nextValue = Number(event.currentTarget.value)
-        if (!Number.isFinite(nextValue)) return
-        if (!mergeKey) mergeKey = nextMergeKey(fieldKey)
-        onChange(nextValue, mergeKey)
-      }}
     />{#if suffix}<span class="property-suffix">{suffix}</span>{/if}</span
   >
   {#if keyframe}<KeyframeButton {...keyframe} />{/if}

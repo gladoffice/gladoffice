@@ -194,6 +194,31 @@ describe('editing several layers at once', () => {
     expect(popoverInputs(view).length).toBeGreaterThan(0)
   })
 
+  it("Enter ends a gradient angle's undo step, as in every number field", () => {
+    const { view, editor, node } = setup([
+      createRect({ id: 'a', width: 100, height: 50, fill: gradient(['#000000', '#ffffff'], 50) }),
+    ])
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    const angle = view.getByRole('spinbutton', { name: 'Angle' }) as HTMLInputElement
+    const at = () => {
+      const fill = node('a').fill as Extract<Paint, { kind: 'linear-gradient' }>
+      return Math.round(
+        (Math.atan2(fill.to.y - fill.from.y, fill.to.x - fill.from.x) * 180) / Math.PI,
+      )
+    }
+    fireEvent.focus(angle)
+    for (const value of ['45', '90']) {
+      angle.value = value
+      fireEvent.input(angle)
+      fireEvent.keyDown(angle, { key: 'Enter' })
+      flushSync()
+    }
+    expect(at()).toBe(90)
+    editor.document.undo()
+    expect(at()).toBe(45)
+  })
+
   it("a stop's rgba() alpha is the picker's alpha", () => {
     const fill = gradient(['rgba(255,0,0,0.25)', '#ffffff'], 50)
     const { view } = setup([createRect({ id: 'a', fill })])

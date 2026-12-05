@@ -21,7 +21,7 @@
   import ColorPicker from '../ColorPicker/ColorPicker.svelte'
   import BoneSection from './BoneSection.svelte'
   import Icon, { NODE_ICONS } from '../Icon.svelte'
-  import { eachNode, nextMergeKey, sharedValue } from './fields'
+  import { eachNode, sharedValue } from './fields'
   import type { KeyframeControl } from './fields'
   import FontField from './FontField.svelte'
   import EffectsSection from './EffectsSection.svelte'
@@ -29,6 +29,7 @@
   import { takesMarkers } from '../../model/markers'
   import ForeignSection from './ForeignSection.svelte'
   import KeyframeButton from './KeyframeButton.svelte'
+  import NumberInput from '../NumberInput.svelte'
   import NumericProperty from './NumericProperty.svelte'
   import PathSection from './PathSection.svelte'
   import ShapeSection from './ShapeSection.svelte'
@@ -188,7 +189,6 @@
   const strokeMixed = $derived(new Set(nodes.map((node) => paintKey(node, 'stroke'))).size > 1)
   // Foreign nodes paint themselves through their own markup.
   const paintable = $derived(nodes.some((node) => node.type !== 'foreign'))
-  const anchorMergeKeys = { x: '', y: '' }
   /** The Bone dropdown's value when the selected parts are on different bones. */
   const MIXED_BONE = 'mixed:'
   const bones = $derived(boneEntries(project))
@@ -342,23 +342,13 @@
 {/snippet}
 
 {#snippet anchorInput(axis: 'x' | 'y', value: number | '')}
-  <input
+  <NumberInput
     aria-label={t('props.anchorAxis', { axis: axis.toUpperCase() })}
-    type="number"
-    inputmode="decimal"
+    fieldKey={`anchor-${axis}`}
     {value}
     step={1}
     placeholder={value === '' ? t('props.mixed') : undefined}
-    onfocus={() => {
-      anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`)
-    }}
-    oninput={(event) => {
-      if (event.currentTarget.value === '') return
-      const nextValue = Number(event.currentTarget.value)
-      if (!Number.isFinite(nextValue)) return
-      if (!anchorMergeKeys[axis]) anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`)
-      changeAnchor(axis, nextValue, anchorMergeKeys[axis])
-    }}
+    onChange={(nextValue, mergeKey) => changeAnchor(axis, nextValue, mergeKey)}
   />
 {/snippet}
 
