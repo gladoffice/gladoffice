@@ -20,7 +20,6 @@ import { docKindFor, kindFamily } from '../../utils/pages'
 import { docFromTemplate } from '../../utils/factory'
 import { templateApplied, templateMusicFor } from '../../utils/template-sound'
 import { videoTemplateTaken } from '../template-taken'
-import { fitOnOpen } from '../actions'
 
 // ───────────────────────────── apply template
 
@@ -67,8 +66,7 @@ function applyTemplate(template: Template, mode: ApplyMode) {
     // undoable, unlike loading a new document
     editor.mapDocument((d) => takeTemplate(d, template))
     videoTemplateTaken(music, { token: templateApplied(), base: editor.doc })
-    editor.setPageIndex(0)
-    fitOnOpen()
+    editor.setPageIndex(0, true) // a whole document came in: its kind's fit
   } else {
     // template pages with fresh ids (links follow), re-laid-out for the open design's size
     editor.insertPages(copyPages(template, editor.doc), editor.pageIndex, mode === 'page')
@@ -120,6 +118,7 @@ async function keepContent(template: Template, only?: number, openNew?: OpenNew)
     if (only === undefined) keepInTemplate(d, result.pages, template.id)
     else d.pages.splice(only, 1, ...result.pages)
   })
+  if (only === undefined) editor.opened++ // the whole design came in: its kind's fit
   editor.checkTextFit(result.fit)
   return result
 }

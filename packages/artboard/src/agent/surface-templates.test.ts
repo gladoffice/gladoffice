@@ -431,6 +431,18 @@ describe('artboard agent template tools', () => {
     expect(unknown.isError).toBe(true)
   })
 
+  it("apply_template takes the whole document in, so it comes up with its kind's fit", async () => {
+    // a deck at the size of the template it takes: only the replaced content brings the fit
+    const { begin } = open(deckWithContent())
+    const run = await begin('opened')
+    const before = editor.opened
+    await run.call('apply_template', { id: 'forest-pitch', sampleContent: true })
+    expect(editor.opened).toBe(before + 1)
+    // keeping the content in another template's design replaces the whole design too
+    await run.call('apply_template', { id: 'sunrise-pitch' })
+    expect(editor.opened).toBe(before + 2)
+  })
+
   it("apply_template keeps a design's content", async () => {
     const doc = createDocument({ name: 'Flyer', width: 1080, height: 1350 })
     doc.pages[0]!.elements = [

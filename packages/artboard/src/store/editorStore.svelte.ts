@@ -338,8 +338,12 @@ class EditorStore {
   /** the name a new document was made with (the shell's "Untitled …"): a document that
    * still has it reports a new name of its own as a real one */
   untitledName = UNTITLED_DESIGN
+  /** counts the whole documents that came in (new, open, a template taking it over): each
+   * comes up with its kind's fit (actions.ts, comeUp) */
+  opened = $state(0)
 
   loadDoc(doc: ArtboardDocument) {
+    this.opened++
     this.#gestureStart = null
     this.masterView = null
     this.doc = keepResults(doc, () => this.mapDocument(() => {}, { noHistory: true }))
@@ -980,7 +984,9 @@ class EditorStore {
 
   // ───────────────────────── pages
 
-  setPageIndex(i: number) {
+  /** `cameIn`: a whole document came in (a template took it over), counted in `opened` */
+  setPageIndex(i: number, cameIn = false) {
+    if (cameIn) this.opened++
     this.pageIndex = clamp(i, 0, this.doc.pages.length - 1)
     this.pageRange = []
     this.select([])

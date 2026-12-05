@@ -22,7 +22,6 @@
   import { tabChangesLevel } from '../../text/runs'
   import { shapeTextOf } from '../../utils/shape-text'
   import { documentLang } from '../../layout/direction'
-  import { resolveKind } from '../../export/html/kind'
   import { offersNewSizes } from '../../data/presets'
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
@@ -31,8 +30,8 @@
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import {
+    comeUp,
     fitCanvas,
-    fitOnOpen,
     insertElements,
     nextPlaceholder,
     shapeSize,
@@ -212,7 +211,7 @@
       editor.viewportSize = { width: el.clientWidth, height: el.clientHeight }
       // a canvas nobody zoomed or scrolled fits the new size (a panel or the notes opened);
       // else the page stays horizontally centred as the viewport resizes (panel drawer)
-      if (fitted && !preview.active) fitCanvas(editor.fitMode)
+      if (fitted) fitCanvas(editor.fitMode)
       else editor.pan = { x: editor.pan.x + (el.clientWidth - prev) / 2, y: editor.pan.y }
       prev = el.clientWidth
     })
@@ -220,35 +219,22 @@
     return () => ro.disconnect()
   })
 
-  // another document opens at its own width, before its fit below
-  const docId = $derived(editor.doc.id)
+  // the fit a whole document or another page comes up with (actions.ts, comeUp). Only these
+  // values: no edit moves the canvas, and a remount (back from Slide Sorter) keeps the view
+  const opened = $derived(editor.opened)
+  const pageKey = $derived(page?.id ?? '')
   $effect(() => {
-    void docId
-    untrack(() => preview.reset())
-  })
-  // fit whenever another document, page or document size comes up. Only these values: the
-  // doc object is new after every edit, and a page that grows or shrinks as it is edited (a
-  // hugging website page) keeps its zoom and scroll, so no edit moves the canvas. Another
-  // slide of the same deck keeps the deck's view (a fit, or the zoom; editor.showPage)
-  const docKey = $derived(`${editor.doc.id} ${editor.doc.width} ${editor.doc.height}`)
-  const pageKey = $derived(page?.id)
-  let shownDocKey = ''
-  $effect(() => {
-    const doc = docKey
-    void pageKey
-    untrack(() => {
-      const sameDeck = doc === shownDocKey && resolveKind(editor.doc) === 'deck'
-      shownDocKey = doc
-      // a preview width keeps its own fit (the stored height is the desktop's)
-      if (preview.active) return
-      if (sameDeck) editor.showPage()
-      else fitOnOpen() // the kind's fit (actions.ts, OPENING_FIT)
-    })
+    void opened
+    const shownPage = pageKey
+    untrack(() => comeUp(shownPage))
   })
 
-  // another preview width keeps the zoom (website-app.md, Width preview)
+  // another preview width keeps the zoom (website-app.md, Width preview); a remount moves nothing
+  let centredWidth = untrack(() => preview.width)
   $effect(() => {
     const w = preview.width
+    if (w === centredWidth) return
+    centredWidth = w
     untrack(() => {
       const vw = editor.viewportSize.width
       if (vw) editor.pan = { x: (vw - w * editor.zoom) / 2, y: editor.pan.y }

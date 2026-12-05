@@ -755,9 +755,8 @@ tab was shown, the resize found the canvas "not fitted" and moved the page right
 the canvas width to keep it centred. Now a fit asked for while the canvas has no size stays
 pending: the canvas counts as fitted, and the first resize that gives it a size fits it, in
 the kind of fit that was asked for. A zoom before then drops the pending fit. No zoom or
-scroll is stored with a document or a session, so a reload always comes up fitted. Slides
-(a deck) come up as **Fit width & height**, whatever the canvas's shape; Design, Website &
-App keep their fit (all of the page, a long page its width from the top).
+scroll is stored with a document or a session, so a reload always comes up fitted, with its
+kind's fit (Status bar zoom group, The fit a document comes up with).
 
 **One view for the whole deck** (owner decision, 2026-11-13, like PowerPoint). In Slides the
 zoom belongs to the deck, not the slide: another slide (the rail, Page Up/Down, Slide
@@ -765,15 +764,15 @@ Master view's layouts) keeps it. A canvas still fitted (nobody zoomed, scrolled 
 since the fit) fits the next slide the same way, so Fit stays Fit. Otherwise the zoom stays
 and the slide is centred, or, along an axis where it is larger than the canvas at that zoom,
 shown from its top or left edge less the fit margin. No pan is remembered per slide. Another
-document or a new slide size fits again. Design, Website & App still fit each page they
-show (their pages differ in size).
+document, a template taking the deck over or Resize fits again. Design, Website & App still
+fit each page they show (their pages differ in size).
 
 **Acceptance** (`e2e/web/canvas-keeps-scroll.spec.ts`, Chromium): `Website: edits after
 scrolling down leave the canvas where it is`, `Design: edits after zooming in and scrolling
 down leave the canvas where it is`, `Slides: edits after zooming in and scrolling down leave
 the canvas where it is`; (`store/editorStore.test.ts`) `the canvas is fitted until a zoom or
-pan moves it`, `a fit asked before the canvas has a size waits for it`, `slides fit width &
-height; a design keeps the fit it comes up with`, `another slide keeps the deck zoom: a fit
+pan moves it`, `a fit asked before the canvas has a size waits for it`, `fit width & height
+shows a long page whole, a slide and a design alike`, `another slide keeps the deck zoom: a fit
 stays a fit, else centred or from the top left`; (`e2e/web/slides-view.spec.ts`, Chromium)
 `Slides: a reloaded deck is fitted and centred at 1400×900`, `Slides: a reloaded deck is
 fitted and centred at 1000×700` (a slowed CPU, the deck restored as the open tab and behind
@@ -829,18 +828,36 @@ Owner request, 2026-11-09 (the keyboard button and the order of the first two, 2
   canvas edge; the other axis keeps the full margin, and of the two ways round the larger
   page wins. Every whole-page fit does this, the one a page comes up with too.
 - **The fit a document comes up with** (owner request, 2026-12-05) is one per kind, in one
-  table (`OPENING_FIT`, applied by `fitOnOpen`, both in `components/actions.ts`): Design, Slides and Video come up with **Fit width & height**
-  (a long design page too: there is no long-page width fit any more), Website & App with
-  **Fit viewport**. It applies when a new file or an opened file comes up, when another
-  page or document size comes up (another page of a design or a website, Resize), and when
-  a template replaces the whole design (re-choosing a template); another slide of a deck
-  keeps the deck's view (a fit, or the zoom). The zoom is never stored: no setting or saved
-  view overrides the opening fit, and a zoom the user chose lasts until one of those
-  moments. Acceptance (`components/actions.test.ts`): `each kind comes up with its own fit:
-design, slides and video fit width & height, website and app fit viewport`;
-  (`components/opening-fit.test.ts`) `a new <kind> comes up with <fit>`, `an opened <kind>
-comes up with <fit>`, `a <kind> that takes a template again comes up with <fit>`, for
-  each of Design, Slides, Video, Website and App.
+  table (`OPENING_FIT` in `components/actions.ts`): Design, Slides and Video come up with
+  **Fit width & height** (a long design page too: there is no long-page width fit any
+  more), Website & App with **Fit viewport**.
+  - **When.** One rule, no guess from the document's id or size: the fit runs when the
+    document's content is replaced or another page is shown. The store counts the whole
+    documents that come in (`editor.opened`): a new file, an opened file, a template taking
+    the whole design over in the Templates panel (with or without keeping the content,
+    a website replaced by an app template too) and the agent's `apply_template`. The canvas
+    (`comeUp` in `components/actions.ts`) fits when that count or the page shown changes:
+    another page of a design, a website or an app comes up with the kind's fit (at a
+    preview width too, where Fit viewport fits the preview's screen); another slide keeps
+    the deck's view (a fit, or the zoom). Resize asks for the kind's fit itself. A canvas
+    mounted again on the same document and page (Slide Sorter or Outline back to Normal)
+    keeps the view the user left.
+  - **Preview.** A whole document that comes in drops the preview size before its fit, so
+    it never fits the old document's screen. A canvas still fitted, at a preview width too,
+    fits again in the same way as it resizes; a zoom by hand stays.
+  - **Stored zoom.** None: no setting or saved view overrides the fit a document comes up
+    with, and a zoom the user chose lasts until one of the moments above.
+  - Acceptance (`components/actions.test.ts`): `each kind comes up with its own fit: design,
+slides and video fit width & height, website and app fit viewport`;
+    (`components/opening-fit.test.ts`, a 1200 × 700 canvas) `a new <kind> comes up with
+<fit>`, `an opened <kind> comes up with <fit>`, `a <kind> that takes a template again comes
+up with <fit>` for each of Design, Slides, Video, Website and App, `a website that takes an
+app template comes up with the app's screen, not the old preview's`, `another page at a
+preview width comes up with fit viewport at that width`, `a canvas fitted at a preview width
+fits again as it resizes; a zoom by hand stays`, `back from Slide Sorter the deck keeps the
+zoom the user chose`, `Resize comes up with the kind's fit at the new size`;
+    (`agent/surface-templates.test.ts`) `apply_template takes the whole document in, so it
+comes up with its kind's fit`.
 - Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
   Slide Master view and at a Website & App preview width (where they fit the preview's
   width and its laid-out page, not the stored design's). Fit width & height always fits the

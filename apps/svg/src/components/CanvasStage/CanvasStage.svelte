@@ -72,6 +72,8 @@
     return ids.map((part) => ({ id: part, box: getNodeWorldBBox(displayProject, part) }))
   })
   let workspace = $state<HTMLDivElement>()
+  /** the floating zoom controls, which a fit keeps clear of */
+  let zoomControls = $state<HTMLDivElement>()
   // A press focuses the canvas for its keys without a focus ring, and keys (Escape, tool
   // letters) leave it off until focus leaves or Tab moves it; Tab into the canvas shows it
   // (docs/spec/svg-editor.md, Canvas focus).
@@ -156,15 +158,20 @@
     const height = artboardHeight
     /**
      * Fit width & height (what an artboard comes up with, and after a mode change) and Fit
-     * width as in the design editor, up to 200 %, with the image editor's 24 px margin on
-     * every side (docs/spec/svg-editor.md, Zoom)
+     * width as in the design editor, up to 200 %, in the canvas above the zoom controls, with
+     * the image editor's 24 px margin on every side, or a tenth of a small canvas
+     * (docs/spec/svg-editor.md, Zoom)
      */
     const fit = (mode: FitMode = 'page') => {
-      const margins = 2 * FIT_MARGIN
-      if (!workspace || workspace.clientWidth <= margins || workspace.clientHeight <= margins)
-        return null
-      const availableWidth = Math.max(100, workspace.clientWidth - margins)
-      const availableHeight = Math.max(100, workspace.clientHeight - margins)
+      if (!workspace) return null
+      // the floating zoom controls: their height and their offset from the canvas's bottom
+      const bottom = workspace.getBoundingClientRect().bottom
+      const top = zoomControls?.getBoundingClientRect().top
+      const reserve = top && bottom > top ? bottom - top : 0
+      const [w, h] = [workspace.clientWidth, workspace.clientHeight - reserve]
+      if (w <= 0 || h <= 0) return null
+      const inside = (size: number) => size - 2 * Math.min(FIT_MARGIN, size / 10)
+      const [availableWidth, availableHeight] = [inside(w), inside(h)]
       const zoom = Math.min(
         2,
         availableWidth / width,
@@ -172,7 +179,7 @@
       )
       // a fitted width taller than the view starts at its top, where a fitted page would
       const over = height * zoom - availableHeight
-      return { zoom, panX: 0, panY: over > 0 ? over / 2 : 0 }
+      return { zoom, panX: 0, panY: -reserve / 2 + (over > 0 ? over / 2 : 0) }
     }
 
     editor.viewport.fitHandler = fit
@@ -461,6 +468,7 @@
 
     <!-- the shared zoom group, loaded after the editor's first open (svg-editor.md, Zoom) -->
     <div
+      bind:this={zoomControls}
       class="zoom-controls"
       role="group"
       aria-label={t('canvas.zoomControls')}

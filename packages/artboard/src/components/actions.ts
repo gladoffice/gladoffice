@@ -218,7 +218,7 @@ export function fitCanvas(mode: FitMode): void {
 
 /** the fit each kind comes up with (docs/spec/editors/design-editing.md, The fit a document
  * comes up with) */
-export const OPENING_FIT: Record<DocKind, FitMode> = {
+const OPENING_FIT: Record<DocKind, FitMode> = {
   design: 'page',
   deck: 'page',
   video: 'page',
@@ -226,9 +226,28 @@ export const OPENING_FIT: Record<DocKind, FitMode> = {
   app: 'viewport',
 }
 
-/** a new or opened file, another page or size, a template taken again: the kind's fit */
+/** the kind's fit (OPENING_FIT); Resize asks for it too */
 export function fitOnOpen(): void {
   fitCanvas(OPENING_FIT[resolveKind(editor.doc)])
+}
+
+/** the document (`editor.opened`) and page the canvas last came up with */
+let shown = { opened: -1, page: '' }
+
+/**
+ * The canvas shows `page` of the document `editor.opened` counts. A whole document that came
+ * in (new, open, a template taking it over) drops the old preview size and comes up with its
+ * kind's fit; another page of a design, a website or an app does too, at a preview width as
+ * well; another slide keeps the deck's view (editor.showPage). The same document and page
+ * again (the canvas mounted anew: Slide Sorter or Outline back to Normal) keeps the view.
+ */
+export function comeUp(page: string): void {
+  const sameDoc = shown.opened === editor.opened
+  if (sameDoc && shown.page === page) return
+  shown = { opened: editor.opened, page }
+  if (!sameDoc) preview.reset()
+  if (sameDoc && resolveKind(editor.doc) === 'deck') editor.showPage()
+  else fitOnOpen()
 }
 
 /** Slide Show › From Beginning or From Current Slide (the menu, F5, Shift+F5, ⌘Return…). */

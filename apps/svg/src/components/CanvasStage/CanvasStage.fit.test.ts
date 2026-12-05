@@ -23,7 +23,57 @@ const view = (editor: Editor) => {
   return { zoom, panX, panY }
 }
 
+/** a canvas of `w` × `h` whose zoom controls float 14 px above its bottom, 28 px tall */
+function canvasOf(w: number, h: number) {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(w)
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(h)
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const top = this.classList.contains('zoom-controls') ? h - 14 - 28 : 0
+    const height = this.classList.contains('zoom-controls') ? 28 : h
+    return {
+      x: 0,
+      y: top,
+      left: 0,
+      top,
+      width: w,
+      height,
+      right: w,
+      bottom: top + height,
+    } as DOMRect
+  })
+}
+
 describe('canvas fit', () => {
+  it('a fitted artboard keeps clear of the zoom controls', async () => {
+    canvasOf(1200, 500)
+    const editor = new Editor()
+    editor.document.replaceProject(createBlankProject(), true)
+    enterMode(editor, 'design')
+    render(CanvasStage, { context: editorContext(editor) })
+    await nextFrame()
+    // the controls' 28 px and their 14 px offset are kept below the area the fit uses
+    const reserve = 42
+    const zoom = (500 - reserve - 2 * MARGIN) / 600
+    expect(view(editor)).toEqual({ zoom, panX: 0, panY: -reserve / 2 })
+    // the artboard's bottom edge sits the margin above the controls' top
+    const bottom = 500 / 2 - reserve / 2 + (600 * zoom) / 2
+    expect(bottom).toBeCloseTo(500 - reserve - MARGIN)
+  })
+
+  it('a small canvas shrinks the margin to a tenth of its size', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(200)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(120)
+    const editor = new Editor()
+    editor.document.replaceProject({ ...createBlankProject(), width: 100, height: 100 }, true)
+    enterMode(editor, 'design')
+    render(CanvasStage, { context: editorContext(editor) })
+    await nextFrame()
+    // 12 px above and below a 120 px canvas, not 24 px: 96 px are left for the drawing
+    expect(editor.viewport.zoom).toBeCloseTo(96 / 100)
+  })
+
   it('a new or opened artboard comes up with fit width & height and a 24 px margin', async () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200)
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500)

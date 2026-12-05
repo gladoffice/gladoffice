@@ -1252,7 +1252,7 @@ export function createArtboardAgentSurface(
             const next = produce(doc, (d) => takeTemplate(d as ArtboardDocument, template))
             edit(run.id, () => install(next))
             videoTemplateTaken(music, { token: templateApplied(), base: store.doc })
-            store.setPageIndex(0)
+            store.setPageIndex(0, true) // a whole document came in: its kind's fit
             sampleDoc = store.doc
             const listed = sampleTextOf(store.doc, template)
             return edited(
@@ -1286,7 +1286,7 @@ export function createArtboardAgentSurface(
           const own = wordsOf(store.doc.pages.map((p) => p.elements))
           edit(run.id, () => install(next))
           store.checkTextFit(result.fit)
-          store.setPageIndex(0)
+          store.setPageIndex(0, true) // the whole design came in: its kind's fit
           return edited(
             {
               applied: true,
