@@ -510,6 +510,32 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     }
   })
 
+  it('a shape the gallery does not list does not limit the resize', async () => {
+    const kit = await loadShapeKit()
+    // an id from another build: the outline is kept and the layer resized by its transform
+    const unlisted = {
+      ...kit.newShapeNode('rect', { x: 0, y: 0, width: 1, height: 100 }),
+      shapeId: 'unlisted',
+    }
+    const app = mountApp([unlisted as never, rect('plain', { x: 20, y: 0 })])
+    app.editor.selection.select([unlisted.id, 'plain'])
+    flushSync()
+    const corner = app.viewport.querySelector('[data-transform-handle="se"]')!
+    app.drag(
+      [
+        [60, 100],
+        [45, 75],
+        [30, 50],
+      ],
+      { shiftKey: true, ctrlKey: true },
+      corner,
+    )
+    const after = app.project().nodes[unlisted.id] as ShapeNode
+    expect(after.transform.scaleX).toBeCloseTo(0.5)
+    expect(after.d).toBe(unlisted.d)
+    expect(app.project().nodes.plain!.transform.scaleX).toBeCloseTo(0.5)
+  })
+
   it('a resize at the 1 px floor keeps the fixed edge', async () => {
     const kit = await loadShapeKit()
     const thin = kit.newShapeNode('rect', { x: 100, y: 100, width: 1, height: 100 })

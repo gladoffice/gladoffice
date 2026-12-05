@@ -35,15 +35,16 @@ export function drawnShape(
 
 /**
  * The shape layers a resize draws again at their new sizes, as it starts: of the layers the
- * gesture moves (`ids`, none inside another), the gallery shapes, once the gallery has loaded;
- * only these limit the gesture (gestureFactors).
+ * gesture moves (`ids`, none inside another), the shapes the loaded gallery lists (any other
+ * keeps its outline and takes the transform); only these limit the gesture (gestureFactors).
  */
 export function shapeSnapshots(project: Project, ids: readonly NodeId[]): Map<NodeId, ShapeNode> {
   const shapes = new Map<NodeId, ShapeNode>()
-  if (!shapeKit.current) return shapes
+  const kit = shapeKit.current
+  if (!kit) return shapes
   for (const id of ids) {
     const node = Object.hasOwn(project.nodes, id) ? project.nodes[id] : undefined
-    if (node?.type === 'shape') shapes.set(id, node)
+    if (node?.type === 'shape' && kit.isShapeId(node.shapeId)) shapes.set(id, node)
   }
   return shapes
 }
