@@ -3,7 +3,7 @@
 // entries declare (security review 2026-11-13).
 import { deflateSync, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, test, vi } from 'vitest'
-import { inflateWithin, unzipCapped } from '../src/unzip-capped'
+import { inflateWithin, readZipPayload, unzipCapped } from '../src/unzip-capped'
 
 const CAPS = { entry: 4 << 20, total: 4 << 20, count: 8 }
 
@@ -245,9 +245,25 @@ test('a small zip is read whole only within what its entries may declare', () =>
   expect(() => unzipCapped(many, { entry: 1024, total: 1 << 20, count: 8 })).toThrow(/zip rejected/)
 })
 
-test('a deflated entry with no stream at all is refused; an empty stream (03 00) is read', () => {
-  expect(() => inflateWithin(new Uint8Array(), 0, 'empty')).toThrow(/does not inflate/)
+test('a deflated entry with no stream that declares 0 bytes is empty; one that declares bytes, or inflates past 0, is refused', () => {
+  // Word writes an empty part as a DEFLATE entry with no data at all (zip-gate reads it alike)
+  expect(inflateWithin(new Uint8Array(), 0, 'empty')).toEqual(new Uint8Array())
   expect(inflateWithin(new Uint8Array([0x03, 0x00]), 0, 'empty')).toEqual(new Uint8Array())
+  expect(() => inflateWithin(new Uint8Array(), 5, 'empty')).toThrow(/does not inflate/)
+  expect(() => inflateWithin(deflateSync(strToU8('abc')), 0, 'grows')).toThrow(
+    /inflates past its declared size/,
+  )
+  const entry = { name: 'word/empty.xml', method: 8, csize: 0, usize: 0, dataStart: 0 }
+  const read = () => new Uint8Array()
+  expect(readZipPayload(read, entry)).toBe(0)
+  expect(() => readZipPayload(read, { ...entry, usize: 5 })).toThrow(/empty DEFLATE stream/)
+  const grows = deflateSync(strToU8('abc'))
+  expect(() =>
+    readZipPayload((at, length) => grows.subarray(at, at + length), {
+      ...entry,
+      csize: grows.length,
+    }),
+  ).toThrow()
 })
 
 test('an entry named __proto__ is kept as an entry, and its U+FEFF twin refused', () => {

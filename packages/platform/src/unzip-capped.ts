@@ -51,9 +51,11 @@ interface InflateState {
  * Deflated `data` inflated into exactly `size` bytes (the size its entry declares): one byte
  * more is refused as soon as it is made, fewer is refused, and so is input left after the end
  * of the DEFLATE stream (fflate would copy that tail again on every later step). A stream
- * that never ends (no data at all) is refused; an empty stream (03 00) is read.
+ * that never ends is refused; an empty stream (03 00) is read, and so is an entry with no
+ * stream at all that declares 0 bytes (Word writes those; zip-gate reads them alike).
  */
 export function inflateWithin(data: Uint8Array, size: number, name: string): Uint8Array {
+  if (!data.length && !size) return new Uint8Array()
   const out = new Uint8Array(size)
   let filled = 0
   let over = false
@@ -92,8 +94,9 @@ export function inflateWithin(data: Uint8Array, size: number, name: string): Uin
  * A checked entry read in 4 KiB slices by `read` (a file's bytes, not held whole), its output
  * forwarded only when the caller needs it; the bytes it inflates to. Refused past the size it
  * declares (`ZipPayloadReader`), with data after the end of its DEFLATE stream, or when the
- * stream never ends (a deflated file entry with no data at all included; a directory entry
- * declares no data whatever its method, so one without any is empty).
+ * stream never ends (a deflated entry with no data that declares bytes included). An entry
+ * with no data that declares 0 bytes, stored or deflated (Word writes those), or a directory
+ * entry, is empty.
  */
 export function readZipPayload(
   read: (offset: number, length: number) => Uint8Array,
@@ -101,7 +104,12 @@ export function readZipPayload(
   output?: (chunk: Uint8Array) => void,
 ): number {
   const meter = new ZipPayloadReader(entry)
-  if ((entry.method === 0 || entry.name.endsWith('/')) && !entry.csize && !entry.usize) return 0
+  if (
+    (entry.method === 0 || entry.method === 8 || entry.name.endsWith('/')) &&
+    !entry.csize &&
+    !entry.usize
+  )
+    return 0
   const accept = (chunk: Uint8Array) => {
     meter.accept(chunk)
     if (chunk.length) output?.(chunk)
