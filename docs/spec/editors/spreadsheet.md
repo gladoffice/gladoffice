@@ -1224,36 +1224,60 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
   number tolerance) stays correct: the local engine is not Excel, and a plausible wrong
   number in the file is worse than none. The editor still computes and shows results
   with its engines; only the file is affected.
-  - **One rule, one function.** A save that changes anything formulas may read (a cell
-    value or formula, a fill, rows or columns inserted, removed or moved, a sort, sheets
-    added, removed, renamed or reordered, defined names, tables, pivots, filters or
-    hyperlinks) leaves every formula cell of every worksheet without its cached value:
-    its `<v>` and the `t` that typed that value are removed, the formula is kept. So
-    are the cells of every array and data-table range (`<f t="array" ref>`,
-    `<f t="dataTable" ref>`: legacy arrays, dynamic-array spills, data-table results),
-    whose values come from that formula. `<calcPr fullCalcOnLoad="1">` is set, a new
-    `calcPr` written in schema order (CT_Workbook: after `sheets`, `functionGroups`,
-    `externalReferences` and `definedNames`, before `oleSize` and the rest), so Excel and
-    other spreadsheet applications compute every result on open. A save that changes
-    only styles, formats, column widths, comments, data validation, conditional formats,
-    page setup, protection, charts, pictures or document properties keeps every `<v>`
-    byte for byte. The function is the gateway's `formulaResultsRemoved`
-    (`packages/xlsx-gateway/src/gateway/formula-results.ts`), used by the editor's save
-    (`apps/sheets/src/web/bridge.ts`, after the last phase of a save, recovery
-    captures included; a split save remembers whether its first phase changed values)
-    and by the CLI's `writeWorkbook`.
+  - **One rule, one function.** A save that changes anything formulas may read leaves
+    every formula cell of every worksheet without its cached value: its `<v>` and the `t`
+    that typed that value are removed, the formula is kept. So are the cells of every
+    array and data-table range (`<f t="array" ref>`, `<f t="dataTable" ref>`: legacy
+    arrays, dynamic-array spills, data-table results), whose values come from that
+    formula. `<calcPr fullCalcOnLoad="1">` is set, a new `calcPr` written in schema order
+    (CT_Workbook: after `sheets`, `functionGroups`, `externalReferences` and
+    `definedNames`, before `oleSize` and the rest). A save that changes only formatting
+    or metadata keeps every `<v>` byte for byte. The function is the gateway's
+    `formulaResultsRemoved` (`packages/xlsx-gateway/src/gateway/formula-results.ts`),
+    used by the editor's save (`apps/sheets/src/web/bridge.ts`, after the last phase of a
+    save, recovery captures included; a split save remembers whether its first phase
+    changed values, and forgets it when the session closes) and by every xlsx the CLI
+    writes.
+  - **One classifier (Codex review 10).** `SAVE_OPERATIONS` in the same module lists every
+    kind of save operation as value-changing or format-only, and both the editor
+    (`saveOperations` of a save request) and the CLI (`cliSaveOperations` of a batch) map
+    their requests onto it; a save is value-changing when any of its operations is.
+    Value-changing: a cell value or formula, a constant fill, inserting, removing or moving
+    rows or columns, merging or unmerging cells, adding, duplicating, removing, renaming
+    or reordering sheets, defined names, tables, pivots (added, refreshed or relaid out),
+    filters and hyperlinks. Format-only: a cell's formatting, row height, column width,
+    hiding rows, columns or sheets, outline levels, whole-column formats, charts,
+    pictures and shapes, sparklines, conditional formats, data validation, notes, page
+    setup, protection, protected ranges, the theme and document properties.
+  - **Every part, or no save (Codex review 10).** The workbook and its worksheets are
+    found through their relationships, each target resolved with the platform's part
+    path (`@gladoffice/platform/part-path`) and matched to a ZIP entry as Open Packaging
+    Conventions match part names, without regard to letter case (the engine opens
+    `xl/worksheets/Sheet4.xml` for a relationship to `sheet4.xml`). A worksheet too
+    large to read whole (past the engine's 64 MiB entry limit) is processed in bands of
+    rows through the engine's row reader, the same streaming path as the save planner's,
+    and written back as patches. A worksheet target with no entry, two entries that
+    differ only in case, or markup the tag reader cannot read fails the save with a
+    message naming the part; no part keeps its values silently. The pass keeps only the
+    array ranges that can still hold a later cell, so a sheet of many single-cell arrays
+    costs one look per cell.
   - **Read through the tag reader:** a cell is an element `c` in the SpreadsheetML
     namespace, Transitional or Strict, by binding, whatever its prefix; comments, CDATA,
     processing instructions and elements of other namespaces are never cells. A cell's
     place comes from its `r` attribute, in either quote style, or from its position in
-    its row. A worksheet part the reader cannot read is left as written and the save
-    reports it (the CLI's `formula_values_kept` warning); fullCalcOnLoad is still set.
-  - **Manual calculation:** a workbook with `calcMode="manual"` keeps its mode. ECMA-376
-    Part 1 (18.2.2, calcPr) defines `fullCalcOnLoad` as a full calculation when the
-    workbook is opened, with no exception for the calculation mode, so the same rule
-    applies; the CLI adds a `manual_calculation` note saying Excel computes the formulas
-    on open and that F9 computes them again later. Checking this in Excel on Windows is
-    an owner item (TODO.md).
+    its row.
+  - **Conversions (Codex review 10).** An xlsx the CLI writes from another format (an ODS,
+    a legacy `.xls`, a `.gladsheet`, whose cache sidecar may be older than its cells) and
+    a workbook the editor opened by converting another format follow the same rule: the
+    converted values are not Excel's, so every formula is saved without one. The CLI
+    builds the whole output, removal included, in memory and writes the destination
+    once, so an interrupted apply leaves the old file or the new one, never a mix.
+  - **Manual calculation:** a workbook with `calcMode="manual"` keeps its mode and gets
+    `fullCalcOnLoad` like any other. The CLI's `manual_calculation` warning states the
+    facts only: the formulas are saved without values, the workbook calculates manually,
+    and the values appear once the workbook is recalculated (F9, Ctrl+Alt+F9 for every
+    formula); it promises no recalculation on open. Checking Excel's behaviour on
+    Windows is an owner item (TODO.md).
   - **Readers without a formula engine** (previews, openpyxl or pandas reading values)
     see no value for the formulas of a changed workbook until a spreadsheet application
     saves it again. This is the accepted cost.
@@ -1261,7 +1285,11 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     written over an array formula's anchor removes the cells of its former range (read
     from the part before the edit; a cell with its own formatting keeps only that), as
     Excel clears a spill when its anchor changes, so no former result stays behind as a
-    literal. A value or formula written over a shared
+    literal. A data-table master is treated the same. The former range is cleared before
+    the batch's own cell edits are applied, so a value the same batch writes inside it
+    stays (Codex review 10); a scalar formula written over an anchor keeps no `t` or
+    `ref`. Masters are found by the tag reader: real elements only (never inside a
+    comment), attributes in any order, a SpreadsheetML prefix such as `<s:f>` included. A value or formula written over a shared
     formula's master gives each follower its own formula, translated from the master's,
     so no follower is left pointing at a master that is gone.
   - **XML edits (Codex reviews 8 and 9):** every attribute edit in worksheet and workbook
@@ -1276,20 +1304,34 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     no unprefixed element sits outside it (an unprefixed element of an extension would
     otherwise move into the SpreadsheetML namespace); it rewrites tags by their positions
     from the reader, never inside a comment, CDATA section or processing instruction.
-    Markup the reader cannot read is left unchanged, and the edit is not made.
+    Markup the reader cannot read is left unchanged, and the edit is not made. Every tag
+    the cell-edit planner matches (`row`, `c`, `f`, `v`, `is`, the workbook root and
+    `calcPr`) is read by the tag reader, whitespace around `=` included (`<c r = "M2">`);
+    a cell the reader cannot classify refuses the save with a message (Codex review 10).
+    Namespace normalisation never writes inside a processing instruction and never drops
+    a prefix that is still named (`mc:Ignorable`, `mc:Choice Requires="x"`); a part it
+    cannot rewrite safely stays as it is and is edited by prefix-aware tags; a `calcPr`
+    inside `mc:AlternateContent` is the workbook's `calcPr`, and no second one is added.
   - Acceptance (`packages/xlsx-gateway/tests/formula-results.test.ts`) `a changed save
 strips every formula's value and type, shared followers included`, `the cells of an
 array or data-table range lose their values too`, `values in comments, CDATA and other
 namespaces are not cells`, `a strict-namespace worksheet loses its formula values the
 same way`, `a cell without an r attribute is placed by its position in the row`, `markup
-the reader cannot read is left unchanged and reported`;
+the reader cannot read fails the save, naming the part`, `every save operation kind is
+classified, and only formatting and metadata keep values`, `a worksheet whose entry
+differs from its relationship only in case loses its values too`, `a target with no entry
+fails the save`, `many single-cell arrays cost one look per cell`;
     (`apps/sheets/tests/formula-results-save.test.ts`) `an edited save leaves every
 formula in every sheet without a value`, `a style-only save keeps every stored value
-byte for byte`, `an unrelated edit never turns Excel's total into an engine value`;
+byte for byte`, `an unrelated edit never turns Excel's total into an engine value`,
+    `every request field maps to a classified operation`, `a column resize, a hidden row
+and a whole-column format keep every value`, `a worksheet past the entry limit loses its
+values in bands of rows`, `a workbook opened from another format saves without its
+converted values`;
     (`apps/sheets/tests/bridge-engine.test.ts`, through the bridge) `a save and a recovery
 capture through the bridge leave a typed formula without a value`, `a split save that
 changed values in its first phase strips them after its last; a style-only save keeps
-them`;
+them`, `an interrupted split save, then a style-only retry, still strips the values`;
     (`apps/sheets/tests/office-fixtures.test.ts`) `a saved workbook with one value changed
 holds no formula value, and a style-only save keeps them all` (every corpus file, no
     allow-list);
@@ -1310,7 +1352,10 @@ is bound to another namespace inside`, `binds r: once on the root, whatever quot
 input used`;
     (`packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply leaves every formula
 without a value and sets fullCalcOnLoad`, `a style-only apply keeps every stored value`,
-    `a manual-calculation workbook gets the manual_calculation note`;
+    `a manual-calculation workbook gets the manual_calculation note`, `a column width or a
+hidden row keeps every stored value`, `a mis-cased worksheet entry loses its values on
+apply`, `an apply writes the destination once`, `an ODS converted to xlsx keeps no
+converted value`, `a gladsheet with a stale cache sidecar converts without values`;
     (`packages/platform/tests/xml-tag.test.ts`) the tag reader's own tests.
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
@@ -1341,22 +1386,6 @@ without a value and sets fullCalcOnLoad`, `a style-only apply keeps every stored
     `a cell edit drops a mis-cased calculation chain`,
     `an unedited save preserves the original workbook bytes` and
     `an edited save of a byte-order-marked workbook sets fullCalcOnLoad`.
-  - Acceptance (unit, `apps/sheets/tests/formula-cache-save.test.ts`):
-    `a saved workbook has a cached value for every formula cell`,
-    `a formula typed in Sheets is saved with its result`,
-    `results are typed: numbers, text, booleans and errors`,
-    `shared formula followers get their own cached values`,
-    `array formulas keep their stored values and their dependents still compute`,
-    `results the engine cannot give keep the stored value`,
-    `a formula the save did not change keeps its stored value where the engine disagrees`,
-    `the saved workbook still asks Excel to recalculate and has no calcChain`,
-    `a workbook the engine cannot evaluate saves unchanged by the pass`;
-    (`apps/sheets/tests/bridge-engine.test.ts`) `a save through the bridge writes the
-result of a typed formula; a recovery capture does not`;
-    (the Office corpus, `apps/sheets/tests/office-fixtures.test.ts`) `computed formula
-results match Excel's cached values` (except the three listed engine differences, and
-    none replaced in an unedited save), and the saved workbook with its results passes the
-    schema check (`tools/ooxml-validate`).
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

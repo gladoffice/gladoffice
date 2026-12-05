@@ -1662,11 +1662,17 @@ path goes into a deck with addPicture and into a design as an image src`).
   written into the file. A workbook calculated by hand (`calcMode="manual"`) gets a
   `manual_calculation` note.
   `sheet check` reads stored results, and has the engine compute formulas the file
-  stores none for: an error result is `formula_error`, and only a formula the engine
-  cannot compute (a function it lacks, a formula it cannot parse, any formula of a
-  workbook with array formulas) is `formula_not_evaluated`. Acceptance
+  stores none for, reading only those cells (runs of adjacent cells in a row, never the
+  sheet's whole rectangle). A stored error result is `formula_error` at level error; an
+  error the local engine computes is `formula_error` at level warning, as the engine is
+  not Excel (a 3D reference such as `SUM(January:March!B8)` answers `#VALUE!` there), so
+  `--fail-on error` never fails on it. Only a formula the engine cannot compute (a
+  function it lacks, a formula it cannot parse, any formula of a workbook with array
+  formulas) is `formula_not_evaluated`. Acceptance
   (`packages/cli/tests/mcp-workflows-office.test.ts`) `sheet_check over MCP names a
-broken formula and a missing sheet with their cells`.
+broken formula and a missing sheet with their cells`; (`packages/cli/tests/xlsx-recalculation.test.ts`)
+  `sheet check warns, not errs, on an error only the local engine computes`, `sheet check
+reads only the cells of formulas without a stored result`.
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
   does; `cells` entries and their `style` too. A `cells` style takes the style
