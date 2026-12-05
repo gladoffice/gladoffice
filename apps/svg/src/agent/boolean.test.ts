@@ -16,6 +16,7 @@ import {
 import type { PathNode, Project } from '../model/types'
 import { booleanShapeIds } from '../store/boolean-actions'
 import { FLATTEN_TOLERANCE, flattenPathData } from '../engine/region'
+import { newShapeNode } from '../shapes/shape-path'
 import { booleanRefusal } from './boolean'
 import { applySvgOps, applySvgOpsWith } from './svg-ops'
 
@@ -98,6 +99,33 @@ describe('boolean ops', () => {
         Math.min(Math.hypot(p.x - 100, p.y - 100), Math.hypot(p.x - 160, p.y - 100)),
       ).toBeGreaterThan(49.8)
     }
+  })
+
+  it("a boolean result keeps the bottom layer's effects, as Convert to Path does", async () => {
+    const star = {
+      ...newShapeNode('star-5', { x: 0, y: 0, width: 100, height: 100 }, { id: 'star' }),
+      blur: 2,
+      shadow: { x: 3, y: 4, blur: 5, color: '#000000', opacity: 0.5 },
+      blend: 'multiply' as const,
+      markerEnd: 'arrow' as const,
+    }
+    const box = createRect({
+      id: 'box',
+      width: 60,
+      height: 60,
+      transform: { x: 50, y: 50 } as never,
+    })
+    const project = await apply(
+      { ...createBlankProject(), nodes: { star, box }, rootIds: ['star', 'box'] },
+      [{ op: 'boolean', ids: ['star', 'box'], mode: 'union', id: 'joined' }],
+    )
+    expect(project.nodes.joined).toMatchObject({
+      type: 'path',
+      blur: 2,
+      shadow: star.shadow,
+      blend: 'multiply',
+      markerEnd: 'arrow',
+    })
   })
 
   it('subtract keeps the hole, and shapes in a moved group are combined where they show', async () => {

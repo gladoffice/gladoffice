@@ -510,5 +510,11 @@ describe('exportLottie', () => {
     expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
     expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 2 })
     expect(result.warnings).toEqual([])
+    // imported again it is one compound path, filled even-odd: the hole stays
+    const imported = importLottie(result.lottie).project
+    const paths = Object.values(imported.nodes).filter((node) => node.type === 'path')
+    expect(paths).toHaveLength(1)
+    expect(paths[0]!.attrs?.['fill-rule']).toBe('evenodd')
+    expect(paths[0]!.type === 'path' && paths[0]!.d.match(/M/gi)).toHaveLength(2)
   })
 })

@@ -364,6 +364,11 @@ function readEntries(
     }
   })
   inherited.forEach((modifier) => applyModifier(entries, modifier, context))
+  // one even-odd fill paints the list's shapes together: one compound path, so a hole stays
+  // (merge paths, when the list has them, decide alone)
+  const together = evenOddFill && !items.some((item) => item.ty === 'mm')
+  if (together && entries.length > 1 && entries.every((entry) => entry.kind === 'shape'))
+    entries = mergeEntries(entries, { mm: 1 }, path, true, context)
   return entries
 }
 

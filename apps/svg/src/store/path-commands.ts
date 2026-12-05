@@ -65,12 +65,19 @@ const BASE_FIELDS = everyBaseField([
   'markerEnd',
 ])
 
-/** Drops the shape-specific fields and keeps everything a path also has. */
-function toPathNode(node: ConvertibleNode): PathNode {
-  const base = Object.fromEntries(
+/**
+ * The fields every layer has, set ones only: what a path made from `node` keeps (Convert to
+ * Path, a boolean op's result).
+ */
+export function baseFieldsOf(node: SceneNode): BaseNode {
+  return Object.fromEntries(
     BASE_FIELDS.filter((field) => node[field] !== undefined).map((field) => [field, node[field]]),
   ) as unknown as BaseNode
-  return { ...base, type: 'path', d: shapeToPathData(node) }
+}
+
+/** Drops the shape-specific fields and keeps everything a path also has. */
+function toPathNode(node: ConvertibleNode): PathNode {
+  return { ...baseFieldsOf(node), type: 'path', d: shapeToPathData(node) }
 }
 
 function convertibleIds(project: Project, nodeIds: NodeId[]): NodeId[] {

@@ -20,6 +20,7 @@ import {
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { NodeId, PathNode, Project, SceneNode, Vec2 } from '../model/types'
+import { baseFieldsOf } from '../store/path-commands'
 import { RemoveNodesCommand } from '../store/structure-commands'
 
 export { BOOLEAN_MODES, type BooleanMode }
@@ -89,7 +90,10 @@ export function booleanShapes(
   const holes = region.some((polygon) => polygon.length > 1)
   const own = matrixForTransform(lead.transform)
   const box = localBox(region, toLocal)
+  // the bottom layer's other fields (effects, markers, bone) stay, as Convert to Path keeps them
+  const { attrs: _attrs, ...kept } = baseFieldsOf(lead)
   const path: PathNode = {
+    ...kept,
     ...createPath({
       id: result.id,
       name: result.name ?? lead.name,
@@ -102,7 +106,6 @@ export function booleanShapes(
       transform: { anchorX: box.x, anchorY: box.y },
       ...(holes ? { attrs: { 'fill-rule': 'evenodd' } } : {}),
     }),
-    ...(lead.boneId ? { boneId: lead.boneId } : {}),
     ...(lead.visible ? {} : { visible: false }),
   }
   // the path takes the first shape's place in the layer order, then the inputs go

@@ -250,10 +250,17 @@ export function createSvgAgentSurface(
     return out
   }
 
-  /** Runs one change of the editor's history as a step of the run, if it made one. */
+  /**
+   * Runs one change of the editor's history as a step of the run, if it made one. Every
+   * agent commit goes through here, after its last wait: a run stopped meanwhile (a picture
+   * decoding, the gallery or the clipper loading, a trace) changes nothing.
+   */
   const step =
-    (runId: string) =>
+    (run: AgentSurfaceRun<SvgSelection>) =>
     (change: () => void): void => {
+      if (run.signal.aborted)
+        throw new AgentSurfaceError('stale', 'The run was stopped: nothing changed.')
+      const runId = run.id
       const before = editor.document.historyRevision
       change()
       const after = editor.document.historyRevision
@@ -261,7 +268,6 @@ export function createSvgAgentSurface(
     }
 
   async function apply(given: unknown, run: AgentSurfaceRun<SvgSelection>): Promise<ToolExecution> {
-    const runId = run.id
     if (!Array.isArray(given) || !given.length)
       return {
         output: 'ops must be a non-empty array of svg ops',
@@ -272,13 +278,6 @@ export function createSvgAgentSurface(
     const ops = await withAttachments(canonicalSvgOps(given), run)
     if (typeof ops === 'string')
       return { output: ops, isError: true, summary: said('agent.rejected') }
-    // a Stop while a picture was read or decoded: nothing joins the drawing
-    if (run.signal.aborted)
-      return {
-        output: JSON.stringify({ applied: false, error: 'the run was stopped: nothing changed' }),
-        isError: true,
-        summary: said('agent.unchanged'),
-      }
     // a boolean op waits for its clipper: the user may edit meanwhile, so try on what is there
     let base = editor.document.project
     let result = await applySvgOps(base, ops)
@@ -304,7 +303,7 @@ export function createSvgAgentSurface(
         output: JSON.stringify({ applied: true, changed: false }),
         summary: said('agent.unchanged'),
       }
-    step(runId)(() => editor.document.execute(AgentBatchCommand(base, result.project)))
+    step(run)(() => editor.document.execute(AgentBatchCommand(base, result.project)))
     keepViewState(result.project)
     const checks = newChecks(base, result.project)
     return {
@@ -344,9 +343,9 @@ export function createSvgAgentSurface(
       if (call.name === 'svg_apply') return apply(call.input.ops, run)
       if (call.name === 'guide') return readTopic(call.input)
       if (call.name === 'svg_trace')
-        return svgTrace(editor, call.input, options.trace ?? workerTracer, step(run.id))
+        return svgTrace(editor, call.input, options.trace ?? workerTracer, step(run))
       if (call.name === 'svg_asset_search') return svgAssetSearch(editor, call.input)
-      if (call.name === 'svg_asset_insert') return svgAssetInsert(editor, call.input, step(run.id))
+      if (call.name === 'svg_asset_insert') return svgAssetInsert(editor, call.input, step(run))
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
     undoRun(runId): UndoStatus {

@@ -8,6 +8,23 @@ import { applyMatrix, getNodeWorldBBox } from '../model/geometry'
 import { Editor } from '../store/editor.svelte'
 import { createSvgAgentSurface, type SvgSurfaceOptions } from './surface'
 import { registerLocale } from '../i18n'
+import { createRect } from '../model/factories'
+import type { Project, ShapeNode } from '../model/types'
+import { newShapeNode } from '../shapes/shape-path'
+
+// counts the agent's loads of the shape gallery, and runs `before` while one is pending
+const galleryLoads = vi.hoisted(() => ({ count: 0, before: undefined as (() => void) | undefined }))
+vi.mock('./shape-ops', async (original) => {
+  const actual = await original<typeof import('./shape-ops')>()
+  return {
+    ...actual,
+    importShapeKit: async () => {
+      galleryLoads.count += 1
+      galleryLoads.before?.()
+      return actual.importShapeKit()
+    },
+  }
+})
 
 function setup(options: Partial<SvgSurfaceOptions> = {}) {
   const editor = new Editor({ project: createBlankProject() })
@@ -364,5 +381,49 @@ describe('svg agent and attached pictures', () => {
     expect(reply.ok && !reply.value.isError).toBe(false)
     expect(editor.document.project).toBe(before)
     vi.unstubAllGlobals()
+  })
+
+  it('an update of an ordinary layer does not load the shape gallery', async () => {
+    const star: ShapeNode = newShapeNode(
+      'star-5',
+      { x: 0, y: 0, width: 50, height: 50 },
+      { id: 'star' },
+    )
+    const box = createRect({ id: 'box', width: 40, height: 20 })
+    const project: Project = {
+      ...createBlankProject(),
+      nodes: { star, box },
+      rootIds: ['star', 'box'],
+    }
+    const { editor, begin, call } = setup()
+    editor.document.replaceProject(project, true)
+    galleryLoads.count = 0
+    await begin('r')
+    const rect = await call('r', 'svg_apply', { ops: [{ op: 'update', id: 'box', width: 120 }] })
+    expect(rect.isError, rect.output).toBeFalsy()
+    expect(editor.document.project.nodes.box).toMatchObject({ width: 120 })
+    expect(galleryLoads.count).toBe(0)
+    // a shape's update does load it
+    const shape = await call('r', 'svg_apply', { ops: [{ op: 'update', id: 'star', width: 80 }] })
+    expect(shape.isError, shape.output).toBeFalsy()
+    expect(galleryLoads.count).toBe(1)
+  })
+
+  it('a Stop while the shape gallery loads adds nothing', async () => {
+    const { editor, surface, begin } = setup()
+    await begin('r')
+    galleryLoads.before = () => surface.abortRun()
+    const before = editor.document.project
+    const reply = await surface.execute({
+      runId: 'r',
+      call: {
+        id: 's',
+        name: 'svg_apply',
+        input: { ops: [{ op: 'addShape', shapeId: 'star-5', x: 0, y: 0, width: 50, height: 50 }] },
+      },
+    })
+    galleryLoads.before = undefined
+    expect(reply.ok && !reply.value.isError).toBe(false)
+    expect(editor.document.project).toBe(before)
   })
 })
