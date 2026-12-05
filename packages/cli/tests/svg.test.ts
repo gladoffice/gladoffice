@@ -314,7 +314,10 @@ describe('svg command', () => {
     let total = 0
     for (const group of ['shapes', 'style', 'arrange', 'path', 'animate', 'bones', 'document'])
       total += (await run(['guide', 'svg', group], { cwd: dir, env })).stdout.length
-    expect(total).toBeLessThan(24_000) // the raw JSON Schema form was about 37 KB
+    // the raw JSON Schema form was about 37 KB; 24,000 until rectangle radii and ellipse arcs
+    // (shape handles) and addShape with the gallery's ids (Basic shapes) met in build 26:
+    // 25,375 together
+    expect(total).toBeLessThan(26_000)
     const json = await cli(['guide', 'svg', '--json'], dir)
     expect(json.json().detail.domain).toBe('svg')
     expect(json.json().detail.fingerprint).toMatch(/^[0-9a-f]{12}$/)
