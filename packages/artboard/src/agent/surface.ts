@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { produce } from 'immer'
-import type { DecisionQuestion, DecisionQuestions, DecisionValue } from '@gladoffice/ai-web/decide'
+import type { DecisionQuestion, DecisionValue } from '@gladoffice/ai-web/decide'
+import { userDecider, type Decider } from './decider'
 import type { AgentHostPort, ToolExecution, UndoStatus } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
@@ -16,8 +17,10 @@ import { fetchTemplate } from '../gallery/templateCache'
 import { keepContent, type KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
 import { keepFitted } from '../keep/measure'
+import { fittedTemplatePageStep as pageStep } from '../keep/template-page'
 import { layoutsOf } from '../layouts/layouts'
 import { editor, findElement } from '../store/editorStore.svelte'
+import { endGestures } from '../store/end-gestures'
 import {
   DESIGN_ITEMS,
   type DocKind,
@@ -107,31 +110,11 @@ import {
 import type { DesignItems } from '../restyle/service'
 import { toBase64 } from '@gladoffice/platform/base64'
 
-/**
- * Answers typed questions (docs/spec/ai.md, Decisions), or null when there is no answer;
- * may throw. The app's asks the user's configured provider with `decide()`.
- */
-export type Decider = (
-  state: DecisionValue,
-  questions: DecisionQuestions,
-  signal?: AbortSignal,
-) => Promise<Record<string, unknown> | null>
-
-/** `decide()` with the user's provider; null without one or without an endpoint (ACP, copy prompt). */
-const userDecider: Decider = async (state, questions, signal) => {
-  const [{ getConfiguration, noEndpoint }, { decide }] = await Promise.all([
-    import('@gladoffice/ai-web/settings'),
-    import('@gladoffice/ai-web/decide'),
-  ])
-  const configuration = await getConfiguration()
-  if (!configuration || noEndpoint(configuration.provider)) return null
-  const result = await decide(state, questions, { configuration, ...(signal ? { signal } : {}) })
-  return result.answers as Record<string, unknown>
-}
+export type { Decider } from './decider'
 
 export interface ArtboardSurfaceOptions {
   store?: Store
-  /** the template library the Templates panel uses; the template tools need it */
+  /** the editor's template library; the template tools need it */
   templates?: TemplateLibrary
   /** replaced in tests */
   decide?: Decider
@@ -454,7 +437,7 @@ export function createArtboardAgentSurface(
       (c) => (!category || c === category) && (!kind || categoryOfKind(c, kind)),
     )
   /** Keeping content with measured text, or null when Slide Master view opened meanwhile. */
-  const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R) =>
+  const fitted = <R extends KeepResult>(run: (measurer?: LineMeasurer) => R | null) =>
     keepFitted((measurer) => (store.masterView ? null : run(measurer)))
   /** Install `next` (from immer on the current document) as one history step. */
   const install = (next: ArtboardDocument) => {
@@ -1236,8 +1219,19 @@ export function createArtboardAgentSurface(
           if (!library!.index.some((m) => m.id === id))
             return rejected({ error: `no template "${id}": use template_search` }, 'Rejected')
           const template = await loadTemplate(id)
-          if (store.masterView)
+          // one page of it (agent-editors.md, One template page), planned once a gesture is ended
+          if (input.templatePage !== undefined && !store.masterView) endGestures(store)
+          const step = await pageStep(() => store.doc, template, input, store.pageIndex, fitted)
+          if (store.masterView || step === null)
             throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
+          if (step && 'error' in step)
+            return rejected({ applied: false, error: step.error }, 'Rejected')
+          if (step) {
+            edit(run.id, () => install(produce(store.doc, step.apply)))
+            store.checkTextFit(step.fit)
+            store.setPageIndex(step.index)
+            return edited(step.report, `Applied a page of the template ${template.name}`)
+          }
           const doc = store.doc
           // an untouched sample document holds no content of the user's; a video takes a
           // template whole (docs/spec/video.md, 1)

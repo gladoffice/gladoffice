@@ -5,7 +5,9 @@
   import type { Page, Template, TemplateMeta } from '../types'
   import { docKindFor, pageHeight } from '../utils/pages'
   import type { FlyThroughShot } from '../fly-through/shot'
-  import { galleryHref } from './galleryUrl'
+  import type { Snippet } from 'svelte'
+  import { plainClick } from '@gladoffice/ui/plain-click'
+  import { galleryHref, type GalleryFilters } from './galleryUrl'
   import { previewTexts, templateLanguageName, templateLanguages } from './templateLangs'
 
   /**
@@ -18,6 +20,7 @@
     meta,
     template,
     failed = false,
+    onRetry,
     busy,
     lang,
     styles = [],
@@ -26,11 +29,20 @@
     categoryLabel = (id) => id,
     onUse,
     onClose,
+    page = $bindable(0),
+    stagePage,
+    stageSize,
+    head,
+    actions,
+    pageActions,
+    onLink,
   }: {
     meta: TemplateMeta
     template: Template | null
     /** the template could not be loaded: nothing to show, but it can still be opened */
     failed?: boolean
+    /** a failed load tried again (its alert's Retry) */
+    onRetry?: () => void
     busy: boolean
     /**
      * the language the preview shows the template in, one of its languages
@@ -53,9 +65,32 @@
     categoryLabel?: (id: string) => string
     onUse: () => void
     onClose: () => void
+    /** the page shown, from 0 (the page strip's choice) */
+    page?: number
+    /**
+     * in an editor: what the large page shows in place of the template's page (the user's
+     * content in it, template-semantics.md, Preview)
+     */
+    stagePage?: Page
+    /** the size `stagePage` is laid out for (the document's), when it is not the template's */
+    stageSize?: { width: number; height: number }
+    /** in an editor: above the facts (the Template | My content switch) */
+    head?: Snippet
+    /** in an editor: in place of Use this template (the choices, template-semantics.md) */
+    actions?: Snippet
+    /** in an editor: under each page of the strip, shown for one page too (One template page) */
+    pageActions?: Snippet<[number]>
+    /** in an editor: a fact's link filters the editor's library in place of the address */
+    onLink?: (filters: Partial<GalleryFilters>) => void
   } = $props()
 
-  let page = $state(0)
+  /** a fact's link: its address, or in an editor the library filtered in place */
+  const follow = (filters: Partial<GalleryFilters>) => (e: MouseEvent) => {
+    if (!onLink || !plainClick(e)) return
+    e.preventDefault()
+    onLink(filters)
+  }
+
   let stageW = $state(0)
   let stageH = $state(0)
   const langId = $props.id()
@@ -85,20 +120,20 @@
       if (template === shown) shotOf = (p, light) => templateShot(shown, k, p, light)
     })
   })
-  const currentPage = $derived(pages[Math.min(page, pages.length - 1)])
-  const longPage = $derived(!!template && pageHeight(template, currentPage) > template.height * 1.3)
+  const currentPage = $derived(stagePage ?? pages[Math.min(page, pages.length - 1)])
+  /** the large page's size: the document's for the user's content in it, else the template's */
+  const size = $derived(
+    stagePage && stageSize ? stageSize : (template ?? { width: meta.width, height: meta.height }),
+  )
+  const longPage = $derived(!!template && pageHeight(size, currentPage) > size.height * 1.3)
   // fit the page inside the stage
   const fitW = $derived(
-    stageW && stageH ? Math.min(stageW, (stageH * meta.width) / meta.height) : 0,
+    stageW && stageH ? Math.min(stageW, (stageH * size.width) / size.height) : 0,
   )
 
   /** each fact: its label, its value and, for the size, the gallery on it */
-  const facts = $derived<[string, string, string?][]>([
-    [
-      t('Size'),
-      `${meta.width} × ${meta.height} px`,
-      galleryHref({ size: `s:${meta.width}x${meta.height}` }),
-    ],
+  const facts = $derived<[string, string, Partial<GalleryFilters>?][]>([
+    [t('Size'), `${meta.width} × ${meta.height} px`, { size: `s:${meta.width}x${meta.height}` }],
     ...(meta.artwork
       ? []
       : [[t('Pages'), String(meta.pageCount ?? pages.length ?? 1)] as [string, string]]),
@@ -106,8 +141,9 @@
 
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Enter on a link follows it
-      if (e.key === 'Enter' && (e.target as Element | null)?.closest?.('a[href]')) return
+      // Enter on a link follows it, and on a control it presses it
+      const target = e.target as Element | null
+      if (e.key === 'Enter' && target?.closest?.('a[href], button, select, input')) return
       if (e.key === 'Escape') onClose()
       else if (e.key === 'ArrowRight') page = Math.min(pages.length - 1, page + 1)
       else if (e.key === 'ArrowLeft') page = Math.max(0, page - 1)
@@ -120,11 +156,13 @@
   })
 </script>
 
-{#snippet factRow([label, value, href]: [string, string, string?])}
+{#snippet factRow([label, value, filters]: [string, string, Partial<GalleryFilters>?])}
   <div>
     <dt class="fact-label">{label}</dt>
     <dd class="fact-value">
-      {#if href}<a {href} class="fact-link">{value}</a>{:else}{value}{/if}
+      {#if filters}<a href={galleryHref(filters)} onclick={follow(filters)} class="fact-link"
+          >{value}</a
+        >{:else}{value}{/if}
     </dd>
   </div>
 {/snippet}
@@ -170,8 +208,8 @@
           >
             <PageThumbnail
               page={currentPage}
-              width={template.width}
-              height={pageHeight(template, currentPage)}
+              width={size.width}
+              height={pageHeight(size, currentPage)}
               targetWidth={stageW}
               flyThrough={shotOf?.(currentPage!)}
               hints
@@ -181,8 +219,8 @@
           <div class="page-frame">
             <PageThumbnail
               page={currentPage}
-              width={template.width}
-              height={template.height}
+              width={size.width}
+              height={size.height}
               targetWidth={fitW}
               flyThrough={shotOf?.(currentPage!)}
               hints
@@ -190,27 +228,37 @@
           </div>
         {:else if !failed}
           <div class="loading" data-preview-loading></div>
+        {:else if onRetry}
+          <div role="alert" class="load-failed">
+            <p>{t('Could not load template')}</p>
+            <button type="button" class="retry" data-command="preview.Retry" onclick={onRetry}
+              >{t('Retry')}</button
+            >
+          </div>
         {/if}
       </div>
-      {#if template && pages.length > 1}
+      {#if template && (pages.length > 1 || pageActions)}
         <!-- a scroller clips both axes: p-0.5 keeps room for the chosen page's 2px ring -->
         <div class="template-preview-pages">
           {#each pages as p, i (p.id)}
-            <button
-              type="button"
-              onclick={() => (page = i)}
-              aria-label={t('Page {n}', { n: i + 1 })}
-              class="page-thumb"
-              class:current={i === page}
-            >
-              <PageThumbnail
-                page={p}
-                width={template.width}
-                height={template.height}
-                targetWidth={template.width >= template.height ? 72 : 44}
-                flyThrough={shotOf?.(p, true)}
-              />
-            </button>
+            <div class="page-cell">
+              <button
+                type="button"
+                onclick={() => (page = i)}
+                aria-label={t('Page {n}', { n: i + 1 })}
+                class="page-thumb"
+                class:current={i === page}
+              >
+                <PageThumbnail
+                  page={p}
+                  width={template.width}
+                  height={template.height}
+                  targetWidth={template.width >= template.height ? 72 : 44}
+                  flyThrough={shotOf?.(p, true)}
+                />
+              </button>
+              {@render pageActions?.(i)}
+            </div>
           {/each}
         </div>
       {/if}
@@ -227,6 +275,7 @@
         </div>
         <button type="button" onclick={onClose} aria-label={t('Close')} class="close"> ✕ </button>
       </div>
+      {@render head?.()}
       {#if loc.description}
         <p class="description">{loc.description}</p>
       {/if}
@@ -266,7 +315,10 @@
           <div class="fact" data-made-with>
             <dt class="fact-label">{t('Made with')}</dt>
             <dd>
-              <a href={galleryHref({ authors: [meta.author] })} class="author-link">{meta.author}</a
+              <a
+                href={galleryHref({ authors: [meta.author] })}
+                onclick={follow({ authors: [meta.author] })}
+                class="author-link">{meta.author}</a
               >
             </dd>
           </div>
@@ -277,7 +329,11 @@
             <dd class="fact-links">
               {#each styles as style (style.id)}
                 {#if style.name}
-                  <a href={galleryHref({ style: style.id })} class="fact-link">{style.name}</a>
+                  <a
+                    href={galleryHref({ style: style.id })}
+                    onclick={follow({ style: style.id })}
+                    class="fact-link">{style.name}</a
+                  >
                 {:else}
                   <!-- the name is on its way: the line keeps its height, with no id -->
                   <span aria-hidden="true">&nbsp;</span>
@@ -292,7 +348,11 @@
             <dd class="fact-links">
               {#each uses as use (use.id)}
                 {#if use.name}
-                  <a href={galleryHref({ uses: [use.id] })} class="fact-link">{use.name}</a>
+                  <a
+                    href={galleryHref({ uses: [use.id] })}
+                    onclick={follow({ uses: [use.id] })}
+                    class="fact-link">{use.name}</a
+                  >
                 {:else}
                   <!-- the name is on its way: the line keeps its height, with no id -->
                   <span aria-hidden="true">&nbsp;</span>
@@ -305,20 +365,24 @@
       {#if loc.tags.length > 0}
         <div class="tags">
           {#each loc.tags.slice(0, 8) as tag, i (i)}
-            <a href={galleryHref({ tag })} class="tag">{tag}</a>
+            <a href={galleryHref({ tag })} onclick={follow({ tag })} class="tag">{tag}</a>
           {/each}
         </div>
       {/if}
       <div class="use-row">
-        <button
-          type="button"
-          disabled={busy || (!template && !failed && !meta.artwork)}
-          onclick={onUse}
-          class="use"
-          data-opens-document
-        >
-          {busy ? t('Opening…') : t('Use this template')}
-        </button>
+        {#if actions}
+          {@render actions()}
+        {:else}
+          <button
+            type="button"
+            disabled={busy || (!template && !failed && !meta.artwork)}
+            onclick={onUse}
+            class="use"
+            data-opens-document
+          >
+            {busy ? t('Opening…') : t('Use this template')}
+          </button>
+        {/if}
       </div>
     </div>
   </div>
@@ -442,6 +506,20 @@
       0 4px 6px -4px var(--ab-black-10);
   }
 
+  .load-failed {
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--color-ink-600);
+  }
+
+  .load-failed .retry {
+    margin-top: 0.5rem;
+    border: 1px solid var(--color-ink-200);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+  }
+
   .loading {
     height: 2rem;
     width: 2rem;
@@ -461,6 +539,14 @@
     overflow-x: auto;
     padding: 0.125rem;
     padding-bottom: 0.25rem;
+  }
+
+  .page-cell {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
   }
 
   .page-thumb {

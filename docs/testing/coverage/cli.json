@@ -358,7 +358,8 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/design-run.ts",
       "tests": [
-        "packages/cli/tests/design-content.test.ts › apply-template keeps a design's content"
+        "packages/cli/tests/design-content.test.ts › apply-template keeps a design's content",
+        "packages/cli/tests/design-content.test.ts › apply-template --template-page adds one page of a template, or lays a page out with --layout"
       ],
       "status": "covered"
     },

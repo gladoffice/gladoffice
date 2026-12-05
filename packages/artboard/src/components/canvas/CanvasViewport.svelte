@@ -2,11 +2,10 @@
 <script lang="ts">
   import { cellBoxes, cellId, parseCellId } from '../../utils/table'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
+  import { inModal } from '@gladoffice/ui/modal'
   import { untrack } from 'svelte'
   import { canvasWheel } from './wheel'
   import { editor, findElement } from '../../store/editorStore.svelte'
-  import { isVideo } from '../../video/model'
-  import { t } from '../../i18n'
   import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
   import { renameInputCopies } from '../../calc/model'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
@@ -50,6 +49,7 @@
   import GridAndRuler from './GridAndRuler.svelte'
   import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
+  import EmptyPageHint from './EmptyPageHint.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import { pageShot } from '../../fly-through/shot'
   import { batcher, nextFrame } from './frameBatch'
@@ -59,7 +59,7 @@
   import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
   import { inAutoLayout } from '../responsive/ops'
   import { guardMiddlePaste } from './middlePaste'
-  import { GLAD_CLIPBOARD, pasteRoute } from '../../slides/paste-route'
+  import { markCopy, pasteRoute } from '../../slides/paste-route'
   import {
     IMAGE_DRAG_MIME,
     fillPlaceholder,
@@ -799,6 +799,8 @@
 
   $effect(() => {
     const onPaste = async (e: ClipboardEvent) => {
+      // a modal dialog over the editor (the template library) owns its clipboard
+      if (inModal(e)) return
       const data = e.clipboardData
       // the clipboard can only be read now, before the first await
       const html = data?.getData('text/html') ?? ''
@@ -879,14 +881,8 @@
     }
     // elements copied on the canvas mark the system clipboard, so a later paste takes them
     // rather than whatever another app copied before
-    const onCopy = (e: ClipboardEvent) => {
-      if (isEditableTarget(e.target) || !e.clipboardData) return
-      if (document.getSelection()?.toString()) return
-      e.clipboardData.setData(GLAD_CLIPBOARD, '1')
-      e.preventDefault()
-    }
     const down = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || isEditableTarget(e.target)) return
+      if (e.code !== 'Space' || inModal(e) || isEditableTarget(e.target)) return
       e.preventDefault()
       spaceDown = true
     }
@@ -894,14 +890,14 @@
       if (e.code === 'Space') spaceDown = false
     }
     document.addEventListener('paste', onPaste)
-    document.addEventListener('copy', onCopy)
-    document.addEventListener('cut', onCopy)
+    document.addEventListener('copy', markCopy)
+    document.addEventListener('cut', markCopy)
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     return () => {
       document.removeEventListener('paste', onPaste)
-      document.removeEventListener('copy', onCopy)
-      document.removeEventListener('cut', onCopy)
+      document.removeEventListener('copy', markCopy)
+      document.removeEventListener('cut', markCopy)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
     }
@@ -993,51 +989,7 @@
     <GridAndRuler height={currentHeight} />
     <GuidesLayer height={currentHeight} />
     <CommentBadges />
-    {#if page.elements.length === 0}
-      {@const video = isVideo(editor.doc)}
-      <div
-        class="artboard-empty-hint"
-        style:width="{editor.doc.width}px"
-        style:height="{currentHeight}px"
-      >
-        <div style:transform="scale({1 / editor.zoom})">
-          <div aria-hidden="true" class:artboard-empty-video={video}>
-            <p class="artboard-empty-title">
-              {video ? t('Your scene is empty') : t('Your page is empty')}
-            </p>
-            {#if video}
-              <!-- a video's first screen (docs/spec/video.md, 1) -->
-              <p class="artboard-empty-sub">
-                {t(
-                  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.',
-                )}
-              </p>
-            {:else}
-              <p class="artboard-empty-sub">
-                {t('Press T for text, R for a rectangle — or drop an image here')}
-              </p>
-            {/if}
-            <!-- keys a phone has not: a video's empty scene leaves them out on touch -->
-            <p class="artboard-empty-sub" class:artboard-empty-keys={video}>
-              {t('Right-click or press ⌘K for every command')}
-            </p>
-          </div>
-          {#if offersNewSizes(editor.doc)}
-            <!-- a new design's or video's size, one click away (presentation.md, New-document sizes) -->
-            {#await import('./SizeChooser.svelte') then chooser}
-              <!-- its presses are its own, not the canvas's marquee or pan -->
-              <div
-                class="artboard-empty-action"
-                role="presentation"
-                onpointerdown={(e) => e.stopPropagation()}
-              >
-                <chooser.default />
-              </div>
-            {/await}
-          {/if}
-        </div>
-      </div>
-    {/if}
+    {#if page.elements.length === 0}<EmptyPageHint height={currentHeight} />{/if}
     <!-- snap guides live in page space -->
     {#each editor.snapLines as line, i (i)}
       {#if line.kind === 'gap'}

@@ -540,7 +540,7 @@ kinds instead of path-drawn workarounds.
 
 ### 5.5 Changing layout
 
-"Change layout" opens the Templates panel and reuses keeping content
+"Change layout" opens the editor's template library and reuses keeping content
 (`packages/artboard/src/keep/`, template-semantics.md › Keeping content). Today a picture
 keeps its source and crop focus but its zoom (`cropScale`) is reset, and the user's own
 element animations and photo filters and recolour are not carried over. Carrying them over
@@ -1317,7 +1317,7 @@ one design item at a time (editors/design-styles.md, Design panel).
 **While editing** (Tom, 2026-10-20; supersedes the Style panel). A Design panel lists the
 eight design items, each with options previewed on the current page; choosing one changes only
 that item, in one undo step (`applyItems`, 5.9). "Back to the template's design" re-applies the
-source template. "Change layout" opens the Templates panel. There is no style choice in the
+source template. "Change layout" opens the editor's template library. There is no style choice in the
 editors.
 
 **The picker** (shared by both): 12–24 recommendations from document kind, use and the

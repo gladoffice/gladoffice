@@ -16,7 +16,7 @@ test('Format Background puts film grain over the page', async ({ page }) => {
   await dropFile(page, 'Riso.glad', gladBytes(doc), GLAD_MIME)
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
   const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
-  // the editing canvas's page: the Templates panel's previews are pages too
+  // the editing canvas's page: page thumbnails and template previews are pages too
   const canvas = frame.locator('.artboard-viewport [data-artboard-page]').first()
   await expect(canvas.locator('[data-el-id="title"]')).toBeVisible({ timeout: 30_000 })
   await frame.locator('[data-command="toolbar.page.Format background"]').click()

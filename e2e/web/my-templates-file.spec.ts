@@ -1,25 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 // My templates (Slides) outlive the browser's data (docs/spec/editors/design-slides-more.md,
-// My templates (Slides)): Save as template writes a template file as well as the browser
-// copy; with the browser's data cleared, Open template file… brings the file back as a
-// template and applies it.
+// My templates (Slides)): File › Save as template writes a template file as well as the
+// browser copy; with the browser's data cleared, File › Open template file… brings the file
+// back as one of My templates, on the template library's preview, and it applies from there.
 import { readFile } from 'node:fs/promises'
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import {
+  chooseEditorTemplate,
+  dropFile,
+  editor,
+  fallbackFileApis,
+  openEditorTemplateLibrary,
+} from './helpers'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
 const TITLE = 'Northwind brand title'
 
-async function templatesPanel(frame: FrameLocator) {
-  const mine = frame.locator('[data-my-templates]')
-  await expect(async () => {
-    if (!(await mine.isVisible()))
-      await frame.getByRole('button', { name: 'Templates', exact: true }).first().click()
-    await expect(mine).toBeVisible({ timeout: 2000 })
-  }).toPass()
-  return mine
+/** a File menu entry of the deck */
+async function fileMenu(frame: FrameLocator, name: string) {
+  await frame.locator('.gladoffice-file-menu-trigger').first().click()
+  await frame.getByRole('menuitem', { name }).click()
 }
+
+/** the library's My templates entry (listed first, only while there are some) */
+const myTemplates = (frame: FrameLocator) =>
+  frame
+    .locator('[data-template-library] [data-gallery-frame] aside nav .category-link')
+    .filter({ hasText: /^My templates/ })
 
 /** The browser's data cleared: the app's IndexedDB database deleted with no page open. */
 async function clearBrowserData(page: Page): Promise<Page> {
@@ -46,6 +54,7 @@ test('save as template, clear the browser copy, open the template file and apply
   page,
 }, testInfo) => {
   test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1440, height: 900 })
   await fallbackFileApis(page)
   await page.goto('/')
   const deck = { ...createDocument({ name: 'Northwind', width: 1920, height: 1080 }) }
@@ -56,43 +65,55 @@ test('save as template, clear the browser copy, open the template file and apply
   ]
   await dropFile(page, 'Northwind.glad', gladBytes(deck), GLAD_MIME)
   let frame = await editor(page, 'slides')
-  let mine = await templatesPanel(frame)
-  // the web says where the browser copies live
-  await expect(mine.locator('[data-my-templates-note]')).toBeVisible()
 
-  // Save as template: a browser copy and a template file
-  await mine.getByLabel('Template name').fill('Northwind style')
+  // File › Save as template: a browser copy and a template file
   const download = page.waitForEvent('download')
-  await mine.getByRole('button', { name: 'Save as template' }).click()
+  await fileMenu(frame, 'Save as template')
   const file = await download
-  expect(file.suggestedFilename()).toBe('Northwind style template.glad')
-  const path = testInfo.outputPath('Northwind style template.glad')
+  expect(file.suggestedFilename()).toBe('Northwind template.glad')
+  const path = testInfo.outputPath('Northwind template.glad')
   await file.saveAs(path)
-  await expect(mine.locator('[data-my-template]')).toHaveCount(1)
   const saved = await gladDocument(await readFile(path))
-  expect(saved).toMatchObject({ kind: 'deck', name: 'Northwind style' })
+  expect(saved).toMatchObject({ kind: 'deck', name: 'Northwind' })
   expect(JSON.stringify(saved.pages)).toContain(TITLE)
+  // the browser copy: My templates, first in the deck's library, with the one template
+  let library = await openEditorTemplateLibrary(frame)
+  await expect(myTemplates(frame)).toHaveCount(1)
+  await myTemplates(frame).click()
+  await expect(library.getByTestId('template-card')).toHaveCount(1)
+  await frame.locator('[data-command="library.Close"]').click()
+  await expect(library).toBeHidden()
 
-  // the browser's data cleared: My templates is empty in a new presentation
+  // the browser's data cleared: no My templates in a new presentation
   page = await clearBrowserData(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
   await fallbackFileApis(page)
   await page.goto('/')
   await page.locator('.create-card.slides').click()
   frame = await editor(page, 'slides')
-  mine = await templatesPanel(frame)
-  await expect(mine.locator('[data-my-template]')).toHaveCount(0)
+  library = await openEditorTemplateLibrary(frame)
+  await expect(library.getByTestId('template-card').first()).toBeVisible({ timeout: 30_000 })
+  await expect(myTemplates(frame)).toHaveCount(0)
+  await frame.locator('[data-command="library.Close"]').click()
+  await expect(library).toBeHidden()
 
-  // Open template file… applies it as a library template does, and caches it again
+  // File › Open template file… opens the library on its preview; a new deck of empty
+  // placeholders takes it whole, and it is cached again
   const chooser = page.waitForEvent('filechooser')
-  await mine.getByRole('button', { name: 'Open template file…' }).click()
+  await fileMenu(frame, 'Open template file…')
   await (await chooser).setFiles(path)
-  const dialog = frame.getByRole('alertdialog', { name: 'Use this template' })
-  const replace = dialog.getByRole('button', { name: /Replace the whole design/ })
-  // a new deck of empty placeholders takes the template whole, without asking
-  const title = frame.getByText(TITLE).first()
-  await expect(title.or(replace)).toBeVisible()
-  if (await replace.isVisible()) await replace.click()
-  await expect(title).toBeVisible()
-  await expect(mine.locator('[data-my-template]')).toHaveCount(1)
-  await expect(mine.locator('[data-my-template]')).toContainText('Northwind style')
+  await expect(library.locator('.template-preview')).toBeVisible({ timeout: 30_000 })
+  await expect(
+    library.locator('.template-preview').getByRole('heading', { name: 'Northwind', exact: true }),
+  ).toBeVisible()
+  await chooseEditorTemplate(library, 'use')
+  await expect(frame.getByText(TITLE).first()).toBeVisible()
+  library = await openEditorTemplateLibrary(frame)
+  await expect(myTemplates(frame)).toHaveCount(1)
+  await myTemplates(frame).click()
+  await expect(library.getByTestId('template-card')).toHaveCount(1)
+  await expect(library.getByTestId('template-card').first()).toHaveAttribute(
+    'title',
+    /^Northwind — /,
+  )
 })

@@ -18,7 +18,8 @@
   import { startShow } from '../actions'
   import LazyPart from '../LazyPart.svelte'
   import { lazyParts } from '../lazy-parts'
-  import { saveAsTemplate } from '../panels/myTemplates.svelte'
+  import { applyTemplateFile, saveAsTemplate } from '../panels/myTemplates.svelte'
+  import { pickFile } from '../../export/images'
   import { annotate } from '../../annotate/state.svelte'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
@@ -32,6 +33,12 @@
   // the browser copy and the template file (design-slides-more.md, My templates)
   const saveDeckAsTemplate = () => {
     if (!editor.masterView) void saveAsTemplate(config, editor.documentNow, '')
+  }
+  // a .glad deck as one of My templates, shown on the template library's preview page
+  const openTemplateFile = async () => {
+    if (editor.masterView) return
+    const file = await pickFile('.glad')
+    if (file) await applyTemplateFile(config.storage, file)
   }
 
   /** the present menu's arrow again: a row that leaves the editor in front, or Tab, gives the
@@ -105,6 +112,11 @@
                 label: t('Save as template'),
                 command: 'file.saveAsTemplate',
                 onSelect: saveDeckAsTemplate,
+              },
+              {
+                label: t('Open template file…'),
+                command: 'file.openTemplateFile',
+                onSelect: openTemplateFile,
               },
             ]
           : []),

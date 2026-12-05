@@ -31,6 +31,19 @@ describe('structured errors', () => {
     expect(option).toMatchObject({ code: 'unknown_option' })
     expect(option.suggestion).toContain('gladoffice help info')
 
+    // a value option without its value is refused before the command does anything: the
+    // missing file is never read, so no partial render is written
+    const out = tempDir()
+    const bare = (
+      await run(['render', join(out, 'missing.pdf'), '--out', out, '--grid', '--tile', '--json'])
+    ).json()
+    expect(bare).toMatchObject({ code: 'missing_argument', message: '--tile needs a value' })
+    // --embed-fonts may stand alone (all)
+    const fonts = (
+      await run(['convert', join(out, 'missing.docx'), '--to', 'pdf', '--embed-fonts', '--json'])
+    ).json()
+    expect(fonts.code).not.toBe('missing_argument')
+
     expect((await run(['info', '--json'])).json().code).toBe('missing_argument')
     expect((await run(['convert', DOCX, '--json'])).json().code).toBe('missing_argument')
     expect((await run(['convert', DOCX, '--to', 'pptx', '--json'])).json()).toMatchObject({

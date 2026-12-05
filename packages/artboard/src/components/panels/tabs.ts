@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// Modified by GladOffice.
 import {
   ImageUp,
   Layers,
@@ -12,9 +13,13 @@ import {
 } from 'lucide'
 import { AnimateIcon } from '../ui/animate-icon'
 import { editor, type PanelId } from '../../store/editorStore.svelte'
+import { ui } from '../uiState.svelte'
 
-/** The left rail's panels (phones: bottom tabs) */
-export const TABS: { id: PanelId; label: string; icon: typeof Shapes }[] = [
+/**
+ * The left rail's tabs (phones: bottom tabs): Templates opens the template library over the
+ * editor (docs/spec/editors/design.md, Template library in the editor), the others a panel
+ */
+export const TABS: { id: PanelId | 'templates'; label: string; icon: typeof Shapes }[] = [
   { id: 'templates', label: 'Templates', icon: LayoutTemplate },
   { id: 'design', label: 'Design', icon: Palette },
   { id: 'elements', label: 'Elements', icon: Shapes },
@@ -29,4 +34,15 @@ export const TABS: { id: PanelId; label: string; icon: typeof Shapes }[] = [
 /** the tabs this editor offers: Design only with the host's design services */
 export function shownTabs(): typeof TABS {
   return editor.hasDesignPanel ? TABS : TABS.filter((tab) => tab.id !== 'design')
+}
+
+/** Open the template library (the rail's Templates, Change layout, Choose a template). */
+export function openTemplateLibrary(): void {
+  ui.templateLibrary = {}
+}
+
+/** A tab was pressed: the library, or its panel opened or closed. */
+export function pressTab(id: PanelId | 'templates'): void {
+  if (id === 'templates') openTemplateLibrary()
+  else editor.activePanel = editor.activePanel === id ? null : id
 }

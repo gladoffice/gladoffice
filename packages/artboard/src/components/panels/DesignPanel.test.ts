@@ -11,6 +11,7 @@ import { testPickerService } from '../../stylepicker/test-picker'
 import { createText } from '../../utils/factory'
 import { DESIGN_ITEMS, type Template, type TextElement } from '../../types'
 import { loadLazyParts } from '../lazy-parts'
+import { ui } from '../uiState.svelte'
 
 // the dialogs and panels load when first shown; the app's idle preload fetches them early
 beforeAll(() => loadLazyParts())
@@ -187,12 +188,13 @@ describe('Design panel', () => {
     expect(lines.querySelector('[data-show-more]')).toBeNull()
   })
 
-  it('change layout opens the Templates panel', async () => {
+  it('change layout opens the template library', async () => {
     const { host, panel } = await open(both())
     await panel()
     host.querySelector<HTMLButtonElement>('[data-change-layout]')!.click()
     flushSync()
-    expect(editor.activePanel).toBe('templates')
+    expect(ui.templateLibrary).toEqual({})
+    ui.templateLibrary = null
   })
 })
 

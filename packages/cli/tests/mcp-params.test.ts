@@ -87,6 +87,11 @@ describe('mcp tool parameters', () => {
     expect(prop('text_read', 'max_lines')).toMatchObject({ type: 'integer', minimum: 1 })
     expect(prop('pdf_read', 'page')).toMatchObject({ type: 'integer', minimum: 1 })
     expect(prop('music_harmonize', 'bar')).toMatchObject({ type: 'integer', minimum: 1 })
+    expect(prop('design_apply_template', 'template_page')).toMatchObject({
+      type: 'integer',
+      minimum: 1,
+    })
+    expect(prop('design_apply_template', 'page')).toMatchObject({ type: 'integer' })
     expect(prop('music_harmonize', 'voice')).toMatchObject({ minimum: 1, maximum: 8 })
     expect(prop('design_templates', 'limit')).toMatchObject({ type: 'integer', minimum: 1 })
     expect(prop('render', 'cols')).toMatchObject({ type: 'integer', minimum: 1 })

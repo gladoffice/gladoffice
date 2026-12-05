@@ -20,9 +20,16 @@ const cacheKey = (id: string, lang: string) => `${lang}:${id}`
 export const cachedTemplate = (id: string, lang = '') =>
   templateCache.get(cacheKey(id, lang)) ?? null
 
+/** forget every language of a template whose content changed (a My templates file opened again) */
+export function forgetTemplate(id: string): void {
+  for (const key of [...templateCache.keys()]) if (key.endsWith(`:${id}`)) templateCache.delete(key)
+}
+
 /**
  * A template's content in `lang` (from `templateLang`), loaded once however many cards
- * ask for it at the same time.
+ * ask for it at the same time. A translation that did not load (the loader leaves the
+ * template in its own language) fails, and is never kept as that language: asked again,
+ * it loads again.
  */
 export function fetchTemplate(
   id: string,
@@ -36,6 +43,10 @@ export function fetchTemplate(
   if (!pending) {
     pending = (lang ? load(id, lang) : load(id))
       .then((tpl) => {
+        // cached as `lang` only when the loader says it is; a template that says no language
+        // is in English, as the shipped templates are
+        if (lang && (tpl.lang ?? 'en') !== lang)
+          throw new Error(`the ${lang} text of ${id} did not load`)
         templateCache.set(key, tpl)
         return tpl
       })

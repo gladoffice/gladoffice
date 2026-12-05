@@ -158,8 +158,10 @@ export function destructiveDesignCall(
     case 'write_content':
       return hasContent(doc) && userContent() ? { kind: 'replace-document' } : null
     case 'apply_template':
-      // a video takes a template whole (docs/spec/video.md, 1)
-      return (input.sampleContent === true || resolveKind(doc) === 'video') &&
+      // a video takes a template whole (docs/spec/video.md, 1); one template page replaces
+      // only an empty page or keeps the content (agent-editors.md, One template page)
+      return input.templatePage === undefined &&
+        (input.sampleContent === true || resolveKind(doc) === 'video') &&
         typeof input.id === 'string' &&
         templateExists(input.id) &&
         hasContent(doc) &&

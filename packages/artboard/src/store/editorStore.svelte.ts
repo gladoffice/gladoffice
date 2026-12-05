@@ -161,7 +161,7 @@ class EditorStore {
   viewportSize = $state.raw({ width: 0, height: 0 })
   /** style captured by "Copy style", ready to paste */
   copiedStyle = $state.raw<CopiedStyle | null>(null)
-  activePanel = $state<PanelId | null>('templates')
+  activePanel = $state<PanelId | null>(null)
   snapLines = $state.raw<SnapLine[]>([])
   past = $state.raw<ArtboardDocument[]>([])
   future = $state.raw<ArtboardDocument[]>([])

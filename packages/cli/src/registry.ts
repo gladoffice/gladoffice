@@ -18,6 +18,8 @@ export interface OptionDef {
   description: string
   /** placeholder for the option's value; absent for boolean switches */
   value?: string
+  /** the value may be left out (`--embed-fonts` alone is `all`); else a bare option is refused */
+  optional?: true
 }
 
 export interface CommandDef {
