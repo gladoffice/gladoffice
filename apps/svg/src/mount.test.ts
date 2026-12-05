@@ -153,6 +153,29 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('Ctrl+S with a typed number not yet left saves that number', async () => {
+    const file = svgFile(SOURCE)
+    const tab = await open(file)
+    const width = tab.host.querySelector<HTMLInputElement>('input[aria-label="Width"]')
+    expect(width).not.toBeNull()
+    width!.focus()
+    width!.value = '77'
+    width!.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    key(tab, { key: 's', ctrlKey: true })
+    expect(tab.context.request).toHaveBeenCalledWith('save')
+    // the shell then asks the editor for its bytes
+    const saved = await tab.handle.save()
+    expect(saved).not.toBe(file)
+    expect(readSvgFile(new TextDecoder().decode(saved.bytes), 'drawing.svg').project.width).toBe(77)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    // a recovery capture never takes the field from the user
+    width!.focus()
+    await tab.handle.save({ background: true })
+    expect(document.activeElement).toBe(width)
+    tab.handle.dispose()
+  })
+
   it('an animated svg round-trips through save and open', async () => {
     const base = createDefaultProject()
     const [backdrop, group] = base.rootIds

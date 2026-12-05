@@ -142,10 +142,10 @@ describe('the colour picker', () => {
     view.getByRole('button', { name: 'Edit Fill' }).click()
     flushSync()
     const angle = view.getByRole('spinbutton', { name: 'Angle' }) as HTMLInputElement
-    fireEvent.focus(angle)
+    angle.focus()
     angle.value = '180'
     fireEvent.input(angle)
-    // as in Firefox, the field is removed with no blur
+    // the popover blurs the field before closing: Firefox would remove it with no blur
     fireEvent.pointerDown(document.body)
     flushSync()
     expect(view.queryByRole('spinbutton', { name: 'Angle' })).toBeNull()

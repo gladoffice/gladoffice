@@ -2,6 +2,7 @@
 <script module lang="ts">
   import { tick } from 'svelte'
   import { on } from 'svelte/events'
+  import { commitFocusedField } from '@gladoffice/ui/editable-target'
 
   import { isGradient, type GradientStop, type Paint } from '../../model/types'
   import { clamp } from '../../model/geometry'
@@ -115,7 +116,7 @@
   $effect(() => {
     if (!open) return
     return on(window, 'pointerdown', (event) => {
-      if (!root?.contains(event.target as Node)) open = false
+      if (!root?.contains(event.target as Node)) close()
     })
   })
 
@@ -147,10 +148,16 @@
       if (event.key !== 'Escape') return
       event.preventDefault()
       event.stopPropagation()
-      open = false
+      close()
       trigger?.focus()
     })
   })
+
+  /** Closes the popover; a number typed in it is sent first (a removed field gets no blur in Firefox). */
+  function close() {
+    if (root) commitFocusedField(root)
+    open = false
+  }
 
   function beginEdit() {
     colorEditSequence += 1
@@ -203,7 +210,8 @@
     aria-expanded={open}
     title={t('color.edit', { target: label })}
     onclick={() => {
-      open = !open
+      if (open) close()
+      else open = true
     }}
   >
     <span

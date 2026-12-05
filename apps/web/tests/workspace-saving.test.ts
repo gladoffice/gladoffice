@@ -93,6 +93,18 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
+it('closing a tab first sends what a focused field holds, so its change is asked about', async () => {
+  const tab = await mounted()
+  const field = document.body.appendChild(document.createElement('input'))
+  // the editor's field reports its change once it is left (svg-editor.md, number fields)
+  field.addEventListener('blur', () => (tab.dirty = true))
+  field.focus()
+  const { askClose } = await import('../src/lib/dialogs.svelte')
+  await workspace.closeTab(tab)
+  expect(askClose).toHaveBeenCalledOnce()
+  field.remove()
+})
+
 it('a save longer than 1 s shows Saving in the editor until it ends', async () => {
   const tab = await mounted()
   const send = vi.spyOn(tab, 'send')

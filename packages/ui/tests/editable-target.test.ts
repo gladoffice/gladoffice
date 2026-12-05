@@ -3,7 +3,7 @@
 // The one "does the user type here" check (docs/spec/architecture.md, React-free subpaths
 // of @gladoffice/ui).
 import { afterEach, expect, it } from 'vitest'
-import { isEditableTarget } from '../src/editable-target'
+import { commitFocusedField, isEditableTarget } from '../src/editable-target'
 
 afterEach(() => document.body.replaceChildren())
 
@@ -47,4 +47,19 @@ it('a plain element, the document, the window and null do not', () => {
   expect(isEditableTarget(window)).toBe(false)
   expect(isEditableTarget(null)).toBe(false)
   expect(isEditableTarget(undefined)).toBe(false)
+})
+
+it('commitFocusedField leaves a focused field inside the root only', () => {
+  const body = html('<div id="a"><input id="in"></div><div id="b"></div>')
+  const input = body.querySelector<HTMLInputElement>('#in')!
+  let left = 0
+  input.addEventListener('blur', () => (left += 1))
+  input.focus()
+  commitFocusedField(body.querySelector('#b')!)
+  expect([document.activeElement, left]).toEqual([input, 0])
+  commitFocusedField(body.querySelector('#a')!)
+  expect([document.activeElement, left]).toEqual([document.body, 1])
+  input.focus()
+  commitFocusedField()
+  expect(left).toBe(2)
 })
