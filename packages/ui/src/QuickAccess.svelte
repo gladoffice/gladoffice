@@ -10,6 +10,7 @@
     CommandSearchIcon,
     isCommandSearchKey,
   } from './command-search/button'
+  import { registerCommandSearch } from './command-search/registry'
   import type { CommandSearchProvider } from './command-search/types'
   import { FILE_MENU_LABELS } from './strings-file-menu'
   import Icon from './svelte/Icon.svelte'
@@ -97,6 +98,12 @@
         })
     })
   }
+  // the assistant reaches this editor's index through the document's registry
+  // (command-search.md, The assistant asks where)
+  $effect(() => {
+    const provider = search
+    if (provider && group) return registerCommandSearch({ group, provider, lang: () => language })
+  })
   // the key works anywhere in the editor's document, before the editor's own handlers, but
   // only while this group is shown (another tab's editor is hidden) and no modal dialog has
   // the focus

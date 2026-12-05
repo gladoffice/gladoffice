@@ -27,6 +27,7 @@ import {
   type Json,
   type WorkspaceControlHost,
 } from '../src/control'
+import { ASSISTANT_GUIDE } from '../src/assistant-guide'
 
 const library = join(import.meta.dirname, '../../../packages/music-library/library')
 const libraryFiles = new LibraryFiles(
@@ -1229,4 +1230,173 @@ it('document_new makes an SVG only with SVG on (svg-editor.md, Feature switch)',
   expect(newKinds(true)).toContain('svg')
   // on by default
   expect(newKinds()).toEqual(newKinds(true))
+})
+
+describe('where is X (docs/spec/command-search.md, The assistant asks where)', () => {
+  const bold = {
+    id: 'home.bold',
+    name: 'Bold',
+    path: ['Home', 'Font'],
+    shortcut: 'Ctrl+B',
+    place: 'ribbon' as const,
+  }
+  const aiButton = {
+    id: 'ai-button',
+    name: 'AI assistant',
+    path: ['Top bar'],
+    place: 'toolbar' as const,
+  }
+  function finding(tabs?: ControlTabInfo[]) {
+    const made = setup(tabs)
+    const shell = {
+      find: vi.fn(async (_query: string, _limit: number) => [aiButton]),
+      show: vi.fn(async (id: string) =>
+        id === 'ai-button' ? { ...aiButton, shown: true, outcome: 'shown' as const } : undefined,
+      ),
+    }
+    const host = { ...made.host, shellControls: shell }
+    for (const port of made.editors.values()) {
+      port.findControls = vi.fn(async () => ({ ok: true as const, value: [bold] }))
+      port.showControl = vi.fn(async ({ id }: { id: string }) =>
+        id === 'home.bold'
+          ? { ok: true as const, value: { ...bold, shown: true, outcome: 'shown' as const } }
+          : {
+              ok: false as const,
+              code: 'invalid' as const,
+              message: 'There is no such control here.',
+            },
+      )
+    }
+    return { ...made, host, shell }
+  }
+
+  it("find_control and show_control reach the tab's editor and the shell's controls", async () => {
+    const { host, editors, shell } = finding()
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const tools = dock.listTools().tools
+    for (const name of ['find_control', 'show_control']) {
+      const tool = tools.find((entry) => entry.name === name)!
+      expect(tool.effect).toBe('read')
+      expect(tool.destructive).toBeUndefined()
+    }
+    expect(tools.find((tool) => tool.name === 'find_control')!.description).toContain(
+      'When the user asks where something is or how to do something, call find_control, then show_control to point at it',
+    )
+    // the dock's own tab, and the shell's matches beside it, with their own prefix
+    expect(value(await dock.call('find_control', { query: 'bold' }))).toEqual({
+      where: 'docs',
+      tabId: 'a',
+      controls: [bold],
+      shell: [{ ...aiButton, id: 'shell:ai-button' }],
+    })
+    expect(editors.get('a')!.findControls).toHaveBeenCalledWith({ query: 'bold', limit: 10 })
+    expect(shell.find).toHaveBeenCalledWith('bold', 5)
+    expect(value(await dock.call('show_control', { id: 'home.bold' }))).toMatchObject({
+      id: 'home.bold',
+      shown: true,
+    })
+    expect(editors.get('a')!.showControl).toHaveBeenCalledWith({ id: 'home.bold' })
+    expect(value(await dock.call('show_control', { id: 'shell:ai-button' }))).toMatchObject({
+      id: 'shell:ai-button',
+      shown: true,
+    })
+    expect(shell.show).toHaveBeenCalledWith('ai-button')
+    for (const id of ['nothing', 'shell:nothing'])
+      expect(await dock.call('show_control', { id })).toMatchObject({ ok: false, code: 'invalid' })
+    // the tab-bound dock never brings another tab forward; an outside agent does
+    expect(await dock.call('show_control', { id: 'home.bold', tabId: 'b' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+    expect(host.activate).not.toHaveBeenCalled()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    expect(value(await bridge.call('show_control', { id: 'home.bold', tabId: 'b' }))).toMatchObject(
+      { shown: true },
+    )
+    expect(host.activate).toHaveBeenCalledWith('b')
+    // an editor without command search says so, and the shell's matches still come
+    vi.mocked(editors.get('b')!.findControls!).mockResolvedValueOnce({
+      ok: false,
+      code: 'unsupported',
+      message: 'There is no controls index in this tab.',
+    })
+    expect(value(await bridge.call('find_control', { query: 'zoom', tabId: 'b' }))).toMatchObject({
+      where: 'docs',
+      controls: [],
+      note: 'There is no controls index in this tab.',
+      shell: [{ id: 'shell:ai-button' }],
+    })
+    // a tab whose editor has not started
+    const waiting = finding([info('a', { ready: false })])
+    const early = createWorkspaceControl(waiting.host, { caller: 'dock', tabId: 'a' })
+    expect(await early.call('find_control', { query: 'bold' })).toMatchObject({
+      ok: false,
+      code: 'stale',
+    })
+    expect(await dock.call('find_control', { query: '' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+  })
+
+  it('the Home conversation gets the workspace tools that need no tab', async () => {
+    const { host, editors, shell } = finding()
+    host.activeTab.mockReturnValue(undefined)
+    const home = createWorkspaceControl(host, { caller: 'home' })
+    const names = home.listTools().tools.map((tool) => tool.name)
+    expect(names.sort()).toEqual(
+      [
+        'tabs_list',
+        'tab_activate',
+        'recent_list',
+        'templates_search',
+        'music_library_search',
+        'music_library_open',
+        'document_new',
+        'file_open',
+        'find_control',
+        'show_control',
+        'tab_inspect',
+        'tab_execute',
+        'tab_end_run',
+        'tab_undo_run',
+      ].sort(),
+    )
+    // the dock's limits: no bridge-only properties
+    const open = home.listTools().tools.find((tool) => tool.name === 'file_open')!
+    expect(Object.keys(open.inputSchema.properties as object)).toEqual(['recentId'])
+    expect(await home.call('document_save', {})).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+      message: 'This tool needs a tab; open or create one first.',
+    })
+    // without a tab: the shell's own controls
+    expect(value(await home.call('find_control', { query: 'assistant' }))).toEqual({
+      where: 'shell',
+      controls: [{ ...aiButton, id: 'shell:ai-button' }],
+    })
+    expect(shell.find).toHaveBeenCalledWith('assistant', 10)
+    expect(editors.get('a')!.findControls).not.toHaveBeenCalled()
+    // a named tab is searched, and shown after it comes to the front
+    expect(value(await home.call('find_control', { query: 'bold', tabId: 'b' }))).toMatchObject({
+      where: 'docs',
+      tabId: 'b',
+    })
+    expect(value(await home.call('show_control', { id: 'home.bold', tabId: 'b' }))).toMatchObject({
+      shown: true,
+    })
+    expect(host.activate).toHaveBeenCalledWith('b')
+    expect(value(await home.call('tab_activate', { tabId: 'a' }))).toEqual({ active: 'a' })
+    // its skill asks before it first reads a tab it did not make
+    const confirm = vi.fn(async () => false)
+    const skill = createControlSkill(home, () => true, [], undefined, confirm, null)
+    const read = await skill.executeTool({ id: 'c', name: 'tab_inspect', input: { tabId: 'b' } })
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(read).toMatchObject({ isError: true, output: DECLINED })
+  })
+
+  it('the assistant guide sends where and how questions to find_control and show_control', () => {
+    expect(ASSISTANT_GUIDE).toContain('call find_control, then show_control')
+    expect(ASSISTANT_GUIDE).toMatch(/step by step.*do it directly with the editor's tools/)
+  })
 })

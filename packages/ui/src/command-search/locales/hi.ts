@@ -12,4 +12,5 @@ export default {
   runCommand: 'कमांड चलाएँ',
   quickAccess: 'तुरंत पहुँच',
   saveAsType: '{format} के रूप में सहेजें',
+  topBar: 'Top bar',
 } satisfies Record<keyof typeof en, string>

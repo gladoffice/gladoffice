@@ -12,4 +12,5 @@ export default {
   runCommand: 'Jalankan arahan',
   quickAccess: 'Capaian pantas',
   saveAsType: 'Simpan sebagai {format}',
+  topBar: 'Top bar',
 } satisfies Record<keyof typeof en, string>

@@ -12,4 +12,5 @@ export default {
   runCommand: 'Выполнить команду',
   quickAccess: 'Быстрый доступ',
   saveAsType: 'Сохранить как {format}',
+  topBar: 'Top bar',
 } satisfies Record<keyof typeof en, string>

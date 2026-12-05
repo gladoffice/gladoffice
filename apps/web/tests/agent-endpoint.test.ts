@@ -4,6 +4,10 @@ import type { AgentSurface, EditorHandle } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { createEditorAgentEndpoint, editorControlFor } from '../src/agent-endpoint'
 
+// the command search's own behaviour is tested in @gladoffice/ui (command-search-assistant)
+const assistant = vi.hoisted(() => ({ findControls: vi.fn(), showControl: vi.fn() }))
+vi.mock('@gladoffice/ui/command-search/assistant', () => assistant)
+
 function agent(): AgentSurface {
   const unsupported = async () =>
     ({ ok: false, code: 'unsupported', message: 'Not available' }) as const
@@ -371,4 +375,37 @@ it("editor endpoint answers an export hook's own failure with its message and le
   })
   exportAs.mockRejectedValueOnce(new Error('internal detail'))
   await expect(control.exportAs({ format: 'pdf' })).rejects.toThrow('internal detail')
+})
+
+it("the editor endpoint answers findControls and showControl from the editor's quick access, and unsupported without one", async () => {
+  const bold = { id: 'home.bold', name: 'Bold', path: ['Home'], place: 'ribbon' as const }
+  const root = { nodeName: 'root' } as unknown as Node
+  assistant.findControls.mockImplementation(async (at: Node) => (at === root ? [bold] : undefined))
+  assistant.showControl.mockImplementation(async (at: Node, id: string) =>
+    at !== root ? undefined : id === 'home.bold' ? { ...bold, shown: true } : null,
+  )
+  const control = editorControlFor(handle, () => root)
+  expect(await control.findControls!({ query: 'bold', limit: 3 })).toEqual({
+    ok: true,
+    value: [bold],
+  })
+  expect(assistant.findControls).toHaveBeenCalledWith(root, 'bold', 3)
+  expect(await control.showControl!({ id: 'home.bold' })).toEqual({
+    ok: true,
+    value: { ...bold, shown: true },
+  })
+  expect(await control.showControl!({ id: 'other' })).toMatchObject({ ok: false, code: 'invalid' })
+  expect(await control.findControls!({ query: ' ' })).toMatchObject({ ok: false, code: 'invalid' })
+  // a viewer (no quick access in its root) and a hidden editor (no root at all)
+  const viewer = editorControlFor(handle, () => ({ nodeName: 'viewer' }) as unknown as Node)
+  for (const port of [viewer, editorControlFor(handle)]) {
+    expect(await port.findControls!({ query: 'bold' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+    expect(await port.showControl!({ id: 'home.bold' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+  }
 })

@@ -460,6 +460,7 @@ export async function mountInPage(
   const endpoint = createEditorAgentEndpoint({
     sessionId,
     handle: () => handle,
+    root: () => container,
     send: receiveMounted,
     setAvailability() {},
   })

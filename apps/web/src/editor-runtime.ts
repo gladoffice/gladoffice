@@ -188,6 +188,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentEndpoint = createEditorAgentEndpoint({
     sessionId,
     handle: () => handle,
+    root: () => document,
     send,
     setAvailability: setAiAvailable,
   })

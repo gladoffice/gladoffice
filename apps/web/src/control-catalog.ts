@@ -4,9 +4,19 @@
  * Workspace control), split out of control.ts.
  */
 import { LIBRARY_SORTS } from '@gladoffice/music-library'
-import type { DestructiveNotice } from '@gladoffice/platform'
+import type { AgentErrorCode, DestructiveNotice } from '@gladoffice/platform'
 import { FEATURE_SVG } from '@gladoffice/platform/features'
 import type { ControlTabInfo, ControlTool } from './control'
+
+/** A refusal whose message reaches the model. Other throws become a generic message. */
+export class ControlError extends Error {
+  constructor(
+    readonly code: AgentErrorCode,
+    message: string,
+  ) {
+    super(message)
+  }
+}
 
 /** The largest file a call takes or returns. */
 export const MAX_FILE_BYTES = 64 * 1024 * 1024
@@ -51,6 +61,8 @@ interface ToolSpec {
   required?: string[]
   /** The whole tool, or these properties, only for a bridge caller. */
   bridgeOnly?: true | string[]
+  /** Offered to the Home conversation, which has no tab (agent-rpc.md, The Home conversation). */
+  home?: true
   /** What this input would destroy in `target` (the tab it names), or null. */
   destructive?(input: Record<string, unknown>, target: ControlTabInfo): DestructiveNotice | null
 }
@@ -108,6 +120,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'tabs_list',
     effect: 'read',
+    home: true,
     description:
       'List the open tabs: id, kind (docs, sheets, slides, pdf, design, code), title, unsaved changes, whether the editor has started and has AI tools, its Save As formats, and, while it plays sound or is paused part-way, playback: { playing, paused, position?, length? (seconds), seekable, controls } (controls false: a sound tab_playback cannot control).',
     properties: {},
@@ -131,6 +144,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'tab_activate',
     effect: 'edit',
+    home: true,
     description: 'Show a tab to the user.',
     properties: { tabId: bridgeTabId },
     required: ['tabId'],
@@ -152,6 +166,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'recent_list',
     effect: 'read',
+    home: true,
     description: 'List recent files (newest first), optionally filtered by a name fragment.',
     properties: {
       query: { type: 'string', maxLength: 256, description: 'Part of the file name.' },
@@ -161,6 +176,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'templates_search',
     effect: 'read',
+    home: true,
     description:
       "Find design templates (presentations, posters, social posts, websites, apps, resumes, menus…) as Home's template search does: words of their names, descriptions, tags and categories, in any language. Without a query, the first templates of the catalog.",
     properties: {
@@ -171,6 +187,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'music_library_search',
     effect: 'read',
+    home: true,
     description:
       'Find ready-made instrumental music in the music library (about 1,300 pieces for videos, slides, podcasts, games, study, events…), as its search does: words of the names, descriptions, styles, countries and cultures ("Chinese", "Irish", "Brazilian"), moods, uses, tags (game scenes such as boss fight or dungeon, occasions such as wedding or Christmas, topics, feelings) and instruments, in English or the UI language. Filters are lists, a piece matching any value of each. Without a query or filters, the first pieces. Open one with music_library_open.',
     properties: {
@@ -220,6 +237,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'music_library_open',
     effect: 'edit',
+    home: true,
     description:
       'Open a copy of a music library piece in a new music tab and wait until its editor has started; then tab_inspect and tab_execute (music_read, music_apply) edit it.',
     properties: {
@@ -238,6 +256,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'document_new',
     effect: 'edit',
+    home: true,
     description: `Create a new document in a new tab, as the Home page does, and wait until its editor has started. kind: docs (Word document), sheets (spreadsheet), slides (presentation), pdf (blank PDF), design (graphic design), web (website or app design), code (Markdown, text or HTML), music (a song score)${FEATURE_SVG ? ', svg (the SVG Vector editor: an SVG drawing or animation)' : ''}. Then use tab_inspect and tab_execute with the returned tabId to fill it.`,
     properties: {
       kind: { type: 'string', enum: newKinds(), description: 'What to create.' },
@@ -255,6 +274,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'file_open',
     effect: 'edit',
+    home: true,
     description:
       'Open a file in a tab and wait until its editor has started: a recent file (recentId from recent_list; one already open answers its tab) or, for an outside tool, bytes it read (name and bytesBase64; always a new tab).',
     properties: {
@@ -360,6 +380,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'tab_inspect',
     effect: 'read',
+    home: true,
     description:
       "Read another tab's AI context: its tool catalog (names, descriptions, input schemas), document text and selection.",
     properties: {
@@ -371,6 +392,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'tab_execute',
     effect: 'edit',
+    home: true,
     description:
       "Run one tool of another tab's catalog (from tab_inspect) with its input. The changes form one AI run in that tab, undone together by tab_undo_run.",
     properties: {
@@ -391,6 +413,7 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'tab_end_run',
     effect: 'edit',
+    home: true,
     description: 'End the AI run in a tab; the next tab_execute there starts a new one.',
     properties: { tabId: bridgeTabId },
     required: ['tabId'],
@@ -398,10 +421,51 @@ export const TOOLS: ToolSpec[] = [
   {
     name: 'tab_undo_run',
     effect: 'edit',
+    home: true,
     description:
       "Undo the last AI run made in a tab through tab_execute, if it is still that editor's latest change.",
     properties: { tabId: bridgeTabId },
     required: ['tabId'],
+  },
+  {
+    name: 'find_control',
+    effect: 'read',
+    home: true,
+    description:
+      "Find where a control (a button, menu row, ribbon command, panel or shortcut) is in the app, as the editor's Search commands box does. When the user asks where something is or how to do something, call find_control, then show_control to point at it, and explain the steps by the names shown. Returns the best matches of the tab's editor (id, name in the interface language and in English, path from the outermost menu or tab, shortcut, place, disabled and why) and of the app's own controls (shell, ids starting with shell:: the top bar's AI, Settings, language, theme, New tab and Download, and Home's create cards). Without a tab (Home), only the app's own. Query in English or the interface language, by the control's name or what it does.",
+    properties: {
+      query: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 256,
+        description: 'What to look for: a command name or what it does ("bold", "page margins").',
+      },
+      tabId,
+      limit: {
+        type: 'integer',
+        minimum: 1,
+        maximum: 50,
+        description: 'At most this many matches of the editor (default 10).',
+      },
+    },
+    required: ['query'],
+  },
+  {
+    name: 'show_control',
+    effect: 'read',
+    home: true,
+    description:
+      'Point at a control found by find_control: open what holds it (a ribbon tab, a menu, a panel) and spotlight it for the user, as the Search commands box shows it. It never runs the command. shown is false with a note when there is nothing to open: a shortcut-only command ("Shortcut: …"), one in the right-click menu, or one not available right now. Then tell the user the steps by the names shown.',
+    properties: {
+      id: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 300,
+        description: "A control id from find_control (shell: ids are the app's own).",
+      },
+      tabId,
+    },
+    required: ['id'],
   },
 ]
 

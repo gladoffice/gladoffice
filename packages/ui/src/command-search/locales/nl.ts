@@ -12,4 +12,5 @@ export default {
   runCommand: 'Opdracht uitvoeren',
   quickAccess: 'Snelle toegang',
   saveAsType: 'Opslaan als {format}',
+  topBar: 'Top bar',
 } satisfies Record<keyof typeof en, string>
