@@ -15,10 +15,15 @@ async function colours(canvas: Locator, points: [number, number][]): Promise<num
   return canvas.evaluate((node, list) => {
     const c = node as HTMLCanvasElement
     const ctx = c.getContext('2d')!
-    return list.map(([x, y]) => [...ctx.getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data.slice(0, 3)])
+    return list.map(([x, y]) => [
+      ...ctx
+        .getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1)
+        .data.slice(0, 3),
+    ])
   }, points)
 }
-const colourAt = async (canvas: Locator, x: number, y: number) => (await colours(canvas, [[x, y]]))[0]!
+const colourAt = async (canvas: Locator, x: number, y: number) =>
+  (await colours(canvas, [[x, y]]))[0]!
 async function drag(page: Page, canvas: Locator, from: [number, number], to: [number, number]) {
   const box = (await canvas.boundingBox())!
   await page.mouse.move(box.x + box.width * from[0], box.y + box.height * from[1])
@@ -41,7 +46,9 @@ async function openWithBox(page: Page, from: [number, number], to: [number, numb
   await input.evaluate((node) => (node as HTMLInputElement).blur())
   await page.keyboard.press('Alt+Backspace')
   await page.keyboard.press('ControlOrMeta+d')
-  await expect.poll(() => colourAt(canvas, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2)).toEqual([255, 0, 0])
+  await expect
+    .poll(() => colourAt(canvas, (from[0] + to[0]) / 2, (from[1] + to[1]) / 2))
+    .toEqual([255, 0, 0])
   return { root, canvas }
 }
 
@@ -66,9 +73,19 @@ test('the hover outline follows the pointer', async ({ page }) => {
   await root.locator('[data-pe-layer="0"] .pe-layer-name').click()
   await expect(root.locator('[data-pe-layer="0"]')).toHaveClass(/pe-active/)
   await page.keyboard.press('v')
-  // a strip across the box's top edge, in the middle: only white and red, unless an outline crosses it
-  const strip: [number, number][] = Array.from({ length: 13 }, (_, i) => [0.45, 0.4 + (i - 6) / 400])
-  const outlined = async () => (await colours(canvas, strip)).some(([r, g, b]) => r! < 250 || (g! > 5 && g! < 250) || b! !== g!)
+  // every canvas row of a strip across the box's top edge, in the middle: only white, red and
+  // their blend on the smoothed edge (255, k, k), unless the faint blue outline (#1c7ed6, one
+  // canvas pixel thick) crosses it. Where the edge and the outline fall follows the editor's
+  // layout (the top bar's height), so no row is skipped.
+  const outlined = async () =>
+    (
+      await canvas.evaluate((node) => {
+        const c = node as HTMLCanvasElement
+        const top = Math.floor(c.height * 0.4) - 8
+        const d = c.getContext('2d')!.getImageData(Math.floor(c.width * 0.45), top, 1, 17).data
+        return Array.from({ length: 17 }, (_, i) => [d[i * 4]!, d[i * 4 + 1]!, d[i * 4 + 2]!])
+      })
+    ).some(([r, g, b]) => r! < 250 || b! !== g!)
   expect(await outlined()).toBe(false)
   const box = (await canvas.boundingBox())!
   await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.45, { steps: 4 })
