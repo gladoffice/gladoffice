@@ -5,7 +5,7 @@
  * the file as it is now, as side-by-side WebP with the changed texts outlined, and a contact
  * sheet. Headless, in the artboard harness with the hosted faces.
  *
- *   node tools/before-after.mjs --out DIR --list pages.json [--ref HEAD] [--cols 2]
+ *   node tools/before-after.mjs --out DIR --list pages.json [--ref HEAD] [--cols 2] [--per N]
  *
  * `pages.json` is `[{ "template": id, "page": 1, "ids": ["t1", …], "title": "…" }]` (pages count
  * from 1; `ids` the elements to outline, optional; `title` optional). On a tall page (a
@@ -38,7 +38,7 @@ const out = opt('--out')
 const list = opt('--list')
 if (!out || !list) {
   console.error(
-    'usage: node tools/before-after.mjs --out DIR --list pages.json [--ref HEAD] [--cols 2]',
+    'usage: node tools/before-after.mjs --out DIR --list pages.json [--ref HEAD] [--cols 2] [--per N]',
   )
   process.exit(2)
 }
@@ -91,11 +91,16 @@ await withRenderPage(
       made.push(file)
       console.log(`  ${join(out, file)}`)
     }
-    if (made.length) {
-      const imgs = made.map((f) => readFileSync(join(out, f)).toString('base64'))
+    // the contact sheets: all pages on one, or `--per N` pages on each (contact-1.webp, …)
+    const per = Number(opt('--per', made.length || 1))
+    for (let from = 0; from < made.length; from += per) {
+      const imgs = made
+        .slice(from, from + per)
+        .map((f) => readFileSync(join(out, f)).toString('base64'))
       const webp = await contactWebp(sheet, imgs, Number(opt('--cols', 2)), 1300)
-      writeFileSync(join(out, 'contact.webp'), Buffer.from(webp, 'base64'))
-      console.log(`  ${join(out, 'contact.webp')}`)
+      const name = per >= made.length ? 'contact.webp' : `contact-${from / per + 1}.webp`
+      writeFileSync(join(out, name), Buffer.from(webp, 'base64'))
+      console.log(`  ${join(out, name)}`)
     }
     await sheet.close()
   },

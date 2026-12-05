@@ -71,11 +71,19 @@ describe('boxProblems: one text as the page rendered it', () => {
       ['breaks-number'],
     )
   })
-  test('lines taller than a fixed box overflow it, by more than 2 px', () => {
-    assert.equal(boxProblems({ ...ok, contentH: 62 }).length, 0)
-    const got = boxProblems({ ...ok, contentH: 90 })
+  test('ink past a fixed box overflows it by a tenth of its height or more, not less', () => {
+    assert.equal(boxProblems({ ...ok, inkBelow: 5 }).length, 0)
+    assert.equal(boxProblems({ ...ok, inkBelow: -3, inkAbove: 1 }).length, 0)
+    const got = boxProblems({ ...ok, inkBelow: 12 })
     assert.equal(got.length, 1)
     assert.equal(got[0].kind, 'overflows-box')
+    assert.match(got[0].detail, /12 px past a box of 60 px/)
+    assert.equal(boxProblems({ ...ok, inkAbove: 9 }).length, 1)
+  })
+  test('lines with a content area taller than the line box show nothing: only the ink counts', () => {
+    // a nav label set at 1.16: its content area is 22 px in a 17 px box, its ink inside it
+    const nav = { ...ok, boxH: 17, contentH: 22, inkBelow: -1, inkAbove: -2 }
+    assert.deepEqual(boxProblems(nav), [])
   })
   test('an auto-height box grows with its text: shorter by a tenth is fine, by more is a stored box that is stale', () => {
     assert.equal(boxProblems({ ...ok, auto: true, contentH: 66 }).length, 0)
@@ -118,6 +126,19 @@ describe('overlapProblems: where the ink of two texts meets', () => {
       ],
     )
     assert.ok(got.every((p) => p.kind === 'overlaps-text'))
+  })
+  test('with a gap asked for, ink that is closer than the gap or overlaps by a sliver counts', () => {
+    const above = text('a', 'Title', [[100, 140, 0, 300]])
+    // 25 % overlap: below the scan's 30 %
+    const sliver = text('b', 'Sub', [[130, 170, 0, 300]])
+    assert.deepEqual(overlapProblems([above, sliver]), [])
+    assert.equal(overlapProblems([above, sliver], 4).length, 2)
+    // 3 px clear of it
+    const near = text('c', 'Sub', [[143, 170, 0, 300]])
+    assert.equal(overlapProblems([above, near], 4).length, 2)
+    assert.deepEqual(overlapProblems([above, near], 2), [])
+    // side by side never counts
+    assert.deepEqual(overlapProblems([above, text('d', 'Side', [[100, 140, 320, 500]])], 4), [])
   })
   test('a near miss does not count: side by side, touching, or a sliver of height', () => {
     assert.deepEqual(
