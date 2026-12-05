@@ -859,7 +859,9 @@ computed in the browser from bundled data; nothing is sent anywhere.
   (`templateLibrary.index`, ranked once when the library loads; `TEMPLATE_INDEX` keeps the
   catalogue order). "My language first" and a query's relevance sit on it as they sat on
   the catalogue order. Home's strip pools (by file name) and the CLI's lists (no browser,
-  no today) keep the catalogue order.
+  no today) keep the catalogue order. The Design editor's Templates panel, in its "All"
+  categories view without a query, takes the categories in turn, each in this ranked order
+  (owner decision, 2026-12-05; editors/design.md, Templates panel).
 - **Occasion boost.** For an occasion with lead window `L` days and maximum boost `B`, let
   `d` be the whole days from the user's local today to the occasion's next start date:
   - `d > L`: 0;

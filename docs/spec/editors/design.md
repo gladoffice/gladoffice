@@ -221,12 +221,19 @@ it`. A template applied to a document with content keeps the content when the
       starts on the open document's kind. No size filter: each kind has one size.
     - Design: every other category except the video ones, with a category menu and a
       size menu (the open design's shape, all sizes, or one of the sizes ten or more
-      templates share).
+      templates share). Its "All" categories view interleaves the categories: it takes
+      them in turn, in the panel's category order (`catalogCategories`), each giving its
+      next template in the library's ranked order (template-semantics.md, Importance and
+      the library's order), so no single category fills the first screens (owner
+      decision, 2026-12-05). The size menu filters before the interleave; a single
+      category, a search query, Slides, Website & App and Video keep the ranked order,
+      and so does the Home template library.
     - Video: only `video`, `mobile-video` and `social-story` (video.md, 1).
     - Category controls follow catalogue counts, largest first, with their previous
       order breaking ties (shell.md, Home, Category order). Website & App keeps the
       open document's kind selected regardless of its position in the control.
-    - Acceptance: `each editor offers its own kinds of template`
+    - Acceptance: `each editor offers its own kinds of template`, `the Design panel's
+All view takes the categories in turn, each in its ranked order`
       (`panelTemplates.test.ts`), `the Slides Templates panel has no category, language
 or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
   - Search works in every UI language whatever the UI language is set to: a query word

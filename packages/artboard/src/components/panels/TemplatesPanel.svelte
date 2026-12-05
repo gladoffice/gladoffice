@@ -8,7 +8,7 @@
   import { sameAspect } from '../../utils/lang'
   import { resolveKind } from '../../export/html/kind'
   import { getEditorConfig } from '../config'
-  import { panelTemplates, sizeOf, templateSizes } from './panelTemplates'
+  import { interleaveCategories, panelTemplates, sizeOf, templateSizes } from './panelTemplates'
   import { previewsContent } from './templates'
   import { readTilePreview, storeTilePreview, type TilePreview } from './templatePreview'
   import { inView } from '@gladoffice/ui/in-view'
@@ -155,6 +155,8 @@
       if (size === 'this' && sizeMatches) list = list.filter((m) => sameAspect(m, docSize))
       else if (size !== 'this' && size !== 'all') list = list.filter((m) => sizeOf(m) === size)
       if (category !== 'all') list = list.filter((m) => m.category === category)
+      // Design's "All" view takes the categories in turn (owner decision, 2026-12-05)
+      else if (kind === 'design' && !q) list = interleaveCategories(list, categories)
     }
     return list
   })
