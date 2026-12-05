@@ -51,9 +51,15 @@ describe('office page modules', () => {
   })
 
   it("office pages leave out pdf.js, other languages' hyphenation, the Markdown worker and the .gladdoc and .gladsheet codecs", () => {
-    // the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx in Node; the page opens only those
+    // the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx in Node; the page opens only
+    // those. The common metadata's field checks (gladformat metadata.ts, metadata-op.ts) are no
+    // codec: the Docs Info tool reads them (docs/format/README.md, Common metadata)
     expect(
-      inputs.filter((p) => /(^|[\\/])(gladdoc|gladsheet|gladformat)[\\/]src[\\/]/.test(p)),
+      inputs.filter(
+        (p) =>
+          /(^|[\\/])(gladdoc|gladsheet|gladformat)[\\/]src[\\/]/.test(p) &&
+          !/gladformat[\\/]src[\\/]metadata(-op)?\.ts$/.test(p),
+      ),
     ).toEqual([])
     // pdf.js only as the stand-in that refuses (office-page.mjs)
     expect(inputs.filter((p) => /node_modules[\\/]pdfjs-dist/.test(p))).toEqual([])
@@ -75,10 +81,11 @@ describe('office page modules', () => {
     const sources = Object.keys(worker![1].inputs ?? {})
     expect(sources.some((p) => /xlsx-wasm[\\/]src[\\/]host\.ts$/.test(p))).toBe(true)
     // the CSV open, the save plan and the repair are never run by the export; only the hash
-    // and the part-name repair the opening asks for are left (office-page.mjs)
+    // and the part-name repair the opening asks for are left (office-page.mjs); that part-name
+    // repair reads relationships with ooxml-repair's OPC reader (opc.ts, xml.ts), never the repair
     expect(
       sources.filter((p) =>
-        /engine-tasks\.ts|save-plan|archive-source|ooxml-repair|csv-import|json-table|xlsx-core/.test(
+        /engine-tasks\.ts|save-plan|archive-source|ooxml-repair[\\/]src[\\/](?!opc\.ts$|xml\.ts$)|csv-import|json-table|xlsx-core/.test(
           p,
         ),
       ),

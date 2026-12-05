@@ -21,6 +21,7 @@ import {
   removeEndpoint,
   writeEndpointManifest,
 } from '@gladoffice/bridge-protocol/node'
+import { strToU8, zipSync } from 'fflate'
 import { afterAll } from 'vitest'
 import { liveDirectory } from '../src/live/client'
 
@@ -170,7 +171,27 @@ export interface FakeApp {
 }
 
 const ok = (value: Json): Reply => ({ ok: true, value })
-export const DOCX_BYTES = Buffer.from('PK\u0003\u0004 fake docx')
+const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+/**
+ * A minimal Word package the tab delivers: a real zip, since a save checks Office bytes before
+ * its repair (ooxml-repair repairPackage), and one the repair leaves as it is.
+ */
+export const DOCX_BYTES = Buffer.from(
+  zipSync(
+    {
+      '[Content_Types].xml': strToU8(
+        `${XML}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`,
+      ),
+      '_rels/.rels': strToU8(
+        `${XML}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`,
+      ),
+      'word/document.xml': strToU8(
+        `${XML}<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p/></w:body></w:document>`,
+      ),
+    },
+    { mtime: new Date(Date.UTC(2020, 0, 1)) },
+  ),
+)
 
 function defaultAnswer({ tool, input }: FakeCall): Reply {
   switch (tool) {
