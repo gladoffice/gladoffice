@@ -659,6 +659,13 @@ describe('sample files and gallery entries', () => {
       counts: { objects: 1, people: 0 },
       total: 1,
     })
+    // a colour keeps the assets whose colours have its bit; without colours, none
+    const blueLamp = { ...lamp, colours: 32 | 512 }
+    expect(filterSvgAssets([ball, blueLamp], { colour: 'blue' })).toMatchObject({
+      shown: [blueLamp],
+      total: 1,
+    })
+    expect(filterSvgAssets([ball, blueLamp], { colour: 'red' }).total).toBe(0)
     // animated or rigged: a rig other than none counts, an unrigged still does not
     expect(svgAssetMoves(ball)).toBe(true)
     expect(svgAssetMoves(lamp)).toBe(false)
@@ -750,7 +757,10 @@ describe('the library in the SVG assets source', () => {
 
   it('loads the library index with format and schema', async () => {
     const lib = folder()
-    const { fetcher } = server({ [`${lib}index.json`]: index([entry(), lamp]) })
+    // the worker has its colours (red and blue); the lamp, as in an older pack, has none
+    const { fetcher } = server({
+      [`${lib}index.json`]: index([entry({ colours: 1 | 32 }), lamp]),
+    })
     const one = sample()
     const assets = await loadSvgAssets('en', [one], base, lib, fetcher)
     expect(assets.map((a) => a.id)).toEqual([one.id, entry().id, lamp.id])
@@ -770,10 +780,12 @@ describe('the library in the SVG assets source', () => {
       category: 'people',
       style: 'flat-cut',
       rig: 'humanoid-v1',
+      colours: 33,
       library: true,
       browse: 0,
     })
     expect(assets[2]).toMatchObject({ category: 'objects', style: 'mono-line', rig: 'parts' })
+    expect(assets[2]!.colours).toBeUndefined()
   })
 
   const packedIndex = join(ROOT, 'apps/svg/library/index.json')

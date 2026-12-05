@@ -13,6 +13,7 @@
  * or a new document needs one of its assets. No Svelte, no editor module, no DOM.
  */
 import { buildNamesIndex, namesQuery, type NamesIndex } from '@gladoffice/i18n/search-rank'
+import { hasColour } from '@gladoffice/platform/picture-colours.mjs'
 import type { QueryPositions } from '@gladoffice/platform/search-lexicon'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import manifest from '../samples/samples.json'
@@ -185,6 +186,8 @@ export interface SvgLibraryEntry {
   height: number
   /** how many swatches */
   swatches: number
+  /** the main colours, a bit per `COLOUR_NAMES` entry (svg-asset-library.md, 14); none in an older pack */
+  colours?: number
   /** the shipped pose ids */
   poses: string[]
   batch: string | null
@@ -214,6 +217,8 @@ export interface SvgAsset {
   library?: true
   style?: SvgAssetStyle
   rig?: string
+  /** a library asset's main colours, as its index entry has them (the Color filter) */
+  colours?: number
   /** a library asset's pack, from its bundle (svg-asset-library.md, 13 Provenance) */
   pack?: string
   /** a library asset's place in the browse order (libraries.md, 8); the samples come first */
@@ -283,6 +288,7 @@ function libraryAsset(
     category,
     style,
     rig,
+    ...(typeof entry.colours === 'number' ? { colours: entry.colours } : {}),
     library: true,
     ...(pack ? { pack } : {}),
     browse,
@@ -449,6 +455,8 @@ export interface SvgAssetFilter {
   style?: SvgAssetStyle | ''
   /** only the assets that are animated or rigged */
   moving?: boolean
+  /** only the assets with this main colour (a `COLOUR_NAMES` name) */
+  colour?: string
   /** the query's lexicon positions (`searchSvgAssets`) */
   positions?: QueryPositions
   /** the reader's language, for the query's function words (`searchSvgAssets`) */
@@ -462,14 +470,25 @@ export interface SvgAssetFilter {
  */
 export function filterSvgAssets(
   assets: readonly SvgAsset[],
-  { query = '', category = '', style = '', moving = false, positions, lang }: SvgAssetFilter,
+  {
+    query = '',
+    category = '',
+    style = '',
+    moving = false,
+    colour = '',
+    positions,
+    lang,
+  }: SvgAssetFilter,
 ): { shown: SvgAsset[]; counts: Record<SvgAssetCategory, number>; total: number } {
   const counts = Object.fromEntries(SVG_ASSET_CATEGORIES.map((id) => [id, 0])) as Record<
     SvgAssetCategory,
     number
   >
   const matching = searchSvgAssets(assets, query, positions, lang).filter(
-    (asset) => (!style || asset.style === style) && (!moving || svgAssetMoves(asset)),
+    (asset) =>
+      (!style || asset.style === style) &&
+      (!moving || svgAssetMoves(asset)) &&
+      (!colour || hasColour(asset.colours, colour)),
   )
   for (const asset of matching) if (Object.hasOwn(counts, asset.category)) counts[asset.category]++
   if (!query.trim()) matching.sort((a, b) => (a.browse ?? -1) - (b.browse ?? -1))
