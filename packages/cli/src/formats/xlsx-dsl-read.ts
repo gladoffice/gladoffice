@@ -20,9 +20,9 @@ import {
 import type { CellEdit } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   parseRelationships,
-  parseSheetElements,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
 import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-defined-names'
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
@@ -42,23 +42,27 @@ interface WorkbookMeta extends WorkbookFileState {
  */
 export async function readWorkbookMeta(source: Buffer): Promise<WorkbookMeta> {
   const zip = await JSZip.loadAsync(source)
-  const workbook = (await zip.file('xl/workbook.xml')?.async('string')) ?? ''
-  const rels = (await zip.file('xl/_rels/workbook.xml.rels')?.async('string')) ?? ''
-  const targets = new Map(
-    parseRelationships(rels)
-      .filter((r) => r.id !== undefined && !r.external)
-      .map((r) => [r.id!, partPath(r.target)]),
+  // GladOffice: the workbook's one resolver, as the gateway's reader and writer use it, so
+  // the metadata describes the parts the save edits (letter case ignored; Codex review 13)
+  const parts = await workbookParts(
+    {
+      paths: async () => Object.keys(zip.files),
+      readText: async (path) => zip.file(path)!.async('string'),
+    },
+    { read: true },
   )
-  const sheets = parseSheetElements(workbook).map((sheet) => ({
-    name: sheet.name,
-    path: sheet.relationshipId ? targets.get(sheet.relationshipId) : undefined,
-  }))
+  const file = (path: string) => {
+    const entry = parts.entry(path)
+    return entry === undefined ? null : zip.file(entry)
+  }
+  const workbook = (await file(parts.workbook)?.async('string')) ?? ''
+  const sheets = parts.names.map((name) => ({ name, path: parts.sheets.get(name) }))
   const active = Number(/<workbookView\b[^>]*\bactiveTab="(\d+)"/.exec(workbook)?.[1] ?? 0)
   const merges = new Map<string, string[]>()
   const states = new Map<string, SheetFileState>()
   for (const sheet of sheets) {
     if (!sheet.path) continue
-    const xml = await zip.file(sheet.path)?.async('string')
+    const xml = await file(sheet.path)?.async('string')
     if (!xml) continue
     const refs = [...xml.matchAll(/<mergeCell\b[^>]*\bref="([^"]+)"/g)].map((m) => m[1]!)
     if (refs.length) merges.set(sheet.name, refs)
@@ -73,8 +77,8 @@ export async function readWorkbookMeta(source: Buffer): Promise<WorkbookMeta> {
         (m) => Number(m[1]) - 1,
       ),
       ...outlineLevels(xml),
-      notes: await readNotes(zip, sheet.path),
-      pivots: await readPivots(zip, sheet.path),
+      notes: await readNotes(file, sheet.path),
+      pivots: await readPivots(file, sheet.path),
     })
   }
   const tableNames: string[] = []
@@ -116,19 +120,22 @@ function outlineLevels(xml: string): {
 }
 
 /** Name and output area of every pivot table anchored on the worksheet. */
+/** A part of the workbook by its path, letter case ignored (WorkbookParts.entry). */
+type PartFile = (path: string) => JSZip.JSZipObject | null
+
 async function readPivots(
-  zip: JSZip,
+  file: PartFile,
   sheetPath: string,
 ): Promise<{ name: string; range: RangeBounds }[]> {
   const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
-  const rels = await zip.file(relsPath)?.async('string')
+  const rels = await file(relsPath)?.async('string')
   if (!rels) return []
   const out: { name: string; range: RangeBounds }[] = []
   for (const rel of parseRelationships(rels)) {
     if (!/\/pivotTable$/.test(rel.type) || rel.external) continue
-    const xml = await zip
-      .file(normalizePath(`${sheetPath.replace(/[^/]+$/, '')}${rel.target}`))
-      ?.async('string')
+    const xml = await file(normalizePath(`${sheetPath.replace(/[^/]+$/, '')}${rel.target}`))?.async(
+      'string',
+    )
     if (!xml) continue
     const name = /<pivotTableDefinition\b[^>]*\bname="([^"]*)"/.exec(xml)?.[1]
     const ref = /<location\b[^>]*\bref="([^"]+)"/.exec(xml)?.[1]
@@ -138,9 +145,9 @@ async function readPivots(
 }
 
 /** The comments part of a worksheet as gateway notes (the whole set is rewritten on save). */
-async function readNotes(zip: JSZip, sheetPath: string): Promise<SheetNote[]> {
+async function readNotes(file: PartFile, sheetPath: string): Promise<SheetNote[]> {
   const relsPath = sheetPath.replace(/([^/]+)$/, '_rels/$1.rels')
-  const rels = await zip.file(relsPath)?.async('string')
+  const rels = await file(relsPath)?.async('string')
   if (!rels) return []
   const rel = parseRelationships(rels).find((r) => /\/comments$/.test(r.type))
   if (!rel) return []
@@ -148,7 +155,7 @@ async function readNotes(zip: JSZip, sheetPath: string): Promise<SheetNote[]> {
   const target = rel.target.startsWith('/')
     ? rel.target.slice(1)
     : normalizePath(`${dir}${rel.target}`)
-  const xml = await zip.file(target)?.async('string')
+  const xml = await file(target)?.async('string')
   if (!xml) return []
   const authors = [...xml.matchAll(/<author>([\s\S]*?)<\/author>/g)].map((m) => unescapeXml(m[1]!))
   const notes: SheetNote[] = []
@@ -201,12 +208,6 @@ function unescapeXml(text: string): string {
 }
 
 /** Relationship targets come absolute ("/xl/…"), package-relative ("xl/…") or relative to xl/. */
-function partPath(target: string): string {
-  const t = target.replace(/^\.\//, '')
-  if (t.startsWith('/')) return t.slice(1)
-  return t.startsWith('xl/') ? t : `xl/${t}`
-}
-
 export function diffCells(
   before: WorkbookSnapshot,
   after: WorkbookSnapshot,

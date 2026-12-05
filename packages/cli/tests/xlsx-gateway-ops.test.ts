@@ -43,6 +43,31 @@ async function apply(path: string, ops: unknown[], extra: string[] = []) {
 }
 
 describe('gladoffice sheet apply --ops: gateway-written features', () => {
+  // Codex review 13, P1-5: the metadata reader finds the worksheet the writer edits, letter
+  // case ignored, so a new rule is added to the sheet's rules, never in their place
+  it('a worksheet stored in other letter case keeps its validation when one is added', async () => {
+    const out = await book(tempDir())
+    expect(
+      (
+        await apply(out, [
+          { op: 'setDataValidation', range: 'B2', validation: { kind: 'checkbox' } },
+        ])
+      ).code,
+    ).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const text = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+    zip.remove('xl/worksheets/sheet1.xml')
+    zip.file('xl/worksheets/Sheet1.xml', text)
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+    const r = await apply(out, [
+      { op: 'setDataValidation', range: 'A5', validation: { kind: 'checkbox' } },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const saved = (await parts(out)).get('xl/worksheets/Sheet1.xml')!
+    expect(saved).toMatch(/sqref="B2"/)
+    expect(saved).toMatch(/sqref="A5"/)
+  })
+
   it('writes freeze panes, hidden rows/cols, page setup, hyperlinks and a note', async () => {
     const dir = tempDir()
     const out = await book(dir)

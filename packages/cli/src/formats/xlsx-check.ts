@@ -3,10 +3,7 @@
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import {
-  parseRelationships,
-  parseSheetElements,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
@@ -88,16 +85,23 @@ export async function checkWorkbook(
   compute?: ComputeCells,
 ): Promise<WorkbookCheck> {
   const zip = await JSZip.loadAsync(bytes)
-  const text = async (path: string) => (await zip.file(path)?.async('string')) ?? ''
-  const workbook = await text('xl/workbook.xml')
-  const rels = parseRelationships(await text('xl/_rels/workbook.xml.rels'))
-  const targets = new Map(
-    rels.filter((r) => r.id !== undefined && !r.external).map((r) => [r.id!, partPath(r.target)]),
+  // the workbook's one resolver, as the gateway's reader and writer use it (Codex review 13)
+  const parts = await workbookParts(
+    {
+      paths: async () => Object.keys(zip.files),
+      readText: async (path) => zip.file(path)!.async('string'),
+    },
+    { read: true },
   )
+  const text = async (path: string) => {
+    const entry = parts.entry(path)
+    return (entry === undefined ? '' : await zip.file(entry)?.async('string')) ?? ''
+  }
+  const workbook = await text(parts.workbook)
   const sheets: SheetXml[] = []
-  for (const el of parseSheetElements(workbook)) {
-    const path = el.relationshipId ? targets.get(el.relationshipId) : undefined
-    if (path) sheets.push({ name: el.name, path, xml: await text(path) })
+  for (const name of parts.names) {
+    const path = parts.sheets.get(name)
+    if (path) sheets.push({ name, path, xml: await text(path) })
   }
   const names = sheets.map((s) => s.name)
   const styles = parseStyles(await text('xl/styles.xml'))
@@ -133,10 +137,6 @@ export async function checkWorkbook(
 }
 
 // ── parsing ────────────────────────────────────────────────────────────
-
-function partPath(target: string): string {
-  return target.startsWith('/') ? target.slice(1) : `xl/${target}`
-}
 
 function unescapeXml(text: string): string {
   return text
