@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+// Formula results in the saved file (docs/spec/editors/spreadsheet.md): a CLI batch is
+// classified with the gateway's SAVE_OPERATIONS, as the editor's save request is, and a
+// value-changing batch (or a conversion from another format) leaves every formula without
+// its cached value, in memory, before the one write of the output.
+import {
+  assembleWithJsZip,
+  createBufferEntrySource,
+  type CellEdit,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import {
+  changesValues,
+  FormulaResultsError,
+  formulaResultsRemoved,
+  type SaveOperation,
+} from '@gladoffice/xlsx-gateway/gateway/formula-results'
+import { CliError, EXIT } from '../result'
+import type { GatewayPayloads } from './xlsx-gateway-ops'
+
+const some = (count: number, operation: SaveOperation): SaveOperation[] =>
+  count ? [operation] : []
+
+/**
+ * Each gateway payload as the operations it holds. Keyed by every field, so a new payload
+ * is a type error until it is classified. Hidden ranges, tab moves and baked cells reach
+ * the writer as structural ops, the sheet plan and cell edits, classified there.
+ */
+const PAYLOAD_OPERATIONS: {
+  readonly [Field in keyof GatewayPayloads]-?: (payloads: GatewayPayloads) => SaveOperation[]
+} = {
+  hyperlinkEdits: (g) => some(g.hyperlinkEdits.length, 'hyperlink'),
+  noteStates: (g) => some(g.noteStates.length, 'note'),
+  pageSetupStates: (g) => some(g.pageSetupStates.length, 'page-setup'),
+  filterStates: (g) => some(g.filterStates.length, 'filter'),
+  cfStates: (g) => some(g.cfStates.length, 'conditional-format'),
+  dvStates: (g) => some(g.dvStates.length, 'data-validation'),
+  definedNamesState: (g) => (g.definedNamesState ? ['defined-names'] : []),
+  visualAdditions: (g) => some(g.visualAdditions.length, 'visual'),
+  sheetProtections: (g) => some(g.sheetProtections.length, 'sheet-protection'),
+  workbookProtectionState: (g) => (g.workbookProtectionState ? ['workbook-protection'] : []),
+  tableAdditions: (g) => some(g.tableAdditions.length, 'add-table'),
+  chartEdits: (g) => some(g.chartEdits.length, 'chart'),
+  pivotAdditions: (g) => some(g.pivotAdditions.length, 'add-pivot'),
+  sparklineAdditions: (g) => some(g.sparklineAdditions.length, 'sparkline'),
+  hiddenOps: () => [],
+  tabs: () => [],
+  bakedCells: () => [],
+  warnings: () => [],
+}
+
+/** The save operations of a CLI batch, as the editor's save request names them. */
+export function cliSaveOperations(
+  edits: readonly CellEdit[],
+  structuralOps: readonly { readonly ops: readonly StructuralOp[] }[],
+  plan: SheetEditPlan | undefined,
+  gateway: GatewayPayloads,
+): SaveOperation[] {
+  const operations: SaveOperation[] = edits.map((edit) =>
+    !edit.writeValue ? 'cell-format' : edit.cell.formula ? 'cell-formula' : 'cell-value',
+  )
+  for (const { ops } of structuralOps) for (const op of ops) operations.push(op.kind)
+  if (plan) {
+    operations.push(
+      ...some(plan.renames.length, 'rename-sheet'),
+      ...plan.additions.map((added): SaveOperation =>
+        added.sourceSheetName ? 'duplicate-sheet' : 'add-sheet',
+      ),
+      ...some(plan.removals.length, 'remove-sheet'),
+      ...some(plan.hiddenChanges?.length ?? 0, 'set-sheet-hidden'),
+      ...(plan.orderChanged ? (['reorder-sheets'] as const) : []),
+    )
+  }
+  for (const operations_ of Object.values(PAYLOAD_OPERATIONS))
+    operations.push(...operations_(gateway))
+  return operations
+}
+
+/** Whether a CLI batch changes anything formulas may read. */
+export function batchChangesValues(...batch: Parameters<typeof cliSaveOperations>): boolean {
+  return changesValues(cliSaveOperations(...batch))
+}
+
+/**
+ * The workbook bytes with every formula left without its cached value and fullCalcOnLoad
+ * set (the gateway's formulaResultsRemoved, the editor's rule); a part the pass cannot
+ * process refuses the write, naming it.
+ */
+export async function withoutFormulaValues(
+  bytes: Buffer,
+): Promise<{ bytes: Buffer; manual: boolean }> {
+  let removed: Awaited<ReturnType<typeof formulaResultsRemoved>>
+  try {
+    removed = await formulaResultsRemoved(await createBufferEntrySource(bytes))
+  } catch (error) {
+    if (!(error instanceof FormulaResultsError)) throw error
+    throw new CliError(EXIT.file, error.message, undefined, { reason: 'invalid_file' })
+  }
+  const { replaced, manual } = removed
+  if (replaced.size === 0) return { bytes, manual }
+  const assembled = await assembleWithJsZip(bytes, {
+    replaced,
+    added: new Map(),
+    addedBinary: new Map(),
+    removedEntries: [],
+    addedEntries: [],
+    touchedEntries: [...replaced.keys()],
+  })
+  return { bytes: assembled.buffer, manual }
+}

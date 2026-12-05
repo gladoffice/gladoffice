@@ -253,16 +253,20 @@ function checkFormulas(
     if (!c.hasFormula) continue
     const at = `${sheet}!${c.ref}`
     const result = c.value === undefined ? computed?.get(`${c.row}|${c.column}`) : undefined
-    const error =
-      c.type === 'e' && c.value ? c.value : result?.isError ? result.formatted : undefined
+    const stored = c.type === 'e' && c.value ? c.value : undefined
+    const error = stored ?? (result?.isError ? result.formatted : undefined)
     if (error) {
+      // a stored error is Excel's; one only the local engine computes is a warning, as the
+      // engine is not Excel (a 3D reference gives #VALUE! there) (docs/spec/ai.md)
       issues.push({
         code: 'formula_error',
-        level: 'error',
+        level: stored ? 'error' : 'warning',
         path: at,
         sheet,
         cell: c.ref,
-        message: `formula evaluates to ${error}`,
+        message: stored
+          ? `formula evaluates to ${error}`
+          : `the local engine computes ${error} for this formula; Excel may compute a result`,
         ...(c.formula ? { context: `=${excerpt(c.formula)}` } : {}),
       })
     } else if (c.value === undefined && !result) {

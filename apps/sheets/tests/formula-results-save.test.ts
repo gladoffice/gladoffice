@@ -7,8 +7,14 @@ import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { workbookMetadata } from '../src/web/bridge'
-import { changesValues, withoutFormulaValues } from '../src/web/formula-results'
-import type { WorkbookFile } from '../src/shared/desktop-api'
+import { SAVE_OPERATIONS } from '@gladoffice/xlsx-gateway/gateway/formula-results'
+import {
+  changesValues,
+  REQUEST_OPERATIONS,
+  saveOperations,
+  withoutFormulaValues,
+} from '../src/web/formula-results'
+import type { WorkbookFile, WorkbookSaveRequest } from '../src/shared/desktop-api'
 import { parts, save, saveRequest } from './helpers/browser-save'
 import { nodeWorker } from './helpers/node-worker'
 
@@ -42,6 +48,13 @@ async function saveOne(
   }
 }
 
+/** a parsed request (every field defaulted) with nothing in it */
+const emptyRequest = (sessionId: string): WorkbookSaveRequest => ({
+  ...saveRequest(sessionId, [
+    { sheetId: 's', row: 0, column: 0, writeValue: false, value: null, style: { bold: true } },
+  ]),
+  edits: [],
+})
 const text = (bytes: Uint8Array, part: string) => new TextDecoder().decode(parts(bytes)[part])
 const worksheets = (bytes: Uint8Array) =>
   Object.keys(parts(bytes)).filter((name) => /^xl\/worksheets\/[^/]+\.xml$/.test(name))
@@ -97,5 +110,80 @@ describe('formula results in the saved file', () => {
     expect(e8).toContain('SUM(January:March!B8)')
     expect(e8).not.toContain('<v>')
     expect(e8).not.toContain('#VALUE!')
+  }, 60_000)
+
+  it('every request field maps to a classified operation', () => {
+    const empty = emptyRequest('00000000-0000-4000-8000-000000000000')
+    // every field has an entry (a type error otherwise), and an empty request has none
+    expect(Object.keys(REQUEST_OPERATIONS).sort()).toEqual(
+      [...new Set([...Object.keys(empty), ...Object.keys(REQUEST_OPERATIONS)])].sort(),
+    )
+    expect(saveOperations(empty)).toEqual([])
+    for (const operation of saveOperations({
+      ...empty,
+      edits: [
+        { sheetId: 's', row: 0, column: 0, writeValue: true, value: 1 },
+        { sheetId: 's', row: 0, column: 0, writeValue: true, value: null, formula: '=1' },
+        { sheetId: 's', row: 0, column: 0, writeValue: false, value: null, style: {} },
+      ],
+    }))
+      expect(Object.keys(SAVE_OPERATIONS)).toContain(operation)
+  })
+
+  it('a column resize, a hidden row and a whole-column format keep every value', async () => {
+    const name = '07-multi-sheets-hidden-tabs.xlsx'
+    const bytes = fixture(name)
+    const meta = await open(name, bytes)
+    try {
+      const sheetId = meta.sheets.find((s) => s.name === 'January')!.id
+      const request: WorkbookSaveRequest = {
+        ...emptyRequest(meta.sessionId),
+        structuralOps: [
+          { sheetId, kind: 'set-col-size', start: 0, end: 0, size: 17 },
+          { sheetId, kind: 'set-rows-hidden', start: 3, end: 3, hidden: true },
+          { sheetId, kind: 'set-col-style', start: 1, end: 1, style: { bold: true } },
+        ],
+      }
+      expect(changesValues(request)).toBe(false)
+      const { saved } = await save(client, bytes, meta, request)
+      const summary = worksheets(saved).find((part) =>
+        text(saved, part).includes('SUM(January:March!B8)'),
+      )!
+      expect(/<c r="E8"[^>]*>[\s\S]*?<\/c>/.exec(text(saved, summary))![0]).toContain(
+        '<v>251307</v>',
+      )
+    } finally {
+      await client.close(meta.sessionId)
+    }
+  }, 60_000)
+
+  it('a worksheet past the entry limit loses its values in bands of rows', async () => {
+    const { saved: edited } = await saveOne('08-formulas-basic-shared.xlsx', 'Budget', {
+      row: 3,
+      column: 1,
+      writeValue: false,
+      style: { bold: true },
+    })
+    // every worksheet counts as too large to read whole; bands of two rows
+    const streamed = await withoutFormulaValues(client, edited, { wholePartBytes: 0, bandRows: 2 })
+    const whole = await withoutFormulaValues(client, edited)
+    let formulas = 0
+    for (const part of worksheets(streamed)) {
+      for (const c of formulaCells(text(streamed, part))) {
+        formulas += 1
+        expect(c, part).not.toMatch(/<v[\s/>]/)
+      }
+      expect(formulaCells(text(streamed, part)).length).toBe(formulaCells(text(whole, part)).length)
+    }
+    expect(formulas).toBeGreaterThan(0)
+    expect(text(streamed, 'xl/workbook.xml')).toMatch(/fullCalcOnLoad="1"/)
+  }, 60_000)
+
+  it('a part the pass cannot find fails the save, naming it', async () => {
+    const bytes = fixture('08-formulas-basic-shared.xlsx')
+    const missing = await client.saveArchive(bytes, {
+      removals: [worksheets(bytes)[0]!],
+    })
+    await expect(withoutFormulaValues(client, missing)).rejects.toThrow(/is missing/)
   }, 60_000)
 })

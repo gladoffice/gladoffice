@@ -11,6 +11,7 @@ import { strToU8, unzipSync, zipSync } from 'fflate'
 import { createPlatform } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { createSheetsBridge, workbookMetadata } from '../src/web/bridge'
+import type { LoadConverter } from '../src/web/sheets-converter'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { cellEditRefusal } from '../src/renderer/sheet-edit-guard'
 import { save, saveRequest } from './helpers/browser-save'
@@ -492,4 +493,83 @@ it('a split save that changed values in its first phase strips them after its la
     b20: '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>',
     c20: '<c r="C20"><f>1+1</f><v>2</v></c>',
   })
+
+  // an interrupted split save (its last phase fails), then the edit undone and a
+  // style-only retry: no file ever holds the new A20 beside B20's old value
+  const interrupted = bridge.save({ background: false })
+  const opened = (
+    await api.saveWorkbookEdits({
+      ...saveRequest(metadata.sessionId, [valueEdit(sheet.id)]),
+      reopen: true,
+    })
+  ).file!
+  await expect(
+    api.saveWorkbookEdits(saveRequest(opened.sessionId, [valueEdit('no-such-sheet')])),
+  ).rejects.toThrow()
+  api.reportCloseSaveResult(false)
+  const attempt = await interrupted.catch(() => undefined)
+  const consistent = (bytes: Uint8Array | undefined) => {
+    if (!bytes) return
+    const xml = new TextDecoder().decode(unzipSync(bytes)[part])
+    const a20 = /<c r="A20"[^>]*>[\s\S]*?<\/c>/.exec(xml)?.[0] ?? ''
+    const b20 = /<c r="B20"[^>]*>[\s\S]*?<\/c>/.exec(xml)?.[0] ?? ''
+    if (a20.includes('<v>7</v>')) expect(b20).not.toContain('<v>')
+  }
+  consistent(attempt?.bytes)
+  const retry = await save(false, 'style')
+  expect(retry).toMatchObject({ b20: '<c r="B20"><f>IFERROR(A20,42)</f><v>1</v></c>' })
+})
+
+it('a workbook opened from another format saves without its converted values', async () => {
+  // the ODS stores B1 = 6 and B2 = 8, values no Excel computed
+  class Unavailable extends Error {}
+  const bridge = await createSheetsBridge(
+    {
+      file: {
+        id: 'ods',
+        name: 'book.ods',
+        bytes: odsWithFormulas(),
+        mimeType: '',
+        lastModified: 0,
+      },
+      platform: createPlatform(),
+      lang: 'en',
+      onDirty: () => {},
+      onTitle: () => {},
+      exportFile: async () => false,
+    },
+    {
+      // no office converter here: the engine's own converter opens the ODS
+      converter: async () =>
+        ({
+          convert: async () => Promise.reject(new Unavailable()),
+          available: async () => false,
+          ConverterUnavailableError: Unavailable,
+        }) as unknown as Awaited<ReturnType<LoadConverter>>,
+    },
+  )
+  bridges.push(bridge)
+  const api = window.desktopApi
+  const metadata = (await api.selectWorkbook())!
+  const sheet = metadata.sheets[0]!
+  const pending = bridge.save({ background: false })
+  await api.saveWorkbookEdits(
+    saveRequest(metadata.sessionId, [
+      {
+        sheetId: sheet.id,
+        row: 5,
+        column: 5,
+        writeValue: false,
+        value: null,
+        style: { bold: true },
+      },
+    ]),
+  )
+  api.reportCloseSaveResult(true)
+  const saved = unzipSync((await pending).bytes)
+  const sheetPart = Object.keys(saved).find((name) => /^xl\/worksheets\/[^/]+\.xml$/.test(name))!
+  const xml = new TextDecoder().decode(saved[sheetPart])
+  expect(xml).toMatch(/<f>A1\*3<\/f>/)
+  expect(/<c r="B1"[^>]*>[\s\S]*?<\/c>/.exec(xml)![0]).not.toContain('<v>')
+  expect(new TextDecoder().decode(saved['xl/workbook.xml'])).toMatch(/fullCalcOnLoad="1"/)
 })

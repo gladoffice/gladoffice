@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Writing a workbook: cell inputs, CSV tables, a blank workbook and writeWorkbook (xlsx.ts).
-import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import {
   blankXlsxBuffer,
@@ -24,7 +23,7 @@ import {
   nextFreeRelationshipId,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
-import { formulaResultsRemoved } from '@gladoffice/xlsx-gateway/gateway/formula-results'
+import { batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
@@ -338,6 +337,8 @@ export async function writeWorkbook(
     renames?: Record<string, string>
     /** the declarative save payloads of the DSL ops the in-memory workbook cannot hold */
     gateway?: GatewayPayloads
+    /** the workbook was converted from another format: its stored values are not Excel's */
+    converted?: boolean
   } = {},
 ): Promise<WriteOutcome> {
   const { plan, structuralOps = [], renames = {}, gateway = EMPTY_PAYLOADS } = opts
@@ -391,32 +392,31 @@ export async function writeWorkbook(
       { reason: 'op_rejected' },
     )
   }
-  await writeChecked(outputPath, first.buffer)
   const base: Pick<WriteOutcome, 'cells' | 'formulas' | 'notes' | 'cachedValues'> = {
     cells: edits.length,
     cachedValues: true,
     formulas: edits.filter((e) => e.cell.formula).length,
     ...(notes.length ? { notes } : {}),
   }
-  // No engine value is ever written into <v>: a batch that changes what formulas may read
-  // leaves every formula without one and sets fullCalcOnLoad (docs/spec/editors/
-  // spreadsheet.md, Formula results in the saved file); styles and metadata alone keep them.
-  if (changesValues(edits, structuralOps, plan, gateway)) {
-    const { unreadable, manual } = await removeFormulaValues(outputPath)
+  // No engine value is ever written into <v>: a batch that changes what formulas may read,
+  // or a conversion from another format, leaves every formula without one and sets
+  // fullCalcOnLoad (docs/spec/editors/spreadsheet.md, Formula results in the saved file);
+  // formatting and metadata alone keep them. The whole output is built in memory and
+  // written once.
+  let output = first.buffer
+  if (opts.converted || batchChangesValues(edits, structuralOps, plan, gateway)) {
+    const removed = await withoutFormulaValues(output)
+    output = removed.bytes
     base.cachedValues = false
-    if (unreadable.length)
-      notes.push({
-        code: 'formula_values_kept',
-        message: `parts the writer could not read keep their formula values (${list(unreadable)}); ${unreadable.some((part) => !/worksheets\//.test(part)) ? 'the file could not be marked to recalculate on open; recalculate it in Excel (Ctrl+Alt+F9)' : 'Excel recalculates them on open'}`,
-      })
-    if (manual)
+    if (removed.manual)
       notes.push({
         code: 'manual_calculation',
         message:
-          'the workbook calculates manually (calcMode="manual"): its formulas are saved without values and marked to recalculate on open; press F9 in Excel to recalculate them again later',
+          'the workbook calculates manually (calcMode="manual"): its formulas are saved without values, which appear once the workbook is recalculated (F9, or Ctrl+Alt+F9 for every formula)',
       })
     if (notes.length) base.notes = notes
   }
+  await writeChecked(outputPath, output)
   // the formulas this batch wrote are checked with the engine, for the report only
   const writtenCells = edits
     .filter((e) => e.cell.formula)
@@ -484,56 +484,13 @@ export async function writeWorkbook(
   }
 }
 
-/** Whether a batch changes anything formulas may read (styles and metadata alone do not). */
-function changesValues(
-  edits: readonly CellEdit[],
-  structuralOps: readonly SheetStructuralOps[],
-  plan: SheetEditPlan | undefined,
-  gateway: GatewayPayloads,
-): boolean {
-  return (
-    edits.some((e) => e.writeValue) ||
-    structuralOps.some((s) => s.ops.length > 0) ||
-    plan !== undefined ||
-    gateway.definedNamesState !== null ||
-    gateway.tableAdditions.length > 0 ||
-    gateway.pivotAdditions.length > 0 ||
-    gateway.filterStates.length > 0 ||
-    gateway.hyperlinkEdits.length > 0
-  )
-}
-
-/**
- * The written file with every formula left without its cached value and fullCalcOnLoad set
- * (the gateway's formulaResultsRemoved, the editor's own rule); `unreadable` names the parts
- * left as written.
- */
-async function removeFormulaValues(
-  outputPath: string,
-): Promise<{ unreadable: string[]; manual: boolean }> {
-  const bytes = await readFile(outputPath)
-  const { replaced, unreadable, manual } = await formulaResultsRemoved(
-    await createBufferEntrySource(bytes),
-  )
-  if (replaced.size === 0) return { unreadable, manual }
-  const plan = {
-    replaced,
-    added: new Map<string, string>(),
-    addedBinary: new Map<string, Uint8Array>(),
-    removedEntries: [],
-    addedEntries: [],
-    touchedEntries: [...replaced.keys()],
-  }
-  await writeChecked(outputPath, (await assembleWithJsZip(bytes, plan)).buffer)
-  return { unreadable, manual }
-}
-
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const XLSX_WRITE_WARNING_CODES = [
   'theme_colors_flattened',
-  'formula_values_kept',
   'manual_calculation',
-  // no longer given (no write keeps a value the engine could not compute); listed until API 2
+  // no longer given (no write keeps a value the engine could not compute, and a part the
+  // writer cannot read refuses the write); listed until API 2
+  'formula_values_kept',
   'stored_value_kept',
   'stale_kept_value',
 ] as const

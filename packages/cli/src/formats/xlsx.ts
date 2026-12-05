@@ -205,10 +205,20 @@ export async function workbookSummary(path: string): Promise<WorkbookSummary> {
   }))
 }
 
-/** Legacy spreadsheet formats (xls, xlsb, ods) → xlsx with values and formulas. */
+/**
+ * Legacy spreadsheet formats (xls, xlsb, ods) → xlsx with values and formulas. The values
+ * are the source's, not Excel's, so the xlsx keeps none and recalculates on open
+ * (docs/spec/editors/spreadsheet.md, Conversions); written once.
+ */
 export async function convertLegacyWorkbook(
   path: string,
   targetPath: string,
 ): Promise<{ sheets: number }> {
-  return withSidecar((client) => client.convertWorkbook({ path, targetPath }))
+  const { sheets, bytes } = await withSidecar((client) =>
+    client.convertWorkbook({ path, targetPath }),
+  )
+  const { withoutFormulaValues } = await import('./xlsx-save-operations')
+  const { writeOutput } = await import('../fs')
+  writeOutput(targetPath, (await withoutFormulaValues(Buffer.from(bytes))).bytes)
+  return { sheets }
 }

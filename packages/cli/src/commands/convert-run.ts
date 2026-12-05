@@ -342,7 +342,9 @@ async function fromGladsheet(
       })
     if (to === 'xlsx' && macros)
       xlsx = await (await import('@gladoffice/ooxml-repair')).dropMacros(xlsx, { asDocument: true })
-    const w = await writeComputed(xlsx, output)
+    // the cache sidecar's values may predate the cells: the xlsx keeps none (spreadsheet.md,
+    // Conversions)
+    const w = await writeComputed(xlsx, output, { converted: true })
     for (const note of w.notes ?? []) ctx.warn(note)
     return {
       detail: {

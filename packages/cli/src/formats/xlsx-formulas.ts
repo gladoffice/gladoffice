@@ -196,13 +196,30 @@ export async function computeFormulaCells(
   const wanted = new Set(cells.map((c) => `${c.row}|${c.column}`))
   await withOpenWorkbook(path, async (client, wb) => {
     if ((await arrayFormulaCells(client, wb)).length) return
-    const { cells: results } = await recalcRangeForRead(
-      client,
-      path,
-      sheet,
-      boundingBox(cells),
-      cells.length,
-    )
+    // only the cells asked for: runs of adjacent cells in a row, never the rectangle
+    // around them (two cells at A1 and XFD1048576 are two reads)
+    const results: RecalcResult['cells'] = []
+    const runs = rowRuns(cells)
+    // many runs per request, at most RECALC_CELL_CAP cells read in each
+    for (let at = 0; at < runs.length;) {
+      const reads: { sheet: string; range: Bounds }[] = []
+      for (let size = 0; at < runs.length; at += 1) {
+        const run = runs[at]!
+        const width = run.endColumn - run.startColumn + 1
+        if (reads.length && size + width > RECALC_CELL_CAP) break
+        size += width
+        reads.push({ sheet, range: run })
+      }
+      try {
+        results.push(
+          ...((await client.recalcCells({ path, edits: [], reads })) as RecalcResult).cells,
+        )
+      } catch (error) {
+        // a workbook the formula engine cannot load: its formulas stay not evaluated
+        if (/Formula engine import failed/.test(String(error))) return
+        throw error
+      }
+    }
     for (const cell of results) {
       const key = `${cell.row}|${cell.column}`
       if (!wanted.has(key)) continue
@@ -222,6 +239,27 @@ export interface Bounds {
   endRow: number
   startColumn: number
   endColumn: number
+}
+
+/** The cells as runs of adjacent columns in one row, each a range of at most `cap` cells. */
+export function rowRuns(
+  cells: readonly { row: number; column: number }[],
+  cap = RECALC_CELL_CAP,
+): Bounds[] {
+  const sorted = [...cells].sort((a, b) => a.row - b.row || a.column - b.column)
+  const runs: Bounds[] = []
+  for (const { row, column } of sorted) {
+    const last = runs.at(-1)
+    if (
+      last &&
+      last.startRow === row &&
+      column <= last.endColumn + 1 &&
+      column - last.startColumn < cap
+    )
+      last.endColumn = Math.max(last.endColumn, column)
+    else runs.push({ startRow: row, endRow: row, startColumn: column, endColumn: column })
+  }
+  return runs
 }
 
 export function boundingBox(cells: readonly { row: number; column: number }[]): Bounds {

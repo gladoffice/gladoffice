@@ -101,11 +101,17 @@ async function importable(
   if (isGladsheet(file)) {
     const { openGladsheet } = await import('./gladsheet-format')
     const { xlsx, review, newer } = openGladsheet(file.bytes)
-    return { file: { ...file, bytes: xlsx }, review, ...(newer ? { newer } : {}) }
+    return {
+      file: { ...file, bytes: xlsx },
+      review,
+      converted: true,
+      ...(newer ? { newer } : {}),
+    }
   }
   if (isConvertedFormat(extension)) {
     const converted = await toXlsx(file.bytes, extension)
-    if (converted && (await keeps(extension))) return { file: { ...file, bytes: converted } }
+    if (converted && (await keeps(extension)))
+      return { file: { ...file, bytes: converted }, converted: true }
     bytes = converted ?? (await client.convertWorkbook(file.bytes))
   } else if (extension === 'numbers') bytes = (await toXlsx(file.bytes, 'numbers')) ?? undefined
   else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
@@ -138,6 +144,7 @@ async function importable(
       mimeType: MIME,
       lastModified: Date.now(),
     },
+    converted: true,
   }
 }
 
@@ -154,6 +161,10 @@ interface Source {
   review?: string[]
   /** a newer GladOffice's .gladsheet: read-only until Save As (docs/spec/shell.md) */
   newer?: boolean
+  /** converted from another format (or a .gladsheet with its cache sidecar): its stored
+   * formula values are not Excel's, so every save leaves them out (spreadsheet.md,
+   * Conversions) */
+  converted?: boolean
 }
 
 type Session = {
@@ -301,6 +312,7 @@ export async function createSheetsBridge(
     onFatalError: () => {
       for (const id of snapshotSessions) sessions.delete(id)
       snapshotSessions.clear()
+      valuesChangedSessions.clear()
       services.emit('onSidecarCrashed')
     },
   })
@@ -320,9 +332,13 @@ export async function createSheetsBridge(
   let lastRepair: { from: Uint8Array; changed: Uint8Array | undefined } | undefined
   /** the Info chosen in this session; null = the workbook's own (docs/spec/document-info.md) */
   let chosenInfo: DocInfo | null = null
-  /** Sessions opened on the first phase of a split save that changed values. */
+  /** Sessions whose every save leaves formula values out: opened from a conversion, or on
+   * the first phase of a split save that changed values. */
   const valuesChangedSessions = new Set<string>()
-  const open = async ({ file, csv, review, newer }: Source, isNew = false): Promise<Session> => {
+  const open = async (
+    { file, csv, review, newer, converted }: Source,
+    isNew = false,
+  ): Promise<Session> => {
     let raw: Record<string, unknown>
     let sha256: string
     if (csv) {
@@ -360,6 +376,7 @@ export async function createSheetsBridge(
       csv,
     }
     sessions.set(metadata.sessionId, session)
+    if (converted) valuesChangedSessions.add(metadata.sessionId)
     return session
   }
   let current: Session
@@ -577,6 +594,7 @@ export async function createSheetsBridge(
     closeWorkbook: async (id: string) => {
       if (id === current.metadata.sessionId) return
       sessions.delete(id)
+      valuesChangedSessions.delete(id)
       await client.close(id)
     },
     notifyPendingEdits: (count: number) => {
@@ -641,6 +659,7 @@ export async function createSheetsBridge(
             snapshotSessions.clear()
             for (const id of released) {
               sessions.delete(id)
+              valuesChangedSessions.delete(id)
               await client.close(id).catch(() => undefined)
             }
           })
@@ -856,6 +875,7 @@ export async function createSheetsBridge(
       services.dispose()
       sessions.clear()
       snapshotSessions.clear()
+      valuesChangedSessions.clear()
       printLoaded?.removePrintFrame()
       window.removeEventListener('gladoffice-save-complete', saved)
     },

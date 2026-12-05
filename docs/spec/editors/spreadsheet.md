@@ -1349,13 +1349,25 @@ never adding a second one`, `adds a calcPr in the root element prefix when the w
 has none`, `leaves markup it cannot read unchanged, and says the flag is not set`,
     `normalizes a root prefix bound in single quotes`, `leaves a part alone where the prefix
 is bound to another namespace inside`, `binds r: once on the root, whatever quotes the
-input used`;
+input used`, and from Codex review 10 `keeps a prefix binding that mc:Choice Requires or
+mc:Ignorable still names`, `never inserts the r: binding into a processing instruction
+before the root`, `a cell written with whitespace around = keeps one r`, `a commented-out
+array cell is no anchor`, `an anchor written with ref before t clears its former spill`,
+    `an anchor with a comment before its formula clears its former spill`, `a scalar formula
+over a spill anchor drops the extent and keeps the batch values`, `overwriting a shared
+master written with a SpreadsheetML prefix expands its followers`, `overwriting a
+data-table master clears its former range`, `a worksheet the reader cannot read fails the
+save with a clear error`, `sets a calcPr inside mc:Choice and mc:Fallback, adding none`;
+    (`apps/sheets/tests/array-formula-master-save.test.ts`) `writes a plain formula over a
+dynamic-array anchor when the formula does not spill`;
     (`packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply leaves every formula
 without a value and sets fullCalcOnLoad`, `a style-only apply keeps every stored value`,
     `a manual-calculation workbook gets the manual_calculation note`, `a column width or a
-hidden row keeps every stored value`, `a mis-cased worksheet entry loses its values on
-apply`, `an apply writes the destination once`, `an ODS converted to xlsx keeps no
-converted value`, `a gladsheet with a stale cache sidecar converts without values`;
+hidden row keeps every stored value`, `a mis-cased worksheet entry never keeps a stale
+value on apply` (the CLI's writer finds parts by their exact names and refuses such a
+file unchanged), `an ODS converted to xlsx keeps no converted value`, `a gladsheet with a
+stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-once.test.ts`)
+    `an apply writes the destination once`;
     (`packages/platform/tests/xml-tag.test.ts`) the tag reader's own tests.
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type

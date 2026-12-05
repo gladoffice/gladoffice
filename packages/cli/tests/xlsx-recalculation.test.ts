@@ -608,3 +608,125 @@ it('sheet apply writes the functions the headless engine adds, and a read comput
   expect(grid.get('E1')?.formula).toBe('_xlfn.LET(_xlpm.x,2,_xlpm.rate,B2,_xlpm.x*_xlpm.rate+3)')
   expect(grid.get('E5')?.formula).toBe('_xlfn.REGEXTEST("abc","^a")')
 })
+
+// docs/spec/ai.md, sheet check: an error only the local engine computes is a warning
+it('sheet check warns, not errs, on an error only the local engine computes', async () => {
+  const file = await engineGapBook()
+  // an unrelated edit leaves SUM(Jan:Feb!A2) without Excel's result
+  await apply(file, [{ op: 'setCell', sheet: 'Summary', address: 'H9', value: 1 }])
+  const r = await run(['sheet', 'check', file, '--fail-on', 'error', '--json'])
+  expect(r.code, r.stdout).toBe(0)
+  const issues = r.json().detail.issues as { code: string; level: string; path: string }[]
+  for (const issue of issues.filter((i) => i.code === 'formula_error'))
+    expect(issue.level, issue.path).toBe('warning')
+})
+
+it('sheet check reads only the cells of formulas without a stored result', async () => {
+  const { rowRuns } = await import('../src/formats/xlsx-formulas')
+  expect(
+    rowRuns([
+      { row: 0, column: 0 },
+      { row: 1_048_575, column: 16_383 },
+      { row: 0, column: 1 },
+      { row: 0, column: 3 },
+    ]),
+  ).toEqual([
+    { startRow: 0, endRow: 0, startColumn: 0, endColumn: 1 },
+    { startRow: 0, endRow: 0, startColumn: 3, endColumn: 3 },
+    { startRow: 1_048_575, endRow: 1_048_575, startColumn: 16_383, endColumn: 16_383 },
+  ])
+})
+
+// Codex review 10: one classifier, every part or no write, conversions without their values
+it('a column width or a hidden row keeps every stored value', async () => {
+  const file = await engineGapBook()
+  const before = formulaCellsOf(await part(file, SUMMARY))
+  const detail = await apply(file, [
+    { op: 'setColWidth', sheet: 'Jan', column: 'A', widthPx: 120 },
+    { op: 'setRowHeight', sheet: 'Summary', row: 2, heightPoints: 30 },
+    { op: 'setRowsHidden', sheet: 'Summary', row: 3, hidden: true },
+  ])
+  expect(detail.cached_values).toBe(true)
+  expect(formulaCellsOf(await part(file, SUMMARY))).toEqual(before)
+})
+
+it('a mis-cased worksheet entry never keeps a stale value on apply', async () => {
+  // Q1 Summary (sheet4.xml) stored as Sheet4.xml, its relationship unchanged; E8 is
+  // SUM(January:March!B8), 251307 in Excel
+  const file = join(tempDir(), 'q1.xlsx')
+  const zip = await JSZip.loadAsync(
+    readFileSync(join(__dirname, '../../../fixtures/sheets/07-multi-sheets-hidden-tabs.xlsx')),
+  )
+  const summary = await zip.file('xl/worksheets/sheet4.xml')!.async('uint8array')
+  zip.remove('xl/worksheets/sheet4.xml')
+  zip.file('xl/worksheets/Sheet4.xml', summary)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
+  const before = readFileSync(file)
+  const ops = join(tempDir(), 'ops.json')
+  writeFileSync(ops, JSON.stringify([{ op: 'setCell', sheet: 'January', address: 'B8', value: 6 }]))
+  const result = await run(['sheet', 'apply', file, '--ops', ops, '--json'])
+  if (result.code === 0)
+    expect((await cells(file, 'xl/worksheets/Sheet4.xml')).get('E8')).toEqual({
+      formula: 'SUM(January:March!B8)',
+      value: null,
+    })
+  // the writer finds parts by their exact names: it refuses, and the file is as it was
+  else expect(readFileSync(file).equals(before)).toBe(true)
+})
+
+/** A one-sheet ODS: A1 = 5 and B1 = of:=[.A1]*2 storing an old 2. */
+async function staleOds(file: string) {
+  const zip = new JSZip()
+  zip.file('mimetype', 'application/vnd.oasis.opendocument.spreadsheet', { compression: 'STORE' })
+  zip.file(
+    'content.xml',
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+      '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"' +
+      ' xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"' +
+      ' xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"' +
+      ' xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" office:version="1.2">' +
+      '<office:body><office:spreadsheet><table:table table:name="Sheet1"><table:table-row>' +
+      '<table:table-cell office:value-type="float" office:value="5"><text:p>5</text:p></table:table-cell>' +
+      '<table:table-cell table:formula="of:=[.A1]*2" office:value-type="float" office:value="2"><text:p>2</text:p></table:table-cell>' +
+      '</table:table-row></table:table></office:spreadsheet></office:body></office:document-content>',
+  )
+  zip.file(
+    'META-INF/manifest.xml',
+    '<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">' +
+      '<manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/>' +
+      '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>',
+  )
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
+}
+
+it('an ODS converted to xlsx keeps no converted value', async () => {
+  const dir = tempDir()
+  const ods = join(dir, 'old.ods')
+  const out = join(dir, 'old.xlsx')
+  await staleOds(ods)
+  const result = await run(['convert', ods, out, '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  const grid = await cells(out, 'xl/worksheets/sheet1.xml')
+  expect(grid.get('A1')).toEqual({ value: 5 })
+  expect(grid.get('B1')).toEqual({ formula: 'A1*2', value: null })
+  expect(await part(out, 'xl/workbook.xml')).toMatch(FULL_CALC)
+})
+
+it('a gladsheet with a stale cache sidecar converts without values', async () => {
+  const dir = tempDir()
+  const file = await book(dir, [[5, '=A1*2']])
+  await storeResults(file, 'xl/worksheets/sheet1.xml', { B1: 10 })
+  const { xlsxToGladsheet, packGladsheet } = await import('@gladoffice/gladsheet')
+  const files = xlsxToGladsheet(new Uint8Array(readFileSync(file)), { cache: true })
+  expect([...files.keys()].some((name) => name.startsWith('cache/'))).toBe(true)
+  const glad = join(dir, 'book.gladsheet')
+  writeFileSync(glad, packGladsheet(files))
+  const out = join(dir, 'back.xlsx')
+  const result = await run(['convert', glad, '--to', 'xlsx', '--out', out, '--json'])
+  expect(result.code, result.stdout).toBe(0)
+  expect(result.json().detail.cached_values).toBe(false)
+  expect((await cells(out, 'xl/worksheets/sheet1.xml')).get('B1')).toEqual({
+    formula: 'A1*2',
+    value: null,
+  })
+})
