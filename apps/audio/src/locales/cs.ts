@@ -159,4 +159,6 @@ export default {
   projectUnplayable:
     '{count, plural, one {Tato verze neumí přehrát # zvuk v projektu. Jeho klipy zde zůstávají tiché.} few {Tato verze neumí přehrát # zvuky v projektu. Jejich klipy zde zůstávají tiché.} many {Počet zvuků v projektu, které tato verze neumí přehrát: #. Jejich klipy zde zůstávají tiché.} other {Tato verze neumí přehrát # zvuků v projektu. Jejich klipy zde zůstávají tiché.}}',
   mixTooLong: 'Tento projekt je příliš dlouhý na smíchání v paměti.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

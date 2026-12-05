@@ -157,4 +157,6 @@ export default {
   projectUnplayable:
     '{count, plural, other {Phiên bản này không phát được # âm thanh trong dự án. Các đoạn dùng những âm thanh này sẽ không có tiếng tại đây.}}',
   mixTooLong: 'Dự án quá dài nên không thể trộn âm thanh trong bộ nhớ.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

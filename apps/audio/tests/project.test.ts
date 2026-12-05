@@ -5,6 +5,7 @@ import { AudioDoc, keepSourceMedia, readWav, writeWav } from '@gladoffice/audio-
 import { decodeProject, projectBytes, readProject } from '@gladoffice/audio-core/project'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type { OfficeFile } from '@gladoffice/platform'
+import { readSoundTags } from '@gladoffice/audio-core/tags-file'
 import { RATE, click, open, pickNext, ramp, setup, ui } from './harness'
 
 setup()
@@ -239,6 +240,25 @@ describe('the audio project file', () => {
       expect(saved.mimeType).toBe(MIME)
       expect((await reopen(saved.bytes)).tracks).toHaveLength(3)
     }
+  })
+
+  it('Export label ranges reads every part back and names the Info a WAV cannot hold', async () => {
+    // review r8: the range exporter wrote a ZIP whose WAV lacked the language, unsaid
+    const ctx = await open(await projectFile({ title: 'Talk', language: ['fr'] } as never))
+    await vi.waitFor(() => expect(ui.host.querySelector('.au-labels')).not.toBeNull())
+    click('toolbar.exportLabels')
+    await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalled())
+    await vi.waitFor(() => expect(ui.host.textContent).toContain('cannot hold language'))
+    const files = unzipSync(vi.mocked(ctx.exportFile).mock.calls[0]![0].bytes)
+    expect(readSoundTags(files['01 Intro.wav']!).meta).toEqual({ title: 'Talk' })
+  })
+
+  it('a project with a source saves as a WAV without it, and the save names it', async () => {
+    // review r8 (product rule): a field the format cannot hold never blocks an export
+    await open(await projectFile({ title: 'Talk', source: 'https://example.com/talk' }))
+    const saved = await ui.handle!.save({ format: 'wav' })
+    expect(readSoundTags(saved.bytes).meta).toEqual({ title: 'Talk' })
+    expect(saved.notices?.join(' ')).toContain('cannot hold source')
   })
 })
 

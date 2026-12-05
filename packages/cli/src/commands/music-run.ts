@@ -20,6 +20,7 @@ import {
   type RenderFormat,
   refuseNewerInPlace,
 } from '../formats/music'
+import { infoDroppedWarning } from '../formats/audio'
 import {
   arrange,
   audioTranscribeOp,
@@ -36,6 +37,7 @@ import {
   type ImportResult,
 } from '@gladoffice/music-core'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { renderOverSource, resolveSoundOutput } from '../sound-output'
 import { opSuggestion, type OpFailure } from '../op-errors'
 import { rejectedBatch, runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
@@ -525,8 +527,21 @@ async function render(
         suggestion: 'use --format mp3, m4a, flac or wav',
       },
     )
+  // the one destination of every render: canonical once, checked there, of the kind
+  // rendered, written there, and never the score itself (resolveSoundOutput)
+  const destination = () => {
+    const dest = resolveSoundOutput(
+      out,
+      ctx,
+      { force: flagBool(args, 'force'), fresh: true },
+      path,
+      'file',
+    )
+    if (dest.toSource) throw renderOverSource(path)
+    return dest.path
+  }
   if (format === 'pdf' || format === 'svg' || format === 'png') {
-    const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+    const output = destination()
     const result = await renderScoreFile(doc, format, {
       accompaniment: !flagBool(args, 'no-accompaniment'),
       allowMissingFonts: flagBool(args, 'allow-missing-fonts'),
@@ -549,7 +564,7 @@ async function render(
     throw new CliError(EXIT.usage, '--end must be after --start', undefined, {
       reason: 'invalid_argument',
     })
-  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+  const output = destination()
   const result = await renderMusic(doc, format as 'wav' | 'mp3' | 'm4a' | 'flac', {
     ...(bitsRaw ? { bits: bitsRaw as 16 | 24 } : {}),
     ...(start !== undefined ? { start } : {}),
@@ -557,6 +572,7 @@ async function render(
     ...(flagBool(args, 'tail') ? { tail: true } : {}),
   })
   await writeChecked(output, result.bytes)
+  if (result.dropped.length) ctx.warn(infoDroppedWarning(format, result.dropped))
   if (result.detail.silent)
     ctx.warn({
       code: 'silent_render',
@@ -729,4 +745,9 @@ async function open(
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const MUSIC_WARNING_CODES = ['music_deviations', 'parse', 'silent_render'] as const
+export const MUSIC_WARNING_CODES = [
+  'info_dropped',
+  'music_deviations',
+  'parse',
+  'silent_render',
+] as const

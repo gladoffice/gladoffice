@@ -506,7 +506,8 @@ it('music export shows its status before the render and clears it after', async 
     let statusAtWork: string | null = 'not called'
     audio.encodeAudio.mockImplementationOnce(async () => {
       statusAtWork = status()
-      return new Uint8Array([42])
+      // an MPEG frame header: an MP3 that holds the title, so no field is named as left out
+      return new Uint8Array([0xff, 0xfb, 0x90, 0x64, ...new Array(60).fill(0)])
     })
     await app.click('MP3…')
     expect(status()).toBe('Exporting MP3…')

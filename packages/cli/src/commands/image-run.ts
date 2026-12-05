@@ -12,7 +12,7 @@ import { basename } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
-import { readInput, resolveInput, resolveOutput, writeChecked, extension } from '../fs'
+import { resolveInput, resolveOutput, writeChecked, extension } from '../fs'
 import { INFO_OP } from '@gladoffice/gladformat/metadata-op'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -151,7 +151,7 @@ async function apply(
     flagString(args, 'ops') === undefined && out !== undefined
       ? { ops: [], aliased: [] }
       : await canonicalOps(opsOf(args, ctx, out !== undefined), 'image')
-  const { doc, format } = await loadPicture(path, browser, ctx)
+  const { doc, format, bytes: source } = await loadPicture(path, browser, ctx)
   if (!wanted && format === 'avif')
     throw new CliError(
       EXIT.usage,
@@ -225,7 +225,8 @@ async function apply(
                 run_in: 'live_tab_execute',
               },
             }
-          if (!first) picture = (await loadPicture(path, browser, ctx)).doc
+          // a retry opens the very bytes the run read first, never the file again
+          if (!first) picture = (await loadPicture(path, browser, ctx, source)).doc
           first = false
           ran = some
           const r = await applyImageOps(picture, some, {
@@ -277,10 +278,10 @@ async function apply(
     output,
     infoOnly
       ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(
-          readInput(path),
+          source,
           picture.info,
         )
-      : await encodePicture(picture, target, flags, browser),
+      : await encodePicture(picture, target, flags, browser, source),
   )
   const what = ops.length ? `applied ${applied} op(s) to` : 'wrote'
   return done({

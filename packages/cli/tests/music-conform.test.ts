@@ -38,6 +38,7 @@ function wavData(bytes: Buffer): Buffer {
   }
   throw new Error('no data chunk')
 }
+// the song's tags (a LIST INFO after the data chunk) are not frames
 const wavFrames = (bytes: Buffer) => wavData(bytes).length / 4
 
 describe('music film timing', () => {

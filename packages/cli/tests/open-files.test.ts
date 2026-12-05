@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { askOpen } from '../src/open-files'
+import { writeWav } from '@gladoffice/audio-core/wav'
 import { run } from './helpers'
 import { DOCX_BYTES, liveEnv, shortHome, startFakeApp, type FakeApp } from './live-helpers'
 
@@ -199,5 +200,36 @@ describe('open files', () => {
       await client.close()
       disposeContext(ctx)
     }
+  })
+
+  it('review r16: render --labels checks every part, an open one too, before writing the first', async () => {
+    app = await startFakeApp()
+    const home = app.env.GLADOFFICE_HOME!
+    const left = Float32Array.from({ length: 8000 }, (_, i) => 0.25 * Math.sin(i / 3))
+    const path = join(home, 'voice.wav')
+    writeFileSync(path, writeWav([left], 8000))
+    const ops = join(home, 'labels.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'addLabel', at: 0, to: 0.2, text: 'One' },
+        { op: 'addLabel', at: 0.4, to: 0.6, text: 'Two' },
+      ]),
+    )
+    app.openTabs = () => []
+    const env = app.env
+    expect((await run(['audio', 'apply', path, '--ops', ops, '--json'], { env })).code).toBe(0)
+    // the first part exists already; the second is open in the app
+    const first = join(home, 'mix 01 One.wav')
+    const second = join(home, 'mix 02 Two.wav')
+    writeFileSync(first, 'earlier take')
+    writeFileSync(second, 'open take')
+    app.openTabs = (asked) => (asked === realpathSync(second) ? [tab('t2')] : [])
+    const r = await run(
+      ['audio', 'render', path, '--labels', '--out', join(home, 'mix.wav'), '--force', '--json'],
+      { env },
+    )
+    expect(r.json()).toMatchObject({ status: 'error', code: 'file_open_in_app' })
+    expect(readFileSync(first, 'utf8')).toBe('earlier take')
   })
 })

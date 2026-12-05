@@ -117,6 +117,27 @@ describe('gladoffice live', () => {
       tool: 'document_export',
       input: { tabId: 't1', format: 'pdf', deliver: 'bytes' },
     })
+    // review r9: a sound export names the Info its format could not hold
+    const fallback = app.answer
+    app.answer = (call) =>
+      call.tool === 'document_export'
+        ? {
+            ok: true,
+            value: {
+              file: {
+                name: 'Take.flac',
+                mimeType: 'audio/flac',
+                size: 4,
+                base64: Buffer.from('fLaC').toString('base64'),
+              },
+              infoDropped: ['keywords'],
+            },
+          }
+        : fallback(call)
+    const flac = join(app.env.GLADOFFICE_HOME!, 'Take.flac')
+    const sound = await run(['live', 'export', 't1', 'flac', flac, '--json'], { env: app.env })
+    expect(sound.code, sound.stdout).toBe(0)
+    expect(JSON.stringify(sound.json())).toContain('"infoDropped":["keywords"]')
   })
 
   it('runs a tab tool, calls any control tool and reports refusals with the control code', async () => {

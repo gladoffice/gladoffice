@@ -114,6 +114,8 @@ export interface SaveOutcome {
   saved: boolean
   name?: string
   method?: 'file-system' | 'download'
+  /** the Info fields the sound file written could not hold (One save rule) */
+  infoDropped?: string[]
 }
 
 /** What the shell gives the control; tests supply a fake. */
@@ -164,7 +166,10 @@ export interface WorkspaceControlHost {
     options: { saveAs: boolean; format?: string; signal?: AbortSignal },
   ): Promise<SaveOutcome>
   /** The tab's content in a Save As format, written nowhere; the tab stays as it is. */
-  capture(tabId: string, format?: string): Promise<OfficeFile & { notices?: string[] }>
+  capture(
+    tabId: string,
+    format?: string,
+  ): Promise<OfficeFile & { notices?: string[]; infoDropped?: string[] }>
   /** The tab's change counter: it grows with every edit. */
   revision(tabId: string): number
   /**
@@ -391,8 +396,9 @@ export function createWorkspaceControl(
   const deliverBytes = async (target: ControlTabInfo, format: string | undefined) => {
     const revision = host.revision(target.id)
     const seen = await host.outsideEditsSeen?.()
-    const { notices = [], ...file } = await host.capture(target.id, format)
-    const result = { file: fileJson(file), notices }
+    const { notices = [], infoDropped, ...file } = await host.capture(target.id, format)
+    // the Info fields a sound file could not hold, named for the caller (One save rule)
+    const result = { file: fileJson(file), notices, ...(infoDropped ? { infoDropped } : {}) }
     if (format !== undefined && format !== (target.format ?? target.saveFormats[0])) return result
     const token = globalThis.crypto.randomUUID()
     delivered.set(target.id, { token, file, revision, ...(seen === undefined ? {} : { seen }) })
@@ -606,15 +612,18 @@ export function createWorkspaceControl(
             ? `This tab exports as ${formats.map((format) => format.id).join(', ')}.`
             : 'This tab has no export formats.',
         )
-      const file =
+      const { infoDropped, ...file }: OfficeFile & { infoDropped?: string[]; notices?: string[] } =
         chosen.via === 'export'
           ? unwrap(
               await editor(target).exportAs({ format: chosen.id }, progressOptions(onProgress)),
             )
           : await host.capture(target.id, chosen.id)
-      if (input.deliver === 'bytes') return { file: fileJson(file) }
+      delete file.notices
+      // the Info fields the sound file could not hold, named for the caller (One save rule)
+      const dropped = infoDropped?.length ? { infoDropped } : {}
+      if (input.deliver === 'bytes') return { file: fileJson(file), ...dropped }
       const exported = await host.exportFile(file, signal)
-      return exported ? { exported, name: file.name } : { exported }
+      return exported ? { exported, name: file.name, ...dropped } : { exported }
     },
     async document_mark_saved(input) {
       const target = tab(input.tabId)

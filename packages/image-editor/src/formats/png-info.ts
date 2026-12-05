@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // A picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info): written as iTXt
 // chunks right after IHDR, read back from tEXt, zTXt and iTXt. Loaded on use (a PNG save of a
-// picture with Info, a PNG open that has text chunks).
+// picture with Info or opened from a file, a PNG open that has text chunks).
 import { Unzlib } from 'fflate'
-import { concat, pngChunk } from '@gladoffice/platform/png'
+import { concat, crc32, pngChunk } from '@gladoffice/platform/png'
 import {
   cleanMetadata,
   isSpdxExpression,
@@ -58,6 +58,57 @@ function chunksOf(b: Uint8Array): Chunk[] {
   return out
 }
 
+/**
+ * Every byte from the signature to IEND is a whole chunk (its declared length inside the
+ * file, a four-letter type), IEND is empty and nothing follows it: a short chunk, a missing
+ * IEND, bytes inside IEND or trailing bytes are damage the scanner would otherwise skip over.
+ */
+function wellFormed(b: Uint8Array): boolean {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  for (let at = 8; at + 12 <= b.length;) {
+    const end = at + 12 + view.getUint32(at)
+    if (end > b.length) return false
+    for (let i = 4; i < 8; i++) {
+      const c = b[at + i]! | 0x20
+      if (c < 0x61 || c > 0x7a) return false
+    }
+    if (b[at + 4] === 0x49 && b[at + 5] === 0x45 && b[at + 6] === 0x4e && b[at + 7] === 0x44)
+      return end === b.length && view.getUint32(at) === 0
+    at = end
+  }
+  return false
+}
+
+const TEXT_CHUNKS = new Set(['tEXt', 'zTXt', 'iTXt'])
+
+/** the chunk is whole: its declared length inside the file and its CRC right */
+function whole(b: Uint8Array, c: Chunk): boolean {
+  const length = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(c.start)
+  if (c.end - c.start !== length + 12) return false
+  const crc = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(c.end - 4)
+  return crc32(b.subarray(c.start + 4, c.end - 4)) === crc
+}
+
+/**
+ * A damaged text chunk or chunk structure of the opened PNG: a save that encodes the pixels
+ * again refuses rather than drop or break what it cannot account for.
+ */
+export class PngTextError extends Error {
+  /** the chunk's type (tEXt, zTXt or iTXt), or `structure` */
+  readonly chunk: string
+  constructor(
+    chunk: Chunk | undefined,
+    readonly keyword: string | undefined,
+  ) {
+    super(
+      chunk
+        ? `damaged PNG text: the ${chunk.type} chunk${keyword ? ` "${keyword}"` : ''} is damaged, so the picture is not saved over it`
+        : 'damaged PNG structure: its chunks do not account for every byte up to IEND, so the picture is not saved over it',
+    )
+    this.chunk = chunk?.type ?? 'structure'
+  }
+}
+
 /** a text chunk's keyword (1 to 79 Latin-1 bytes before a NUL, as PNG says), or undefined */
 function keywordOf(chunk: Chunk): string | undefined {
   if (chunk.type !== 'tEXt' && chunk.type !== 'iTXt' && chunk.type !== 'zTXt') return undefined
@@ -67,15 +118,21 @@ function keywordOf(chunk: Chunk): string | undefined {
 
 /** the most a compressed text is inflated to (the longest Info string, in UTF-8) */
 const MAX_TEXT = 4 * 65_536
+/** the most all of a picture's compressed texts are inflated to, together */
+const MAX_INFLATED = 8 * MAX_TEXT
 
-/** zlib data inflated, or undefined when it is malformed or longer than MAX_TEXT */
-function inflated(data: Uint8Array): Uint8Array | undefined {
+/**
+ * zlib data inflated, or undefined when it is malformed or longer than MAX_TEXT or what is
+ * `left` of the picture's budget; every byte inflated, kept or not, is taken from the budget
+ */
+function inflated(data: Uint8Array, left: { bytes: number }): Uint8Array | undefined {
   const parts: Uint8Array[] = []
   let size = 0
+  const limit = Math.min(MAX_TEXT, left.bytes)
   try {
     const stream = new Unzlib((chunk) => {
       size += chunk.length
-      if (size > MAX_TEXT) throw new RangeError('too long')
+      if (size > limit) throw new RangeError('too long')
       parts.push(chunk)
     })
     // in small pieces, so that no one piece inflates to much more than the limit
@@ -83,6 +140,8 @@ function inflated(data: Uint8Array): Uint8Array | undefined {
       stream.push(data.subarray(at, at + 1024), at + 1024 >= data.length)
   } catch {
     return undefined
+  } finally {
+    left.bytes = Math.max(0, left.bytes - size)
   }
   return concat(parts)
 }
@@ -90,12 +149,40 @@ function inflated(data: Uint8Array): Uint8Array | undefined {
 /**
  * `png` with `info` as iTXt chunks after IHDR, in place of the Info chunks of the keywords
  * whose text changed; the chunks of an unchanged keyword (a compressed or a localized
- * variant included) keep their bytes and place
+ * variant included) keep their bytes and place. `source`: the PNG the picture was opened
+ * from when `png` is a new encode of it, whose text chunks (tEXt, zTXt, iTXt, Info or not)
+ * the new file takes, byte for byte, after IHDR; a damaged one, or a source whose chunks do
+ * not account for every byte up to IEND, throws PngTextError.
  */
-export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8Array {
-  const had = new Map(keywordsOf(readPngInfo(png) ?? {}))
+export function withPngInfo(
+  png: Uint8Array,
+  info: ImageInfo | undefined,
+  source: Uint8Array = png,
+): Uint8Array {
+  if (source !== png && isPng(source)) {
+    if (!wellFormed(source)) throw new PngTextError(undefined, undefined)
+    // every text chunk of the source, byte for byte, in place of the new encode's own (none,
+    // from our encoders); a damaged one refuses the save rather than break the new file
+    const carried = chunksOf(source).filter((c) => TEXT_CHUNKS.has(c.type))
+    for (const c of carried) if (!whole(source, c)) throw new PngTextError(c, keywordOf(c))
+    const chunks = chunksOf(png)
+    const head = chunks[0]?.end ?? 8
+    const rest = chunks
+      .slice(1)
+      .filter((c) => !TEXT_CHUNKS.has(c.type))
+      .map((c) => png.subarray(c.start, c.end))
+    const joined = concat([
+      png.subarray(0, head),
+      ...carried.map((c) => source.subarray(c.start, c.end)),
+      ...rest,
+    ])
+    return withPngInfo(joined, info)
+  }
+  const read = pngTexts(png)
+  const had = new Map(keywordsOf(infoOf(read.texts) ?? {}))
+  // a keyword left unread (the inflate budget, a damaged chunk) was never shown: kept unless set
   const kept = (keyword: string, text: string | undefined) =>
-    text !== undefined && had.get(keyword) === text
+    text === undefined ? read.unread.has(keyword) : had.get(keyword) === text
   const all = info ? keywordsOf(cleanMetadata(info)) : []
   const wanted = new Map(all)
   const entries = all.filter(([keyword, text]) => !kept(keyword, text))
@@ -120,40 +207,55 @@ export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8
   return concat(parts)
 }
 
-/** the keyword and text of each tEXt, zTXt and iTXt chunk of the Info's keywords */
-function pngTexts(b: Uint8Array): [string, string][] {
-  const out: [string, string][] = []
-  for (const chunk of chunksOf(b)) {
+/**
+ * The text of each of the Info's keywords: the last tEXt, zTXt or iTXt chunk of the keyword
+ * that holds a text, read from the end, so no earlier chunk of a keyword already found is
+ * decoded; all compressed texts together inflate to at most MAX_INFLATED, and once that is
+ * spent no compressed text is inflated at all. `unread`: the keywords with an Info chunk but
+ * no text read (left by the budget, damaged, empty or giving no value).
+ */
+function pngTexts(b: Uint8Array): { texts: Map<string, string>; unread: Set<string> } {
+  const out = new Map<string, string>()
+  const seen = new Set<string>()
+  const left = { bytes: MAX_INFLATED }
+  const inflate = (data: Uint8Array) => (left.bytes > 0 ? inflated(data, left) : undefined)
+  for (const chunk of chunksOf(b).reverse()) {
     const keyword = keywordOf(chunk)
-    if (!keyword || !INFO_KEYWORDS.has(keyword)) continue
+    if (!keyword || !INFO_KEYWORDS.has(keyword) || out.has(keyword)) continue
+    seen.add(keyword)
     const { data } = chunk
     const nul = keyword.length
-    if (chunk.type === 'tEXt') {
-      out.push([keyword, new TextDecoder('latin1').decode(data.subarray(nul + 1))])
-      continue
-    }
-    if (chunk.type === 'zTXt') {
+    let text: string | undefined
+    if (chunk.type === 'tEXt') text = new TextDecoder('latin1').decode(data.subarray(nul + 1))
+    else if (chunk.type === 'zTXt') {
       // compression method 0, then the zlib Latin-1 text
-      const bytes = data[nul + 1] === 0 ? inflated(data.subarray(nul + 2)) : undefined
-      if (bytes) out.push([keyword, new TextDecoder('latin1').decode(bytes)])
-      continue
+      const bytes = data[nul + 1] === 0 ? inflate(data.subarray(nul + 2)) : undefined
+      if (bytes) text = new TextDecoder('latin1').decode(bytes)
+    } else {
+      // iTXt: compression flag and method, language tag, translated keyword, then the text
+      const lang = data.indexOf(0, nul + 3)
+      const translated = lang < 0 ? -1 : data.indexOf(0, lang + 1)
+      if (translated < 0) continue
+      const raw = data.subarray(translated + 1)
+      const bytes = data[nul + 1] === 0 ? raw : data[nul + 2] === 0 ? inflate(raw) : undefined
+      if (bytes) text = new TextDecoder().decode(bytes)
     }
-    // iTXt: compression flag and method, language tag, translated keyword, then the text
-    const lang = data.indexOf(0, nul + 3)
-    const translated = lang < 0 ? -1 : data.indexOf(0, lang + 1)
-    if (translated < 0) continue
-    const text = data.subarray(translated + 1)
-    const bytes = data[nul + 1] === 0 ? text : data[nul + 2] === 0 ? inflated(text) : undefined
-    if (bytes) out.push([keyword, new TextDecoder().decode(bytes)])
+    // a text that gives the Info nothing (`Author=;`) is no text read: an earlier chunk's
+    // may be, else the keyword is unread and its chunks kept
+    if (text && infoOf(new Map([[keyword, text]]))) out.set(keyword, text)
   }
-  return out
+  return { texts: out, unread: new Set([...seen].filter((k) => !out.has(k))) }
 }
 
 /** the Info a PNG's text chunks hold, or undefined */
 export function readPngInfo(png: Uint8Array): ImageInfo | undefined {
+  return infoOf(pngTexts(png).texts)
+}
+
+/** the Info of the texts read, by keyword */
+function infoOf(texts: Map<string, string>): ImageInfo | undefined {
   const raw: Record<string, unknown> = {}
-  for (const [keyword, text] of pngTexts(png)) {
-    if (!text) continue
+  for (const [keyword, text] of texts) {
     if (keyword === 'Title') raw.title = text
     else if (keyword === 'Description') raw.description = text
     else if (keyword === 'Source') raw.source = text

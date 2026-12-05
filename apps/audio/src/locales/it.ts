@@ -159,4 +159,6 @@ export default {
   projectUnplayable:
     '{count, plural, one {Questa versione non può riprodurre # suono del progetto; qui le clip che lo usano restano mute.} many {Questa versione non può riprodurre # di suoni del progetto; qui le clip che li usano restano mute.} other {Questa versione non può riprodurre # suoni del progetto; qui le clip che li usano restano mute.}}',
   mixTooLong: 'Il progetto è troppo lungo per eseguire il mixaggio in memoria.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

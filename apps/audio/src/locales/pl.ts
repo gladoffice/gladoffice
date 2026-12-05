@@ -160,4 +160,6 @@ export default {
   projectUnplayable:
     '{count, plural, one {Ta wersja nie może odtworzyć # dźwięku z projektu. Klipy z tym dźwiękiem są tutaj nieme.} few {Ta wersja nie może odtworzyć # dźwięków z projektu. Klipy z tymi dźwiękami są tutaj nieme.} many {Ta wersja nie może odtworzyć # dźwięków z projektu. Klipy z tymi dźwiękami są tutaj nieme.} other {Liczba dźwięków w projekcie, których ta wersja nie może odtworzyć: #. Klipy z tymi dźwiękami są tutaj nieme.}}',
   mixTooLong: 'Ten projekt jest za długi, aby można go było zmiksować w pamięci.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

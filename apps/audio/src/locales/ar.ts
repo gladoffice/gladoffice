@@ -159,4 +159,6 @@ export default {
   projectUnplayable:
     '{count, plural, zero {عدد أصوات المشروع التي لا يشغّلها هذا الإصدار: #. تبقى مقاطعها صامتة هنا.} one {يتعذّر على هذا الإصدار تشغيل صوت في المشروع (العدد: #)، وتبقى مقاطعه صامتة هنا.} two {يتعذّر على هذا الإصدار تشغيل صوتين في المشروع (العدد: #)، وتبقى مقاطعهما صامتة هنا.} few {يتعذّر على هذا الإصدار تشغيل # أصوات في المشروع، وتبقى مقاطعها صامتة هنا.} many {يتعذّر على هذا الإصدار تشغيل # صوتًا في المشروع، وتبقى مقاطعها صامتة هنا.} other {عدد أصوات المشروع التي لا يشغّلها هذا الإصدار: #. تبقى مقاطعها صامتة هنا.}}',
   mixTooLong: 'المشروع أطول مما يمكن مزجه في الذاكرة.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

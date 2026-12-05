@@ -208,8 +208,10 @@ export function createAudioAgentSurface(
   controller: AudioController,
   readAttachment?: AgentHostPort['readAttachment'],
 ): HostedAgentSurface<AudioSelection> {
-  /** the document's track list after each step of each run */
-  const runs = new Map<string, (readonly Track[])[]>()
+  /** the document's state (tracks, labels and tags) after each step of each run */
+  const runs = new Map<string, AudioDoc['state'][]>()
+  const same = (a: AudioDoc['state'], b: AudioDoc['state'] | undefined) =>
+    a.tracks === b?.tracks && a.labels === b.labels && a.meta === b.meta
   const topics = opGroupTopics(audioOpCatalogBody(SFX_IDS, VOICE_IDS, SOUND_GUIDE))
   const t = (key: 'aiEdited' | 'aiEditRejected', params?: Record<string, number>) =>
     text(controller.strings, uiLang(controller.lang), key, params)
@@ -233,7 +235,7 @@ export function createAudioAgentSurface(
         isError: true,
         summary: t('aiEditRejected'),
       }
-    if (result.changed) runs.set(run.id, [...(runs.get(run.id) ?? []), controller.doc.tracks])
+    if (result.changed) runs.set(run.id, [...(runs.get(run.id) ?? []), controller.doc.state])
     return {
       ...(result.changed ? { mutated: true } : {}),
       output: JSON.stringify({
@@ -286,7 +288,7 @@ export function createAudioAgentSurface(
       const steps = runs.get(runId)
       if (!steps) return 'gone'
       const latest = controller.doc.recent(steps.length)
-      if (latest.length !== steps.length || latest.some((tracks, i) => tracks !== steps[i]))
+      if (latest.length !== steps.length || latest.some((state, i) => !same(state, steps[i])))
         return 'not-latest'
       for (let i = 0; i < steps.length; i++) controller.undo()
       runs.delete(runId)

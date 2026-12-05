@@ -159,4 +159,6 @@ export default {
   projectUnplayable:
     '{count, plural, one {Эта версия не может воспроизвести # звук в проекте. Клипы с ним здесь не звучат.} few {Эта версия не может воспроизвести # звука в проекте. Клипы с ними здесь не звучат.} many {Эта версия не может воспроизвести # звуков в проекте. Клипы с ними здесь не звучат.} other {Число звуков в проекте, которые эта версия не может воспроизвести: #. Клипы с ними здесь не звучат.}}',
   mixTooLong: 'Проект слишком длинный для сведения в памяти.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

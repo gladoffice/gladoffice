@@ -451,4 +451,5 @@ export default {
   editShape: 'シェイプを編集',
   makeShape: 'シェイプを作成',
   documentInfo: 'Document info',
+  pngTextDamaged: 'The picture was not saved: its PNG text or structure is damaged ({chunk}).',
 } satisfies Record<keyof typeof en, string>

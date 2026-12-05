@@ -160,4 +160,6 @@ export default {
   projectUnplayable:
     '{count, plural, other {このバージョンで再生できない音声が#件あります。それらを使うクリップはここでは無音になります。}}',
   mixTooLong: 'プロジェクトが長すぎるため、メモリ内でミックスできません。',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

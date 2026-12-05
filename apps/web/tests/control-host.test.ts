@@ -133,6 +133,27 @@ it('the shell control saves in the chosen format without the type dialog', async
   })
 })
 
+it('a live Save As names the Info fields the file could not hold, through the real save flow', async () => {
+  // review r10: the result had saved, name and method only; the dropped keywords were lost
+  handle = {
+    save: vi.fn(async (options?: EditorSaveOptions) => ({
+      ...source,
+      name: `Report.${options?.format ?? 'docx'}`,
+      infoDropped: ['keywords'],
+      notices: ['This format cannot hold keywords.'],
+    })),
+  }
+  const tab = await mounted()
+  const control = host.createShellControl({ caller: 'bridge' })
+  const reply = await control.call('document_save_as', { tabId: tab.id, format: 'md' })
+  expect(reply).toMatchObject({ ok: true, value: { saved: true, infoDropped: ['keywords'] } })
+  // never written into the file the shell stores
+  expect(f.files.save).toHaveBeenCalledWith(
+    expect.not.objectContaining({ infoDropped: expect.anything() }),
+    expect.anything(),
+  )
+})
+
 it("an AI save, Save As or export tells the editor it is the AI's", async () => {
   const save = vi.fn(async (options?: EditorSaveOptions) => ({
     ...source,

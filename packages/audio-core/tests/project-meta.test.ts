@@ -69,6 +69,11 @@ describe('a project meta', () => {
     expect(bad({ artist: 'Ana' })).toThrow('meta.artist: unknown field')
     expect(bad({ comment: 'take 2' })).toThrow('meta.comment: unknown field')
     expect(bad({ album: 'x'.repeat(1001) })).toThrow('meta.album')
+    // review r6: counted in UTF-16 units, as a sound file's tags count them
+    expect(bad({ date: '\u{1F3B5}'.repeat(750) })).toThrow('meta.date: longer than 1000 UTF-16')
+    expect(parseProjectJson(minimal({ album: '\u{1F3B5}'.repeat(500) })).project.meta).toEqual({
+      album: '\u{1F3B5}'.repeat(500),
+    })
     // the writer refuses what the reader would refuse
     await expect(writeProject(tagged({ license: 'not a license!' }), { bits: 16 })).rejects.toThrow(
       'meta.license',

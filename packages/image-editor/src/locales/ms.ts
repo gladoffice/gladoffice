@@ -451,4 +451,5 @@ export default {
   editShape: 'Sunting bentuk',
   makeShape: 'Cipta bentuk',
   documentInfo: 'Document info',
+  pngTextDamaged: 'The picture was not saved: its PNG text or structure is damaged ({chunk}).',
 } satisfies Record<keyof typeof en, string>
