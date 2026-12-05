@@ -125,23 +125,73 @@ describe('editing several layers at once', () => {
     expect(node('b').fill).toEqual(gradient(['#ff0000', '#ffffff'], 50))
   })
 
-  it('a stroke paint replaces a kept pattern stroke; Add stroke leaves it', () => {
+  it('a kept pattern stroke is a stroke: shown, replaced by Solid in its paint only', () => {
     const red = { ...DEFAULT_STROKE, paint: { kind: 'solid', color: '#ff0000' } } as Stroke
-    const dotted = { ...createRect({ id: 'b' }), stroke: null, attrs: { stroke: 'url(#dots)' } }
-    const kept = setup([{ ...createRect({ id: 'a' }), stroke: null }, dotted as RectNode])
-    kept.view.getByRole('button', { name: 'Add stroke' }).click()
-    flushSync()
-    expect(kept.node('b').attrs).toEqual({ stroke: 'url(#dots)' })
-    expect(kept.node('b').stroke).toBeNull()
+    // as the importer models stroke="url(#dots)": SVG's initial width, cap and join
+    const pattern: Stroke = {
+      paint: { kind: 'none' },
+      width: 1,
+      cap: 'butt',
+      join: 'miter',
+      dash: [],
+      dashOffset: 0,
+    }
+    const dotted = { ...createRect({ id: 'p' }), stroke: pattern, attrs: { stroke: 'url(#dots)' } }
+
+    const alone = setup([dotted as RectNode])
+    expect(alone.view.getByRole('button', { name: 'Remove stroke' })).toBeTruthy()
+    expect(alone.view.getByRole('button', { name: 'Edit Stroke' })).toBeTruthy()
     document.body.replaceChildren()
 
-    const { view, node } = setup([{ ...createRect({ id: 'a' }), stroke: red }, dotted as RectNode])
+    const added = setup([{ ...createRect({ id: 'a' }), stroke: null }, dotted as RectNode])
+    added.view.getByRole('button', { name: 'Add stroke' }).click()
+    flushSync()
+    expect(added.node('p').attrs).toEqual({ stroke: 'url(#dots)' })
+    expect(added.node('p').stroke).toEqual(pattern)
+    document.body.replaceChildren()
+
+    // the patterned layer first, as Codex found it
+    const { view, node } = setup([dotted as RectNode, { ...createRect({ id: 'a' }), stroke: red }])
     view.getByRole('button', { name: 'Edit Stroke' }).click()
     flushSync()
     view.getByRole('button', { name: 'Solid' }).click()
     flushSync()
-    expect(node('b').stroke?.paint).toEqual(node('a').stroke?.paint)
-    expect(node('b').attrs?.stroke).toBeUndefined()
+    expect(node('p').stroke).toMatchObject({ width: 1, cap: 'butt', join: 'miter' })
+    expect(node('p').stroke?.paint.kind).toBe('solid')
+    expect(node('p').attrs?.stroke).toBeUndefined()
+    expect(node('a').stroke).toMatchObject({ width: red.width, cap: red.cap })
+  })
+
+  it("Solid from a shared gradient starts from its first stop's colour and alpha", async () => {
+    const faint: Paint = {
+      kind: 'linear-gradient',
+      from: { x: 0, y: 0 },
+      to: { x: 0, y: 50 },
+      stops: [
+        { offset: 0, color: '#ff0000', opacity: 0.25 },
+        { offset: 1, color: '#0000ff', opacity: 1 },
+      ],
+    }
+    const { view, node } = setup([
+      createRect({ id: 'a', width: 100, height: 50, fill: faint }),
+      createRect({ id: 'b', width: 400, height: 50, fill: faint }),
+    ])
+    const trigger = view.getByRole('button', { name: 'Edit Fill' })
+    expect(trigger.textContent).toContain('25%')
+    trigger.click()
+    flushSync()
+    view.getByRole('button', { name: 'Solid' }).click()
+    flushSync()
+    expect(node('a').fill).toEqual({ kind: 'solid', color: 'rgba(255,0,0,0.25)' })
+    expect(node('b').fill).toEqual(node('a').fill)
+  })
+
+  it('a solid paint shared by several layers keeps its colour controls', async () => {
+    const red: Paint = { kind: 'solid', color: '#ff0000' }
+    const { view } = setup([createRect({ id: 'a', fill: red }), createRect({ id: 'b', fill: red })])
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    await openedControls()
+    expect(popoverInputs(view).length).toBeGreaterThan(0)
   })
 
   it("a stop's rgba() alpha is the picker's alpha", () => {

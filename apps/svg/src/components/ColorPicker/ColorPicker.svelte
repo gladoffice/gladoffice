@@ -13,6 +13,7 @@
     paintPreview,
     parseColor,
     rgbaString,
+    stopColor,
   } from './color'
   import type ColorControlsComponent from './ColorControls.svelte'
   import { popoverPlacement } from '../../utils/popover-placement'
@@ -86,16 +87,13 @@
     several || mixed ? kinds.filter((kind) => kind === 'none' || kind === 'solid') : kinds,
   )
   const stopIndex = $derived(gradient ? Math.min(selectedStop, gradient.stops.length - 1) : 0)
+  // a gradient's colour is its selected stop's (the first where it is only shown), with the
+  // alpha of an rgba() or #rrggbbaa stop colour times its opacity
   const activeColor = $derived(
     paint.kind === 'solid'
       ? parseColor(paint.color)
-      : gradient
-        ? (() => {
-            // an rgba() or #rrggbbaa stop colour carries its own alpha
-            const stop = gradient.stops[stopIndex]
-            const color = parseColor(stop.color)
-            return { ...color, a: color.a * stop.opacity }
-          })()
+      : isGradient(paint)
+        ? stopColor(paint.stops[gradient ? stopIndex : 0]!)
         : parseColor('#4f8cff'),
   )
   const colorString = $derived(rgbaString({ ...activeColor, a: 1 }))
@@ -176,7 +174,12 @@
   function chooseKind(kind: Paint['kind']) {
     beginEdit()
     if (kind === 'none') emit({ kind: 'none' })
-    if (kind === 'solid') emit({ kind: 'solid', color: colorString })
+    // from the paint's own colour and alpha (a gradient's first stop), not a stock blue
+    if (kind === 'solid')
+      emit({
+        kind: 'solid',
+        color: rgbaString(isGradient(paint) ? stopColor(paint.stops[0]!) : activeColor),
+      })
     if (kind === 'linear-gradient') emit(defaultGradient(colorString))
     if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
   }
