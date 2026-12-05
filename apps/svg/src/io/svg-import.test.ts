@@ -3,7 +3,40 @@ import { describe, expect, it } from 'vitest'
 import { bone, boneTrack, group, makeProject, rect } from '../bones/testing'
 import { applyMatrix, getNodeWorldMatrix } from '../model/geometry'
 import { exportAnimatedSvg } from './animated-svg-export'
+import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
+
+describe('a stroke the model cannot paint', () => {
+  it('a url() stroke keeps its width, cap and join, and round-trips unchanged', () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" width="4" height="4"><circle r="1"/></pattern></defs>' +
+        '<rect id="plain" width="10" height="10" stroke="url(#dots)"/>' +
+        '<rect id="wide" width="10" height="10" stroke="url(#dots)" stroke-width="3" stroke-linecap="round"/></svg>',
+    )
+    // modelled like a kept fill: no paint the panel can edit, the rest of the stroke as drawn
+    expect(project.nodes.plain!.stroke).toEqual({
+      paint: { kind: 'none' },
+      width: 1,
+      cap: 'butt',
+      join: 'miter',
+      dash: [],
+      dashOffset: 0,
+    })
+    expect(project.nodes.wide!.stroke).toMatchObject({ width: 3, cap: 'round' })
+    const markup = exportStaticSvg(project)
+    const tag = (id: string) => new RegExp(`<rect[^>]*id="${id}"[^>]*>`).exec(markup)![0]
+    expect(tag('plain')).toContain('stroke="url(#dots)"')
+    expect(tag('plain')).not.toContain('stroke-width')
+    expect(tag('wide')).toContain('stroke="url(#dots)"')
+    expect(tag('wide')).toContain('stroke-width="3"')
+    expect(tag('wide')).toContain('stroke-linecap="round"')
+    // an inherited kept paint stays inherited: the child models no stroke of its own
+    const nested = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg"><g stroke="url(#dots)"><rect id="kid" width="5" height="5"/></g></svg>',
+    ).project
+    expect(nested.nodes.kid!.stroke).toBeNull()
+  })
+})
 
 describe('importSvg', () => {
   it('imports supported geometry, groups, transforms, presentation attributes, and inline styles', () => {
@@ -322,7 +355,8 @@ describe('importSvg', () => {
       </svg>
     `)
     expect(project.nodes.chip.fill).toEqual({ kind: 'none' })
-    expect(project.nodes.chip.stroke).toBeNull()
+    // the kept stroke paint is in attrs; the stroke itself is modelled (width, cap, join)
+    expect(project.nodes.chip.stroke).toMatchObject({ paint: { kind: 'none' }, width: 1 })
     expect(project.nodes.chip.attrs).toEqual({
       id: 'chip',
       fill: 'currentColor',

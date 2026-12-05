@@ -249,29 +249,12 @@
   }
 
   /**
-   * A layer's stroke as drawn: the modelled one, or a kept one the model cannot hold (a
-   * `url(…)` pattern in `attrs`). Add stroke leaves either alone; a stroke paint replaces it.
+   * A stroke edit changes the layers that have a stroke (a kept `url()` paint is one, its
+   * width, cap and join modelled): a paint edit replaces only the paint.
    */
-  function hasStroke(node: SceneNode): boolean {
-    return node.stroke !== null || (node.attrs?.stroke ?? 'none') !== 'none'
-  }
-
-  /**
-   * A stroke edit changes the layers that have a stroke: a width or dash only the modelled
-   * ones (`paint` false, a kept stroke stays whole), a paint every one that is drawn.
-   */
-  function changeStroke(
-    update: (stroke: Stroke) => Stroke,
-    label: string,
-    mergeKey?: string,
-    paint = false,
-  ) {
+  function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
     executePatches(
-      eachNode(nodes, (node) =>
-        node.stroke || (paint && hasStroke(node))
-          ? { stroke: update(node.stroke ?? DEFAULT_STROKE) }
-          : undefined,
-      ),
+      eachNode(nodes, (node) => (node.stroke ? { stroke: update(node.stroke) } : undefined)),
       label,
       mergeKey,
     )
@@ -618,7 +601,7 @@
                   ? forAll({ stroke: null })
                   : // a layer that has a stroke keeps it
                     eachNode(nodes, (node) =>
-                      hasStroke(node) ? undefined : { stroke: DEFAULT_STROKE },
+                      node.stroke ? undefined : { stroke: DEFAULT_STROKE },
                     ),
                 stroke ? 'Remove stroke' : 'Add stroke',
               )}><Icon name={stroke ? 'minus' : 'plus'} /></button
@@ -635,12 +618,7 @@
               several={nodes.length > 1}
               mixed={strokeMixed}
               onChange={(paint, mergeKey) =>
-                changeStroke(
-                  (current) => ({ ...current, paint }),
-                  'Change stroke paint',
-                  mergeKey,
-                  true,
-                )}
+                changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
             />
             <KeyframeButton
               {...keyframeControl(

@@ -202,8 +202,11 @@ function paintFromValue(
 function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContext, label: string) {
   const fill = paintFromValue(style.fill, bounds, context, `${label} fill`)
   const strokePaint = paintFromValue(style.stroke, bounds, context, `${label} stroke`)
+  // a stroke the model cannot paint (a url() pattern) keeps its width, cap and join; its
+  // paint stays in `attrs` (register drops it where the element does not set the paint)
+  const kept = strokePaint.kind === 'none' && style.stroke.trim().toLowerCase() !== 'none'
   const stroke: Stroke | null =
-    strokePaint.kind === 'none'
+    strokePaint.kind === 'none' && !kept
       ? null
       : {
           paint: strokePaint,
@@ -317,7 +320,8 @@ function nodeId(element: Element, context: ImportContext): string {
 
 function register(node: SceneNode, context: ImportContext): string {
   context.usedIds.add(node.id)
-  context.nodes[node.id] = node
+  const inheritedKept = node.stroke?.paint.kind === 'none' && node.attrs?.stroke === undefined
+  context.nodes[node.id] = inheritedKept ? { ...node, stroke: null } : node
   return node.id
 }
 
