@@ -3,11 +3,16 @@
 // A pixel-art picture from the image library is placed with its flag at a whole multiple of
 // its pixel size (docs/spec/editors/design-styles.md, Pixel-art pictures; libraries.md, 5).
 import { beforeEach, expect, it, vi } from 'vitest'
-import type { OfficeFile } from '@gladoffice/platform'
+import type { LibraryInsertItem, OfficeFile } from '@gladoffice/platform'
+import { deliverLibraryItem } from '@gladoffice/platform/library-insert'
 import { editor } from './store/editorStore.svelte'
 import type { ImageElement } from './types'
 import { createDocument, createImage } from './utils/factory'
-import { insertLibraryItem } from './library-insert'
+import { insertLibraryItem as prepare } from './library-insert'
+
+/** an item prepared, then its step, as the shell's write gate runs it (libraries.md, 3) */
+const insertLibraryItem = (item: LibraryInsertItem) =>
+  deliverLibraryItem({ insertLibraryItem: prepare }, item, () => true)
 
 // jsdom decodes no picture: a 16 × 24 sprite, as the browser would read it
 const SRC = 'data:image/png;base64,iVBORw0KGgo='
