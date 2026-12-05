@@ -245,7 +245,7 @@ test('music scrubber replaces all previous audio and Stop silences every source'
 test.describe('music AI', () => {
   test.use({ serviceWorkers: 'block' })
 
-  test('music toolbar opens the shared dock and answers with music tools', async ({ page }) => {
+  test('the dock in Music answers with music tools', async ({ page }) => {
     const requests = await mockMessages(page, [
       toolReply('music_read', { section: 'a' }),
       toolReply('guide', { topic: 'notes' }),
@@ -253,11 +253,12 @@ test.describe('music AI', () => {
     ])
     await openFile(page, sample)
     const music = await editor(page, 'music')
-    const button = music.getByRole('button', { name: 'Open AI assistant', exact: true })
-    await expect(button).toHaveCount(0)
     await configureProvider(page)
-    await expect(button).toBeVisible()
-    await button.click()
+    // Music has no AI button of its own: the shell's AI button opens the dock (music/editor.md)
+    await expect(music.getByRole('button', { name: 'Open AI assistant', exact: true })).toHaveCount(
+      0,
+    )
+    await page.locator('#ai-button').click()
     const dock = page.locator('#agent-dock')
     await expect(dock).toBeVisible()
     const composer = dock.getByRole('textbox', { name: 'Your message' })

@@ -51,8 +51,6 @@ export default {
   renderFailed: 'เรนเดอร์เพลงไม่สำเร็จ: {reason} เปิดโน้ตเพลงอีกครั้งแล้วลองใหม่',
   renderInvalidSettings:
     'เรนเดอร์เพลงไม่สำเร็จ แก้ไขความเร็วเพลงหรือการตั้งค่าเสียงที่ระบุในรายการปัญหาของโน้ตเพลง แล้วลองใหม่',
-  ai: 'AI',
-  aiOpenAssistant: 'เปิดผู้ช่วย AI',
   aiWroteBars: 'เขียน {count} ห้องเพลงในแทร็ก {track}',
   aiWroteBarsTracks: 'เขียน {count} ห้องเพลงใน {tracks} แทร็ก',
   aiChangedChords: 'เปลี่ยนคอร์ดใน {count} ห้องเพลง',

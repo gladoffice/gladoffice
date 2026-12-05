@@ -1042,16 +1042,6 @@
       "status": "covered"
     },
     {
-      "id": "toolbar.aiOpenAssistant",
-      "surface": "toolbar",
-      "defined": "apps/music/src/MusicToolbar.svelte",
-      "tests": [
-        "apps/music/tests/mount.test.ts › music AI button opens the shared composer for its mount session",
-        "e2e/web/music.spec.ts › music toolbar opens the shared dock and answers with music tools"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "toolbar.play",
       "surface": "toolbar",
       "defined": "apps/music/src/MusicToolbar.svelte",

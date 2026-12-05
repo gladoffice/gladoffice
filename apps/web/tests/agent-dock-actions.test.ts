@@ -29,9 +29,7 @@ it('annotate is a composer tool only on an artboard tab that offers it', () => {
     })
   }
   for (const kind of ['docs', 'sheets', 'pdf', 'music', 'image', 'svg', 'code'] as const)
-    expect(agentDockActions(tab(kind, { offered: true, active: false }), strings, icon)).toEqual(
-      [],
-    )
+    expect(agentDockActions(tab(kind, { offered: true, active: false }), strings, icon)).toEqual([])
 })
 
 it("the annotate tool toggles the editor's mode and shows it pressed", () => {

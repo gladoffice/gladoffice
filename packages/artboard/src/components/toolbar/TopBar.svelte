@@ -20,7 +20,6 @@
   import { lazyParts } from '../lazy-parts'
   import { saveAsTemplate } from '../panels/myTemplates.svelte'
   import { annotate } from '../../annotate/state.svelte'
-  import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
 
   /**
    * Top chrome bar: history, save state and the resize/export entry points. The document's
@@ -151,9 +150,10 @@
       </button>
     {/if}
 
-    {#if annotate.available && !editor.masterView}
-      <!-- Annotate for AI (docs/spec/editors.md): only while an AI is reachable, and not
-           in Slide Master view (an AI is sent the slides) -->
+    {#if annotate.outside.length && !annotate.app && !editor.masterView}
+      <!-- Annotate for AI (docs/spec/editors/design-editing.md): with an in-app provider it
+           starts from the agent dock's composer; here only for an outside AI alone, and not in
+           Slide Master view (an AI is sent the slides) -->
       <button
         type="button"
         title={t('Mark up this page for the AI')}
@@ -165,12 +165,7 @@
         class="annotate {annotate.active ? 'active' : ''}"
       >
         <Icon icon={SquarePen} size={14} />
-        <span class="label-lg">{t('Annotate for AI')}</span>{#await loadAiMark()}<span
-            style="display:inline-block;width:14px"
-            aria-hidden="true"
-          ></span>{:then { default: AiMark }}<AiMark
-            lang={locale.current}
-          />{:catch}<!-- no mark -->{/await}
+        <span class="label-lg">{t('Annotate for AI')}</span>
       </button>
     {/if}
     {#if canResize(resolveKind(editor.doc))}

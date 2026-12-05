@@ -737,8 +737,8 @@ rewrite lands. The UI is in [editors/design-editing.md](editors/design-editing.m
   it and whether the mode is on). The editor's top bar has no Annotate for AI then. With only
   an outside AI (no in-app provider, so no assistant), the top bar keeps "Annotate for AI",
   the one way that user reaches it. Acceptance (`annotate/AnnotateBar.test.ts`): `the top
-bar offers Annotate for AI only to an outside AI without an in-app provider`; (`annotate.test.ts`)
-  `the editor reports whether it offers annotate mode and whether it is on`.
+bar offers Annotate for AI only to an outside AI without an in-app provider`, `the editor
+reports whether it offers annotate mode and whether it is on`.
 - **Marks are an overlay** (`packages/artboard/src/annotate/`): never part of the
   document, never in its undo history, never saved, exported or copied into a recovery
   copy. They live in memory for the open page of this tab only. One set at a time: it

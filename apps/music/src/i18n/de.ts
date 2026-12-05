@@ -57,8 +57,6 @@ export default {
     'Die Musik konnte nicht gerendert werden: {reason}. Öffnen Sie die Partitur erneut und versuchen Sie es noch einmal.',
   renderInvalidSettings:
     'Die Musik konnte nicht gerendert werden. Korrigieren Sie das Tempo oder die Klangeinstellungen, die unter den Partiturproblemen aufgeführt sind, und versuchen Sie es erneut.',
-  ai: 'AI',
-  aiOpenAssistant: 'KI-Assistenten öffnen',
   aiWroteBars: 'Takte in {track} geschrieben: {count}',
   aiWroteBarsTracks: 'Takte geschrieben: {count} (Spuren: {tracks})',
   aiChangedChords: 'Takte mit geänderten Akkorden: {count}',

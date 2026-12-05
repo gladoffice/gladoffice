@@ -55,8 +55,6 @@ export default {
   renderFailed: 'Impossibile eseguire il rendering audio: {reason}. Riapri lo spartito e riprova.',
   renderInvalidSettings:
     'Impossibile eseguire il rendering audio. Correggi il tempo o le impostazioni audio segnalate nei problemi dello spartito e riprova.',
-  ai: 'AI',
-  aiOpenAssistant: 'Apri assistente AI',
   aiWroteBars: 'Battute scritte in {track}: {count}',
   aiWroteBarsTracks: 'Battute scritte: {count} (tracce: {tracks})',
   aiChangedChords: 'Battute con accordi modificati: {count}',

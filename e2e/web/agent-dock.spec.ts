@@ -285,22 +285,24 @@ test('the agent dock fits a phone screen as a bottom sheet', async ({ page }) =>
   await expect(dock(page).getByRole('button', { name: 'Send', exact: true })).toBeInViewport()
 })
 
-test('a PDF AI action opens the dock and its trusted preset sends', async ({ page }) => {
+test('a PDF chip in the empty dock fills the trusted prompt and Send sends it', async ({
+  page,
+}) => {
   const requests = await mockProvider(page, [text('A short summary of the PDF.')])
   await configureProvider(page)
   const frame = await openPdf(page)
-  const actions = frame.getByTestId('pdf-ai-ribbon')
-  // Compose opens the dock and focuses the composer without a provider request.
-  await actions.getByRole('button', { name: 'Ask AI', exact: true }).click()
-  await expect(dock(page)).toBeVisible()
-  await expect(composer(page)).toBeFocused()
+  // the ribbon has no AI controls of its own (shell.md, Agent dock)
+  await expect(frame.locator('[data-testid^="pdf-ai-"]')).toHaveCount(0)
+  await openDock(page)
+  const chip = transcript(page)
+    .getByRole('group', { name: 'Suggested prompts' })
+    .getByRole('button', { name: 'Summarize', exact: true })
+  await chip.click()
+  await expect
+    .poll(() => composer(page).inputValue())
+    .toContain('Summarize the captured selection, or the PDF')
   expect(requests).toHaveLength(0)
-  await composer(page).press('Escape')
-  await expect(dock(page)).toBeHidden()
-  // A trusted preset is an explicit send.
-  await actions.locator('summary').click()
-  await frame.getByTestId('pdf-ai-preset-pdf.summarize').click()
-  await expect(dock(page)).toBeVisible()
+  await composer(page).press('Enter')
   await expect(transcript(page)).toContainText('A short summary of the PDF.')
   expect(requests).toHaveLength(1)
   expect(requests[0]).toContain('Summarize the captured selection, or the PDF')

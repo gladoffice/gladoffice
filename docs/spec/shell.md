@@ -4033,8 +4033,9 @@ under collapsed settings after`.
   hands the marks to the dock as the user's message (ai.md, Annotate for AI). Acceptance
   (`apps/web/tests/agent-dock-actions.test.ts`): `annotate is a composer tool only on an
 artboard tab that offers it`, `the annotate tool toggles the editor's mode and shows it
-pressed`; (`e2e/web/annotate.spec.ts`) `annotations drawn from the assistant's Annotate reach
-the dock as the user's message`.
+pressed`; (`apps/web/tests/components/agent-dock.test.ts`) `the dock composer shows Annotate
+on an artboard tab while the editor offers it`; (`e2e/web/annotate.spec.ts`, started from the
+  dock's Annotate) `annotating a slide sends the marks and pictures to the dock`.
 - **Suggested-prompt chips for whole-document actions** (owner decision, 2026-11-30). Docs'
   chips are AI Summarize, AI Polish and AI Format (`docs.summarize`, `docs.polish`,
   `docs.tidy`), Sheets' AI Check and AI Analyze (`sheets.check`, `sheets.analyze`): the
@@ -4529,7 +4530,7 @@ sends its trusted prompt`
 - `Undo run says to undo later edits first when the run is not the latest change`
 - `Stop cancels a slow agent stream`
 - `each tab keeps its own agent conversation and closing a tab disposes it`
-- `a PDF AI action opens the dock and its trusted preset sends`
+- `a PDF chip in the empty dock fills the trusted prompt and Send sends it`
 - `the agent dock fits a phone screen as a bottom sheet`
 - `the agent dock follows the shell language and theme live`
 - `the command palette opens the agent dock`

@@ -319,18 +319,6 @@ export async function mountEditor(
     player,
     strings,
     lang: context.lang,
-    aiAvailable: false,
-    onAi() {
-      // the surface loads with the first press; the selection is the one of the press
-      void agent!.captureSelection().then((selectionId) =>
-        context.agentHost!.requestAgent({
-          requestId: crypto.randomUUID(),
-          sessionId: context.agentSessionId!,
-          intent: 'compose',
-          ...(selectionId ? { selectionId } : {}),
-        }),
-      )
-    },
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
@@ -518,7 +506,7 @@ export async function mountEditor(
   }
 
   // The agent surface exists only for a shell-minted mount session (docs/spec/music.md); it
-  // loads with the first agent call or AI press.
+  // loads with the first agent call.
   if (context.agentSessionId) {
     flushSync()
     agent = createLazyMusicAgentSurface(
@@ -599,9 +587,6 @@ export async function mountEditor(
     },
     setTheme() {
       // chrome follows the shared tokens; the score is always black on white paper
-    },
-    setAi(available) {
-      props.aiAvailable = available && !!agent && !!context.agentHost
     },
     ...(agent ? { agent } : {}),
     /** whether the score shows the accompaniment, for the PDF and image export */

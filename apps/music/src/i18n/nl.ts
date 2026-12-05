@@ -56,8 +56,6 @@ export default {
     'De muziek kon niet worden gerenderd: {reason}. Open de partituur opnieuw en probeer het nogmaals.',
   renderInvalidSettings:
     'De muziek kon niet worden gerenderd. Corrigeer het tempo of de geluidsinstellingen die bij de partituurproblemen staan en probeer het opnieuw.',
-  ai: 'AI',
-  aiOpenAssistant: 'AI-assistent openen',
   aiWroteBars: 'Maten geschreven in {track}: {count}',
   aiWroteBarsTracks: 'Maten geschreven: {count} (sporen: {tracks})',
   aiChangedChords: 'Maten met gewijzigde akkoorden: {count}',
