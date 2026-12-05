@@ -78,10 +78,12 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   await expect(page.locator('.home-heading')).toBeHidden()
   await expect(page.locator('.create-card.docs .card-description')).toBeHidden()
   await expect(open).toBeVisible()
-  // the Open "+" opens the file picker
-  const chooser = page.waitForEvent('filechooser')
+  // the "+" opens its menu, whose Open file opens the file picker
   await open.click()
+  const chooser = page.waitForEvent('filechooser')
+  await page.locator('#new-tab-menu .new-tab-open').click()
   await chooser
+  await expect(page.locator('#new-tab-menu')).toHaveCount(0)
 
   // Restore default Home layout brings a hidden card back at once; Undo hides it again
   const slot = page.locator('.create-slot:has(.create-card.docs)')
@@ -154,7 +156,6 @@ test('a middle click on a Home card opens a new document in the app unless the b
   context.on('page', () => opened++)
   const tabs = page.locator('.tab')
   await expect(tabs).toHaveCount(0)
-
   // by default a middle click on a card opens its new document in a GladOffice tab
   await page.locator('a.create-card.docs').click({ button: 'middle' })
   await expect(tabs).toHaveCount(1)
