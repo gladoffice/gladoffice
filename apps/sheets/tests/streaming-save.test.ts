@@ -4,6 +4,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { planCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
 import { applyBrowserPlan, browserEntrySource } from '../src/web/archive-source'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
 import { finishStreamingPlan, projectedXml } from '../src/web/streaming-save'
 import { XlsxTestEngine } from './xlsx-wasm-engine'
 
@@ -32,7 +33,7 @@ it('streamed cell edits keep skipped rows and shared formula followers', async (
     {
       ...source,
       readText: (path) =>
-        path === name ? Promise.resolve(projectedXml(parts)) : source.readText(path),
+        path === name ? Promise.resolve(projectedXml(parts, name)) : source.readText(path),
     },
     [
       {
@@ -65,7 +66,9 @@ it('streamed cell edits keep skipped rows and shared formula followers', async (
   expect(after['xl/sharedStrings.xml']).toEqual(entries['xl/sharedStrings.xml'])
 })
 
-it('streamed prefixed worksheets retain namespace bindings for skipped rows', async () => {
+// docs/spec/editors/spreadsheet.md, Canonical parts, or no save (round 12): a large
+// worksheet goes through the same canonical reader as a whole one
+it('a streamed worksheet with SpreadsheetML on a prefix refuses the save, naming it', async () => {
   const entries = unzipSync(new Uint8Array(await blankXlsxBuffer('Data')))
   const name = 'xl/worksheets/sheet1.xml'
   entries[name] = strToU8(
@@ -74,22 +77,6 @@ it('streamed prefixed worksheets retain namespace bindings for skipped rows', as
   const bytes = zipSync(entries)
   const archive = await engine.archive()
   const parts = await archive.readSheetRows(bytes, name, [1])
-  const source = await browserEntrySource(archive, bytes)
-  const plan = await planCellEditsToXlsx(
-    {
-      ...source,
-      readText: (path) =>
-        path === name ? Promise.resolve(projectedXml(parts)) : source.readText(path),
-    },
-    [{ sheetName: 'Data', row: 0, column: 0, writeValue: true, cell: { value: 42 } }],
-  )
-  const saved = await applyBrowserPlan(
-    archive,
-    bytes,
-    finishStreamingPlan(plan, new Map([[name, parts]])),
-  )
-  const xml = strFromU8(unzipSync(saved)[name]!)
-  expect(xml).toContain('xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"')
-  expect(xml).toContain('<x:row r="2"><x:c r="A2"><x:v>2</x:v></x:c></x:row>')
-  expect(xml).toContain('<v>42</v>')
+  expect(() => projectedXml(parts, name)).toThrow(NonCanonicalPart)
+  expect(() => projectedXml(parts, name)).toThrow(/can't safely rewrite.*sheet1\.xml/)
 })

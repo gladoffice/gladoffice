@@ -104,6 +104,7 @@ vi.mock('../src/web/save-plan', () => ({
 vi.mock('../src/web/formula-results', () => ({
   changesValues: () => false,
   withoutFormulaValues: async (_client: unknown, bytes: Uint8Array) => bytes,
+  requestBatch: () => ({ written: new Map(), structural: new Map(), renames: new Map() }),
 }))
 vi.mock('../src/web/print-pages', () => ({ removePrintFrame: vi.fn() }))
 vi.mock('../src/web/screen-capture', () => ({ captureDisplayFrame: vi.fn() }))

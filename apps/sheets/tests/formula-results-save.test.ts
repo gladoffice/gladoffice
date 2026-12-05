@@ -130,7 +130,7 @@ describe('formula results in the saved file', () => {
       expect(Object.keys(SAVE_OPERATIONS)).toContain(operation)
   })
 
-  it('a column resize, a hidden row and a whole-column format keep every value', async () => {
+  it('a column resize, a row height and a whole-column format keep every value', async () => {
     const name = '07-multi-sheets-hidden-tabs.xlsx'
     const bytes = fixture(name)
     const meta = await open(name, bytes)
@@ -140,7 +140,7 @@ describe('formula results in the saved file', () => {
         ...emptyRequest(meta.sessionId),
         structuralOps: [
           { sheetId, kind: 'set-col-size', start: 0, end: 0, size: 17 },
-          { sheetId, kind: 'set-rows-hidden', start: 3, end: 3, hidden: true },
+          { sheetId, kind: 'set-row-size', start: 3, end: 3, size: 30 },
           { sheetId, kind: 'set-col-style', start: 1, end: 1, style: { bold: true } },
         ],
       }
@@ -156,6 +156,33 @@ describe('formula results in the saved file', () => {
       await client.close(meta.sessionId)
     }
   }, 60_000)
+
+  // a hidden row changes SUBTOTAL and AGGREGATE (Codex review 11)
+  it('hiding a row, grouping or a filter changes values', () => {
+    for (const structuralOps of [
+      [{ sheetId: 's', kind: 'set-rows-hidden' as const, start: 3, end: 3, hidden: true }],
+      [{ sheetId: 's', kind: 'set-cols-hidden' as const, start: 3, end: 3, hidden: true }],
+      [
+        {
+          sheetId: 's',
+          kind: 'set-rows-outline' as const,
+          start: 3,
+          end: 4,
+          level: 1,
+          collapsed: true,
+        },
+      ],
+    ])
+      expect(
+        changesValues({ ...emptyRequest('00000000-0000-0000-0000-000000000000'), structuralOps }),
+      ).toBe(true)
+    expect(
+      changesValues({
+        ...emptyRequest('00000000-0000-0000-0000-000000000000'),
+        filterStates: [{ sheetId: 's', filter: null, hiddenRows: [3] } as never],
+      }),
+    ).toBe(true)
+  })
 
   it('a worksheet past the entry limit loses its values in bands of rows', async () => {
     const { saved: edited } = await saveOne('08-formulas-basic-shared.xlsx', 'Budget', {

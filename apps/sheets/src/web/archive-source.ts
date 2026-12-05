@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { normalizeOoxmlPartPrefix } from '@gladoffice/xlsx-gateway/gateway/xlsx-namespace'
 import { MAX_ENTRY_BYTES, type XlsxWorkerClient, type SheetRows } from '@gladoffice/xlsx-wasm'
 
 import {
@@ -31,8 +30,9 @@ export async function browserEntrySource(
   const manifest = await client.archiveManifest(bytes)
   const byName = new Map(manifest.map((entry) => [entry.name, entry]))
   const cache = new Map<string, string>()
-  const decode = (entry: { bytes: Uint8Array }) =>
-    normalizeOoxmlPartPrefix(new TextDecoder().decode(entry.bytes))
+  // parts as written: the gateway reads the ones a save touches through its canonical
+  // reader, which refuses what it cannot rewrite (spreadsheet.md, Canonical parts)
+  const decode = (entry: { bytes: Uint8Array }) => new TextDecoder().decode(entry.bytes)
   let prefetch: string[] | undefined = []
   let budget = PREFETCH_TOTAL_BYTES
   for (const entry of manifest) {
@@ -54,7 +54,7 @@ export async function browserEntrySource(
           [...new Set(rows)].sort((a, b) => a - b),
         )
         projections.set(path, parts)
-        cache.set(path, projectedXml(parts))
+        cache.set(path, projectedXml(parts, path))
       }
     },
     finishPlan: (plan) => finishStreamingPlan(plan, projections),

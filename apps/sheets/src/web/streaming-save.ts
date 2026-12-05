@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EntrySource, MutationPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
-import { normalizeOoxmlPartPrefix } from '@gladoffice/xlsx-gateway/gateway/xlsx-namespace'
-import {
-  parseRelationships,
-  parseSheetElements,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
-import { resolveRelTarget } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
+import { canonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { sheetParts } from '@gladoffice/xlsx-gateway/gateway/formula-results'
 import type { PartPatch, SheetRows } from '@gladoffice/xlsx-wasm'
 
 export interface StreamingEntrySource extends EntrySource {
@@ -16,22 +12,18 @@ export interface BrowserMutationPlan extends MutationPlan {
   patches?: PartPatch[]
 }
 
-/** Resolve through the same OOXML relationship parser as the regular planner. */
-export async function worksheetPaths(source: EntrySource): Promise<Map<string, string>> {
-  const sheets = parseSheetElements(await source.readText('xl/workbook.xml'))
-  const rels = parseRelationships(await source.readText('xl/_rels/workbook.xml.rels'))
-  return new Map(
-    sheets.map((sheet) => {
-      const rel = rels.find((rel) => rel.id === sheet.relationshipId)
-      if (!rel) throw new Error(`Worksheet ${sheet.name} is missing its relationship.`)
-      return [sheet.name, resolveRelTarget('xl/workbook.xml', rel.target)]
-    }),
-  )
-}
+/** Each worksheet's entry by sheet name, through the save's one relationship reader. */
+export const worksheetPaths = (source: EntrySource): Promise<Map<string, string>> =>
+  sheetParts(source)
 
-export function projectedXml(parts: SheetRows): string {
-  let xml = normalizeOoxmlPartPrefix(
+/**
+ * The rows a large worksheet's save reads, as one document through the canonical reader
+ * (NonCanonicalPart naming `part`; spreadsheet.md, Canonical parts, or no save).
+ */
+export function projectedXml(parts: SheetRows, part: string): string {
+  let xml = canonicalPart(
     parts.prefix.xml + parts.rows.map((row) => row.xml).join('') + parts.suffix.xml,
+    part,
   )
   // The normal planner can infer an absent dimension from a full worksheet.
   // A projection must carry the extent of the skipped rows as well.
@@ -57,15 +49,7 @@ export function finishStreamingPlan(
     const close = edited.lastIndexOf('</sheetData>')
     if (!open || close < open.index) throw new Error(`Cannot stream the edited worksheet ${name}.`)
     const bodyStart = open.index + open[0].length
-    let prefix = edited.slice(0, bodyStart)
-    // Untouched source rows keep their namespace prefix. The ordinary planner
-    // normalizes the projected rows, so retain the original binding at the root.
-    const binding =
-      /\bxmlns:([\w]+)="http:\/\/schemas.openxmlformats.org\/spreadsheetml\/2006\/main"/.exec(
-        parts.prefix.xml,
-      )
-    if (binding && !prefix.includes(binding[0]))
-      prefix = prefix.replace('<worksheet', `<worksheet ${binding[0]}`)
+    const prefix = edited.slice(0, bodyStart)
     const outputRows = new Map<number, string>()
     for (const match of edited
       .slice(bodyStart, close)
