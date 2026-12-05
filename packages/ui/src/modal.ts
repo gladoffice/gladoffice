@@ -11,6 +11,11 @@ export interface ModalOptions {
   onClose: () => void
   /** focused on close instead of the element focused when it opened */
   returnFocus?: HTMLElement | null
+  /**
+   * gives the focus back to the opener instead of its own `focus()`: a text editor puts its
+   * selection back with it, where the browser alone would put the caret at the start
+   */
+  refocus?: (opener: HTMLElement) => void
 }
 
 /**
@@ -24,7 +29,7 @@ export interface ModalOptions {
  * user has put it somewhere else meanwhile.
  */
 export function modal(card: HTMLDialogElement, options: ModalOptions | (() => void)) {
-  let current = typeof options === 'function' ? { onClose: options } : options
+  let current: ModalOptions = typeof options === 'function' ? { onClose: options } : options
   const close = () => current.onClose()
   const document = card.ownerDocument
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -74,8 +79,10 @@ export function modal(card: HTMLDialogElement, options: ModalOptions | (() => vo
       card.removeEventListener('close', onClosed)
       offKey()
       if (card.open) card.close()
-      if (restore && opener && opener !== document.body && opener.isConnected)
-        opener.focus({ preventScroll: true })
+      if (restore && opener && opener !== document.body && opener.isConnected) {
+        if (current.refocus) current.refocus(opener)
+        else opener.focus({ preventScroll: true })
+      }
     },
   }
 }
