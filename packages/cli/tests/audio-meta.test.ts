@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A .gladaudio's meta in the CLI (docs/format/gladaudio.md, Interop): read shows it, the
 // setDocumentInfo op sets it with the common metadata's checks, and a sound file gets it as tags.
-import { lstatSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { linkSync, lstatSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
@@ -538,5 +538,57 @@ describe('audio meta in the CLI', () => {
     )
     expect(over.code).not.toBe(0)
     expect(Buffer.compare(readFileSync(session), before)).toBe(0)
+  })
+
+  it('review r12: the source is known by file identity: a hard link, a folder project inside, a project through its symlink', async () => {
+    const dir = tempDir()
+    // a hard link to the source is the source, whatever its name says
+    const path = tone(dir)
+    await cli(
+      ['audio', 'apply', path, '--ops', ops(dir, [{ op: 'setDocumentInfo', keywords: ['k'] }])],
+      dir,
+    )
+    // linked after the apply, whose atomic rename gave the source a new inode
+    const hard = join(dir, 'hard.wav')
+    linkSync(path, hard)
+    const before = readFileSync(path)
+    const linked = await cli(
+      ['audio', 'render', path, '--format', 'flac', '--out', hard, '--force'],
+      dir,
+    )
+    expect(linked.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(path), before)).toBe(0)
+    // a folder-form project: a render to a file inside it is a render over the project
+    const folder = join(dir, 'folder.gladaudio')
+    const made = await cli(
+      ['audio', 'apply', tone(dir), '--ops', ops(dir, [META]), '--out', folder, '--folder'],
+      dir,
+    )
+    expect(made.code, made.stdout).toBe(0)
+    const manifest = readFileSync(join(folder, 'project.json'))
+    const inside = await cli(
+      [
+        'audio',
+        'render',
+        folder,
+        '--format',
+        'wav',
+        '--out',
+        join(folder, 'project.json'),
+        '--force',
+      ],
+      dir,
+    )
+    expect(inside.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(join(folder, 'project.json')), manifest)).toBe(0)
+    // a ZIP project applied through a symlink: the target is written, the link stays
+    const zip = await project(dir)
+    const alias = join(dir, 'alias.gladaudio')
+    symlinkSync(zip, alias)
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'Through' }])
+    const through = await cli(['audio', 'apply', alias, '--ops', titled], dir)
+    expect(through.code, through.stdout).toBe(0)
+    expect(lstatSync(alias).isSymbolicLink()).toBe(true)
+    expect(projectJson(zip).meta.title).toBe('Through')
   })
 })

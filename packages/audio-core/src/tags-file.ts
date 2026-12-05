@@ -37,7 +37,6 @@ import {
   utf8,
   type Kind,
 } from './tags'
-import { wavLayout } from './wav'
 
 /** a file's tags as read: its meta, or why they could not be read with certainty */
 export type SoundTagsRead =
@@ -790,10 +789,10 @@ export interface SoundInfo {
 const accounted = new WeakMap<Uint8Array, string | null>()
 
 /**
- * Why a WAV's or a FLAC's whole file is not accounted for, or undefined: the decoder must
- * accept its audio (wavLayout, whole frames in the data chunk; every FLAC frame with its CRCs,
- * at least one), and nothing may trail the last chunk or frame (a WAV's RIFF size is its
- * length: parseWav). Zero padding or an ID3v1 tag after a FLAC's frames is such a trailer: a
+ * Why a WAV's or a FLAC's whole file is not accounted for, or undefined: a WAV's chunk list
+ * whole with a fmt and a data chunk (parseWav: its RIFF size is its length; the samples are
+ * never parsed), a FLAC's every frame accepted by the decoder with its CRCs, at least one, and
+ * nothing trailing the last frame. Zero padding or an ID3v1 tag after a FLAC's frames is such a trailer: a
  * rewrite would keep a title there the Info no longer shows.
  */
 function unaccounted(given: Uint8Array): string | undefined {
@@ -803,8 +802,10 @@ function unaccounted(given: Uint8Array): string | undefined {
     const bytes = plainBytes(given)
     try {
       if (ascii(bytes, 0) === 'RIFF') {
-        const wav = wavLayout(bytes)
-        if (wav.size % wav.align) why = 'its data chunk does not hold whole sample frames'
+        // chunk-level (review r12): the chunk list is whole (parseWav), with a fmt and a data
+        // chunk; the sample layout is never parsed, so a WAV of any coding is accounted for
+        // (parseWav refuses a WAVE without its one data chunk)
+        if (!parseWav(bytes).chunks.some((c) => c.id === 'fmt ')) why = 'it has no fmt chunk'
       } else {
         const { end, frames } = flacFrames(bytes)
         if (!frames) why = 'it holds no complete audio frame'

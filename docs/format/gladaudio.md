@@ -328,8 +328,8 @@ exact extensions a file of it takes and its writer, a writer only where it write
 encoding exactly: `wav-pcm8`, `wav-pcm16`, `wav-pcm24`, `wav-pcm32`, `wav-float32`,
 `wav-float64`, `wav-other` (any other coding), `flac16`, `flac24`, `flac-other` (any other
 depth), `mp3` (MPEG layer bits 01 only), `mp2` (layers I and II), `aac` (ADTS: layer bits
-00), `m4a` (an MP4 whose sample entry the codec reader names AAC), `mp4-other` (ALAC and any
-other codec), `opus` (`.opus`, `.ogg`) and `vorbis`. Only 16 and 24-bit PCM and 32-bit float
+00), `m4a` (an MP4 whose `mp4a` entry's `esds` objectTypeIndication is 0x40, AAC),
+`mp4-other` (ALAC, MP3 in MP4 at 0x69 or 0x6B, and any other codec), `opus` (`.opus`, `.ogg`) and `vorbis`. Only 16 and 24-bit PCM and 32-bit float
 WAV, 16 and 24-bit FLAC, MP3, AAC in M4A and Opus have a writer (the mix is 32-bit float, so
 no 64-bit float writer); a file of any other encoding is never encoded again (the editor's
 Save becomes Save As after a sound edit; the CLI refuses with the encoding's name). The rule

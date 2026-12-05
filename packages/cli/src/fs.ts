@@ -275,7 +275,8 @@ export function resolveOutput(
  * A sound or music file's destination (docs/format/gladaudio.md, One save rule): the output
  * made canonical once (a symlink's target, through linked folders too; a link to nothing is
  * refused, never replaced by a file), the allowed-roots and existing-output checks run on
- * that path, and `toSource` when it is the source's own canonical path. The caller writes
+ * that path, and `toSource` when it is the source by file identity (isSourceFile). The
+ * caller writes
  * exactly `path` (writeOutput replaces it by rename, never through a link made since).
  */
 export function resolveSoundOutput(
@@ -299,13 +300,33 @@ export function resolveSoundOutput(
       suggestion: 'give --out the path of a file, or fix the link',
     })
   const path = resolveOutput(realizedPath(abs), ctx, { ...opts, fallback: undefined })
-  let real = source
+  return { path, toSource: isSourceFile(path, source) }
+}
+
+/** a file's identity: its device and inode (undefined when nothing is there) */
+const fileId = (path: string): string | undefined => {
   try {
-    real = realpathSync(source)
+    const s = statSync(path, { bigint: true })
+    return `${s.dev}:${s.ino}`
   } catch {
-    // a source read once and gone since is no destination
+    return undefined
   }
-  return { path, toSource: path === real }
+}
+
+/**
+ * Whether `path` is the source by file identity (device and inode), never by spelling, so a
+ * case-insensitive volume or another link to it is the source too; for a folder (a project's
+ * folder form) any path inside it is (review r12)
+ */
+function isSourceFile(path: string, source: string): boolean {
+  const id = fileId(source)
+  if (!id) return false
+  if (fileId(path) === id) return true
+  if (!statSync(source).isDirectory()) return false
+  for (let dir = dirname(path); ; dir = dirname(dir)) {
+    if (fileId(dir) === id) return true
+    if (dirname(dir) === dir) return false
+  }
 }
 
 /** a render whose destination is its own project or score: refused, nothing is written */

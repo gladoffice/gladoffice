@@ -17,6 +17,7 @@ import {
   planSave,
   sameInfo,
   soundEncoding,
+  unheld,
   writerOf,
   writeSoundInfo,
   type EncodingId,
@@ -596,7 +597,13 @@ export async function mountEditor(
           : name
       if (original && !doc.dirty && !converted && !adoptedUnknown && !chosen) {
         handOut(original.bytes)
-        return original
+        // the file as it is: the Info it does not hold is named again, derived from what it
+        // holds (diskMeta, read back), so every Save says what the file lacks (review r12)
+        const lacking = onDisk ? unheld(doc.meta, diskMeta) : []
+        const note = options?.background ? '' : droppedNote(lacking)
+        return lacking.length
+          ? { ...original, infoDropped: lacking, ...(note ? { notices: [note] } : {}) }
+          : original
       }
       // a newer project is never written over: a recovery copy is the file itself, a user's
       // save is a Save As (onSaveAsFirst) and writes this version's project

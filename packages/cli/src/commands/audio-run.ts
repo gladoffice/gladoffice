@@ -19,14 +19,7 @@ import {
   type OpenedAudio,
 } from '../formats/audio'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import {
-  readInput,
-  renderOverSource,
-  resolveInput,
-  resolveOutput,
-  resolveSoundOutput,
-  writeChecked,
-} from '../fs'
+import { readInput, renderOverSource, resolveInput, resolveSoundOutput, writeChecked } from '../fs'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
 import { opSuggestion, type OpFailure } from '../op-errors'
@@ -294,11 +287,15 @@ async function apply(
       ...(warnings.length ? { warnings } : {}),
     })
   const out = flagString(args, 'out')
-  const output = resolveOutput(out, ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: out !== undefined,
-  })
+  // the one destination of a project and a sound file alike: canonical once (a file symlink's
+  // target is written), checked there, written there (resolveSoundOutput)
+  const dest = resolveSoundOutput(
+    out,
+    ctx,
+    { fallback: path, force: flagBool(args, 'force'), fresh: out !== undefined },
+    path,
+  )
+  const output = dest.path
   const summaryTail = `${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}${peakSummary ? `. ${peakSummary} The separate loudness check compares the mix with its default ${db(DEFAULT_LOUDNESS_TARGET, 0)} LUFS target.` : ''}`
   // a project stays a project in its own form; --out x.gladaudio (or --folder) makes one
   // (docs/format/gladaudio.md, Interop)
@@ -334,13 +331,6 @@ async function apply(
   // there is none. A write into the source takes every field asked, checked first.
   const sw = await import('@gladoffice/audio-core/sound-write')
   const now = doc.state
-  // the one destination: canonical once, checked there, written there (resolveSoundOutput)
-  const dest = resolveSoundOutput(
-    out,
-    ctx,
-    { fallback: path, force: flagBool(args, 'force'), fresh: out !== undefined },
-    path,
-  )
   const toSource = out === undefined || dest.toSource
   const explicit = bitsFlag(args)
   const encoding = bytes ? sw.soundEncoding(bytes) : undefined

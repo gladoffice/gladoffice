@@ -1825,6 +1825,11 @@ file by its bytes when its extension says another kind`). The package limits are
   PDF rendering checks each page, ruled page and contact sheet output path before
   writing it with `writeOutput`; checking only the output directory is insufficient.
   An output symlink outside the allowed roots is refused without changing its target.
+  Known limit (threat note): the check runs on the canonical path before the write, and the
+  write (a temporary file and a rename in that folder) resolves the folder again, so a
+  parent folder replaced by a symlink in between, in a tree another user can write, can
+  move the write outside the roots. This holds for every CLI write; pinning the folder
+  (openat with O_NOFOLLOW-style resolution) is a TODO.
   A path is checked against the roots before anything looks at it: a file outside them and
   a missing one answer alike (refused, or for a slide picture and the `--brief` and deck
   stage-file lookups left alone as if absent), and an image path reaching the sheet

@@ -180,24 +180,61 @@ function wavOf(format: number, bits: number, data: Uint8Array): Uint8Array {
 }
 const pcm8 = wavOf(1, 8, Uint8Array.of(128, 200, 50, 128))
 const float64 = wavOf(3, 64, new Uint8Array(Float64Array.of(1.0000000009313226, -0.5).buffer))
-/** the encoder's FLAC with its STREAMINFO saying 8 bits a sample */
+/** a FLAC CRC (RFC 9639, 9.1.8 and 9.3): MSB first, init 0, of this polynomial and width */
+const flacCrc = (bytes: Uint8Array, poly: number, width: 8 | 16) => {
+  let crc = 0
+  for (const byte of bytes) {
+    crc ^= byte << (width - 8)
+    for (let i = 0; i < 8; i++)
+      crc = crc & (1 << (width - 1)) ? ((crc << 1) ^ poly) & ((1 << width) - 1) : crc << 1
+  }
+  return crc
+}
+/**
+ * a real 8-bit mono FLAC at 8 kHz (review r12 P3): STREAMINFO saying 8 bits, PADDING, and one
+ * frame of 16 VERBATIM 8-bit samples with its CRC-8 and CRC-16, every frame header saying 8 bits
+ */
 const flac8 = (() => {
-  const f = plainFlac.slice()
-  f[20] = f[20]! & 0xfe
-  f[21] = (f[21]! & 0x0f) | 0x70
-  return f
+  const samples = Int8Array.from({ length: 16 }, (_, i) => Math.round(90 * Math.sin(i)))
+  const info = new Uint8Array(34)
+  info.set([0, 16, 0, 16], 0)
+  // rate 20 bits, channels - 1 in 3, bits - 1 in 5, total samples in 36
+  const packed = (8000n << 44n) | (0n << 41n) | (7n << 36n) | 16n
+  for (let i = 0; i < 8; i++) info[10 + i] = Number((packed >> BigInt(56 - 8 * i)) & 0xffn)
+  const head = Uint8Array.of(0xff, 0xf8, 0x64, 0x02, 0x00, 0x0f)
+  const framed = cat(head, Uint8Array.of(flacCrc(head, 0x07, 8)), Uint8Array.of(0x02))
+  const body = cat(framed, new Uint8Array(samples.buffer))
+  const crc = flacCrc(body, 0x8005, 16)
+  return cat(
+    enc('fLaC'),
+    Uint8Array.of(0, 0, 0, 34),
+    info,
+    Uint8Array.of(0x81, 0, 1, 0),
+    new Uint8Array(256),
+    body,
+    Uint8Array.of(crc >> 8, crc & 0xff),
+  )
 })()
-/** an MP4 whose first audio sample entry is this codec ('mp4a' AAC, 'alac') */
-const mp4 = (codec: string) =>
+/**
+ * an MP4 whose first audio sample entry is this codec ('mp4a', 'alac'), an mp4a with an esds
+ * of this objectTypeIndication (0x40 AAC, 0x6B MP3)
+ */
+const mp4 = (codec: string, type = 0x40) =>
   cat(
     be32(16),
     enc('ftypM4A '),
     be32(0),
-    enc('moov'),
+    be32(0x60),
     enc('stsd'),
-    new Uint8Array(12),
-    enc(codec),
     new Uint8Array(8),
+    be32(0x50),
+    enc(codec),
+    new Uint8Array(28),
+    be32(0x20),
+    enc('esds'),
+    new Uint8Array(4),
+    Uint8Array.of(3, 0x80, 0x80, 0x80, 0x14, 0, 1, 0, 4, 0x80, 0x80, 0x80, 0x0c, type),
+    new Uint8Array(20),
   )
 /** an MPEG-1 Layer II frame header (layer bits 10) */
 const mp2 = Uint8Array.of(0xff, 0xfd, 0xe0, 0xc4, ...new Uint8Array(60))
@@ -642,7 +679,8 @@ describe("a sound file's own tags", () => {
     expect(() => readFlac(sniffed)).toThrow()
     expect(soundInfo(sniffed).locked).toMatch(/audio does not decode/)
     expect(retag(sniffed, { title: 'New' })).toMatch(/audio does not decode/)
-    // a WAV the decoder refuses (an 8-bit float), its chunks whole
+    // a WAV the decoder refuses (an 8-bit float), its chunks whole: since review r12 a WAV is
+    // accounted for by its chunks alone, so its tags are rewritten, its data chunk copied
     const fmt = new Uint8Array(16)
     const v = new DataView(fmt.buffer)
     v.setUint16(0, 3, true)
@@ -651,8 +689,8 @@ describe("a sound file's own tags", () => {
     v.setUint16(12, 1, true)
     v.setUint16(14, 8, true)
     const odd = riff(chunk('fmt ', fmt), chunk('data', new Uint8Array(4)))
-    expect(soundInfo(odd).locked).toMatch(/audio does not decode/)
-    expect(retag(odd, { title: 'T' })).toMatch(/audio does not decode/)
+    expect(soundInfo(odd).locked).toBeUndefined()
+    expect(meta(retagged(odd, { title: 'T' }))).toEqual({ title: 'T' })
   })
 
   it('writeSoundInfo leaves out and names what the format cannot hold, and reads back the whole Info it holds', () => {
@@ -761,7 +799,7 @@ describe("a sound file's own tags", () => {
     expect(wav.dropped).toEqual([])
   })
 
-  it('review r9: a WAV data chunk of part of a sample frame, and a FLAC of no whole frame, are not certain', () => {
+  it('review r9: a FLAC of no whole frame is not certain; a WAV is certain by its chunks alone (review r12)', () => {
     const fmt = new Uint8Array(16)
     const v = new DataView(fmt.buffer)
     v.setUint16(0, 1, true)
@@ -770,9 +808,15 @@ describe("a sound file's own tags", () => {
     v.setUint32(8, 16000, true)
     v.setUint16(12, 2, true)
     v.setUint16(14, 16, true)
-    const three = riff(chunk('fmt ', fmt), chunk('data', new Uint8Array(3)))
-    expect(soundInfo(three).locked).toMatch(/whole sample frames/)
-    expect(retag(three, { title: 'T' })).toMatch(/whole sample frames/)
+    // the retag is chunk-level: the sample layout is never parsed, the data chunk copied
+    const three = riff(chunk('fmt ', fmt), chunk('data', Uint8Array.of(1, 2, 3)))
+    expect(soundInfo(three).locked).toBeUndefined()
+    const titled = retagged(three, { title: 'T' })
+    expect(meta(titled)).toEqual({ title: 'T' })
+    expect(latin(titled)).toContain(latin(chunk('data', Uint8Array.of(1, 2, 3))))
+    // a WAVE without its fmt or data chunk is not certain
+    expect(soundInfo(riff(chunk('fmt ', fmt))).locked).toMatch(/no data chunk/)
+    expect(soundInfo(riff(chunk('data', Uint8Array.of(1, 2)))).locked).toMatch(/no fmt chunk/)
     // STREAMINFO's sample count unknown and the file cut after its metadata
     const padded = flacWith([1, new Uint8Array(64)])
     const unknown = padded.slice(0, audioAt(padded))
@@ -959,5 +1003,39 @@ describe("a sound file's own tags", () => {
     expect(() => writeSoundInfo(pcm8, { title: 'T', keywords: ['a, b'] }, SOURCE)).toThrow(
       /keywords/,
     )
+  })
+
+  it('review r12: a real 8-bit FLAC retags in place, its frames byte for byte', () => {
+    expect(readFlac(flac8).channels[0]!.length).toBe(16)
+    expect(soundEncoding(flac8)).toBe('flac-other')
+    expect(soundInfo(flac8).locked).toBeUndefined()
+    expect(plan(flac8).route).toBe('keep')
+    const out = writeSoundInfo(flac8, { title: 'Eight' }, SOURCE)
+    expect(meta(out.bytes)).toEqual({ title: 'Eight' })
+    expect(same(out.bytes.subarray(audioAt(out.bytes)), flac8.subarray(audioAt(flac8)))).toBe(true)
+  })
+
+  it('review r12: an Info-only WAV retag is chunk-level, for a µ-law WAV too', () => {
+    const fmt = new Uint8Array(18)
+    const v = new DataView(fmt.buffer)
+    v.setUint16(0, 7, true)
+    v.setUint16(2, 1, true)
+    v.setUint32(4, 8000, true)
+    v.setUint32(8, 8000, true)
+    v.setUint16(12, 1, true)
+    v.setUint16(14, 8, true)
+    const data = Uint8Array.from({ length: 128 }, (_, i) => (i * 37) & 0xff)
+    const mulaw = riff(chunk('fmt ', fmt), chunk('fact', le32(128)), chunk('data', data))
+    expect(soundEncoding(mulaw)).toBe('wav-other')
+    expect(soundInfo(mulaw).locked).toBeUndefined()
+    const out = writeSoundInfo(mulaw, { title: 'Law' }, SOURCE)
+    expect(meta(out.bytes)).toEqual({ title: 'Law' })
+    expect(latin(out.bytes)).toContain(latin(chunk('data', data)))
+  })
+
+  it('review r12: an MP4 is AAC only by its esds object type: MP3 in MP4 has no writer', () => {
+    expect(soundEncoding(mp4('mp4a', 0x40))).toBe('m4a')
+    expect(soundEncoding(mp4('mp4a', 0x6b))).toBe('mp4-other')
+    expect(plan(mp4('mp4a', 0x6b), { soundEdited: true, infoChanged: false }).route).toBe('refuse')
   })
 })

@@ -489,7 +489,7 @@ describe('audio agent', () => {
     expect([...saved.subarray(44, 44 + samples.length)]).toEqual([...samples])
   })
 
-  it('review r11: after a save the Info saved is what the file holds, so the next export names the dropped field again', async () => {
+  it('review r11: after a save the Info saved is what the file holds, so the next export and Save name the dropped field again', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     const h = (handle = await mountEditor(host, context()))
     flushSync()
@@ -506,6 +506,11 @@ describe('audio agent', () => {
     const again = await h.exportAs!('wav')
     expect(again.infoDropped).toEqual(['language'])
     expect(readSoundTags(again.bytes).meta).toEqual({ title: 'Rec' })
+    // review r12: a second plain Save hands the file back as it is, and names it again
+    const second = await h.save()
+    expect(second.bytes).toBe(saved.bytes)
+    expect(second.infoDropped).toEqual(['language'])
+    expect(second.notices?.join(' ')).toContain('language')
   })
 
   it('review r10: a new tab has no source to protect: Save and the recovery copy name what a WAV cannot hold', async () => {

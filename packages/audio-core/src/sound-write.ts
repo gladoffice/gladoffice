@@ -160,6 +160,15 @@ export interface InfoWrite {
 export const sameInfo = (a: ProjectMeta, b: ProjectMeta): boolean =>
   GROUPS.every(([group]) => groupValue(a, group) === groupValue(b, group))
 
+/**
+ * The fields of a document's Info that a file's Info (`held`, read back from it) does not
+ * hold as the document has them: what a save handing back that file reports dropped
+ */
+export const unheld = (meta: ProjectMeta, held: ProjectMeta): string[] =>
+  GROUPS.filter(([group]) => groupValue(meta, group) !== groupValue(held, group)).flatMap(
+    ([group]) => group.filter((f) => meta[f] !== undefined),
+  )
+
 /** the fields `meta` asks for that a file of this kind cannot hold exactly (empty: all fit) */
 export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] =>
   fitFields(meta, kind).dropped

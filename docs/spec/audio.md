@@ -182,7 +182,7 @@ label and sound of the document, the sounds kept as the bytes they were imported
   refuses it too. Any sound op, a no-op too, encodes, and only with the **exact writer** of
   the file's encoding, sniffed from its bytes whatever its name says (`ENCODINGS`: 16 and
   24-bit PCM and 32-bit float WAV, 16 and 24-bit FLAC, MP3 by its layer bits, AAC in M4A by
-  the codec its sample entry names, Ogg Opus); an encoding with no writer (an 8-bit, 32-bit
+  its `esds` objectTypeIndication 0x40, Ogg Opus); an encoding with no writer (an 8-bit, 32-bit
   integer or 64-bit float WAV, a FLAC of another depth, ALAC, MP2, Ogg Vorbis) makes Save a
   Save As in the editor and is refused by the CLI, never narrowed under its name. Save As and
   an export write the chosen format's own encoding: a copy of the file's bytes with the Info
@@ -235,15 +235,18 @@ units, as the reader cuts them`; `apps/audio/tests/labels.test.ts`: `a sound fil
 its own tags, and each exported label range carries them`; `packages/audio-core/tests/labels.test.ts`:
   `a sound edit is decided by op kind: only the Info, select and copy leave the sound as
 opened`; `packages/audio-core/tests/tags-file.test.ts`: `review r9: tags read but not certain
-stay the Info, locked for editing only`, `review r9: a WAV data chunk of part of a sample
-frame, and a FLAC of no whole frame, are not certain`, `review r9: one author mapping, ordered
+stay the Info, locked for editing only`, `review r9: a FLAC of no whole frame is not certain;
+a WAV is certain by its chunks alone (review r12)`, `review r9: one author mapping, ordered
 and structured, for the writer and the read-back`, `review r9: a faithful encode and one save
 route, by the sniffed encoding and op kind`, `review r10: fields never throw into another file; a
 FLAC keeps its own author order`, `review r10: one closed encoding table, sniffed from the bytes,
 with exact extensions`, `review r11: an Info-only save rewrites only the tags of a WAV or FLAC
 of any coding; any other file refuses, never encodes`, `review r11: a sound-edit save only with
 the exact writer of the codec: no ALAC as AAC, no 64-bit float, no MP2 as MP3`, `review r11:
-fields are filtered once before writing, and the file read back is what it holds`;
+fields are filtered once before writing, and the file read back is what it holds`, `review
+r12: a real 8-bit FLAC retags in place, its frames byte for byte`, `review r12: an Info-only
+WAV retag is chunk-level, for a µ-law WAV too`, `review r12: an MP4 is AAC only by its esds
+object type: MP3 in MP4 has no writer`;
   `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and names the
 Info a WAV cannot hold`, `a project with a source saves as a WAV without it, and the save names
 it`;
@@ -257,7 +260,7 @@ never a WAV in a .flac`, `review r10: a plain Save writes the encoding the bytes
 the name says, float unclipped`, `review r11: a 64-bit float WAV after a neutral edit is Save
 As, never narrowed under its name`, `review r11: an Info-only Save of an 8-bit WAV rewrites its
 tags, every sample byte as it was`, `review r11: after a save the Info saved is what the file
-holds, so the next export names the dropped field again`, `review r10: a new tab has no source
+holds, so the next export and Save name the dropped field again`, `review r10: a new tab has no source
 to protect: Save and the recovery copy name what a WAV cannot hold`, `a save reads back the
 whole Info of the document, not only what changed since the open`;
   `packages/cli/tests/audio-meta.test.ts`: `a sound file opens with its own tags, so a second
@@ -270,7 +273,9 @@ retag: no room refuses it, --bits encodes it`, `review r9: a write into the sour
 field asked, checked before writing, whatever the options and however the path is spelt`,
   `review r10: every audio write goes through one destination: a render over its source, a file
 symlink, a 64-bit float WAV refused`, `review r11: an Info-only write keeps the samples of any
-WAV, every field filtered once; one canonical destination for every render`;
+WAV, every field filtered once; one canonical destination for every render`, `review r12: the
+source is known by file identity: a hard link, a folder project inside, a project through its
+symlink`;
   `packages/cli/tests/music.test.ts`: `review r11: music render never writes over its own score,
 however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): every audio and
   music write (apply, render, each `render --labels` part, music render) makes its output
@@ -819,11 +824,13 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   the samples never move and every other byte stays as it was. A WAV or FLAC it cannot
   rewrite exactly (RF64, a damaged or ambiguous chunk or block, no room in a FLAC's padding,
   a comment block past 16 MiB, a field its tags cannot hold) is refused with `unsupported`
-  and the reason when the output is the source itself (no `--out`, or its own path by its
-  real path, a symlinked folder included; checked before anything is written, with `--bits`
-  or a sound edit too: every field asked must fit), never
-  encoded over it and never partly written; another `--out` in the same format takes a copy
-  retagged when the Info fits, else the encode. Any other file (MP3, Ogg,
+  and the reason when the output is the source itself (no `--out`, or the same file by its
+  device and inode, a symlink or another spelling included, and any path inside a
+  folder-form project; checked before anything is written, with `--bits` or a sound edit
+  too: every field asked must fit), never encoded over it and never partly written; another
+  `--out` in the same encoding takes a copy, its tags rewritten the same way, or is refused
+  for the same reasons: an Info-only apply never encodes (only `--bits` or another format
+  asks for an encode). Any other file (MP3, Ogg,
   M4A…) is `infoLocked` (Tags, above): its `setDocumentInfo` is refused whatever `--out`
   says ("Info can't be written into this file type without encoding its sound again: export
   it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there"). An apply
