@@ -25,6 +25,8 @@
     children,
     command,
     picker = false,
+    emptyIsOption = false,
+    valueText,
   }: {
     /** aria-label of the trigger and the list */
     label: string
@@ -43,7 +45,14 @@
     command?: string | undefined
     /** the list holds values (presets, names, sizes), not commands (`data-picker`) */
     picker?: boolean | undefined
+    /** '' is an option of its own (an "Any" choice), selected like any other value */
+    emptyIsOption?: boolean | undefined
+    /** the current value's name: the closed trigger is named "<label>: <valueText>" */
+    valueText?: string | undefined
   } = $props()
+
+  /** whether `option` is the applied value */
+  const isOn = (option: MenuOption) => (emptyIsOption || value !== '') && option.value === value
 
   let open = $state(false)
   let wrap: HTMLDivElement | undefined = $state()
@@ -79,7 +88,7 @@
     if (!open) {
       toggle()
       await tick()
-      const selected = shown.findIndex((option) => value !== '' && option.value === value)
+      const selected = shown.findIndex(isOn)
       start = selected >= 0 ? selected : down ? 0 : shown.length - 1
     } else {
       const items = [...(wrap?.querySelectorAll('[role="option"]') ?? [])]
@@ -108,7 +117,7 @@
     data-tip={tip}
     data-command={command}
     data-picker={picker || undefined}
-    aria-label={label}
+    aria-label={valueText ? `${label}: ${valueText}` : label}
     aria-haspopup="listbox"
     aria-expanded={open}
     onclick={toggle}
@@ -121,7 +130,7 @@
   {#if open}
     <div class="menu-select-drop" role="listbox" aria-label={label} {@attach dropdownOf(trigger)}>
       {#each shown as option (option.value)}
-        {@const on = value !== '' && option.value === value}
+        {@const on = isOn(option)}
         <button
           type="button"
           role="option"

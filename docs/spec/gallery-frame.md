@@ -100,7 +100,10 @@ image-editor.md, Image library, changes as follows; everything else there stays.
   shade of the colour, data, not chrome) and its name. Closed, it shows the choice: Any
   color, or the chosen colour's swatch and name. Keyboard: Enter, Space or Arrow Down opens
   it, the arrows, Home and End move, Enter picks, Escape closes, focus returns to the
-  trigger. Its hidden label is **Color**. Its strings (Color, Any color and the twelve
+  trigger. Its hidden label is **Color**; closed, its accessible name also says the choice
+  (**Color: Any color**, **Color: Blue**), and in the open list Any color is selected while it
+  is the choice, like any colour (`MenuSelect`'s `emptyIsOption` and `valueText`; other menus
+  keep '' as no value). Its strings (Color, Any color and the twelve
   names) are its own, every language in one small table (`packages/ui/src/strings-colours.ts`,
   as `strings-file-menu.ts`; the names moved there from the image library browser's
   dictionary), the same in every library, in the library view's chunk. The ids are the library's colour names
@@ -160,7 +163,9 @@ format in the rail and the chips`; (`packages/ui/tests/GalleryGrid.test.ts`) `th
 asks for the next page as its end nears the viewport`; (`packages/ui/tests/GalleryColorSelect.svelte.test.ts`)
 `the colour filter shows Any color, then a swatch and a name for each colour`, `the closed
 colour filter shows the chosen colour's swatch and name`, `the colour filter works from the
-keyboard`; (`packages/ui/tests/ui-consistency.test.ts`) `a chip's label and count are not dimmed`.
+keyboard`, `the colour filter opens on Any color by default from the keyboard`;
+(`packages/ui/tests/MenuSelect.svelte.test.ts`) `a value menu treats '' as no value unless it
+is an option of its own`; (`packages/ui/tests/ui-consistency.test.ts`) `a chip's label and count are not dimmed`.
 
 Template gallery (existing, unchanged): `packages/artboard/src/gallery/filters.test.ts`,
 `packages/templates/src/gallery.integration.test.ts`; plus `the template gallery renders in

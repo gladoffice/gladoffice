@@ -64,6 +64,8 @@
     label={labels.color}
     tip={labels.color}
     value={chosen}
+    emptyIsOption
+    valueText={name(chosen)}
     picker
     options={() =>
       (['', ...COLOUR_NAMES] as const).map((id) => ({

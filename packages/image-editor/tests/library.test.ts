@@ -265,7 +265,7 @@ describe('the library browser', () => {
     expect(select('type').options[0]!.text).toBe('All types')
     expect(select('type').getAttribute('aria-label')).toBe('Type')
     expect(colourTrigger($).textContent!.trim()).toBe('Any color')
-    expect(colourTrigger($).getAttribute('aria-label')).toBe('Color')
+    expect(colourTrigger($).getAttribute('aria-label')).toBe('Color: Any color')
   })
 
   it("the host's colour is the first search's and a chosen one is reported", async () => {
