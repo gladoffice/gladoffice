@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 // One page of a template (docs/spec/template-semantics.md, Keeping content, One template page).
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
@@ -9,6 +10,7 @@ import {
   fittedTemplatePageStep,
   layoutPage,
   templatePageError,
+  templatePageStep,
 } from './template-page'
 
 const page = (id: string, elements: CanvasElement[]): Page => ({
@@ -137,6 +139,56 @@ describe('one template page', () => {
     expect(isEmptyPage(blank, blank.pages[0]!)).toBe(true)
   })
 
+  it('a background the user set is content: that slide is kept and the page goes after it', () => {
+    const photo = {
+      ...page('a', [placeholder('title')]),
+      backgroundImage: { src: 'data:image/png;base64,AA', mode: 'fill' as const },
+    }
+    const withPhoto = doc([photo], 'deck')
+    expect(isEmptyPage(withPhoto, withPhoto.pages[0]!)).toBe(false)
+    expect(addTemplatePage(withPhoto, template, 0, 0).replaced).toBe(false)
+    expect(withPhoto.pages[0]!.backgroundImage?.src).toBe('data:image/png;base64,AA')
+    const filled = doc(
+      [{ ...page('a', []), background: '#ff0000', custom: ['background'] }],
+      'design',
+    )
+    expect(isEmptyPage(filled, filled.pages[0]!)).toBe(false)
+  })
+
+  it('a replaced empty page keeps its id, so the links to it still arrive', () => {
+    const site = doc(
+      [
+        page('a', [createText({ id: 'go', text: 'Go', link: { page: 'b' } })]),
+        { ...page('b', []), name: 'B' },
+      ],
+      'site',
+    )
+    expect(addTemplatePage(site, template, 1, 1)).toEqual({ index: 1, replaced: true })
+    expect(site.pages[1]!.id).toBe('b')
+    expect(texts(site.pages[1]!)).toEqual(['Heading', 'Sample body'])
+    // a link inside the template page to itself follows it to the kept id
+    const self = {
+      width: 960,
+      height: 540,
+      pages: [page('t', [createText({ id: 'top', text: 'Top', link: { page: 't' } })])],
+    }
+    const blank = doc([page('x', [])], 'site')
+    addTemplatePage(blank, self, 0, 0)
+    expect(blank.pages[0]!.elements[0]!.link).toEqual({ page: 'x' })
+  })
+
+  it('a generated page is never replaced nor redesigned', () => {
+    const generated = { ...page('std:404', []), generated: '404' } as Page
+    const site = doc([page('home', [createShape({})]), generated], 'site')
+    expect(isEmptyPage(site, generated)).toBe(false)
+    expect(layoutPage(site, template, 0, 1)).toBeNull()
+    expect(templatePageStep(site, template, { templatePage: 1, page: 1, layout: true }, 0)).toEqual(
+      {
+        error: 'page 1 is a generated page: convert it to an ordinary page first',
+      },
+    )
+  })
+
   it('Use this layout keeps a website article as a post, so a draft stays out of the export', () => {
     const article: Page = {
       ...page('a', [
@@ -149,6 +201,59 @@ describe('one template page', () => {
     const result = layoutPage(site, template, 1, 1)!
     expect(result.pages[0]!.post).toEqual({ draft: true })
     expect(result.pages[0]!.role).toBe('article')
+  })
+
+  it('every page Use this layout makes of a draft stays a draft, so the HTML export holds none of its text', async () => {
+    const { exportHtml } = await import('../export/html/bundle')
+    const { strFromU8, unzipSync } = await import('fflate')
+    const bodies = Array.from({ length: 40 }, (_, i) =>
+      createText({ text: `Secret line ${i + 1}`, role: 'body', x: 100, y: 100 + i * 20 }),
+    )
+    const article: Page = {
+      ...page('a', [
+        createText({ text: 'My post', role: 'title', x: 100, y: 20, width: 800, height: 60 }),
+        ...bodies,
+      ]),
+      role: 'article',
+      post: { date: '2026-12-05', draft: true },
+    }
+    const site = doc([{ ...page('home', [createShape({})]), role: 'home' }, article], 'site')
+    // the cover has a title slot only: the bodies spill onto a page of their own
+    const result = layoutPage(site, template, 0, 1)!
+    expect(result.pages.length).toBeGreaterThan(1)
+    for (const p of result.pages) {
+      expect(p.post?.draft).toBe(true)
+      expect(p.role).toBe('article')
+    }
+    const laidOut = { ...site, pages: [site.pages[0]!, ...result.pages] }
+    const blob = await exportHtml(laidOut, 'site', { format: 'folder' })
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    const html = Object.entries(files)
+      .filter(([name]) => name.endsWith('.html'))
+      .map(([, data]) => strFromU8(data))
+      .join('\n')
+    expect(html).not.toContain('Secret line')
+    expect(html).not.toContain('My post')
+  })
+
+  it("Use this layout keeps the template page's responsive layout", () => {
+    const responsive = {
+      width: 960,
+      height: 540,
+      pages: [
+        {
+          ...page('r', [
+            createText({ text: 'Head', role: 'title', x: 40, y: 20, width: 880, height: 80 }),
+          ]),
+          autoLayout: { direction: 'vertical' } as unknown as Page['autoLayout'],
+          responsive: { phone: {} } as unknown as Page['responsive'],
+        },
+      ],
+    }
+    const site = doc([page('a', [createText({ text: 'Mine', role: 'title' })])], 'site')
+    const result = layoutPage(site, responsive, 0, 0)!
+    expect(result.pages[0]!.autoLayout).toEqual({ direction: 'vertical' })
+    expect(result.pages[0]!.responsive).toEqual({ phone: {} })
   })
 
   it("a link to another template page goes to the document's page of that name, else it is dropped", () => {

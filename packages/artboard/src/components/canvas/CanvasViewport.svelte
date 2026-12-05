@@ -2,6 +2,7 @@
 <script lang="ts">
   import { cellBoxes, cellId, parseCellId } from '../../utils/table'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
+  import { inModal } from '@gladoffice/ui/modal'
   import { untrack } from 'svelte'
   import { canvasWheel } from './wheel'
   import { editor, findElement } from '../../store/editorStore.svelte'
@@ -58,7 +59,7 @@
   import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
   import { inAutoLayout } from '../responsive/ops'
   import { guardMiddlePaste } from './middlePaste'
-  import { GLAD_CLIPBOARD, pasteRoute } from '../../slides/paste-route'
+  import { markCopy, pasteRoute } from '../../slides/paste-route'
   import {
     IMAGE_DRAG_MIME,
     fillPlaceholder,
@@ -813,6 +814,8 @@
 
   $effect(() => {
     const onPaste = async (e: ClipboardEvent) => {
+      // a modal dialog over the editor (the template library) owns its clipboard
+      if (inModal(e)) return
       const data = e.clipboardData
       // the clipboard can only be read now, before the first await
       const html = data?.getData('text/html') ?? ''
@@ -893,14 +896,8 @@
     }
     // elements copied on the canvas mark the system clipboard, so a later paste takes them
     // rather than whatever another app copied before
-    const onCopy = (e: ClipboardEvent) => {
-      if (isEditableTarget(e.target) || !e.clipboardData) return
-      if (document.getSelection()?.toString()) return
-      e.clipboardData.setData(GLAD_CLIPBOARD, '1')
-      e.preventDefault()
-    }
     const down = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || isEditableTarget(e.target)) return
+      if (e.code !== 'Space' || inModal(e) || isEditableTarget(e.target)) return
       e.preventDefault()
       spaceDown = true
     }
@@ -908,14 +905,14 @@
       if (e.code === 'Space') spaceDown = false
     }
     document.addEventListener('paste', onPaste)
-    document.addEventListener('copy', onCopy)
-    document.addEventListener('cut', onCopy)
+    document.addEventListener('copy', markCopy)
+    document.addEventListener('cut', markCopy)
     window.addEventListener('keydown', down)
     window.addEventListener('keyup', up)
     return () => {
       document.removeEventListener('paste', onPaste)
-      document.removeEventListener('copy', onCopy)
-      document.removeEventListener('cut', onCopy)
+      document.removeEventListener('copy', markCopy)
+      document.removeEventListener('cut', markCopy)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)
     }

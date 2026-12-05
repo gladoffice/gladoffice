@@ -243,8 +243,12 @@ it`. A template applied to a document with content keeps the content when the
       every template again. A template file opened again (File › Open template file…)
       replaces the cached copy, so its preview shows the new version.
     - The overlay is a modal dialog (`aria-modal`, through the shared `modal` action of
-      `@gladoffice/ui/modal`): the editor's shortcuts (Delete, Ctrl+Z…) never reach the
-      selection behind it.
+      `@gladoffice/ui/modal`): the editor's keys and clipboard (Delete, Ctrl+Z, S in Video,
+      Ctrl+V…) never reach the document behind it. Every editor key and clipboard handler on
+      the window or the document goes through one guard, `inModal` (`@gladoffice/ui/modal`),
+      or is listed with its reason in `packages/artboard/src/components/editor-keys-modal.test.ts`.
+      With no hosted catalogue (the editor mounted without one) a deck's library holds its
+      own templates, so File › Open template file… still previews and applies.
     - Category names (owner decision, 2026-12-05): the `doc` category is called
       "Printable page" and the `worksheet` category "Worksheet" (until then "Doc" and
       "Worksheet & Sheet"); the ids stay.
@@ -271,13 +275,19 @@ Design library's All view filters by size before it takes the categories in turn
 size keeps the open design's shape, and every size when there is none`, `the library over
 the editor keeps the editor's shortcuts from the selection behind it`, `deleting the last of
 My templates leaves its category for all templates`, `the New slide menu offers the pages of
-a deck made from My templates`
-      (`packages/artboard/src/components/library/TemplateLibrary.test.ts`; `This size…` also in
+a deck made from My templates`, `a template file opened without a hosted catalogue previews
+in My templates`
+      (`packages/artboard/src/components/library/TemplateLibrary.test.ts`; `every editor key
+and clipboard handler on window or document skips a modal dialog`
+      (`packages/artboard/src/components/editor-keys-modal.test.ts`); `S in a modal dialog over the
+video (the template library) never splits the clip behind it`
+      (`packages/artboard/src/components/video/Timeline.test.ts`); `This size…` also in
       `packages/artboard/src/gallery/sizes.test.ts`), `change layout opens the template
 library` (`packages/artboard/src/components/panels/DesignPanel.test.ts`), `a template file
 opened again after an edit previews and applies the new version`
       (`packages/artboard/src/components/panels/myTemplates.test.ts`), `says aria-modal, which the
-editors' window shortcuts skip` (`packages/ui/tests/modal.test.ts`), `the doc category is called Printable
+editors' window shortcuts skip`, `inModal tells an event inside an open modal dialog from the
+editor's own` (`packages/ui/tests/modal.test.ts`), `the doc category is called Printable
 page and the worksheet category Worksheet` (`packages/templates/src/categories.test.ts`),
       `the rail's Templates button opens the library over the editor` (E2E,
       `e2e/web/editor-template-library.spec.ts`).

@@ -170,7 +170,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     result.pages.push(redesigned(source, page, spilt ? [] : report.notes, content))
     if (spilt) {
       const more = spillPage(best, report.notes, size, opts.measurer ?? estimateMeasurer)
-      result.pages.push(more.page)
+      result.pages.push({ ...more.page, ...identity(source) })
       if (more.fit) result.fit.push(more.fit)
       result.added++
     }
@@ -259,10 +259,7 @@ function spillPage(
  */
 function redesigned(source: Page, design: Page, moved: string[], content: PageContent): Page {
   const notes = [source.notes?.trim(), ...moved].filter(Boolean).join('\n\n')
-  // a website post stays a post, its draft flag with it (website-app.md, Posts)
-  const role = source.post
-    ? source.role
-    : (design.role ?? (content.ownRole ? content.role : undefined))
+  const role = design.role ?? (content.ownRole ? content.role : undefined)
   // a transition the user set by hand stays; otherwise the template page's wins
   const mine = !!source.custom?.includes('transition')
   const transition = mine ? source.transition : design.transition
@@ -289,14 +286,29 @@ function redesigned(source: Page, design: Page, moved: string[], content: PageCo
     ...(backgroundImage ? { backgroundImage } : {}),
     ...(design.height !== undefined ? { height: design.height } : {}),
     ...(design.layout ? { layout: design.layout } : {}),
+    // the template page's own responsive layout (auto-layout.md): its elements are laid in it
+    ...(design.autoLayout ? { autoLayout: design.autoLayout } : {}),
+    ...(design.responsive ? { responsive: design.responsive } : {}),
     ...(role ? { role } : {}),
     ...(source.name ? { name: source.name } : {}),
     ...(transition ? { transition } : {}),
     ...(source.custom?.length ? { custom: source.custom } : {}),
     ...(source.advanceAfter !== undefined ? { advanceAfter: source.advanceAfter } : {}),
     ...(source.comments ? { comments: source.comments } : {}),
-    ...(source.post ? { post: source.post } : {}),
-    ...(source.hidden ? { hidden: true } : {}),
     ...(notes ? { notes } : {}),
+    ...identity(source),
+  }
+}
+
+/**
+ * what every page made from `source` keeps of it, the redesigned page and the page its
+ * left-out text spills onto alike: a website post stays a post, its role and draft flag
+ * with it, so a draft never reaches an export (website-app.md, Posts); a hidden slide stays
+ * hidden
+ */
+function identity(source: Page): Partial<Page> {
+  return {
+    ...(source.post ? { role: source.role, post: { ...source.post } } : {}),
+    ...(source.hidden ? { hidden: true } : {}),
   }
 }

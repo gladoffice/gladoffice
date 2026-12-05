@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { modal, onBackdrop } from '../src/modal'
+import { inModal, modal, onBackdrop } from '../src/modal'
 
 beforeAll(() => {
   // jsdom has <dialog> but not its modal methods
@@ -45,6 +45,18 @@ it("says aria-modal, which the editors' window shortcuts skip", () => {
   const node = card('<button>OK</button>')
   modal(node, () => {})
   expect(node.getAttribute('aria-modal')).toBe('true')
+})
+
+it("inModal tells an event inside an open modal dialog from the editor's own", () => {
+  const node = card('<button>Category</button>')
+  modal(node, () => {})
+  const inside = new KeyboardEvent('keydown', { bubbles: true })
+  node.querySelector('button')!.dispatchEvent(inside)
+  expect(inModal(inside)).toBe(true)
+  const outside = new KeyboardEvent('keydown', { bubbles: true })
+  opener().dispatchEvent(outside)
+  expect(inModal(outside)).toBe(false)
+  expect(inModal(new Event('paste'))).toBe(false)
 })
 
 it('focuses the [data-autofocus] control, or keeps a control the dialog focused itself', () => {

@@ -20,6 +20,7 @@
     meta,
     template,
     failed = false,
+    onRetry,
     busy,
     lang,
     styles = [],
@@ -40,6 +41,8 @@
     template: Template | null
     /** the template could not be loaded: nothing to show, but it can still be opened */
     failed?: boolean
+    /** a failed load tried again (its alert's Retry) */
+    onRetry?: () => void
     busy: boolean
     /**
      * the language the preview shows the template in, one of its languages
@@ -225,6 +228,13 @@
           </div>
         {:else if !failed}
           <div class="loading" data-preview-loading></div>
+        {:else if onRetry}
+          <div role="alert" class="load-failed">
+            <p>{t('Could not load template')}</p>
+            <button type="button" class="retry" data-command="preview.Retry" onclick={onRetry}
+              >{t('Retry')}</button
+            >
+          </div>
         {/if}
       </div>
       {#if template && (pages.length > 1 || pageActions)}
@@ -494,6 +504,20 @@
     box-shadow:
       0 10px 15px -3px var(--ab-black-10),
       0 4px 6px -4px var(--ab-black-10);
+  }
+
+  .load-failed {
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--color-ink-600);
+  }
+
+  .load-failed .retry {
+    margin-top: 0.5rem;
+    border: 1px solid var(--color-ink-200);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
   }
 
   .loading {

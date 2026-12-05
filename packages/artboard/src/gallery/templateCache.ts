@@ -27,7 +27,9 @@ export function forgetTemplate(id: string): void {
 
 /**
  * A template's content in `lang` (from `templateLang`), loaded once however many cards
- * ask for it at the same time.
+ * ask for it at the same time. A translation that did not load (the loader leaves the
+ * template in its own language) fails, and is never kept as that language: asked again,
+ * it loads again.
  */
 export function fetchTemplate(
   id: string,
@@ -41,6 +43,8 @@ export function fetchTemplate(
   if (!pending) {
     pending = (lang ? load(id, lang) : load(id))
       .then((tpl) => {
+        if (lang && tpl.lang && tpl.lang !== lang)
+          throw new Error(`the ${lang} text of ${id} did not load`)
         templateCache.set(key, tpl)
         return tpl
       })

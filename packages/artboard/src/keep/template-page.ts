@@ -10,6 +10,7 @@ import { copyPages } from '../utils/resize'
 import { docKindFor, kindFamily, replacePage } from '../utils/pages'
 import { isEmptyPage } from '../utils/empty-page'
 import { inlineTemplatePage } from '../utils/inlineImages'
+import { isGenerated } from '../site/standard'
 import { keepContent, type KeepResult } from './apply'
 import type { LineMeasurer } from './fit'
 
@@ -42,7 +43,8 @@ export function addTemplatePage(
   )
   linkToDocument(page!, template, doc)
   const replaced = replaceEmpty && isEmptyPage(doc, doc.pages[at]!)
-  if (replaced) replacePage(doc, at, [page!])
+  // the replacement takes the empty page's id, so every link to that page still arrives
+  if (replaced) replacePage(doc, at, [renamed(page!, doc.pages[at]!.id)])
   else doc.pages.splice(at + 1, 0, page!)
   return { index: replaced ? at : at + 1, replaced }
 }
@@ -67,6 +69,19 @@ function linkToDocument(page: Page, template: Pages, doc: ArtboardDocument): voi
     }
   }
   visit(page.elements)
+}
+
+/** the page with id `id`, its links to itself following it */
+function renamed(page: Page, id: string): Page {
+  const previous = page.id
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'group') visit(el.children)
+      if (el.link && 'page' in el.link && el.link.page === previous) el.link.page = id
+    }
+  }
+  visit(page.elements)
+  return { ...page, id }
 }
 
 /** what the agent's and the CLI's one-page call does, before it is committed */
@@ -119,6 +134,8 @@ export function templatePageStep(
   const kind = resolveKind(doc)
   if (template.category && kindFamily(docKindFor(template.category)) !== kindFamily(kind))
     return { error: `layout needs a template of the document's kind (${kind})` }
+  if (isGenerated(doc.pages[at]!))
+    return { error: `page ${at} is a generated page: convert it to an ordinary page first` }
   const kept = layoutPage(doc, template, n, at, measurer)
   if (!kept) return { error: 'a video takes a template whole: leave out layout' }
   return {
@@ -156,12 +173,20 @@ export async function fittedTemplatePageStep(
     return partial ? { error: 'page and layout need templatePage' } : undefined
   }
   // the page's pictures inlined, as the editor's Add this page inlines them: the document
-  // keeps them as data, which a saved file keeps
-  template = await inlineTemplatePage(template, Number(input.templatePage) - 1)
-  let step = templatePageStep(doc(), template, input, current)
+  // keeps them as data, which a saved file keeps; one that did not load is named in the
+  // answer (a saved file would lose it), never a silent success
+  let missing: string[] = []
+  template = await inlineTemplatePage(template, Number(input.templatePage) - 1, fetch, (urls) => {
+    missing = urls
+  })
+  const named = (step: TemplatePageStep | { error: string }) => {
+    if (missing.length && 'report' in step) step.report.missingPictures = missing
+    return step
+  }
+  let step = named(templatePageStep(doc(), template, input, current))
   if ('error' in step || !step.kept) return step
   const kept = await fit((measurer) => {
-    step = templatePageStep(doc(), template, input, current, measurer)
+    step = named(templatePageStep(doc(), template, input, current, measurer))
     return 'error' in step ? null : (step.kept ?? null)
   })
   return kept ? step : null
@@ -180,7 +205,8 @@ export function layoutPage(
   measurer?: LineMeasurer,
 ): KeepResult | null {
   const kind = resolveKind(doc)
-  if (kind === 'video' || !doc.pages[at]) return null
+  // a generated standard page is edited only once converted (website-app.md, Standard pages)
+  if (kind === 'video' || !doc.pages[at] || isGenerated(doc.pages[at])) return null
   return keepContent(doc, template, {
     only: at,
     layout: n,

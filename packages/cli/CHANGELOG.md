@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- A value option given without its value (`--page` last, or followed by another option) is a usage error (`missing_argument`, "--page needs a value"); it was read as not given.
 - Website semantics (docs/spec/template-semantics.md, Semantic websites): the website page roles are `home`, `about`, `services`, `work`, `contact`, `events`, `article`, `archive`, `not-found` (a converted Page not found, the site's 404) and `other`; `pricing` (now `services`) and `blog` are gone. New text roles `tag`, `author`, `lead`, `legal`; new section kinds `intro`, `posts`, `article`, `newsletter`; an image's `alt`, a page's `post` and the site setting `standardPages` (`setSiteSettings`). The contract lists these id catalogues under `catalogues`.
 - API version 1. The error envelope is `{ status, tool, code, exit_code, message, suggestion?, detail? }`: `code` is the stable string (was `error`), `exit_code` the number (was `code`), and `tool` names the MCP tool or the CLI command path (was `command`). The success envelope says `tool` too.
 - A rejected op in `detail.failures` says `code` and `message` (was `reason` and `error`); `available` lists ids only.

@@ -79,6 +79,8 @@ async function open(
   catalog: Template[],
   load: (id: string, lang?: string) => Template | Promise<Template> = (id) =>
     catalog.find((m) => m.id === id)!,
+  /** false: an editor mounted with no hosted catalogue (the templates capability left out) */
+  hosted = true,
 ) {
   const host = document.body.appendChild(document.createElement('div'))
   const handle = await mountEditor(host, {
@@ -87,11 +89,13 @@ async function open(
     },
     lang: 'en',
     blank: { width: doc.width, height: doc.height, kind: doc.kind },
-    templates: {
-      index: catalog.map(({ id, category, tr }) => ({ id, category, ...(tr ? { tr } : {}) })),
-      loadCategory: async (c: string) => catalog.filter((m) => m.category === c),
-      load: async (id: string, lang?: string) => load(id, lang),
-    },
+    templates: hosted
+      ? {
+          index: catalog.map(({ id, category, tr }) => ({ id, category, ...(tr ? { tr } : {}) })),
+          loadCategory: async (c: string) => catalog.filter((m) => m.category === c),
+          load: async (id: string, lang?: string) => load(id, lang),
+        }
+      : undefined,
     openNew: vi.fn(),
     onDirty: vi.fn(),
     onTitle: vi.fn(),
@@ -158,6 +162,25 @@ it("the library over the editor keeps the editor's shortcuts from the selection 
   flushSync()
   expect(editor.doc.pages[0]!.elements.map((e) => e.id)).toContain(title)
   expect(host.isConnected).toBe(true)
+
+  // Ctrl+V (a paste event) in the library pastes nothing on the slide behind it
+  editor.copySelection()
+  const count = editor.doc.pages[0]!.elements.length
+  const paste = (target: EventTarget) => {
+    const e = new Event('paste', { bubbles: true, cancelable: true })
+    Object.defineProperty(e, 'clipboardData', {
+      value: { types: [], items: [], getData: () => '' },
+    })
+    target.dispatchEvent(e)
+  }
+  paste(inside)
+  await tick()
+  expect(editor.doc.pages[0]!.elements).toHaveLength(count)
+  // the library closed, the same paste reaches the slide
+  ui.templateLibrary = null
+  flushSync()
+  paste(document.body)
+  await vi.waitFor(() => expect(editor.doc.pages[0]!.elements).toHaveLength(count + 1))
 })
 
 it("the empty page's Choose a template opens the library", async () => {
@@ -238,7 +261,8 @@ it('the preview page shows the choices instead of Use this template', async () =
 
 it('applies the template in the language the preview shows', async () => {
   const english = { ...template('Poster one', 'poster', 1080, 1350), tr: ['fr'] }
-  const french = template('Poster one', 'poster', 1080, 1350, ['Affiche'])
+  // a translation says its language, as the loader's does
+  const french = { ...template('Poster one', 'poster', 1080, 1350, ['Affiche']), lang: 'fr' }
   const loads: string[] = []
   const { library } = await open(
     { ...createDocument({ width: 1080, height: 1350 }), kind: 'design' },
@@ -269,7 +293,10 @@ it('after a language switch the page buttons wait for that language, never the o
     ...template('Deck four', 'presentation', 1920, 1080, ['Hello', 'More']),
     tr: ['fr'],
   }
-  const french = template('Deck four', 'presentation', 1920, 1080, ['Bonjour', 'Plus'])
+  const french = {
+    ...template('Deck four', 'presentation', 1920, 1080, ['Bonjour', 'Plus']),
+    lang: 'fr',
+  }
   // French takes a while to come
   let arrive = () => {}
   const slow = new Promise<void>((resolve) => (arrive = resolve))
@@ -446,6 +473,25 @@ it('deleting the last of My templates leaves its category for all templates', as
     flushSync()
     await vi.waitFor(() => expect(names()).toEqual(['Deck one']))
     expect(library()!.textContent).not.toContain('Could not load')
+  } finally {
+    myTemplates.list = []
+    myTemplates.loaded = false
+  }
+})
+
+it('a template file opened without a hosted catalogue previews in My templates', async () => {
+  const { myTemplates } = await import('../panels/myTemplates.svelte')
+  const own = { ...template('Mine', 'presentation', 1920, 1080), id: 'my-offline' }
+  myTemplates.list = [own]
+  myTemplates.loaded = true
+  try {
+    const { library } = await open(deckWith('Hello'), [], undefined, false)
+    ui.templateLibrary = { id: own.id }
+    flushSync()
+    await vi.waitFor(() =>
+      expect(library()?.querySelector('[data-template-choice]')).not.toBeNull(),
+    )
+    expect(library()!.textContent).toContain('Mine')
   } finally {
     myTemplates.list = []
     myTemplates.loaded = false

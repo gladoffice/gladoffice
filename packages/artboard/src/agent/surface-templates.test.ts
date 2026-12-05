@@ -683,6 +683,50 @@ describe('one template page', () => {
     expect(picture?.type === 'image' ? picture.src : '').toMatch(/^data:/)
   })
 
+  it('a template picture that did not load is named in the answer, never a silent success', async () => {
+    const { cachedTemplate } = await import('../gallery/templateCache')
+    const photo = createImage({ src: '/hosted/missing.webp' })
+    const withPhoto = (t: Template) => void t.pages[0]!.elements.push(structuredClone(photo))
+    const cached = cachedTemplate('forest-pitch')
+    if (cached) withPhoto(cached)
+    const load = library.load
+    library.load = async (id) => {
+      const t = await load(id)
+      withPhoto(t)
+      return t
+    }
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }))
+    let answer: unknown
+    try {
+      const { begin } = open(deckWithContent())
+      const run = await begin('page-missing')
+      answer = await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 })
+      await run.end()
+    } finally {
+      library.load = load
+      if (cached) cached.pages[0]!.elements.pop()
+      vi.unstubAllGlobals()
+    }
+    expect(JSON.stringify(answer)).toContain('/hosted/missing.webp')
+    expect(JSON.stringify(answer)).toMatch(/missingPictures/)
+  })
+
+  it("a crop left open never swallows the agent's template page undo step", async () => {
+    const doc = deckWithContent()
+    const photo = createImage({ src: 'data:image/png;base64,iVBORw0KGgo=' })
+    doc.pages[0]!.elements.push(photo)
+    const { begin } = open(doc)
+    editor.startCrop(photo.id)
+    const before = editor.doc.pages.length
+    const run = await begin('page-crop')
+    out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 }))
+    await run.end()
+    expect(editor.croppingId).toBeNull()
+    expect(editor.doc.pages).toHaveLength(before + 1)
+    editor.undo()
+    expect(editor.doc.pages).toHaveLength(before)
+  })
+
   it('an empty slide is replaced by the template page, and one template page never asks first', async () => {
     expect(
       destructiveDesignCall(

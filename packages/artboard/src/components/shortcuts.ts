@@ -3,6 +3,7 @@
 import { tick } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
+import { inModal } from '@gladoffice/ui/modal'
 import { editor } from '../store/editorStore.svelte'
 import { cellId } from '../utils/table'
 import { escapeTarget, firstChild } from '../utils/deep-select'
@@ -43,8 +44,8 @@ function aimedAt(root: HTMLElement, e: KeyboardEvent): boolean {
   // a host that hides the editor (another tab in front) keeps its keys
   if (typeof root.checkVisibility === 'function' && !root.checkVisibility()) return false
   const target = e.target
-  // a modal dialog that keeps its own open state (Edit data, Insert table) owns its keys
-  if (target instanceof Element && target.closest('[aria-modal="true"]')) return false
+  // a modal dialog (Edit data, Insert table, the template library) owns its keys
+  if (inModal(e)) return false
   return !(target instanceof Node) || target === document.body || root.contains(target)
 }
 

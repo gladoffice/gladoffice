@@ -499,4 +499,32 @@ describe('TemplateLinkPreview of an entry another editor opens', () => {
     expect(onOpen).toHaveBeenCalledWith(sample, 'und')
     expect(load).not.toHaveBeenCalled()
   })
+
+  it('a translation that did not load is never taken for that language, and Retry loads it', async () => {
+    const translated: Template = { ...template, id: 'poster-tr', lang: 'en', tr: ['fr'] }
+    const french = { ...translated, name: 'Affiche', lang: 'fr' }
+    // the loader leaves a template in its own language when the translation fails
+    const load = vi
+      .fn<(id: string, lang?: string) => Promise<Template>>()
+      .mockResolvedValueOnce(translated)
+      .mockResolvedValue(french)
+    const onTemplate = vi.fn()
+    render(TemplateLinkPreview, {
+      meta: translated as TemplateMeta,
+      library: { index: [translated], loadCategory: async () => [translated], load },
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+      onTemplate,
+      initialLang: 'fr',
+      actions: undefined,
+    })
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+    expect(screen.getByRole('alert').textContent).toContain('Could not load template')
+    expect(onTemplate).not.toHaveBeenCalledWith(expect.objectContaining({ lang: 'en' }), 'fr')
+    await fireEvent.click(retry)
+    await waitFor(() =>
+      expect(onTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ lang: 'fr' }), 'fr'),
+    )
+    expect(load).toHaveBeenCalledTimes(2)
+  })
 })

@@ -19,7 +19,7 @@
   "packages/artboard/src/animation/catalogue.ts": 1444,
   "packages/artboard/src/animation/choreograph.ts": 1986,
   "packages/artboard/src/animation/showcase/index.ts": 1426,
-  "packages/artboard/src/components/canvas/CanvasViewport.svelte": 1110,
+  "packages/artboard/src/components/canvas/CanvasViewport.svelte": 1107,
   "packages/artboard/src/data/shapes.ts": 1047,
   "packages/artboard/src/export/gladoffice-file.ts": 1155,
   "packages/artboard/src/export/html/flow.ts": 1399,

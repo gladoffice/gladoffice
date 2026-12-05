@@ -16,7 +16,13 @@
   import { ui } from '../uiState.svelte'
   import { loadMyTemplates, myTemplates } from '../panels/myTemplates.svelte'
   import LibraryPreview from './LibraryPreview.svelte'
-  import { editorLibrary, interleaveCategories, MY_TEMPLATES, startFilters } from './scope'
+  import {
+    editorLibrary,
+    interleaveCategories,
+    MY_TEMPLATES,
+    NO_CATALOGUE,
+    startFilters,
+  } from './scope'
 
   /**
    * The template library over the editor (docs/spec/editors/design.md, Template library in
@@ -30,9 +36,10 @@
   $effect(() => {
     if (deck) void loadMyTemplates(config.storage)
   })
-  const library = $derived(
-    config.templates ? editorLibrary(config.templates, kind, deck ? myTemplates.list : []) : null,
-  )
+  // without a hosted catalogue a deck still has its own templates (File › Open template file…)
+  const own = $derived(deck ? myTemplates.list : [])
+  const base = $derived(config.templates ?? (own.length ? NO_CATALOGUE : null))
+  const library = $derived(base ? editorLibrary(base, kind, own) : null)
   const here = $derived({ width: editor.doc.width, height: editor.doc.height })
 
   let filters = $state.raw<GalleryFilters>(

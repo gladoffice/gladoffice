@@ -141,11 +141,14 @@
   const lang = $derived(picked ?? defaultTemplateLanguage(meta, locale.current))
   /** the language `template` was loaded in: until the chosen one's text is in, none is used */
   let loadedIn = $state<string | undefined>()
+  /** Retry after a failed load */
+  let attempt = $state(0)
   $effect(() => onTemplate?.(loadedIn === templateLang(meta, lang) ? template : null, lang))
 
   $effect(() => {
     // an entry another editor opens has no template: the preview shows its file
     if (meta.artwork) return
+    void attempt
     const wanted = templateLang(meta, lang)
     let alive = true
     failed = false
@@ -180,6 +183,7 @@
     {meta}
     {template}
     {failed}
+    onRetry={() => attempt++}
     {busy}
     {lang}
     {styles}

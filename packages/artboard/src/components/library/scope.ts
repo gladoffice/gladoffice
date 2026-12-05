@@ -57,6 +57,15 @@ const mine = (template: Template): TemplateMeta => ({ ...template, category: MY_
  * templates (`own`) as a category listed first when there are any. Their cards and preview
  * load them from memory; they have no search data of their own (names and tags still match).
  */
+/** no hosted catalogue (the editor mounted without one): only the user's own templates */
+export const NO_CATALOGUE: TemplateLibrary = {
+  index: [],
+  loadCategory: async () => [],
+  load: async (id) => {
+    throw new Error(`no template "${id}"`)
+  },
+}
+
 export function editorLibrary(
   library: TemplateLibrary,
   kind: DocKind,

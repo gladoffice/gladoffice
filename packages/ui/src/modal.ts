@@ -24,6 +24,20 @@ export interface ModalOptions {
  * user has put it somewhere else meanwhile. It says `aria-modal="true"`, which the editors'
  * window shortcuts skip (Delete, Ctrl+Z… never reach the selection behind it).
  */
+/**
+ * The one guard of the editors' own key and clipboard handlers (window, capture-phase,
+ * document paste/copy/cut): true for an event aimed inside an open modal dialog (`modal`
+ * marks it `aria-modal`), which owns it; the document behind never acts on it.
+ */
+export function inModal(event: Event): boolean {
+  const target = event.target
+  return (
+    typeof Element !== 'undefined' &&
+    target instanceof Element &&
+    !!target.closest('[aria-modal="true"]')
+  )
+}
+
 export function modal(card: HTMLDialogElement, options: ModalOptions | (() => void)) {
   let current = typeof options === 'function' ? { onClose: options } : options
   const close = () => current.onClose()

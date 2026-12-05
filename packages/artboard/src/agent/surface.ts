@@ -20,6 +20,7 @@ import { keepFitted } from '../keep/measure'
 import { fittedTemplatePageStep as pageStep } from '../keep/template-page'
 import { layoutsOf } from '../layouts/layouts'
 import { editor, findElement } from '../store/editorStore.svelte'
+import { endGestures } from '../store/end-gestures'
 import {
   DESIGN_ITEMS,
   type DocKind,
@@ -1224,9 +1225,8 @@ export function createArtboardAgentSurface(
           if (step && 'error' in step)
             return rejected({ applied: false, error: step.error }, 'Rejected')
           if (step) {
-            edit(run.id, () =>
-              install(produce(store.doc, (d) => step.apply(d as ArtboardDocument))),
-            )
+            endGestures(store) // as the editor's Add this page: its own undo step
+            edit(run.id, () => install(produce(store.doc, step.apply)))
             store.checkTextFit(step.fit)
             store.setPageIndex(step.index)
             return edited(step.report, `Applied a page of the template ${template.name}`)

@@ -250,6 +250,22 @@ describe('design template tools', () => {
     expect(partial.code).toBe(1)
     expect(partial.json().message).toMatch(/--template-page/)
     expect(await texts(file)).toEqual(own)
+    // a bare --template-page (or --page) is an error, never the whole template
+    for (const bare of [['--template-page'], ['--template-page', '1', '--page']]) {
+      const valueless = await run([
+        'design',
+        'apply-template',
+        file,
+        '--template',
+        DECK_B,
+        ...bare,
+        '--dry-run',
+        '--json',
+      ])
+      expect(valueless.code).toBe(1)
+      expect(valueless.json().message).toMatch(/needs a value/)
+    }
+    expect(await texts(file)).toEqual(own)
     const laid = await run([
       'design',
       'apply-template',
