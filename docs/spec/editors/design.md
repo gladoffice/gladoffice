@@ -228,13 +228,20 @@ it`. A template applied to a document with content keeps the content when the
       decision, 2026-12-05). The size menu filters before the interleave; a single
       category, a search query, Slides, Website & App and Video keep the ranked order,
       and so does the Home template library.
+    - Category names (owner decision, 2026-12-05): the `doc` category is called
+      "Printable page" and the `worksheet` category "Worksheet" (until then "Doc" and
+      "Worksheet & Sheet"); the ids stay.
     - Video: only `video`, `mobile-video` and `social-story` (video.md, 1).
     - Category controls follow catalogue counts, largest first, with their previous
       order breaking ties (shell.md, Home, Category order). Website & App keeps the
       open document's kind selected regardless of its position in the control.
     - Acceptance: `each editor offers its own kinds of template`, `the Design panel's
 All view takes the categories in turn, each in its ranked order`
-      (`panelTemplates.test.ts`), `the Slides Templates panel has no category, language
+      (`panelTemplates.test.ts`), `the Design panel's All view filters by size before it
+takes the categories in turn`, `the Design panel's All view shows every template once
+across its pages` (`templates-filters.test.ts`), `the doc category is called Printable
+page and the worksheet category Worksheet` (`packages/templates/src/categories.test.ts`),
+      `the Slides Templates panel has no category, language
 or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
   - Search works in every UI language whatever the UI language is set to: a query word
     maps to the English tags through a concept lexicon (`packages/templates/lexicon`).
