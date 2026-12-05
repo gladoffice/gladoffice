@@ -19,11 +19,17 @@ import type { EntrySource } from './xlsx-core'
 
 /** A part the save cannot process: the save fails with this message. */
 export class FormulaResultsError extends Error {
-  constructor(part: string, why: string) {
+  constructor(
+    part: string,
+    readonly why: string,
+  ) {
     super(`The workbook could not be saved: ${part} ${why}.`)
     this.name = 'FormulaResultsError'
   }
 }
+
+/** Why a part matched by more than one ZIP entry refuses every save, a plain one too. */
+export const STORED_TWICE = 'is stored twice, in different letter case'
 
 type PartReader = Pick<EntrySource, 'paths' | 'readText'>
 
@@ -64,10 +70,7 @@ export function entryOf(entries: readonly string[], part: string): string {
 function entryIn(index: ReadonlyMap<string, readonly string[]>, part: string): string {
   const matches = index.get(fold(part)) ?? []
   if (matches.length === 1) return matches[0]!
-  throw new FormulaResultsError(
-    part,
-    matches.length ? 'is stored twice, in different letter case' : 'is missing',
-  )
+  throw new FormulaResultsError(part, matches.length ? STORED_TWICE : 'is missing')
 }
 
 /** `xl/workbook.xml` → `xl/_rels/workbook.xml.rels` */

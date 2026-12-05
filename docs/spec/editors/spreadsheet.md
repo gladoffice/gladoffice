@@ -1331,6 +1331,25 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     `prefixed package relationships`, `defined names inside mc:AlternateContent`; (unit,
     `packages/xlsx-gateway/tests/canonical-xml.test.ts`)
     `packagePart keeps what the writers handle and refuses the rest`.
+  - **Only a save that writes values refuses (build-26 coordinator decision,
+    2026-12-05).** The refusals above apply to a save that changes what formulas may read
+    (`SAVE_OPERATIONS`; the planner's `writesValues` counts a cell value or formula, a
+    constant fill, a row or column operation the classifier counts as value-changing, a
+    sheet plan, defined names, a filter, a hyperlink, a table or a pivot), because the
+    values pass must read those parts exactly. Any other save (a plain save, cell formats,
+    row heights, column widths and styles, and the other format-only requests) reads a part
+    the canonical reader refuses as the namespace-aware writers always took it, with the
+    upstream prefix normalization, and resolves the package's relationships as a read does
+    when the strict resolver refuses them (the workbook at `xl/workbook.xml`), so those
+    saves go through as before the canonical reader. A part stored twice in different
+    letter case refuses every save. Corpus: the plain save and the save of a bold A1 give
+    the same results as fix/b39-integration on every refused file except the one with a
+    part stored twice. Tests (`packages/xlsx-gateway/tests/non-value-saves.test.ts`), for a
+    prefixed worksheet, a `formula1` inside `mc:AlternateContent`, a worksheet comment, a
+    workbook relationship target that names no part and package relationships that name no
+    workbook: `a plain save goes through`, `a bold A1 saves, the value kept`,
+    `a value edit refuses`; and
+    `a part stored twice in different letter case refuses even a plain save`.
   - **Relationships:** every relationship, the package's `officeDocument` one included,
     is resolved through the same tokenizer and one resolver (`relationshipTargets`), and
     every lookup of the workbook, its worksheets and a sheet's part (the planner, the

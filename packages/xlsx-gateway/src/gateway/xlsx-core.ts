@@ -65,7 +65,12 @@ import type {
 import { normalizeOoxmlPartPrefix } from './xlsx-namespace'
 import { worksheetCells } from './xlsx-worksheet-cells'
 import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
-import { workbookParts, type WorkbookParts } from './workbook-parts'
+import {
+  FormulaResultsError,
+  STORED_TWICE,
+  workbookParts,
+  type WorkbookParts,
+} from './workbook-parts'
 import { dynamicArrayMetadata } from './dynamic-array-metadata'
 import {
   attributeValue,
@@ -289,19 +294,27 @@ export interface MutationPlan {
 /// Overlay of pending edits on top of a read-only source package. Planning
 /// code reads through the overlay so later stages see earlier rewrites.
 /**
- * GladOffice: a part as the save planner reads it. A worksheet in the canonical spelling or
- * refused; the workbook and relationships parts canonical where they can be, else as the
+ * GladOffice: a part as the save planner reads it. A worksheet in the canonical spelling;
+ * the workbook and relationships parts canonical where they can be, else as the
  * namespace-aware writers take them (packagePart): with a comment or processing
  * instruction exactly as written, with only prefixes or defined names inside
  * mc:AlternateContent through the upstream prefix normalization; any other part through
- * that normalization.
+ * that normalization. A part the canonical reader refuses goes through that normalization
+ * too: the planner writes it as the writers always have, and only the values pass, which
+ * runs when the save writes values, refuses it (docs/spec/editors/spreadsheet.md,
+ * Canonical parts).
  */
-function savedPartText(raw: string, path: string): string {
-  const kind = canonicalKind(raw, path)
-  if (kind === 'worksheet') return canonicalPart(raw, path)
-  if (kind === undefined) return normalizeOoxmlPartPrefix(raw)
-  const { text, kept } = packagePart(raw, path)
-  return kept === 'markup' ? raw : kept === 'spelling' ? normalizeOoxmlPartPrefix(raw) : text
+function savedPartText(raw: string, path: string, strict: boolean): string {
+  try {
+    const kind = canonicalKind(raw, path)
+    if (kind === 'worksheet') return canonicalPart(raw, path)
+    if (kind === undefined) return normalizeOoxmlPartPrefix(raw)
+    const { text, kept } = packagePart(raw, path)
+    return kept === 'markup' ? raw : kept === 'spelling' ? normalizeOoxmlPartPrefix(raw) : text
+  } catch (error) {
+    if (!strict && error instanceof NonCanonicalPart) return normalizeOoxmlPartPrefix(raw)
+    throw error
+  }
 }
 
 class PackageEditor {
@@ -312,7 +325,14 @@ class PackageEditor {
   /// relationships part → ids handed out for relationships written later in the save
   private readonly reservedIds = new Map<string, Set<string>>()
 
-  constructor(private readonly source: EntrySource) {}
+  /**
+   * GladOffice: `strict` for a save that writes values (writesValues): every part it reads
+   * is canonical or refused; else a refused part is read as the writers always took it.
+   */
+  constructor(
+    private readonly source: EntrySource,
+    readonly strict = true,
+  ) {}
 
   /// One allocator per relationships part per save: an id handed out before its
   /// relationship is written (a new sheet's) is never handed out again.
@@ -351,7 +371,7 @@ class PackageEditor {
       if (prepared !== undefined) return prepared
       if (await this.source.has(path)) {
         const raw = await this.source.readText(path)
-        const text = savedPartText(raw, path)
+        const text = savedPartText(raw, path, this.strict)
         this.prepared.set(path, text)
         return text
       }
@@ -787,6 +807,37 @@ export type { PivotRefreshUpdate } from './xlsx-pivot-expand'
 export { PivotExpandError } from './xlsx-pivot-expand'
 export type { SheetSparklineAddition } from './xlsx-sparkline'
 
+/** GladOffice: the row and column operations SAVE_OPERATIONS (formula-results.ts) counts as format-only. */
+export const FORMAT_ONLY_STRUCTURE: ReadonlySet<StructuralOp['kind']> = new Set([
+  'set-row-size',
+  'set-col-size',
+  'set-col-style',
+])
+
+/**
+ * GladOffice: whether a save writes what formulas may read, as SAVE_OPERATIONS classes its
+ * requests (docs/spec/editors/spreadsheet.md, One classifier): such a save reads every part
+ * it touches canonically and refuses one it cannot (canonical-xml.ts); any other save
+ * writes the parts as the namespace-aware writers always took them. A sheet plan counts as
+ * value-changing whole (its tab order cannot be told apart from a reorder here).
+ */
+function writesValues(save: {
+  readonly edits: readonly CellEdit[]
+  readonly structuralOps: readonly SheetStructuralOps[]
+  readonly sheetPlan: SheetEditPlan | undefined
+  readonly definedNamesState: DefinedNamesState | null
+  readonly [list: string]: unknown
+}): boolean {
+  const { edits, structuralOps, sheetPlan, definedNamesState, ...lists } = save
+  return (
+    edits.some((edit) => edit.writeValue) ||
+    structuralOps.some((sheet) => sheet.ops.some((op) => !FORMAT_ONLY_STRUCTURE.has(op.kind))) ||
+    sheetPlan !== undefined ||
+    definedNamesState !== null ||
+    Object.values(lists).some((list) => Array.isArray(list) && list.length > 0)
+  )
+}
+
 /// Assembler-independent planning: computes the patched entry contents for a
 /// set of edits without materializing the output archive.
 export async function planCellEditsToXlsx(
@@ -860,7 +911,23 @@ export async function planCellEditsToXlsx(
         'changes — save one of them first.',
     )
   }
-  const pkg = new PackageEditor(source)
+  const pkg = new PackageEditor(
+    source,
+    writesValues({
+      edits,
+      structuralOps,
+      sheetPlan,
+      filterStates,
+      hyperlinkEdits,
+      definedNamesState,
+      tableAdditions,
+      pivotAdditions,
+      pivotCacheRefreshPaths,
+      pivotRefreshUpdates,
+      formulaValues,
+      bulkConstantFills,
+    }),
+  )
   const touchedEntries = new Set<string>()
   // GladOffice: the planner edits the workbook at its usual path; a package whose
   // officeDocument relationship names another part refuses (Codex review 12)
@@ -2292,9 +2359,27 @@ async function savedParts(reader: Pick<EntrySource, 'readText' | 'paths'>): Prom
   const known = resolvedParts.get(reader)
   if (known && known.workbook === workbook && known.relationships === relationships)
     return known.parts
-  const parts = workbookParts(reader)
+  const parts = plannedParts(reader)
   resolvedParts.set(reader, { workbook, relationships, parts })
   return parts
+}
+
+/**
+ * The parts as the save resolves them; where the strict resolver refuses the package's
+ * relationships, as a read resolves them (the workbook at xl/workbook.xml), so a save that
+ * writes no values goes through as the writers always took it and the values pass refuses
+ * the rest. A part stored twice in different letter case refuses every save.
+ */
+async function plannedParts(reader: Pick<EntrySource, 'readText' | 'paths'>) {
+  try {
+    return await workbookParts(reader)
+  } catch (error) {
+    if (!(reader instanceof PackageEditor) || reader.strict) throw error
+    const ambiguous = error instanceof FormulaResultsError && error.why === STORED_TWICE
+    if (ambiguous || !(error instanceof NonCanonicalPart || error instanceof FormulaResultsError))
+      throw error
+    return workbookParts(reader, { read: true })
+  }
 }
 
 /**
