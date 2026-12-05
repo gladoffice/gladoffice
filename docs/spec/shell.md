@@ -2675,6 +2675,11 @@ never shows a download bar`.
   it never appears in Recent files and leaves nothing in browser storage. Test:
   `a file picked with record false never becomes a recent file`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
+  - Every editor tells the shell of every edit (`onDirty(true)`), also one made while the
+    document is already unsaved, never only when its unsaved state turns: a Save clears
+    the tab only if no edit was told while it wrote, so an edit made during the write keeps
+    the tab unsaved. Test in Docs, Design, Image, Audio, Music, Code & Text, SVG Vector and
+    3D: `an edit made while a save writes keeps the tab unsaved`
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
   - A save picker that fails to open is never silent. Chrome on Linux shows its picker

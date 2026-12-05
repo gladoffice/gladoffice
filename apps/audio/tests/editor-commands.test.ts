@@ -259,6 +259,16 @@ describe('audio editor commands', () => {
     flushSync()
   }
 
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell hears every edit, also one made while the sound is already unsaved
+    await rampOpen(1)
+    setVolume('0.5')
+    await ui.handle!.save()
+    vi.mocked(ui.ctx.onDirty).mockClear()
+    setVolume('0.25')
+    expect(ui.ctx.onDirty).toHaveBeenCalledWith(true)
+  })
+
   it('an edit made while an unchanged file is saved stays unsaved', async () => {
     const left = await rampOpen(1)
     // nothing changed: Save hands back the opened file
@@ -269,6 +279,37 @@ describe('audio editor commands', () => {
     expect(ui.ctx.onDirty).toHaveBeenLastCalledWith(true)
     const again = await ui.handle!.save()
     expect(readWav(again.bytes).channels[0]![500]).toBeCloseTo(left[500]! * 0.5, 3)
+  })
+
+  it('an edit undone before Save gives the opened bytes back, a float sample over 1 kept', async () => {
+    // Codex r15 P2.3: back at the opened place in the history, Save writes the file as it
+    // came (a float WAV is never mixed again into 24-bit PCM, which clips 1.25)
+    const frames = RATE / 10
+    const bytes = new Uint8Array(44 + frames * 4)
+    const view = new DataView(bytes.buffer)
+    const text = (at: number, s: string) =>
+      [...s].forEach((c, i) => (bytes[at + i] = c.charCodeAt(0)))
+    text(0, 'RIFF')
+    view.setUint32(4, bytes.length - 8, true)
+    text(8, 'WAVEfmt ')
+    view.setUint32(16, 16, true)
+    view.setUint16(20, 3, true) // IEEE float
+    view.setUint16(22, 1, true)
+    view.setUint32(24, RATE, true)
+    view.setUint32(28, RATE * 4, true)
+    view.setUint16(32, 4, true)
+    view.setUint16(34, 32, true)
+    text(36, 'data')
+    view.setUint32(40, frames * 4, true)
+    for (let i = 0; i < frames; i++) view.setFloat32(44 + i * 4, i === 10 ? 1.25 : 0.1, true)
+    const file = { ...soundFile([ramp(0.1)], 'float.wav'), bytes }
+    await open(file)
+    setVolume('0.5')
+    click('quick.undo')
+    const again = await ui.handle!.save()
+    expect(again.bytes).toBe(file.bytes)
+    ui.handle!.saved!(again)
+    expect((await ui.handle!.save()).bytes).toBe(file.bytes)
   })
 
   it('a save the shell adopts as a copy of its bytes (an outside agent) still marks only what it mixed', async () => {

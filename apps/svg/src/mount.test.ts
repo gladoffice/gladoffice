@@ -143,13 +143,16 @@ describe('SVG editor', () => {
   })
 
   it('an svg opened and saved without edits returns its original bytes', async () => {
-    const file = svgFile(SOURCE)
+    // its copyright comment included (Codex r15 P2.3)
+    const file = svgFile(SOURCE.replace('<rect', '<!-- © Ana Löw 2026 --><rect'))
     const tab = await open(file)
     expect(await tab.handle.save()).toBe(file)
     // an edit undone is no edit
     await deleteTopLayer(tab)
     undo(tab)
-    expect(await tab.handle.save()).toBe(file)
+    const again = await tab.handle.save()
+    expect(again).toBe(file)
+    expect(new TextDecoder().decode(again.bytes)).toContain('© Ana Löw 2026')
     tab.handle.dispose()
   })
 
@@ -309,6 +312,18 @@ describe('SVG editor', () => {
     undo(tab)
     expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)
     expect(await tab.handle.save()).toBe(saving)
+    tab.handle.dispose()
+  })
+
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell keeps a tab unsaved only when it hears the edit: every edit is told, also
+    // one made while the drawing is already unsaved (docs/spec/shell.md, Saving)
+    const tab = await open(svgFile(SOURCE))
+    await deleteTopLayer(tab)
+    await tab.handle.save()
+    vi.mocked(tab.context.onDirty).mockClear()
+    await deleteTopLayer(tab)
+    expect(tab.context.onDirty).toHaveBeenCalledWith(true)
     tab.handle.dispose()
   })
 

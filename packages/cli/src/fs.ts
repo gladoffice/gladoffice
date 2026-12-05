@@ -173,7 +173,11 @@ export async function writeChecked(
   options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
   await preflightWrite(abs, options)
-  writeOutput(abs, await officeRepaired(abs, bytes))
+  const repaired = await officeRepaired(abs, bytes)
+  // asked again right before the write: a tab may have opened the file, or a newer version
+  // been saved, while the repair ran; the write itself is synchronous from here
+  await preflightWrite(abs, options)
+  writeOutput(abs, repaired)
 }
 
 /**

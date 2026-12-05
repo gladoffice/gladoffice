@@ -12,7 +12,7 @@ import type { Json, ToolInfo } from '@gladoffice/bridge-protocol'
 import { VERSION } from '../cli'
 import type { PathContext } from '../fs'
 import { CONTROL_UNAVAILABLE } from '../live/client'
-import { CliError, jsonError, toJsonError } from '../result'
+import { CliError, EXIT, jsonError, toJsonError } from '../result'
 import { strictInput, unknownParameters } from './strict'
 import {
   exportToPath,
@@ -139,6 +139,25 @@ function liveResult(tool: string, value: unknown): CallToolResult {
   return text(value)
 }
 
+/**
+ * The string fields of a call the CLI writes for: one given that is no string is refused,
+ * never dropped, so a malformed `tabId` never picks the active tab (docs/spec/browser-bridge.md);
+ * an empty one is malformed too
+ */
+function stringArgs(args: Record<string, unknown>, keys: readonly string[]) {
+  const given: Record<string, string> = {}
+  for (const key of keys) {
+    const value = args[key]
+    if (value === undefined) continue
+    if (typeof value !== 'string' || value === '')
+      throw new CliError(EXIT.usage, `${key} must be a non-empty string`, undefined, {
+        reason: 'invalid_argument',
+      })
+    given[key] = value
+  }
+  return given
+}
+
 /** Every live error is the CLI's error envelope (docs/spec/agent-connector.md, Results and errors). */
 function errorResult(tool: string, error: unknown): CallToolResult {
   if (error instanceof CliError) return failure(toJsonError(tool, error))
@@ -247,9 +266,8 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
             await saveToPath(
               live,
               {
-                ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
-                ...(typeof args.format === 'string' ? { format: args.format } : {}),
-                path: String(args.path ?? ''),
+                ...stringArgs(args, ['tabId', 'format']),
+                path: stringArgs(args, ['path']).path ?? '',
                 as: tool === 'document_save_as',
               },
               ctx,
@@ -258,16 +276,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
           )
         case 'document_export':
           return text(
-            await exportToPath(
-              live,
-              {
-                ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
-                ...(typeof args.format === 'string' ? { format: args.format } : {}),
-                ...(typeof args.path === 'string' ? { path: args.path } : {}),
-              },
-              ctx,
-              signal,
-            ),
+            await exportToPath(live, stringArgs(args, ['tabId', 'format', 'path']), ctx, signal),
           )
       }
       const reply = await live.call(tool, args, signal)
