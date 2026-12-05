@@ -20,6 +20,7 @@ import {
 import {
   createBufferEntrySource,
   type CellEdit,
+  type EntrySource,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   parseRelationships,
@@ -42,11 +43,13 @@ interface WorkbookMeta extends WorkbookFileState {
  * tab, merged ranges, and the per-sheet state the gateway rewrites as a whole
  * (rules, filter, notes) so existing content is carried or the op refused.
  */
-export async function readWorkbookMeta(source: Buffer): Promise<WorkbookMeta> {
+export async function readWorkbookMeta(source: Buffer | EntrySource): Promise<WorkbookMeta> {
   // GladOffice: the gateway's own entries (names normalised as its reader and writer see
   // them) and its one resolver, so the metadata describes the parts the save edits
   // (Codex reviews 13 and 14)
-  const entries = await createBufferEntrySource(source)
+  const entries = Buffer.isBuffer(source)
+    ? await createBufferEntrySource(source, { checkCRC32: false })
+    : source
   const parts = await workbookParts(entries, { read: true })
   const file: PartFile = async (path) => {
     const entry = parts.entry(path)

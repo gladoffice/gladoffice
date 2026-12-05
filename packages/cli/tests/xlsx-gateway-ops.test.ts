@@ -6,6 +6,7 @@ import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 import { readWorkbookMeta } from '../src/formats/xlsx-dsl-read'
+import { checkWorkbook } from '../src/formats/xlsx-check'
 
 // 1x1 red PNG
 const PNG_1PX = Buffer.from(
@@ -48,6 +49,24 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
   // case ignored, so a new rule is added to the sheet's rules, never in their place
   // Codex review 14: the metadata adapter reads entries as the gateway does, a leading
   // slash included (the CLI's file check refuses such a package before, the adapter not)
+  // Codex review 15: the readers decompress the entries they read, not every picture (the
+  // CRC pass of the save's reader); a damaged picture is no reason to refuse a check
+  it('sheet check and the metadata reader skip entries they do not read', async () => {
+    const out = await book(tempDir())
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    zip.file('xl/media/image1.png', PNG_1PX)
+    const bytes = Buffer.from(await zip.generateAsync({ type: 'nodebuffer' }))
+    // the picture's CRC, in its local header and its central directory record, made wrong
+    const name = Buffer.from('xl/media/image1.png')
+    for (let at = bytes.indexOf(name); at >= 0; at = bytes.indexOf(name, at + 1)) {
+      const local = bytes.readUInt32LE(at - 30) === 0x04034b50
+      const crc = local ? at - 30 + 14 : at - 46 + 16
+      bytes.writeUInt32LE((bytes.readUInt32LE(crc) ^ 0xffffffff) >>> 0, crc)
+    }
+    await expect(checkWorkbook(bytes)).resolves.toMatchObject({ sheets: ['sales'] })
+    expect((await readWorkbookMeta(bytes)).order).toEqual(['sales'])
+  })
+
   it('the metadata reader takes entries stored with a leading slash', async () => {
     const out = await book(tempDir())
     const zip = await JSZip.loadAsync(readFileSync(out))

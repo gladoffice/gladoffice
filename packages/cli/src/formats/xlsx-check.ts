@@ -86,7 +86,8 @@ export async function checkWorkbook(
 ): Promise<WorkbookCheck> {
   // the gateway's own entries and its one resolver, as its reader and writer use them
   // (Codex reviews 13 and 14)
-  const entries = await createBufferEntrySource(Buffer.from(bytes))
+  // the entries it reads, without a CRC pass over every picture (Codex review 15)
+  const entries = await createBufferEntrySource(Buffer.from(bytes), { checkCRC32: false })
   const parts = await workbookParts(entries, { read: true })
   const text = async (path: string) => {
     const entry = parts.entry(path)
