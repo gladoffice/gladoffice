@@ -141,7 +141,10 @@ describe("the editors' shared helpers", () => {
           /^(?:import|export)\s(?!type\s)[^;'"]*\sfrom\s'([^']+)'/gm,
         ),
       ].map((match) => match[1])
-      expect(imports.every((name) => name === './browser-limit'), file).toBe(true)
+      expect(
+        imports.every((name) => name === './browser-limit'),
+        file,
+      ).toBe(true)
     }
     expect(sharedLibraryChunk('/repo/packages/platform/src/text-legacy.ts')).toBeUndefined()
     // the package part path loads on use only (PowerPoint and 3D import)
