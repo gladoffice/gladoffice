@@ -3,7 +3,7 @@
   import { tick } from 'svelte'
   import { on } from 'svelte/events'
 
-  import { isGradient, type GradientPaint, type GradientStop, type Paint } from '../../model/types'
+  import { isGradient, type GradientStop, type Paint } from '../../model/types'
   import { clamp } from '../../model/geometry'
   import {
     defaultGradient,
@@ -13,12 +13,9 @@
     paintPreview,
     parseColor,
     rgbaString,
-    type PaintEdit,
   } from './color'
   import type ColorControlsComponent from './ColorControls.svelte'
   import { popoverPlacement } from '../../utils/popover-placement'
-
-  type Box = NonNullable<Parameters<PaintEdit>[1]>
 
   let colorEditSequence = 0
   /** loaded on the first opening of any colour picker, then shared by all */
@@ -47,6 +44,7 @@
     kinds = ALL_KINDS,
     box,
     compact = false,
+    mixed = false,
     command,
     onChange,
   }: {
@@ -61,8 +59,12 @@
     box?: { x: number; y: number; width: number; height: number }
     /** the chip alone, without the value (the swatch panel) */
     compact?: boolean
-    /** `edit` makes the same change to another selected layer's own paint */
-    onChange(paint: Paint, mergeKey: string, edit: PaintEdit): void
+    /**
+     * the selected layers' paints differ: only None or a solid colour is offered, and it
+     * replaces them all (no gradient edit made from one layer's gradient)
+     */
+    mixed?: boolean
+    onChange(paint: Paint, mergeKey: string): void
   } = $props()
 
   let open = $state(false)
@@ -74,7 +76,10 @@
   let placement = $state<{ above: boolean; maxHeight: number } | null>(null)
   let mergeKey = ''
 
-  const gradient = $derived(isGradient(paint) ? paint : null)
+  const gradient = $derived(!mixed && isGradient(paint) ? paint : null)
+  const offered = $derived(
+    mixed ? kinds.filter((kind) => kind === 'none' || kind === 'solid') : kinds,
+  )
   const stopIndex = $derived(gradient ? Math.min(selectedStop, gradient.stops.length - 1) : 0)
   const activeColor = $derived(
     paint.kind === 'solid'
@@ -85,11 +90,13 @@
   )
   const colorString = $derived(rgbaString({ ...activeColor, a: 1 }))
   const paintLabel = $derived(
-    paint.kind === 'none'
-      ? t('color.none')
-      : paint.kind === 'solid'
-        ? paint.color.replace(/^#/, '').toUpperCase()
-        : t(paint.kind === 'radial-gradient' ? 'color.radialGradient' : 'color.linearGradient'),
+    mixed
+      ? t('props.mixed')
+      : paint.kind === 'none'
+        ? t('color.none')
+        : paint.kind === 'solid'
+          ? paint.color.replace(/^#/, '').toUpperCase()
+          : t(paint.kind === 'radial-gradient' ? 'color.radialGradient' : 'color.linearGradient'),
   )
 
   $effect(() => {
@@ -137,34 +144,21 @@
     mergeKey = `paint-${label}-${colorEditSequence}`
   }
 
-  function emit(next: Paint, edit: PaintEdit = () => next) {
+  function emit(next: Paint) {
     if (!mergeKey) beginEdit()
-    onChange(next, mergeKey, edit)
-  }
-
-  /**
-   * A change inside the gradient, made to each layer's own gradient of the same kind and
-   * box; a layer painted otherwise is left alone.
-   */
-  function emitGradient(change: (gradient: GradientPaint, box?: Box) => GradientPaint) {
-    if (!gradient) return
-    const kind = gradient.kind
-    emit(change(gradient, box), (other, otherBox) =>
-      isGradient(other) && other.kind === kind ? change(other, otherBox) : other,
-    )
+    onChange(next, mergeKey)
   }
 
   function updateActiveColor(color: string, alpha: number) {
-    if (paint.kind === 'solid') {
+    if (paint.kind === 'solid' || mixed) {
       emit({ kind: 'solid', color: rgbaString({ ...parseColor(color), a: alpha }) })
     } else if (gradient) {
-      const at = stopIndex
-      emitGradient((own) => ({
-        ...own,
-        stops: own.stops.map((stop, index) =>
-          index === at ? { ...stop, color, opacity: alpha } : stop,
+      emit({
+        ...gradient,
+        stops: gradient.stops.map((stop, index) =>
+          index === stopIndex ? { ...stop, color, opacity: alpha } : stop,
         ),
-      }))
+      })
     }
   }
 
@@ -173,13 +167,7 @@
     if (kind === 'none') emit({ kind: 'none' })
     if (kind === 'solid') emit({ kind: 'solid', color: colorString })
     if (kind === 'linear-gradient') emit(defaultGradient(colorString))
-    if (kind === 'radial-gradient') {
-      const color = colorString
-      // each layer's circle fits its own box
-      emit(defaultRadialGradient(color, box), (_, otherBox) =>
-        defaultRadialGradient(color, otherBox),
-      )
-    }
+    if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
   }
 
   /** A radial field's number, or null while it is empty or not a number. */
@@ -204,12 +192,12 @@
     }}
   >
     <span
-      class={['paint-chip', paint.kind === 'none' && 'is-none']}
-      style:background={paintPreview(paint)}
+      class={['paint-chip', !mixed && paint.kind === 'none' && 'is-none']}
+      style:background={mixed ? undefined : paintPreview(paint)}
     ></span>
     {#if !compact}
       <code class="paint-value">{paintLabel}</code>
-      {#if paint.kind !== 'none'}<span class="paint-opacity"
+      {#if paint.kind !== 'none' && !mixed}<span class="paint-opacity"
           >{Math.round(activeColor.a * 100)}%</span
         >{/if}
     {/if}
@@ -220,17 +208,17 @@
       class={['color-popover', placement?.above && 'is-above']}
       style:max-height={placement ? `${placement.maxHeight}px` : undefined}
     >
-      {#if kinds.length > 1}
+      {#if offered.length > 1}
         <div
           class="paint-kind-tabs"
           style:--paint-kinds={Math.max(3, kinds.length)}
           role="group"
           aria-label={t('color.paintType', { target: label })}
         >
-          {#each kinds as kind (kind)}
+          {#each offered as kind (kind)}
             <button
               type="button"
-              class={paint.kind === kind ? 'is-active' : ''}
+              class={!mixed && paint.kind === kind ? 'is-active' : ''}
               onclick={() => chooseKind(kind)}>{t(KIND_LABEL[kind])}</button
             >
           {/each}
@@ -261,15 +249,15 @@
                 max="100"
                 value={Math.round(gradient.stops[stopIndex].offset * 100)}
                 onfocus={beginEdit}
-                oninput={(event) => {
-                  const [at, offset] = [stopIndex, clamp(Number(event.currentTarget.value) / 100)]
-                  emitGradient((own) => ({
-                    ...own,
-                    stops: own.stops.map((stop, index) =>
-                      index === at ? { ...stop, offset } : stop,
+                oninput={(event) =>
+                  emit({
+                    ...gradient,
+                    stops: gradient.stops.map((stop, index) =>
+                      index === stopIndex
+                        ? { ...stop, offset: clamp(Number(event.currentTarget.value) / 100) }
+                        : stop,
                     ),
-                  }))
-                }}
+                  })}
               />
             </label>
             <button
@@ -277,11 +265,10 @@
               onclick={() => {
                 beginEdit()
                 const stop: GradientStop = { offset: 0.5, color: colorString, opacity: 1 }
-                const withStop = (stops: GradientStop[]) =>
-                  [...stops, stop].sort((a, b) => a.offset - b.offset)
+                const stops = [...gradient.stops, stop].sort((a, b) => a.offset - b.offset)
                 // the new stop is selected: `gradient` already holds it once emitted
-                selectedStop = withStop(gradient.stops).indexOf(stop)
-                emitGradient((own) => ({ ...own, stops: withStop(own.stops) }))
+                selectedStop = stops.indexOf(stop)
+                emit({ ...gradient, stops })
               }}>{t('color.addStop')}</button
             >
             <button
@@ -290,12 +277,10 @@
               disabled={gradient.stops.length <= 2}
               onclick={() => {
                 beginEdit()
-                const at = stopIndex
-                emitGradient((own) =>
-                  own.stops.length <= 2
-                    ? own
-                    : { ...own, stops: own.stops.filter((_, index) => index !== at) },
-                )
+                emit({
+                  ...gradient,
+                  stops: gradient.stops.filter((_, index) => index !== stopIndex),
+                })
                 selectedStop = Math.max(0, stopIndex - 1)
               }}>{t('color.remove')}</button
             >
@@ -314,12 +299,7 @@
                   onfocus={beginEdit}
                   oninput={(event) => {
                     const x = fieldNumber(event.currentTarget)
-                    if (x !== null)
-                      emitGradient((own) =>
-                        own.kind === 'radial-gradient'
-                          ? { ...own, center: { ...own.center, x } }
-                          : own,
-                      )
+                    if (x !== null) emit({ ...gradient, center: { ...gradient.center, x } })
                   }}
                 />
               </label>
@@ -332,12 +312,7 @@
                   onfocus={beginEdit}
                   oninput={(event) => {
                     const y = fieldNumber(event.currentTarget)
-                    if (y !== null)
-                      emitGradient((own) =>
-                        own.kind === 'radial-gradient'
-                          ? { ...own, center: { ...own.center, y } }
-                          : own,
-                      )
+                    if (y !== null) emit({ ...gradient, center: { ...gradient.center, y } })
                   }}
                 />
               </label>
@@ -351,10 +326,7 @@
                   onfocus={beginEdit}
                   oninput={(event) => {
                     const radius = fieldNumber(event.currentTarget)
-                    if (radius !== null && radius > 0)
-                      emitGradient((own) =>
-                        own.kind === 'radial-gradient' ? { ...own, radius } : own,
-                      )
+                    if (radius !== null && radius > 0) emit({ ...gradient, radius })
                   }}
                 />
               </label>
@@ -373,9 +345,7 @@
                   oninput={(event) => {
                     const angle = Number(event.currentTarget.value)
                     if (event.currentTarget.value !== '' && Number.isFinite(angle))
-                      emitGradient((own, ownBox) =>
-                        own.kind === 'linear-gradient' ? gradientAtAngle(own, angle, ownBox) : own,
-                      )
+                      emit(gradientAtAngle(gradient, angle, box))
                   }}
                 />
               </label>
@@ -386,9 +356,7 @@
                     aria-pressed={gradientAngle(gradient) === angle}
                     onclick={() => {
                       beginEdit()
-                      emitGradient((own, ownBox) =>
-                        own.kind === 'linear-gradient' ? gradientAtAngle(own, angle, ownBox) : own,
-                      )
+                      emit(gradientAtAngle(gradient, angle, box))
                     }}>{angle}°</button
                   >
                 {/each}
@@ -398,7 +366,7 @@
         </div>
       {/if}
 
-      {#if paint.kind !== 'none' && ColorControls}
+      {#if (mixed || paint.kind !== 'none') && ColorControls}
         <ColorControls
           color={colorString}
           alpha={activeColor.a}

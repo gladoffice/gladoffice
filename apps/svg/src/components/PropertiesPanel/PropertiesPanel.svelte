@@ -182,7 +182,10 @@
   const first = $derived(nodes[0])
   const stroke = $derived(first?.stroke)
   // a gradient angle spans the shape's own box (docs/spec/svg-editor.md, Gradient direction)
+  // only for a gradient shared by every selected layer (fillMixed, strokeMixed)
   const paintBox = $derived(first ? (getNodeLocalBBox(first) ?? undefined) : undefined)
+  const fillMixed = $derived(new Set(nodes.map((node) => paintKey(node, 'fill'))).size > 1)
+  const strokeMixed = $derived(new Set(nodes.map((node) => paintKey(node, 'stroke'))).size > 1)
   // Foreign nodes paint themselves through their own markup.
   const paintable = $derived(nodes.some((node) => node.type !== 'foreign'))
   const anchorMergeKeys = { x: '', y: '' }
@@ -245,21 +248,22 @@
     )
   }
 
-  function changeStroke(
-    update: (stroke: Stroke, node: SceneNode) => Stroke,
-    label: string,
-    mergeKey?: string,
-  ) {
+  /** A stroke edit changes the layers that have a stroke; Add stroke gives one. */
+  function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
     executePatches(
-      eachNode(nodes, (node) => ({ stroke: update(node.stroke ?? DEFAULT_STROKE, node) })),
+      eachNode(nodes, (node) => (node.stroke ? { stroke: update(node.stroke) } : undefined)),
       label,
       mergeKey,
     )
   }
 
-  /** A layer's own box, which its gradient spans. */
-  function ownBox(node: SceneNode) {
-    return getNodeLocalBBox(node) ?? undefined
+  /**
+   * A layer's fill or stroke paint as a comparable key, a kept `url(…)` paint included:
+   * the picker edits a gradient only when every selected layer has the same paint.
+   */
+  function paintKey(node: SceneNode, which: 'fill' | 'stroke'): string {
+    const paint = which === 'fill' ? node.fill : (node.stroke?.paint ?? null)
+    return JSON.stringify([paint, node.attrs?.[which] ?? null])
   }
 
   function hasKeyframe(property: AnimatableProperty): boolean {
@@ -565,12 +569,9 @@
             paint={first.fill}
             box={paintBox}
             animated={hasAnimatedTrack('fillColor')}
-            onChange={(_paint: Paint, mergeKey, edit) =>
-              executePatches(
-                eachNode(nodes, (node) => ({ fill: edit(node.fill, ownBox(node)) })),
-                'Change fill',
-                mergeKey,
-              )}
+            mixed={fillMixed}
+            onChange={(paint: Paint, mergeKey) =>
+              executePatch({ fill: paint }, 'Change fill', mergeKey)}
           />
           <KeyframeButton
             {...keyframeControl(
@@ -610,12 +611,9 @@
               paint={stroke.paint}
               box={paintBox}
               animated={hasAnimatedTrack('strokeColor')}
-              onChange={(_paint, mergeKey, edit) =>
-                changeStroke(
-                  (current, node) => ({ ...current, paint: edit(current.paint, ownBox(node)) }),
-                  'Change stroke paint',
-                  mergeKey,
-                )}
+              mixed={strokeMixed}
+              onChange={(paint, mergeKey) =>
+                changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
             />
             <KeyframeButton
               {...keyframeControl(

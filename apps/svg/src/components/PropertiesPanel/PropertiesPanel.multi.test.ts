@@ -5,8 +5,8 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import { makeProject } from '../../bones/testing'
-import { createRect } from '../../model/factories'
-import type { DropShadow, Paint, RectNode, SceneNode } from '../../model/types'
+import { createRect, DEFAULT_STROKE } from '../../model/factories'
+import type { DropShadow, Paint, RectNode, SceneNode, Stroke } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
@@ -58,20 +58,77 @@ describe('editing several layers at once', () => {
     expect(node('b').shadow).toMatchObject({ color: '#ff0000' })
   })
 
-  it("a gradient angle turns each layer's own gradient across its own box", () => {
+  it('different paints offer no gradient edit, and a solid colour replaces them all', () => {
+    const dots = {
+      ...createRect({ id: 'b' }),
+      fill: { kind: 'none' },
+      attrs: { fill: 'url(#dots)' },
+    }
     const { view, node } = setup([
       createRect({ id: 'a', width: 100, height: 50, fill: gradient(['#000000', '#ffffff'], 50) }),
-      createRect({ id: 'b', width: 400, height: 50, fill: gradient(['#ff0000', '#00ff00'], 50) }),
+      dots as RectNode,
+    ])
+    const trigger = view.getByRole('button', { name: 'Edit Fill' })
+    expect(trigger.textContent).toContain('Mixed')
+    trigger.click()
+    flushSync()
+    expect(view.queryByRole('group', { name: 'Angle presets' })).toBeNull()
+    // looking leaves the patterned layer alone
+    expect(node('b').attrs).toEqual({ fill: 'url(#dots)' })
+    view.getByRole('button', { name: 'Solid' }).click()
+    flushSync()
+    expect(node('a').fill.kind).toBe('solid')
+    expect(node('b').fill).toEqual(node('a').fill)
+  })
+
+  it('one gradient shared by the layers is edited on all of them', () => {
+    const shared = gradient(['#000000', '#ffffff'], 50)
+    const { view, node } = setup([
+      createRect({ id: 'a', width: 100, height: 50, fill: shared }),
+      createRect({ id: 'b', width: 100, height: 50, fill: shared }),
     ])
     view.getByRole('button', { name: 'Edit Fill' }).click()
     flushSync()
     const presets = view.getByRole('group', { name: 'Angle presets' })
     ;(presets.querySelector('button') as HTMLButtonElement).click()
     flushSync()
-    const [a, b] = [node('a').fill, node('b').fill] as Extract<Paint, { kind: 'linear-gradient' }>[]
-    expect(a!.stops.map((stop) => stop.color)).toEqual(['#000000', '#ffffff'])
-    expect(b!.stops.map((stop) => stop.color)).toEqual(['#ff0000', '#00ff00'])
-    expect(a!.to.x).toBe(100)
-    expect(b!.to.x).toBe(400)
+    const a = node('a').fill as Extract<Paint, { kind: 'linear-gradient' }>
+    expect(a.to.x).toBe(100)
+    expect(node('b').fill).toEqual(a)
+  })
+
+  it('a stroke edit never gives an unstroked layer a stroke', () => {
+    const stroke = {
+      ...DEFAULT_STROKE,
+      width: 4,
+      paint: { kind: 'solid', color: '#ff0000' },
+    } as Stroke
+    const { view, node } = setup([
+      { ...createRect({ id: 'a' }), stroke },
+      { ...createRect({ id: 'b' }), stroke: null },
+    ])
+    const width = view.getByRole('spinbutton', { name: 'Width' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '7'
+    fireEvent.input(width)
+    flushSync()
+    expect(node('a').stroke).toMatchObject({ width: 7 })
+    expect(node('b').stroke).toBeNull()
+  })
+
+  it('adding a stroke leaves a layer that has one alone', () => {
+    const stroke = {
+      ...DEFAULT_STROKE,
+      width: 4,
+      paint: { kind: 'solid', color: '#ff0000' },
+    } as Stroke
+    const { view, node } = setup([
+      { ...createRect({ id: 'a' }), stroke: null },
+      { ...createRect({ id: 'b' }), stroke },
+    ])
+    view.getByRole('button', { name: 'Add stroke' }).click()
+    flushSync()
+    expect(node('a').stroke).toEqual(DEFAULT_STROKE)
+    expect(node('b').stroke).toEqual(stroke)
   })
 })
