@@ -44,16 +44,26 @@ export function shapeSnapshots(project: Project, ids: readonly NodeId[]): Map<No
 }
 
 /**
- * The resize factors a shape takes: none past MAX_SHAPE_SIZE on either axis, so the pivot
- * moves only as far as the size can, and the fixed edge stays put.
+ * The resize factors a shape takes, from the size it ends at: each shown side stays from 1 px
+ * to MAX_SHAPE_SIZE (as bakeShapeScale draws it), so the pivot moves only as far as the size
+ * does and the fixed edge stays put. A proportional resize keeps one factor for both axes.
  */
-export function shapeFactors(shape: ShapeNode, factors: Vec2): Vec2 {
-  const limit = (factor: number, shown: number) =>
-    shown === 0 ? factor : Math.sign(factor) * Math.min(Math.abs(factor), MAX_SHAPE_SIZE / shown)
-  return {
-    x: limit(factors.x, shape.width * Math.abs(shape.transform.scaleX)),
-    y: limit(factors.y, shape.height * Math.abs(shape.transform.scaleY)),
+export function shapeFactors(shape: ShapeNode, factors: Vec2, proportional = false): Vec2 {
+  const shownX = shape.width * Math.abs(shape.transform.scaleX)
+  const shownY = shape.height * Math.abs(shape.transform.scaleY)
+  // the factors that keep a side within the limits (a zero side has none)
+  const range = (shown: number): [number, number] =>
+    shown === 0 ? [0, Infinity] : [1 / shown, MAX_SHAPE_SIZE / shown]
+  const clamp = (factor: number, [low, high]: [number, number]) =>
+    Math.sign(factor) * Math.min(high, Math.max(low, Math.abs(factor)))
+  const rx = range(shownX)
+  const ry = range(shownY)
+  if (proportional) {
+    const both: [number, number] = [Math.max(rx[0], ry[0]), Math.min(rx[1], ry[1])]
+    if (both[0] > both[1]) both[0] = both[1]
+    return { x: clamp(factors.x, both), y: clamp(factors.y, both) }
   }
+  return { x: clamp(factors.x, rx), y: clamp(factors.y, ry) }
 }
 
 /**

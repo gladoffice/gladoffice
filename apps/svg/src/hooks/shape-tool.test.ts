@@ -316,6 +316,54 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     expect(left(after)).toBeCloseTo(left(wide))
   })
 
+  it('a proportional resize clamps one factor for both axes', async () => {
+    const kit = await loadShapeKit()
+    const big = kit.newShapeNode('rect', { x: 0, y: 0, width: 8e6, height: 4e6 })
+    const app = mountApp([big as never])
+    app.editor.selection.select([big.id])
+    flushSync()
+    const corner = app.viewport.querySelector('[data-transform-handle="se"]')!
+    app.drag(
+      [
+        [8e6, 4e6],
+        [12e6, 6e6],
+        [16e6, 8e6],
+      ],
+      { shiftKey: true, ctrlKey: true },
+      corner,
+    )
+    const after = app.project().nodes[big.id] as ShapeNode
+    // 2× asked, 1.25× possible: the aspect stays and the top left corner with it
+    expect(after.width * Math.abs(after.transform.scaleX)).toBeCloseTo(MAX_SHAPE_SIZE)
+    expect(after.height * Math.abs(after.transform.scaleY)).toBeCloseTo(5e6)
+    const corner0 = applyMatrix(matrixForTransform(after.transform), { x: 0, y: 0 })
+    expect(corner0.x).toBeCloseTo(0)
+    expect(corner0.y).toBeCloseTo(0)
+  })
+
+  it('a resize at the 1 px floor keeps the fixed edge', async () => {
+    const kit = await loadShapeKit()
+    const thin = kit.newShapeNode('rect', { x: 100, y: 100, width: 1, height: 100 })
+    const app = mountApp([thin as never])
+    app.editor.selection.select([thin.id])
+    flushSync()
+    const left = (node: ShapeNode) =>
+      applyMatrix(matrixForTransform(node.transform), { x: 0, y: 0 }).x
+    const corner = app.viewport.querySelector('[data-transform-handle="se"]')!
+    app.drag(
+      [
+        [101, 200],
+        [100.75, 200],
+        [100.5, 200],
+      ],
+      { ctrlKey: true },
+      corner,
+    )
+    const after = app.project().nodes[thin.id] as ShapeNode
+    expect(after.width * Math.abs(after.transform.scaleX)).toBeCloseTo(1)
+    expect(left(after)).toBeCloseTo(left(thin))
+  })
+
   it('a resize looks shapes up by own id: a rectangle named constructor keeps its geometry', async () => {
     await loadShapeKit()
     const app = mountApp([rect('constructor', { x: 100, y: 100 })])

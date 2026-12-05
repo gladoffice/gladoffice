@@ -690,8 +690,8 @@ export class CanvasInteraction {
         : []
       current.nodes.forEach((snapshot) => {
         const shape = current.shapes.get(snapshot.id)
-        // a shape stops at MAX_SHAPE_SIZE before its pivot moves
-        const scale = shape ? shapeFactors(shape, factors) : factors
+        // a shape's final size first (its limits), then the pivot from it
+        const scale = shape ? shapeFactors(shape, factors, event.shiftKey) : factors
         const anchorWorld = {
           x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * scale.x,
           y: fixed.y + (snapshot.anchorWorld.y - fixed.y) * scale.y,
