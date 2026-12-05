@@ -2,7 +2,6 @@
 <script module lang="ts">
   import { tick } from 'svelte'
   import { on } from 'svelte/events'
-  import { commitFocusedField } from '@gladoffice/ui/editable-target'
 
   import { isGradient, type GradientStop, type Paint } from '../../model/types'
   import { clamp } from '../../model/geometry'
@@ -155,7 +154,9 @@
 
   /** Closes the popover; a number typed in it is sent first (a removed field gets no blur in Firefox). */
   function close() {
-    if (root) commitFocusedField(root)
+    // a number field focused in the popover sends what was typed on blur
+    const focused = document.activeElement
+    if (focused instanceof HTMLElement && root?.contains(focused)) focused.blur()
     open = false
   }
 
