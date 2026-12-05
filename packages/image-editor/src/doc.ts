@@ -18,11 +18,6 @@ import {
 import type { Quad } from './transform'
 import type { ShapeSource } from './shape/model'
 
-/** a place in a picture's history (`PictureDoc.savePoint`) */
-export interface SavePoint {
-  readonly revision: number
-}
-
 export const MAX_SIDE = 4096
 
 let nextId = 1
@@ -242,14 +237,10 @@ export class PictureDoc {
   get dirty(): boolean {
     return this.history.revision !== this.savedRevision
   }
-  /** the picture's place in the history now, for `markSaved` once its bytes are written */
-  savePoint(): SavePoint {
-    return { revision: this.history.revision }
-  }
-  /** saved at `point` (the place its picture was read at; now by default): a step after it stays a change */
-  markSaved(point = this.savePoint()): void {
+  /** the picture as it is now is saved (a modal's; a tab's saves follow its save counter) */
+  markSaved(): void {
     if (!this.mayWrite()) return
-    this.savedRevision = point.revision
+    this.savedRevision = this.history.revision
     this.changed()
   }
 

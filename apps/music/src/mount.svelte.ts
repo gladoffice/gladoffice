@@ -24,6 +24,7 @@ import {
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
@@ -133,6 +134,11 @@ export async function mountEditor(
   const tabName = () => (ownFile ? name : sourceBase(name))
   let untitledId: string = crypto.randomUUID()
   let edited = !!importedName
+  // every change counts toward the next save (docs/spec/agent-rpc.md, One save contract);
+  // an imported file is no score of this format to give back
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
+    ...(importedName ? {} : { file: original }),
+  })
   /** the running export's or import's Cancel (docs/spec/music.md, Interchange) */
   let running: AbortController | null = null
   const controller = new MusicController(doc)
@@ -143,7 +149,7 @@ export async function mountEditor(
   controller.onChange = (next) => {
     edited = true
     props.unsaved = true
-    context.onDirty(true)
+    counter.changed()
     if (deriveName) {
       const derived = nameFor(next.meta.title, translate(strings, 'untitledTitle'))
       if (derived !== name) {
@@ -478,17 +484,19 @@ export async function mountEditor(
     async save(options): Promise<OfficeFile> {
       // a recovery copy of a read-only file is the file itself; a user's save is a Save As
       // (onSaveAsFirst) and writes this version's file
-      if (original && (readOnly ? options?.background : !edited)) return original
-      return {
+      if (original && readOnly && options?.background) return original
+      const unchanged = readOnly ? undefined : counter.unchanged()
+      if (unchanged) return counter.stamp(unchanged)
+      return counter.stamp({
         id: original?.id ?? untitledId,
         name,
         bytes: serialize(controller.doc),
         mimeType: MUSIC_MIME,
         lastModified: Date.now(),
-      }
+      })
     },
     saveFormats: () => SAVE_FORMATS,
-    saved(file: OfficeFile) {
+    saved(file: OfficeFile, revision?: number) {
       if (readOnly) {
         // saved as this version's file: editable from now on
         readOnly = controller.readOnly = false
@@ -499,8 +507,7 @@ export async function mountEditor(
       ownFile = true
       deriveName = false
       // a change made while the shell wrote the file is not in it
-      edited =
-        new TextDecoder().decode(serialize(controller.doc)) !== new TextDecoder().decode(file.bytes)
+      edited = !counter.saved(file, revision)
       props.unsaved = edited
     },
     exportFormats: () => exportFormats,

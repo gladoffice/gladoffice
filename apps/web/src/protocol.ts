@@ -77,13 +77,20 @@ export type ShellToEditor =
     }
   /** Save As asks for the document's fonts and their embedding (`EditorHandle.fontEmbedding`) */
   | { type: 'font-embedding'; requestId: string }
-  | { type: 'saved'; file: OfficeFile; clean: boolean }
+  /** `revision`: the editor's change counter the saved capture held (One save contract) */
+  | { type: 'saved'; file: OfficeFile; clean: boolean; revision?: number }
   /**
    * The file a Save wrote from the editor's capture `capture` (its `serialize` request id),
    * when the shell is certain the editor's host still keeps that capture: the bytes stay with
    * the host, which hands its own back (`savedFile`)
    */
-  | { type: 'saved'; file: Omit<OfficeFile, 'bytes'>; capture: string; clean: boolean }
+  | {
+      type: 'saved'
+      file: Omit<OfficeFile, 'bytes'>
+      capture: string
+      clean: boolean
+      revision?: number
+    }
   /**
    * A save running past 1 s: `status` ("Saving…" in the user's language) for the editor's
    * status line, then no `status` when it ends (docs/spec/shell.md, Saving shows on the tab)
@@ -164,7 +171,8 @@ export type EditorToShell =
   /** an editor's Report on GitHub opened `url` and copied the report (or could not): the
    * shell says so (docs/spec/quality.md, Bug reports) */
   | { type: 'error-details-copied'; copied: boolean; url: string }
-  | { type: 'dirty'; dirty: boolean }
+  /** `revision`: the editor's change counter (docs/spec/agent-rpc.md, One save contract) */
+  | { type: 'dirty'; dirty: boolean; revision?: number }
   /** `named`: the document has just taken a real name (`EditorContext.onTitle`) */
   | { type: 'title'; title: string; named?: true }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */

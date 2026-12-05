@@ -35,7 +35,7 @@ it("a later copy's capture cannot mark an earlier saved file at its revision", a
   await nextPaint()
   await handle.save({ copy: true, agent: true })
   await handle.save({ background: true })
-  handle.saved!({ ...first })
+  handle.saved!({ ...first }, first.revision)
   const saved = decodeTga((await handle.save()).bytes)
   expect(at(saved, 3, 5)).toEqual(black)
   expect(at(saved, 30, 5)).toEqual(black)
@@ -49,7 +49,7 @@ it("saved marks the place of the last Save capture, not a later copy's", async (
   await nextPaint()
   const copy = await handle.save({ copy: true, agent: true })
   expect(copy.bytes).not.toBe(second.bytes)
-  handle.saved!({ ...second, id: 'b', name: 'b.tga' })
+  handle.saved!({ ...second, id: 'b', name: 'b.tga' }, second.revision)
   await nextPaint()
   expect(dirty.at(-1)).toBe(true)
   const next = await handle.save()
@@ -61,7 +61,7 @@ it('a saved file becomes the file the next Save writes', async () => {
   // Save As B: the next Save carries B's id, never the first file's
   const { handle, canvas } = await openTab()
   const clean = await handle.save()
-  handle.saved!({ ...clean, id: 'b', name: 'b.tga' })
+  handle.saved!({ ...clean, id: 'b', name: 'b.tga' }, clean.revision)
   expect((await handle.save()).id).toBe('b')
   clickPixel(canvas, 3, 5)
   await nextPaint()
@@ -70,8 +70,8 @@ it('a saved file becomes the file the next Save writes', async () => {
   expect(at(decodeTga(next.bytes), 3, 5)).toEqual(black)
 })
 
-it('a Save captured before Start drawing never marks the new canvas saved', async () => {
-  // Codex r9 P2.8: Start drawing changes the picture without an undo step
+/** a new, blank picture's tab with its start card, on a stand-in canvas */
+async function startCard() {
   vi.stubGlobal(
     'OffscreenCanvas',
     class {
@@ -94,17 +94,41 @@ it('a Save captured before Start drawing never marks the new canvas saved', asyn
   } as unknown as EditorContext)
   const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
   await waitFor(() => expect($('[data-pe-start-draw]')).not.toBeNull())
+  const startDrawing = async () => {
+    await fireEvent.input($('[data-pe-start-width]')!, { target: { value: '30' } })
+    await fireEvent.input($('[data-pe-start-height]')!, { target: { value: '20' } })
+    await fireEvent.click($('[data-pe-start-draw]')!)
+    await nextPaint()
+  }
+  return { handle, dirty, startDrawing }
+}
+
+it('a Save captured before Start drawing never marks the new canvas saved', async () => {
+  // Codex r9 P2.8: Start drawing changes the picture without an undo step
+  const { handle, dirty, startDrawing } = await startCard()
   const before = await handle.save()
-  await fireEvent.input($('[data-pe-start-width]')!, { target: { value: '30' } })
-  await fireEvent.input($('[data-pe-start-height]')!, { target: { value: '20' } })
-  await fireEvent.click($('[data-pe-start-draw]')!)
-  // a new picture still unchanged is clean
-  await nextPaint()
-  expect(dirty.at(-1) ?? false).toBe(false)
-  handle.saved!({ ...before, id: 'new', name: 'Untitled.png' })
+  await startDrawing()
+  // a change all the same (agent-rpc.md, One save contract)
+  expect(dirty.at(-1)).toBe(true)
+  handle.saved!({ ...before, id: 'new', name: 'Untitled.png' }, before.revision)
   await nextPaint()
   expect(dirty.at(-1)).toBe(true)
   const next = await handle.save()
   expect(next.bytes).not.toBe(before.bytes)
+  handle.dispose()
+})
+
+it('a Save after Start drawing writes the new canvas, not the one saved before', async () => {
+  // Codex r10 P1.4: the save finished while the start card showed
+  const { handle, dirty, startDrawing } = await startCard()
+  const before = await handle.save()
+  handle.saved!({ ...before, id: 'new', name: 'Untitled.png' }, before.revision)
+  await nextPaint()
+  expect((await handle.save()).bytes).toBe(before.bytes)
+  await startDrawing()
+  expect(dirty.at(-1)).toBe(true)
+  const next = await handle.save()
+  expect(next.bytes).not.toBe(before.bytes)
+  expect(next.id).toBe('new')
   handle.dispose()
 })

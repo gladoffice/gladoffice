@@ -104,7 +104,10 @@ const UNKEPT_IDS = new Set(['defs1', 'style1', 'gradA', 'blurA', 'clip0_12_7'])
 
 /** The saved file without the editor's metadata: what other apps see. */
 function artwork(project: Project): string {
-  return serializeSvgFile(project).replace(/\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/, '')
+  return serializeSvgFile(project).replace(
+    /\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/,
+    '',
+  )
 }
 
 function moved(project: Project, elementId: string, dx: number): Project {
@@ -167,7 +170,7 @@ describe.each(FIXTURES)('a real-world file: $name', ({ name, text, moved: movedI
     const handle = await mountEditor(host, context(original))
     flushSync()
     const saved = await handle.save()
-    expect(saved).toBe(original)
+    expect(saved.bytes).toBe(original.bytes)
     expect(new TextDecoder().decode(saved.bytes)).toBe(text)
     handle.dispose()
   })

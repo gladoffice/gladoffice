@@ -1691,6 +1691,21 @@ it('Delete over a pending transform committed with Enter keeps the selection sho
   expect(at(doc.layer.pixels, 2, 2)).toEqual(blue)
 })
 
+it('Delete over a pending transform cancelled with Escape keeps the selection shown at the key', async () => {
+  // Codex r10 P2: Escape restores the mask, which is recorded as Enter's is
+  const { edit, doc, canvas, settled } = pictureEditor(solid(40, 30, blue))
+  await edit(() => (doc.selection = boxMask(40, 30, [14, 10, 26, 20])))
+  await press('t', { ctrlKey: true })
+  const finish = pendingCopy(canvas)
+  await press('d', { ctrlKey: true })
+  await press('Delete')
+  await press('Escape')
+  finish()
+  await settled()
+  expect(at(doc.layer.pixels, 20, 15)).not.toEqual(blue)
+  expect(at(doc.layer.pixels, 2, 2)).toEqual(blue)
+})
+
 it("a Save asked for while a new adjustment layer's dialog loads never writes its preview", async () => {
   // Codex r9 P2.5: the cancel's restoring step lands inside the command's turn, before Save
   const { handle, $ } = await openTab(solid(40, 30, red))
@@ -1729,6 +1744,21 @@ it('bytes for elsewhere requested behind a command still refuse the dialog it op
   await fireEvent.click(await found($, '[data-pe-adjustment-levels]'))
   const copying = handle.save({ copy: true, agent: true })
   await expect(copying).rejects.toMatchObject({ name: 'EditorNotReadyError' })
+  expect($('[data-pe-adjust="levels"]')).not.toBeNull()
+  await press('Escape')
+  await handle.save()
+  await new Promise(requestAnimationFrame)
+})
+
+it("a recovery copy waits while a dialog's preview is on the picture", async () => {
+  // quality.md, Deferred captures: the copy neither writes the preview nor closes the dialog
+  const { handle, $ } = await openTab()
+  await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
+  await fireEvent.click(await found($, '[data-pe-adjustment-levels]'))
+  await found($, '[data-pe-adjust="levels"]')
+  await expect(handle.save({ background: true })).rejects.toMatchObject({
+    name: 'EditorNotReadyError',
+  })
   expect($('[data-pe-adjust="levels"]')).not.toBeNull()
   await press('Escape')
   await handle.save()

@@ -12,6 +12,7 @@ import {
   type EditorSaveOptions,
   type OfficeFile,
 } from '@gladoffice/platform'
+import { createDocsSaveCounter } from './docs-save-counter'
 import {
   hasDocsStrings,
   loadDocsStrings,
@@ -420,8 +421,9 @@ export async function mountEditor(
     // not subscribe that effect to the editor, or every transaction (a save's own history
     // boundary included) re-sends "dirty", which the shell counts as a new edit and so
     // keeps the tab dirty after the save (e2e/web/docs-markdown.nightly.spec.ts)
+    const changes = createDocsSaveCounter(context, () => !disposed && !loading)
     const reportDirty = (dirty: boolean) => {
-      if (!disposed && !loading) untrack(() => context.onDirty(markdown ? markdown.dirty : dirty))
+      if (!disposed && !loading) untrack(() => changes.report(markdown ? markdown.dirty : dirty))
     }
     let readyToken: object | undefined
     const ready = signal()
@@ -555,6 +557,7 @@ export async function mountEditor(
       agentWriter: undefined,
       onReady: (value) => {
         controller = value
+        cleanups.push(changes.watch(value))
         agent = createDocsAgentMount(value, context)
         if (agent?.writer) props.agentWriter = agent.writer
         lockedRead.ready(value)
@@ -909,7 +912,8 @@ export async function mountEditor(
         return enqueue(async () => {
           // a Save As choice is stored in the document before it is encoded
           if (options?.fonts) await storeFontEmbedding(options.fonts)
-          return captureCurrent(options?.background, false, options?.format, options?.onProgress)
+          const { background, format, onProgress } = options ?? {}
+          return changes.capture(() => captureCurrent(background, false, format, onProgress))
         })
       },
       // Inspect document's Edit… (docs/spec/document-info.md, Editors)
@@ -926,9 +930,7 @@ export async function mountEditor(
           canExport: (format) => converter.canExport?.(format) ?? true,
         })
       },
-      saved(file) {
-        return saved(file)
-      },
+      saved: (file, revision) => changes.saved(file, revision, saved),
       setReadOnly: lockedRead.set,
       // the shell's handle call waits for the language's labels as its event does
       setLang: whenLoaded(setLang),

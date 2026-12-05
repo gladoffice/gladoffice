@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { OfficeFile } from './types'
+
+/**
+ * One save contract for every editor (docs/spec/agent-rpc.md, One save contract): a
+ * counter that grows by one on every document change and is reported with it; a capture
+ * for a Save carries the counter it was taken at, and the shell's `saved` gives it back.
+ * The editor is saved only while its counter is still there.
+ */
+export interface SaveCounter {
+  /** the counter now */
+  readonly revision: number
+  /** a change no save holds */
+  readonly dirty: boolean
+  /** a document change: the counter moves on, and the shell hears it */
+  changed(): void
+  /** a capture stamped with the counter it was taken at */
+  stamp<T extends OfficeFile>(file: T): T & { revision: number }
+  /**
+   * The shell wrote the capture stamped `revision` as `file`: true, and saved, only if the
+   * counter is still there; otherwise the document stays unsaved and the shell hears the
+   * counter again.
+   */
+  saved(file: OfficeFile, revision: number | undefined): boolean
+  /** the saved file, while the counter is where that save captured it */
+  unchanged(): OfficeFile | undefined
+}
+
+/**
+ * `report` hears every change's counter (`EditorContext.onDirty(true, revision)`). `file`:
+ * the opened file, saved unless `unsaved` (a converted file, a copy that exists nowhere).
+ */
+export function createSaveCounter(
+  report: (revision: number) => void,
+  options: { file?: OfficeFile; unsaved?: boolean } = {},
+): SaveCounter {
+  let revision = 0
+  let saved = options.file && !options.unsaved ? options.file : undefined
+  let savedAt = saved ? 0 : -1
+  return {
+    get revision() {
+      return revision
+    },
+    get dirty() {
+      return revision !== savedAt
+    },
+    changed() {
+      revision += 1
+      report(revision)
+    },
+    stamp(file) {
+      return { ...file, revision }
+    },
+    saved(file, at) {
+      if (at !== revision) {
+        report(revision)
+        return false
+      }
+      savedAt = revision
+      saved = file
+      return true
+    },
+    unchanged() {
+      return savedAt === revision ? saved : undefined
+    },
+  }
+}

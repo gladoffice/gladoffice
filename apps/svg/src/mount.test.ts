@@ -94,7 +94,7 @@ describe('SVG editor', () => {
     expect((await savedProject(tab)).rootIds).toHaveLength(2)
 
     await deleteTopLayer(tab)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true, 1)
     const saved = await tab.handle.save()
     expect(saved).toMatchObject({
       id: 'drawing.svg',
@@ -108,10 +108,11 @@ describe('SVG editor', () => {
     )
     expect(readSvgFile(text, saved.name).project.rootIds).toHaveLength(1)
 
-    // the shell wrote it: clean again, and the next save is the file on disk
-    tab.handle.saved?.(saved)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)
-    expect(await tab.handle.save()).toBe(saved)
+    // the shell wrote it: saved, and the next save is the file on disk
+    const reports = vi.mocked(tab.context.onDirty).mock.calls.length
+    tab.handle.saved?.(saved, saved.revision)
+    expect(tab.context.onDirty).toHaveBeenCalledTimes(reports)
+    expect((await tab.handle.save()).bytes).toBe(saved.bytes)
     tab.handle.dispose()
   })
 
@@ -145,11 +146,15 @@ describe('SVG editor', () => {
   it('an svg opened and saved without edits returns its original bytes', async () => {
     const file = svgFile(SOURCE)
     const tab = await open(file)
-    expect(await tab.handle.save()).toBe(file)
-    // an edit undone is no edit
+    expect((await tab.handle.save()).bytes).toBe(file.bytes)
+    // an edit undone is a change all the same (agent-rpc.md, One save contract): written
     await deleteTopLayer(tab)
     undo(tab)
-    expect(await tab.handle.save()).toBe(file)
+    const again = await tab.handle.save()
+    expect(again.bytes).not.toBe(file.bytes)
+    expect(
+      readSvgFile(new TextDecoder().decode(again.bytes), again.name).project.rootIds,
+    ).toHaveLength(2)
     tab.handle.dispose()
   })
 
@@ -213,19 +218,24 @@ describe('SVG editor', () => {
     again.handle.dispose()
   })
 
-  it('a background recovery capture does not replace the pending save receipt', async () => {
+  it('an svg edit made while a save writes keeps the document unsaved', async () => {
     const tab = await open(svgFile(SOURCE))
     await deleteTopLayer(tab)
     const saving = await tab.handle.save()
-    // typed while the shell writes, then captured for recovery
+    // drawn while the shell writes (already unsaved: reported all the same), then
+    // captured for recovery
     await deleteTopLayer(tab)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true, 2)
     await tab.handle.save({ background: true })
-    tab.handle.saved?.(saving)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
-    // undoing the later edit returns to what is on disk
+    tab.handle.saved?.(saving, saving.revision)
+    // not saved: the shell hears the counter again
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true, 2)
+    // an undo is a change too: the next save writes the document, never the older capture
     undo(tab)
-    expect(tab.context.onDirty).toHaveBeenLastCalledWith(false)
-    expect(await tab.handle.save()).toBe(saving)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true, 3)
+    const next = await tab.handle.save()
+    expect(next.bytes).not.toBe(saving.bytes)
+    expect(next.revision).toBe(3)
     tab.handle.dispose()
   })
 
@@ -246,7 +256,8 @@ describe('SVG editor', () => {
     undo(first)
     expect((await savedProject(first)).rootIds).toHaveLength(2)
     expect((await savedProject(second)).rootIds).toHaveLength(0)
-    expect(await first.handle.save()).toBe(first.context.file)
+    // an undo is a change: the first tab writes its document again
+    expect((await first.handle.save()).revision).toBe(2)
 
     undo(second)
     expect((await savedProject(second)).rootIds).toHaveLength(1)

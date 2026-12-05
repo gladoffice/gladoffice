@@ -267,16 +267,17 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     async save(tabId, { saveAs, format, signal }) {
       const tab = tabOf(tabId)
       if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
+      // the file this save wrote, a copy in another format included (never the tab's own
+      // name, nor an earlier save's method)
+      let written: { name: string; method?: 'file-system' | 'download' } | undefined
       // every save here is an AI's: the editor asks nothing (agent-rpc.md)
       const saved = await saveTab(tab, saveAs, {
         agent: true,
         ...(format ? { format } : {}),
         ...(signal ? { signal } : {}),
+        onWritten: (file) => (written = file),
       })
-      // a save in another format reopens the tab: its new tab shows the saved file
-      return saved
-        ? { saved, name: tab.title, ...(tab.saveMethod ? { method: tab.saveMethod } : {}) }
-        : { saved }
+      return saved && written ? { saved, ...written } : { saved }
     },
     // a copy: the tab keeps its file and its unsaved state (agent-rpc.md, A capture is a copy)
     capture: (tabId, format) => captureTab(tabOf(tabId), format, true),

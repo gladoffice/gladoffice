@@ -65,8 +65,6 @@ export interface SceneDocLike {
   redo(): boolean
   readonly canUndo: boolean
   readonly canRedo: boolean
-  readonly dirty: boolean
-  markSaved(): void
   save(): Promise<Uint8Array>
   /** the three.js object of a node */
   node(id: string): unknown

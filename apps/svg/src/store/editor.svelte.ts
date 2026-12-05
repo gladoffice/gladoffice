@@ -123,6 +123,11 @@ class DocumentState {
   #reportedDirty = false
   /** Told whenever the dirty flag flips. */
   onDirty: ((dirty: boolean) => void) | null = null
+  /**
+   * Told on every change of the document, undo and redo included (the save counter's
+   * `changed`; docs/spec/agent-rpc.md, One save contract); a load is none.
+   */
+  onChange: (() => void) | null = null
 
   constructor(editor: Editor, project?: Project) {
     this.#editor = editor
@@ -184,6 +189,7 @@ class DocumentState {
     this.historyRevision = revision
     if (effectiveCommand.bonePreview) this.#editor.previewBones(effectiveCommand.bonePreview)
     this.#notify()
+    this.onChange?.()
   }
 
   undo(): void {
@@ -194,6 +200,7 @@ class DocumentState {
     this.project = entry.undoProject
     this.historyRevision = entry.previousRevision
     this.#notify()
+    this.onChange?.()
   }
 
   redo(): void {
@@ -204,6 +211,7 @@ class DocumentState {
     this.project = entry.after
     this.historyRevision = entry.revision
     this.#notify()
+    this.onChange?.()
   }
 
   canUndo(): boolean {

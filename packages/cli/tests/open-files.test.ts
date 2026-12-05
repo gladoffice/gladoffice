@@ -9,7 +9,7 @@ import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { askOpen } from '../src/open-files'
 import { run } from './helpers'
-import { DOCX_BYTES, liveEnv, shortHome, startFakeApp, type FakeApp } from './live-helpers'
+import { liveEnv, shortHome, startFakeApp, type FakeApp } from './live-helpers'
 
 let app: FakeApp | undefined
 afterEach(async () => {
@@ -63,17 +63,27 @@ describe('open files', () => {
     expect(error.suggestion).toContain('close the tab')
   })
 
-  it('live save may write the path its own tab has open but not one another tab has open', async () => {
+  it("a live copy to the tab's own file is refused", async () => {
+    // Codex r10 P1.1: a copy written over the tab's own file could undo a newer Save
     app = await startFakeApp()
     const out = join(app.env.GLADOFFICE_HOME!, 'Report.docx')
+    writeFileSync(out, 'on disk')
     app.openTabs = () => [tab('t1')]
     const own = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
-    expect(own.code, own.stdout).toBe(0)
-    expect(readFileSync(out)).toEqual(DOCX_BYTES)
-    app.openTabs = () => [tab('t1'), tab('t9')]
+    expect(own.code).toBe(1)
+    expect(own.json()).toMatchObject({ code: 'file_open_in_app', detail: { tabId: 't1' } })
+    expect(readFileSync(out, 'utf8')).toBe('on disk')
+    // refused before the tab was asked for anything
+    expect(app.calls.map((call) => call.tool)).not.toContain('document_save')
+    app.openTabs = () => [tab('t9')]
     const other = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
     expect(other.code).toBe(1)
     expect(other.json()).toMatchObject({ code: 'file_open_in_app', detail: { tabId: 't9' } })
+    // the tab's own file is saved by the app, without a path
+    app.openTabs = () => [tab('t1')]
+    const saved = await run(['live', 'save', 't1', '--json'], { env: app.env })
+    expect(saved.code, saved.stdout).toBe(0)
+    expect(readFileSync(out, 'utf8')).toBe('on disk')
   })
 
   it('live open gives the tab its real path', async () => {

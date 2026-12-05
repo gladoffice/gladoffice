@@ -27,7 +27,9 @@ function fakeCanvas() {
           putImageData() {},
           drawImage() {},
           fillRect() {},
-          getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+          getImageData: (_x: number, _y: number, w: number, h: number) => ({
+            data: new Uint8ClampedArray(w * h * 4),
+          }),
         }
       }
       async convertToBlob({ type = 'image/png' }: { type?: string } = {}) {
@@ -46,12 +48,18 @@ describe('ICO export', () => {
     document.body.append(container)
     const onDirty = vi.fn()
     const onTitle = vi.fn()
-    const context = { platform: {} as Platform, lang: 'en', onDirty, onTitle, exportFile: async () => {} } as unknown as EditorContext
+    const context = {
+      platform: {} as Platform,
+      lang: 'en',
+      onDirty,
+      onTitle,
+      exportFile: async () => {},
+    } as unknown as EditorContext
     const handle = await mountEditor(container, context)
     expect(handle.saveFormats!().find((f) => f.id === 'ico')?.export).toBe(true)
     // an edit, so the picture is unsaved
     await press('i', { ctrlKey: true })
-    await vi.waitFor(() => expect(onDirty).toHaveBeenLastCalledWith(true))
+    await vi.waitFor(() => expect(onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)))
     onTitle.mockClear()
     onDirty.mockClear()
 
@@ -77,7 +85,13 @@ describe('ICO export', () => {
     const container = document.createElement('div')
     document.body.append(container)
     const onTitle = vi.fn()
-    const context = { platform: {} as Platform, lang: 'en', onDirty: vi.fn(), onTitle, exportFile: async () => {} } as unknown as EditorContext
+    const context = {
+      platform: {} as Platform,
+      lang: 'en',
+      onDirty: vi.fn(),
+      onTitle,
+      exportFile: async () => {},
+    } as unknown as EditorContext
     const handle = await mountEditor(container, context)
     await press('i', { ctrlKey: true })
 

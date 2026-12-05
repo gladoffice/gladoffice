@@ -689,7 +689,7 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/live.ts",
       "tests": [
-        "packages/cli/tests/live.test.ts › live save writes the bytes and marks the tab saved"
+        "packages/cli/tests/live.test.ts › live save without a path saves the tab through the app and with one writes a copy"
       ],
       "status": "covered"
     },

@@ -219,7 +219,8 @@ describe('music editor', () => {
     flushSync()
     expect(save(copy).disabled).toBe(false)
     // once saved, it has nothing to save
-    handle.saved!(await handle.save())
+    const saving = await handle.save()
+    handle.saved!(saving, saving.revision)
     flushSync()
     expect(save(copy).disabled).toBe(true)
     handle.dispose()
@@ -229,7 +230,7 @@ describe('music editor', () => {
     const original = musicFile(sampleBytes)
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, context(original))
-    expect(await handle.save()).toBe(original)
+    expect((await handle.save()).bytes).toBe(original.bytes)
     expect(handle.saveFormats!()).toEqual([
       {
         id: 'gladmusic',
@@ -269,7 +270,7 @@ describe('music editor', () => {
       expect(await handle.save({ background: true })).toBe(original)
       const copy = await handle.save()
       expect(new TextDecoder().decode(copy.bytes)).toBe(sample)
-      handle.saved!({ ...copy, id: 'f2', name: 'copy.gladmusic' })
+      handle.saved!({ ...copy, id: 'f2', name: 'copy.gladmusic' }, copy.revision)
       flushSync()
       expect(host.querySelector('.music-status')?.textContent).not.toContain(en.newerFile)
     } finally {

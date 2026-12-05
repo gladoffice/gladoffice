@@ -273,13 +273,17 @@ export function escape(ed: EditorState): boolean {
     closeDialog(ed, 'cancel')
     return true
   }
+  // a cancelled pending operation leaves its selection for the commands requested over it,
+  // as Enter's applied one does (image-editor.md, Busy)
   if (ed.mode) {
     ed.mode.handler.cancel?.()
     exitMode(ed)
+    ed.doc.noteSettled()
     return true
   }
   if (ed.handler?.cancel?.()) {
     draw(ed)
+    ed.doc.noteSettled()
     return true
   }
   if (ed.patchDrag || ed.marquee || ed.lasso) {
@@ -293,6 +297,7 @@ export function escape(ed: EditorState): boolean {
   }
   if (ed.moving) {
     cancelTransform(ed)
+    ed.doc.noteSettled()
     return true
   }
   return false

@@ -45,14 +45,6 @@ describe('history', () => {
     expect(doc.dirty).toBe(true)
   })
 
-  it('marked saved at the point its picture was read: a step after it stays a change', () => {
-    const doc = new PictureDoc(4, 4, solid(4, 4, [255, 255, 255, 255]))
-    const point = doc.savePoint()
-    doc.addLayer(blank(4, 4), 'A')
-    doc.markSaved(point)
-    expect(doc.dirty).toBe(true)
-  })
-
   it('undo and redo restore only the tiles a stroke touched', () => {
     const doc = new PictureDoc(256, 256, solid(256, 256, [255, 255, 255, 255]))
     const edit = doc.begin('brush')!

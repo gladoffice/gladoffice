@@ -260,11 +260,11 @@ function append(editor: Editor, text: string) {
 async function xml(file: OfficeFile) {
   return (await JSZip.loadAsync(file.bytes)).file('word/document.xml')!.async('string')
 }
-function acknowledge(handle: EditorHandle, file: OfficeFile) {
+function acknowledge(handle: EditorHandle, file: OfficeFile & { revision?: number }) {
   expect(handle.saved, 'The native entry must accept the shell persistence receipt').toBeTypeOf(
     'function',
   )
-  flushSync(() => handle.saved!(file))
+  flushSync(() => handle.saved!(file, file.revision))
 }
 
 it('Docs browser entry saves edits made while a DOCX is progressively opening', async () => {
@@ -297,7 +297,7 @@ it('Docs browser entry saves edits made while a DOCX is progressively opening', 
   const savedXml = await xml(saved)
   expect(savedXml).toContain('EDIT DURING OPEN')
   expect(savedXml).toContain('Paragraph 299')
-  expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+  expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
   editor.commands.undo()
   expect(editor.getText()).not.toContain('EDIT DURING OPEN')
   expect(editor.getText()).toContain('Paragraph 299')
@@ -404,10 +404,10 @@ it('Docs browser entry mounts the native Svelte root and preserves untouched byt
   const view = await open(file)
   await editorReady()
   const saved = await view.handle.save()
-  expect(saved).toEqual(file)
+  expect(saved).toEqual({ ...file, revision: expect.any(Number) })
   expect(saved.bytes).not.toBe(file.bytes)
   saved.bytes[0] ^= 0xff
-  expect(await view.handle.save()).toEqual(file)
+  expect(await view.handle.save()).toEqual({ ...file, revision: expect.any(Number) })
   expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
   expect(view.target.querySelector('[data-docs-root="svelte"]')).not.toBeNull()
 })
@@ -428,7 +428,9 @@ it('Docs browser entry adopts saved identity without resetting undo or cleaning 
   const pending = await view.handle.save()
   expect(pending.name).toBe('Renamed.docx')
   expect(await xml(pending)).toContain('Later edit.')
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  await vi.waitFor(() =>
+    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)),
+  )
   flushSync(() => expect(editor.commands.undo()).toBe(true))
   expect(editor.state.doc.textContent).toBe('Original document. First edit.')
   flushSync(() => expect(editor.commands.redo()).toBe(true))
@@ -443,7 +445,9 @@ it('Docs browser entry reports clean after undoing back to the opened DOCX', asy
   const view = await open()
   const editor = await editorReady()
   append(editor, ' Edited.')
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  await vi.waitFor(() =>
+    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)),
+  )
   flushSync(() => expect(editor.commands.undo()).toBe(true))
   await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
 })
@@ -643,7 +647,7 @@ it('Docs browser entry preserves Markdown source and saves semantic edits as Mar
   const view = await open(file)
   expect(view.target.querySelector('[data-docs-root="svelte"]')).not.toBeNull()
   const editor = await editorReady('Original Markdown.')
-  expect(await view.handle.save()).toEqual(file)
+  expect(await view.handle.save()).toEqual({ ...file, revision: expect.any(Number) })
   append(editor, ' Edited semantically.')
   const saved = await view.handle.save()
   expect(saved).toMatchObject({ id: file.id, name: 'Notes.md', mimeType: 'text/markdown' })
@@ -668,7 +672,9 @@ it('Docs browser entry sends no dirty report while capturing a Markdown save', a
   })
   const editor = await editorReady('Original Markdown.')
   append(editor, ' Edited.')
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  await vi.waitFor(() =>
+    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)),
+  )
   const before = vi.mocked(view.ctx.onDirty).mock.calls.length
   const saved = await view.handle.save()
   flushSync()
@@ -702,11 +708,11 @@ it.each(['docx', 'markdown'] as const)(
     const current = await view.handle.save({ background: true })
     expect(current.name).toBe(persisted.name)
     expect(editor.getText()).toContain('Later recovery.')
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
     acknowledge(view.handle, { ...recovery, name: 'Unacknowledged recovery' })
     expect((await view.handle.save({ background: true })).name).toBe(persisted.name)
     expect(view.ctx.onTitle).toHaveBeenLastCalledWith(persisted.name)
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
   },
 )
 
@@ -760,7 +766,7 @@ it('Docs browser entry wires Markdown tools to source-format saves', async () =>
   expect(captured.name).toBe('Tools.md')
   expect(new TextDecoder().decode(captured.bytes)).toBe('## Semantic heading.\n')
   flushSync(() => expect(editor.commands.undo()).toBe(true))
-  expect(await view.handle.save()).toEqual(file)
+  expect(await view.handle.save()).toEqual({ ...file, revision: expect.any(Number) })
   await view.dispose()
   const word = await open()
   await editorReady()
@@ -1151,7 +1157,7 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
     const editor = await editorReady()
     await handle.save({ background: true })
     append(editor, ' Export without saving.')
-    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
+    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)))
     const documentBefore = editor.state.doc
     const historyBefore = undoDepth(editor.state)
     const captured = await handle.save({ background: true })
@@ -1196,7 +1202,7 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
     // A background capture and derived exports cannot mint a user-save receipt.
     await handle.saved!({ ...captured, name: 'Forged persistence.docx' })
     expect(ctx.onTitle).not.toHaveBeenCalledWith('Forged persistence.docx')
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
     expect(editor.state.doc).toBe(documentBefore)
     expect(undoDepth(editor.state)).toBe(historyBefore)
     const after = await handle.save({ background: true })

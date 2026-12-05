@@ -28,7 +28,7 @@ import {
 import { GLAD_MIMETYPE } from '@gladoffice/platform/zip-head'
 import { assertPackageWithinLimits } from './limits'
 import { assertOfficeInput, packageForm, type OfficeFamily } from './sniff'
-import { assertNotOpen, noteInput, type OwnTab } from './open-files'
+import { assertNotOpen, noteInput } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 
 const MISSING: ErrorHints = { reason: 'missing_argument' }
@@ -152,13 +152,13 @@ const RENAME_RETRIES = 4
 
 /**
  * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
- * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), except for the tab
- * `own` that is being saved; then `writeOutput` writes it.
+ * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), whichever tab has it;
+ * then `writeOutput` writes it.
  */
 export async function writeChecked(
   abs: string,
   bytes: Uint8Array | string,
-  options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
+  options: { env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
   await assertNotOpen(realizedPath(abs), options)
   writeOutput(abs, await officeRepaired(abs, bytes))

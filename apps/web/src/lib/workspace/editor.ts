@@ -82,6 +82,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // an editor that already said its file cannot open keeps its failure panel
     if (typeof tab.failure === 'string') return
     tab.mounted = true
+    // a new editor counts its changes from 0
+    tab.editorRevision = 0
     // a slow editor that loads after all leaves no failure panel behind
     tab.failure = undefined
     void armFirstRecovery(tab)
@@ -120,6 +122,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.dirty = true
       tab.untouched = false
       tab.generation += 1
+      // the editor's change counter (docs/spec/agent-rpc.md, One save contract)
+      if (typeof data.revision === 'number') tab.editorRevision = data.revision
     }
     clearTimeout(tab.autosaveTimer)
     // an edit is input, even from a frame whose keys the shell cannot see
@@ -433,7 +437,7 @@ export async function mountInPage(
             const file = await captureEditor(handle, message, () =>
               receiveMounted({ type: 'capture-progress', requestId: message.requestId }),
             )
-            captures.keep(message.requestId, message.background, file)
+            captures.keep(message, file)
             receiveMounted({ type: 'serialized', requestId: message.requestId, file })
           } catch (error) {
             receiveMounted(captureFailure(error, message.requestId, messageForError(error)))
@@ -450,7 +454,7 @@ export async function mountInPage(
           )
       } else if (message.type === 'saved') {
         const file = captures.savedFile(message)
-        if (file) handle?.saved?.(file)
+        if (file) handle?.saved?.(file, message.revision)
       }
       // an item a library chose for this tab (docs/spec/libraries.md, 5)
       else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)
@@ -493,7 +497,8 @@ export async function mountInPage(
       ...(tab.chosen ? { chosen: true } : {}),
       platform,
       lang: currentLang(),
-      onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
+      onDirty: (dirty, revision) =>
+        receiveMounted({ type: 'dirty', dirty, ...(revision !== undefined ? { revision } : {}) }),
       onTitle: (title, named) =>
         receiveMounted({ type: 'title', title, ...(named ? { named: true } : {}) }),
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),

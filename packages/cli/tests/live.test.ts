@@ -292,6 +292,29 @@ describe('MCP live tools', () => {
     }
   }
 
+  it('a live save with a malformed path or tab is refused', async () => {
+    // Codex r10 P2: never dropped, so never a save of the tab itself or of the active tab
+    app = await startFakeApp()
+    const { client, close } = await mcpClient(app)
+    try {
+      await client.callTool({ name: 'live_connect', arguments: {} })
+      const calls = app.calls.length
+      const out = join(app.env.GLADOFFICE_HOME!, 'Saved.docx')
+      for (const malformed of [
+        { tabId: 't1', path: 42 },
+        { tabId: 7, path: out },
+      ]) {
+        const bad = await client.callTool({ name: 'live_document_save', arguments: malformed })
+        expect(bad.isError).toBe(true)
+        expect(JSON.parse((bad.content as any)[0].text)).toMatchObject({ code: 'invalid_argument' })
+      }
+      expect(app.calls.length).toBe(calls)
+      expect(existsSync(out)).toBe(false)
+    } finally {
+      await close()
+    }
+  })
+
   it('MCP live results carry pictures as image blocks and editor output as text', async () => {
     app = await startFakeApp()
     const { client, close } = await mcpClient(app)

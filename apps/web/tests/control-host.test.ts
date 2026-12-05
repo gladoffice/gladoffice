@@ -127,6 +127,22 @@ it('the shell control saves in the chosen format without the type dialog', async
   })
 })
 
+it("an AI Save As answers the written file's name and method, not the tab's earlier ones", async () => {
+  // Codex r10 P2: the user names the file in the picker; the reply names what was written
+  const tab = await mounted()
+  f.files.save.mockImplementationOnce(async (file: unknown) => ({
+    ...(file as OfficeFile),
+    name: 'Chosen.docx',
+  }))
+  f.files.lastSaveResult.mockImplementation(() => ({ method: 'download' }))
+  const control = host.createShellControl({ caller: 'bridge' })
+  const reply = await control.call('document_save_as', { tabId: tab.id, format: 'docx' })
+  expect(reply).toMatchObject({
+    ok: true,
+    value: { saved: true, name: 'Chosen.docx', method: 'download' },
+  })
+})
+
 it("an AI save, Save As or export tells the editor it is the AI's", async () => {
   const save = vi.fn(async (options?: EditorSaveOptions) => ({
     ...source,

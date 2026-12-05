@@ -29,6 +29,7 @@
     "./sha256": "./src/sha256.ts",
     "./content-digest": "./src/content-digest.ts",
     "./same-bytes": "./src/same-bytes.ts",
+    "./save-counter": "./src/save-counter.ts",
     "./base64": "./src/base64.ts",
     "./catalog-name": "./src/catalog-name.ts",
     "./canonical-json": "./src/canonical-json.ts",

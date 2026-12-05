@@ -7,15 +7,16 @@ import { mount, unmount } from 'svelte'
 import {
   BrowserLimitError,
   EditorNotReadyError,
+  type EditorCapture,
   type EditorContext,
   type EditorHandle,
-  type OfficeFile,
   type SaveFormat,
 } from '@gladoffice/platform'
 import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { createLazyPictureAgentSurface } from './agent/lazy'
-import { docFrom, PictureDoc, type SavePoint } from './doc'
+import { docFrom, PictureDoc } from './doc'
 import { canvasWrites, FORMATS, typeFor } from './save-formats'
 import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
@@ -94,7 +95,7 @@ export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
 ): Promise<EditorHandle> {
-  let original = context.file
+  const original = context.file
   const formats = await offeredFormats()
   /** whether a file of this name saves in its own format here */
   const saves = (file: string) =>
@@ -118,6 +119,19 @@ export async function mountEditor(
   // a file that only opens here is unsaved until it is saved as PNG; one scaled down on
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
+  // every new place in the history counts toward the next save, an undo and Start drawing
+  // too (docs/spec/agent-rpc.md, One save contract)
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
+    file: original,
+    unsaved: converted,
+  })
+  let place = doc.history.revision
+  /** counts a new place in the history; run before a capture reads the counter */
+  const counted = () => {
+    if (doc.history.revision === place) return
+    place = doc.history.revision
+    counter.changed()
+  }
   const props = $state({
     doc,
     lang: context.lang,
@@ -153,8 +167,8 @@ export async function mountEditor(
       props.canRedo = can.redo
     },
     onChange() {
-      props.unsaved = doc.dirty || converted
-      context.onDirty(props.unsaved)
+      counted()
+      props.unsaved = counter.dirty || converted
     },
     openPicture: pickPicture,
     fileItems: [] as FileMenuItem[],
@@ -332,33 +346,27 @@ export async function mountEditor(
   }
 
   /**
-   * The history place the last capture for a Save was read at: the shell's next `saved` is
-   * that capture's (it saves a tab once at a time, right after its capture), never a copy's
-   * or a recovery copy's, and never found from the bytes, which two captures of a clean
-   * picture share (docs/spec/image-editor.md, Busy)
-   */
-  let lastSave: SavePoint | undefined
-  /**
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
    * starts once what is under way has landed and no other holds the editor (after a Save As's
-   * options are confirmed), and nothing changes the picture until its bytes are made
+   * options are confirmed), and nothing changes the picture until its bytes are made; it
+   * carries the save counter it was read at (agent-rpc.md, One save contract)
    */
   async function capture(
     type: SaveType,
     fileName: string,
     options: SaveOptions | undefined,
-    forSave: boolean,
-  ): Promise<OfficeFile> {
+  ): Promise<EditorCapture> {
     const editor = props.editor
     editor?.context().hold('save')
     let bytes: Uint8Array
+    let revision: number
     try {
-      const point = doc.savePoint()
+      counted()
+      revision = counter.revision
       const blob = await (
         await codec()
       ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
       bytes = new Uint8Array(await blob.arrayBuffer())
-      if (forSave) lastSave = point
     } finally {
       editor?.context().release('save')
     }
@@ -368,6 +376,7 @@ export async function mountEditor(
       bytes,
       mimeType: type,
       lastModified: Date.now(),
+      revision,
     }
   }
 
@@ -386,7 +395,8 @@ export async function mountEditor(
       if (busy()) return
       clearInterval(waiting)
       waiting = undefined
-      if (props.unsaved) context.onDirty(true)
+      // asked again, with no new change
+      if (props.unsaved) context.onDirty(true, counter.revision)
     }, 500)
   }
 
@@ -406,7 +416,7 @@ export async function mountEditor(
       if (!options?.background && !options?.copy) props.editor?.cancelDialog()
       const request =
         options?.format && !options.background && !options.agent ? nextSaveRequest() : undefined
-      const perform = async (): Promise<OfficeFile> => {
+      const perform = async (): Promise<EditorCapture> => {
         const format = formats.find((f) => f.id === options?.format)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
         // a plain Save takes the options chosen last for the file's type (the codec's defaults
@@ -427,36 +437,36 @@ export async function mountEditor(
             : file
         // written under the format's name; the picture takes it only in `saved`, which a copy
         // in another format (an export, shell.md › Save as type) never calls
-        const forSave = !options?.background && !options?.copy
-        if (original && !doc.dirty && !converted && !format) {
-          if (forSave) lastSave = doc.savePoint()
-          return { ...original, id: fileId, name }
-        }
-        return capture(type, named(name), picked, forSave)
+        // the saved file only while nothing changed since that save captured it
+        counted()
+        const unchanged = counter.unchanged()
+        if (unchanged && !converted && !format)
+          return counter.stamp({ ...unchanged, id: fileId, name })
+        return capture(type, named(name), picked)
       }
       if (options?.background && props.editor) {
         return props.editor
           .context()
-          .enqueue(perform, { check: checkRecovery, finish: true }) as Promise<OfficeFile>
+          .enqueue(perform, { check: checkRecovery, finish: true }) as Promise<EditorCapture>
       }
       // at its turn a dialog open still or again is cancelled inside the Save's turn, or
       // refused by bytes for elsewhere (Busy)
       return props.editor ? props.editor.saveTurn(perform, !!options?.copy) : perform()
     },
     saveFormats: () => formats,
-    saved(file) {
-      // the shell's file is the picture's file from now on: the next Save writes there, and
-      // the place the Save's capture was read at is saved (image-editor.md, Busy)
-      const point = lastSave
-      lastSave = undefined
+    saved(file, revision) {
+      // the shell's file is the picture's file from now on: the next Save writes there; the
+      // picture is saved only if its counter is still the capture's, in the editor's own
+      // turn (image-editor.md, Busy; agent-rpc.md, One save contract)
       const adopt = () => {
         fileId = file.id
         name = file.name
         context.onTitle(name)
-        if (!point) return
-        original = file
+        counted()
+        if (!counter.saved(file, revision)) return
         converted = false
-        doc.markSaved(point)
+        doc.markSaved()
+        props.unsaved = false
       }
       if (props.editor) void props.editor.enqueue(adopt, false)
       else adopt()

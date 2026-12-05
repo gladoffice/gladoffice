@@ -149,7 +149,7 @@ describe('music agent surface', () => {
       },
     ])
     expect(result!.mutated).toBe(true)
-    expect(context.onDirty).toHaveBeenCalledWith(true)
+    expect(context.onDirty).toHaveBeenCalledWith(true, expect.any(Number))
     expect(firstNote(await score())).toBe(79)
     // the editor's own undo reverts the whole batch in one step
     expect(await handle.undo!()).toBe(true)
@@ -345,7 +345,7 @@ describe('music agent surface', () => {
     expect(missing!.isError).toBe(true)
     expect(missing!.output).toContain('unknown section "nope"')
     expect(await score()).toEqual(before)
-    expect(context.onDirty).not.toHaveBeenCalledWith(true)
+    expect(vi.mocked(context.onDirty).mock.calls.map(([dirty]) => dirty)).not.toContain(true)
     handle.dispose()
   })
 

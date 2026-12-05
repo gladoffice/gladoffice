@@ -9,12 +9,14 @@ import { flushSync, mount, unmount } from 'svelte'
 import '@gladoffice/ui/tokens.css'
 import './styles.css'
 import type {
+  EditorCapture,
   EditorContext,
   EditorHandle,
   FontSubstitution,
   ImportSummary,
   OfficeFile,
 } from '@gladoffice/platform'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import Editor from './Editor.svelte'
 import type { EditorConfig, TemplateLibrary } from './components/config'
 import type { DesignService } from './restyle/service'
@@ -548,6 +550,9 @@ export async function mountEditor(
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   let lastEdit: number | null = null
+  // every edit counts toward the next save, an undo too (docs/spec/agent-rpc.md, One save
+  // contract); display-only changes (no new stamp) are none
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   // this document's packed media: a capture re-packs only the media that changed
   const gladMedia: GladMediaCache = new Map()
   const config: EditorConfig = {
@@ -625,7 +630,10 @@ export async function mountEditor(
         : undefined,
     onDirty: (dirty) => {
       const stamp = editor.doc.updatedAt
-      if (dirty !== lastDirty || (dirty && stamp !== lastEdit)) context.onDirty((lastDirty = dirty))
+      if (lastEdit !== null && stamp !== lastEdit) counter.changed()
+      // content no file holds yet (a template), with no edit of its own
+      else if (dirty && !lastDirty) context.onDirty(true, counter.revision)
+      lastDirty = dirty
       lastEdit = stamp
     },
   }
@@ -680,26 +688,20 @@ export async function mountEditor(
   const entry = { dispose }
   active = entry
 
-  /** the edit stamp of the last user save's capture, until the host confirms the write */
-  let pending: number | null = null
-  /**
-   * After the document stamped `captured` was serialized: an edit made meanwhile is
-   * reported again, because the host counts reports and would otherwise take the tab for
-   * saved. A user save is marked saved only when the host confirms the write (`saved`);
-   * a recovery capture saves nothing. Display-only changes (no stamp) are not edits.
-   */
-  const settle = (captured: number, background: boolean) => {
-    if (editor.doc.updatedAt !== captured) {
-      pending = null
-      context.onDirty((lastDirty = true))
-    } else if (!background) pending = captured
-  }
   return {
-    async save(options): Promise<OfficeFile> {
+    async save(options): Promise<EditorCapture> {
       // the Save As font choice is the document's before it is encoded (font-embedding.md, 2)
-      if (options?.fonts)
-        (await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
-      const captured = editor.doc.updatedAt
+      if (options?.fonts) {
+        const before = editor.documentNow.fonts
+        ;(await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
+        // a change with no edit stamp, counted all the same
+        if (editor.documentNow.fonts !== before) counter.changed()
+      }
+      // the counter of the document taken just below, every change before it counted (the
+      // count runs in an effect): a user save is marked saved only when the host confirms
+      // the write of it (`saved`)
+      flushSync()
+      const revision = counter.revision
       const background = !!options?.background
       // a user save brings page 1's title, which the shell suggests while the document is
       // untitled (docs/spec/shell.md, First save suggests the first page's title)
@@ -720,16 +722,15 @@ export async function mountEditor(
             format,
             options?.onProgress,
           )
-          settle(captured, background)
           return {
             id: fileId,
             name: `${stem}.${format}`,
             bytes: written,
             mimeType: CONVERTED_TYPES[format],
             lastModified: Date.now(),
+            revision,
           }
         }
-        settle(captured, background)
         if (skipped && !background)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
         const name = options?.format ? `${stem}.${options.format}` : fileName!
@@ -742,10 +743,10 @@ export async function mountEditor(
           mimeType: pptxType(name),
           lastModified: Date.now(),
           ...titled,
+          revision,
         }
       }
       const bytes = await gladBytes(editor.documentNow)
-      settle(captured, background)
       return {
         id: fileId,
         name: fileName ?? gladofficeFileName(editor.doc.name),
@@ -753,6 +754,7 @@ export async function mountEditor(
         mimeType: GLADOFFICE_MIME,
         lastModified: Date.now(),
         ...titled,
+        revision,
       }
     },
     saveFormats() {
@@ -764,12 +766,12 @@ export async function mountEditor(
     documentProperties() {
       ui.dialog = 'document-properties'
     },
-    saved(file) {
+    saved(file, revision) {
       fileId = file.id
       fileName = file.name
       editor.neverSaved = false
-      if (pending !== null && editor.doc.updatedAt === pending) editor.markSaved()
-      pending = null
+      // an edit made while the host wrote the file is not in it: still unsaved
+      if (counter.saved(file, revision)) editor.markSaved()
     },
     // the tab's name is the document's (docs/spec/editors.md, Design › No name field): not an
     // edit, so no undo step and no unsaved change

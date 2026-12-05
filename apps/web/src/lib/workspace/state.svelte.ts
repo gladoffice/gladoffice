@@ -135,6 +135,13 @@ export class Tab {
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
   generation = 0
+  /**
+   * the editor's change counter, as it last reported it (docs/spec/agent-rpc.md, One save
+   * contract); 0 from each mount on
+   */
+  editorRevision = 0
+  /** changes the shell made itself (a linked tab's host closed): no capture holds them */
+  shellChanges = 0
   /** the `generation` the last recovery copy holds: the 15 s capture skips a tab still at it */
   copiedGeneration = -1
   closed = false
@@ -294,6 +301,8 @@ export const requests = new Map<
     reject: (reason: Error) => void
     timer: number
     background: boolean
+    /** a capture for a Save, whose bytes the editor's host keeps (`createCaptureKeeper`) */
+    kept: boolean
   }
 >()
 /** read by `restoreSession`, which yields to a navigation made meanwhile */

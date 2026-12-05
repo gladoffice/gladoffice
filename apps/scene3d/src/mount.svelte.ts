@@ -7,6 +7,7 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { agentRender, editorAgent, ownLibrary } from './agent'
 import { SceneController } from './controller.svelte'
 import { agentRecipes, createDoc, exportModel, openDoc, type SceneDocLike } from './core'
@@ -85,12 +86,17 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
   })
+  // every change counts toward the next save, an undo too (docs/spec/agent-rpc.md, One save
+  // contract); heard before the controller's own listener, which shows it
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
+    file: original,
+    unsaved: converted,
+  })
+  const stopCounting = doc.onChange(() => counter.changed())
   const report = () => {
     props.canUndo = doc.canUndo
     props.canRedo = doc.canRedo
-    const unsaved = doc.dirty || converted
-    if (unsaved !== props.unsaved) context.onDirty(unsaved)
-    props.unsaved = unsaved
+    props.unsaved = counter.dirty
   }
   const controller = new SceneController(doc, report)
   controller.strings = strings
@@ -150,16 +156,19 @@ export async function mountEditor(
       // an export is written under its own name; the scene's file and name stay
       if (chosen?.export) return exported(chosen)
       if (chosen && !name.toLowerCase().endsWith('.glb')) name = `${base(name)}.glb`
-      if (original && !doc.dirty && !converted && !chosen) return original
-      return file(await doc.save(), GLB, name)
+      // the saved file only while nothing changed since that save captured it
+      const unchanged = counter.unchanged()
+      if (unchanged && !converted && !chosen) return counter.stamp(unchanged)
+      return counter.stamp(file(await doc.save(), GLB, name))
     },
     saveFormats: () => FORMATS,
-    saved(saved: OfficeFile) {
+    saved(saved: OfficeFile, revision?: number) {
       original = saved
       name = saved.name
       converted = false
       controller.title = base(name)
-      doc.markSaved()
+      // a change made while the shell wrote the file is not in it: still unsaved
+      counter.saved(saved, revision)
       report()
       context.onTitle(name)
     },
@@ -188,6 +197,7 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     dispose() {
       disposed = true
+      stopCounting()
       agent?.dispose()
       controller.dispose()
       void unmount(app)

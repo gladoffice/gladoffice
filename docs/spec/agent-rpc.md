@@ -367,16 +367,39 @@ state alone`).
   every save that writes: the user's Save and Save As, a linked tab's save and an agent's
   `document_save`/`document_save_as`. A save is clean only if the tab's change counter
   still equals the counter its capture was taken at once the save's last step has
-  finished, so an edit made while it writes keeps the tab unsaved, and a Save As in
-  another format reopens the tab on the saved file only if nothing was edited by then (`a
-Save As in another format edited during its last step reopens nothing`). One save runs per tab
-  at a time: the tab is marked busy before the save's first await, and a second save
-  does nothing (an agent's is refused as `busy`), a linked tab's too (`a second Save of a
-linked tab while the first starts does nothing`). When the file was written but keeping it in the
-  browser's storage failed (a full IndexedDB), the tab still takes the written file's
-  name and handle and shows the storage warning; the tab never shows one file while its
-  handle writes another (`a Save As written to disk whose storage failed adopts the new
-file`).
+  finished, so an edit made while it writes keeps the tab unsaved. A Save As in another
+  format reopens the tab on the saved file only if nothing was edited by then; otherwise
+  the written file is a copy, and the tab keeps its file, its name and its edit, and its
+  next Save asks where (`a Save As in another format edited during its last step reopens
+nothing`). One save runs per tab at a time: the tab is marked busy before the save's
+  first await, and a second save does nothing (an agent's is refused as `busy`), a linked
+  tab's too (`a second Save of a linked tab while the first starts does nothing`). A
+  linked tab's save registers its request with the host before it awaits anything, so
+  the host closing at any point answers it, and the host closing makes the tab a changed
+  document (`a linked tab whose host closes while it saves stays unsaved`).
+
+  A save is confirmed only by a write the app can see: a file written through a file
+  handle, or a download whose file the browser's storage kept. When keeping it in the
+  browser's storage failed (a full IndexedDB), the save is not confirmed: the tab keeps
+  its file, its name, its handle and its unsaved edit, its recovery copy stays, the next
+  Save asks where, the storage warning shows, and closing the tab asks first. The file
+  handles the browser keeps are not rebound to the written file either, so opening the
+  original again never sends a later Save to the other file (`a Save As written to disk
+whose storage failed keeps the tab unsaved on its file`, `a download whose storage failed
+keeps the tab unsaved`, `a failed browser copy leaves the file handle as it was`).
+
+- **One save contract for every editor** (owner decision, 2026-12-05). Every editor that
+  takes `saved` keeps a change counter (`createSaveCounter`, `@gladoffice/platform/save-counter`)
+  that grows by one on every document change, also one made while the document is already
+  unsaved, and reports it with the change (`onDirty(true, revision)`). A capture for a
+  Save carries the counter it was taken at (`EditorCapture.revision`), and the shell's
+  `saved` gives it back: the editor is saved only if its counter is still there; if it
+  moved on, the editor stays unsaved and reports its counter again. The shell's tab is
+  unsaved while the editor's last reported counter is not the saved capture's. An editor
+  gives back the saved file for an unedited document only while its counter is where
+  that save captured it. Starting over (Start drawing, a new canvas) is a change
+  (`an edit made while a save writes keeps the document unsaved`, `a save of an older
+capture marks nothing saved`, `the saved file comes back only while nothing changed`).
 
 - **`document_export`** lists and writes the tab's export formats: its other Save As
   formats (a conversion that leaves the tab as it is) and the formats the editor

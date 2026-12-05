@@ -2039,13 +2039,12 @@ one chunk on use; the worker side stays out`.
       Save compares document revisions. Undo to the oldest retained state still includes
       evicted edits and requires encoding when that revision differs from the saved one.
       The shell owns the tab's file and its saved state (agent-rpc.md, A capture is a copy);
-      the editor follows what `saved` tells it. Only the shell's own saves send `saved`, one
-      at a time per tab, each right after the capture it wrote, so the editor marks saved
-      the history place its last capture for a Save was read at (never a copy's or a
-      recovery copy's), kept by that capture and never found from its bytes (two captures
-      of a clean picture share one array): `saved marks the place of the last Save capture,
-not a later copy's`. It always takes the file's id and name, so the next Save writes
-      that file.
+      the editor follows what `saved` tells it, by the one save contract (agent-rpc.md, One
+      save contract): every new place in the history (a step, an undo, a redo, Start
+      drawing) counts one more, each capture carries the count it was read at, and `saved`
+      marks the picture saved only while its count is still the capture's, checked in the
+      editor's own turn (`saved marks the place of the last Save capture, not a later
+copy's`). It always takes the file's id and name, so the next Save writes that file.
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
       preview (Layer Style, an adjustment) is ever written. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
@@ -2063,12 +2062,15 @@ never copies the preview Save cancels`); bytes for elsewhere refuse. A dialog a
       once (`a Save waiting behind an import cancels the page chooser it opens`, `a Save asked
 for while a new adjustment layer's dialog loads never writes its preview`, `a Save asked
 for over Remove Background's open dialog cancels it and saves`). Start drawing on the
-      start card is a new place in the history (no undo step; a picture still clean stays
-      clean), so a Save captured before it never marks the new canvas saved (`a Save
-captured before Start drawing never marks the new canvas saved`). Enter that applies a
-      pending transform, crop or tool operation leaves its selection for the commands
-      requested over it, as a command's settling does (`Delete over a pending transform
-committed with Enter keeps the selection shown at the key`). A command requested while a dialog holds the
+      start card is a new place in the history (no undo step), so a Save captured before
+      it never marks the new canvas saved, and a Save finished before it never answers the
+      next Save with the earlier canvas (`a Save captured before Start drawing never marks
+the new canvas saved`, `a Save after Start drawing writes the new canvas, not the one saved
+before`). Enter that applies a pending transform, crop or tool operation leaves its
+      selection for the commands requested over it, as a command's settling does, and so
+      does Escape that cancels one (`Delete over a pending transform committed with Enter
+keeps the selection shown at the key`, `Delete over a pending transform cancelled with
+Escape keeps the selection shown at the key`). A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
       change the document only in a queue turn. A menu command, Repeat Filter, Fill
@@ -2297,7 +2299,7 @@ person does changes the picture`, `a tool's code loading during an agent's run n
 hold: the canvas stays shut`, `a press held when an agent's edit starts ends as its release would:
 a stroke, Blur's, the wand's selection`, `an agent's edit starts after a text commit waiting for
 its font: the text never joins it`, `a press held is a reason for a recovery copy to wait: held()
-until its release`, `a step taken after undoing back from the saved one is a change, the same number of steps or not`, `marked saved at the point its picture was read: a step after it stays a change` (`core.test.ts`), `Save As encodes under its own hold, after its options are confirmed: nothing changes the picture meanwhile`, `a dialog request replaced before it shows is answered as cancelled at once (a second PDF page chooser)`, `a press while a release is still running is not taken: no half-started press`, `the question's Rasterize acts on the layer it was asked for, whichever is chosen meanwhile` (`shape-layers.test.ts`), `Save with a stroke still held on an unchanged file saves the stroke, not the file as opened`, `Save during an agent's batch waits until it has ended, and saves what is left (stopped: rolled back)`, `the PDF page chooser, replaced by another or closed, answers Cancel: no import waits for it`, `a dialog marked data-busy-exempt that mounts while the editor is busy takes input (Remove Background)`, `Rasterize acts on the layer active at the click, after the edits before it land`, `a Move drag held while a paste decodes is rendered first, then the paste lands (Busy)` (`clipboard.test.ts`), `pressed twice, the second waits for the first: each blurs what the one before left` (Repeat Filter, `filters.test.ts`), `Make shape creates its captured path before the following command reads the layer` (Make shape, `pen.test.ts`), `Apply and Save read the picture only after a text waiting for its font has landed (landed)`, `a run stopped while it waits for another long action applies nothing and holds nothing`, `a Move drag held when a run starts is rendered where it was dragged before its frame is applied`, `a paste still decoding when a run starts lands before it`, `a control mounted while the editor is busy takes no input either`, `Enter never applies a dialog's OK while the editor is busy`, `Repeat Filter reads the pixels left by the preceding command` (Repeat Filter, `filters.test.ts`), `a text commit still drawing (its font loading) when Enhance ends:
+until its release`, `a step taken after undoing back from the saved one is a change, the same number of steps or not` (`core.test.ts`), `Save As encodes under its own hold, after its options are confirmed: nothing changes the picture meanwhile`, `a dialog request replaced before it shows is answered as cancelled at once (a second PDF page chooser)`, `a press while a release is still running is not taken: no half-started press`, `the question's Rasterize acts on the layer it was asked for, whichever is chosen meanwhile` (`shape-layers.test.ts`), `Save with a stroke still held on an unchanged file saves the stroke, not the file as opened`, `Save during an agent's batch waits until it has ended, and saves what is left (stopped: rolled back)`, `the PDF page chooser, replaced by another or closed, answers Cancel: no import waits for it`, `a dialog marked data-busy-exempt that mounts while the editor is busy takes input (Remove Background)`, `Rasterize acts on the layer active at the click, after the edits before it land`, `a Move drag held while a paste decodes is rendered first, then the paste lands (Busy)` (`clipboard.test.ts`), `pressed twice, the second waits for the first: each blurs what the one before left` (Repeat Filter, `filters.test.ts`), `Make shape creates its captured path before the following command reads the layer` (Make shape, `pen.test.ts`), `Apply and Save read the picture only after a text waiting for its font has landed (landed)`, `a run stopped while it waits for another long action applies nothing and holds nothing`, `a Move drag held when a run starts is rendered where it was dragged before its frame is applied`, `a paste still decoding when a run starts lands before it`, `a control mounted while the editor is busy takes no input either`, `Enter never applies a dialog's OK while the editor is busy`, `Repeat Filter reads the pixels left by the preceding command` (Repeat Filter, `filters.test.ts`), `a text commit still drawing (its font loading) when Enhance ends:
 the result is a new layer, the text kept`, `while the dialog is open, no key or paste outside it reaches the picture`,
     `a group's layer changed meanwhile gets the result inside its group`, `a text whose source
 changed meanwhile, with the same pixels, keeps its source: the result is a new layer`, `the

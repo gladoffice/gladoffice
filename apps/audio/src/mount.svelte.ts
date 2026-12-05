@@ -24,6 +24,7 @@ import {
 } from './formats'
 import { stringsFor, text, uiLang } from './i18n'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
 
 function pickFile(): Promise<File | null> {
   return new Promise((resolve) => {
@@ -128,15 +129,19 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
   })
+  // every change counts toward the next save, an undo too (docs/spec/agent-rpc.md, One save
+  // contract): the tab stays unsaved until a save of the latest one
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
+    file: original,
+    unsaved: converted,
+  })
   const controller = new AudioController(
     doc,
     () => {
       props.canUndo = doc.canUndo
       props.canRedo = doc.canRedo
-      // the tab stays unsaved until a save, even when undo comes back to the saved sound
-      // (the shell keeps a tab dirty once told), so Save says the same
-      props.unsaved ||= doc.dirty || converted
-      context.onDirty(props.unsaved)
+      counter.changed()
+      props.unsaved = true
     },
     (playing) => context.onPlaying?.(playing),
     pickFile,
@@ -285,7 +290,9 @@ export async function mountEditor(
         chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
-      if (original && !doc.dirty && !converted && !chosen) return original
+      // the saved file only while nothing changed since that save captured it
+      const unchanged = counter.unchanged()
+      if (unchanged && !converted && !chosen) return counter.stamp(unchanged)
       // Save As MP3 or Opus asks the bitrate; Save, a recovery copy and an AI's save take
       // the last one (docs/spec/agent-rpc.md, No editor dialog on an AI save)
       if (chosen && BITRATES[chosen.id] && !options?.background && !options?.agent) {
@@ -327,7 +334,7 @@ export async function mountEditor(
             format: writes!.as,
           }),
         )
-      return notices.length ? { ...file, notices } : file
+      return counter.stamp(notices.length ? { ...file, notices } : file)
     },
     saveFormats: () => formats,
     exportFormats: () => formats,
@@ -336,9 +343,11 @@ export async function mountEditor(
     setAi() {
       // no AI controls of its own: the shell's dock offers the agent
     },
-    saved(file: OfficeFile) {
+    saved(file: OfficeFile, revision?: number) {
       original = file
       name = file.name
+      // a change made while the shell wrote the file is not in it: still unsaved
+      const clean = counter.saved(file, revision)
       // the format of the save the shell adopted (wav and wav24 share a type, so the last
       // save's own id when it matches)
       const type = (id: string) => FORMATS.find((f) => f.id === id)?.mimeType
@@ -349,8 +358,7 @@ export async function mountEditor(
             format)
       converted = false
       foreign = undefined
-      doc.markSaved()
-      props.unsaved = false
+      props.unsaved = !clean
       props.title = name
       context.onTitle(name)
     },

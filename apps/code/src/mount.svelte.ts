@@ -25,6 +25,7 @@ import { previewKindFor } from './preview'
 import { codeSaveFormats, convertibleFormat } from './save-formats'
 import { codeExportFormats, DOCX_MIME } from './export-formats'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
 import { loadStrings, translate } from './strings'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
@@ -111,6 +112,11 @@ export async function mountEditor(
   let written = read
   const keepsOriginal = () =>
     !!original && !edited && (!encodingChosen || write.encoding === read.encoding)
+  // every change counts toward the next save, a save encoding too (docs/spec/agent-rpc.md,
+  // One save contract)
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
+    file: original,
+  })
   let view: EditorView | undefined
   const props = $state({
     printTarget: container,
@@ -134,7 +140,7 @@ export async function mountEditor(
       if (!edited) edited = true
       props.canReopen = false
       props.unsaved = true
-      context.onDirty(true)
+      counter.changed()
       // a new document is named from its first heading until it is saved
       if (!original && !nameGiven) {
         const derived = autoName(text) ?? newFileName
@@ -163,7 +169,7 @@ export async function mountEditor(
       props.saveEncoding = encoding
       if (!keepsOriginal()) {
         props.unsaved = true
-        context.onDirty(true)
+        counter.changed()
       }
     },
     onOpen: () => context.request?.('open'),
@@ -312,9 +318,10 @@ export async function mountEditor(
     },
     async save(options?: EditorSaveOptions): Promise<OfficeFile> {
       if (options?.format && saveFormats && options.format !== saveFormats[0]!.id)
-        return convertTo(options.format)
+        return counter.stamp(await convertTo(options.format))
       // Unedited files go back byte for byte, whatever their encoding.
-      if (original && keepsOriginal()) return original
+      const unchanged = counter.unchanged()
+      if (unchanged) return counter.stamp(unchanged)
       let bytes = isUnicodeEncoding(write.encoding)
         ? encodeText(text, write.encoding, write.bom)
         : (await legacyText()).encodeText(text, write.encoding, write.bom)
@@ -328,20 +335,20 @@ export async function mountEditor(
           encoding: TEXT_ENCODING_LABELS[write.encoding],
         })
       }
-      return {
+      return counter.stamp({
         id: original?.id ?? untitledId,
         name,
         bytes,
         mimeType: original?.mimeType || mimeTypeForName(name),
         lastModified: Date.now(),
-      }
+      })
     },
-    saved(file: OfficeFile) {
+    saved(file: OfficeFile, revision?: number) {
       original = file
       name = file.name
       // Text typed while the shell wrote this file is not in it: stay edited, so the
       // next save writes it instead of returning the file on disk.
-      edited = text !== decodeTextAs(file.bytes, written.encoding).text
+      edited = !counter.saved(file, revision)
       // the file on disk is now in the encoding that was written
       // and the next Save writes it again
       read = written

@@ -26,15 +26,23 @@ export function captureEditor(
 }
 
 /**
- * A host's last capture for a Save (not a recovery copy's): its bytes stay here, so the
- * shell's `saved` for it names the capture instead of sending the bytes back, and the editor
- * gets its own array again (docs/spec/quality.md, Saves and opens off the page).
+ * A host's last capture for a Save (not a recovery copy's, nor a copy for elsewhere, which a
+ * Save's `saved` never names): its bytes stay here, so the shell's `saved` for it names the
+ * capture instead of sending the bytes back, and the editor gets its own array again
+ * (docs/spec/quality.md, Saves and opens off the page).
  */
 export function createCaptureKeeper() {
   let kept: { requestId: string; bytes: Uint8Array } | undefined
   return {
-    keep(requestId: string, background: boolean | undefined, file: OfficeFile): void {
-      if (!background) kept = { requestId, bytes: file.bytes }
+    keep(
+      request: Pick<
+        Extract<ShellToEditor, { type: 'serialize' }>,
+        'requestId' | 'background' | 'copy'
+      >,
+      file: OfficeFile,
+    ): void {
+      if (!request.background && !request.copy)
+        kept = { requestId: request.requestId, bytes: file.bytes }
     },
     /**
      * the saved file with its bytes; undefined for a capture this host no longer keeps (the

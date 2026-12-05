@@ -22,6 +22,7 @@ import {
   savedMessage,
   serialize,
   settleSaved,
+  unchangedSince,
   workspace,
   type Tab,
 } from './workspace.svelte'
@@ -74,17 +75,21 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
   const host = link && findTab(link.hostId)
   if (!link || !host) return saveTab(tab)
   tab.saving = true
+  // registered before anything is awaited, so the host closing at any point answers it
+  // (docs/spec/agent-rpc.md, A capture is a copy)
+  const requestId = crypto.randomUUID()
+  let settle!: (answer: Outcome) => void
+  const answered = new Promise<Outcome>((resolve) => (settle = resolve))
+  pending.set(requestId, { hostId: host.id, resolve: settle })
   try {
     await tab.recovery.pause()
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
     const taken = await serialize(tab)
     const { notices: _notices, saveAsFormat: _format, ...file } = taken.file
-    const requestId = crypto.randomUUID()
-    const answer = await new Promise<Outcome>((resolve) => {
-      pending.set(requestId, { hostId: host.id, resolve })
+    if (pending.has(requestId))
       host.send({ type: 'linked-save', requestId, linkId: link.linkId, file })
-    })
+    const answer = await answered
     const notices = noticesOf(tab)
     if (answer.outcome === 'gone') {
       notify(() => t(notices.gone, { document: host.title }), true, {
@@ -94,10 +99,11 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       return false
     }
     if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
-    if (tab.generation === taken.revision) await removeOwnRecovery(tab)
-    // after the last await: an edit reported meanwhile keeps the tab unsaved
-    settleSaved(tab, taken.revision)
-    tab.send(savedMessage(tab, taken.token, file, !tab.dirty))
+    if (unchangedSince(tab, taken)) await removeOwnRecovery(tab)
+    // after the last await: an edit reported meanwhile, or the host closing, keeps the tab
+    // unsaved
+    settleSaved(tab, taken)
+    tab.send(savedMessage(tab, taken, file, !tab.dirty))
     notify(() => t(notices.updated), false, {
       label: () => t('linkedUndo'),
       run: () => findTab(host.id)?.send({ type: 'linked-undo' }),
@@ -108,6 +114,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
     return false
   } finally {
+    pending.delete(requestId)
     tab.saving = false
     tab.recovery.resume()
     if (tab.dirty && !tab.closed) void autosave(tab)
@@ -124,6 +131,8 @@ export function hostClosed(host: Tab): void {
   const linked = workspace.tabs.filter((tab) => tab.link?.hostId === host.id)
   for (const tab of linked) {
     tab.link = undefined
+    // a change no capture holds: a save of the link that lands later leaves it unsaved
+    tab.shellChanges += 1
     tab.dirty = true
     // Save asks where: its file exists nowhere yet
     tab.saveAsFirst = true

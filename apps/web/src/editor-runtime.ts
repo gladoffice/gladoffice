@@ -251,7 +251,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         const file = await captureEditor(handle, data, () =>
           send({ type: 'capture-progress', requestId: data.requestId }),
         )
-        captures.keep(data.requestId, data.background, file)
+        captures.keep(data, file)
         send({ type: 'serialized', requestId: data.requestId, file })
       } catch (error) {
         send(captureFailure(error, data.requestId, messageForError(error)))
@@ -273,7 +273,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-save-complete', { detail: { file, clean: data.clean } }),
       )
-      handle?.saved?.(file)
+      handle?.saved?.(file, data.revision)
     } else if (data.type === 'saving') {
       // a long save: editors with a status line show it (docs/spec/shell.md, Saving shows
       // on the tab)
@@ -377,7 +377,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(design
         ? { onCompositionNotes: (notes) => send({ type: 'composition-notes', notes }) }
         : {}),
-      onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
+      onDirty: (dirty: boolean, revision?: number) =>
+        send({ type: 'dirty', dirty, ...(revision !== undefined ? { revision } : {}) }),
       onTitle: (title: string, named?: boolean) =>
         send({ type: 'title', title, ...(named ? { named: true as const } : {}) }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),

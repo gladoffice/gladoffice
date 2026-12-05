@@ -72,6 +72,19 @@ async function mounted(saved?: EditorHandle['saved']) {
   expect(tab.mounted).toBe(true)
   return tab
 }
+/**
+ * Answers the Save's capture with `file`, then the recovery copy an unsaved tab asks for at
+ * the save's end (`finish` cleared first, so the copy's request is the one answered)
+ */
+function answerSave(file: EditorCapture) {
+  const save = finish!
+  finish = undefined
+  save(file)
+}
+async function answerRecovery() {
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source })
+}
 /** the saving messages the tab sent its editor, in order */
 function savingMessages(send: { mock: { calls: unknown[][] } }) {
   return send.mock.calls
@@ -274,9 +287,36 @@ it('an edit during a Save keeps the tab unsaved', async () => {
   finish!({ ...source })
 })
 
-it('a Save As written to disk whose storage failed adopts the new file', async () => {
-  // Codex r9 P1.4: the platform wrote B and rebound the id to B's handle, then IndexedDB
-  // refused the stored copy; the tab never shows A while its handle writes B
+it("the tab is unsaved while its editor's counter is not the saved capture's", async () => {
+  // agent-rpc.md, One save contract: the editor's counter, not its clean/dirty turns
+  const saved = vi.fn()
+  const tab = await mounted(saved)
+  editorContext!.onDirty(true, 1)
+  const first = workspace.saveTab(tab)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source, revision: 1 })
+  expect(await first).toBe(true)
+  expect(tab.dirty).toBe(false)
+  expect(saved.mock.calls[0]![1]).toBe(1)
+  // the capture's counter never reaches the stored file
+  expect(tab.file).not.toHaveProperty('revision')
+
+  // a change reported while the next save writes, still dirty all along
+  editorContext!.onDirty(true, 2)
+  finish = undefined
+  const second = workspace.saveTab(tab)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  editorContext!.onDirty(true, 3)
+  answerSave({ ...source, revision: 2 })
+  expect(await second).toBe(true)
+  expect(tab.dirty).toBe(true)
+  expect(saved.mock.calls[1]![1]).toBe(2)
+  await answerRecovery()
+})
+
+it('a Save As written to disk whose storage failed keeps the tab unsaved on its file', async () => {
+  // Codex r10 P1.6: the platform wrote B, then IndexedDB refused the stored copy and the
+  // handle went back to A's; the tab keeps A, unsaved, and asks for Save As next time
   const saved = vi.fn()
   const tab = await mounted(saved)
   editorContext!.onDirty(true)
@@ -288,17 +328,44 @@ it('a Save As written to disk whose storage failed adopts the new file', async (
       new DOMException('full', 'QuotaExceededError'),
     )
   })
+  tab.recoveryFile = { ...source, id: 'recovery' }
   const saving = workspace.saveTab(tab, true)
   await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source })
-  expect(await saving).toBe(true)
-  expect(tab).toMatchObject({ title: 'B.docx', dirty: false, saveMethod: 'file-system' })
-  expect(tab.file).toMatchObject({ id: 'report', name: 'B.docx' })
-  expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'report', name: 'B.docx' })
+  answerSave({ ...source })
+  expect(await saving).toBe(false)
+  expect(tab).toMatchObject({ title: 'Report.docx', dirty: true, saveAsFirst: true })
+  expect(tab.file).toMatchObject({ id: 'report', name: 'Report.docx' })
+  expect(saved).not.toHaveBeenCalled()
+  expect(f.autosave.remove).not.toHaveBeenCalled()
   const notices = f.notify.mock.calls.map(([message]) =>
     typeof message === 'function' ? message() : message,
   )
   expect(notices).toContain('savedButNoRecovery')
+  await answerRecovery()
+})
+
+it('a download whose storage failed keeps the tab unsaved', async () => {
+  // Codex r10 P1.5: a download is never confirmed written, and its stored copy failed
+  const saved = vi.fn()
+  const tab = await mounted(saved)
+  editorContext!.onDirty(true)
+  tab.recoveryFile = { ...source, id: 'recovery' }
+  const { SavePersistenceError } = await import('@gladoffice/platform')
+  f.files.save.mockImplementationOnce(async () => {
+    throw new SavePersistenceError(
+      { file: source, method: 'download', persistedLocally: false },
+      new DOMException('full', 'QuotaExceededError'),
+    )
+  })
+  const saving = workspace.saveTab(tab)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  answerSave({ ...source })
+  expect(await saving).toBe(false)
+  expect(tab.dirty).toBe(true)
+  expect(saved).not.toHaveBeenCalled()
+  expect(f.autosave.remove).not.toHaveBeenCalled()
+  expect(tab.recoveryFile).toMatchObject({ id: 'recovery' })
+  await answerRecovery()
 })
 
 it('a second Save of a linked tab while the first starts does nothing', async () => {

@@ -387,6 +387,9 @@ it('a Save As in another format edited during its last step reopens nothing', as
   await settle()
   expect(workspace.workspace.tabs).toContain(tab)
   expect(tab).toMatchObject({ closed: false, dirty: true, saveAsFirst: true })
+  // Codex r10 P2: and it keeps its own file and name, never the new format's
+  expect(tab.title).toBe('Report.svg')
+  expect(tab.file).toMatchObject({ id: 'report', name: 'Report.svg' })
 })
 
 it('an AI save outside a git folder writes nothing', async () => {

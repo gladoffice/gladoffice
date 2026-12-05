@@ -7,6 +7,7 @@ import {
   type EditorHandle,
   type OfficeFile,
 } from '@gladoffice/platform'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { setToastLoader } from '@gladoffice/ui/toast-bus'
 import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'
@@ -34,24 +35,18 @@ const loadToastHost = (): void =>
 setToastLoader(loadToastHost)
 const SVG_MIME = 'image/svg+xml'
 
-function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
-  if (left === right) return true
-  if (left.byteLength !== right.byteLength) return false
-  return left.every((byte, index) => byte === right[index])
-}
-
 /** The SVG editor, mounted directly in the shell page; one editor state per tab. */
 export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
 ): Promise<EditorHandle> {
   // what is on disk: replaced by each save, which may also rename the file
-  let original = context.file
+  const original = context.file
   let name = original?.name ?? newFileName
   // what the tab is called: exports start from it (docs/spec/svg-editor.md, Export)
   let tabName = original?.name.replace(/\.svg$/i, '')
   // an untitled file keeps one id, so each capture replaces the same recovery copy
-  const untitledId = crypto.randomUUID()
+  let fileId = original?.id ?? crypto.randomUUID()
 
   const editor = new SvgEditor({
     keyTarget: container,
@@ -108,7 +103,11 @@ export async function mountEditor(
     editor.document.replaceProject(createBlankProject(), true)
     enterMode(editor, 'design')
   }
-  editor.document.onDirty = (dirty) => context.onDirty(dirty)
+  // every change counts toward the next save (docs/spec/agent-rpc.md, One save contract)
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
+    file: original,
+  })
+  editor.document.onChange = () => counter.changed()
 
   const app = mount(App, {
     target: container,
@@ -130,36 +129,29 @@ export async function mountEditor(
       })
     : undefined
 
-  // The bytes the last save produced, and the revision they hold.
-  let captured: { bytes: Uint8Array; revision: number } | null = null
-
   return {
     async save(options?: { background?: boolean }): Promise<OfficeFile> {
       // An unedited file goes back byte for byte.
-      if (original && !editor.document.isDirty()) return original
+      const unchanged = counter.unchanged()
+      if (unchanged) return counter.stamp(unchanged)
       const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
-      // A recovery capture is no save: it must not replace the receipt of a pending one.
-      if (!options?.background) {
-        captured = { bytes, revision: editor.document.historyRevision }
-        // the opened file's script goes with it, unrun here (svg-editor.md, Import safety)
-        if (hasOwnScript(editor.document.project)) editor.showToast(msg('io.svg.scriptSaved'))
-      }
-      return {
-        id: original?.id ?? untitledId,
+      // the opened file's script goes with it, unrun here (svg-editor.md, Import safety)
+      if (!options?.background && hasOwnScript(editor.document.project))
+        editor.showToast(msg('io.svg.scriptSaved'))
+      return counter.stamp({
+        id: fileId,
         name,
         bytes,
         mimeType: SVG_MIME,
         lastModified: Date.now(),
-      }
+      })
     },
-    saved(file: OfficeFile) {
-      original = file
+    saved(file: OfficeFile, revision?: number) {
+      fileId = file.id
       name = file.name
       tabName = file.name.replace(/\.svg$/i, '')
-      // Edits made while the shell wrote the file are not in it: they stay dirty.
-      if (captured && sameBytes(captured.bytes, file.bytes))
-        editor.document.markSaved(captured.revision)
-      captured = null
+      // Edits made while the shell wrote the file are not in it: they stay unsaved.
+      if (counter.saved(file, revision)) editor.document.markSaved()
     },
     // the tab's own history, as Quick access and the shortcuts step it
     undo() {
@@ -211,7 +203,7 @@ export async function mountEditor(
     },
     dispose() {
       agent?.dispose()
-      editor.document.onDirty = null
+      editor.document.onChange = null
       void unmount(app)
     },
   }

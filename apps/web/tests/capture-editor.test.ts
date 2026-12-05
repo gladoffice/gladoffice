@@ -32,7 +32,7 @@ it('editor capture forwards explicit and omitted user-save purposes', async () =
 
 it('the capture keeper hands its bytes over once, and only for the capture it keeps', () => {
   const keeper = createCaptureKeeper()
-  keeper.keep('r1', false, file)
+  keeper.keep({ requestId: 'r1', background: false }, file)
   const meta = { id: 'b', name: 'B.md', mimeType: 'text/markdown', lastModified: 1 }
   expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'r0', clean: true })).toBe(
     undefined,
@@ -46,6 +46,18 @@ it('the capture keeper hands its bytes over once, and only for the capture it ke
   // bytes the shell sent go to the editor as they are
   const sent = { ...meta, bytes: new Uint8Array([1]) }
   expect(keeper.savedFile({ type: 'saved', file: sent, clean: true })).toBe(sent)
+})
+
+it('a copy that answers late never replaces the bytes a Save keeps', () => {
+  const keeper = createCaptureKeeper()
+  keeper.keep({ requestId: 'save', background: false }, file)
+  // a slow copy for elsewhere (timed out in the shell) finishes before `saved` arrives
+  keeper.keep({ requestId: 'copy', copy: true }, { ...file, bytes: new Uint8Array([9]) })
+  keeper.keep({ requestId: 'recovery', background: true }, { ...file, bytes: new Uint8Array([8]) })
+  const meta = { id: 'b', name: 'B.md', mimeType: 'text/markdown', lastModified: 1 }
+  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'save', clean: true })?.bytes).toBe(
+    file.bytes,
+  )
 })
 
 it('editor capture supports existing zero-argument saves', async () => {

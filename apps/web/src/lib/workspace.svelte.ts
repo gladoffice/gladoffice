@@ -26,6 +26,7 @@ export {
   captureTab,
   savedMessage,
   settleSaved,
+  unchangedSince,
 } from './workspace/save'
 export {
   closeTab,

@@ -32,7 +32,9 @@ function stubDecoder(width: number, height: number) {
           drawImage() {},
           putImageData() {},
           fillRect() {},
-          getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+          getImageData: (_x: number, _y: number, w: number, h: number) => ({
+            data: new Uint8ClampedArray(w * h * 4),
+          }),
         }
       }
       async convertToBlob(options?: { type?: string }) {
@@ -53,7 +55,9 @@ function contextFor(name: string, bytes: Uint8Array, mimeType: string) {
   } as unknown as EditorContext & { onDirty: ReturnType<typeof vi.fn> }
 }
 
-const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 0xff, 0xd9])
+const JPEG = new Uint8Array([
+  0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 0xff, 0xd9,
+])
 const PNG_HEAD = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0))
 
@@ -67,7 +71,9 @@ describe('opening notices', () => {
     const handle = await mountEditor(container, context)
     expect(context.onDirty).toHaveBeenCalledWith(true)
     await vi.waitFor(() =>
-      expect(container.querySelector('.pe-notice')?.textContent).toMatch(/9000 × 7000.*4096 × 3186/),
+      expect(container.querySelector('.pe-notice')?.textContent).toMatch(
+        /9000 × 7000.*4096 × 3186/,
+      ),
     )
     // Save never hands back the untouched original as if nothing changed
     const saved = await handle.save()
@@ -83,7 +89,7 @@ describe('opening notices', () => {
     const context = contextFor('photo.jpg', JPEG, 'image/jpeg')
     const handle = await mountEditor(container, context)
     await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(context.onDirty).not.toHaveBeenCalledWith(true)
+    expect(context.onDirty.mock.calls.map(([dirty]) => dirty)).not.toContain(true)
     expect(container.querySelector('.pe-notice')?.textContent ?? '').toBe('')
     expect((await handle.save()).bytes).toBe(context.file!.bytes)
     handle.dispose()
@@ -99,11 +105,17 @@ describe('opening notices', () => {
       class {
         src = ''
         decode() {
-          return Promise.reject(new DOMException('The source image cannot be decoded.', 'EncodingError'))
+          return Promise.reject(
+            new DOMException('The source image cannot be decoded.', 'EncodingError'),
+          )
         }
       },
     )
-    const context = contextFor('notimage.png', new Uint8Array(ascii('just some words')), 'image/png')
+    const context = contextFor(
+      'notimage.png',
+      new Uint8Array(ascii('just some words')),
+      'image/png',
+    )
     const error = await mountEditor(document.createElement('div'), context).then(
       () => undefined,
       (e: unknown) => e as Error,
@@ -117,9 +129,26 @@ describe('opening notices', () => {
     const container = document.createElement('div')
     document.body.append(container)
     // a signature and the start of an IHDR chunk, no IEND
-    const cut = new Uint8Array([...PNG_HEAD, 0, 0, 0, 13, ...ascii('IHDR'), 0, 0, 0, 40, 0, 0, 0, 30])
+    const cut = new Uint8Array([
+      ...PNG_HEAD,
+      0,
+      0,
+      0,
+      13,
+      ...ascii('IHDR'),
+      0,
+      0,
+      0,
+      40,
+      0,
+      0,
+      0,
+      30,
+    ])
     const handle = await mountEditor(container, contextFor('cut.png', cut, 'image/png'))
-    await vi.waitFor(() => expect(container.querySelector('.pe-notice')?.textContent).toMatch(/damaged/))
+    await vi.waitFor(() =>
+      expect(container.querySelector('.pe-notice')?.textContent).toMatch(/damaged/),
+    )
     handle.dispose()
   })
 

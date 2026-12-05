@@ -99,19 +99,20 @@ describe('mountEditor', () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Flyer')
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    expect(ctx.onDirty).not.toHaveBeenCalled()
 
     editor.addElements([createText({ id: 'hello', text: 'Hello' })])
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 1)
 
     const file = await handle.save()
     flushSync()
     // saved once the host has written the file
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
-    handle.saved?.(file)
+    expect(editor.dirty).toBe(true)
+    handle.saved?.(file, file.revision)
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    expect(editor.dirty).toBe(false)
+    expect(ctx.onDirty).toHaveBeenCalledTimes(1)
     expect(file.name).toBe('Flyer.glad')
     expect(file.mimeType).toBe(GLADOFFICE_MIME)
     const doc = await readGlad(file.bytes)
@@ -127,7 +128,7 @@ describe('mountEditor', () => {
     flushSync()
     expect(editor.doc.name).toBe('Spring sale')
     expect(editor.past).toHaveLength(0)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    expect(ctx.onDirty).not.toHaveBeenCalled()
     const file = await handle.save()
     expect(file.name).toBe('Spring sale.glad')
     handle.dispose()
@@ -370,7 +371,8 @@ describe('mountEditor', () => {
     const handle = await mountEditor(container(), context({ template: 'poster-z', templates }))
     expect(editor.dirty).toBe(false)
     expect(editor.unsaved).toBe(true)
-    handle.saved?.(await handle.save())
+    const first = await handle.save()
+    handle.saved?.(first, first.revision)
     expect(editor.unsaved).toBe(false)
     handle.dispose()
     const blank = await mountEditor(container(), context({ blank: { width: 800, height: 600 } }))
@@ -705,17 +707,18 @@ describe('saving and the unsaved state', () => {
     flushSync()
     // The host must hear before its asynchronous disk write has completed.
     expect(onDirty.mock.calls.length).toBeGreaterThan(before)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
-    handle.saved?.(captured)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
+    handle.saved?.(captured, captured.revision)
     flushSync()
     expect(editor.dirty).toBe(true)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    // not saved: the host hears the counter again
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
     expect((await readGlad(captured.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one'])
     const next = await handle.save()
     expect((await readGlad(next.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one', 'two'])
-    handle.saved?.(next)
+    handle.saved?.(next, next.revision)
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    expect(editor.dirty).toBe(false)
     handle.dispose()
   })
 
@@ -792,15 +795,17 @@ describe('saving and the unsaved state', () => {
     // the user keeps typing while the deck is written
     editor.addElements([createText({ id: 'two', text: 'Two' })])
     flushSync()
-    const reports = onDirty.mock.calls.length
     release()
-    await saving
+    const captured = await saving
     flushSync()
     expect(written).toEqual([['one']])
+    // the host heard the edit's counter, past the capture's, before the save resolved: it
+    // keeps the tab unsaved, and the editor too once told the capture was written
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(onDirty.mock.lastCall![1]).toBeGreaterThan(captured.revision!)
+    handle.saved?.(captured, captured.revision)
+    flushSync()
     expect(editor.dirty).toBe(true)
-    // the host hears of the edit before the save resolves, so it keeps the tab unsaved
-    expect(onDirty.mock.calls.length).toBeGreaterThan(reports)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()
   })
 
@@ -869,7 +874,7 @@ describe('saving and the unsaved state', () => {
     await handle.save()
     flushSync()
     expect(editor.dirty).toBe(true)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
     handle.dispose()
   })
 
@@ -881,7 +886,8 @@ describe('saving and the unsaved state', () => {
     const saving = handle.save()
     // a measured text height, as the canvas writes it
     editor.mapDocument((d) => void (d.pages[0]!.elements[0]!.height = 31), { noHistory: true })
-    handle.saved?.(await saving)
+    const captured = await saving
+    handle.saved?.(captured, captured.revision)
     flushSync()
     expect(editor.dirty).toBe(false)
     handle.dispose()
@@ -1003,7 +1009,7 @@ describe('saving and the unsaved state', () => {
     flushSync()
     expect((await readGlad(file.bytes)).pages[0]!.elements).toHaveLength(1)
     expect(editor.dirty).toBe(true)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
     handle.dispose()
   })
 })

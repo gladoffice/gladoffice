@@ -307,7 +307,11 @@ activate? }` reads the file and sends `name` + `bytesBase64`;
     `GLADOFFICE_ALLOWED_ROOTS` when set; written atomically, an existing file replaced);
     the tab keeps its file and its unsaved state ([agent-rpc.md](agent-rpc.md), A capture
     is a copy; `live save without a path saves the tab through the app and with one writes
-a copy`);
+a copy`). A copy never targets a file open in the app, the tab's own file included: that
+    path is refused with `file_open_in_app` before anything is asked of the tab, and
+    again just before the write (`a live copy to the tab's own file is refused`). A
+    `path` or `tabId` that is not a string is refused as invalid input, never dropped
+    (`a live save with a malformed path or tab is refused`);
     `live_document_export { tabId?, format?, path? }` lists the formats without
     `format`, else writes the export. The path's extension must be the delivered
     file's (checked before writing, so a `.docx` never lands in `report.odt`; another

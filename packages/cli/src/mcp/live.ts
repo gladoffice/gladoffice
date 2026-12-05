@@ -12,7 +12,7 @@ import type { Json, ToolInfo } from '@gladoffice/bridge-protocol'
 import { VERSION } from '../cli'
 import type { PathContext } from '../fs'
 import { CONTROL_UNAVAILABLE } from '../live/client'
-import { CliError, jsonError, toJsonError } from '../result'
+import { CliError, EXIT, jsonError, toJsonError } from '../result'
 import { strictInput, unknownParameters } from './strict'
 import {
   exportToPath,
@@ -140,6 +140,25 @@ function liveResult(tool: string, value: unknown): CallToolResult {
 }
 
 /** Every live error is the CLI's error envelope (docs/spec/agent-connector.md, Results and errors). */
+/**
+ * The string fields of a call the CLI writes for: one given that is no string is refused,
+ * never dropped, so a malformed `path` never turns a copy into a save of the tab itself and
+ * a malformed `tabId` never picks the active tab (docs/spec/browser-bridge.md)
+ */
+function stringArgs(args: Record<string, unknown>, keys: readonly string[]) {
+  const given: Record<string, string> = {}
+  for (const key of keys) {
+    const value = args[key]
+    if (value === undefined) continue
+    if (typeof value !== 'string')
+      throw new CliError(EXIT.usage, `${key} must be a string`, undefined, {
+        reason: 'invalid_argument',
+      })
+    given[key] = value
+  }
+  return given
+}
+
 function errorResult(tool: string, error: unknown): CallToolResult {
   if (error instanceof CliError) return failure(toJsonError(tool, error))
   return failure(jsonError(tool, 'conversion_failed', (error as Error).message))
@@ -246,28 +265,14 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
           return text(
             await saveToPath(
               live,
-              {
-                ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
-                ...(typeof args.format === 'string' ? { format: args.format } : {}),
-                ...(typeof args.path === 'string' ? { path: args.path } : {}),
-                as: tool === 'document_save_as',
-              },
+              { ...stringArgs(args, ['tabId', 'format', 'path']), as: tool === 'document_save_as' },
               ctx,
               signal,
             ),
           )
         case 'document_export':
           return text(
-            await exportToPath(
-              live,
-              {
-                ...(typeof args.tabId === 'string' ? { tabId: args.tabId } : {}),
-                ...(typeof args.format === 'string' ? { format: args.format } : {}),
-                ...(typeof args.path === 'string' ? { path: args.path } : {}),
-              },
-              ctx,
-              signal,
-            ),
+            await exportToPath(live, stringArgs(args, ['tabId', 'format', 'path']), ctx, signal),
           )
       }
       const reply = await live.call(tool, args, signal)
