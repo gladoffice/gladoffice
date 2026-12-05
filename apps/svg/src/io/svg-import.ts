@@ -76,13 +76,13 @@ import {
   normalizeColor,
   inlineDeclarations,
   elementDeclarations,
-  keptPaint,
-  keptPaints,
   propertyValue,
   readStyle,
   parseOffset,
   hasOnlyAttributes,
   gradientPaint,
+  ownStrokeParts,
+  withKeptStroke,
 } from './svg-import-style'
 
 /**
@@ -190,7 +190,7 @@ function paintFromValue(
     return gradientPaint(gradient, bounds, context.viewport)
   }
   // `currentColor`, `context-fill` and friends have no model equivalent: the paint
-  // stays neutral and the original value is kept in `attrs` (see `keptPaints`).
+  // stays neutral and the original value is kept in `attrs` (see `preservedPaint`).
   const color = parseColor(value)
   return color === null ? { kind: 'none' } : { kind: 'solid', color }
 }
@@ -198,9 +198,8 @@ function paintFromValue(
 function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContext, label: string) {
   const fill = paintFromValue(style.fill, bounds, context, `${label} fill`)
   const strokePaint = paintFromValue(style.stroke, bounds, context, `${label} stroke`)
-  // a kept stroke paint is still a stroke: its parts show and edit in Properties
   const stroke: Stroke | null =
-    strokePaint.kind === 'none' && keptPaint(style.stroke, context) === null
+    strokePaint.kind === 'none'
       ? null
       : {
           paint: strokePaint,
@@ -211,6 +210,23 @@ function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContex
           dashOffset: style.dashOffset,
         }
   return { fill, stroke }
+}
+
+/** A paint the model cannot represent keeps its original value in `attrs`. */
+function preservedPaint(
+  element: Element,
+  declarations: Map<string, string>,
+  name: 'fill' | 'stroke',
+  context: ImportContext,
+): string | null {
+  const raw = propertyValue(element, declarations, name)
+  if (raw === null) return null
+  const value = raw.trim()
+  const lower = value.toLowerCase()
+  if (lower === 'none' || lower === 'inherit') return null
+  const reference = value.match(URL_REFERENCE)
+  if (reference) return context.gradients.has(reference[1]) ? null : value
+  return parseColor(value) === null ? value : null
 }
 
 /** The model keeps one corner radius; a differing `ry` is preserved verbatim. */
@@ -227,7 +243,6 @@ function collectAttrs(
   element: Element,
   declarations: Map<string, string>,
   geometry: Set<string>,
-  cascaded: StyleState,
   context: ImportContext,
 ): Record<string, string> | undefined {
   const attrs: Record<string, string> = {}
@@ -258,9 +273,13 @@ function collectAttrs(
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
-  const kept = keptPaints(element, declarations, cascaded, context)
-  for (const [name, value] of kept.attributes) keep(name, value)
-  style.push(...kept.style)
+  for (const name of ['fill', 'stroke'] as const) {
+    const paint = preservedPaint(element, declarations, name, context)
+    if (paint !== null) keep(name, paint)
+  }
+  const parts = attrs.stroke === undefined ? null : ownStrokeParts(element)
+  parts?.attributes.forEach(([name, value]) => keep(name, value))
+  style.push(...(parts?.style ?? []))
   const radius = preservedCornerRadius(element)
   if (radius !== null) attrs.ry = radius
   if (style.length > 0) keep('style', style.join(';'))
@@ -549,15 +568,9 @@ function importElement(
   }
 
   const declarations = elementDeclarations(element, context)
-  const { style, opacity } = readStyle(
-    element,
-    declarations,
-    inherited,
-    context.warnings,
-    context.viewport,
-  )
+  const { style, opacity } = readStyle(element, declarations, inherited, context.warnings)
   const preservedChildren = preservedChildrenOf(context.preservation, element)
-  const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], style, context)
+  const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context)
   const visible = propertyValue(element, declarations, 'display')?.trim() !== 'none'
   const fallbackName = fallbackLayerName(tag)
   const common = {
@@ -577,15 +590,13 @@ function importElement(
       context,
       '<g>',
     )
-    return register(
-      createGroup({
-        ...common,
-        children,
-        transform: transformFor(element, { x: 0, y: 0 }, context),
-        ...paint,
-      }),
-      context,
-    )
+    const group = createGroup({
+      ...common,
+      children,
+      transform: transformFor(element, { x: 0, y: 0 }, context),
+      ...paint,
+    })
+    return register(withKeptStroke(group, style, context.viewport), context)
   }
 
   reportUnsupportedChildren(element, context)
@@ -730,7 +741,7 @@ function importElement(
       ...paintAndStroke(style, { x: 0, y: 0, width, height }, context, '<image>'),
     })
   }
-  return register(node, context)
+  return register(withKeptStroke(node, style, context.viewport), context)
 }
 
 /** CSS px per physical unit, 96 to the inch, as a browser draws them */

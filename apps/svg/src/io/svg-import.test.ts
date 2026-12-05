@@ -328,12 +328,6 @@ describe('importSvg', () => {
       id: 'chip',
       fill: 'currentColor',
       stroke: 'context-stroke',
-      // beside a kept stroke paint, every part: here all inherited
-      'stroke-width': 'inherit',
-      'stroke-linecap': 'inherit',
-      'stroke-linejoin': 'inherit',
-      'stroke-dasharray': 'inherit',
-      'stroke-dashoffset': 'inherit',
       ry: '3',
     })
     expect(warnings).toEqual([])

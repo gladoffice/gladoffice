@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { BoneLocal, PosePatch } from '../bones/types'
-import { attrsAfterStrokeEdit, setKeptValue } from '../model/kept-paint'
+import { attrsAfterStrokeEdit } from '../model/kept-paint'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
   BlendMode,
@@ -115,25 +115,27 @@ function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
 /**
  * A paint the importer could not model is kept verbatim in `attrs` and exported
  * from there; editing that paint takes over, so the preserved value is dropped
- * (the same for a kept `filter` when a blur or shadow is set). A stroke edit that keeps
- * the paint writes the changed parts beside it (model/kept-paint.ts).
+ * (the same for a kept `filter` when a blur or shadow is set). A stroke edit that keeps a
+ * kept stroke paint writes the parts it changes in place (model/kept-paint.ts).
  */
 function attrsAfterPaintEdit(
   node: SceneNode,
   patch: NodePropsPatch,
 ): Record<string, string> | null {
   const attrs = patch.attrs ?? node.attrs
-  const paints = [patch.fill, patch.stroke, patch.blur, patch.shadow]
-  if (!attrs || paints.every((value) => value === undefined)) return null
-  const next =
-    patch.stroke === undefined ? { ...attrs } : attrsAfterStrokeEdit(node, attrs, patch.stroke)
-  if (patch.fill !== undefined) setKeptValue(next, 'fill', undefined)
+  if (!attrs) return null
+  const stroked =
+    patch.stroke === undefined ? null : attrsAfterStrokeEdit(node, attrs, patch.stroke)
+  const stale: string[] = (['fill'] as const).filter(
+    (name) => patch[name] !== undefined && attrs[name] !== undefined,
+  )
   // an element has one filter: a modelled blur or shadow takes over a kept one
-  if ((patch.blur ?? 0) > 0 || patch.shadow !== undefined) delete next.filter
-  const names = Object.keys(next)
-  const same =
-    names.length === Object.keys(attrs).length && names.every((name) => next[name] === attrs[name])
-  return same ? null : next
+  if (attrs.filter !== undefined && ((patch.blur ?? 0) > 0 || patch.shadow !== undefined))
+    stale.push('filter')
+  if (stale.length === 0 && !stroked) return null
+  const next = { ...(stroked ?? attrs) }
+  for (const name of stale) delete next[name]
+  return next
 }
 
 function patchNode(node: SceneNode, patch: NodePropsPatch): SceneNode {

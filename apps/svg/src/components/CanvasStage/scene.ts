@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Paint, SceneNode, Stroke, Transform } from '../../model/types'
-import { keepsPreservedPaint } from '../../model/kept-paint'
+import { keepsPreservedPaint, keptStyleParts } from '../../model/kept-paint'
 import { hasEffects } from '../../model/effects'
 import { drawnMarkers } from '../../model/markers'
 
@@ -108,7 +108,10 @@ export function shapeAttributes(node: SceneNode, prefix = ''): Attributes {
       ? {}
       : { fill: paintValue(node.fill, node.id, 'fill', prefix) }),
     opacity: node.opacity,
-    ...(keepsPreservedPaint(node, 'stroke') ? {} : strokeAttributes(node.stroke, node.id, prefix)),
+    // a kept stroke's parts from the kept inline style too (the canvas drops that style)
+    ...(keepsPreservedPaint(node, 'stroke')
+      ? keptStyleParts(node)
+      : strokeAttributes(node.stroke, node.id, prefix)),
     ...effectAttributes(node, prefix),
   }
 }

@@ -10,7 +10,7 @@ import {
   multiplyMatrices,
   type Matrix,
 } from '../model/geometry'
-import { INHERITED_PAINT, STROKE_PARTS } from '../model/kept-paint'
+import { keptStyleParts, STROKE_PARTS } from '../model/kept-paint'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { resolveMatchedStyle, type CssRule } from './svg-css'
 import type { PreservationContext } from './svg-preserve'
@@ -481,61 +481,6 @@ function inheritedValue(value: string | null, fallback: string): string {
   return value === null || value.trim().toLowerCase() === 'inherit' ? fallback : value.trim()
 }
 
-/**
- * A paint value the model cannot represent (a pattern, an unmapped or missing gradient,
- * `context-stroke`, `currentColor`), else null.
- */
-export function keptPaint(value: string, context: ImportContext): string | null {
-  const lower = value.toLowerCase()
-  if (lower === 'none' || lower === 'inherit') return null
-  const reference = value.match(URL_REFERENCE)
-  if (reference) return context.gradients.has(reference[1]) ? null : value
-  return parseColor(value) === null ? value : null
-}
-
-/**
- * What `attrs` keeps of a paint the model cannot represent: the element's own value, or
- * `inherit` when it inherits one (docs/spec/svg-editor.md, Kept paints).
- */
-function preservedPaint(
-  element: Element,
-  declarations: Map<string, string>,
-  name: 'fill' | 'stroke',
-  style: StyleState,
-  context: ImportContext,
-): string | null {
-  const own = inheritedValue(propertyValue(element, declarations, name), INHERITED_PAINT)
-  if (own !== INHERITED_PAINT) return keptPaint(own, context)
-  return keptPaint(style[name], context) === null ? null : INHERITED_PAINT
-}
-
-/**
- * The kept paints and, beside a kept stroke paint, every stroke part (its own value as
- * written, or `inherit`), as attributes. An inline declaration stays in the kept `style`
- * as written too (`!important` included), so it keeps its precedence.
- */
-export function keptPaints(
-  element: Element,
-  declarations: Map<string, string>,
-  style: StyleState,
-  context: ImportContext,
-): { attributes: Array<[string, string]>; style: string[] } {
-  const inline = inlineDeclarations(element, createWarningList())
-  const result = { attributes: [] as Array<[string, string]>, style: [] as string[] }
-  const add = (name: string, value: string) => {
-    result.attributes.push([name, value.replace(/\s*!important\s*$/i, '').trim()])
-    if (inline.has(name)) result.style.push(`${name}:${inline.get(name)}`)
-  }
-  for (const name of ['fill', 'stroke'] as const) {
-    const paint = preservedPaint(element, declarations, name, style, context)
-    if (paint !== null) add(name, paint)
-  }
-  if (!result.attributes.some(([name]) => name === 'stroke')) return result
-  for (const name of Object.keys(STROKE_PARTS))
-    add(name, inheritedValue(propertyValue(element, declarations, name), INHERITED_PAINT))
-  return result
-}
-
 function parseDash(
   value: string | null,
   fallback: number[],
@@ -565,26 +510,11 @@ function parseFontWeight(value: string | null, fallback: number): number {
   return Number.isFinite(weight) ? weight : fallback
 }
 
-/** A stroke width; a percentage of the viewport's normalised diagonal, as SVG draws it. */
-function strokeWidth(
-  value: string | null,
-  fallback: number,
-  warnings: WarningList,
-  label: string,
-  viewport: Viewport | undefined,
-): number {
-  const width = numeric(value, fallback, warnings, `${label} stroke-width`)
-  const percent = /%\s*(!important)?$/i.test(value?.trim() ?? '')
-  if (!viewport || !percent) return width
-  return ((width / 100) * Math.hypot(viewport.width, viewport.height)) / Math.SQRT2
-}
-
 export function readStyle(
   element: Element,
   declarations: Map<string, string>,
   inherited: StyleState,
   warnings: WarningList,
-  viewport?: Viewport,
 ): { style: StyleState; opacity: number } {
   const label = `<${element.localName}>`
   const capValue = inheritedValue(
@@ -632,12 +562,11 @@ export function readStyle(
     style: {
       fill: inheritedValue(propertyValue(element, declarations, 'fill'), inherited.fill),
       stroke: inheritedValue(propertyValue(element, declarations, 'stroke'), inherited.stroke),
-      strokeWidth: strokeWidth(
+      strokeWidth: numeric(
         propertyValue(element, declarations, 'stroke-width'),
         inherited.strokeWidth,
         warnings,
-        label,
-        viewport,
+        `${label} stroke-width`,
       ),
       cap: ['butt', 'round', 'square'].includes(capValue)
         ? (capValue as Stroke['cap'])
@@ -764,4 +693,44 @@ export function gradientPaint(
     ...(focal.x !== center.x || focal.y !== center.y ? { focal } : {}),
     stops,
   }
+}
+
+/**
+ * The element's own stroke parts, kept beside its kept stroke paint where and as they were
+ * written: attributes, and inline declarations (`!important` included) for the kept `style`
+ * (docs/spec/svg-editor.md, Kept paints).
+ */
+export function ownStrokeParts(element: Element): {
+  attributes: Array<readonly [string, string]>
+  style: string[]
+} {
+  const inline = inlineDeclarations(element, createWarningList())
+  const names = Object.keys(STROKE_PARTS)
+  return {
+    attributes: names.flatMap((name) => {
+      const value = element.getAttribute(name)
+      return value === null ? [] : [[name, value] as const]
+    }),
+    style: names.flatMap((name) => (inline.has(name) ? [`${name}:${inline.get(name)}`] : [])),
+  }
+}
+
+/**
+ * A layer whose own stroke paint is kept still has a stroke in the model (paint none), so
+ * Properties shows and edits its parts; its own percentage width is resolved against the
+ * viewport's normalised diagonal, as SVG draws it.
+ */
+export function withKeptStroke<T extends SceneNode>(
+  node: T,
+  style: StyleState,
+  viewport: Viewport,
+): T {
+  if (node.attrs?.stroke === undefined || node.stroke) return node
+  const own = keptStyleParts(node)['stroke-width'] ?? node.attrs['stroke-width'] ?? ''
+  const width = own.trim().endsWith('%')
+    ? (Number.parseFloat(own) / 100) * (Math.hypot(viewport.width, viewport.height) / Math.SQRT2)
+    : style.strokeWidth
+  const { cap, join, dash, dashOffset } = style
+  const paint = { kind: 'none' } as const
+  return { ...node, stroke: { paint, width: Math.max(0, width || 0), cap, join, dash, dashOffset } }
 }
