@@ -4,7 +4,7 @@
 // the picture back; the model and runtime are kept for offline use after the first time.
 import { resolve } from 'node:path'
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, repoRoot } from './helpers'
+import { editor, fallbackFileApis, repoRoot, savedSession } from './helpers'
 
 test.setTimeout(180_000)
 const SLOW = 120_000
@@ -108,6 +108,12 @@ test('one-click remove works offline after the first use', async ({
       )
   })
   await removeWithOneClick(await designWithPicture(page))
+  // the new design is in the session once its first recovery copy exists, which waits for
+  // input to rest (docs/spec/quality.md, Recovery copies): a reload sooner has no tab to
+  // bring back (build 25: 1 run in 3 reloaded with an empty session and showed Home)
+  await expect
+    .poll(async () => (await savedSession(page)).tabs.map((tab) => tab.kind), { timeout: SLOW })
+    .toEqual(['design'])
   // a new visit with no connection: the shell, the editor and the cut-out from the caches
   await context.setOffline(true)
   try {

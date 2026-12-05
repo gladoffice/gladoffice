@@ -361,6 +361,41 @@ export async function endShowFromPresenter(popup: Page): Promise<void> {
     })
 }
 
+/** A tab of the stored session, as the next window restores it (shell.session). */
+export interface SavedTab {
+  kind: string
+  title: string
+  dirty: boolean
+}
+
+/**
+ * The stored session (shell.session): the tabs the next window restores and the active
+ * one. A new document joins it only once its first recovery copy exists, so a reload
+ * meant to bring a tab back waits for it here first.
+ */
+export async function savedSession(page: Page): Promise<{ tabs: SavedTab[]; active?: string }> {
+  return page.evaluate(
+    () =>
+      new Promise<{ tabs: SavedTab[]; active?: string }>((resolve, reject) => {
+        const open = indexedDB.open('gladoffice-browser-v1')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const db = open.result
+          const read = db.transaction('settings').objectStore('settings').get('shell.session')
+          read.onerror = () => {
+            db.close()
+            reject(read.error)
+          }
+          read.onsuccess = () => {
+            db.close()
+            const value = read.result?.value
+            resolve({ tabs: value?.tabs ?? [], active: value?.active })
+          }
+        }
+      }),
+  )
+}
+
 /**
  * Sets the test's colour scheme on the page itself, after a first load. Playwright's
  * Firefox drops a context's emulated colour scheme when the site's COOP header moves

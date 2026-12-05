@@ -12,7 +12,7 @@
 // a reload does: it restores the session the first window stored (shell.md, Recovery: "Open
 // tabs come back after a reload").
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, savedSession } from './helpers'
 
 const name = 'shared.txt'
 const original = 'First line\n'
@@ -49,27 +49,7 @@ async function recoveryText(page: Page): Promise<string | null> {
 }
 
 /** The tabs of the stored session (shell.session), as the next window restores them. */
-async function sessionTabs(page: Page): Promise<{ title: string; dirty: boolean }[]> {
-  return page.evaluate(
-    () =>
-      new Promise<{ title: string; dirty: boolean }[]>((resolve, reject) => {
-        const open = indexedDB.open('gladoffice-browser-v1')
-        open.onerror = () => reject(open.error)
-        open.onsuccess = () => {
-          const db = open.result
-          const read = db.transaction('settings').objectStore('settings').get('shell.session')
-          read.onerror = () => {
-            db.close()
-            reject(read.error)
-          }
-          read.onsuccess = () => {
-            db.close()
-            resolve(read.result?.value.tabs ?? [])
-          }
-        }
-      }),
-  )
-}
+const sessionTabs = async (page: Page) => (await savedSession(page)).tabs
 
 /** The strip of a window whose file another window edits (shell.md, Same file in several windows). */
 const openElsewhere = (page: Page) => page.locator('[data-open-elsewhere]')

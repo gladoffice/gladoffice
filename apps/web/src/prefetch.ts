@@ -222,11 +222,17 @@ let idleNow = false
 let idleTimer: ReturnType<typeof setTimeout> | undefined
 /** speculative fetches of other editors' openings, which an opening drops for good */
 const idleFiles = new Set<string>()
+/**
+ * files this idle period could not fetch (offline, or the host refused them): asked for
+ * again only in the next one, never at once in a loop
+ */
+const idleFailed = new Set<string>()
 
 /** The user did something (typing, a click, a scroll, a drag): the 10 s start again. */
 function noteActivity(): void {
   if (!page) return
   idleNow = false
+  idleFailed.clear()
   clearTimeout(idleTimer)
   idleTimer = setTimeout(checkIdle, IDLE_MS)
 }
@@ -301,10 +307,11 @@ async function pumpIdle(): Promise<void> {
   if (!idleNow || pageBusy()) return
   for (const href of idleTargets(preload)) {
     if (speculative.size >= AT_ONCE) return
-    if (downloads.has(href)) continue
+    if (downloads.has(href) || idleFailed.has(href)) continue
     idleFiles.add(href)
-    startSpeculative(href, () => {
+    startSpeculative(href, (failed) => {
       idleFiles.delete(href)
+      if (failed) idleFailed.add(href)
       void pumpIdle()
     })
   }
@@ -354,7 +361,7 @@ function pump(): void {
 }
 
 /** Fetch one file at low priority, abortable by an opening tab. */
-function startSpeculative(href: string, then: () => void): void {
+function startSpeculative(href: string, then: (failed: boolean) => void): void {
   const controller = new AbortController()
   speculative.set(href, controller)
   void fetchOnce(href, 'low', controller.signal).done.then((ok) => {
@@ -362,7 +369,8 @@ function startSpeculative(href: string, then: () => void): void {
     // The compiler lives in a worker; no module evaluation or WASM compilation
     // happens on the home page's main thread.
     if (ok && href.endsWith('.wasm')) compileWasm(href)
-    then()
+    // dropped for an opening tab is not a failure: it resumes at the next idle moment
+    then(!ok && !controller.signal.aborted)
   })
 }
 

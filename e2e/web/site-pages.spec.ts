@@ -414,8 +414,8 @@ test('Licences opens from About and its licence files remain accessible beside t
       .click()
     await expect(page).toHaveURL(new RegExp(`${prefix}/licenses$`))
     // the sections of docs/spec/site-pages.md, Licences page (website text and prompts since
-    // 2026-11-28)
-    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(12)
+    // 2026-11-28; OpenH264 since 2026-12-02, docs/spec/desktop.md)
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(13)
     for (const [file, content] of [
       ['LICENSE', 'GladOffice licensing'],
       ['NOTICE', 'GenOffice'],

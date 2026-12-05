@@ -543,6 +543,31 @@ describe('no editor before the first open', () => {
     await vi.waitFor(() => expect(browser.fetched).toHaveLength(6))
   })
 
+  it('a file the idle preload could not fetch is asked for again only after the next activity', async () => {
+    const browser = installBrowser(openings, openings)
+    const answer = globalThis.fetch
+    let offline = true
+    // offline: the service worker holds no copy, so every request fails at once
+    vi.stubGlobal('fetch', async (input: URL | string, init?: RequestInit) => {
+      if (offline && !String(input).endsWith('editor-preload.json')) {
+        browser.requested.push(String(input))
+        throw new TypeError('Failed to fetch')
+      }
+      return answer(input, init)
+    })
+    const tab = await startTab()
+    await vi.advanceTimersByTimeAsync(IDLE + 2000)
+    await vi.advanceTimersByTimeAsync(30_000)
+    const asked = () => browser.requested.filter((url) => !url.endsWith('editor-preload.json'))
+    // each file once in this idle period, never again at once in a loop
+    expect(asked()).toHaveLength(3)
+    // back online, the next idle period after an activity fetches them
+    offline = false
+    tab.window.dispatchEvent(new Event('keydown'))
+    await vi.advanceTimersByTimeAsync(IDLE + 2000)
+    await vi.waitFor(() => expect(browser.fetched).toHaveLength(3))
+  })
+
   it('the installed app prefetches every editor while idle on an unmetered connection', async () => {
     const browser = installBrowser(allEditors)
     vi.stubGlobal('navigator', { connection: { type: 'wifi', effectiveType: '4g' } })

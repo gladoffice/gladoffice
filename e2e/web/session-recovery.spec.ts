@@ -1,30 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Session recovery (docs/spec/shell.md): navigating to Home while tabs restore wins.
 import { expect, test, type Page } from '@playwright/test'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis, savedSession } from './helpers'
 
 /** Wait for the session write, which follows restoration and the user's navigation. */
-async function savedActive(page: Page): Promise<string | undefined> {
-  return page.evaluate(
-    () =>
-      new Promise<string | undefined>((resolve, reject) => {
-        const open = indexedDB.open('gladoffice-browser-v1')
-        open.onerror = () => reject(open.error)
-        open.onsuccess = () => {
-          const db = open.result
-          const read = db.transaction('settings').objectStore('settings').get('shell.session')
-          read.onerror = () => {
-            db.close()
-            reject(read.error)
-          }
-          read.onsuccess = () => {
-            db.close()
-            resolve(read.result?.value.active)
-          }
-        }
-      }),
-  )
-}
+const savedActive = async (page: Page) => (await savedSession(page)).active
 
 test('a Home hash navigation during session recovery stays on Home', async ({ page }) => {
   await fallbackFileApis(page)

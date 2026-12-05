@@ -56,9 +56,11 @@ test("a hidden tab's editor runs almost no animation frames", async ({ page, bro
   await openFile(page, resolve(repoRoot, 'fixtures/music/morning-light.gladmusic'))
   const music = await editor(page, 'music')
   await music.getByRole('button', { name: 'Play', exact: true }).first().click()
-  // the tab's playing report (shell.md, Tabs › Playing)
-  const playing = page.getByRole('img', { name: 'Playing audio' })
+  // the tab's playing report: Music reports what it plays, so the speaker is the tab's
+  // playback control (shell.md, Tabs › Playing › Playback control on the tab)
+  const playing = page.locator('.tab-playback[data-playback="playing"]')
   await expect(playing).toHaveCount(1, { timeout: 30_000 })
+  await expect(playing).toHaveAccessibleName(/^Pause playback in morning-light/)
 
   // Home in front: both rest, and the score keeps sounding
   await page.evaluate(() => (location.hash = '#/home'))

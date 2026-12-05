@@ -2334,7 +2334,11 @@ first time offline once the installed app prefetched Music`, `e2e/web/offline.sp
       the shell or in an editor's frame, restarts the 10 s; while it runs no further
       file starts. Opening an editor aborts the speculative fetches its opening does not
       need; they start again at the next idle period, after the opened editor has
-      mounted and fetched its likely parts.
+      mounted and fetched its likely parts. A file the preload could not fetch (offline,
+      with no cached copy; a refusal from the host) is asked for again only in the next
+      idle period, never at once in a loop (build 25: offline, one chunk was requested
+      8,754 times in 20 s; `a file the idle preload could not fetch is asked for again
+only after the next activity`, `apps/web/tests/prefetch.test.ts`).
   - Opening an editor (a card, a file, a drop, a `/new` link, a restored tab) downloads
     the files its opening needs (Opening, Download progress). Once that editor has
     mounted, it fetches while idle, on any connection, its likely parts: what it is
