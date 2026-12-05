@@ -32,6 +32,7 @@
   import { clickToolbar, openCanvasMenu, openTextMenu } from './contextMenu'
   import {
     fitCanvas,
+    fitOnOpen,
     insertElements,
     nextPlaceholder,
     shapeSize,
@@ -219,6 +220,12 @@
     return () => ro.disconnect()
   })
 
+  // another document opens at its own width, before its fit below
+  const docId = $derived(editor.doc.id)
+  $effect(() => {
+    void docId
+    untrack(() => preview.reset())
+  })
   // fit whenever another document, page or document size comes up. Only these values: the
   // doc object is new after every edit, and a page that grows or shrinks as it is edited (a
   // hugging website page) keeps its zoom and scroll, so no edit moves the canvas. Another
@@ -235,17 +242,10 @@
       // a preview width keeps its own fit (the stored height is the desktop's)
       if (preview.active) return
       if (sameDeck) editor.showPage()
-      // a new design's or video's empty page shows whole, its size chooser in view
-      else editor.fit(offersNewSizes(editor.doc) ? 'page' : 'auto')
+      else fitOnOpen() // the kind's fit (actions.ts, OPENING_FIT)
     })
   })
 
-  // another document opens at its own width; a preview width keeps the page centred
-  const docId = $derived(editor.doc.id)
-  $effect(() => {
-    void docId
-    untrack(() => preview.reset())
-  })
   // another preview width keeps the zoom (website-app.md, Width preview)
   $effect(() => {
     const w = preview.width

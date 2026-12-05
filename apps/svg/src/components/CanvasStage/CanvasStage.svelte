@@ -30,6 +30,8 @@
   // the canvas scrollbars load right after the canvas first shows, in no first open
   // (docs/spec/editors.md, Canvas scrollbars)
   const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
+  /** the fits' margin on every side, the image editor's (packages/image-editor/src/view.ts) */
+  const FIT_MARGIN = 24
 
   const editor = getEditor()
   const { t } = editor
@@ -153,15 +155,18 @@
     const width = artboardWidth
     const height = artboardHeight
     /**
-     * no mode: the fit an artboard comes up with, never above 100 %; Fit width & height
-     * and Fit width as in the design editor, up to 200 % (docs/spec/svg-editor.md, Zoom)
+     * Fit width & height (what an artboard comes up with, and after a mode change) and Fit
+     * width as in the design editor, up to 200 %, with the image editor's 24 px margin on
+     * every side (docs/spec/svg-editor.md, Zoom)
      */
-    const fit = (mode?: FitMode) => {
-      if (!workspace || workspace.clientWidth <= 112 || workspace.clientHeight <= 194) return null
-      const availableWidth = Math.max(100, workspace.clientWidth - 112)
-      const availableHeight = Math.max(100, workspace.clientHeight - 194)
+    const fit = (mode: FitMode = 'page') => {
+      const margins = 2 * FIT_MARGIN
+      if (!workspace || workspace.clientWidth <= margins || workspace.clientHeight <= margins)
+        return null
+      const availableWidth = Math.max(100, workspace.clientWidth - margins)
+      const availableHeight = Math.max(100, workspace.clientHeight - margins)
       const zoom = Math.min(
-        mode ? 2 : 1,
+        2,
         availableWidth / width,
         mode === 'width' ? Infinity : availableHeight / height,
       )

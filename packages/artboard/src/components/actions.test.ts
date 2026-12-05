@@ -7,7 +7,7 @@ import { builtinLayouts, layoutElements } from '../layouts/layouts'
 import { createDocument, createText } from '../utils/factory'
 import { cellId } from '../utils/table'
 import type { TextElement } from '../types'
-import { addScene, fitCanvas, nextPlaceholder } from './actions'
+import { addScene, fitCanvas, fitOnOpen, nextPlaceholder } from './actions'
 import { preview } from './responsive/preview.svelte'
 import { clearToast, lastToast } from '../../dev/src/toasts'
 
@@ -125,6 +125,36 @@ describe('status bar fits (docs/spec/editors.md, Status bar zoom group)', () => 
       ),
     )
     preview.reset()
+  })
+
+  it('each kind comes up with its own fit: design, slides and video fit width & height, website and app fit viewport', () => {
+    // a portrait A4 page in a wide canvas: whole, never the old long-page width fit
+    const whole = (w: number, h: number, vw: number, vh: number) =>
+      Math.max(Math.min((vw - 112) / w, (vh - 38) / h), Math.min((vw - 38) / w, (vh - 112) / h))
+    for (const kind of ['design', 'deck'] as const) {
+      editor.loadDoc({ ...createDocument({ width: 794, height: 1123 }), kind })
+      editor.viewportSize = { width: 1600, height: 700 }
+      fitOnOpen()
+      expect(editor.fitMode).toBe('page')
+      expect(editor.zoom).toBeCloseTo(whole(794, 1123, 1600, 700))
+      expect(editor.zoom * 1123).toBeLessThanOrEqual(700)
+    }
+    // a video: its whole frame, with the preview stage's 24 px margin
+    editor.loadDoc({ ...createDocument({ width: 1080, height: 1920 }), kind: 'video' })
+    editor.viewportSize = { width: 1600, height: 700 }
+    fitOnOpen()
+    expect(editor.fitMode).toBe('page')
+    expect(editor.zoom).toBeCloseTo((700 - 48) / 1920)
+    // a website and an app: the switch's screen (the design height), not the long page
+    editor.loadDoc({ ...createDocument({ width: 1440, height: 3000 }), kind: 'site' })
+    editor.viewportSize = { width: 832, height: 1100 }
+    fitOnOpen()
+    expect(editor.fitMode).toBe('viewport')
+    expect(editor.zoom).toBeCloseTo(whole(1440, 900, 832, 1100))
+    editor.loadDoc({ ...createDocument({ width: 390, height: 2000 }), kind: 'app' })
+    fitOnOpen()
+    expect(editor.fitMode).toBe('viewport')
+    expect(editor.zoom).toBeCloseTo(whole(390, 844, 832, 1100))
   })
 })
 

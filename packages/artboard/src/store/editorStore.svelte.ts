@@ -85,7 +85,6 @@ import {
 } from '../utils/arrange'
 import { arrangeHoneycomb, readingOrder } from '../utils/honeycomb'
 import { fixPositions } from '../utils/ungroup'
-import { resolveKind } from '../export/html/kind'
 import { provideCanvasHost } from '../components/canvas/host'
 import { designedCount, StandardPagesStore, withoutGenerated } from './standard-pages'
 import { sameTree } from './same-tree'
@@ -118,7 +117,7 @@ function fitAllZoom(vw: number, vh: number, width: number, height: number): numb
   return Math.max(z(FIT_MARGIN, FIT_TIGHT_MARGIN), z(FIT_TIGHT_MARGIN, FIT_MARGIN))
 }
 /** how a fit fills the canvas (`editor.fit`; 'viewport' fits a site's screen as 'page') */
-export type FitMode = 'auto' | 'page' | 'width' | 'viewport'
+export type FitMode = 'page' | 'width' | 'viewport'
 export const MIN_ZOOM = 0.1
 export const MAX_ZOOM = 5
 
@@ -1353,18 +1352,14 @@ class EditorStore {
   }
 
   /**
-   * Fit the page to the viewport. 'auto' (a page or document coming up): all of it, but a
-   * long web page fits its width, from the top; 'page' (Fit width & height): all of it;
-   * 'width': its width, from the top; 'viewport': `shown` whole (a website's screen). Slides
-   * come up as 'page'. `shown` is the size drawn on the canvas when it is not the stored
-   * page's (a preview width). A canvas with no size yet (a restored tab mounting hidden)
-   * keeps the fit pending: it counts as fitted, so the first resize that gives it a size fits it.
+   * Fit the page to the viewport. 'page' (Fit width & height): all of it; 'width': its
+   * width, from the top; 'viewport': `shown` whole (a website's screen; `fitCanvas` passes
+   * it). The fit a document comes up with is its kind's (`OPENING_FIT` in actions.ts).
+   * `shown` is the size drawn on the canvas when it is not the stored page's (a preview
+   * width). A canvas with no size yet (a restored tab mounting hidden) keeps the fit
+   * pending: it counts as fitted, so the first resize that gives it a size fits it.
    */
-  fit(
-    mode: FitMode = 'auto',
-    shown = { width: this.doc.width, height: pageHeight(this.doc, this.page) },
-  ) {
-    if (mode === 'auto' && resolveKind(this.doc) === 'deck') mode = 'page'
+  fit(mode: FitMode, shown = { width: this.doc.width, height: pageHeight(this.doc, this.page) }) {
     const { width: vw, height: vh } = this.viewportSize
     if (!vw || !vh) {
       this.#pendingFit = mode
@@ -1376,9 +1371,7 @@ class EditorStore {
     // stage draws it (docs/spec/video.md, 3)
     const video = isVideo(this.doc)
     const m = video ? VIDEO_FIT_MARGIN : FIT_MARGIN
-    const long =
-      mode === 'width' ||
-      (mode === 'auto' && !video && height / width > ((vh - m * 2) / (vw - m * 2)) * 1.6)
+    const long = mode === 'width'
     const z = clamp(
       long
         ? (vw - m * 2) / width
@@ -1419,7 +1412,7 @@ class EditorStore {
 
   /** the kind of the last fit, which a canvas that is still fitted keeps as it resizes */
   get fitMode(): FitMode {
-    return this.#pendingFit ?? this.#fitted?.mode ?? 'auto'
+    return this.#pendingFit ?? this.#fitted?.mode ?? 'page'
   }
 
   /** whether the canvas still shows the last fit: nothing has zoomed, scrolled or panned it */

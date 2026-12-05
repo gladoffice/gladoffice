@@ -827,10 +827,20 @@ Owner request, 2026-11-09 (the keyboard button and the order of the first two, 2
   taller one) keeps a third of the fit margin (19 px instead of 56, owner decision
   2026-11-13), so the page is larger but its edge and the selection handles never touch the
   canvas edge; the other axis keeps the full margin, and of the two ways round the larger
-  page wins. Every whole-page fit does this, the one a page comes up with too. The fit a
-  page or document comes up with stays as it was: all of it, but a page more than 1.6 times
-  taller than the canvas's shape fits its width, from the top (a deck always fits all of
-  the slide).
+  page wins. Every whole-page fit does this, the one a page comes up with too.
+- **The fit a document comes up with** (owner request, 2026-12-05) is one per kind, in one
+  table (`OPENING_FIT`, applied by `fitOnOpen`, both in `components/actions.ts`): Design, Slides and Video come up with **Fit width & height**
+  (a long design page too: there is no long-page width fit any more), Website & App with
+  **Fit viewport**. It applies when a new file or an opened file comes up, when another
+  page or document size comes up (another page of a design or a website, Resize), and when
+  a template replaces the whole design (re-choosing a template); another slide of a deck
+  keeps the deck's view (a fit, or the zoom). The zoom is never stored: no setting or saved
+  view overrides the opening fit, and a zoom the user chose lasts until one of those
+  moments. Acceptance (`components/actions.test.ts`): `each kind comes up with its own fit:
+design, slides and video fit width & height, website and app fit viewport`;
+  (`components/opening-fit.test.ts`) `a new <kind> comes up with <fit>`, `an opened <kind>
+comes up with <fit>`, `a <kind> that takes a template again comes up with <fit>`, for
+  each of Design, Slides, Video, Website and App.
 - Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
   Slide Master view and at a Website & App preview width (where they fit the preview's
   width and its laid-out page, not the stored design's). Fit width & height always fits the

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 import { editor, findElement, type FitMode } from '../store/editorStore.svelte'
-import type { CanvasElement, TextElement } from '../types'
+import type { CanvasElement, DocKind, TextElement } from '../types'
 import { layoutsOf, nextLayout } from '../layouts/layouts'
 import { parseCellId } from '../utils/table'
 import { shapeById } from '../data/shapes'
@@ -214,6 +214,21 @@ export function fitCanvas(mode: FitMode): void {
   if (!preview.active) return editor.fit(mode)
   const height = preview.layout?.height ?? pageHeight(editor.doc, editor.page)
   editor.fit(mode, { width: preview.width, height })
+}
+
+/** the fit each kind comes up with (docs/spec/editors/design-editing.md, The fit a document
+ * comes up with) */
+export const OPENING_FIT: Record<DocKind, FitMode> = {
+  design: 'page',
+  deck: 'page',
+  video: 'page',
+  site: 'viewport',
+  app: 'viewport',
+}
+
+/** a new or opened file, another page or size, a template taken again: the kind's fit */
+export function fitOnOpen(): void {
+  fitCanvas(OPENING_FIT[resolveKind(editor.doc)])
 }
 
 /** Slide Show › From Beginning or From Current Slide (the menu, F5, Shift+F5, ⌘Return…). */

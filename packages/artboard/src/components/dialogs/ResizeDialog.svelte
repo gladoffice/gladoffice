@@ -16,6 +16,7 @@
   import { resizedCopy } from '../../utils/resize'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
+  import { fitOnOpen } from '../actions'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Modal from '../ui/Modal.svelte'
   import NumberField from '../ui/NumberField.svelte'
@@ -75,7 +76,7 @@
 
   const applyThis = () => {
     editor.resizeDoc(Math.round(w), Math.round(h), scaleContent)
-    editor.fit()
+    fitOnOpen()
     toast(t('Resized'))
     close()
   }

@@ -20,6 +20,7 @@ import { docKindFor, kindFamily } from '../../utils/pages'
 import { docFromTemplate } from '../../utils/factory'
 import { templateApplied, templateMusicFor } from '../../utils/template-sound'
 import { videoTemplateTaken } from '../template-taken'
+import { fitOnOpen } from '../actions'
 
 // ───────────────────────────── apply template
 
@@ -67,7 +68,7 @@ function applyTemplate(template: Template, mode: ApplyMode) {
     editor.mapDocument((d) => takeTemplate(d, template))
     videoTemplateTaken(music, { token: templateApplied(), base: editor.doc })
     editor.setPageIndex(0)
-    editor.fit()
+    fitOnOpen()
   } else {
     // template pages with fresh ids (links follow), re-laid-out for the open design's size
     editor.insertPages(copyPages(template, editor.doc), editor.pageIndex, mode === 'page')

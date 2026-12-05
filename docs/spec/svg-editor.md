@@ -475,10 +475,14 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     Undo); H chooses Hand, Space-drag and a middle drag still pan. The shortcuts list has a
     Zoom tool row. The tool rail has no groups, so it has no flyouts.
   - **The fits** mean what they mean in the design editor: Fit width & height puts the
-    whole artboard inside the canvas (the fit margins as when it comes up), Fit width
-    fills the canvas's width with the artboard's width (a taller artboard then starts at
-    the top, where a fitted one would), both at most 200 %. The fit an artboard comes up
-    with, and after a mode change, stays as it was: the whole artboard, never above 100 %.
+    whole artboard inside the canvas, Fit width fills the canvas's width with the
+    artboard's width (a taller artboard then starts at the top, where a fitted one would),
+    both at most 200 %. Both keep a 24 px margin on every side, the image editor's fit
+    margin (owner request, 2026-12-05; it was 56 px across and 97 px down). A new file, an
+    opened file and a mode change come up with **Fit width & height** (owner request,
+    2026-12-05; it was the whole artboard capped at 100 %). Tests
+    (`CanvasStage.fit.test.ts`): `a new or opened artboard comes up with fit width & height
+and a 24 px margin`, `a mode change fits the artboard into the view`.
   - **Scrollbars** (owner request, 2026-11-24): while the artboard is not wholly in view,
     a horizontal and a vertical scrollbar over the canvas show and pan it, the scrollable
     area the artboard with a 56 px margin (the shared `CanvasScrollbars`, editors.md,

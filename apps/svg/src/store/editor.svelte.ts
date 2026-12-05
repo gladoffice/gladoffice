@@ -390,9 +390,9 @@ class ToolState {
 }
 
 /**
- * A fit of the artboard (docs/spec/svg-editor.md, Zoom): with no mode the one an artboard
- * comes up with (never above 100 %); `page` (Fit width & height, Ctrl/Cmd+0) and `width`
- * (Fit width, Ctrl/Cmd+Alt+0) as in the design editor, up to 200 %.
+ * A fit of the artboard (docs/spec/svg-editor.md, Zoom): `page` (Fit width & height,
+ * Ctrl/Cmd+0, and what an artboard comes up with) and `width` (Fit width, Ctrl/Cmd+Alt+0)
+ * as in the design editor, up to 200 %.
  */
 export type FitMode = 'page' | 'width'
 /** the zoom's range, 10 % to 800 % */
