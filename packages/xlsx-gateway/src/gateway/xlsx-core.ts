@@ -5,6 +5,7 @@ import { sha256 as digest } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 
 import JSZip from 'jszip'
+import { crc32 } from '@gladoffice/platform/png'
 
 import type {
   CellState,
@@ -467,9 +468,11 @@ function markDynamicArrayAnchor(worksheetXml: string, address: string, cm: numbe
 
 export async function createBufferEntrySource(
   buffer: Buffer,
-  /** GladOffice: false for a reader that opens only a few entries (no CRC pass over all) */
+  /** GladOffice: false for a reader that opens only a few entries: no CRC pass over all,
+   * each entry's CRC checked when it is read (Codex reviews 15 and 16) */
   options: { checkCRC32?: boolean } = {},
 ): Promise<EntrySource> {
+  const lazy = options.checkCRC32 === false
   const zip = await loadSafeZip(buffer, options.checkCRC32)
   return {
     paths: async () =>
@@ -479,8 +482,23 @@ export async function createBufferEntrySource(
     has: async (path) => zip.file(path) !== null,
     // GladOffice: the text as stored; the planner (PackageEditor) and the formula-results
     // pass read the parts a save touches through the canonical reader
-    readText: async (path) => readTextEntry(zip, path),
+    readText: async (path) =>
+      lazy ? UTF8.decode(await checkedEntryBytes(zip.file(path), path)) : readTextEntry(zip, path),
   }
+}
+
+// GladOffice: as JSZip's text reader decodes (a byte order mark kept)
+const UTF8 = new TextDecoder('utf-8', { ignoreBOM: true })
+
+/** GladOffice: an entry's bytes, refused when they do not match the CRC the archive
+ * stores for them (an entry renamed on load was checked then) */
+async function checkedEntryBytes(entry: JSZip.JSZipObject | null, path: string) {
+  if (!entry) throw new Error(`Workbook is missing ${path}.`)
+  const bytes = await entry.async('uint8array')
+  const stored = (entry as unknown as { _data?: { crc32?: unknown } })._data?.crc32
+  if (typeof stored === 'number' && stored >>> 0 !== crc32(bytes))
+    throw new Error(`Workbook entry ${path} is damaged: its checksum does not match.`)
+  return bytes
 }
 
 /// In-memory assembler: applies a plan onto the source buffer with JSZip.
@@ -1459,13 +1477,15 @@ async function allocateAddedSheets(
   const workbookXml = await pkg.readText('xl/workbook.xml')
   const relationshipsXml = await pkg.readText('xl/_rels/workbook.xml.rels')
   // GladOffice: each new part is sheet{k}.xml with the smallest k whose name, letter case
-  // ignored, no entry of the package has (the parts this save removes are still there);
-  // no number in another part's name is read (Codex reviews 14 and 15)
+  // ignored, no entry of the package has, neither the part nor its relationships part (the
+  // parts this save removes are still there); no number in another part's name is read
+  // (Codex reviews 14 to 16)
   const taken = new Set((await pkg.paths()).map((path) => path.replace(/^\//, '').toLowerCase()))
   const partPaths: string[] = []
   for (let k = 1; partPaths.length < names.length; k++) {
     const path = `xl/worksheets/sheet${k}.xml`
-    if (!taken.has(path)) partPaths.push(path)
+    if (!taken.has(path) && !taken.has(`xl/worksheets/_rels/sheet${k}.xml.rels`))
+      partPaths.push(path)
   }
   const nextSheetId = maxSheetIdInWorkbook(workbookXml) + 1
   const relationshipIds = nextFreeRelationshipIds(relationshipsXml, names.length)
@@ -1539,7 +1559,10 @@ async function applySheetPlanToPackage(
   const removedOwnedParts = new Set<string>()
   for (const removal of plan.removals) {
     const removalPath = removalPaths.get(removal) ?? ''
-    const relsPath = relsPathFor(removalPath)
+    // its relationships part in whatever letter case the package spells it (Codex review 16)
+    const relsFolded = relsPathFor(removalPath).toLowerCase()
+    const relsPath =
+      packagePaths.find((path) => path.toLowerCase() === relsFolded) ?? relsPathFor(removalPath)
     removalRelsPaths.set(removal, relsPath)
     const owned = new Set<string>()
     if (await pkg.has(relsPath)) {
@@ -1854,7 +1877,11 @@ async function loadSafeZip(buffer: Buffer, checkCRC32 = true): Promise<JSZip> {
     if (canonical === path) continue
     zip.remove(path)
     if (file && !file.dir && canonical && !zip.files[canonical]) {
-      zip.file(canonical, await file.async('uint8array'), { createFolders: false, date: file.date })
+      // GladOffice: checked here, as the lazy reader cannot check it once renamed
+      const bytes = checkCRC32
+        ? await file.async('uint8array')
+        : await checkedEntryBytes(file, path)
+      zip.file(canonical, bytes, { createFolders: false, date: file.date })
     }
   }
   return zip

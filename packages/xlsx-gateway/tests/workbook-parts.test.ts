@@ -212,9 +212,12 @@ describe('workbookParts', () => {
 
   // Codex review 14, P1-1: a new part's name is never one the package used, whatever its case
   // and, Codex review 15, whatever number the removed part carries (no arithmetic on it)
-  it.each(['Sheet2.xml', 'Sheet1700000000000000000.xml'])(
-    'a sheet added while %s is removed never takes its name in any case',
-    async (removed) => {
+  it.each([
+    ['Sheet2.xml', 'xl/worksheets/sheet3.xml'],
+    ['Sheet1700000000000000000.xml', 'xl/worksheets/sheet2.xml'],
+  ])(
+    'a sheet added while %s is removed takes the smallest free name, %s',
+    async (removed, expected) => {
       const map = parts({
         'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/worksheet" Target="worksheets/${removed}"/></Relationships>`,
         [`xl/worksheets/${removed}`]: sheet(
@@ -230,9 +233,7 @@ describe('workbookParts', () => {
         { renames: [], additions: [{ name: 'New' }], removals: ['Two'], order: ['One', 'New'] },
       )
       const added = [...plan.added.keys()].filter((name) => name.startsWith('xl/worksheets/'))
-      expect(added.map((name) => name.toLowerCase())).not.toContain(
-        `xl/worksheets/${removed.toLowerCase()}`,
-      )
+      expect(added).toEqual([expected])
       const saved = new Map(map)
       for (const [name, text] of [...plan.replaced, ...plan.added]) saved.set(name, text)
       for (const name of plan.removedEntries) saved.delete(name)
@@ -247,6 +248,44 @@ describe('workbookParts', () => {
       expect(replaced.get(part) ?? saved.get(part)).toContain('<v>99</v>')
     },
   )
+
+  // Codex review 16: a name whose relationships part is left over is not free, and a
+  // removed sheet takes its relationships part along whatever its letter case
+  it('a leftover relationships part keeps its name taken; a removal finds it in any case', async () => {
+    const PKGREL = `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/comments" Target="../comments1.xml"/></Relationships>`
+    const leftover = parts({ 'xl/worksheets/_rels/sheet3.xml.rels': PKGREL })
+    const added = await planCellEditsToXlsx(
+      await createBufferEntrySource(await zip(leftover)),
+      [],
+      [],
+      [],
+      { renames: [], additions: [{ name: 'New' }], removals: [], order: ['One', 'Two', 'New'] },
+    )
+    expect([...added.added.keys()].filter((name) => /worksheets\/sheet/.test(name))).toEqual([
+      'xl/worksheets/sheet4.xml',
+    ])
+    const cased = parts({
+      'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/Sheet1.xml"/><Relationship Id="rId2" Type="${REL}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`,
+      'xl/worksheets/Sheet1.xml': sheet('<row r="1"><c r="A1"><v>1</v></c></row>'),
+      'xl/worksheets/_rels/sheet1.xml.rels': PKGREL,
+      'xl/comments1.xml': `<comments xmlns="${MAIN}"><authors/><commentList/></comments>`,
+    })
+    cased.delete('xl/worksheets/sheet1.xml')
+    const removed = await planCellEditsToXlsx(
+      await createBufferEntrySource(await zip(cased)),
+      [],
+      [],
+      [],
+      { renames: [], additions: [], removals: ['One'], order: ['Two'] },
+    )
+    expect(removed.removedEntries).toEqual(
+      expect.arrayContaining([
+        'xl/worksheets/Sheet1.xml',
+        'xl/worksheets/_rels/sheet1.xml.rels',
+        'xl/comments1.xml',
+      ]),
+    )
+  })
 
   // Codex review 13, P1-1: a sheet deleted and added again under its name is the new sheet
   it('a sheet deleted and added again by name keeps what the batch wrote there', async () => {

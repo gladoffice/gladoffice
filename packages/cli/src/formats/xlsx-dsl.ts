@@ -237,8 +237,9 @@ export async function runWorkbookDsl(
   opts: { sourcePath?: string } = {},
 ): Promise<DslOutcome> {
   rawOps = await resolveChartIds(rawOps, opts.sourcePath)
-  // one opening of the package for the cells and the metadata (Codex review 15)
-  const entries = await createBufferEntrySource(source)
+  // one opening of the package for the cells and the metadata (Codex review 15), checking
+  // the CRC of only the entries it reads, as sheet check does (Codex review 16)
+  const entries = await createBufferEntrySource(source, { checkCRC32: false })
   const imported = await readBasicWorkbook(source, entries)
   const meta = await readWorkbookMeta(entries)
   // readBasicWorkbook stops at cell values; the adapter's merge-overlap check needs the file's merges

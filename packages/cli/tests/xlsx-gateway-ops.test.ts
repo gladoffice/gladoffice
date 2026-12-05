@@ -65,6 +65,36 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     }
     await expect(checkWorkbook(bytes)).resolves.toMatchObject({ sheets: ['sales'] })
     expect((await readWorkbookMeta(bytes)).order).toEqual(['sales'])
+    // Codex review 16: the dry run plans with the same lazy reader
+    const damaged = join(out, '..', 'damaged-picture.xlsx')
+    writeFileSync(damaged, bytes)
+    const dry = await apply(
+      damaged,
+      [{ op: 'setCell', sheet: 'sales', address: 'A1', value: 'x' }],
+      ['--dry-run'],
+    )
+    expect(dry.code, dry.stderr).toBe(0)
+  })
+
+  // Codex review 16: an entry that is read has its CRC checked, so a damaged byte in a
+  // stored worksheet (still well-formed XML) is refused, not reported as clean
+  it('sheet check, the metadata reader and a dry run refuse a damaged entry they read', async () => {
+    const out = await book(tempDir())
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const bytes = Buffer.from(await zip.generateAsync({ type: 'nodebuffer', compression: 'STORE' }))
+    const value = bytes.indexOf('<v>120</v>')
+    expect(value).toBeGreaterThan(0)
+    bytes.write('9', value + 3)
+    await expect(checkWorkbook(bytes)).rejects.toThrow(/checksum/)
+    await expect(readWorkbookMeta(bytes)).rejects.toThrow(/checksum/)
+    writeFileSync(out, bytes)
+    const dry = await apply(
+      out,
+      [{ op: 'setCell', sheet: 'sales', address: 'A1', value: 'x' }],
+      ['--dry-run'],
+    )
+    expect(dry.code).not.toBe(0)
+    expect(dry.stdout + dry.stderr).toMatch(/checksum/)
   })
 
   it('the metadata reader takes entries stored with a leading slash', async () => {

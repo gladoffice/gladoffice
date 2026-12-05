@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // The engine worker's message loop (docs/spec/editors/spreadsheet.md, Off the page): the
 // engine's commands, the archives the page holds here by handle, and the tasks a host adds
 // (Sheets runs its save plan and repair next to the engine). Only type imports, so a Node
