@@ -387,3 +387,13 @@ export const cutoutClient = /\/packages\/cutout\/src\/(?:client|channel)\.ts$/
  */
 export const audioEffectParts =
   /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)(?:\?|$)/
+
+/**
+ * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document
+ * model (`audio-core/src/model.ts`), its peaks, its resampler and the range effects, ONE
+ * chunk, `peaks`, in Audio's first open. The effects and the resampler are also imported by
+ * the parts loaded on use (the effect runner, speech's loudness), which otherwise cut each
+ * into a chunk of its own, one request more each in the opening. None imports anything
+ * outside the four at run time.
+ */
+export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resample|effects)\.ts$/

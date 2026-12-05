@@ -2,6 +2,7 @@
 import {
   artboardShared,
   audioEffectParts,
+  audioModelParts,
   commandSearch,
   cutoutClient,
   dialogShared,
@@ -89,6 +90,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (imageOnUse.test(path)) return 'long-actions'
   // Audio's effect dialog with the effect runner, on the first effect opened (config/shared-helpers.ts)
   if (audioEffectParts.test(path)) return 'effect-run'
+  // Audio's model, peaks, resampler and range effects: one request in its opening (config/shared-helpers.ts)
+  if (audioModelParts.test(path)) return 'peaks'
   // the synthesizer's PRNG with its reverb: no request of its own in Music's opening (config/shared-helpers.ts)
   if (synthPrng.test(path)) return 'reverb'
   // Docs' PDF export with pdf-lib, and its text parts without (config/shared-helpers.ts)
