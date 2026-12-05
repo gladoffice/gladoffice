@@ -140,6 +140,26 @@ function pointShape(points: Vec2[], closed: boolean): JsonObject {
   })
 }
 
+/**
+ * A gallery shape's contours as SVG splits them: a drawing command after Z starts a new one
+ * at the closed one's start (SVG 2, 9.3.4), so an imported frame keeps its hole. Only for
+ * gallery shapes; the shared parser (engine/path.ts) keeps its own reading for everything
+ * else (docs/spec/svg-editor.md, Basic shapes).
+ */
+function galleryContours(d: string): CubicPath[] | null {
+  let text = d
+  const boundary = /[Zz][\s,]*(?=[ACHLQSTVachlqstv])/g
+  for (let match = boundary.exec(text); match; match = boundary.exec(text)) {
+    const end = match.index + 1
+    const start = pathDataToCubicPaths(text.slice(0, end))?.at(-1)?.vertices[0]
+    if (!start) return pathDataToCubicPaths(d)
+    // an explicit move to where the closed contour began, as the implicit one does
+    text = `${text.slice(0, end)}M${start.x} ${start.y}${text.slice(end)}`
+    boundary.lastIndex = end
+  }
+  return pathDataToCubicPaths(text)
+}
+
 function shapeItem(node: SceneNode, context: ExportContext): JsonObject | JsonObject[] | null {
   if (node.type === 'rect') {
     return {
@@ -205,7 +225,7 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | JsonOb
   }
   // a gallery shape is its outline (docs/spec/svg-editor.md, Basic shapes); a ring's hole is
   // its second subpath, one `sh` each, which the layer's fill paints together
-  const subpaths = node.type === 'shape' ? (pathDataToCubicPaths(node.d) ?? []) : []
+  const subpaths = node.type === 'shape' ? (galleryContours(node.d) ?? []) : []
   if (node.type === 'shape' && subpaths.length > 1) {
     return subpaths.map((subpath, index) => ({
       ty: 'sh',

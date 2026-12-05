@@ -14,6 +14,7 @@ import {
 import type { AnimTrack, Paint, Project, SceneNode } from '../model/types'
 import { exportLottie } from './lottie-export'
 import { importLottie } from './lottie-import'
+import { importSvg } from './svg-import'
 
 function project(nodes: SceneNode[], tracks: AnimTrack[] = []): Project {
   return {
@@ -546,6 +547,42 @@ describe('exportLottie', () => {
     )
     expect(paths).toHaveLength(1)
     expect(paths[0]!.type === 'path' && paths[0]!.d).toBe(d)
+  })
+
+  it('an imported frame whose hole starts after Z keeps its hole', () => {
+    // the L after Z starts the hole at the closed contour's start (SVG 2, 9.3.4; Codex r8)
+    const { project: opened } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path ' +
+        'data-gladoffice-shape="prst:frame" data-gladoffice-shape-size="100 100" ' +
+        'fill-rule="evenodd" fill="#336699" ' +
+        'd="M0 0H100V100H0V0Z L25 25H75V75H25V25L0 0Z"/></svg>',
+    )
+    expect(Object.values(opened.nodes).some((node) => node.type === 'shape')).toBe(true)
+    const shapes = exportedLayers(opened)[0]!.shapes as Array<Record<string, unknown>>
+    const outlines = shapes.filter((shape) => shape.ty === 'sh') as Array<{
+      ks: { k: { v: number[][] } }
+    }>
+    expect(outlines).toHaveLength(2)
+    expect(outlines[1]!.ks.k.v[0]).toEqual([0, 0])
+    expect(outlines[1]!.ks.k.v[1]).toEqual([25, 25])
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 2 })
+  })
+
+  it('a plain path drawn after Z exports every vertex as before', () => {
+    const square = createPath({
+      id: 'square',
+      name: 'Square',
+      d: 'M10 10 Z H60 V60 H10 Z',
+      fill: { kind: 'solid', color: '#336699' },
+    })
+    const shapes = exportedLayers(project([square]))[0]!.shapes as Array<Record<string, unknown>>
+    const outline = shapes.find((shape) => shape.ty === 'sh') as { ks: { k: { v: number[][] } } }
+    expect(outline.ks.k.v).toEqual([
+      [10, 10],
+      [60, 10],
+      [60, 60],
+      [10, 60],
+    ])
   })
 })
 
