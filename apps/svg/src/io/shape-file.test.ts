@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // A gallery shape in the saved file: the model, and a plain path with its parameters in the
 // markup (docs/spec/svg-editor.md, Basic shapes).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createBlankProject } from '../model/factories'
 import type { Project, ShapeNode } from '../model/types'
 import { newShapeNode, redrawShape } from '../shapes/shape-path'
+import { Editor } from '../store/editor.svelte'
+import { openSvgText } from '../utils/file-operations'
+import { freshOutlines } from '../shapes/fresh-outlines'
 import { shapeMarkupAttributes } from './shape-file'
 import { importSvg } from './svg-import'
 import { readSvgFile, serializeSvgFile } from './svg-file'
@@ -108,8 +111,10 @@ describe('shape layers in the file', () => {
     expect(opened.markupDiffers).toBe(false)
   })
 
-  it("a path morph track on a shape is dropped on open: the outline follows the shape's parameters", () => {
+  it("a path morph track on a shape is dropped on open: the outline follows the shape's parameters", async () => {
     const shape = arrow()
+    // an early build keyed the outline and left a stale base d behind
+    const stale = 'M0 0H10V10H0Z'
     const morph = (d: string, index: number) => ({
       id: `k${index}`,
       time: index * 500,
@@ -117,19 +122,30 @@ describe('shape layers in the file', () => {
       easing: { kind: 'linear' as const },
     })
     const project: Project = {
-      ...withShape(shape),
+      ...withShape({ ...shape, d: stale }),
       tracks: [
         {
           id: 'legacy-d',
           nodeId: shape.id,
           property: 'pathD',
-          keyframes: [shape.d, shape.d].map(morph),
+          keyframes: [stale, shape.d].map(morph),
         },
       ],
     }
-    const opened = readSvgFile(serializeSvgFile(project), 'arrow.svg')
+    const text = serializeSvgFile(project)
+    const opened = readSvgFile(text, 'arrow.svg')
     expect(opened.fromMetadata).toBe(true)
     expect(opened.project.tracks).toEqual([])
+    expect(opened.staleShapes).toEqual([shape.id])
+    // drawn again from its parameters once the gallery is there
+    const fresh = await freshOutlines(opened.project, opened.staleShapes!)
+    expect((fresh.nodes[shape.id] as ShapeNode).d).toBe(shape.d)
+    // the editor does so on open
+    const editor = new Editor()
+    openSvgText(editor, text, 'arrow.svg', {})
+    await vi.waitFor(() =>
+      expect((editor.document.project.nodes[shape.id] as ShapeNode).d).toBe(shape.d),
+    )
   })
 
   it('a tiny size is written as a size the markup reader takes', () => {

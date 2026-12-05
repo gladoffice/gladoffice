@@ -4,6 +4,8 @@ import { openContentPreview } from '@gladoffice/ui/content-preview'
 import { msg } from '../i18n'
 import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import type { Project } from '../model/types'
+import { freshOutlines } from '../shapes/fresh-outlines'
+import { loadShapeKit } from '../shapes/lazy.svelte'
 import type { Command } from '../store/commands'
 import type { Editor, EditorMode } from '../store/editor.svelte'
 import { defaultModeForProject, enterMode } from '../store/mode'
@@ -31,6 +33,14 @@ export function openSvgText(
 ): void {
   const opened = readSvgFile(text, fileName)
   editor.document.replaceProject(opened.project, true)
+  // a shape outline an early build left stale is drawn again once the gallery is there
+  if (opened.staleShapes)
+    void freshOutlines(opened.project, opened.staleShapes, loadShapeKit).then(
+      (fresh) => {
+        if (editor.document.project === opened.project) editor.document.replaceProject(fresh, true)
+      },
+      () => {},
+    )
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
   // a newer GladOffice's drawing is never saved over (svg-editor.md, Model version)
   if (opened.newer) {
