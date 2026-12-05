@@ -12,14 +12,14 @@ import type { ShellToEditor } from './protocol'
 /** The artboard editors: every document kind of Design and Slides. */
 const ANNOTATE_KINDS: ReadonlySet<EditorKind> = new Set(['design', 'slides'])
 
-export interface DockActionTab {
+interface DockActionTab {
   readonly kind: EditorKind
   /** what the editor reported with `onAnnotate` */
   readonly annotate?: AnnotateReport | undefined
   send(message: ShellToEditor): void
 }
 
-export interface DockActionStrings {
+interface DockActionStrings {
   annotate: string
   annotateHint: string
 }
