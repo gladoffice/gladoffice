@@ -20,8 +20,6 @@ import {
   NotebookText,
   Type,
   Check,
-  KeyRound,
-  Bot,
   CloudCheck,
   CodeXml,
   Copy,
@@ -65,13 +63,9 @@ const paths: Record<
   | 'cloudCheck'
   | 'minimize'
   | 'maximize'
-  | 'restore'
-  | 'key'
-  | 'bot',
+  | 'restore',
   string
 > = {
-  key: stroked(KeyRound),
-  bot: stroked(Bot),
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
   sheets:
     '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16M4 15h16M15 10v10"/>',
@@ -121,7 +115,19 @@ const paths: Record<
 }
 
 export function icon(name: keyof typeof paths, className = ''): string {
-  return `<svg class="icon ${className}" data-icon="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`
+  return svgIcon(name, paths[name], className)
+}
+
+/**
+ * A vendored Lucide glyph as `icon` draws it, for a lazy part of the shell that keeps its own
+ * glyphs out of the first-open bundle (the AI dock's key and robot tabs).
+ */
+export function lucideIcon(name: string, node: IconNode, className = ''): string {
+  return svgIcon(name, stroked(node), className)
+}
+
+function svgIcon(name: string, body: string, className: string): string {
+  return `<svg class="icon ${className}" data-icon="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
 }
 
 function stroked(node: IconNode): string {

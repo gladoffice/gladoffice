@@ -28,7 +28,8 @@
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
   import { createAgentDockController, VISUAL_KINDS, type AgentDockSource } from '../agent-dock'
   import { stylePickerService } from '../style-service'
-  import { icon } from '../icons'
+  import { icon, lucideIcon } from '../icons'
+  import { Bot, KeyRound } from '../vendor/lucide/icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme } from '../lib/theme.svelte'
   import { notify } from '../lib/notices.svelte'
@@ -404,7 +405,7 @@
         aria-label={t('aiKeyTab')}
         title={t('aiKeyTab')}
         onclick={() => (agentDock.tab = 'key')}
-        >{@html trustedHtml(icon('key'))}{#if ai.available}{@html trustedHtml(
+        >{@html trustedHtml(lucideIcon('key', KeyRound))}{#if ai.available}{@html trustedHtml(
             icon('check', 'ai-ready-check'),
           )}{/if}</button
       >
@@ -419,7 +420,8 @@
           tabindex={shown === 'assistant' ? 0 : -1}
           aria-label={t('agentDock')}
           title={t('agentDock')}
-          onclick={() => (agentDock.tab = 'assistant')}>{@html trustedHtml(icon('bot'))}</button
+          onclick={() => (agentDock.tab = 'assistant')}
+          >{@html trustedHtml(lucideIcon('bot', Bot))}</button
         >
       {/if}
     </div>
