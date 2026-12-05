@@ -532,7 +532,9 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   leaves a layer that has one. A stroke paint the importer keeps as written (`url(…)`,
   `context-stroke`) stays in the layer's kept attributes, as a kept fill does, and exports
   as it came; the panel shows it read-only: Mixed, with only None and Solid, which replace
-  the stroke whole, and no width, cap, join or dash controls. The fill or stroke picker of
+  the stroke whole (Remove stroke too: the paint and every `stroke-*` attribute kept with
+  it go, so a kept `stroke-opacity="0"` never hides the new stroke), and no width, cap,
+  join or dash controls. The fill or stroke picker of
   several layers offers only None and Solid, and the colour and alpha of a solid paint they
   share; Solid starts from the paint's own colour and alpha (a gradient's first stop). A
   shared gradient is shown, not edited (its angle and centre are one layer's box):
@@ -541,12 +543,14 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   nothing to edit but None and Solid. A gradient stop's colour reads its own alpha
   (`rgba()`, `#rrggbbaa`) with its opacity, and a new colour keeps it. Every number field
   of Properties and the colour picker is one component (`NumberInput`): typing changes
-  nothing in the document; leaving the field or Enter sends the number as one undo step
+  nothing in the document; leaving the field, Enter, or the field going away (a popover closed by a click
+  outside, where Firefox sends no blur) sends the number as one undo step
   (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
   or invalid text sends nothing and shows the value again. A path's outline is measured
-  once per path data and kept (its convex hull, least recently used first out, up to two
-  million measured points together; none while a drag is in progress; emptied when
-  another document opens), so a colour drag measures no outline again.
+  once per path data and kept by that data (its convex hull; least recently used first
+  out; each entry costs its measured points, at least one, plus its data's length, two
+  million together; emptied when a document opens), so a colour drag or a move measures no
+  outline again, and a reshape's passing outlines age out.
   Acceptance (`PropertiesPanel.multi.test.ts`, `ShapeSection.test.ts`,
   `model/geometry-cache.test.ts`, `io/svg-import.test.ts`): `one shadow field changes only
 that field on each layer`, `adding a shadow leaves a layer that has one alone`,
@@ -562,10 +566,12 @@ angle's undo step, as in every number field`, `a stroke edit never gives an unst
 a stroke`, `adding a stroke leaves a layer that has one alone`, `typing Radius X digit by
 digit keeps a differing Radius Y`, `an empty or invalid field left sends nothing and shows
 the value again`, `Enter ends an undo step: the next typing in the field is one of its
-own`, `a paint-only edit does not measure a path again`, `the kept outlines stay within
-their budget, least recently used first out`, `4,097 paths measured twice in turn are
-measured once`, `a drag's outlines are measured, not kept; a new document empties the
-cache`.
+own`, `a paint-only edit does not measure a path again`, `a recently used outline outlives
+older ones`, `an outline without points still counts against the budget`, `4,097 paths
+measured twice in turn are measured once`, `moving a path does not measure it again`,
+  `opening a document empties the outlines`, `Solid or None on a kept stroke drops the
+stroke parts kept with it`, `a number typed and not left is sent when a click outside
+closes the popover`.
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the
