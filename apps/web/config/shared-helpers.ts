@@ -105,22 +105,12 @@ export function editorControlChunk(path: string): string | undefined {
     )
   )
     return 'AnnotateBar'
-  // Two parts of the artboard editor out of its first open (their styles were in Slides'
-  // first-open CSS; lazy-parts.ts): the Present button's menu joins the Custom shows dialog
-  // it leads to, a selected chart's controls the chart data dialog they open. The offline
-  // copy holds both chunks (kind-build-rules.ts, artboardOnUse).
-  if (
-    /\/packages\/artboard\/src\/components\/(?:toolbar\/ShowMenu|dialogs\/CustomShowsDialog)\.svelte(?:\?|$)/.test(
-      path,
-    )
-  )
-    return 'CustomShowsDialog'
-  if (
-    /\/packages\/artboard\/src\/components\/toolbar\/Chart(?:Controls|DataDialog)\.svelte(?:\?|$)/.test(
-      path,
-    )
-  )
-    return 'ChartDataDialog'
+  // The Present button's menu (ShowMenu.svelte) and a selected chart's controls
+  // (ChartControls.svelte) are lazy parts with chunks of their own, an exception to joining
+  // an existing chunk: both import lazy-parts.ts, and a named chunk that does makes Rollup
+  // treat it as an entry and merge the artboard's lazy parts into one chunk (build 25 trial:
+  // 880 KB loaded by the first dialog). The offline copy holds them (kind-build-rules.ts,
+  // artboardOnUse).
   if (
     /\/(?:apps\/pdf\/src\/app\/components\/ai\/PdfAgent(?:Actions|Controls)\.svelte(?:\?|$)|packages\/ai-web\/src\/agent-panel-pdf-preset(?:s|-strings)\.ts$)/.test(
       path,
