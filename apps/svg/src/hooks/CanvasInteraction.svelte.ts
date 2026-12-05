@@ -57,7 +57,7 @@ import {
   penPath,
   resizableShape,
 } from './canvas-interaction-helpers'
-import { resizeShapePatch } from '../model/shape-handles'
+import { resizeShapePatch } from '../model/handled-shape'
 import { overlayHandle, ShapeHandles } from './ShapeHandles.svelte'
 import { drawnShape, gestureFactors, resizedShapePatch, shapeSnapshots } from './shape-tool'
 import { measureTextEditBox, textEditBoxFor } from './text-edit-box'

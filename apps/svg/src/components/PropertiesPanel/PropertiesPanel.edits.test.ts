@@ -3,14 +3,17 @@
 // Properties; docs/testing/coverage/svg.json).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { makeProject, rect } from '../../bones/testing'
+import { loadLazyParts } from '../../lazy-parts'
 import type { BoneNode } from '../../bones/types'
 import { createEllipse, createForeign, createPath, createText } from '../../model/factories'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
 
+// the Rectangle and Ellipse section loads on first use (lazy-parts.ts): here at once
+beforeAll(loadLazyParts)
 afterEach(() => {
   vi.restoreAllMocks()
   document.body.replaceChildren()

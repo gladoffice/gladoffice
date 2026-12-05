@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { ARC_TYPES, arcFields, isPartialEllipse } from '../../model/arc'
-  import { roundedCorners } from '../../model/shape-handles'
+  import { roundedCorners } from '../../model/handled-shape'
   import type { ArcType, EllipseNode, RectNode } from '../../model/types'
   import { SetNodePropsCommand, type NodePropsPatches } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
