@@ -510,6 +510,7 @@ mod tests {
                 "single.xml".into(),
             ],
             "Data",
+            false,
         )
         .unwrap();
         assert_eq!(

@@ -51,7 +51,7 @@ describe('music ops stretchRhythm', () => {
   it('music ops stretchRhythm keeps ties, lyrics, chords and tuplets consistent', () => {
     const doc = undoable(
       score('E4/8;3:2/8 D4/8 C4/8 B3/4 A3/2~ | A3/4 G3/2.', [
-        { op: 'setLyric', section: 'a', bar: 2, note: 2, text: 'la' },
+        { op: 'setLyric', section: 'a', bar: 2, note: 2, lang: 'en', text: 'la' },
         { op: 'setChord', section: 'a', bar: 1, beat: 2, symbol: 'E' },
       ]),
       [{ op: 'stretchRhythm', factor: 2 }],
