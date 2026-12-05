@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The one destination of every audio and music write (docs/format/gladaudio.md, One save
 // rule): apply, render, each `render --labels` part and music render.
-import { existsSync, lstatSync, statSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, statSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { storedMimetype } from '@gladoffice/platform/zip-head'
 import {
@@ -80,6 +80,10 @@ export function resolveSoundOutput(
     })
   const path = resolveOutput(realizedPath(abs), ctx, { ...opts, fallback: undefined })
   const kind = typeof writes === 'function' ? writes(path) : writes
+  // nothing is written inside a project's folder but by its own writer (review r16)
+  for (let dir = dirname(path); dirname(dir) !== dir; dir = dirname(dir))
+    if (isProject(dir, true))
+      throw refused(`${abs} is inside the GladOffice project ${dir}: nothing is written there`)
   if (existsSync(path)) {
     const folder = statSync(path).isDirectory()
     if (folder && kind !== 'project-folder')
@@ -88,6 +92,12 @@ export function resolveSoundOutput(
       throw refused(`${abs} is a file: a project folder is never written in its place`)
     if (kind === 'file' && isProject(path, folder))
       throw refused(`${abs} is a GladOffice project: only a project is written over it`)
+    // a project's folder writer treats the files it names as its own: only over a project or
+    // an empty folder, --force or not (review r16)
+    if (kind === 'project-folder' && !isProject(path, true) && readdirSync(path).length)
+      throw refused(
+        `${abs} is a folder of other files: a project folder is written only over a project or an empty folder`,
+      )
   }
   return { path, toSource: isSourceFile(path, source) }
 }

@@ -726,12 +726,13 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(readFileSync(zip), zipBytes)).toBe(0)
     // any other file is replaced with --force, whatever it holds (review r15): only a project
     // is protected
-    const other = join(dir, 'photo.webp')
-    writeFileSync(other, Buffer.from('RIFF\x10\0\0\0WEBPVP8 ', 'latin1'))
-    const asWav = join(dir, 'photo-link.wav')
+    const other = join(dir, 'take.flac')
+    writeFileSync(other, encodeFlacFile([new Float32Array(800)], 8000, 16))
+    const asWav = join(dir, 'take-link.wav')
     symlinkSync(other, asWav)
     const wav = await cli(['audio', 'render', path, '--out', asWav, '--force'], dir)
     expect(wav.code, wav.stdout).toBe(0)
+    expect(readFileSync(other).subarray(0, 4).toString('latin1')).toBe('RIFF')
     // a project's in-place apply with --bits: refused, the project as it was
     const bits = await cli(['audio', 'apply', zip, '--ops', titled, '--bits', '24'], dir)
     expect(bits.code).not.toBe(0)
@@ -779,6 +780,47 @@ describe('audio meta in the CLI', () => {
     )
     expect(parts.code).not.toBe(0)
     expect(existsSync(join(dir, 'mix 01 One.wav'))).toBe(false)
+  })
+
+  it('review r16: a project folder is written only over a project or an empty folder, and nothing inside a project folder is written', async () => {
+    const dir = tempDir()
+    const path = tone(dir)
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'P' }])
+    // an ordinary folder holding files a project would name: refused, --force or not
+    const session = join(dir, 'Session')
+    mkdirSync(join(session, 'media'), { recursive: true })
+    writeFileSync(join(session, 'project.json'), '{"mine":true}')
+    writeFileSync(join(session, 'media', '0123456789abcdef.wav'), 'kept')
+    const over = await cli(
+      ['audio', 'apply', path, '--ops', titled, '--out', session, '--folder', '--force'],
+      dir,
+    )
+    expect(over.code).not.toBe(0)
+    expect(readFileSync(join(session, 'project.json'), 'utf8')).toBe('{"mine":true}')
+    expect(readFileSync(join(session, 'media', '0123456789abcdef.wav'), 'utf8')).toBe('kept')
+    // a project saved through a link to its own manifest: refused, the folder opens as before
+    const folder = join(dir, 'Own.gladaudio')
+    const made = await cli(
+      ['audio', 'apply', tone(dir), '--ops', ops(dir, [META]), '--out', folder, '--folder'],
+      dir,
+    )
+    expect(made.code, made.stdout).toBe(0)
+    const manifest = readFileSync(join(folder, 'project.json'))
+    const backup = join(dir, 'backup.gladaudio')
+    symlinkSync(join(folder, 'project.json'), backup)
+    const into = await cli(
+      ['audio', 'apply', folder, '--ops', titled, '--out', backup, '--force'],
+      dir,
+    )
+    expect(into.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(join(folder, 'project.json')), manifest)).toBe(0)
+    // inside another project's folder: refused too
+    const inside = await cli(
+      ['audio', 'render', path, '--out', join(folder, 'media', 'new.wav')],
+      dir,
+    )
+    expect(inside.code).not.toBe(0)
+    expect(existsSync(join(folder, 'media', 'new.wav'))).toBe(false)
   })
 
   it('review r14: an Info-only FLAC apply checks its frames only when its tags are rewritten', async () => {

@@ -251,7 +251,10 @@ WAV retag is chunk-level, for a µ-law WAV too`, `review r12: an MP4 is AAC only
 object type: MP3 in MP4 has no writer`, `review r13: a write into the source keeps its
 encoding: no MP4 encoded in place, no --bits into it`, `review r13: what a file does not hold
 is named field by field and author by author`, `review r14: a credit asked twice is held once,
-so the second is named again; a WAV has exactly one fmt chunk`;
+so the second is named again; a WAV has exactly one fmt chunk`, `review r16: a sound edit is
+encoded in place only when the file's tags were read: unreadable ones are never dropped`;
+  `packages/cli/tests/open-files.test.ts`: `review r16: render --labels checks every part, an open
+one too, before writing the first`;
   `apps/audio/tests/editor.test.ts`: `review r13: an M4A after a sound edit is Save As in any
 browser, never encoded in place`;
   `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and names the
@@ -287,7 +290,9 @@ sound in its own encoding`, `review r13: an output outside the allowed roots is 
 anything there is looked at`, `review r13: an Info-only apply to a WAV never decodes its sound:
 a coding no reader here knows`, `review r14: an existing destination must be of the kind
 written: never a sound over a project, through any name or link`, `review r15: a folder where a
-file is written, or a file where a folder is, is refused before anything is written`, `review r14: an Info-only FLAC
+file is written, or a file where a folder is, is refused before anything is written`, `review r16:
+a project folder is written only over a project or an empty folder, and nothing inside a project
+folder is written`, `review r14: an Info-only FLAC
 apply checks its frames only when its tags are rewritten`;
   `packages/cli/tests/music.test.ts`: `review r11: music render never writes over its own score,
 however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): every audio and
@@ -295,8 +300,10 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   roots on the path as given first (its folder made real, its last name not followed), makes
   it canonical once (a link to nothing is refused), runs the allowed-roots check again and the
   source check on that path, replaces an existing GladOffice project only with a project,
-  refuses a folder where a file is written (or a file where a project folder is) before any
-  part is written, and writes exactly there. Into the source (or inside a folder project) only its own kind is written: a project
+  refuses a folder where a file is written (or a file where a project folder is), a project
+  folder over a non-empty folder of other files, and any path inside a project's folder, runs
+  every check of every `--labels` part before the first is written, and writes exactly there.
+  An in-place encode of a file whose tags could not be read is refused (`planSave`). Into the source (or inside a folder project) only its own kind is written: a project
   saved as a project (without `--bits`), a sound file's Info-only retag or its sound in its own encoding; `--bits`,
   another format, a mix over a project or its members, and every render or label part are
   refused (gladaudio.md, One save rule). An Info-only apply to a WAV or FLAC written as its own

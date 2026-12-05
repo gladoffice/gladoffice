@@ -1113,4 +1113,19 @@ describe("a sound file's own tags", () => {
       undefined,
     )
   })
+
+  it("review r16: a sound edit is encoded in place only when the file's tags were read: unreadable ones are never dropped", () => {
+    const edited = (source: Uint8Array) => plan(source, { soundEdited: true, infoChanged: false })
+    expect(edited(frames)).toMatchObject({ route: 'encode', encoding: 'mp3' })
+    // an ID3 tag with an extended header: not read, so the encode would lose it
+    const unread = cat(id3v23([['TIT2', utf16('x')]], 0x40), frames)
+    expect(soundEncoding(unread)).toBe('mp3')
+    const refused = edited(unread)
+    expect(refused.route).toBe('refuse')
+    expect(refused.route === 'refuse' && refused.why).toMatch(/tags/)
+    // into another file the encode is the user's copy, its Info what the document holds
+    expect(plan(unread, { soundEdited: true, inPlace: false, destination: 'mp3' }).route).toBe(
+      'encode',
+    )
+  })
 })

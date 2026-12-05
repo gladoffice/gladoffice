@@ -369,8 +369,13 @@ canonical path. **An existing GladOffice project is replaced only by a project**
 destination that is a project (its folder, or a ZIP whose stored `mimetype` is ours) refuses
 any other write, `--force` or not; any other existing file is replaced with `--force` as
 usual. A folder where a file is written, or a file where a project folder is (`--folder`),
-is refused before anything is written, for every caller (apply, render, each label part, all
-checked before the first is written, music render). The kind written is the output's name as
+is refused, and so is a project folder over a non-empty folder that is no project, `--force`
+or not; nothing is written inside a project's folder but by its own writer (any path under a
+folder with our `mimetype`). Every caller runs these checks before anything is written
+(apply, render, music render; `render --labels` runs every check of every part, the open-tab
+and newer-version checks too, before the first part). An encode in place needs the file's tags
+read: tags this version cannot read (an ID3 tag with an extended header, one past its limit)
+refuse it, never dropped silently (the editor's Save becomes Save As). The kind written is the output's name as
 given (`--out`, `--folder`, `--format`); the document's kind is its input's, sniffed. **Into the source
 only its own kind** (the source by file identity, or any path inside a folder project): a
 project saved as a project at its own depth (no `--bits`), or the sound file's Info-only

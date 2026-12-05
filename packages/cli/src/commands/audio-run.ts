@@ -20,7 +20,7 @@ import {
   type OpenedAudio,
 } from '../formats/audio'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import { absolutePath, readInput, resolveInput, writeChecked } from '../fs'
+import { absolutePath, preflightWrite, readInput, resolveInput, writeChecked } from '../fs'
 import {
   renderOverSource,
   resolveSoundOutput,
@@ -602,6 +602,9 @@ async function renderLabels(
   // a part over the source itself (or inside its project): an encode into it, refused
   // before any part is written (review r13)
   if (outputs.some((o) => o.toSource)) throw renderOverSource(path)
+  // every part's other checks too (open in the app, a newer project) before the first is
+  // written (review r16)
+  for (const o of outputs) await preflightWrite(o.path)
   for (const [i, part] of parts.entries()) {
     await writeChecked(outputs[i]!.path, part.bytes)
     written.push(outputs[i]!.path)

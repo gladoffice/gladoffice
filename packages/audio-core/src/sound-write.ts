@@ -406,5 +406,12 @@ export function planSave(o: {
       route: 'refuse',
       why: `${encoding ? ENCODINGS[encoding].name : 'this file'} is not written here, so its sound cannot be saved in it`,
     }
+  // tags this version cannot read would be lost by an encode over the file (review r16)
+  const unread = o.inPlace && o.source ? readSoundTags(o.source).unreadable : undefined
+  if (unread !== undefined)
+    return {
+      route: 'refuse',
+      why: `its tags could not be read (${unread}), so encoding its sound again in place would lose them`,
+    }
   return { route: 'encode', encoding, writer }
 }

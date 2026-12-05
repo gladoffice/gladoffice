@@ -10,6 +10,7 @@ import { decodeAudio } from '../src/decode'
 import { clipEdges, clock, fitZoom, rulerLabel, waveBars } from '../src/view'
 import type { Track } from '@gladoffice/audio-core'
 import { SFX } from '@gladoffice/music-core/sfx-ids'
+import { muxOpus } from '@gladoffice/audio-core/encoders/ogg-mux'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
 const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
@@ -118,7 +119,15 @@ function oggFile(name: string, header: string): OfficeFile {
   return { id: name, name, bytes, mimeType: 'audio/ogg', lastModified: 1 }
 }
 
-const OPUS_HEAD = 'OpusHead\x01\x01\0\0\x80\xbb\0\0\0\0\0'
+/** a whole Ogg Opus file, its comment packet too (its tags read: Save may encode over it) */
+const opusFile = (name: string): OfficeFile => ({
+  id: name,
+  name,
+  bytes: muxOpus([{ data: new Uint8Array(3), samples: 960 }], 312, 900, 1),
+  mimeType: 'audio/ogg',
+  lastModified: 1,
+})
+
 const VORBIS_HEAD = '\x01vorbis\0\0\0\0\x01\x80\xbb\0\0\0\0\0\0'
 
 let handle: EditorHandle | undefined
@@ -520,7 +529,7 @@ describe('audio editor', () => {
   it('an .opus file saves back as .opus', async () => {
     stubOpusEncoder()
     stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
-    const ctx = await open(oggFile('talk.opus', OPUS_HEAD))
+    const ctx = await open(opusFile('talk.opus'))
     expect(ctx.onTitle).toHaveBeenCalledWith('talk.opus')
     expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
     doubleByPaste()
@@ -706,7 +715,7 @@ describe('audio editor', () => {
   it('a save shows Saving… with the share encoded before the file is written', async () => {
     stubOpusEncoder()
     stubDecoder([new Float32Array(RATE).fill(0.25)], 48000)
-    await open(oggFile('talk.opus', OPUS_HEAD))
+    await open(opusFile('talk.opus'))
     doubleByPaste()
     const seen: (string | null | undefined)[] = []
     encodeOpus.mockImplementationOnce(

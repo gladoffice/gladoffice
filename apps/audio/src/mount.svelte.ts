@@ -10,7 +10,7 @@ import { AudioDoc, keepSourceMedia, mix, MixTooLongError } from '@gladoffice/aud
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 // the tag reader and the one writer: every sound file's open reads its tags, so they come
 // with the editor's first open, counted in its budget (review r11)
-import { soundInfo } from '@gladoffice/audio-core/tags-file'
+import { readSoundTags, soundInfo } from '@gladoffice/audio-core/tags-file'
 import {
   infoFault,
   inPlaceWriterOf,
@@ -484,6 +484,8 @@ export async function mountEditor(
   function sourceTarget(): { id: FormatId; float?: 32 } | undefined {
     const writer = inPlaceWriterOf(sourceEncoding)
     if (!writer) return undefined
+    // tags this version cannot read would be lost by an encode over the file (review r16)
+    if (original && readSoundTags(original.bytes).unreadable !== undefined) return undefined
     const id: FormatId | undefined =
       writer.format === 'wav'
         ? writer.float || writer.bits === 24

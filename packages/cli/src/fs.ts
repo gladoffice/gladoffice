@@ -167,10 +167,21 @@ export async function writeChecked(
   bytes: Uint8Array | string,
   options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
-  await assertNotOpen(realizedPath(abs), options)
-  // never over an audio project of a newer version, whatever is written (write-guard.ts)
-  await assertWritable(abs)
+  await preflightWrite(abs, options)
   writeOutput(abs, await officeRepaired(abs, bytes))
+}
+
+/**
+ * The checks a write runs before its bytes, for a caller that writes several files and checks
+ * them all first (render --labels): not open in the app, never over an audio project of a newer
+ * version, whatever is written (write-guard.ts)
+ */
+export async function preflightWrite(
+  abs: string,
+  options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
+): Promise<void> {
+  await assertNotOpen(realizedPath(abs), options)
+  await assertWritable(abs)
 }
 
 /** A Word, Excel or PowerPoint package gets the Office compatibility repair as the last
