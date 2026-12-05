@@ -86,6 +86,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/search-lexicon',
   // the picture Type filter's table (IMAGES.md §12): plain data and pure functions
   '@gladoffice/platform/picture-mediums.mjs',
+  // the libraries' colour names (IMAGES.md §12, `colours`): plain data and pure functions
+  '@gladoffice/platform/picture-colours.mjs',
   '@gladoffice/platform/agent-surface',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',

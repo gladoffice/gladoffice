@@ -12,6 +12,7 @@ import {
   mediumType,
   ofPictureType,
 } from '@gladoffice/platform/picture-mediums.mjs'
+import { COLOUR_NAMES } from '@gladoffice/platform/picture-colours.mjs'
 import { TEXT_SIDES, subjectSentence } from './picture-measure.mjs'
 import { assetName, forEachPictureSource } from './picture-sources.mjs'
 import { STYLE_PICTURE_NAME_RE } from './picture-library.mjs'
@@ -72,21 +73,11 @@ export const PICTURE_KINDS = Object.freeze([
   'logo',
 ])
 
-/** The colour names a palette maps to (`colours`), in the browser index's order. */
-export const COLOUR_NAMES = Object.freeze([
-  'red',
-  'orange',
-  'yellow',
-  'green',
-  'teal',
-  'blue',
-  'purple',
-  'pink',
-  'brown',
-  'black',
-  'white',
-  'grey',
-])
+/**
+ * The colour names a palette maps to (`colours`), in the browser index's order: the
+ * libraries' shared list (the SVG asset library's index keeps the same bits).
+ */
+export { COLOUR_NAMES }
 
 /**
  * How a picture is rendered (`medium`, IMAGES.md §12), in the browser index's order, and the Type

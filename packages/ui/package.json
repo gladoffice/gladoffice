@@ -69,6 +69,7 @@
     "./svelte/DocInfoFields.svelte": "./src/svelte/DocInfoFields.svelte",
     "./svelte/Dropdown.svelte": "./src/svelte/Dropdown.svelte",
     "./svelte/EditableMenuSelect.svelte": "./src/svelte/EditableMenuSelect.svelte",
+    "./svelte/GalleryColorSelect.svelte": "./src/svelte/GalleryColorSelect.svelte",
     "./svelte/GalleryFilterSelect.svelte": "./src/svelte/GalleryFilterSelect.svelte",
     "./svelte/GalleryFilterToggle.svelte": "./src/svelte/GalleryFilterToggle.svelte",
     "./svelte/GalleryFrame.svelte": "./src/svelte/GalleryFrame.svelte",

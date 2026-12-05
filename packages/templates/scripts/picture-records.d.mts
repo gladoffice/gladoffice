@@ -49,19 +49,8 @@ export { PICTURE_TYPES, mediumType, ofPictureType }
 /** What a picture is (IMAGES.md §12). */
 export type PictureKind = 'picture' | 'texture' | 'pattern' | 'graphic' | 'decoration' | 'logo'
 
-export type ColourName =
-  | 'red'
-  | 'orange'
-  | 'yellow'
-  | 'green'
-  | 'teal'
-  | 'blue'
-  | 'purple'
-  | 'pink'
-  | 'brown'
-  | 'black'
-  | 'white'
-  | 'grey'
+import type { ColourName } from '@gladoffice/platform/picture-colours.mjs'
+export type { ColourName }
 
 /** The lexicon's concepts as the keyword matcher takes them. */
 export interface ConceptSet {

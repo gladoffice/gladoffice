@@ -101,8 +101,9 @@ image-editor.md, Image library, changes as follows; everything else there stays.
   color, or the chosen colour's swatch and name. Keyboard: Enter, Space or Arrow Down opens
   it, the arrows, Home and End move, Enter picks, Escape closes, focus returns to the
   trigger. Its hidden label is **Color**. Its strings (Color, Any color and the twelve
-  names) are a lazy dictionary of its own (`packages/ui/src/colour-names/`), the same in
-  every library, loaded with the library's view. The ids are the library's colour names
+  names) are its own, every language in one small table (`packages/ui/src/strings-colours.ts`,
+  as `strings-file-menu.ts`; the names moved there from the image library browser's
+  dictionary), the same in every library, in the library view's chunk. The ids are the library's colour names
   (`COLOUR_NAMES`, `@gladoffice/platform/picture-colours.mjs`); the choice is the address's
   `color` (libraries.md, 1). Transparent background stays the toggle it was.
 - **Search:** as before (subject, style names, keywords, colour names, kind, in the
@@ -156,7 +157,7 @@ category with its count`, `a category without an address is a button that choose
 button hides and shows its children`, `the search box clears with its clear button`,
 `the compact frame shows the categories as chips`, `the counts take the language's number
 format in the rail and the chips`; (`packages/ui/tests/GalleryGrid.test.ts`) `the grid
-asks for the next page as its end nears the viewport`; (`packages/ui/tests/GalleryColorSelect.test.ts`)
+asks for the next page as its end nears the viewport`; (`packages/ui/tests/GalleryColorSelect.svelte.test.ts`)
 `the colour filter shows Any color, then a swatch and a name for each colour`, `the closed
 colour filter shows the chosen colour's swatch and name`, `the colour filter works from the
 keyboard`; (`packages/ui/tests/ui-consistency.test.ts`) `a chip's label and count are not dimmed`.
