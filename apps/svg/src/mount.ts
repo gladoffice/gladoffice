@@ -102,7 +102,7 @@ export async function mountEditor(
   if (original) {
     const decoded = decodeText(original.bytes)
     if (!decoded) throw new Error(editor.t('toast.openFailed'))
-    openSvgText(editor, decoded.text, name, context)
+    await openSvgText(editor, decoded.text, name, context)
   } else {
     // A new document: a blank artboard, ready to draw on.
     editor.document.replaceProject(createBlankProject(), true)
