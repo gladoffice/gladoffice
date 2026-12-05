@@ -212,6 +212,8 @@ export class ShapeHandles {
   onPointerUp(event: CanvasPointerEvent): boolean {
     const gesture = this.#gesture
     if (!gesture || gesture.pointerId !== event.pointerId) return false
+    // the release counts where it happens: an arc dropped inside or outside
+    if (gesture.moved) this.onPointerMove(event)
     this.#gesture = null
     if (event.currentTarget.hasPointerCapture(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId)

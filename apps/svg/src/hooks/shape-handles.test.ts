@@ -180,6 +180,26 @@ describe('shape handles on the canvas', { timeout: 30_000 }, () => {
     expect(view.handle('rect-size')).not.toBeNull()
   })
 
+  it('an arc handle counts the release point, not the last move', () => {
+    const view = app(oval())
+    view.editor.selection.select(['o'])
+    flushSync()
+    const pointer = { pointerId: 1, button: 0 }
+    fireEvent.pointerDown(view.handle('arc-start')!, { ...pointer, clientX: 350, clientY: 300 })
+    for (const [x, y] of [
+      [350, 305],
+      [300, 320],
+    ] as const)
+      fireEvent.pointerMove(view.viewport, { ...pointer, clientX: x, clientY: y })
+    // the last move is inside; the release, below the ellipse, is outside
+    fireEvent.pointerUp(view.viewport, { ...pointer, clientX: 300, clientY: 340 })
+    flushSync()
+    expect(view.node<EllipseNode>('o')).toMatchObject({ startAngle: 90, arcType: 'arc' })
+    // one undo step
+    view.editor.document.undo()
+    expect(view.node<EllipseNode>('o').arcType).toBeUndefined()
+  })
+
   it('an arc handle dragged from a whole ellipse and dropped inside makes a slice', () => {
     const view = app(oval())
     view.editor.selection.select(['o'])

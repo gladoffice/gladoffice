@@ -390,6 +390,7 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
     `a layer whose id is a property name keeps its size when a radius changes`,
     `typing an angle digit by digit keeps the other angle and the arc type`,
     `inside or outside is where the pointer is, not where the grabbed handle is`,
+    `an arc handle counts the release point, not the last move`,
     `artwork carrying a shape-handle attribute is artwork, not a handle`,
     `artwork carrying a transform-handle attribute is artwork, not a handle`,
     `a nearly whole arc never collapses on export: it draws as two halves`,
