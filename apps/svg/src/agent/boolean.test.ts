@@ -131,6 +131,43 @@ describe('boolean ops', () => {
     expect(project.nodes.joined!.attrs).toEqual({ 'fill-opacity': '0.5' })
   })
 
+  it("a boolean result paints the bottom layer's currentColor as the colour it shows", async () => {
+    const bottom = createPath({
+      id: 'bottom',
+      d: 'M0 0H10V10H0Z',
+      fill: { kind: 'none' },
+      stroke: null,
+      attrs: { fill: 'currentColor', stroke: 'currentColor' },
+    })
+    const top = createPath({ id: 'top', d: 'M5 0H15V10H5Z' })
+    // the colour comes from the nearest color up the tree
+    const group = createGroup({ id: 'g', children: ['bottom', 'top'], attrs: { color: 'red' } })
+    const project = await apply(
+      { ...createBlankProject(), nodes: { g: group, bottom, top }, rootIds: ['g'] },
+      [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+    )
+    const joined = project.nodes.joined!
+    expect(joined.fill).toEqual({ kind: 'solid', color: '#ff0000' })
+    expect(joined.stroke?.paint).toEqual({ kind: 'solid', color: '#ff0000' })
+    expect(joined.attrs?.fill).toBeUndefined()
+    expect(joined.attrs?.stroke).toBeUndefined()
+  })
+
+  it("a boolean result drops the bottom layer's kept animations", async () => {
+    const bottom = createPath({
+      id: 'bottom',
+      d: 'M0 0H10V10H0Z',
+      transform: { x: 100, y: 0 } as never,
+      preservedChildren: '<set attributeName="clip-path" to="url(#local)" begin="0s"/>',
+    })
+    const top = createPath({ id: 'top', d: 'M105 0H115V10H105Z' })
+    const project = await apply(
+      { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
+      [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+    )
+    expect(project.nodes.joined).not.toHaveProperty('preservedChildren')
+  })
+
   it("a boolean result drops the bottom layer's clip, mask and filter", async () => {
     // a clip in the bottom layer's own coordinates would hide the moved result
     const bottom = createPath({

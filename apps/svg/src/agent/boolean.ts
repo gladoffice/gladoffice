@@ -12,6 +12,7 @@ import { BOOLEAN_MODES, isCombinable, type BooleanMode } from '../model/boolean'
 import { createPath } from '../model/factories'
 import {
   applyMatrix,
+  findParentId,
   getNodeParentWorldMatrix,
   getNodeWorldMatrix,
   invertMatrix,
@@ -19,7 +20,8 @@ import {
   transformPaint,
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { NodeId, PathNode, Project, SceneNode, Vec2 } from '../model/types'
+import type { NodeId, Paint, PathNode, Project, SceneNode, Stroke, Vec2 } from '../model/types'
+import { parseColor } from '../io/svg-import-style'
 import { presentationFieldsOf } from '../store/path-commands'
 import { RemoveNodesCommand } from '../store/structure-commands'
 
@@ -54,6 +56,34 @@ function nodeRegion(project: Project, node: SceneNode, clip: Clipper): MultiPoly
   )
   if (!region) throw new OpError(`the path data of "${node.id}" cannot be read`)
   return region
+}
+
+/** The colour `currentColor` means for `node`: its own or the nearest ancestor's `color`. */
+function currentColor(project: Project, node: SceneNode): string {
+  for (let at: SceneNode | undefined = node; at;) {
+    const color = at.attrs?.color
+    if (color !== undefined) return parseColor(color) ?? '#000000'
+    const parent = findParentId(project, at.id)
+    at = parent === null ? undefined : project.nodes[parent]
+  }
+  return '#000000'
+}
+
+const isCurrentColor = (value: string | undefined) => value?.trim().toLowerCase() === 'currentcolor'
+
+/** The bottom layer's fill as it shows: a `currentColor` one in its resolved colour. */
+function shownFill(project: Project, node: SceneNode, own: Matrix): Paint {
+  return isCurrentColor(node.attrs?.fill)
+    ? { kind: 'solid', color: currentColor(project, node) }
+    : transformPaint(node.fill, own)
+}
+
+/** The bottom layer's stroke as it shows; a `currentColor` one takes SVG's stroke defaults. */
+function shownStroke(project: Project, node: SceneNode, own: Matrix): Stroke | null {
+  if (node.stroke) return { ...node.stroke, paint: transformPaint(node.stroke.paint, own) }
+  if (!isCurrentColor(node.attrs?.stroke)) return null
+  const paint: Paint = { kind: 'solid', color: currentColor(project, node) }
+  return { paint, width: 1, cap: 'butt', join: 'miter', dash: [], dashOffset: 0 }
 }
 
 /**
@@ -100,10 +130,8 @@ export function booleanShapes(
       name: result.name ?? lead.name,
       d,
       opacity: lead.opacity,
-      fill: transformPaint(lead.fill, own),
-      stroke: lead.stroke
-        ? { ...lead.stroke, paint: transformPaint(lead.stroke.paint, own) }
-        : null,
+      fill: shownFill(project, lead, own),
+      stroke: shownStroke(project, lead, own),
       transform: { anchorX: box.x, anchorY: box.y },
       ...(holes || kept.attrs
         ? { attrs: { ...kept.attrs, ...(holes ? { 'fill-rule': 'evenodd' } : {}) } }

@@ -99,10 +99,11 @@ const PAINT_ATTRIBUTES = new Set([
 
 /**
  * The fields a new path in `node`'s place keeps (a boolean op's result): `baseFieldsOf` with
- * only the paint attributes that do not depend on its coordinates.
+ * only the paint attributes that do not depend on its coordinates, and none of its kept
+ * children (an animation there could set a clip again).
  */
 export function presentationFieldsOf(node: SceneNode): BaseNode {
-  const { attrs, ...base } = baseFieldsOf(node)
+  const { attrs, preservedChildren: _children, ...base } = baseFieldsOf(node)
   const kept = Object.entries(attrs ?? {}).filter(([name]) => PAINT_ATTRIBUTES.has(name))
   return kept.length ? { ...base, attrs: Object.fromEntries(kept) } : base
 }
