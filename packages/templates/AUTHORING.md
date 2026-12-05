@@ -1829,6 +1829,14 @@ height?, rotation?, opacity?, fill?, color? }`; the objects tween between stops 
   or `≈ 0.69 × fontSize × charCount` (CJK). The `0.65×`/`1.05×` figures in the text section are a
   _comfort margin_ that also leaves room for the font's real metrics — prefer them, but if you're tight,
   the 1.45 slack is your real ceiling. Always size against the LONGEST line (count spaces).
+- **Labels beside a value.** A label next to the figure it names (a `stat-label` or `label` beside or under a
+  `stat`) is at least 28 px scaled to the page (28 × min(width, height) / 1080), and the value is at least
+  1.4× the label. Labels of one style on a page (font, size, weight, colour) are one set and share one size:
+  never grow one card's label and leave its neighbours. Websites and mobile apps use the Web type scale.
+  The validator prints `label-size` as a warning for templates created from 2026-12-05
+  (`scripts/label-sizes-core.mjs`, `labelSizeNotes`); `node tools/label-sizes.mjs scan --ids <id>` shows each
+  set and the size it can take. Acceptance (`scripts/label-sizes-core.test.mjs`): `the validator warns about
+a small label beside its value, for new templates only`.
 - **Negative letterSpacing is valid and helps.** Big display lines look better at `-0.02`, and because
   the estimate scales by `(1 + letterSpacing)`, negative tracking also _relaxes_ the overflow check.
   Never give script/handwriting fonts positive tracking.

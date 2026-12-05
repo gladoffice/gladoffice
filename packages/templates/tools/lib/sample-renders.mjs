@@ -143,3 +143,27 @@ export async function contactWebp(sheet, webps, cols, cell) {
     { webps, cols, cell },
   )
 }
+
+/**
+ * Outline elements of the rendered page (page px, `[[id, colour], …]`) with boxes drawn over
+ * it; returns the top and bottom of what was outlined, `null` when none was found.
+ */
+export async function outline(page, items) {
+  return await page.evaluate((items) => {
+    const root = /** @type {HTMLElement} */ (document.getElementById('artboard-page'))
+    const at = root.getBoundingClientRect()
+    let top = Infinity
+    let bottom = -Infinity
+    for (const [id, color] of items) {
+      const node = root.querySelector(`[data-el-id="${id}"]`)
+      if (!node) continue
+      const r = node.getBoundingClientRect()
+      top = Math.min(top, r.top - at.top)
+      bottom = Math.max(bottom, r.bottom - at.top)
+      const d = document.createElement('div')
+      d.style.cssText = `position:absolute;left:${r.left - at.left - 3}px;top:${r.top - at.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border:3px solid ${color};box-sizing:border-box;pointer-events:none;z-index:2147483000`
+      root.append(d)
+    }
+    return Number.isFinite(top) ? { top, bottom } : null
+  }, items)
+}

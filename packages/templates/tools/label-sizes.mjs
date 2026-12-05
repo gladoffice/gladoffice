@@ -8,16 +8,23 @@
  *
  *   node tools/label-sizes.mjs scan   --out DIR [--ids a,b] [--category c,d] [--limit N] [--seed N]
  *   node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N]
+ *   node tools/label-sizes.mjs apply  --out DIR [--ids a,b] [--category c,d] [--approved report.json] [--dry]
  *
  * scan:   report.json and report.csv (one row per label of every class A and B set),
  *         counts.json and counts.md (per category: templates, sets and labels; websites and
  *         mobile apps apart, leaving the totals), c-sample.json (why small texts were left
  *         alone, 20 random ones, 20 with no value beside them). Text widths are measured in the
  *         artboard harness with the hosted faces (the editor's own measurer), headless.
+ * apply:  writes every class A set (never website or mobile-app) into the template files:
+ *         the font size, height and y of each label, every other byte as it was (the same
+ *         rules as the scan; the list goes to applied.json). `--approved` takes the report.json
+ *         of an earlier scan and applies only the sets it lists as A.
  * render: before/after pairs of random class A and B pages with the set sizes applied in
  *         memory (never saved), as side-by-side WebP, and a contact sheet per class.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
+import { setScalarsAt } from './lib/json-text-edit.mjs'
 import { join } from 'node:path'
 import {
   TEMPLATES_ROOT,
@@ -38,6 +45,7 @@ import {
   applyProposals,
   finishSet,
   measureSpec,
+  proposalEdits,
   scanTemplate,
   withSize,
 } from '../scripts/label-sizes-core.mjs'
@@ -48,10 +56,11 @@ const opt = (k, fallback) => {
   return i >= 0 ? rest[i + 1] : fallback
 }
 const out = opt('--out')
-if (!['scan', 'render'].includes(command) || !out) {
+if (!['scan', 'render', 'apply'].includes(command) || !out) {
   console.error(
     'usage: node tools/label-sizes.mjs scan --out DIR [--ids a,b] [--category c,d] [--limit N] [--seed N]\n' +
-      '       node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N]',
+      '       node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N]\n' +
+      '       node tools/label-sizes.mjs apply  --out DIR [--ids a,b] [--category c,d] [--approved report.json] [--dry]',
   )
   process.exit(2)
 }
@@ -96,7 +105,11 @@ async function measureWidths(specs) {
   return widths
 }
 
-async function scan() {
+/**
+ * Scan the templates and decide every set (with measured widths): `{ scanned, categories,
+ * smalls, done }`, `done` the sets as finishSet leaves them, each with its template and category.
+ */
+async function decide() {
   const only = opt('--ids')?.split(',')
   const cats = opt('--category')?.split(',')
   const ids = only ?? templateIds()
@@ -134,6 +147,11 @@ async function scan() {
     const f = finishSet(s, (spec) => widths.get(JSON.stringify(spec)))
     return { template: s.template, category: s.category, ...f }
   })
+  return { scanned, categories, smalls, done }
+}
+
+async function scan() {
+  const { scanned, categories, smalls, done } = await decide()
 
   // one row per label
   const rows = done.flatMap((s) =>
@@ -343,4 +361,96 @@ async function render() {
   writeFileSync(join(out, 'render-index.json'), JSON.stringify(pairs, null, 1))
 }
 
-await (command === 'scan' ? scan() : render())
+/**
+ * Write the class A sets into the template files (never website or mobile-app): the font
+ * size, height and y of each label, every other byte of the file as it was. A set the template
+ * validator then fails (its width estimate is stricter than the measured one) takes the next
+ * smaller size, or is left out (skipped.json). `--dry` only lists.
+ */
+async function apply() {
+  const { done } = await decide()
+  let chosen = done.filter((s) => s.class === 'A' && !APART.has(s.category))
+  // only the sets an earlier report listed as A (a set is its template, page and labels)
+  const approved = opt('--approved')
+  if (approved) {
+    const keyOf = (template, page, ids) => `${template}#${page}#${[...ids].sort().join(',')}`
+    const sets = new Map()
+    for (const r of JSON.parse(readFileSync(approved, 'utf8')))
+      if (r.class === 'A') sets.set(r.setId, [...(sets.get(r.setId) ?? []), r])
+    const keys = new Set(
+      [...sets.values()].map((rows) =>
+        keyOf(
+          rows[0].template,
+          rows[0].page,
+          rows.map((r) => r.id),
+        ),
+      ),
+    )
+    chosen = chosen.filter((s) =>
+      keys.has(
+        keyOf(
+          s.template,
+          s.page + 1,
+          s.members.map((m) => m.id),
+        ),
+      ),
+    )
+  }
+  const byTemplate = new Map()
+  for (const set of chosen)
+    byTemplate.set(set.template, [...(byTemplate.get(set.template) ?? []), set])
+  const catalog = loadCatalog()
+  const log = []
+  const skipped = []
+  let written = 0
+  for (const [id, sets] of byTemplate) {
+    const file = join(TEMPLATES_ROOT, 'templates', `${id}.json`)
+    const text = readFileSync(file, 'utf8')
+    const problems = (json) => new Set(validateTemplate(json, `${id}.json`, catalog, []))
+    const base = problems(JSON.parse(text))
+    // each set at its own size; one the validator then objects to steps down a pixel at a time
+    // (its estimate is stricter than the measured widths), and drops out below its least size
+    let live = sets.map((set) => ({ set, size: set.shown }))
+    let result = text
+    for (;;) {
+      const drawn = live.map(({ set, size }) => (size === set.shown ? set : withSize(set, size)))
+      result = setScalarsAt(text, proposalEdits(drawn))
+      const fresh = [...problems(JSON.parse(result))].filter((p) => !base.has(p))
+      if (!fresh.length || !live.length) break
+      const bad = live.filter(({ set }) =>
+        fresh.some((p) => set.members.some((m) => p.includes(`#${m.id}:`))),
+      )
+      if (!bad.length) {
+        for (const c of live) skipped.push({ template: id, page: c.set.page + 1, why: fresh[0] })
+        live = []
+        result = text
+        break
+      }
+      for (const c of bad) c.size--
+      for (const c of live.filter((c) => c.size < c.set.minSize))
+        skipped.push({ template: id, page: c.set.page + 1, why: fresh.find((p) => p) })
+      live = live.filter((c) => c.size >= c.set.minSize)
+    }
+    if (live.length && !rest.includes('--dry')) writeFileSync(file, result)
+    for (const { set, size } of live) {
+      written++
+      log.push({
+        template: id,
+        category: set.category,
+        page: set.page + 1,
+        size,
+        stepped: size !== set.shown ? set.shown : undefined,
+        labels: set.members.map((m) => ({ id: m.id, text: m.text, was: m.size })),
+      })
+    }
+  }
+  writeFileSync(join(out, 'applied.json'), JSON.stringify(log, null, 1))
+  writeFileSync(join(out, 'skipped.json'), JSON.stringify(skipped, null, 1))
+  console.log(
+    `${rest.includes('--dry') ? 'would write' : 'wrote'} ${written} sets (${log.reduce((n, l) => n + l.labels.length, 0)} labels) into ${new Set(log.map((l) => l.template)).size} templates; ${log.filter((l) => l.stepped).length} stepped down for the validator, ${skipped.length} left out`,
+  )
+}
+
+if (command === 'scan') await scan()
+else if (command === 'apply') await apply()
+else await render()

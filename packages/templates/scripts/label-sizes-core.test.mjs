@@ -5,10 +5,15 @@ import {
   applyProposals,
   classifyTemplate,
   isValueText,
+  LABEL_SIZE_FROM,
+  labelSizeNotes,
+  proposalEdits,
   proposedSize,
   scanTemplate,
   smallThreshold,
 } from './label-sizes-core.mjs'
+
+import { setScalarsAt } from '../tools/lib/json-text-edit.mjs'
 
 /** half an em per character: a stand-in for the measured width */
 const widthOf = (spec) => [...spec.text].length * spec.fontSize * 0.5
@@ -376,8 +381,8 @@ test('a group offsets its children; the sizes are written back inside the group'
   const [l1, , l2] = after.pages[0].elements[0].children
   assert.equal(l1.fontSize, 29)
   assert.equal(l2.fontSize, 29)
-  // centred on the value's centre (6 + 30) inside the group
-  assert.equal(l1.y + l1.height / 2, 36)
+  // about its own centre (20 + 15) inside the group, not moved to the value's (6 + 30)
+  assert.equal(l1.y + l1.height / 2, 35)
   // the original is untouched
   assert.equal(t.pages[0].elements[0].children[0].fontSize, 22)
 })
@@ -417,4 +422,101 @@ test('what counts as a short value', () => {
     '01 / Agenda',
   ])
     assert.ok(!isValueText(v), v)
+})
+
+test('the edits name the font size, height and y of each member, and write into the file text', () => {
+  const t = deck([
+    {
+      id: 'card',
+      type: 'group',
+      x: 300,
+      y: 200,
+      width: 900,
+      height: 400,
+      rotation: 0,
+      opacity: 1,
+      children: [
+        text('l1', 20, 20, 360, 30, 22, 'Water'),
+        text('v1', 400, 6, 270, 60, 48, '280 mm'),
+        text('l2', 20, 120, 360, 30, 22, 'Days'),
+        text('v2', 400, 106, 270, 60, 48, '85'),
+      ],
+    },
+  ])
+  const { sets } = classifyTemplate(t, widthOf)
+  const edits = proposalEdits(sets)
+  assert.equal(edits.length, 6)
+  assert.deepEqual(edits[0].path, ['pages', 0, 'elements', 0, 'children', 0, 'fontSize'])
+  assert.equal(edits[0].value, 29)
+  // the file text: only those scalars change, whatever the layout of the rest
+  const file = JSON.stringify(t, null, 2).replace('"rotation": 0,', '"rotation":   0 ,')
+  const written = setScalarsAt(file, edits)
+  assert.deepEqual(JSON.parse(written), applyProposals(t, sets))
+  assert.ok(written.includes('"rotation":   0 ,'))
+  assert.equal(written.split('\n').length, file.split('\n').length)
+})
+
+test('a label under its value, with a neighbouring column value in reach, stays where it is', () => {
+  // first-vote-ink-mark: the unit sits inside its number's tall box; the number of the next column
+  // is the nearer in a row, and centring on it would lift the label by 30 px
+  const t = deck(
+    [0, 1, 2].flatMap((i) => [
+      text(`n${i}`, 48 + i * 243, 818, 218, 94, 64, ['2.1', '18', '7'][i], { role: 'stat' }),
+      text(`u${i}`, 48 + i * 243, 884, 218, 26, 18, ['crore', 'years', 'seconds'][i], {
+        role: 'stat-label',
+      }),
+    ]),
+    { width: 800, height: 2000 },
+  )
+  const { sets } = classifyTemplate(t, widthOf)
+  assert.equal(sets.length, 1)
+  const after = applyProposals(t, sets)
+  for (const [i, u] of after.pages[0].elements.filter((e) => e.id.startsWith('u')).entries()) {
+    assert.equal(u.y + u.height / 2, 897, `u${i} keeps its centre`)
+    assert.ok(u.fontSize > 18)
+  }
+})
+
+test('the validator warns about a small label beside its value, for new templates only', () => {
+  const t = row(['Water', 'Days', 'Yield'])
+  // 22 px labels beside 48 px values on a 1920 x 1080 slide: 28 px are the least
+  const fresh = { ...t, created: LABEL_SIZE_FROM }
+  const notes = labelSizeNotes(fresh)
+  assert.equal(notes.length, 1)
+  assert.match(
+    notes[0],
+    /^label-size: page 1: 3 labels at 22 px \(l1, l2, l3\) beside a value of 48 px/,
+  )
+  assert.match(notes[0], /at least 28 px/)
+  // a template made before the rule, one with no creation time, and the web are left alone
+  assert.deepEqual(labelSizeNotes({ ...t, created: '2026-12-04T23:59:59Z' }), [])
+  assert.deepEqual(labelSizeNotes(t), [])
+  assert.deepEqual(labelSizeNotes({ ...fresh, category: 'website' }), [])
+  assert.deepEqual(labelSizeNotes({ ...fresh, category: 'mobile-app' }), [])
+  // a label at the least size, or a text with no value beside it, is fine
+  const big = row(['Water', 'Days', 'Yield'], [360, 360, 360], ['280 mm', '78', '14 q'], {
+    fontSize: 28,
+  })
+  assert.deepEqual(labelSizeNotes({ ...big, created: LABEL_SIZE_FROM }), [])
+  assert.deepEqual(
+    labelSizeNotes({
+      ...deck([text('t', 100, 100, 300, 30, 22, 'Water')]),
+      created: LABEL_SIZE_FROM,
+    }),
+    [],
+  )
+})
+
+test('a page too broken to scan gives no label warning', () => {
+  assert.deepEqual(
+    labelSizeNotes({
+      category: 'presentation',
+      created: LABEL_SIZE_FROM,
+      width: 1920,
+      height: 1080,
+      pages: [{ elements: [null] }],
+    }),
+    [],
+  )
+  assert.deepEqual(labelSizeNotes({ category: 'presentation', created: LABEL_SIZE_FROM }), [])
 })

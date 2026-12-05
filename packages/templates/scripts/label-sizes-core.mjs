@@ -17,7 +17,9 @@
  *      members have a value beside them
  *   B  when it has a value beside a member but no such size, or fewer than two paired members
  *   C  every other small text (left alone; `scanTemplate` says why)
- * `applyProposals` writes the sizes into a copy of the template, for before/after renders.
+ * `applyProposals` writes the sizes into a copy of the template, for before/after renders;
+ * `proposalEdits` are the same values as edits of the file text (tools/label-sizes.mjs apply).
+ * `labelSizeNotes` is the template validator's warning for new templates.
  * Text widths come from the caller (tools/label-sizes.mjs measures them with the artboard's
  * own measurer and the hosted faces), so this module is pure and unit-testable.
  *
@@ -254,16 +256,16 @@ function partnerOf(label, values, leaves) {
 }
 
 /**
- * The member's box at size `s`: its height grown with the size, centred on the value's centre
- * in a row, anchored at the edge nearer the value when stacked, kept centred when it has no
- * value. Width and left edge stay.
+ * The member's box at size `s`: its height grown with the size, about its own centre (a label
+ * keeps the place the designer gave it, whether it is centred on its value, on its baseline or
+ * on nothing); a label stacked with its value is anchored at the edge nearer the value
+ * instead. Width and left edge stay.
  */
 function grownBox(m, s) {
   const h = (m.box.h * s) / m.size
-  let y
-  if (!m.partner) y = m.box.y + m.box.h / 2 - h / 2
-  else if (m.partner.kind === 'row') y = m.partner.box.y + m.partner.box.h / 2 - h / 2
-  else y = m.box.y < m.partner.box.y ? m.box.y + m.box.h - h : m.box.y
+  const stacked = m.partner?.kind === 'stack'
+  let y = m.box.y + m.box.h / 2 - h / 2
+  if (stacked) y = m.box.y < m.partner.box.y ? m.box.y + m.box.h - h : m.box.y
   return { x: m.box.x, y, w: m.box.w, h }
 }
 
@@ -305,7 +307,8 @@ function collisions(m, box, leaves, members, grown) {
  * text with the reason it was left alone).
  */
 export function scanTemplate(t) {
-  const limit = smallThreshold(t)
+  // a size is whole px: 21 meets the 21.16 of an A4 page, as a label set at it is where a set settles
+  const limit = Math.round(smallThreshold(t))
   const sets = []
   const small = []
   const leave = (page, l, why) =>
@@ -469,23 +472,78 @@ export function classifyTemplate(t, widthOf) {
 }
 
 /**
- * A copy of the template with the sets' sizes written in (every member at the set's `shown`
- * size, height grown, y moved as the grown box says); only for before/after renders, never
- * saved.
+ * What the sets change, as edits of the template's JSON text: `[{ path, value }]` with `path`
+ * from the template root (keys and indexes), for every member at its set's `shown` size: the
+ * font size, the height grown with it and the y that centres or anchors it as the grown box
+ * says (inside the member's group).
+ */
+export function proposalEdits(sets) {
+  const edits = []
+  for (const set of sets)
+    for (const m of set.members) {
+      const at = ['pages', set.page, 'elements']
+      m.path.forEach((i, n) => {
+        at.push(i)
+        if (n < m.path.length - 1) at.push('children')
+      })
+      edits.push(
+        { path: [...at, 'fontSize'], value: set.shown },
+        { path: [...at, 'height'], value: Math.round(m.grown.h) },
+        { path: [...at, 'y'], value: Math.round(m.grown.y - m.origin.y) },
+      )
+    }
+  return edits
+}
+
+/**
+ * A copy of the template with the sets' sizes written in (proposalEdits); for before/after
+ * renders, never saved: tools/label-sizes.mjs apply writes the same edits into the files.
  */
 export function applyProposals(t, sets) {
   const copy = JSON.parse(JSON.stringify(t))
-  for (const set of sets)
-    for (const m of set.members) {
-      let list = copy.pages[set.page].elements
-      let el
-      for (const i of m.path) {
-        el = list[i]
-        list = el.children
-      }
-      el.fontSize = set.shown
-      el.height = Math.round(m.grown.h)
-      el.y = Math.round(m.grown.y - m.origin.y)
-    }
+  for (const { path, value } of proposalEdits(sets)) {
+    let node = copy
+    for (const key of path.slice(0, -1)) node = node[key]
+    node[path[path.length - 1]] = value
+  }
   return copy
+}
+
+/** templates created from this time on are checked by the validator (earlier ones are not) */
+export const LABEL_SIZE_FROM = '2026-12-05T00:00:00Z'
+/** web text has its own scale (AUTHORING.md, Web type scale) */
+const WEB_CATEGORIES = new Set(['website', 'mobile-app'])
+
+/**
+ * The template validator's warnings for the labels of a new template (`created` from
+ * LABEL_SIZE_FROM, never a website or mobile app): one `label-size` line for each set of
+ * same-style labels that has a value beside it and is smaller than 28 px scaled to the page.
+ * A warning, never an error: the geometry decides, no text is measured. The rule is in TASTE.md
+ * (Type, Labels beside a value).
+ */
+export function labelSizeNotes(t) {
+  if (WEB_CATEGORIES.has(t.category) || !(t.created >= LABEL_SIZE_FROM)) return []
+  if (!Array.isArray(t.pages) || !(t.width > 0) || !(t.height > 0)) return []
+  const need = Math.round(smallThreshold(t))
+  let sets
+  try {
+    ;({ sets } = scanTemplate(t))
+  } catch {
+    // a template too broken to read is the validator's other errors' business
+    return []
+  }
+  return sets
+    .filter((set) => set.members.some((m) => m.partner))
+    .map((set) => {
+      const sizes = [...new Set(set.members.filter((m) => m.partner).map((m) => m.partner.size))]
+      const ids = set.members.map((m) => m.id)
+      const shown =
+        ids.length > 4 ? `${ids.slice(0, 4).join(', ')} and ${ids.length - 4} more` : ids.join(', ')
+      return (
+        `label-size: page ${set.page + 1}: ${ids.length} label${ids.length === 1 ? '' : 's'} at ${set.size} px (${shown}) ` +
+        `beside a value of ${sizes.join(', ')} px; a label beside its value is at least ${need} px ` +
+        `(28 × the short side / 1080) and the value at least 1.4 times the label, and labels of one ` +
+        `style share one size (node tools/label-sizes.mjs scan --ids ${t.id})`
+      )
+    })
 }

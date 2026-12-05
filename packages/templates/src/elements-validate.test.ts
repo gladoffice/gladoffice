@@ -555,6 +555,62 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     expect(notesOf(['holiday-greetings']).notes).toEqual([])
   })
 
+  it('a small label beside its value is a label-size warning on a new template, never an error', () => {
+    const t = (id: string, x: number, y: number, size: number, text: string, role: string) => ({
+      id,
+      type: 'text',
+      x,
+      y,
+      width: 360,
+      height: size * 1.4,
+      rotation: 0,
+      opacity: 1,
+      text,
+      role,
+      fontFamily: 'Inter',
+      fontSize: size,
+      fontWeight: 400,
+      italic: false,
+      underline: false,
+      strike: false,
+      color: '#1f232d',
+      align: 'left',
+      lineHeight: 1.2,
+      letterSpacing: 0,
+    })
+    const base = JSON.parse(
+      readFileSync(new URL('../templates/card-holiday-nordic-5x7.json', import.meta.url), 'utf8'),
+    )
+    const slide = (created: string) => ({
+      ...base,
+      category: 'presentation',
+      created,
+      width: 1920,
+      height: 1080,
+      pages: [
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [0, 1].flatMap((i) => [
+            t(`l${i}`, 200, 300 + i * 120, 22, ['Water', 'Days'][i], 'label'),
+            t(`v${i}`, 600, 286 + i * 120, 48, ['280 mm', '78'][i], 'stat'),
+          ]),
+        },
+      ],
+    })
+    const run = (created: string) => {
+      const notes: string[] = []
+      const errors = validateTemplate(slide(created), 'x.json', cat, notes)
+      return { errors, notes: notes.filter((n) => n.startsWith('label-size')) }
+    }
+    const fresh = run('2026-12-05T00:00:00Z')
+    expect(fresh.notes).toHaveLength(1)
+    expect(fresh.notes[0]).toMatch(/2 labels at 22 px .*at least 28 px/)
+    // a warning: no error mentions it, and templates made before the rule are not asked
+    expect(fresh.errors.join('\n')).not.toMatch(/label-size/)
+    expect(run('2026-12-04T23:59:59Z').notes).toEqual([])
+  })
+
   it('a self-hosted font in a deck still has to cover the text', () => {
     expect(errorsOf(doc([text('Inter', '季度业绩')], 'deck')).join()).toMatch(/cannot render Han/)
   })

@@ -32,6 +32,7 @@ import {
   bandOf,
   composeWebp,
   contactWebp,
+  outline,
   readTemplate,
   seeded,
   shootPage,
@@ -323,22 +324,6 @@ function report() {
   ]
   writeFileSync(join(out, 'counts.md'), `${md.join('\n')}\n`)
   console.log(md.join('\n'))
-}
-
-/** the outlines on the page: the text red, what it meets orange (in page px) */
-async function outline(page, items) {
-  await page.evaluate((items) => {
-    const root = /** @type {HTMLElement} */ (document.getElementById('artboard-page'))
-    const at = root.getBoundingClientRect()
-    for (const [id, color] of items) {
-      const node = root.querySelector(`[data-el-id="${id}"]`)
-      if (!node) continue
-      const r = node.getBoundingClientRect()
-      const d = document.createElement('div')
-      d.style.cssText = `position:absolute;left:${r.left - at.left - 3}px;top:${r.top - at.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border:3px solid ${color};box-sizing:border-box;pointer-events:none;z-index:2147483000`
-      root.append(d)
-    }
-  }, items)
 }
 
 async function render() {
