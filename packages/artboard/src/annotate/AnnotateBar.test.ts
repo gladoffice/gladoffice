@@ -71,18 +71,19 @@ async function open(over: Partial<ArtboardEditorContext> = {}) {
 }
 const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
 
-it('the annotate button shows only while an AI is reachable', async () => {
+it('the top bar offers Annotate for AI only to an outside AI without an in-app provider', async () => {
   const handle = await open()
   expect($('[data-annotate-open]')).toBeNull()
+  // with an in-app provider Annotate starts from the dock's composer (shell.md, Agent dock)
   handle.setAi(true)
   flushSync()
-  expect($('[data-annotate-open]')).not.toBeNull()
-  handle.setAi(false)
-  flushSync()
   expect($('[data-annotate-open]')).toBeNull()
-  // an outside AI connected through the bridge: Send names it
   handle.setOutsideAi(['Claude Code'])
   flushSync()
+  expect($('[data-annotate-open]')).toBeNull()
+  handle.setAi(false)
+  flushSync()
+  // an outside AI alone: the top bar keeps it, and Send names that AI
   await fireEvent.click($('[data-annotate-open]')!)
   flushSync()
   expect($('[data-annotate-bar]')).not.toBeNull()
@@ -100,7 +101,7 @@ it('the annotate bar warns when the in-app model cannot read pictures', async ()
   const handle = await open()
   handle.setAi(true)
   flushSync()
-  await fireEvent.click($('[data-annotate-open]')!)
+  handle.annotate!()
   flushSync()
   expect($('[data-annotate-no-pictures]')).toBeNull()
   handle.setAi(true, false)
@@ -118,7 +119,7 @@ it('the annotate bar arms tools, places pins with notes and leaves with Esc', as
   handle.setAi(true)
   flushSync()
   const history = editor.past.length
-  await fireEvent.click($('[data-annotate-open]')!)
+  handle.annotate!()
   flushSync()
   const layer = $('[data-annotate-layer]')!
   expect(layer.hasAttribute('data-active')).toBe(true)
@@ -182,7 +183,7 @@ it('the annotate bar arms tools, places pins with notes and leaves with Esc', as
   expect($('[data-annotate-layer]')!.hasAttribute('data-faded')).toBe(true)
   expect(editor.past.length).toBe(history)
   // Esc leaves annotate mode
-  await fireEvent.click($('[data-annotate-open]')!)
+  handle.annotate!()
   flushSync()
   await fireEvent.keyDown($('[data-annotate-comment]')!, { key: 'Escape' })
   flushSync()
@@ -197,7 +198,7 @@ it('Done leaves annotate mode as Esc does, and nothing reaches the document', as
   handle.setAi(true)
   flushSync()
   const history = editor.past.length
-  await fireEvent.click($('[data-annotate-open]')!)
+  handle.annotate!()
   flushSync()
   expect(annotate.active).toBe(true)
   expect($('[data-annotate-layer]')!.hasAttribute('data-active')).toBe(true)
@@ -210,8 +211,7 @@ it('Done leaves annotate mode as Esc does, and nothing reaches the document', as
   expect(annotate.active).toBe(false)
   expect($('[data-annotate-bar]')).toBeNull()
   expect($('[data-annotate-layer]')?.hasAttribute('data-active') ?? false).toBe(false)
-  // the canvas takes clicks again: the open button is back, the history untouched
-  expect($('[data-annotate-open]')).not.toBeNull()
+  // the canvas takes clicks again, the history untouched
   expect(editor.past.length).toBe(history)
   handle.dispose()
 })
@@ -223,7 +223,7 @@ it('a keyboard pin lands at the centre of a page taller than the design', async 
   editor.loadDoc(doc)
   handle.setAi(true)
   flushSync()
-  await fireEvent.click($('[data-annotate-open]')!)
+  handle.annotate!()
   flushSync()
   await fireEvent.click($('[data-annotate-tool="pin"]')!, { detail: 0 })
   flushSync()
@@ -232,21 +232,52 @@ it('a keyboard pin lands at the centre of a page taller than the design', async 
 })
 
 it('annotating is not offered in Slide Master view', async () => {
-  const handle = await open({ blank: { width: 1920, height: 1080, kind: 'deck' } })
+  const onAnnotate = vi.fn()
+  const handle = await open({ blank: { width: 1920, height: 1080, kind: 'deck' }, onAnnotate })
   handle.setAi(true)
   flushSync()
-  await fireEvent.click($('[data-annotate-open]')!)
+  handle.annotate!()
   flushSync()
   expect(annotate.active).toBe(true)
   editor.enterMasterView()
   flushSync()
   expect(annotate.active).toBe(false)
   expect($('[data-annotate-bar]')).toBeNull()
-  expect($('[data-annotate-open]')).toBeNull()
+  expect(onAnnotate).toHaveBeenLastCalledWith({ offered: false, active: false })
+  // the dock's Annotate does nothing there
+  handle.annotate!()
+  flushSync()
+  expect(annotate.active).toBe(false)
   editor.closeMasterView()
   flushSync()
-  expect($('[data-annotate-open]')).not.toBeNull()
+  expect(onAnnotate).toHaveBeenLastCalledWith({ offered: true, active: false })
   handle.dispose()
+})
+
+it('the editor reports whether it offers annotate mode and whether it is on', async () => {
+  const onAnnotate = vi.fn()
+  annotate.setApp(false) // the earlier tests leave the shared state's AI on
+  const handle = await open({ onAnnotate })
+  expect(onAnnotate).toHaveBeenLastCalledWith({ offered: false, active: false })
+  handle.setAi(true)
+  flushSync()
+  expect(onAnnotate).toHaveBeenLastCalledWith({ offered: true, active: false })
+  handle.annotate!()
+  flushSync()
+  expect(onAnnotate).toHaveBeenLastCalledWith({ offered: true, active: true })
+  // the dock's button again turns it off
+  handle.annotate!()
+  flushSync()
+  expect(onAnnotate).toHaveBeenLastCalledWith({ offered: true, active: false })
+  handle.setAi(false)
+  flushSync()
+  expect(onAnnotate).toHaveBeenLastCalledWith({ offered: false, active: false })
+  const calls = onAnnotate.mock.calls.length
+  handle.dispose()
+  handle.setAi?.(true)
+  flushSync()
+  expect(onAnnotate).toHaveBeenCalledTimes(calls)
+  annotate.setApp(false)
 })
 
 it('marks on a responsive preview are sent as the preview draws the page', async () => {
@@ -270,7 +301,7 @@ it('marks on a responsive preview are sent as the preview draws the page', async
   flushSync()
   expect(preview.active).toBe(true)
   try {
-    await fireEvent.click($('[data-annotate-open]')!)
+    handle.annotate!()
     flushSync()
     await fireEvent.click($('[data-annotate-tool="pin"]')!, { detail: 1 })
     flushSync()
@@ -302,7 +333,7 @@ it('the annotate bar sits beside the canvas, not over the page, and its pins scr
   const handle = await open()
   handle.setAi(true)
   flushSync()
-  await fireEvent.click($('[data-annotate-open]')!)
+  handle.annotate!()
   flushSync()
   const bar = $('[data-annotate-bar]')!
   // outside the canvas area: the page is fitted beside it, nothing covers its top

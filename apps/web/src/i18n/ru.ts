@@ -438,6 +438,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Не удалось загрузить ИИ-помощника: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'ИИ-помощнику не удалось запустить это действие. Повторите попытку.',
   agentNewChat: 'Новый чат',
   bridgeAskTitle: 'Разрешить внешний ИИ?',

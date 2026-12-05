@@ -4045,9 +4045,29 @@ and a viewer`.
   selection itself. Launch requests for an inactive tab are ignored by the workspace. A failed
   launch shows a notice and leaves the composer untouched. PDF tabs get the trusted,
   localized PDF presets; other editors' launches without a preset compose only. The
-  dock's PDF composer chips are the whole-document presets except Fill form: whether a
-  PDF has a form is known in the editor, whose own AI actions offer Fill form only then
-  (docs/spec/pdf-agent.md).
+  dock's PDF chips are every whole-document preset, Fill form included: the PDF ribbon's
+  Ask AI and Suggested prompts are gone (owner design, 2026-12-05), so the dock is their
+  one place, and on a PDF without a form the model finds no fields and says so
+  (docs/spec/pdf-agent.md, Presets). Acceptance (`apps/web/tests/components/agent-dock.test.ts`):
+  `the pdf dock chips are every whole-document preset, Fill form included`.
+- **One place for an editor's AI** (owner design, 2026-12-05). Editors, viewers and Home have
+  no AI entry of their own beside the dock, except Ask AI on a selection (Docs, Sheets, PDF),
+  which captures the selection where it is. What those entries did lives in the assistant,
+  shown only while that editor's tab is active: PDF's suggested prompts are its chips (shown
+  in the empty conversation), Annotate is a composer tool button, and Music's AI button is
+  gone because Send already reads the live selection (music/editor.md, Agent surface).
+- **Composer tool buttons** (`agent-dock-actions.ts`, the panel's `actions`). On a Design,
+  Website & App, Slides or Video tab (the artboard editors) the composer has **Annotate**
+  (a pen-on-page icon, tooltip "Mark up this page for the AI") while the editor offers
+  annotate mode (an AI is reachable and Slide Master view is off; the editor reports it,
+  `EditorContext.onAnnotate`). It toggles the editor's annotate mode (`EditorHandle.annotate`,
+  shell message `annotate`) and is pressed while the mode is on; the annotate bar's Send then
+  hands the marks to the dock as the user's message (ai.md, Annotate for AI). Acceptance
+  (`apps/web/tests/agent-dock-actions.test.ts`): `annotate is a composer tool only on an
+artboard tab that offers it`, `the annotate tool toggles the editor's mode and shows it
+pressed`; (`apps/web/tests/components/agent-dock.test.ts`) `the dock composer shows Annotate
+on an artboard tab while the editor offers it`; (`e2e/web/annotate.spec.ts`, started from the
+  dock's Annotate) `annotating a slide sends the marks and pictures to the dock`.
 - **Suggested-prompt chips for whole-document actions** (owner decision, 2026-11-30). Docs'
   chips are AI Summarize, AI Polish and AI Format (`docs.summarize`, `docs.polish`,
   `docs.tidy`), Sheets' AI Check and AI Analyze (`sheets.check`, `sheets.analyze`): the
@@ -4542,7 +4562,7 @@ sends its trusted prompt`
 - `Undo run says to undo later edits first when the run is not the latest change`
 - `Stop cancels a slow agent stream`
 - `each tab keeps its own agent conversation and closing a tab disposes it`
-- `a PDF AI action opens the dock and its trusted preset sends`
+- `a PDF chip in the empty dock fills the trusted prompt and Send sends it`
 - `the agent dock fits a phone screen as a bottom sheet`
 - `the agent dock follows the shell language and theme live`
 - `the command palette opens the agent dock`

@@ -287,7 +287,11 @@ field by its label, not its id`).
   editing the document or opening tabs, to ask (or propose a plan) when a request
   is vague, to ask the user to turn on text recognition when an attachment needs
   OCR, and to cite pages with labels in the user's language.
-- **Presets.** Fill form is disabled when the PDF has no form. Summarize without a
+- **Presets.** The whole-document presets are the agent dock's chips (shell.md, Agent dock;
+  the ribbon has no AI controls since the owner design of 2026-12-05); the selection's
+  Suggested prompts add the selection presets. In the selection's menu Fill form is disabled
+  when the PDF has no form; the dock's Fill form chip is always there, and on a PDF without a
+  form the model finds no fields (`pdf_fields_list`) and says so. Summarize without a
   selection covers the whole PDF: when the context holds only the first pages, it reads
   the rest with `pdf_read_pages` without asking (`the PDF Summarize preset reads every
 page of a long PDF without asking`).

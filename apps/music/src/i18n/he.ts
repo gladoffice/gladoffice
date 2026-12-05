@@ -50,8 +50,6 @@ export default {
   renderFailed: 'לא ניתן לעבד את המוזיקה: {reason}. פתחו מחדש את הפרטיטורה ונסו שוב.',
   renderInvalidSettings:
     'לא ניתן לעבד את המוזיקה. תקנו את הטמפו או את הגדרות הצליל שצוינו ברשימת הבעיות בפרטיטורה, ונסו שוב.',
-  ai: 'AI',
-  aiOpenAssistant: 'פתיחת עוזר AI',
   aiWroteBars: 'תיבות שנכתבו ברצועה {track}: {count}',
   aiWroteBarsTracks: 'תיבות שנכתבו: {count} (מספר הרצועות: {tracks})',
   aiChangedChords: 'תיבות שהאקורדים בהן שונו: {count}',

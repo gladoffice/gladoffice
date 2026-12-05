@@ -439,6 +439,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Impossibile caricare l’assistente AI: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'L’assistente AI non è riuscito ad avviare questa azione. Riprova.',
   agentNewChat: 'Nuova chat',
   bridgeAskTitle: 'Consentire un’AI esterna?',

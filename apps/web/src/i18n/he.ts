@@ -426,6 +426,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'לא ניתן לטעון את עוזר ה-AI: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'עוזר ה-AI לא הצליח להתחיל את הפעולה. יש לנסות שוב.',
   agentNewChat: 'שיחה חדשה',
   bridgeAskTitle: 'לאשר AI חיצוני?',

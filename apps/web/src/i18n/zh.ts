@@ -420,6 +420,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: '无法加载AI助手：{error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'AI助手无法启动此操作。请重试。',
   agentNewChat: '新对话',
   bridgeAskTitle: '允许外部AI接入吗？',

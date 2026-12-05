@@ -39,6 +39,7 @@ import {
   Sun,
   Volume2,
   Settings,
+  SquarePen,
   type IconNode,
 } from './vendor/lucide/icons'
 
@@ -63,7 +64,8 @@ const paths: Record<
   | 'cloudCheck'
   | 'minimize'
   | 'maximize'
-  | 'restore',
+  | 'restore'
+  | 'annotate',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -112,6 +114,8 @@ const paths: Record<
   minimize: stroked(Minus),
   maximize: stroked(Square),
   restore: stroked(Copy),
+  // the dock's Annotate (docs/spec/shell.md, Agent dock, Composer tool buttons)
+  annotate: stroked(SquarePen),
 }
 
 export function icon(name: keyof typeof paths, className = ''): string {

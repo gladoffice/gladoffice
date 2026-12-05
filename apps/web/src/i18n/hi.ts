@@ -433,6 +433,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'AI सहायक लोड नहीं हो सका: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'AI सहायक यह कार्रवाई शुरू नहीं कर सका। फिर कोशिश करें।',
   agentNewChat: 'नई चैट',
   bridgeAskTitle: 'बाहरी AI को अनुमति दें?',

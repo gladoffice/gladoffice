@@ -438,6 +438,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Asistenta AI se nepodařilo načíst: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Asistent AI tuto akci nemohl spustit. Zkuste to znovu.',
   agentNewChat: 'Nový chat',
   bridgeAskTitle: 'Povolit externí AI?',

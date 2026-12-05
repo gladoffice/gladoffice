@@ -438,6 +438,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Asisten AI tidak dapat dimuat: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Asisten AI tidak dapat memulai tindakan ini. Coba lagi.',
   agentNewChat: 'Obrolan baru',
   bridgeAskTitle: 'Izinkan AI eksternal?',

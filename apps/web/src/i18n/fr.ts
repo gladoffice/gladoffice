@@ -443,6 +443,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Impossible de charger l’assistant IA : {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'L’assistant IA n’a pas pu lancer cette action. Réessayez.',
   agentNewChat: 'Nouvelle conversation',
   bridgeAskTitle: 'Autoriser une IA externe ?',

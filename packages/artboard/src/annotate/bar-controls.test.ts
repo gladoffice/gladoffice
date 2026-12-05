@@ -61,7 +61,7 @@ async function open(over: Partial<ArtboardEditorContext> = {}) {
   })
   handle.setAi(true)
   flushSync()
-  await fireEvent.click($('[data-command="toolbar.top.Annotate for AI"]')!)
+  handle.annotate!()
   flushSync()
   return handle
 }
@@ -147,7 +147,7 @@ it('Clear after Send removes the sent marks, which an AI can then no longer read
   expect(annotate.sent).not.toBeNull()
   expect($('[data-annotate-layer]')!.hasAttribute('data-faded')).toBe(true)
   // back in annotate mode, Clear takes the faded set away
-  await fireEvent.click($('[data-command="toolbar.top.Annotate for AI"]')!)
+  handle.annotate!()
   flushSync()
   await fireEvent.click($('[data-command="annotate.Clear"]')!)
   flushSync()

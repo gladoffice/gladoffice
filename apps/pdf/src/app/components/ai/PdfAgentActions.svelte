@@ -3,8 +3,9 @@
   import type { AgentPanelLaunchPreset } from '@gladoffice/ai-web/agent-panel-launch';
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load';
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss';
+  // Ask AI on a selection and its Suggested prompts (docs/spec/pdf-ai-entry.md); the
+  // whole-document prompts are also the agent dock's chips (shell.md, Agent dock)
   let {
-    mode,
     lang,
     ask,
     presetsLabel,
@@ -15,7 +16,6 @@
     onPrepare,
     onAction,
   }: {
-    mode: 'ribbon' | 'selection';
     lang: string;
     ask: string;
     presetsLabel: string;
@@ -72,10 +72,9 @@
 <div
   bind:this={root}
   class="pdf-ai-actions"
-  class:selection={mode === 'selection'}
   role="group"
   aria-label={ask}
-  data-testid={`pdf-ai-${mode}`}
+  data-testid="pdf-ai-selection"
   {lang}
 >
   <button
@@ -122,8 +121,6 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     max-width: 100%;
-  }
-  .selection {
     box-shadow: var(--shadow-menu);
   }
   button,

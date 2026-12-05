@@ -431,6 +431,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'โหลดผู้ช่วย AI ไม่ได้: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'ผู้ช่วย AI เริ่มการทำงานนี้ไม่ได้ ลองอีกครั้ง',
   agentNewChat: 'แชตใหม่',
   bridgeAskTitle: 'อนุญาต AI ภายนอกหรือไม่',

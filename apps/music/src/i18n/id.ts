@@ -51,8 +51,6 @@ export default {
   renderFailed: 'Musik tidak dapat dirender: {reason}. Buka kembali partitur dan coba lagi.',
   renderInvalidSettings:
     'Musik tidak dapat dirender. Perbaiki tempo atau pengaturan suara yang tercantum dalam masalah partitur, lalu coba lagi.',
-  ai: 'AI',
-  aiOpenAssistant: 'Buka asisten AI',
   aiWroteBars: '{count} birama ditulis di {track}',
   aiWroteBarsTracks: '{count} birama ditulis di {tracks} trek',
   aiChangedChords: 'Akor diubah di {count} birama',

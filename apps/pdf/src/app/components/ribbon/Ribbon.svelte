@@ -18,7 +18,6 @@
   import RibbonToggle from '@/web-svelte/RibbonToggle.svelte';
   import ActionMenu from '@/web-svelte/ActionMenu.svelte';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
-  import PdfRibbonAiHost from '../ai/PdfRibbonAiHost.svelte';
   import { CONTENT, TABS } from './ribbon-tabs';
   import { collapseGroups, fitTabs } from './ribbon-layout';
   import { provideCollapsedGroups } from './ribbon-collapse';
@@ -241,7 +240,6 @@
         />
       {/if}
     </div>
-    <div class="end-slot"><PdfRibbonAiHost /></div>
     <div class="end-slot">
       <RibbonToggle {collapsed} onToggle={() => setCollapsed(!collapsed)} />
     </div>

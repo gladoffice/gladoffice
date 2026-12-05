@@ -24,6 +24,7 @@ import { closeOverlays, missingPictures, toast } from './components/overlays.sve
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import { annotate } from './annotate/state.svelte'
+import { toggleAnnotate, watchAnnotate } from './annotate/report.svelte'
 import { safeFileName } from './export/gladoffice-file'
 import { withFontsAndInfo } from './export/pptx-write'
 import { fillDeco } from './utils/deco'
@@ -638,6 +639,8 @@ export async function mountEditor(
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
   // and controls its clips (shell.md, Playback control on the tab)
   const sound = watchSound(container, context.onPlaying?.bind(context))
+  // the dock's Annotate follows whether the editor offers it and whether it is on (ai.md)
+  const annotating = watchAnnotate(context.onAnnotate?.bind(context))
   // compare later saves with the deck as the store holds it, not as the import made it
   source?.loaded(plain(editor.doc))
   // a template's library music joins the document as the template made it (video.md, 1)
@@ -661,6 +664,7 @@ export async function mountEditor(
     if (disposed) return
     disposed = true
     sound.stop()
+    annotating()
     agent?.dispose()
     if (active === entry) active = null
     void unmount(app)
@@ -988,5 +992,6 @@ export async function mountEditor(
     // goes through `askAi`; annotate mode follows whether an AI is reachable
     setAi: (available, pictures) => annotate.setApp(available, pictures),
     setOutsideAi: (names) => annotate.setOutside(names),
+    annotate: toggleAnnotate,
   }
 }

@@ -43,6 +43,7 @@
   } from '../lib/agent-dock.svelte'
   import { askConfirm } from '../lib/dialogs.svelte'
   import AiSettings from './AiSettings.svelte'
+  import { agentDockActions } from '../agent-dock-actions'
 
   // Trusted bundled registries per editor kind, in the shell language.
   const presetLoaders: Record<
@@ -373,10 +374,17 @@
     return chips
       ? all.filter((preset) => chips.includes(preset.id))
       : kind === 'pdf'
-        ? // Fill form needs a form: the PDF's own AI actions know whether it has one
-          all.filter((preset) => !preset.requiresSelection && preset.id !== 'pdf.fill-form')
+        ? all.filter((preset) => !preset.requiresSelection)
         : []
   })
+  // the composer's tool buttons for this tab: Annotate on the artboard editors (shell.md)
+  const actions = $derived(
+    agentDockActions(
+      tab,
+      { annotate: t('agentAnnotate'), annotateHint: t('agentAnnotateHint') },
+      icon,
+    ),
+  )
 </script>
 
 <!-- The panel inside is the labelled landmark; the dock is only its frame. -->
@@ -462,6 +470,7 @@
             pictures={ai.pictures}
             heading={false}
             onChooseStyle={chooser}
+            {actions}
             onClose={closeAgentDock}
             onNavigate={(href) => controller.navigate(conversation, href)}
           />

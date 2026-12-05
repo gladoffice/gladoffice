@@ -51,8 +51,6 @@ export default {
   renderFailed: 'Không thể kết xuất âm thanh: {reason}. Hãy mở lại bản nhạc rồi thử lại.',
   renderInvalidSettings:
     'Không thể kết xuất âm thanh. Hãy sửa nhịp độ hoặc cài đặt âm thanh được nêu trong danh sách vấn đề của bản nhạc, rồi thử lại.',
-  ai: 'AI',
-  aiOpenAssistant: 'Mở trợ lý AI',
   aiWroteBars: 'Đã viết {count} ô nhịp vào rãnh {track}',
   aiWroteBarsTracks: 'Đã viết {count} ô nhịp vào {tracks} rãnh',
   aiChangedChords: 'Đã thay đổi hợp âm trong {count} ô nhịp',

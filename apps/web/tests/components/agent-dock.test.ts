@@ -527,3 +527,40 @@ it('the dock Style button opens the style picker for the tab, and a pick becomes
     }),
   )
 })
+
+it('the pdf dock chips are every whole-document preset, Fill form included', async () => {
+  addTab('a', 'pdf')
+  workspace.active = 'a'
+  agentDock.open = true
+  render()
+  const { loadPdfAgentPresets } = await import('@gladoffice/ai-web/agent-panel-pdf-presets')
+  const expected = (await loadPdfAgentPresets('en')).filter((preset) => !preset.requiresSelection)
+  expect(expected.map((preset) => preset.id)).toContain('pdf.fill-form')
+  // the empty conversation shows them (ai-panel-runtime-ui.md, Suggestion chips)
+  const chips = () => [
+    ...(within(dock()).queryByRole('group', { name: 'Suggested prompts' })?.children ?? []),
+  ]
+  await vi.waitFor(() =>
+    expect(chips().map((chip) => chip.textContent)).toEqual(expected.map((p) => p.label)),
+  )
+  expect(dock().querySelector('[role="log"] [role="group"]')).not.toBeNull()
+})
+
+it('the dock composer shows Annotate on an artboard tab while the editor offers it', () => {
+  const { tab } = addTab('a', 'slides')
+  workspace.active = 'a'
+  agentDock.open = true
+  render()
+  const annotate = () => dock().querySelector<HTMLButtonElement>('[data-agent-action="annotate"]')
+  expect(annotate()).toBeNull()
+  tab.annotate = { offered: true, active: false }
+  flushSync()
+  expect(annotate()!.textContent).toBe('shell:agentAnnotate')
+  expect(annotate()!.title).toBe('shell:agentAnnotateHint')
+  expect(annotate()!.getAttribute('aria-pressed')).toBe('false')
+  fireEvent.click(annotate()!)
+  expect(tab.sent).toEqual([{ type: 'annotate' }])
+  tab.annotate = { offered: true, active: true }
+  flushSync()
+  expect(annotate()!.getAttribute('aria-pressed')).toBe('true')
+})

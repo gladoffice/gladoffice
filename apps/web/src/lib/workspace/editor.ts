@@ -140,6 +140,8 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'playing') {
     tab.playing = data.playing
     tab.playback = data.detail
+  } else if (data.type === 'annotate') {
+    tab.annotate = { offered: data.offered === true, active: data.active === true }
   } else if (data.type === 'escape') {
     // Escape in an editor frame closes the tab's playback popover (shell.md)
     window.dispatchEvent(new CustomEvent(FRAME_ESCAPE))
@@ -523,6 +525,7 @@ export async function mountInPage(
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
+      else if (message.type === 'annotate') handle?.annotate?.()
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
       // an editor with no read-only state of its own takes no input at all (shell.md)
       else if (message.type === 'read-only') {
@@ -563,6 +566,7 @@ export async function mountInPage(
       onDocKind: (kind) => receiveMounted({ type: 'doc-kind', kind }),
       onPlaying: (playing, detail) =>
         receiveMounted({ type: 'playing', playing, ...(detail ? { detail } : {}) }),
+      onAnnotate: (state) => receiveMounted({ type: 'annotate', ...state }),
       onBusy: (message) => receiveMounted({ type: 'busy', message }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       onOpenFailed: (message, limit) =>

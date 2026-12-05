@@ -433,6 +433,8 @@ export default {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'AI 도우미를 불러올 수 없습니다: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'AI 도우미가 이 작업을 시작할 수 없습니다. 다시 시도하세요.',
   agentNewChat: '새 채팅',
   bridgeAskTitle: '외부 AI를 허용할까요?',

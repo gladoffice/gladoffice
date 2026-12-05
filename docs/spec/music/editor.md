@@ -1249,33 +1249,26 @@ switches to editing`.
 
 ### Agent surface
 
-The toolbar has an **AI** button with the shared assistant icon and the tooltip
-**Open AI assistant**. It is hidden until the shell calls `setAi(true)` after a provider
-is configured, and hidden again by `setAi(false)`. It also requires the mount's
-`agentSessionId` and `agentHost`. Clicking sends an `AgentLaunchRequest` with a fresh
-`requestId`, this mount's `sessionId` and `intent: 'compose'`; selected notes are captured
-on the existing surface and attached as `selectionId`. The shell opens and focuses its
-shared dock/composer for this tab. Opening it sends no provider request and changes no
-score. All edits still use the existing `music_apply` tool below.
+Music has no AI button of its own (owner design, 2026-12-05: an editor's AI lives in the
+agent dock; shell.md, Agent dock). The shell's AI button opens the dock for the Music tab;
+its Send reads the score's selection as it is at that moment: the surface's `inspect`
+without a `selectionId` captures the selected notes and the run is scoped to them, with the
+selection chip's label (track, section, bars) in the context. Music adds no chips of its
+own. All edits use the existing `music_apply` tool below.
 
 The surface (its tools, the op catalogue's guide and the score text) is not in Music's first
-open (quality.md, First-open time): it loads with the first agent call or the first AI
-press (`apps/music/src/agent/lazy.ts`), and is on Music's `onUseAfterOpen` list for an
-offline first use. The press captures the selection it was made on; the request goes out
-once the surface has loaded, and without a `selectionId` if it cannot load (a failed load
-is tried again on the next press).
+open (quality.md, First-open time): it loads with the first agent call
+(`apps/music/src/agent/lazy.ts`, `lazyAgentSurface`), and is on Music's `onUseAfterOpen`
+list for an offline first use; a failed load is tried again on the next call.
 
-Acceptance (`apps/music/tests/mount.test.ts`): `music AI button follows provider
-availability`, `music AI button opens the shared composer for its mount session`,
-`music AI button captures selected notes for the shared composer`, `music AI button
-requires a mount session and agent host`; (`apps/music/tests/agent-lazy.test.ts`)
-`captures the selection of the AI press once the surface has loaded`, `opens the composer
-without a selection when the surface cannot load, and tries again`, `captures nothing after
-the editor is closed`; (`apps/music/tests/hum-first-open.test.ts`) `Music's editor reaches
+Acceptance (`apps/music/tests/mount.test.ts`): `music has no AI button of its own`, `the
+dock's Send in Music reads the selected notes when it is sent`;
+(`apps/music/tests/agent-lazy.test.ts`) `loads the surface with the first agent call, tries
+again after a failed load and disposes it with the editor`;
+(`apps/music/tests/hum-first-open.test.ts`) `Music's editor reaches
 no agent surface and no ABC or MIDI converter statically`. The batch undo test is `music surface applies
 ops as one undoable step` (`apps/music/tests/surface.test.ts`). Mocked-provider browser
-acceptance: `music toolbar opens the shared dock and answers with music tools`
-(`e2e/web/music.spec.ts`).
+acceptance: `the dock in Music answers with music tools` (`e2e/web/music.spec.ts`).
 
 Created with `createAgentSurface` only when `context.agentSessionId` is present, domain
 `music`:

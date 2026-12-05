@@ -287,6 +287,9 @@ export const en = {
     'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
   aiReadyGo: 'Go to AI assistant',
   agentLaunchFailed: 'The AI assistant could not start this action. Try again.',
+  // the dock's composer tool for the artboard editors (shell.md, Agent dock, Composer tool buttons)
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentNewChat: 'New chat',
   bridgeAskTitle: 'Allow an outside AI?',
   bridgeAskMessage: '{name} wants to control GladOffice.',

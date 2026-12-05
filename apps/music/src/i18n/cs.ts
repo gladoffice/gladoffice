@@ -55,8 +55,6 @@ export default {
     'Zvuk se nepodařilo vygenerovat: {reason}. Otevřete partituru znovu a zkuste to ještě jednou.',
   renderInvalidSettings:
     'Zvuk se nepodařilo vygenerovat. Opravte tempo nebo nastavení zvuku uvedené v problémech partitury a zkuste to znovu.',
-  ai: 'AI',
-  aiOpenAssistant: 'Otevřít asistenta AI',
   aiWroteBars: 'Zapsáno taktů ve stopě {track}: {count}',
   aiWroteBarsTracks: 'Zapsáno taktů: {count} (počet stop: {tracks})',
   aiChangedChords: 'Změněny akordy v taktech: {count}',
