@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { chmodSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
+import { startFakeApp } from './live-helpers'
 import { book, cells, part } from './xlsx-helpers'
 
 async function apply(file: string, ops: unknown[]) {
@@ -732,6 +733,27 @@ it('an ODS converted to xlsx keeps no converted value', async () => {
   expect(grid.get('A1')).toEqual({ value: 5 })
   expect(grid.get('B1')).toEqual({ formula: 'A1*2', value: null })
   expect(await part(out, 'xl/workbook.xml')).toMatch(FULL_CALC)
+})
+
+// Codex review 12: the legacy converter writes through the open-file guard
+it('an ODS converted over a workbook open in the app is refused and writes nothing', async () => {
+  const app = await startFakeApp()
+  try {
+    const dir = app.env.GLADOFFICE_HOME!
+    const ods = join(dir, 'old.ods')
+    const out = join(dir, 'open.xlsx')
+    await staleOds(ods)
+    writeFileSync(out, 'open')
+    app.openTabs = (asked) =>
+      asked === realpathSync(out)
+        ? [{ pageId: 'p1', tabId: 't1', title: 'open.xlsx', dirty: true }]
+        : []
+    const result = await run(['convert', ods, out, '--force', '--json'], { env: app.env })
+    expect(result.json()).toMatchObject({ status: 'error', code: 'file_open_in_app' })
+    expect(readFileSync(out, 'utf8')).toBe('open')
+  } finally {
+    await app.close()
+  }
 })
 
 it('a gladsheet with a stale cache sidecar converts without values', async () => {
