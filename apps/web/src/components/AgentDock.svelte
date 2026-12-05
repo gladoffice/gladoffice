@@ -193,6 +193,11 @@
   const shown = $derived<AgentDockTab>(
     agentDock.tab === 'assistant' && assistantTab ? 'assistant' : 'key',
   )
+  // Without the robot tab the dock is on the key tab, and stays there when a configuration
+  // becomes usable: only the ready offer or the user moves it (shell.md, Agent dock).
+  $effect.pre(() => {
+    if (!assistantTab && agentDock.tab === 'assistant') agentDock.tab = 'key'
+  })
   const panelShown = $derived(shown === 'assistant' && !!model)
   let tabList = $state<HTMLElement>()
   function tabKeydown(event: KeyboardEvent) {

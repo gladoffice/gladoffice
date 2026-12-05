@@ -268,8 +268,8 @@ describe('AgentDock', () => {
     workspace.tabs = workspace.tabs.filter((item) => item.id !== 'a')
     workspace.active = 'c'
     flushSync()
-    // back on the shell conversation; A's panel and draft are gone
-    expect(composer().value).toBe('')
+    // back on the shell conversation (its own draft); A's panel and draft are gone
+    expect(composer().value).toBe('Where is Find?')
     expect(a.fake.session.send).not.toHaveBeenCalled()
   })
 

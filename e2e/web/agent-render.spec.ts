@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { closeAiDock, openAiSettings } from './bar-menu-helpers'
+import { dismissReadyOffer, passConnectionTest } from './agent-helpers'
 import {
   dropFile,
   editor,
@@ -59,12 +60,14 @@ async function mockRender(
 }
 
 async function configureProvider(page: Page): Promise<void> {
+  await passConnectionTest(page)
   await openAiSettings(page)
   const panel = page.locator('#ai-panel')
   await panel.locator('#provider').selectOption('anthropic')
   await panel.locator('#model').fill('test-model')
   await panel.locator('#key').fill('fake-gladoffice-test-key')
   await panel.getByRole('button', { name: 'Use these settings' }).click()
+  await dismissReadyOffer(page)
   await closeAiDock(page)
 }
 

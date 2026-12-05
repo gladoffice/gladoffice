@@ -4011,7 +4011,11 @@ the dock is the key tab alone, on a tab and on Home`, `with a usable configurati
 opens on the assistant tab, on Home too`, `the key tab and the AI button show a check with a
 usable configuration`, `after Forget the dock keeps the conversation, then shows only the key
 tab`, `a passing Use these settings offers the ready modal, and Go to AI assistant switches
-tabs`; (`apps/web/tests/components/dialog-routes.test.ts`) `#/ai-settings opens the agent
+tabs`, `a tab whose editor has no agent session shows the shell conversation, and closing a tab
+removes its panel`; (`apps/web/tests/shell-conversation.test.ts`) `the shell surface has no
+editor tools and names where the user is`; (`apps/web/tests/components/top-bar.test.ts`) `the
+AI button shows a check once a usable configuration exists`;
+    (`apps/web/tests/components/dialog-routes.test.ts`) `#/ai-settings opens the agent
 dock on its key tab`; (`e2e/web/ai-panel-tabs.spec.ts`) `no key: the AI button opens the key
 tab and there is no assistant tab`, `a passing key: check marks, the ready modal and the
 assistant tab by default`, `the assistant is there on Home, Docs, Sheets, Design, PDF, Music

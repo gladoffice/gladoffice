@@ -55,13 +55,13 @@ export function createShellConversation(options: ShellConversationOptions): Work
   let disposed = false
   const surface = shellSurface(options)
   // the surface answers in this page: messages cross as they would cross a frame
-  let mount: WorkspaceAgentMount | undefined
+  // (each side's messages cross in a microtask, after both exist)
   const server = createAgentRpcServer({
     sessionId,
     surface: () => (disposed ? undefined : surface),
-    send: (message) => queueMicrotask(() => mount?.receive(message as EditorToShell)),
+    send: (message) => queueMicrotask(() => mount.receive(message as EditorToShell)),
   })
-  mount = createWorkspaceAgentMount({
+  const mount: WorkspaceAgentMount = createWorkspaceAgentMount({
     sessionId,
     send: (message) => queueMicrotask(() => server.receive(message)),
     alive: () => !disposed,

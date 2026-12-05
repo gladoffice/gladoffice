@@ -32,7 +32,7 @@ const body = (config: AiConfiguration, r = request) =>
 
 /** OpenAI answers the connection test; every other provider refuses the key. */
 const openaiOnly = () =>
-  vi.fn(async (url: string | URL) =>
+  vi.fn(async (url: string | URL, _init?: RequestInit) =>
     String(url).startsWith('https://api.openai.com/')
       ? new Response('{}', { status: 200 })
       : new Response('{}', { status: 401 }),

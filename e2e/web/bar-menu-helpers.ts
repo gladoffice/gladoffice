@@ -56,9 +56,9 @@ export async function openAiSettings(page: Page): Promise<void> {
   const dock = page.locator('#agent-dock')
   if (!(await dock.isVisible())) await pressAiButton(page)
   await expect(dock).toBeVisible()
-  const details = page.locator('#ai-panel #settings-details')
-  await expect(details).toBeAttached()
-  if ((await details.getAttribute('open')) === null) await details.locator('summary').click()
+  // the key tab holds the AI settings (shell.md, Agent dock › One AI button, two tabs)
+  const key = page.locator('#agent-dock-key-tab')
+  if ((await key.getAttribute('aria-selected')) !== 'true') await key.click()
   await expect(page.locator('#ai-panel #provider')).toBeVisible()
 }
 

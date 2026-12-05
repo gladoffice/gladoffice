@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { ai } from './workspace/state.svelte'
 
 /** The shell conversation's id in the dock (never a tab id: those are UUIDs). */
 export const SHELL_CONVERSATION = 'shell'
@@ -19,11 +18,12 @@ export const agentDock = $state<{ open: boolean; focusRequest: number; tab: Agen
 })
 
 /**
- * Opens the dock: on the key tab until a usable configuration exists, else on the assistant
- * (the AI button); `tab` asks for one (the #/ai-settings address asks for the key tab).
+ * Opens the dock: on the assistant (the AI button), which the dock turns into the key tab
+ * while no usable configuration exists; `tab` asks for one (the #/ai-settings address asks for
+ * the key tab).
  */
-export function openAgentDock(tab?: AgentDockTab): void {
-  agentDock.tab = tab ?? (ai.available ? 'assistant' : 'key')
+export function openAgentDock(tab: AgentDockTab = 'assistant'): void {
+  agentDock.tab = tab
   agentDock.open = true
   agentDock.focusRequest += 1
 }
