@@ -115,7 +115,6 @@
       class={className}
       value={text ?? shown}
       aria-label={label}
-      aria-describedby={unitId}
       {placeholder}
       {disabled}
       data-unit={unit}
@@ -127,6 +126,7 @@
       onkeydown={keydown}
       onblur={commit}
       {...attrs}
+      aria-describedby={[unitId, attrs['aria-describedby']].filter(Boolean).join(' ') || undefined}
     />
   {/snippet}
 </UnitBox>

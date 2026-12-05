@@ -183,12 +183,13 @@
           {disabled}
           value={mixed ? '' : shown}
           aria-label={label}
-          aria-describedby={unitId}
           oninput={typed}
           onchange={committed}
           onkeydown={fieldKey}
           onpointerdown={show}
           {...fieldAttrs}
+          aria-describedby={[unitId, fieldAttrs['aria-describedby']].filter(Boolean).join(' ') ||
+            undefined}
         />{/snippet}</UnitBox
     ></span
   ><button

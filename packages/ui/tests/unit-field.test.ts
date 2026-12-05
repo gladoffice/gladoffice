@@ -46,6 +46,12 @@ it('the unit sits inside the field, muted, and describes it', () => {
   expect(field.value).not.toContain('pt')
 })
 
+it('a hint of the field adds to the unit in its description', () => {
+  const { target, field } = render({ attrs: { 'aria-describedby': 'hint' } })
+  const unit = target.querySelector('.gladoffice-unit')!
+  expect(field.getAttribute('aria-describedby')).toBe(`${unit.id} hint`)
+})
+
 it('a typed value with a unit converts to the field unit', () => {
   const { field, onCommit } = render({ unit: 'px', value: 10 })
   type(field, '12pt')
