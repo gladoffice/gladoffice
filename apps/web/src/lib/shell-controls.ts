@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The shell's own controls for the assistant's find_control and show_control (docs/spec/
 // command-search.md, The assistant asks where): the generic adapter over the header and Home,
-// as an editor's search reads its controls. Loaded with the workspace control.
+// as an editor's search reads its controls. Part of the workspace control's host; the command
+// search's code loads on the first call, in its own chunk.
 import type { FoundControl, ShownControl } from '@gladoffice/platform'
-import { domSource } from '@gladoffice/ui/command-search'
-import {
-  findControlsIn,
-  showControlIn,
-  stringsFor,
-  type SearchTarget,
-} from '@gladoffice/ui/command-search/assistant'
 import { en } from '../i18n/en'
 import { currentLang, shownStrings } from '../i18n/runtime.svelte'
 
@@ -17,8 +11,13 @@ import { currentLang, shownStrings } from '../i18n/runtime.svelte'
 const HEADER = '.shell-bar'
 const BY_ID = `${HEADER} :is(button, a, summary)[id]:not([role="tab"], [role^="menuitem"])`
 
-function target(): SearchTarget {
-  return {
+async function search() {
+  const [{ domSource }, assistant] = await Promise.all([
+    import('@gladoffice/ui/command-search'),
+    import('@gladoffice/ui/command-search/assistant'),
+  ])
+  const lang = currentLang()
+  const target = {
     source: domSource({
       editor: 'shell',
       root: () => document.body,
@@ -28,25 +27,24 @@ function target(): SearchTarget {
       dictionaries: () => [[shownStrings(), en]],
     }),
     group: null,
-    lang: currentLang(),
+    lang,
   }
-}
-
-/** The header's controls are in the top bar: their path says so. */
-async function placed<T extends FoundControl>(controls: T[]): Promise<T[]> {
-  const topBar = (await stringsFor(currentLang())).topBar
-  return controls.map((control) =>
+  const topBar = (await assistant.stringsFor(lang)).topBar
+  /** the header's controls are in the top bar: their path says so */
+  const placed = <T extends FoundControl>(control: T): T =>
     document.getElementById(control.id)?.closest(HEADER)
       ? { ...control, path: [topBar, ...control.path] }
-      : control,
-  )
+      : control
+  return { assistant, target, placed }
 }
 
 export async function findShellControls(query: string, limit: number): Promise<FoundControl[]> {
-  return placed(await findControlsIn(target(), query, limit))
+  const { assistant, target, placed } = await search()
+  return (await assistant.findControlsIn(target, query, limit)).map(placed)
 }
 
 export async function showShellControl(id: string): Promise<ShownControl | undefined> {
-  const shown = await showControlIn(target(), id)
-  return shown && (await placed([shown]))[0]
+  const { assistant, target, placed } = await search()
+  const shown = await assistant.showControlIn(target, id)
+  return shown && placed(shown)
 }
