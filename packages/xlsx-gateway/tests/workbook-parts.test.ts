@@ -132,4 +132,18 @@ describe('workbookParts', () => {
       ]),
     ).rejects.toThrow(NonCanonicalPart)
   })
+
+  // a chart sheet is a sheet too: found by name, never a worksheet whose values are removed
+  it('finds a chart sheet by name and keeps it out of the worksheets', async () => {
+    const found = await workbookParts(
+      sourceOf(
+        parts({
+          'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/chartsheet" Target="chartsheets/sheet1.xml"/></Relationships>`,
+          'xl/chartsheets/sheet1.xml': '<chartsheet/>',
+        }),
+      ),
+    )
+    expect(found.sheets.get('Two')).toBe('xl/chartsheets/sheet1.xml')
+    expect(found.worksheets).toEqual(['xl/worksheets/sheet1.xml'])
+  })
 })

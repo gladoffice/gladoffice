@@ -9,8 +9,11 @@
 // - SpreadsheetML (Transitional or Strict) and package relationships only in the default
 //   namespace: a prefixed element of either refuses;
 // - no SpreadsheetML element anywhere inside mc:AlternateContent (a Fallback the save does
-//   not edit would disagree with its Choice; Codex review 12); an AlternateContent around
-//   other vocabularies only (Excel's x15ac:absPath in nearly every workbook) is kept;
+//   not edit would disagree with its Choice; Codex review 12), except the object markup
+//   Excel writes that way and no save rewrites inside: embedded objects and form controls
+//   with everything in them (the structure pass moves an object's anchors in both
+//   branches) and <legacyDrawing>; an AlternateContent around other vocabularies only
+//   (Excel's x15ac:absPath in nearly every workbook) is kept;
 // - start tags `<name a="v" b="w">` or `<name/>`, one space before each attribute, double
 //   quotes, values with `&`, `<`, `>`, `"`, tab and line breaks as references and every other
 //   character plain; end tags `</name>`; CDATA written as escaped text.
@@ -18,6 +21,9 @@
 // copied. Markup the tag reader cannot read refuses too.
 import { partPath } from '@gladoffice/platform/part-path'
 import { xmlTags, XmlUnreadable, type XmlTag } from '@gladoffice/platform/xml-tag'
+
+/** The object markup Excel writes inside mc:AlternateContent, kept with all it holds. */
+const OBJECT_MARKUP = new Set(['oleObjects', 'oleObject', 'controls', 'control'])
 
 /** A part the save cannot rewrite safely; the save stops with this message. */
 export class NonCanonicalPart extends Error {
@@ -46,8 +52,10 @@ const STRICT_TYPES = 'http://purl.oclc.org/ooxml/officeDocument/relationships/'
  * Whether a relationship's Type is exactly the Office type `kind` (Transitional or Strict),
  * never a vendor type that merely ends the same way (Codex review 12).
  */
-export const isRelationshipType = (type: string, kind: 'officeDocument' | 'worksheet'): boolean =>
-  type === TRANSITIONAL_TYPES + kind || type === STRICT_TYPES + kind
+export const isRelationshipType = (
+  type: string,
+  kind: 'officeDocument' | 'worksheet' | 'chartsheet' | 'dialogsheet' | 'xlMacrosheet',
+): boolean => type === TRANSITIONAL_TYPES + kind || type === STRICT_TYPES + kind
 
 /** Whether a part is one the canonical reader governs: relationships, workbook, worksheet. */
 export function isCanonicalKind(xml: string, path: string): boolean {
@@ -145,6 +153,8 @@ export function canonicalPart(xml: string, part: string): string {
   // the declaration is the one processing instruction kept
   let cursor = DECLARATION.exec(xml)?.[0].length ?? 0
   let alternateContent = 0
+  // the local names of the open elements
+  const open: string[] = []
   try {
     for (const tag of xmlTags(xml)) {
       if (xml.indexOf('<', cursor) !== tag.start) between(cursor, tag.start)
@@ -157,13 +167,21 @@ export function canonicalPart(xml: string, part: string): string {
           replace(tag.start, tag.end, `</${tag.name}>`)
         if (tag.local === 'AlternateContent' && tag.namespace === MARKUP_COMPATIBILITY)
           alternateContent -= 1
+        open.pop()
         continue
       }
       if (governed && tag.prefix !== undefined) refuse(`a prefixed element <${tag.name}>`)
       if (tag.local === 'AlternateContent' && tag.namespace === MARKUP_COMPATIBILITY) {
         if (!tag.selfClosing) alternateContent += 1
-      } else if (governed && alternateContent > 0)
+      } else if (
+        governed &&
+        alternateContent > 0 &&
+        !OBJECT_MARKUP.has(tag.local) &&
+        tag.local !== 'legacyDrawing' &&
+        !open.some((local) => OBJECT_MARKUP.has(local))
+      )
         refuse(`a <${tag.local}> inside mc:AlternateContent`)
+      if (!tag.selfClosing) open.push(tag.local)
       const text = startTagText(xml, tag)
       if (tag.end - tag.start !== text.length || !xml.startsWith(text, tag.start))
         replace(tag.start, tag.end, text)

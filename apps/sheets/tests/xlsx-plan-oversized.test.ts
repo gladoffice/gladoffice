@@ -30,6 +30,11 @@ const dataSheet = `<?xml version="1.0" encoding="UTF-8"?>
 
 async function buildSource(hugeSheet: string): Promise<EntrySource> {
   const zip = new JSZip()
+  // the package relationship names the workbook (the planner finds it there, Codex review 12)
+  zip.file(
+    '_rels/.rels',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+  )
   zip.file('xl/workbook.xml', workbook)
   zip.file('xl/_rels/workbook.xml.rels', relationships)
   zip.file('xl/worksheets/sheet1.xml', dataSheet)

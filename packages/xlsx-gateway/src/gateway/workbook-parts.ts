@@ -24,6 +24,9 @@ export class FormulaResultsError extends Error {
 
 type PartReader = Pick<EntrySource, 'paths' | 'readText'>
 
+/** the other kinds of sheet a workbook names (ECMA-376 Part 1, 12.3) */
+const SHEET_KINDS = ['chartsheet', 'dialogsheet', 'xlMacrosheet'] as const
+
 const SPREADSHEETML = new Set([
   'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
   'http://purl.oclc.org/ooxml/spreadsheetml/main',
@@ -58,7 +61,7 @@ export interface WorkbookParts {
   readonly workbook: string
   /** every worksheet the workbook's relationships name */
   readonly worksheets: readonly string[]
-  /** sheet name → worksheet entry, for the <sheet> elements that name one */
+  /** sheet name → its part (a worksheet, chart sheet, dialog or macro sheet) */
   readonly sheets: ReadonlyMap<string, string>
 }
 
@@ -89,10 +92,18 @@ export async function workbookParts(
   )?.part
   if (!main) throw new FormulaResultsError('_rels/.rels', 'names no workbook')
   const workbook = entryOf(entries, main)
+  // every kind of sheet by id; only worksheets hold cells whose values a save removes
   const targets = new Map<string, string>()
-  for (const relationship of await relationships(relsOf(main)))
-    if (isRelationshipType(relationship.type, 'worksheet') && relationship.part)
-      targets.set(relationship.id, entryOf(entries, relationship.part))
+  const worksheets: string[] = []
+  for (const relationship of await relationships(relsOf(main))) {
+    if (!relationship.part) continue
+    const worksheet = isRelationshipType(relationship.type, 'worksheet')
+    if (!worksheet && !SHEET_KINDS.some((kind) => isRelationshipType(relationship.type, kind)))
+      continue
+    const entry = entryOf(entries, relationship.part)
+    targets.set(relationship.id, entry)
+    if (worksheet) worksheets.push(entry)
+  }
   const workbookXml = await read(workbook, options.read)
   const sheets = new Map<string, string>()
   const used = new Set<string>()
@@ -105,7 +116,7 @@ export async function workbookParts(
     sheets.set(element.name, part)
     used.add(part)
   }
-  return { workbook, worksheets: [...targets.values()], sheets }
+  return { workbook, worksheets, sheets }
 }
 
 /** A workbook's <sheet> element: its span, its name and its Office relationship id. */
@@ -119,12 +130,14 @@ export interface SheetElementSpan {
 /**
  * The workbook's <sheet> elements (workbook/sheets/sheet in SpreadsheetML), each id read
  * in the Office relationships namespace under whatever prefix binds it; a sheet with two
- * such ids refuses.
+ * such ids refuses. A workbook that declares no namespace at all (hand-written test parts,
+ * minimal writers) has its sheets in no namespace and its ids on an unbound prefix: there
+ * an unbound `*:id` is the id, as nothing else can be meant; Excel opens no such file.
  */
 export function sheetElements(workbookXml: string, part = 'xl/workbook.xml'): SheetElementSpan[] {
   const found: SheetElementSpan[] = []
-  // the prefixes bound to the relationships namespace, per open element
-  const scopes: Set<string>[] = []
+  // prefix → namespace in scope, per open element
+  const scopes: Map<string, string>[] = []
   let open:
     { start: number; depth: number; name: string | undefined; id: string | undefined } | undefined
   for (const tag of xmlTags(workbookXml)) {
@@ -136,24 +149,18 @@ export function sheetElements(workbookXml: string, part = 'xl/workbook.xml'): Sh
       }
       continue
     }
-    const scope = new Set(scopes.at(-1))
-    for (const attribute of tag.attributes) {
-      if (!attribute.name.startsWith('xmlns:')) continue
-      const prefix = attribute.name.slice(6)
-      if (RELATIONSHIPS_NAMESPACES.has(attribute.value)) scope.add(prefix)
-      else scope.delete(prefix)
-    }
+    const scope = new Map(scopes.at(-1))
+    for (const attribute of tag.attributes)
+      if (attribute.name.startsWith('xmlns:')) scope.set(attribute.name.slice(6), attribute.value)
     if (!tag.selfClosing) scopes.push(scope)
-    if (
-      tag.local !== 'sheet' ||
-      tag.depth !== 2 ||
-      tag.namespace === undefined ||
-      !SPREADSHEETML.has(tag.namespace)
-    )
-      continue
-    const ids = tag.attributes.filter(
-      (attribute) => attribute.name.endsWith(':id') && scope.has(attribute.name.slice(0, -3)),
-    )
+    if (tag.local !== 'sheet' || tag.depth !== 2) continue
+    const unqualified = tag.namespace === undefined
+    if (!unqualified && !SPREADSHEETML.has(tag.namespace!)) continue
+    const ids = tag.attributes.filter((attribute) => {
+      if (!attribute.name.endsWith(':id') || attribute.name.startsWith('xmlns:')) return false
+      const namespace = scope.get(attribute.name.slice(0, -3))
+      return namespace === undefined ? unqualified : RELATIONSHIPS_NAMESPACES.has(namespace)
+    })
     if (ids.length > 1) throw new NonCanonicalPart(part, 'a sheet with two relationship ids')
     const element = { name: attributeValue(tag, 'name'), id: ids[0]?.value }
     if (tag.selfClosing) found.push({ start: tag.start, end: tag.end, ...element })

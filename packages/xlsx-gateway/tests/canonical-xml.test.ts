@@ -66,6 +66,41 @@ describe('canonicalPart', () => {
     expect(canonicalPart(xml, 'xl/workbook.xml')).toBe(xml)
   })
 
+  // the object markup Excel writes this way (16 corpus worksheets with form controls, 4
+  // with comments, OLE objects), which no save rewrites inside; a data validation's
+  // formula in a Fallback refuses, as the structure pass would shift it alone
+  it('keeps the object markup Excel writes inside mc:AlternateContent, and nothing else', () => {
+    const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+    const sheet = (inner: string) =>
+      `<worksheet xmlns="${MAIN}" xmlns:mc="${MC}"><sheetData/>${inner}</worksheet>`
+    const choice = (inner: string, fallback = '') =>
+      `<mc:AlternateContent><mc:Choice Requires="x14">${inner}</mc:Choice><mc:Fallback>${fallback}</mc:Fallback></mc:AlternateContent>`
+    const object = choice(
+      '<oleObject progId="P" shapeId="1"><objectPr><anchor><from/><to/></anchor></objectPr></oleObject>',
+      '<oleObject progId="P" shapeId="1"/>',
+    )
+    const control = choice(
+      '<control shapeId="2" name="B"><controlPr><anchor><from/><to/></anchor></controlPr></control>',
+      '<control shapeId="2" name="B"/>',
+    )
+    for (const xml of [
+      sheet(`<oleObjects>${object}</oleObjects>`),
+      sheet(`<controls>${control}</controls>`),
+      sheet(choice(`<controls>${control}</controls>`)),
+      sheet(
+        choice('<legacyDrawing r:id="rId2"/>').replace(
+          '<worksheet ',
+          `<worksheet xmlns:r="${REL}" `,
+        ),
+      ),
+    ])
+      expect(canonicalPart(xml, 'p')).toBe(xml)
+    const validation = sheet(
+      `<dataValidations count="1"><dataValidation type="list" sqref="A1">${choice('', '<formula1>"1,2"</formula1>')}</dataValidation></dataValidations>`,
+    )
+    expect(() => canonicalPart(validation, 'p')).toThrow('a <formula1> inside mc:AlternateContent')
+  })
+
   it('refuses a calcPr inside mc:AlternateContent', () => {
     const xml =
       `<workbook xmlns="${MAIN}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><sheets/>` +

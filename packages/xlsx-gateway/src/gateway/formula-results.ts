@@ -402,7 +402,9 @@ export async function formulaResultParts(
 
 /** Every worksheet of the workbook by its sheet name, as ZIP entry names (workbook-parts.ts). */
 export async function sheetParts(source: PartReader): Promise<Map<string, string>> {
-  return new Map((await workbookParts(source)).sheets)
+  const { sheets, worksheets } = await workbookParts(source)
+  const cells = new Set(worksheets)
+  return new Map([...sheets].filter(([, part]) => cells.has(part)))
 }
 
 /** The workbook part with fullCalcOnLoad set; throws when it cannot be marked. */
