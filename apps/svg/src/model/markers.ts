@@ -20,9 +20,13 @@ export function takesMarkers(node: SceneNode): boolean {
   return node.type === 'line' || node.type === 'path' || node.type === 'polygon'
 }
 
-/** The ends a layer draws markers at: only with a stroke, whose width sizes them. */
+/**
+ * The ends a layer draws markers at: only with a stroke, whose width sizes them, and never
+ * beside a kept stroke paint (its colour is unknown; its markers stay as they were).
+ */
 export function drawnMarkers(node: SceneNode): { start?: MarkerKind; end?: MarkerKind } {
   if (!node.stroke || !takesMarkers(node)) return {}
+  if (node.stroke.paint.kind === 'none' && node.attrs?.stroke !== undefined) return {}
   return {
     ...(node.markerStart ? { start: node.markerStart } : {}),
     ...(node.markerEnd ? { end: node.markerEnd } : {}),

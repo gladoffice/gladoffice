@@ -5,9 +5,14 @@
 import { describe, expect, it } from 'vitest'
 import { applySvgOpsWith } from '../agent/svg-ops'
 import { shapeAttributes } from '../components/CanvasStage/scene'
+import { drawnMarkers } from '../model/markers'
 import type { Project, Stroke } from '../model/types'
 import { SetNodePropsCommand } from '../store/commands'
+import { Editor } from '../store/editor.svelte'
+import { copySelection, pasteClipboard } from '../store/editor-actions'
+import { SetKeyframeCommand } from '../store/track-commands'
 import { exportStaticSvg } from './svg-export'
+import { readSvgFile, serializeSvgFile } from './svg-file'
 import { importSvg } from './svg-import'
 
 const PARTS = [
@@ -120,5 +125,38 @@ describe('a kept stroke paint is a normal stroke whose paint is kept', () => {
       expect(removed.nodes.p!.attrs?.stroke).toBeUndefined()
       expect(exportedStroke(removed, 'p')).toEqual({})
     }
+  })
+
+  it('a kept stroke paint draws no editor marker, as before', () => {
+    const { project } = importSvg(
+      svg(`<defs><marker id="m" data-gladoffice-marker="triangle" markerUnits="strokeWidth" markerWidth="4" markerHeight="4" viewBox="-5 -5 10 10" orient="auto"><path d="M-4 -4 L4 0 L-4 4 Z" fill="transparent"/></marker></defs>
+        <path id="p" d="M0 5h50" stroke="currentColor" color="transparent" stroke-width="8" marker-end="url(#m)"/>`),
+    )
+    expect(drawnMarkers(project.nodes.p!)).toEqual({})
+    expect(exportStaticSvg(project)).not.toContain('marker-end-1')
+  })
+
+  it('copy, paste, a keyed width, undo and redo keep the paint and the width', () => {
+    const { project } = importSvg(svg(`${SHAPE} stroke="url(#dots)"/>`))
+    const editor = new Editor({ project })
+    editor.selection.select(['p'])
+    copySelection(editor)
+    pasteClipboard(editor)
+    const [copy] = editor.selection.selectedIds
+    editor.document.execute(SetKeyframeCommand(copy!, 'strokeWidth', 0, 9))
+    editor.document.execute(SetKeyframeCommand(copy!, 'strokeWidth', 1000, 3))
+    editor.document.undo()
+    editor.document.undo()
+    editor.document.redo()
+    editor.document.redo()
+    const reopened = readSvgFile(serializeSvgFile(editor.document.project), 'a.svg').project
+    const node = Object.values(reopened.nodes).find(
+      (item) => item.id !== 'p' && item.attrs?.stroke !== undefined,
+    )!
+    expect(node.attrs?.stroke).toBe('url(#dots)')
+    const track = reopened.tracks.find(
+      (item) => item.nodeId === node.id && item.property === 'strokeWidth',
+    )!
+    expect(track.keyframes.map((key) => key.value)).toEqual([9, 3])
   })
 })

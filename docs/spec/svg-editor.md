@@ -555,17 +555,22 @@ opening`).
   stroke whose paint string is kept: the model has a stroke with paint none, and its width,
   cap, join, dash and dash offset are read, shown in Properties, edited (Properties,
   `setStyle`) and written exactly as any stroke's; the export and the canvas use the kept
-  paint string as the stroke value.
+  paint string as the stroke value. Such a layer draws no editor marker (its colour is
+  unknown); its markers stay as they were. A new marker, gradient, filter or clip id never
+  takes an id a kept definition has.
   - **Edits:** an edit of other things, or of the width, cap, join or dash, keeps the kept
     paint. Another paint (None in the stroke picker too) drops it, as does Remove stroke or
     `setStyle` `stroke: "none"`; the model's stroke is then written as for any stroke.
   - Where that differs from the source file, it is the editor's limit for every stroke
-    (TODO.md, SVG kept paint inheritance). An inherited kept paint, and stroke parts set by
-    a group, follow the editor's model as before (the same TODO).
+    (TODO.md, SVG stroke width units, SVG stroke cascade, SVG Dash field blur). An inherited
+    kept paint, and stroke parts set by a group, follow the editor's model as before
+    (TODO.md, SVG kept paint inheritance).
   - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
 for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
 of one part keeps the kept paint and the other parts`, `a new paint, None or no stroke
-drops the kept paint as for any stroke`.
+drops the kept paint as for any stroke`, `a kept stroke paint draws no editor marker, as
+before`, `copy, paste, a keyed width, undo and redo keep the paint and the width`;
+    `io/svg-markers.test.ts`: `a new marker takes no id a kept definition has`.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.
