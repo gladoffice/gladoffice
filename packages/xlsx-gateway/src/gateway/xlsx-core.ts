@@ -465,8 +465,12 @@ function markDynamicArrayAnchor(worksheetXml: string, address: string, cm: numbe
   )
 }
 
-export async function createBufferEntrySource(buffer: Buffer): Promise<EntrySource> {
-  const zip = await loadSafeZip(buffer)
+export async function createBufferEntrySource(
+  buffer: Buffer,
+  /** GladOffice: false for a reader that opens only a few entries (no CRC pass over all) */
+  options: { checkCRC32?: boolean } = {},
+): Promise<EntrySource> {
+  const zip = await loadSafeZip(buffer, options.checkCRC32)
   return {
     paths: async () =>
       Object.entries(zip.files)
@@ -505,8 +509,12 @@ export async function assembleWithJsZip(source: Buffer, plan: MutationPlan): Pro
   }
 }
 
-export async function readBasicWorkbook(buffer: Buffer): Promise<ImportedXlsx> {
-  const stored = await createBufferEntrySource(buffer)
+export async function readBasicWorkbook(
+  buffer: Buffer,
+  /** GladOffice: the source of `buffer` when the caller has opened it already */
+  opened?: EntrySource,
+): Promise<ImportedXlsx> {
+  const stored = opened ?? (await createBufferEntrySource(buffer))
   // a read, not a save: prefixed parts are normalized as upstream does
   const zip: EntrySource = {
     ...stored,
@@ -1450,18 +1458,20 @@ async function allocateAddedSheets(
   if (names.length === 0) return []
   const workbookXml = await pkg.readText('xl/workbook.xml')
   const relationshipsXml = await pkg.readText('xl/_rels/workbook.xml.rels')
-  let nextPartNumber = 1
-  for (const path of await pkg.paths()) {
-    // GladOffice: any letter case, so a new part never takes the name of one this save
-    // removes (Codex review 14)
-    const match = /^\/?xl\/worksheets\/sheet([0-9]+)\.xml$/i.exec(path)
-    if (match) nextPartNumber = Math.max(nextPartNumber, Number(match[1]) + 1)
+  // GladOffice: each new part is sheet{k}.xml with the smallest k whose name, letter case
+  // ignored, no entry of the package has (the parts this save removes are still there);
+  // no number in another part's name is read (Codex reviews 14 and 15)
+  const taken = new Set((await pkg.paths()).map((path) => path.replace(/^\//, '').toLowerCase()))
+  const partPaths: string[] = []
+  for (let k = 1; partPaths.length < names.length; k++) {
+    const path = `xl/worksheets/sheet${k}.xml`
+    if (!taken.has(path)) partPaths.push(path)
   }
   const nextSheetId = maxSheetIdInWorkbook(workbookXml) + 1
   const relationshipIds = nextFreeRelationshipIds(relationshipsXml, names.length)
   return names.map((name, index) => ({
     name,
-    path: `xl/worksheets/sheet${nextPartNumber + index}.xml`,
+    path: partPaths[index]!,
     sheetId: nextSheetId + index,
     relationshipId: relationshipIds[index]!,
   }))
@@ -1832,8 +1842,8 @@ function canonicalEntryName(raw: string): string | null {
   return name && /[/\\]$/.test(raw) ? `${name}/` : name
 }
 
-async function loadSafeZip(buffer: Buffer): Promise<JSZip> {
-  const zip = await JSZip.loadAsync(buffer, { checkCRC32: true })
+async function loadSafeZip(buffer: Buffer, checkCRC32 = true): Promise<JSZip> {
+  const zip = await JSZip.loadAsync(buffer, { checkCRC32 })
   const paths = Object.keys(zip.files)
   if (paths.length > MAX_ENTRY_COUNT) throw new Error('Workbook contains too many ZIP entries.')
   // Snapshot first: removing a folder entry such as "/" drops its children too.
@@ -1958,9 +1968,10 @@ async function resolveWorksheetPath(
   const parts = await savedParts(reader)
   const part = parts.sheets.get(sheetName)
   if (part === undefined) throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
-  if (kind === 'worksheet' && !parts.worksheets.includes(part))
+  const tab = parts.kinds.get(sheetName)
+  if (kind === 'worksheet' && tab !== 'worksheet')
     throw new SheetEditError(
-      parts.chartsheets.includes(part)
+      tab === 'chartsheet'
         ? `"${sheetName}" is a chart sheet; its cells cannot be edited.`
         : `"${sheetName}" is a dialog or macro sheet; its cells cannot be edited or duplicated.`,
     )

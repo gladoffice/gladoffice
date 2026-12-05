@@ -566,6 +566,15 @@ describe('dynamicArrayMetadata', () => {
     expect(read(commented).first).toBe(1)
   })
 
+  // Codex review 15: numbers and flags as XML Schema spells them, and a large part
+  it('reads XML Schema spellings and many records', () => {
+    expect(read(part(['XLDAPR'], [block(' true ')], ['<rc t=" 1" v="+0"/>'])).first).toBe(1)
+    const many = Array.from({ length: 150_000 }, () => '<rc t="1" v="0"/>')
+    const large = read(part(['XLDAPR'], [block('1')], many))
+    expect(large.first).toBe(1)
+    expect(large.dynamic.size).toBe(150_000)
+  })
+
   it.each([
     [
       'two dynamic array flags in one block',
@@ -582,6 +591,20 @@ describe('dynamicArrayMetadata', () => {
     ],
     ['which is missing', part(['XLDAPR'], [block('1')], ['<rc t="1" v="3"/>'])],
     ['no number', part(['XLDAPR'], [block('1')], ['<rc t="1" v="x"/>'])],
+    // Codex review 15, P1-2: a fixed block wrapped in AlternateContent before a dynamic one
+    [
+      'mc:AlternateContent',
+      part(['XLDAPR'], [block('1')], ['<rc t="1" v="0"/>']).replace(
+        '<futureMetadata name="XLDAPR">',
+        '<futureMetadata name="XLDAPR"><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="xda">' +
+          block('0') +
+          '</mc:Choice><mc:Fallback>' +
+          block('0') +
+          '</mc:Fallback></mc:AlternateContent>',
+      ),
+    ],
+    ['a <bk> in cell metadata', part(['XLDAPR'], [block('1')], ['<bk/>'])],
+    ['fDynamic="yes"', part(['XLDAPR'], [block('yes')], ['<rc t="1" v="0"/>'])],
   ])('refuses %s', (reason, xml) => {
     expect(() => read(xml)).toThrow(FormulaResultsError)
     expect(() => read(xml)).toThrow(reason)

@@ -221,6 +221,27 @@ export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
   if (open.length > 0) fail()
 }
 
+/** XML whitespace around a value, which XML Schema's numbers and booleans collapse. */
+const XSD_TRIM = /^[ \t\r\n]+|[ \t\r\n]+$/g
+
+/** An xsd:boolean (`true`, `false`, `1`, `0` with XML whitespace around); undefined for any other text. */
+export function xsdBoolean(value: string | undefined): boolean | undefined {
+  const text = value?.replace(XSD_TRIM, '')
+  return text === 'true' || text === '1'
+    ? true
+    : text === 'false' || text === '0'
+      ? false
+      : undefined
+}
+
+/** An xsd:unsignedInt (an optional `+` and digits, XML whitespace around); undefined otherwise. */
+export function xsdUnsignedInt(value: string | undefined): number | undefined {
+  const text = value?.replace(XSD_TRIM, '')
+  if (text === undefined || !/^\+?[0-9]+$/.test(text)) return undefined
+  const number = Number(text)
+  return number <= 4_294_967_295 ? number : undefined
+}
+
 /** An attribute's decoded value, by its name as written. */
 export function attributeValue(tag: XmlTag, name: string): string | undefined {
   return tag.attributes.find((attribute) => attribute.name === name)?.value

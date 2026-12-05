@@ -77,13 +77,19 @@ export const relsOf = (part: string): string => {
   return `${part.slice(0, slash + 1)}_rels/${part.slice(slash + 1)}.rels`
 }
 
+/** What a tab is: only worksheets hold cells a save edits. */
+export type SheetKind = 'worksheet' | (typeof OTHER_SHEET_KINDS)[number]
+
 /** The workbook of a package and its sheets, as ZIP entry names. */
 export interface WorkbookParts {
   readonly workbook: string
   /** every worksheet the workbook's relationships name */
   readonly worksheets: readonly string[]
-  /** every chart sheet they name */
-  readonly chartsheets: readonly string[]
+  /**
+   * sheet name → its kind, by the type of the relationship its own `<sheet>` names (never
+   * by another relationship to the same part; Codex review 15)
+   */
+  readonly kinds: ReadonlyMap<string, SheetKind>
   /** sheet name → its part (a worksheet, chart sheet, dialog or macro sheet) */
   readonly sheets: ReadonlyMap<string, string>
   /** every sheet name in tab order, a sheet without a part included */
@@ -135,9 +141,8 @@ export async function workbookParts(
   if (!main) throw new FormulaResultsError('_rels/.rels', 'names no workbook')
   const workbook = resolve(main)
   if (workbook === undefined) throw new FormulaResultsError(main, 'is missing')
-  const targets = new Map<string, string>()
+  const targets = new Map<string, { part: string; kind: SheetKind }>()
   const worksheets: string[] = []
-  const chartsheets: string[] = []
   let metadata: string | undefined
   for (const relationship of await relationships(relsOf(main))) {
     if (!relationship.part || targets.has(relationship.id)) continue
@@ -145,18 +150,16 @@ export async function workbookParts(
       metadata ??= resolve(relationship.part)
       continue
     }
-    const worksheet = isRelationshipType(relationship.type, 'worksheet')
-    if (
-      !worksheet &&
-      !OTHER_SHEET_KINDS.some((kind) => isRelationshipType(relationship.type, kind))
-    )
-      continue
+    const kind = isRelationshipType(relationship.type, 'worksheet')
+      ? 'worksheet'
+      : OTHER_SHEET_KINDS.find((other) => isRelationshipType(relationship.type, other))
+    if (kind === undefined) continue
     const part = resolve(relationship.part)
     if (part === undefined) continue
-    targets.set(relationship.id, part)
-    if (worksheet) worksheets.push(part)
-    else if (isRelationshipType(relationship.type, 'chartsheet')) chartsheets.push(part)
+    targets.set(relationship.id, { part, kind })
+    if (kind === 'worksheet') worksheets.push(part)
   }
+  const kinds = new Map<string, SheetKind>()
   const sheets = new Map<string, string>()
   const names: string[] = []
   const sheetIds = new Map<string, string>()
@@ -164,7 +167,8 @@ export async function workbookParts(
   const seen = new Set<string>()
   for (const element of sheetElements(await read(workbook), workbook, options)) {
     if (element.name === undefined) continue
-    const part = element.id === undefined ? undefined : targets.get(element.id)
+    const target = element.id === undefined ? undefined : targets.get(element.id)
+    const part = target?.part
     if (seen.has(element.name)) {
       if (reading) continue
       throw new NonCanonicalPart(workbook, `two sheets named ${element.name}`)
@@ -178,9 +182,24 @@ export async function workbookParts(
       throw new NonCanonicalPart(workbook, `two sheets sharing ${part}`)
     }
     sheets.set(element.name, part)
+    kinds.set(element.name, target!.kind)
     used.add(part)
   }
-  return { workbook, worksheets, chartsheets, sheets, names, sheetIds, metadata, entry }
+  // a part a tab names as a chart, dialog or macro sheet is no worksheet, whatever other
+  // relationship points at it
+  const others = new Set(
+    [...kinds].filter(([, kind]) => kind !== 'worksheet').map(([name]) => sheets.get(name)),
+  )
+  return {
+    workbook,
+    worksheets: worksheets.filter((part) => !others.has(part)),
+    kinds,
+    sheets,
+    names,
+    sheetIds,
+    metadata,
+    entry,
+  }
 }
 
 /** A workbook's <sheet> element: its span, its name and its Office relationship id. */

@@ -12,12 +12,13 @@ import {
   startTagText,
   xmlTags,
   XmlUnreadable,
+  xsdUnsignedInt,
   type XmlTag,
 } from '@gladoffice/platform/xml-tag'
 import { canonicalPart, NonCanonicalPart } from './canonical-xml'
 import { ensureFullCalcOnLoad, hasFullCalcOnLoad, type EntrySource } from './xlsx-core'
 import { entryOf, FormulaResultsError, workbookParts, type WorkbookParts } from './workbook-parts'
-import { dynamicArrayMetadata, metadataIndex } from './dynamic-array-metadata'
+import { dynamicArrayMetadata } from './dynamic-array-metadata'
 import { shiftCellArea, StructuralShiftError, type StructuralOp } from './xlsx-structure'
 
 /**
@@ -323,7 +324,7 @@ export function formulaResultsStripper(options: StripOptions = {}): (xml: string
             cell.anchor = true
             const own = `${columnLetters(cell.column)}${cell.row}`
             const written = attributeValue(cell.tag, 'cm')
-            const cm = metadataIndex(written)
+            const cm = xsdUnsignedInt(written)
             if (written !== undefined && cm === undefined)
               throw new FormulaResultsError(part, `has a cell metadata index cm="${written}"`)
             if (type === 'array' && cm !== undefined && dynamic.has(cm) && ref !== own)

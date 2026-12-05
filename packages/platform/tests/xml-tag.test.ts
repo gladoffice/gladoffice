@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import {
+  xsdBoolean,
+  xsdUnsignedInt,
   attributeValue,
   readXmlTags,
   rewriteStartTag,
@@ -83,6 +85,28 @@ describe('rewriteStartTag', () => {
     const tag = readXmlTags(xml)![0]!
     expect(rewriteStartTag(xml, tag, { fullCalcOnLoad: '1' })).toBe(
       `<calcPr calcId="1" fullCalcOnLoad="1" />`,
+    )
+  })
+})
+
+// XML Schema's own lexical spaces (Codex review 15): whitespace collapsed, no stricter and
+// no looser than xsd:boolean and xsd:unsignedInt
+describe('xsd values', () => {
+  it('reads xsd:boolean', () => {
+    expect([' true ', '1', '\n0\t', 'false'].map(xsdBoolean)).toEqual([true, true, false, false])
+    expect(['TRUE', 'yes', '', '01', '\u00a0true'].map(xsdBoolean)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
+  })
+
+  it('reads xsd:unsignedInt', () => {
+    expect([' +0 ', '01', '4294967295', '7'].map(xsdUnsignedInt)).toEqual([0, 1, 4294967295, 7])
+    expect(['-1', '1.0', '', '4294967296', '0x1', '+', '\u00a01'].map(xsdUnsignedInt)).toEqual(
+      Array(7).fill(undefined),
     )
   })
 })
