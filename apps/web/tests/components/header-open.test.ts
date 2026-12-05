@@ -202,6 +202,22 @@ it('a cancelled press on the "+" leaves its menu open and still closable', async
   expect(document.activeElement).toBe(plus())
 })
 
+it('the "+" menu closes when the focus moves to another control, and stays on the "+"', async () => {
+  component = mount(Header, { target: document.body })
+  flushSync()
+  const other = document.body.appendChild(document.createElement('button'))
+  await openMenu()
+  // the focus going back to the "+" keeps it open (its own press toggles it)
+  plus().focus()
+  flushSync()
+  expect(isOpen()).toBe(true)
+  // the focus moving anywhere else, as Ctrl+F6 does, closes it and stays there
+  other.focus()
+  flushSync()
+  expect(isOpen()).toBe(false)
+  expect(document.activeElement).toBe(other)
+})
+
 it('the "+" menu takes only its own keys', async () => {
   component = mount(Header, { target: document.body })
   flushSync()

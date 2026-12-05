@@ -317,12 +317,19 @@ test('the "+" menu shows which item has the keyboard focus in forced colours and
   await expect(menu).toBeHidden()
   await expect(page.locator('.tab[aria-selected="true"].sheets')).toBeVisible()
   await editor(page, 'sheets')
+  // the focus moving into the editor (Ctrl+F6) closes it
+  await plus.click()
+  await expect(menu).toBeVisible()
+  await expect(items.first()).toBeFocused()
+  await page.keyboard.press('Control+F6')
+  await expect(menu).toBeHidden()
 })
 
 test("a tab's name field in the dark theme keeps the active tab's colour and the bar its shade", async ({
   page,
 }) => {
-  // docs/spec/shell.md, Header › Tabs › Look
+  // docs/spec/shell.md, Header › Tabs › Look; no transition, so each colour is the final one
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.evaluate(() => localStorage.setItem('gladoffice.ui.theme', 'dark'))
   await page.reload()
   await dropFile(page, 'Rename me.txt', Buffer.from('text'), 'text/plain')

@@ -734,7 +734,8 @@
 }
 /* a tab's name being edited (docs/spec/shell.md, Header › Tabs › Names) */
 .tab.tab-rename {
-  min-width: 0;
+  /* a tab's own minimum, so a narrow strip scrolls rather than crush the field */
+  min-width: 100px;
   max-width: 40vw;
   color: var(--text);
   /* the active tab's colour, the toolbars' */

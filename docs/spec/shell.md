@@ -38,7 +38,8 @@ From the start of the line to the end:
   The arrow keys move in the grid (left and right swap in right-to-left text), down from its
   last row to Open file and from there back to the first; Home and End go to the first and
   the last; Enter and Space choose; Escape closes it and gives the focus back to the "+"; Tab
-  closes it. The arrow keys are the menu's only while the focus is in it. A press on the "+"
+  closes it. The arrow keys are the menu's only while the focus is in it, and the focus moving to
+  another control (Tab, Ctrl+F6, the command palette) closes it. A press on the "+"
   that is cancelled (released elsewhere) leaves the menu open, still closed by the "+", a
   press outside or Escape. In forced colours the item with the keyboard focus has a 2 px `Highlight` ring.
   Rows are 44 px targets on a touch screen. Files still open by dropping them
@@ -48,7 +49,8 @@ From the start of the line to the end:
   (`apps/web/tests/components/header-open.test.ts`): `the "+" is always shown and opens a
 menu of the create cards and Open file`, `the "+" menu moves with the arrow keys and Escape
 gives the focus back`, `the "+" menu closes as the other menus do: the "+", a press outside,
-Escape, Tab`, `a cancelled press on the "+" leaves its menu open and still closable`, `the "+"
+Escape, Tab`, `a cancelled press on the "+" leaves its menu open and still closable`, `the "+" menu
+closes when the focus moves to another control, and stays on the "+"`, `the "+"
 menu takes only its own keys`; (`e2e/web/shell-basics.spec.ts`) `the "+" menu shows which item has the keyboard focus
 in forced colours and makes a new document`; (`e2e/web/shell-phone-topbar.spec.ts`) `on a
 phone with four documents open the tabs scroll and the "+" and Menu stay in the window`;
@@ -581,7 +583,8 @@ moves the focused tab and the order survives a reload`. Test:
   - **The active tab stays in view.** When the strip holds more tabs than fit, opening
     a tab or switching to one scrolls the strip, and only the strip, so the active tab
     is wholly visible; the page and the editor do not move (UI audit, 2026-11-17). So does a
-    change of the strip's width, such as a narrowed window, also while the tab is renamed. A tab
+    change of the strip's width, such as a narrowed window, also while the tab is renamed; the
+    name field is never narrower than a tab (100 px), so the other tabs scroll instead. A tab
     wider than the strip shows its inline start: its left edge, its right edge in
     right-to-left text. Acceptance (`e2e/web/shell-basics.spec.ts`): `the active tab
 scrolls into view in a full strip without moving the page`;
@@ -591,7 +594,9 @@ its inline start, in either direction`; (`apps/web/tests/components/tab-keys.tes
 right-to-left text`, `the strip keeps the tab being renamed in view when its width changes`;
     (`e2e/web/shell-phone-topbar.spec.ts`) `narrowing the window to a phone
 keeps the active tab and its close button in view`; (`e2e/web/shell-basics.spec.ts`) `a
-tab's name field in the dark theme keeps the active tab's colour and the bar its shade`.
+tab's name field in the dark theme keeps the active tab's colour and the bar its shade`;
+    (`e2e/web/shell-phone-topbar.spec.ts`) `a tab renamed while the window narrows keeps a
+usable field in view`.
   - **Playing.** While a tab's document makes sound in the page, the tab shows a small
     speaker after its title, as browser tabs do (owner, 2026-10-26). It is the shell's
     stroke icon (Lucide `volume-2`, 24-unit box, stroke 1.6) at 14 px, beside the

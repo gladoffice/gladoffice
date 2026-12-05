@@ -45,9 +45,17 @@
       },
       () => [node, button],
     )
+    // the focus moving to another control (Tab, Ctrl+F6, the command palette) closes it too;
+    // to the "+" or inside the menu it stays
+    const focusin = (event: FocusEvent): void => {
+      const to = event.target as Node
+      if (to !== button && !node.contains(to)) close(false)
+    }
+    document.addEventListener('focusin', focusin)
     return () => {
       unfit()
       dismiss()
+      document.removeEventListener('focusin', focusin)
       // a menu taken out of the page has closed with it
       if (node.isConnected) node.hidePopover()
     }
