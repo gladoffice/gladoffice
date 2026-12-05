@@ -26,6 +26,9 @@ async function heldPicker(page: Page): Promise<void> {
               kind: 'file',
               name: options.suggestedName ?? 'Untitled.docx',
               queryPermission: async () => 'granted',
+              // a new file from the save picker reads back empty (the newer-project check
+              // reads the target before writing over it, gladaudio.md, Versions)
+              getFile: async () => new File([], options.suggestedName ?? 'Untitled.docx'),
               createWritable: async () => ({
                 write: () =>
                   new Promise<void>((done) => {

@@ -52,6 +52,9 @@ test.beforeEach(async ({ page }) => {
         return {
           kind: 'file',
           name,
+          // a new file from the save picker reads back empty (the newer-project check reads
+          // the target before writing over it, gladaudio.md, Versions)
+          getFile: async () => new File([], name),
           createWritable: async () => ({
             write: async (data: Uint8Array) => {
               size += data.byteLength

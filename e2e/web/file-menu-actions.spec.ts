@@ -444,6 +444,9 @@ const targets: Record<string, Target> = {
           mp3: { name: 'Untitled.mp3', magic: ['fffb', 'fff3', '4944'] },
           m4a: { name: 'Untitled.m4a', magic: '0000' },
           ogg: { name: 'Untitled.ogg', magic: '4f676753' },
+          // the project, a ZIP (audio.md, Project file; docs/format/gladaudio.md); listed
+          // last, so its switching the tab to the project changes no other case
+          gladaudio: { name: 'Untitled.gladaudio', magic: zip },
         },
       },
       'Rename…': { rename: true },
