@@ -791,7 +791,11 @@ export const kindBuild = {
       },
       {
         module: /\/apps\/music\/src\/import-score\.ts$/,
-        why: 'Open and Import of MusicXML, MXL, MIDI and ABC: the import Worker its code names (music/interchange.md), so a first offline import finds it',
+        why: 'Open and Import of MusicXML, MXL, MIDI and ABC with the import Worker its code names, and Export as MusicXML, MIDI and ABC (music/interchange.md), so a first offline import or export finds them',
+      },
+      {
+        module: /\/apps\/music\/src\/agent\/surface\.ts$/,
+        why: "the agent surface, which the first agent call or AI press loads (music.md, AI), so a local provider's first offline use finds it",
       },
       {
         module: /\/packages\/music-core\/src\/synth\/voice-check\.ts$/,
@@ -806,6 +810,12 @@ export const kindBuild = {
       {
         module: /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$/,
         why: 'the ZIP checks the import Worker loads with the first compressed MusicXML (.mxl), so a first offline .mxl import finds them',
+      },
+    ],
+    workersOnUse: [
+      {
+        worker: /(?:^|\/)audio-worker-[^/]+\.js$/,
+        why: 'encodes an audio export (MP3, Ogg, M4A, FLAC; music.md, Audio), started by Export',
       },
     ],
   },

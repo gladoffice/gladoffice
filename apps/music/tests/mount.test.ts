@@ -97,6 +97,8 @@ describe('music editor', () => {
       )!
       expect(button).not.toBeNull()
       button.click()
+      // the surface loads with the first press (docs/spec/music.md, AI)
+      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalled())
       expect(requestAgent).toHaveBeenCalledExactlyOnceWith({
         requestId: expect.any(String),
         sessionId: 'music-session',
@@ -118,6 +120,7 @@ describe('music editor', () => {
         'guide',
       ])
       button.click()
+      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalledTimes(2))
       expect(requestAgent.mock.calls[1]![0].requestId).not.toBe(request.requestId)
       expect((await handle.save()).bytes).toEqual(before.bytes)
       expect(await handle.undo!()).toBe(false)
@@ -146,6 +149,7 @@ describe('music editor', () => {
       )!
       expect(button).not.toBeNull()
       button.click()
+      await vi.waitFor(() => expect(requestAgent).toHaveBeenCalled())
       const request = requestAgent.mock.calls[0]![0]
       expect(request).toEqual({
         requestId: expect.any(String),

@@ -1061,6 +1061,9 @@ import Worker`, `a notation file opened through the Worker names the XML part li
   The importer, its Worker and the ZIP checks the Worker loads with the first .mxl are not
   in Music's first open but are kept for an offline first use (the Music kind's
   `onUseAfterOpen` and `workerPartsOnUse`; shell.md, Idle preload of the main editors).
+  Neither are the ABC and MIDI converters of Export (`exportNotation`, in the importer's
+  module) nor the audio export's encoder Worker (`workersOnUse`): each loads with the first
+  export of its kind and is kept for an offline first use.
   Conversions use a fresh
   file id and the source basename with `.gladmusic`, so saving cannot overwrite
   the source's platform handle. Generic `.xml` stays Code & Text in the shell.

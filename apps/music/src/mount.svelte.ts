@@ -5,9 +5,6 @@ import {
   MUSIC_EXTENSION,
   MUSIC_MIME,
   encodeWav,
-  exportMusicXml,
-  exportMidi,
-  exportAbc,
   isMusicPackage,
   type InterchangeNote,
   type MixNote,
@@ -31,7 +28,7 @@ import { playbackReporter } from '@gladoffice/platform/playback'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
-import { createMusicAgentSurface } from './agent/surface'
+import { createLazyMusicAgentSurface, type LazyMusicAgentSurface } from './agent/lazy'
 import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
 import { Player } from './player.svelte'
@@ -152,7 +149,7 @@ export async function mountEditor(
   controller.readOnly = readOnly
   if (packaged) controller.notice = 'sampledFile'
   const player = new Player()
-  let agent: ReturnType<typeof createMusicAgentSurface> | undefined
+  let agent: LazyMusicAgentSurface | undefined
 
   controller.onChange = (next) => {
     edited = true
@@ -220,16 +217,11 @@ export async function mountEditor(
     const descriptor = exportFormats.find((entry) => entry.id === format)
     if (!descriptor) throw new Error(`Unsupported export format ${format}`)
     let bytes: Uint8Array
-    if (format === 'musicxml') {
-      const result = exportMusicXml($state.snapshot(controller.doc))
-      bytes = new TextEncoder().encode(result.text)
-      await showReport(result.report)
-    } else if (format === 'abc') {
-      const result = exportAbc($state.snapshot(controller.doc))
-      bytes = new TextEncoder().encode(result.text)
-      await showReport(result.report)
-    } else if (format === 'mid' || format === 'midi') {
-      const result = exportMidi($state.snapshot(controller.doc))
+    if (format === 'musicxml' || format === 'abc' || format === 'mid' || format === 'midi') {
+      // the score as it is now: the converters load on first use, off the first open
+      const doc = $state.snapshot(controller.doc) as MusicDoc
+      const { exportNotation } = await import('./import-score')
+      const result = exportNotation(doc, format === 'midi' ? 'mid' : format)
       bytes = result.bytes
       await showReport(result.report)
     } else if (SCORE_EXPORTS.has(format)) {
@@ -313,13 +305,15 @@ export async function mountEditor(
     lang: context.lang,
     aiAvailable: false,
     onAi() {
-      const selectionId = agent!.captureSelection()
-      context.agentHost!.requestAgent({
-        requestId: crypto.randomUUID(),
-        sessionId: context.agentSessionId!,
-        intent: 'compose',
-        ...(selectionId ? { selectionId } : {}),
-      })
+      // the surface loads with the first press; the selection is the one of the press
+      void agent!.captureSelection().then((selectionId) =>
+        context.agentHost!.requestAgent({
+          requestId: crypto.randomUUID(),
+          sessionId: context.agentSessionId!,
+          intent: 'compose',
+          ...(selectionId ? { selectionId } : {}),
+        }),
+      )
     },
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
@@ -503,10 +497,11 @@ export async function mountEditor(
     void showReport(initialReport, initialMix)
   }
 
-  // The agent surface exists only for a shell-minted mount session (docs/spec/music.md).
+  // The agent surface exists only for a shell-minted mount session (docs/spec/music.md); it
+  // loads with the first agent call or AI press.
   if (context.agentSessionId) {
     flushSync()
-    agent = createMusicAgentSurface(
+    agent = createLazyMusicAgentSurface(
       controller,
       () => props.strings,
       context.agentHost?.readAttachment?.bind(context.agentHost),

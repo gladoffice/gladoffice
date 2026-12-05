@@ -2,9 +2,21 @@
 /**
  * Notation files into a score (docs/spec/music.md, Interchange): MusicXML, MXL, MIDI and
  * ABC by their extension. Open and File › Import convert in a short-lived Worker, which
- * Import's Cancel terminates (Editor wiring); without a Worker, on the main thread.
+ * Import's Cancel terminates (Editor wiring); without a Worker, on the main thread. The
+ * score out to those formats too (File › Export): this module loads on first use, so the
+ * ABC and MIDI converters stay out of the editor's first open (quality.md, First-open time).
  */
-import { importAbc, importMidi, importMusicXml, type ImportResult } from '@gladoffice/music-core'
+import {
+  exportAbc,
+  exportMidi,
+  exportMusicXml,
+  importAbc,
+  importMidi,
+  importMusicXml,
+  type ImportResult,
+  type InterchangeNote,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 import { SCORE_IMPORT_EXTENSIONS } from './formats'
 
@@ -29,6 +41,16 @@ export async function importScore(file: {
   return /\.midi?$/i.test(file.name)
     ? importMidi(file.bytes, options)
     : importMusicXml(file.bytes, options)
+}
+
+/** The score as a MusicXML, ABC or MIDI file's bytes, with what the format could not keep. */
+export function exportNotation(
+  doc: MusicDoc,
+  format: 'musicxml' | 'abc' | 'mid',
+): { bytes: Uint8Array; report: InterchangeNote[] } {
+  if (format === 'mid') return exportMidi(doc)
+  const { text, report } = format === 'abc' ? exportAbc(doc) : exportMusicXml(doc)
+  return { bytes: new TextEncoder().encode(text), report }
 }
 
 /**

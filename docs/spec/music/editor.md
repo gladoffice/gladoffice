@@ -1258,10 +1258,21 @@ on the existing surface and attached as `selectionId`. The shell opens and focus
 shared dock/composer for this tab. Opening it sends no provider request and changes no
 score. All edits still use the existing `music_apply` tool below.
 
+The surface (its tools, the op catalogue's guide and the score text) is not in Music's first
+open (quality.md, First-open time): it loads with the first agent call or the first AI
+press (`apps/music/src/agent/lazy.ts`), and is on Music's `onUseAfterOpen` list for an
+offline first use. The press captures the selection it was made on; the request goes out
+once the surface has loaded, and without a `selectionId` if it cannot load (a failed load
+is tried again on the next press).
+
 Acceptance (`apps/music/tests/mount.test.ts`): `music AI button follows provider
 availability`, `music AI button opens the shared composer for its mount session`,
 `music AI button captures selected notes for the shared composer`, `music AI button
-requires a mount session and agent host`. The batch undo test is `music surface applies
+requires a mount session and agent host`; (`apps/music/tests/agent-lazy.test.ts`)
+`captures the selection of the AI press once the surface has loaded`, `opens the composer
+without a selection when the surface cannot load, and tries again`, `captures nothing after
+the editor is closed`; (`apps/music/tests/hum-first-open.test.ts`) `Music's editor reaches
+no agent surface and no ABC or MIDI converter statically`. The batch undo test is `music surface applies
 ops as one undoable step` (`apps/music/tests/surface.test.ts`). Mocked-provider browser
 acceptance: `music toolbar opens the shared dock and answers with music tools`
 (`e2e/web/music.spec.ts`).
