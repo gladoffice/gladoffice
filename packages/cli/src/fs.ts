@@ -161,26 +161,22 @@ const RENAME_RETRIES = 4
 /**
  * The CLI's writer of documents and outputs: a file open in a GladOffice tab is refused
  * (`file_open_in_app`, docs/spec/agent-connector.md, Open files), except for the tab
- * `own` that is being saved. The bytes are made and staged first (the Office repair, a
- * picture conversion); the app is asked last, and the staged file replaces the target
- * right after its answer (asked again before each retry of a locked target).
+ * `own` that is being saved; then `writeOutput` writes it.
  */
 export async function writeChecked(
   abs: string,
   bytes: Uint8Array | string,
   options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
-  const staged = stageOutput(abs, await officeRepaired(abs, bytes))
-  try {
-    await replaceChecked(staged, abs, async () => {
-      await assertNotOpen(realizedPath(abs), options)
-      // never over an audio project of a newer version, whatever is written (write-guard.ts)
-      await assertWritable(abs)
-    })
-  } catch (err) {
-    rmSync(staged, { force: true })
-    throw err
-  }
+  await assertNotOpen(realizedPath(abs), options)
+  // never over an audio project of a newer version, whatever is written (write-guard.ts)
+  await assertWritable(abs)
+  const repaired = await officeRepaired(abs, bytes)
+  // asked again right before the write: a tab may have opened the file, or a newer version
+  // been saved, while the repair ran; the write itself is synchronous from here
+  await assertNotOpen(realizedPath(abs), options)
+  await assertWritable(abs)
+  writeOutput(abs, repaired)
 }
 
 /** A Word, Excel or PowerPoint package gets the Office compatibility repair as the last
@@ -216,61 +212,32 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
  * CLI's own files (agent configurations) directly.
  */
 export function writeOutput(abs: string, bytes: Uint8Array | string): void {
-  const tmp = stageOutput(abs, bytes)
-  try {
-    replaceOutput(tmp, abs)
-  } catch (err) {
-    rmSync(tmp, { force: true })
-    throw err
-  }
-}
-
-/** The bytes in a temp file beside `abs`, with its mode: what `replaceOutput` puts in place. */
-function stageOutput(abs: string, bytes: Uint8Array | string): string {
   // a short name: a 255-byte file name must still leave room for its temporary file
   const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
   const mode = existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
     if (mode !== undefined) chmodSync(tmp, mode)
+    for (let attempt = 0; ; attempt++) {
+      try {
+        renameSync(tmp, abs)
+        return
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException).code ?? ''
+        if (!RETRYABLE_RENAME.has(code)) throw err
+        if (attempt >= RENAME_RETRIES) {
+          throw new CliError(EXIT.file, `could not replace the locked output: ${abs}`, undefined, {
+            reason: 'output_exists',
+            suggestion:
+              'close the program locking the file and retry, or save to another --out path',
+          })
+        }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * 2 ** attempt)
+      }
+    }
   } catch (err) {
     rmSync(tmp, { force: true })
     throw err
-  }
-  return tmp
-}
-
-/** Renames the staged `tmp` over `abs`, retrying a locked target. */
-function replaceOutput(tmp: string, abs: string): void {
-  for (let attempt = 0; !renamed(tmp, abs, attempt); attempt++)
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * 2 ** attempt)
-}
-
-/**
- * `replaceOutput` that runs `check` (the open-file question) right before every rename it
- * tries: a retry after a locked target never relies on an older answer.
- */
-async function replaceChecked(tmp: string, abs: string, check: () => Promise<void>) {
-  for (let attempt = 0; ; attempt++) {
-    await check()
-    if (renamed(tmp, abs, attempt)) return
-    await new Promise((done) => setTimeout(done, 50 * 2 ** attempt))
-  }
-}
-
-/** One rename of `tmp` over `abs`: false for a locked target to try again (attempt-th try). */
-function renamed(tmp: string, abs: string, attempt: number): boolean {
-  try {
-    renameSync(tmp, abs)
-    return true
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException).code ?? ''
-    if (!RETRYABLE_RENAME.has(code)) throw err
-    if (attempt < RENAME_RETRIES) return false
-    throw new CliError(EXIT.file, `could not replace the locked output: ${abs}`, undefined, {
-      reason: 'output_exists',
-      suggestion: 'close the program locking the file and retry, or save to another --out path',
-    })
   }
 }
 

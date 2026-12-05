@@ -185,10 +185,14 @@ describe('3D editor', () => {
       await settle()
     }
     await addCube()
-    await handle!.save()
+    const first = await handle!.save()
     vi.mocked(ctx.onDirty).mockClear()
     await addCube()
     expect(ctx.onDirty).toHaveBeenCalledWith(true)
+    // the first save completes; the next one holds both cubes (Codex r17 P3)
+    handle!.saved!(first)
+    const next = JSON.parse(new TextDecoder().decode((await handle!.save()).bytes))
+    expect(next.tree).toHaveLength(2)
   })
 
   it('adding an object frames it as Frame selection does, and undo leaves the view', async () => {

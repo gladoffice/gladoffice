@@ -7,6 +7,7 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import { sameBytes } from '@gladoffice/platform/same-bytes'
 import { agentRender, editorAgent, ownLibrary } from './agent'
 import { SceneController } from './controller.svelte'
 import { agentRecipes, createDoc, exportModel, openDoc, type SceneDocLike } from './core'
@@ -95,9 +96,13 @@ export async function mountEditor(
   // a change made while the scene is already unsaved is told too (`report` tells only the
   // turns), so the shell knows a Save already writing does not hold it (shell.md, Saving);
   // heard before the controller's `report`, while `props.unsaved` is still the state before
+  let changes = 0
   const stopTelling = doc.onChange(() => {
+    changes += 1
     if (props.unsaved && (doc.dirty || converted)) context.onDirty(true)
   })
+  /** the last captures handed out, with the number of changes each holds */
+  const handedOut: { bytes: Uint8Array; changes: number }[] = []
   const controller = new SceneController(doc, report)
   controller.strings = strings
   controller.lang = context.lang
@@ -156,8 +161,14 @@ export async function mountEditor(
       // an export is written under its own name; the scene's file and name stay
       if (chosen?.export) return exported(chosen)
       if (chosen && !name.toLowerCase().endsWith('.glb')) name = `${base(name)}.glb`
-      if (original && !doc.dirty && !converted && !chosen) return original
-      return file(await doc.save(), GLB, name)
+      const held = changes
+      const captured =
+        original && !doc.dirty && !converted && !chosen
+          ? original
+          : file(await doc.save(), GLB, name)
+      handedOut.push({ bytes: captured.bytes, changes: held })
+      if (handedOut.length > 4) handedOut.shift()
+      return captured
     },
     saveFormats: () => FORMATS,
     saved(saved: OfficeFile) {
@@ -165,7 +176,10 @@ export async function mountEditor(
       name = saved.name
       converted = false
       controller.title = base(name)
-      doc.markSaved()
+      // saved only if the written capture holds every change: an edit made while it was
+      // written stays unsaved, and the next Save writes it (shell.md, Saving)
+      const held = handedOut.find((h) => sameBytes(h.bytes, saved.bytes))
+      if (held?.changes === changes) doc.markSaved()
       report()
       context.onTitle(name)
     },

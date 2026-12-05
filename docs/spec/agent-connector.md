@@ -307,13 +307,13 @@ tab. The rule:
   batch with a rejected op and a dry run write nothing, so they are never refused here.
 - **The tab being saved is exempt.** `live save <tab> <path>` may write the path that
   tab itself has open; another tab with the same path open refuses it.
-- **Asked last.** The writer makes the bytes first (the Office repair and its picture
-  conversion included), stages them in a temp file beside the target, asks the app, and
-  renames the temp file over the target right after the answer; a refusal removes the
-  temp file and leaves the target as it was. A locked target (Windows: antivirus, the
-  indexer) is retried a few times, and the app is asked again before each retry (`a file
-a tab opens while a locked target is retried is refused`, `a file a tab opens while the
-repair runs is refused, and nothing is written`, `packages/cli/tests/write-checked.test.ts`).
+- **Asked first and last.** The writer asks the app (and checks for a newer version)
+  before it makes the bytes, and again once they are made (the Office repair and its
+  picture conversion included), right before the synchronous write: temp file, mode
+  taken from the target, rename. A refusal at either point leaves the target as it was
+  (`a file a tab opens while the repair runs is refused, and nothing is written`, `a file
+a tab has open before the repair is refused, even if the tab closes meanwhile`,
+  `packages/cli/tests/write-checked.test.ts`).
 - **Malformed input is refused.** A live MCP save or export whose `tabId`, `format` or
   `path` is given but is not a non-empty string is refused (`invalid_argument`), never
   dropped, so it never picks the active tab (`a live save with a malformed path or tab is
