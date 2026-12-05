@@ -16,7 +16,7 @@ export const OVERLAY_LIBRARIES: readonly OverlayLibrary[] = ['pictures', 'svg-as
  * Each library's route (libraries.md, 1, Names and addresses, owner decision 2026-12-04): the
  * code keeps its library ids, the address names the library; the former routes are none.
  */
-const LIBRARY_ROUTES:Readonly<Record<OverlayLibrary, string>> = {
+const LIBRARY_ROUTES: Readonly<Record<OverlayLibrary, string>> = {
   pictures: 'image-lib',
   'svg-assets': 'svg-lib',
   sounds: 'sound-lib',
