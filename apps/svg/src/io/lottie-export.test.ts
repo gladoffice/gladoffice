@@ -503,6 +503,23 @@ describe('exportLottie', () => {
     expect(exportLottie(project([ring(SOLID)])).warnings).toEqual([])
   })
 
+  it('a contour that starts after Z counts as a contour', () => {
+    // the L after Z draws a second subpath from the first one's start (Codex r6, 4)
+    const framed = createShape({
+      id: 'framed',
+      name: 'Frame',
+      shapeId: 'prst:frame',
+      width: 100,
+      height: 100,
+      d: 'M0 0H100V100H0V0Z L25 25H75V75H25V25L0 0Z',
+      attrs: { 'fill-rule': 'evenodd' },
+      fill: { kind: 'solid', color: '#336699' },
+    })
+    const shapes = exportedLayers(project([framed]))[0]!.shapes as Array<Record<string, unknown>>
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 2 })
+  })
+
   it('a one-contour gallery shape exports under r 1, as before', () => {
     const ticket = createShape({
       id: 'ticket',

@@ -223,7 +223,14 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | JsonOb
       nm: node.name,
       mn: 'gladoffice:path',
       smId: node.id,
-      ks: { a: 0, k: shapeForPath(node.d, node, context) },
+      // parsed once: one contour is the path itself, keeping its data for a re-import
+      ks: {
+        a: 0,
+        k:
+          subpaths.length === 1
+            ? shapeFromCubic(subpaths[0]!, node.d)
+            : shapeForPath(node.d, node, context),
+      },
     }
   }
   return null
@@ -309,12 +316,11 @@ function gradientItem(
   return properties && { o: { a: 0, k: 100 }, ...properties }
 }
 
-function fillItem(node: SceneNode, context: ExportContext): JsonObject | null {
+function fillItem(node: SceneNode, context: ExportContext, contours: number): JsonObject | null {
   const gradient = gradientItem(node.fill, 'fill', node, context)
   // Lottie's fill rule: 1 non-zero, 2 even-odd; only for a gallery shape of several contours
   // (a ring's), everything else exports as it always has (docs/spec/svg-editor.md, Basic shapes)
-  const contours = node.type === 'shape' ? (node.d.match(/[Mm]/g)?.length ?? 0) : 0
-  const r = contours > 1 && node.attrs?.['fill-rule'] === 'evenodd' ? 2 : 1
+  const r = node.type === 'shape' && contours > 1 && node.attrs?.['fill-rule'] === 'evenodd' ? 2 : 1
   if (gradient) return { ty: 'gf', nm: `${node.name} Fill`, r, ...gradient }
   const color = solidPaint(node.fill, 'fill', node, context)
   if (!color) return null
@@ -383,7 +389,8 @@ function shapeContents(node: SceneNode, context: ExportContext): JsonObject[] {
   if (!geometry) return []
   // The first item is on top in Lottie: the stroke goes before the fill so it covers it.
   const result = Array.isArray(geometry) ? geometry : [geometry]
-  const fill = fillItem(node, context)
+  // a gallery shape of several contours is one `sh` per contour, as the parser split them
+  const fill = fillItem(node, context, Array.isArray(geometry) ? geometry.length : 1)
   const stroke = strokeItem(node, context)
   if (stroke) result.push(stroke)
   if (fill) result.push(fill)
