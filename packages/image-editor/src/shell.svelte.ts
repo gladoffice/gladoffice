@@ -161,7 +161,12 @@ export async function mountEditor(
     fileItems: [] as FileMenuItem[],
     library: undefined as { label: string; tooltip: string } | undefined,
     // Insert from image library: the shell's image library to insert here (Image library)
-    ...(openLibrary ? { openLibrary: () => openLibrary('pictures', { insert: true }) } : {}),
+    ...(openLibrary
+      ? {
+          openLibrary: () => openLibrary('pictures', { insert: true }),
+          libraryHref: context.libraryHref?.('pictures', { insert: true }),
+        }
+      : {}),
     // a new, blank image shows the start card (docs/spec/image-editor.md, Start card): its
     // Open image… and Image library put the choice in this blank tab's place
     ...(original

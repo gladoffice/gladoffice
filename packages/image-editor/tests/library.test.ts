@@ -492,6 +492,8 @@ describe('insert and open', () => {
       openNew,
       exportFile: async () => false,
       ...(openLibrary ? { openLibrary } : {}),
+      libraryHref: (library: string, options?: { insert?: boolean }) =>
+        `#/lib-${library}?${options?.insert ? 'insert' : 'new'}=tab-1`,
     })
     const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
     const done = () => {
@@ -511,6 +513,12 @@ describe('insert and open', () => {
       return found!
     })
     expect(button.getAttribute('title')).toBe('Insert from image library')
+    // a link to the library's insert address (shell.md, Links to routes); a modified click is
+    // the browser's
+    expect(button.tagName).toBe('A')
+    expect(button.getAttribute('href')).toBe('#/lib-pictures?insert=tab-1')
+    await fireEvent.click(button, { ctrlKey: true })
+    expect(openLibrary).not.toHaveBeenCalled()
     await fireEvent.click(button)
     expect(openLibrary).toHaveBeenLastCalledWith('pictures', { insert: true })
     // the Image menu's row asks the same; no browser of the editor's own
