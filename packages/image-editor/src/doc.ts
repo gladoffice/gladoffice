@@ -207,14 +207,32 @@ export class PictureDoc {
   requestSurface(settles: boolean): () => ReturnType<PictureDoc['captureSurface']> {
     const requested = this.layer
     const surface = this.captureSurface()
-    return () =>
-      settles
-        ? {
-            selection: this.selection,
-            target: this.captureTarget(requested),
-            stackLayer: surface.stackLayer,
-          }
-        : surface
+    // the next settle is the pending operation's, in whichever turn applies it
+    const next = this.settles + 1
+    return () => {
+      if (!settles) return surface
+      const left = this.settled.find((entry) => entry.n === next)
+      return {
+        // the selection right after it was applied: a change a command queued between made
+        // (a Deselect) does not reach a command requested over it
+        selection: left && left.geometry === this.geometryVersion ? left.selection : this.selection,
+        target: this.captureTarget(requested),
+        stackLayer: surface.stackLayer,
+      }
+    }
+  }
+  /** how many times a pending operation was applied, and the selection the last few left */
+  private settles = 0
+  private settled: { n: number; selection: Uint8Array | null; geometry: number }[] = []
+  /** a pending crop, transform or tool operation was just applied (`requestSurface`) */
+  noteSettled(): void {
+    this.settles += 1
+    this.settled.push({
+      n: this.settles,
+      selection: this.selection,
+      geometry: this.geometryVersion,
+    })
+    if (this.settled.length > 8) this.settled.shift()
   }
 
   /** whether the layer model's compositing is needed (see FullModel) */
@@ -232,6 +250,12 @@ export class PictureDoc {
   markSaved(point = this.savePoint()): void {
     if (!this.mayWrite()) return
     this.savedRevision = point.revision
+    this.changed()
+  }
+  /** the file now holds no place of this history the editor knows: every place is a change */
+  markUnsaved(): void {
+    if (!this.mayWrite()) return
+    this.savedRevision = Number.NaN
     this.changed()
   }
 

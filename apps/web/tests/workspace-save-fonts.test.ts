@@ -145,6 +145,7 @@ it('the Save As font choice reaches the editor and is stored in the document', a
   expect(seen).toEqual(state)
   expect(save).toHaveBeenCalledExactlyOnceWith({
     background: false,
+    capture: expect.any(String),
     format: 'docx',
     fonts: chosen,
     onProgress: expect.any(Function),
@@ -154,6 +155,7 @@ it('the Save As font choice reaches the editor and is stored in the document', a
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(save).toHaveBeenCalledExactlyOnceWith({
     background: false,
+    capture: expect.any(String),
     onProgress: expect.any(Function),
   })
 })
@@ -186,6 +188,7 @@ it('an AI save follows the stored setting without a dialog', async () => {
   expect(fontEmbedding).not.toHaveBeenCalled()
   expect(save).toHaveBeenCalledExactlyOnceWith({
     background: false,
+    capture: expect.any(String),
     agent: true,
     onProgress: expect.any(Function),
   })

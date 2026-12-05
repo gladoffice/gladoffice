@@ -1417,9 +1417,13 @@ parsing, hashing, zipping or base64 of its own:
     them: it names the capture (`capture`, the `serialize` request id), and the editor's host
     (the island runtime, or the shell page for an editor mounted there) gives the editor the
     saved file with its own captured array. The editor gets the same file as before. A file
-    the editor did not capture (an outside AI tool's save, a linked tab's) still carries its
-    bytes, and so does one whose capture a later one replaced in the host (the shell keeps
-    each tab's last capture id), so the editor always learns the file it now edits. The message no longer carries the platform's save result, which no editor read
+    the editor did not capture still carries its bytes. The capture id is explicit, never
+    found from the bytes (two captures of an unchanged picture are one array), and the
+    message names it either way, so the editor knows which of its captures was written. The
+    bytes stay out only when the shell is certain the host still keeps that capture: it is
+    the last capture of the tab the shell saw answered, no other capture of the tab is
+    still out, and no capture the shell gave up on (a timeout) answered since; otherwise
+    they go along, so the editor always learns the file it now edits. The message no longer carries the platform's save result, which no editor read
     (it held a second copy of the bytes);
   - Docs keeps a capture's digest with its bytes, so the saved file it gets back, the same
     array, is not hashed again; the platform's save returns its own snapshot instead of one

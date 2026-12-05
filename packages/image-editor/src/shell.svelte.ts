@@ -39,8 +39,6 @@ export const ACCEPT =
 /** the dictionary message of a format the browser or the file cannot give */
 /** the decoders and encoders load when a file opens or saves: a new image draws without them (image-editor.md, Budgets) */
 const codec = () => import('./codec')
-/** a Save's turn that cancelled a dialog: it captures in a new turn, behind the restoring step */
-const again = Symbol('again')
 
 const MESSAGES = {
   HeicUnsupported: 'heicUnsupported',
@@ -134,6 +132,7 @@ export async function mountEditor(
           held(): boolean
           cancelDialog(): void
           dialogOpen(): boolean
+          saveTurn<T>(capture: () => T | Promise<T>, copy?: boolean): Promise<T>
           finishPending(): void | Promise<void>
           enqueue<T>(
             command: () => T | Promise<T>,
@@ -332,8 +331,18 @@ export async function mountEditor(
     }
   }
 
-  /** The shell returns the bytes of the capture it wrote, even after a later recovery capture. */
-  const written = new WeakMap<Uint8Array, SavePoint>()
+  /**
+   * The history place each of the last few captures for a Save was read at, by the shell's
+   * capture id, never by its bytes: two captures of a clean picture share one array
+   * (docs/spec/image-editor.md, Busy)
+   */
+  const written = new Map<string, SavePoint>()
+  const keep = (capture: string | undefined, point: SavePoint) => {
+    if (!capture) return
+    written.delete(capture)
+    written.set(capture, point)
+    for (const id of written.keys()) if (written.size > 16) written.delete(id)
+  }
   /**
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
    * starts once what is under way has landed and no other holds the editor (after a Save As's
@@ -343,6 +352,7 @@ export async function mountEditor(
     type: SaveType,
     fileName: string,
     options?: SaveOptions,
+    id?: string,
   ): Promise<OfficeFile> {
     const editor = props.editor
     editor?.context().hold('save')
@@ -353,7 +363,7 @@ export async function mountEditor(
         await codec()
       ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
       bytes = new Uint8Array(await blob.arrayBuffer())
-      written.set(bytes, point)
+      keep(id, point)
     } finally {
       editor?.context().release('save')
     }
@@ -399,15 +409,7 @@ export async function mountEditor(
       if (!options?.background && !options?.copy) props.editor?.cancelDialog()
       const request =
         options?.format && !options.background && !options.agent ? nextSaveRequest() : undefined
-      const perform = async (): Promise<OfficeFile | typeof again> => {
-        // at its turn a dialog may be open still (the Save was requested while the editor
-        // was busy) or again (a command queued ahead opened it): bytes for elsewhere refuse,
-        // a Save cancels it and takes a new turn behind its restoring step (Busy)
-        if (!options?.background && props.editor?.dialogOpen()) {
-          if (options?.copy) throw new EditorNotReadyError()
-          props.editor.cancelDialog()
-          return again
-        }
+      const perform = async (): Promise<OfficeFile> => {
         const format = formats.find((f) => f.id === options?.format)
         const type = format ? (format.mimeType as SaveType) : typeFor(name)
         // a plain Save takes the options chosen last for the file's type (the codec's defaults
@@ -427,36 +429,39 @@ export async function mountEditor(
             ? `${file.replace(/\.[^.]+$/, '')}.${format.extensions[0]}`
             : file
         // written under the format's name; the picture takes it only in `saved`, which a copy
-        // in another format (an export, shell.md › Save as type) never calls
-        if (original && !doc.dirty && !converted && !format) {
-          written.set(original.bytes, doc.savePoint())
+        // in another format (an export, shell.md › Save as type) never calls. The bytes it
+        // opened from go only to the file they came from: another file gets the picture
+        // encoded (image-editor.md, Busy)
+        if (original && original.id === fileId && !doc.dirty && !converted && !format) {
+          keep(options?.capture, doc.savePoint())
           return { ...original, id: fileId, name }
         }
-        return capture(type, named(name), picked)
+        return capture(type, named(name), picked, options?.capture)
       }
       if (options?.background && props.editor) {
         return props.editor
           .context()
           .enqueue(perform, { check: checkRecovery, finish: true }) as Promise<OfficeFile>
       }
-      // a few turns at most: a dialog opened again each time is a user racing the Save
-      for (let turn = 0; turn < 3; turn++) {
-        const file = props.editor ? await props.editor.enqueue(perform) : await perform()
-        if (file !== again) return file
-      }
-      throw new EditorNotReadyError()
+      // at its turn a dialog open still or again is cancelled inside the Save's turn, or
+      // refused by bytes for elsewhere (Busy)
+      return props.editor ? props.editor.saveTurn(perform, !!options?.copy) : perform()
     },
     saveFormats: () => formats,
-    saved(file) {
-      // only this editor's own capture marks a revision saved; bytes it did not capture (an
-      // outside agent's write rebuilt by the shell) take the file's name and id, so the next
-      // Save writes there, and mark nothing saved (image-editor.md, Busy)
-      const point = written.get(file.bytes)
+    saved(file, id) {
+      // the shell's file is the picture's file from now on: the next Save writes there. Only
+      // a capture the editor knows by its id marks its revision saved; any other (one it can
+      // no longer match) marks nothing saved and forgets the revision saved before, which
+      // was another file's (image-editor.md, Busy)
+      const point = id === undefined ? undefined : written.get(id)
       const adopt = () => {
         fileId = file.id
         name = file.name
         context.onTitle(name)
-        if (!point) return
+        if (!point) {
+          doc.markUnsaved()
+          return
+        }
         original = file
         converted = false
         doc.markSaved(point)

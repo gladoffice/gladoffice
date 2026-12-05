@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it, vi } from 'vitest'
 import type { EditorHandle, OfficeFile } from '@gladoffice/platform'
-import { captureEditor } from '../src/capture-editor'
+import { captureEditor, createCaptureKeeper } from '../src/capture-editor'
 
 const file: OfficeFile = {
   id: 'capture-source',
@@ -28,6 +28,35 @@ it('editor capture forwards explicit and omitted user-save purposes', async () =
   expect(await captureEditor(handle, { background: false })).toBe(file)
   expect(await captureEditor(handle, {})).toBe(file)
   expect(handle.save.mock.calls).toEqual([[{ background: false }], [{ background: undefined }]])
+})
+
+it("editor capture names a Save's capture by its request id, never a recovery copy's", async () => {
+  // agent-rpc.md, document_mark_saved: `saved` names this id, never the bytes
+  const handle = { save: vi.fn(async () => file) }
+  await captureEditor(handle, { requestId: 'r1', background: false })
+  await captureEditor(handle, { requestId: 'r2', background: true })
+  expect(handle.save.mock.calls).toEqual([
+    [{ background: false, capture: 'r1' }],
+    [{ background: true }],
+  ])
+})
+
+it('the capture keeper hands its bytes over once, and only for the capture it keeps', () => {
+  const keeper = createCaptureKeeper()
+  keeper.keep('r1', false, file)
+  const meta = { id: 'b', name: 'B.md', mimeType: 'text/markdown', lastModified: 1 }
+  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'r0', clean: true })).toBe(
+    undefined,
+  )
+  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'r1', clean: true })?.bytes).toBe(
+    file.bytes,
+  )
+  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'r1', clean: true })).toBe(
+    undefined,
+  )
+  // bytes the shell sent go to the editor as they are, with the capture's id
+  const sent = { ...meta, bytes: new Uint8Array([1]) }
+  expect(keeper.savedFile({ type: 'saved', file: sent, capture: 'r1', clean: true })).toBe(sent)
 })
 
 it('editor capture supports existing zero-argument saves', async () => {

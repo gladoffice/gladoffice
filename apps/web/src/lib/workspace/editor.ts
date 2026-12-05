@@ -31,6 +31,7 @@ import {
   exportForTab,
   exportFromEditor,
   fontEmbeddingAnswer,
+  lateCapture,
   saveTab,
   unsavedEdit,
 } from './save'
@@ -151,6 +152,8 @@ function receive(tab: Tab, data: EditorToShell): void {
           )
         else request.reject(captureFailureError(data))
       }
+      // a capture the shell gave up on answered: its host may keep those bytes now
+      else if (data.type === 'serialized') lateCapture(tab)
     } else if (data.type === 'failed') {
       // the editor cannot open its file, perhaps after it mounted: the tab saves nothing.
       // Code that did not arrive gets the panel's own connection text, not the browser's.
@@ -447,7 +450,7 @@ export async function mountInPage(
           )
       } else if (message.type === 'saved') {
         const file = captures.savedFile(message)
-        if (file) handle?.saved?.(file)
+        if (file) handle?.saved?.(file, message.capture)
       }
       // an item a library chose for this tab (docs/spec/libraries.md, 5)
       else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)

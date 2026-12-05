@@ -21,7 +21,7 @@ import { libraryPieceFile } from './music-library.svelte'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import {
   activate,
-  captureTab,
+  captureForOutside,
   closeTab,
   createTab,
   createTemplateTab,
@@ -279,12 +279,22 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ? { saved, name: tab.title, ...(tab.saveMethod ? { method: tab.saveMethod } : {}) }
         : { saved }
     },
-    capture: (tabId, format) => captureTab(tabOf(tabId), format, true),
+    async capture(tabId, format) {
+      const { file, token } = await captureForOutside(tabOf(tabId), format)
+      return { ...file, capture: token }
+    },
     revision: (tabId) => tabOf(tabId).generation,
-    async markSaved(tabId, file, revision, path) {
+    async markSaved(tabId, file, revision, path, capture) {
       const tab = tabOf(tabId)
-      if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
-      await markTabSaved(tab, file, revision)
+      // applied only when certain; otherwise the tab keeps its file and stays unsaved
+      // (docs/spec/agent-rpc.md, document_mark_saved)
+      const refused = capture ? await markTabSaved(tab, file, capture, revision) : 'stale'
+      if (refused === 'busy') throw new ControlError('busy', 'This tab is saving already.')
+      if (refused)
+        throw new ControlError(
+          'stale',
+          'The tab was saved or reopened since these bytes were taken; take the bytes again.',
+        )
       if (path !== undefined) tab.agentPath = path
       // the agent wrote the file itself: a git folder there keeps it as a version (git-folder.md)
       if (path !== undefined && platform.gitFolder)

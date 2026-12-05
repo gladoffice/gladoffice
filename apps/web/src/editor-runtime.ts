@@ -273,7 +273,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-save-complete', { detail: { file, clean: data.clean } }),
       )
-      handle?.saved?.(file)
+      handle?.saved?.(file, data.capture)
     } else if (data.type === 'saving') {
       // a long save: editors with a status line show it (docs/spec/shell.md, Saving shows
       // on the tab)

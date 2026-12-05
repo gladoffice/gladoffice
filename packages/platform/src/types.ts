@@ -285,6 +285,12 @@ export interface EditorSaveOptions {
    */
   copy?: boolean
   /**
+   * The shell's id for this capture (not for a recovery copy): `saved` names it when the
+   * file written holds this capture, so an editor marks saved what it captured then, told
+   * apart by this id and never by its bytes (docs/spec/agent-rpc.md, document_mark_saved).
+   */
+  capture?: string
+  /**
    * A slow step (a format conversion downloading, starting or running) is still moving;
    * each call restarts the shell's capture timeout, so only a stalled save times out.
    */
@@ -380,8 +386,12 @@ export interface EditorHandle {
    * docs/spec/document-info.md, Editors). Docs, Sheets and Slides.
    */
   documentProperties?(): void
-  /** The shell wrote the file, perhaps under a new name (Save As). */
-  saved?(file: OfficeFile): void
+  /**
+   * The shell wrote the file, perhaps under a new name (Save As); `capture` is the id of the
+   * capture (`EditorSaveOptions.capture`) it holds, when the shell took one. The file is the
+   * document's file from now on, whatever the editor captured.
+   */
+  saved?(file: OfficeFile, capture?: string): void
   /**
    * The extensions the editor's own compare takes (Docs' Compare, PDF's Compare): Version
    * history offers Compare for a version of one of these (docs/spec/version-history.md).

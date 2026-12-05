@@ -368,9 +368,31 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   after the bytes were taken (`dirty: true`: the change counter is read before the
   capture, so an edit landing during it counts). A revision is used once, only by the
   caller it was given to and only while it is that tab's latest delivery; otherwise
-  `stale`. `endRuns()` forgets the revisions not used yet. The recent-file copy a bridge
+  `stale`.
+
+  One rule decides a tab's file and saved state: the shell owns both, the tab's target
+  file (its id, name and file handle) and its saved revision (the change counter a
+  written capture was taken at), and the editor follows what the shell tells it. Every
+  capture has an explicit id; two captures are never told apart by their bytes. A mark
+  is applied only when it is certain: the capture is the tab's latest delivery, no save
+  of the tab (the user's, a linked tab's, another mark) landed since it was taken, the
+  editor that took it is still the tab's (not remounted), and no save is running.
+  Otherwise the mark is refused (`stale`; `busy` while a save runs) and the tab keeps its
+  file, its saved revision and its unsaved state; nothing is guessed (`document_mark_saved
+is refused after a user Save since the capture`). An applied mark sets the tab's file to
+  the written one and its saved revision to the capture's; the tab is clean only if its
+  counter still equals that revision once every step of the mark has finished, so an edit
+  made while the recovery copy is being removed keeps it unsaved (`an edit during
+document_mark_saved keeps the tab unsaved`). The editor always learns the written file,
+  even when a later capture or one that timed out replaced the capture its host keeps
+  (`the editor learns an outside save after a later capture of the same bytes`), and a
+  Save in the app after it never writes the file the tab opened first (`Save after an
+outside save never writes the file the tab opened`). A `document_save` or
+  `document_save_as` that writes is refused as `busy` while the user's Save runs, and the
+  user's Save does nothing while a mark runs. `endRuns()` forgets the revisions not used yet. The recent-file copy a bridge
   opened or saved for a tab is replaced by its next outside save, so the recent list
   keeps one.
+
 - **`document_export`** lists and writes the tab's export formats: its other Save As
   formats (a conversion that leaves the tab as it is) and the formats the editor
   exports itself (`EditorHandle.exportFormats`, such as a deck's PDF). An editor export

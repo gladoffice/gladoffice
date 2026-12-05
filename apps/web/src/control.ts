@@ -146,19 +146,28 @@ export interface WorkspaceControlHost {
     tabId: string,
     options: { saveAs: boolean; format?: string; signal?: AbortSignal },
   ): Promise<SaveOutcome>
-  /** The tab's content in a Save As format, written nowhere; the tab stays as it is. */
-  capture(tabId: string, format?: string): Promise<OfficeFile & { notices?: string[] }>
+  /**
+   * The tab's content in a Save As format, written nowhere; the tab stays as it is.
+   * `capture` is the shell's id of the capture, for `markSaved`.
+   */
+  capture(
+    tabId: string,
+    format?: string,
+  ): Promise<OfficeFile & { notices?: string[]; capture?: string }>
   /** The tab's change counter: it grows with every edit. */
   revision(tabId: string): number
   /**
-   * The tab was saved by the caller (a file it captured when the counter was `revision`):
-   * it takes the file as its saved state, and is clean unless edited since.
+   * The tab was saved by the caller (a file of its capture `capture`, taken when the counter
+   * was `revision`): it takes the file as its saved state, and is clean unless edited since.
+   * Rejects with a `ControlError` (`stale`, `busy`) when that cannot be applied for certain
+   * (docs/spec/agent-rpc.md, document_mark_saved).
    */
   markSaved(
     tabId: string,
     file: OfficeFile,
     revision: number,
     path?: string,
+    capture?: string,
   ): Promise<{ dirty: boolean }>
   /**
    * Open bytes the caller read as a new tab; rejects with a `ControlError` it cannot open.
@@ -287,6 +296,8 @@ interface Delivery {
   token: string
   file: OfficeFile
   revision: number
+  /** the shell's id of the capture the bytes came from (`ControlHost.capture`) */
+  capture?: string
 }
 
 export function createWorkspaceControl(
@@ -365,11 +376,11 @@ export function createWorkspaceControl(
    */
   const deliverBytes = async (target: ControlTabInfo, format: string | undefined) => {
     const revision = host.revision(target.id)
-    const { notices = [], ...file } = await host.capture(target.id, format)
+    const { notices = [], capture, ...file } = await host.capture(target.id, format)
     const result = { file: fileJson(file), notices }
     if (format !== undefined && format !== (target.format ?? target.saveFormats[0])) return result
     const token = globalThis.crypto.randomUUID()
-    delivered.set(target.id, { token, file, revision })
+    delivered.set(target.id, { token, file, revision, ...(capture ? { capture } : {}) })
     return { ...result, revision: token }
   }
   const exportFormats = async (target: ControlTabInfo) => {
@@ -584,7 +595,7 @@ export function createWorkspaceControl(
           ? unwrap(
               await editor(target).exportAs({ format: chosen.id }, progressOptions(onProgress)),
             )
-          : await host.capture(target.id, chosen.id)
+          : await host.capture(target.id, chosen.id).then(({ capture: _capture, ...file }) => file)
       if (input.deliver === 'bytes') return { file: fileJson(file) }
       const exported = await host.exportFile(file, signal)
       return exported ? { exported, name: file.name } : { exported }
@@ -611,6 +622,7 @@ export function createWorkspaceControl(
         { ...delivery.file, name },
         delivery.revision,
         typeof input.path === 'string' ? input.path : undefined,
+        delivery.capture,
       )
       return { saved: true, name, dirty }
     },

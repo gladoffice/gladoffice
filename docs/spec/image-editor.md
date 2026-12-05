@@ -2038,32 +2038,47 @@ one chunk on use; the worker side stays out`.
       or size changes render the latest waiting style before the following command.
       Save compares document revisions. Undo to the oldest retained state still includes
       evicted edits and requires encoding when that revision differs from the saved one.
-      Every capture carries the revision it was read at, and only the editor's own capture
-      can mark that revision saved: a saved file whose bytes the editor did not capture (an
-      outside agent's write rebuilt by the shell) marks nothing saved, but the editor still
-      takes its id and name, so the next Save writes that file and never the one opened
-      first. The shell names the capture in every `saved` message it can (a Save, a linked
-      tab's Save, `document_mark_saved`) while the editor's host still keeps it; after a
-      later capture (Duplicate, an export, Hidden data) replaced it, the bytes go along.
+      The shell owns the tab's file and its saved revision (agent-rpc.md, document_mark_saved);
+      the editor follows what `saved` tells it. Every capture for a Save carries the shell's
+      capture id (`EditorSaveOptions.capture`), and the editor keeps the history place each
+      id was read at, by id and never by its bytes (two captures of a clean picture share one
+      array). `saved` names that id: the editor always takes the file's id and name, so the
+      next Save writes that file and never the one opened first, and marks saved the
+      revision of a capture it knows. A saved file it cannot match marks nothing saved and
+      forgets the revision it had saved, so every state, Undo back to the opening one
+      included, is a change until the next matched save (`a saved file the editor cannot
+match leaves every state a change, Undo included`). A clean Save writes the opened
+      file's own bytes only to that file; once the tab's file is another one, a clean Save
+      encodes the picture (`a clean Save after an outside save never writes the first file's
+bytes`).
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
       preview (Layer Style, an adjustment) is ever written. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
       and answers "not ready" while one is open; a recovery copy waits as before. The same
-      check runs again when the capture's turn comes: a Save requested while the editor was
-      busy (an agent's batch) cancels the dialog then and captures in a new turn behind its
-      restoring step, and bytes for elsewhere refuse a dialog a command queued ahead opened. A command requested while a dialog holds the
+      check runs again when the capture's turn comes: a Save that finds a dialog open then
+      (requested while an agent's batch held the editor, or opened by a command queued
+      ahead) cancels it and runs the dialog's restoring step inside its own turn, ahead of
+      every command queued behind the Save, then captures (`a command queued behind Save
+never copies the preview Save cancels`); bytes for elsewhere refuse. A dialog a
+      command opens in its turn (a PDF page chooser) while a Save waits behind it is
+      cancelled at once, and bytes for elsewhere waiting there answer "not ready" at once
+      (`a Save waiting behind an import cancels the page chooser it opens`). A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
       change the document only in a queue turn. A menu command, Repeat Filter, Fill
       (Alt/Ctrl+Backspace), Delete and Layer via Copy requested over a pending crop or other
       pending operation act on their requested layer and the selection in the document that
-      operation leaves. Other commands that take their layer at the request (New adjustment
+      operation leaves: the selection right after that operation is applied, in whichever turn
+      applies it, so a selection change a command queued between makes (a Deselect pressed
+      first while Copy runs) does not reach them (`Delete over a pending transform keeps the
+selection shown at the key, after a queued Deselect`). Other commands that take their layer at the request (New adjustment
       layer, Remove Background, Align, a tool's mode) still apply only the pending operation
       there (TODO.md). Repeat Filter
       closes an open polygon before capturing its mask. Cancelling a new adjustment layer
       never removes the last layer. Undo run refuses before settling anything when the
       run's steps are not the latest. A run ended while the agent surface loads stays
-      ended, and a second run the surface refuses as busy leaves the first one running. A
+      ended, a second run the surface refuses as busy leaves the first one running, and a run
+      whose surface fails to load is forgotten (`a run whose surface fails to load is not kept`). A
       picture search touches no document and takes no turn. Opening a layered
       file starts loading its type layers' fonts and waits for them at most 1.5 s, so a
       transform redraws them in their own face; a slow or failing font site never holds

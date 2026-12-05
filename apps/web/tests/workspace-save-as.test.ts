@@ -125,6 +125,7 @@ it('a cross-format Save As reopens the tab on the saved file', async () => {
   expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', formats, formats[0], 'docs')
   expect(save).toHaveBeenCalledExactlyOnceWith({
     background: false,
+    capture: expect.any(String),
     format: 'md',
     onProgress: expect.any(Function),
   })
@@ -398,6 +399,7 @@ it('a same-format Save As keeps the mounted editor', async () => {
   expect(await workspace.saveTab(tab, true)).toBe(true)
   expect(save).toHaveBeenCalledExactlyOnceWith({
     background: false,
+    capture: expect.any(String),
     format: 'docx',
     onProgress: expect.any(Function),
   })
@@ -416,6 +418,7 @@ it('Save never asks for a type and a closed chooser cancels without serializing'
   expect(f.askSaveFormat).not.toHaveBeenCalled()
   expect(save).toHaveBeenCalledExactlyOnceWith({
     background: false,
+    capture: expect.any(String),
     onProgress: expect.any(Function),
   })
   expect(f.files.save).toHaveBeenCalledWith(expect.anything(), { ...phases, saveAs: false })

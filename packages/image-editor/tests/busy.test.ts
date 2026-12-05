@@ -30,6 +30,7 @@ import {
   solid,
   stubBrowser,
 } from './harness'
+import { clickPixel, openTab, pointer, slow } from './tab-harness'
 
 vi.mock('@gladoffice/fonts', () => ({ ensureFont: vi.fn() }))
 // the format worker's answers, on the page (jsdom has no Worker)
@@ -42,7 +43,6 @@ const blue = [0, 0, 255, 255]
 const red = [255, 0, 0, 255]
 const black = [0, 0, 0, 255]
 const white = [255, 255, 255, 255]
-const slow = { timeout: 10_000 }
 
 // A single red pixel to remove with a fill or a Patch.
 function speck() {
@@ -51,50 +51,7 @@ function speck() {
   return picture
 }
 
-async function openTab(picture = solid(40, 30, white)) {
-  const container = document.body.appendChild(document.createElement('div'))
-  const handle = await mountTab(container, {
-    file: {
-      id: 'picture',
-      name: 'picture.tga',
-      mimeType: 'image/x-tga',
-      bytes: encodeTga(picture),
-      lastModified: 1,
-    },
-    lang: 'en',
-    agentSessionId: 'session',
-    platform: {},
-    onDirty() {},
-    onTitle() {},
-  } as never)
-  onTestFinished(() => handle.dispose())
-  const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
-  const canvas = await found($, '[data-pe-canvas]', slow.timeout)
-  $('[data-image-editor]')!.focus()
-  return { handle, $, canvas }
-}
-
 type Tab = Awaited<ReturnType<typeof openTab>>
-
-// The tab fits the 40 × 30 image at 800% in the harness's 400 × 300 viewport.
-function pointer(canvas: HTMLElement, type: string, x: number, y: number, zoom = 8) {
-  canvas.dispatchEvent(
-    new PointerEvent(type, {
-      clientX: 200 + zoom * (x - 20),
-      clientY: 150 + zoom * (y - 15),
-      button: 0,
-      buttons: type === 'pointerup' ? 0 : 1,
-      pointerId: 1,
-      pointerType: 'mouse',
-      bubbles: true,
-    }),
-  )
-}
-
-function clickPixel(canvas: HTMLElement, x: number, y: number) {
-  pointer(canvas, 'pointerdown', x, y)
-  pointer(canvas, 'pointerup', x, y)
-}
 
 async function choose({ $ }: Pick<Tab, '$'>, group: string, tool: string) {
   await fireEvent.contextMenu(await found($, `[data-pe-group="${group}"]`))
@@ -1487,45 +1444,6 @@ it('Save at the oldest retained history row encodes the evicted stroke', async (
   expect(at(saved, 30, 5)).toEqual(white)
 })
 
-it('a later capture cannot mark an earlier saved file at its revision', async () => {
-  const { handle, canvas } = await openTab()
-  clickPixel(canvas, 3, 5)
-  const first = await handle.save()
-  clickPixel(canvas, 30, 5)
-  await nextPaint()
-  await handle.save({ background: true })
-  handle.saved!({ ...first })
-  const saved = decodeTga((await handle.save()).bytes)
-  expect(at(saved, 3, 5)).toEqual(black)
-  expect(at(saved, 30, 5)).toEqual(black)
-})
-
-it('a saved file the editor did not capture marks nothing saved', async () => {
-  // an outside agent's save of an earlier capture, its bytes rebuilt by the shell
-  const { handle, canvas } = await openTab()
-  clickPixel(canvas, 3, 5)
-  const first = await handle.save()
-  clickPixel(canvas, 30, 5)
-  await nextPaint()
-  handle.saved!({ ...first, bytes: first.bytes.slice() })
-  const saved = decodeTga((await handle.save()).bytes)
-  expect(at(saved, 3, 5)).toEqual(black)
-  expect(at(saved, 30, 5)).toEqual(black)
-})
-
-it('a saved file the editor did not capture still becomes the file the next Save writes', async () => {
-  // an outside agent wrote B; the next Save must never carry the first file's id
-  const { handle, canvas } = await openTab()
-  const clean = await handle.save()
-  handle.saved!({ ...clean, id: 'b', name: 'b.tga', bytes: clean.bytes.slice() })
-  expect((await handle.save()).id).toBe('b')
-  clickPixel(canvas, 3, 5)
-  await nextPaint()
-  const next = await handle.save()
-  expect(next.id).toBe('b')
-  expect(at(decodeTga(next.bytes), 3, 5)).toEqual(black)
-})
-
 it("bytes for elsewhere leave the user's open dialog alone", async () => {
   // an agent's delivery, Duplicate or Hidden data writes nothing to the tab's file
   const { handle, $ } = await openTab()
@@ -1686,6 +1604,76 @@ it('a Save requested while an agent batch holds the editor never writes the Laye
   expect(at(saved, 3, 5)).toEqual(black)
   expect(at(saved, 20, 15)).toEqual(white)
   await agent.endRun(run)
+})
+
+it('a command queued behind Save never copies the preview Save cancels', async () => {
+  // Codex r8: Duplicate Layer queued behind a Save requested while an agent batch holds the
+  // editor; the Layer Style preview is restored inside the Save's turn, before it
+  const { handle, $ } = await openTab()
+  await fireEvent.click(await found($, '[data-pe-layer-style]'))
+  await fireEvent.click(await found($, '[data-pe-style-on="colorOverlay"]', slow.timeout))
+  const agent = handle.agent!
+  const run = { runId: 'batch', attachmentIds: [] }
+  await agent.beginRun(run)
+  const { pictureLibrary } = await import('@gladoffice/templates/picture-library')
+  let answer!: (hits: never[]) => void
+  vi.spyOn(pictureLibrary, 'search').mockImplementation(
+    () => new Promise((resolve) => (answer = resolve)),
+  )
+  const apply = (id: string, ops: unknown[]) =>
+    agent.execute({ ...run, call: { id, name: 'image_apply', input: { ops } } })
+  const batch = apply('b', [{ op: 'insertPicture', name: 'x.webp' }])
+  await vi.waitFor(() => expect(answer).toBeDefined())
+  const saving = handle.save()
+  const duplicate = apply('d', [{ op: 'duplicateLayer' }])
+  answer([])
+  await batch
+  expect(at(decodeTga((await saving).bytes), 20, 15)).toEqual(white)
+  expect(await duplicate).toMatchObject({ ok: true })
+  expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(white)
+  await agent.endRun(run)
+})
+
+it('a Save waiting behind an import cancels the page chooser it opens', async () => {
+  // Codex r8: Save requested while the PDF decoder loads; the chooser holds the import's turn
+  const { colourPdf } = await import('./pdf-fixture')
+  const { openPdf } = await import('../src/formats/pdf-page')
+  const pdf = colourPdf(
+    [0, 1].map(() => ({ width: 20, height: 15, rgb: [1, 0, 0] as [number, number, number] })),
+  )
+  const wasm = readFileSync(
+    createRequire(resolve('package.json')).resolve('@embedpdf/pdfium/pdfium.wasm'),
+  )
+  ;(await openPdf(pdf, wasm)).close()
+  const file = () => new File([pdf.slice()], 'pages.pdf', { type: 'application/pdf' })
+  const { $, component, doc } = mountEditor({ openPicture: async () => file() })
+  const add = await found($, '[data-command="image.layers.add-picture"]')
+  await fireEvent.click(add)
+  expect(await component.saveTurn(() => 'captured')).toBe('captured')
+  expect($('[data-pe-pdf-page-number]')).toBeNull()
+  expect(doc.layers).toHaveLength(1)
+  // bytes for elsewhere answer "not ready" at once and leave the chooser to the user
+  await fireEvent.click(add)
+  await expect(component.saveTurn(() => 'copied', true)).rejects.toMatchObject({
+    name: 'EditorNotReadyError',
+  })
+  expect(await found($, '[data-pe-pdf-page-number]', slow.timeout)).not.toBeNull()
+  await press('Escape')
+  await component.enqueue(() => {})
+})
+
+it('Delete over a pending transform keeps the selection shown at the key, after a queued Deselect', async () => {
+  // Codex r8: Deselect and Delete pressed while Copy runs and Free Transform is open
+  const { edit, doc, canvas, settled } = pictureEditor(solid(40, 30, blue))
+  await edit(() => (doc.selection = boxMask(40, 30, [14, 10, 26, 20])))
+  await press('t', { ctrlKey: true })
+  const finish = pendingCopy(canvas)
+  await press('d', { ctrlKey: true })
+  await press('Delete')
+  finish()
+  await settled()
+  expect(at(doc.layer.pixels, 20, 15)).not.toEqual(blue)
+  expect(at(doc.layer.pixels, 2, 2)).toEqual(blue)
 })
 
 it('bytes for elsewhere requested behind a command still refuse the dialog it opens', async () => {

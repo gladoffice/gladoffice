@@ -135,6 +135,14 @@ export class Tab {
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
   generation = 0
+  /**
+   * The `generation` of the capture its file last saved: the shell owns it with the tab's
+   * file, and the tab is clean only while `generation` is still there (`settleSaved`;
+   * docs/spec/agent-rpc.md, document_mark_saved)
+   */
+  savedRevision = -1
+  /** how many saves of the tab landed: a capture taken before the last one is not marked */
+  saves = 0
   /** the `generation` the last recovery copy holds: the 15 s capture skips a tab still at it */
   copiedGeneration = -1
   closed = false

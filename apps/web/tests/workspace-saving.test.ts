@@ -3,7 +3,7 @@
 // Saving shows on the tab (docs/spec/shell.md, Tabs › Saving shows on the tab): a save
 // that runs longer than 1 s tells the editor, which shows "Saving…" until it ends.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { EditorCapture, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import type { EditorCapture, EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 
 const f = vi.hoisted(() => ({
   settings: {
@@ -55,14 +55,19 @@ const source: OfficeFile = {
   lastModified: 1,
 }
 let finish: ((file: EditorCapture) => void) | undefined
+/** the mounted editor's context: its onDirty reports an edit to the shell */
+let editorContext: EditorContext | undefined
 async function mounted(saved?: EditorHandle['saved']) {
   const tab = workspace.createTab('docs', source)
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
-    mountEditor: async (): Promise<EditorHandle> => ({
-      save: () => new Promise((resolve) => (finish = resolve)),
-      dispose: vi.fn(),
-      ...(saved ? { saved } : {}),
-    }),
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      editorContext = context
+      return {
+        save: () => new Promise((resolve) => (finish = resolve)),
+        dispose: vi.fn(),
+        ...(saved ? { saved } : {}),
+      }
+    },
   }))
   expect(tab.mounted).toBe(true)
   return tab
@@ -207,54 +212,143 @@ it('an editor in the shell page gets its own captured bytes with the saved file'
   expect(saved.mock.calls[0]![0].bytes).toBe(bytes)
 })
 
+/** An outside tool's capture of the tab in its own format, answered with `bytes`. */
+async function outsideCapture(tab: Tab, bytes: Uint8Array) {
+  finish = undefined
+  const capturing = workspace.captureForOutside(tab)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source, bytes })
+  return capturing
+}
+/** The tool wrote the capture as B.docx and reports it (`document_mark_saved`). */
+function markOutside(tab: Tab, taken: Awaited<ReturnType<typeof outsideCapture>>) {
+  const stored: OfficeFile = {
+    ...source,
+    id: 'outside',
+    name: 'B.docx',
+    bytes: taken.file.bytes.slice(),
+  }
+  f.files.fromFile.mockResolvedValueOnce(stored)
+  return workspace.markTabSaved(tab, taken.file, taken.token, taken.revision)
+}
+type Tab = Awaited<ReturnType<typeof mounted>>
+
 it("an outside tool's save of a capture hands the editor that capture's own bytes", async () => {
-  // agent-rpc.md, Workspace control: the editor marks saved the revision it captured,
+  // agent-rpc.md, document_mark_saved: the editor marks saved the revision it captured,
   // never the one it has when the tool reports the write
   const saved = vi.fn()
   const tab = await mounted(saved)
   const send = vi.spyOn(tab, 'send')
-  const capturing = workspace.captureTab(tab, undefined, true)
-  await vi.waitFor(() => expect(finish).toBeDefined())
+  const bytes = new Uint8Array([4, 5, 6])
+  const taken = await outsideCapture(tab, bytes)
   // bytes for elsewhere: the editor leaves the user's open dialog alone (image-editor.md, Busy)
   expect(send).toHaveBeenCalledWith(expect.objectContaining({ type: 'serialize', copy: true }))
-  const bytes = new Uint8Array([4, 5, 6])
-  finish!({ ...source, bytes })
-  const captured = await capturing
-  const stored: OfficeFile = { ...source, id: 'outside', bytes: bytes.slice() }
-  f.files.fromFile.mockResolvedValueOnce(stored)
-  await workspace.markTabSaved(tab, captured, tab.generation)
+  expect(await markOutside(tab, taken)).toBeUndefined()
   expect(saved).toHaveBeenCalledOnce()
   expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'outside' })
   expect(saved.mock.calls[0]![0].bytes).toBe(bytes)
+  expect(saved.mock.calls[0]![1]).toBe(taken.token)
 })
 
-it("an outside tool's save of a capture a later one replaced still reaches the editor", async () => {
-  // agent-rpc.md, Workspace control: a Duplicate or export between the tool's capture and its
-  // document_mark_saved; the editor must still learn the file the tool wrote
+it('the editor learns an outside save after a later capture of the same bytes', async () => {
+  // Codex r7 and r8: a Duplicate or an export between the tool's capture and its mark, even
+  // one that answers with the very same array (a clean picture's original bytes)
   const saved = vi.fn()
   const tab = await mounted(saved)
-  const capturing = workspace.captureTab(tab, undefined, true)
-  await vi.waitFor(() => expect(finish).toBeDefined())
   const bytes = new Uint8Array([4, 5, 6])
-  finish!({ ...source, bytes })
-  const captured = await capturing
+  const taken = await outsideCapture(tab, bytes)
   finish = undefined
-  const later = workspace.captureTab(tab, 'pdf')
+  const later = workspace.captureTab(tab)
   await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source, bytes: new Uint8Array([7]) })
+  finish!({ ...source, bytes })
   await later
-  const stored: OfficeFile = { ...source, id: 'outside', bytes: bytes.slice() }
-  f.files.fromFile.mockResolvedValueOnce(stored)
-  await workspace.markTabSaved(tab, captured, tab.generation)
+  expect(await markOutside(tab, taken)).toBeUndefined()
   expect(saved).toHaveBeenCalledOnce()
-  expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'outside' })
+  expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'outside', name: 'B.docx' })
+  expect([...saved.mock.calls[0]![0].bytes]).toEqual([4, 5, 6])
+  expect(saved.mock.calls[0]![1]).toBe(taken.token)
 })
 
-it("an outside tool's save still sends its bytes", async () => {
-  const tab = await mounted()
+it('the editor learns an outside save after a capture that timed out answers late', async () => {
+  // Codex r8: the shell gave up on a capture; its late answer replaced what the host keeps
+  const saved = vi.fn()
+  const tab = await mounted(saved)
+  const taken = await outsideCapture(tab, new Uint8Array([4, 5, 6]))
+  finish = undefined
+  vi.useFakeTimers()
+  const later = workspace.captureTab(tab).catch((error: unknown) => error)
+  await vi.advanceTimersByTimeAsync(0)
+  expect(finish).toBeDefined()
+  await vi.advanceTimersByTimeAsync(120_001)
+  expect(await later).toBeInstanceOf(Error)
+  finish!({ ...source, bytes: new Uint8Array([7]) })
+  await vi.advanceTimersByTimeAsync(0)
+  vi.useRealTimers()
+  expect(await markOutside(tab, taken)).toBeUndefined()
+  expect(saved).toHaveBeenCalledOnce()
+  expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'outside' })
+  expect([...saved.mock.calls[0]![0].bytes]).toEqual([4, 5, 6])
+})
+
+it('document_mark_saved is refused after a user Save since the capture', async () => {
+  // Codex r8: the user's Save landed between the tool's capture and its mark; the tab's file
+  // stays the one the user saved, and nothing is guessed
+  const saved = vi.fn()
+  const tab = await mounted(saved)
+  const bytes = new Uint8Array([4, 5, 6])
+  const taken = await outsideCapture(tab, bytes)
+  finish = undefined
+  const saving = workspace.saveTab(tab)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source, bytes })
+  expect(await saving).toBe(true)
+  expect(await markOutside(tab, taken)).toBe('stale')
+  expect(tab.file?.id).toBe('report')
+  expect(saved).toHaveBeenCalledOnce()
+  expect(saved.mock.calls[0]![0]).toMatchObject({ id: 'report' })
+})
+
+it('an edit during document_mark_saved keeps the tab unsaved', async () => {
+  // Codex r8: the user paints while the old recovery copy is being removed
+  const tab = await mounted(vi.fn())
+  editorContext!.onDirty(true)
+  tab.recoveryFile = { ...source, id: 'recovery' }
+  const taken = await outsideCapture(tab, new Uint8Array([4, 5, 6]))
+  let removed!: () => void
+  f.autosave.remove.mockImplementationOnce(() => new Promise<void>((done) => (removed = done)))
+  const marking = markOutside(tab, taken)
+  await vi.waitFor(() => expect(removed).toBeDefined())
+  editorContext!.onDirty(true)
+  finish = undefined
+  removed()
+  expect(await marking).toBeUndefined()
+  expect(tab.file?.id).toBe('outside')
+  expect(tab.dirty).toBe(true)
+  // the edit is copied for recovery again
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source })
+})
+
+it('Save after an outside save never writes the file the tab opened', async () => {
+  // Codex r7 and r8: an editor still naming the first file in its capture cannot send the
+  // next Save there; the tab's file is the shell's
+  const tab = await mounted(vi.fn())
+  const taken = await outsideCapture(tab, new Uint8Array([4, 5, 6]))
+  expect(await markOutside(tab, taken)).toBeUndefined()
+  editorContext!.onDirty(true)
+  finish = undefined
+  const saving = workspace.saveTab(tab)
+  await vi.waitFor(() => expect(finish).toBeDefined())
+  finish!({ ...source, bytes: new Uint8Array([8]) })
+  expect(await saving).toBe(true)
+  expect(f.files.save.mock.calls.at(-1)![0]).toMatchObject({ id: 'outside' })
+})
+
+it('an outside mark of bytes this shell did not capture is refused', async () => {
+  const tab = await mounted(vi.fn())
   const send = vi.spyOn(tab, 'send')
   const stored: OfficeFile = { ...source, id: 'outside', bytes: new Uint8Array([9]) }
-  f.files.fromFile.mockResolvedValueOnce(stored)
-  await workspace.markTabSaved(tab, stored, tab.generation)
-  expect(send).toHaveBeenCalledWith({ type: 'saved', file: stored, clean: true })
+  expect(await workspace.markTabSaved(tab, stored, 'unknown', tab.generation)).toBe('stale')
+  expect(send).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'saved' }))
+  expect(tab.file?.id).toBe('report')
 })

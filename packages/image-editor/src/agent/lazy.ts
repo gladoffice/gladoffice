@@ -29,7 +29,11 @@ export function createLazyPictureAgentSurface(
     async beginRun(request) {
       const running = activeRuns.has(request.runId)
       activeRuns.add(request.runId)
-      const result = await surface.beginRun(request)
+      // a refused run, or one whose surface failed to load, is not kept
+      const result = await surface.beginRun(request).catch((error: unknown) => {
+        if (!running) activeRuns.delete(request.runId)
+        throw error
+      })
       if (!result.ok && !running) activeRuns.delete(request.runId)
       return result
     },

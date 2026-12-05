@@ -154,7 +154,10 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
     }),
     versionHistory: vi.fn(async () => ({ versions: [] })),
     save: vi.fn(async () => ({ saved: true, name: 'a.docx', method: 'file-system' as const })),
-    capture: vi.fn(async (_id: string, format?: string) => file(`a.${format ?? 'docx'}`, 'DOC')),
+    capture: vi.fn(async (_id: string, format?: string) => ({
+      ...file(`a.${format ?? 'docx'}`, 'DOC'),
+      capture: `capture-${format ?? 'docx'}`,
+    })),
     openBytes: vi.fn(async (opened: { name: string; bytes: Uint8Array }, _activate: boolean) => {
       if (opened.name.endsWith('.exe'))
         throw new ControlError('unsupported', 'GladOffice cannot open this type of file.')
@@ -162,9 +165,17 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
       return 'bytes'
     }),
     revision: vi.fn(() => revisions),
-    markSaved: vi.fn(async (_id: string, _file: OfficeFile, _revision: number, _path?: string) => ({
-      dirty: revisions !== 7,
-    })),
+    markSaved: vi.fn(
+      async (
+        _id: string,
+        _file: OfficeFile,
+        _revision: number,
+        _path?: string,
+        _capture?: string,
+      ) => ({
+        dirty: revisions !== 7,
+      }),
+    ),
     exportFile: vi.fn(async () => true),
     editor: vi.fn((id: string) => editors.get(id)),
     surface: vi.fn(async (id: string) => surfaces.get(id)),
@@ -549,9 +560,12 @@ describe('workspace control', () => {
       expect.objectContaining({ name: 'Final.docx', mimeType: 'application/octet-stream' }),
       7,
       undefined,
+      // the shell's id of the capture the bytes came from, never found from the bytes
+      'capture-docx',
     )
     const stored = host.markSaved.mock.calls[0]![1]
     expect(new TextDecoder().decode(stored.bytes)).toBe('DOC')
+    expect(stored).not.toHaveProperty('capture')
     // the revision is used up
     expect(
       await bridge.call('document_mark_saved', {

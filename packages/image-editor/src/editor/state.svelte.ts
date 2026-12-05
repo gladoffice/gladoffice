@@ -197,8 +197,38 @@ export class EditorState {
   }
   readonly nextPageRequest = dialogRequests()
   readonly queue = new CommandQueue()
-  enqueue = <T>(command: () => T | Promise<T>, options?: CommandOptions): Promise<T> =>
-    this.queue.run(() => prepareCommand(this, command, options), options?.ready)
+  enqueue = <T>(command: () => T | Promise<T>, options?: CommandOptions): Promise<T> => {
+    const joined = this.joined
+    if (joined)
+      return new Promise<T>((resolve, reject) =>
+        joined.push(async () => {
+          try {
+            resolve(await command())
+          } catch (error) {
+            reject(error)
+          }
+        }),
+      )
+    return this.queue.run(() => prepareCommand(this, command, options), options?.ready)
+  }
+  /** commands requested while `join` runs: they run in the turn under way, not behind the queue */
+  private joined: (() => Promise<void>)[] | null = null
+  /**
+   * Run `action` in the turn under way, and the commands it requests right after it, ahead
+   * of every queued command (a Save's turn cancelling a dialog runs its restoring step first:
+   * image-editor.md, Busy)
+   */
+  async join(action: () => void): Promise<void> {
+    const joined: (() => Promise<void>)[] = (this.joined = [])
+    try {
+      action()
+    } finally {
+      this.joined = null
+    }
+    for (const run of joined) await run()
+  }
+  /** called when a command opens a dialog in its turn (a PDF page chooser): waiting Saves */
+  readonly turnDialogWatchers = new Set<() => void>()
   /** the name of the selection step the press under way made (recorded when it ends) */
   selectionLabel: Key | null = null
   /** the last run of outline nudges: one history step while they are less than a second apart */

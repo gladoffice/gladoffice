@@ -87,10 +87,13 @@ export function editing(ed: EditorState) {
 }
 /** applies what is under way (Save, Export, Apply in the modal) */
 export function finishPending(ed: EditorState) {
+  const pending = editing(ed)
   const text = ed.text ? commitText(ed, true) : undefined
   commitTransform(ed)
   if (!ed.handler?.pending || ed.handler.pending()) ed.handler?.commit?.()
   exitMode(ed)
+  // the selection it leaves, for the commands requested over it (Busy)
+  if (pending) ed.doc.noteSettled()
   return text
 }
 /**
@@ -100,12 +103,14 @@ export function finishPending(ed: EditorState) {
 export function settle(ed: EditorState) {
   if (ed.settling) return
   ed.settling = true
+  const pending = !!ed.moving || (!ed.mode && !!ed.handler?.pending?.())
   try {
     commitTransform(ed)
     if (!ed.mode && ed.handler?.pending?.()) ed.handler.commit?.()
   } finally {
     ed.settling = false
   }
+  if (pending) ed.doc.noteSettled()
 }
 
 /** Close a selection outline in its own input turn before capturing the requested mask. */

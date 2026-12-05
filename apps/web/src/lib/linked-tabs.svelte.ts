@@ -5,7 +5,7 @@
  * writes it back there.
  * Loaded when an editor first opens one; the links live in memory only.
  */
-import { isPlatformCancellation, type EditorCapture } from '@gladoffice/platform'
+import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { editorKinds, linkedKindFor } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
@@ -21,6 +21,7 @@ import {
   saveTab,
   savedMessage,
   serialize,
+  settleSaved,
   workspace,
   type Tab,
 } from './workspace.svelte'
@@ -77,12 +78,8 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     await tab.recovery.pause()
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
-    const generation = tab.generation
-    const {
-      notices: _notices,
-      saveAsFormat: _format,
-      ...file
-    } = (await serialize(tab)) as EditorCapture
+    const taken = await serialize(tab)
+    const { notices: _notices, saveAsFormat: _format, ...file } = taken.file
     const requestId = crypto.randomUUID()
     const answer = await new Promise<Outcome>((resolve) => {
       pending.set(requestId, { hostId: host.id, resolve })
@@ -97,11 +94,10 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       return false
     }
     if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
-    if (tab.generation === generation) {
-      tab.dirty = false
-      await removeOwnRecovery(tab)
-    }
-    tab.send(savedMessage(tab, file, file, !tab.dirty))
+    if (tab.generation === taken.revision) await removeOwnRecovery(tab)
+    // after the last await: an edit reported meanwhile keeps the tab unsaved
+    settleSaved(tab, taken.revision)
+    tab.send(savedMessage(tab, taken.token, file, !tab.dirty))
     notify(() => t(notices.updated), false, {
       label: () => t('linkedUndo'),
       run: () => findTab(host.id)?.send({ type: 'linked-undo' }),
