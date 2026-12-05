@@ -65,3 +65,12 @@ export interface CommandSearchSource {
 
 /** What `QuickAccess` takes: the adapter, often from a dynamic import (its code on use). */
 export type CommandSearchProvider = () => CommandSearchSource | Promise<CommandSearchSource>
+
+/**
+ * The quick-access group of an editor with a command search: it keeps the editor's search and
+ * its interface language, where the assistant's find_control reads them (command-search.md,
+ * The assistant asks where).
+ */
+export interface CommandSearchHost extends HTMLElement {
+  commandSearch?: { provider: CommandSearchProvider; lang(): string }
+}

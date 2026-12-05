@@ -436,13 +436,13 @@ limit? }` answers the ranked matches of the tab's index (id, name in the interfa
   right-click menu", "Not available here right now"). Neither ever runs a command: Run is not
   offered to an agent; the assistant explains the steps by the names shown, or does the work
   with the editor's own tools.
-- **Reaching the editor's index.** `QuickAccess` registers its `search` provider, the group it
-  draws and its interface language in a small registry of its document
-  (`command-search/registry.ts`, `registerCommandSearch`, part of the quick-access code). The
+- **Reaching the editor's index.** `QuickAccess` keeps its `search` provider and its interface
+  language on the group it draws (`.gladoffice-quick-access`, `CommandSearchHost` in
+  `command-search/types.ts`): a property, a few bytes in the quick-access code. The
   shell asks the tab's editor over the editor control RPC (`findControls`, `showControl`,
   agent-rpc.md); the editor endpoint loads the agent's entry (`command-search/assistant.ts`,
   in the lazy `command-search` chunk, nothing in a first open) and runs it over the quick
-  access registered in the editor's root (the frame's document, or an in-page editor's
+  access drawn in the editor's root (the frame's document, or an in-page editor's
   container). An editor with no quick access (a viewer) answers `unsupported`: "There is no
   controls index in this tab."
 - **The shell's own controls.** Without a tab (a conversation on Home), and beside a tab's
