@@ -6,7 +6,7 @@
   import { hasBackground } from '../../model/background'
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { coarsePointer } from '../../hooks/coarse-pointer'
-  import { getNodeWorldBBox } from '../../model/geometry'
+  import { getNodeWorldBBox, getNodeWorldMatrix } from '../../model/geometry'
   import {
     ZOOM_MAX,
     ZOOM_MIN,
@@ -24,11 +24,12 @@
   import CanvasNode from './CanvasNode.svelte'
   import NodeEditOverlay from './NodeEditOverlay.svelte'
   import SceneDefs from './SceneDefs.svelte'
-  import { RENDER_ID_PREFIX } from './scene'
+  import { RENDER_ID_PREFIX, TEXT_DRAFT, type TextDraftView } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
   import ShapeAdjustHandles from './ShapeAdjustHandles.svelte'
   import ShapeHandlesOverlay from './ShapeHandlesOverlay.svelte'
   import SnapGuides from './SnapGuides.svelte'
+  import TextEditBox from './TextEditBox.svelte'
   // the canvas scrollbars load right after the canvas first shows, in no first open
   // (docs/spec/editors.md, Canvas scrollbars)
   const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
@@ -83,6 +84,32 @@
     () => svg,
     () => displayProject,
   )
+  // the layer being edited in place, and its typed text: a keystroke changes only the value,
+  // which only that layer reads (scene.ts, TEXT_DRAFT)
+  const editingTextId = $derived(interaction.textDraft?.nodeId)
+  setContext<TextDraftView>(TEXT_DRAFT, {
+    id: () => editingTextId,
+    value: () => interaction.textDraft?.value ?? '',
+  })
+  // any change to that layer from outside (undo, an agent, the layer replaced, hidden,
+  // locked or deleted, another document) ends the edit without committing
+  // (docs/spec/svg-editor.md, Text)
+  const editedLayer = $derived(interaction.textDraft?.layer)
+  $effect(() => {
+    void project
+    if (editingTextId && !interaction.isEditingLayerIntact(editingTextId, editedLayer))
+      untrack(() => interaction.endTextFromOutside())
+  })
+  // the box follows its layer as drawn: moved, animated or restyled while it is open
+  const editedMatrix = $derived(
+    editingTextId && displayProject.nodes[editingTextId]
+      ? getNodeWorldMatrix(displayProject, editingTextId)
+      : undefined,
+  )
+  const shownTextNode = $derived.by(() => {
+    const node = editingTextId ? displayProject.nodes[editingTextId] : undefined
+    return node?.type === 'text' ? node : undefined
+  })
 
   const cursorClass = $derived(
     interaction.isPanning
@@ -229,6 +256,8 @@
     tabindex="0"
     data-file-drop
     onpointerdowncapture={(event) => {
+      // a press in the text editing box places its caret; the box keeps the focus
+      if (event.target instanceof Element && event.target.closest('.canvas-text-box')) return
       pointerFocused = true
       event.currentTarget.focus({ preventScroll: true })
     }}
@@ -369,7 +398,8 @@
           />
         </g>
       {/if}
-      {#if interaction.selectionBBox}
+      <!-- the handles of a text being edited would cover its letters (svg-editor.md, Text) -->
+      {#if interaction.selectionBBox && !editingTextId}
         <SelectionOverlay bbox={interaction.selectionBBox} {zoom} {coarse} />
       {/if}
       <!-- above the scale handles: a shape handle wins where they meet (Shape handles) -->
@@ -413,34 +443,14 @@
     </svg>
 
     {#if interaction.textDraft}
-      <input
-        class="canvas-text-editor"
-        aria-label={t('canvas.textContent')}
-        value={interaction.textDraft.value}
-        style:left="calc(50% + {panX +
-          (interaction.textDraft.point.x - project.width / 2) * zoom}px)"
-        style:top="calc(50% + {panY +
-          (interaction.textDraft.point.y - project.height / 2) * zoom}px)"
-        style:font-size="{Math.max(12, (interaction.textDraft.fontSize ?? 32) * zoom)}px"
-        onfocus={(event) => event.currentTarget.select()}
-        onpointerdown={(event) => event.stopPropagation()}
-        oninput={(event) => interaction.setTextValue(event.currentTarget.value)}
-        onkeydown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault()
-            event.currentTarget.blur()
-          }
-          if (event.key === 'Escape') {
-            event.preventDefault()
-            event.currentTarget.dataset.cancelled = 'true'
-            interaction.cancelText()
-          }
-        }}
-        onblur={(event) => {
-          if (event.currentTarget.dataset.cancelled !== 'true')
-            interaction.commitText(event.currentTarget.value)
-        }}
-        {@attach (input) => input.focus()}
+      <TextEditBox
+        draft={interaction.textDraft}
+        matrix={editedMatrix ?? interaction.textDraft.box.matrix}
+        node={shownTextNode}
+        {svg}
+        view={{ zoom, panX, panY, width: artboardWidth, height: artboardHeight }}
+        label={t('canvas.textContent')}
+        {interaction}
       />
     {/if}
 

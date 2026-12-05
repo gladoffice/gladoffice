@@ -33,6 +33,18 @@ export const RENDER_ID_PREFIX = Symbol('render-id-prefix')
  */
 export const GHOST_RENDER = Symbol('ghost-render')
 
+/**
+ * Svelte context key of the text being edited in place: getters of its layer's id and of the
+ * typed text. The canvas draws that layer with the typed text, so the text the editing box
+ * shows is the drawing itself (docs/spec/svg-editor.md, Text); only that layer reads the
+ * value, so a keystroke redraws one layer.
+ */
+export const TEXT_DRAFT = Symbol('text-draft')
+export interface TextDraftView {
+  id: () => string | undefined
+  value: () => string
+}
+
 /** A gradient's id on the canvas; `prefix` keeps it unique to this tab. */
 export function gradientId(nodeId: string, target: 'fill' | 'stroke', prefix = ''): string {
   return `${prefix}paint-${target}-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`

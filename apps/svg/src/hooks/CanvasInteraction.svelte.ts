@@ -19,7 +19,7 @@ import {
   type SnapGuide,
   type SnapTargets,
 } from '../model/snap'
-import type { NodeId, PathNode, Project, Vec2 } from '../model/types'
+import type { NodeId, PathNode, Project, TextNode, Vec2 } from '../model/types'
 import { boneTip } from '../bones/edit'
 import {
   addBoneByDrag,
@@ -60,6 +60,7 @@ import {
 import { resizeShapePatch } from '../model/shape-handles'
 import { overlayHandle, ShapeHandles } from './ShapeHandles.svelte'
 import { drawnShape, gestureFactors, resizedShapePatch, shapeSnapshots } from './shape-tool'
+import { measureTextEditBox, textEditBoxFor } from './text-edit-box'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
 
@@ -278,8 +279,11 @@ export class CanvasInteraction {
     if (!this.textDraft) return
     const { nodeId } = this.textDraft
     if (nodeId) {
-      // an edit in place: one undo step; an empty input keeps the old text
+      // an edit in place: one undo step; an empty input keeps the old text, and a box left
+      // untouched commits nothing (an undo or an agent's edit meanwhile stays)
+      const { edited, layer } = this.textDraft
       this.textDraft = null
+      if (!edited || !this.isEditingLayerIntact(nodeId, layer)) return
       const node = this.#editor.document.project.nodes[nodeId]
       if (node?.type !== 'text' || !value.trim() || value === node.text) return
       const command = SetNodePropsCommand([nodeId], forAll({ text: value }))
@@ -301,33 +305,60 @@ export class CanvasInteraction {
   }
 
   /**
+   * Whether the layer edited in place is still the one the box opened on, and editable: not
+   * replaced, changed, hidden, locked or removed from outside (docs/spec/svg-editor.md, Text).
+   */
+  isEditingLayerIntact(nodeId: NodeId, layer: TextNode | undefined): boolean {
+    const project = this.#editor.document.project
+    return project.nodes[nodeId] === layer && isEditableNode(project, nodeId)
+  }
+
+  /**
+   * The edited layer changed from outside (undo, redo, an agent, the layer deleted,
+   * another document): the edit ends without committing and the canvas takes the focus.
+   */
+  endTextFromOutside(): void {
+    this.textDraft = null
+    this.#workspace()?.focus({ preventScroll: true })
+  }
+
+  /**
    * A double-click on a text layer with the Select tool edits it in place
    * (docs/spec/svg-editor.md, Text). The click that starts the selection captures the
-   * pointer, so the text is looked up by position.
+   * pointer, so the text is looked up by position, through the selection's handles only (a
+   * small text's handles cover it once the first click selects it).
    */
   #editTextAt(event: MouseEvent): boolean {
     if (this.#editor.tool.active !== 'select') return false
-    const hit = document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target
-    const nodeId =
-      hit instanceof Element ? hit.closest<SVGElement>('[data-node-id]')?.dataset.nodeId : undefined
+    const hits = document.elementsFromPoint?.(event.clientX, event.clientY) ?? [
+      document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target,
+    ]
+    const top = hits.find((hit) => !(hit instanceof Element && hit.closest('.selection-overlay')))
+    const layer = top instanceof Element ? top.closest<SVGElement>('[data-node-id]') : null
+    const nodeId = layer?.dataset.nodeId
     const project = this.#editor.document.project
     const node = nodeId ? project.nodes[nodeId] : undefined
     if (!nodeId || node?.type !== 'text' || !isEditableNode(project, nodeId)) return false
     event.preventDefault()
-    const box = getNodeWorldBBox(this.#displayProject(), nodeId)
+    const drawn = this.#displayProject().nodes[nodeId]
+    const shown = drawn?.type === 'text' ? drawn : node
     const matrix = getNodeWorldMatrix(this.#displayProject(), nodeId)
+    const element = layer?.querySelector('text')
     this.#editor.selection.select([nodeId])
     this.textDraft = {
-      point: { x: box.x, y: box.y + box.height * 0.8 },
+      point: { x: matrix.e, y: matrix.f },
       value: node.text,
+      layer: node,
+      edited: false,
       nodeId,
-      fontSize: node.fontSize * Math.hypot(matrix.a, matrix.b),
+      // the drawn text as the canvas shows it (docs/spec/svg-editor.md, Text)
+      box: element ? measureTextEditBox(element, shown, matrix) : textEditBoxFor(shown, matrix),
     }
     return true
   }
 
   setTextValue(value: string): void {
-    if (this.textDraft) this.textDraft = { ...this.textDraft, value }
+    if (this.textDraft) this.textDraft = { ...this.textDraft, value, edited: true }
   }
 
   zoomAtViewportPoint(nextZoom: number, viewportX: number, viewportY: number): void {
@@ -480,7 +511,13 @@ export class CanvasInteraction {
     }
     if (activeTool === 'text') {
       event.preventDefault()
-      this.textDraft = { point: start, value: 'Text' }
+      // the box draws the new text where it will be: its baseline starts at the click
+      this.textDraft = {
+        point: start,
+        value: 'Text',
+        edited: false,
+        box: textEditBoxFor(createText(), { a: 1, b: 0, c: 0, d: 1, e: start.x, f: start.y }),
+      }
       return
     }
     if (activeTool !== 'select') return
