@@ -18120,7 +18120,6 @@
             "items": {
               "properties": {
                 "name": {
-                  "required": true,
                   "type": "string"
                 },
                 "role": {
