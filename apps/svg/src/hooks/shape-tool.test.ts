@@ -6,7 +6,9 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createGroup } from '../model/factories'
 import type { SceneNode, ShapeNode } from '../model/types'
-import { shapeKit } from '../shapes/lazy.svelte'
+import { rect } from '../bones/testing'
+import { loadShapeKit, shapeKit } from '../shapes/lazy.svelte'
+import { forAll, SetNodePropsCommand } from '../store/commands'
 import { enterMode } from '../store/mode'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
@@ -238,6 +240,51 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     expect(after).toMatchObject({ width: 200, height: 100 })
     expect(after.transform).toMatchObject({ scaleX: 1, x: 100, y: 100 })
     expect(after.d).toBe(shapeKit.current!.shapeOutline('rounded-rect', 200, 100).d)
+  })
+
+  it('W in Properties on a scaled shape stores the size with scale 1, as the handles do', async () => {
+    const app = mountApp()
+    await pick(app, 'rounded-rect')
+    app.drag([
+      [100, 100],
+      [200, 200],
+    ])
+    const drawn = added(app) as ShapeNode
+    app.editor.document.execute(
+      SetNodePropsCommand([drawn.id], forAll({ transform: { ...drawn.transform, scaleX: 2 } })),
+    )
+    flushSync()
+    const width = app.view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    expect(width.value).toBe('200')
+    fireEvent.focus(width)
+    width.value = '300'
+    fireEvent.input(width)
+    flushSync()
+    const after = app.project().nodes[drawn.id] as ShapeNode
+    expect(after.width).toBeCloseTo(300)
+    expect(after.transform.scaleX).toBe(1)
+    expect(after.d).toBe(shapeKit.current!.shapeOutline('rounded-rect', after.width, 100).d)
+  })
+
+  it('a resize looks shapes up by own id: a rectangle named constructor keeps its geometry', async () => {
+    await loadShapeKit()
+    const app = mountApp([rect('constructor', { x: 100, y: 100 })])
+    app.editor.selection.select(['constructor'])
+    flushSync()
+    const corner = app.viewport.querySelector('[data-transform-handle="se"]')!
+    app.drag(
+      [
+        [140, 120],
+        [160, 130],
+        [180, 140],
+      ],
+      {},
+      corner,
+    )
+    const after = app.project().nodes.constructor as SceneNode
+    expect(after.type).toBe('rect')
+    expect(after).toMatchObject({ width: 40, height: 20 })
+    expect(after.transform.scaleX).toBeCloseTo(2)
   })
 
   it('Escape on the button closes the flyout it opened', async () => {

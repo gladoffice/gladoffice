@@ -268,7 +268,7 @@ export function prepareAnimationAwareCommand(
   const boneMatrices = project.bones
     ? partMatrices(sampledProjectAt(project, currentTime), currentTime)
     : null
-  const basePatches: Partial<Record<NodeId, NodePropsPatch>> = {}
+  const basePatches: Partial<Record<NodeId, NodePropsPatch>> = Object.create(null)
   const writes: KeyframeWrite[] = []
   let protectsAnimatedBase = false
   let unfolded = false

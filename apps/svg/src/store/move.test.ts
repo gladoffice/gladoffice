@@ -67,4 +67,21 @@ describe('per-layer patches', () => {
     expect(nodes.width!.transform.x).toBe(55)
     expect(nodes.adjust).not.toHaveProperty('adjust')
   })
+
+  it('a layer named after an inherited key with no patch of its own stays as it is', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(
+      makeProject({
+        bones: [],
+        nodes: [rect('a', { x: 10, y: 10 }), rect('constructor', { x: 50, y: 10 })],
+      }),
+      true,
+    )
+    const before = editor.document.project.nodes.constructor
+    editor.document.execute(
+      SetNodePropsCommand(['a', 'constructor'], byNode({ a: { name: 'moved' } })),
+    )
+    expect(editor.document.project.nodes.a!.name).toBe('moved')
+    expect(editor.document.project.nodes.constructor).toEqual(before)
+  })
 })

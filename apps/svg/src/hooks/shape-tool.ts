@@ -33,21 +33,19 @@ export function drawnShape(
 }
 
 /** The selected shape layers as a resize starts, to draw again at their new sizes. */
-export function shapeSnapshots(
-  project: Project,
-  ids: readonly NodeId[],
-): Record<NodeId, ShapeNode> {
-  const shapes: Record<NodeId, ShapeNode> = {}
+export function shapeSnapshots(project: Project, ids: readonly NodeId[]): Map<NodeId, ShapeNode> {
+  const shapes = new Map<NodeId, ShapeNode>()
   for (const id of ids) {
-    const node = project.nodes[id]
-    if (node?.type === 'shape') shapes[id] = node
+    const node = Object.hasOwn(project.nodes, id) ? project.nodes[id] : undefined
+    if (node?.type === 'shape') shapes.set(id, node)
   }
   return shapes
 }
 
 /**
- * A resized shape's patch: its new size and outline in place of the scale (before the
- * gallery has loaded, the scale as any layer's).
+ * A resized shape's patch: its new size and outline in place of the scale, the scale ±1
+ * (before the gallery has loaded, the scale as any layer's). The handles and the Properties
+ * panel both resize through it.
  */
 export function resizedShapePatch(shape: ShapeNode, transform: Transform): NodePropsPatch {
   const kit = shapeKit.current
@@ -56,8 +54,9 @@ export function resizedShapePatch(shape: ShapeNode, transform: Transform): NodeP
 }
 
 /**
- * The Properties panel's W or H of a shape (its shown size, scale included): the outline drawn
- * again at that size, as a handle resize does; null before the gallery has loaded.
+ * The Properties panel's W or H of a shape (its shown size, scale included): the scale
+ * turned into size as a handle resize does (resizedShapePatch), then the outline drawn at the
+ * new size with its top left corner kept; null before the gallery has loaded.
  */
 export function shapeSizePatch(
   shape: ShapeNode,
@@ -66,8 +65,8 @@ export function shapeSizePatch(
 ): NodePropsPatch | null {
   const kit = shapeKit.current
   if (!kit || !kit.isShapeId(shape.shapeId)) return null
-  const scale = Math.abs(axis === 'width' ? shape.transform.scaleX : shape.transform.scaleY) || 1
-  return redrawnPatch(kit.redrawShape(shape, { [axis]: size / scale }))
+  const unscaled = { ...shape, ...resizedShapePatch(shape, shape.transform) } as ShapeNode
+  return redrawnPatch(kit.redrawShape(unscaled, { [axis]: size }))
 }
 
 function redrawnPatch(shape: ShapeNode): NodePropsPatch {

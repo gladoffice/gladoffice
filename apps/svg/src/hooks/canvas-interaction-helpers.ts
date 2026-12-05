@@ -58,7 +58,7 @@ export type Gesture =
       mergeKey: string
       targets: SnapTargets | null
       /** gallery shapes drawn again at their new size (Design mode; shape-tool.ts) */
-      shapes: Record<NodeId, ShapeNode>
+      shapes: ReadonlyMap<NodeId, ShapeNode>
     }
   | {
       kind: 'rotate'

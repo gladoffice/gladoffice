@@ -518,7 +518,7 @@ export class CanvasInteraction {
           shapes:
             this.#editor.mode.mode === 'design'
               ? shapeSnapshots(displayProject, currentSelection)
-              : {},
+              : new Map(),
         }
       }
       return
@@ -624,7 +624,8 @@ export class CanvasInteraction {
       return
     }
 
-    const patches: Record<NodeId, NodePropsPatch> = {}
+    // keyed by layer id: no inherited keys (a layer may be named "constructor")
+    const patches: Record<NodeId, NodePropsPatch> = Object.create(null)
     const snapping = this.#snapping(event)
     const threshold = SNAP_PX / (this.#editor.viewport.zoom || 1)
     if (current.kind === 'move') {
@@ -697,7 +698,7 @@ export class CanvasInteraction {
           scaleX: snapshot.transform.scaleX * factors.x,
           scaleY: snapshot.transform.scaleY * factors.y,
         }
-        const shape = current.shapes[snapshot.id]
+        const shape = current.shapes.get(snapshot.id)
         patches[snapshot.id] = shape
           ? resizedShapePatch(shape, { ...shape.transform, ...transform })
           : { transform }
