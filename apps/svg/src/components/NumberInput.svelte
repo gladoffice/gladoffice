@@ -41,12 +41,18 @@
     void editor.selection.selectedBoneId
     typed = null
   })
+  /**
+   * The document's revision when the typing started: a commit that runs before the reset
+   * above (Chromium blurs a field as a redo removes its panel) still sends nothing.
+   */
+  let typedAt = -1
 
   function commit() {
     const text = typed
     typed = null
     const number = Number(text)
-    if (text !== null && text.trim() !== '' && Number.isFinite(number)) {
+    const current = typedAt === editor.document.revision
+    if (current && text !== null && text.trim() !== '' && Number.isFinite(number)) {
       // one undo step per commit, also in a field still focused after Enter
       const key = nextMergeKey(fieldKey)
       onChange(number, key)
@@ -65,6 +71,7 @@
     if (event.key === 'Enter') commit()
   }}
   oninput={(event) => {
+    if (typed === null) typedAt = editor.document.revision
     typed = event.currentTarget.value
   }}
 />

@@ -273,13 +273,18 @@ function onZoomKey(editor: Editor, action: ZoomKey | undefined, event: KeyboardE
 
 /** The editor's shortcuts, on this tab's key target for as long as the caller lives. */
 /**
- * Ctrl or Cmd+S in a focused field leaves it first, so the number typed there is in the
- * document (and counted as a change) before the shell asks for the save.
+ * Ctrl or Cmd+S in a focused field leaves it first, so what was typed there (a number, a
+ * bone's new name) is in the document and counted as a change, then asks for the save
+ * itself: a field that keeps its keys to itself (the rename box) cannot swallow it. A key
+ * pressed while an input method composes is the composition's.
  */
-function leaveFieldBeforeSave(event: KeyboardEvent): void {
+function saveFromField(editor: Editor, event: KeyboardEvent): void {
   if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's') return
-  const field = event.target
-  if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.blur()
+  if (event.isComposing || !isEditableTarget(event.target)) return
+  if (event.target instanceof HTMLElement) event.target.blur()
+  event.preventDefault()
+  event.stopPropagation()
+  editor.host.request(event.shiftKey ? 'save-as' : 'save')
 }
 
 export function useKeyboardShortcuts(editor: Editor): void {
@@ -295,7 +300,7 @@ export function useKeyboardShortcuts(editor: Editor): void {
     const offSaveKey = on(
       editor.keyTarget,
       'keydown',
-      (event) => leaveFieldBeforeSave(event as KeyboardEvent),
+      (event) => saveFromField(editor, event as KeyboardEvent),
       {
         capture: true,
       },

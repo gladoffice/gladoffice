@@ -128,6 +128,17 @@ describe('the colour picker', () => {
     expect(changes.at(-1)).toMatchObject({ from: { x: 200, y: 50 }, to: { x: 0, y: 50 } })
   })
 
+  it('closing the popover from its swatch keeps the focus on the swatch', () => {
+    const { trigger } = setup()
+    trigger.focus()
+    trigger.click()
+    flushSync()
+    trigger.click()
+    flushSync()
+    expect(document.activeElement).toBe(trigger)
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+  })
+
   it('a number typed and not left is sent when a click outside closes the popover', () => {
     const changes: Paint[] = []
     const view = render(ColorPicker, {

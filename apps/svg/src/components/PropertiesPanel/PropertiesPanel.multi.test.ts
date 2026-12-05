@@ -99,6 +99,41 @@ describe('editing several layers at once', () => {
     expect(node('a').width).toBe(44)
   })
 
+  it('a field left as a redo removes it sends nothing', () => {
+    const { editor, view } = setup([createRect({ id: 'a' })])
+    editor.selection.clear()
+    flushSync()
+    const artboard = () => editor.document.project
+    const height = view.getByRole('spinbutton', { name: 'Height' }) as HTMLInputElement
+    fireEvent.focus(height)
+    height.value = '500'
+    fireEvent.input(height)
+    fireEvent.blur(height)
+    flushSync()
+    editor.document.undo()
+    flushSync()
+    const width = view.getByRole('spinbutton', { name: 'Width' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '77'
+    fireEvent.input(width)
+    // Chromium blurs a focused field as its panel is removed, before any reset of it runs
+    const { remove } = Element.prototype
+    Element.prototype.remove = function (this: Element) {
+      if (this.contains(width)) fireEvent.blur(width)
+      remove.call(this)
+    }
+    // the redo and a layer selected with it: the artboard fields go
+    try {
+      editor.document.redo()
+      editor.selection.select(['a'])
+      flushSync()
+    } finally {
+      Element.prototype.remove = remove
+    }
+    expect(view.queryByRole('spinbutton', { name: 'Width' })).toBeNull()
+    expect(artboard()).toMatchObject({ width: 800, height: 500 })
+  })
+
   it('typed text is dropped by an undo and redo, though they bring the document back', () => {
     const { editor, view, node } = setup([createRect({ id: 'a', width: 10, height: 10 })])
     const height = view.getByRole('spinbutton', { name: 'H' }) as HTMLInputElement

@@ -186,6 +186,27 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('a save asked for in code leaves a number typed and not left out, and it still counts', async () => {
+    const file = svgFile(SOURCE)
+    const tab = await open(file)
+    const width = tab.host.querySelector<HTMLInputElement>('input[aria-label="Width"]')!
+    width.focus()
+    width.value = '88'
+    width.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    // an AI's save or a recovery capture: the draft is not part of the document
+    expect(await tab.handle.save({ background: true })).toBe(file)
+    expect(await tab.handle.save()).toBe(file)
+    expect(document.activeElement).toBe(width)
+    // leaving the field afterwards sends it
+    width.blur()
+    flushSync()
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    const saved = await tab.handle.save()
+    expect(readSvgFile(new TextDecoder().decode(saved.bytes), 'drawing.svg').project.width).toBe(88)
+    tab.handle.dispose()
+  })
+
   it('an animated svg round-trips through save and open', async () => {
     const base = createDefaultProject()
     const [backdrop, group] = base.rootIds

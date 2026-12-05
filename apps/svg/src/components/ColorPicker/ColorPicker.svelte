@@ -156,7 +156,8 @@
   function close() {
     // a number field focused in the popover sends what was typed on blur
     const focused = document.activeElement
-    if (focused instanceof HTMLElement && root?.contains(focused)) focused.blur()
+    // (only one in the popover: the swatch keeps its focus, so the keyboard can open it again)
+    if (focused instanceof HTMLElement && popover?.contains(focused)) focused.blur()
     open = false
   }
 
