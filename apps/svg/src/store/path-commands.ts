@@ -75,36 +75,35 @@ export function baseFieldsOf(node: SceneNode): BaseNode {
   ) as unknown as BaseNode
 }
 
-/** Attributes about a layer's outline or identity, which a new outline (a boolean's) drops. */
-const OUTLINE_ATTRIBUTES = new Set([
-  'id',
-  'd',
-  'points',
-  'pathLength',
-  'fill-rule',
-  'clip-rule',
-  'x',
-  'y',
-  'width',
-  'height',
-  'rx',
-  'ry',
-  'cx',
-  'cy',
-  'r',
-  'x1',
-  'y1',
-  'x2',
-  'y2',
+/**
+ * Unmodelled paint attributes that mean the same wherever the layer is: what a new outline in
+ * its place (a boolean's) keeps. A clip, mask or filter reference, a style or class (which may
+ * hold one) and anything in coordinates are left out.
+ */
+const PAINT_ATTRIBUTES = new Set([
+  'fill-opacity',
+  'stroke-opacity',
+  'opacity',
+  'mix-blend-mode',
+  'isolation',
+  'paint-order',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-miterlimit',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'color',
+  'visibility',
+  'shape-rendering',
 ])
 
 /**
  * The fields a new path in `node`'s place keeps (a boolean op's result): `baseFieldsOf` with
- * only the presentation attributes (fill-opacity and the like).
+ * only the paint attributes that do not depend on its coordinates.
  */
 export function presentationFieldsOf(node: SceneNode): BaseNode {
   const { attrs, ...base } = baseFieldsOf(node)
-  const kept = Object.entries(attrs ?? {}).filter(([name]) => !OUTLINE_ATTRIBUTES.has(name))
+  const kept = Object.entries(attrs ?? {}).filter(([name]) => PAINT_ATTRIBUTES.has(name))
   return kept.length ? { ...base, attrs: Object.fromEntries(kept) } : base
 }
 

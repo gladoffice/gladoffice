@@ -131,6 +131,38 @@ describe('boolean ops', () => {
     expect(project.nodes.joined!.attrs).toEqual({ 'fill-opacity': '0.5' })
   })
 
+  it("a boolean result drops the bottom layer's clip, mask and filter", async () => {
+    // a clip in the bottom layer's own coordinates would hide the moved result
+    const bottom = createPath({
+      id: 'bottom',
+      d: 'M0 0H10V10H0Z',
+      transform: { x: 100, y: 0 } as never,
+      attrs: {
+        'clip-path': 'url(#local)',
+        mask: 'url(#m)',
+        filter: 'url(#f)',
+        style: 'clip-path:url(#local)',
+        class: 'clipped',
+        transform: 'translate(5 0)',
+        'fill-opacity': '0.5',
+        'stroke-opacity': '0.25',
+        'stroke-linejoin': 'round',
+        'mix-blend-mode': 'screen',
+      },
+    })
+    const top = createPath({ id: 'top', d: 'M105 0H115V10H105Z' })
+    const project = await apply(
+      { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
+      [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+    )
+    expect(project.nodes.joined!.attrs).toEqual({
+      'fill-opacity': '0.5',
+      'stroke-opacity': '0.25',
+      'stroke-linejoin': 'round',
+      'mix-blend-mode': 'screen',
+    })
+  })
+
   it('subtract keeps the hole, and shapes in a moved group are combined where they show', async () => {
     const project = await apply(createBlankProject(), [
       { op: 'addGroup', id: 'g', x: 200, y: 0 },
