@@ -179,3 +179,50 @@ it('the planner counts as format-only the row and column operations the one clas
   for (const kind of structure)
     expect(FORMAT_ONLY_STRUCTURE.has(kind), kind).toBe(SAVE_OPERATIONS[kind] === 'format')
 })
+
+// a sheet plan changes values when it renames, adds, removes or reorders sheets (3D
+// references and names read the tab order); hiding or showing a sheet does not
+describe('a sheet plan', () => {
+  /** two sheets, the package relationships naming no workbook (a strict save refuses it) */
+  const twoSheets = () =>
+    packageOf((all) => {
+      CASES['package relationships that name no workbook']!(all)
+      all.set(
+        'xl/workbook.xml',
+        all
+          .get('xl/workbook.xml')!
+          .replace('</sheets>', '<sheet name="Other" sheetId="2" r:id="rId4"/></sheets>'),
+      )
+      all.set(
+        'xl/_rels/workbook.xml.rels',
+        WORKBOOK_RELS.replace(
+          '</Relationships>',
+          `<Relationship Id="rId4" Type="${REL}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`,
+        ),
+      )
+      all.set('xl/worksheets/sheet2.xml', SHEET)
+    })
+  const plan = (order: string[]) => ({
+    renames: [],
+    additions: [],
+    removals: [],
+    order,
+    hiddenChanges: [{ sheetName: 'Other', hidden: true }],
+  })
+
+  it('that only hides a sheet, the tab order as it was, saves as the writers always did', async () => {
+    const saved = await applyCellEditsToXlsx(await twoSheets(), [], [], [], plan(['Data', 'Other']))
+    const workbook = await (
+      await JSZip.loadAsync(saved.buffer)
+    )
+      .file('xl/workbook.xml')!
+      .async('text')
+    expect(workbook).toContain('<sheet state="hidden" name="Other"')
+  })
+
+  it('that reorders the sheets reads the package strictly and refuses it', async () => {
+    await expect(
+      applyCellEditsToXlsx(await twoSheets(), [], [], [], plan(['Other', 'Data'])),
+    ).rejects.toThrow(/names no workbook/)
+  })
+})

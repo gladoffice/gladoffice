@@ -1335,7 +1335,10 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     2026-12-05).** The refusals above apply to a save that changes what formulas may read
     (`SAVE_OPERATIONS`; the planner's `writesValues` counts a cell value or formula, a
     constant fill, a row or column operation the classifier counts as value-changing, a
-    sheet plan, defined names, a filter, a hyperlink, a table or a pivot), because the
+    sheet plan that renames, adds or removes a sheet or whose tab order differs element by
+    element from the file's (3D references and names may read the order; one that only
+    hides or shows sheets does not count), defined names, a filter, a hyperlink, a table or
+    a pivot), because the
     values pass must read those parts exactly. Any other save (a plain save, cell formats,
     row heights, column widths and styles, and the other format-only requests) reads a part
     the canonical reader refuses as the namespace-aware writers always took it, with the
@@ -1349,7 +1352,9 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     workbook relationship target that names no part and package relationships that name no
     workbook: `a plain save goes through`, `a bold A1 saves, the value kept`,
     `a value edit refuses`; and
-    `a part stored twice in different letter case refuses even a plain save`.
+    `a part stored twice in different letter case refuses even a plain save`,
+    `that only hides a sheet, the tab order as it was, saves as the writers always did`,
+    `that reorders the sheets reads the package strictly and refuses it`.
   - **Relationships:** every relationship, the package's `officeDocument` one included,
     is resolved through the same tokenizer and one resolver (`relationshipTargets`), and
     every lookup of the workbook, its worksheets and a sheet's part (the planner, the
