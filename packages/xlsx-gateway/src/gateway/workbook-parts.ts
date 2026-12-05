@@ -62,9 +62,16 @@ export interface WorkbookParts {
   readonly sheets: ReadonlyMap<string, string>
 }
 
-export async function workbookParts(source: PartReader): Promise<WorkbookParts> {
+/**
+ * The workbook and its worksheets. A read (`{ read: true }`) takes the workbook part as it
+ * is, so a workbook the save refuses still opens; the relationships are read the one way.
+ */
+export async function workbookParts(
+  source: PartReader,
+  options: { read?: boolean } = {},
+): Promise<WorkbookParts> {
   const entries = (await source.paths()).filter((name) => !name.endsWith('/'))
-  const read = async (part: string) => {
+  const read = async (part: string, asIs = false) => {
     let text: string
     try {
       text = await source.readText(part)
@@ -72,7 +79,7 @@ export async function workbookParts(source: PartReader): Promise<WorkbookParts> 
       if (error instanceof NonCanonicalPart) throw error
       throw new FormulaResultsError(part, 'could not be read')
     }
-    return canonicalPart(text, part)
+    return asIs ? text : canonicalPart(text, part)
   }
   const relationships = async (relsPart: string) =>
     relationshipTargets(await read(entryOf(entries, relsPart)), relsPart)
@@ -86,7 +93,7 @@ export async function workbookParts(source: PartReader): Promise<WorkbookParts> 
   for (const relationship of await relationships(relsOf(main)))
     if (isRelationshipType(relationship.type, 'worksheet') && relationship.part)
       targets.set(relationship.id, entryOf(entries, relationship.part))
-  const workbookXml = await read(workbook)
+  const workbookXml = await read(workbook, options.read)
   const sheets = new Map<string, string>()
   const used = new Set<string>()
   for (const element of sheetElements(workbookXml, workbook)) {
@@ -112,7 +119,7 @@ export interface SheetElementSpan {
 /**
  * The workbook's <sheet> elements (workbook/sheets/sheet in SpreadsheetML), each id read
  * in the Office relationships namespace under whatever prefix binds it; a sheet with two
- * such ids refuses. `workbookXml` is in the canonical spelling.
+ * such ids refuses.
  */
 export function sheetElements(workbookXml: string, part = 'xl/workbook.xml'): SheetElementSpan[] {
   const found: SheetElementSpan[] = []

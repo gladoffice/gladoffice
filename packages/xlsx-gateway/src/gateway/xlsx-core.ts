@@ -540,7 +540,10 @@ export async function readBasicWorkbook(buffer: Buffer): Promise<ImportedXlsx> {
     if (!name || !sheetNumber) continue
     const decodedName = decodeXmlText(name)
     const id = `sheet-${sheetNumber}`
-    const worksheetPath = await resolveWorksheetPath(zip, decodedName)
+    // a read, not a save: the workbook part as it is
+    const worksheetPath = (await workbookParts(zip, { read: true })).sheets.get(decodedName)
+    if (worksheetPath === undefined)
+      throw new Error(`Sheet "${decodedName}" was not found in workbook.xml.`)
     const worksheetXml = await zip.readText(worksheetPath)
     sheets.push({
       id,

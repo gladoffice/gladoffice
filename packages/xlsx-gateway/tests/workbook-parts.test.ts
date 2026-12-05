@@ -7,7 +7,11 @@ import { describe, expect, it } from 'vitest'
 import { NonCanonicalPart } from '../src/gateway/canonical-xml'
 import { formulaResultsRemoved } from '../src/gateway/formula-results'
 import { workbookParts } from '../src/gateway/workbook-parts'
-import { createBufferEntrySource, planCellEditsToXlsx } from '../src/gateway/xlsx-gateway'
+import {
+  createBufferEntrySource,
+  planCellEditsToXlsx,
+  readBasicWorkbook,
+} from '../src/gateway/xlsx-gateway'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -110,5 +114,22 @@ describe('workbookParts', () => {
       [{ sheetName: 'One', ops: [{ kind: 'insert-rows', index: 0, count: 1 }] }],
     )
     expect(plan.replaced.get('xl/other/summary.xml')).toContain('<f>One!A2</f>')
+  })
+
+  // a read is not a save: a workbook the save refuses still reads (spreadsheet.md, Canonical
+  // parts, or no save)
+  it('a workbook the save refuses still reads its sheets', async () => {
+    const book = await zip(
+      parts({
+        'xl/workbook.xml': `<workbook xmlns="${MAIN}" xmlns:r="${REL}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><sheets><sheet name="One" sheetId="1" r:id="rId1"/><sheet name="Two" sheetId="2" r:id="rId2"/></sheets><mc:AlternateContent><mc:Choice Requires="x15"><calcPr calcId="1"/></mc:Choice><mc:Fallback><calcPr calcId="1"/></mc:Fallback></mc:AlternateContent></workbook>`,
+      }),
+    )
+    const read = await readBasicWorkbook(book)
+    expect(Object.values(read.sheetNamesById)).toEqual(['One', 'Two'])
+    await expect(
+      planCellEditsToXlsx(await createBufferEntrySource(book), [
+        { sheetName: 'One', row: 0, column: 0, writeValue: true, cell: { value: 3 } },
+      ]),
+    ).rejects.toThrow(NonCanonicalPart)
   })
 })
