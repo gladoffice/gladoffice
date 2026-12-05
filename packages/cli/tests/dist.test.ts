@@ -173,6 +173,24 @@ describe('the built package', () => {
     expect(memphis.json.summary).toContain('page ground (about 45 %)')
   })
 
+  it("names a built-in SVG sample in the reader's language from the built dist", () => {
+    // the samples' translations are bundled data, not a Vite glob the bundle empties
+    const env = {
+      ...process.env,
+      GLADOFFICE_AUDIT_LOG: 'off',
+      GLADOFFICE_SVG_LIBRARY: join(here, 'tests', 'fixtures', 'svg-library'),
+    }
+    const r = cli(
+      ['svg', 'assets', 'bouncing', 'ball', '--lang', 'fr', '--limit', '1'],
+      tempDir(),
+      env,
+    )
+    expect(r.json.detail.assets[0]).toMatchObject({
+      id: 'svg-bouncing-ball',
+      name: 'Balle rebondissante',
+    })
+  })
+
   it('renders a score PDF from the built dist', () => {
     const dir = tempDir()
     const created = cli(['music', 'create', '--out', 'song.gladmusic', '--title', 'Dist'], dir)

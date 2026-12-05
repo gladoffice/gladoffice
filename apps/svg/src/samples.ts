@@ -105,18 +105,46 @@ export const sampleUrl = (id: string, base = sampleFilesBase()): string =>
 export const sampleThumbUrl = (id: string, base = sampleFilesBase()): string =>
   new URL(`thumbs/${encodeURIComponent(id)}.webp`, base).href
 
-const files = import.meta.glob<SampleTranslations>(
-  ['../samples/translations/*.json', '!../samples/translations/pending.json'],
-  { import: 'default' },
-)
+type TranslationsModule = { default: SampleTranslations }
+
+/**
+ * Each language's file, one chunk each: plain imports, so the CLI's bundle carries them too
+ * (a Vite glob is empty there). `samples.test.ts` checks the list against the folder.
+ */
+export const SAMPLE_TRANSLATIONS: Readonly<Record<string, () => Promise<TranslationsModule>>> = {
+  ar: () => import('../samples/translations/ar.json'),
+  cs: () => import('../samples/translations/cs.json'),
+  de: () => import('../samples/translations/de.json'),
+  es: () => import('../samples/translations/es.json'),
+  fr: () => import('../samples/translations/fr.json'),
+  he: () => import('../samples/translations/he.json'),
+  hi: () => import('../samples/translations/hi.json'),
+  id: () => import('../samples/translations/id.json'),
+  it: () => import('../samples/translations/it.json'),
+  ja: () => import('../samples/translations/ja.json'),
+  ko: () => import('../samples/translations/ko.json'),
+  ms: () => import('../samples/translations/ms.json'),
+  nl: () => import('../samples/translations/nl.json'),
+  pl: () => import('../samples/translations/pl.json'),
+  pt: () => import('../samples/translations/pt.json'),
+  ru: () => import('../samples/translations/ru.json'),
+  th: () => import('../samples/translations/th.json'),
+  vi: () => import('../samples/translations/vi.json'),
+  zh: () => import('../samples/translations/zh.json'),
+  'zh-TW': () => import('../samples/translations/zh-TW.json'),
+}
 
 /**
  * The names and tags in `lang` (an interface language code), or null for English, a
  * language without a file and a failed load.
  */
 async function loadSampleTranslations(lang: string): Promise<SampleTranslations | null> {
-  const load = lang === 'en' ? undefined : files[`../samples/translations/${lang}.json`]
-  return load ? load().catch(() => null) : null
+  const load = Object.hasOwn(SAMPLE_TRANSLATIONS, lang) ? SAMPLE_TRANSLATIONS[lang] : undefined
+  return load
+    ? load()
+        .then((module) => module.default)
+        .catch(() => null)
+    : null
 }
 
 const own = (record: Record<string, string> | undefined, key: string) =>

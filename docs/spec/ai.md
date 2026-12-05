@@ -1582,7 +1582,10 @@ limit?}` find the GladOffice SVG assets (icons, illustrations, characters, loade
     `style`, `animated`, `aspect`) with `path`, the sample's `.svg` file, or for a library
     asset (kept in a bundle of its category and style, no file of its own) `bundle`, the
     bundle's JSON whose `assets[id]` is the SVG text (`svg assets finds assets by words in
-another language`, `svg assets without the library answers unavailable`).
+another language`, `svg assets without the library answers unavailable`). The samples' names
+    in `lang` are bundled with the CLI (one plain import per language, `SAMPLE_TRANSLATIONS`,
+    never a Vite glob, which the CLI bundle empties) (`packages/cli/tests/dist.test.ts`,
+    `names a built-in SVG sample in the reader's language from the built dist`).
     `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang
 code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file, asset, id?,
 page?, width?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in

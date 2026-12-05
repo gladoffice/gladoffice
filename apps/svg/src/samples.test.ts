@@ -23,6 +23,7 @@ import {
 } from './samples-contract'
 import {
   SAMPLES,
+  SAMPLE_TRANSLATIONS,
   SVG_ASSET_CATEGORIES,
   fetchSvgAsset,
   filterSvgAssets,
@@ -345,6 +346,24 @@ describe('samples contract checks', () => {
 })
 
 describe('sample files and gallery entries', () => {
+  it("every language's sample translations load as a plain import, the CLI's bundle too", async () => {
+    const folder = join(ROOT, 'apps/svg/samples/translations')
+    const langs = readdirSync(folder)
+      .filter((name) => name.endsWith('.json') && name !== 'pending.json')
+      .map((name) => name.slice(0, -'.json'.length))
+      .sort()
+    expect(Object.keys(SAMPLE_TRANSLATIONS).sort()).toEqual(langs)
+    const [ball] = await loadSvgAssets(
+      'fr',
+      SAMPLES,
+      sampleFilesBase(),
+      'https://x.invalid/',
+      async () => new Response('', { status: 404 }),
+    )
+    expect(ball).toMatchObject({ id: SAMPLES[0]!.id })
+    expect((await SAMPLE_TRANSLATIONS.fr!()).default.names[SAMPLES[0]!.id]).toBe(ball!.name)
+  })
+
   it('sample URLs follow the template files in a build and the package otherwise', () => {
     // a build: the template site, or its own templates/ folder
     expect(sampleFilesBase('https://tmpl0.gladoffice.com/')).toBe(
