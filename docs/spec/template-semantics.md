@@ -765,6 +765,41 @@ Acceptance (`packages/templates/src/template-schema.test.ts`): `the schema lists
 fields of the templates' types`, `every template in the catalogue passes the schema`, `the
 schema rejects what a template never carries`.
 
+## Sizes by category
+
+A template's `width` × `height` is a size its category allows. Most Design categories come in
+many sizes (a flyer, a card, a banner) and the specs name none for them, so the validator
+checks only the categories whose size the specs state (2026-12-05; before the check, seven
+1:1, 4:5 and 9:16 designs sat in Presentation, a deck's 16:9 category, because the video
+conversion did not look at the size of a `video` template):
+
+| Category                                        | Sizes (px)                    | Stated in                                                       |
+| ----------------------------------------------- | ----------------------------- | --------------------------------------------------------------- |
+| `presentation`                                  | 1920×1080, 1600×900, 1280×720 | editors/design.md, Templates (the Slides size filter)           |
+| `video`                                         | 1920×1080                     | video.md, Sizes (a 16:9 video)                                  |
+| `mobile-video`, `social-story`, `vertical-post` | 1080×1920                     | shell.md, blank formats; the conversion's Where they go (above) |
+| `youtube-thumbnail`                             | 1280×720                      | the conversion's Where they go (above)                          |
+| `mobile-app`                                    | 390×844                       | AUTHORING.md, Mobile apps                                       |
+| `website`                                       | 1440 wide, any height         | AUTHORING.md, Websites                                          |
+
+- **The check** (`categorySizeProblem` in `scripts/validate-core.mjs`, part of
+  `validateTemplate`, so the CLI, the delivery import and the catalogue tests run it): an
+  error that names the size, the category and the sizes it allows. `SIZE_PENDING` lists the
+  templates already in the library that break it and wait for the owner (an id leaves it
+  when its size or category is fixed); a template not in it fails.
+- **Moving a template** to the category its size fits changes `category`, the id's category
+  prefix (`quote-…`, `social-post-…`; an id keeps the `-gNNNNN` tail), the first tag (the
+  category's id) and the files named by the id (`translations/<lang>/<id>.json`);
+  `build-index.mjs` regenerates the catalogue, search and shelf files. A deck's page roles
+  and plain transitions, added when a video became a Presentation, go with the move to a Design
+  category (the conversion adds neither there).
+
+Acceptance (`packages/templates/src/category-sizes.test.ts`): `a Presentation is one of the
+three 16:9 sizes`, `every category the specs give a size refuses another size`, `a category's
+own size in the category list is one it allows`, `a category the specs give no size has none
+checked`, `the validator refuses a template whose size its category does not allow`, `every
+template in the catalogue has a size its category allows`.
+
 ## Creation time
 
 Owner decisions, 2026-10-29: every template has a creation time, and the Template library

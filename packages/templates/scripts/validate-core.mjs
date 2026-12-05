@@ -140,6 +140,41 @@ export function authorProblem(author) {
 }
 
 /**
+ * The sizes (`<width>x<height>`, px) of the categories whose size the specs state
+ * (template-semantics.md, Sizes by category); `<width>x*` is any height. A category not here
+ * comes in many sizes and has none checked.
+ */
+export const CATEGORY_SIZES = {
+  // a deck is 16:9 (editors/design.md, Templates: the Slides size filter)
+  presentation: ['1920x1080', '1600x900', '1280x720'],
+  video: ['1920x1080'],
+  'mobile-video': ['1080x1920'],
+  'social-story': ['1080x1920'],
+  'vertical-post': ['1080x1920'],
+  'youtube-thumbnail': ['1280x720'],
+  'mobile-app': ['390x844'],
+  website: ['1440x*'],
+}
+
+/**
+ * Templates already in the library that break CATEGORY_SIZES, waiting for the owner's call.
+ * Remove an id when its size or category is fixed (a test fails on one that passes).
+ */
+export const SIZE_PENDING = new Set(['vertical-post-entre-rios-cloud-ronda-g11087'])
+
+/** Why a template's size is not one its category allows (template-semantics.md, Sizes by category), or null. */
+export function categorySizeProblem(t) {
+  const sizes = CATEGORY_SIZES[t.category]
+  if (!sizes) return null
+  const own = `${t.width}x${t.height}`
+  if (sizes.some((s) => s === own || (s.endsWith('x*') && s.split('x')[0] === String(t.width))))
+    return null
+  return `size ${t.width}×${t.height} is not one a ${t.category} template allows (${sizes
+    .map((s) => s.replace('x*', ' wide').replace('x', '×'))
+    .join(', ')}): move it to the category its size fits`
+}
+
+/**
  * Validate one parsed template. `fname` is the source filename (e.g.
  * `poster-x.json`) used only for the id==filename check. Returns error strings; notes
  * that never fail a template (a field its kind ignores) go into `notes` when given.
@@ -212,6 +247,10 @@ export function validateTemplate(t, fname, cat, notes = []) {
     notes.push('no-uses: uses is empty; give it at least one id from uses/uses.json')
   if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.width < 50 || t.height < 50)
     errors.push('bad dimensions')
+  else if (!SIZE_PENDING.has(t.id)) {
+    const size = categorySizeProblem(t)
+    if (size) errors.push(size)
+  }
   if (!Array.isArray(t.palette) || t.palette.length < 2)
     errors.push('palette of >=2 colors required')
   else {
