@@ -65,6 +65,40 @@ describe('save counter', () => {
     expect(copy.unchanged()).toBeUndefined()
   })
 
+  it('an undo back to the saved place gives the saved file back, and the counter still counts it', async () => {
+    // Codex r15 P2.3: which bytes a Save writes follows the document's place in its history
+    // (a float WAV, a JPEG's EXIF, an SVG comment kept); the counter gates the unsaved state
+    const opened = file('opened.txt')
+    let place = 0
+    const counter = createSaveCounter(() => {}, { file: opened, position: () => [place] })
+    place = 1
+    counter.changed()
+    expect(counter.unchanged()).toBeUndefined()
+    place = 0
+    counter.changed()
+    expect(counter.dirty).toBe(true)
+    expect(counter.unchanged()).toBe(opened)
+    // saved as a capture of that place: clean again
+    const capture = await counter.capture(
+      () => counter.unchanged()!,
+      (same) => same,
+    )
+    expect(capture.bytes).toBe(opened.bytes)
+    expect(counter.saved(capture, capture.revision)).toBe(true)
+    expect(counter.dirty).toBe(false)
+    // a later save moves the mark: the opened place is no longer the saved file's
+    place = 2
+    counter.changed()
+    const second = await take(counter, 'second.txt')
+    expect(counter.saved(second, second.revision)).toBe(true)
+    place = 0
+    counter.changed()
+    expect(counter.unchanged()).toBeUndefined()
+    place = 2
+    counter.changed()
+    expect(counter.unchanged()).toBe(second)
+  })
+
   it('a capture reads its counter and its snapshot at once, before it awaits', async () => {
     // Codex r11 P1.1: a change made while the bytes are encoded is in neither
     const counter = createSaveCounter(() => {})

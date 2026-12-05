@@ -7,6 +7,7 @@ import { Box3, BoxGeometry, Vector3 } from 'three'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { SceneDoc } from '@gladoffice/scene3d-core/doc'
+import { triangles } from '@gladoffice/scene3d-core/io'
 import { fromGeometry, type MeshSelection } from '@gladoffice/scene3d-core/mesh'
 import type { EditPick } from '@gladoffice/scene3d-core/view'
 import { FakeView } from './fake-doc'
@@ -586,6 +587,36 @@ describe('edit mode tools', () => {
     expect(panel()).toBeNull()
     expect(counts()).toEqual({ verts: 8, faces: 6 })
     expect(await doc.save()).toEqual(cube)
+  })
+
+  it('a mesh deleted under a preview and brought back by Undo saves its next edit', async () => {
+    // Codex r15 P1: a command that removes or replaces the mesh drops the preview first, as
+    // Undo does; a stale override would make the save write the pre-preview geometry
+    await open([['c', [0, 0, 0]]])
+    await enter('c')
+    key('3')
+    click(null, { kind: 'face', face: 0 })
+    const panel = () => host.querySelector<HTMLElement>('.s3-edit-panel')
+    key('i')
+    key('Enter')
+    await until(() => kindOf('c') === 'model' && !panel())
+    key('e')
+    expect(panel()!.getAttribute('aria-label')).toBe('Extrude')
+    // the Outliner's Delete, then Undo
+    await doc.apply([{ op: 'remove', id: 'c' }], 'Delete')
+    await until(() => !doc.node('c'))
+    doc.undo()
+    await until(() => Boolean(doc.node('c')))
+    click('c')
+    key('Tab')
+    await until(() => status().includes('Faces'))
+    key('3')
+    click(null, { kind: 'face', face: 0 })
+    press(button('Subdivide')!)
+    const before = triangles(doc.node('c')!)
+    await until(() => triangles(doc.node('c')!) > before)
+    const saved = await SceneDoc.open(await doc.save(), 'scene.glb')
+    expect(triangles(saved.root)).toBe(triangles(doc.root))
   })
 
   it('L selects the linked part; Shift+click toggles; a box drag selects what it holds', async () => {

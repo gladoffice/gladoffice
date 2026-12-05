@@ -181,6 +181,29 @@ describe('encodings and line endings in Code & Text', () => {
     handle.dispose()
   })
 
+  it("choosing the file's own encoding is no change: untouched text keeps its bytes", async () => {
+    // Codex r15 P2.4: GB18030's four-byte 😀 (94 39 FC 36), which the encoder cannot write
+    const bytes = new Uint8Array([...gbk(), 0x94, 0x39, 0xfc, 0x36])
+    const original = file('cities.txt', bytes)
+    const { handle, editor, choose, ctx } = await open(original)
+    expect(editor.state.doc.toString()).toBe(`${chinese}😀`)
+    choose('encoding', 'save', 'gb18030')
+    expect(vi.mocked(ctx.onDirty).mock.calls.map(([dirty]) => dirty)).not.toContain(true)
+    expect((await handle.save()).bytes).toBe(original.bytes)
+    // another encoding is a change; choosing the file's own again goes back to its bytes
+    choose('encoding', 'save', 'utf-8')
+    expect(vi.mocked(ctx.onDirty)).toHaveBeenLastCalledWith(true, expect.any(Number))
+    choose('encoding', 'save', 'gb18030')
+    expect((await handle.save()).bytes).toBe(original.bytes)
+    // an edit undone: the text as it came, so the bytes as they came
+    editor.dispatch({ changes: { from: 0, insert: '新' } })
+    flushSync()
+    editor.dispatch({ changes: { from: 0, to: 1 } })
+    flushSync()
+    expect((await handle.save()).bytes).toBe(original.bytes)
+    handle.dispose()
+  })
+
   it('an unedited file is saved byte for byte', async () => {
     const original = file('cities.txt', gbk())
     const { handle } = await open(original)

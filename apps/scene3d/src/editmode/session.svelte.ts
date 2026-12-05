@@ -6,6 +6,7 @@
  * live on the mesh (without history) until Apply or Cancel. The editor imports this
  * module the first time edit mode is entered.
  */
+import type { Mesh } from 'three'
 import { IS_MAC } from '@gladoffice/i18n'
 import { previewedGeometry } from '@gladoffice/scene3d-core/doc'
 import type { SceneController } from '../controller.svelte'
@@ -213,8 +214,13 @@ export class EditSession {
   })
 
   private overlay: EditOverlay | null = null
-  /** a tool's live result on the mesh: the geometry it replaced */
-  private preview: { geometry: Geometry; shown: Geometry; selection: MeshSelection } | null = null
+  /** a tool's live result on the mesh object it stands on: the geometry it replaced */
+  private preview: {
+    object: Mesh
+    geometry: Geometry
+    shown: Geometry
+    selection: MeshSelection
+  } | null = null
   private closed = false
 
   constructor(
@@ -301,13 +307,12 @@ export class EditSession {
     const object = this.object
     if (this.preview) {
       // our own preview is still on the mesh: nothing to read again
-      if (object?.geometry === this.preview.shown) return
-      // the document put another geometry there (an undo): the preview goes, and a save
-      // takes that geometry, never the one the preview stood over
-      if (object) previewedGeometry.delete(object)
-      this.preview.shown.dispose()
-      this.preview = null
-      this.shown = null
+      if (object === this.preview.object && object.geometry === this.preview.shown) return
+      // any other command changed the mesh, removed it or replaced it (an undo, a delete
+      // from the Outliner): the preview goes first, from the object it stood on, as Cancel
+      // does, so that object (brought back by an undo too) and a save hold the document's
+      // geometry, never the preview's nor a stale override (one rule, not per command)
+      this.restore()
       this.panel = null
     }
     if (this.read()) this.show()
@@ -440,7 +445,12 @@ export class EditSession {
     object.geometry = result.geometry
     // a save or a copy takes the mesh as the document has it, never the preview
     previewedGeometry.set(object, original)
-    this.preview = { geometry: original, shown: result.geometry, selection: result.selection }
+    this.preview = {
+      object,
+      geometry: original,
+      shown: result.geometry,
+      selection: result.selection,
+    }
     this.shown = { mesh: result.mesh, selection: result.selection }
     this.panel = { ...panel, error: '' }
     this.show(result.mesh)
@@ -449,11 +459,11 @@ export class EditSession {
 
   /** the mesh as it was before the preview */
   private restore() {
-    const object = this.object
     const preview = this.preview
     if (!preview) return
-    if (object) previewedGeometry.delete(object)
-    if (object && object.geometry === preview.shown) object.geometry = preview.geometry
+    const { object } = preview
+    previewedGeometry.delete(object)
+    if (object.geometry === preview.shown) object.geometry = preview.geometry
     preview.shown.dispose()
     this.preview = null
     this.shown = null
@@ -516,7 +526,12 @@ export class EditSession {
       object.geometry = result.geometry
       // a save during the drag takes the mesh as the document has it
       previewedGeometry.set(object, original)
-      this.preview = { geometry: original, shown: result.geometry, selection: this.selection }
+      this.preview = {
+        object,
+        geometry: original,
+        shown: result.geometry,
+        selection: this.selection,
+      }
       this.show(result.mesh)
     } catch {
       // a move the mesh refuses (it would fold a face flat) is not shown

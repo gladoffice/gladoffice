@@ -108,10 +108,17 @@ export async function mountEditor(
   let write: { encoding: TextEncodingName; bom: boolean } = defaultSave(read)
   // what the last save() wrote, for saved()
   let written = read
+  // a save encoding the user picked; the file's own one leaves its bytes as they are
+  let encodingChosen = false
+  const writePlace = () =>
+    encodingChosen && (write.encoding !== read.encoding || write.bom !== read.bom)
+      ? `${write.encoding}${write.bom ? ' bom' : ''}`
+      : 'as read'
   // every change counts toward the next save, a save encoding too (docs/spec/agent-rpc.md,
-  // One save contract)
+  // One save contract); the same text in the file's own encoding gives its bytes back
   const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
     file: original,
+    position: () => [text, writePlace()],
   })
   let view: EditorView | undefined
   const props = $state({
@@ -154,6 +161,7 @@ export async function mountEditor(
       text = again.text
       read = written = { encoding, bom: again.bom }
       write = defaultSave(read)
+      encodingChosen = false
       props.encoding = encoding
       props.bom = again.bom
       props.saveEncoding = write.encoding
@@ -163,10 +171,14 @@ export async function mountEditor(
       // UTF-16 is written with a BOM unless the file was read without one
       const bom =
         encoding === read.encoding ? read.bom : encoding === 'utf-16le' || encoding === 'utf-16be'
+      const before = writePlace()
       write = { encoding, bom }
+      encodingChosen = true
       props.saveEncoding = encoding
-      // a change like any other, back to the file's own encoding too: the file is then
-      // written in it, no longer returned byte for byte, and no longer reopened
+      // the file's own encoding chosen with nothing else changed is no change: the file goes
+      // back byte for byte (a GB18030 character the encoder cannot write stays); another is a
+      // change like any other, and the file is no longer reopened
+      if (writePlace() === before) return
       props.unsaved = true
       props.canReopen = false
       counter.changed()

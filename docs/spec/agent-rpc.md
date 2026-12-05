@@ -380,12 +380,18 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   `saved` gives it back: the editor is saved only if its counter is still there; if it
   moved on, the editor stays unsaved and reports its counter again. The shell keeps the
   last counter its editor reported (`Tab.editorRevision`) and clears the tab's unsaved
-  state only while it is the saved capture's. An editor gives back the saved file for an
-  unedited document only while its counter is where that save captured it. Starting over
-  (Start drawing, a new canvas) is a change (`an edit made while a save writes keeps the
+  state only while it is the saved capture's. Which bytes a Save writes follows the
+  document, not the counter: an editor gives back the saved file while its counter is
+  where that save captured it, and Audio, Image, SVG and Code & Text also while the
+  document is back at the saved place in its history (an undo; Code & Text: the same text
+  in the file's own encoding), so what the editor cannot write again stays (a float WAV
+  over 1.0, a JPEG's EXIF, an SVG comment, a GB18030 character the encoder lacks); the
+  counter still counts that undo, and only gates the unsaved state. Starting over (Start
+  drawing, a new canvas) is a change (`an edit made while a save writes keeps the
 document unsaved`, `a save of an older capture marks nothing saved`, `the saved file
-comes back only while nothing changed`, `the shell clears a tab's unsaved state only for
-the editor's latest counter`). The shell's own save state (copy or adopt, one commit
+comes back only while nothing changed`, `an undo back to the saved place gives the saved
+file back, and the counter still counts it`, `the shell clears a tab's unsaved state only
+for the editor's latest counter`). The shell's own save state (copy or adopt, one commit
   point, recovery and document identity) is open work: TODO.md, Shell save state machine.
   Two rules hold it in every editor:
   - **Snapshot first: the committed state, taken at once.** A capture takes the document's
@@ -394,25 +400,28 @@ the editor's latest counter`). The shell's own save state (copy or adopt, one co
     while it encodes is in neither its bytes nor its counter. The snapshot first commits
     input still pending in the editor (a Docs table cell being typed in, any focused
     field), which counts as a change, then copies committed state only, never a transient
-    preview (a 3D edit-mode preview or gizmo drag: the committed geometry; an Undo, a Redo
-    or a document refresh drops the preview first, as Escape does; a geometry many meshes
-    share is copied once). Every conversion reads the document inside the snapshot, never
+    preview (a 3D edit-mode preview or gizmo drag: the committed geometry; any command
+    that changes, removes or replaces the mesh, an Undo, a Redo or the Outliner's Delete,
+    drops the preview first from the mesh it stood on, as Escape does; a geometry many
+    meshes share is copied once). Every conversion reads the document inside the snapshot, never
     after an await (Docs' `.gladdoc` Save As, with its Info), and slow work (Audio's mix)
     runs in the encode, after the save's status and Cancel paint (`a capture reads its
 counter and its snapshot at once, before it awaits`, `input the snapshot commits is in the
 capture and its counter`, `Docs commits a cell still being typed in before %s reads it`,
     `a snapshot takes the committed mesh, never a live preview`, `Quick Access Undo over a
-preview drops it first, and a save holds the undone mesh`, `a Save mixes the sound after
+preview drops it first, and a save holds the undone mesh`, `a mesh deleted under a preview
+and brought back by Undo saves its next edit`, `a Save mixes the sound after
 its status paints, never while it is asked`, and in each editor a test that edits during
     the encode).
   - **One change path.** The counter grows from the editor's one document-change path:
     its store's change setter, its transaction hook or its history (an undo and a redo
     included), never from a guess (a timestamp, a dirty flag turning, a return to the
     saved state, an encoding equal to the opened one). An undo back to the saved state
-    is a change; so are a font embedding choice, music a template adds and an encoding
-    choice; a step that changes no saved bytes (the Image editor's Pixel art mode) is
-    none (`Docs counts an undo back to the opened %s as a change`, `every commit, undo
-and redo is heard as a change`).
+    is a change; so are a font embedding choice, music a template adds and another
+    encoding; a step that changes no saved bytes (the Image editor's Pixel art mode) and
+    choosing the encoding the file is already written in are none (`Docs counts an undo
+back to the opened %s as a change`, `every commit, undo and redo is heard as a change`,
+    `choosing the file's own encoding is no change: untouched text keeps its bytes`).
 - **`document_export`** lists and writes the tab's export formats: its other Save As
   formats (a conversion that leaves the tab as it is) and the formats the editor
   exports itself (`EditorHandle.exportFormats`, such as a deck's PDF). An editor export

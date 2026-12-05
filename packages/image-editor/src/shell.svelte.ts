@@ -116,10 +116,12 @@ export async function mountEditor(
   // opening is unsaved too, so a Save writes the smaller image only as a change the tab shows
   let converted = Boolean((original && !saves(original.name)) || decoded?.scaled)
   // every new place in the history counts toward the next save, an undo and Start drawing
-  // too (docs/spec/agent-rpc.md, One save contract)
+  // too (docs/spec/agent-rpc.md, One save contract); a Save back at the saved place in the
+  // history writes the saved bytes as they are (a JPEG's EXIF stays)
   const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
     file: original,
     unsaved: converted,
+    position: () => [doc.history.savedRevision],
   })
   // counted from the history's one change path: a step, an undo, a redo, Start drawing; a
   // step that changes no saved bytes (the Pixel art mode) is no change (image-editor.md)

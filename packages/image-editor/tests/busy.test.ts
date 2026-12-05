@@ -1682,6 +1682,23 @@ it('Delete over a pending transform keeps the selection shown at the key, after 
   expect(at(doc.layer.pixels, 2, 2)).toEqual(blue)
 })
 
+it('Delete over a pending transform is refused after a queued Rotate Right, never clearing the layer', async () => {
+  // Codex r15 P2.2: the turn changes the canvas after the transform's selection was left;
+  // a Deselect queued behind it must not make the stale Delete "clear every pixel"
+  const { edit, doc, canvas, settled } = pictureEditor(solid(40, 30, blue))
+  await edit(() => (doc.selection = boxMask(40, 30, [14, 10, 26, 20])))
+  await press('t', { ctrlKey: true })
+  const finish = pendingCopy(canvas)
+  void edit(() => turnImage(doc, 'right'), { finish: true })
+  await press('d', { ctrlKey: true })
+  await press('Delete')
+  finish()
+  await settled()
+  expect([doc.width, doc.height]).toEqual([30, 40])
+  expect(doc.history.steps.map((s) => s.label)).not.toContain('stepDelete')
+  expect(at(doc.layer.pixels, 2, 2)).toEqual(blue)
+})
+
 it('Delete over a pending transform committed with Enter keeps the selection shown at the key', async () => {
   // Codex r9 P2.7: Enter applies the transform itself, after the Deselect and Delete
   const { edit, doc, canvas, settled } = pictureEditor(solid(40, 30, blue))

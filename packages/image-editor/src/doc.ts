@@ -216,13 +216,18 @@ export class PictureDoc {
     const surface = this.captureSurface()
     // the next settle is the pending operation's, in whichever turn applies it
     const next = this.settles + 1
+    const geometry = this.geometryVersion
     return () => {
       if (!settles) return surface
       const left = this.settled.find((entry) => entry.n === next)
+      // the canvas changed after the operation left it (a turn, a crop queued between): the
+      // request is stale and acts on nothing, never on a selection read since
+      if (this.geometryVersion !== (left ? left.geometry : geometry))
+        return { selection: null, target: () => undefined, stackLayer: surface.stackLayer }
       return {
         // the selection right after it was applied: a change a command queued between made
         // (a Deselect) does not reach a command requested over it
-        selection: left && left.geometry === this.geometryVersion ? left.selection : this.selection,
+        selection: left ? left.selection : this.selection,
         target: this.captureTarget(requested),
         stackLayer: surface.stackLayer,
       }

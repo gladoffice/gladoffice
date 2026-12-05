@@ -98,8 +98,11 @@ export async function mountEditor(
     enterMode(editor, 'design')
   }
   // every change counts toward the next save (docs/spec/agent-rpc.md, One save contract)
+  // a Save back at the saved place in the history (an undo) writes the saved bytes as they
+  // are: a comment the drawing model does not keep stays
   const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
     file: original,
+    position: () => [editor.document.historyRevision],
   })
   editor.document.onChange = () => counter.changed()
 

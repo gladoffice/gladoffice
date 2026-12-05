@@ -197,9 +197,14 @@ export async function mountEditor(
   })
   // every change counts toward the next save, an undo too (docs/spec/agent-rpc.md, One save
   // contract): the tab stays unsaved until a save of the latest one
+  // a Save back at the saved place in the history (an undo) writes the saved bytes as they are
   const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
     file: original,
     unsaved: converted,
+    position: () => {
+      const { tracks, labels, meta } = doc.state
+      return [tracks, labels, meta]
+    },
   })
   // counted from the document's one change path: a commit, an undo, a redo
   const stopCounting = doc.onChange(() => {

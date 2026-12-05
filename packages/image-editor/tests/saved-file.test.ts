@@ -133,6 +133,20 @@ it('a Save after Start drawing writes the new canvas, not the one saved before',
   handle.dispose()
 })
 
+it('an edit undone before Save gives the opened bytes back unencoded', async () => {
+  // Codex r15 P2.3: back at the opened place in the history, Save writes the file as it came
+  // (a JPEG's EXIF Artist, which the encoder would drop, stays); the undo still counts
+  const { handle, canvas } = await openTab()
+  const opened = await handle.save()
+  clickPixel(canvas, 3, 5)
+  await nextPaint()
+  expect(handle.undo!()).toBe(true)
+  await nextPaint()
+  const again = await handle.save()
+  expect(again.bytes).toBe(opened.bytes)
+  expect(again.revision).toBeGreaterThan(opened.revision!)
+})
+
 it('an undo asked while a save encodes changes neither its bytes nor its counter', async () => {
   // Codex r11 (snapshot first): the layers and the counter are read together, at once; an
   // undo asked once the Save has its turn waits behind it in the document's queue (Busy)

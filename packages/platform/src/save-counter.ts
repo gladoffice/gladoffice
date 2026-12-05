@@ -35,21 +35,34 @@ export interface SaveCounter {
    * counter again.
    */
   saved(file: OfficeFile, revision: number | undefined): boolean
-  /** the saved file, while the counter is where that save captured it */
+  /**
+   * the saved file, while the counter is where that save captured it, or, with `position`,
+   * while the document is back at the place in its history that save held (an undo)
+   */
   unchanged(): OfficeFile | undefined
 }
 
 /**
  * `report` hears every change's counter (`EditorContext.onDirty(true, revision)`). `file`:
  * the opened file, saved unless `unsaved` (a converted file, a copy that exists nowhere).
+ * `position`: the document's place in its history, compared item by item (the same items
+ * after an undo back to it), so a Save there gives the saved bytes back unchanged.
  */
 export function createSaveCounter(
   report: (revision: number) => void,
-  options: { file?: OfficeFile; unsaved?: boolean } = {},
+  options: { file?: OfficeFile; unsaved?: boolean; position?: () => readonly unknown[] } = {},
 ): SaveCounter {
+  const { position } = options
   let revision = 0
   let saved = options.file && !options.unsaved ? options.file : undefined
   let savedAt = saved ? 0 : -1
+  let savedPlace = saved ? position?.() : undefined
+  const atSavedPlace = () => {
+    const now = position?.()
+    return !!now && !!savedPlace && now.length === savedPlace.length
+      ? now.every((item, i) => item === savedPlace![i])
+      : false
+  }
   return {
     get revision() {
       return revision
@@ -75,10 +88,12 @@ export function createSaveCounter(
       }
       savedAt = revision
       saved = file
+      // nothing changed since the capture: the place now is the one it holds
+      savedPlace = position?.()
       return true
     },
     unchanged() {
-      return savedAt === revision ? saved : undefined
+      return savedAt === revision || atSavedPlace() ? saved : undefined
     },
   }
 }

@@ -144,17 +144,20 @@ describe('SVG editor', () => {
   })
 
   it('an svg opened and saved without edits returns its original bytes', async () => {
-    const file = svgFile(SOURCE)
+    // Codex r15 P2.3: an edit undone before Save leaves the file as it came, its copyright
+    // comment included; the undo still counts (agent-rpc.md, One save contract)
+    const file = svgFile(SOURCE.replace('<rect', '<!-- © Ana Löw 2026 --><rect'))
     const tab = await open(file)
-    expect((await tab.handle.save()).bytes).toBe(file.bytes)
-    // an edit undone is a change all the same (agent-rpc.md, One save contract): written
+    const opened = await tab.handle.save()
+    expect(opened.bytes).toBe(file.bytes)
     await deleteTopLayer(tab)
     undo(tab)
     const again = await tab.handle.save()
-    expect(again.bytes).not.toBe(file.bytes)
-    expect(
-      readSvgFile(new TextDecoder().decode(again.bytes), again.name).project.rootIds,
-    ).toHaveLength(2)
+    expect(again.bytes).toBe(file.bytes)
+    expect(new TextDecoder().decode(again.bytes)).toContain('© Ana Löw 2026')
+    expect((again as { revision?: number }).revision).toBeGreaterThan(
+      (opened as { revision?: number }).revision!,
+    )
     tab.handle.dispose()
   })
 
