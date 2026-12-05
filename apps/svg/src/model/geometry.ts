@@ -268,6 +268,23 @@ export function boundsFromPoints(points: Vec2[]): BBox {
  * alone). Unparsable data falls back to its end and control points as written.
  */
 function pathHull(path: string): Vec2[] {
+  const known = hulls.get(path)
+  if (known) return known
+  const points = measureHull(path)
+  // the oldest goes first: a large drawing measures each outline once per change
+  if (hulls.size >= HULL_CACHE) hulls.delete(hulls.keys().next().value!)
+  hulls.set(path, points)
+  return points
+}
+
+/**
+ * Each path data's hull, so a paint-only edit (a colour drag over many long paths) measures
+ * no outline again; callers only read the points.
+ */
+const hulls = new Map<string, Vec2[]>()
+const HULL_CACHE = 4096
+
+function measureHull(path: string): Vec2[] {
   const cubics = pathDataToCubicPaths(path)
   if (!cubics) return pathPoints(path)
   const points: Vec2[] = []
