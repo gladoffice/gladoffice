@@ -12,6 +12,7 @@ import {
   createText,
 } from '../model/factories'
 import { clamp, matrixForTransform, multiplyMatrices } from '../model/geometry'
+import { STROKE_PARTS } from '../model/kept-paint'
 import {
   SWATCH_ATTR,
   type Paint,
@@ -76,6 +77,8 @@ import {
   normalizeColor,
   inlineDeclarations,
   elementDeclarations,
+  keptPaint,
+  preservedPaint,
   propertyValue,
   readStyle,
   parseOffset,
@@ -196,8 +199,9 @@ function paintFromValue(
 function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContext, label: string) {
   const fill = paintFromValue(style.fill, bounds, context, `${label} fill`)
   const strokePaint = paintFromValue(style.stroke, bounds, context, `${label} stroke`)
+  // a kept stroke paint is still a stroke: its parts show and edit in Properties
   const stroke: Stroke | null =
-    strokePaint.kind === 'none'
+    strokePaint.kind === 'none' && keptPaint(style.stroke, context) === null
       ? null
       : {
           paint: strokePaint,
@@ -208,23 +212,6 @@ function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContex
           dashOffset: style.dashOffset,
         }
   return { fill, stroke }
-}
-
-/** A paint the model cannot represent keeps its original value in `attrs`. */
-function preservedPaint(
-  element: Element,
-  declarations: Map<string, string>,
-  name: 'fill' | 'stroke',
-  context: ImportContext,
-): string | null {
-  const raw = propertyValue(element, declarations, name)
-  if (raw === null) return null
-  const value = raw.trim()
-  const lower = value.toLowerCase()
-  if (lower === 'none' || lower === 'inherit') return null
-  const reference = value.match(URL_REFERENCE)
-  if (reference) return context.gradients.has(reference[1]) ? null : value
-  return parseColor(value) === null ? value : null
 }
 
 /** The model keeps one corner radius; a differing `ry` is preserved verbatim. */
@@ -241,6 +228,7 @@ function collectAttrs(
   element: Element,
   declarations: Map<string, string>,
   geometry: Set<string>,
+  cascaded: StyleState,
   context: ImportContext,
 ): Record<string, string> | undefined {
   const attrs: Record<string, string> = {}
@@ -272,8 +260,13 @@ function collectAttrs(
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
   for (const name of ['fill', 'stroke'] as const) {
-    const paint = preservedPaint(element, declarations, name, context)
+    const paint = preservedPaint(element, declarations, name, cascaded, context)
     if (paint !== null) keep(name, paint)
+  }
+  // a kept stroke paint keeps the layer's own stroke parts verbatim beside it
+  for (const name of attrs.stroke === undefined ? [] : Object.keys(STROKE_PARTS)) {
+    const value = propertyValue(element, declarations, name)
+    if (value !== null) keep(name, value.trim())
   }
   const radius = preservedCornerRadius(element)
   if (radius !== null) attrs.ry = radius
@@ -565,7 +558,7 @@ function importElement(
   const declarations = elementDeclarations(element, context)
   const { style, opacity } = readStyle(element, declarations, inherited, context.warnings)
   const preservedChildren = preservedChildrenOf(context.preservation, element)
-  const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], context)
+  const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], style, context)
   const visible = propertyValue(element, declarations, 'display')?.trim() !== 'none'
   const fallbackName = fallbackLayerName(tag)
   const common = {

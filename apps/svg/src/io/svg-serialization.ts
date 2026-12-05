@@ -3,7 +3,8 @@ import { hasBackground } from '../model/background'
 import { clipShapeOf } from '../model/clip'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
-import { isIdentityTransform } from '../model/geometry'
+import { formatSvgNumber, isIdentityTransform } from '../model/geometry'
+import { INHERITED_PAINT, keepsPreservedPaint, STROKE_PARTS } from '../model/kept-paint'
 import {
   SWATCH_ATTR,
   isGradient,
@@ -16,10 +17,7 @@ import {
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { dublinCoreMarkup } from '@gladoffice/gladformat/metadata-dc'
 
-export function formatSvgNumber(value: number): string {
-  if (!Number.isFinite(value)) return '0'
-  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(6)))
-}
+export { formatSvgNumber }
 
 export function serializeAttributes(values: Record<string, string | number | undefined>): string {
   return Object.entries(values)
@@ -136,17 +134,6 @@ function paintValue(
   return `url(#${context.gradientIds.get(gradientKey(nodeId, target)) ?? ''})`
 }
 
-/**
- * A `none` paint yields to the original value the importer could not map, so an
- * unmappable `fill="url(#turned)"` (a gradientTransform) survives the round-trip. Editing the paint drops
- * the preserved value (see `SetNodePropsCommand`), and the canvas follows the same
- * rule so what is rendered and what is exported agree.
- */
-export function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
-  const paint = target === 'fill' ? node.fill : (node.stroke?.paint ?? { kind: 'none' as const })
-  return paint.kind === 'none' && node.attrs?.[target] !== undefined
-}
-
 function paintAttributes(
   node: SceneNode,
   context: SvgSerializationContext,
@@ -166,25 +153,17 @@ function paintAttributes(
       : undefined,
     // the blend mode joins the kept style (docs/spec/svg-effects.md, Blend modes)
     style: node.blend ? blendStyle(node) : undefined,
-    // `none` is the initial stroke: it is written only where an ancestor may set one.
-    stroke: keepsPreservedPaint(node, 'stroke')
-      ? undefined
-      : node.stroke
-        ? paintValue(node.stroke.paint, node.id, 'stroke', context)
-        : context.strokeInherited.has(node.id)
-          ? 'none'
-          : undefined,
   }
-  if (node.stroke) {
-    // A part at its initial value is left out unless an ancestor may set another.
-    const part = (value: string, initial: string) =>
-      value === initial && !context.strokeInherited.has(node.id) ? undefined : value
-    result['stroke-width'] = part(formatSvgNumber(node.stroke.width), '1')
-    result['stroke-linecap'] = part(node.stroke.cap, 'butt')
-    result['stroke-linejoin'] = part(node.stroke.join, 'miter')
-    result['stroke-dasharray'] =
-      node.stroke.dash.length > 0 ? node.stroke.dash.map(formatSvgNumber).join(' ') : undefined
-    result['stroke-dashoffset'] = part(formatSvgNumber(node.stroke.dashOffset), '0')
+  // A kept stroke paint writes itself and its parts from `attrs` (mergeAttributes).
+  if (keepsPreservedPaint(node, 'stroke')) return result
+  // `none` is the initial stroke: it is written only where an ancestor may set one.
+  const inherits = context.strokeInherited.has(node.id)
+  if (!node.stroke) return { ...result, stroke: inherits ? 'none' : undefined }
+  result.stroke = paintValue(node.stroke.paint, node.id, 'stroke', context)
+  // A part at its initial value is left out unless an ancestor may set another.
+  for (const [name, { initial, write }] of Object.entries(STROKE_PARTS)) {
+    const value = write(node.stroke)
+    result[name] = value === initial && !inherits ? undefined : value
   }
   return result
 }
@@ -464,6 +443,8 @@ function mergeAttributes(
   const merged: Attributes = { ...mapped }
   for (const [name, value] of Object.entries(node.attrs ?? {})) {
     if (name === 'id' || name === 'class' || merged[name] !== undefined) continue
+    // an inherited kept paint is the parent's: written there, not here
+    if ((name === 'fill' || name === 'stroke') && value === INHERITED_PAINT) continue
     merged[name] = value
   }
   const id = context.elementIds.get(node.id)

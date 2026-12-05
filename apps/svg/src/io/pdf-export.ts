@@ -13,7 +13,8 @@ import { hasBackground } from '../model/background'
 import { matrixForTransform, multiplyMatrices, type Matrix } from '../model/geometry'
 import type { Paint, Project, SceneNode, Stroke, TextNode } from '../model/types'
 import type { TranslationMessage } from '../i18n'
-import { keepsPreservedPaint, type SvgText } from './svg-serialization'
+import { keepsPreservedPaint } from '../model/kept-paint'
+import type { SvgText } from './svg-serialization'
 import { gradientPattern, rgbaOf, stopsHaveAlpha, type Rgba } from './pdf-paint'
 
 /** points per CSS px: 96 px to the inch */

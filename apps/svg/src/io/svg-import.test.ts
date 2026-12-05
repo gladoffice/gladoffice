@@ -117,7 +117,8 @@ describe('importSvg', () => {
       expect(warnings, `${width} ${height}`).toEqual([])
       return [project.width, project.height]
     }
-    const near = (got: number[], want: number[]) => got.forEach((v, i) => expect(v).toBeCloseTo(want[i]!, 2))
+    const near = (got: number[], want: number[]) =>
+      got.forEach((v, i) => expect(v).toBeCloseTo(want[i]!, 2))
     near(size('1in', '2in'), [96, 192])
     near(size('2.54cm', '5.08cm'), [96, 192])
     near(size('100mm', '50mm'), [377.95, 188.98])
@@ -132,7 +133,9 @@ describe('importSvg', () => {
     const rect = project.nodes[project.rootIds[0]!] as { width?: number }
     expect(rect.width).toBe(4)
     // a viewBox wins: its size is the artboard's
-    const boxed = importSvg('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm" viewBox="0 0 200 100" />')
+    const boxed = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm" viewBox="0 0 200 100" />',
+    )
     expect([boxed.project.width, boxed.project.height]).toEqual([200, 100])
   })
 
@@ -319,7 +322,8 @@ describe('importSvg', () => {
       </svg>
     `)
     expect(project.nodes.chip.fill).toEqual({ kind: 'none' })
-    expect(project.nodes.chip.stroke).toBeNull()
+    // a kept stroke is still a stroke (docs/spec/svg-editor.md, Kept paints)
+    expect(project.nodes.chip.stroke).toMatchObject({ paint: { kind: 'none' }, width: 1 })
     expect(project.nodes.chip.attrs).toEqual({
       id: 'chip',
       fill: 'currentColor',

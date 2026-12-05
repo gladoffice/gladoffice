@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Paint, SceneNode, Stroke, Transform } from '../../model/types'
-import { keepsPreservedPaint } from '../../io/svg-serialization'
+import { keepsPreservedPaint } from '../../model/kept-paint'
 import { hasEffects } from '../../model/effects'
 import { drawnMarkers } from '../../model/markers'
 

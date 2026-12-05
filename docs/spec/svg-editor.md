@@ -549,6 +549,27 @@ opening`).
   take `{"type":"radial","center":{x,y},"radius":n,"focal"?,"stops":[...]}`; a linear
   gradient may say `"type":"linear"` (the old form without `type` stays valid); `svg_read`
   shows a radial paint as `{type:"radial", center, radius, focal?, stops}`.
+- **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
+  `context-stroke`, `currentColor`) stays verbatim in the layer's kept attributes, and the
+  model's paint is none. A layer that inherits such a paint from a group (or the root)
+  keeps `inherit` there, so the export writes no `none` that would hide the group's paint
+  (and writes no `inherit` either: the property is inherited anyway). A kept stroke is
+  still a stroke in the model (paint none, with its width, cap, join, dash and offset), so
+  Properties shows and edits them; the layer's own stroke parts (`stroke-width`,
+  `stroke-linecap`, `stroke-linejoin`, `stroke-dasharray`, `stroke-dashoffset`) are kept
+  verbatim beside the paint (a percentage width, `stroke-dasharray="none"`) and the export
+  and the canvas write them from there, never from the model. Editing one part (in
+  Properties or with `setStyle`) writes that part's new value there and keeps the paint and
+  the other parts; a new stroke paint, or Remove stroke, drops the kept paint and parts and
+  the model's stroke takes over. A modelled stroke under a group that may set a dash writes
+  `stroke-dasharray="none"` when it has none. Acceptance (`io/svg-kept-stroke.test.ts`):
+  `a kept stroke keeps its own width, cap, join and dash on an unedited round-trip`, `a
+kept stroke keeps a percentage width and dasharray none`, `a kept stroke keeps its other
+parts after one part is edited`, `a kept stroke keeps its parts after an unrelated edit`,
+  `a new stroke paint drops the kept paint and parts`, `a child inheriting a kept stroke
+gets no stroke="none"`, `a child inheriting a kept fill gets no fill="none"`, `a modelled
+stroke under a dashed group writes dasharray none`, `setStyle stroke width keeps a kept
+stroke paint`.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.

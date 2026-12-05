@@ -61,6 +61,12 @@ export function cleanNumber(value: number): number {
   return Number(value.toFixed(8))
 }
 
+/** A number as an SVG attribute writes it: six decimals at most, 0 for a non-finite one. */
+export function formatSvgNumber(value: number): string {
+  if (!Number.isFinite(value)) return '0'
+  return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(6)))
+}
+
 /** `value` kept within [min, max], by default [0, 1] */
 export function clamp(value: number, min = 0, max = 1): number {
   return Math.min(max, Math.max(min, value))

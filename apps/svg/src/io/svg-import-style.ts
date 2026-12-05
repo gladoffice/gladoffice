@@ -10,6 +10,7 @@ import {
   multiplyMatrices,
   type Matrix,
 } from '../model/geometry'
+import { INHERITED_PAINT } from '../model/kept-paint'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { resolveMatchedStyle, type CssRule } from './svg-css'
 import type { PreservationContext } from './svg-preserve'
@@ -478,6 +479,34 @@ export function propertyValue(
 
 function inheritedValue(value: string | null, fallback: string): string {
   return value === null || value.trim().toLowerCase() === 'inherit' ? fallback : value.trim()
+}
+
+/**
+ * A paint value the model cannot represent (a pattern, an unmapped or missing gradient,
+ * `context-stroke`, `currentColor`), else null.
+ */
+export function keptPaint(value: string, context: ImportContext): string | null {
+  const lower = value.toLowerCase()
+  if (lower === 'none' || lower === 'inherit') return null
+  const reference = value.match(URL_REFERENCE)
+  if (reference) return context.gradients.has(reference[1]) ? null : value
+  return parseColor(value) === null ? value : null
+}
+
+/**
+ * What `attrs` keeps of a paint the model cannot represent: the element's own value, or
+ * `inherit` when it inherits one (docs/spec/svg-editor.md, Kept paints).
+ */
+export function preservedPaint(
+  element: Element,
+  declarations: Map<string, string>,
+  name: 'fill' | 'stroke',
+  style: StyleState,
+  context: ImportContext,
+): string | null {
+  const own = inheritedValue(propertyValue(element, declarations, name), INHERITED_PAINT)
+  if (own !== INHERITED_PAINT) return keptPaint(own, context)
+  return keptPaint(style[name], context) === null ? null : INHERITED_PAINT
 }
 
 function parseDash(
