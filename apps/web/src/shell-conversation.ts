@@ -12,7 +12,7 @@ import type { AgentSession, AgentSessionWorkspace } from '@gladoffice/ai-web/age
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from './workspace-agent'
 import type { EditorToShell } from './protocol'
 
-export interface ShellConversationOptions {
+interface ShellConversationOptions {
   /** What the user sees now, for the model's context: Home, or the tab's editor or viewer. */
   where(): string
   /** The workspace tools of a conversation with no tab. */
@@ -50,7 +50,7 @@ export function shellSurface(options: Pick<ShellConversationOptions, 'where'>): 
 }
 
 /** Creates the shell conversation's mount; its session loads like an editor tab's. */
-export function createShellConversation(options: ShellConversationOptions): WorkspaceAgentMount {
+function createShellConversation(options: ShellConversationOptions): WorkspaceAgentMount {
   const sessionId = `shell-${crypto.randomUUID()}`
   let disposed = false
   const surface = shellSurface(options)
