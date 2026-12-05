@@ -98,13 +98,6 @@ export function preservedAttributes(node: SceneNode): Record<string, string> {
   return attributes
 }
 
-/** A kept stroke paint (a `url()` pattern) shows through; its width, cap and join are drawn. */
-function keptStrokeParts(node: SceneNode, attributes: Attributes): Attributes {
-  if (!keepsPreservedPaint(node, 'stroke')) return attributes
-  const { stroke: _paint, ...parts } = attributes
-  return node.stroke ? parts : {}
-}
-
 /** Preserved attributes, then the modelled paint and opacity of a shape. */
 export function shapeAttributes(node: SceneNode, prefix = ''): Attributes {
   return {
@@ -115,7 +108,7 @@ export function shapeAttributes(node: SceneNode, prefix = ''): Attributes {
       ? {}
       : { fill: paintValue(node.fill, node.id, 'fill', prefix) }),
     opacity: node.opacity,
-    ...keptStrokeParts(node, strokeAttributes(node.stroke, node.id, prefix)),
+    ...(keepsPreservedPaint(node, 'stroke') ? {} : strokeAttributes(node.stroke, node.id, prefix)),
     ...effectAttributes(node, prefix),
   }
 }

@@ -10,6 +10,7 @@
   } from '../../model/geometry'
   import type { AnimatableProperty, Paint, Project, SceneNode, Stroke } from '../../model/types'
   import { hasBackground, NEW_BACKGROUND, NO_BACKGROUND } from '../../model/background'
+  import { keepsPreservedPaint } from '../../io/svg-serialization'
   import { valueOnNode } from '../../store/animation-interceptor'
   import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { SetArtboardCommand } from '../../store/project-commands'
@@ -182,6 +183,9 @@
   )
   const first = $derived(nodes[0])
   const stroke = $derived(first?.stroke)
+  // a kept stroke paint (url(), context-stroke) is read-only: None or Solid replaces it
+  const strokeKept = $derived(nodes.some(keptStrokePaint))
+  const stroked = $derived(Boolean(stroke) || (first ? keptStrokePaint(first) : false))
   // a gradient angle spans the shape's own box (docs/spec/svg-editor.md, Gradient direction)
   // only for a gradient shared by every selected layer (fillMixed, strokeMixed)
   const paintBox = $derived(first ? (getNodeLocalBBox(first) ?? undefined) : undefined)
@@ -254,8 +258,33 @@
    */
   function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
     executePatches(
-      eachNode(nodes, (node) => (node.stroke ? { stroke: update(node.stroke) } : undefined)),
+      eachNode(nodes, (node) =>
+        node.stroke && !keptStrokePaint(node) ? { stroke: update(node.stroke) } : undefined,
+      ),
       label,
+      mergeKey,
+    )
+  }
+
+  /**
+   * A stroke the importer kept as written (a `url()` pattern, `context-stroke`): its paint
+   * stays in `attrs` and the model holds no stroke of its own, so the panel only replaces it.
+   */
+  function keptStrokePaint(node: SceneNode): boolean {
+    return keepsPreservedPaint(node, 'stroke')
+  }
+
+  /** A new stroke paint: a modelled stroke keeps its width; a kept one is replaced whole. */
+  function changeStrokePaint(paint: Paint, mergeKey: string) {
+    executePatches(
+      eachNode(nodes, (node) =>
+        keptStrokePaint(node)
+          ? { stroke: paint.kind === 'none' ? null : { ...DEFAULT_STROKE, paint } }
+          : node.stroke
+            ? { stroke: { ...node.stroke, paint } }
+            : undefined,
+      ),
+      'Change stroke paint',
       mergeKey,
     )
   }
@@ -580,35 +609,34 @@
         <div class="property-section-heading">
           <h2 id="stroke-properties-heading">{t('props.stroke')}</h2>
           <button
-            class={['section-toggle', stroke && 'is-on']}
+            class={['section-toggle', stroked && 'is-on']}
             type="button"
             data-command="svg.stroke.toggle"
-            aria-label={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
-            title={t(stroke ? 'props.removeStroke' : 'props.addStroke')}
+            aria-label={t(stroked ? 'props.removeStroke' : 'props.addStroke')}
+            title={t(stroked ? 'props.removeStroke' : 'props.addStroke')}
             onclick={() =>
               executePatches(
-                stroke
+                stroked
                   ? forAll({ stroke: null })
-                  : // a layer that has a stroke keeps it
+                  : // a layer that has a stroke, kept ones too, keeps it
                     eachNode(nodes, (node) =>
-                      node.stroke ? undefined : { stroke: DEFAULT_STROKE },
+                      node.stroke || keptStrokePaint(node) ? undefined : { stroke: DEFAULT_STROKE },
                     ),
-                stroke ? 'Remove stroke' : 'Add stroke',
-              )}><Icon name={stroke ? 'minus' : 'plus'} /></button
+                stroked ? 'Remove stroke' : 'Add stroke',
+              )}><Icon name={stroked ? 'minus' : 'plus'} /></button
           >
         </div>
-        {#if stroke}
+        {#if stroked}
           <div class="animatable-property-row">
             <ColorPicker
               command="svg.paint.stroke"
               label={t('props.stroke')}
-              paint={stroke.paint}
+              paint={stroke?.paint ?? { kind: 'none' }}
               box={paintBox}
               animated={hasAnimatedTrack('strokeColor')}
               several={nodes.length > 1}
-              mixed={strokeMixed}
-              onChange={(paint, mergeKey) =>
-                changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
+              mixed={strokeMixed || strokeKept}
+              onChange={changeStrokePaint}
             />
             <KeyframeButton
               {...keyframeControl(
@@ -617,6 +645,9 @@
               )}
             />
           </div>
+        {/if}
+        <!-- a kept stroke's width, cap and join are not the model's: none to edit -->
+        {#if stroke && !strokeKept}
           <div class="property-grid property-grid-wide-labels stroke-grid">
             <NumericProperty
               fieldKey="stroke-width"

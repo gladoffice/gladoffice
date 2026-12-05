@@ -54,6 +54,7 @@ describe('editing several layers at once', () => {
     fireEvent.focus(input)
     input.value = '9'
     fireEvent.input(input)
+    fireEvent.blur(input)
     flushSync()
     expect(node('a').shadow).toMatchObject({ x: 9, color: '#000000' })
     expect(node('b').shadow).toMatchObject({ x: 9, color: '#ff0000' })
@@ -125,41 +126,45 @@ describe('editing several layers at once', () => {
     expect(node('b').fill).toEqual(gradient(['#ff0000', '#ffffff'], 50))
   })
 
-  it('a kept pattern stroke is a stroke: shown, replaced by Solid in its paint only', () => {
-    const red = { ...DEFAULT_STROKE, paint: { kind: 'solid', color: '#ff0000' } } as Stroke
-    // as the importer models stroke="url(#dots)": SVG's initial width, cap and join
-    const pattern: Stroke = {
-      paint: { kind: 'none' },
-      width: 1,
-      cap: 'butt',
-      join: 'miter',
-      dash: [],
-      dashOffset: 0,
-    }
-    const dotted = { ...createRect({ id: 'p' }), stroke: pattern, attrs: { stroke: 'url(#dots)' } }
+  it('a kept pattern stroke is read-only: only None or Solid, which replace it whole', () => {
+    const red = {
+      ...DEFAULT_STROKE,
+      width: 5,
+      paint: { kind: 'solid', color: '#ff0000' },
+    } as Stroke
+    // as the importer keeps stroke="url(#dots)": the paint in attrs, no modelled stroke
+    const dotted = { ...createRect({ id: 'p' }), stroke: null, attrs: { stroke: 'url(#dots)' } }
 
     const alone = setup([dotted as RectNode])
     expect(alone.view.getByRole('button', { name: 'Remove stroke' })).toBeTruthy()
-    expect(alone.view.getByRole('button', { name: 'Edit Stroke' })).toBeTruthy()
+    expect(alone.view.getByRole('button', { name: 'Edit Stroke' }).textContent).toContain('Mixed')
+    // its width, cap and join are not the model's: no control for them
+    expect(alone.view.queryByRole('spinbutton', { name: 'Width' })).toBeNull()
     document.body.replaceChildren()
 
     const added = setup([{ ...createRect({ id: 'a' }), stroke: null }, dotted as RectNode])
     added.view.getByRole('button', { name: 'Add stroke' }).click()
     flushSync()
     expect(added.node('p').attrs).toEqual({ stroke: 'url(#dots)' })
-    expect(added.node('p').stroke).toEqual(pattern)
+    expect(added.node('p').stroke).toBeNull()
     document.body.replaceChildren()
 
     // the patterned layer first, as Codex found it
     const { view, node } = setup([dotted as RectNode, { ...createRect({ id: 'a' }), stroke: red }])
+    expect(view.queryByRole('spinbutton', { name: 'Width' })).toBeNull()
     view.getByRole('button', { name: 'Edit Stroke' }).click()
     flushSync()
     view.getByRole('button', { name: 'Solid' }).click()
     flushSync()
-    expect(node('p').stroke).toMatchObject({ width: 1, cap: 'butt', join: 'miter' })
-    expect(node('p').stroke?.paint.kind).toBe('solid')
+    // the kept stroke is replaced whole; the modelled one keeps its width
+    expect(node('p').stroke).toMatchObject({
+      width: DEFAULT_STROKE.width,
+      paint: { kind: 'solid' },
+    })
     expect(node('p').attrs?.stroke).toBeUndefined()
-    expect(node('a').stroke).toMatchObject({ width: red.width, cap: red.cap })
+    expect(node('a').stroke).toMatchObject({ width: 5, paint: node('p').stroke!.paint })
+    // then it is an ordinary stroke
+    expect(view.getByRole('spinbutton', { name: 'Width' })).toBeTruthy()
   })
 
   it("Solid from a shared gradient starts from its first stop's colour and alpha", async () => {
@@ -239,6 +244,7 @@ describe('editing several layers at once', () => {
     fireEvent.focus(width)
     width.value = '7'
     fireEvent.input(width)
+    fireEvent.blur(width)
     flushSync()
     expect(node('a').stroke).toMatchObject({ width: 7 })
     expect(node('b').stroke).toBeNull()

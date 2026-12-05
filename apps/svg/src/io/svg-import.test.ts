@@ -7,34 +7,26 @@ import { exportStaticSvg } from './svg-export'
 import { importSvg } from './svg-import'
 
 describe('a stroke the model cannot paint', () => {
-  it('a url() stroke keeps its width, cap and join, and round-trips unchanged', () => {
+  it('a kept url() stroke exports from attrs as before: the model does not take it over', () => {
     const { project } = importSvg(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" width="4" height="4"><circle r="1"/></pattern></defs>' +
-        '<rect id="plain" width="10" height="10" stroke="url(#dots)"/>' +
-        '<rect id="wide" width="10" height="10" stroke="url(#dots)" stroke-width="3" stroke-linecap="round"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><pattern id="dots" width="4" height="4"><circle r="1"/></pattern></defs>' +
+        '<rect id="wide" width="10" height="10" stroke="url(#dots)" stroke-width="4"/>' +
+        '<g id="outer" stroke="url(#dots)"><rect id="kid" width="5" height="5" stroke-width="5"/></g>' +
+        '<rect id="share" width="10" height="10" stroke="url(#dots)" stroke-width="10%"/>' +
+        '<g id="dashed" stroke="url(#dots)" stroke-dasharray="8 4"><rect id="solid" width="5" height="5" stroke="url(#dots)" stroke-dasharray="none"/></g></svg>',
     )
-    // modelled like a kept fill: no paint the panel can edit, the rest of the stroke as drawn
-    expect(project.nodes.plain!.stroke).toEqual({
-      paint: { kind: 'none' },
-      width: 1,
-      cap: 'butt',
-      join: 'miter',
-      dash: [],
-      dashOffset: 0,
-    })
-    expect(project.nodes.wide!.stroke).toMatchObject({ width: 3, cap: 'round' })
     const markup = exportStaticSvg(project)
-    const tag = (id: string) => new RegExp(`<rect[^>]*id="${id}"[^>]*>`).exec(markup)![0]
-    expect(tag('plain')).toContain('stroke="url(#dots)"')
-    expect(tag('plain')).not.toContain('stroke-width')
-    expect(tag('wide')).toContain('stroke="url(#dots)"')
-    expect(tag('wide')).toContain('stroke-width="3"')
-    expect(tag('wide')).toContain('stroke-linecap="round"')
-    // an inherited kept paint stays inherited: the child models no stroke of its own
-    const nested = importSvg(
-      '<svg xmlns="http://www.w3.org/2000/svg"><g stroke="url(#dots)"><rect id="kid" width="5" height="5"/></g></svg>',
-    ).project
-    expect(nested.nodes.kid!.stroke).toBeNull()
+    const tag = (id: string) => new RegExp(`<(?:rect|g)[^>]*id="${id}"[^>]*>`).exec(markup)![0]
+    // the kept paint is written as it came, from attrs alone; the stroke's other parts are
+    // lost as before this branch (TODO.md: kept strokes), and no panel edit touches them
+    expect(['wide', 'outer', 'kid', 'share', 'dashed', 'solid'].map(tag)).toEqual([
+      '<rect fill="#000000" stroke="url(#dots)" width="10" height="10" id="wide"/>',
+      '<g fill="#000000" stroke="url(#dots)" id="outer">',
+      '<rect fill="#000000" stroke="none" width="5" height="5" id="kid"/>',
+      '<rect fill="#000000" stroke="url(#dots)" width="10" height="10" id="share"/>',
+      '<g fill="#000000" stroke="url(#dots)" id="dashed">',
+      '<rect fill="#000000" stroke="url(#dots)" width="5" height="5" id="solid"/>',
+    ])
   })
 })
 
@@ -355,8 +347,7 @@ describe('importSvg', () => {
       </svg>
     `)
     expect(project.nodes.chip.fill).toEqual({ kind: 'none' })
-    // the kept stroke paint is in attrs; the stroke itself is modelled (width, cap, join)
-    expect(project.nodes.chip.stroke).toMatchObject({ paint: { kind: 'none' }, width: 1 })
+    expect(project.nodes.chip.stroke).toBeNull()
     expect(project.nodes.chip.attrs).toEqual({
       id: 'chip',
       fill: 'currentColor',
