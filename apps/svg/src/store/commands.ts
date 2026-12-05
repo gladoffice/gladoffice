@@ -2,6 +2,7 @@
 import type { BoneLocal, PosePatch } from '../bones/types'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
+  ArcType,
   BlendMode,
   BoneId,
   DropShadow,
@@ -46,6 +47,10 @@ export interface NodePropsPatch {
   height?: number
   rx?: number
   ry?: number
+  /** a partial ellipse; `undefined` values make it whole again (model/arc.ts, arcFields) */
+  startAngle?: number
+  endAngle?: number
+  arcType?: ArcType
   x2?: number
   y2?: number
   points?: Vec2[]
@@ -71,44 +76,32 @@ export interface NodePropsPatch {
   markerEnd?: MarkerKind
 }
 
-export type NodePropsPatches = NodePropsPatch | Partial<Record<NodeId, NodePropsPatch>>
+/** Only `forAll` and `byNode` make a `NodePropsPatches`: a plain object is a type error. */
+declare const PATCHES: unique symbol
 
-const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
-  'name',
-  'visible',
-  'locked',
-  'opacity',
-  'transform',
-  'fill',
-  'stroke',
-  'width',
-  'height',
-  'rx',
-  'ry',
-  'x2',
-  'y2',
-  'points',
-  'closed',
-  'd',
-  'text',
-  'fontFamily',
-  'fontSize',
-  'fontWeight',
-  'textAnchor',
-  'href',
-  'attrs',
-  'preservedChildren',
-  'markup',
-  'bbox',
-  'blur',
-  'shadow',
-  'blend',
-  'markerStart',
-  'markerEnd',
-])
+/**
+ * What `SetNodePropsCommand` writes: one patch for every layer (`forAll`) or a patch for
+ * each layer (`byNode`). The two never mix, so a layer whose id is a property name
+ * (`<rect id="width">`) never reads as that property.
+ */
+export type NodePropsPatches = { readonly [PATCHES]: true } & (
+  | { readonly kind: 'all'; readonly patch: NodePropsPatch }
+  | { readonly kind: 'byNode'; readonly patches: Partial<Record<NodeId, NodePropsPatch>> }
+)
 
-function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
-  return Object.keys(patches).some((key) => PATCH_FIELDS.has(key as keyof NodePropsPatch))
+/** The same patch for every layer of the command. */
+export function forAll(patch: NodePropsPatch): NodePropsPatches {
+  return { kind: 'all', patch } as NodePropsPatches
+}
+
+/** One patch for each layer (`SetNodePropsCommand` with different values per layer). */
+export function byNode(patches: Partial<Record<NodeId, NodePropsPatch>>): NodePropsPatches {
+  return { kind: 'byNode', patches } as NodePropsPatches
+}
+
+/** The patch a command applies to one layer. */
+export function patchFor(patches: NodePropsPatches, nodeId: NodeId): NodePropsPatch | undefined {
+  return patches.kind === 'all' ? patches.patch : patches.patches[nodeId]
 }
 
 /**
@@ -162,12 +155,10 @@ export function SetNodePropsCommand(nodeIds: NodeId[], patches: NodePropsPatches
     apply(project) {
       let changed = false
       const nodes = { ...project.nodes }
-      const sharedPatch = isSharedPatch(patches) ? patches : null
-      const patchMap = sharedPatch ? {} : (patches as Partial<Record<NodeId, NodePropsPatch>>)
 
       for (const id of nodeIds) {
         const node = project.nodes[id]
-        const patch = sharedPatch ?? patchMap[id]
+        const patch = patchFor(patches, id)
         if (!node || !patch || Object.keys(patch).length === 0) continue
         const updated = keepSwatchRefs(project.swatches, node, patchNode(node, patch))
         if (updated === node) continue

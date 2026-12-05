@@ -96,7 +96,8 @@ describe('CanvasNode', () => {
     expect(rect.getAttribute('height')).toBe('20')
     // An unmappable paint (here a radial gradient the model cannot hold) renders as kept.
     expect(rect.getAttribute('fill')).toBe('url(#radialGrad)')
-    expect(rect.getAttribute('ry')).toBe('3')
+    // the model's ry wins too: none, so the corners follow rx
+    expect(rect.getAttribute('ry')).toBeNull()
     expect(errors).not.toHaveBeenCalled()
     cleanup()
   })

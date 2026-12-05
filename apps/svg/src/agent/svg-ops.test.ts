@@ -83,9 +83,9 @@ describe('svg op catalog', () => {
     expect(missing).toEqual({
       failure: expect.objectContaining({ reason: 'target_not_found', did_you_mean: 'box' }),
     })
-    const wrongType = applySvgOpsWith(project, [{ op: 'update', id: 'box', ry: 4 }])
+    const wrongType = applySvgOpsWith(project, [{ op: 'update', id: 'box', x2: 4 }])
     expect('failure' in wrongType && wrongType.failure.error).toMatch(
-      /ry does not apply to a rect \(its fields: width, height, rx\)/,
+      /x2 does not apply to a rect \(its fields: width, height, rx, ry\)/,
     )
   })
 

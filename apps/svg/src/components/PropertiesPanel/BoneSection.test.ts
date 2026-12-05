@@ -32,6 +32,24 @@ function number(view: ReturnType<typeof setup>['view'], name: string): HTMLInput
 }
 
 describe('bone properties', () => {
+  it('typed text is dropped once another bone is selected without leaving the field', () => {
+    const { editor, view } = setup(rig())
+    editor.selection.selectBone('hand')
+    flushSync()
+    const length = number(view, 'Length')
+    fireEvent.focus(length)
+    length.value = '77'
+    fireEvent.input(length)
+    // only the bone changes: no layer was selected before or after
+    editor.selection.selectBone('arm')
+    flushSync()
+    expect(length.value).toBe('80')
+    fireEvent.blur(length)
+    flushSync()
+    expect(editor.document.project.bones!.hand.length).toBe(40)
+    expect(editor.document.project.bones!.arm.length).toBe(80)
+  })
+
   it('shows name, X, Y, rotation and length and edits the setup pose in Design mode', () => {
     const { editor, view } = setup(rig())
     editor.selection.selectBone('hand')
@@ -46,6 +64,8 @@ describe('bone properties', () => {
     fireEvent.focus(length)
     length.value = '55'
     fireEvent.input(length)
+    // moving to the next field leaves this one, as in a browser, and sends the value
+    fireEvent.blur(length)
     flushSync()
     expect(editor.document.project.bones!.hand.length).toBe(55)
     const name = view.getByRole('textbox', { name: 'Bone name' }) as HTMLInputElement

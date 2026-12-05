@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { pathDataToCubicPaths } from '../engine/path'
+import { arcHull, isPartialEllipse } from './arc'
 import { drawnMarkers } from './markers'
 import type { NodeId, Paint, Project, SceneNode, Transform, Vec2 } from './types'
 
@@ -248,7 +249,7 @@ export function getNodeWorldMatrix(
 }
 
 /** The box of `points`, in one loop (a spread of many points overflows the call stack). */
-function boundsFromPoints(points: Vec2[]): BBox {
+export function boundsFromPoints(points: Vec2[]): BBox {
   if (points.length === 0) return { x: 0, y: 0, width: 0, height: 0 }
   let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity]
   for (const { x, y } of points) {
@@ -267,6 +268,64 @@ function boundsFromPoints(points: Vec2[]): BBox {
  * alone). Unparsable data falls back to its end and control points as written.
  */
 function pathHull(path: string): Vec2[] {
+  const { entries } = outlineCache
+  const known = entries.get(path)
+  if (known) {
+    // the most recently used outline is the last to go
+    entries.delete(path)
+    entries.set(path, known)
+    return known.hull
+  }
+  const points = measureHull(path)
+  const hull = convexHull(points)
+  // the measured points, at least one, and the data itself, which the key holds
+  const cost = Math.max(1, points.length) + Math.ceil(path.length / 8)
+  // one outline over the whole budget is measured each time, never kept: keeping it would
+  // push every other outline out, then itself
+  if (cost > outlineCache.budget) return hull
+  entries.set(path, { hull, cost })
+  outlineCache.cost += cost
+  // the least recently used go first; a reshape's passing outlines age out
+  for (const [oldest, entry] of entries) {
+    if (outlineCache.cost <= outlineCache.budget) break
+    entries.delete(oldest)
+    outlineCache.cost -= entry.cost
+  }
+  return hull
+}
+
+/**
+ * Each path data's convex hull, which holds its box under any matrix, so a paint-only edit
+ * or a move (neither changes the data) measures no outline again. Bounded by `budget`
+ * (least recently used first out) and emptied when a document opens.
+ */
+export const outlineCache = {
+  budget: 2_000_000,
+  cost: 0,
+  entries: new Map<string, { hull: Vec2[]; cost: number }>(),
+  clear(): void {
+    this.entries.clear()
+    this.cost = 0
+  },
+}
+
+/** The convex hull of points (Andrew's monotone chain), in order round it. */
+function convexHull(points: Vec2[]): Vec2[] {
+  if (points.length <= 3) return points
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y)
+  const cross = (o: Vec2, a: Vec2, b: Vec2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+  const half = (ordered: Vec2[]) => {
+    const chain: Vec2[] = []
+    for (const point of ordered) {
+      while (chain.length >= 2 && cross(chain.at(-2)!, chain.at(-1)!, point) <= 0) chain.pop()
+      chain.push(point)
+    }
+    return chain.slice(0, -1)
+  }
+  return [...half(sorted), ...half(sorted.reverse())]
+}
+
+function measureHull(path: string): Vec2[] {
   const cubics = pathDataToCubicPaths(path)
   if (!cubics) return pathPoints(path)
   const points: Vec2[] = []
@@ -433,6 +492,7 @@ function localPoints(node: SceneNode): Vec2[] {
       ]
     }
     case 'ellipse':
+      return isPartialEllipse(node) ? arcHull(node) : []
     case 'group':
       return []
   }
@@ -515,7 +575,7 @@ function bboxWithParent(
       paddedCorners(getNodeLocalBBox(node)!, pad).map((point) => applyMatrix(matrix, point)),
     )
 
-  if (node.type === 'ellipse') {
+  if (node.type === 'ellipse' && !isPartialEllipse(node)) {
     const center = applyMatrix(matrix, { x: 0, y: 0 })
     const extentX = Math.hypot(matrix.a * node.rx, matrix.c * node.ry)
     const extentY = Math.hypot(matrix.b * node.rx, matrix.d * node.ry)
@@ -527,13 +587,15 @@ function bboxWithParent(
     }
   }
 
-  return boundsFromPoints(localPoints(node).map((point) => applyMatrix(matrix, point)))
+  // an arc's extremes depend on how its matrix turns it
+  const points = isPartialEllipse(node) ? arcHull(node, matrix) : localPoints(node)
+  return boundsFromPoints(points.map((point) => applyMatrix(matrix, point)))
 }
 
 /** A shape's box in its own coordinates (a gradient's user space); null for a group. */
 export function getNodeLocalBBox(node: SceneNode): BBox | null {
   if (node.type === 'group') return null
-  if (node.type === 'ellipse')
+  if (node.type === 'ellipse' && !isPartialEllipse(node))
     return { x: -node.rx, y: -node.ry, width: node.rx * 2, height: node.ry * 2 }
   return boundsFromPoints(localPoints(node))
 }
@@ -554,10 +616,15 @@ export function getNodeOwnBBox(project: Project, id: NodeId, options: BoxOptions
   return unionBounds(boxes)
 }
 
-export function getNodeWorldBBox(project: Project, id: NodeId): BBox {
+/** `parents`: the document's `parentIndex`, when many boxes are looked up */
+export function getNodeWorldBBox(
+  project: Project,
+  id: NodeId,
+  parents?: ReadonlyMap<NodeId, NodeId>,
+): BBox {
   const node = project.nodes[id]
   if (!node) return { x: 0, y: 0, width: 0, height: 0 }
-  return bboxWithParent(project, id, getNodeParentWorldMatrix(project, id), new Set())
+  return bboxWithParent(project, id, getNodeParentWorldMatrix(project, id, parents), new Set())
 }
 
 export function unionBBoxes(boxes: BBox[]): BBox | null {

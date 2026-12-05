@@ -373,6 +373,108 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   groups; fill (solid, linear or radial gradient), stroke, opacity, transforms; align; layers with
   lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
+- **Shape handles** (owner decision, 2026-12-04; Inkscape's rectangle and ellipse handles):
+  when exactly one rectangle or ellipse is selected, with the Select tool and with the Node
+  tool, its own handles show on the shape, in the shape's own (rotated, scaled) coordinates
+  and drawn apart from the eight scale handles and the rotate circle (squares and circles
+  filled in the selection colour with a light rim, the scale handles' colours swapped;
+  `data-shape-handle`); their hit targets
+  are those of the other handles (a 24 px square or circle, 44 px with a coarse pointer).
+  They are drawn above the scale handles and win where the two overlap. The Node tool
+  shows only these handles on a rectangle or ellipse, no scale box. Only the editor's own
+  overlay counts as a handle: artwork carrying a `data-shape-handle` or
+  `data-transform-handle` attribute stays artwork. Each drag
+  is one undo step; each handle edits the base values, also in Animate mode (width,
+  height, the radii and the angles are not animated).
+  - **Rectangle:** a square handle at the top-left corner and one at the bottom-right
+    corner resize it, the opposite corner staying put (at least 1 px a side), the dragged
+    corner snapping like a resized edge (View › Snap; Ctrl suspends it); two circle
+    handles near the top-right corner round it: the one on the top edge sets `rx` (dragged
+    along the edge), the one on the right edge `ry`. Ctrl (⌘ on a Mac) while dragging one
+    makes `rx` and `ry` equal; Ctrl+click on either removes the rounding. The circles stay
+    at least 16 screen px in from the corner (within half a side), so a square corner
+    still shows both apart from the scale handle there; a drag counts from where it was
+    pressed, so a press alone changes nothing, and the first rounding of a square corner
+    is circular (`ry` left out). The radii stay within half the width and half the
+    height; equal radii (Ctrl) within the smaller half. The model has `ry` beside `rx`; an
+    absent `ry` equals `rx`, as in SVG (a `<rect>` with only `ry` rounds with it on both
+    axes; a percentage is of the viewport's width for `rx`, its height for `ry`; a physical unit
+    is converted to user units, em and ex at the initial 16 px font size), and only
+    a differing `ry` is kept and written. The top-left handle moves the rectangle's origin, so it is not shown while
+    auto-key records (Animate mode with auto-key on) or when the shape has position,
+    rotation or scale keys or is attached to a bone: there it would key a move
+    while the size changed everywhere; the bottom-right handle stays.
+  - **Ellipse:** a square handle on the right sets `rx` and one on the top `ry` (the centre
+    stays); Ctrl makes a circle (both radii the dragged one). Two circle handles on the
+    outline set the start and end angle of an arc (degrees, clockwise from the right, as
+    SVG draws): released with the pointer itself inside the ellipse the shape is a **slice** (a
+    pie: the arc closed through the centre), outside an open **arc** (a chord stays a
+    chord when released inside); Ctrl snaps the angle to 15° steps. Equal angles (to six
+    decimals, the file's precision) make the whole ellipse again. Where handles sit on one
+    spot the first move decides: outward or inward the radius, round the outline the arc
+    handle (either way); on a whole ellipse, where both arc handles sit on the `rx` handle
+    at 0°, the start handle when moved clockwise, the end handle when moved anticlockwise.
+    Properties › Ellipse adds **Start** and **End** (degrees) and an **Arc type** switch
+    (Slice, Arc, Chord; disabled on a whole ellipse); typing an angle digit by digit
+    starts from the arc as the typing found it, so an in-between value that makes the
+    ellipse whole loses neither the other angle nor the type.
+  - **Storage:** a partial ellipse is written as a plain `<path>` (its outline: `M` the
+    start point, two `A`s of half the sweep each to the end point, so a nearly whole arc
+    never has ends that meet once rounded, then `L` to the centre and `Z` for a slice, `Z`
+    for a chord, nothing for an arc; also as a clipping shape) with its parameters in
+    `data-gladoffice-arc` (`start end
+type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice-rx`,
+    `data-gladoffice-ry`, like Inkscape's `sodipodi:type="arc"`; the importer opens such a
+    path as an editable ellipse when its `d` is exactly the one those values give, and as
+    a plain path otherwise (edited elsewhere). A whole ellipse stays `<ellipse>` or
+    `<circle>`. The model keeps `startAngle`, `endAngle` (degrees, 0 to 360) and `arcType`
+    (`slice`, `arc` or `chord`) on the ellipse; all three are absent on a whole one. An
+    arc's box reaches its outline's extremes as its matrix turns them (rotated too).
+  - **No implicit conversion:** the Node tool and a double-click on a rectangle or ellipse
+    no longer turn it into a path; they show these handles. Edit › Convert to Path
+    (Ctrl+Shift+C) and the `toPath` op still convert, an arc to its own outline.
+  - **Resize keeps corners and stroke:** dragging a scale handle of a single selected
+    rectangle or ellipse (unrotated or rotated; the factors act along the shape's own
+    axes, as they did on its scale) changes its width and height or its radii, its origin
+    and its anchor, never its scale, so the rounding and the stroke are not stretched
+    (Inkscape's default; the corner radii stay). A skewed shape, a shape attached to a bone
+    or with position, rotation or scale keys, a resize while auto-key records, a group, a
+    path and a selection of several layers scale as before (scale X and Y), so a recorded
+    resize keys the scale as it always did.
+  - AI parity: `addRect` and `update` take `ry`; `addEllipse` and `update` take
+    `startAngle`, `endAngle` and `arcType`; `svg_read` shows them (AI, below).
+  - Acceptance (`model/shape-handles.test.ts`, `hooks/shape-handles.test.ts`,
+    `io/svg-arc.test.ts`, `agent/svg-ops-shapes.test.ts`,
+    `components/PropertiesPanel/ShapeSection.test.ts`):
+    `the rectangle's corner handles resize it in its own axes, also rotated`,
+    `the rounding handles set rx and ry; Ctrl makes them equal; Ctrl+click removes them`,
+    `a square corner rounds on both axes, its handles kept in from the corner`,
+    `on a whole ellipse the first move picks the radius or the arc`,
+    `the ellipse's radius handles keep the centre; Ctrl makes a circle`,
+    `an arc handle dropped inside makes a slice and outside an open arc`,
+    `Ctrl snaps an arc angle to 15 degrees; equal angles make the whole ellipse`,
+    `the shape handles show for one rectangle or ellipse with the Select and Node tools`,
+    `the top-left handle is hidden while auto-key records`,
+    `the Node tool and a double-click no longer convert a rectangle or ellipse`,
+    `a scale handle resizes a single rectangle or ellipse without stretching it`,
+    `a skewed, keyed or recorded shape still scales`,
+    `a rectangle's ry round-trips and an absent ry equals rx`,
+    `a partial ellipse saves as a plain path with its arc data and reopens as an ellipse`,
+    `a path whose d no longer matches its arc data opens as a path`,
+    `addEllipse and update take an arc; addRect and update take ry`,
+    `Properties edits the rectangle's radii and the ellipse's angles and arc type`,
+    `a layer whose id is a property name keeps its size when a radius changes`,
+    `typing an angle digit by digit keeps the other angle and the arc type`,
+    `inside or outside is where the pointer is, not where the grabbed handle is`,
+    `an arc handle counts the release point, not the last move`,
+    `a release past the drag threshold counts after a tiny move`,
+    `artwork carrying a shape-handle attribute is artwork, not a handle`,
+    `artwork carrying a transform-handle attribute is artwork, not a handle`,
+    `a nearly whole arc never collapses on export: it draws as two halves`,
+    `a rotated arc's box reaches the outline's extremes`,
+    `a clipping slice keeps its arc data in a plain SVG`;
+    `CanvasInteraction.snap.svelte.test.ts`:
+    `a rectangle's corner handle snaps the corner it drags`.
 - **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in the
   Keyboard Shortcuts list): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
   (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
@@ -499,6 +601,77 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   H, then Rotation on a row of its own; Skew, Scale X, Scale Y and Anchor are in a
   collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
   never symbols or cut words.
+- **Several layers selected:** an edit changes the one value edited on each layer and
+  keeps each layer's others: a shadow field leaves the other shadow fields, a stroke width,
+  dash, cap or join changes only the layers with a stroke, and Add shadow or Add stroke
+  leaves a layer that has one. A stroke paint the importer keeps as written (`url(…)`,
+  `context-stroke`) stays in the layer's kept attributes, as a kept fill does, and exports
+  as it came; the panel shows it read-only: Mixed, with only None and Solid, which replace
+  the stroke whole (Remove stroke too: the paint and every `stroke-*` attribute kept with
+  it go, so a kept `stroke-opacity="0"` never hides the new stroke), and no width, cap,
+  join or dash controls. The fill or stroke picker of
+  several layers offers only None and Solid, and the colour and alpha of a solid paint they
+  share; Solid starts from the paint's own colour and alpha (a gradient's first stop). A
+  shared gradient is shown, not edited (its angle and centre are one layer's box):
+  gradients are edited one layer at a time, and a gradient without stops not at all.
+  Different paints (two gradients differing only in a stop included) show Mixed, with
+  nothing to edit but None and Solid. A gradient stop's colour reads its own alpha
+  (`rgba()`, `#rrggbbaa`) with its opacity, and a new colour keeps it. Every number field
+  of Properties and the colour picker is one component (`NumberInput`): typing changes
+  nothing in the document; leaving the field or Enter sends the number as one undo step (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
+  or invalid text sends nothing and shows the value again. What is typed is for the document
+  and the selection as they are: any change to either before the field is left (an AI
+  edit, an undo or redo, another file, a layer or bone selected by a shortcut or the AI)
+  drops the text, and the field shows the value again (the store's `revision` counts
+  every change of the project, undo then redo included; the field also keeps the revision
+  and the selection its typing started at, so a leave that comes before the reset, as Chromium blurs a field
+  its panel removes on a redo or a new selection, sends nothing). Closing the colour popover leaves a field focused in
+  the popover first (Firefox removes a focused field with no blur; the swatch keeps its
+  focus). Ctrl or Cmd+S in a field of the editor leaves the field and asks for the save
+  itself, so the shell saves what was typed (a number, a bone's new name) and the tab ends
+  clean, and no field that keeps its keys can swallow it; a key an input method composes
+  stays the composition's, and nothing saves on it. Text typed and not yet sent is not part of the
+  document: a tab closed or a document read some other way (an AI's save, a recovery
+  copy) leaves it out, as before. A path's outline is measured
+  once per path data and kept by that data (its convex hull; least recently used first
+  out; each entry costs its measured points, at least one, plus an eighth of its data's
+  length, two million together, and one costing more than that is measured each time,
+  never kept; emptied when a document opens), so a colour drag or a move measures no
+  outline again, and a reshape's passing outlines age out.
+  Acceptance (`PropertiesPanel.multi.test.ts`, `ShapeSection.test.ts`,
+  `model/geometry-cache.svelte.test.ts`, `io/svg-import.test.ts`, `mount.test.ts`,
+  `ColorPicker.svelte.test.ts`, `BoneSection.test.ts`, `hooks/bones-shortcuts.test.ts`, `hooks/tools-and-keys.test.ts`,
+  `apps/web/tests/components/svg-save-draft.test.ts`): `one shadow field changes only
+that field on each layer`, `adding a shadow leaves a layer that has one alone`,
+  `different paints offer no gradient edit, and a solid colour replaces them all`, `a
+gradient shared by several layers is shown, not edited`, `two gradients differing only in
+stops are Mixed, with nothing but None and Solid`, `a kept pattern stroke is read-only:
+only None or Solid, which replace it whole`, `a kept url() stroke exports from attrs as
+before: the model does not take it over`, `Solid from a shared gradient starts from its
+first stop's colour and alpha`, `a solid paint shared by several layers keeps its colour
+controls`, `a stop's rgba() alpha is the picker's alpha, and a new colour keeps it`, `a
+gradient without stops reads and turns Solid without failing`, `Enter ends a gradient
+angle's undo step, as in every number field`, `a stroke edit never gives an unstroked layer
+a stroke`, `adding a stroke leaves a layer that has one alone`, `typing Radius X digit by
+digit keeps a differing Radius Y`, `an empty or invalid field left sends nothing and shows
+the value again`, `Enter ends an undo step: the next typing in the field is one of its
+own`, `a paint-only edit does not measure a path again`, `a recently used outline outlives
+older ones`, `an outline without points still counts against the budget`, `4,097 paths
+measured twice in turn are measured once`, `moving a path does not measure it again`,
+  `opening a document empties the outlines`, `Solid or None on a kept stroke drops the
+stroke parts kept with it`, `a number typed and not left is sent when a click outside
+closes the popover`, `typed text is dropped once another layer is selected without leaving the field`,
+  `typed text is dropped once the document has changed some other way`, `typed text is dropped
+by an undo and redo, though they bring the document back`, `typed text is dropped once
+another bone is selected without leaving the field`, `Ctrl+S with a typed number not yet
+left saves that number`, `Ctrl+S in an SVG number field saves the typed number and leaves
+the tab clean`, `a field left as a redo removes it sends nothing`, `a field left as a new selection removes
+it sends nothing`, `saves nothing while an input method composes in a layer rename`, `a
+recovery capture holds a committed edit and leaves out a pending one`, `Ctrl+S in a bone rename
+keeps the new name and saves`, `closing the popover from its swatch keeps the focus on the
+swatch`, `a save asked for in code leaves a number typed and not left out, and it still
+counts`, `an outline larger than the whole budget
+leaves the others kept`.
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the
@@ -1104,7 +1277,11 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 picture as its data URL`, `addImage refuses an attachment that is not a picture`,
     `addImage takes an attachment under any accepted spelling of the op`, `a Stop while
 an attached picture decodes adds nothing`) or group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
-    group, ungroup, move into a group;
+    group, ungroup, move into a group. A rectangle takes `ry` beside `rx` (absent: equal
+    to `rx`); an ellipse takes `startAngle` and `endAngle` (degrees, clockwise from the
+    right) and `arcType` (`slice`, `arc`, `chord`; default `slice`) for an arc; `addEllipse`
+    takes both angles or neither, `update` may change one (a whole ellipse counts as 0 to
+    360), and equal angles make the whole ellipse again (Editing, Shape handles);
   - `style`: fill (none, solid, linear or radial gradient), stroke (paint, width, cap, join,
     dash),
     opacity;

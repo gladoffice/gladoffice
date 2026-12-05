@@ -16,6 +16,7 @@ import type {
   Transform,
 } from './types'
 import { NEW_BACKGROUND } from './background'
+import { arcFields } from './arc'
 
 type FactoryPartial<T extends BaseNode> = Omit<Partial<T>, 'transform'> & {
   transform?: Partial<Transform>
@@ -94,15 +95,24 @@ export function createRect(partial: FactoryPartial<RectNode> = {}): RectNode {
     width,
     height,
     rx: partial.rx ?? 0,
+    // an ry equal to rx is left out, as the file leaves it out (an absent ry is rx)
+    ...(partial.ry !== undefined && partial.ry !== (partial.rx ?? 0) ? { ry: partial.ry } : {}),
   }
 }
 
 export function createEllipse(partial: FactoryPartial<EllipseNode> = {}): EllipseNode {
+  const { startAngle, endAngle, arcType } = partial
+  const arc =
+    startAngle !== undefined && endAngle !== undefined
+      ? arcFields(startAngle, endAngle, arcType)
+      : {}
   return {
     ...createBase('Ellipse', partial),
     type: 'ellipse',
     rx: partial.rx ?? 60,
     ry: partial.ry ?? 40,
+    // a whole ellipse has none of the arc fields, not even as undefined
+    ...(arc.startAngle !== undefined ? arc : {}),
   }
 }
 

@@ -72,7 +72,8 @@ export function movePatches(
   snapshots: readonly TransformSnapshot[],
   delta: Vec2,
 ): Record<NodeId, NodePropsPatch> {
-  const patches: Record<NodeId, NodePropsPatch> = {}
+  // no prototype: a layer id such as __proto__ is an ordinary key
+  const patches: Record<NodeId, NodePropsPatch> = Object.create(null)
   for (const snapshot of snapshots) {
     const step = parentVector(snapshot.parentInverse, delta)
     patches[snapshot.id] = {

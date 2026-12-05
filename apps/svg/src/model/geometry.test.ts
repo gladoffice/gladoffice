@@ -17,6 +17,7 @@ import {
   isIdentityTransform,
   matrixForTransform,
   multiplyMatrices,
+  parentIndex,
 } from './geometry'
 import type { Matrix } from './geometry'
 import type { Project, SceneNode, Transform } from './types'
@@ -445,5 +446,33 @@ describe('getNodeLocalBBox', () => {
       height: 20,
     })
     expect(getNodeLocalBBox(createGroup())).toBeNull()
+  })
+})
+
+describe('many world boxes', () => {
+  it('a world box from the parent index never searches the document for a parent', () => {
+    const child = createRect({ id: 'child', transform: { x: 5, y: 5 } as Transform })
+    const group = {
+      ...createGroup({ id: 'group', transform: { x: 10, y: 0 } as Transform }),
+      children: ['child'],
+    }
+    const project = projectWith([group, child, createRect({ id: 'root' })], ['group', 'root'])
+    const parents = parentIndex(project)
+    const expected = [getNodeWorldBBox(project, 'child'), getNodeWorldBBox(project, 'root')]
+    let searches = 0
+    const counted = {
+      ...project,
+      nodes: new Proxy(project.nodes, {
+        ownKeys(target) {
+          searches += 1
+          return Reflect.ownKeys(target)
+        },
+      }),
+    }
+    expect([
+      getNodeWorldBBox(counted, 'child', parents),
+      getNodeWorldBBox(counted, 'root', parents),
+    ]).toEqual(expected)
+    expect(searches).toBe(0)
   })
 })

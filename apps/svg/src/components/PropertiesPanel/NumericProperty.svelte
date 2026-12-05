@@ -2,7 +2,7 @@
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
 
-  import { nextMergeKey } from './fields'
+  import NumberInput from '../NumberInput.svelte'
   import type { KeyframeControl } from './fields'
   import KeyframeButton from './KeyframeButton.svelte'
   const editor = getEditor()
@@ -12,6 +12,7 @@
     label,
     value,
     onChange,
+    onCommit,
     step = 1,
     min,
     max,
@@ -23,6 +24,8 @@
     label: string
     value: number | ''
     onChange(value: number, mergeKey: string): void
+    /** the typing is done (the field is left, or Enter): a tidy-up that must not run per key */
+    onCommit?(mergeKey: string): void
     step?: number
     min?: number
     max?: number
@@ -31,8 +34,6 @@
     keyframe?: KeyframeControl
     disabled?: boolean
   } = $props()
-
-  let mergeKey = ''
 </script>
 
 <!-- the number field is the shared form control: no spin buttons (shell.md, UI consistency) -->
@@ -46,26 +47,17 @@
 >
   <span>{label}</span>
   <span class="property-input-wrap"
-    ><input
+    ><NumberInput
       aria-label={label}
-      type="number"
-      inputmode="decimal"
       {value}
+      {fieldKey}
+      {onChange}
+      {onCommit}
       {min}
       {max}
       {step}
       {disabled}
       placeholder={value === '' && !disabled ? t('props.mixed') : undefined}
-      onfocus={() => {
-        mergeKey = nextMergeKey(fieldKey)
-      }}
-      oninput={(event) => {
-        if (event.currentTarget.value === '') return
-        const nextValue = Number(event.currentTarget.value)
-        if (!Number.isFinite(nextValue)) return
-        if (!mergeKey) mergeKey = nextMergeKey(fieldKey)
-        onChange(nextValue, mergeKey)
-      }}
     />{#if suffix}<span class="property-suffix">{suffix}</span>{/if}</span
   >
   {#if keyframe}<KeyframeButton {...keyframe} />{/if}

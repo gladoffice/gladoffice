@@ -15,6 +15,8 @@ import {
 } from '../model/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { dublinCoreMarkup } from '@gladoffice/gladformat/metadata-dc'
+import { isPartialEllipse } from '../model/arc'
+import { arcAttributes, rectRadiusAttributes } from './svg-arc'
 
 export function formatSvgNumber(value: number): string {
   if (!Number.isFinite(value)) return '0'
@@ -145,6 +147,16 @@ function paintValue(
 export function keepsPreservedPaint(node: SceneNode, target: 'fill' | 'stroke'): boolean {
   const paint = target === 'fill' ? node.fill : (node.stroke?.paint ?? { kind: 'none' as const })
   return paint.kind === 'none' && node.attrs?.[target] !== undefined
+}
+
+/**
+ * A layer's kept attributes without its kept stroke: the paint and every `stroke-*` part
+ * kept with it (an opacity of 0, a width, a dash), for a stroke the panel replaces whole.
+ */
+export function withoutKeptStroke(attrs: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(attrs).filter(([name]) => name !== 'stroke' && !name.startsWith('stroke-')),
+  )
 }
 
 function paintAttributes(
@@ -388,8 +400,11 @@ export function clipShapeMarkup(node: SceneNode, transform: string | undefined):
   const n = formatSvgNumber
   switch (node.type) {
     case 'rect':
-      return `<rect${serializeAttributes({ ...common, width: n(node.width), height: n(node.height), rx: node.rx ? n(node.rx) : undefined })}/>`
+      return `<rect${serializeAttributes({ ...common, width: n(node.width), height: n(node.height), ...rectRadiusAttributes(node) })}/>`
     case 'ellipse':
+      if (isPartialEllipse(node))
+        // with its arc data, so a released clip reopens as an editable ellipse
+        return `<path${serializeAttributes({ ...common, ...arcAttributes(node, { x: 0, y: 0 }) })}/>`
       return `<ellipse${serializeAttributes({ ...common, rx: n(node.rx), ry: n(node.ry) })}/>`
     case 'polygon':
       return `<${node.closed ? 'polygon' : 'polyline'}${serializeAttributes({
@@ -535,6 +550,8 @@ export function serializeNodeElement(
   // Radii are judged as written: a circle drawn on fractional pointer positions can
   // carry radii one rounding step apart, and is still a circle.
   const circle = node.type === 'ellipse' && formatSvgNumber(node.rx) === formatSvgNumber(node.ry)
+  // a partial ellipse is a plain path with its arc data (docs/spec/svg-editor.md, Shape handles)
+  const arc = isPartialEllipse(node)
   const tag =
     node.type === 'group'
       ? 'g'
@@ -542,11 +559,13 @@ export function serializeNodeElement(
         ? node.closed
           ? 'polygon'
           : 'polyline'
-        : circle
-          ? 'circle'
-          : node.type
+        : arc
+          ? 'path'
+          : circle
+            ? 'circle'
+            : node.type
   // A name the importer would derive anyway (from the id or the element) is not written.
-  const derivedName = context.elementIds.get(node.id) ?? fallbackLayerName(tag)
+  const derivedName = context.elementIds.get(node.id) ?? fallbackLayerName(arc ? 'ellipse' : tag)
   const common: Attributes = {
     class: classAttribute(node, options),
     'data-name': node.name === derivedName ? undefined : node.name,
@@ -574,15 +593,24 @@ export function serializeNodeElement(
             y: coordinate(offsetY),
             width: formatSvgNumber(node.width),
             height: formatSvgNumber(node.height),
-            // Without `rx`, a kept `ry` would round the corners too.
-            rx:
-              node.rx === 0 && node.attrs?.ry === undefined ? undefined : formatSvgNumber(node.rx),
+            ...rectRadiusAttributes(node),
           },
           options,
         ),
         preserved,
       )
     case 'ellipse':
+      if (isPartialEllipse(node))
+        return element(
+          tag,
+          mergeAttributes(
+            node,
+            context,
+            { ...common, ...arcAttributes(node, { x: offsetX, y: offsetY }) },
+            options,
+          ),
+          preserved,
+        )
       return element(
         tag,
         mergeAttributes(

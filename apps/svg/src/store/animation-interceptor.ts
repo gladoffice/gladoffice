@@ -21,8 +21,8 @@ import type {
   Stroke,
   Transform,
 } from '../model/types'
-import { SetNodePropsCommand } from './commands'
-import type { Command, NodePropsPatch, NodePropsPatches } from './commands'
+import { byNode, patchFor, SetNodePropsCommand } from './commands'
+import type { Command, NodePropsPatch } from './commands'
 import { isTrackOf, SetKeyframeCommand } from './track-commands'
 import type { TrackTarget } from './track-commands'
 
@@ -66,40 +66,6 @@ const TRANSFORM_KEYS = [
   'skewX',
 ] as const
 const UNFOLD_TOLERANCE = 1e-9
-
-function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
-  const fields = new Set([
-    'name',
-    'visible',
-    'locked',
-    'opacity',
-    'transform',
-    'fill',
-    'stroke',
-    'width',
-    'height',
-    'rx',
-    'ry',
-    'x2',
-    'y2',
-    'points',
-    'closed',
-    'd',
-    'text',
-    'fontFamily',
-    'fontSize',
-    'fontWeight',
-    'textAnchor',
-    'href',
-  ])
-  return Object.keys(patches).some((key) => fields.has(key))
-}
-
-function patchForNode(patches: NodePropsPatches, nodeId: NodeId): NodePropsPatch | undefined {
-  return isSharedPatch(patches)
-    ? patches
-    : (patches as Partial<Record<NodeId, NodePropsPatch>>)[nodeId]
-}
 
 function hasTrack(project: Project, target: TrackTarget, property: AnimatableProperty): boolean {
   return project.tracks.some((track) => isTrackOf(track, target, property))
@@ -304,7 +270,7 @@ export function prepareAnimationAwareCommand(
 
   for (const nodeId of change.nodeIds) {
     const baseNode = project.nodes[nodeId]
-    const requested = patchForNode(change.patches, nodeId)
+    const requested = patchFor(change.patches, nodeId)
     if (!baseNode || !requested) continue
     const displayedNode = nodeWithOverrides(baseNode, sampled.get(nodeId))
     const boneMatrix = boneMatrices?.get(nodeId)
@@ -348,7 +314,7 @@ export function prepareAnimationAwareCommand(
   }
 
   if (writes.length === 0 && !protectsAnimatedBase && !unfolded) return command
-  const baseCommand = SetNodePropsCommand(change.nodeIds, basePatches)
+  const baseCommand = SetNodePropsCommand(change.nodeIds, byNode(basePatches))
   const commands = keyframeCommands(writes, currentTime)
 
   return {

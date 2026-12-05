@@ -3,7 +3,7 @@
 <script lang="ts">
   import { MARKER_KINDS } from '../../model/markers'
   import type { MarkerKind, SceneNode } from '../../model/types'
-  import { SetNodePropsCommand } from '../../store/commands'
+  import { forAll, SetNodePropsCommand } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
 
   let { nodes }: { nodes: SceneNode[] } = $props()
@@ -19,7 +19,7 @@
   function change(field: 'markerStart' | 'markerEnd', value: string) {
     const command = SetNodePropsCommand(
       nodes.map((node) => node.id),
-      { [field]: value === 'none' ? undefined : (value as MarkerKind) },
+      forAll({ [field]: value === 'none' ? undefined : (value as MarkerKind) }),
     )
     command.label = 'Set marker'
     editor.document.execute(command)

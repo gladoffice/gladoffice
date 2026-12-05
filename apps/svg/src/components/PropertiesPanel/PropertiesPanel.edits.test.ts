@@ -28,6 +28,8 @@ function setup(node: BoneNode = rect('card', { x: 10, y: 20 })) {
     fireEvent.focus(input)
     input.value = value
     fireEvent.input(input)
+    // a number field sends its value once it is left
+    fireEvent.blur(input)
     flushSync()
   }
   const node_ = () => editor.document.project.nodes[node.id]!
@@ -105,6 +107,7 @@ describe('Properties edits', () => {
     fireEvent.focus(offset)
     offset.value = '30'
     fireEvent.input(offset)
+    fireEvent.blur(offset)
     flushSync()
     expect(gradient().stops.map((stop) => stop.offset)).toEqual([0, 0.3, 1])
     view.getByRole('button', { name: 'Remove' }).click()
@@ -211,9 +214,9 @@ describe('Properties edits', () => {
     expect(node().stroke?.paint).toEqual({ kind: 'solid', color: '#aa0000' })
   })
 
-  it('Radius rounds a rectangle; Radius X and Y size an ellipse', () => {
+  it('Radius X rounds a rectangle; Radius X and Y size an ellipse', () => {
     const card = setup()
-    card.type(card.number('Radius'), '6')
+    card.type(card.number('Radius X'), '6')
     expect(card.node()).toMatchObject({ rx: 6 })
     document.body.replaceChildren()
     const oval = setup(createEllipse({ id: 'oval', rx: 10, ry: 10 }))

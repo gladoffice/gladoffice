@@ -3,6 +3,7 @@
 // gesture merge keys, and the geometry helpers for selection, scaling and the pen tool.
 import { applyMatrix, normalizedBox, type BBox } from '../model/geometry'
 import { snapGuides, type SnapGuide, type SnapTargets } from '../model/snap'
+import { isHandledShape, transformIsFree, type HandledShape } from '../model/shape-handles'
 import type { BoneId, NodeId, Project, Transform, Vec2 } from '../model/types'
 import type { TransformSnapshot } from '../store/move'
 
@@ -57,6 +58,8 @@ export type Gesture =
       nodes: TransformSnapshot[]
       mergeKey: string
       targets: SnapTargets | null
+      /** a single rectangle or ellipse resized in its geometry, not scaled (Shape handles) */
+      resize?: HandledShape
     }
   | {
       kind: 'rotate'
@@ -152,6 +155,23 @@ export function positionFromWorldAnchor(
     x: parentPoint.x - snapshot.transform.anchorX,
     y: parentPoint.y - snapshot.transform.anchorY,
   }
+}
+
+/**
+ * The single rectangle or ellipse a scale drag resizes in its geometry (docs/spec/svg-editor.md,
+ * Shape handles): unskewed, its transform free of keys, bones and auto-key; else undefined.
+ */
+export function resizableShape(
+  project: Project,
+  nodes: readonly TransformSnapshot[],
+  autoKey: boolean,
+): HandledShape | undefined {
+  const node = nodes.length === 1 ? project.nodes[nodes[0]!.id] : undefined
+  return isHandledShape(node) &&
+    (node.transform.skewX ?? 0) === 0 &&
+    transformIsFree(node, project.tracks, autoKey)
+    ? node
+    : undefined
 }
 
 export function scaleFactors(

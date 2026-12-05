@@ -5,7 +5,7 @@ import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
 import { displayProjectAt } from '../engine/apply'
 import type { AnchorRef } from '../engine/path-edit'
-import { applyMatrix } from '../model/geometry'
+import { applyMatrix, outlineCache } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import {
   loadLocale,
@@ -101,7 +101,21 @@ interface HistoryEntry {
 
 class DocumentState {
   readonly #editor: Editor
-  project = $state.raw<Project>(createBlankProject())
+  #project = $state.raw<Project>(createBlankProject())
+  /**
+   * Counts every change of the project: an edit, an undo or redo, an AI edit, another file.
+   * Unlike `historyRevision` it never comes back to a value, so undo then redo is a change.
+   */
+  revision = $state(0)
+
+  get project(): Project {
+    return this.#project
+  }
+
+  set project(project: Project) {
+    this.#project = project
+    this.revision += 1
+  }
   commandRevision = $state(0)
   /** Identifies the current position in the history, not how far it travelled. */
   historyRevision = $state(0)
@@ -219,7 +233,8 @@ class DocumentState {
     this.project = project
     this.historyRevision = revision
     if (resetHistory) {
-      // A freshly loaded document starts clean.
+      // A freshly loaded document starts clean, its outlines measured afresh.
+      outlineCache.clear()
       this.#undoStack = []
       this.#redoStack = []
       this.savedRevision = revision

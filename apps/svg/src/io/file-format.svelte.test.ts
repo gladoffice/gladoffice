@@ -13,7 +13,7 @@ import {
   createText,
 } from '../model/factories'
 import type { AnimTrack, Project, SceneNode } from '../model/types'
-import { SetNodePropsCommand } from '../store/commands'
+import { forAll, SetNodePropsCommand } from '../store/commands'
 import { Editor } from '../store/editor.svelte'
 import { GroupCommand } from '../store/structure-commands'
 import { exportAnimatedSvg } from './animated-svg-export'
@@ -163,7 +163,7 @@ describe('a circle stays a circle', () => {
 
     // Squash it, then undo: back to a circle.
     const editor = new Editor({ project })
-    editor.document.execute(SetNodePropsCommand([inner.id], { ry: 25 }))
+    editor.document.execute(SetNodePropsCommand([inner.id], forAll({ ry: 25 })))
     expect(artwork(editor.document.project)).toContain('<ellipse')
     editor.document.undo()
     expect(artwork(editor.document.project)).not.toContain('<ellipse')

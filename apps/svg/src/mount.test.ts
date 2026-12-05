@@ -153,6 +153,89 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('Ctrl+S with a typed number not yet left saves that number', async () => {
+    const file = svgFile(SOURCE)
+    const tab = await open(file)
+    const width = tab.host.querySelector<HTMLInputElement>('input[aria-label="Width"]')
+    expect(width).not.toBeNull()
+    width!.focus()
+    width!.value = '77'
+    width!.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    // the key goes to the focused field, as a keyboard sends it
+    let dirtyWhenAsked: unknown
+    vi.mocked(tab.context.request!).mockImplementationOnce(() => {
+      dirtyWhenAsked = vi.mocked(tab.context.onDirty).mock.lastCall?.[0]
+    })
+    width!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }),
+    )
+    flushSync()
+    expect(tab.context.request).toHaveBeenCalledWith('save')
+    // the change was reported before the save was asked for
+    expect(dirtyWhenAsked).toBe(true)
+    // the shell then asks the editor for its bytes
+    const saved = await tab.handle.save()
+    expect(saved).not.toBe(file)
+    expect(readSvgFile(new TextDecoder().decode(saved.bytes), 'drawing.svg').project.width).toBe(77)
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    // a recovery capture never takes the field from the user
+    width!.focus()
+    await tab.handle.save({ background: true })
+    expect(document.activeElement).toBe(width)
+    tab.handle.dispose()
+  })
+
+  it('a save asked for in code leaves a number typed and not left out, and it still counts', async () => {
+    const file = svgFile(SOURCE)
+    const tab = await open(file)
+    const width = tab.host.querySelector<HTMLInputElement>('input[aria-label="Width"]')!
+    width.focus()
+    width.value = '88'
+    width.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    // an AI's save or a recovery capture: the draft is not part of the document
+    expect(await tab.handle.save({ background: true })).toBe(file)
+    expect(await tab.handle.save()).toBe(file)
+    expect(document.activeElement).toBe(width)
+    // leaving the field afterwards sends it
+    width.blur()
+    flushSync()
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true)
+    const saved = await tab.handle.save()
+    expect(readSvgFile(new TextDecoder().decode(saved.bytes), 'drawing.svg').project.width).toBe(88)
+    tab.handle.dispose()
+  })
+
+  it('a recovery capture holds a committed edit and leaves out a pending one', async () => {
+    const tab = await open(svgFile(SOURCE))
+    const field = (name: string) =>
+      tab.host.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`)!
+    const type = (input: HTMLInputElement, value: string) => {
+      input.focus()
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      flushSync()
+    }
+    type(field('Height'), '70')
+    field('Height').blur()
+    flushSync()
+    type(field('Width'), '88')
+    const read = (file: OfficeFile) =>
+      readSvgFile(new TextDecoder().decode(file.bytes), 'drawing.svg').project
+    expect(read(await tab.handle.save({ background: true }))).toMatchObject({
+      width: 100,
+      height: 70,
+    })
+    // the typed width is still there to send
+    expect(document.activeElement).toBe(field('Width'))
+    expect(field('Width').value).toBe('88')
+    field('Width').blur()
+    flushSync()
+    expect(read(await tab.handle.save())).toMatchObject({ width: 88, height: 70 })
+    tab.handle.dispose()
+  })
+
   it('an animated svg round-trips through save and open', async () => {
     const base = createDefaultProject()
     const [backdrop, group] = base.rootIds

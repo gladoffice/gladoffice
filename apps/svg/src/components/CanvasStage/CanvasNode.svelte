@@ -6,6 +6,7 @@
   import { getContext } from 'svelte'
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
+  import { arcPathData, isPartialEllipse } from '../../model/arc'
   import { clipShapeOf, drawnChildren } from '../../model/clip'
   import { canvasMarkup } from '../../io/svg-preserve'
   import {
@@ -74,7 +75,9 @@
       style:pointer-events={node.locked ? 'none' : undefined}
     >
       {#if node.type === 'rect'}
-        <rect {...shape} width={node.width} height={node.height} rx={node.rx} />
+        <rect {...shape} width={node.width} height={node.height} rx={node.rx} ry={node.ry} />
+      {:else if isPartialEllipse(node)}
+        <path {...shape} d={arcPathData(node)} />
       {:else if node.type === 'ellipse'}
         <ellipse {...shape} cx={0} cy={0} rx={node.rx} ry={node.ry} />
       {:else if node.type === 'line'}
