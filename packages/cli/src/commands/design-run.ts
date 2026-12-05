@@ -795,7 +795,16 @@ async function applyTemplate(
     throw new CliError(EXIT.usage, 'missing --template <id|file.json>', undefined, {
       reason: 'missing_argument',
     })
-  const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
+  const templatePage = flagString(args, 'template-page')
+  const page = flagString(args, 'page')
+  const result = applyTemplateTo(
+    doc,
+    template,
+    flagBool(args, 'sample-content'),
+    templatePage === undefined
+      ? undefined
+      : { templatePage, page, layout: flagBool(args, 'layout') },
+  )
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)
   const { output, dry, errors, check } = await save(path, notes, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)

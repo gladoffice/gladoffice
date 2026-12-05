@@ -1,0 +1,332 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The template library over the editor, through the mounted editor (docs/spec/editors/design.md,
+// Template library in the editor; docs/spec/template-semantics.md, The choice, One template
+// page; docs/spec/editors/presentation.md, Choose a template, New slide menu).
+import { flushSync, tick } from 'svelte'
+import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { mountEditor, type ArtboardEditorContext } from '../../mount'
+import { editor } from '../../store/editorStore.svelte'
+import type { ArtboardDocument, DocKind, Template } from '../../types'
+import { createDocument, createPage, createText } from '../../utils/factory'
+import { loadLazyParts } from '../lazy-parts'
+import { ui } from '../uiState.svelte'
+
+beforeAll(() => loadLazyParts())
+beforeAll(() => {
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: Object.assign(new Set<FontFace>(), {
+      ready: Promise.resolve(),
+      load: async () => [],
+      check: () => true,
+    }),
+  })
+  delete (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  Element.prototype.scrollIntoView = () => {}
+  Element.prototype.scrollTo = () => {}
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.removeAttribute('open')
+  }
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  })) as never
+})
+
+let dispose: (() => void) | undefined
+afterEach(() => {
+  ui.templateLibrary = null
+  dispose?.()
+  dispose = undefined
+  document.body.replaceChildren()
+})
+
+const template = (
+  name: string,
+  category: string,
+  width: number,
+  height: number,
+  texts = [name],
+): Template => ({
+  id: name.toLowerCase().replace(/\s+/g, '-'),
+  name,
+  category,
+  tags: [],
+  width,
+  height,
+  palette: ['#ffffff'],
+  lang: 'en',
+  pages: texts.map((text, i) => ({
+    ...createPage(i ? '#ffeedd' : '#0b3d2e'),
+    id: `${name}-page-${i}`,
+    elements: [createText({ role: 'title', text, x: 40, y: 40, width: 400 })],
+  })),
+})
+
+async function open(
+  doc: ArtboardDocument,
+  catalog: Template[],
+  load: (id: string, lang?: string) => Template = (id) => catalog.find((m) => m.id === id)!,
+) {
+  const host = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(host, {
+    platform: {
+      settings: { get: async (_: string, fallback: unknown) => fallback, set: async () => {} },
+    },
+    lang: 'en',
+    blank: { width: doc.width, height: doc.height, kind: doc.kind },
+    templates: {
+      index: catalog.map(({ id, category, tr }) => ({ id, category, ...(tr ? { tr } : {}) })),
+      loadCategory: async (c: string) => catalog.filter((m) => m.category === c),
+      load: async (id: string, lang?: string) => load(id, lang),
+    },
+    openNew: vi.fn(),
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+  } as unknown as ArtboardEditorContext)
+  dispose = () => handle.dispose()
+  editor.loadDoc(doc)
+  flushSync()
+  await tick()
+  const library = () => host.querySelector<HTMLElement>('[data-template-library]')
+  /** the template names on the library's cards, in the order shown */
+  const names = () =>
+    [...(library()?.querySelectorAll('.card-name') ?? [])].map((n) => n.textContent?.trim() ?? '')
+  return { host, library, names }
+}
+
+const deckWith = (text: string) => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as DocKind }
+  doc.pages[0]!.elements = [createText({ text, placeholder: 'title' })]
+  return doc
+}
+
+it('every design-based editor opens with no side panel', async () => {
+  for (const kind of ['design', 'deck', 'site', 'video'] as DocKind[]) {
+    const doc = { ...createDocument({ width: 1080, height: 1080 }), kind }
+    const { host } = await open(doc, [])
+    expect(editor.activePanel, kind).toBeNull()
+    expect(host.querySelector('[data-side-panel] .body > *'), kind).toBeNull()
+    dispose?.()
+    dispose = undefined
+    document.body.replaceChildren()
+  }
+})
+
+it("the rail's Templates button opens the library over the editor, scoped to it", async () => {
+  const catalog = [
+    template('Deck one', 'presentation', 1920, 1080),
+    template('Poster one', 'poster', 1080, 1350),
+  ]
+  const { host, library, names } = await open(deckWith(''), catalog)
+  host.querySelector<HTMLButtonElement>('[data-command="panel.tab.templates"]')!.click()
+  flushSync()
+  await vi.waitFor(() => expect(library()).not.toBeNull())
+  // no side panel: the library is a dialog over the editor
+  expect(editor.activePanel).toBeNull()
+  await vi.waitFor(() => expect(names()).toEqual(['Deck one']))
+  library()!.querySelector<HTMLButtonElement>('[data-command="library.Close"]')!.click()
+  flushSync()
+  expect(ui.templateLibrary).toBeNull()
+})
+
+it("the empty page's Choose a template opens the library", async () => {
+  const { host } = await open(
+    { ...createDocument({ width: 1080, height: 1350 }), kind: 'design' },
+    [],
+  )
+  const choose = await vi.waitFor(() => {
+    const found = host.querySelector<HTMLButtonElement>(
+      '.artboard-empty-hint [data-command="canvas.Choose a template"]',
+    )
+    expect(found).not.toBeNull()
+    return found!
+  })
+  choose.click()
+  expect(ui.templateLibrary).toEqual({})
+})
+
+it("the empty deck's Or Choose a template shows only while the deck is empty", async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as DocKind }
+  doc.pages[0]!.elements = [createText({ text: '', placeholder: 'title', y: 100, height: 200 })]
+  const { host } = await open(doc, [template('Deck one', 'presentation', 1920, 1080)])
+  editor.viewportSize = { width: 1200, height: 800 }
+  editor.zoom = 0.5
+  editor.pan = { x: 120, y: 60 }
+  flushSync()
+  const pill = () => host.querySelector<HTMLElement>('[data-choose-template]')
+  await vi.waitFor(() => expect(pill()).not.toBeNull())
+  // "Or", then the button; never in the slide itself; no zoom change
+  expect(pill()!.textContent?.replace(/\s+/g, ' ').trim()).toBe('Or Choose a template')
+  expect(pill()!.closest('[data-page-id]')).toBeNull()
+  expect(editor.zoom).toBe(0.5)
+  pill()!.querySelector<HTMLButtonElement>('button')!.click()
+  expect(ui.templateLibrary).toEqual({})
+  ui.templateLibrary = null
+  // text in a placeholder, a second slide: gone; empty again: back
+  editor.mapDocument((d) => {
+    const title = d.pages[0]!.elements[0]!
+    if (title.type === 'text') title.text = 'Hello'
+  })
+  flushSync()
+  expect(pill()).toBeNull()
+  editor.undo()
+  flushSync()
+  expect(pill()).not.toBeNull()
+  editor.addPage(0)
+  flushSync()
+  expect(pill()).toBeNull()
+})
+
+it('the preview page shows the choices instead of Use this template', async () => {
+  const catalog = [template('Deck one', 'presentation', 1920, 1080)]
+  const { library } = await open(deckWith('Quarterly results'), catalog)
+  ui.templateLibrary = { id: 'deck-one', lang: 'en' }
+  flushSync()
+  const choices = await vi.waitFor(() => {
+    const found = [...(library()?.querySelectorAll('[data-template-choice]') ?? [])]
+    expect(found.length).toBeGreaterThan(0)
+    return found
+  })
+  expect(choices.map((b) => b.getAttribute('data-template-choice'))).toEqual([
+    'keep',
+    'keep-page',
+    'add',
+    'design',
+    'new',
+  ])
+  // the Template | My content switch is on the preview page, in the editor alone
+  expect(library()!.querySelector('[data-template-preview]')).not.toBeNull()
+  // Apply to every slide: one undo step, the library closes
+  const before = editor.doc
+  ;(choices[0] as HTMLButtonElement).click()
+  await vi.waitFor(() => expect(ui.templateLibrary).toBeNull())
+  expect(editor.doc.pages[0]!.background).toBe('#0b3d2e')
+  editor.undo()
+  expect(editor.doc).toBe(before)
+})
+
+it('applies the template in the language the preview shows', async () => {
+  const english = { ...template('Poster one', 'poster', 1080, 1350), tr: ['fr'] }
+  const french = template('Poster one', 'poster', 1080, 1350, ['Affiche'])
+  const loads: string[] = []
+  const { library } = await open(
+    { ...createDocument({ width: 1080, height: 1350 }), kind: 'design' },
+    [english],
+    (_id, lang) => {
+      loads.push(lang ?? '')
+      return lang === 'fr' ? french : english
+    },
+  )
+  // the shell's preview chose French
+  ui.templateLibrary = { id: english.id, lang: 'fr' }
+  flushSync()
+  const use = await vi.waitFor(() => {
+    const found = library()?.querySelector<HTMLButtonElement>('[data-template-choice="use"]')
+    expect(found).toBeTruthy()
+    return found!
+  })
+  await vi.waitFor(() => expect(loads).toContain('fr'))
+  use.click()
+  await vi.waitFor(() => expect(ui.templateLibrary).toBeNull())
+  expect(editor.doc.pages[0]!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+    'Affiche',
+  ])
+})
+
+it('Add this page puts that template page after the current one, in one undo step', async () => {
+  // a name of its own: loaded templates are cached by id
+  const catalog = [template('Deck two', 'presentation', 1920, 1080, ['First', 'Second'])]
+  const { library } = await open(deckWith('Quarterly results'), catalog)
+  ui.templateLibrary = { id: 'deck-two' }
+  flushSync()
+  const add = await vi.waitFor(() => {
+    const found = library()?.querySelectorAll<HTMLButtonElement>('[data-template-page-add]')
+    expect(found?.length).toBe(2)
+    return found!
+  })
+  expect(library()!.querySelectorAll('[data-template-page-layout]')).toHaveLength(2)
+  const before = editor.doc
+  add[1]!.click()
+  await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(2))
+  expect(editor.doc.pages[1]!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+    'Second',
+  ])
+  editor.undo()
+  expect(editor.doc).toBe(before)
+})
+
+it("This size keeps the open design's shape, and every size when there is none", async () => {
+  const catalog = [
+    template('Tall poster', 'poster', 1080, 1350),
+    template('Wide poster', 'poster', 1920, 1080),
+  ]
+  const { names } = await open(
+    { ...createDocument({ width: 1080, height: 1350 }), kind: 'design' },
+    catalog,
+  )
+  ui.templateLibrary = {}
+  flushSync()
+  await vi.waitFor(() => expect(names()).toEqual(['Tall poster']))
+  // a shape no template has: every size
+  ui.templateLibrary = null
+  flushSync()
+  editor.loadDoc({ ...createDocument({ width: 500, height: 500 }), kind: 'design' })
+  ui.templateLibrary = {}
+  flushSync()
+  await vi.waitFor(() => expect(names().sort()).toEqual(['Tall poster', 'Wide poster']))
+})
+
+it("the Design library's All view filters by size before it takes the categories in turn", async () => {
+  // the library's ranked order: a wide poster first, then two portrait posters and a flyer
+  const catalog = [
+    template('Wide poster', 'poster', 1920, 1080),
+    template('Poster A', 'poster', 1080, 1350),
+    template('Poster B', 'poster', 1080, 1350),
+    template('Flyer', 'flyer', 1080, 1350),
+  ]
+  const { names } = await open(
+    { ...createDocument({ width: 1080, height: 1350 }), kind: 'design' },
+    catalog,
+  )
+  ui.templateLibrary = {}
+  flushSync()
+  await vi.waitFor(() => expect(names()).toEqual(['Poster A', 'Flyer', 'Poster B']))
+})
+
+it("the New slide menu's From this template adds a page of the deck's template", async () => {
+  const deck = template('Deck three', 'presentation', 1920, 1080, ['First', 'Second'])
+  const doc = { ...deckWith('Hello'), template: deck.id }
+  const { host } = await open(doc, [deck])
+  host.querySelector<HTMLButtonElement>('[data-add-slide-layout]')!.click()
+  flushSync()
+  const pages = await vi.waitFor(() => {
+    const found = host.querySelectorAll<HTMLButtonElement>('[data-template-pages] button')
+    expect(found).toHaveLength(2)
+    return found
+  })
+  // the deck's layouts follow
+  expect(host.querySelector('[data-template-pages] ~ [data-layout-grid]')).not.toBeNull()
+  pages[1]!.click()
+  await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(2))
+  expect(editor.pageIndex).toBe(1)
+  // a deck from no template: no group
+  editor.loadDoc(deckWith('Hello'))
+  flushSync()
+  host.querySelector<HTMLButtonElement>('[data-add-slide-layout]')!.click()
+  flushSync()
+  await tick()
+  expect(host.querySelector('[data-template-pages]')).toBeNull()
+})

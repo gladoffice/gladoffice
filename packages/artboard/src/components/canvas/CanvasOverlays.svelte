@@ -7,6 +7,7 @@
   import CropOverlay from './CropOverlay.svelte'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
   import PointsOverlay from './PointsOverlay.svelte'
+  import ChooseTemplatePill from './ChooseTemplatePill.svelte'
   // the canvas scrollbars load right after the canvas first shows, in no first open
   // (docs/spec/editors.md, Canvas scrollbars)
   const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
@@ -26,6 +27,8 @@
   <LazyPart part={lazyParts.livingOverlay} />
 {/if}
 <PlaceholderUpload />
+<!-- an empty deck's Choose a template (presentation.md, Choose a template) -->
+<ChooseTemplatePill {width} {height} />
 {#if editor.doc.flyThrough?.kind === 'model'}
   <!-- a deck's 3D object: selected and posed per slide (docs/spec/fly-through.md, 4.2) -->
   {#await import('../fly-through/model/PageObject.svelte') then object}<object.default />{/await}

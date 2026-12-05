@@ -57,6 +57,11 @@ const readScenesCollapsed = (): boolean => readLocalPref(SCENES_KEY) !== '0'
 
 class UiState {
   dialog = $state<EditorDialog>(null)
+  /**
+   * The template library over the editor (docs/spec/editors/design.md, Template library in
+   * the editor): open, on a template's preview when `id` names one, in `lang`
+   */
+  templateLibrary = $state.raw<{ id?: string; lang?: string } | null>(null)
   presenting = $state(false)
   /** the show that is running records each slide's time (Rehearse Timings) */
   rehearse = $state(false)
@@ -164,6 +169,7 @@ class UiState {
     this.recording?.stop()
     this.recording = null
     this.dialog = null
+    this.templateLibrary = null
     this.presenting = false
     this.rehearse = false
     this.customShow = null

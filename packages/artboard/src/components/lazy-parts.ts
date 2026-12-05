@@ -38,7 +38,9 @@ export const lazyParts = {
   annotate: lazyPart(() => import('../annotate/AnnotateBar.svelte')),
   // the colour picker in its popover (ColorPickerPopover)
   colorPicker: lazyPart(() => import('./pickers/ColorPicker.svelte')),
-  // the side panels but Templates, which Design opens on; My templates, which only a deck shows
+  // the template library over the editor (docs/spec/editors/design.md, Template library in
+  // the editor), and the side panels
+  templateLibrary: lazyPart(() => import('./library/TemplateLibrary.svelte')),
   animate: lazyPart(() => import('./panels/AnimatePanel.svelte')),
   design: lazyPart(() => import('./panels/DesignPanel.svelte')),
   elements: lazyPart(() => import('./panels/ElementsPanel.svelte')),
@@ -47,7 +49,6 @@ export const lazyParts = {
   draw: lazyPart(() => import('./panels/DrawPanel.svelte')),
   layers: lazyPart(() => import('./panels/LayersPanel.svelte')),
   comments: lazyPart(() => import('./panels/CommentsPanel.svelte')),
-  myTemplates: lazyPart(() => import('./panels/MyTemplates.svelte')),
   // a website's standard pages (docs/spec/editors/website-app.md): the pages bar's block, the
   // Auto-generated mark, the add menu and Post details; no other kind loads them
   standardPages: lazyPart(() => import('./panels/StandardPagesBlock.svelte')),

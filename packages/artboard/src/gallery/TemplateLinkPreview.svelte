@@ -4,7 +4,10 @@
   import { host } from '../components/host.svelte'
   import { ensureDocumentFonts } from '../fonts/loader'
   import { locale } from '../i18n'
-  import type { Template, TemplateMeta, UseNames } from '../types'
+  import type { Snippet } from 'svelte'
+  import { untrack } from 'svelte'
+  import type { Page, Template, TemplateMeta, UseNames } from '../types'
+  import type { GalleryFilters } from './galleryUrl'
   import type { StylePickerService } from '../stylepicker/types'
   import { fetchTemplate, templateLang } from './templateCache'
   import { defaultTemplateLanguage } from './templateLangs'
@@ -20,6 +23,14 @@
     onOpen,
     onClose,
     stylePicker,
+    page = $bindable(0),
+    stagePage,
+    head,
+    actions,
+    pageActions,
+    onLink,
+    onTemplate,
+    initialLang,
   }: {
     meta: TemplateMeta
     library: TemplateLibrary
@@ -31,6 +42,17 @@
      * the browse data); the host starts loading it early (shell.md, Preview facts)
      */
     stylePicker?: StylePickerService
+    // in an editor (design.md, Template library in the editor): as TemplatePreview's
+    page?: number
+    stagePage?: Page
+    head?: Snippet
+    actions?: Snippet
+    pageActions?: Snippet<[number]>
+    onLink?: (filters: Partial<GalleryFilters>) => void
+    /** the template as the preview shows it (null until it loads), and its language */
+    onTemplate?: (template: Template | null, lang: string) => void
+    /** where the Language list starts (a template the shell's preview sent in its language) */
+    initialLang?: string
   } = $props()
 
   let template = $state.raw<Template | null>(null)
@@ -113,8 +135,9 @@
    * the language chosen in the list; until then the interface language when the template
    * has it, else its own (docs/spec/shell.md, Home › Templates › Preview language)
    */
-  let picked = $state<string>()
+  let picked = $state<string | undefined>(untrack(() => initialLang))
   const lang = $derived(picked ?? defaultTemplateLanguage(meta, locale.current))
+  $effect(() => onTemplate?.(template, lang))
 
   $effect(() => {
     // an entry another editor opens has no template: the preview shows its file
@@ -159,5 +182,11 @@
     categoryLabel={library.categoryLabel}
     onUse={() => void use()}
     {onClose}
+    bind:page
+    {stagePage}
+    {onLink}
+    {head}
+    {actions}
+    {pageActions}
   />
 </div>

@@ -3,7 +3,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
-  import { shownTabs } from './tabs'
+  import { pressTab, shownTabs } from './tabs'
 
   /** Phones: panel switcher along the bottom edge; it scrolls when the tabs do not fit. */
 </script>
@@ -13,9 +13,10 @@
     {@const active = editor.activePanel === tab.id}
     <button
       type="button"
-      aria-pressed={active}
+      aria-pressed={tab.id === 'templates' ? undefined : active}
+      aria-haspopup={tab.id === 'templates' ? 'dialog' : undefined}
       data-command="panel.tab.{tab.id}"
-      onclick={() => (editor.activePanel = active ? null : tab.id)}
+      onclick={() => pressTab(tab.id)}
       class="tab"
       class:active
     >

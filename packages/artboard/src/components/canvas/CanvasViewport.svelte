@@ -5,8 +5,6 @@
   import { untrack } from 'svelte'
   import { canvasWheel } from './wheel'
   import { editor, findElement } from '../../store/editorStore.svelte'
-  import { isVideo } from '../../video/model'
-  import { t } from '../../i18n'
   import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
   import { renameInputCopies } from '../../calc/model'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
@@ -50,6 +48,7 @@
   import GridAndRuler from './GridAndRuler.svelte'
   import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
+  import EmptyPageHint from './EmptyPageHint.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import { pageShot } from '../../fly-through/shot'
   import { batcher, nextFrame } from './frameBatch'
@@ -1008,51 +1007,7 @@
     <GridAndRuler height={currentHeight} />
     <GuidesLayer height={currentHeight} />
     <CommentBadges />
-    {#if page.elements.length === 0}
-      {@const video = isVideo(editor.doc)}
-      <div
-        class="artboard-empty-hint"
-        style:width="{editor.doc.width}px"
-        style:height="{currentHeight}px"
-      >
-        <div style:transform="scale({1 / editor.zoom})">
-          <div aria-hidden="true" class:artboard-empty-video={video}>
-            <p class="artboard-empty-title">
-              {video ? t('Your scene is empty') : t('Your page is empty')}
-            </p>
-            {#if video}
-              <!-- a video's first screen (docs/spec/video.md, 1) -->
-              <p class="artboard-empty-sub">
-                {t(
-                  'Add text or drop a video. Scenes play one after the other; set their length on the timeline.',
-                )}
-              </p>
-            {:else}
-              <p class="artboard-empty-sub">
-                {t('Press T for text, R for a rectangle — or drop an image here')}
-              </p>
-            {/if}
-            <!-- keys a phone has not: a video's empty scene leaves them out on touch -->
-            <p class="artboard-empty-sub" class:artboard-empty-keys={video}>
-              {t('Right-click or press ⌘K for every command')}
-            </p>
-          </div>
-          {#if offersNewSizes(editor.doc)}
-            <!-- a new design's or video's size, one click away (presentation.md, New-document sizes) -->
-            {#await import('./SizeChooser.svelte') then chooser}
-              <!-- its presses are its own, not the canvas's marquee or pan -->
-              <div
-                class="artboard-empty-action"
-                role="presentation"
-                onpointerdown={(e) => e.stopPropagation()}
-              >
-                <chooser.default />
-              </div>
-            {/await}
-          {/if}
-        </div>
-      </div>
-    {/if}
+    {#if page.elements.length === 0}<EmptyPageHint height={currentHeight} />{/if}
     <!-- snap guides live in page space -->
     {#each editor.snapLines as line, i (i)}
       {#if line.kind === 'gap'}

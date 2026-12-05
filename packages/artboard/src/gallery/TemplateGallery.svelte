@@ -24,7 +24,7 @@
   import TemplateCard from './TemplateCard.svelte'
   import GalleryFilterRow from './GalleryFilterRow.svelte'
   import GalleryFilterChips from './GalleryFilterChips.svelte'
-  import { sizeOptions, withSize } from './sizes'
+  import { shownSize, sizeOptions, withSize } from './sizes'
   import {
     countIds,
     groupLookChoices,
@@ -54,6 +54,9 @@
     filters = $bindable(GALLERY_DEFAULTS),
     view = DEFAULT_TEMPLATE_VIEW,
     stylePicker,
+    here,
+    links = true,
+    arrange,
   }: {
     library: TemplateLibrary
     /** show a template's preview (a card was chosen; the host decides how) */
@@ -64,6 +67,12 @@
     view?: TemplateView
     /** the style picker's data: with it the gallery has a Style filter */
     stylePicker?: StylePickerService
+    /** in an editor: the open document's size, for the size filter's This size */
+    here?: { width: number; height: number }
+    /** the category rail's entries are links to the gallery's addresses (not in an editor) */
+    links?: boolean
+    /** the order of the All view without a query (an editor's Design library interleaves) */
+    arrange?: (list: TemplateMeta[]) => TemplateMeta[]
   } = $props()
 
   let index = $state.raw<TemplateMeta[]>([])
@@ -211,7 +220,6 @@
   // tag and everything else
   const style = $derived(filters.style)
   const looks = $derived(filters.looks)
-  const size = $derived(filters.size)
   /** the chosen style's name, from the picker or looked up for an address's style */
   let styleName = $state<{ id: string; name?: string }>()
   $effect(() => {
@@ -311,12 +319,17 @@
   }
   const byUse = $derived(withUses(tagged, uses, names))
   const byModel = $derived(withAuthors(byUse, authors))
+  // This size with no template of the document's shape shows every size
+  const size = $derived(shownSize(withLooks(withStyle(byModel, style), looks), filters.size))
 
-  const results = $derived(withSize(withLooks(withStyle(byModel, style), looks), size))
+  const results = $derived.by(() => {
+    const list = withSize(withLooks(withStyle(byModel, style), looks), size)
+    return arrange && !query.trim() && !category ? arrange(list) : list
+  })
   // each filter's counts follow every other filter
   const styleCounts = $derived(countIds(withSize(withLooks(byModel, looks), size), 'styles'))
   const lookCounts = $derived(countIds(withSize(withStyle(byModel, style), size), 'looks'))
-  const sizeChoices = $derived(sizeOptions(withLooks(withStyle(byModel, style), looks), size))
+  const sizeChoices = $derived(sizeOptions(withLooks(withStyle(byModel, style), looks), size, here))
   const modelOptions = $derived(
     authorChoices(withSize(withLooks(withStyle(byUse, style), looks), size), authors, byEffort),
   )
@@ -389,7 +402,7 @@
     categories={frameCategories}
     {category}
     onChoose={(id) => set({ category: id })}
-    href={(id) => galleryHref({ ...filters, category: id })}
+    href={links ? (id) => galleryHref({ ...filters, category: id }) : undefined}
     {query}
     onQuery={(text) => set({ query: text })}
     heading={category ? categoryName(category) : t('Template library')}

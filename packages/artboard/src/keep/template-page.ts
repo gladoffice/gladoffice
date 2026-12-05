@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+// One page of a template (docs/spec/template-semantics.md, Keeping content, One template
+// page): added with its sample content after a page (or in place of an empty one), or its
+// layout taken by one page that keeps its content. Pure: the editor, the agent's
+// `template_page` and the CLI's `design apply-template --template-page` commit the result
+// in one undo step.
+import type { ArtboardDocument } from '../types'
+import { resolveKind } from '../export/html/kind'
+import { copyPages } from '../utils/resize'
+import { docKindFor, kindFamily, replacePage } from '../utils/pages'
+import { isEmptyPage } from '../utils/empty-page'
+import { keepContent, type KeepResult } from './apply'
+import type { LineMeasurer } from './fit'
+
+type Pages = Pick<ArtboardDocument, 'width' | 'height' | 'pages'>
+
+/** `n` is a page of the template (an index), else an error message naming the range */
+export function templatePageError(template: Pages, n: number): string | null {
+  return Number.isInteger(n) && n >= 0 && n < template.pages.length
+    ? null
+    : `the template has pages 1 to ${template.pages.length}`
+}
+
+/**
+ * Add page `n` of the template, with its sample content and fresh ids, laid out for the
+ * document's size, after page `at`; an empty page `at` is replaced unless `replaceEmpty` is
+ * false (the New slide menu always adds). Mutates `doc`; answers the index of the new page
+ * and whether it replaced one.
+ */
+export function addTemplatePage(
+  doc: ArtboardDocument,
+  template: Pages,
+  n: number,
+  at: number,
+  replaceEmpty = true,
+): { index: number; replaced: boolean } {
+  const differs = template.width !== doc.width || template.height !== doc.height
+  const [page] = copyPages(
+    { width: template.width, height: template.height, pages: [template.pages[n]!] },
+    differs ? { width: doc.width, height: doc.height } : undefined,
+  )
+  const replaced = replaceEmpty && isEmptyPage(doc, doc.pages[at]!)
+  if (replaced) replacePage(doc, at, [page!])
+  else doc.pages.splice(at + 1, 0, page!)
+  return { index: replaced ? at : at + 1, replaced }
+}
+
+/** what the agent's and the CLI's one-page call does, before it is committed */
+export interface TemplatePageStep {
+  /** the page shown afterwards */
+  index: number
+  /** the call's answer: what was done */
+  report: Record<string, unknown>
+  /** text boxes to check for fit (Use this layout) */
+  fit: string[]
+  /** what keeping the content did (Use this layout) */
+  kept?: KeepResult
+  /** commits the step on the document (an immer draft or a plain copy) */
+  apply: (doc: ArtboardDocument) => void
+}
+
+/**
+ * The agent's `apply_template` with `templatePage` and the CLI's `design apply-template
+ * --template-page` (docs/spec/agent-editors.md, One template page): page `templatePage`
+ * (from 1) of the template added after page `page` (an index; `current` when not given;
+ * an empty page is replaced), or with `layout` that page's layout on page `page`, keeping
+ * its content. An error message instead when the call cannot be done.
+ */
+export function templatePageStep(
+  doc: ArtboardDocument,
+  template: Pages & { category?: string },
+  input: { templatePage?: unknown; page?: unknown; layout?: unknown },
+  current: number,
+  measurer?: LineMeasurer,
+): TemplatePageStep | { error: string } {
+  const n = Number(input.templatePage) - 1
+  const pageError = templatePageError(template, n)
+  if (pageError) return { error: `templatePage: ${pageError}` }
+  const at = input.page === undefined ? current : Number(input.page)
+  if (!Number.isInteger(at) || !doc.pages[at])
+    return { error: `page out of range (0-${doc.pages.length - 1})` }
+  if (input.layout !== true) {
+    const replaced = isEmptyPage(doc, doc.pages[at]!)
+    return {
+      index: replaced ? at : at + 1,
+      report: {
+        applied: true,
+        added: replaced ? 'replaced' : 'after',
+        page: replaced ? at : at + 1,
+      },
+      fit: [],
+      apply: (d) => void addTemplatePage(d, template, n, at),
+    }
+  }
+  const kind = resolveKind(doc)
+  if (template.category && kindFamily(docKindFor(template.category)) !== kindFamily(kind))
+    return { error: `layout needs a template of the document's kind (${kind})` }
+  const kept = layoutPage(doc, template, n, at, measurer)
+  if (!kept) return { error: 'a video takes a template whole: leave out layout' }
+  return {
+    index: at,
+    report: {
+      applied: true,
+      layout: true,
+      page: at,
+      moved: kept.moved,
+      added: kept.added,
+      placed: kept.placed,
+    },
+    fit: kept.fit,
+    kept,
+    apply: (d) => void d.pages.splice(at, 1, ...kept.pages),
+  }
+}
+
+/**
+ * `templatePageStep` with the text measured as `fit` measures it (the editor's fonts, or the
+ * CLI's estimate): `fit` runs the step twice at most, as `keepFitted` does. Null when `fit`
+ * gives up (Slide Master view opened meanwhile); undefined when the call names no
+ * `templatePage` (the whole template is applied).
+ */
+export async function fittedTemplatePageStep(
+  doc: () => ArtboardDocument,
+  template: Pages & { category?: string },
+  input: { templatePage?: unknown; page?: unknown; layout?: unknown },
+  current: number,
+  fit: (run: (measurer?: LineMeasurer) => KeepResult | null) => Promise<KeepResult | null>,
+): Promise<TemplatePageStep | { error: string } | null | undefined> {
+  if (input.templatePage === undefined) return undefined
+  let step = templatePageStep(doc(), template, input, current)
+  if ('error' in step || !step.kept) return step
+  const kept = await fit((measurer) => {
+    step = templatePageStep(doc(), template, input, current, measurer)
+    return 'error' in step ? null : (step.kept ?? null)
+  })
+  return kept ? step : null
+}
+
+/**
+ * Page `at` in the layout of template page `n`, keeping its content (Keeping content,
+ * Filling): the redesigned page, followed in a design, website or app by the page its text
+ * with no slot went to. Null in a video, which keeps no content.
+ */
+export function layoutPage(
+  doc: ArtboardDocument,
+  template: Pages,
+  n: number,
+  at: number,
+  measurer?: LineMeasurer,
+): KeepResult | null {
+  const kind = resolveKind(doc)
+  if (kind === 'video' || !doc.pages[at]) return null
+  return keepContent(doc, template, {
+    only: at,
+    layout: n,
+    spill: kind !== 'deck',
+    ...(measurer ? { measurer } : {}),
+  })
+}

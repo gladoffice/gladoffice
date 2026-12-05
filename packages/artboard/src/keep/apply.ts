@@ -20,6 +20,8 @@ interface KeepOptions {
   measurer?: LineMeasurer
   /** redesign this page only (an index into the deck's pages) */
   only?: number
+  /** take this template page (an index), not the best fit (One template page) */
+  layout?: number
   /**
    * designs, websites and apps, which show no notes: text with no slot goes to a new
    * page after its page instead of the notes, and an unused text's backing shape (a
@@ -123,7 +125,8 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     const same = content.ownRole
       ? candidates.filter((c) => c.ownRole && c.role === content.role)
       : []
-    const pool = same.length ? same : candidates
+    const chosen = opts.layout !== undefined ? candidates[opts.layout] : undefined
+    const pool = chosen ? [chosen] : same.length ? same : candidates
     let best = pool[0]!
     let bestScore = -Infinity
     for (const cand of pool) {

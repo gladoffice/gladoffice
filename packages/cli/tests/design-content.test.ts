@@ -188,6 +188,87 @@ describe('design template tools', () => {
     expect(await texts(file)).not.toContain('Bake sale')
   })
 
+  // docs/spec/agent-editors.md, One template page
+  it('apply-template --template-page adds one page of a template, or lays a page out with --layout', async () => {
+    const dir = tempDir()
+    const file = await blankDeck(dir)
+    const pagesOf = async () => ((await readGladFile(file)) as { pages: unknown[] }).pages.length
+    // the blank deck's empty slide is replaced
+    const first = await run([
+      'design',
+      'apply-template',
+      file,
+      '--template',
+      DECK_A,
+      '--template-page',
+      '1',
+      '--json',
+    ])
+    expect(first.code, first.stdout).toBe(0)
+    expect(first.json().detail).toMatchObject({ added: 'replaced', page: 0 })
+    expect(await pagesOf()).toBe(1)
+    // then after the last page
+    const second = await run([
+      'design',
+      'apply-template',
+      file,
+      '--template',
+      DECK_A,
+      '--template-page',
+      '2',
+      '--json',
+    ])
+    expect(second.json().detail).toMatchObject({ added: 'after', page: 1 })
+    expect(await pagesOf()).toBe(2)
+    const own = await texts(file)
+    // --layout names the page it lays out
+    const missing = await run([
+      'design',
+      'apply-template',
+      file,
+      '--template',
+      DECK_B,
+      '--template-page',
+      '1',
+      '--layout',
+      '--json',
+    ])
+    expect(missing.code).toBe(1)
+    expect(missing.json().message).toMatch(/--page/)
+    const laid = await run([
+      'design',
+      'apply-template',
+      file,
+      '--template',
+      DECK_B,
+      '--template-page',
+      '1',
+      '--page',
+      '0',
+      '--layout',
+      '--json',
+    ])
+    expect(laid.code, laid.stdout).toBe(0)
+    expect(laid.json().detail).toMatchObject({ layout: true, page: 0 })
+    expect(await pagesOf()).toBe(2)
+    // the words stay (on the page or in its notes)
+    const now = [...(await texts(file)), ...(await notes(file))].join('\n')
+    for (const t of own.filter((text) => text.trim())) expect(now).toContain(t)
+    // a page the template has not
+    const wrong = await run([
+      'design',
+      'apply-template',
+      file,
+      '--template',
+      DECK_A,
+      '--template-page',
+      '999',
+      '--json',
+    ])
+    expect(wrong.code).toBe(1)
+    expect(wrong.json().message).toMatch(/the template has pages 1 to/)
+  })
+
   it('design write reports partial, with the check errors, when the written file does not validate', async () => {
     // a template whose unused slots leave empty groups (docs/spec/ai.md, Outside agents)
     const dir = tempDir()

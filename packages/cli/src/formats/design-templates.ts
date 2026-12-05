@@ -23,6 +23,7 @@ import {
 } from '@gladoffice/artboard/agent/templates'
 import { keepContent, type KeepResult } from '@gladoffice/artboard/keep/apply'
 import { estimateMeasurer } from '@gladoffice/artboard/keep/fit'
+import { templatePageStep } from '@gladoffice/artboard/keep/template-page'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { searchCatalog, loadCatalog, catalogCategories } from '@gladoffice/artboard/template-search'
 import type { TemplateCatalog } from '@gladoffice/artboard/model'
@@ -121,8 +122,23 @@ export function applyTemplateTo(
   doc: ArtboardDocument,
   template: LoadedTemplate,
   sample: boolean,
+  onePage?: { templatePage: unknown; page?: unknown; layout?: unknown },
 ): { doc: ArtboardDocument; detail: Record<string, unknown>; music?: AudioClip[] } {
   const t = inlined(template)
+  if (onePage) {
+    // one page of it (docs/spec/agent-editors.md, One template page): added after the last
+    // page unless --page names one; --layout names the page it lays out
+    if (onePage.layout === true && onePage.page === undefined)
+      throw new CliError(EXIT.usage, '--layout needs --page <n>', undefined, {
+        reason: 'missing_argument',
+      })
+    const step = templatePageStep(doc, t, onePage, doc.pages.length - 1, estimateMeasurer)
+    if ('error' in step)
+      throw new CliError(EXIT.usage, step.error, undefined, { reason: 'invalid_argument' })
+    const next = structuredClone(doc)
+    step.apply(next)
+    return { doc: next, detail: step.report }
+  }
   if (sample || !hasContent(doc) || resolveKind(doc) === 'video') {
     const next = structuredClone(doc)
     // a video's library music from the template, still to be rendered (docs/spec/video.md, 1)

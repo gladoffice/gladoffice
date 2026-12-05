@@ -12,6 +12,7 @@ import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { copyPages } from '../../utils/resize'
 import type { EditorConfig, EditorStorage } from '../config'
 import { errorToast, toast } from '../overlays.svelte'
+import { ui } from '../uiState.svelte'
 
 const MY_TEMPLATES_KEY = 'artboard.my-templates'
 export const MAX_MY_TEMPLATES = 30
@@ -190,13 +191,12 @@ export async function saveAsTemplate(
 
 /**
  * Open template file…: a `.glad` deck as one of My templates (first in the list; a file
- * saved from it keeps its id), applied through the library's choices. Anything else shows
- * "Could not load template" and changes nothing.
+ * saved from it keeps its id), shown on the template library's preview page with its
+ * choices. Anything else shows "Could not load template" and changes nothing.
  */
 export async function applyTemplateFile(
   storage: EditorStorage | undefined,
   file: Blob,
-  openNew?: EditorConfig['onCreateDocument'],
 ): Promise<void> {
   let template: Template
   try {
@@ -209,6 +209,5 @@ export async function applyTemplateFile(
     return
   }
   await saveMyTemplate(storage, template)
-  const { chooseAndApply } = await import('./templates')
-  await chooseAndApply(template, undefined, openNew)
+  ui.templateLibrary = { id: template.id }
 }

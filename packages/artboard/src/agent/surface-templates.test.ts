@@ -614,3 +614,55 @@ describe('the sample content a template leaves', () => {
     ])
   })
 })
+
+// docs/spec/agent-editors.md, One template page
+describe('one template page', () => {
+  const words = (i: number) => textsOf(editor.doc.pages[i]!).map((t) => t.text)
+
+  it('apply_template with templatePage adds that page after a page or lays one out, one undo step each', async () => {
+    const { begin, undo } = open(deckWithContent())
+    const before = editor.doc
+    const run = await begin('one-page')
+    // page 2 of the template, with its sample content, after slide 0
+    const added = out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 2 }))
+    expect(added).toMatchObject({ applied: true, added: 'after', page: 1 })
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.doc.pages[0]).toBe(before.pages[0])
+    expect(words(1)).toContain('Sample content title')
+    // page 1's layout on slide 0, keeping its words
+    const laid = out(
+      await run.call('apply_template', {
+        id: 'forest-pitch',
+        templatePage: 1,
+        page: 0,
+        layout: true,
+      }),
+    )
+    expect(laid).toMatchObject({ applied: true, layout: true, page: 0 })
+    expect(words(0)).toEqual(expect.arrayContaining(['Quarterly review', 'Spring 2026']))
+    expect(words(0)).not.toContain('Sample deck title')
+    // a page the template has not: refused with the range
+    const wrong = await run.call('apply_template', { id: 'forest-pitch', templatePage: 9 })
+    expect(out(wrong).error).toBe('templatePage: the template has pages 1 to 4')
+    await run.end()
+    await undo('one-page')
+    expect(editor.doc).toBe(before)
+  })
+
+  it('an empty slide is replaced by the template page, and one template page never asks first', async () => {
+    expect(
+      destructiveDesignCall(
+        'apply_template',
+        { id: 'forest-pitch', templatePage: 1, sampleContent: true },
+        deckWithContent(),
+      ),
+    ).toBeNull()
+    const { begin } = open(blankDeck())
+    const run = await begin('empty-page')
+    const result = out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 }))
+    expect(result).toMatchObject({ added: 'replaced', page: 0 })
+    expect(editor.doc.pages).toHaveLength(1)
+    expect(words(0)).toContain('Sample deck title')
+    await run.end()
+  })
+})
