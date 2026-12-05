@@ -5,7 +5,15 @@ import { sheetParts } from '@gladoffice/xlsx-gateway/gateway/formula-results'
 import type { PartPatch, SheetRows } from '@gladoffice/xlsx-wasm'
 
 export interface StreamingEntrySource extends EntrySource {
-  prepareRows?(rows: ReadonlyMap<string, readonly number[]>): Promise<void>
+  /**
+   * Reads the rows a save edits on each large worksheet. `values` holds, by sheet, the
+   * cells (0-based) whose values the save writes: one inside an array formula's range on a
+   * large worksheet refuses (spreadsheet.md, Large worksheets).
+   */
+  prepareRows?(
+    rows: ReadonlyMap<string, readonly number[]>,
+    values?: ReadonlyMap<string, readonly { row: number; column: number }[]>,
+  ): Promise<void>
   finishPlan?(plan: MutationPlan): BrowserMutationPlan
 }
 export interface BrowserMutationPlan extends MutationPlan {

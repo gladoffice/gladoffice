@@ -5,6 +5,7 @@ import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { planCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
 import { applyBrowserPlan, browserEntrySource } from '../src/web/archive-source'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { FormulaResultsError } from '@gladoffice/xlsx-gateway/gateway/formula-results'
 import { finishStreamingPlan, projectedXml } from '../src/web/streaming-save'
 import { XlsxTestEngine } from './xlsx-wasm-engine'
 
@@ -79,4 +80,38 @@ it('a streamed worksheet with SpreadsheetML on a prefix refuses the save, naming
   const parts = await archive.readSheetRows(bytes, name, [1])
   expect(() => projectedXml(parts, name)).toThrow(NonCanonicalPart)
   expect(() => projectedXml(parts, name)).toThrow(/can't safely rewrite.*sheet1\.xml/)
+})
+
+// Codex review 13: on a worksheet too large to read whole, a value written inside an array
+// formula's range (anchor or a cell it fills) refuses; a value elsewhere, or formatting, saves
+it('a value edit inside an array formula on a large worksheet refuses; one outside saves', async () => {
+  const entries = unzipSync(new Uint8Array(await blankXlsxBuffer('Data')))
+  const name = 'xl/worksheets/sheet1.xml'
+  entries[name] = strToU8(
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' +
+      '<row r="1"><c r="A1"><f t="arr&#97;y" ref="A1:A3">ROW(1:3)</f><v>1</v></c></row>' +
+      '<row r="2"><c r="A2"><v>2</v></c></row><row r="3"><c r="A3"><v>3</v></c></row>' +
+      // past the size of the small parts, so only the worksheet counts as large below
+      Array.from(
+        { length: 200 },
+        (_, i) => `<row r="${i + 10}"><c r="B${i + 10}"><v>${i}</v></c></row>`,
+      ).join('') +
+      '</sheetData></worksheet>',
+  )
+  const source = await browserEntrySource(await engine.archive(), zipSync(entries), 4096)
+  const prepare = (cells: { row: number; column: number }[]) =>
+    source.prepareRows!(
+      new Map([['Data', cells.map((cell) => cell.row + 1)]]),
+      new Map([['Data', cells]]),
+    )
+  for (const cell of [
+    { row: 0, column: 0 },
+    { row: 2, column: 0 },
+  ]) {
+    await expect(prepare([cell])).rejects.toThrow(FormulaResultsError)
+    await expect(prepare([cell])).rejects.toThrow(/sheet1\.xml.*inside an array formula/)
+  }
+  await expect(prepare([{ row: 1, column: 1 }])).resolves.toBeUndefined()
+  await expect(prepare([{ row: 3, column: 0 }])).resolves.toBeUndefined()
+  await expect(source.prepareRows!(new Map([['Data', [2]]]), new Map())).resolves.toBeUndefined()
 })

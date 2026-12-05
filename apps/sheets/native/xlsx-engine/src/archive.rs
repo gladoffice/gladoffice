@@ -77,6 +77,41 @@ pub(crate) fn entry_text_contains(
     }
 }
 
+/// The `ref` of every array formula (`<f t="array" ref="…">`, attribute values decoded)
+/// in a worksheet entry, streamed in constant memory beyond the refs themselves: the
+/// browser's save of a worksheet too large to read whole refuses a value edit inside one
+/// (docs/spec/editors/spreadsheet.md, Large worksheets; Codex review 13).
+pub(crate) fn entry_array_ranges(entry: impl std::io::Read) -> Result<Vec<String>, SidecarError> {
+    use quick_xml::events::Event;
+    let mut reader = quick_xml::Reader::from_reader(std::io::BufReader::new(entry));
+    let mut buf = Vec::new();
+    let mut found = Vec::new();
+    loop {
+        match reader.read_event_into(&mut buf)? {
+            Event::Start(tag) | Event::Empty(tag) if tag.local_name().as_ref() == b"f" => {
+                let mut array = false;
+                let mut range = None;
+                for attribute in tag.attributes().with_checks(false) {
+                    let attribute =
+                        attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
+                    let value = attribute.decode_and_unescape_value(reader.decoder())?;
+                    match attribute.key.local_name().as_ref() {
+                        b"t" => array = value == "array",
+                        b"ref" => range = Some(value.into_owned()),
+                        _ => {}
+                    }
+                }
+                if let (true, Some(range)) = (array, range) {
+                    found.push(range);
+                }
+            }
+            Event::Eof => return Ok(found),
+            _ => {}
+        }
+        buf.clear();
+    }
+}
+
 pub(crate) fn validate_edit_sets(
     source_names: &HashSet<&str>,
     replacements: &[&str],

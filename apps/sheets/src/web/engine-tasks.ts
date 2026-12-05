@@ -31,6 +31,8 @@ function archiveClient(context: EngineTaskContext) {
       context.call<SheetRows>('readSheetRows', bytes, name, rows),
     scanEntries: async (bytes: Uint8Array, names: readonly string[], needle: string) =>
       context.call<string[]>('scanEntries', bytes, names, needle),
+    arrayRanges: async (bytes: Uint8Array, name: string) =>
+      context.call<string[]>('arrayRanges', bytes, name),
     saveArchive: async (bytes: Uint8Array, changes: unknown) =>
       context.call<Uint8Array>('saveArchive', bytes, changes),
   }

@@ -194,6 +194,9 @@ impl XlsxEngine {
         let names: Vec<String> = from_js(names)?;
         to_js(&browser::scan_entries(bytes, &names, needle).map_err(error)?)
     }
+    pub fn array_ranges(&self, bytes: &[u8], name: &str) -> Result<JsValue, JsValue> {
+        to_js(&browser::array_ranges(bytes, name).map_err(error)?)
+    }
     pub fn save_archive(&self, bytes: &[u8], changes: JsValue) -> Result<Vec<u8>, JsValue> {
         #[derive(Deserialize)]
         struct Changes {

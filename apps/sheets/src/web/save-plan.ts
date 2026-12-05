@@ -237,12 +237,17 @@ export async function planWorkbookChanges(
     request.tableAdditions.length
   if (!wholeSheetChanges && source.prepareRows) {
     const rows = new Map<string, number[]>()
+    const values = new Map<string, { row: number; column: number }[]>()
     for (const edit of edits) {
       const selected = rows.get(edit.sheetName) ?? []
       selected.push(edit.row + 1)
       rows.set(edit.sheetName, selected)
+      if (!edit.writeValue) continue
+      let cells = values.get(edit.sheetName)
+      if (!cells) values.set(edit.sheetName, (cells = []))
+      cells.push({ row: edit.row, column: edit.column })
     }
-    await source.prepareRows(rows)
+    await source.prepareRows(rows, values)
   }
   const plan = await planCellEditsToXlsx(
     source,

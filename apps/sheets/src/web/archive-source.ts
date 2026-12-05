@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { MAX_ENTRY_BYTES, type XlsxWorkerClient, type SheetRows } from '@gladoffice/xlsx-wasm'
+import { FormulaResultsError } from '@gladoffice/xlsx-gateway/gateway/formula-results'
 
 import {
   finishStreamingPlan,
@@ -12,7 +13,12 @@ import {
 /** The worker client's archive operations; tests pass the in-process engine. */
 type ArchiveClient = Pick<
   XlsxWorkerClient,
-  'archiveManifest' | 'readEntries' | 'readSheetRows' | 'scanEntries' | 'saveArchive'
+  | 'archiveManifest'
+  | 'readEntries'
+  | 'readSheetRows'
+  | 'scanEntries'
+  | 'arrayRanges'
+  | 'saveArchive'
 >
 
 /** Small XML parts ride along with the first read, so the planner's many
@@ -26,6 +32,8 @@ const PREFETCH_TOTAL_BYTES = 8 * 1024 * 1024
 export async function browserEntrySource(
   client: ArchiveClient,
   bytes: Uint8Array,
+  /** the size past which a worksheet is read in rows; tests lower it */
+  wholePartBytes = MAX_ENTRY_BYTES,
 ): Promise<StreamingEntrySource> {
   const manifest = await client.archiveManifest(bytes)
   const byName = new Map(manifest.map((entry) => [entry.name, entry]))
@@ -42,12 +50,45 @@ export async function browserEntrySource(
   }
   const projections = new Map<string, SheetRows>()
   const source: StreamingEntrySource = {
-    prepareRows: async (rowsBySheet) => {
-      if (![...byName.values()].some((entry) => entry.uncompressedSize > MAX_ENTRY_BYTES)) return
+    prepareRows: async (rowsBySheet, values) => {
+      if (![...byName.values()].some((entry) => entry.uncompressedSize > wholePartBytes)) return
       const paths = await worksheetPaths(source)
       for (const [sheet, rows] of rowsBySheet) {
         const path = paths.get(sheet)
-        if (!path || (byName.get(path)?.uncompressedSize ?? 0) <= MAX_ENTRY_BYTES) continue
+        if (!path || (byName.get(path)?.uncompressedSize ?? 0) <= wholePartBytes) continue
+        // Codex review 13: a value written into an array formula's range (its anchor or a
+        // cell it fills) would leave the array's other results as literals, and only the whole
+        // part shows where the ranges lie: such an edit on a large worksheet refuses
+        const cells = values?.get(sheet)
+        if (cells?.length) {
+          const ranges = (await client.arrayRanges(bytes, path)).flatMap((ref) => {
+            const area = rangeOf(ref)
+            return area ? [area] : []
+          })
+          // the cells by row, each range looking only at the cells of its rows
+          const sorted = [...cells].sort((x, y) => x.row - y.row)
+          const firstAt = (row: number) => {
+            let low = 0
+            let high = sorted.length
+            while (low < high) {
+              const middle = (low + high) >> 1
+              if (sorted[middle]!.row < row) low = middle + 1
+              else high = middle
+            }
+            return low
+          }
+          let hit: { row: number; column: number } | undefined
+          for (const area of ranges) {
+            for (let i = firstAt(area.top); i < sorted.length && sorted[i]!.row <= area.bottom; i++)
+              if (sorted[i]!.column >= area.left && sorted[i]!.column <= area.right) hit = sorted[i]
+            if (hit) break
+          }
+          if (hit)
+            throw new FormulaResultsError(
+              path,
+              `is too large to change a value inside an array formula safely (${sheet}, row ${hit.row + 1}); edit it in Excel or split the worksheet first`,
+            )
+        }
         const parts = await client.readSheetRows(
           bytes,
           path,
@@ -60,7 +101,7 @@ export async function browserEntrySource(
     finishPlan: (plan) => finishStreamingPlan(plan, projections),
     paths: async () => [...byName.keys()],
     has: async (name) => byName.has(name),
-    canPatch: async (name) => (byName.get(name)?.uncompressedSize ?? 0) <= MAX_ENTRY_BYTES,
+    canPatch: async (name) => (byName.get(name)?.uncompressedSize ?? 0) <= wholePartBytes,
     containsText: async (name, needle) =>
       (await client.scanEntries(bytes, [name], needle)).includes(name),
     releaseText: (name) => {
@@ -70,7 +111,7 @@ export async function browserEntrySource(
       const cached = cache.get(name)
       if (cached !== undefined) return cached
       if (!byName.has(name)) throw new Error(`Workbook part ${name} is missing.`)
-      if ((byName.get(name)?.uncompressedSize ?? 0) > MAX_ENTRY_BYTES)
+      if ((byName.get(name)?.uncompressedSize ?? 0) > wholePartBytes)
         throw new Error(
           `${name} is too large to edit as a whole. Save cell edits separately or split the worksheet first.`,
         )
@@ -107,4 +148,22 @@ export async function applyBrowserPlan(
       ),
     removals: [...plan.removedEntries],
   })
+}
+
+/** "B2:C4" as 0-based rows and columns; undefined when it is no range. */
+function rangeOf(ref: string) {
+  const [from, to = from] = ref.split(':').map((cell) => {
+    const match = /^\$?([A-Za-z]{1,3})\$?([0-9]+)$/.exec(cell.trim())
+    if (!match) return undefined
+    let column = 0
+    for (const letter of match[1]!.toUpperCase()) column = column * 26 + letter.charCodeAt(0) - 64
+    return { row: Number(match[2]) - 1, column: column - 1 }
+  })
+  if (!from || !to) return undefined
+  return {
+    top: Math.min(from.row, to.row),
+    bottom: Math.max(from.row, to.row),
+    left: Math.min(from.column, to.column),
+    right: Math.max(from.column, to.column),
+  }
 }

@@ -171,6 +171,14 @@ pub fn scan_entries(
     Ok(found)
 }
 
+/// The array formula ranges of one worksheet entry, read as a stream (any size).
+pub fn array_ranges(bytes: &[u8], name: &str) -> Result<Vec<String>, SidecarError> {
+    let mut zip = archive_of(bytes)?;
+    let entry = crate::zip_entry(&mut zip, name).map_err(|_| missing(name))?;
+    let left = entry.size();
+    archive::entry_array_ranges(Bounded { inner: entry, left })
+}
+
 /// Fails a read that inflates past the entry's declared size, so a scan
 /// costs what the entry claims.
 struct Bounded<R> {

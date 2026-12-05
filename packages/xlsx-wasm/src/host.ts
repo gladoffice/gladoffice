@@ -18,6 +18,7 @@ const METHODS: Record<Exclude<Command, 'prewarm' | 'release'>, string> = {
   readEntries: 'read_entries',
   readSheetRows: 'read_sheet_rows',
   scanEntries: 'scan_entries',
+  arrayRanges: 'array_ranges',
   saveArchive: 'save_archive',
   convertWorkbook: 'convert_workbook',
 }
