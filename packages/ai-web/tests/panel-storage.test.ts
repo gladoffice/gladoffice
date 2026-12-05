@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountAiPanel } from '../src/panel'
 import { forgetConfiguration, getConfiguration, setConfiguration } from '../src/settings'
+import { pickProvider } from './provider-menu'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -34,7 +35,7 @@ describe('visible key-storage failure warnings', () => {
     store.get.mockResolvedValue(null)
     const root = await mount()
     store.set.mockRejectedValue(new Error('Storage denied'))
-    ;(root.getElementById('provider') as HTMLSelectElement).value = config.provider
+    pickProvider(root.getElementById('provider')!, config.provider)
     ;(root.getElementById('key') as HTMLInputElement).value = config.apiKey
     ;(root.getElementById('model') as HTMLInputElement).value = config.model
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))

@@ -7,7 +7,7 @@ import { SITE_DICTIONARIES } from '../../apps/web/site'
 import { gladofficeLogo } from '../../apps/web/src/logo'
 import { brandText, WORDMARK_HTML } from '../../apps/web/src/wordmark'
 import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
-import { openBarMenu, openBarSubmenu } from './bar-menu-helpers'
+import { chooseProvider, openBarMenu, openBarSubmenu } from './bar-menu-helpers'
 
 // Former and internal project names, built from parts so this file never spells them.
 const INTERNAL_NAMES = new RegExp(
@@ -125,7 +125,7 @@ test('rendered app links stay safe across Home, the Information menu, AI setting
   await page.locator('#ai-button').click()
   await expect(page.locator('#agent-dock #provider')).toBeVisible()
   for (const provider of ['anthropic', 'openai', 'gemini', 'custom']) {
-    await page.locator('#provider').selectOption(provider)
+    await chooseProvider(page.locator('#agent-dock'), provider)
     await checkExternalAnchors(page)
   }
 })

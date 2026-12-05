@@ -9,7 +9,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { closeAiDock, openAiSettings } from './bar-menu-helpers'
+import { chooseProvider, closeAiDock, openAiSettings } from './bar-menu-helpers'
 import { useExtension } from './extension-helpers'
 import { editor, homeCardName, repoRoot } from './helpers'
 
@@ -60,7 +60,7 @@ async function turnAgentsOn(context: BrowserContext, agents: string[] = ['custom
 async function localAgentSettings(page: Page) {
   await openAiSettings(page)
   const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('acp')
+  await chooseProvider(panel, 'acp')
   return panel
 }
 

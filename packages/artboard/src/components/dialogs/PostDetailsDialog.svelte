@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { t } from '../../i18n'
+  import DateField from '@gladoffice/ui/svelte/DateField.svelte'
+  import { locale, t } from '../../i18n'
   import { today } from '../../site/standard'
   import { editor } from '../../store/editorStore.svelte'
   import { errorToast } from '../overlays.svelte'
@@ -37,10 +38,22 @@
 
 <Modal open={true} {onClose} title={t('Post details')}>
   <form class="post-details" onsubmit={save}>
-    <label class="field">
-      <span>{t('Date')}</span>
-      <input type="date" bind:value={date} required />
-    </label>
+    <!-- the shared date field: native date inputs differ across engines (shell.md, Dates
+         are a shared field) -->
+    <div class="field" data-post-date>
+      <span aria-hidden="true">{t('Date')}</span>
+      <DateField
+        bind:value={date}
+        lang={locale.current}
+        label={t('Date')}
+        labels={{
+          choose: t('Choose a date'),
+          previousMonth: t('Previous month'),
+          nextMonth: t('Next month'),
+        }}
+        required
+      />
+    </div>
     <label class="field">
       <span>{t('Author')}</span>
       <input bind:value={author} />
@@ -88,6 +101,12 @@
     background-color: var(--color-surface);
     color: var(--color-ink-800);
     font: inherit;
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .field :global(.date-field) {
+    color: var(--color-ink-800);
     font-size: 0.875rem;
     font-weight: 400;
   }

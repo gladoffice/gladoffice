@@ -4,7 +4,7 @@
 import { resolve } from 'node:path'
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { editor, fallbackFileApis, repoRoot } from './helpers'
-import { closeAiDock, openAiSettings } from './bar-menu-helpers'
+import { chooseProvider, closeAiDock, openAiSettings } from './bar-menu-helpers'
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })
@@ -45,7 +45,7 @@ async function mockProvider(page: Page, replies: Reply[]) {
 async function configureProvider(page: Page): Promise<void> {
   await openAiSettings(page)
   const panel = page.locator('#ai-panel')
-  await panel.locator('#provider').selectOption('anthropic')
+  await chooseProvider(panel, 'anthropic')
   await panel.locator('#model').fill('test-model')
   // Memory only; every provider request below is answered by the mock.
   await panel.locator('#key').fill('fake-gladoffice-test-key')

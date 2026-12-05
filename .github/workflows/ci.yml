@@ -85,6 +85,11 @@ jobs:
       - name: Check for duplicated code
         run: bun run check:duplicates
 
+      # A native select with a long label in any language is the shared menu, and dates are
+      # the shared DateField (docs/spec/shell.md, UI consistency).
+      - name: Check native controls
+        run: bun run check:native-controls
+
       # skills/*/SKILL.md ship to users' agent directories; a body change
       # without a metadata.version bump would never be offered as an update.
       - name: Check skill versions

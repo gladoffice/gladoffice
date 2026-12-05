@@ -3,6 +3,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { mountAiPanel } from '../src/panel'
 import { en } from '../src/locales/en'
+import { pickProvider, providerEntries } from './provider-menu'
 import { buildRequest } from '../src/client'
 import {
   forgetConfiguration,
@@ -29,11 +30,10 @@ it('the copy prompt provider hides model, key and Test and saves without a key',
   dispose = (await mountAiPanel(container)).dispose
   const root = container.firstElementChild!.shadowRoot!
   const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
-  const provider = get<HTMLSelectElement>('provider')
-  const option = [...provider.options].find((o) => o.value === 'prompt')
-  expect(option?.textContent).toBe(en.copyPromptProvider)
-  provider.value = 'prompt'
-  provider.dispatchEvent(new Event('change'))
+  const provider = get('provider')
+  const option = providerEntries(provider).find((o) => o.value === 'prompt')
+  expect(option?.label).toBe(en.copyPromptProvider)
+  pickProvider(provider, 'prompt')
   expect(get('model-label').hidden).toBe(true)
   expect(get('key-label').hidden).toBe(true)
   expect(get('test').hidden).toBe(true)
@@ -49,8 +49,7 @@ it('the copy prompt provider hides model, key and Test and saves without a key',
     }),
   )
   // another provider puts Test back
-  provider.value = 'openai'
-  provider.dispatchEvent(new Event('change'))
+  pickProvider(provider, 'openai')
   expect(get('test').hidden).toBe(false)
   expect(get('key-label').hidden).toBe(false)
 })

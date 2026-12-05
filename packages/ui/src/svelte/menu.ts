@@ -8,6 +8,10 @@ export interface MenuOption {
   readonly label: string
   /** Static SVG markup shown before the label (border menu). */
   readonly icon?: string
+  /** shown, but cannot be picked */
+  readonly disabled?: boolean
+  /** the name of the group the row belongs to (rows of one group stay together) */
+  readonly group?: string
 }
 
 /** One entry of an EditableMenuSelect list. */

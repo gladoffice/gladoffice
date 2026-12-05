@@ -3705,16 +3705,67 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
   confirmed or very likely to look different across Chromium, WebKit and WebKitGTK are
   restyled; the rest stay native.
-- **Long lists are menus.** A native select whose list is long (the Batch convert
-  formats, the Save As and Export formats, the template filters) is cut off by the desktop
-  app's webview, so it is the shared `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`).
-  Inside a `gladoffice-form` container `@gladoffice/ui/menu-select.css` gives its trigger the
-  closed select's look and its list the menu look below; the list is fixed to its trigger
-  and kept inside the window (Menus stay in the window, `dropdownOf`), so no dialog, scrolling
-  page or phone-wide window cuts it off.
-  The short native selects (Resize, Page size, bitrates) stay native, in the shared form look.
-  The AI settings panel lives in a shadow root: the shell passes the page's
-  `form-controls.css` rules in as text, so its fields look like every other form.
+- **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
+  native list is drawn by the system, a GTK menu window as wide as the longest label and as
+  tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the
+  prompt to my own AI tool (connected to GladOffice through MCP)" made it wider than a phone).
+  Every select is the shared `Select` (`packages/ui/src/svelte/Select.svelte`), built on the
+  suite's one list, `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`), which the
+  ribbons and the Convert and Save As format menus use directly. `Select` is the drop-in for a
+  native select: `bind:value`, `options` (value, label, `disabled`, `group`), `disabled`, a
+  `name` sent with a form (a hidden field), `label` or `labelledby` for its name, `onchange`
+  after a pick. It is the ARIA select pattern: a `combobox` trigger with `aria-haspopup`,
+  `aria-expanded` and `aria-controls`, a `listbox` of `option`s (a group is a labelled
+  `group`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, typing
+  letters opens it at the first match and jumps to the next match while open, arrows, Home,
+  End and Page Up/Down (ten rows) move over the enabled rows, Enter or Space picks, Escape
+  closes, Tab closes and moves on; the focus returns to the trigger. The list is fixed to its
+  trigger, at least as wide as it and at most the window less the menu margin, kept inside
+  the window (Menus stay in the window, `dropdownOf`), and scrolls when long; a long row wraps;
+  rows are 44 px under a coarse pointer. The closed look is the shared closed select
+  (`@gladoffice/ui/menu-select.css`, zero specificity, light and dark tokens), which `Select`
+  puts into its own document or shadow root (the AI settings panel) once, so it needs no
+  stylesheet import and no `gladoffice-form` container. A list is not virtualised until a
+  measured list needs it. Tests: `Select › picks with the keys a select has and skips disabled
+rows`, `Select › brings its look into a shadow root and names itself by labelledby`,
+  `MenuSelect › a long row wraps inside the window`, `provider-settings › the provider menu is
+the shared Select`, `narrow-shell-dialogs › Shell phone AI settings apply and forget a
+custom provider`.
+- **Dates are a shared field** (owner decisions, 2026-12-05: native date, time and month inputs
+  look and work differently in Chromium, WebKit and WebKitGTK, where no calendar opens). A date
+  is the shared `DateField` (`packages/ui/src/svelte/DateField.svelte`): a text field that
+  shows and reads the date in the interface language's order (`Intl.DateTimeFormat`
+  `formatToParts`, Gregorian, the language's own digits read too), takes and gives an ISO
+  `YYYY-MM-DD` value (a text that is no date gives the last one back), and a button that opens
+  a month grid kept in the window (`dropdownOf`). The grid is an ARIA grid: arrows move a day
+  or a week (mirrored right to left), Page Up and Page Down a month (with Shift a year), Home
+  and End the week's first and last day, Enter or Space picks, Escape closes the grid but not
+  the dialog around it, and focus goes back to the button; the week starts on the language's
+  first day (`Intl.Locale` week info, Monday when unknown). The date helpers are
+  `@gladoffice/i18n/calendar`, shared with the Calendar viewer's month view. Our own, not a
+  library: bits-ui's DatePicker with `@internationalized/date` measured 244 KB (58 KB gzip)
+  in a minified build against 14 KB (5 KB gzip) for `DateField` with its helpers and the
+  shared menu positioning; the owner asked for no wholesale library and Intl instead of a
+  date library. A time field is written the same way when the first one is needed; none
+  exists. Tests: `DateField › parses a typed date in the language's order`, `DateField › the
+month grid moves with the arrow and page keys`, `calendar › writes and reads a date in the
+language's order`.
+- **Colours are the shared picker; no browser dialogs** (owner decisions, 2026-12-05): a
+  native `type="color"` input opens a separate GTK colour dialog in WebKitGTK, so colours are
+  the shared `ColorDropdown` or `ColorPicker`; `alert`, `window.confirm` and `window.prompt` are
+  an unlocalised overlay in WebKitGTK and broken in the desktop app's main frame, so messages
+  are the shared toast or notice and questions the shell's confirm dialog. File inputs stay
+  native: each is hidden behind our own button and opens the system's file dialog.
+- **The check.** `bun run check:native-controls` (`tools/check-native-controls.mjs`, in CI and
+  in `test:affected`) refuses a `<select>`, an `<input type="date|time|datetime-local|month|
+week">` and an `<input type="color">` in a `.svelte` file, and `alert(…)`,
+  `window.confirm(…)` and `window.prompt(…)` (also through `globalThis`) in `.svelte`, `.ts`
+  and `.tsx` (a bare `confirm(…)` is usually our own function and is not read). Files still
+  to convert are listed in `tools/native-controls-pending.json`, which only shrinks (a listed
+  file that no longer holds the control fails until it is taken out) and is empty before
+  Alpha. Tests: `check-native-controls › a native select, date input or colour input fails`,
+  `check-native-controls › a browser dialog fails, our own confirm function does not`,
+  `check-native-controls › a pending file may keep its control; the list only shrinks`.
 - **Menus** (dropdowns, context menus, popovers): radius 8, padding 4, 29 px rows
   (`7px 10px`, radius 5), `--shadow-menu`, 1 px `--border`, so the edge shows in dark too;
   hover is the neutral `--hover`, never a tint of the accent.

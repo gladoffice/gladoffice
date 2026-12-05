@@ -5,6 +5,7 @@ import type { AgentHost } from '@gladoffice/platform'
 import { mountAiPanel } from '../src/panel'
 import { en } from '../src/locales/en'
 import { forgetConfiguration, getConfiguration } from '../src/settings'
+import { pickProvider, providerEntries } from './provider-menu'
 
 const env = vi.hoisted(() => ({
   store: { get: vi.fn(async () => null), set: vi.fn(async () => {}) },
@@ -31,6 +32,7 @@ async function mount(agentHost?: AgentHost) {
   const root = container.firstElementChild!.shadowRoot!
   const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
   const choose = (id: string, value: string) => {
+    if (id === 'provider') return pickProvider(get(id), value)
     const select = get<HTMLSelectElement>(id)
     select.value = value
     select.dispatchEvent(new Event('change'))
@@ -60,8 +62,8 @@ describe('local agent settings', () => {
   it('local agent settings hide model and key and probe the chosen agent', async () => {
     const host = hostFinding({ codex: '/usr/local/bin/codex-acp', opencode: '/opt/oc' })
     const { root, get, choose } = await mount(host)
-    const option = [...get<HTMLSelectElement>('provider').options].find((o) => o.value === 'acp')
-    expect(option?.textContent).toBe('Local agent (ACP)')
+    const option = providerEntries(get('provider')).find((o) => o.value === 'acp')
+    expect(option?.label).toBe('Local agent (ACP)')
     choose('provider', 'acp')
     for (const id of ['model-label', 'key-label', 'thinking-label', 'pictures-label'])
       expect(get(id).hidden).toBe(true)
@@ -250,7 +252,7 @@ describe('local agent settings', () => {
     dispose?.()
     env.platform.app = 'mobile'
     const phone = await mount(hostFinding({}))
-    const values = [...phone.get<HTMLSelectElement>('provider').options].map((o) => o.value)
+    const values = providerEntries(phone.get('provider')).map((o) => o.value)
     expect(values).not.toContain('acp')
   })
 })
