@@ -57,7 +57,7 @@ function speck() {
   return picture
 }
 
-async function openTab(picture = solid(40, 30, white)) {
+async function openTab(picture = solid(40, 30, white), onDirty = (_dirty: boolean) => {}) {
   const container = document.body.appendChild(document.createElement('div'))
   const handle = await mountTab(container, {
     file: {
@@ -70,7 +70,7 @@ async function openTab(picture = solid(40, 30, white)) {
     lang: 'en',
     agentSessionId: 'session',
     platform: {},
-    onDirty() {},
+    onDirty,
     onTitle() {},
   } as never)
   onTestFinished(() => handle.dispose())
@@ -1808,6 +1808,19 @@ it('requesting Save As again cancels the first options and opens the second', as
   await press('Escape')
   await secondSave
   expect(decodeTga((await handle.save()).bytes).width).toBe(40)
+})
+
+it('an edit made while a save writes keeps the tab unsaved', async () => {
+  // the shell hears every edit, also one made while the picture is already unsaved
+  const onDirty = vi.fn()
+  const { handle, canvas } = await openTab(undefined, onDirty)
+  clickPixel(canvas, 3, 5)
+  await nextPaint()
+  await handle.save()
+  onDirty.mockClear()
+  clickPixel(canvas, 30, 5)
+  await nextPaint()
+  expect(onDirty).toHaveBeenCalledWith(true)
 })
 
 it('an edit undone before Save gives the opened bytes back unencoded', async () => {

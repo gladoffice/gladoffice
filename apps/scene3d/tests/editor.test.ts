@@ -174,6 +174,23 @@ describe('3D editor', () => {
     expect(host.querySelector('[role="treeitem"]')).toBeNull()
   })
 
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell keeps a tab unsaved only when it hears the edit: every edit is told, also
+    // one made while the scene is already unsaved (docs/spec/shell.md, Saving)
+    const ctx = await open()
+    const addCube = async () => {
+      button('Add')!.click()
+      flushSync()
+      menuItem('Cube')!.click()
+      await settle()
+    }
+    await addCube()
+    await handle!.save()
+    vi.mocked(ctx.onDirty).mockClear()
+    await addCube()
+    expect(ctx.onDirty).toHaveBeenCalledWith(true)
+  })
+
   it('adding an object frames it as Frame selection does, and undo leaves the view', async () => {
     // owner decision 2026-11-12: a small object (the 8 cm mug) is not left tiny
     await open()

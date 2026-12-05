@@ -259,6 +259,16 @@ describe('audio editor commands', () => {
     flushSync()
   }
 
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell hears every edit, also one made while the sound is already unsaved
+    await rampOpen(1)
+    setVolume('0.5')
+    await ui.handle!.save()
+    vi.mocked(ui.ctx.onDirty).mockClear()
+    setVolume('0.25')
+    expect(ui.ctx.onDirty).toHaveBeenCalledWith(true)
+  })
+
   it('an edit made while an unchanged file is saved stays unsaved', async () => {
     const left = await rampOpen(1)
     // nothing changed: Save hands back the opened file

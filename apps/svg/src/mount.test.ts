@@ -232,6 +232,18 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell keeps a tab unsaved only when it hears the edit: every edit is told, also
+    // one made while the drawing is already unsaved (docs/spec/shell.md, Saving)
+    const tab = await open(svgFile(SOURCE))
+    await deleteTopLayer(tab)
+    await tab.handle.save()
+    vi.mocked(tab.context.onDirty).mockClear()
+    await deleteTopLayer(tab)
+    expect(tab.context.onDirty).toHaveBeenCalledWith(true)
+    tab.handle.dispose()
+  })
+
   it('two svg tabs keep separate documents and undo histories', async () => {
     const first = await open(svgFile(SOURCE, 'one.svg'))
     const second = await open(svgFile(SOURCE, 'two.svg'))
