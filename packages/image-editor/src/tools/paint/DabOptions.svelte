@@ -11,7 +11,15 @@
 </script>
 
 <BrushSize brush={ctx.brush} label={ctx.t('size')} />
-<SliderField label={ctx.t('hardness')} min={0} max={100} bind:value={ctx.brush.hardness} fieldClass="pe-number" fieldAttrs={{ 'data-pe-hardness': '' }} />
+<SliderField
+  label={ctx.t('hardness')}
+  min={0}
+  max={100}
+  unit="%"
+  bind:value={ctx.brush.hardness}
+  fieldClass="pe-number"
+  fieldAttrs={{ 'data-pe-hardness': '' }}
+/>
 {#if state.range}
   <label
     >{ctx.t('range')}
@@ -21,7 +29,23 @@
       <option value="highlights">{ctx.t('highlights')}</option>
     </select></label
   >
-  <SliderField label={ctx.t('exposure')} min={1} max={100} bind:value={state.exposure} fieldClass="pe-number" fieldAttrs={{ 'data-pe-exposure': '' }} />
+  <SliderField
+    label={ctx.t('exposure')}
+    min={1}
+    max={100}
+    unit="%"
+    bind:value={state.exposure}
+    fieldClass="pe-number"
+    fieldAttrs={{ 'data-pe-exposure': '' }}
+  />
 {:else}
-  <SliderField label={ctx.t('strength')} min={1} max={100} bind:value={state.strength} fieldClass="pe-number" fieldAttrs={{ 'data-pe-strength': '' }} />
+  <SliderField
+    label={ctx.t('strength')}
+    min={1}
+    max={100}
+    unit="%"
+    bind:value={state.strength}
+    fieldClass="pe-number"
+    fieldAttrs={{ 'data-pe-strength': '' }}
+  />
 {/if}

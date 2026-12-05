@@ -252,7 +252,6 @@ export default {
   'timeline.currentTimeDuration': 'Waktu saat ini dan durasi',
   'timeline.duration': 'Durasi',
   'timeline.frameRate': 'Frame rate',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Snap ke frame aktif',
   'timeline.snapHint': 'Snap ke frame aktif; tahan Alt untuk melewatinya',

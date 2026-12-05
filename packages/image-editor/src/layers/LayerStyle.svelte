@@ -11,7 +11,12 @@
   import { valuesOf, type StyleValues } from './style-dialog.svelte'
   import type { EffectName } from './style'
 
-  let { ctx, close, values: start, session }: DialogProps & { values: StyleValues; session: AdjustSession } = $props()
+  let {
+    ctx,
+    close,
+    values: start,
+    session,
+  }: DialogProps & { values: StyleValues; session: AdjustSession } = $props()
 
   // svelte-ignore state_referenced_locally
   let values = $state(structuredClone(start))
@@ -28,24 +33,33 @@
     session.cancel()
   }
 
-  type Slider = { key: string; label: Key; min: number; max: number }
-  const OPACITY: Slider = { key: 'opacity', label: 'opacity', min: 0, max: 100 }
+  type Slider = { key: string; label: Key; min: number; max: number; unit: '%' | '°' | 'px' }
+  const OPACITY: Slider = { key: 'opacity', label: 'opacity', min: 0, max: 100, unit: '%' }
   const SECTIONS: { name: EffectName; title: Key; sliders: Slider[] }[] = [
     {
       name: 'dropShadow',
       title: 'dropShadow',
       sliders: [
         OPACITY,
-        { key: 'angle', label: 'angle', min: -180, max: 180 },
-        { key: 'distance', label: 'distance', min: 0, max: 200 },
-        { key: 'size', label: 'size', min: 0, max: 100 },
+        { key: 'angle', label: 'angle', min: -180, max: 180, unit: '°' },
+        { key: 'distance', label: 'distance', min: 0, max: 200, unit: 'px' },
+        { key: 'size', label: 'size', min: 0, max: 100, unit: 'px' },
       ],
     },
-    { name: 'stroke', title: 'stroke', sliders: [{ key: 'size', label: 'size', min: 1, max: 50 }, OPACITY] },
-    { name: 'outerGlow', title: 'outerGlow', sliders: [OPACITY, { key: 'size', label: 'size', min: 1, max: 100 }] },
+    {
+      name: 'stroke',
+      title: 'stroke',
+      sliders: [{ key: 'size', label: 'size', min: 1, max: 50, unit: 'px' }, OPACITY],
+    },
+    {
+      name: 'outerGlow',
+      title: 'outerGlow',
+      sliders: [OPACITY, { key: 'size', label: 'size', min: 1, max: 100, unit: 'px' }],
+    },
     { name: 'colorOverlay', title: 'colorOverlay', sliders: [OPACITY] },
   ]
-  const fields = (name: EffectName) => values[name] as unknown as Record<string, number | string | boolean>
+  const fields = (name: EffectName) =>
+    values[name] as unknown as Record<string, number | string | boolean>
 </script>
 
 <Buttons
@@ -59,12 +73,23 @@
   {#each SECTIONS as section (section.name)}
     <fieldset class="pe-style-effect" data-pe-style={section.name}>
       <legend
-        ><label><input type="checkbox" bind:checked={values[section.name].on} data-pe-style-on={section.name} /> {ctx.t(section.title)}</label></legend
+        ><label
+          ><input
+            type="checkbox"
+            bind:checked={values[section.name].on}
+            data-pe-style-on={section.name}
+          />
+          {ctx.t(section.title)}</label
+        ></legend
       >
       {#if values[section.name].on}
         <label class="pe-adjust-slider"
           ><span>{ctx.t('effectColor')}</span>
-          <input type="color" bind:value={values[section.name].color} data-pe-style-color={section.name} /></label
+          <input
+            type="color"
+            bind:value={values[section.name].color}
+            data-pe-style-color={section.name}
+          /></label
         >
         {#if section.name === 'stroke'}
           <label class="pe-adjust-slider"
@@ -76,13 +101,16 @@
             </select></label
           >
         {/if}
-        {#each section.sliders as { key, label, min, max } (key)}
+        {#each section.sliders as { key, label, min, max, unit } (key)}
           <SliderField
             class="pe-adjust-slider"
             label={ctx.t(label)}
             {min}
             {max}
-            bind:value={() => fields(section.name)[key] as number, (v) => (fields(section.name)[key] = v)}
+            {unit}
+            bind:value={
+              () => fields(section.name)[key] as number, (v) => (fields(section.name)[key] = v)
+            }
             fieldClass="pe-number"
             fieldAttrs={{ 'data-pe-style-slider': `${section.name}.${key}` }}
           />

@@ -9,7 +9,8 @@
   import type { DialogProps } from '../tools/context'
   import type { FilterDef, FilterValues } from './filter'
 
-  let { ctx, close, def, session }: DialogProps & { def: FilterDef; session: AdjustSession } = $props()
+  let { ctx, close, def, session }: DialogProps & { def: FilterDef; session: AdjustSession } =
+    $props()
 
   // svelte-ignore state_referenced_locally
   let values = $state(def.defaults() as Record<string, never>)
@@ -43,6 +44,7 @@
         min={field.min}
         max={field.max}
         step={field.step ?? 1}
+        unit={field.px ? 'px' : (field.unit ?? '')}
         bind:value={values[field.key]}
         fieldClass="pe-number"
         fieldAttrs={{ 'data-pe-filter-field': field.key }}
@@ -57,7 +59,10 @@
         </select></label
       >
     {:else}
-      <label><input type="checkbox" bind:checked={values[field.key]} data-pe-filter-field={field.key} /> {ctx.t(field.key)}</label>
+      <label
+        ><input type="checkbox" bind:checked={values[field.key]} data-pe-filter-field={field.key} />
+        {ctx.t(field.key)}</label
+      >
     {/if}
   {/each}
 </Buttons>

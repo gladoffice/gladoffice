@@ -255,7 +255,6 @@ export default {
   'timeline.currentTimeDuration': 'Текущее время и длительность',
   'timeline.duration': 'Длительность',
   'timeline.frameRate': 'Частота кадров',
-  'timeline.secondsShort': 'с',
   'timeline.fpsShort': 'к/с',
   'timeline.snapOn': 'Привязка к кадрам включена',
   'timeline.snapHint': 'Привязка к кадрам включена; удерживайте Alt, чтобы обойти её',

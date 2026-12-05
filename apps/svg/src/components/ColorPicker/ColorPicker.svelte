@@ -3,6 +3,7 @@
   import { tick } from 'svelte'
   import { on } from 'svelte/events'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
 
   import { isGradient, type GradientStop, type Paint } from '../../model/types'
   import { clamp } from '../../model/geometry'
@@ -154,18 +155,23 @@
     }
   }
 
+  /** the selected stop's offset, from the Stop field's percentage */
+  function setStop(percent: number) {
+    if (!gradient) return
+    emit({
+      ...gradient,
+      stops: gradient.stops.map((stop, index) =>
+        index === stopIndex ? { ...stop, offset: clamp(percent / 100) } : stop,
+      ),
+    })
+  }
+
   function chooseKind(kind: Paint['kind']) {
     beginEdit()
     if (kind === 'none') emit({ kind: 'none' })
     if (kind === 'solid') emit({ kind: 'solid', color: colorString })
     if (kind === 'linear-gradient') emit(defaultGradient(colorString))
     if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
-  }
-
-  /** A radial field's number, or null while it is empty or not a number. */
-  function fieldNumber(input: HTMLInputElement): number | null {
-    const value = Number(input.value)
-    return input.value !== '' && Number.isFinite(value) ? value : null
   }
 </script>
 
@@ -233,23 +239,16 @@
             {/each}
           </div>
           <div class="gradient-stop-controls">
-            <label>
+            <label onfocusin={beginEdit}>
               <span>{t('color.stop')}</span>
-              <input
-                type="number"
-                min="0"
-                max="100"
+              <UnitField
+                unit="%"
+                min={0}
+                max={100}
+                decimals={0}
                 value={Math.round(gradient.stops[stopIndex].offset * 100)}
-                onfocus={beginEdit}
-                oninput={(event) =>
-                  emit({
-                    ...gradient,
-                    stops: gradient.stops.map((stop, index) =>
-                      index === stopIndex
-                        ? { ...stop, offset: clamp(Number(event.currentTarget.value) / 100) }
-                        : stop,
-                    ),
-                  })}
+                oninput={setStop}
+                onCommit={(percent) => percent !== null && setStop(percent)}
               />
             </label>
             <button
@@ -282,63 +281,42 @@
               class="gradient-vector-grid gradient-radial"
               style:grid-template-columns="repeat(3, 1fr)"
             >
-              <label>
-                <span>{t('color.centerX')}</span>
-                <input
-                  type="number"
-                  step="1"
-                  value={gradient.center.x}
-                  onfocus={beginEdit}
-                  oninput={(event) => {
-                    const x = fieldNumber(event.currentTarget)
-                    if (x !== null) emit({ ...gradient, center: { ...gradient.center, x } })
-                  }}
-                />
-              </label>
-              <label>
-                <span>{t('color.centerY')}</span>
-                <input
-                  type="number"
-                  step="1"
-                  value={gradient.center.y}
-                  onfocus={beginEdit}
-                  oninput={(event) => {
-                    const y = fieldNumber(event.currentTarget)
-                    if (y !== null) emit({ ...gradient, center: { ...gradient.center, y } })
-                  }}
-                />
-              </label>
-              <label>
+              {#each ['x', 'y'] as const as axis (axis)}
+                {@const set = (value: number) =>
+                  emit({ ...gradient, center: { ...gradient.center, [axis]: value } })}
+                <label onfocusin={beginEdit}>
+                  <span>{t(axis === 'x' ? 'color.centerX' : 'color.centerY')}</span>
+                  <UnitField
+                    unit="px"
+                    value={gradient.center[axis]}
+                    oninput={set}
+                    onCommit={(value) => value !== null && set(value)}
+                  />
+                </label>
+              {/each}
+              <label onfocusin={beginEdit}>
                 <span>{t('color.radius')}</span>
-                <input
-                  type="number"
-                  min="0.1"
-                  step="1"
+                <UnitField
+                  unit="px"
+                  min={0.1}
                   value={gradient.radius}
-                  onfocus={beginEdit}
-                  oninput={(event) => {
-                    const radius = fieldNumber(event.currentTarget)
-                    if (radius !== null && radius > 0) emit({ ...gradient, radius })
-                  }}
+                  oninput={(radius) => emit({ ...gradient, radius })}
+                  onCommit={(radius) => radius !== null && emit({ ...gradient, radius })}
                 />
               </label>
             </div>
           {:else}
             <div class="gradient-vector-grid gradient-angle">
-              <label>
+              <label onfocusin={beginEdit}>
                 <span>{t('color.angle')}</span>
-                <input
-                  type="number"
-                  min="0"
-                  max="359"
-                  step="1"
+                <UnitField
+                  unit="°"
+                  min={0}
+                  max={359}
                   value={gradientAngle(gradient)}
-                  onfocus={beginEdit}
-                  oninput={(event) => {
-                    const angle = Number(event.currentTarget.value)
-                    if (event.currentTarget.value !== '' && Number.isFinite(angle))
-                      emit(gradientAtAngle(gradient, angle, box))
-                  }}
+                  oninput={(angle) => emit(gradientAtAngle(gradient, angle, box))}
+                  onCommit={(angle) =>
+                    angle !== null && emit(gradientAtAngle(gradient, angle, box))}
                 />
               </label>
               <div class="gradient-angle-presets" role="group" aria-label={t('color.anglePresets')}>

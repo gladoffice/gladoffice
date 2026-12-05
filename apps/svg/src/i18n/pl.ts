@@ -255,7 +255,6 @@ export default {
   'timeline.currentTimeDuration': 'Bieżący czas i czas trwania',
   'timeline.duration': 'Czas trwania',
   'timeline.frameRate': 'Liczba klatek na sekundę',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'kl./s',
   'timeline.snapOn': 'Przyciąganie do klatek włączone',
   'timeline.snapHint': 'Przyciąganie do klatek jest włączone; przytrzymaj Alt, aby je pominąć',

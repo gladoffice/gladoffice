@@ -31,6 +31,7 @@
   label={ctx.t('size')}
   min={4}
   max={600}
+  unit="px"
   bind:value={tool.state.size}
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-liquify-size': '' }}
@@ -39,6 +40,7 @@
   label={ctx.t('strength')}
   min={1}
   max={100}
+  unit="%"
   bind:value={tool.state.strength}
   fieldClass="pe-number"
   fieldAttrs={{ 'data-pe-liquify-strength': '' }}

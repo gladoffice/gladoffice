@@ -5,6 +5,7 @@
      ./batch.ts, which the shell's Batch convert runs too (conversions.md 10). -->
 <script lang="ts">
   import type { OfficeFile } from '@gladoffice/platform'
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'
   import DialogHeader from '../DialogHeader.svelte'
   import Icon from '../Icon.svelte'
@@ -214,38 +215,45 @@
       </select></label
     >
     {#if mode === 'percent'}
-      <label class="pe-batch-sub"
-        ><input
-          type="number"
+      <div class="pe-batch-sub">
+        <UnitField
+          unit="%"
           class="pe-number"
-          min="1"
-          max="400"
-          bind:value={percent}
+          min={1}
+          max={400}
+          label={ctx.t('percent')}
+          value={percent}
+          oninput={(n) => (percent = n)}
+          onCommit={(n) => n !== null && (percent = n)}
           disabled={running}
-          data-pe-batch-percent
-        /> %</label
-      >
+          attrs={{ 'data-pe-batch-percent': '' }}
+        />
+      </div>
     {:else if mode === 'fit'}
       <div class="pe-batch-sub pe-batch-fit">
-        <input
-          type="number"
+        <UnitField
+          unit="px"
           class="pe-number"
-          min="1"
-          aria-label={ctx.t('width')}
-          bind:value={fitWidth}
+          min={1}
+          label={ctx.t('width')}
+          value={fitWidth}
+          oninput={(n) => (fitWidth = n)}
+          onCommit={(n) => n !== null && (fitWidth = n)}
           disabled={running}
-          data-pe-batch-width
+          attrs={{ 'data-pe-batch-width': '' }}
         />
         ×
-        <input
-          type="number"
+        <UnitField
+          unit="px"
           class="pe-number"
-          min="1"
-          aria-label={ctx.t('height')}
-          bind:value={fitHeight}
+          min={1}
+          label={ctx.t('height')}
+          value={fitHeight}
+          oninput={(n) => (fitHeight = n)}
+          onCommit={(n) => n !== null && (fitHeight = n)}
           disabled={running}
-          data-pe-batch-height
-        /> px
+          attrs={{ 'data-pe-batch-height': '' }}
+        />
       </div>
     {/if}
     {#if progress}
@@ -326,7 +334,8 @@
   .pe-batch-sub {
     padding-inline-start: 78px;
   }
-  .pe-number {
+  /* the fields are the shared number field with its unit (UnitField) */
+  .pe-batch-sub :global(.pe-number) {
     width: 5em;
   }
   .pe-num {

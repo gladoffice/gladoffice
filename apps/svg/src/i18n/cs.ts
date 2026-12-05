@@ -253,7 +253,6 @@ export default {
   'timeline.currentTimeDuration': 'Aktuální čas a trvání',
   'timeline.duration': 'Trvání',
   'timeline.frameRate': 'Snímková frekvence',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Přichytávání ke snímkům zapnuto',
   'timeline.snapHint':

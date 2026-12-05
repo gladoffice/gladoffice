@@ -28,7 +28,7 @@ function setup(project: Project, mode: 'design' | 'animate' = 'design') {
 }
 
 function number(view: ReturnType<typeof setup>['view'], name: string): HTMLInputElement {
-  return view.getByRole('spinbutton', { name }) as HTMLInputElement
+  return view.getByRole('textbox', { name }) as HTMLInputElement
 }
 
 describe('bone properties', () => {

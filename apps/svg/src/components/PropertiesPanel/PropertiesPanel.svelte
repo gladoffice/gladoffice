@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { parseUnitValue, type Unit } from '@gladoffice/ui/units'
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
   import { DEFAULT_STROKE } from '../../model/factories'
@@ -48,7 +50,7 @@
     step: number
     min?: number
     max?: number
-    suffix?: string
+    unit: Unit
     animationProperty?: AnimatableProperty
   }
 
@@ -56,15 +58,15 @@
   const SKEW_LIMIT = 89
 
   const TRANSFORM_FIELDS: FieldDefinition[] = [
-    { name: 'x', labelKey: 'props.x', step: 1, animationProperty: 'x' },
-    { name: 'y', labelKey: 'props.y', step: 1, animationProperty: 'y' },
-    { name: 'width', labelKey: 'props.widthShort', step: 1, min: 0.01 },
-    { name: 'height', labelKey: 'props.heightShort', step: 1, min: 0.01 },
+    { name: 'x', labelKey: 'props.x', step: 1, unit: 'px', animationProperty: 'x' },
+    { name: 'y', labelKey: 'props.y', step: 1, unit: 'px', animationProperty: 'y' },
+    { name: 'width', labelKey: 'props.widthShort', step: 1, unit: 'px', min: 0.01 },
+    { name: 'height', labelKey: 'props.heightShort', step: 1, unit: 'px', min: 0.01 },
     {
       name: 'rotation',
       labelKey: 'props.rotation',
       step: 1,
-      suffix: '°',
+      unit: '°',
       animationProperty: 'rotation',
     },
     {
@@ -73,10 +75,22 @@
       step: 1,
       min: -SKEW_LIMIT,
       max: SKEW_LIMIT,
-      suffix: '°',
+      unit: '°',
     },
-    { name: 'scaleX', labelKey: 'props.scaleX', step: 0.01, animationProperty: 'scaleX' },
-    { name: 'scaleY', labelKey: 'props.scaleY', step: 0.01, animationProperty: 'scaleY' },
+    {
+      name: 'scaleX',
+      labelKey: 'props.scaleX',
+      step: 0.01,
+      unit: '×',
+      animationProperty: 'scaleX',
+    },
+    {
+      name: 'scaleY',
+      labelKey: 'props.scaleY',
+      step: 0.01,
+      unit: '×',
+      animationProperty: 'scaleY',
+    },
   ]
 
   const OPACITY_FIELD: FieldDefinition = {
@@ -84,7 +98,7 @@
     labelKey: 'props.opacity',
     step: 1,
     min: 0,
-    suffix: '%',
+    unit: '%',
     animationProperty: 'opacity',
   }
 
@@ -333,7 +347,7 @@
     min={definition.min}
     max={definition.max}
     step={definition.step}
-    suffix={definition.suffix}
+    unit={definition.unit}
     keyframe={definition.animationProperty
       ? keyframeControl(definition.animationProperty)
       : undefined}
@@ -342,24 +356,29 @@
 {/snippet}
 
 {#snippet anchorInput(axis: 'x' | 'y', value: number | '')}
-  <input
-    aria-label={t('props.anchorAxis', { axis: axis.toUpperCase() })}
-    type="number"
-    inputmode="decimal"
-    {value}
-    step={1}
-    placeholder={value === '' ? t('props.mixed') : undefined}
-    onfocus={() => {
-      anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`)
-    }}
-    oninput={(event) => {
-      if (event.currentTarget.value === '') return
-      const nextValue = Number(event.currentTarget.value)
-      if (!Number.isFinite(nextValue)) return
-      if (!anchorMergeKeys[axis]) anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`)
-      changeAnchor(axis, nextValue, anchorMergeKeys[axis])
-    }}
-  />
+  <UnitBox unit="px"
+    >{#snippet children(unitId)}<input
+        aria-label={t('props.anchorAxis', { axis: axis.toUpperCase() })}
+        aria-describedby={unitId}
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        {value}
+        placeholder={value === '' ? t('props.mixed') : undefined}
+        onfocus={() => {
+          anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`)
+        }}
+        oninput={(event) => {
+          const nextValue = parseUnitValue(event.currentTarget.value, 'px')
+          if (nextValue === null) return
+          if (!anchorMergeKeys[axis]) anchorMergeKeys[axis] = nextMergeKey(`anchor-${axis}`)
+          changeAnchor(axis, nextValue, anchorMergeKeys[axis])
+        }}
+        onblur={(event) => {
+          event.currentTarget.value = String(value)
+        }}
+      />{/snippet}</UnitBox
+  >
 {/snippet}
 
 {#if nodes.length === 0 && editor.selectedBone}
@@ -553,7 +572,7 @@
           min={OPACITY_FIELD.min}
           max={100}
           step={OPACITY_FIELD.step}
-          suffix={OPACITY_FIELD.suffix}
+          unit={OPACITY_FIELD.unit}
           keyframe={keyframeControl('opacity')}
           onChange={(value, mergeKey) => changeField('opacity', value, mergeKey)}
         />

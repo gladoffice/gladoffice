@@ -17,10 +17,26 @@
   <AiFillOption lang={ctx.lang} disabled={ctx.busy} />
 {/if}
 {#if tool.kind === 'stamp'}
-  <SliderField label={ctx.t('opacity')} min={1} max={100} bind:value={ctx.brush.opacity} fieldClass="pe-number" fieldAttrs={{ 'data-pe-opacity': '' }} />
+  <SliderField
+    label={ctx.t('opacity')}
+    min={1}
+    max={100}
+    unit="%"
+    bind:value={ctx.brush.opacity}
+    fieldClass="pe-number"
+    fieldAttrs={{ 'data-pe-opacity': '' }}
+  />
 {/if}
 {#if tool.state}
-  <SliderField label={ctx.t('hardness')} min={0} max={100} bind:value={ctx.brush.hardness} fieldClass="pe-number" fieldAttrs={{ 'data-pe-hardness': '' }} />
+  <SliderField
+    label={ctx.t('hardness')}
+    min={0}
+    max={100}
+    unit="%"
+    bind:value={ctx.brush.hardness}
+    fieldClass="pe-number"
+    fieldAttrs={{ 'data-pe-hardness': '' }}
+  />
   <label><input type="checkbox" bind:checked={tool.state.aligned} /> {ctx.t('aligned')}</label>
   <label
     >{ctx.t('sample')}

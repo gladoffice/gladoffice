@@ -26,4 +26,12 @@
   </select></label
 >
 <label><input type="checkbox" bind:checked={state.reverse} /> {ctx.t('reverse')}</label>
-<SliderField label={ctx.t('opacity')} min={1} max={100} bind:value={state.opacity} fieldClass="pe-number" fieldAttrs={{ 'data-pe-opacity': '' }} />
+<SliderField
+  label={ctx.t('opacity')}
+  min={1}
+  max={100}
+  unit="%"
+  bind:value={state.opacity}
+  fieldClass="pe-number"
+  fieldAttrs={{ 'data-pe-opacity': '' }}
+/>

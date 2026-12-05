@@ -23,7 +23,7 @@ function setup() {
     true,
   )
   const view = render(PropertiesPanel, { context: editorContext(editor) })
-  const number = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
+  const number = (name: string) => view.getByRole('textbox', { name }) as HTMLInputElement
   const type = (input: HTMLInputElement, value: string, focus = true) => {
     if (focus) fireEvent.focus(input)
     input.value = value
@@ -85,7 +85,7 @@ describe('Properties', () => {
     for (const name of ['Skew', 'Scale X', 'Scale Y']) {
       expect(more.contains(number(name))).toBe(true)
     }
-    expect(more.contains(view.getByRole('spinbutton', { name: 'Anchor X' }))).toBe(true)
+    expect(more.contains(view.getByRole('textbox', { name: 'Anchor X' }))).toBe(true)
     // no symbols or cut words
     expect(view.container.textContent).not.toMatch(/∠|\bSk\b|\bSx\b|\bSy\b/)
   })

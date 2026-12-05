@@ -293,7 +293,6 @@ export const en = {
   'timeline.currentTimeDuration': 'Current time and duration',
   'timeline.duration': 'Duration',
   'timeline.frameRate': 'Frame rate',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Snap to frames on',
   'timeline.snapHint': 'Snap to frames is on; hold Alt to bypass',

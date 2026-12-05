@@ -43,15 +43,17 @@
     <label class="pe-adjust-slider"
       ><span>{ctx.t(def.parts.label)}</span>
       <select bind:value={part} data-pe-part>
-        {#each def.parts.options as option (option)}<option value={option}>{ctx.t(option)}</option>{/each}
+        {#each def.parts.options as option (option)}<option value={option}>{ctx.t(option)}</option
+          >{/each}
       </select></label
     >
-    {#each def.parts.sliders as { key, min, max } (key)}
+    {#each def.parts.sliders as { key, min, max, unit } (key)}
       <SliderField
         class="pe-adjust-slider"
         label={ctx.t(key)}
         {min}
         {max}
+        unit={unit ?? ''}
         bind:value={() => numbers(part)[key]!, (v) => (numbers(part)[key] = v)}
         fieldClass="pe-number"
         fieldAttrs={{ 'data-pe-slider': key }}
@@ -61,15 +63,20 @@
   {#each def.colors ?? [] as { key, label } (key)}
     <label class="pe-adjust-slider"
       ><span>{ctx.t(label)}</span>
-      <input type="color" bind:value={() => values[key] as string, (v) => (values[key] = v)} data-pe-color={key} /></label
+      <input
+        type="color"
+        bind:value={() => values[key] as string, (v) => (values[key] = v)}
+        data-pe-color={key}
+      /></label
     >
   {/each}
-  {#each def.sliders ?? [] as { key, min, max } (key)}
+  {#each def.sliders ?? [] as { key, min, max, unit } (key)}
     <SliderField
       class="pe-adjust-slider"
       label={ctx.t(key)}
       {min}
       {max}
+      unit={unit ?? ''}
       bind:value={() => values[key] as number, (v) => (values[key] = v)}
       fieldClass="pe-number"
       fieldAttrs={{ 'data-pe-slider': key }}
@@ -77,7 +84,11 @@
   {/each}
   {#each def.toggles ?? [] as key (key)}
     <label
-      ><input type="checkbox" bind:checked={() => values[key] as boolean, (v) => (values[key] = v)} data-pe-toggle={key} />
+      ><input
+        type="checkbox"
+        bind:checked={() => values[key] as boolean, (v) => (values[key] = v)}
+        data-pe-toggle={key}
+      />
       {ctx.t(key)}</label
     >
   {/each}

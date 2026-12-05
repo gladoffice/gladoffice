@@ -3,10 +3,18 @@
      Save options): the chosen format's options with the file size they make, shown before
      the file is written. Loaded on the first such Save As. -->
 <script lang="ts">
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import DialogHeader from '../DialogHeader.svelte'
   import type { SaveType } from '../codec'
   import type { DialogProps } from '../tools/context'
-  import { FORMAT_NAMES, GIF_COLORS, PNG_COLORS, TIFF_COMPRESSIONS, type SaveOptions, type TiffCompression } from './save-options'
+  import {
+    FORMAT_NAMES,
+    GIF_COLORS,
+    PNG_COLORS,
+    TIFF_COMPRESSIONS,
+    type SaveOptions,
+    type TiffCompression,
+  } from './save-options'
 
   let {
     ctx,
@@ -86,10 +94,9 @@
       maximumFractionDigits: 1,
     }).format(n < 1024 * 1024 ? n / 1024 : n / (1024 * 1024))
 
-  /** a whole number typed in the delay field, kept within 10 ms and 60 s */
-  function typedDelay(e: Event & { currentTarget: HTMLInputElement }) {
-    const n = e.currentTarget.valueAsNumber
-    if (Number.isFinite(n) && n > 0) delay = Math.min(60_000, Math.max(10, Math.round(n)))
+  /** a whole number typed in the delay field (ms; `1s` converts), kept within 10 ms and 60 s */
+  function typedDelay(n: number | null) {
+    if (n !== null && n > 0) delay = Math.min(60_000, Math.max(10, Math.round(n)))
   }
 
   export function ok() {
@@ -100,7 +107,11 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (!(e.target as Element).closest('input, select') || (e.key !== 'Enter' && e.key !== 'Escape')) return
+    if (
+      !(e.target as Element).closest('input, select') ||
+      (e.key !== 'Enter' && e.key !== 'Escape')
+    )
+      return
     e.preventDefault()
     e.stopPropagation()
     if (e.key === 'Enter') ok()
@@ -133,7 +144,12 @@
     {/if}
     {#if type === 'image/webp'}
       <label class="pe-check"
-        ><input type="checkbox" bind:checked={lossless} data-pe-save-lossless data-command="image.save.lossless" />
+        ><input
+          type="checkbox"
+          bind:checked={lossless}
+          data-pe-save-lossless
+          data-command="image.save.lossless"
+        />
         {ctx.t('lossless')}</label
       >
     {/if}
@@ -147,39 +163,56 @@
         </select></label
       >
       <label class="pe-check"
-        ><input type="checkbox" bind:checked={dither} disabled={!colors} data-pe-save-dither data-command="image.save.dither" />
+        ><input
+          type="checkbox"
+          bind:checked={dither}
+          disabled={!colors}
+          data-pe-save-dither
+          data-command="image.save.dither"
+        />
         {ctx.t('dithering')}</label
       >
     {/if}
     {#if gif && frames > 1}
       {#if timed}
         <label class="pe-check"
-          ><input type="checkbox" bind:checked={original} data-pe-save-original data-command="image.save.originalTiming" />
+          ><input
+            type="checkbox"
+            bind:checked={original}
+            data-pe-save-original
+            data-command="image.save.originalTiming"
+          />
           {ctx.t('originalTiming')}</label
         >
       {/if}
       <label class="pe-quality-row"
         ><span>{ctx.t('frameDelay')}</span>
-        <input
-          type="number"
+        <UnitField
+          unit="ms"
           class="pe-number"
-          min="10"
-          max="60000"
-          step="10"
+          min={1}
+          max={60_000}
+          step={10}
           value={delay}
           oninput={typedDelay}
+          onCommit={typedDelay}
           disabled={timed && original}
-          data-pe-save-delay
-          data-command="image.save.frameDelay"
+          attrs={{ 'data-pe-save-delay': '', 'data-command': 'image.save.frameDelay' }}
         /></label
       >
     {/if}
     {#if type === 'image/tiff'}
       <label class="pe-quality-row"
         ><span>{ctx.t('compression')}</span>
-        <select bind:value={compression} data-pe-save-compression data-command="image.save.compression">
+        <select
+          bind:value={compression}
+          data-pe-save-compression
+          data-command="image.save.compression"
+        >
           {#each TIFF_COMPRESSIONS as c (c)}
-            <option value={c}>{c === 'none' ? ctx.t('compressionNone') : c === 'lzw' ? 'LZW' : 'Deflate'}</option>
+            <option value={c}
+              >{c === 'none' ? ctx.t('compressionNone') : c === 'lzw' ? 'LZW' : 'Deflate'}</option
+            >
           {/each}
         </select></label
       >
@@ -190,7 +223,12 @@
   </div>
   <div class="gladoffice-dialog-actions">
     <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-quality-ok>{ctx.t('ok')}</button>
+    <button
+      type="button"
+      class="gladoffice-dialog-primary"
+      onclick={() => (ok(), close())}
+      data-pe-quality-ok>{ctx.t('ok')}</button
+    >
   </div>
 </div>
 

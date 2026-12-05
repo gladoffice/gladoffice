@@ -20,7 +20,8 @@ function twoLayers(): PictureDoc {
 }
 
 /** the slider field loads right after the first paint (Budgets): wait for it */
-const fieldIn = (root: Element) => waitFor(() => expect(root.querySelector('[data-pe-opacity-field]')).not.toBeNull())
+const fieldIn = (root: Element) =>
+  waitFor(() => expect(root.querySelector('[data-pe-opacity-field]')).not.toBeNull())
 
 it('the layers header row has the blend select without a label and the opacity field', async () => {
   const { $, root } = mountEditor({ doc: twoLayers() })
@@ -34,7 +35,9 @@ it('the layers header row has the blend select without a label and the opacity f
   expect(blend.closest('label')).toBeNull()
   expect(blend.getAttribute('aria-label')).toBe('Blend mode')
   const field = head.querySelector<HTMLInputElement>('[data-pe-opacity-field]')!
-  expect(field.type).toBe('number')
+  // a text field that takes a value with its unit, the % inside it
+  expect(field.type).toBe('text')
+  expect(document.getElementById(field.getAttribute('aria-describedby')!)?.textContent).toBe('%')
   expect(field.value).toBe('100')
   expect(head.querySelector(`label[for="${field.id}"]`)?.textContent).toBe('Opacity')
   expect(head.querySelector('.gladoffice-slider-arrow')).not.toBeNull()
@@ -66,6 +69,11 @@ it('the light layer list shows a thumbnail of each layer', () => {
   for (const row of rows) {
     expect(row.querySelector('[data-pe-layer-thumb] canvas')).not.toBeNull()
     // the eye, the lock, the thumbnail, the name
-    expect([...row.children].map((c) => c.className.split(' ')[0])).toEqual(['pe-eye', 'pe-lock', 'pe-thumb', 'pe-layer-name'])
+    expect([...row.children].map((c) => c.className.split(' ')[0])).toEqual([
+      'pe-eye',
+      'pe-lock',
+      'pe-thumb',
+      'pe-layer-name',
+    ])
   }
 })

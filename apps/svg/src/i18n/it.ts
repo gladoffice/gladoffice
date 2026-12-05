@@ -255,7 +255,6 @@ export default {
   'timeline.currentTimeDuration': 'Tempo corrente e durata',
   'timeline.duration': 'Durata',
   'timeline.frameRate': 'Frequenza fotogrammi',
-  'timeline.secondsShort': 's',
   'timeline.fpsShort': 'fps',
   'timeline.snapOn': 'Aggancio ai fotogrammi attivo',
   'timeline.snapHint': 'L’aggancio ai fotogrammi è attivo; tieni premuto Alt per escluderlo',
