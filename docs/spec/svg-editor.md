@@ -306,9 +306,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   own, the shapes it shows and the same thumbnails). Stars of 4 to 32 points and hearts come
   from it; there is no star tool. The gallery data (about 170 KB of sources) is loaded with
   `import()` the first time the flyout opens, or a shape layer is selected, or an agent's
-  batch adds a shape or updates a shape layer (by its id), or an agent reads the guide's
-  shapes topic (the `onUseAfterOpen` tier): never in the editor's first open, and never
-  for `svg_read` or a batch that edits only other layers. An agent run stopped while it
+  batch adds a shape or works on a drawing that has one (an update, a copy or a reused id
+  may reach it), or an agent reads the guide's shapes topic (the `onUseAfterOpen` tier):
+  never in the editor's first open, and never for `svg_read` or a batch with no shape
+  anywhere. An agent run stopped while it
   loads changes nothing: every agent commit checks the run after its last wait. The flyout closes
   on Escape, on a click outside and when a shape is picked. Shape and group names are the
   gallery's English names (their translations are the Design editor's, not loaded here;
@@ -330,19 +331,24 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     the two scales so the corners stay where the resize put them. The Properties panel's W
     and H do the same through the same function (a scaled layer's scale becomes its size
     first), keeping the top left corner. A width or height is 1 to `MAX_SHAPE_SIZE`
-    (10,000,000 px): a resize stops there, and the agent and both file readers refuse more;
-    the redraw scales the pivot by the ratio of the sizes, so a large size never overflows. Before the gallery has loaded (a file just opened), and in Animate
+    (10,000,000 px): a resize stops there before the pivot moves (the fixed edge stays),
+    and the agent and both file readers refuse more; the redraw scales the pivot by the
+    ratio of the sizes, so a large size never overflows. Each axis is baked on its own: a
+    zero scale stays, the other axis still becomes its size. Before the gallery has loaded (a file just opened), and in Animate
     mode, where the scale is keyed, a resize stretches the layer like any other.
   - **Yellow adjust handles** on a single selected shape layer whose shape has adjustments
     (the gallery's `ADJUSTABLE`, `@gladoffice/artboard/data/adjust`: a rounded rectangle's
     corner, an arrow's head, a star's inner radius…): a drag sets `adjust` with the Design
     editor's own formulas, one undo step. None on a shape in a locked or hidden group. In
     Animate mode the drag changes the base shape (an outline is never keyed; a `pathD`
-    track on a shape layer, which an early build wrote, is dropped when the file opens).
+    track on a shape layer, which an early build wrote, is dropped when the file opens and
+    the outline is drawn again from `shapeId` and `adjust` once the gallery has loaded, in
+    the editor and the CLI, `freshOutlines`).
   - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape
     into a plain path with the same `d` and every other field of the layer (effects, blend,
     markers, its bone; a boolean's result keeps the bottom layer's, through the same
-    type-checked field list): explicit, the only way the parameters are dropped.
+    type-checked field list, and its presentation attributes such as `fill-opacity`, without
+    those of the old outline or its `id`): explicit, the only way the parameters are dropped.
     Shape layers animate like any layer (position, rotation, scale, opacity, colours, stroke)
     but not their outline (`pathD` is a path's).
   - **File**: in the model, the `shape` node with its fields; in the markup, a plain
@@ -356,10 +362,15 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     model whose shape has no size is refused like any broken model. Optimized SVG leaves them
     out like every `data-gladoffice-*`. A file with a shape layer is model minor 1 (Model
     version): an older editor opens it read-only, its first Save a Save As. A gallery id is
-    only ever looked up among the gallery's own entries. Lottie export writes one `sh` per
-    subpath, so a ring keeps its hole (the fill even-odd, as `fill-rule` says); Lottie
-    import makes the shapes of a list with an even-odd fill (and no merge paths) one compound
-    path, so the hole stays when the file comes back.
+    only ever looked up among the gallery's own entries. One Lottie rule for a compound outline:
+    export writes every contour of a gallery shape or a path as its own `sh` in the layer's
+    group, under its fill (`fl` or `gf`) with `r: 2` when `fill-rule` is even-odd (keyed path
+    data is split the same way when every key has as many contours; otherwise the first
+    contour, with a warning); import makes a list's shapes one compound path, filled
+    even-odd, when its visible fill (the first `fl` or `gf` not hidden) has `r: 2`, it has no
+    merge paths, and its contours are still or keyed at the same times with the same easing
+    (their keys kept); otherwise they stay separate paths with the merge warning, never one
+    key per frame. A ring keeps its hole through export, import and export again.
   - Acceptance: `hooks/shape-tool.test.ts`: `the flyout lists the gallery groups and
 shapes, and picking a shape chooses the shape tool`, `a drag draws the shape at the
 dragged size and shift keeps a dragged shape square`, `a click inserts the shape at the
@@ -368,12 +379,15 @@ the shape's adjustment`, `in Animate mode a yellow handle drag keeps the outline
 handle`, `a shape in a locked or hidden group shows no yellow handles`, `the width in
 Properties draws the outline again, as the handles do`, `W in Properties on a scaled
 shape stores the size with scale 1, as the handles do`, `a resize looks shapes up by own
-id: a rectangle named constructor keeps its geometry`, `Escape on the button closes the
+id: a rectangle named constructor keeps its geometry`, `W in Properties with a zero scale
+on the other axis sets the shown width`, `a resize past MAX_SHAPE_SIZE stops there, its fixed
+edge in place`, `Escape on the button closes the
 flyout it opened`, `convert to path keeps the outline and drops the parameters`;
     `shapes/shape-path.test.ts`: `a handle resize turns the scale into the size, the layer
 covering the same box`, `a skewed shape covers the same box once its scale is baked`,
     `a name that is no entry of the gallery has no handles`, `another shape with its own
-adjustments keeps them`, `a shape size stays within MAX_SHAPE_SIZE and the redraw maths
+adjustments keeps them`, `each axis is baked on its own: a zero scale stays and the other
+axis still bakes`, `a shape size stays within MAX_SHAPE_SIZE and the redraw maths
 stays finite`; `io/shape-file.test.ts`: `a shape layer round-trips through
 the saved file`, `a shape path opens as the shape without the model`, `a path whose
 shape attributes are broken stays a plain path`, `a file with a shape layer is marked as
@@ -384,10 +398,14 @@ written as a size the markup reader takes`;
     `store/path-commands.test.ts`: `keeps effects, blend, markers and the bone a gallery
 shape had`; `agent/boolean.test.ts`: `a boolean result keeps the bottom layer's effects,
 as Convert to Path does`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
-filled even-odd`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
+filled even-odd`, `a keyed compound path is one keyed sh per contour`, `a ring keeps its hole
+through export, import, export and import, solid or gradient`;
+    `io/lottie-import-shapes.test.ts`: `a still compound shape under a visible even-odd fill
+is one path with its hole`, `a hidden even-odd fill does not make a compound path`,
+    `contours keyed at the same times keep their keys; at other times they stay separate`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
     `update changes a shape's size and adjustments`, `a shape size beyond MAX_SHAPE_SIZE is
-refused`; `agent/surface.test.ts`: `an update of an ordinary layer does not load the shape
-gallery`, `a Stop while the shape gallery loads adds nothing`; `store/move.test.ts`: `a
+refused`; `agent/surface.test.ts`: `the gallery loads for a drawing or a batch with shapes, never
+for one without`, `a Stop while the shape gallery loads adds nothing`; `store/move.test.ts`: `a
 layer named after an inherited key with no patch of its own stays as it is`;
     `shapes/lazy.test.ts`: `the gallery
 loads on the flyout's first open, not with the editor`, `the agent loads the gallery only
