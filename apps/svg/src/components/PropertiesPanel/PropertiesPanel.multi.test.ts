@@ -72,29 +72,51 @@ describe('editing several layers at once', () => {
     ])
     editor.selection.select(['a'])
     flushSync()
+    const selected = editor.selection.selectedIds
     const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
     fireEvent.focus(width)
     width.value = '77'
     fireEvent.input(width)
-    // an AI edit while the field is focused: removes a, changes b
+    // an AI edit to another layer while the field is focused; the selection stays
     editor.document.replaceProject(
-      makeProject({ bones: [], nodes: [createRect({ id: 'b', width: 30 })] }),
+      makeProject({
+        bones: [],
+        nodes: [createRect({ id: 'a', width: 10 }), createRect({ id: 'b', width: 30 })],
+      }),
       false,
     )
-    editor.selection.select(['b'])
     flushSync()
+    expect(editor.selection.selectedIds).toBe(selected)
+    expect(width.value).toBe('10')
+    fireEvent.keyDown(width, { key: 'Enter' })
+    flushSync()
+    expect([node('a').width, node('b').width]).toEqual([10, 30])
+    // the next typing is for the document as it is now
+    width.value = '44'
+    fireEvent.input(width)
     fireEvent.blur(width)
     flushSync()
-    expect(editor.document.project.nodes.a).toBeUndefined()
-    expect(node('b').width).toBe(30)
-    // the next typing is for the document as it is now
-    const next = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
-    fireEvent.focus(next)
-    next.value = '44'
-    fireEvent.input(next)
-    fireEvent.blur(next)
+    expect(node('a').width).toBe(44)
+  })
+
+  it('typed text is dropped by an undo and redo, though they bring the document back', () => {
+    const { editor, view, node } = setup([createRect({ id: 'a', width: 10, height: 10 })])
+    const height = view.getByRole('spinbutton', { name: 'H' }) as HTMLInputElement
+    fireEvent.focus(height)
+    height.value = '15'
+    fireEvent.input(height)
+    fireEvent.blur(height)
     flushSync()
-    expect(node('b').width).toBe(44)
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '77'
+    fireEvent.input(width)
+    editor.document.undo()
+    editor.document.redo()
+    flushSync()
+    fireEvent.keyDown(width, { key: 'Enter' })
+    flushSync()
+    expect(node('a')).toMatchObject({ width: 10, height: 15 })
   })
 
   it('one shadow field changes only that field on each layer', () => {

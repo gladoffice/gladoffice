@@ -162,8 +162,18 @@ describe('SVG editor', () => {
     width!.value = '77'
     width!.dispatchEvent(new Event('input', { bubbles: true }))
     flushSync()
-    key(tab, { key: 's', ctrlKey: true })
+    // the key goes to the focused field, as a keyboard sends it
+    let dirtyWhenAsked: unknown
+    vi.mocked(tab.context.request!).mockImplementationOnce(() => {
+      dirtyWhenAsked = vi.mocked(tab.context.onDirty).mock.lastCall?.[0]
+    })
+    width!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }),
+    )
+    flushSync()
     expect(tab.context.request).toHaveBeenCalledWith('save')
+    // the change was reported before the save was asked for
+    expect(dirtyWhenAsked).toBe(true)
     // the shell then asks the editor for its bytes
     const saved = await tab.handle.save()
     expect(saved).not.toBe(file)

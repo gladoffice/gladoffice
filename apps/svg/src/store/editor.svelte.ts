@@ -111,7 +111,21 @@ interface HistoryEntry {
 
 class DocumentState {
   readonly #editor: Editor
-  project = $state.raw<Project>(createBlankProject())
+  #project = $state.raw<Project>(createBlankProject())
+  /**
+   * Counts every change of the project: an edit, an undo or redo, an AI edit, another file.
+   * Unlike `historyRevision` it never comes back to a value, so undo then redo is a change.
+   */
+  revision = $state(0)
+
+  get project(): Project {
+    return this.#project
+  }
+
+  set project(project: Project) {
+    this.#project = project
+    this.revision += 1
+  }
   commandRevision = $state(0)
   /** Identifies the current position in the history, not how far it travelled. */
   historyRevision = $state(0)

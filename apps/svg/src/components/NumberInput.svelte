@@ -7,7 +7,6 @@
 -->
 <script lang="ts">
   import type { HTMLInputAttributes } from 'svelte/elements'
-  import type { BoneId, NodeId, Project } from '../model/types'
   import { getEditor } from '../store/editor.svelte'
   import { nextMergeKey } from './PropertiesPanel/fields'
 
@@ -32,24 +31,22 @@
   /** What the user typed, shown and not sent until the field is left or Enter is pressed. */
   let typed = $state<string | null>(null)
   const editor = getEditor()
-  /**
-   * The document and the selection as they were when the typing started: the text is for
-   * them alone. Any other change since (an AI edit, an undo, an import, another file, a
-   * layer selected by a shortcut or the AI) discards it unsent.
-   */
-  let draftOf: { project: Project; ids: NodeId[]; bone: BoneId | null } | null = null
+  // What is typed is for the document and the selection as they are: any change to either
+  // (an AI edit, an undo or redo, another file, a layer selected by a shortcut or the AI)
+  // drops it, and the field shows the value again. The field's own commit changes the
+  // document too, once the text is already sent.
+  $effect.pre(() => {
+    void editor.document.revision
+    void editor.selection.selectedIds
+    void editor.selection.selectedBoneId
+    typed = null
+  })
 
   function commit() {
     const text = typed
-    const { document, selection } = editor
-    const current =
-      draftOf?.project === document.project &&
-      draftOf.ids === selection.selectedIds &&
-      draftOf.bone === selection.selectedBoneId
     typed = null
-    draftOf = null
     const number = Number(text)
-    if (current && text !== null && text.trim() !== '' && Number.isFinite(number)) {
+    if (text !== null && text.trim() !== '' && Number.isFinite(number)) {
       // one undo step per commit, also in a field still focused after Enter
       const key = nextMergeKey(fieldKey)
       onChange(number, key)
@@ -68,12 +65,6 @@
     if (event.key === 'Enter') commit()
   }}
   oninput={(event) => {
-    if (typed === null)
-      draftOf = {
-        project: editor.document.project,
-        ids: editor.selection.selectedIds,
-        bone: editor.selection.selectedBoneId,
-      }
     typed = event.currentTarget.value
   }}
 />
