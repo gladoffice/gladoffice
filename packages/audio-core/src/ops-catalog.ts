@@ -47,7 +47,9 @@ export function audioOpCatalogBody(
       AUDIO_OP_NAMES.filter((op) => OPS[op].group === g.name).map((op) => {
         const spec: OpSpec = OPS[op]
         const { note, example } = OP_NOTES[op]
-        const schema = withParams(withIds({ ...schemaOf(op), description: note }), op, sound)
+        // the note in the place it had in the schema before it moved out (the API contract)
+        const { type, ...rest } = schemaOf(op)
+        const schema = withParams(withIds({ type, description: note, ...rest }), op, sound)
         return {
           op,
           group: g.name,
