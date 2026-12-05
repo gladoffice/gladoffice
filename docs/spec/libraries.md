@@ -65,13 +65,13 @@ library view (music-library.md). Nothing is copied (`bun run check:duplicates`).
 
 ## 2. Where each library opens
 
-| Library    | From Home                                     | From its editor                                                                                                                                |
-| ---------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Templates  | the template counts and See all (as before)   | the Templates panel's **Open template library** button (Design, Slides, Website & App, Video; insert), and File › New from template… (`new`)   |
-| Pictures   | the Image card's picture count                | the Image editor's File › New from image library… (`new`); Image › Insert from image library… and the library button (insert; image-editor.md) |
-| SVG assets | the SVG Vector card's asset count             | the SVG Vector editor's File › New from asset… (`new`); its Assets button (insert; svg-editor.md, SVG assets)                                  |
-| Sounds     | the Audio card's sound count                  | **Sound effects library…** in the Audio editor's Sound effects popover (insert, at the cursor as the popover's sounds)                         |
-| Music      | the Music card's piece count, search, See all | File › Music library…, the toolbar's Library control (as before; `new`)                                                                        |
+| Library    | From Home                                     | From its editor                                                                                                                                                                                                      |
+| ---------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Templates  | the template counts and See all (as before)   | the rail's **Templates** button opens the editor's own template library over the editor (Design, Slides, Website & App, Video; editors/design.md, Template library in the editor); File › New from template… (`new`) |
+| Pictures   | the Image card's picture count                | the Image editor's File › New from image library… (`new`); Image › Insert from image library… and the library button (insert; image-editor.md)                                                                       |
+| SVG assets | the SVG Vector card's asset count             | the SVG Vector editor's File › New from asset… (`new`); its Assets button (insert; svg-editor.md, SVG assets)                                                                                                        |
+| Sounds     | the Audio card's sound count                  | **Sound effects library…** in the Audio editor's Sound effects popover (insert, at the cursor as the popover's sounds)                                                                                               |
+| Music      | the Music card's piece count, search, See all | File › Music library…, the toolbar's Library control (as before; `new`)                                                                                                                                              |
 
 Every control above is an `<a href>` to the library's address handled on an unmodified
 primary click only (`plainClick`), except File menu items, which ask the shell as before.
@@ -328,35 +328,34 @@ The design editors (Design, Slides, Website & App, Video):
 - a **sound**: in Design, Slides and Website & App an audio element (as Insert audio, the
   sound rendered as a WAV file named after the sound); in Video a clip on the sound effects
   lane at the playhead (as Add a sound effect).
-- a **template** (the Templates panel's Open template library; owner decision, 2026-11-21):
-  a template of the tab's own editor goes to that editor, which uses it as a tile of its
-  Templates panel does, with the same component and the same code (`useLibraryTemplate`,
-  `packages/artboard/src/components/panels/templates.ts`): a document with content gets the
-  panel's **Use this template** dialog with the same choices for the same editor and
-  document (template-semantics.md, Keeping content; in Video only Replace the whole design
-  and New file), an empty one takes the template at once, in one undoable step. The item
-  carries the template's id and the language its preview chose, where the dialog's Language
-  list starts. A template of another editor opens as a new document (3.2).
+- a **template** (owner decisions, 2026-11-21 and 2026-12-05): a template of the tab's own
+  editor goes to that editor, which opens its own template library on that template's
+  preview page (`ui.templateLibrary = { id, lang }`; editors/design.md, Template library in
+  the editor), where the user takes one of the choices (template-semantics.md, The choice
+  and Entry points). Nothing is applied before that. The item carries the template's id and
+  the language its preview chose, which the editor's preview starts in. A template the
+  editor's library does not hold, or any template in Slide Master view, is refused, and
+  the shell opens it apart. A template of another editor opens as a new document (3.2).
 
 The design editors' controls:
 
-| Control                                                                                               | Where                                                                                                                                                 | Opens                        | `data-command`                                                              |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
-| **Open template library** (icon button, the template-library icon `LibraryBig`; title and aria-label) | the Templates panel's header, after the title, before Close (all four editors)                                                                        | Templates, insert            | `panel.templates.Open template library`                                     |
-| **Image library**                                                                                     | Elements panel, a **Libraries** section at its top                                                                                                    | Pictures, insert             | `panel.elements.Image library`                                              |
-| **SVG vector asset library** (when SVG is on)                                                         | Elements panel, Libraries section                                                                                                                     | SVG assets, insert           | `panel.elements.SVG vector asset library`                                   |
-| **Sound effects library**                                                                             | Elements panel, Video and audio section (Design, Slides, Website & App); in Video, the sound effects lane's Add a sound effect menu, after the sounds | Sounds, insert               | `panel.elements.Sound effects library`, `video.audio.Sound effects library` |
-| **Choose from image library**                                                                         | Format Background, under Insert image                                                                                                                 | Pictures, insert, background | `format.background.Choose from image library`                               |
+| Control                                       | Where                                                                                                                                                 | Opens                        | `data-command`                                                              |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
+| **Image library**                             | Elements panel, a **Libraries** section at its top                                                                                                    | Pictures, insert             | `panel.elements.Image library`                                              |
+| **SVG vector asset library** (when SVG is on) | Elements panel, Libraries section                                                                                                                     | SVG assets, insert           | `panel.elements.SVG vector asset library`                                   |
+| **Sound effects library**                     | Elements panel, Video and audio section (Design, Slides, Website & App); in Video, the sound effects lane's Add a sound effect menu, after the sounds | Sounds, insert               | `panel.elements.Sound effects library`, `video.audio.Sound effects library` |
+| **Choose from image library**                 | Format Background, under Insert image                                                                                                                 | Pictures, insert, background | `format.background.Choose from image library`                               |
 
 - The **Uploads** panel no longer holds the SVG assets (its toggle and compact picker go);
   an uploaded SVG library asset still inserts as native elements. Docs' Insert › SVG assets
   panel is unchanged.
 - **Format Background** gets the panel padding of the other format popovers (12px on every
   side, `--space-4`), so its rows no longer touch the edge.
-- **Slides' Templates panel**: the size filter is a dropdown (`artboard-select`, as Design's
-  Size): All sizes, then each size with its count; `data-command="panel.templates.Size"`.
+- The template library is not in this table: the rail's Templates button opens the
+  editor's own (editors/design.md, Template library in the editor; owner decision,
+  2026-12-05, which removed the Templates panel and its Open template library button).
 - Every new control has the pointer cursor, theme tokens only, and a key in the artboard
-  dictionary; the owner chose the Simplified Chinese wording for Open template library (the translator brief has it).
+  dictionary.
 
 ## 6. The image library's order
 
@@ -698,14 +697,13 @@ on, after a pending Back`; (`apps/web/tests/workspace-file-menu.test.ts`) `Setti
 while Open image reads the file closes, and the picture takes the blank tab's entry (review
 r4)`.
 
-Artboard (`packages/artboard/src/components/panels/libraries.test.ts`): `the Templates
-panel header has Open template library before Close`, `the Elements panel lists the image
-and SVG vector asset libraries`, `the sound effects library is where audio is added`,
-`Slides' template sizes are a dropdown`, `the Uploads panel no longer lists the SVG assets`,
-`Format Background offers the image library`, `a library insert is one undo step: picture,
-background, SVG asset, sound`, `a template from the library offers the Templates panel's
-choices: a deck with content and a video`, `an item that cannot be read is refused for the
-shell to open apart, never a toast alone`.
+Artboard (`packages/artboard/src/components/panels/libraries.test.ts`): `the Elements panel
+lists the image and SVG vector asset libraries`, `the sound effects library is where audio
+is added`, `the Uploads panel no longer lists the SVG assets`, `Format Background offers the
+image library`, `a library insert is one undo step: picture, background, SVG asset, sound`,
+`a template from the shell's library opens on the editor's preview page`, `a file taken by
+another window while the item was prepared gets nothing`, `an item that cannot be read is
+refused for the shell to open apart, never a toast alone`.
 
 Search in any language (9) (`packages/platform/tests/search-lexicon.test.ts`): `a query
 without words or without a provider has no positions`, `a query's positions are its words
@@ -748,9 +746,10 @@ included`, `sound uses count effects, page transitions and audio clips`, `the us
 are rebuilt from the templates`.
 
 E2E (Chromium, `e2e/web/libraries.spec.ts`): `each library opens at its address from Home`,
-`the template library opens from a design editor's Templates panel`, `an image library
-picture inserts into a design as one undo step`, `a sound effects library sound inserts into
-a slide`, `a template chosen for an empty design applies in place and keeps the untitled name`, `a template chosen for a
-design with content offers the Templates panel's choices`, `the image library's mode inserts
-into another open tab`; `image-editor-library.spec.ts`; the existing `library-pickers.spec.ts`, `svg-assets.spec.ts`,
+`an image library picture inserts into a design as one undo step`, `a sound effects library
+sound inserts into a slide`, `the image library's mode inserts into another open tab`, `a template
+the shell's library sends to a design with content opens on the editor's preview with its
+choices`, `the template library opens over a design editor from its rail's Templates`;
+`the rail's Templates button opens the library over the editor`
+(`e2e/web/editor-template-library.spec.ts`); `image-editor-library.spec.ts`; the existing `library-pickers.spec.ts`, `svg-assets.spec.ts`,
 `music-library*.spec.ts` and the template gallery specs; `visual-diff.spec.ts`.

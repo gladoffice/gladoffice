@@ -455,6 +455,40 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `a deck exports as PowerPoint`
   - `export uses 6350 EMU per px`
 
+### New slide menu
+
+The New slide menu lists the deck's layouts, after a first group "From this template" that
+adds a page of the template the deck was made from (owner decision, 2026-12-05);
+design-editing.md, Layouts and placeholders (New slide with a layout, From this template).
+
+### Choose a template (the empty deck)
+
+Owner decision, 2026-12-05. An empty deck offers the template library over the canvas,
+since Slides opens with no side panel (design.md, Template library in the editor).
+
+- **When:** only while the deck is empty: one slide holding only empty placeholders (or
+  master elements) and nothing else (`isEmptyDeck`, `utils/empty-page.ts`).- **What:** one line, "Or **Choose a template**" (`ChooseTemplatePill.svelte`,
+  `components/canvas/`): one string, `'Or {button}'`, with the button `Choose a template`
+  in it, so each language puts the button where its grammar wants it. The button opens the
+  template library (`data-command="canvas.Choose a template"`). The pill carries
+  `data-choose-template="slide"` or `"below"`.
+- **Editor chrome, never the slide:** it is drawn over the canvas, never in the slide, so
+  it is never in the thumbnails, an export, a print or the show. It never changes fit or
+  zoom, follows zoom and scroll, is reachable from the keyboard, and uses theme tokens only.
+- **Where** (`choosePlace`, `contentBottom`, `components/canvas/choose-template-place.ts`;
+  screen px, so every zoom, scroll and screen size is measured as shown): in the free band
+  between the lowest visible element (a turned element by its corners; hidden ones skipped)
+  and the slide's bottom edge, when the 32 px pill fits there with a 12 px margin, so it
+  covers no placeholder; else in the grey area below the slide, when there is room; else
+  nowhere (the rail's Templates button is still there). It is placed again on resize, zoom
+  and scroll.
+- Acceptance (`packages/artboard/src/components/canvas/choose-template-place.test.ts`):
+  `the empty deck's Choose a template button sits over the slide without covering a
+placeholder and changes no zoom`, `goes below the slide when the slide has no room, and
+nowhere when neither has`, `measures a turned element by its corners and skips hidden
+ones`; (`packages/artboard/src/components/library/TemplateLibrary.test.ts`) `the empty
+deck's Or Choose a template shows only while the deck is empty`.
+
 ## Interactive slides (Alpha, owner decision, 2026-11-17)
 
 During Present the audience (or the speaker) types a number into an input box on a slide,

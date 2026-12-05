@@ -197,9 +197,8 @@ until a provider is configured`.
 
 ### My templates (Slides)
 
-- **Save as template** (File menu of a deck, and the top of the Templates panel): saves
-  the open deck's style as one of the user's own templates, named after the deck (the
-  panel's field can rename it first). PowerPoint's Save as Template keeps the slides, so
+- **Save as template** (File menu of a deck; not in Slide Master view): saves the open
+  deck's style as one of the user's own templates, named after the deck. PowerPoint's Save as Template keeps the slides, so
   this does too, as a template's sample pages: every slide that is not hidden, with its
   backgrounds (background pictures too), shapes, text and transitions. Pictures placed on
   the slides become empty picture frames, so the template stays small; the master's
@@ -225,37 +224,36 @@ until a provider is configured`.
   reader, so a later version reads them as it reads any file. A list of template objects
   (written before) is converted once, on the first load; a stored value of a higher `v` is
   neither shown nor written over. A file that no longer reads is left out of the list.
-- **Using one:** "My templates" heads the Slides Templates panel; a tile applies its
-  template through the same choices as a library template (Apply to every slide or this
-  slide keeping the content, add its pages, or use its sample content), and its × button
-  deletes the browser copy (never the file). The × sits at the top-right corner of the
-  preview picture itself, not of the tile's frame, which is wider than the picture in a
-  wide panel (owner request, 2026-12-03); it shows while the tile is hovered or the button
-  has the focus, and always on a phone. The File menu's Save as template saves under
-  the deck's name.
-- **Open template file…** (a button under the save row): picks a `.glad` deck (Slides
-  has no other "apply a design from a file" path, so `.pptx` and `.potx` are not offered)
-  and applies it through the same choices as a library template; it also goes first in
-  My templates. The template is the file's deck, through the same stripping as Save as
-  template, named after the deck in the file; a file saved from My templates keeps its
-  template's id, so opening it again replaces its browser copy instead of adding a second
-  one. A file that is not a readable `.glad` deck (a design, a website, a broken file)
-  shows "Could not load template" and changes nothing.
-- **The note:** under the buttons a one-line hint in the panel's small-hint style says
-  "Kept in this browser. Save also writes a template file." The desktop app hides it:
-  its storage is the app's own and is never cleared with a browser's data
-  (`EditorConfig.desktop`, from `Platform.app`).
+- **Using one** (owner decision, 2026-12-05): "My templates" is a category of the deck's
+  template library (design.md, Template library in the editor; `MY_TEMPLATES`,
+  `components/library/scope.ts`), listed first and shown only when the user has saved
+  templates; no other editor's library has it. A template's preview page offers the same
+  choices as a library template (Apply to every slide or this slide keeping the content,
+  add its pages, use its sample content, New file; template-semantics.md, The choice) and
+  a **Delete template** button (`data-command="library.Delete template"`), which deletes
+  the browser copy (never the file).
+- **Open template file…** (File menu of a deck, `file.openTemplateFile`): picks a `.glad`
+  deck (Slides has no other "apply a design from a file" path, so `.pptx` and `.potx` are
+  not offered), adds it first in My templates and opens the template library on its
+  preview page (`applyTemplateFile`), where the user takes one of the choices. The
+  template is the file's deck, through the same stripping as Save as template, named
+  after the deck in the file; a file saved from My templates keeps its template's id, so
+  opening it again replaces its browser copy instead of adding a second one. A file that
+  is not a readable `.glad` deck (a design, a website, a broken file) shows "Could not
+  load template" and changes nothing.
+- The side panel's My templates block, its name field and its "Kept in this browser…"
+  note are gone with the Templates panel (owner decision, 2026-12-05).
 - **Persistent storage** (docs/spec/mobile.md, Keep local copies): the web app asks the
   browser once to keep its data the first time it stores the user's data, so the
   template cache, settings, recent files and recovery copies are kept when space runs low.
 - **Acceptance** (`packages/artboard/src/components/panels/myTemplates.test.ts`):
   `a deck becomes a template of its visible slides without media, notes or comments`,
   `my templates are stored as .glad files; a stored list of template objects is converted once`,
-  `my templates are stored newest first and deleted by id`, `my templates head the Slides
-Templates panel and apply like library templates`, `save as template writes a template
-file and keeps a cached copy`, `open template file applies it like a library template and
-adds it to My templates`, `a file that is not a deck is refused`, `the browser note is
-hidden in the desktop app`, `the delete button sits at the corner of the preview picture`; `the web app asks for persistent storage`
+  `my templates are stored newest first and deleted by id`, `save as template writes a
+template file and keeps a cached copy`, `open template file adds it to My templates and
+opens it on the library preview`, `a file that is not a deck is refused`; `My templates is
+the first category of a deck's library, only when there are some`
+  (`packages/artboard/src/components/library/scope.test.ts`); `the web app asks for persistent storage`
   (`packages/platform/tests/mobile.test.ts`); E2E `save as template, clear the browser
 copy, open the template file and apply it` (`e2e/web/my-templates-file.spec.ts`).
 

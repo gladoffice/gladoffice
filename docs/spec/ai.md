@@ -1307,13 +1307,16 @@ search steers to one blank page instead of a multi-page site template`; deepseek
     template's style (owner decision, 2026-10-25): the document records the template
     (`template`) and drops the design items chosen for its old design (`design`, and in a
     deck the theme they wrote), as "Back to the template's design" does; the CLI's
-    `design apply-template` and the Templates panel's "Apply to every page" (or slide)
+    `design apply-template` and the template library's "Apply to every page" (or slide)
     keeping content do the same, through one shared function (`keepInTemplate`,
     [template-semantics.md](template-semantics.md), The template's style). An empty
     document, or `sampleContent: true`, takes the template whole (its pages, size and
-    kind, as the Templates panel's "Use the template's sample content"). Keeping content
+    kind, as the template library's "Use the template's sample content"). Keeping content
     with a template of another kind is refused with a message; `sampleContent` works
-    there.
+    there. `templatePage` (from 1) takes one page of the template instead: added with its
+    sample content after `page` (default the current page; an empty page is replaced), or
+    with `layout: true` its layout on `page`, keeping that page's content
+    ([agent-editors.md](agent-editors.md), One template page).
   - **Sample text is never the result** (2026-11-05, after a DeepSeek run that left a
     product-launch brief as the template's French watch deck, and one that applied 12
     templates in a row to a guesthouse site, carrying the first one's sample text from

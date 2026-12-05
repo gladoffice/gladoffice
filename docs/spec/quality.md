@@ -270,8 +270,8 @@ covered: an editor's code, a template, its pictures, a font and the converter.
   try again." and Try again, never the browser's own error text; a template that did not
   arrive shows the same panel with its reason. A template that opened without some of
   its pictures says so in the editor ("Pictures that could not be downloaded: {count}.
-  Check your connection and open the template again."), and so does one applied from a
-  template panel; the missing pictures are empty frames
+  Check your connection and open the template again."), and so does one applied from an
+  editor's template library; the missing pictures are empty frames
   (or keep their address, from a picture site, and show once the connection is back).
   A font that did not arrive draws in a fallback face, as CSS does, and loads in the
   next document opened once the connection is back. The converter's failure shows the

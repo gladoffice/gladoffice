@@ -116,7 +116,7 @@ Artboard acceptance (`e2e/web/narrow-slides-dialogs.spec.ts` and
 
 - `Slides phone table and chart dialogs insert and edit content`
 - `Slides phone custom shows keep ordered slides and actions reachable`
-- `Slides phone layouts and my templates apply and remove saved designs`
+- `Slides phone layouts apply and my templates save and delete`
 - `Slides phone media picker inserts a real video`
 - `Slides phone print and export keep every option reachable`
 - `Slides phone equation header footer and zoom dialogs apply or cancel`
