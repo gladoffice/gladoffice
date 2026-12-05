@@ -16,6 +16,10 @@ import { labelOf } from './elementLabel'
 
 beforeAll(() => loadLazyParts(), 120_000)
 beforeAll(() => loadCalc())
+// Elements imports Insert 3D model lazily; loaded whole here, so Vite's module runner (which
+// counts dynamic imports, such as the lazy parts that actions.ts reaches, as cycles) never
+// hands a later test's panel the half-evaluated component ("root_1 is not a function")
+beforeAll(() => import('../../model3d/InsertModel3d.svelte'))
 
 beforeAll(() => {
   Object.defineProperty(document, 'fonts', {
