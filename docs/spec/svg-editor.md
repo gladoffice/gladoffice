@@ -552,7 +552,7 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   million together; emptied when a document opens), so a colour drag or a move measures no
   outline again, and a reshape's passing outlines age out.
   Acceptance (`PropertiesPanel.multi.test.ts`, `ShapeSection.test.ts`,
-  `model/geometry-cache.test.ts`, `io/svg-import.test.ts`): `one shadow field changes only
+  `model/geometry-cache.svelte.test.ts`, `io/svg-import.test.ts`): `one shadow field changes only
 that field on each layer`, `adding a shadow leaves a layer that has one alone`,
   `different paints offer no gradient edit, and a solid colour replaces them all`, `a
 gradient shared by several layers is shown, not edited`, `two gradients differing only in

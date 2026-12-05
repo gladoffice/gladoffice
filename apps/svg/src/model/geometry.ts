@@ -278,34 +278,31 @@ function pathHull(path: string): Vec2[] {
   }
   const points = measureHull(path)
   const hull = convexHull(points)
-  // an outline of a drag in progress is measured, never kept: the drag's last one is kept
-  // once the drag ends
-  if (!outlineCache.live && points.length <= outlineCache.budget) {
-    entries.set(path, { hull, segments: points.length })
-    outlineCache.segments += points.length
-    for (const [oldest, entry] of entries) {
-      if (outlineCache.segments <= outlineCache.budget) break
-      entries.delete(oldest)
-      outlineCache.segments -= entry.segments
-    }
+  // the measured points, at least one, and the data itself, which the key holds
+  const cost = Math.max(1, points.length) + Math.ceil(path.length / 8)
+  entries.set(path, { hull, cost })
+  outlineCache.cost += cost
+  // the least recently used go first; a reshape's passing outlines age out
+  for (const [oldest, entry] of entries) {
+    if (outlineCache.cost <= outlineCache.budget) break
+    entries.delete(oldest)
+    outlineCache.cost -= entry.cost
   }
   return hull
 }
 
 /**
  * Each path data's convex hull, which holds its box under any matrix, so a paint-only edit
- * (a colour drag over many long paths) measures no outline again. Bounded by the outlines'
- * points together (`budget`, least recently used first out), not kept during a drag
- * (`live`), and emptied when another document opens.
+ * or a move (neither changes the data) measures no outline again. Bounded by `budget`
+ * (least recently used first out) and emptied when a document opens.
  */
 export const outlineCache = {
   budget: 2_000_000,
-  segments: 0,
-  live: false,
-  entries: new Map<string, { hull: Vec2[]; segments: number }>(),
+  cost: 0,
+  entries: new Map<string, { hull: Vec2[]; cost: number }>(),
   clear(): void {
     this.entries.clear()
-    this.segments = 0
+    this.cost = 0
   },
 }
 
