@@ -97,6 +97,23 @@ describe('gallery shapes', () => {
     expect(after.y).toBeCloseTo(before.y)
   })
 
+  it('each axis is baked on its own: a zero scale stays and the other axis still bakes', () => {
+    const shape = newShapeNode('star-5', { x: 100, y: 100, width: 80, height: 40 })
+    const flat: ShapeNode = { ...shape, transform: { ...shape.transform, scaleX: 2, scaleY: 0 } }
+    const baked = bakeShapeScale(flat)
+    expect(baked).toMatchObject({ width: 160, height: 40 })
+    expect(baked.transform).toMatchObject({ scaleX: 1, scaleY: 0 })
+    for (const [x, after] of [
+      [0, 0],
+      [80, 160],
+    ] as const) {
+      const before = applyMatrix(matrixForTransform(flat.transform), { x, y: 0 })
+      const now = applyMatrix(matrixForTransform(baked.transform), { x: after, y: 0 })
+      expect(now.x).toBeCloseTo(before.x)
+      expect(now.y).toBeCloseTo(before.y)
+    }
+  })
+
   it('a yellow handle sets the shape adjustment', () => {
     const arrow = newShapeNode('arrow-right', { x: 0, y: 0, width: 200, height: 100 })
     const handles = shapeHandles(arrow)

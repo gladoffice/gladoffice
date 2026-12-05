@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createGroup } from '../model/factories'
 import type { SceneNode, ShapeNode } from '../model/types'
 import { rect } from '../bones/testing'
+import { MAX_SHAPE_SIZE } from '../model/factories'
+import { applyMatrix, matrixForTransform } from '../model/geometry'
 import { loadShapeKit, shapeKit } from '../shapes/lazy.svelte'
 import { forAll, SetNodePropsCommand } from '../store/commands'
 import { enterMode } from '../store/mode'
@@ -264,6 +266,54 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     expect(after.width).toBeCloseTo(300)
     expect(after.transform.scaleX).toBe(1)
     expect(after.d).toBe(shapeKit.current!.shapeOutline('rounded-rect', after.width, 100).d)
+  })
+
+  it('W in Properties with a zero scale on the other axis sets the shown width', async () => {
+    const app = mountApp()
+    await pick(app, 'rounded-rect')
+    app.drag([
+      [100, 100],
+      [200, 200],
+    ])
+    const drawn = added(app) as ShapeNode
+    app.editor.document.execute(
+      SetNodePropsCommand(
+        [drawn.id],
+        forAll({ transform: { ...drawn.transform, scaleX: 2, scaleY: 0 } }),
+      ),
+    )
+    flushSync()
+    const width = app.view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '300'
+    fireEvent.input(width)
+    flushSync()
+    const after = app.project().nodes[drawn.id] as ShapeNode
+    expect(after.width * Math.abs(after.transform.scaleX)).toBeCloseTo(300)
+    expect(after.transform.scaleX).toBe(1)
+  })
+
+  it('a resize past MAX_SHAPE_SIZE stops there, its fixed edge in place', async () => {
+    const kit = await loadShapeKit()
+    const wide = kit.newShapeNode('rect', { x: 0, y: 100, width: MAX_SHAPE_SIZE, height: 100 })
+    const app = mountApp([wide as never])
+    app.editor.selection.select([wide.id])
+    flushSync()
+    const left = (node: ShapeNode) =>
+      applyMatrix(matrixForTransform(node.transform), { x: 0, y: 0 }).x
+    const east = app.viewport.querySelector('[data-transform-handle="e"]')!
+    app.drag(
+      [
+        [MAX_SHAPE_SIZE, 150],
+        [MAX_SHAPE_SIZE + 50, 150],
+        [MAX_SHAPE_SIZE + 100, 150],
+      ],
+      {},
+      east,
+    )
+    const after = app.project().nodes[wide.id] as ShapeNode
+    expect(after.width * Math.abs(after.transform.scaleX)).toBeCloseTo(MAX_SHAPE_SIZE)
+    expect(left(after)).toBeCloseTo(left(wide))
   })
 
   it('a resize looks shapes up by own id: a rectangle named constructor keeps its geometry', async () => {

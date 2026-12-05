@@ -4,6 +4,7 @@
  * picked gallery shape in the dragged box, a click inserts it at the default size, and a
  * resize by the selection handles draws the outline again at the new size.
  */
+import { MAX_SHAPE_SIZE } from '../model/factories'
 import { normalizedBox } from '../model/geometry'
 import type { NodeId, Project, ShapeNode, Transform, Vec2 } from '../model/types'
 import { shapeKit } from '../shapes/lazy.svelte'
@@ -40,6 +41,19 @@ export function shapeSnapshots(project: Project, ids: readonly NodeId[]): Map<No
     if (node?.type === 'shape') shapes.set(id, node)
   }
   return shapes
+}
+
+/**
+ * The resize factors a shape takes: none past MAX_SHAPE_SIZE on either axis, so the pivot
+ * moves only as far as the size can, and the fixed edge stays put.
+ */
+export function shapeFactors(shape: ShapeNode, factors: Vec2): Vec2 {
+  const limit = (factor: number, shown: number) =>
+    shown === 0 ? factor : Math.sign(factor) * Math.min(Math.abs(factor), MAX_SHAPE_SIZE / shown)
+  return {
+    x: limit(factors.x, shape.width * Math.abs(shape.transform.scaleX)),
+    y: limit(factors.y, shape.height * Math.abs(shape.transform.scaleY)),
+  }
 }
 
 /**

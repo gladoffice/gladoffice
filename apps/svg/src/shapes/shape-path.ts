@@ -152,34 +152,35 @@ export function redrawShape(
 /**
  * A resize by the selection handles (a transform scale) turned into a new width and height
  * with the outline drawn again; the scale becomes ±1 and the layer covers what the scaled
- * one covered. A skew comes before the scale (geometry.ts, matrixForTransform), so a
- * skewed layer's angle changes with the ratio of its scales.
+ * one covered. Each axis on its own: a zero scale stays as it is. A skew comes before the
+ * scale (geometry.ts, matrixForTransform), so a skewed layer's angle changes with the ratio
+ * of the two sizes' changes.
  */
 export function bakeShapeScale(node: ShapeNode): ShapeNode {
   const { scaleX, scaleY, anchorX, anchorY, x, y, skewX } = node.transform
-  const sx = Math.abs(scaleX)
-  const sy = Math.abs(scaleY)
-  if ((sx === 1 && sy === 1) || sx === 0 || sy === 0 || !isShapeId(node.shapeId)) return node
-  const width = sized(node.width * sx)
-  const height = sized(node.height * sy)
-  const ax = (anchorX / node.width) * width
-  const ay = (anchorY / node.height) * height
+  const bakeX = scaleX !== 0 && Math.abs(scaleX) !== 1
+  const bakeY = scaleY !== 0 && Math.abs(scaleY) !== 1
+  if ((!bakeX && !bakeY) || !isShapeId(node.shapeId)) return node
+  const width = bakeX ? sized(node.width * Math.abs(scaleX)) : node.width
+  const height = bakeY ? sized(node.height * Math.abs(scaleY)) : node.height
+  const fx = width / node.width
+  const fy = height / node.height
+  const ax = anchorX * fx
+  const ay = anchorY * fy
   return {
     ...drawn(node, node.shapeId, width, height, node.adjust),
     transform: {
       ...node.transform,
-      // p → (x, y) + a + R·S·(p − a): the same map with the size in place of |S|
+      // p → (x, y) + a + R·S·K·(p − a): the same map with the size in place of the scale
       x: x + anchorX - ax,
       y: y + anchorY - ay,
       anchorX: ax,
       anchorY: ay,
-      scaleX: Math.sign(scaleX),
-      scaleY: Math.sign(scaleY),
-      // S·K = S′·K′ with S′ = sign(S): tan k′ = tan k · |sx| / |sy|
+      scaleX: bakeX ? Math.sign(scaleX) : scaleX,
+      scaleY: bakeY ? Math.sign(scaleY) : scaleY,
+      // S·K = S′·K′·F with F the size's change: tan k′ = tan k · fx / fy
       ...(skewX
-        ? {
-            skewX: (Math.atan((Math.tan((skewX * Math.PI) / 180) * sx) / sy) * 180) / Math.PI,
-          }
+        ? { skewX: (Math.atan((Math.tan((skewX * Math.PI) / 180) * fx) / fy) * 180) / Math.PI }
         : {}),
     },
   }

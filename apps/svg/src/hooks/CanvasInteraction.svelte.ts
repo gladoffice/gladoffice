@@ -60,7 +60,7 @@ import {
   scaledEdgeGuides,
   penPath,
 } from './canvas-interaction-helpers'
-import { drawnShape, resizedShapePatch, shapeSnapshots } from './shape-tool'
+import { drawnShape, resizedShapePatch, shapeFactors, shapeSnapshots } from './shape-tool'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
 
@@ -689,16 +689,18 @@ export class CanvasInteraction {
         ? scaledEdgeGuides(handle, bbox, fixed, factors, current.targets!)
         : []
       current.nodes.forEach((snapshot) => {
+        const shape = current.shapes.get(snapshot.id)
+        // a shape stops at MAX_SHAPE_SIZE before its pivot moves
+        const scale = shape ? shapeFactors(shape, factors) : factors
         const anchorWorld = {
-          x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * factors.x,
-          y: fixed.y + (snapshot.anchorWorld.y - fixed.y) * factors.y,
+          x: fixed.x + (snapshot.anchorWorld.x - fixed.x) * scale.x,
+          y: fixed.y + (snapshot.anchorWorld.y - fixed.y) * scale.y,
         }
         const transform = {
           ...positionFromWorldAnchor(snapshot, anchorWorld),
-          scaleX: snapshot.transform.scaleX * factors.x,
-          scaleY: snapshot.transform.scaleY * factors.y,
+          scaleX: snapshot.transform.scaleX * scale.x,
+          scaleY: snapshot.transform.scaleY * scale.y,
         }
-        const shape = current.shapes.get(snapshot.id)
         patches[snapshot.id] = shape
           ? resizedShapePatch(shape, { ...shape.transform, ...transform })
           : { transform }
