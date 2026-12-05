@@ -53,8 +53,9 @@
     min-width: 0;
   }
   /* the field's text ends before the unit; a press on the unit lands in the field's end.
-     The doubled class outranks an editor's own field padding (a dialog's `.x .y input`). */
-  .gladoffice-unit-box-on.gladoffice-unit-box-on > :global(input) {
+     The repeated class outranks most of an editor's own field padding (a dialog's
+     `.grid input:not([type='checkbox']):not([type='radio'])`). */
+  .gladoffice-unit-box-on.gladoffice-unit-box-on.gladoffice-unit-box-on > :global(input) {
     padding-inline-end: calc(var(--unit-room, 1em) + 10px);
   }
   .gladoffice-unit {
