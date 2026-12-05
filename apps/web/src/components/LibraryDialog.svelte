@@ -147,17 +147,12 @@
     }
   }
 
-  /** each rail entry's address: the library on that category, its search and filters kept */
-  const href = (category: string | undefined) =>
-    view
-      ? libraryAddress({
-          library: view.library,
-          ...(category ? { category } : {}),
-          query: view.query,
-          type: view.type,
-          color: view.color,
-        })
-      : ''
+  /** each rail entry's address: the library on that category, its search, filters and mode kept */
+  const href = (category: string | undefined) => {
+    if (!view) return ''
+    const { category: _category, ...kept } = view
+    return libraryAddress({ ...kept, ...(category ? { category } : {}) })
+  }
   /** the mode dropdown's choices: New file, then every open tab that inserts these items */
   const modes = $derived(
     view
@@ -211,7 +206,7 @@
       <span class="library-switch" role="group" aria-label={t('librarySwitch')} data-library-switch>
         {#each SWITCH_LIBRARIES as other (other)}
           <a
-            href={libraryAddress(switchedView(view, other, takes))}
+            href={libraryAddress(view.library === other ? view : switchedView(view, other, takes))}
             aria-current={view.library === other ? 'page' : undefined}
             data-library-switch-to={other}
             onclick={(event) => {

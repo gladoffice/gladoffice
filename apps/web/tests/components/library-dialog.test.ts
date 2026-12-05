@@ -263,6 +263,22 @@ it('a library opened to insert starts on that tab and New file keeps the tab', a
   expect(location.hash).toBe('#/svg-lib?new=drawing')
 })
 
+it("a category link keeps the library's mode: its insert tab and the background", async () => {
+  openLibrary('pictures', { insert: 'poster', into: 'background' })
+  libraries.view = { ...libraries.view!, query: 'cat' }
+  const { dialog } = await open()
+  expect(dialog.querySelector('.stub-category')!.getAttribute('href')).toBe(
+    '#/image-lib?category=animals&q=cat&insert=poster&into=background',
+  )
+  // the switch's link to the library in view is this view's own address
+  libraries.view = { ...libraries.view!, category: 'nature', type: 'photo' }
+  await vi.waitFor(() =>
+    expect(dialog.querySelector('[data-library-switch-to="pictures"]')!.getAttribute('href')).toBe(
+      '#/image-lib?category=nature&q=cat&type=photo&insert=poster&into=background',
+    ),
+  )
+})
+
 it('the Pictures | SVG switch keeps the search words and the mode', async () => {
   openLibrary('svg-assets', { insert: 'poster' })
   libraries.view = { ...libraries.view!, query: 'cat' }

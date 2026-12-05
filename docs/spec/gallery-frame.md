@@ -29,7 +29,9 @@ below is unchanged.
     (Categories), **All** first, then the host's categories, each optionally with an
     icon, a count, and children that a fold button hides and shows. The chosen one is
     marked (`aria-current="page"`). A category is a link when the host gives addresses
-    (the template gallery: `galleryHref`, `plainClick`), otherwise a button;
+    (the template gallery: `galleryHref`, `plainClick`; the shell's libraries: the address
+    keeps the search, the filters and the mode, `insert` and `into` included), otherwise a
+    button;
   - the **heading** (`h1`): the chosen category's name, or the host's title; a host's
     `headingAside` snippet sits at the right of it on the same row (the shell's library
     mode dropdown, libraries.md, 3); without one the heading is as before;

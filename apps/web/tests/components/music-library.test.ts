@@ -176,6 +176,15 @@ it('the shell opens the library at an address with parameters and keeps them cur
   expect(location.hash).toBe('#/doc-1')
 })
 
+it('an address naming a tab that is not open loses it at once, its own parameters kept', () => {
+  vi.spyOn(history, 'back').mockImplementation(landed)
+  history.replaceState(null, '', '#/music-lib?mood=calm&new=closed-tab')
+  expect(followMusicLibraryRoute(location.hash)).toBe(true)
+  expect(musicLibrary.from).toBe('')
+  expect(location.hash).toBe('#/music-lib?mood=calm')
+  musicLibraryClosed()
+})
+
 it('a search opens the library with its words in the address and the view', () => {
   openMusicLibrary({ query: 'Ode to Joy: finale' })
   expect(musicLibrary.open).toBe(true)

@@ -647,7 +647,8 @@ sends a template to its own editor only`, `a pixelated pick goes into the insert
 (`apps/web/tests/components/library-dialog.test.ts`)
 `the mode dropdown lists New file and the tabs that can insert`, `changing the mode replaces
 the address and the item goes to the chosen tab`, `the Pictures | SVG switch keeps the
-search words and the mode`;
+search words and the mode`, `a category link keeps the library's mode: its insert tab and the
+background`;
 (`apps/web/tests/components/libraries-home.test.ts`) `Home's Image, SVG Vector and Audio
 counts link to their libraries`.
 
