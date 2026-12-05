@@ -179,11 +179,16 @@ describe('fullCalcOnLoad', () => {
     expect(hasFullCalcOnLoad(out)).toBe(true)
   })
 
-  it('a workbook written with a SpreadsheetML prefix is refused, not marked', () => {
-    const xml = `<x:workbook xmlns:x='${MAIN}'><x:sheets/></x:workbook>`
-    expect(() => workbookWithFullCalc(xml, 'xl/workbook.xml')).toThrow(NonCanonicalPart)
-    expect(() => workbookWithFullCalc(xml, 'xl/workbook.xml')).toThrow(
-      'a prefixed element <x:workbook> in xl/workbook.xml',
+  // build-26 coordinator decision: the namespace-aware calcPr writer marks a prefixed
+  // workbook or one with a comment as written
+  it('a workbook written with a SpreadsheetML prefix or a comment is marked as written', () => {
+    const prefixed = `<x:workbook xmlns:x='${MAIN}'><x:sheets/></x:workbook>`
+    expect(workbookWithFullCalc(prefixed, 'xl/workbook.xml')).toBe(
+      `<x:workbook xmlns:x='${MAIN}'><x:sheets/><x:calcPr fullCalcOnLoad="1"/></x:workbook>`,
+    )
+    const commented = `<workbook xmlns="${MAIN}"><!-- <calcPr/> --><sheets/></workbook>`
+    expect(workbookWithFullCalc(commented, 'xl/workbook.xml')).toBe(
+      `<workbook xmlns="${MAIN}"><!-- <calcPr/> --><sheets/><calcPr fullCalcOnLoad="1"/></workbook>`,
     )
   })
 
@@ -361,16 +366,15 @@ describe('the edit path reads every spelling with the tag reader (Codex review 1
   })
 
   // Codex review 11, P1-5: a commented-out relationship must not redirect the edit
-  it('a comment in the workbook relationships refuses the save', async () => {
+  // build-26 coordinator decision: the relationships are read by namespace, past the comment
+  it('a comment in the workbook relationships is read past, never followed', async () => {
     const zip = await JSZip.loadAsync(await book('<row r="1"><c r="A1"><v>1</v></c></row>'))
     zip.file(
       'xl/_rels/workbook.xml.rels',
       `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><!-- <Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/other.xml"/> --><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
     )
     const bytes = await zip.generateAsync({ type: 'nodebuffer' })
-    await expect(savedSheet(bytes, [valueEdit('Data', 'A1', 5)])).rejects.toThrow(
-      '(a comment in xl/_rels/workbook.xml.rels)',
-    )
+    expect(await savedSheet(bytes, [valueEdit('Data', 'A1', 5)])).toContain('<v>5</v>')
   })
 
   it('an anchor written with ref before t clears its former spill', async () => {

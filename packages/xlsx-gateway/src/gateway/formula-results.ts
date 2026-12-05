@@ -16,7 +16,7 @@ import {
   xsdUnsignedInt,
   type XmlTag,
 } from '@gladoffice/platform/xml-tag'
-import { canonicalPart, NonCanonicalPart } from './canonical-xml'
+import { canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
 import { ensureFullCalcOnLoad, hasFullCalcOnLoad, type EntrySource } from './xlsx-core'
 import { entryOf, FormulaResultsError, workbookParts, type WorkbookParts } from './workbook-parts'
 import { dynamicArrayMetadata } from './dynamic-array-metadata'
@@ -410,9 +410,13 @@ export async function sheetParts(source: PartReader): Promise<Map<string, string
   return new Map([...sheets].filter(([, part]) => cells.has(part)))
 }
 
-/** The workbook part with fullCalcOnLoad set; throws when it cannot be marked. */
+/**
+ * The workbook part with fullCalcOnLoad set; throws when it cannot be marked. The workbook
+ * is read as the namespace-aware calcPr writer takes it (packagePart), so a comment or a
+ * prefix stays as written.
+ */
 export function workbookWithFullCalc(xml: string, part: string): string {
-  const after = ensureFullCalcOnLoad(canonicalPart(xml, part))
+  const after = ensureFullCalcOnLoad(packagePart(xml, part).text)
   if (!hasFullCalcOnLoad(after))
     throw new FormulaResultsError(part, 'could not be marked to recalculate on open')
   return after

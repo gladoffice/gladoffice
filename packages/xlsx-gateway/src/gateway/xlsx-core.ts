@@ -64,7 +64,7 @@ import type {
 } from './xlsx-sheets'
 import { normalizeOoxmlPartPrefix } from './xlsx-namespace'
 import { worksheetCells } from './xlsx-worksheet-cells'
-import { canonicalPart, isCanonicalKind, NonCanonicalPart } from './canonical-xml'
+import { canonicalKind, canonicalPart, NonCanonicalPart, packagePart } from './canonical-xml'
 import { workbookParts, type WorkbookParts } from './workbook-parts'
 import { dynamicArrayMetadata } from './dynamic-array-metadata'
 import {
@@ -288,6 +288,22 @@ export interface MutationPlan {
 
 /// Overlay of pending edits on top of a read-only source package. Planning
 /// code reads through the overlay so later stages see earlier rewrites.
+/**
+ * GladOffice: a part as the save planner reads it. A worksheet in the canonical spelling or
+ * refused; the workbook and relationships parts canonical where they can be, else as the
+ * namespace-aware writers take them (packagePart): with a comment or processing
+ * instruction exactly as written, with only prefixes or defined names inside
+ * mc:AlternateContent through the upstream prefix normalization; any other part through
+ * that normalization.
+ */
+function savedPartText(raw: string, path: string): string {
+  const kind = canonicalKind(raw, path)
+  if (kind === 'worksheet') return canonicalPart(raw, path)
+  if (kind === undefined) return normalizeOoxmlPartPrefix(raw)
+  const { text, kept } = packagePart(raw, path)
+  return kept === 'markup' ? raw : kept === 'spelling' ? normalizeOoxmlPartPrefix(raw) : text
+}
+
 class PackageEditor {
   private readonly overlay = new Map<string, string>()
   private readonly binaryOverlay = new Map<string, Uint8Array>()
@@ -323,10 +339,10 @@ class PackageEditor {
     return this.source.has(path)
   }
 
-  /// GladOffice: the parts a save touches (relationships, the workbook, every worksheet)
-  /// are read through the canonical reader, so every text pattern below sees one spelling
-  /// and a part it cannot rewrite safely stops the save (canonical-xml.ts); other parts
-  /// keep the upstream prefix normalization.
+  /// GladOffice: the parts a save touches are read through the canonical reader
+  /// (savedPartText), so every text pattern below sees one spelling and a part it cannot
+  /// rewrite safely stops the save (canonical-xml.ts); other parts keep the upstream prefix
+  /// normalization.
   async readText(path: string): Promise<string> {
     if (!this.removed.has(path)) {
       const pending = this.overlay.get(path)
@@ -335,9 +351,7 @@ class PackageEditor {
       if (prepared !== undefined) return prepared
       if (await this.source.has(path)) {
         const raw = await this.source.readText(path)
-        const text = isCanonicalKind(raw, path)
-          ? canonicalPart(raw, path)
-          : normalizeOoxmlPartPrefix(raw)
+        const text = savedPartText(raw, path)
         this.prepared.set(path, text)
         return text
       }

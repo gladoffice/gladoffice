@@ -10,7 +10,7 @@
 import { SPREADSHEETML_NAMESPACES } from '@gladoffice/ooxml-repair/opc'
 import { attributeValue, xmlTags } from '@gladoffice/platform/xml-tag'
 import {
-  canonicalPart,
+  packagePart,
   isRelationshipType,
   NonCanonicalPart,
   relationshipTargets,
@@ -125,7 +125,8 @@ export async function workbookParts(
       if (error instanceof NonCanonicalPart) throw error
       throw new FormulaResultsError(part, 'could not be read')
     }
-    return reading ? text : canonicalPart(text, part)
+    // the workbook and its relationships: read by namespace where the writers handle them
+    return reading ? text : packagePart(text, part).text
   }
   const relationships = async (relsPart: string) => {
     const found = resolve(relsPart)

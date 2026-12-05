@@ -73,9 +73,13 @@ export const isRelationshipType = (
   type === STRICT_TYPES + kind ||
   ((kind === 'xlMacrosheet' || kind === 'xlIntlMacrosheet') && type === MICROSOFT_TYPES + kind)
 
-/** Whether a part is one the canonical reader governs: relationships, workbook, worksheet. */
-export function isCanonicalKind(xml: string, path: string): boolean {
-  if (path.toLowerCase().endsWith('.rels')) return true
+/**
+ * Which part the save reads through the canonical reader: a worksheet exactly
+ * (canonicalPart), the workbook and every relationships part through packagePart; undefined
+ * for any other part.
+ */
+export function canonicalKind(xml: string, path: string): 'package' | 'worksheet' | undefined {
+  if (path.toLowerCase().endsWith('.rels')) return 'package'
   let local: string | undefined
   try {
     // the root, past any comment or processing instruction before it
@@ -83,9 +87,9 @@ export function isCanonicalKind(xml: string, path: string): boolean {
   } catch (error) {
     if (!(error instanceof XmlUnreadable)) throw error
     // unreadable before the root: a part named like a governed one is refused by canonicalPart
-    return /(^|\/)(workbook|sheet[^/]*)\.xml$/i.test(path)
+    return /(^|\/)(workbook|sheet[^/]*)\.xml$/i.test(path) ? 'worksheet' : undefined
   }
-  return local === 'workbook' || local === 'worksheet'
+  return local === 'workbook' ? 'package' : local === 'worksheet' ? 'worksheet' : undefined
 }
 
 const ESCAPES: Record<string, string> = {
@@ -137,8 +141,41 @@ const DECLARATION = new RegExp('^\\uFEFF?<\\?xml\\s[^?]*\\?>')
  * a worksheet (its start, some rows, its end).
  */
 export function canonicalPart(xml: string, part: string): string {
+  return readPart(xml, part, false).text
+}
+
+/** How a workbook or relationships part reaches a save (packagePart). */
+export interface PackagePartText {
+  /** the canonical spelling, or the part as written when `kept` says why */
+  readonly text: string
+  /**
+   * why the part is kept as written: `markup` when it holds a comment or processing
+   * instruction (no text pass may rewrite it), `spelling` when it only has prefixed
+   * elements or defined names inside mc:AlternateContent
+   */
+  readonly kept?: 'markup' | 'spelling'
+}
+
+/**
+ * A workbook or relationships part as a save reads it (docs/spec/editors/spreadsheet.md,
+ * Canonical parts): the canonical spelling when it has one; else, when all that stands in
+ * the way is what the namespace-aware writers of the workbook and its relationships handle
+ * as written (fix/b39-integration: comments, processing instructions, prefixed elements,
+ * defined names inside mc:AlternateContent), the part as it is, saying why. Anything else
+ * refuses as canonicalPart does. Worksheets are not read this way: the values pass reads
+ * them exactly (canonicalPart).
+ */
+export function packagePart(xml: string, part: string): PackagePartText {
+  return readPart(xml, part, true)
+}
+
+function readPart(xml: string, part: string, tolerant: boolean): PackagePartText {
   const refuse = (reason: string): never => {
     throw new NonCanonicalPart(part, reason)
+  }
+  let kept: PackagePartText['kept']
+  const keep = (why: 'markup' | 'spelling') => {
+    if (kept !== 'markup') kept = why
   }
   let out: string[] | undefined
   let copied = 0
@@ -157,13 +194,15 @@ export function canonicalPart(xml: string, part: string): string {
         at = xml.indexOf('<', close + 3)
         continue
       }
-      refuse(
-        xml.startsWith('<!--', at)
-          ? 'a comment'
-          : xml.startsWith('<?', at)
-            ? 'a processing instruction'
-            : 'a doctype',
-      )
+      const comment = xml.startsWith('<!--', at)
+      const instruction = xml.startsWith('<?', at)
+      if (tolerant && (comment || instruction)) {
+        keep('markup')
+        const close = xml.indexOf(comment ? '-->' : '?>', at)
+        at = close < 0 ? -1 : xml.indexOf('<', close)
+        continue
+      }
+      refuse(comment ? 'a comment' : instruction ? 'a processing instruction' : 'a doctype')
     }
   }
   // the declaration is the one processing instruction kept
@@ -187,16 +226,21 @@ export function canonicalPart(xml: string, part: string): string {
         if (open.pop()) objects -= 1
         continue
       }
-      if (governed && tag.prefix !== undefined) refuse(`a prefixed element <${tag.name}>`)
+      if (governed && tag.prefix !== undefined) {
+        if (tolerant) keep('spelling')
+        else refuse(`a prefixed element <${tag.name}>`)
+      }
       if (tag.local === 'AlternateContent' && tag.namespace === MARKUP_COMPATIBILITY) {
         if (!tag.selfClosing) alternateContent += 1
       } else if (governed && alternateContent > 0) {
         const spreadsheet = SPREADSHEETML.has(tag.namespace!)
-        const kept =
+        const objectMarkup =
           spreadsheet &&
           !VALUE_MARKUP.has(tag.local) &&
           (objects > 0 || OBJECT_MARKUP.has(tag.local) || tag.local === 'legacyDrawing')
-        if (!kept) refuse(`a <${tag.local}> inside mc:AlternateContent`)
+        if (tolerant && SPREADSHEETML.has(tag.namespace!) && tag.local === 'definedName')
+          keep('spelling')
+        else if (!objectMarkup) refuse(`a <${tag.local}> inside mc:AlternateContent`)
       }
       const object =
         tag.namespace !== undefined &&
@@ -215,9 +259,11 @@ export function canonicalPart(xml: string, part: string): string {
     throw error
   }
   if (xml.indexOf('<', cursor) >= 0) between(cursor, xml.length)
-  if (!out) return xml
+  // kept as written: the namespace-aware writers take it so
+  if (kept) return { text: xml, kept }
+  if (!out) return { text: xml }
   out.push(xml.slice(copied))
-  return out.join('')
+  return { text: out.join('') }
 }
 
 /** One relationship of a relationships part. */
@@ -247,7 +293,8 @@ export function relationshipTargets(
   options: { read?: boolean } = {},
 ): RelationshipTarget[] {
   if (options.read) return readRelationships(relsXml, relsPath)
-  const xml = canonicalPart(relsXml, relsPath)
+  // read by namespace, so a comment or a prefix is read as the writers read it (packagePart)
+  const xml = packagePart(relsXml, relsPath).text
   const from = sourceOfRelationships(relsPath)
   const found: RelationshipTarget[] = []
   const ids = new Set<string>()

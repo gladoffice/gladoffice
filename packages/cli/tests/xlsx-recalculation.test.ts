@@ -360,17 +360,29 @@ it.each([
   expect(read.code, read.stdout).toBe(0)
 })
 
-// docs/spec/editors/spreadsheet.md, Canonical parts, or no save (round 12)
-it('an apply to a workbook with SpreadsheetML on a prefix refuses, naming the part', async () => {
+// docs/spec/editors/spreadsheet.md, The workbook and its relationships as the writers take
+// them (build-26 coordinator decision): a prefixed workbook part is marked as written
+it('a value-changing apply marks a workbook written with SpreadsheetML on a prefix', async () => {
   const file = await b1Book(DYNAMIC_ARRAY)
   await rewritePart(file, 'xl/workbook.xml', prefixed)
+  await apply(file, [{ op: 'setCell', sheet: 'table', address: 'A3', value: 7 }])
+  const workbook = await part(file, 'xl/workbook.xml')
+  expect(workbook).toMatch(/^(?:<\?xml[^>]*>\s*)?<x:workbook\b/)
+  expect(calcPr(workbook).flags).toEqual(['"1"'])
+})
+
+// docs/spec/editors/spreadsheet.md, Canonical parts, or no save (round 12): the values pass
+// reads a worksheet exactly
+it('an apply to a worksheet with SpreadsheetML on a prefix refuses, naming the part', async () => {
+  const file = await b1Book(DYNAMIC_ARRAY)
+  await rewritePart(file, 'xl/worksheets/sheet1.xml', prefixed)
   const before = readFileSync(file)
   const ops = join(tempDir(), 'ops.json')
   writeFileSync(ops, JSON.stringify([{ op: 'setCell', sheet: 'table', address: 'A3', value: 7 }]))
   const result = await run(['sheet', 'apply', file, '--ops', ops, '--json'])
   expect(result.code).not.toBe(0)
   expect(result.json()).toMatchObject({ code: 'invalid_file' })
-  expect(result.json().message).toMatch(/can't safely rewrite.*xl\/workbook\.xml/)
+  expect(result.json().message).toMatch(/can't safely rewrite.*xl\/worksheets\/sheet1\.xml/)
   expect(readFileSync(file).equals(before)).toBe(true)
 })
 

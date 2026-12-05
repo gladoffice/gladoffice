@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Formulas: stored formula cells, evaluating them and recalculating ranges (xlsx.ts).
-import type { SheetFormulaValues } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import {
+  applyCellEditsToXlsx,
+  type SheetFormulaValues,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { XlsxEngineClient } from './xlsx-engine'
@@ -177,6 +180,68 @@ export async function evaluateFormulas(
     }
     return { values: out, uncached, unparsed, errorCells }
   })
+}
+
+/**
+ * The workbook as a PDF or render shows it (docs/spec/conversions.md, Word and Excel to
+ * PDF): every formula the file stores without a value given the engine's value, in memory
+ * only, so a workbook saved without values (Formula results in the saved file) prints its
+ * results. A stored value is kept; a workbook with array formulas, one the engine cannot
+ * load or a part the save cannot rewrite gives back `bytes` as they are (the editor then
+ * shows what the file stores).
+ */
+export async function withEngineValues(path: string, bytes: Uint8Array): Promise<Uint8Array> {
+  let values: SheetFormulaValues[]
+  try {
+    values = await withOpenWorkbook(path, async (client, wb) => {
+      const out: SheetFormulaValues[] = []
+      if ((await arrayFormulaCells(client, wb)).length) return out
+      for (const sheet of wb.sheets) {
+        const missing = (await sheetFormulaCells(client, wb.sessionId, sheet)).filter(
+          (cell) => cell.formula !== undefined && cell.value == null,
+        )
+        if (!missing.length) continue
+        const cells = (await recalcCellsAt(client, path, sheet.name, missing))
+          .filter(
+            (cell) =>
+              cell.formatted !== UNKNOWN_FUNCTION_RESULT && cell.formatted !== UNPARSED_RESULT,
+          )
+          .map((cell) => ({
+            row: cell.row,
+            column: cell.column,
+            value: cell.isError
+              ? { error: cell.formatted }
+              : ((cell.boolean ??
+                  cell.number ??
+                  (cell.formatted === '' ? null : cell.formatted)) as Scalar),
+          }))
+        if (cells.length) out.push({ sheetName: sheet.name, cells })
+      }
+      return out
+    })
+    if (!values.length) return bytes
+    // the planner loads the sheets an edit or a structural journal names: an empty journal
+    // loads each sheet that takes values
+    const written = await applyCellEditsToXlsx(
+      Buffer.from(bytes),
+      [],
+      values.map((sheet) => ({ sheetName: sheet.sheetName, ops: [] })),
+      [],
+      undefined,
+      [],
+      [],
+      [],
+      [],
+      [],
+      null,
+      [],
+      [],
+      values,
+    )
+    return written.buffer
+  } catch {
+    return bytes
+  }
 }
 
 /**

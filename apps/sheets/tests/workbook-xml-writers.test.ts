@@ -85,37 +85,44 @@ describe('workbook.xml writers on a prefixed workbook with a comment', () => {
     )
   })
 
-  // A whole save of such a workbook stops at the canonical reader (spreadsheet.md, Canonical
-  // parts; feat/sheets-functions-2): a comment in the workbook part is refused, not saved
-  // around. The writers above still take the part as it is.
-  it('a whole save of a prefixed workbook with a comment is refused', async () => {
-    const refused = /a comment in xl\/workbook.xml/
-    await expect(
-      savedWorkbook('', (source) =>
-        applyCellEditsToXlsx(source, [
-          { sheetName: 'Data', row: 0, column: 0, writeValue: true, cell: { value: 9 } },
-        ]),
-      ),
-    ).rejects.toThrow(refused)
-    await expect(
-      savedWorkbook('', (source) =>
+  it('an edited save sets fullCalcOnLoad in a prefixed workbook with a comment', async () => {
+    const workbook = await savedWorkbook('', (source) =>
+      applyCellEditsToXlsx(source, [
+        { sheetName: 'Data', row: 0, column: 0, writeValue: true, cell: { value: 9 } },
+      ]),
+    )
+    expect(workbook).toContain('</x:sheets><x:calcPr fullCalcOnLoad="1"/></x:workbook>')
+  })
+
+  it('a sheet rename and removal re-point names and the active tab in a prefixed workbook with a comment', async () => {
+    const workbook = await savedWorkbook(
+      '<x:definedNames><x:definedName name="N" localSheetId="1">Other!$A$1</x:definedName></x:definedNames>',
+      (source) =>
         applyCellEditsToXlsx(source, [], [], [], {
           renames: [{ sheetName: 'Other', newName: 'Sales' }],
           additions: [],
           removals: ['Data'],
           order: ['Sales'],
         }),
-      ),
-    ).rejects.toThrow(refused)
-    await expect(
-      savedWorkbook('', (source) =>
+    )
+    expect(workbook).not.toContain('name="Data"')
+    expect(workbook).toContain(
+      '<x:definedName name="N" localSheetId="0">Sales!$A$1</x:definedName>',
+    )
+    expect(workbook).toContain('<x:workbookView activeTab="0"/>')
+  })
+
+  it('a row deletion shifts defined names in a prefixed workbook with a comment', async () => {
+    const workbook = await savedWorkbook(
+      '<x:definedNames><x:definedName name="Ten">Data!$A$10</x:definedName></x:definedNames>',
+      (source) =>
         applyCellEditsToXlsx(
           source,
           [],
           [{ sheetName: 'Data', ops: [{ kind: 'remove-rows' as const, index: 4, count: 2 }] }],
         ),
-      ),
-    ).rejects.toThrow(refused)
+    )
+    expect(workbook).toContain('<x:definedName name="Ten">Data!$A$8</x:definedName>')
   })
 
   it('a pivot cache stored under another name still guards its source sheet', async () => {

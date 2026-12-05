@@ -344,8 +344,9 @@ describe('workbookParts', () => {
     expect(copy[1]).toContain('<f>One!A2</f>')
   })
 
-  // Codex review 13: a read checks nothing a save refuses, root relationships included
-  it('a read takes a commented package relationship as it is', async () => {
+  // build-26 coordinator decision: a comment in the package relationships is read past, as
+  // the namespace-aware writers read it, by a read and a save alike
+  it('a read and a save take a commented package relationship as it is', async () => {
     const map = parts({
       '_rels/.rels': `<?xml version="1.0"?><!--exported locally--><Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
     })
@@ -353,7 +354,7 @@ describe('workbookParts', () => {
       'One',
       'Two',
     ])
-    await expect(workbookParts(sourceOf(map))).rejects.toThrow(NonCanonicalPart)
+    expect([...(await workbookParts(sourceOf(map))).sheets.keys()]).toEqual(['One', 'Two'])
   })
 
   // Codex review 13: the sheets are the direct children of the workbook's one <sheets>

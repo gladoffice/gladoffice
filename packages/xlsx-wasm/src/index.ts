@@ -153,8 +153,9 @@ export class XlsxWorkerClient {
   close(sessionId: string): Promise<void> {
     return this.request('close', [sessionId])
   }
-  archiveManifest(bytes: Uint8Array): Promise<ArchiveEntry[]> {
-    return this.request('archiveManifest', [this.hold(bytes)])
+  /** `generated`: bytes GladOffice wrote, read without the checks for original Office input */
+  archiveManifest(bytes: Uint8Array, generated = false): Promise<ArchiveEntry[]> {
+    return this.request('archiveManifest', [this.hold(bytes), generated])
   }
   readSheetRows(
     bytes: Uint8Array,
@@ -163,8 +164,12 @@ export class XlsxWorkerClient {
   ): Promise<import('./protocol').SheetRows> {
     return this.request('readSheetRows', [this.hold(bytes), name, rows])
   }
-  readEntries(bytes: Uint8Array, names: readonly string[]): Promise<BytesEntry[]> {
-    return this.request('readEntries', [this.hold(bytes), names])
+  readEntries(
+    bytes: Uint8Array,
+    names: readonly string[],
+    generated = false,
+  ): Promise<BytesEntry[]> {
+    return this.request('readEntries', [this.hold(bytes), names, generated])
   }
   scanEntries(bytes: Uint8Array, names: readonly string[], needle: string): Promise<string[]> {
     return this.request('scanEntries', [this.hold(bytes), names, needle])
@@ -173,8 +178,8 @@ export class XlsxWorkerClient {
   arrayRanges(bytes: Uint8Array, name: string): Promise<string[]> {
     return this.request('arrayRanges', [this.hold(bytes), name])
   }
-  saveArchive(bytes: Uint8Array, changes: ArchiveChanges): Promise<Uint8Array> {
-    return this.request('saveArchive', [this.hold(bytes), changes], { keep: true })
+  saveArchive(bytes: Uint8Array, changes: ArchiveChanges, generated = false): Promise<Uint8Array> {
+    return this.request('saveArchive', [this.hold(bytes), changes, generated], { keep: true })
   }
   convertWorkbook(bytes: Uint8Array): Promise<Uint8Array> {
     return this.request('convertWorkbook', [bytes], { keep: true })

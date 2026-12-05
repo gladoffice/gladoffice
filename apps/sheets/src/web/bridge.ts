@@ -346,6 +346,7 @@ export async function createSheetsBridge(
     string,
     {
       original: Uint8Array
+      originalGenerated: boolean
       batch: import('@gladoffice/xlsx-gateway/gateway/formula-results').BatchCells
     }
   >()
@@ -496,10 +497,12 @@ export async function createSheetsBridge(
     // carries the first phase's (spreadsheet.md, Former spills come from the original sheet)
     const before = splitPhases.get(request.sessionId) ?? {
       original: from,
+      originalGenerated: sourceSession.officeInput === null,
       batch: requestBatch(request, sourceSession.sheetNames),
     }
     if (!request.reopen && changed) {
-      bytes = await withoutFormulaValues(client, bytes, before)
+      // the planner wrote these bytes
+      bytes = await withoutFormulaValues(client, bytes, { ...before, generated: true })
       saveProgress()
     }
     serializedFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
@@ -653,7 +656,11 @@ export async function createSheetsBridge(
       if (useOriginal && valuesChangedSessions.has(current.metadata.sessionId)) {
         const from = current.file
         void import('./formula-results')
-          .then(({ withoutFormulaValues }) => withoutFormulaValues(client, from.bytes))
+          .then(({ withoutFormulaValues }) =>
+            withoutFormulaValues(client, from.bytes, {
+              generated: current.officeInput === null,
+            }),
+          )
           .then((bytes) => {
             serializedFile = { ...from, bytes }
             capturedFrom = bytes
@@ -761,7 +768,11 @@ export async function createSheetsBridge(
     if (queued) {
       // the editor has not shown it yet: the file as opened, without converted values
       const stripped = valuesChangedSessions.has(current.metadata.sessionId)
-        ? await (await import('./formula-results')).withoutFormulaValues(client, current.file.bytes)
+        ? await (
+            await import('./formula-results')
+          ).withoutFormulaValues(client, current.file.bytes, {
+            generated: current.officeInput === null,
+          })
         : undefined
       // the repair runs on the bytes handed out (Codex review 12)
       capturedFrom = stripped ?? current.file.bytes

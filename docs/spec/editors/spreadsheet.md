@@ -1314,6 +1314,23 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     canonical parts; a workbook written with SpreadsheetML on a prefix (some generators
     built on the Open XML SDK) opens and reads as before, and a save refuses until it is
     saved again from Excel.
+  - **The workbook and its relationships as the writers take them (build-26 coordinator
+    decision, 2026-12-05).** The values pass reads the worksheets exactly, so only they
+    keep the refusal above. The workbook part, its relationships and the package's are
+    read through `packagePart` (canonical-xml.ts): their canonical spelling where they have
+    one; else, when all that stands in the way is a comment or processing instruction, a
+    SpreadsheetML or relationships element on a prefix, or a defined name inside
+    `mc:AlternateContent`, the part as written (with the upstream prefix normalization when
+    it holds no comment), for the namespace-aware writers of fix/b39-integration
+    (`xlsx-workbook-xml.ts`, `@gladoffice/ooxml-repair/opc`), which edit it by span and
+    never read a commented element. Anything else there (a DOCTYPE, markup the reader
+    cannot read, a sheet list inside `mc:AlternateContent`) still refuses, and so does a
+    part stored twice in different letter case. Tests
+    (`apps/sheets/tests/xlsx-package-parts.test.ts`):
+    `a comment and a processing instruction in the workbook and its relationships`,
+    `prefixed package relationships`, `defined names inside mc:AlternateContent`; (unit,
+    `packages/xlsx-gateway/tests/canonical-xml.test.ts`)
+    `packagePart keeps what the writers handle and refuses the rest`.
   - **Relationships:** every relationship, the package's `officeDocument` one included,
     is resolved through the same tokenizer and one resolver (`relationshipTargets`), and
     every lookup of the workbook, its worksheets and a sheet's part (the planner, the

@@ -3,7 +3,12 @@
 // The canonical reader of the parts a save touches (docs/spec/editors/spreadsheet.md,
 // Canonical parts): the pipeline's own spelling, or a refusal naming the part.
 import { describe, expect, it } from 'vitest'
-import { canonicalPart, NonCanonicalPart, relationshipTargets } from '../src/gateway/canonical-xml'
+import {
+  canonicalPart,
+  NonCanonicalPart,
+  packagePart,
+  relationshipTargets,
+} from '../src/gateway/canonical-xml'
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
@@ -130,6 +135,38 @@ describe('canonicalPart', () => {
   })
 })
 
+// build-26 coordinator decision: the workbook and the relationships parts fall back to the
+// namespace-aware writers (docs/spec/editors/spreadsheet.md)
+describe('packagePart', () => {
+  const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+  const path = 'xl/workbook.xml'
+  it('packagePart keeps what the writers handle and refuses the rest', () => {
+    const plain = `<workbook xmlns="${MAIN}" title='a'><sheets/></workbook>`
+    expect(packagePart(plain, path)).toEqual({ text: canonicalPart(plain, path) })
+    const commented = `<?xml version="1.0"?><!-- x --><workbook xmlns="${MAIN}"><?app hint?><sheets/></workbook>`
+    expect(packagePart(commented, path)).toEqual({ text: commented, kept: 'markup' })
+    const prefixed = `<p:Relationships xmlns:p="${PKG}"/>`
+    expect(packagePart(prefixed, 'xl/_rels/workbook.xml.rels')).toEqual({
+      text: prefixed,
+      kept: 'spelling',
+    })
+    const name = '<definedName name="Total">Data!$A$1</definedName>'
+    const held = `<workbook xmlns="${MAIN}" xmlns:mc="${MC}"><sheets/><definedNames><mc:AlternateContent><mc:Choice Requires="x">${name}</mc:Choice><mc:Fallback>${name}</mc:Fallback></mc:AlternateContent></definedNames></workbook>`
+    expect(packagePart(held, path)).toEqual({ text: held, kept: 'spelling' })
+    // a comment wins over a spelling: the part goes as written
+    expect(packagePart(`<!-- x -->${prefixed}`, 'xl/_rels/workbook.xml.rels').kept).toBe('markup')
+    expect(() =>
+      packagePart(
+        `<workbook xmlns="${MAIN}" xmlns:mc="${MC}"><mc:AlternateContent><mc:Fallback><sheets/></mc:Fallback></mc:AlternateContent></workbook>`,
+        path,
+      ),
+    ).toThrow('a <sheets> inside mc:AlternateContent')
+    expect(() => packagePart(`<!DOCTYPE workbook><workbook xmlns="${MAIN}"/>`, path)).toThrow(
+      'a doctype',
+    )
+  })
+})
+
 describe('relationshipTargets', () => {
   const rels = (body: string) => `<Relationships xmlns="${PKG}">${body}</Relationships>`
   const rel = (id: string, type: string, target: string) =>
@@ -150,17 +187,22 @@ describe('relationshipTargets', () => {
     ])
   })
 
-  it('refuses a comment, a duplicate Id, an undecodable target and two workbooks', () => {
+  // build-26 coordinator decision: relationships are read by namespace, as the writers read them
+  it('reads past a comment, never a commented relationship', () => {
     const path = 'xl/_rels/workbook.xml.rels'
-    expect(() =>
+    expect(
       relationshipTargets(
         rels(
           `<!--${rel('rId1', 'worksheet', 'worksheets/sheet2.xml')}-->` +
             rel('rId1', 'worksheet', 'worksheets/sheet1.xml'),
         ),
         path,
-      ),
-    ).toThrow('a comment')
+      ).map((target) => target.part),
+    ).toEqual(['xl/worksheets/sheet1.xml'])
+  })
+
+  it('refuses a duplicate Id, an undecodable target and two workbooks', () => {
+    const path = 'xl/_rels/workbook.xml.rels'
     expect(() =>
       relationshipTargets(
         rels(rel('rId1', 'worksheet', 'a.xml') + rel('rId1', 'worksheet', 'b.xml')),

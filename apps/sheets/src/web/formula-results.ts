@@ -82,11 +82,12 @@ const decoder = new TextDecoder()
 const encoder = new TextEncoder()
 
 /** The parts of an archive through the engine, each read whole only when it fits. */
-async function archiveReader(client: Client, bytes: Uint8Array) {
-  const manifest = await client.archiveManifest(bytes)
+/** `generated`: bytes GladOffice wrote, read without the checks for Office input */
+async function archiveReader(client: Client, bytes: Uint8Array, generated: boolean) {
+  const manifest = await client.archiveManifest(bytes, generated)
   const sizes = new Map(manifest.map((entry) => [entry.name, entry.uncompressedSize]))
   const readText = async (name: string) => {
-    const [entry] = await client.readEntries(bytes, [name])
+    const [entry] = await client.readEntries(bytes, [name], generated)
     if (entry?.name !== name) throw new FormulaResultsError(name, 'could not be read')
     return decoder.decode(entry.bytes)
   }
@@ -165,16 +166,26 @@ export function requestBatch(
  * engine's entry limit is left as the save planner wrote it, its stored values with it, as
  * before this feature: Excel recalculates it on open (fullCalcOnLoad; spreadsheet.md, Large
  * worksheets, Codex review 12). Throws FormulaResultsError or NonCanonicalPart when a part
- * cannot be processed. `wholePartBytes` is for tests.
+ * cannot be processed. `generated` says `bytes` were written by GladOffice and
+ * `originalGenerated` the same of `original` (the archive checks apply to Office input
+ * only); `wholePartBytes` is for tests.
  */
 export async function withoutFormulaValues(
   client: Client,
   bytes: Uint8Array,
-  options: { wholePartBytes?: number; original?: Uint8Array; batch?: BatchCells } = {},
+  options: {
+    wholePartBytes?: number
+    original?: Uint8Array
+    batch?: BatchCells
+    generated?: boolean
+    originalGenerated?: boolean
+  } = {},
 ): Promise<Uint8Array> {
-  const { wholePartBytes = MAX_ENTRY_BYTES } = options
-  const saved = await archiveReader(client, bytes)
-  const original = options.original && (await archiveReader(client, options.original))
+  const { wholePartBytes = MAX_ENTRY_BYTES, generated = false } = options
+  const saved = await archiveReader(client, bytes, generated)
+  const original =
+    options.original &&
+    (await archiveReader(client, options.original, options.originalGenerated ?? false))
   const large = (sizes: Map<string, number>, name: string) =>
     (sizes.get(name) ?? 0) > wholePartBytes
   // one index of the saved archive for the whole pass (Codex review 14)
@@ -202,5 +213,5 @@ export async function withoutFormulaValues(
   const after = workbookWithFullCalc(before, workbook)
   if (after !== before) replacements.push({ name: workbook, bytes: encoder.encode(after) })
   if (!replacements.length) return bytes
-  return client.saveArchive(bytes, { replacements })
+  return client.saveArchive(bytes, { replacements }, generated)
 }

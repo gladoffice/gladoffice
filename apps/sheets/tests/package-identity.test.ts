@@ -213,9 +213,7 @@ describe('attributes and namespaces read as XML', () => {
     expect(saved.removedEntries).not.toContain('xl/worksheets/sheet2.xml')
   })
 
-  // the save's canonical reader refuses a comment in the workbook part (spreadsheet.md,
-  // Canonical parts; feat/sheets-functions-2): such a workbook is not rewritten at all
-  it('a workbook with a comment is refused by the save, never rewritten around it', async () => {
+  it("a new sheet's relationships prefix is declared on the workbook root, never in a comment", async () => {
     const comment = '<!-- sample <x:sheet/> -->'
     const source = await reshaped((parts) => {
       dropChain(parts)
@@ -226,14 +224,15 @@ describe('attributes and namespaces read as XML', () => {
           `<x:sheet xmlns:r="${OFFICE}" name="Other" sheetId="2" r:id="rId2"/></x:sheets></x:workbook>`,
       )
     })
-    await expect(
-      applyCellEditsToXlsx(source, [], [], [], {
-        renames: [],
-        additions: [{ name: 'New' }],
-        removals: [],
-        order: ['Data', 'Other', 'New'],
-      }),
-    ).rejects.toThrow(/a comment in xl\/workbook.xml/)
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [{ name: 'New' }],
+      removals: [],
+      order: ['Data', 'Other', 'New'],
+    })
+    const workbook = (await text(saved.buffer, 'xl/workbook.xml'))!
+    expect(workbook).toContain(comment)
+    expect(workbook).toMatch(new RegExp(`<x:workbook [^>]*xmlns:r="${OFFICE}"`))
   })
 
   it('a prefixed pivot cache with a comment still guards and follows its source sheet', async () => {
@@ -309,9 +308,7 @@ describe('attributes and namespaces read as XML', () => {
     expect(workbook).toContain('<definedName name="N">Sales!$A$1</definedName>')
   })
 
-  // a SpreadsheetML element inside mc:AlternateContent refuses the save (spreadsheet.md,
-  // Canonical parts; feat/sheets-functions-2, Codex review 12)
-  it('a tab reorder refuses defined names held in alternate content', async () => {
+  it('a tab reorder keeps defined names held in alternate content', async () => {
     const name = '<definedName name="Total">Data!$A$1</definedName>'
     const source = await reshaped((parts) => {
       dropChain(parts)
@@ -325,14 +322,13 @@ describe('attributes and namespaces read as XML', () => {
         ),
       )
     })
-    await expect(
-      applyCellEditsToXlsx(source, [], [], [], {
-        renames: [],
-        additions: [],
-        removals: [],
-        order: ['Other', 'Data'],
-      }),
-    ).rejects.toThrow(/<definedName> inside mc:AlternateContent/)
+    const saved = await applyCellEditsToXlsx(source, [], [], [], {
+      renames: [],
+      additions: [],
+      removals: [],
+      order: ['Other', 'Data'],
+    })
+    expect((await text(saved.buffer, 'xl/workbook.xml'))!.match(/name="Total"/g)).toHaveLength(2)
   })
 })
 
