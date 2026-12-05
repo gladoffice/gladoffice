@@ -3,7 +3,10 @@
 use crate::constants::{LAST_COLUMN, LAST_ROW};
 use crate::expressions::types::CellReferenceIndex;
 use crate::{
-    calc_result::CalcResult, expressions::parser::Node, expressions::token::Error, model::Model,
+    calc_result::CalcResult,
+    expressions::parser::Node,
+    expressions::token::Error,
+    model::{Model, ParsedDefinedName},
     utils::ParsedReference,
 };
 
@@ -716,6 +719,11 @@ impl<'a> Model<'a> {
                 let parsed_reference = match parsed_reference {
                     Ok(reference) => reference,
                     Err(message) => {
+                        // GladOffice: a defined name that is a reference is that reference,
+                        // as in Excel (`INDIRECT("Rate")`), the sheet's own name first
+                        if let Some(reference) = self.name_reference(&s, cell.sheet) {
+                            return reference;
+                        }
                         return CalcResult::Error {
                             error: Error::REF,
                             origin: cell,
@@ -733,6 +741,29 @@ impl<'a> Model<'a> {
                 }
             }
             Err(v) => v,
+        }
+    }
+
+    /// GladOffice: the reference a defined name stands for, the sheet's own name before the
+    /// workbook's; None for an unknown name or one that is not a reference.
+    fn name_reference(&self, name: &str, sheet: u32) -> Option<CalcResult> {
+        let upper = name.trim().to_uppercase();
+        let found = |scope: Option<u32>| {
+            self.parsed_defined_names
+                .iter()
+                .find(|(key, _)| key.0 == scope && key.1.to_uppercase() == upper)
+                .map(|(_, parsed)| parsed.clone())
+        };
+        match found(Some(sheet)).or_else(|| found(None))? {
+            ParsedDefinedName::CellReference(reference) => Some(CalcResult::Range {
+                left: reference,
+                right: reference,
+            }),
+            ParsedDefinedName::RangeReference(range) => Some(CalcResult::Range {
+                left: range.left,
+                right: range.right,
+            }),
+            ParsedDefinedName::InvalidDefinedNameFormula => None,
         }
     }
 

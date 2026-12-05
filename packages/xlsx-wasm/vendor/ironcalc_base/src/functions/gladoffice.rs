@@ -151,6 +151,49 @@ pub(crate) fn text_units(text: &str) -> usize {
     text.encode_utf16().count()
 }
 
+/// A finite non-zero number as mantissa in [1, 2) (sign kept) and binary exponent.
+fn split_binary(value: f64) -> (f64, i32) {
+    // a subnormal is scaled into the normal range first
+    let (value, shift) = if value.abs() < f64::MIN_POSITIVE {
+        (value * 2f64.powi(64), -64)
+    } else {
+        (value, 0)
+    };
+    let exponent = ((value.to_bits() >> 52) & 0x7ff) as i32 - 1023;
+    (value / 2f64.powi(exponent), exponent + shift)
+}
+
+/// The product of `factors` divided by `divisor`, with no partial result overflowing or
+/// underflowing: mantissas and exponents are combined apart, and the exponent applied once
+/// at the end (0 for a zero factor; ±infinity or 0 only when the result itself is out of
+/// range).
+fn scaled_product(factors: &[f64], divisor: f64) -> f64 {
+    if factors.contains(&0.0) {
+        return 0.0;
+    }
+    let (mut mantissa, mut exponent) = (1.0, 0i32);
+    for factor in factors {
+        let (m, e) = split_binary(*factor);
+        mantissa *= m;
+        exponent += e;
+    }
+    let (m, e) = split_binary(divisor);
+    mantissa /= m;
+    exponent -= e;
+    // applied in steps that stay inside the exponent range
+    while exponent > 0 {
+        let step = exponent.min(1000);
+        mantissa *= 2f64.powi(step);
+        exponent -= step;
+    }
+    while exponent < 0 {
+        let step = exponent.max(-1000);
+        mantissa *= 2f64.powi(step);
+        exponent -= step;
+    }
+    mantissa
+}
+
 /// The predicted length of a text being built (`&`, CONCAT, CONCATENATE, TEXTJOIN, REPT,
 /// SUBSTITUTE), counted before anything is allocated: `take` is false once it would pass
 /// `MAX_TEXT`, and the builder answers `text_too_long`.
@@ -712,14 +755,15 @@ impl Model<'_> {
             sxy += dx * ((py - mean_y) / scale_y);
             sxx += dx * dx;
         }
-        // the slope in the lists' own units first, then the distance from the mean (exact on
-        // the line `y=x`, `FORECAST(1E-200,{-1E200,1E200},{-1E200,1E200})`, where scaling the
-        // distance first underflows); only where that slope overflows (a steep line,
-        // `FORECAST(0,{0,1E300},{0,1E-10})`) is the distance scaled first
-        let mut value = mean_y + sxy / sxx * (scale_y / scale_x) * (x - mean_x);
-        if !value.is_finite() {
-            value = mean_y + sxy / sxx * ((x - mean_x) / scale_x) * scale_y;
+        // slope × distance = (sxy/sxx) × scale_y × (x - mean_x) / scale_x, multiplied as
+        // mantissas and binary exponents so no partial product underflows or overflows on
+        // its way (`FORECAST(1E200,{-1E-200,1E-200},{-1E200,1E200})` is 1E-200 although its
+        // slope, 1E-400, is no f64; a steep `FORECAST(0,{0,1E300},{0,1E-10})` too)
+        let distance = x - mean_x;
+        if !distance.is_finite() {
+            return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());
         }
+        let value = mean_y + scaled_product(&[sxy / sxx, scale_y, distance], scale_x);
         if !value.is_finite() {
             return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());
         }

@@ -1250,7 +1250,9 @@ impl<'a> Model<'a> {
     // SUBSTITUTE(text, old_text, new_text, [instance_num])
     pub(crate) fn fn_substitute(&mut self, args: &[Node], cell: CellReferenceIndex) -> CalcResult {
         let arg_count = args.len();
-        if !(2..=4).contains(&arg_count) {
+        // GladOffice: Excel takes three or four arguments; upstream let two through to an
+        // out-of-bounds args[2]
+        if !(3..=4).contains(&arg_count) {
             return CalcResult::new_args_number_error(cell);
         }
         let text = match self.get_string(&args[0], cell) {

@@ -632,6 +632,52 @@ fn forecast_on_the_identity_line_keeps_tiny_values() {
 }
 
 #[test]
+fn forecast_keeps_a_tiny_result_from_huge_known_xs() {
+    let mut model = new_empty_model();
+    // the forecast at its own sample point: the slope (1E-400) underflows on its own
+    model._set("A1", "=FORECAST(1E200,{-1E-200,1E-200},{-1E200,1E200})");
+    model._set("A2", "=FORECAST(-1E200,{-1E-200,1E-200},{-1E200,1E200})");
+    model._set("A3", "=FORECAST(0,{0,1E300},{0,1E-10})");
+    model._set("A4", "=FORECAST(4,{1,2,3},{1,2,3})");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"1E-200");
+    assert_eq!(model._get_text("A2"), *"-1E-200");
+    assert_eq!(model._get_text("A3"), *"0");
+    assert_eq!(model._get_text("A4"), *"4");
+}
+
+#[test]
+fn substitute_with_two_arguments_is_an_argument_error_not_a_panic() {
+    let mut model = new_empty_model();
+    model._set("A1", r#"=SUBSTITUTE("abc","a")"#);
+    model._set("A2", r#"=SUBSTITUTE("abc","a","x")"#);
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"#ERROR!");
+    assert_eq!(model._get_text("A2"), *"xbc");
+}
+
+#[test]
+fn indirect_resolves_a_defined_name_to_its_reference() {
+    let mut model = new_empty_model();
+    model._set("B1", "5");
+    model
+        .new_defined_name("Rate", None, "Sheet1!$B$1")
+        .expect("defined name");
+    model
+        .new_defined_name("Rates", None, "Sheet1!$B$1:$B$2")
+        .expect("defined name");
+    model._set("A1", r#"=ISREF(INDIRECT("Rate",TRUE))"#);
+    model._set("A2", r#"=INDIRECT("Rate")"#);
+    model._set("A3", r#"=ISREF(INDIRECT("rates"))"#);
+    model._set("A4", r#"=ISREF(INDIRECT("Missing"))"#);
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"TRUE");
+    assert_eq!(model._get_text("A2"), *"5");
+    assert_eq!(model._get_text("A3"), *"TRUE");
+    assert_eq!(model._get_text("A4"), *"FALSE");
+}
+
+#[test]
 fn base_refuses_a_minimum_length_past_excels_255_before_it_pads() {
     let mut model = new_empty_model();
     model._set("A1", "1E15");
