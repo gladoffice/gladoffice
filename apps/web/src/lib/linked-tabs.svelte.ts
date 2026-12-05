@@ -103,7 +103,8 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     // after the last await: an edit reported meanwhile, or the host closing, keeps the tab
     // unsaved
     settleSaved(tab, taken)
-    tab.send(savedMessage(tab, taken, file, !tab.dirty))
+    const saved = savedMessage(tab, taken, file, !tab.dirty)
+    if (saved) tab.send(saved)
     notify(() => t(notices.updated), false, {
       label: () => t('linkedUndo'),
       run: () => findTab(host.id)?.send({ type: 'linked-undo' }),

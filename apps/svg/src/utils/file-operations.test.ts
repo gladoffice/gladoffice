@@ -51,7 +51,7 @@ describe('Import Lottie', () => {
     await importLottieDocument(editor)
 
     expect(editor.document.project).toBe(before)
-    expect(editor.document.isDirty()).toBe(false)
+    expect(editor.document.unsaved).toBe(false)
     expect(openNew).toHaveBeenCalledOnce()
     const file = openNew.mock.calls[0]![0] as { name: string; bytes: Uint8Array; mimeType: string }
     expect(file).toMatchObject({ name: 'motion.svg', mimeType: 'image/svg+xml' })
@@ -93,6 +93,6 @@ describe('Import Lottie', () => {
 
     expect(editor.document.project).not.toBe(before)
     expect(editor.document.project.tracks).toHaveLength(1)
-    expect(editor.document.isDirty()).toBe(true)
+    expect(editor.document.unsaved).toBe(true)
   })
 })

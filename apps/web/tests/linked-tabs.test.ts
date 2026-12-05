@@ -251,9 +251,12 @@ it('a linked tab whose host closes while it saves stays unsaved', async () => {
   f.askConfirm.mockResolvedValueOnce(true)
   await workspace.closeTab(late.host)
   await vi.waitFor(() => expect(late.tab.link).toBeUndefined())
+  const sent = vi.spyOn(late.tab, 'send')
   removed()
   expect(await second).toBe(true)
   expect(late.tab).toMatchObject({ dirty: true, saveAsFirst: true })
+  // Codex r11 P2: the editor is told nothing saved, so it never shows the tab saved
+  expect(sent.mock.calls.filter(([message]) => message.type === 'saved')).toEqual([])
 })
 
 it('Save in a linked tab whose target is gone offers Save As', async () => {

@@ -125,13 +125,8 @@ export async function mountEditor(
     file: original,
     unsaved: converted,
   })
-  let place = doc.history.revision
-  /** counts a new place in the history; run before a capture reads the counter */
-  const counted = () => {
-    if (doc.history.revision === place) return
-    place = doc.history.revision
-    counter.changed()
-  }
+  // counted from the history's one change path: a step, an undo, a redo, Start drawing
+  doc.history.onMove = () => counter.changed()
   const props = $state({
     doc,
     lang: context.lang,
@@ -167,7 +162,6 @@ export async function mountEditor(
       props.canRedo = can.redo
     },
     onChange() {
-      counted()
       props.unsaved = counter.dirty || converted
     },
     openPicture: pickPicture,
@@ -358,25 +352,28 @@ export async function mountEditor(
   ): Promise<EditorCapture> {
     const editor = props.editor
     editor?.context().hold('save')
-    let bytes: Uint8Array
-    let revision: number
     try {
-      counted()
-      revision = counter.revision
-      const blob = await (
-        await codec()
-      ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
-      bytes = new Uint8Array(await blob.arrayBuffer())
+      // the layers and the counter read together, at once (snapshot first); the hold keeps
+      // the layers' pixels as they are until the bytes are made
+      return await counter.capture(
+        () => ({ layers: doc.layers, width: doc.width, height: doc.height, active: doc.active }),
+        async (picture) => {
+          const blob = await (
+            await codec()
+          ).encodeLayers(
+            picture.layers,
+            picture.width,
+            picture.height,
+            type,
+            options,
+            picture.active,
+          )
+          const bytes = new Uint8Array(await blob.arrayBuffer())
+          return { id: fileId, name: fileName, bytes, mimeType: type, lastModified: Date.now() }
+        },
+      )
     } finally {
       editor?.context().release('save')
-    }
-    return {
-      id: fileId,
-      name: fileName,
-      bytes,
-      mimeType: type,
-      lastModified: Date.now(),
-      revision,
     }
   }
 
@@ -438,10 +435,12 @@ export async function mountEditor(
         // written under the format's name; the picture takes it only in `saved`, which a copy
         // in another format (an export, shell.md › Save as type) never calls
         // the saved file only while nothing changed since that save captured it
-        counted()
         const unchanged = counter.unchanged()
         if (unchanged && !converted && !format)
-          return counter.stamp({ ...unchanged, id: fileId, name })
+          return counter.capture(
+            () => ({ ...unchanged, id: fileId, name }),
+            (file) => file,
+          )
         return capture(type, named(name), picked)
       }
       if (options?.background && props.editor) {
@@ -462,7 +461,6 @@ export async function mountEditor(
         fileId = file.id
         name = file.name
         context.onTitle(name)
-        counted()
         if (!counter.saved(file, revision)) return
         converted = false
         doc.markSaved()

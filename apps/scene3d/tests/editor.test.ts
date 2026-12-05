@@ -179,6 +179,30 @@ describe('3D editor', () => {
     expect(JSON.parse(new TextDecoder().decode(second.bytes)).tree).toHaveLength(2)
   })
 
+  it('a 3D edit made while the GLB is written is in neither the bytes nor the counter of that save', async () => {
+    // Codex r11 P1.1 (snapshot first): the scene and the counter are read together, at once
+    const ctx = await open()
+    button('Add')!.click()
+    flushSync()
+    menuItem('Cube')!.click()
+    await settle()
+    let finish!: () => void
+    doc.writing = new Promise<void>((done) => (finish = done))
+    const saving = handle!.save()
+    await settle()
+    // another cube while the exporter works
+    button('Add')!.click()
+    flushSync()
+    menuItem('Cube')!.click()
+    await settle()
+    finish()
+    const first = await saving
+    expect(first.revision).toBe(1)
+    expect(JSON.parse(new TextDecoder().decode(first.bytes)).tree).toHaveLength(1)
+    handle!.saved!(first, first.revision)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
+  })
+
   it('adding a cube from the toolbar selects it and is one undo step', async () => {
     const ctx = await open()
     button('Add')!.click()

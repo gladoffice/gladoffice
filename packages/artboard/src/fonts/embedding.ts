@@ -20,7 +20,7 @@ import { storedFaces } from './deck-fonts'
 import { docFontsOf, gladFontSetting } from '../export/glad-fonts'
 
 /** the artboard editor's store, as components hold it */
-type Editor = Pick<typeof editorStore, 'documentNow' | 'mapDocument' | 'dirty'>
+type Editor = Pick<typeof editorStore, 'documentNow' | 'mapDocument' | 'changed'>
 
 /** a weight drawn as PowerPoint's and Word's bold */
 const styleOf = (weight: number, italic: boolean): FaceStyle =>
@@ -63,7 +63,8 @@ export function setFontEmbedSetting(editor: Editor, setting: FontEmbedSetting): 
     },
     { noHistory: true },
   )
-  editor.dirty = true
+  // no undo step, a change all the same (docs/spec/agent-rpc.md, One save contract)
+  editor.changed()
 }
 
 /** The faces a save writes for the document's setting (none when it does not embed). */

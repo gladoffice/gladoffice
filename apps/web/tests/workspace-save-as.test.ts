@@ -133,7 +133,10 @@ it('a cross-format Save As reopens the tab on the saved file', async () => {
     { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
   )
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === source.id)!
+  // the saved file under an id of its own, taken once the save is confirmed (Codex r11 P1.4)
+  const written = f.files.save.mock.calls[0]![0] as OfficeFile
+  expect(written.id).not.toBe(source.id)
+  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === written.id)!
   expect(reopened.kind).toBe('docs')
   expect(reopened.file?.name).toBe('Report.md')
   expect(reopened.title).toBe('Report.md')
@@ -437,7 +440,13 @@ it('a document edited during a cross-format save stays mounted and asks where ne
   await Promise.resolve()
   expect(workspace.workspace.tabs).toContain(tab)
   expect(tab.dirty).toBe(true)
-  expect(tab.saveAsFirst).toBe(true)
+  // Codex r11 P2: it asks where, yet it still had a file of its own
+  expect(tab).toMatchObject({ asksWhere: true, saveAsFirst: false })
+  // Codex r11 P1.4: the new format's file was written under an id of its own, so nothing
+  // under the tab's id names its place on disk
+  const [written] = f.files.save.mock.calls.at(-1)! as unknown as [OfficeFile]
+  expect(written.id).not.toBe(source.id)
+  expect(tab.file?.id).toBe(source.id)
 })
 
 it('a slow save that keeps reporting progress outlives the capture timeout', async () => {
@@ -546,7 +555,7 @@ it('a tab reopened after a cross-format Save As saves in place', async () => {
   f.askSaveFormat.mockResolvedValueOnce(pptFormats[0])
   expect(await workspace.saveTab(tab, true)).toBe(true)
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === 'talk')!
+  const reopened = workspace.workspace.tabs.find((other) => other.file?.name === 'Talk.pptx')!
   expect(reopened.file?.name).toBe('Talk.pptx')
   await workspace.mountInPage(reopened, document.createElement('div'), slides())
   expect(reopened.saveAsFirst).toBe(false)
@@ -606,7 +615,8 @@ it('an editor-selected format uses Save As and reopens the saved tab', async () 
     { ...phases, saveAs: true, extensions: ['md', 'markdown'] },
   )
   await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
-  expect(workspace.workspace.tabs.find((other) => other.file?.id === source.id)?.title).toBe(
+  const written = f.files.save.mock.calls[0]![0] as OfficeFile
+  expect(workspace.workspace.tabs.find((other) => other.file?.id === written.id)?.title).toBe(
     'Report.md',
   )
 })

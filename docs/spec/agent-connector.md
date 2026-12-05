@@ -305,8 +305,13 @@ tab. The rule:
 - **An op batch writes once.** `*_apply` writes after all its ops ran, in every mode
   ([agent-editors.md › Op batches](agent-editors.md#op-batches-every-_apply)); a strict
   batch with a rejected op and a dry run write nothing, so they are never refused here.
-- **The tab being saved is exempt.** `live save <tab> <path>` may write the path that
-  tab itself has open; another tab with the same path open refuses it.
+- **No tab is exempt.** `live save <tab> <path>` to the path any tab has open, the saved
+  tab's own included, is refused: the app saves its own file with Save
+  (`live_tab_execute`), never through a copy written behind it.
+- **Asked last.** The writer makes the bytes first (the Office repair and its picture
+  conversion included), stages them in a temp file beside the target, asks the app, and
+  renames the temp file over the target right after the answer; a refusal removes the
+  temp file and leaves the target as it was.
 - **Routing edits into the open document automatically is not done.** File ops and the
   editors' live tools are close but not the same catalog, a connection asks the user
   first (an approval prompt in the middle of a file tool would surprise them), and the
@@ -636,7 +641,10 @@ Open files (`packages/cli/tests/open-files.test.ts` with a fake endpoint;
 
 - `a write to a file open in the app is refused with file_open_in_app and writes nothing`
 - `the refusal names the endpoint, the page and the tab and the live tools to use`
-- `live save may write the path its own tab has open but not one another tab has open`
+- `a live copy to the tab's own file is refused`
+- `a file a tab opens while the repair runs is refused, and nothing is written`
+  (`packages/cli/tests/write-checked.test.ts`)
+- `a live save with a malformed path or tab is refused` (`packages/cli/tests/live.test.ts`)
 - `a read of a file open with unsaved changes warns open_in_app_unsaved`
 - `with no endpoint running the writer asks nothing`
 - `an endpoint that does not answer in time counts as closed with a warning`

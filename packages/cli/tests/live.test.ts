@@ -303,6 +303,9 @@ describe('MCP live tools', () => {
       for (const malformed of [
         { tabId: 't1', path: 42 },
         { tabId: 7, path: out },
+        // Codex r11 P2: an empty tab is no tab, never the active one
+        { tabId: '', path: out },
+        { tabId: 't1', path: '' },
       ]) {
         const bad = await client.callTool({ name: 'live_document_save', arguments: malformed })
         expect(bad.isError).toBe(true)

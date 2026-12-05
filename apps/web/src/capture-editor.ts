@@ -29,20 +29,28 @@ export function captureEditor(
  * A host's last capture for a Save (not a recovery copy's, nor a copy for elsewhere, which a
  * Save's `saved` never names): its bytes stay here, so the shell's `saved` for it names the
  * capture instead of sending the bytes back, and the editor gets its own array again
- * (docs/spec/quality.md, Saves and opens off the page).
+ * (docs/spec/quality.md, Saves and opens off the page). Kept by the editor's counter: a
+ * capture of an older counter (a Save the shell gave up on, answering late) never replaces
+ * a newer one the shell may be naming; captures at the newest counter are kept side by side
+ * until the shell names one.
  */
 export function createCaptureKeeper() {
-  let kept: { requestId: string; bytes: Uint8Array } | undefined
+  let kept = new Map<string, Uint8Array>()
+  let newest = -Infinity
   return {
     keep(
       request: Pick<
         Extract<ShellToEditor, { type: 'serialize' }>,
         'requestId' | 'background' | 'copy'
       >,
-      file: OfficeFile,
+      file: OfficeFile & { revision?: number },
     ): void {
-      if (!request.background && !request.copy)
-        kept = { requestId: request.requestId, bytes: file.bytes }
+      if (request.background || request.copy) return
+      const revision = file.revision ?? -Infinity
+      if (revision < newest) return
+      if (revision > newest) kept = new Map()
+      newest = revision
+      kept.set(request.requestId, file.bytes)
     },
     /**
      * the saved file with its bytes; undefined for a capture this host no longer keeps (the
@@ -50,9 +58,9 @@ export function createCaptureKeeper() {
      */
     savedFile(message: Extract<ShellToEditor, { type: 'saved' }>): OfficeFile | undefined {
       if (!('capture' in message)) return message.file
-      if (!kept || kept.requestId !== message.capture) return undefined
-      const { bytes } = kept
-      kept = undefined
+      const bytes = kept.get(message.capture)
+      if (!bytes) return undefined
+      kept = new Map()
       return { ...message.file, bytes }
     },
   }

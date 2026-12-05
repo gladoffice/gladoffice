@@ -65,7 +65,8 @@ export interface SceneDocLike {
   redo(): boolean
   readonly canUndo: boolean
   readonly canRedo: boolean
-  save(): Promise<Uint8Array>
+  /** the scene read now, at once; the call writes the GLB of that copy (snapshot first) */
+  snapshot(): () => Promise<Uint8Array>
   /** the three.js object of a node */
   node(id: string): unknown
   /** `options.renderer`: the view's, for a model's KTX2 textures */

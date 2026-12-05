@@ -265,19 +265,37 @@ export function createDocumentLifecycle(
   }
   /** `embedFonts: false`: the bytes before the fonts are embedded (the font list's input) */
   async function serializeDocument(options?: { embedFonts?: boolean }) {
+    await prepareSave()
+    return snapshotSave(options)()
+  }
+  /** what a save settles before it is taken: the whole body, table edits, font settings */
+  async function prepareSave() {
     if (st.disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
     await waitForFullContent(editor.view)
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
     const current = fileCtxRef.current
-    const context = current.settleFontSettings ? await current.settleFontSettings() : current
+    if (current.settleFontSettings) await current.settleFontSettings()
+  }
+  /**
+   * The document read now, at once: the body and every setting of the save (snapshot first,
+   * docs/spec/agent-rpc.md, One save contract); the returned call encodes that copy only.
+   */
+  function snapshotSave(options?: { embedFonts?: boolean }) {
+    const context = fileCtxRef.current
     if (st.disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
     editor.view.dispatch(closeHistory(editor.state.tr))
     const snapshot = snapshotFor(context)
-    const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined }, options)
-    if (st.disposed || editor.isDestroyed || st.doc?.parsed !== snapshot.owner)
-      throw new Error(t('appDocsChangedWhileSaving'))
-    if (!bytes) throw new Error(t('appDocsSaveNotReady'))
-    return { bytes, name: context.doc.fileName, receipt: issueSaveReceipt(snapshot) }
+    const name = context.doc.fileName
+    // reads the body before its first await
+    const building = buildDocBytes({ ...context, settleFontSettings: undefined }, options)
+    building.catch(() => {}) // the call below reports a failure
+    return async () => {
+      const bytes = await building
+      if (st.disposed || editor.isDestroyed || st.doc?.parsed !== snapshot.owner)
+        throw new Error(t('appDocsChangedWhileSaving'))
+      if (!bytes) throw new Error(t('appDocsSaveNotReady'))
+      return { bytes, name, receipt: issueSaveReceipt(snapshot) }
+    }
   }
   function adoptSavedFile(
     file: Pick<OfficeFile, 'id' | 'name' | 'bytes'>,
@@ -331,6 +349,8 @@ export function createDocumentLifecycle(
     adoptOpenedBaseline,
     initializeDocument,
     serializeDocument,
+    prepareSave,
+    snapshotSave,
     adoptSavedFile,
   }
 }

@@ -893,6 +893,47 @@ describe('saving and the unsaved state', () => {
     handle.dispose()
   })
 
+  it('an edit made while a design is encoded is in neither the bytes nor the counter of that save', async () => {
+    // Codex r11 (snapshot first): the document and the counter are read together, at once
+    const ctx = context()
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'one', text: 'First edit' })])
+    flushSync()
+    const saving = handle.save()
+    editor.addElements([createText({ id: 'two', text: 'While encoding' })])
+    const captured = await saving
+    expect(captured.revision).toBe(1)
+    expect((await readGlad(captured.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one'])
+    handle.saved?.(captured, captured.revision)
+    expect(editor.dirty).toBe(true)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
+    handle.dispose()
+  })
+
+  it('font embedding and template music set while a save writes are changes the save lacks', async () => {
+    // Codex r11 P1.3: changes with no edit stamp go through the store's one change path
+    const ctx = context()
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'one', text: 'Edit' })])
+    flushSync()
+    const first = await handle.save()
+    const { setFontEmbedSetting } = await import('./fonts/embedding')
+    setFontEmbedSetting(editor, { embed: false, scope: 'slices', families: ['Lora'] })
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
+    handle.saved?.(first, first.revision)
+    expect(editor.dirty).toBe(true)
+    const second = await handle.save()
+    // a template's music joining the step that made the document
+    expect(editor.amendFrom(editor.doc, (d) => void (d.name = 'With music'))).toBe(true)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 3)
+    handle.saved?.(second, second.revision)
+    expect(editor.dirty).toBe(true)
+    const third = await handle.save()
+    handle.saved?.(third, third.revision)
+    expect(editor.dirty).toBe(false)
+    handle.dispose()
+  })
+
   it('an unchanged design serializes the same bytes every time', async () => {
     const handle = await mountEditor(container(), context())
     const first = await handle.save({ background: true })

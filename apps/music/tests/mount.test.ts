@@ -226,6 +226,29 @@ describe('music editor', () => {
     handle.dispose()
   })
 
+  it('a tempo changed while a save is taken is in neither its bytes nor its counter', async () => {
+    // Codex r11 (snapshot first): the score and the counter are read together, at once
+    const host = document.body.appendChild(document.createElement('div'))
+    const ctx = context(musicFile(sampleBytes))
+    const handle = await mountEditor(host, ctx)
+    flushSync()
+    const tempo = (bpm: number) => {
+      const field = host.querySelector<HTMLInputElement>(`input[aria-label="${en.tempo}"]`)!
+      field.value = String(bpm)
+      field.dispatchEvent(new Event('change', { bubbles: true }))
+      flushSync()
+    }
+    tempo(140)
+    const saving = handle.save()
+    tempo(150)
+    const file = await saving
+    expect(JSON.parse(new TextDecoder().decode(file.bytes)).global.bpm).toBe(140)
+    expect(file.revision).toBe(1)
+    handle.saved!(file, file.revision)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
+    handle.dispose()
+  })
+
   it('saves an unedited score byte for byte', async () => {
     const original = musicFile(sampleBytes)
     const host = document.body.appendChild(document.createElement('div'))

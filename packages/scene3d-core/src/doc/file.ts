@@ -6,13 +6,13 @@
  */
 import type { Camera, Light, Mesh, Object3D } from 'three'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
-import { bindToUuids, type AnimExtras } from '../anim/model'
+import { bindToUuids, retarget, type AnimExtras } from '../anim/model'
 import { disposeObject } from '../io/dispose'
 import { loadModel, type LoadOptions } from '../io/load'
 import { writeGlb } from '../io/save'
 import type { SceneDoc } from './doc'
 import { carryMaterials, toStandard } from './material'
-import { dataOf } from './nodes'
+import { cloneNode, dataOf } from './nodes'
 import { SHAPES, primitiveDefaults, primitiveError, primitiveGeometry } from './primitives'
 import type { NodeData, Recipe, RecipeBuilder, SceneSettings } from './types'
 
@@ -37,12 +37,25 @@ export interface SceneDocOptions {
   onNewer?(newer: NewerFormat): void
 }
 
-export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
-  const root = doc.root
+export function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
+  return snapshotDoc(doc)()
+}
+
+/**
+ * The scene read now, at once, into a copy of its own (geometries, materials, settings and
+ * clips); the returned call writes the GLB from that copy only, so a change made while the
+ * exporter runs is never in it (docs/spec/agent-rpc.md, One save contract: snapshot first).
+ */
+export function snapshotDoc(doc: SceneDoc): () => Promise<Uint8Array> {
+  const copies = new Map<Object3D, Object3D>()
+  const root = cloneNode(doc.root, copies)
+  const uuids = new Map([...copies].map(([a, b]) => [a.uuid, b.uuid]))
   // clips go through GLTFExporter; the scene clip's own keys and every clip's settings
   // go in the scene's extras (docs/spec/scene3d.md, Phase 2: animation, Saving)
-  const { animations, extras } = doc.animation.toFile()
-  const restore: [Object3D, Record<string, unknown>][] = [[root, root.userData]]
+  const file = doc.animation.toFile()
+  const animations = file.animations.map((clip) => retarget(clip, uuids))
+  const extras = JSON.parse(JSON.stringify(file.extras)) as AnimExtras
+  const scene = JSON.parse(JSON.stringify(doc.scene)) as SceneSettings
   root.traverse((o) => {
     const gd = dataOf(o)
     if (!gd) return
@@ -57,7 +70,6 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
       hidden: o.visible ? undefined : true,
       castShadow: gd.kind === 'light' && (o as Light).castShadow ? true : undefined,
     }
-    restore.push([o, o.userData])
     const { gd: _, ...rest } = o.userData
     o.userData = { ...rest, gladoffice: data }
   })
@@ -66,19 +78,13 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
       format: SCENE_FORMAT,
       schema: SCENE_VERSION.schema,
       ...(SCENE_VERSION.minor > 0 ? { minor: SCENE_VERSION.minor } : {}),
-      ...doc.scene,
+      ...scene,
       ...extras,
     },
   }
   // the ambient light is a scene setting; glTF has no ambient light
-  const ambient = doc.ambientLight
-  ambient.removeFromParent()
-  try {
-    return await writeGlb(root, { trs: true, onlyVisible: false, animations })
-  } finally {
-    for (const [o, userData] of restore) o.userData = userData
-    root.add(ambient)
-  }
+  copies.get(doc.ambientLight)?.removeFromParent()
+  return () => writeGlb(root, { trs: true, onlyVisible: false, animations })
 }
 
 export async function openInto(

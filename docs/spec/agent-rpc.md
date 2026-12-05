@@ -400,6 +400,27 @@ keeps the tab unsaved`, `a failed browser copy leaves the file handle as it was`
   that save captured it. Starting over (Start drawing, a new canvas) is a change
   (`an edit made while a save writes keeps the document unsaved`, `a save of an older
 capture marks nothing saved`, `the saved file comes back only while nothing changed`).
+  Two rules in every editor hold it, and the shell keeps its part:
+  - **Snapshot first.** A capture reads the counter and takes the document's state in
+    one synchronous step, before anything is awaited, and encodes only from that state
+    (`counter.capture(snapshot, encode)`); an edit made while it encodes is in neither
+    its bytes nor its counter (`a capture reads its counter and its snapshot at once,
+before it awaits`, and in each editor a test that edits during the encode).
+  - **One change path.** The counter grows from the editor's one document-change path:
+    its store's change setter, its transaction hook or its history (an undo and a redo
+    included), never from a guess (a timestamp, a dirty flag turning, a return to the
+    saved state, an encoding equal to the opened one). An undo back to the saved state
+    is a change; so are a font embedding choice, music a template adds and an encoding
+    choice (`Docs counts an undo back to the opened %s as a change`, `every commit, undo
+and redo is heard as a change`).
+  - **The shell.** A Save As in another format writes under a new file id, which the tab
+    takes only once the save is confirmed and no edit kept it from reopening; otherwise
+    nothing under the tab's id names the new file. A `saved` is never sent while a change
+    the shell made itself keeps the tab unsaved (a linked tab whose host closed). The
+    editor's host keeps a Save's bytes by its counter, so a late answer of an older Save
+    never replaces a newer one. "Asks where next" (`Tab.asksWhere`, after an unconfirmed
+    write) is kept apart from "no file of its own yet" (`Tab.saveAsFirst`), and both are
+    kept in the session.
 
 - **`document_export`** lists and writes the tab's export formats: its other Save As
   formats (a conversion that leaves the tab as it is) and the formats the editor

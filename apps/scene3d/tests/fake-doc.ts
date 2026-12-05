@@ -118,6 +118,15 @@ export class FakeDoc implements SceneDocLike {
   async save() {
     return new TextEncoder().encode(JSON.stringify(this.state))
   }
+  /** a test's hold on the next writes: they finish once it settles */
+  writing?: Promise<void>
+  snapshot() {
+    const json = JSON.stringify(this.state)
+    return async () => {
+      await this.writing
+      return new TextEncoder().encode(json)
+    }
+  }
   /** like `SceneDoc.describe()`: a recipe node names its recipe */
   describe() {
     const plain = (list: StoredNode[]): SceneNode[] =>

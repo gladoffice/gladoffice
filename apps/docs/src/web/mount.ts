@@ -74,6 +74,7 @@ import {
   GLADDOC_FOLDER,
   docsSaveFormats,
   encodeDocsAs,
+  saveAsCapture,
   savedName,
 } from './save-as'
 import type { DecryptedDocx } from './docx-crypto'
@@ -417,13 +418,11 @@ export async function mountEditor(
       : undefined
     cleanups.push(() => markdown?.dispose())
     let loading = true
-    // Called from the controller's dirty effect: reading the Markdown document here must
-    // not subscribe that effect to the editor, or every transaction (a save's own history
-    // boundary included) re-sends "dirty", which the shell counts as a new edit and so
-    // keeps the tab dirty after the save (e2e/web/docs-markdown.nightly.spec.ts)
+    // every change counts from the editor's one change path (host.onChange); the dirty
+    // state is heard only until the first change (docs-save-counter.ts)
     const changes = createDocsSaveCounter(context, () => !disposed && !loading)
     const reportDirty = (dirty: boolean) => {
-      if (!disposed && !loading) untrack(() => changes.report(markdown ? markdown.dirty : dirty))
+      if (!disposed && !loading) untrack(() => changes.report(dirty))
     }
     let readyToken: object | undefined
     const ready = signal()
@@ -493,6 +492,7 @@ export async function mountEditor(
         }
       },
       onDirty: reportDirty,
+      onChange: changes.changed,
       onFontReport(fonts) {
         if (!disposed) context.onFontReport?.(fonts)
       },
@@ -557,7 +557,6 @@ export async function mountEditor(
       agentWriter: undefined,
       onReady: (value) => {
         controller = value
-        cleanups.push(changes.watch(value))
         agent = createDocsAgentMount(value, context)
         if (agent?.writer) props.agentWriter = agent.writer
         lockedRead.ready(value)
@@ -689,60 +688,63 @@ export async function mountEditor(
       await waitUntilReady()
       if (disposed || !controller) throw closedError()
       flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
+      await controller.prepareSave()
+      if (disposed) throw closedError()
       const owner = controller.doc?.parsed
       const name = savedName(
         session.file ? session.name : (controller.doc?.fileName ?? session.name),
         target,
       )
-      const encoded = await encodeDocsAs(target, {
-        title: name.replace(/\.[^.]+$/, ''),
-        docx: async () =>
-          isDocsFamily(sourceFormat) &&
-          session.file &&
-          !controller!.hasUnsavedChanges &&
-          !encryption
-            ? session.file.bytes
-            : (await controller!.serializeDocument()).bytes,
-        document: () => controller!.editor.getJSON(),
-        styles: () => controller!.ribbonStyles,
-        convert: (format, bytes) =>
-          convert(
+      // encodeDocsAs reads the body, its settings or the file as it is called, before it
+      // awaits: with the counter, at once (snapshot first)
+      return changes.capture(
+        () =>
+          encodeDocsAs(target, {
+            title: name.replace(/\.[^.]+$/, ''),
+            docx: async () =>
+              isDocsFamily(sourceFormat) &&
+              session.file &&
+              !controller!.hasUnsavedChanges &&
+              !encryption
+                ? session.file.bytes
+                : (await controller!.snapshotSave()()).bytes,
+            document: () => controller!.editor.getJSON(),
+            styles: () => controller!.ribbonStyles,
+            convert: (format, bytes) =>
+              convert(
+                {
+                  direction: 'export',
+                  format,
+                  bytes,
+                  isCurrent: () => !disposed && controller?.doc?.parsed === owner,
+                },
+                true,
+                keepAlive,
+              ),
+          }),
+        async (encoding) => {
+          const encoded = await encoding.catch((error: unknown) => {
+            throw localized(error)
+          })
+          if (disposed) throw closedError()
+          reportFormat(encoded.diagnostics)
+          const file = await saveAsCapture(
+            encoded,
+            { id: session.id, name, target },
             {
-              direction: 'export',
-              format,
-              bytes,
-              isCurrent: () => !disposed && controller?.doc?.parsed === owner,
+              encrypt: encryption ? (bytes) => encryption!.encrypt(bytes) : undefined,
+              warning: (items) =>
+                translate(currentLanguage, 'appDocsFormatWarning', {
+                  details: diagnosticDetails(items),
+                }),
+              unprotected: () =>
+                translate(currentLanguage, 'appDocsSavedWithoutPassword', { format: target }),
             },
-            true,
-            keepAlive,
-          ),
-      }).catch((error: unknown) => {
-        throw localized(error)
-      })
-      if (disposed) throw closedError()
-      reportFormat(encoded.diagnostics)
-      // the shell reopens the tab on the saved file or writes a copy: the notes travel
-      // with the capture and the shell shows them
-      const notes = encoded.diagnostics.length
-        ? [
-            translate(currentLanguage, 'appDocsFormatWarning', {
-              details: diagnosticDetails(encoded.diagnostics),
-            }),
-          ]
-        : []
-      let bytes = encoded.bytes
-      if (encryption && isDocsFamily(target)) bytes = await encryption.encrypt(bytes)
-      else if (encryption)
-        notes.push(translate(currentLanguage, 'appDocsSavedWithoutPassword', { format: target }))
-      if (disposed) throw closedError()
-      return {
-        id: session.id,
-        name,
-        bytes: bytes.slice(),
-        mimeType: docsMimeType(target),
-        lastModified: Date.now(),
-        ...(notes.length ? { notices: notes } : {}),
-      }
+          )
+          if (disposed) throw closedError()
+          return file
+        },
+      )
     }
     async function captureCurrent(
       background = false,
@@ -767,69 +769,65 @@ export async function mountEditor(
       if (disposed || !controller) throw closedError()
       if (markdown) {
         flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
-        const receipt = controller.captureSaveReceipt()
-        const capture = await markdown.serialize()
-        if (!capture.ok || !receipt) {
-          if (!capture.ok) reportFormat(capture.diagnostics)
-          throw new Error(
-            translate(props.lang, 'appDocsFormatSaveUnsupported', {
-              details: capture.ok
+        // the receipt and the Markdown body read with the counter, at once (snapshot first)
+        return changes.capture(
+          () => ({ receipt: controller!.captureSaveReceipt(), serializing: markdown.serialize() }),
+          async ({ receipt, serializing }) => {
+            const capture = await serializing
+            if (!capture.ok || !receipt) {
+              if (!capture.ok) reportFormat(capture.diagnostics)
+              const details = capture.ok
                 ? 'not-ready'
-                : diagnosticDetails(capture.diagnostics) || capture.reason,
-            }),
-          )
-        }
-        reportFormat(capture.diagnostics)
-        return background
-          ? capture.file
-          : remember(capture.file, { receipt, markdownReceipt: capture.receipt })
-      }
-      // A clean OOXML archive is never regenerated, including unknown XML parts; a newer
-      // GladOffice's .gladdoc is, so its Save As copy is of this version (gladdoc.md)
-      if (!controller.hasUnsavedChanges && session.file && !newerGladdoc) {
-        const receipt = controller.captureSaveReceipt()
-        if (receipt) {
-          const file = session.makeFile(session.file.bytes)
-          return background ? file : remember(file, { receipt })
-        }
-      }
-      const owner = controller.doc?.parsed
-      const result = await controller.serializeDocument()
-      let bytes = result.bytes
-      if (isDocsLegacy(sourceFormat)) {
-        const converted = await convert(
-          {
-            direction: 'export',
-            format: sourceFormat,
-            bytes,
-            isCurrent: () => !disposed && controller?.doc?.parsed === owner,
+                : diagnosticDetails(capture.diagnostics) || capture.reason
+              throw new Error(translate(props.lang, 'appDocsFormatSaveUnsupported', { details }))
+            }
+            reportFormat(capture.diagnostics)
+            return background
+              ? capture.file
+              : remember(capture.file, { receipt, markdownReceipt: capture.receipt })
           },
-          !background,
-          keepAlive,
         )
-        bytes = converted.bytes
-        reportFormat(converted.diagnostics)
       }
-      // ids carry from the file as it was opened or last saved (docs/spec/gladdoc.md)
-      if (sourceFormat === 'gladdoc') {
-        const codec = await import('./gladdoc-format')
-        try {
-          bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes)
-        } catch (error) {
-          throw localized(error)
-        }
-      }
-      if (encryption) bytes = await encryption.encrypt(bytes)
+      await controller.prepareSave()
       if (disposed) throw closedError()
-      const file = session.makeFile(
-        bytes,
-        preserveName || session.file ? session.name : result.name,
-      )
-      return background
-        ? file
-        : remember(file, {
-            receipt: result.receipt,
-          })
+      // A clean OOXML archive is never regenerated, including unknown XML parts; a newer
+      // GladOffice's .gladdoc is, so its Save As copy is of this version (gladdoc.md). The
+      // document read with the counter, at once (snapshot first)
+      const owner = controller.doc?.parsed
+      const clean = !controller.hasUnsavedChanges && session.file && !newerGladdoc
+      const receipt = clean ? controller.captureSaveReceipt() : null
+      const keep = (file: OfficeFile, kept: Capture) => (background ? file : remember(file, kept))
+      if (receipt) {
+        const file = session.makeFile(session.file!.bytes)
+        return changes.capture(
+          () => file,
+          () => keep(file, { receipt }),
+        )
+      }
+      const isCurrent = () => !disposed && controller?.doc?.parsed === owner
+      return changes.capture(controller.snapshotSave, async (write) => {
+        const result = await write()
+        let bytes = result.bytes
+        if (isDocsLegacy(sourceFormat)) {
+          const request = { direction: 'export', format: sourceFormat, bytes, isCurrent } as const
+          const converted = await convert(request, !background, keepAlive)
+          bytes = converted.bytes
+          reportFormat(converted.diagnostics)
+        }
+        // ids carry from the file as it was opened or last saved (docs/spec/gladdoc.md)
+        if (sourceFormat === 'gladdoc') {
+          const codec = await import('./gladdoc-format')
+          try {
+            bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes)
+          } catch (error) {
+            throw localized(error)
+          }
+        }
+        if (encryption) bytes = await encryption.encrypt(bytes)
+        if (disposed) throw closedError()
+        const name = preserveName || session.file ? session.name : result.name
+        return keep(session.makeFile(bytes, name), { receipt: result.receipt })
+      })
     }
     // the font embedding (docs/spec/font-embedding.md, 2) for Save As and Document properties
     bindFontEmbedding({
@@ -913,7 +911,7 @@ export async function mountEditor(
           // a Save As choice is stored in the document before it is encoded
           if (options?.fonts) await storeFontEmbedding(options.fonts)
           const { background, format, onProgress } = options ?? {}
-          return changes.capture(() => captureCurrent(background, false, format, onProgress))
+          return captureCurrent(background, false, format, onProgress)
         })
       },
       // Inspect document's Edit… (docs/spec/document-info.md, Editors)

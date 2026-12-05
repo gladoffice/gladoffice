@@ -4,7 +4,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import JSZip from 'jszip'
 import type { JSONContent } from '@tiptap/core'
-import type { SaveFormat } from '@gladoffice/platform'
+import type { OfficeFile, SaveFormat } from '@gladoffice/platform'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
@@ -259,5 +259,33 @@ async function xmlPart(zip: JSZip, path: string) {
     document,
     serialize: () =>
       prolog + new XMLSerializer().serializeToString(document).replace(/^<\?xml[^>]*\?>\s*/, ''),
+  }
+}
+
+/**
+ * The capture of a Save As in another format: the shell reopens the tab on the saved file
+ * or writes a copy, so the notes (`warning` for the encoder's diagnostics, `unprotected` for
+ * a target that cannot keep the password) travel with it and the shell shows them.
+ */
+export async function saveAsCapture(
+  encoded: DocsEncoded,
+  file: { id: string; name: string; target: DocsFormat },
+  options: {
+    encrypt?: (bytes: Uint8Array) => Promise<Uint8Array>
+    warning: (diagnostics: MarkdownDiagnostic[]) => string
+    unprotected: () => string
+  },
+): Promise<OfficeFile & { notices?: string[] }> {
+  const notes = encoded.diagnostics.length ? [options.warning(encoded.diagnostics)] : []
+  let bytes = encoded.bytes
+  if (options.encrypt && isDocsFamily(file.target)) bytes = await options.encrypt(bytes)
+  else if (options.encrypt) notes.push(options.unprotected())
+  return {
+    id: file.id,
+    name: file.name,
+    bytes: bytes.slice(),
+    mimeType: docsMimeType(file.target),
+    lastModified: Date.now(),
+    ...(notes.length ? { notices: notes } : {}),
   }
 }

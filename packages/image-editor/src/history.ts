@@ -34,6 +34,12 @@ export class History {
   }
   private done: Step[] = []
   private undone: Step[] = []
+  /**
+   * Told at once of every move to another place: a step pushed or replaced, an undo, a redo,
+   * a withdrawn step, a new picture; the picture's one change path (agent-rpc.md, One save
+   * contract)
+   */
+  onMove: () => void = () => {}
   constructor(
     readonly maxSteps = 100,
     readonly maxBytes = 256 * 1024 * 1024,
@@ -75,6 +81,7 @@ export class History {
     if (this.done.length) {
       this.revisions.set(step, ++this.nextRevision)
       this.done[this.done.length - 1] = step
+      this.onMove()
     }
   }
 
@@ -89,6 +96,7 @@ export class History {
       bytes -= evicted.bytes
       this.baseRevision = this.revisions.get(evicted)!
     }
+    this.onMove()
   }
   undo(): boolean {
     if (!this.mayWrite()) return false
@@ -96,6 +104,7 @@ export class History {
     if (!step) return false
     step.undo()
     this.undone.push(step)
+    this.onMove()
     return true
   }
   redo(): boolean {
@@ -104,6 +113,7 @@ export class History {
     if (!step) return false
     step.redo()
     this.done.push(step)
+    this.onMove()
     return true
   }
   /** Withdraw this exact provisional step only while it is still the history tail. */
@@ -111,12 +121,14 @@ export class History {
     if (!step || this.last !== step || !this.mayWrite()) return false
     this.done.pop()
     step.undo()
+    this.onMove()
     return true
   }
   /** the picture changed outside any step (Start drawing): a new place, with no step */
   renew(): void {
     if (!this.mayWrite()) return
     this.baseRevision = ++this.nextRevision
+    this.onMove()
   }
   clear(): void {
     if (!this.mayWrite()) return

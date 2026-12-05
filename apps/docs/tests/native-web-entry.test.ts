@@ -441,15 +441,57 @@ it('Docs browser entry adopts saved identity without resetting undo or cleaning 
   expect(await view.handle.save()).toEqual(final)
 })
 
-it('Docs browser entry reports clean after undoing back to the opened DOCX', async () => {
-  const view = await open()
+it.each([
+  ['DOCX', undefined],
+  [
+    'Markdown',
+    {
+      id: 'undo-md',
+      name: 'A.md',
+      bytes: new TextEncoder().encode('Original document.\n'),
+      mimeType: 'text/markdown',
+      lastModified: 1,
+    },
+  ],
+] as const)('Docs counts an undo back to the opened %s as a change', async (_kind, file) => {
+  // docs/spec/agent-rpc.md, One save contract (Codex r11 P1.2): the counter moves on every
+  // change, an undo to the file as opened too; the tab is unsaved until a save holds it
+  const view = await open(file ? { ...file } : undefined)
   const editor = await editorReady()
   append(editor, ' Edited.')
-  await vi.waitFor(() =>
-    expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number)),
-  )
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, 1))
   flushSync(() => expect(editor.commands.undo()).toBe(true))
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, 2))
+  await new Promise((done) => setTimeout(done, 20))
+  expect(vi.mocked(view.ctx.onDirty).mock.lastCall).toEqual([true, 2])
+  // a capture of the undone document saves it
+  const saved = await view.handle.save()
+  expect(saved.revision).toBe(2)
+  acknowledge(view.handle, saved)
   await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
+})
+
+it('Docs reads a save with its counter at once: an edit made while it encodes is in neither', async () => {
+  // Codex r11 (snapshot first)
+  const view = await open()
+  const editor = await editorReady()
+  append(editor, ' First.')
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, 1))
+  // the edit lands just after the save's history boundary, the first step of its snapshot
+  let armed = true
+  editor.on('transaction', ({ transaction }) => {
+    if (!armed || transaction.docChanged) return
+    armed = false
+    queueMicrotask(() => append(editor, ' While encoding.'))
+  })
+  const capture = await view.handle.save()
+  expect(armed).toBe(false)
+  expect(capture.revision).toBe(1)
+  expect(await xml(capture)).toContain('First.')
+  expect(await xml(capture)).not.toContain('While encoding.')
+  acknowledge(view.handle, capture)
+  await new Promise((done) => setTimeout(done, 20))
+  expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
 })
 
 it('Docs focus hand-over keeps the selection the editor holds', async () => {

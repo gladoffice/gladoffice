@@ -123,6 +123,45 @@ describe('encodings and line endings in Code & Text', () => {
     handle.dispose()
   })
 
+  it('an encoding chosen while a save writes is a change: it stays, and the file stays unsaved', async () => {
+    // Codex r11 P2: back to the file's own encoding counts like any other change
+    const text = 'name\n名前\n'
+    const { handle, choose, picker, ctx } = await open(
+      file('plain.txt', new TextEncoder().encode(text)),
+      'en',
+    )
+    choose('encoding', 'save', 'utf-16le')
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 1)
+    const capture = await handle.save()
+    // back to UTF-8 while the shell writes the UTF-16 capture
+    choose('encoding', 'save', 'utf-8')
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
+    handle.saved!(capture, capture.revision)
+    flushSync()
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
+    expect(picker('encoding').textContent).not.toContain('16')
+    const next = await handle.save()
+    expect(next.revision).toBe(2)
+    expect(new TextDecoder().decode(next.bytes)).toBe(text)
+    handle.dispose()
+  })
+
+  it('an edit made while Save As converts the text is in neither the copy nor its counter', async () => {
+    // Codex r11 P1.1 (snapshot first): the text is read with the counter, before the
+    // converter loads
+    const { handle, editor } = await open(file('n.json', new TextEncoder().encode('{"n":1}')), 'en')
+    editor.dispatch({ changes: { from: 0, to: 7, insert: '{"n":2}' } })
+    flushSync()
+    const saving = handle.save({ format: 'yaml' })
+    // while the YAML module loads
+    editor.dispatch({ changes: { from: 0, to: 7, insert: '{"n":3}' } })
+    flushSync()
+    const copy = await saving
+    expect(new TextDecoder().decode(copy.bytes).trim()).toBe('n: 2')
+    expect(copy.revision).toBe(1)
+    handle.dispose()
+  })
+
   it('an unedited file is saved byte for byte', async () => {
     const original = file('cities.txt', gbk())
     const { handle } = await open(original)

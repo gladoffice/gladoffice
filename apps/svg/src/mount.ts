@@ -133,18 +133,18 @@ export async function mountEditor(
     async save(options?: { background?: boolean }): Promise<OfficeFile> {
       // An unedited file goes back byte for byte.
       const unchanged = counter.unchanged()
-      if (unchanged) return counter.stamp(unchanged)
-      const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
-      // the opened file's script goes with it, unrun here (svg-editor.md, Import safety)
-      if (!options?.background && hasOwnScript(editor.document.project))
-        editor.showToast(msg('io.svg.scriptSaved'))
-      return counter.stamp({
-        id: fileId,
-        name,
-        bytes,
-        mimeType: SVG_MIME,
-        lastModified: Date.now(),
-      })
+      // the drawing and the counter read together, at once (snapshot first)
+      return counter.capture(
+        () => {
+          if (unchanged) return unchanged
+          const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
+          // the opened file's script goes with it, unrun here (svg-editor.md, Import safety)
+          if (!options?.background && hasOwnScript(editor.document.project))
+            editor.showToast(msg('io.svg.scriptSaved'))
+          return { id: fileId, name, bytes, mimeType: SVG_MIME, lastModified: Date.now() }
+        },
+        (file) => file,
+      )
     },
     saved(file: OfficeFile, revision?: number) {
       fileId = file.id

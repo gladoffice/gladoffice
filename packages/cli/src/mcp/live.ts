@@ -143,15 +143,16 @@ function liveResult(tool: string, value: unknown): CallToolResult {
 /**
  * The string fields of a call the CLI writes for: one given that is no string is refused,
  * never dropped, so a malformed `path` never turns a copy into a save of the tab itself and
- * a malformed `tabId` never picks the active tab (docs/spec/browser-bridge.md)
+ * a malformed `tabId` never picks the active tab (docs/spec/browser-bridge.md); an empty one
+ * is malformed too
  */
 function stringArgs(args: Record<string, unknown>, keys: readonly string[]) {
   const given: Record<string, string> = {}
   for (const key of keys) {
     const value = args[key]
     if (value === undefined) continue
-    if (typeof value !== 'string')
-      throw new CliError(EXIT.usage, `${key} must be a string`, undefined, {
+    if (typeof value !== 'string' || value === '')
+      throw new CliError(EXIT.usage, `${key} must be a non-empty string`, undefined, {
         reason: 'invalid_argument',
       })
     given[key] = value

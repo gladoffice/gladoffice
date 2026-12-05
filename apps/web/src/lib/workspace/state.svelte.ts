@@ -50,6 +50,9 @@ export interface SessionTab {
   renamed?: boolean
   /** Restore reopened it on a version (`Tab.restoredFrom`): its Save still asks first */
   restoredFrom?: string
+  /** its next Save asks where (`Tab.asksWhere`, `Tab.saveAsFirst`) */
+  asksWhere?: boolean
+  saveAsFirst?: boolean
 }
 interface SavedSession {
   tabs: SessionTab[]
@@ -217,8 +220,18 @@ export class Tab {
   source?: OfficeFile
   /** Slides: what opening a .pptx found, shown above the editor */
   importSummary = $state<ImportSummary | undefined>()
-  /** the next save asks where, even for an opened file (a rebuilt .pptx) */
+  /**
+   * The next save asks where, even for an opened file (a rebuilt .pptx); also a tab with no
+   * file of its own yet (a library piece, a template, a duplicate), which a media editor's
+   * Save As in another format makes its file rather than a copy
+   */
   saveAsFirst = false
+  /**
+   * The next save asks where, the tab keeping its own file: a write the shell could not
+   * confirm (agent-rpc.md, A capture is a copy), a Save As in another format an edit kept
+   * from reopening. Kept in the session (`SessionTab.asksWhere`).
+   */
+  asksWhere = false
   /**
    * The tab was reopened on the file its editor just wrote, where the user picked it (a
    * cross-format Save As): an import report does not make its next save ask where.
@@ -384,6 +397,8 @@ function saveSession(): Promise<void> {
         dirty: tab.dirty,
         ...(tab.renamed ? { renamed: true } : {}),
         ...(tab.restoredFrom !== undefined ? { restoredFrom: tab.restoredFrom } : {}),
+        ...(tab.asksWhere ? { asksWhere: true } : {}),
+        ...(tab.saveAsFirst ? { saveAsFirst: true } : {}),
       })),
     active: workspace.active,
   }
@@ -554,6 +569,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       const tab = createTab(saved.kind, file, { ...saved, dirty }, false)
       tab.restoredFrom = saved.restoredFrom
+      tab.asksWhere = !!saved.asksWhere
+      if (saved.saveAsFirst) tab.saveAsFirst = true
       if (recovery) restoredFrom(tab, recovery)
       if (dirty) recovered += 1
     }

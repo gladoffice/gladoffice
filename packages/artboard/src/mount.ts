@@ -12,6 +12,7 @@ import type {
   EditorCapture,
   EditorContext,
   EditorHandle,
+  EditorSaveOptions,
   FontSubstitution,
   ImportSummary,
   OfficeFile,
@@ -548,10 +549,8 @@ export async function mountEditor(
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
   let fileName = opened?.name ?? context.file?.name
   let lastTitle: string | null = null
-  let lastDirty: boolean | null = null
-  let lastEdit: number | null = null
-  // every edit counts toward the next save, an undo too (docs/spec/agent-rpc.md, One save
-  // contract); display-only changes (no new stamp) are none
+  // every change counts toward the next save, an undo too, from the store's one change path
+  // (docs/spec/agent-rpc.md, One save contract); display-only syncs are none
   const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   // this document's packed media: a capture re-packs only the media that changed
   const gladMedia: GladMediaCache = new Map()
@@ -628,14 +627,6 @@ export async function mountEditor(
               instruction,
             })
         : undefined,
-    onDirty: (dirty) => {
-      const stamp = editor.doc.updatedAt
-      if (lastEdit !== null && stamp !== lastEdit) counter.changed()
-      // content no file holds yet (a template), with no edit of its own
-      else if (dirty && !lastDirty) context.onDirty(true, counter.revision)
-      lastDirty = dirty
-      lastEdit = stamp
-    },
   }
   editor.setDesignService(context.design ?? null)
   editor.setStylePicker(context.stylePicker ?? null)
@@ -647,6 +638,10 @@ export async function mountEditor(
   // a template, a style or a converted deck is content no file holds yet (shell.md, Quick access)
   editor.neverSaved =
     !!context.template || !!context.blank?.style || (!!opened && opened.id !== context.file?.id)
+  // counted from here: what opening made is the document as opened (or unsaved from the start)
+  const count = () => counter.changed()
+  editor.onChange = count
+  if (editor.unsaved) context.onDirty(true, counter.revision)
   // the shell's tab shows a speaker while the editor sounds (docs/spec/shell.md, Tabs › Playing)
   const stopSound = watchSound(container, (playing) => context.onPlaying?.(playing))
   // compare later saves with the deck as the store holds it, not as the import made it
@@ -678,6 +673,7 @@ export async function mountEditor(
     closeOverlays()
     ui.reset()
     annotate.reset()
+    if (editor.onChange === count) editor.onChange = null
     editor.loadDoc(createDocument(DEFAULT_BLANK))
     editor.setDesignService(null)
     editor.setStylePicker(null)
@@ -688,74 +684,77 @@ export async function mountEditor(
   const entry = { dispose }
   active = entry
 
-  return {
-    async save(options): Promise<EditorCapture> {
-      // the Save As font choice is the document's before it is encoded (font-embedding.md, 2)
-      if (options?.fonts) {
-        const before = editor.documentNow.fonts
-        ;(await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
-        // a change with no edit stamp, counted all the same
-        if (editor.documentNow.fonts !== before) counter.changed()
-      }
-      // the counter of the document taken just below, every change before it counted (the
-      // count runs in an effect): a user save is marked saved only when the host confirms
-      // the write of it (`saved`)
-      flushSync()
-      const revision = counter.revision
-      const background = !!options?.background
-      // a user save brings page 1's title, which the shell suggests while the document is
-      // untitled (docs/spec/shell.md, First save suggests the first page's title)
-      const titled =
-        background || options?.agent ? {} : { firstTitle: firstPageTitle(editor.documentNow) }
-      if (source) {
-        // with the slides, also while Slide Master view is open
-        const { bytes, skipped } = await savePptx!(plain(editor.documentNow))
-        // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
-        // a recovery capture holds the same bytes as a save (editors.md)
-        const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
-        const format = options?.format ?? current
-        const stem = fileName!.replace(/\.\w+$/, '')
-        if (format === 'ppt' || format === 'odp') {
-          const written = await convertDeck(
-            context,
-            await macroFree(bytes),
-            format,
-            options?.onProgress,
-          )
-          return {
-            id: fileId,
-            name: `${stem}.${format}`,
-            bytes: written,
-            mimeType: CONVERTED_TYPES[format],
-            lastModified: Date.now(),
-            revision,
-          }
-        }
-        if (skipped && !background)
-          toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
-        const name = options?.format ? `${stem}.${options.format}` : fileName!
-        // a .pptx never holds a VBA project
-        const kept = format === 'pptx' ? await macroFree(bytes) : bytes
-        return {
-          id: fileId,
-          name,
-          bytes: kept,
-          mimeType: pptxType(name),
-          lastModified: Date.now(),
-          ...titled,
-          revision,
-        }
-      }
-      const bytes = await gladBytes(editor.documentNow)
+  /** the bytes of a document taken at once by a save (snapshot first) */
+  async function encode(
+    now: { doc: ArtboardDocument; id: string; name: string | undefined },
+    options: EditorSaveOptions | undefined,
+  ): Promise<EditorCapture> {
+    const background = !!options?.background
+    // a user save brings page 1's title, which the shell suggests while the document is
+    // untitled (docs/spec/shell.md, First save suggests the first page's title)
+    const titled = background || options?.agent ? {} : { firstTitle: firstPageTitle(now.doc) }
+    if (!source) {
+      const name = now.name ?? gladofficeFileName(now.doc.name)
+      const bytes = await gladBytes(now.doc)
       return {
-        id: fileId,
-        name: fileName ?? gladofficeFileName(editor.doc.name),
+        id: now.id,
+        name,
         bytes,
         mimeType: GLADOFFICE_MIME,
         lastModified: Date.now(),
         ...titled,
-        revision,
       }
+    }
+    const { bytes, skipped } = await savePptx!(plain(now.doc))
+    // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
+    // a recovery capture holds the same bytes as a save (editors.md)
+    const current = /\.(\w+)$/.exec(now.name!)?.[1]!.toLowerCase()
+    const format = options?.format ?? current
+    const stem = now.name!.replace(/\.\w+$/, '')
+    if (format === 'ppt' || format === 'odp') {
+      const written = await convertDeck(
+        context,
+        await macroFree(bytes),
+        format,
+        options?.onProgress,
+      )
+      const type = CONVERTED_TYPES[format]
+      return {
+        id: now.id,
+        name: `${stem}.${format}`,
+        bytes: written,
+        mimeType: type,
+        lastModified: Date.now(),
+      }
+    }
+    if (skipped && !background)
+      toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+    const name = options?.format ? `${stem}.${options.format}` : now.name!
+    // a .pptx never holds a VBA project
+    const kept = format === 'pptx' ? await macroFree(bytes) : bytes
+    return {
+      id: now.id,
+      name,
+      bytes: kept,
+      mimeType: pptxType(name),
+      lastModified: Date.now(),
+      ...titled,
+    }
+  }
+
+  return {
+    async save(options): Promise<EditorCapture> {
+      // the Save As font choice is the document's before it is encoded (font-embedding.md, 2)
+      // (a change through the store's change path, counted like any other)
+      if (options?.fonts)
+        (await import('./fonts/embedding')).setFontEmbedSetting(editor, options.fonts)
+      // the document (immutable, with the slides also while Slide Master view is open) and
+      // the counter read together, at once (snapshot first): a user save is marked saved only
+      // when the host confirms the write of it (`saved`)
+      return counter.capture(
+        () => ({ doc: editor.documentNow, id: fileId, name: fileName }),
+        (now) => encode(now, options),
+      )
     },
     saveFormats() {
       return source ? pptxSaveFormats(fileName!, convertible, macros) : GLAD_SAVE_FORMATS

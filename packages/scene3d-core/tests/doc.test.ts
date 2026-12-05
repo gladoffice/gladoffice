@@ -469,6 +469,37 @@ describe('the scene document', () => {
     expect(extras).not.toHaveProperty('minor')
   })
 
+  test('a snapshot writes the scene as it was taken, whatever changes while it writes', async () => {
+    // docs/spec/agent-rpc.md, One save contract: snapshot first (Codex r11 P1.1)
+    const doc = newDoc()
+    await doc.apply([
+      { op: 'scene', background: '#203040' },
+      {
+        op: 'add',
+        id: 'b',
+        node: { kind: 'primitive', shape: 'box', material: { color: '#ff0000' } },
+      },
+    ])
+    const before = await doc.save()
+    const write = doc.snapshot()
+    await doc.apply([
+      { op: 'scene', background: '#405060' },
+      { op: 'material', id: 'b', material: { color: '#00ff00' } },
+      { op: 'transform', id: 'b', position: [3, 0, 0] },
+    ])
+    const written = await write()
+    expect(written).toEqual(before)
+    const json = gltfJson(written) as unknown as {
+      scenes: { extras: { gladoffice: { background: string } } }[]
+    }
+    expect(json.scenes[0]!.extras.gladoffice.background).toBe('#203040')
+    // the live scene keeps its own state, and the next save writes it
+    expect(doc.scene.background).toBe('#405060')
+    expect(doc.node('b')!.position.x).toBe(3)
+    const after = gltfJson(await doc.save()) as unknown as typeof json
+    expect(after.scenes[0]!.extras.gladoffice.background).toBe('#405060')
+  })
+
   test('opens legacy scene extras with their settings and editable nodes', async () => {
     const glb = await glbWithSceneExtras({ version: 1 })
     const doc = await SceneDoc.open(glb, 'legacy.glb', { buildRecipe })

@@ -135,13 +135,16 @@ export async function mountEditor(
     file: original,
     unsaved: converted,
   })
+  // counted from the document's one change path: a commit, an undo, a redo
+  const stopCounting = doc.onChange(() => {
+    counter.changed()
+    props.unsaved = true
+  })
   const controller = new AudioController(
     doc,
     () => {
       props.canUndo = doc.canUndo
       props.canRedo = doc.canRedo
-      counter.changed()
-      props.unsaved = true
     },
     (playing) => context.onPlaying?.(playing),
     pickFile,
@@ -203,10 +206,15 @@ export async function mountEditor(
    * Cancel that rejects with an AbortError (docs/spec/audio.md, Long actions). "Saving…"
    * paints before the mix and the encoder hold the page.
    */
-  const encodeForSave = (id: FormatId, kbps?: number): Promise<Uint8Array> =>
+  const encodeForSave = (
+    id: FormatId,
+    channels: ReturnType<typeof mix>,
+    sampleRate: number,
+    kbps?: number,
+  ): Promise<Uint8Array> =>
     controller.runTask(
       () => controller.t('saving'),
-      (signal, progress) => encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps }),
+      (signal, progress) => encode(id, channels, sampleRate, { signal, progress, kbps }),
     )
 
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
@@ -292,7 +300,11 @@ export async function mountEditor(
           : name
       // the saved file only while nothing changed since that save captured it
       const unchanged = counter.unchanged()
-      if (unchanged && !converted && !chosen) return counter.stamp(unchanged)
+      if (unchanged && !converted && !chosen)
+        return counter.capture(
+          () => unchanged,
+          (file) => file,
+        )
       // Save As MP3 or Opus asks the bitrate; Save, a recovery copy and an AI's save take
       // the last one (docs/spec/agent-rpc.md, No editor dialog on an AI save)
       if (chosen && BITRATES[chosen.id] && !options?.background && !options?.agent) {
@@ -306,35 +318,46 @@ export async function mountEditor(
         given !== undefined && BITRATES[savingFormat]?.choices.includes(given)
           ? given
           : bitrateOf(savingFormat)
-      // a recovery copy is written quietly, with no status
-      const sound = options?.background
-        ? await encode(savingFormat, mix(doc), doc.sampleRate, { kbps })
-        : await encodeForSave(savingFormat, kbps)
-      // a WAV keeps the labels as cue points; another format cannot (docs/spec/audio.md, Labels)
-      const wav = savingFormat === 'wav' || savingFormat === 'wav24'
-      const bytes =
-        wav && doc.labels.length
-          ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, doc.labels)
-          : sound
-      const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
-      const file = {
-        id: original?.id ?? untitledId,
-        name: fileName,
-        bytes,
-        mimeType,
-        lastModified: Date.now(),
-      }
-      const notices = options?.background ? [] : leftOut()
-      if (!wav && doc.labels.length && !options?.background)
-        notices.push(controller.t('labelsNotKept'))
-      if (chosen && savingFormat === foreign)
-        notices.unshift(
-          controller.t('cannotWrite', {
-            codec: `${writes!.container}${codec!}`,
-            format: writes!.as,
-          }),
-        )
-      return counter.stamp(notices.length ? { ...file, notices } : file)
+      const target = savingFormat
+      const background = !!options?.background
+      // the mix, its labels and what it leaves out as they are now, with the counter (snapshot
+      // first): an edit, an undo, made while the sound is encoded is in neither
+      return counter.capture(
+        () => ({
+          channels: mix(doc),
+          sampleRate: doc.sampleRate,
+          labels: doc.labels,
+          notices: background ? [] : leftOut(),
+        }),
+        async ({ channels, sampleRate, labels, notices }) => {
+          // a recovery copy is written quietly, with no status
+          const sound = background
+            ? await encode(target, channels, sampleRate, { kbps })
+            : await encodeForSave(target, channels, sampleRate, kbps)
+          // a WAV keeps the labels as cue points; another format cannot (audio.md, Labels)
+          const wav = target === 'wav' || target === 'wav24'
+          const bytes =
+            wav && labels.length
+              ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, labels)
+              : sound
+          const file = {
+            id: original?.id ?? untitledId,
+            name: fileName,
+            bytes,
+            mimeType: FORMATS.find((f) => f.id === target)!.mimeType,
+            lastModified: Date.now(),
+          }
+          if (!wav && labels.length && !background) notices.push(controller.t('labelsNotKept'))
+          if (chosen && target === foreign)
+            notices.unshift(
+              controller.t('cannotWrite', {
+                codec: `${writes!.container}${codec!}`,
+                format: writes!.as,
+              }),
+            )
+          return notices.length ? { ...file, notices } : file
+        },
+      )
     },
     saveFormats: () => formats,
     exportFormats: () => formats,
@@ -378,6 +401,7 @@ export async function mountEditor(
       controller.lang = code
     },
     dispose() {
+      stopCounting()
       agent?.dispose()
       controller.dispose()
       void unmount(app)

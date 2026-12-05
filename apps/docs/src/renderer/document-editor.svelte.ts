@@ -46,6 +46,7 @@ import { NodeSelection } from '@tiptap/pm/state'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
 import { watchEquations } from './gladoffice-fonts'
 import { cancelPhasedContent } from '@gladoffice/docs-core/phased-content'
+import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentState } from './document-state.svelte'
 import type { DocumentControllerOptions } from './document-controller.svelte'
@@ -342,6 +343,8 @@ export function createDocumentEditor(
       onFocus: () => setActiveSubEditor(null),
       onUpdate: ({ editor: changed, transaction }) => {
         if (transaction.docChanged) {
+          // the streamed tail of a long file is the file as opened, no change
+          if (!transaction.getMeta(PHASED_APPEND)) host.onChange?.()
           host.onDirty(true)
           dirtyRef.current = true
           // Undo or Redo of a comment deletion brings the body back with its anchor, or

@@ -130,7 +130,7 @@ export class AudioDoc {
   #labels: readonly Label[]
   #undo: Snapshot[] = []
   #redo: Snapshot[] = []
-  #saved: Snapshot
+  #listeners = new Set<() => void>()
 
   constructor(
     readonly sampleRate: number,
@@ -140,7 +140,6 @@ export class AudioDoc {
   ) {
     this.#tracks = tracks
     this.#labels = labels
-    this.#saved = { tracks, labels }
   }
 
   /** a document of one track holding these channels */
@@ -177,12 +176,17 @@ export class AudioDoc {
     return this.#redo.length > 0
   }
 
-  get dirty(): boolean {
-    return this.#tracks !== this.#saved.tracks || this.#labels !== this.#saved.labels
+  /**
+   * Hears every change of the tracks or labels: a commit, an undo, a redo, the document's
+   * one change path (docs/spec/agent-rpc.md, One save contract). Returns the unsubscribe.
+   */
+  onChange(listener: () => void): () => void {
+    this.#listeners.add(listener)
+    return () => void this.#listeners.delete(listener)
   }
 
-  markSaved(): void {
-    this.#saved = { tracks: this.#tracks, labels: this.#labels }
+  #changed(): void {
+    for (const listener of this.#listeners) listener()
   }
 
   track(id: string): Track {
@@ -201,6 +205,7 @@ export class AudioDoc {
     this.#redo = []
     this.#tracks = tracks
     this.#labels = labels
+    this.#changed()
   }
 
   /** one undo step: the labels replaced, sorted by time */
@@ -236,6 +241,7 @@ export class AudioDoc {
     this.#redo.push({ tracks: this.#tracks, labels: this.#labels })
     this.#tracks = previous.tracks
     this.#labels = previous.labels
+    this.#changed()
     return true
   }
 
@@ -245,6 +251,7 @@ export class AudioDoc {
     this.#undo.push({ tracks: this.#tracks, labels: this.#labels })
     this.#tracks = next.tracks
     this.#labels = next.labels
+    this.#changed()
     return true
   }
 

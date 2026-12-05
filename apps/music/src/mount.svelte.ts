@@ -486,14 +486,18 @@ export async function mountEditor(
       // (onSaveAsFirst) and writes this version's file
       if (original && readOnly && options?.background) return original
       const unchanged = readOnly ? undefined : counter.unchanged()
-      if (unchanged) return counter.stamp(unchanged)
-      return counter.stamp({
-        id: original?.id ?? untitledId,
-        name,
-        bytes: serialize(controller.doc),
-        mimeType: MUSIC_MIME,
-        lastModified: Date.now(),
-      })
+      // the score and the counter read together, at once (snapshot first)
+      return counter.capture(
+        () =>
+          unchanged ?? {
+            id: original?.id ?? untitledId,
+            name,
+            bytes: serialize(controller.doc),
+            mimeType: MUSIC_MIME,
+            lastModified: Date.now(),
+          },
+        (file) => file,
+      )
     },
     saveFormats: () => SAVE_FORMATS,
     saved(file: OfficeFile, revision?: number) {

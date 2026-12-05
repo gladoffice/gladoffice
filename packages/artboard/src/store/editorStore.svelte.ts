@@ -264,7 +264,7 @@ class EditorStore {
     this.doc = step.doc
     this.textSelection = step.selection
     this.#typing = false
-    this.dirty = true
+    this.changed()
     // the editing box shows the restored runs and selection
     this.textRevision++
     return true
@@ -319,7 +319,7 @@ class EditorStore {
           draft.updatedAt = Math.max(Date.now(), this.doc.updatedAt + 1)
         })
     // derived-data syncs (noHistory) shouldn't flip the unsaved indicator
-    if (!opts.noHistory) this.dirty = true
+    if (!opts.noHistory) this.changed()
     this.standard.changed(!!opts.noHistory)
   }
 
@@ -374,6 +374,13 @@ class EditorStore {
 
   markSaved() {
     this.dirty = false
+  }
+
+  /** the one change path, told at once of every change (agent-rpc.md, One save contract) */
+  onChange: (() => void) | null = null
+  changed() {
+    this.dirty = true
+    this.onChange?.()
   }
 
   // ───────────────────────── Slide Master view
@@ -440,7 +447,7 @@ class EditorStore {
     this.doc = changed ? closed : view.before
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past
     this.future = []
-    if (changed) this.dirty = true
+    if (changed) this.changed()
     this.pageIndex = clamp(view.pageIndex, 0, this.doc.pages.length - 1)
     this.selection = []
   }
@@ -460,7 +467,7 @@ class EditorStore {
     this.pageIndex = pi
     this.selection = this.selection.filter((id) => valid.has(id))
     this.#clearModes()
-    this.dirty = true
+    this.changed()
   }
 
   /**
@@ -476,7 +483,7 @@ class EditorStore {
     this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
     this.future = this.future.map(amend)
     this.doc = amend(this.doc)
-    this.dirty = true
+    this.changed()
     return true
   }
 
@@ -502,16 +509,20 @@ class EditorStore {
     this.#gestureStart ??= this.doc
   }
 
-  endGesture() {
+  /** `back`: the document as the gesture found it, no undo step (a change all the same) */
+  endGesture(back = false) {
     const start = this.#gestureStart
     this.#gestureStart = null
     this.snapLines = []
     // a no-op gesture (no mutation) must NOT create a phantom undo step,
     // wipe the redo stack, or flip the dirty flag
-    if (start && this.doc !== start) {
+    if (back && start && this.doc !== start) {
+      this.doc = start
+      this.changed()
+    } else if (start && this.doc !== start) {
       this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), start]
       this.future = []
-      this.dirty = true
+      this.changed()
     }
   }
 
@@ -1481,9 +1492,7 @@ class EditorStore {
     const el = findElement(this.page, id)
     const start = this.#gestureStart?.pages[this.pageIndex]
     // a text made for this edit (a shape's) and left empty: the page as it was, no undo step
-    if (el?.type === 'text' && !el.text.trim() && start && !findElement(start, id))
-      this.doc = this.#gestureStart!
-    this.endGesture()
+    this.endGesture(el?.type === 'text' && !el.text.trim() && !!start && !findElement(start, id))
     if (el?.type === 'text' && !el.placeholder && !el.text.trim()) this.deleteElements([id])
   }
 
@@ -1497,8 +1506,7 @@ class EditorStore {
   stopCrop(cancel = false /* back as it was when cropping began, no undo step */) {
     if (!this.croppingId) return
     this.croppingId = null
-    if (cancel && this.#gestureStart) this.doc = this.#gestureStart
-    this.endGesture()
+    this.endGesture(cancel)
   }
 
   /** Edit Points: the shape's outline becomes its own path of absolute commands */

@@ -269,6 +269,43 @@ it('a session saved with a picture tab restores it in Image', async () => {
   expect(restored).toEqual([['photo-tab', 'image', 'Holiday', true, true, 'png']])
 })
 
+it('a tab whose next Save asks where still asks after a reload', async () => {
+  // Codex r11 P2: kept in the session, apart from "no file of its own yet"
+  await storage.write([
+    {
+      store: 'files',
+      key: 'notes',
+      value: { id: 'notes', file: officeFile('notes', 'Notes.txt', 'txt'), accessedAt: 1 },
+    },
+  ])
+  await platform.settings.set('shell.session', {
+    tabs: [
+      {
+        id: 'a',
+        kind: 'docs',
+        fileId: 'report',
+        title: 'Report.docx',
+        dirty: true,
+        asksWhere: true,
+      },
+      {
+        id: 'b',
+        kind: 'code',
+        fileId: 'notes',
+        title: 'Notes.txt',
+        dirty: false,
+        saveAsFirst: true,
+      },
+    ],
+    active: 'a',
+  })
+  await workspace.restoreSession('a')
+  expect(workspace.workspace.tabs.map((tab) => [tab.id, tab.asksWhere, tab.saveAsFirst])).toEqual([
+    ['a', true, false],
+    ['b', false, true],
+  ])
+})
+
 it('a successful save removes an older recovery copy so a reload opens the saved file', async () => {
   let content = 'v0'
   const tab = workspace.createTab('docs', (await platform.files.get('report'))!)

@@ -11,16 +11,22 @@ const file = (name: string): OfficeFile => ({
   mimeType: 'text/plain',
   lastModified: 1,
 })
+/** a capture of `name` as it is now */
+const take = (counter: ReturnType<typeof createSaveCounter>, name: string) =>
+  counter.capture(
+    () => name,
+    (state) => file(state),
+  )
 
 describe('save counter', () => {
-  it('an edit made while a save writes keeps the document unsaved', () => {
+  it('an edit made while a save writes keeps the document unsaved', async () => {
     const reports: number[] = []
     const counter = createSaveCounter((revision) => reports.push(revision), {
       file: file('a.txt'),
     })
     counter.changed()
     // already unsaved: the second change is reported all the same
-    const capture = counter.stamp(file('a.txt'))
+    const capture = await take(counter, 'a.txt')
     counter.changed()
     expect(reports).toEqual([1, 2])
     expect(counter.saved(capture, capture.revision)).toBe(false)
@@ -29,12 +35,12 @@ describe('save counter', () => {
     expect(reports).toEqual([1, 2, 2])
   })
 
-  it('a save of an older capture marks nothing saved', () => {
+  it('a save of an older capture marks nothing saved', async () => {
     const counter = createSaveCounter(() => {})
     counter.changed()
-    const older = counter.stamp(file('one.txt'))
+    const older = await take(counter, 'one.txt')
     counter.changed()
-    const newer = counter.stamp(file('two.txt'))
+    const newer = await take(counter, 'two.txt')
     expect(counter.saved(older, older.revision)).toBe(false)
     expect(counter.saved(newer, undefined)).toBe(false)
     expect(counter.dirty).toBe(true)
@@ -42,13 +48,13 @@ describe('save counter', () => {
     expect(counter.dirty).toBe(false)
   })
 
-  it('the saved file comes back only while nothing changed', () => {
+  it('the saved file comes back only while nothing changed', async () => {
     const opened = file('opened.txt')
     const counter = createSaveCounter(() => {}, { file: opened })
     expect(counter.unchanged()).toBe(opened)
     counter.changed()
     expect(counter.unchanged()).toBeUndefined()
-    const capture = counter.stamp(file('saved.txt'))
+    const capture = await take(counter, 'saved.txt')
     expect(counter.saved(capture, capture.revision)).toBe(true)
     expect(counter.unchanged()).toBe(capture)
     counter.changed()
@@ -57,5 +63,28 @@ describe('save counter', () => {
     const copy = createSaveCounter(() => {}, { file: opened, unsaved: true })
     expect(copy.dirty).toBe(true)
     expect(copy.unchanged()).toBeUndefined()
+  })
+
+  it('a capture reads its counter and its snapshot at once, before it awaits', async () => {
+    // Codex r11 P1.1: a change made while the bytes are encoded is in neither
+    const counter = createSaveCounter(() => {})
+    let text = 'one'
+    counter.changed()
+    let finish!: () => void
+    const encoding = new Promise<void>((done) => (finish = done))
+    const capture = counter.capture(
+      () => text,
+      async (state) => {
+        await encoding
+        return file(state)
+      },
+    )
+    text = 'two'
+    counter.changed()
+    finish()
+    const taken = await capture
+    expect(new TextDecoder().decode(taken.bytes)).toBe('one')
+    expect(taken.revision).toBe(1)
+    expect(counter.saved(taken, taken.revision)).toBe(false)
   })
 })

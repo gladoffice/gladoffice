@@ -48,6 +48,29 @@ it('the capture keeper hands its bytes over once, and only for the capture it ke
   expect(keeper.savedFile({ type: 'saved', file: sent, clean: true })).toBe(sent)
 })
 
+it('a timed-out Save that answers late never replaces the newer Save the shell names', () => {
+  // Codex r11 P2: kept by the editor's counter
+  const keeper = createCaptureKeeper()
+  const meta = { id: 'b', name: 'B.md', mimeType: 'text/markdown', lastModified: 1 }
+  keeper.keep({ requestId: 'second', background: false }, { ...file, revision: 4 })
+  // the first Save, given up on by the shell, finishes before `saved` for the second arrives
+  keeper.keep(
+    { requestId: 'first', background: false },
+    { ...file, bytes: new Uint8Array([7]), revision: 3 },
+  )
+  expect(
+    keeper.savedFile({ type: 'saved', file: meta, capture: 'second', clean: true })?.bytes,
+  ).toBe(file.bytes)
+  // two Saves of an unchanged document: either can be named
+  keeper.keep({ requestId: 'a', background: false }, { ...file, revision: 4 })
+  keeper.keep({ requestId: 'b', background: false }, { ...file, revision: 4 })
+  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'a', clean: true })).toBeDefined()
+  // a newer counter releases the older captures
+  keeper.keep({ requestId: 'c', background: false }, { ...file, revision: 4 })
+  keeper.keep({ requestId: 'd', background: false }, { ...file, revision: 5 })
+  expect(keeper.savedFile({ type: 'saved', file: meta, capture: 'c', clean: true })).toBe(undefined)
+})
+
 it('a copy that answers late never replaces the bytes a Save keeps', () => {
   const keeper = createCaptureKeeper()
   keeper.keep({ requestId: 'save', background: false }, file)

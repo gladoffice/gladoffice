@@ -251,14 +251,17 @@ it("in a git folder Save As to a package's other form is a copy that makes no ve
   expect((f.files.save.mock.calls[0]![0] as OfficeFile).id).not.toBe('deck')
   expect(tab.file!.id).toBe('deck')
   expect(f.git.commit).not.toHaveBeenCalled()
-  // another format is an ordinary Save As: the tab's own file, a version where it went
+  // another format is an ordinary Save As, a version where it went; its file has an id of
+  // its own, which the tab takes once the save is confirmed (Codex r11 P1.4)
   f.files.save.mockImplementationOnce(async (file: unknown) => {
     const { form: _form, ...written } = file as OfficeFile
     return { ...written, name: 'Deck.pptx' }
   })
   expect(await workspace.saveTab(tab, true, { format: 'pptx' })).toBe(true)
   await settle()
-  expect((f.files.save.mock.calls[1]![0] as OfficeFile).id).toBe('deck')
+  const written = f.files.save.mock.calls[1]![0] as OfficeFile
+  expect(written.id).not.toBe('deck')
+  expect(workspace.workspace.tabs.some((other) => other.file?.id === written.id)).toBe(true)
   expect(f.git.commit).toHaveBeenCalledOnce()
 })
 
@@ -386,7 +389,7 @@ it('a Save As in another format edited during its last step reopens nothing', as
   expect(await saving).toBe(true)
   await settle()
   expect(workspace.workspace.tabs).toContain(tab)
-  expect(tab).toMatchObject({ closed: false, dirty: true, saveAsFirst: true })
+  expect(tab).toMatchObject({ closed: false, dirty: true, asksWhere: true })
   // Codex r10 P2: and it keeps its own file and name, never the new format's
   expect(tab.title).toBe('Report.svg')
   expect(tab.file).toMatchObject({ id: 'report', name: 'Report.svg' })

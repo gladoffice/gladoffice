@@ -28,7 +28,7 @@ import type { AnimProperty, AnimationInfo } from '../anim/types'
 import { disposeObject } from '../io/dispose'
 import { loadModel, type LoadOptions } from '../io/load'
 import { triangles } from '../io/stats'
-import { openInto, saveDoc, type SceneDocOptions } from './file'
+import { openInto, saveDoc, snapshotDoc, type SceneDocOptions } from './file'
 import { carryMaterials, COLOR, defaultMaterial, materialError, specOf, withSpec } from './material'
 import {
   CAMERA_DEFAULTS,
@@ -238,6 +238,11 @@ export class SceneDoc {
   /** a GLB with GladOffice extras */
   async save(): Promise<Uint8Array> {
     return saveDoc(this)
+  }
+
+  /** the scene read now, at once; the call writes the GLB of that copy (snapshot first) */
+  snapshot(): () => Promise<Uint8Array> {
+    return snapshotDoc(this)
   }
 
   // ----- reading

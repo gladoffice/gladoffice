@@ -216,6 +216,7 @@ export async function reopenUnsaved(
     next.named = tab.named
     next.renamed = tab.renamed
     next.saveAsFirst = tab.saveAsFirst
+    next.asksWhere = tab.asksWhere
     next.versionKept = tab.versionKept
     next.firstReplaced = tab.firstReplaced
   }

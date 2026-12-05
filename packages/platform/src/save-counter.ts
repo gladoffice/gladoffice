@@ -12,10 +12,21 @@ export interface SaveCounter {
   readonly revision: number
   /** a change no save holds */
   readonly dirty: boolean
-  /** a document change: the counter moves on, and the shell hears it */
+  /**
+   * A document change: the counter moves on, and the shell hears it. Called from the
+   * editor's one document-change path (its store, transaction or history), never from a
+   * guess at whether the document differs.
+   */
   changed(): void
-  /** a capture stamped with the counter it was taken at */
-  stamp<T extends OfficeFile>(file: T): T & { revision: number }
+  /**
+   * A capture: the counter and `snapshot()` are read together, at once, before anything is
+   * awaited; `encode` works from that snapshot only, so a change made while it runs is never
+   * in the bytes under the counter of the capture (snapshot first).
+   */
+  capture<S, T extends OfficeFile>(
+    snapshot: () => S,
+    encode: (state: S) => T | Promise<T>,
+  ): Promise<T & { revision: number }>
   /**
    * The shell wrote the capture stamped `revision` as `file`: true, and saved, only if the
    * counter is still there; otherwise the document stays unsaved and the shell hears the
@@ -48,8 +59,11 @@ export function createSaveCounter(
       revision += 1
       report(revision)
     },
-    stamp(file) {
-      return { ...file, revision }
+    async capture(snapshot, encode) {
+      // read together, before the first await
+      const at = revision
+      const state = snapshot()
+      return { ...(await encode(state)), revision: at }
     },
     saved(file, at) {
       if (at !== revision) {

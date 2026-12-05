@@ -115,14 +115,16 @@ class DocumentState {
   commandRevision = $state(0)
   /** Identifies the current position in the history, not how far it travelled. */
   historyRevision = $state(0)
-  /** The `historyRevision` that was last written to disk. */
-  savedRevision = $state(0)
+  /**
+   * A change no save holds: set by every change, undo and redo included, even one back to
+   * the saved history position; cleared by a load and by `markSaved`, which the host calls
+   * when its save counter says the save holds the latest change (docs/spec/agent-rpc.md,
+   * One save contract).
+   */
+  unsaved = $state(false)
   #undoStack = $state.raw<HistoryEntry[]>([])
   #redoStack = $state.raw<HistoryEntry[]>([])
   #revisionSequence = 0
-  #reportedDirty = false
-  /** Told whenever the dirty flag flips. */
-  onDirty: ((dirty: boolean) => void) | null = null
   /**
    * Told on every change of the document, undo and redo included (the save counter's
    * `changed`; docs/spec/agent-rpc.md, One save contract); a load is none.
@@ -134,11 +136,10 @@ class DocumentState {
     if (project) this.project = project
   }
 
-  #notify(): void {
-    const dirty = this.isDirty()
-    if (dirty === this.#reportedDirty) return
-    this.#reportedDirty = dirty
-    this.onDirty?.(dirty)
+  /** the document's one change path */
+  #changed(): void {
+    this.unsaved = true
+    this.onChange?.()
   }
 
   execute(command: Command): void {
@@ -188,8 +189,7 @@ class DocumentState {
     this.commandRevision += 1
     this.historyRevision = revision
     if (effectiveCommand.bonePreview) this.#editor.previewBones(effectiveCommand.bonePreview)
-    this.#notify()
-    this.onChange?.()
+    this.#changed()
   }
 
   undo(): void {
@@ -199,8 +199,7 @@ class DocumentState {
     this.#redoStack = [...this.#redoStack, entry]
     this.project = entry.undoProject
     this.historyRevision = entry.previousRevision
-    this.#notify()
-    this.onChange?.()
+    this.#changed()
   }
 
   redo(): void {
@@ -210,8 +209,7 @@ class DocumentState {
     this.#undoStack = [...this.#undoStack, entry]
     this.project = entry.after
     this.historyRevision = entry.revision
-    this.#notify()
-    this.onChange?.()
+    this.#changed()
   }
 
   canUndo(): boolean {
@@ -222,14 +220,9 @@ class DocumentState {
     return this.#redoStack.length > 0
   }
 
-  isDirty(): boolean {
-    return this.historyRevision !== this.savedRevision
-  }
-
-  /** The given revision (by default the current one) is what is on disk now. */
-  markSaved(revision = this.historyRevision): void {
-    this.savedRevision = revision
-    this.#notify()
+  /** the host's save holds the latest change */
+  markSaved(): void {
+    this.unsaved = false
   }
 
   replaceProject(project: Project, resetHistory: boolean): void {
@@ -240,9 +233,8 @@ class DocumentState {
       // A freshly loaded document starts clean.
       this.#undoStack = []
       this.#redoStack = []
-      this.savedRevision = revision
-    }
-    this.#notify()
+      this.unsaved = false
+    } else this.#changed()
   }
 }
 

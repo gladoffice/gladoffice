@@ -218,6 +218,31 @@ describe('SVG editor', () => {
     again.handle.dispose()
   })
 
+  it('an svg save reads the drawing with its counter, and an undo to it keeps Save enabled', async () => {
+    // Codex r11 (snapshot first) and P3: Quick access follows the save counter
+    const tab = await open(svgFile(SOURCE))
+    const save = () => document.querySelector<HTMLButtonElement>('.gladoffice-quick-access button')!
+    await deleteTopLayer(tab)
+    const saving = tab.handle.save()
+    await deleteTopLayer(tab)
+    const first = await saving
+    expect(first.revision).toBe(1)
+    expect(
+      readSvgFile(new TextDecoder().decode(first.bytes), first.name).project.rootIds,
+    ).toHaveLength(1)
+    // the second layer is gone too; an undo brings the saved drawing back
+    tab.handle.saved?.(first, first.revision)
+    undo(tab)
+    flushSync()
+    expect(tab.context.onDirty).toHaveBeenLastCalledWith(true, 3)
+    expect(save().disabled).toBe(false)
+    const again = await tab.handle.save()
+    tab.handle.saved?.(again, again.revision)
+    flushSync()
+    expect(save().disabled).toBe(true)
+    tab.handle.dispose()
+  })
+
   it('an svg edit made while a save writes keeps the document unsaved', async () => {
     const tab = await open(svgFile(SOURCE))
     await deleteTopLayer(tab)
@@ -325,7 +350,8 @@ describe('SVG editor', () => {
     expect(states()).toEqual([false, false, true])
     undoButton!.click()
     flushSync()
-    expect(states()).toEqual([true, true, false])
+    // back to the opened drawing: still a change no save holds, as the tab says (Codex r11 P3)
+    expect(states()).toEqual([false, true, false])
     expect((await savedProject(tab)).rootIds).toHaveLength(2)
     redoButton!.click()
     flushSync()
@@ -336,7 +362,7 @@ describe('SVG editor', () => {
     expect(tab.handle.undo!()).toBe(true)
     flushSync()
     expect(tab.handle.undo!()).toBe(false)
-    expect(states()).toEqual([true, true, false])
+    expect(states()).toEqual([false, true, false])
     // no Undo or Redo buttons of the editor's own elsewhere
     expect(tab.host.querySelectorAll('button[aria-label="Undo"]')).toHaveLength(1)
     tab.handle.dispose()

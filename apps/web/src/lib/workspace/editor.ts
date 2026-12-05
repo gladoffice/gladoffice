@@ -493,7 +493,7 @@ export async function mountInPage(
       agentHost: agentMount.host,
       file: tab.file,
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
-      ...(tab.file && (tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
+      ...(tab.file && (tab.saveAsFirst || tab.asksWhere || tab.dirty) ? { unsaved: true } : {}),
       ...(tab.chosen ? { chosen: true } : {}),
       platform,
       lang: currentLang(),

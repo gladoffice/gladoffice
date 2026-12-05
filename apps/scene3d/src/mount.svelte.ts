@@ -158,8 +158,12 @@ export async function mountEditor(
       if (chosen && !name.toLowerCase().endsWith('.glb')) name = `${base(name)}.glb`
       // the saved file only while nothing changed since that save captured it
       const unchanged = counter.unchanged()
-      if (unchanged && !converted && !chosen) return counter.stamp(unchanged)
-      return counter.stamp(file(await doc.save(), GLB, name))
+      const fileName = name
+      // the scene and the counter read together, at once; the GLB written from that copy
+      return counter.capture(
+        () => (unchanged && !converted && !chosen ? unchanged : doc.snapshot()),
+        async (taken) => (typeof taken === 'function' ? file(await taken(), GLB, fileName) : taken),
+      )
     },
     saveFormats: () => FORMATS,
     saved(saved: OfficeFile, revision?: number) {

@@ -333,7 +333,7 @@ it('a Save As written to disk whose storage failed keeps the tab unsaved on its 
   await vi.waitFor(() => expect(finish).toBeDefined())
   answerSave({ ...source })
   expect(await saving).toBe(false)
-  expect(tab).toMatchObject({ title: 'Report.docx', dirty: true, saveAsFirst: true })
+  expect(tab).toMatchObject({ title: 'Report.docx', dirty: true, asksWhere: true })
   expect(tab.file).toMatchObject({ id: 'report', name: 'Report.docx' })
   expect(saved).not.toHaveBeenCalled()
   expect(f.autosave.remove).not.toHaveBeenCalled()
