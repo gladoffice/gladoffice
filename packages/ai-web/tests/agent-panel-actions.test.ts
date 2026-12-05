@@ -73,7 +73,7 @@ it('suggestion chips show in the empty state and above the composer once there i
   expect(empty.session.send).not.toHaveBeenCalled()
   document.body.replaceChildren()
 
-  const talking = setup([{ role: 'user', text: 'Hello' }])
+  const talking = setup([{ role: 'user', text: 'Hello', runId: 'run' }])
   const again = talking.ui.getByRole('button', { name: 'Summarize' })
   expect(talking.ui.getByRole('log').contains(again)).toBe(false)
   expect(again.closest('.presets')).not.toBeNull()
