@@ -92,7 +92,8 @@ export function inflateWithin(data: Uint8Array, size: number, name: string): Uin
  * A checked entry read in 4 KiB slices by `read` (a file's bytes, not held whole), its output
  * forwarded only when the caller needs it; the bytes it inflates to. Refused past the size it
  * declares (`ZipPayloadReader`), with data after the end of its DEFLATE stream, or when the
- * stream never ends (a deflated entry with no data at all included).
+ * stream never ends (a deflated file entry with no data at all included; a directory entry
+ * declares no data whatever its method, so one without any is empty).
  */
 export function readZipPayload(
   read: (offset: number, length: number) => Uint8Array,
@@ -100,7 +101,7 @@ export function readZipPayload(
   output?: (chunk: Uint8Array) => void,
 ): number {
   const meter = new ZipPayloadReader(entry)
-  if (entry.method === 0 && !entry.csize && !entry.usize) return 0
+  if ((entry.method === 0 || entry.name.endsWith('/')) && !entry.csize && !entry.usize) return 0
   const accept = (chunk: Uint8Array) => {
     meter.accept(chunk)
     if (chunk.length) output?.(chunk)
