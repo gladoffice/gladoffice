@@ -7,7 +7,7 @@
 /// parts the planner rewrites reach the file, so untouched entries keep
 /// their bytes; anything ambiguous returns the input unchanged (the save
 /// then fails exactly as it did before this pass existed).
-import { readXmlTags, startTagText } from '@gladoffice/platform/xml-tag'
+import { readXmlTags, startTagText, xmlTags, XmlUnreadable } from '@gladoffice/platform/xml-tag'
 
 const NORMALIZABLE_NAMESPACES = new Set([
   'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
@@ -19,20 +19,24 @@ export const SPREADSHEETML_NAMESPACE = 'http://schemas.openxmlformats.org/spread
 const OFFICE_RELATIONSHIPS_NAMESPACE =
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 
-/// Root start tag; the quote alternation keeps '>' inside attribute values
-/// (legal in XML) from ending the match early.
-const ROOT_START_TAG = /<(?![?!])(?:[^>"']|"[^"]*"|'[^']*')*?\/?>/
-
 /// Elements the pipeline appends carry r:-prefixed attributes; some
 /// producers bind r on individual elements only, so the host root gets the
 /// conventional binding before such an element is inserted.
+/// GladOffice: the root is found with the tag reader, never inside a comment or a
+/// processing instruction before it (Codex review 10); markup it cannot read is left.
 export function ensureRelationshipNamespace(partXml: string): string {
-  const root = ROOT_START_TAG.exec(partXml)?.[0]
-  if (!root || /\bxmlns:r\s*=/.test(root)) return partXml
-  const bound = root.replace(/^<([^\s/>]+)/, `<$1 xmlns:r="${OFFICE_RELATIONSHIPS_NAMESPACE}"`)
-  // function replacer: a "$" inside the root tag's attribute values must not
-  // be read as a String.replace pattern
-  return partXml.replace(root, () => bound)
+  let root
+  try {
+    root = xmlTags(partXml).next().value
+  } catch (error) {
+    if (error instanceof XmlUnreadable) return partXml
+    throw error
+  }
+  if (!root || root.kind !== 'start' || root.attributes.some((a) => a.name === 'xmlns:r'))
+    return partXml
+  // right after the root's name, where producers write their bindings
+  const binding = ` xmlns:r="${OFFICE_RELATIONSHIPS_NAMESPACE}"`
+  return partXml.slice(0, root.nameEnd) + binding + partXml.slice(root.nameEnd)
 }
 
 export function normalizeOoxmlPartPrefix(xml: string): string {
@@ -61,9 +65,16 @@ export function normalizeOoxmlPartPrefix(xml: string): string {
       if (attribute.name === `xmlns:${prefix}` && attribute.value !== uri) return xml
     }
   }
-  // Attributes may still use the prefix; keep its binding alongside then.
+  // Attributes may still use the prefix, by name or in a value (mc:Ignorable,
+  // mc:Choice Requires, a QName); keep its binding alongside then.
+  const namesPrefix = (value: string) =>
+    value.split(/\s+/).some((token) => token === prefix || token.startsWith(`${prefix}:`))
   const keepsPrefix = tags.some((tag) =>
-    tag.attributes.some((attribute) => attribute.name.startsWith(`${prefix}:`)),
+    tag.attributes.some(
+      (attribute) =>
+        attribute.name.startsWith(`${prefix}:`) ||
+        (!attribute.name.startsWith('xmlns') && namesPrefix(attribute.value)),
+    ),
   )
   const changes: Record<string, string | null> = { xmlns: uri }
   if (!keepsPrefix) changes[`xmlns:${prefix}`] = null

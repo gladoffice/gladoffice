@@ -21,8 +21,8 @@ const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const STRICT = 'http://purl.oclc.org/ooxml/spreadsheetml/main'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 
-/** A one-sheet package ('Data') whose sheetData holds `rows`. */
-async function book(rows: string): Promise<Buffer> {
+/** A one-sheet package ('Data') whose sheetData holds `rows`; `sheet` replaces the whole part. */
+async function book(rows: string, sheet?: string): Promise<Buffer> {
   const zip = new JSZip()
   zip.file(
     '[Content_Types].xml',
@@ -42,7 +42,8 @@ async function book(rows: string): Promise<Buffer> {
   )
   zip.file(
     'xl/worksheets/sheet1.xml',
-    `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="${MAIN}"><sheetData>${rows}</sheetData></worksheet>`,
+    sheet ??
+      `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="${MAIN}"><sheetData>${rows}</sheetData></worksheet>`,
   )
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
@@ -248,5 +249,151 @@ describe('namespace prefixes', () => {
     const xml = `<x:workbook xmlns:x="${MAIN}" xmlns:r='${REL}'><x:sheets/></x:workbook>`
     const root = /<workbook\b[^>]*>/.exec(normalizeOoxmlPartPrefix(xml))?.[0] ?? ''
     expect(root.match(/xmlns:r/g)).toHaveLength(1)
+  })
+
+  // Codex review 10: a prefix named in an attribute value is still in use
+  it('keeps a prefix binding that mc:Choice Requires or mc:Ignorable still names', () => {
+    const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+    const xml = `<x:workbook xmlns:x="${MAIN}" xmlns:mc="${MC}" mc:Ignorable="x"><x:sheets/><mc:AlternateContent><mc:Choice Requires="x"><x:calcPr calcId="1"/></mc:Choice><mc:Fallback/></mc:AlternateContent></x:workbook>`
+    const out = normalizeOoxmlPartPrefix(xml)
+    expect(out).toContain(`xmlns:x="${MAIN}"`)
+    expect(out).toContain('<mc:Choice Requires="x"><calcPr calcId="1"/>')
+  })
+
+  it('never inserts the r: binding into a processing instruction before the root', async () => {
+    const sheet = `<?xml version="1.0" encoding="UTF-8"?><?hint <tag/> ?><worksheet xmlns="${MAIN}"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData></worksheet>`
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(await book('', sheet)),
+      [],
+      [],
+      [],
+      undefined,
+      [],
+      [{ sheetName: 'Data', edits: [{ row: 0, column: 0, target: 'https://example.com/' }] }],
+    )
+    const xml = plan.replaced.get('xl/worksheets/sheet1.xml')!
+    const tags = readXmlTags(xml)!
+    expect(tags[0]!.attributes.some((a) => a.name === 'xmlns:r' && a.value === REL)).toBe(true)
+    const link = tags.find((tag) => tag.local === 'hyperlink')!
+    expect(link.attributes.find((a) => a.name.endsWith(':id'))?.name).toBe('r:id')
+    expect(xml).not.toMatch(/<\?hint[^?]*xmlns/)
+  })
+})
+
+describe('the edit path reads every spelling with the tag reader (Codex review 10)', () => {
+  const FIXTURE = path.join(__dirname, '../../../fixtures/sheets/12-dynamic-arrays-errors.xlsx')
+  /** The dynamic-array fixture with its first worksheet passed through `change`. */
+  async function fixtureWith(change: (xml: string) => string): Promise<Buffer> {
+    const zip = await JSZip.loadAsync(fs.readFileSync(FIXTURE))
+    const part = 'xl/worksheets/sheet1.xml'
+    const before = await zip.file(part)!.async('string')
+    const after = change(before)
+    expect(after).not.toBe(before)
+    zip.file(part, after)
+    return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+  }
+  const formulaEdit = (address: string, formula: string): CellEdit => ({
+    sheetName: 'Dynamic arrays',
+    row: Number(address.slice(1)) - 1,
+    column: address.charCodeAt(0) - 65,
+    writeValue: true,
+    cell: { value: null, formula },
+  })
+  const anchor = '<c r="M2" cm="1"><f t="array" ref="M2:M6">'
+
+  it('a cell written with whitespace around = keeps one r', async () => {
+    const bytes = await fixtureWith((xml) =>
+      xml.replace('<c r="M2" cm="1">', '<c r = "M2" cm="1">'),
+    )
+    const xml = await savedSheet(bytes, [valueEdit('Dynamic arrays', 'A20', 5)])
+    expect(readXmlTags(xml)).not.toBeNull()
+    expect(xml.match(/\sr\s*=\s*["']M2["']/g)).toHaveLength(1)
+  })
+
+  it('a commented-out array cell is no anchor', async () => {
+    const xml = await savedSheet(
+      await book(
+        `<row r="1"><!-- <c r="B1"><f t="array" ref="B1:B2"/></c> --><c r="B1"><v>1</v></c></row>` +
+          `<row r="2"><c r="B2"><v>42</v></c></row>`,
+      ),
+      [valueEdit('Data', 'B1', 5)],
+    )
+    expect(cellOf(xml, 'B1')).toContain('<v>5</v>')
+    expect(cellOf(xml, 'B2')).toContain('<v>42</v>')
+  })
+
+  it('an anchor written with ref before t clears its former spill', async () => {
+    const bytes = await fixtureWith((xml) =>
+      xml.replace(anchor, '<c r="M2" cm="1"><f ref="M2:M6" t="array">'),
+    )
+    const xml = await savedSheet(bytes, [valueEdit('Dynamic arrays', 'M2', 42)])
+    expect(cellOf(xml, 'M2')).toContain('<v>42</v>')
+    for (const address of ['M3', 'M4', 'M5', 'M6']) expect(cellOf(xml, address)).toBeUndefined()
+  })
+
+  it('an anchor with a comment before its formula clears its former spill', async () => {
+    const bytes = await fixtureWith((xml) =>
+      xml.replace(anchor, '<c r="M2" cm="1"><!-- spill --><f t="array" ref="M2:M6">'),
+    )
+    const xml = await savedSheet(bytes, [valueEdit('Dynamic arrays', 'M2', 42)])
+    for (const address of ['M3', 'M4', 'M5', 'M6']) expect(cellOf(xml, address)).toBeUndefined()
+  })
+
+  it('a scalar formula over a spill anchor drops the extent and keeps the batch values', async () => {
+    const xml = await savedSheet(fs.readFileSync(FIXTURE), [
+      formulaEdit('M2', '=1+1'),
+      valueEdit('Dynamic arrays', 'M3', 99),
+    ])
+    expect(cellOf(xml, 'M2')).toContain('<f>1+1</f>')
+    expect(cellOf(xml, 'M2')).not.toMatch(/\bref=|t="array"/)
+    expect(cellOf(xml, 'M3')).toContain('<v>99</v>')
+    for (const address of ['M4', 'M5', 'M6']) expect(cellOf(xml, address)).toBeUndefined()
+  })
+
+  it('overwriting a shared master written with a SpreadsheetML prefix expands its followers', async () => {
+    const xml = await savedSheet(
+      await book(
+        '',
+        `<worksheet xmlns="${MAIN}" xmlns:s="${MAIN}"><sheetData>` +
+          `<row r="1"><c r="A1"><v>1</v></c><c r="B1"><s:f t="shared" ref="B1:B2" si="1">A1*2</s:f><v>2</v></c></row>` +
+          `<row r="2"><c r="A2"><v>2</v></c><c r="B2"><s:f t="shared" si="1"/><v>4</v></c></row>` +
+          `</sheetData></worksheet>`,
+      ),
+      [valueEdit('Data', 'B1', 0)],
+    )
+    expect(cellOf(xml, 'B2')).toContain('<f>A2*2</f>')
+    expect(xml).not.toMatch(/shared/)
+  })
+
+  it('overwriting a data-table master clears its former range', async () => {
+    const xml = await savedSheet(
+      await book(
+        `<row r="1"><c r="A1"><v>1</v></c><c r="B1"><f t="dataTable" ref="B1:B2" dt2D="0" dtr="0" r1="A1"/><v>3</v></c></row>` +
+          `<row r="2"><c r="B2" s="3"><v>4</v></c><c r="C2"><v>8</v></c></row>`,
+      ),
+      [valueEdit('Data', 'B1', 7)],
+    )
+    expect(cellOf(xml, 'B1')).toContain('<v>7</v>')
+    expect(cellOf(xml, 'B2')).toBe('<c r="B2" s="3"/>')
+    expect(cellOf(xml, 'C2')).toContain('<v>8</v>')
+  })
+
+  it('a worksheet the reader cannot read fails the save with a clear error', async () => {
+    const bytes = await book(`<row r='1'><c r='A1'><v>1</v></row>`)
+    await expect(savedSheet(bytes, [valueEdit('Data', 'A1', 2)])).rejects.toThrow(
+      /xl\/worksheets\/sheet1\.xml.*cannot be read/,
+    )
+  })
+})
+
+describe('fullCalcOnLoad inside markup compatibility (Codex review 10)', () => {
+  it('sets a calcPr inside mc:Choice and mc:Fallback, adding none', () => {
+    const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+    const xml = `<workbook xmlns="${MAIN}" xmlns:mc="${MC}"><sheets/><mc:AlternateContent><mc:Choice Requires="x15"><calcPr calcId="1"/></mc:Choice><mc:Fallback><calcPr calcId="1"/></mc:Fallback></mc:AlternateContent></workbook>`
+    const out = ensureFullCalcOnLoad(xml)
+    expect(out.match(/<calcPr\b/g)).toHaveLength(2)
+    expect(out.match(/fullCalcOnLoad="1"/g)).toHaveLength(2)
+    expect(hasFullCalcOnLoad(out)).toBe(true)
+    expect(hasFullCalcOnLoad(xml)).toBe(false)
   })
 })

@@ -43,6 +43,7 @@ import {
 import type { SheetFilterState } from './xlsx-filter'
 import { applyFilterState } from './xlsx-filter'
 import { normalizeOoxmlPartPrefix, SPREADSHEETML_NAMESPACE } from './xlsx-namespace'
+import { spellWorksheetPlainly, worksheetCells } from './xlsx-worksheet-cells'
 import {
   attributeValue,
   readXmlTags,
@@ -829,7 +830,9 @@ export async function planCellEditsToXlsx(
     const worksheetPath =
       additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
     worksheetPaths.set(sheetName, worksheetPath)
-    const worksheetXml = await pkg.readText(worksheetPath)
+    // GladOffice: every later pass reads the part in the pipeline's plain spelling
+    // (xlsx-worksheet-cells.ts); a part the tag reader cannot read stops the save here.
+    const worksheetXml = spellWorksheetPlainly(await pkg.readText(worksheetPath), worksheetPath)
     // A chart sheet holds one chart and no cells; the renderer refuses edits there.
     if (/<(?:\w+:)?chartsheet[\s>/]/.test(worksheetXml)) {
       throw new SheetEditError(`"${sheetName}" is a chart sheet; its cells cannot be edited.`)
@@ -2130,7 +2133,7 @@ function patchCellKeepingStyle(
     cell,
     styleIndex,
     rich,
-    existingArrayRef(existing?.[0] ?? ''),
+    existingArrayRef(existing?.[0] ?? '', cell.formula),
   )
   // Function replacements throughout: user text can contain `$1`/`$&`, which
   // string replacements would expand as backreferences and corrupt the XML.
@@ -2301,37 +2304,22 @@ function materializeEditedSharedFormulaGroups(
     body: string
   }
   const fragments: SharedFragment[] = []
-  // Open tag matched alone: a greedy [^>]* would swallow the `/` of a
-  // self-closing follower and backtrack into pairing it with a later </f>.
-  const sharedOpen = /<f\b[^>]*?\bt="shared"[^>]*?(\/?)>/g
-  let match: RegExpExecArray | null
-  while ((match = sharedOpen.exec(worksheetXml)) !== null) {
-    const openTag = match[0]
-    const si = /\bsi="([^"]+)"/.exec(openTag)?.[1]
-    if (si === undefined) continue
-    const openEnd = match.index + openTag.length
-    let end = openEnd
-    let body = ''
-    if (match[1] !== '/') {
-      const close = worksheetXml.indexOf('</f>', openEnd)
-      if (close === -1) continue
-      body = worksheetXml.slice(openEnd, close)
-      end = close + '</f>'.length
-    }
-    const cellOpen = worksheetXml.lastIndexOf('<c', match.index)
-    const address = /\br="([A-Z]{1,3}[0-9]+)"/.exec(worksheetXml.slice(cellOpen, match.index))?.[1]
-    if (address === undefined) continue
-    const parsed = /^([A-Z]{1,3})([0-9]+)$/.exec(address)
-    if (!parsed) continue
+  // GladOffice: the formula elements are read with the tag reader (worksheetCells), so a
+  // master is found whatever its attribute order, quotes or prefix, never in a comment.
+  for (const cell of worksheetCells(worksheetXml)) {
+    const formula = cell.formula
+    const address = cell.address
+    if (formula?.type !== 'shared' || formula.si === undefined) continue
+    if (address === undefined || !isGridCellAddress(address)) continue
     fragments.push({
-      start: match.index,
-      end,
+      start: formula.start,
+      end: formula.end,
       address,
-      row: Number(parsed[2]) - 1,
+      row: Number(/[0-9]+$/.exec(address)![0]) - 1,
       column: parseA1Column(address),
-      si,
-      isMaster: /\bref="/.test(openTag),
-      body,
+      si: formula.si,
+      isMaster: formula.ref !== undefined,
+      body: formula.text,
     })
   }
 
@@ -2391,32 +2379,35 @@ function rewrittenAddresses(cellMutations: SheetCellItems<CellMutation>): Set<st
   return rewritten
 }
 
-/// GladOffice: a value or formula written over an array formula's anchor removes the
-/// other cells of its former range (read from the part before the edit), as Excel clears
-/// a spill when its anchor changes; they would otherwise stay as literals no formula owns.
-/// The part has the pipeline's spelling here (`spellCellTagsPlainly`).
+/// GladOffice: a value or formula written over an array or data-table formula's anchor
+/// removes the other cells of its former range (read from the part before the edit), as
+/// Excel clears a spill when its anchor changes; they would otherwise stay as literals no
+/// formula owns. This runs before the batch's own edits, so a value the batch writes into
+/// the former range stays. The cells are read with the tag reader (worksheetCells); the part
+/// has the pipeline's plain spelling here (`spellWorksheetPlainly`), so the quick check
+/// for a type can be a text search.
 function clearRewrittenArrayRanges(
   worksheetXml: string,
   cellMutations: SheetCellItems<CellMutation>,
 ): string {
-  if (!worksheetXml.includes('t="array"')) return worksheetXml
+  if (!/\bt="(?:array|dataTable)"/.test(worksheetXml)) return worksheetXml
   const rewritten = rewrittenAddresses(cellMutations)
+  if (rewritten.size === 0) return worksheetXml
+  const cells = [...worksheetCells(worksheetXml)]
   const ranges: { anchor: string; area: { r1: number; c1: number; r2: number; c2: number } }[] = []
-  for (const match of worksheetXml.matchAll(
-    /<c\b[^>]*?\br="([A-Z]{1,3}[1-9][0-9]*)"[^>]*>\s*<f\b[^>]*?\bt="array"[^>]*?\bref="([^"]+)"/g,
-  )) {
-    const anchor = match[1]!
-    if (!rewritten.has(anchor)) continue
-    const [start, end = start] = match[2]!.split(':')
+  for (const { address, formula } of cells) {
+    if (formula?.type !== 'array' && formula?.type !== 'dataTable') continue
+    if (address === undefined || !rewritten.has(address) || formula.ref === undefined) continue
+    const [start, end = start] = formula.ref.split(':')
     if (!start || !isGridCellAddress(start) || !end || !isGridCellAddress(end)) continue
-    const cell = (address: string) => ({
-      row: Number(/[0-9]+$/.exec(address)![0]) - 1,
-      column: parseA1Column(address),
+    const cell = (reference: string) => ({
+      row: Number(/[0-9]+$/.exec(reference)![0]) - 1,
+      column: parseA1Column(reference),
     })
     const a = cell(start)
     const b = cell(end)
     ranges.push({
-      anchor,
+      anchor: address,
       area: {
         r1: Math.min(a.row, b.row),
         c1: Math.min(a.column, b.column),
@@ -2426,25 +2417,31 @@ function clearRewrittenArrayRanges(
     })
   }
   if (ranges.length === 0) return worksheetXml
-  return worksheetXml.replace(
-    /<c\b[^>]*?\br="([A-Z]{1,3})([1-9][0-9]*)"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g,
-    (cellXml: string, letters: string, digits: string) => {
-      const row = Number(digits) - 1
-      const column = lettersToColumn(letters)
-      const owned = ranges.some(
-        ({ anchor, area }) =>
-          anchor !== `${letters}${digits}` &&
-          row >= area.r1 &&
-          row <= area.r2 &&
-          column >= area.c1 &&
-          column <= area.c2,
-      )
-      if (!owned) return cellXml
-      // the former result goes; a cell's own formatting stays
-      const style = /\ss="([0-9]+)"/.exec(cellXml.slice(0, cellXml.indexOf('>')))?.[1]
-      return style ? `<c r="${letters}${digits}" s="${style}"/>` : ''
-    },
-  )
+  const parts: string[] = []
+  let cursor = 0
+  for (const { start, end, address, style } of cells) {
+    if (address === undefined || !isGridCellAddress(address)) continue
+    const row = Number(/[0-9]+$/.exec(address)![0]) - 1
+    const column = parseA1Column(address)
+    const owned = ranges.some(
+      ({ anchor, area }) =>
+        anchor !== address &&
+        row >= area.r1 &&
+        row <= area.r2 &&
+        column >= area.c1 &&
+        column <= area.c2,
+    )
+    if (!owned) continue
+    // the former result goes; a cell's own formatting stays
+    parts.push(
+      worksheetXml.slice(cursor, start),
+      style === undefined ? '' : `<c r="${address}" s="${escapeXmlAttribute(style)}"/>`,
+    )
+    cursor = end
+  }
+  if (parts.length === 0) return worksheetXml
+  parts.push(worksheetXml.slice(cursor))
+  return parts.join('')
 }
 
 function groupCellMutations(
@@ -2935,10 +2932,15 @@ export function ensureFullCalcOnLoad(workbookXml: string): string {
   const children = tags.filter(
     (tag) => tag.kind === 'start' && tag.depth === 1 && tag.namespace === root.namespace,
   )
-  const calcPr = children.find((tag) => tag.local === 'calcPr')
-  if (calcPr) {
-    if (calcFlagSet(calcPr)) return workbookXml
-    return rewriteStartTag(workbookXml, calcPr, { fullCalcOnLoad: '1' })
+  // Every calcPr of the workbook, one inside mc:AlternateContent included (Codex review
+  // 10): each choice gets the flag, and no second calcPr is added beside them.
+  const calcPrs = workbookCalcPrs(tags, root)
+  if (calcPrs.length > 0) {
+    let out = workbookXml
+    for (const calcPr of [...calcPrs].reverse()) {
+      if (!calcFlagSet(calcPr)) out = rewriteStartTag(out, calcPr, { fullCalcOnLoad: '1' })
+    }
+    return out
   }
   // CT_Workbook order: calcPr comes before the first of these, else last in the root.
   const next = children.find((tag) => AFTER_CALC_PR.has(tag.local))
@@ -2974,14 +2976,32 @@ export function hasFullCalcOnLoad(workbookXml: string): boolean {
   const root = tags?.[0]
   if (!tags || root?.local !== 'workbook' || !WORKBOOK_NAMESPACES.has(root.namespace ?? ''))
     return false
-  const calcPr = tags.find(
-    (tag) =>
-      tag.kind === 'start' &&
-      tag.depth === 1 &&
+  const calcPrs = workbookCalcPrs(tags, root)
+  return calcPrs.length > 0 && calcPrs.every(calcFlagSet)
+}
+
+const MARKUP_COMPATIBILITY = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+
+/// The workbook's calcPr elements: children of the root, or inside markup-compatibility
+/// elements (mc:AlternateContent, mc:Choice, mc:Fallback) there.
+function workbookCalcPrs(tags: readonly XmlTag[], root: XmlTag): XmlTag[] {
+  const found: XmlTag[] = []
+  const open: XmlTag[] = []
+  for (const tag of tags) {
+    if (tag.kind === 'end') {
+      open.pop()
+      continue
+    }
+    if (
       tag.local === 'calcPr' &&
-      tag.namespace === root.namespace,
-  )
-  return calcPr !== undefined && calcFlagSet(calcPr)
+      tag.namespace === root.namespace &&
+      open.length > 0 &&
+      open.slice(1).every((outer) => outer.namespace === MARKUP_COMPATIBILITY)
+    )
+      found.push(tag)
+    if (!tag.selfClosing) open.push(tag)
+  }
+  return found
 }
 
 const calcFlagSet = (calcPr: XmlTag) => {
@@ -3009,10 +3029,22 @@ function lettersToColumn(letters: string): number {
 /// no marker of its own: without carrying its extent, re-serializing the master
 /// drops t="array" and turns it into an ordinary formula while its followers
 /// keep stale cached values.
-function existingArrayRef(cellXml: string): string | undefined {
+///
+/// GladOffice: read with the tag reader (attribute order and quotes free). A dynamic-array
+/// anchor (a cell with `cm`) keeps its extent only for a formula that still spills: a
+/// scalar formula written over a spill is a plain formula, never an array over the former
+/// range (Codex review 10). A legacy CSE master keeps its extent.
+function existingArrayRef(cellXml: string, formula: string | undefined): string | undefined {
   if (cellXml === '') return undefined
-  const ref = /<f\b[^>]*\bt="array"[^>]*\bref="([^"]+)"/.exec(cellXml)?.[1]
+  const tags = readXmlTags(cellXml)
+  const cell = tags?.[0]
+  if (!tags || cell?.local !== 'c') return undefined
+  const master = tags.find((tag) => tag.kind === 'start' && tag.depth === 1 && tag.local === 'f')
+  if (master === undefined || attributeValue(master, 't') !== 'array') return undefined
+  const ref = attributeValue(master, 'ref')
   if (ref === undefined) return undefined
+  if (attributeValue(cell, 'cm') !== undefined && !(formula && spillsDynamicArray(formula)))
+    return undefined
   // The extent must name a real range; anything else is left to the default
   // spelling rather than written out as a broken array master.
   const [start, end] = ref.split(':')

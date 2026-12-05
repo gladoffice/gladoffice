@@ -123,6 +123,22 @@ describe('legacy CSE array master on the streamed save path', () => {
     expect(worksheet).toContain('ref="A1:A3"')
   })
 
+  // Codex review 10: a scalar formula over a dynamic-array anchor (cm) is no array
+  it('writes a plain formula over a dynamic-array anchor when the formula does not spill', async () => {
+    const source = await buildWorksheet(
+      `<row r="1"><c r="A1" cm="1"><f ref="A1:A3" t="array">_xlfn.SEQUENCE(3)</f><v>1</v></c></row>` +
+        '<row r="2"><c r="A2"><v>2</v></c></row>' +
+        '<row r="3"><c r="A3"><v>3</v></c></row>',
+    )
+    const worksheet = await saveWorksheet(source, [
+      editMaster('=1+1'),
+      { sheetName: 'Data', row: 2, column: 0, writeValue: true, cell: { value: 99 } },
+    ])
+    expect(worksheet).toContain('<c r="A1"><f>1+1</f></c>')
+    expect(worksheet).not.toContain('<c r="A2"')
+    expect(worksheet).toContain('<c r="A3"><v>99</v></c>')
+  })
+
   it('still writes a plain formula for a cell that never held an array', async () => {
     const source = await buildWorksheet(
       '<row r="1"><c r="A1"><f>SUM(B1:B3)</f><v>6</v></c></row><row r="2"><c r="B2"><v>2</v></c></row>',
