@@ -707,6 +707,8 @@ export default {
   'props.booleanDisabled':
     'दो या अधिक आयत, दीर्घवृत्त, बहुभुज या पाथ चुनें; टेक्स्ट, इमेज, रेखाएँ और समूह नहीं मिलाए जा सकते',
   'boolean.empty': 'परिणाम खाली है, इसलिए कुछ नहीं बदला।',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'आकृतियाँ मिलाने वाला मॉड्यूल लोड नहीं हो सका। फिर से कोशिश करें।',
   'trace.loadFailed': 'इमेज ट्रेस टूल लोड नहीं हो सका। फिर कोशिश करें।',
   'trace.unreadable': 'इस इमेज को पढ़ा नहीं जा सका, इसलिए इसे ट्रेस नहीं किया जा सकता।',

@@ -680,6 +680,8 @@ export default {
   'props.booleanDisabled':
     'เลือกสี่เหลี่ยมผืนผ้า วงรี รูปหลายเหลี่ยม หรือพาธตั้งแต่สองรายการขึ้นไป ไม่สามารถรวมข้อความ รูปภาพ เส้น และกลุ่มได้',
   'boolean.empty': 'ผลลัพธ์ว่างเปล่า จึงไม่มีการเปลี่ยนแปลง',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'ไม่สามารถโหลดตัวรวมรูปทรงได้ ลองอีกครั้ง',
   'trace.loadFailed': 'โหลดเครื่องมือแปลงภาพเป็นเวกเตอร์ไม่ได้ ลองอีกครั้ง',
   'trace.unreadable': 'ไม่สามารถอ่านภาพนี้ได้ จึงแปลงเป็นเวกเตอร์ไม่ได้',

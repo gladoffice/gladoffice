@@ -678,6 +678,8 @@ export default {
   'props.booleanDisabled':
     'בחר שניים או יותר מבין מלבנים, אליפסות, מצולעים או נתיבים; לא ניתן לשלב טקסט, תמונות, קווים וקבוצות',
   'boolean.empty': 'התוצאה ריקה, ולכן דבר לא השתנה.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'לא ניתן היה לטעון את מנגנון שילוב הצורות. נסה שוב.',
   'trace.loadFailed': 'לא ניתן לטעון את כלי הווקטוריזציה. כדאי לנסות שוב.',
   'trace.unreadable': 'לא ניתן לקרוא את התמונה ולכן אי אפשר להמיר אותה לווקטורים.',

@@ -703,6 +703,8 @@ export default {
   'props.booleanDisabled':
     '長方形、楕円形、多角形、パスを2つ以上選択してください。テキスト、画像、直線、グループは結合できません',
   'boolean.empty': '結果が空のため、何も変更されませんでした。',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'シェイプ結合機能を読み込めませんでした。もう一度お試しください。',
   'trace.loadFailed': '画像トレースツールを読み込めませんでした。もう一度お試しください。',
   'trace.unreadable': '画像を読み込めないため、トレースできません。',

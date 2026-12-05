@@ -716,6 +716,8 @@ export default {
   'props.booleanDisabled':
     'Selecciona dos o más rectángulos, elipses, polígonos o trazados; el texto, las imágenes, las líneas y los grupos no se pueden combinar',
   'boolean.empty': 'El resultado está vacío, así que no cambió nada.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'No se pudo cargar el combinador de formas. Inténtalo de nuevo.',
   'trace.loadFailed': 'No se pudo cargar la herramienta de calco. Inténtalo de nuevo.',
   'trace.unreadable': 'No se puede leer esta imagen, por lo que no es posible calcarla.',

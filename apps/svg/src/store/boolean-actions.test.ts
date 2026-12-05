@@ -95,6 +95,24 @@ describe('boolean operations', () => {
     expect(editor.selection.selectedIds).toEqual([id])
   })
 
+  it('a bottom shape whose colour is kept from the file refuses and says so', async () => {
+    const kept = createRect({
+      id: 'kept',
+      width: 100,
+      height: 100,
+      fill: { kind: 'none' },
+      attrs: { fill: 'currentColor' },
+    })
+    const editor = editorWith([kept, high], ['kept', 'high'])
+    const toasts = vi.spyOn(editor, 'showToasts')
+    const before = editor.document.project
+    await booleanSelection(editor, 'union')
+    expect(editor.document.project).toBe(before)
+    expect(toasts.mock.calls).toEqual([
+      [[expect.objectContaining({ key: 'boolean.keptPaint' })], 'error'],
+    ])
+  })
+
   it('an empty intersection changes nothing and says so', async () => {
     const far = createRect({ id: 'far', width: 10, height: 10, transform: { x: 500 } })
     const editor = editorWith([low, far], ['low', 'far'])

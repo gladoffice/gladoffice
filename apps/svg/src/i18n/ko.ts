@@ -699,6 +699,8 @@ export default {
   'props.booleanDisabled':
     '사각형, 타원, 다각형 또는 패스를 둘 이상 선택하세요. 텍스트, 이미지, 선, 그룹은 합칠 수 없습니다',
   'boolean.empty': '결과가 비어 있어 변경된 내용이 없습니다.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': '도형 결합 기능을 불러올 수 없습니다. 다시 시도하세요.',
   'trace.loadFailed': '이미지 추적 도구를 불러올 수 없습니다. 다시 시도하세요.',
   'trace.unreadable': '이미지를 읽을 수 없어 추적할 수 없습니다.',

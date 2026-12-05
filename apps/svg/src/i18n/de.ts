@@ -726,6 +726,8 @@ export default {
   'props.booleanDisabled':
     'Mindestens zwei Rechtecke, Ellipsen, Polygone oder Pfade auswählen; Text, Bilder, Linien und Gruppen lassen sich nicht kombinieren',
   'boolean.empty': 'Das Ergebnis ist leer, daher wurde nichts geändert.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed':
     'Die Funktion zum Kombinieren von Formen konnte nicht geladen werden. Bitte erneut versuchen.',
   'trace.loadFailed':

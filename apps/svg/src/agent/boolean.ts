@@ -12,7 +12,6 @@ import { BOOLEAN_MODES, isCombinable, type BooleanMode } from '../model/boolean'
 import { createPath } from '../model/factories'
 import {
   applyMatrix,
-  findParentId,
   getNodeParentWorldMatrix,
   getNodeWorldMatrix,
   invertMatrix,
@@ -20,8 +19,8 @@ import {
   transformPaint,
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
-import type { NodeId, Paint, PathNode, Project, SceneNode, Stroke, Vec2 } from '../model/types'
-import { parseColor } from '../io/svg-import-style'
+import type { NodeId, PathNode, Project, SceneNode, Vec2 } from '../model/types'
+import { keepsPreservedPaint } from '../io/svg-serialization'
 import { presentationFieldsOf } from '../store/path-commands'
 import { RemoveNodesCommand } from '../store/structure-commands'
 
@@ -58,33 +57,8 @@ function nodeRegion(project: Project, node: SceneNode, clip: Clipper): MultiPoly
   return region
 }
 
-/** The colour `currentColor` means for `node`: its own or the nearest ancestor's `color`. */
-function currentColor(project: Project, node: SceneNode): string {
-  for (let at: SceneNode | undefined = node; at;) {
-    const color = at.attrs?.color
-    if (color !== undefined) return parseColor(color) ?? '#000000'
-    const parent = findParentId(project, at.id)
-    at = parent === null ? undefined : project.nodes[parent]
-  }
-  return '#000000'
-}
-
-const isCurrentColor = (value: string | undefined) => value?.trim().toLowerCase() === 'currentcolor'
-
-/** The bottom layer's fill as it shows: a `currentColor` one in its resolved colour. */
-function shownFill(project: Project, node: SceneNode, own: Matrix): Paint {
-  return isCurrentColor(node.attrs?.fill)
-    ? { kind: 'solid', color: currentColor(project, node) }
-    : transformPaint(node.fill, own)
-}
-
-/** The bottom layer's stroke as it shows; a `currentColor` one takes SVG's stroke defaults. */
-function shownStroke(project: Project, node: SceneNode, own: Matrix): Stroke | null {
-  if (node.stroke) return { ...node.stroke, paint: transformPaint(node.stroke.paint, own) }
-  if (!isCurrentColor(node.attrs?.stroke)) return null
-  const paint: Paint = { kind: 'solid', color: currentColor(project, node) }
-  return { paint, width: 1, cap: 'butt', join: 'miter', dash: [], dashOffset: 0 }
-}
+/** The bottom layer shows a paint the model does not hold (a kept attribute): refused. */
+export class KeptPaintError extends OpError {}
 
 /**
  * The shapes `ids` combined into one path `id` (the first shape's place, style and bone).
@@ -112,6 +86,13 @@ export function booleanShapes(
           ? clip.intersection(first!, ...rest)
           : clip.xor(first!, ...rest)
   const lead = nodes[0]!
+  // the result is painted from the model; a paint the SVG writer takes from a kept attribute
+  // instead (currentColor, inherit…) is refused, never guessed (svg-editor.md, Basic shapes)
+  if (keepsPreservedPaint(lead, 'fill') || keepsPreservedPaint(lead, 'stroke')) {
+    throw new KeptPaintError(
+      `the colour of "${lead.id}", the bottom shape, is kept from the file as written; set its fill and stroke, then try again`,
+    )
+  }
   const parentWorld = getNodeParentWorldMatrix(project, lead.id)
   const toLocal = invertMatrix(parentWorld)
   if (!toLocal) throw new OpError(`"${lead.id}" sits in a group scaled to nothing`)
@@ -130,8 +111,10 @@ export function booleanShapes(
       name: result.name ?? lead.name,
       d,
       opacity: lead.opacity,
-      fill: shownFill(project, lead, own),
-      stroke: shownStroke(project, lead, own),
+      fill: transformPaint(lead.fill, own),
+      stroke: lead.stroke
+        ? { ...lead.stroke, paint: transformPaint(lead.stroke.paint, own) }
+        : null,
       transform: { anchorX: box.x, anchorY: box.y },
       ...(holes || kept.attrs
         ? { attrs: { ...kept.attrs, ...(holes ? { 'fill-rule': 'evenodd' } : {}) } }

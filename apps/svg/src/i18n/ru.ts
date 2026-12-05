@@ -708,6 +708,8 @@ export default {
   'props.booleanDisabled':
     'Выделите не меньше двух прямоугольников, эллипсов, многоугольников или контуров; текст, изображения, линии и группы объединять нельзя',
   'boolean.empty': 'Результат пуст, поэтому ничего не изменилось.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Не удалось загрузить модуль объединения фигур. Повторите попытку.',
   'trace.loadFailed': 'Не удалось загрузить инструмент трассировки. Повторите попытку.',
   'trace.unreadable': 'Не удалось прочитать изображение для трассировки.',

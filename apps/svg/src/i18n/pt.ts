@@ -717,6 +717,8 @@ export default {
   'props.booleanDisabled':
     'Selecione dois ou mais retângulos, elipses, polígonos ou traçados; texto, imagens, linhas e grupos não podem ser combinados',
   'boolean.empty': 'O resultado está vazio, então nada foi alterado.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Não foi possível carregar o combinador de formas. Tente novamente.',
   'trace.loadFailed': 'Não foi possível carregar a ferramenta de traçado. Tente novamente.',
   'trace.unreadable': 'Não é possível ler a imagem para traçá-la.',

@@ -710,6 +710,8 @@ export default {
   'props.booleanDisabled':
     'Vyberte dva nebo více obdélníků, elips, mnohoúhelníků nebo cest; text, obrázky, úsečky a skupiny nelze kombinovat',
   'boolean.empty': 'Výsledek je prázdný, proto se nic nezměnilo.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Modul pro kombinování tvarů se nepodařilo načíst. Zkuste to znovu.',
   'trace.loadFailed': 'Nástroj pro vektorizaci se nepodařilo načíst. Zkuste to znovu.',
   'trace.unreadable': 'Obrázek nelze přečíst, a proto ho nelze vektorizovat.',

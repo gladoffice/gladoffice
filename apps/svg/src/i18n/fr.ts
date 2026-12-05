@@ -724,6 +724,8 @@ export default {
   'props.booleanDisabled':
     'Sélectionnez au moins deux rectangles, ellipses, polygones ou tracés ; les textes, images, lignes et groupes ne peuvent pas être combinés',
   'boolean.empty': 'Le résultat est vide : rien n’a changé.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Impossible de charger l’outil de combinaison des formes. Réessayez.',
   'trace.loadFailed': 'Impossible de charger l’outil de vectorisation. Réessayez.',
   'trace.unreadable': 'Impossible de lire l’image pour la vectoriser.',

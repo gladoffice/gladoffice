@@ -661,6 +661,8 @@ export default {
   'props.booleanDisabled':
     '请选择两个或更多矩形、椭圆、多边形或路径；文本、图片、直线和编组无法合并',
   'boolean.empty': '结果为空，因此未作更改。',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': '无法加载形状合并模块。请重试。',
   'trace.loadFailed': '无法加载图像描摹工具。请重试。',
   'trace.unreadable': '无法读取这张图片，因此无法描摹。',

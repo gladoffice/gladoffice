@@ -709,6 +709,8 @@ export default {
   'props.booleanDisabled':
     'Chọn từ hai hình chữ nhật, hình elip, đa giác hoặc đường dẫn trở lên; không thể kết hợp văn bản, hình ảnh, đường thẳng và nhóm',
   'boolean.empty': 'Kết quả trống nên không có gì thay đổi.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Không thể tải bộ kết hợp hình. Hãy thử lại.',
   'trace.loadFailed': 'Không tải được công cụ đồ lại ảnh. Hãy thử lại.',
   'trace.unreadable': 'Không đọc được ảnh này nên không thể đồ lại.',

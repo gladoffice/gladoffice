@@ -715,6 +715,8 @@ export default {
   'props.booleanDisabled':
     'Selecteer twee of meer rechthoeken, ellipsen, veelhoeken of paden; tekst, afbeeldingen, lijnen en groepen kunnen niet worden gecombineerd',
   'boolean.empty': 'Het resultaat is leeg, dus er is niets gewijzigd.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed':
     'De functie voor het combineren van vormen kan niet worden geladen. Probeer het opnieuw.',
   'trace.loadFailed': 'Het overtrekgereedschap kon niet worden geladen. Probeer het opnieuw.',

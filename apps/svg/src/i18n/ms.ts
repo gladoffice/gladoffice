@@ -716,6 +716,8 @@ export default {
   'props.booleanDisabled':
     'Pilih dua atau lebih segi empat tepat, elips, poligon atau laluan; teks, imej, garis dan kumpulan tidak boleh digabungkan',
   'boolean.empty': 'Hasilnya kosong, jadi tiada apa yang berubah.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Tidak dapat memuatkan penggabung bentuk. Cuba lagi.',
   'trace.loadFailed': 'Alat penyurihan imej tidak dapat dimuatkan. Cuba lagi.',
   'trace.unreadable': 'Imej ini tidak dapat dibaca dan tidak boleh disurih.',

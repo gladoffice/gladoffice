@@ -745,6 +745,8 @@ export const en = {
   'props.booleanDisabled':
     'Select two or more rectangles, ellipses, polygons or paths; text, images, lines and groups cannot be combined',
   'boolean.empty': 'The result is empty, so nothing changed.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed': 'Unable to load the shape combiner. Try again.',
   'trace.loadFailed': 'Unable to load the image tracer. Try again.',
   'trace.unreadable': 'This picture cannot be read, so it cannot be traced.',

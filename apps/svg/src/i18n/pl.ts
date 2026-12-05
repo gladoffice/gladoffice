@@ -720,6 +720,8 @@ export default {
   'props.booleanDisabled':
     'Zaznacz co najmniej dwa prostokąty, elipsy, wielokąty lub ścieżki; tekstu, obrazów, linii i grup nie można łączyć',
   'boolean.empty': 'Wynik jest pusty, więc nic się nie zmieniło.',
+  'boolean.keptPaint':
+    "The bottom shape's colour is kept from the file as written; set its fill and stroke, then try again.",
   'boolean.loadFailed':
     'Nie udało się załadować narzędzia do łączenia kształtów. Spróbuj ponownie.',
   'trace.loadFailed': 'Nie udało się załadować narzędzia do wektoryzacji. Spróbuj ponownie.',

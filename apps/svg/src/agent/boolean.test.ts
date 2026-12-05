@@ -131,26 +131,56 @@ describe('boolean ops', () => {
     expect(project.nodes.joined!.attrs).toEqual({ 'fill-opacity': '0.5' })
   })
 
-  it("a boolean result paints the bottom layer's currentColor as the colour it shows", async () => {
+  it("a boolean result paints as the bottom layer's model fill and stroke", async () => {
+    const stroke = {
+      paint: { kind: 'solid', color: '#00ff00' },
+      width: 8,
+      cap: 'round',
+      join: 'bevel',
+      dash: [4, 2],
+      dashOffset: 1,
+    } as const
+    // a kept fill attribute under a model fill is not what the layer shows: the model is
     const bottom = createPath({
       id: 'bottom',
       d: 'M0 0H10V10H0Z',
-      fill: { kind: 'none' },
-      stroke: null,
-      attrs: { fill: 'currentColor', stroke: 'currentColor' },
+      fill: { kind: 'solid', color: '#0000ff' },
+      stroke: { ...stroke, dash: [...stroke.dash] },
+      attrs: { fill: 'currentColor', color: 'red' },
     })
     const top = createPath({ id: 'top', d: 'M5 0H15V10H5Z' })
-    // the colour comes from the nearest color up the tree
-    const group = createGroup({ id: 'g', children: ['bottom', 'top'], attrs: { color: 'red' } })
     const project = await apply(
-      { ...createBlankProject(), nodes: { g: group, bottom, top }, rootIds: ['g'] },
+      { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
       [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
     )
     const joined = project.nodes.joined!
-    expect(joined.fill).toEqual({ kind: 'solid', color: '#ff0000' })
-    expect(joined.stroke?.paint).toEqual({ kind: 'solid', color: '#ff0000' })
-    expect(joined.attrs?.fill).toBeUndefined()
-    expect(joined.attrs?.stroke).toBeUndefined()
+    expect(joined.fill).toEqual({ kind: 'solid', color: '#0000ff' })
+    expect(joined.stroke).toEqual(stroke)
+  })
+
+  it("a boolean is refused when the bottom layer's paint is kept from the file", async () => {
+    const top = createPath({ id: 'top', d: 'M5 0H15V10H5Z' })
+    // a fill, an inherited colour and a stroke the model does not hold (Codex r6, 1 to 3)
+    for (const attrs of [
+      { fill: 'currentColor', color: 'red' },
+      { fill: 'currentColor', color: 'inherit' },
+      { stroke: 'currentColor', color: 'red' },
+    ]) {
+      const bottom = createPath({
+        id: 'bottom',
+        d: 'M0 0H10V10H0Z',
+        fill: { kind: 'none' },
+        stroke: null,
+        attrs,
+      })
+      const result = await applySvgOps(
+        { ...createBlankProject(), nodes: { bottom, top }, rootIds: ['bottom', 'top'] },
+        [{ op: 'boolean', ids: ['bottom', 'top'], mode: 'union', id: 'joined' }],
+      )
+      expect(result).toMatchObject({
+        failure: { error: expect.stringContaining('is kept from the file as written') },
+      })
+    }
   })
 
   it("a boolean result drops the bottom layer's kept animations", async () => {
