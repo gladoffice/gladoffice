@@ -268,6 +268,7 @@ const SAVE_ERROR_PATTERNS = [
   ['style edits cannot be saved', 'appSaveErrStylesheetLimited'],
   ['Saving would change the workbook package structure', 'appSaveErrPackageGuard'],
   ['is a chart sheet; its cells cannot be edited', 'appChartSheetNoEdit'],
+  ['is a dialog or macro sheet; its cells cannot be edited', 'appMacroSheetNoEdit'],
   ['charts support', 'appSaveErrChartUnsupported'],
   ['Converting a', 'appSaveErrChartUnsupported'],
   ['Replacing series on a', 'appSaveErrChartUnsupported'],

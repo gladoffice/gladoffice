@@ -23,6 +23,7 @@ describe('localizeSaveError', () => {
       'Converting a scatter is not supported.',
       'Replacing series on a pie is not supported.',
       '"Chart1" is a chart sheet; its cells cannot be edited.',
+      '"Macro1" is a dialog or macro sheet; its cells cannot be edited or duplicated.',
     ]
     for (const message of localized) {
       const mapped = localizeSaveError(message)

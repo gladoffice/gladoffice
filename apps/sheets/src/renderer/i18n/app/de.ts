@@ -298,6 +298,8 @@ export const de = {
   appPivotCellNoEdit:
     'Diese Zelle gehört zu einer PivotTable — ihre Bearbeitung wird noch nicht unterstützt.',
   appChartSheetNoEdit: 'Dies ist ein Diagrammblatt — seine Zellen können nicht bearbeitet werden.',
+  appMacroSheetNoEdit:
+    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Diagrammblätter können nicht dupliziert werden. Duplizieren Sie stattdessen das Quellarbeitsblatt.',
   appAreaStreaming:

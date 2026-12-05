@@ -253,6 +253,8 @@ export const zh = {
   // Streaming load / edit gating
   appPivotCellNoEdit: '该单元格属于数据透视表——暂不支持编辑。',
   appChartSheetNoEdit: '这是图表工作表——其单元格无法编辑。',
+  appMacroSheetNoEdit:
+    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate: '无法复制图表工作表。请改为复制源工作表。',
   appAreaStreaming: '该区域还在流式加载——稍后再试。',
   appFormulaRecordedPartial:

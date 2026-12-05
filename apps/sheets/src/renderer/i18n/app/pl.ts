@@ -293,6 +293,8 @@ export const pl = {
   appPivotCellNoEdit:
     'Ta komórka jest częścią tabeli przestawnej — edycja nie jest jeszcze obsługiwana.',
   appChartSheetNoEdit: 'To jest arkusz wykresu — jego komórek nie można edytować.',
+  appMacroSheetNoEdit:
+    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Nie można duplikować arkuszy wykresów. Zamiast tego zduplikuj arkusz źródłowy.',
   appAreaStreaming:

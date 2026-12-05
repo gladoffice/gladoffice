@@ -280,6 +280,8 @@ export const vi = {
   appReadyInitial: 'Sẵn sàng thực hiện lệnh AI cục bộ cho kết quả nhất quán.',
   appPivotCellNoEdit: 'Ô này là một phần của PivotTable — chưa hỗ trợ chỉnh sửa.',
   appChartSheetNoEdit: 'Đây là trang tính biểu đồ — không thể chỉnh sửa các ô của nó.',
+  appMacroSheetNoEdit:
+    'This is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate: 'Không thể nhân bản trang tính biểu đồ. Hãy nhân bản trang tính nguồn.',
   appAreaStreaming: 'Khu vực đó vẫn đang tải theo luồng — vui lòng thử chỉnh sửa lại sau giây lát.',
   appFormulaRecordedPartial:
