@@ -19,28 +19,22 @@ export function createLazyPictureAgentSurface(
   // Reserve the editor turn at the public call, before even the lazy agent import.
   // Stop can decline a waiting call immediately. Once started, the agent owns cancellation
   // and its reply includes the completed rollback.
-  // the runs begun and not ended: taken at the call, so an endRun made while the surface loads
-  // ends a run for good, and a second run the surface refuses leaves the first one running
-  const activeRuns = new Set<string>()
+  let activeRun: string | null = null
   let disposed = false
   const waiting = new Map<AbortController, string>()
   return {
     ...surface,
     async beginRun(request) {
-      const running = activeRuns.has(request.runId)
-      activeRuns.add(request.runId)
-      // a refused run, or one whose surface failed to load, is not kept
-      const result = await surface.beginRun(request).catch((error: unknown) => {
-        if (!running) activeRuns.delete(request.runId)
-        throw error
-      })
-      if (!result.ok && !running) activeRuns.delete(request.runId)
+      // taken at the call, so an endRun made while the surface loads ends it for good
+      activeRun = request.runId
+      const result = await surface.beginRun(request)
+      if (!result.ok && activeRun === request.runId) activeRun = null
       return result
     },
     inspect: (request) => enqueue(() => surface.inspect(request), undefined, true),
     execute(request, options) {
       if (disposed) return surface.execute(request, options)
-      if (!activeRuns.has(request.runId))
+      if (request.runId !== activeRun)
         return Promise.resolve({ ok: false, code: 'stale', message: 'The run has ended.' })
       // a picture search or the guide reads no document: no turn, so drawing and Save go on
       if (request.call.name === 'picture_search' || request.call.name === 'guide')
@@ -63,7 +57,7 @@ export function createLazyPictureAgentSurface(
       })
     },
     endRun(request) {
-      activeRuns.delete(request.runId)
+      if (activeRun === request.runId) activeRun = null
       for (const [stop, id] of waiting) {
         if (request.runId === id) {
           stop.abort()

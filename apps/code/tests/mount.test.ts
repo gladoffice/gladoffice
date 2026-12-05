@@ -31,7 +31,7 @@ describe('Code & Text editor', () => {
     const original = file('notes.txt', new Uint8Array([0xff, 0xfe, 0x48, 0x00, 0x69, 0x00]))
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, context(original))
-    expect((await handle.save()).bytes).toBe(original.bytes)
+    expect(await handle.save()).toBe(original)
     handle.dispose()
   })
 
@@ -43,7 +43,7 @@ describe('Code & Text editor', () => {
     const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
     editor.dispatch({ changes: { from: 1, insert: 'i' } })
     flushSync()
-    expect(ctx.onDirty).toHaveBeenCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenCalledWith(true, 1)
     const saved = await handle.save()
     expect([...saved.bytes]).toEqual([0xff, 0xfe, 0x48, 0x00, 0x69, 0x00])
     handle.dispose()
@@ -172,10 +172,8 @@ describe('Code & Text editor', () => {
     editor.dispatch({ changes: { from: 0, insert: 'z\r\n' } })
     flushSync()
     const written = { ...(await handle.save()), lastModified: 2 }
-    handle.saved?.(written, written.revision)
-    const again = await handle.save()
-    expect(again.bytes).toBe(written.bytes)
-    expect(again.lastModified).toBe(2)
+    handle.saved?.(written)
+    expect(await handle.save()).toBe(written)
     handle.dispose()
   })
 

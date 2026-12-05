@@ -190,11 +190,10 @@ describe('font embedding in the artboard editor', () => {
       fonts: { embed: false, scope: 'slices', families: ['Lora'] },
     })
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 1)
-    expect(saved.revision).toBe(1)
-    handle.saved?.(saved, saved.revision)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    handle.saved?.(saved)
     flushSync()
-    expect(editor.dirty).toBe(false)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
     // an AI's save follows the stored setting
     const again = await handle.save({ agent: true })
     expect((await readGlad(again.bytes)).fonts).toEqual(editor.doc.fonts)

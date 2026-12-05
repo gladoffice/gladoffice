@@ -30,14 +30,7 @@ export interface DocsHost extends EditorCapabilities {
    * it the editor falls back to a blank document.
    */
   initialOpened?(failure: string | null): void
-  /** Whether the document differs from the file it was opened from or last saved as. */
   onDirty(dirty: boolean): void
-  /**
-   * A document change: the body's, a header's or a comment's text (an undo too) or a
-   * setting outside the body, told at once from the editor's one change path, never from a
-   * comparison with the saved file (docs/spec/agent-rpc.md, One save contract).
-   */
-  onChange?(): void
   onTitle(title: string): void
   /** The opened file's fonts drawn in another face, for the shell's font notice (fonts.md). */
   onFontReport?(fonts: FontSubstitution[]): void

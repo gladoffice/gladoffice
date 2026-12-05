@@ -12,7 +12,6 @@ import {
   Skeleton,
   SpotLight,
   type Bone,
-  type BufferGeometry,
   type Camera,
   type Light,
   type Material,
@@ -245,15 +244,8 @@ export function slotsOf(object: Object3D): string[] {
 }
 
 /**
- * A mesh showing a live preview the document has not taken (edit mode's tool panel) → its
- * committed geometry, which a copy and a save take instead: a snapshot holds the document,
- * never a preview (docs/spec/agent-rpc.md, One save contract).
- */
-export const previewedGeometry = new WeakMap<Object3D, BufferGeometry>()
-
-/**
  * A deep copy of `source` with its own geometries and materials (shared ones stay shared
- * within the copy; a previewed mesh's committed geometry), each light's target wired to its own copy and each skinned mesh bound
+ * within the copy), each light's target wired to its own copy and each skinned mesh bound
  * to the copies of its bones. `map` gets every source object's copy.
  */
 export function cloneNode(source: Object3D, map = new Map<Object3D, Object3D>()): Object3D {
@@ -264,18 +256,11 @@ export function cloneNode(source: Object3D, map = new Map<Object3D, Object3D>())
     if (!c) materials.set(m, (c = m.clone()))
     return c
   }
-  // a geometry several meshes share is copied once, and stays shared in the copy
-  const geometries = new Map<BufferGeometry, BufferGeometry>()
-  const ownGeometry = (g: BufferGeometry) => {
-    let c = geometries.get(g)
-    if (!c) geometries.set(g, (c = g.clone()))
-    return c
-  }
   const walk = (a: Object3D, b: Object3D) => {
     map.set(a, b)
     const mesh = b as Mesh
     if (mesh.isMesh) {
-      mesh.geometry = ownGeometry(previewedGeometry.get(a) ?? mesh.geometry)
+      mesh.geometry = mesh.geometry.clone()
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(own) : own(mesh.material)
     }
     const target = (a as DirectionalLight).target

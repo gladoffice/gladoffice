@@ -208,10 +208,9 @@ it('an editor in the shell page gets its own captured bytes with the saved file'
 })
 
 it("the shell clears a tab's unsaved state only for the editor's latest counter", async () => {
-  // docs/spec/agent-rpc.md, One save contract: `saved` hands the editor the counter its
-  // capture held, and a capture behind the editor's last reported counter leaves the tab unsaved
+  // docs/spec/agent-rpc.md, One save contract: a change the editor counts after the Save
+  // asked for its capture leaves the tab unsaved; the next Save clears it
   let context: EditorContext | undefined
-  const saved = vi.fn()
   const tab = workspace.createTab('docs', source)
   await workspace.mountInPage(tab, document.createElement('div'), async () => ({
     mountEditor: async (_target: HTMLElement, ctx: EditorContext): Promise<EditorHandle> => {
@@ -223,7 +222,6 @@ it("the shell clears a tab's unsaved state only for the editor's latest counter"
             ? Promise.resolve({ ...source })
             : new Promise((resolve) => (finish = resolve)),
         dispose: vi.fn(),
-        saved,
       }
     },
   }))
@@ -231,17 +229,19 @@ it("the shell clears a tab's unsaved state only for the editor's latest counter"
   expect(tab.editorRevision).toBe(2)
   let saving = workspace.saveTab(tab)
   await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source, revision: 1 } as EditorCapture)
+  context!.onDirty(true, 3)
+  // a report without a counter (a re-sent state) leaves the counter as it is
+  context!.onDirty(true)
+  expect(tab.editorRevision).toBe(3)
+  finish!({ ...source })
   expect(await saving).toBe(true)
   expect(tab.dirty).toBe(true)
-  expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'report' }), 1)
   finish = undefined
   saving = workspace.saveTab(tab)
   await vi.waitFor(() => expect(finish).toBeDefined())
-  finish!({ ...source, revision: 2 } as EditorCapture)
+  finish!({ ...source })
   expect(await saving).toBe(true)
   expect(tab.dirty).toBe(false)
-  expect(saved).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'report' }), 2)
 })
 
 it("an outside tool's save of a capture hands the editor that capture's own bytes", async () => {

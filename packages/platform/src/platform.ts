@@ -468,8 +468,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       ...(handle && isDirectoryHandle(handle) ? { form: 'folder' as const } : {}),
     }
     let method: SaveResult['method']
-    // the handle this id had: a save the browser's storage does not keep rebinds nothing
-    const before = handles.has(file.id) ? { handle: handles.get(file.id) } : undefined
     saveOptions.onWrite?.()
     if (handle) {
       const entries = await writeTarget(handle, file.bytes, own)
@@ -508,11 +506,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       await storage.write(mutations)
       result.persistedLocally = true
     } catch (error) {
-      // the stored handle still names the file this id had: so does the one here, or
-      // opening that file again would send this id's next Save to the written one
-      // (docs/spec/agent-rpc.md, A capture is a copy)
-      if (before) handles.set(file.id, before.handle ?? null)
-      else handles.delete(file.id)
       throw new SavePersistenceError(result, error)
     }
     // the save's own snapshot, which nothing here keeps: no further copy of the bytes

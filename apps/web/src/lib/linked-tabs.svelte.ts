@@ -79,6 +79,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
     const generation = tab.generation
+    const revision = tab.editorRevision
     const {
       notices: _notices,
       saveAsFormat: _format,
@@ -98,7 +99,7 @@ export async function saveLinked(tab: Tab): Promise<boolean> {
       return false
     }
     if (answer.outcome === 'failed') throw new Error(answer.message || t('editorNotReady'))
-    if (tab.generation === generation && holdsLatest(tab, file)) {
+    if (tab.generation === generation && holdsLatest(tab, revision)) {
       tab.dirty = false
       await removeOwnRecovery(tab)
     }

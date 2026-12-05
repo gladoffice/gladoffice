@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Save As in another format (docs/spec/docs-format-entry.md), moved out of the mount.
+import { flushSync } from 'svelte'
 import type { Lang } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { DecryptedDocx } from './docx-crypto'
-import type { createDocsSaveCounter } from './docs-save-counter'
 import {
   docsMimeType,
   isDocsFamily,
@@ -20,8 +20,6 @@ import type { createSession } from './shared'
 export interface CaptureAsMount {
   session: ReturnType<typeof createSession>
   sourceFormat: DocsFormat
-  /** the change counter a capture reads with its snapshot (One save contract) */
-  changes: ReturnType<typeof createDocsSaveCounter>
   controller(): DocumentController | undefined
   disposed(): boolean
   encryption(): DecryptedDocx | null
@@ -49,60 +47,42 @@ export async function captureAs(mount: CaptureAsMount, target: DocsFormat, keepA
   await mount.waitUntilReady()
   const controller = mount.controller()
   if (mount.disposed() || !controller) throw closedError()
-  await controller.prepareSave()
-  if (mount.disposed()) throw closedError()
+  flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
   const owner = controller.doc?.parsed
   const name = savedName(
     session.file ? session.name : (controller.doc?.fileName ?? session.name),
     target,
   )
-  // encodeDocsAs reads the body, its settings, Info or the file as it is called, before it
-  // awaits: with the counter, at once (snapshot first); input still being typed in commits first
-  return mount.changes.capture(
-    () =>
-      encodeDocsAs(target, {
-        title: name.replace(/\.[^.]+$/, ''),
-        docx: async () =>
-          isDocsFamily(sourceFormat) &&
-          session.file &&
-          !controller.hasUnsavedChanges &&
-          !mount.encryption()
-            ? session.file.bytes
-            : (await controller.snapshotSave()()).bytes,
-        document: () => controller.editor.getJSON(),
-        styles: () => controller.ribbonStyles,
-        info: () => controller.fileCtxRef.current.docInfo ?? null,
-        convert: (format, bytes) =>
-          mount.convert(
-            {
-              direction: 'export',
-              format,
-              bytes,
-              isCurrent: () => !mount.disposed() && mount.controller()?.doc?.parsed === owner,
-            },
-            true,
-            keepAlive,
-          ),
-      }),
-    async (encoding) => {
-      const encoded = await encoding.catch((error: unknown) => {
-        throw mount.localized(error)
-      })
-      if (mount.disposed()) throw closedError()
-      return encodedFile(mount, encoded, { id: session.id, name, target })
-    },
-  )
-}
-
-/** The capture of the encoded file: its notes travel with it, and the shell shows them. */
-async function encodedFile(
-  mount: CaptureAsMount,
-  encoded: Awaited<ReturnType<typeof encodeDocsAs>>,
-  { id, name, target }: { id: string; name: string; target: DocsFormat },
-) {
-  const { closedError } = mount
+  const encoded = await encodeDocsAs(target, {
+    title: name.replace(/\.[^.]+$/, ''),
+    docx: async () =>
+      isDocsFamily(sourceFormat) &&
+      session.file &&
+      !mount.controller()!.hasUnsavedChanges &&
+      !mount.encryption()
+        ? session.file.bytes
+        : (await mount.controller()!.serializeDocument()).bytes,
+    document: () => mount.controller()!.editor.getJSON(),
+    styles: () => mount.controller()!.ribbonStyles,
+    info: () => mount.controller()!.fileCtxRef.current.docInfo ?? null,
+    convert: (format, bytes) =>
+      mount.convert(
+        {
+          direction: 'export',
+          format,
+          bytes,
+          isCurrent: () => !mount.disposed() && mount.controller()?.doc?.parsed === owner,
+        },
+        true,
+        keepAlive,
+      ),
+  }).catch((error: unknown) => {
+    throw mount.localized(error)
+  })
+  if (mount.disposed()) throw closedError()
   mount.reportFormat(encoded.diagnostics)
-  // the shell reopens the tab on the saved file or writes a copy
+  // the shell reopens the tab on the saved file or writes a copy: the notes travel
+  // with the capture and the shell shows them
   const notes = encoded.diagnostics.length
     ? [
         translate(mount.language(), 'appDocsFormatWarning', {
@@ -117,7 +97,7 @@ async function encodedFile(
     notes.push(translate(mount.language(), 'appDocsSavedWithoutPassword', { format: target }))
   if (mount.disposed()) throw closedError()
   return {
-    id,
+    id: session.id,
     name,
     bytes: bytes.slice(),
     mimeType: docsMimeType(target),

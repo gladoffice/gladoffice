@@ -50,7 +50,7 @@ describe('labels', () => {
     expect(d.labels).toHaveLength(3)
     expect(d.undo()).toBe(true)
     expect(d.labels).toHaveLength(0)
-    expect(d.canUndo).toBe(false)
+    expect(d.dirty).toBe(false)
     // faults name the field
     const bad = await applyAudioOps(d, [{ op: 'setLabel', label: 'l9', text: 'x' }])
     expect(bad).toMatchObject({ failure: { reason: 'target_not_found' } })

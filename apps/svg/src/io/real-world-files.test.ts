@@ -171,7 +171,7 @@ describe.each(FIXTURES)('a real-world file: $name', ({ name, text, moved: movedI
     const handle = await mountEditor(host, context(original))
     flushSync()
     const saved = await handle.save()
-    expect(saved.bytes).toBe(original.bytes)
+    expect(saved).toBe(original)
     expect(new TextDecoder().decode(saved.bytes)).toBe(text)
     handle.dispose()
   })

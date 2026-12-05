@@ -202,7 +202,7 @@ export class AudioDoc {
   #meta: ProjectMeta
   #undo: Snapshot[] = []
   #redo: Snapshot[] = []
-  #listeners = new Set<() => void>()
+  #saved: Snapshot
 
   constructor(
     readonly sampleRate: number,
@@ -214,6 +214,7 @@ export class AudioDoc {
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
+    this.#saved = { tracks, labels, meta }
   }
 
   /** a document of one track holding these channels */
@@ -255,23 +256,22 @@ export class AudioDoc {
     return this.#redo.length > 0
   }
 
+  get dirty(): boolean {
+    return (
+      this.#tracks !== this.#saved.tracks ||
+      this.#labels !== this.#saved.labels ||
+      this.#meta !== this.#saved.meta
+    )
+  }
+
   /** the tracks, labels and meta now (all immutable), for a save that encodes them later */
   get state(): Snapshot {
     return { tracks: this.#tracks, labels: this.#labels, meta: this.#meta }
   }
 
-  /**
-   * Hears every change of the tracks, labels or meta: a commit, an undo, a redo, the
-   * document's one change path (docs/spec/agent-rpc.md, One save contract). Returns the
-   * unsubscribe.
-   */
-  onChange(listener: () => void): () => void {
-    this.#listeners.add(listener)
-    return () => void this.#listeners.delete(listener)
-  }
-
-  #changed(): void {
-    for (const listener of this.#listeners) listener()
+  /** the given state (by default the current one) is the one on disk */
+  markSaved(state: Snapshot = this.state): void {
+    this.#saved = state
   }
 
   track(id: string): Track {
@@ -296,7 +296,6 @@ export class AudioDoc {
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
-    this.#changed()
   }
 
   /** one undo step: the project's tags replaced */
@@ -351,7 +350,6 @@ export class AudioDoc {
     this.#tracks = state.tracks
     this.#labels = state.labels
     this.#meta = state.meta
-    this.#changed()
   }
 
   /** the samples of a track's [from, to), as new buffers */

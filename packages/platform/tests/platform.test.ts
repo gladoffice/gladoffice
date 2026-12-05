@@ -762,31 +762,6 @@ describe('browser platform', () => {
     expect(await platform.autosave.get(file().id)).toEqual(file())
   })
 
-  it('a failed browser copy leaves the file handle as it was', async () => {
-    const { storage } = fixture()
-    const a = mockHandle('a.docx')
-    const b = mockHandle('b.docx')
-    let picked = a.handle
-    const platform = createPlatform({
-      storage,
-      pickers: () => ({ showSaveFilePicker: async () => picked }),
-    })
-    await platform.files.save(file(), { saveAs: true })
-    // Save As B reaches the disk, but the browser's storage is full
-    picked = b.handle
-    storage.fail = new DOMException('Full', 'QuotaExceededError')
-    await expect(platform.files.save(file(), { saveAs: true })).rejects.toMatchObject({
-      name: 'SavePersistenceError',
-      result: { method: 'file-system' },
-    })
-    expect(b.writer.write).toHaveBeenCalledOnce()
-    storage.fail = undefined
-    // the id's next Save still writes A, as the stored handle says
-    await platform.files.save(file())
-    expect(a.writer.write).toHaveBeenCalledTimes(2)
-    expect(b.writer.write).toHaveBeenCalledOnce()
-  })
-
   it('keeps newer recovery content when an older save completes', async () => {
     const { storage } = fixture()
     let release!: () => void

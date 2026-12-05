@@ -25,10 +25,10 @@ import { previewKindFor } from './preview'
 import { codeSaveFormats, convertibleFormat } from './save-formats'
 import { codeExportFormats, DOCX_MIME } from './export-formats'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
 import { loadStrings, translate } from './strings'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import './code.css'
 
 const newFileName = 'Untitled.txt'
@@ -106,20 +106,13 @@ export async function mountEditor(
   const defaultSave = (from: typeof read) =>
     from.encoding === 'utf-8' || from.bom ? { ...from } : { encoding: 'utf-8' as const, bom: false }
   let write: { encoding: TextEncodingName; bom: boolean } = defaultSave(read)
+  // the user picked the save encoding: an unedited file is then written, not returned
+  let encodingChosen = false
   // what the last save() wrote, for saved()
   let written = read
-  // a save encoding the user picked; the file's own one leaves its bytes as they are
-  let encodingChosen = false
-  const writePlace = () =>
-    encodingChosen && (write.encoding !== read.encoding || write.bom !== read.bom)
-      ? `${write.encoding}${write.bom ? ' bom' : ''}`
-      : 'as read'
-  // every change counts toward the next save, a save encoding too (docs/spec/agent-rpc.md,
-  // One save contract); the same text in the file's own encoding gives its bytes back
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
-    file: original,
-    position: () => [text, writePlace()],
-  })
+  const keepsOriginal = () =>
+    !!original && !edited && (!encodingChosen || write.encoding === read.encoding)
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   let view: EditorView | undefined
   const props = $state({
     printTarget: container,
@@ -143,6 +136,7 @@ export async function mountEditor(
       if (!edited) edited = true
       props.canReopen = false
       props.unsaved = true
+      // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
       counter.changed()
       // a new document is named from its first heading until it is saved
       if (!original && !nameGiven) {
@@ -150,13 +144,9 @@ export async function mountEditor(
         if (derived !== name) props.name = name = derived
       }
     },
-    /**
-     * The file's bytes read again in another encoding: the file opened again, no change.
-     * Null for a new document and while anything is unsaved (an edit, a save encoding): the
-     * document is then no longer the file's bytes, and a save may be holding it (Codex r12)
-     */
+    /** The file's bytes read again in another encoding; null once it is edited or new. */
     onReopenEncoding(encoding: TextEncodingName): string | null {
-      if (!original || edited || counter.dirty) return null
+      if (!original || edited) return null
       const again = decodeTextAs(original.bytes, encoding)
       text = again.text
       read = written = { encoding, bom: again.bom }
@@ -171,17 +161,13 @@ export async function mountEditor(
       // UTF-16 is written with a BOM unless the file was read without one
       const bom =
         encoding === read.encoding ? read.bom : encoding === 'utf-16le' || encoding === 'utf-16be'
-      const before = writePlace()
       write = { encoding, bom }
       encodingChosen = true
       props.saveEncoding = encoding
-      // the file's own encoding chosen with nothing else changed is no change: the file goes
-      // back byte for byte (a GB18030 character the encoder cannot write stays); another is a
-      // change like any other, and the file is no longer reopened
-      if (writePlace() === before) return
-      props.unsaved = true
-      props.canReopen = false
-      counter.changed()
+      if (!keepsOriginal()) {
+        props.unsaved = true
+        counter.changed()
+      }
     },
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
@@ -286,15 +272,15 @@ export async function mountEditor(
     vtt: 'WebVTT',
   }
   /** The text in another format, as a new file; nothing is written when it cannot be made. */
-  async function convertTo(format: string, source: string, from: string): Promise<EditorCapture> {
+  async function convertTo(format: string): Promise<EditorCapture> {
     const target = saveFormats!.find((entry) => entry.id === format)!
     props.failure = null
     try {
       const { convertText } = await import('./convert/data')
-      const converted = await convertText(source, convertibleFormat(from)!, format)
+      const converted = await convertText(text, convertibleFormat(name)!, format)
       return {
         id: crypto.randomUUID(),
-        name: `${from.replace(/\.[^.]+$/, '')}.${target.extensions[0]}`,
+        name: `${name.replace(/\.[^.]+$/, '')}.${target.extensions[0]}`,
         bytes: encodeText(converted, 'utf-8', false),
         mimeType: target.mimeType,
         lastModified: Date.now(),
@@ -328,63 +314,45 @@ export async function mountEditor(
       return epubFile(text, { ...exportSettingsFor('epub', options?.settings), headingTitle: true })
     },
     async save(options?: EditorSaveOptions): Promise<OfficeFile> {
-      // the text, its name and encoding read with the counter, at once (snapshot first): an
-      // edit made while a converter or an encoder loads is in neither
-      const format = options?.format
-      if (format && saveFormats && format !== saveFormats[0]!.id)
-        return counter.capture(
-          () => ({ text, name }),
-          (now) => convertTo(format, now.text, now.name),
-        )
+      if (options?.format && saveFormats && options.format !== saveFormats[0]!.id)
+        return convertTo(options.format)
       // Unedited files go back byte for byte, whatever their encoding.
-      const unchanged = counter.unchanged()
-      if (unchanged)
-        return counter.capture(
-          () => unchanged,
-          (file) => file,
-        )
-      return counter.capture(
-        () => ({ text, name, write, id: original?.id ?? untitledId, mime: original?.mimeType }),
-        async (now) => {
-          let bytes = isUnicodeEncoding(now.write.encoding)
-            ? encodeText(now.text, now.write.encoding, now.write.bom)
-            : (await legacyText()).encodeText(now.text, now.write.encoding, now.write.bom)
-          written = now.write
-          props.notice = null
-          if (!bytes) {
-            // the chosen encoding cannot hold a character: UTF-8 instead, and the status says so
-            bytes = encodeText(now.text, 'utf-8', false)
-            written = { encoding: 'utf-8', bom: false }
-            props.notice = translate(props.strings, 'notInEncoding', {
-              encoding: TEXT_ENCODING_LABELS[now.write.encoding],
-            })
-          }
-          return {
-            id: now.id,
-            name: now.name,
-            bytes,
-            mimeType: now.mime || mimeTypeForName(now.name),
-            lastModified: Date.now(),
-          }
-        },
-      )
+      if (original && keepsOriginal()) return original
+      let bytes = isUnicodeEncoding(write.encoding)
+        ? encodeText(text, write.encoding, write.bom)
+        : (await legacyText()).encodeText(text, write.encoding, write.bom)
+      written = write
+      props.notice = null
+      if (!bytes) {
+        // the chosen encoding cannot hold a character: UTF-8 instead, and the status says so
+        bytes = encodeText(text, 'utf-8', false)
+        written = { encoding: 'utf-8', bom: false }
+        props.notice = translate(props.strings, 'notInEncoding', {
+          encoding: TEXT_ENCODING_LABELS[write.encoding],
+        })
+      }
+      return {
+        id: original?.id ?? untitledId,
+        name,
+        bytes,
+        mimeType: original?.mimeType || mimeTypeForName(name),
+        lastModified: Date.now(),
+      }
     },
-    saved(file: OfficeFile, revision?: number) {
+    saved(file: OfficeFile) {
       original = file
       name = file.name
       // Text typed while the shell wrote this file is not in it: stay edited, so the
       // next save writes it instead of returning the file on disk.
-      edited = !counter.saved(file, revision)
-      // the file on disk is now in the encoding that was written and the next Save writes it
-      // again; an encoding chosen while it was written stays the next Save's (every capture
-      // at this counter read the same encoding, so `written` is this one's)
-      if (!edited) {
-        read = written
-        write = { ...written }
-        props.encoding = read.encoding
-        props.bom = read.bom
-        props.saveEncoding = write.encoding
-      }
+      edited = text !== decodeTextAs(file.bytes, written.encoding).text
+      // the file on disk is now in the encoding that was written
+      // and the next Save writes it again
+      read = written
+      write = { ...written }
+      encodingChosen = false
+      props.encoding = read.encoding
+      props.bom = read.bom
+      props.saveEncoding = write.encoding
       props.canReopen = !edited
       props.unsaved = edited
       props.name = name

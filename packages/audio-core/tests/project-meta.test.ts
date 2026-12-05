@@ -45,7 +45,8 @@ describe('a project meta', () => {
     const { doc, info } = await decodeProject(await readProject(bytes))
     expect(doc.meta).toEqual(META)
     expect(info).toEqual({ bits: 16 })
-    // opened, the tags are the document's as it is on disk: no undo step
+    // opened, the tags are the document's as it is on disk: no unsaved change, no undo step
+    expect(doc.dirty).toBe(false)
     expect(doc.canUndo).toBe(false)
     const entries = await writeProject(tagged(META), { bits: 16 })
     const json = new TextDecoder().decode(entries.get('project.json'))

@@ -214,37 +214,14 @@ export class PictureDoc {
   requestSurface(settles: boolean): () => ReturnType<PictureDoc['captureSurface']> {
     const requested = this.layer
     const surface = this.captureSurface()
-    // the next settle is the pending operation's, in whichever turn applies it
-    const next = this.settles + 1
-    const geometry = this.geometryVersion
-    return () => {
-      if (!settles) return surface
-      const left = this.settled.find((entry) => entry.n === next)
-      // the canvas changed after the operation left it (a turn, a crop queued between): the
-      // request is stale and acts on nothing, never on a selection read since
-      if (this.geometryVersion !== (left ? left.geometry : geometry))
-        return { selection: null, target: () => undefined, stackLayer: surface.stackLayer }
-      return {
-        // the selection right after it was applied: a change a command queued between made
-        // (a Deselect) does not reach a command requested over it
-        selection: left ? left.selection : this.selection,
-        target: this.captureTarget(requested),
-        stackLayer: surface.stackLayer,
-      }
-    }
-  }
-  /** how many times a pending operation was applied, and the selection the last few left */
-  private settles = 0
-  private settled: { n: number; selection: Uint8Array | null; geometry: number }[] = []
-  /** a pending crop, transform or tool operation was just applied (`requestSurface`) */
-  noteSettled(): void {
-    this.settles += 1
-    this.settled.push({
-      n: this.settles,
-      selection: this.selection,
-      geometry: this.geometryVersion,
-    })
-    if (this.settled.length > 8) this.settled.shift()
+    return () =>
+      settles
+        ? {
+            selection: this.selection,
+            target: this.captureTarget(requested),
+            stackLayer: surface.stackLayer,
+          }
+        : surface
   }
 
   /** whether the layer model's compositing is needed (see FullModel) */
@@ -259,10 +236,7 @@ export class PictureDoc {
   savePoint(): SavePoint {
     return { revision: this.history.savedRevision }
   }
-  /**
-   * Saved at `point` (the place its picture was read at; now by default): a step after it
-   * stays a change (a modal's; a tab's saves follow its save counter)
-   */
+  /** saved at `point` (the place its picture was read at; now by default): a step after it stays a change */
   markSaved(point = this.savePoint()): void {
     if (!this.mayWrite()) return
     this.savedRevision = point.revision
@@ -282,11 +256,6 @@ export class PictureDoc {
     this.active = 0
     this.target = 'pixels'
     this.selection = this.recordedSelection = null
-    // another picture, so another place in the history: a Save captured before it never
-    // marks this one saved; a picture still clean stays so (image-editor.md, Busy)
-    const clean = !this.dirty
-    this.history.renew()
-    if (clean) this.savedRevision = this.history.revision
     this.changed()
   }
 

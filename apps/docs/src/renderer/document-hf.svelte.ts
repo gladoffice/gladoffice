@@ -190,7 +190,6 @@ export function createDocumentHf(
         }
         if (docChanged) {
           dirtyRef.current = true
-          host.onChange?.()
           host.onDirty(true)
         }
         forceRender()

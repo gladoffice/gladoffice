@@ -86,8 +86,8 @@ export interface EditorContext {
   templateLang?: string
   /**
    * The document changed (`dirty`), with its change counter (`createSaveCounter`) when the
-   * editor keeps one: the shell's tab is unsaved until a save of that counter's capture
-   * (docs/spec/agent-rpc.md, One save contract). A clean report changes nothing.
+   * editor keeps one: a save clears the shell's tab only while the counter is the one it
+   * had when the save asked for its capture (docs/spec/agent-rpc.md, One save contract)
    */
   onDirty(dirty: boolean, revision?: number): void
   /**
@@ -331,8 +331,6 @@ export interface EditorCapture extends OfficeFile {
    * default one (docs/spec/shell.md, First save suggests the first page's title).
    */
   firstTitle?: string
-  /** the editor's change counter the capture was taken at (`SaveCounter.stamp`) */
-  revision?: number
 }
 
 /** A file type an editor can write on Save As (docs/spec/shell.md, Save as type). */
@@ -453,13 +451,8 @@ export interface EditorHandle {
    * docs/spec/document-info.md, Editors). Docs, Sheets and Slides.
    */
   documentProperties?(): void
-  /**
-   * The shell wrote the file, perhaps under a new name (Save As), from the editor's last
-   * capture for a Save (never a copy's): the document's file from now on. `revision`: the
-   * counter that capture carried; the editor is saved only if its counter is still there
-   * (`SaveCounter.saved`; docs/spec/agent-rpc.md, One save contract).
-   */
-  saved?(file: OfficeFile, revision?: number): void
+  /** The shell wrote the file, perhaps under a new name (Save As). */
+  saved?(file: OfficeFile): void
   /**
    * The extensions the editor's own compare takes (Docs' Compare, PDF's Compare): Version
    * history offers Compare for a version of one of these (docs/spec/version-history.md).

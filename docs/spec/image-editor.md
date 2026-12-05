@@ -2213,11 +2213,7 @@ one chunk on use; the worker side stays out`.
       A different tail leaves the document and the run's undo record intact.
       History destinations use document revisions across eviction. Layer commands, including Repeat
       Filter and Move arrows, keep their requested layer. Masks and Pen paths keep the geometry
-      at the gesture and are discarded if the canvas geometry changes. A key command asked
-      over a pending transform or crop acts on the selection that operation leaves, and is
-      refused if the canvas changes after it (a queued Rotate Right), never reading an empty
-      selection as "every pixel" (`Delete over a pending transform is refused after a queued
-Rotate Right, never clearing the layer`). Delete closes an open
+      at the gesture and are discarded if the canvas geometry changes. Delete closes an open
       polygon before taking its mask. A command settles open transforms, crops, text boxes and
       polygons on their own layer before changing it. Drop commits an open text box first.
 

@@ -24,8 +24,7 @@
   // Quick access (docs/spec/shell.md): the history and the unsaved state of this tab
   const canUndo = $derived(editor.document.canUndo())
   const canRedo = $derived(editor.document.canRedo())
-  // the save counter's state: an undo back to the saved file is unsaved too
-  const unsaved = $derived(editor.document.unsaved)
+  const unsaved = $derived(editor.document.isDirty())
   const save = () => editor.host.request('save')
 
   $effect(() =>

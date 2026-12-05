@@ -224,33 +224,9 @@ describe('music editor', () => {
     flushSync()
     expect(save(copy).disabled).toBe(false)
     // once saved, it has nothing to save
-    const saving = await handle.save()
-    handle.saved!(saving, saving.revision)
+    handle.saved!(await handle.save())
     flushSync()
     expect(save(copy).disabled).toBe(true)
-    handle.dispose()
-  })
-
-  it('a tempo changed while a save is taken is in neither its bytes nor its counter', async () => {
-    // Codex r11 (snapshot first): the score and the counter are read together, at once
-    const host = document.body.appendChild(document.createElement('div'))
-    const ctx = context(musicFile(sampleBytes))
-    const handle = await mountEditor(host, ctx)
-    flushSync()
-    const tempo = (bpm: number) => {
-      const field = host.querySelector<HTMLInputElement>(`input[aria-label="${en.tempo}"]`)!
-      field.value = String(bpm)
-      field.dispatchEvent(new Event('change', { bubbles: true }))
-      flushSync()
-    }
-    tempo(140)
-    const saving = handle.save()
-    tempo(150)
-    const file = await saving
-    expect(JSON.parse(new TextDecoder().decode(file.bytes)).global.bpm).toBe(140)
-    expect(file.revision).toBe(1)
-    handle.saved!(file, file.revision)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
     handle.dispose()
   })
 
@@ -258,7 +234,7 @@ describe('music editor', () => {
     const original = musicFile(sampleBytes)
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, context(original))
-    expect((await handle.save()).bytes).toBe(original.bytes)
+    expect(await handle.save()).toBe(original)
     expect(handle.saveFormats!()).toEqual([
       {
         id: 'gladmusic',
@@ -299,7 +275,7 @@ describe('music editor', () => {
       expect(await handle.save({ background: true })).toBe(original)
       const copy = await handle.save()
       expect(new TextDecoder().decode(copy.bytes)).toBe(sample)
-      handle.saved!({ ...copy, id: 'f2', name: 'copy.gladmusic' }, copy.revision)
+      handle.saved!({ ...copy, id: 'f2', name: 'copy.gladmusic' })
       flushSync()
       expect(host.querySelector('.music-status')?.textContent).not.toContain(en.newerFile)
     } finally {

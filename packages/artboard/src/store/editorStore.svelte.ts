@@ -184,13 +184,19 @@ class EditorStore {
   future = $state.raw<ArtboardDocument[]>([])
   /** unsaved changes flag for autosave */
   dirty = $state(false)
-  /** a never saved document with content (a template, a style): unsaved before an edit */
+  /**
+   * A new document with content (a template, a style, a converted deck) that was never
+   * saved: unsaved even before its first edit (docs/spec/shell.md, Quick access).
+   */
   neverSaved = $state(false)
   /** what quick access's Save follows */
   get unsaved() {
     return this.dirty || this.neverSaved
   }
-  /** Slide Master view: the pages are the master and layouts; this keeps the deck's own */
+  /**
+   * Slide Master view: the document's pages are the master and its layouts while it is
+   * open; this keeps the slides, the history and the masters as they were.
+   */
   masterView = $state.raw<{
     slides: Page[]
     pageIndex: number
@@ -198,7 +204,6 @@ class EditorStore {
     before: ArtboardDocument
     /** the master pages as the view opened (made then for a deck that had none) */
     masters: MasterPage[]
-    changes: number // the store's change count as the view opened
   } | null>(null)
 
   page = $derived(this.doc.pages[this.pageIndex])
@@ -259,7 +264,7 @@ class EditorStore {
     this.doc = step.doc
     this.textSelection = step.selection
     this.#typing = false
-    this.changed()
+    this.dirty = true
     // the editing box shows the restored runs and selection
     this.textRevision++
     return true
@@ -314,7 +319,7 @@ class EditorStore {
           draft.updatedAt = Math.max(Date.now(), this.doc.updatedAt + 1)
         })
     // derived-data syncs (noHistory) shouldn't flip the unsaved indicator
-    if (!opts.noHistory) this.changed()
+    if (!opts.noHistory) this.dirty = true
     this.standard.changed(!!opts.noHistory)
   }
 
@@ -371,14 +376,6 @@ class EditorStore {
     this.dirty = false
   }
 
-  onChange: (() => void) | null = null // told of every change at once (agent-rpc.md, One save contract)
-  changed() {
-    this.dirty = true
-    this.#changes += 1
-    this.onChange?.()
-  }
-  #changes = 0 // how many changes, so Master View knows whether one was made inside it
-
   // ───────────────────────── Slide Master view
 
   /** Open Slide Master view: the pages become the master and its layouts. */
@@ -396,7 +393,6 @@ class EditorStore {
       past: this.past,
       before,
       masters,
-      changes: this.#changes,
     }
     this.doc = {
       ...opened,
@@ -437,13 +433,16 @@ class EditorStore {
     if (!view) return
     this.#clearModes()
     const closed = this.#closedDoc()
-    // a change in the view (a master edit, Loop until Esc…) was counted when made and a save
-    // wrote this closed document: closing is none; opening and closing alone changes nothing
-    const changed = this.#changes !== view.changes
+    // only an edit counts: opening and closing the view leaves the deck as it was
+    // (Loop until Esc may be toggled in the view: the Present menu stays)
+    const changed =
+      JSON.stringify([closed.pages, closed.masters, closed.show]) !==
+      JSON.stringify([view.slides, view.masters, view.before.show])
     this.masterView = null
     this.doc = changed ? closed : view.before
     this.past = changed ? [...view.past, view.before].slice(-HISTORY_LIMIT) : view.past
     this.future = []
+    if (changed) this.dirty = true
     this.pageIndex = clamp(view.pageIndex, 0, this.doc.pages.length - 1)
     this.selection = []
   }
@@ -463,7 +462,7 @@ class EditorStore {
     this.pageIndex = pi
     this.selection = this.selection.filter((id) => valid.has(id))
     this.#clearModes()
-    this.changed()
+    this.dirty = true
   }
 
   /**
@@ -479,7 +478,7 @@ class EditorStore {
     this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
     this.future = this.future.map(amend)
     this.doc = amend(this.doc)
-    this.changed()
+    this.dirty = true
     return true
   }
 
@@ -505,19 +504,17 @@ class EditorStore {
     this.#gestureStart ??= this.doc
   }
 
-  endGesture(back = false /* the document as the gesture found it, no undo step */) {
+  endGesture() {
     const start = this.#gestureStart
     this.#gestureStart = null
     this.snapLines = []
     // a no-op gesture (no mutation) must NOT create a phantom undo step,
     // wipe the redo stack, or flip the dirty flag
-    if (!start || this.doc === start) return
-    if (back) this.doc = start
-    else {
+    if (start && this.doc !== start) {
       this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), start]
       this.future = []
+      this.dirty = true
     }
-    this.changed()
   }
 
   // ───────────────────────── selection
@@ -1472,7 +1469,9 @@ class EditorStore {
     const el = findElement(this.page, id)
     const start = this.#gestureStart?.pages[this.pageIndex]
     // a text made for this edit (a shape's) and left empty: the page as it was, no undo step
-    this.endGesture(el?.type === 'text' && !el.text.trim() && !!start && !findElement(start, id))
+    if (el?.type === 'text' && !el.text.trim() && start && !findElement(start, id))
+      this.doc = this.#gestureStart!
+    this.endGesture()
     if (el?.type === 'text' && !el.placeholder && !el.text.trim()) this.deleteElements([id])
   }
 
@@ -1486,7 +1485,8 @@ class EditorStore {
   stopCrop(cancel = false /* back as it was when cropping began, no undo step */) {
     if (!this.croppingId) return
     this.croppingId = null
-    this.endGesture(cancel)
+    if (cancel && this.#gestureStart) this.doc = this.#gestureStart
+    this.endGesture()
   }
 
   /** Edit Points: the shape's outline becomes its own path of absolute commands */

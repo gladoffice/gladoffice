@@ -13,9 +13,6 @@ describe('setDocumentInfo in the audio catalogue', () => {
   it('setDocumentInfo sets the tags as one undo step the editor undoes and redoes', () => {
     const doc = twoTracks()
     const tracks = doc.tracks
-    // the document's one change path (docs/spec/agent-rpc.md, One save contract)
-    let changes = 0
-    doc.onChange(() => (changes += 1))
     const r = applyAudioOpsSync(doc, [
       op({ title: 'Interview', authors: [{ name: 'Ana', role: 'artist' }], album: 'Talks' }),
       op({ keywords: ['radio'], date: '2026-12-02' }),
@@ -28,9 +25,9 @@ describe('setDocumentInfo in the audio catalogue', () => {
       album: 'Talks',
       date: '2026-12-02',
     })
-    // the sound is untouched, the document changed once
+    // the sound is untouched, the document unsaved
     expect(doc.tracks).toBe(tracks)
-    expect(changes).toBe(1)
+    expect(doc.dirty).toBe(true)
     // "" and [] remove a field, the others stay
     applyAudioOpsSync(doc, [op({ album: '', keywords: [] })])
     expect(doc.meta).toEqual({
@@ -43,7 +40,7 @@ describe('setDocumentInfo in the audio catalogue', () => {
     expect(doc.meta.album).toBe('Talks')
     doc.undo()
     expect(doc.meta).toEqual({})
-    expect(doc.canUndo).toBe(false)
+    expect(doc.dirty).toBe(false)
     doc.redo()
     expect(doc.meta.title).toBe('Interview')
     // the catalogue lists it in its own group

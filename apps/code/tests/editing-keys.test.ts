@@ -135,7 +135,7 @@ describe('Code & Text keys', () => {
     // the shell's save writes the text the editor holds, and Save is off again once saved
     const written = await handle.save()
     expect(new TextDecoder().decode(written.bytes)).toBe('one two')
-    handle.saved?.(written, written.revision)
+    handle.saved?.(written)
     flushSync()
     expect(control('quick.save').disabled).toBe(true)
     handle.dispose()

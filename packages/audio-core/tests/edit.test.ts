@@ -59,27 +59,6 @@ describe('edit', () => {
     expect(doc.renderTrack(id, 95, 96)[0]![0]).toBe(0.5)
   })
 
-  it('every commit, undo and redo is heard as a change', () => {
-    // docs/spec/agent-rpc.md, One save contract: the document's one change path
-    const { doc, id } = docWith(100)
-    let heard = 0
-    const stop = doc.onChange(() => (heard += 1))
-    doc.cut(id, 10, 30)
-    doc.setLabels([{ id: 'l1', text: 'x', at: 0, end: 5 }])
-    expect(heard).toBe(2)
-    doc.undo()
-    doc.undo()
-    // back where it opened, a change all the same
-    expect(heard).toBe(4)
-    doc.redo()
-    expect(heard).toBe(5)
-    // a copy changes nothing
-    doc.copy(id, 0, 5)
-    stop()
-    doc.undo()
-    expect(heard).toBe(5)
-  })
-
   it('undo restores the samples without copying the file', () => {
     const length = 2_000_000
     const { doc, left, right, id } = docWith(length)
@@ -92,6 +71,7 @@ describe('edit', () => {
     expect(doc.undo()).toBe(true)
     expect(doc.undo()).toBe(true)
     expect(doc.canUndo).toBe(false)
+    expect(doc.dirty).toBe(false)
     // the clips point at the very same buffers: nothing was copied
     for (const clip of doc.tracks[0]!.clips) {
       expect(clip.source[0]).toBe(left)

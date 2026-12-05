@@ -152,55 +152,8 @@ describe('3D editor', () => {
     expect(row('m1').textContent).toContain('chair')
     const file = await handle!.save()
     expect(file.name).toBe('chair.glb')
-    handle!.saved!(file, file.revision)
-    // saved: the next Save is the file written
-    expect((await handle!.save()).bytes).toBe(file.bytes)
-  })
-
-  it('a 3D edit made while a save writes keeps the scene unsaved and the next save writes it', async () => {
-    const ctx = await open()
-    button('Add')!.click()
-    flushSync()
-    menuItem('Cube')!.click()
-    await settle()
-    const first = await handle!.save()
-    // another cube while the shell writes the first capture
-    button('Add')!.click()
-    flushSync()
-    menuItem('Cube')!.click()
-    await settle()
-    const reports = vi.mocked(ctx.onDirty).mock.calls.length
-    handle!.saved!(first, first.revision)
-    expect(vi.mocked(ctx.onDirty).mock.calls.length).toBe(reports + 1)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
-    const second = await handle!.save()
-    expect(second.bytes).not.toBe(first.bytes)
-    expect(doc.describe()).toHaveLength(2)
-    expect(JSON.parse(new TextDecoder().decode(second.bytes)).tree).toHaveLength(2)
-  })
-
-  it('a 3D edit made while the GLB is written is in neither the bytes nor the counter of that save', async () => {
-    // Codex r11 P1.1 (snapshot first): the scene and the counter are read together, at once
-    const ctx = await open()
-    button('Add')!.click()
-    flushSync()
-    menuItem('Cube')!.click()
-    await settle()
-    let finish!: () => void
-    doc.writing = new Promise<void>((done) => (finish = done))
-    const saving = handle!.save()
-    await settle()
-    // another cube while the exporter works
-    button('Add')!.click()
-    flushSync()
-    menuItem('Cube')!.click()
-    await settle()
-    finish()
-    const first = await saving
-    expect(first.revision).toBe(1)
-    expect(JSON.parse(new TextDecoder().decode(first.bytes)).tree).toHaveLength(1)
-    handle!.saved!(first, first.revision)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
+    handle!.saved!(file)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
   })
 
   it('adding a cube from the toolbar selects it and is one undo step', async () => {

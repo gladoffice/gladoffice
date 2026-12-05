@@ -75,7 +75,6 @@ export function makeContext(ed: EditorState): ToolContext {
       }
       ed.dialog = request
       signal?.addEventListener('abort', cancel, { once: true })
-      if (request.holdsTurn) turnDialogOpened(ed, request)
       ed.dialogCentred = options?.centred ?? false
       ed.dialogModal = options?.modal ?? false
       // on a phone the Layers sheet would cover a dialog opened from it (Layer style, adjustment layers)
@@ -103,16 +102,6 @@ export function makeContext(ed: EditorState): ToolContext {
 }
 
 /** Enter or Escape in a command's dialog: its `ok` or `cancel`, then it closes */
-/**
- * A command opened a dialog in its turn: the Saves waiting behind it hear of it once the
- * dialog is set up (a Save cancels it, bytes for elsewhere answer "not ready": Busy)
- */
-function turnDialogOpened(ed: EditorState, request: EditorState['dialog']) {
-  queueMicrotask(() => {
-    if (ed.dialog !== request) return
-    for (const watcher of [...ed.turnDialogWatchers]) watcher()
-  })
-}
 export function closeDialog(ed: EditorState, how: 'ok' | 'cancel') {
   const request = ed.dialog
   if (!request) return
@@ -132,7 +121,6 @@ export async function modalAnswer<T>(
   const stop = new AbortController()
   const request = { props: {}, holdsTurn: ed.queue.running, replaced: () => stop.abort() }
   ed.dialog = request
-  if (request.holdsTurn) turnDialogOpened(ed, request)
   try {
     return await open(stop.signal)
   } finally {

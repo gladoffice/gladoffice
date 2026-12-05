@@ -1469,53 +1469,9 @@ describe('audio editor usability', () => {
     press('z', { ctrlKey: true })
     expect(save().disabled).toBe(false)
     const file = await handle!.save()
-    handle!.saved!(file, file.revision)
+    handle!.saved!(file)
     flushSync()
     expect(save().disabled).toBe(true)
-  })
-
-  it('an audio edit made while a save writes keeps the sound unsaved and the next save writes it', async () => {
-    const ctx = await open(wavFile())
-    doubleByPaste()
-    const first = await handle!.save()
-    // trimmed while the shell writes the first capture
-    doubleByPaste()
-    const reports = vi.mocked(ctx.onDirty).mock.calls.length
-    handle!.saved!(first, first.revision)
-    // not saved: the shell hears the counter again
-    expect(vi.mocked(ctx.onDirty).mock.calls.length).toBe(reports + 1)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
-    // a recovery copy and the next Save write the sound as it is, never the earlier file
-    const recovery = await handle!.save({ background: true })
-    const second = await handle!.save()
-    expect(recovery.bytes).not.toBe(first.bytes)
-    expect(second.bytes).not.toBe(first.bytes)
-    expect(second.bytes.length).toBeGreaterThan(first.bytes.length)
-    expect(second.revision).toBe(2)
-  })
-
-  it('an undo while a save encodes is in neither the bytes nor the counter of that capture', async () => {
-    // Codex r11 P1.1 (snapshot first): the mix and the counter are read together, at once
-    const ctx = await open(wavFile())
-    doubleByPaste()
-    let finish!: () => void
-    encodeMp3.mockImplementationOnce(async () => {
-      await new Promise<void>((done) => (finish = done))
-      return Uint8Array.of(0xff, 0xfb, 0x90, 1)
-    })
-    const saving = handle!.save({ format: 'mp3', agent: true })
-    await vi.waitFor(() => expect(finish).toBeDefined())
-    // undone while the encoder works
-    press('z', { ctrlKey: true })
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
-    finish()
-    const capture = await saving
-    // the doubled sound under the counter it was doubled at
-    expect(capture.revision).toBe(1)
-    handle!.saved!(capture, capture.revision)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
-    const next = await handle!.save({ background: true })
-    expect(next.revision).toBe(2)
   })
 
   it('the editor, the transport and the canvases have roles and names; the scrollbar is no tab stop', async () => {

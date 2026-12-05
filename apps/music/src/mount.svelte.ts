@@ -24,8 +24,8 @@ import {
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { playbackReporter } from '@gladoffice/platform/playback'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
@@ -142,14 +142,10 @@ export async function mountEditor(
   const tabName = () => (ownFile ? name : sourceBase(name))
   let untitledId: string = crypto.randomUUID()
   let edited = !!importedName
-  // every change counts toward the next save (docs/spec/agent-rpc.md, One save contract);
-  // an imported file is no score of this format to give back
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
-    ...(importedName ? {} : { file: original }),
-  })
   /** the running export's or import's Cancel (docs/spec/music.md, Interchange) */
   let running: AbortController | null = null
   const controller = new MusicController(doc)
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   /** the scores Save has read back and found to open (by identity: each step is a new one) */
   const readBack = new WeakSet<MusicDoc>()
   controller.readOnly = readOnly
@@ -160,6 +156,7 @@ export async function mountEditor(
   controller.onChange = (next) => {
     edited = true
     props.unsaved = true
+    // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
     counter.changed()
     if (deriveName) {
       const derived = nameFor(next.meta.title, translate(strings, 'untitledTitle'))
@@ -518,35 +515,27 @@ export async function mountEditor(
     async save(options): Promise<OfficeFile> {
       // a recovery copy of a read-only file is the file itself; a user's save is a Save As
       // (onSaveAsFirst) and writes this version's file
-      if (original && readOnly && options?.background) return original
-      const unchanged = readOnly ? undefined : counter.unchanged()
-      // the score and the counter read together, at once (snapshot first)
-      return counter.capture(
-        () => {
-          if (unchanged) return unchanged
-          // never a file that does not open again: a save, and a background recovery copy,
-          // read it back once per state (a step's score is a new object); a refused recovery
-          // copy leaves the shell's last one in place (format-ops.md, setBar)
-          const doc = controller.doc
-          let bytes: Uint8Array
-          if (readBack.has(doc)) bytes = serialize(doc)
-          else
-            try {
-              bytes = serializeReadable(doc)
-              readBack.add(doc)
-            } catch (error) {
-              throw new Error(translate(props.strings, 'scoreNotSaved'), { cause: error })
-            }
-          return {
-            id: original?.id ?? untitledId,
-            name,
-            bytes,
-            mimeType: MUSIC_MIME,
-            lastModified: Date.now(),
-          }
-        },
-        (file) => file,
-      )
+      if (original && (readOnly ? options?.background : !edited)) return original
+      // never a file that does not open again: a save, and a background recovery copy, read
+      // it back once per state (a step's score is a new object); a refused recovery copy
+      // leaves the shell's last one in place (format-ops.md, setBar)
+      const doc = controller.doc
+      let bytes: Uint8Array
+      if (readBack.has(doc)) bytes = serialize(doc)
+      else
+        try {
+          bytes = serializeReadable(doc)
+          readBack.add(doc)
+        } catch (error) {
+          throw new Error(translate(props.strings, 'scoreNotSaved'), { cause: error })
+        }
+      return {
+        id: original?.id ?? untitledId,
+        name,
+        bytes,
+        mimeType: MUSIC_MIME,
+        lastModified: Date.now(),
+      }
     },
     saveFormats: () => SAVE_FORMATS,
     // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
@@ -563,7 +552,7 @@ export async function mountEditor(
           }
         })
     },
-    saved(file: OfficeFile, revision?: number) {
+    saved(file: OfficeFile) {
       if (readOnly) {
         // saved as this version's file: editable from now on
         readOnly = controller.readOnly = false
@@ -574,7 +563,8 @@ export async function mountEditor(
       ownFile = true
       deriveName = false
       // a change made while the shell wrote the file is not in it
-      edited = !counter.saved(file, revision)
+      edited =
+        new TextDecoder().decode(serialize(controller.doc)) !== new TextDecoder().decode(file.bytes)
       props.unsaved = edited
     },
     exportFormats: () => exportFormats,

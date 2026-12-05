@@ -5,7 +5,6 @@
  */
 export { LIMITS, SceneDoc, SceneOpError, USAGE as OP_USAGE, type SceneDocOptions } from './doc'
 export { meshParts } from './parts'
-export { previewedGeometry } from './nodes'
 export { primitiveDefaults } from './primitives'
 export type {
   ApplyOptions,

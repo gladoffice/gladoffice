@@ -60,30 +60,18 @@ const captureIds = new WeakMap<Uint8Array, string>()
  */
 export function savedMessage(captured: OfficeFile, written: OfficeFile, clean: boolean) {
   const capture = captureIds.get(captured.bytes)
-  const {
-    bytes: _bytes,
-    revision: _revision,
-    ...meta
-  } = written as OfficeFile & {
-    revision?: number
-  }
-  // the editor's change counter the capture held: the editor is saved only while it is there
-  const revision = revisionOf(captured)
-  const counted = revision === undefined ? {} : { revision }
+  const { bytes: _bytes, ...meta } = written
   return capture
-    ? ({ type: 'saved', file: meta, capture, clean, ...counted } as const)
-    : ({ type: 'saved', file: { ...meta, bytes: written.bytes }, clean, ...counted } as const)
+    ? ({ type: 'saved', file: meta, capture, clean } as const)
+    : ({ type: 'saved', file: written, clean } as const)
 }
 
-/** the editor's change counter a capture holds (docs/spec/agent-rpc.md, One save contract) */
-const revisionOf = (capture: OfficeFile) => (capture as { revision?: number }).revision
-
 /**
- * Whether `captured` holds the editor's latest change: a save of it may clear the tab's
- * unsaved state (an editor without a counter: always)
+ * Whether the editor's change counter is still `revision`, the one it reported last before
+ * a save asked for its capture: only then may that save clear the tab's unsaved state (an
+ * editor without a counter: always; docs/spec/agent-rpc.md, One save contract)
  */
-export function holdsLatest(tab: Tab, captured: OfficeFile): boolean {
-  const revision = revisionOf(captured)
+export function holdsLatest(tab: Tab, revision: number | undefined): boolean {
   return revision === undefined || tab.editorRevision === undefined
     ? true
     : revision === tab.editorRevision
@@ -449,6 +437,7 @@ export async function saveTab(
     // the tab's busy ring paints before the editor starts its capture
     await nextPaint()
     const generation = tab.generation
+    const revision = tab.editorRevision
     // the outside agent's edits this capture holds; one noted later is its own version
     const outsideSeen = git?.outsideEditsSeen()
     // what a Save As in another format changed, in the user's language; not file data
@@ -545,7 +534,7 @@ export async function saveTab(
     tab.named = true
     // the app saved it somewhere of its own: the outside tool's path is not this file's now
     tab.agentPath = undefined
-    if (tab.generation === generation && holdsLatest(tab, file)) tab.dirty = false
+    if (tab.generation === generation && holdsLatest(tab, revision)) tab.dirty = false
     const result = platform.files.lastSaveResult(saved.id)
     tab.saveMethod = result?.method
     // the saved file holds the capture's bytes, which its editor still has
@@ -654,7 +643,7 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, generation: numbe
     tab.file = stored
     tab.title = stored.name
     tab.named = true
-    if (unchanged && holdsLatest(tab, file)) tab.dirty = false
+    if (unchanged) tab.dirty = false
     tab.saveMethod = 'file-system'
     // the capture the tool wrote, named: the editor marks saved only what it captured
     tab.send(savedMessage(file, stored, !tab.dirty))

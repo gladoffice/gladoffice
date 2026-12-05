@@ -126,7 +126,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.untouched = false
       tab.generation += 1
     }
-    // the editor's change counter, which a save's capture must still hold to clear `dirty`
+    // the editor's change counter: a Save clears `dirty` only while it is still the one the
+    // Save read when it asked for the capture
     if (data.revision !== undefined) tab.editorRevision = data.revision
     clearTimeout(tab.autosaveTimer)
     // an edit is input, even from a frame whose keys the shell cannot see
@@ -506,7 +507,7 @@ export async function mountInPage(
           )
       } else if (message.type === 'saved') {
         const file = captures.savedFile(message)
-        if (file) handle?.saved?.(file, message.revision)
+        if (file) handle?.saved?.(file)
       }
       // an item a library chose for this tab (docs/spec/libraries.md, 5): its insert runs only
       // while the tab is writable (its file not edited in another window), else it is refused

@@ -197,7 +197,7 @@ it('Docs New Window derives a saved document without changing the source', async
   expect(vi.mocked(view.ctx.onTitle).mock.calls).toHaveLength(titleCalls)
   expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false)
   copy.bytes[0] ^= 0xff
-  expect(await view.handle.save()).toEqual({ ...file, revision: expect.any(Number) })
+  expect(await view.handle.save()).toEqual(file)
 })
 
 it('Docs New Window includes unsaved edits and preserves source undo and dirty state', async () => {
@@ -261,7 +261,7 @@ it('Docs New Window preserves Markdown source format and exact untouched bytes',
   expect(copy).toMatchObject({ name: 'Notes.md', mimeType: 'text/markdown', bytes: file.bytes })
   expect(copy.bytes).not.toBe(file.bytes)
   copy.bytes[0] ^= 0xff
-  expect(await view.handle.save()).toEqual({ ...file, revision: expect.any(Number) })
+  expect(await view.handle.save()).toEqual(file)
 })
 
 it('Docs New Window fails explicitly when the host cannot open derived documents', async () => {
@@ -273,7 +273,7 @@ it('Docs New Window fails explicitly when the host cannot open derived documents
   )
   expect.soft(result).toBeInstanceOf(Error)
   expect.soft(view.blank).not.toHaveBeenCalled()
-  expect(await view.handle.save()).toEqual({ ...file, revision: expect.any(Number) })
+  expect(await view.handle.save()).toEqual(file)
   expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
 })
 
@@ -300,5 +300,5 @@ it('Docs New Window without a document asks the shell for a blank document', asy
   expect(view.blank).toHaveBeenCalledOnce()
   expect((view.blank.mock.calls[0][0] as CustomEvent).detail).toEqual({ kind: 'docs' })
   expect(view.ctx.openNew).not.toHaveBeenCalled()
-  expect(await view.handle.save()).toEqual({ ...file, revision: expect.any(Number) })
+  expect(await view.handle.save()).toEqual(file)
 })

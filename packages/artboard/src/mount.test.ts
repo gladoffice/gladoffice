@@ -120,20 +120,19 @@ describe('mountEditor', () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Flyer')
-    expect(ctx.onDirty).not.toHaveBeenCalled()
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
 
     editor.addElements([createText({ id: 'hello', text: 'Hello' })])
     flushSync()
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 1)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
 
     const file = await handle.save()
     flushSync()
     // saved once the host has written the file
-    expect(editor.dirty).toBe(true)
-    handle.saved?.(file, file.revision)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    handle.saved?.(file)
     flushSync()
-    expect(editor.dirty).toBe(false)
-    expect(ctx.onDirty).toHaveBeenCalledTimes(1)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
     expect(file.name).toBe('Flyer.glad')
     expect(file.mimeType).toBe(GLADOFFICE_MIME)
     const doc = await readGlad(file.bytes)
@@ -149,7 +148,7 @@ describe('mountEditor', () => {
     flushSync()
     expect(editor.doc.name).toBe('Spring sale')
     expect(editor.past).toHaveLength(0)
-    expect(ctx.onDirty).not.toHaveBeenCalled()
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
     const file = await handle.save()
     expect(file.name).toBe('Spring sale.glad')
     handle.dispose()
@@ -394,8 +393,7 @@ describe('mountEditor', () => {
     const handle = await mountEditor(container(), context({ template: 'poster-z', templates }))
     expect(editor.dirty).toBe(false)
     expect(editor.unsaved).toBe(true)
-    const first = await handle.save()
-    handle.saved?.(first, first.revision)
+    handle.saved?.(await handle.save())
     expect(editor.unsaved).toBe(false)
     handle.dispose()
     const blank = await mountEditor(container(), context({ blank: { width: 800, height: 600 } }))
@@ -730,18 +728,17 @@ describe('saving and the unsaved state', () => {
     flushSync()
     // The host must hear before its asynchronous disk write has completed.
     expect(onDirty.mock.calls.length).toBeGreaterThan(before)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
-    handle.saved?.(captured, captured.revision)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    handle.saved?.(captured)
     flushSync()
     expect(editor.dirty).toBe(true)
-    // not saved: the host hears the counter again
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
     expect((await readGlad(captured.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one'])
     const next = await handle.save()
     expect((await readGlad(next.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one', 'two'])
-    handle.saved?.(next, next.revision)
+    handle.saved?.(next)
     flushSync()
-    expect(editor.dirty).toBe(false)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
     handle.dispose()
   })
 
@@ -818,17 +815,15 @@ describe('saving and the unsaved state', () => {
     // the user keeps typing while the deck is written
     editor.addElements([createText({ id: 'two', text: 'Two' })])
     flushSync()
+    const reports = onDirty.mock.calls.length
     release()
-    const captured = await saving
+    await saving
     flushSync()
     expect(written).toEqual([['one']])
-    // the host heard the edit's counter, past the capture's, before the save resolved: it
-    // keeps the tab unsaved, and the editor too once told the capture was written
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
-    expect(onDirty.mock.lastCall![1]).toBeGreaterThan(captured.revision!)
-    handle.saved?.(captured, captured.revision)
-    flushSync()
     expect(editor.dirty).toBe(true)
+    // the host hears of the edit before the save resolves, so it keeps the tab unsaved
+    expect(onDirty.mock.calls.length).toBeGreaterThan(reports)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
     handle.dispose()
   })
 
@@ -909,50 +904,8 @@ describe('saving and the unsaved state', () => {
     const saving = handle.save()
     // a measured text height, as the canvas writes it
     editor.mapDocument((d) => void (d.pages[0]!.elements[0]!.height = 31), { noHistory: true })
-    const captured = await saving
-    handle.saved?.(captured, captured.revision)
+    handle.saved?.(await saving)
     flushSync()
-    expect(editor.dirty).toBe(false)
-    handle.dispose()
-  })
-
-  it('an edit made while a design is encoded is in neither the bytes nor the counter of that save', async () => {
-    // Codex r11 (snapshot first): the document and the counter are read together, at once
-    const ctx = context()
-    const handle = await mountEditor(container(), ctx)
-    editor.addElements([createText({ id: 'one', text: 'First edit' })])
-    flushSync()
-    const saving = handle.save()
-    editor.addElements([createText({ id: 'two', text: 'While encoding' })])
-    const captured = await saving
-    expect(captured.revision).toBe(1)
-    expect((await readGlad(captured.bytes)).pages[0]!.elements.map((e) => e.id)).toEqual(['one'])
-    handle.saved?.(captured, captured.revision)
-    expect(editor.dirty).toBe(true)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
-    handle.dispose()
-  })
-
-  it('font embedding and template music set while a save writes are changes the save lacks', async () => {
-    // Codex r11 P1.3: changes with no edit stamp go through the store's one change path
-    const ctx = context()
-    const handle = await mountEditor(container(), ctx)
-    editor.addElements([createText({ id: 'one', text: 'Edit' })])
-    flushSync()
-    const first = await handle.save()
-    const { setFontEmbedSetting } = await import('./fonts/embedding')
-    setFontEmbedSetting(editor, { embed: false, scope: 'slices', families: ['Lora'] })
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 2)
-    handle.saved?.(first, first.revision)
-    expect(editor.dirty).toBe(true)
-    const second = await handle.save()
-    // a template's music joining the step that made the document
-    expect(editor.amendFrom(editor.doc, (d) => void (d.name = 'With music'))).toBe(true)
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 3)
-    handle.saved?.(second, second.revision)
-    expect(editor.dirty).toBe(true)
-    const third = await handle.save()
-    handle.saved?.(third, third.revision)
     expect(editor.dirty).toBe(false)
     handle.dispose()
   })

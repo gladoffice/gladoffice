@@ -9,8 +9,6 @@ export interface BrowserDocsProps {
   lang: Lang
   aiAvailable: boolean
   markdown: boolean
-  /** unsaved as the shell hears it, from the save counter (Quick Access's Save) */
-  unsaved?: boolean
   onReady(controller: DocumentController): void
   /** Shell writer progress and Keep/Discard controls for the live draft. */
   agentWriter?: DocsAgentWriter | undefined

@@ -50,7 +50,6 @@
     aiAvailable = false,
     active = true,
     markdown = false,
-    unsaved = undefined,
   }: {
     host: DocsHost
     lang: Lang
@@ -58,8 +57,6 @@
     aiAvailable?: boolean
     active?: boolean
     markdown?: boolean
-    /** unsaved as the shell hears it (the save counter): an undo back to the file too */
-    unsaved?: boolean
   } = $props()
   let root: HTMLDivElement
   const vm = createDocumentController({
@@ -151,7 +148,7 @@
 {#snippet quickActions()}<QuickAccess
     {lang}
     screenTips
-    canSave={vm.hasDoc && (unsaved ?? vm.hasUnsavedChanges)}
+    canSave={vm.hasDoc && vm.hasUnsavedChanges}
     canUndo={vm.hasDoc && vm.histState.canUndo}
     canRedo={vm.hasDoc && vm.histState.canRedo}
     onSave={() => void vm.save(false)}

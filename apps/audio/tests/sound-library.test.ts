@@ -216,7 +216,7 @@ describe('the sound effects library', () => {
     expect(handle.undo!()).toBe(false)
     expect(await deliverLibraryItem(handle, pop, () => true)).toBe(true)
     // an edit of this document (the pop's 0.15 s), one undo step
-    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, expect.any(Number))
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true, 1)
     flushSync()
     expect(ui.host.textContent).toContain('Length 0:00.150')
     expect(handle.undo!()).toBe(true)
@@ -265,7 +265,7 @@ describe('the sound effects library', () => {
     // the lock moves while the sound's code loads
     writable = false
     expect(await taken).toBe(false)
-    expect(ctx.onDirty).not.toHaveBeenCalledWith(true)
+    expect(vi.mocked(ctx.onDirty).mock.calls.map(([dirty]) => dirty)).not.toContain(true)
     expect(handle.undo!()).toBe(false)
   })
 })

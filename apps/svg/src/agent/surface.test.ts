@@ -218,7 +218,7 @@ describe('svg agent surface', () => {
 
   it('svg_apply setDocumentInfo is one history step and svg_read shows it', async () => {
     const { editor, surface, begin, call, end } = setup()
-    expect(editor.document.unsaved).toBe(false)
+    expect(editor.document.isDirty()).toBe(false)
     await begin('info')
     const set = await call('info', 'svg_apply', {
       ops: [
@@ -234,7 +234,7 @@ describe('svg agent surface', () => {
       language: ['en'],
     }
     expect(editor.document.project.info).toEqual(info)
-    expect(editor.document.unsaved).toBe(true)
+    expect(editor.document.isDirty()).toBe(true)
     const read = await call('info', 'svg_read', {})
     expect(JSON.parse(read.output).info).toEqual(info)
     // an Office-only field is refused with the reason, and nothing changes

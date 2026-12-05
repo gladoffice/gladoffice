@@ -86,19 +86,20 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
   })
-  // every change counts toward the next save, an undo too (docs/spec/agent-rpc.md, One save
-  // contract); heard before the controller's own listener, which shows it
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
-    file: original,
-    unsaved: converted,
-  })
-  const stopCounting = doc.onChange(() => counter.changed())
   const report = () => {
     props.canUndo = doc.canUndo
     props.canRedo = doc.canRedo
-    props.unsaved = counter.dirty
+    const unsaved = doc.dirty || converted
+    // a change is heard from the counter below; a return to saved from here
+    if (!unsaved && props.unsaved) context.onDirty(false)
+    props.unsaved = unsaved
   }
   const controller = new SceneController(doc, report)
+  // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
+  const stopCounting = doc.onChange(() => {
+    if (doc.dirty || converted) counter.changed()
+  })
   controller.strings = strings
   controller.lang = context.lang
   controller.title = base(name)
@@ -156,23 +157,16 @@ export async function mountEditor(
       // an export is written under its own name; the scene's file and name stay
       if (chosen?.export) return exported(chosen)
       if (chosen && !name.toLowerCase().endsWith('.glb')) name = `${base(name)}.glb`
-      // the saved file only while nothing changed since that save captured it
-      const unchanged = counter.unchanged()
-      const fileName = name
-      // the scene and the counter read together, at once; the GLB written from that copy
-      return counter.capture(
-        () => (unchanged && !converted && !chosen ? unchanged : doc.snapshot()),
-        async (taken) => (typeof taken === 'function' ? file(await taken(), GLB, fileName) : taken),
-      )
+      if (original && !doc.dirty && !converted && !chosen) return original
+      return file(await doc.save(), GLB, name)
     },
     saveFormats: () => FORMATS,
-    saved(saved: OfficeFile, revision?: number) {
+    saved(saved: OfficeFile) {
       original = saved
       name = saved.name
       converted = false
       controller.title = base(name)
-      // a change made while the shell wrote the file is not in it: still unsaved
-      counter.saved(saved, revision)
+      doc.markSaved()
       report()
       context.onTitle(name)
     },
@@ -201,8 +195,8 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     dispose() {
       disposed = true
-      stopCounting()
       agent?.dispose()
+      stopCounting()
       controller.dispose()
       void unmount(app)
       doc.dispose()

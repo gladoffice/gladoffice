@@ -39,21 +39,15 @@ import { cancelTransform, commitTransform, nudge, startTransform } from './trans
 function commitKey(ed: EditorState): boolean {
   // a long action is under way: Enter waits for it (Escape stops it)
   if (ed.busy) return true
-  // the selection a pending operation applied here leaves, for the commands requested over
-  // it, as when a command settles it (Busy)
-  const settled = () => {
-    ed.doc.noteSettled()
-    return true
-  }
   if (ed.mode) {
     ed.mode.handler.commit?.()
     exitMode(ed)
-    return settled()
+    return true
   }
-  if (ed.handler?.commit?.()) return settled()
+  if (ed.handler?.commit?.()) return true
   if (ed.moving) {
     commitTransform(ed)
-    return settled()
+    return true
   }
   if (ed.tool === 'contentAwareFill' && ed.doc.selection) {
     void contentAwareFill(ed)
@@ -275,17 +269,13 @@ export function escape(ed: EditorState): boolean {
     closeDialog(ed, 'cancel')
     return true
   }
-  // a cancelled pending operation leaves its selection for the commands requested over it,
-  // as Enter's applied one does (image-editor.md, Busy)
   if (ed.mode) {
     ed.mode.handler.cancel?.()
     exitMode(ed)
-    ed.doc.noteSettled()
     return true
   }
   if (ed.handler?.cancel?.()) {
     draw(ed)
-    ed.doc.noteSettled()
     return true
   }
   if (ed.patchDrag || ed.marquee || ed.lasso) {
@@ -299,7 +289,6 @@ export function escape(ed: EditorState): boolean {
   }
   if (ed.moving) {
     cancelTransform(ed)
-    ed.doc.noteSettled()
     return true
   }
   return false

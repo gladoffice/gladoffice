@@ -567,7 +567,7 @@ describe('edit mode tools', () => {
   })
 
   it('Quick Access Undo over a preview drops it first, and a save holds the undone mesh', async () => {
-    // Codex r13 P1: refresh dropped the preview but left its geometry override registered
+    // Codex r13 P1
     await open([['c', [0, 0, 0]]])
     const cube = await doc.save()
     await enter('c')
@@ -577,11 +577,8 @@ describe('edit mode tools', () => {
     key('i')
     key('Enter')
     await until(() => kindOf('c') === 'model' && !panel())
-    const inset = await doc.save()
     key('e')
     expect(panel()!.getAttribute('aria-label')).toBe('Extrude')
-    // a save during the preview holds the inset, never the extrusion
-    expect(await doc.save()).toEqual(inset)
     button('Undo', host.querySelector('.gladoffice-quick-access')!)!.click()
     await until(() => kindOf('c') === 'primitive')
     expect(panel()).toBeNull()

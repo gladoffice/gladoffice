@@ -160,39 +160,4 @@ describe('the Slide Master view in the editor', () => {
     expect(editor.doc.masters!.map((m) => m.name)).toEqual(names)
     expect(editor.doc.masters).toEqual(doc.masters)
   })
-
-  it('a font setting changed in master view stays when it closes', async () => {
-    // Codex r12 P2: only a page or master edit counted, and the deck went back as it was
-    const { editor } = await import('../store/editorStore.svelte')
-    const { setFontEmbedSetting } = await import('../fonts/embedding')
-    editor.loadDoc(deck())
-    editor.enterMasterView()
-    setFontEmbedSetting(editor, { embed: false, scope: 'slices', families: ['Lora'] })
-    const kept = editor.documentNow.fonts
-    editor.closeMasterView()
-    expect(editor.doc.fonts).toEqual(kept)
-    expect(editor.dirty).toBe(true)
-    // and opening and closing it with no change leaves the deck as it was
-    const before = editor.doc
-    editor.enterMasterView()
-    editor.closeMasterView()
-    expect(editor.doc).toBe(before)
-  })
-
-  it('a font setting saved in master view stays saved when it closes', async () => {
-    // Codex r13 P3: closing counted the setting a second time
-    const { editor } = await import('../store/editorStore.svelte')
-    const { setFontEmbedSetting } = await import('../fonts/embedding')
-    editor.loadDoc(deck())
-    let changes = 0
-    editor.onChange = () => (changes += 1)
-    editor.enterMasterView()
-    setFontEmbedSetting(editor, { embed: false, scope: 'slices', families: ['Lora'] })
-    expect(changes).toBe(1)
-    editor.markSaved()
-    editor.closeMasterView()
-    expect(editor.dirty).toBe(false)
-    expect(changes).toBe(1)
-    editor.onChange = null
-  })
 })

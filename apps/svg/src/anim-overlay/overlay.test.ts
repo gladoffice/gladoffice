@@ -277,7 +277,7 @@ describe('onion skin and motion paths', { timeout: 30_000 }, () => {
     expect(view.container.querySelector('[data-motion-path="node:part"]')).toBeTruthy()
     expect(editor.document.project).toBe(project)
     expect(editor.document.canUndo()).toBe(false)
-    expect(editor.document.unsaved).toBe(false)
+    expect(editor.document.isDirty()).toBe(false)
     expect(serializeSvgFile(editor.document.project)).toBe(saved)
     expect(exportStaticSvg(editor.document.project, 500)).toBe(exported)
   })

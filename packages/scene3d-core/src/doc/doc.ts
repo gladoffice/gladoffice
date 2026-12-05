@@ -28,7 +28,7 @@ import type { AnimProperty, AnimationInfo } from '../anim/types'
 import { disposeObject } from '../io/dispose'
 import { loadModel, type LoadOptions } from '../io/load'
 import { triangles } from '../io/stats'
-import { openInto, saveDoc, snapshotDoc, type SceneDocOptions } from './file'
+import { openInto, saveDoc, type SceneDocOptions } from './file'
 import { carryMaterials, COLOR, defaultMaterial, materialError, specOf, withSpec } from './material'
 import {
   CAMERA_DEFAULTS,
@@ -235,12 +235,9 @@ export class SceneDoc {
     return doc
   }
 
-  /** a GLB with GladOffice extras; `snapshot` reads the scene at once and writes it on call */
+  /** a GLB with GladOffice extras */
   async save(): Promise<Uint8Array> {
     return saveDoc(this)
-  }
-  snapshot(): () => Promise<Uint8Array> {
-    return snapshotDoc(this)
   }
 
   // ----- reading
@@ -328,7 +325,10 @@ export class SceneDoc {
     return `a${n}`
   }
 
-  /** a model (glb, gltf, obj, stl) or picture for `add` or `map`; `options.renderer`: KTX2 */
+  /**
+   * reads a model (glb, gltf, obj, stl) or a picture (png, jpeg, webp, gif) for `add` or
+   * `map`; `options.renderer` transcodes a model's KTX2 textures
+   */
   async addAsset(bytes: Uint8Array, name: string, options: LoadOptions = {}): Promise<string> {
     const ext = extension(name)
     let asset: Asset

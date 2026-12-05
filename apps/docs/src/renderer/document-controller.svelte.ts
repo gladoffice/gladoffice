@@ -203,8 +203,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     adoptOpenedBaseline,
     initializeDocument,
     serializeDocument,
-    prepareSave,
-    snapshotSave,
     adoptSavedFile,
   } = life
   createDocumentEffects(st, panels, ed, file, sect, actions, life, {
@@ -260,8 +258,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const view = createDocumentView(st, panels, ed, layout, agent, ribbon)
   const own = {
     serializeDocument,
-    prepareSave,
-    snapshotSave,
     captureSaveReceipt,
     /** File › Export's file for the workspace control (docs/spec/agent-rpc.md). */
     exportFile: (format: DocsExportFormat, onPage?: ExportProgress, settings?: ExportSettings) =>

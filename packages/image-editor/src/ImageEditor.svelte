@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untilAborted } from '@gladoffice/platform/worker-task'
-  import { EditorNotReadyError } from '@gladoffice/platform'
   import { onDestroy, untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
@@ -226,39 +225,6 @@
   /** a press on the canvas is held (a stroke, a drag): a recovery capture waits for its release */
   export function held() {
     return heldNow(ed)
-  }
-  /**
-   * A Save's turn (Busy): a dialog that holds the turn of a command ahead (a PDF page
-   * chooser, Remove Background's), open already or opened while the Save waits, is cancelled
-   * inside that command's turn, its restoring step included, so the step lands ahead of the
-   * Save; bytes for elsewhere (`copy`) answer "not ready" at once instead. At its turn a
-   * dialog still open is cancelled and its restoring step runs inside this turn, ahead of
-   * every command queued behind (bytes for elsewhere refuse), then `capture` runs.
-   */
-  export function saveTurn<T>(capture: () => T | Promise<T>, copy = false): Promise<T> {
-    let refuse!: (error: Error) => void
-    const refused = new Promise<never>((_, reject) => (refuse = reject))
-    let declined = false
-    const watcher = () => {
-      if (copy) {
-        declined = true
-        refuse(new EditorNotReadyError())
-      } else void ed.join(() => closeDialog(ed, 'cancel'))
-    }
-    ed.turnDialogWatchers.add(watcher)
-    if (ed.dialog?.holdsTurn) watcher()
-    const turn = enqueue(async () => {
-      ed.turnDialogWatchers.delete(watcher)
-      if (declined) throw new EditorNotReadyError()
-      if (ed.dialog) {
-        if (copy) throw new EditorNotReadyError()
-        await ed.join(() => closeDialog(ed, 'cancel'))
-      }
-      return capture()
-    }).finally(() => ed.turnDialogWatchers.delete(watcher))
-    // a declined request's turn still comes, and ends at once
-    turn.catch(() => {})
-    return Promise.race([turn, refused])
   }
   /** Apply, Save and agent edits reserve their place before any asynchronous preparation. */
   export function enqueue<T>(command: () => T | Promise<T>, press = true, signal?: AbortSignal) {

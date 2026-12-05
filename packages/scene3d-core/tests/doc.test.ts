@@ -23,7 +23,6 @@ import {
   LIMITS,
   SceneDoc,
   SceneOpError,
-  previewedGeometry,
   primitiveDefaults,
   type PrimitiveShape,
   type Recipe,
@@ -468,69 +467,6 @@ describe('the scene document', () => {
     expect(extras).toMatchObject({ format: 'glad-scene3d', schema: 1, background: '#203040' })
     expect(extras).not.toHaveProperty('version')
     expect(extras).not.toHaveProperty('minor')
-  })
-
-  test('a snapshot writes the scene as it was taken, whatever changes while it writes', async () => {
-    // docs/spec/agent-rpc.md, One save contract: snapshot first (Codex r11 P1.1)
-    const doc = newDoc()
-    await doc.apply([
-      { op: 'scene', background: '#203040' },
-      {
-        op: 'add',
-        id: 'b',
-        node: { kind: 'primitive', shape: 'box', material: { color: '#ff0000' } },
-      },
-    ])
-    const before = await doc.save()
-    const write = doc.snapshot()
-    await doc.apply([
-      { op: 'scene', background: '#405060' },
-      { op: 'material', id: 'b', material: { color: '#00ff00' } },
-      { op: 'transform', id: 'b', position: [3, 0, 0] },
-    ])
-    const written = await write()
-    expect(written).toEqual(before)
-    const json = gltfJson(written) as unknown as {
-      scenes: { extras: { gladoffice: { background: string } } }[]
-    }
-    expect(json.scenes[0]!.extras.gladoffice.background).toBe('#203040')
-    // the live scene keeps its own state, and the next save writes it
-    expect(doc.scene.background).toBe('#405060')
-    expect(doc.node('b')!.position.x).toBe(3)
-    const after = gltfJson(await doc.save()) as unknown as typeof json
-    expect(after.scenes[0]!.extras.gladoffice.background).toBe('#405060')
-  })
-
-  test('a snapshot takes the committed mesh, never a live preview', async () => {
-    // Codex r12 P2: edit mode's tool panel shows its result on the mesh until Apply
-    const doc = newDoc()
-    await doc.apply([{ op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } }])
-    const before = await doc.save()
-    let mesh!: Mesh
-    doc.node('b')!.traverse((o) => {
-      if ((o as Mesh).isMesh) mesh = o as Mesh
-    })
-    const committed = mesh.geometry
-    mesh.geometry = new BoxGeometry(5, 5, 5)
-    previewedGeometry.set(mesh, committed)
-    expect(await doc.save()).toEqual(before)
-    // cancelled: the mesh is the committed one again
-    previewedGeometry.delete(mesh)
-    mesh.geometry = committed
-    expect(await doc.save()).toEqual(before)
-  })
-
-  test('a geometry many meshes share is written once', async () => {
-    // Codex r12 P2: a snapshot copied it once per mesh, and the file held every copy
-    const doc = newDoc()
-    await doc.apply([{ op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } }])
-    let mesh!: Mesh
-    doc.node('b')!.traverse((o) => {
-      if ((o as Mesh).isMesh) mesh = o as Mesh
-    })
-    for (let i = 0; i < 3; i++) mesh.parent!.add(new Mesh(mesh.geometry, mesh.material))
-    const json = gltfJson(await doc.save()) as unknown as { meshes: unknown[] }
-    expect(json.meshes).toHaveLength(1)
   })
 
   test('opens legacy scene extras with their settings and editable nodes', async () => {

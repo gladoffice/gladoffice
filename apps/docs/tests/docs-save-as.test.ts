@@ -212,28 +212,6 @@ it('Docs saves a package without document relationships as a template', async ()
   expect((await JSZip.loadAsync(result.bytes)).file('word/_rels/document.xml.rels')).toBeNull()
 })
 
-it.each(['gladdoc', 'dotx', 'doc', 'txt', 'md'] as const)(
-  'Docs Save As %s reads the document before it awaits anything',
-  async (target) => {
-    // Codex r12 P2: the .gladdoc codec loaded before the body was read
-    const read = { docx: 0, document: 0 }
-    const encoding = encodeDocsAs(target, {
-      docx: async () => {
-        read.docx += 1
-        return buildBlankDocx()
-      },
-      document: () => {
-        read.document += 1
-        return { type: 'doc', content: [] }
-      },
-      convert: async (_format, bytes) => ({ bytes, diagnostics: [] }),
-      title: 'T',
-    })
-    expect(read.docx + read.document).toBe(1)
-    await encoding.catch(() => {})
-  },
-)
-
 it('Docs encodes a plain docx as a template without touching its parts', async () => {
   const source = await buildBlankDocx()
   const result = await encodeDocsAs('dotx', {

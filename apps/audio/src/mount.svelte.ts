@@ -27,8 +27,9 @@ import {
 } from './formats'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { createSaveCounter } from '@gladoffice/platform/save-counter'
 import { playbackReporter } from '@gladoffice/platform/playback'
+import { createSaveCounter } from '@gladoffice/platform/save-counter'
+import { sameBytes } from '@gladoffice/platform/same-bytes'
 
 function pickFile(): Promise<File | null> {
   return new Promise((resolve) => {
@@ -184,6 +185,17 @@ export async function mountEditor(
   let foreign = codec && writes && codec !== writes.codec ? format : undefined
   const untitledId = crypto.randomUUID()
   let savingFormat = format
+  // the state each of the last saves handed out was mixed from: `saved` marks that one clean,
+  // so an edit made while the encoder ran or the shell wrote stays unsaved; the shell may
+  // hand back a copy of the bytes (an outside agent's save), so they match by content too
+  // (docs/spec/audio.md, Long actions)
+  let handedOut: { bytes: Uint8Array; state: AudioDoc['state'] }[] = []
+  const handOut = (bytes: Uint8Array, state = doc.state) => {
+    handedOut = [{ bytes, state }, ...handedOut.filter((h) => h.bytes !== bytes)].slice(0, 2)
+  }
+  // the shell adopted a file whose sound no snapshot names: it is not the saved state, so
+  // Save never hands it back as the unchanged file and the tab stays unsaved
+  let adoptedUnknown = false
 
   const props = $state({
     controller: undefined as unknown as AudioController,
@@ -195,27 +207,18 @@ export async function mountEditor(
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
   })
-  // every change counts toward the next save, an undo too (docs/spec/agent-rpc.md, One save
-  // contract): the tab stays unsaved until a save of the latest one
-  // a Save back at the saved place in the history (an undo) writes the saved bytes as they are
-  const counter = createSaveCounter((revision) => context.onDirty(true, revision), {
-    file: original,
-    unsaved: converted,
-    position: () => {
-      const { tracks, labels, meta } = doc.state
-      return [tracks, labels, meta]
-    },
-  })
-  // counted from the document's one change path: a commit, an undo, a redo
-  const stopCounting = doc.onChange(() => {
-    counter.changed()
-    props.unsaved = true
-  })
+  const counter = createSaveCounter((revision) => context.onDirty(true, revision))
   const controller = new AudioController(
     doc,
     () => {
       props.canUndo = doc.canUndo
       props.canRedo = doc.canRedo
+      // the tab stays unsaved until a save, even when undo comes back to the saved sound
+      // (the shell keeps a tab dirty once told), so Save says the same
+      props.unsaved ||= doc.dirty || converted
+      // every change is heard with its counter (docs/spec/agent-rpc.md, One save contract)
+      if (props.unsaved) counter.changed()
+      else context.onDirty(false)
     },
     () => sound.update(),
     pickFile,
@@ -304,42 +307,50 @@ export async function mountEditor(
    * Cancel that rejects with an AbortError (docs/spec/audio.md, Long actions). "Saving…"
    * paints before the mix and the encoder hold the page.
    */
-  const encodeForSave = (id: FormatId, taken: AudioDoc, kbps?: number): Promise<Uint8Array> =>
-    controller.runTask(
+  async function encodeForSave(id: FormatId, kbps?: number) {
+    let state = doc.state
+    const bytes = await controller.runTask(
       () => controller.t('saving'),
-      (signal, progress) => encode(id, mix(taken), taken.sampleRate, { signal, progress, kbps }),
+      (signal, progress) => {
+        state = doc.state
+        return encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps })
+      },
     )
-
-  /**
-   * The document as it is now, frozen: its tracks, labels and meta are never changed in
-   * place, so a copy of the lists holds it (snapshot first: an edit made while it is mixed
-   * or written is in neither).
-   */
-  function frozen(): AudioDoc {
-    const state = doc.state
-    return new AudioDoc(doc.sampleRate, doc.channelCount, state.tracks, state.labels, state.meta)
+    return { bytes, state }
   }
 
   /**
-   * A save's bytes in `id` from `taken`: the project (docs/spec/audio.md, Project file), else
-   * the mix, a WAV with the labels as cue points, with the project's tags; `quiet` (a
-   * recovery copy, the agent's export) shows no status.
+   * A save's bytes in `id`: the project (docs/spec/audio.md, Project file), else the mix, a
+   * WAV with the labels as cue points, with the project's tags; `quiet` (a recovery copy, the
+   * agent's export) shows no status.
    */
   async function bytesFor(
     id: FormatId,
     kbps: number | undefined,
     quiet: boolean,
-    taken: AudioDoc = frozen(),
-  ): Promise<Uint8Array> {
+  ): Promise<{ bytes: Uint8Array; state: AudioDoc['state'] }> {
     if (isProjectFormat(id)) {
-      const write = async () => (await import('./project')).saveProject(taken, info ?? { bits })
+      // the project is written from the state at its start, frozen: an edit made while it is
+      // written stays unsaved (docs/spec/audio.md, Long actions)
+      const write = async () => {
+        const state = doc.state
+        const frozen = new AudioDoc(
+          doc.sampleRate,
+          doc.channelCount,
+          state.tracks,
+          state.labels,
+          state.meta,
+        )
+        const bytes = await (await import('./project')).saveProject(frozen, info ?? { bits })
+        return { bytes, state }
+      }
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
     let sound: Uint8Array
-    const state = taken.state
+    let state = doc.state
     try {
-      if (quiet) sound = await encode(id, mix(taken), taken.sampleRate, { kbps })
-      else sound = await encodeForSave(id, taken, kbps)
+      if (quiet) sound = await encode(id, mix(doc), doc.sampleRate, { kbps })
+      else ({ bytes: sound, state } = await encodeForSave(id, kbps))
     } catch (error) {
       // the save's failure says why in the user's language; the project stays as it is
       if (error instanceof MixTooLongError)
@@ -351,9 +362,10 @@ export async function mountEditor(
       (id === 'wav' || id === 'wav24') && state.labels.length
         ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, state.labels)
         : sound
-    return Object.keys(state.meta).length
+    const bytes = Object.keys(state.meta).length
       ? (await import('@gladoffice/audio-core/tags')).withTags(labelled, state.meta)
       : labelled
+    return { bytes, state }
   }
 
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
@@ -410,7 +422,7 @@ export async function mountEditor(
     const chosen = formats.find((f) => f.id === id) as (typeof FORMATS)[number] | undefined
     if (!chosen) throw new Error(`Cannot export as ${id}`)
     // never a dialog for the agent: the last bitrate chosen, else the default
-    const bytes = await bytesFor(chosen.id, bitrateOf(chosen.id), true)
+    const { bytes } = await bytesFor(chosen.id, bitrateOf(chosen.id), true)
     return {
       id: original?.id ?? untitledId,
       name: chosen.extensions.includes(/\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? '')
@@ -443,13 +455,10 @@ export async function mountEditor(
         chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
-      // the saved file only while nothing changed since that save captured it
-      const unchanged = counter.unchanged()
-      if (unchanged && !converted && !chosen)
-        return counter.capture(
-          () => unchanged,
-          (file) => file,
-        )
+      if (original && !doc.dirty && !converted && !adoptedUnknown && !chosen) {
+        handOut(original.bytes)
+        return original
+      }
       // a newer project is never written over: a recovery copy is the file itself, a user's
       // save is a Save As (onSaveAsFirst) and writes this version's project
       if (original && info?.newer && options?.background) return original
@@ -466,41 +475,32 @@ export async function mountEditor(
         given !== undefined && BITRATES[savingFormat]?.choices.includes(given)
           ? given
           : bitrateOf(savingFormat)
-      const target = savingFormat
-      const background = !!options?.background
-      const wav = target === 'wav' || target === 'wav24'
-      const project = isProjectFormat(target)
-      // the document and what it leaves out as they are now, with the counter (snapshot
-      // first): an edit, an undo, made while the sound is mixed and encoded or the project
-      // written is in neither. The mix runs in the save's task, after its status and Cancel
-      // paint; a recovery copy is written quietly, with no status.
-      return counter.capture(
-        () => ({
-          taken: frozen(),
-          // a project keeps every track and label: nothing is left out (Project file)
-          notices: background || project ? [] : leftOut(),
-        }),
-        async ({ taken, notices }) => {
-          const bytes = await bytesFor(target, kbps, background, taken)
-          const file = {
-            id: original?.id ?? untitledId,
-            name: fileName,
-            bytes,
-            mimeType: FORMATS.find((f) => f.id === target)!.mimeType,
-            lastModified: Date.now(),
-          }
-          if (!wav && !project && taken.labels.length && !background)
-            notices.push(controller.t('labelsNotKept'))
-          if (chosen && target === foreign)
-            notices.unshift(
-              controller.t('cannotWrite', {
-                codec: `${writes!.container}${codec!}`,
-                format: writes!.as,
-              }),
-            )
-          return notices.length ? { ...file, notices } : file
-        },
-      )
+      // a recovery copy is written quietly, with no status
+      const { bytes, state: mixed } = await bytesFor(savingFormat, kbps, !!options?.background)
+      // a recovery copy is never adopted as the saved file
+      if (!options?.background) handOut(bytes, mixed)
+      const wav = savingFormat === 'wav' || savingFormat === 'wav24'
+      const project = isProjectFormat(savingFormat)
+      const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
+      const file = {
+        id: original?.id ?? untitledId,
+        name: fileName,
+        bytes,
+        mimeType,
+        lastModified: Date.now(),
+      }
+      // a project keeps every track and label: nothing is left out (Project file)
+      const notices = options?.background || project ? [] : leftOut()
+      if (!wav && !project && doc.labels.length && !options?.background)
+        notices.push(controller.t('labelsNotKept'))
+      if (chosen && savingFormat === foreign)
+        notices.unshift(
+          controller.t('cannotWrite', {
+            codec: `${writes!.container}${codec!}`,
+            format: writes!.as,
+          }),
+        )
+      return notices.length ? { ...file, notices } : file
     },
     saveFormats: () => formats,
     exportFormats: () => formats,
@@ -509,11 +509,10 @@ export async function mountEditor(
     setAi() {
       // no AI controls of its own: the shell's dock offers the agent
     },
-    saved(file: OfficeFile, revision?: number) {
+    saved(file: OfficeFile) {
+      const before = original
       original = file
       name = file.name
-      // a change made while the shell wrote the file is not in it: still unsaved
-      const clean = counter.saved(file, revision)
       // the format of the save the shell adopted (wav and wav24 share a type, so the last
       // save's own id when it matches)
       const type = (id: string) => FORMATS.find((f) => f.id === id)?.mimeType
@@ -531,7 +530,15 @@ export async function mountEditor(
         info = own
         doc.readOnly = false
       }
-      props.unsaved = !clean
+      // the state this file was mixed from; a file no recent save handed out marks nothing
+      // clean, and unless it is the file already held it is no saved state at all
+      const mixed = handedOut.find((h) => sameBytes(h.bytes, file.bytes))
+      if (mixed) doc.markSaved(mixed.state)
+      adoptedUnknown = mixed
+        ? false
+        : adoptedUnknown || !before || !sameBytes(before.bytes, file.bytes)
+      props.unsaved = doc.dirty || adoptedUnknown
+      if (props.unsaved) context.onDirty(true)
       props.title = name
       context.onTitle(name)
     },
@@ -564,7 +571,6 @@ export async function mountEditor(
       return item.library === 'sounds' && controller.prepareSound(item.sound as SfxId, item.name)
     },
     dispose() {
-      stopCounting()
       agent?.dispose()
       stopSound()
       unwatchFront?.()
