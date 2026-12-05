@@ -107,6 +107,7 @@ gladoffice design check launch.glad --brief brief.txt --json   # the design revi
 gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles (with the template library)
 gladoffice design pictures "coffee cup" [--orientation landscape] [--type painted] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
+gladoffice design apply-template deck.glad --template <id> --template-page 2 [--page 0 --layout]   # one page of it: added, or its layout on page 0
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 gladoffice design unpack launch.glad launch-src.glad   # the package as a folder to keep in git (a folder works wherever a .glad does)
 gladoffice design pack launch-src.glad launch.glad [--force]   # the folder zipped back, the same bytes GladOffice writes
