@@ -52,6 +52,8 @@ export interface EditorHost {
    * back as the handle's `insertLibraryItem`; absent when the host has no libraries.
    */
   openAssets?(): void
+  /** the library's insert address, so the Assets button is a link (shell.md, Links to routes) */
+  assetsHref?: string
 }
 
 const detachedHost: EditorHost = {

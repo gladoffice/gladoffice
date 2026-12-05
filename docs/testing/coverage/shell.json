@@ -437,13 +437,15 @@
     },
     {
       "id": "home.openMusicLibrary",
-      "label": "Music library (count button)",
+      "label": "Music library (count link)",
       "surface": "home",
       "defined": "apps/web/src/components/Home.svelte",
       "tests": [
-        "apps/web/tests/components/home.test.ts › Home lazily shows the catalogue piece count, switches its language and opens the music library"
+        "apps/web/tests/components/home.test.ts › Home lazily shows the catalogue piece count, switches its language and opens the music library",
+        "apps/web/tests/components/libraries-home.test.ts › every library count on Home is a link to its library's address"
       ],
-      "status": "covered"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "home.moveCard",
@@ -3051,7 +3053,7 @@
     },
     {
       "id": "route.music-library",
-      "label": "#/music-library",
+      "label": "#/music-lib",
       "surface": "address",
       "defined": "apps/web/src/lib/music-library.svelte.ts",
       "tests": [

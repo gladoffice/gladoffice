@@ -51,12 +51,12 @@ test('a library picture is found by a query and a kind and inserted as a layer',
 })
 
 // Home's Image card count (docs/spec/libraries.md, 2): the shell's image library at
-// `#/pictures`; a picture chosen from Home opens as a new Image tab named after it
+// `#/image-lib`; a picture chosen from Home opens as a new Image tab named after it
 test("Home's image count opens the image library", async ({ page }) => {
   await page.goto('/#/home')
   const count = page.locator('.create-slot:has(.create-card.image) a.card-templates')
   await expect(count).toHaveText(/^[\d,]+ images$/)
-  await expect(count).toHaveAttribute('href', '#/pictures')
+  await expect(count).toHaveAttribute('href', '#/image-lib')
   await count.click()
   const browser = page.locator('#library-dialog')
   await expect(browser).toHaveAttribute('data-library', 'pictures')

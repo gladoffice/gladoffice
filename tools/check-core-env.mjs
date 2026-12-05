@@ -88,6 +88,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/picture-mediums.mjs',
   // picture_search's and svg_asset_search's definitions: data only, no search code
   '@gladoffice/platform/library-search-tools',
+  // the libraries' colour names (IMAGES.md §12, `colours`): plain data and pure functions
+  '@gladoffice/platform/picture-colours.mjs',
   '@gladoffice/platform/agent-surface',
   '@gladoffice/platform/base64',
   '@gladoffice/platform/zip-parts',

@@ -216,13 +216,14 @@ it('Home lazily shows the catalogue piece count, switches its language and opens
   expect(badge()?.textContent).toBe(`${new Intl.NumberFormat('zh-TW').format(pieceCount)}首樂曲`)
   expect(fetcher).toHaveBeenCalledTimes(1)
 
-  const button = within(target).getByRole('button', { name: badge()!.textContent! })
+  const button = within(target).getByRole('link', { name: badge()!.textContent! })
+  expect(button.getAttribute('href')).toBe('#/music-lib')
   expect(button.title).toBe(t('openMusicLibrary'))
   expect(button.closest('.create-card')).toBeNull()
   await fireEvent.click(button)
   expect(createTab).not.toHaveBeenCalled()
   expect(musicLibrary.open).toBe(true)
-  expect(location.hash).toBe('#/music-library')
+  expect(location.hash).toBe('#/music-lib')
 })
 
 it('leaving Home cancels its pending music catalogue load', () => {
@@ -297,7 +298,9 @@ it('Home create cards and template counts are links to their routes', async () =
   const counts = await vi.waitFor(() => {
     // the template counts; the image count has its own test
     const found = [
-      ...target.querySelectorAll<HTMLAnchorElement>('a.card-templates:not(.image, .svg, .audio)'),
+      ...target.querySelectorAll<HTMLAnchorElement>(
+        'a.card-templates:not(.image, .svg, .audio, .music)',
+      ),
     ]
     expect(found).toHaveLength(4)
     return found
@@ -360,7 +363,9 @@ it("Home's 3D card counts the sample scenes", async () => {
   const empty = showHome()
   runIdle()
   await vi.waitFor(() =>
-    expect(empty.querySelectorAll('a.card-templates:not(.image, .svg, .audio)')).toHaveLength(4),
+    expect(
+      empty.querySelectorAll('a.card-templates:not(.image, .svg, .audio, .music)'),
+    ).toHaveLength(4),
   )
   expect(empty.querySelector('.create-slot:has(.create-card.scene3d) a.card-templates')).toBeNull()
 })
@@ -379,16 +384,16 @@ it('the svg card counts assets', async () => {
       '.create-slot:has(.create-card.svg) a.card-templates',
     )!
     expect(link).not.toBeNull()
-    expect(link.textContent).toBe('SVG assets')
+    expect(link.textContent).toBe('SVG asset library')
     runIdle()
     await vi.waitFor(() => expect(link.textContent).toBe('1,284 assets'))
-    expect(link.title).toBe('Open the SVG assets')
-    // a click opens the SVG assets library at its own address, with no new tab
-    expect(link.getAttribute('href')).toBe('#/svg-assets')
+    expect(link.title).toBe('Open the SVG asset library')
+    // a click opens the SVG asset library at its own address, with no new tab
+    expect(link.getAttribute('href')).toBe('#/svg-lib')
     expect(fireEvent.click(link)).toBe(false)
     flushSync()
     expect(libraries.view?.library).toBe('svg-assets')
-    expect(location.hash).toBe('#/svg-assets')
+    expect(location.hash).toBe('#/svg-lib')
     expect(createTab).not.toHaveBeenCalled()
   } finally {
     libraries.view = undefined
@@ -425,12 +430,10 @@ it('the audio card counts the sound effects and links to them', async () => {
   // Home is idle and its length replaces the name (no layout jump)
   const link = target.querySelector<HTMLAnchorElement>(selector)!
   expect(link).not.toBeNull()
-  expect(link.textContent).toBe('Sound effects library')
+  expect(link.textContent).toBe('Sound library')
   runIdle()
-  await vi.waitFor(() =>
-    expect(link.textContent).toBe(`${SFX.length.toLocaleString('en')} sound effects`),
-  )
-  expect(link.title).toBe('Open the sound effects')
+  await vi.waitFor(() => expect(link.textContent).toBe(`${SFX.length.toLocaleString('en')} sounds`))
+  expect(link.title).toBe('Open the sound library')
   expect(link.closest('.create-card')).toBeNull()
   // the locale's number format and label
   await setLanguage('de')
@@ -448,9 +451,9 @@ it('a failed music count request leaves the library button working without a fal
   expect(
     target.querySelector('.create-slot:has(.create-card.music) .card-templates')?.textContent,
   ).toBe('Music library')
-  await fireEvent.click(within(target).getByRole('button', { name: 'Music library' }))
+  await fireEvent.click(within(target).getByRole('link', { name: 'Music library' }))
   expect(musicLibrary.open).toBe(true)
-  expect(location.hash).toBe('#/music-library')
+  expect(location.hash).toBe('#/music-lib')
 })
 
 it('format bubbles paint without measuring layout and still explain clipped formats', () => {
@@ -880,13 +883,13 @@ it('hidden Templates and Music open their libraries and Recent files has no Open
   expect(row('Recent files').getByRole('button', { name: 'Restore' })).toBeTruthy()
 
   const music = row('Music').getByRole('link', { name: 'Open' })
-  expect(music.getAttribute('href')).toBe('#/music-library')
+  expect(music.getAttribute('href')).toBe('#/music-lib')
   expect(fireEvent.click(music, { ctrlKey: true })).toBe(true)
   expect(musicLibrary.open).toBe(false)
   expect(fireEvent.click(music)).toBe(false)
   flushSync()
   expect(musicLibrary.open).toBe(true)
-  expect(location.hash).toBe('#/music-library')
+  expect(location.hash).toBe('#/music-lib')
   expect(createTab).not.toHaveBeenCalled()
 
   fireEvent.click(within(target).getByRole('button', { name: /^Hidden \(/ }))

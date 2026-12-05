@@ -2888,8 +2888,8 @@ export default {
   'Open template library': 'Открыть библиотеку шаблонов',
   Libraries: 'Библиотеки',
   'Image library': 'Библиотека изображений',
-  'SVG vector asset library': 'Библиотека векторных ресурсов SVG',
-  'Sound effects library': 'Библиотека звуковых эффектов',
+  'SVG asset library': 'Библиотека векторных ресурсов SVG',
+  'Sound library': 'Библиотека звуковых эффектов',
   'Choose from image library': 'Выбрать из библиотеки изображений',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Приглушать фон во время речи',

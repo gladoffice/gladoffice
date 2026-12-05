@@ -2858,8 +2858,8 @@ export default {
   'Open template library': '템플릿 라이브러리 열기',
   Libraries: '라이브러리',
   'Image library': '이미지 라이브러리',
-  'SVG vector asset library': 'SVG 벡터 에셋 라이브러리',
-  'Sound effects library': '효과음 라이브러리',
+  'SVG asset library': 'SVG 벡터 에셋 라이브러리',
+  'Sound library': '효과음 라이브러리',
   'Choose from image library': '이미지 라이브러리에서 선택',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '음성이 나올 때 배경음 줄이기',

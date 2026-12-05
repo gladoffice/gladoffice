@@ -703,8 +703,8 @@ export const en = {
   linkedUndo: 'Undo',
   // the SVG assets (docs/spec/svg-editor.md, SVG assets)
   assetCount: '{n} assets',
-  openSvgAssets: 'Open the SVG assets',
-  svgAssets: 'SVG assets',
+  openSvgAssets: 'Open the SVG asset library',
+  svgAssets: 'SVG asset library',
   svgAssetsSearch: 'Search SVG assets',
   svgAssetsEmpty: 'No SVG assets match your search',
   svgAssetsFailed: 'Could not load SVG assets',
@@ -739,14 +739,15 @@ export const en = {
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} images',
   openImageLibrary: 'Open the image library',
-  // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
-  soundEffectCount: '{n} sound effects',
-  openSoundEffects: 'Open the sound effects',
+  // Home's Audio card count: the sound library's sounds (docs/spec/shell.md, Library count
+  // buttons); the same word as the library's own count ("101 sounds")
+  soundEffectCount: '{n} sounds',
+  openSoundEffects: 'Open the sound library',
   // the libraries (docs/spec/libraries.md)
   libraryLoadFailed: 'The library could not load: {error}',
   libraryPictures: 'Image library',
-  librarySvgAssets: 'SVG vector asset library',
-  librarySounds: 'Sound effects library',
+  librarySvgAssets: 'SVG asset library',
+  librarySounds: 'Sound library',
   // the mode dropdown at the right of a library's title (docs/spec/libraries.md, 3)
   libraryMode: 'When you choose an item',
   libraryModeNew: 'New file',

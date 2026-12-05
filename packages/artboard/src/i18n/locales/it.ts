@@ -2914,8 +2914,8 @@ export default {
   'Open template library': 'Apri la libreria di modelli',
   Libraries: 'Librerie',
   'Image library': 'Libreria di immagini',
-  'SVG vector asset library': 'Libreria di risorse vettoriali SVG',
-  'Sound effects library': 'Libreria di effetti sonori',
+  'SVG asset library': 'Libreria di risorse vettoriali SVG',
+  'Sound library': 'Libreria di effetti sonori',
   'Choose from image library': 'Scegli dalla libreria di immagini',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Attenua l’audio durante il parlato',

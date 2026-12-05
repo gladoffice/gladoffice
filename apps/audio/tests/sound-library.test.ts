@@ -75,7 +75,7 @@ describe('the sound effects library', () => {
       ...SFX_CATEGORIES.map((c) => `${en[`category_${c}`]} ${idsOf(c).length}`),
     ])
     expect(rail().map(entry).at(-1)).toBe('Ambience 5')
-    expect($('h1')!.textContent).toBe('Sound effects library')
+    expect($('h1')!.textContent).toBe('Sound library')
     expect($('[data-sound-library-status]')!.textContent!.trim()).toBe(`${SFX.length} sounds`)
     // every card: its name and its length, sorted by name
     expect(shown()).toHaveLength(SFX.length)
@@ -97,9 +97,9 @@ describe('the sound effects library', () => {
     const onView = vi.fn()
     await browser({
       onView,
-      href: (category) => `#/sounds${category ? `?category=${category}` : ''}`,
+      href: (category) => `#/sound-lib${category ? `?category=${category}` : ''}`,
     })
-    expect(rail()[3]!.getAttribute('href')).toBe('#/sounds?category=nature')
+    expect(rail()[3]!.getAttribute('href')).toBe('#/sound-lib?category=nature')
     rail()[3]!.click()
     flushSync()
     expect(shown().sort()).toEqual(idsOf('nature'))
@@ -188,8 +188,8 @@ describe('the sound effects library', () => {
       return found!
     }, 20_000)
     expect(link.tagName).toBe('A')
-    expect(link.getAttribute('href')).toBe('#/sounds')
-    expect(link.textContent!.trim()).toBe('Sound effects library…')
+    expect(link.getAttribute('href')).toBe('#/sound-lib')
+    expect(link.textContent!.trim()).toBe('Sound library…')
     // it is the popover's last row
     expect(link.parentElement!.lastElementChild).toBe(link)
     // a modified click is the browser's

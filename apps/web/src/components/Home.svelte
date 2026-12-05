@@ -583,14 +583,14 @@
                   : t('librarySounds')}</a
               >
             {:else if id === 'music'}
-              <button
-                type="button"
+              <a
                 class="card-templates music"
+                href={MUSIC_LIBRARY_ROUTE}
                 title={t('openMusicLibrary')}
-                onclick={() => openMusicLibrary()}
+                onclick={(event) => follow(event, () => openMusicLibrary())}
                 >{pieceCount !== undefined
                   ? t('pieceCount', { n: number.format(pieceCount) })
-                  : t('musicLibrary')}</button
+                  : t('musicLibrary')}</a
               >
             {/if}
             {#each category ? bubbles(category) : [] as bubble (bubble.id)}

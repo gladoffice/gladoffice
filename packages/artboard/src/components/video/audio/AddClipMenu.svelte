@@ -391,7 +391,7 @@
             onclose()
           }}
         >
-          <Icon icon={AudioLines} size={15} />{t('Sound effects library')}
+          <Icon icon={AudioLines} size={15} />{t('Sound library')}
         </button>
       {/if}
     {:else}

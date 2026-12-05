@@ -34,6 +34,8 @@ const UNIVER_LOCALE = /[\\/]locales?[\\/][a-z][a-z](-[A-Za-z]+)?(\.js)?$/
 const ENGLISH = /[\\/]en(-[A-Za-z]+)?(\.js|\.ts)?$/
 /** Univer's hyphenation patterns, one chunk per language; English is built in */
 const HYPHENATION = /^\.\/[\w-]+\.js$/
+/** the SVG samples' names in the other languages (svg/samples.ts); an office page names none */
+const SAMPLE_NAMES = /[\\/]samples[\\/]translations[\\/][^\\/]+\.json$/
 const UNIVER_RENDER = /[\\/]@univerjs[\\/]engine-render[\\/]lib[\\/]es$/
 /**
  * pdf.js: Docs' page pictures (Export images) only. The CLI rasterizes the PDF with PDFium
@@ -250,6 +252,9 @@ function bundle(entry, files, format) {
         !/^\.\/en-/.test(args.path)
           ? { path: 'none', namespace: 'english-only' }
           : undefined,
+      )
+      b.onResolve({ filter: SAMPLE_NAMES }, (args) =>
+        args.kind === 'dynamic-import' ? { path: 'none', namespace: 'english-only' } : undefined,
       )
       b.onLoad({ filter: /.*/, namespace: 'english-only' }, () => ({
         contents: 'export default {}',

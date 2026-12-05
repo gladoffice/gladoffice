@@ -2,9 +2,17 @@
 // The built package as an outside agent runs it (bin/gladoffice → dist/), not the sources:
 // bundling changes how modules load, so these run the real chunks.
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { brotliDecompressSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -171,6 +179,59 @@ describe('the built package', () => {
     // a style with fields prints its shares (an AI prompt has no check list)
     const memphis = cli(['guide', 'style', 'memphis', '--prompt'], tempDir())
     expect(memphis.json.summary).toContain('page ground (about 45 %)')
+  })
+
+  it('the launcher rebuilds when the bundled sample names or the office page script change', () => {
+    // the launcher in a copy of the checkout's layout whose build.mjs only records that it ran:
+    // a source newer than dist/ must start it, a source as old must not
+    for (const source of [
+      'apps/svg/samples/translations/fr.json',
+      'packages/cli/office-page.mjs',
+    ]) {
+      const repo = tempDir()
+      const cli = join(repo, 'packages', 'cli')
+      mkdirSync(join(cli, 'bin'), { recursive: true })
+      mkdirSync(join(cli, 'dist'), { recursive: true })
+      copyFileSync(bin, join(cli, 'bin', 'gladoffice'))
+      writeFileSync(
+        join(cli, 'build.mjs'),
+        "import { writeFileSync } from 'node:fs'\n" +
+          "writeFileSync(new URL('./built', import.meta.url), 'yes')\n",
+      )
+      const bundle = join(cli, 'dist', 'gladoffice.mjs')
+      writeFileSync(bundle, 'export function main() {}\n')
+      mkdirSync(dirname(join(repo, source)), { recursive: true })
+      writeFileSync(join(repo, source), '{}')
+      const launch = () =>
+        spawnSync(process.execPath, [join(cli, 'bin', 'gladoffice')], { encoding: 'utf8' })
+      const old = new Date(Date.now() - 60_000)
+      utimesSync(join(repo, source), old, old)
+      expect(launch().status, source).toBe(0)
+      expect(existsSync(join(cli, 'built')), source).toBe(false)
+      utimesSync(join(repo, source), new Date(), new Date())
+      utimesSync(bundle, old, old)
+      const r = launch()
+      expect(r.status, r.stderr).toBe(0)
+      expect(existsSync(join(cli, 'built')), source).toBe(true)
+    }
+  })
+
+  it("names a built-in SVG sample in the reader's language from the built dist", () => {
+    // the samples' translations are bundled data, not a Vite glob the bundle empties
+    const env = {
+      ...process.env,
+      GLADOFFICE_AUDIT_LOG: 'off',
+      GLADOFFICE_SVG_LIBRARY: join(here, 'tests', 'fixtures', 'svg-library'),
+    }
+    const r = cli(
+      ['svg', 'assets', 'bouncing', 'ball', '--lang', 'fr', '--limit', '1'],
+      tempDir(),
+      env,
+    )
+    expect(r.json.detail.assets[0]).toMatchObject({
+      id: 'svg-bouncing-ball',
+      name: 'Balle rebondissante',
+    })
   })
 
   it('renders a score PDF from the built dist', () => {

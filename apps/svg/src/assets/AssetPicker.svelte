@@ -2,11 +2,13 @@
 <script lang="ts">
   // The SVG assets picker (docs/spec/gallery-frame.md, The SVG assets picker): the template
   // gallery's frame with the eight categories and their counts as its rail, the search, a
-  // Style select and an Animated or rigged toggle on top, and the tiles in the gallery's
+  // Style select, a Color dropdown and an Animated or rigged toggle on top, and the tiles in the gallery's
   // grid, 60 at a time. Shared by the artboard editors, Docs and the shell; the host passes
   // its strings. The manifest and the library's index load when it mounts, never before; a
   // library tile shows its SVG from its bundle, and only the bundles of the tiles on show
   // load (svg-asset-library.md, 14).
+  import { isColourName } from '@gladoffice/platform/picture-colours.mjs'
+  import GalleryColorSelect from '@gladoffice/ui/svelte/GalleryColorSelect.svelte'
   import GalleryFilterSelect from '@gladoffice/ui/svelte/GalleryFilterSelect.svelte'
   import GalleryFilterToggle from '@gladoffice/ui/svelte/GalleryFilterToggle.svelte'
   import GalleryFrame from '@gladoffice/ui/svelte/GalleryFrame.svelte'
@@ -60,10 +62,12 @@
     category?: string
     /** the first search words; later changes are followed */
     query?: string
+    /** the first Color filter choice (the address's `color`); later changes are followed */
+    color?: string
     /** each rail entry's address: the entries become links */
     href?: (category: string | undefined) => string
-    /** the user changed the category or the search */
-    onView?: (view: { category?: string; query: string }) => void
+    /** the user changed the category, the search or the colour */
+    onView?: (view: { category?: string; query: string; color?: string }) => void
     /** the host's control at the right of the heading (the shell's mode dropdown) */
     headingAside?: Snippet
   }
@@ -75,6 +79,7 @@
     onpick,
     category: wantedCategory,
     query: wantedQuery,
+    color: wantedColour,
     href,
     onView,
     headingAside,
@@ -93,8 +98,17 @@
   let style = $state<SvgAssetStyle | ''>('')
   let category = $state<SvgAssetCategory | undefined>(untrack(() => known(wantedCategory)))
   let moving = $state(false)
+  /** a colour name of the libraries', or '' (Any color) for anything else */
+  const knownColour = (id: string | undefined) => (isColourName(id) ? id : '')
+  let colour = $state(untrack(() => knownColour(wantedColour)))
 
-  // the host's category and search follow its address (a link, Back)
+  // the host's category, search and colour follow its address (a link, Back)
+  $effect(() => {
+    const next = knownColour(wantedColour)
+    untrack(() => {
+      if (next !== colour) colour = next
+    })
+  })
   $effect(() => {
     const next = known(wantedCategory)
     untrack(() => {
@@ -108,7 +122,8 @@
       if (next.trim() !== query.trim()) query = next
     })
   })
-  const report = () => onView?.({ ...(category ? { category } : {}), query })
+  const report = () =>
+    onView?.({ ...(category ? { category } : {}), query, ...(colour ? { color: colour } : {}) })
 
   $effect(() => {
     let alive = true
@@ -149,7 +164,7 @@
   const result = $derived.by(() => {
     void named
     return assets
-      ? filterSvgAssets(assets, { query, category, style, moving, positions, lang })
+      ? filterSvgAssets(assets, { query, category, style, moving, colour, positions, lang })
       : null
   })
   // a new result list starts again with its first page
@@ -247,6 +262,18 @@
             />
           </span>
         {/if}
+        <span class="filter" data-svg-assets-colour>
+          <GalleryColorSelect
+            bind:value={
+              () => colour,
+              (value) => {
+                colour = knownColour(value)
+                report()
+              }
+            }
+            {lang}
+          />
+        </span>
         <span class="filter" data-svg-assets-moving>
           <GalleryFilterToggle bind:checked={moving} label={labels.moving} />
         </span>

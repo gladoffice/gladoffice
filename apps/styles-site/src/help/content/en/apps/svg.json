@@ -177,13 +177,13 @@
       "h2": "With other apps",
       "paragraphs": [
         "An SVG drawing can be placed in a [Design](apps/design) or [Video](apps/movie) document as a picture, and its animation plays there. Right-click it and choose **Edit in the SVG Vector editor** to change it in a tab of its own.",
-        "In Design, Slides, Website & App and Video, the Elements panel's **SVG vector asset library** inserts the same assets. One goes in as editable shapes, one group per part, and its colours change together from the toolbar."
+        "In Design, Slides, Website & App and Video, the Elements panel's **SVG asset library** inserts the same assets. One goes in as editable shapes, one group per part, and its colours change together from the toolbar."
       ],
       "src": [
         "docs/spec/svg-editor.md › Artwork in Design and Video",
         "docs/spec/svg-asset-library.md › 13. Native insert (Recolour)",
         "packages/artboard/src/components/canvas/contextMenu.ts Edit in the SVG Vector editor",
-        "packages/artboard/src/components/panels/ElementsPanel.svelte (Libraries: SVG vector asset library)",
+        "packages/artboard/src/components/panels/ElementsPanel.svelte (Libraries: SVG asset library)",
         "docs/spec/libraries.md › 5"
       ]
     },

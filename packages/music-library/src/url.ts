@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The library view's address parameters (docs/spec/music-library.md, Links): one view, one
- * `#/music-library?<parameters>` address. Pure: the view and the shell both use it.
+ * `#/music-lib?<parameters>` address. Pure: the view and the shell both use it.
  */
 import type { LibraryCatalog } from './catalog'
 import { LENGTH_BANDS, TEMPO_BANDS, styleMap, valuesOf } from './facets'

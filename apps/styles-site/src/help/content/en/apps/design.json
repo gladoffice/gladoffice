@@ -67,7 +67,7 @@
     {
       "glyph": "images",
       "title": "Image library, icons and QR codes",
-      "text": "Under Libraries in the Elements panel, the **Image library** and the **SVG vector asset library** insert pictures and editable drawings. The panel also has icon sets to search and a QR code for a link or text, and an image's **Replace** suggests pictures from the library.",
+      "text": "Under Libraries in the Elements panel, the **Image library** and the **SVG asset library** insert pictures and editable drawings. The panel also has icon sets to search and a QR code for a link or text, and an image's **Replace** suggests pictures from the library.",
       "src": [
         "packages/artboard/src/components/panels/ElementsPanel.svelte (Libraries)",
         "docs/spec/libraries.md › 5",

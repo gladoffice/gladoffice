@@ -2868,8 +2868,8 @@ export default {
   'Open template library': 'टेम्पलेट लाइब्रेरी खोलें',
   Libraries: 'लाइब्रेरी',
   'Image library': 'इमेज लाइब्रेरी',
-  'SVG vector asset library': 'SVG वेक्टर एसेट लाइब्रेरी',
-  'Sound effects library': 'ध्वनि प्रभाव लाइब्रेरी',
+  'SVG asset library': 'SVG वेक्टर एसेट लाइब्रेरी',
+  'Sound library': 'ध्वनि प्रभाव लाइब्रेरी',
   'Choose from image library': 'इमेज लाइब्रेरी से चुनें',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'बोलते समय पृष्ठभूमि की आवाज़ घटाएँ',

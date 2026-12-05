@@ -51,16 +51,19 @@ it('the motion showcase has its own address', () => {
   expect(route('#/home')).toBeUndefined()
 })
 
-it('the music library has its own address', () => {
+it('the music library lives at #/music-lib', () => {
+  expect(MUSIC_LIBRARY_ROUTE).toBe('#/music-lib')
   const route = readHashRoute(MUSIC_LIBRARY_ROUTE)
-  expect(route).toBe('music-library')
+  expect(route).toBe('music-lib')
   expect(templateRoute(route)).toBeUndefined()
   expect(showcaseRoute(route)).toBeUndefined()
   // with its view parameters (docs/spec/music-library.md, Links), read from the raw hash
   expect(musicLibraryParams(MUSIC_LIBRARY_ROUTE)).toBe('')
-  expect(musicLibraryParams('#/music-library?q=a+%26+b&sort=name')).toBe('q=a+%26+b&sort=name')
-  expect(musicLibraryParams('#music-library')).toBe('')
-  expect(musicLibraryParams('#/music-libraryx')).toBeUndefined()
+  expect(musicLibraryParams('#/music-lib?q=a+%26+b&sort=name')).toBe('q=a+%26+b&sort=name')
+  expect(musicLibraryParams('#music-lib')).toBe('')
+  expect(musicLibraryParams('#/music-libx')).toBeUndefined()
+  // the former route is no library (no redirect)
+  expect(musicLibraryParams('#/music-library')).toBeUndefined()
   expect(musicLibraryParams('#/home')).toBeUndefined()
   expect(musicLibraryParams('')).toBeUndefined()
 })

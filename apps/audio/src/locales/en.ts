@@ -27,7 +27,7 @@ export const en = {
   // effects); each sound's preview button ({name}: the sound's name)
   soundEffects: 'Sound effects',
   playSound: 'Play {name}',
-  soundLibrary: 'Sound effects library…',
+  soundLibrary: 'Sound library…',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   zoomFit: 'Zoom to fit',

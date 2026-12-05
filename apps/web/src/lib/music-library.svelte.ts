@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The music library over the shell (docs/spec/music-library.md, Shell): open from Home's
- * Music card, the music editor's File menu or the address `#/music-library`. Its view is a
+ * Music card, the music editor's File menu or the address `#/music-lib`. Its view is a
  * chunk of its own (`@gladoffice/music-library/view`), loaded on first open.
  */
 import type { OfficeFile } from '@gladoffice/platform'
@@ -76,8 +76,9 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
     const own = splitOrigin(params, (id) => !!findTab(id))
     musicLibrary.params = own.params
     musicLibrary.from = own.origin.new ?? ''
-    // the former `from=` is rewritten to `new=` at once (libraries.md, 1)
-    if (/[?&]from=/.test(hash)) historyReplace(libraryAddress())
+    // the former `from=` is rewritten to `new=`, and a dropped tab leaves, at once (libraries.md, 1)
+    const raw = new URLSearchParams(params)
+    if (raw.has('from') || (raw.has('new') && !musicLibrary.from)) historyReplace(libraryAddress())
     if (!musicLibrary.open) {
       address.followed(under)
       musicLibrary.session += 1

@@ -332,8 +332,8 @@ asked for asks nothing more, and the close stops the one recorder`).
   sound like any other (cut, gain, fades…). The popover's code and the sound names load
   when it first opens; the synthesizer (`@gladoffice/music-core/sfx`) when a sound is
   first previewed or inserted. **From Home** (owner, 2026-11-17): Home's Audio card counts
-  these sounds ("101 sound effects", the length of the same list) and links to
-  (since 2026-11-18: the sound effects library at `#/sounds`, libraries.md 4; the popover
+  these sounds ("101 sounds", the length of the same list) and links to
+  (since 2026-11-18: the sound library at `#/sound-lib`, libraries.md 4; the popover
   links to it) `#/new/audio?sounds`, a new Audio tab whose Sound effects popover is already open (the
   shell's tab template `sounds`; shell.md, Library count buttons and New links); a sound
   chosen there goes into that new tab's first track as above, Escape closes the popover and

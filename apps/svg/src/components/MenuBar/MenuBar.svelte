@@ -3,6 +3,7 @@
   import { on } from 'svelte/events'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import MenuBar from '@gladoffice/ui/svelte/MenuBar.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { getEditor } from '../../store/editor.svelte'
@@ -88,7 +89,15 @@
       tooltip={t('menu.assetsTip')}
       data="library-button"
       command="svg.library"
-      onclick={() => editor.host.openAssets?.()}
+      href={editor.host.assetsHref}
+      onclick={(event) => {
+        // a modified click on the link is the browser's (a new tab)
+        if (editor.host.assetsHref) {
+          if (!plainClick(event)) return
+          event.preventDefault()
+        }
+        editor.host.openAssets?.()
+      }}
     >
       {#snippet icon()}
         <path d="M7 3.5l4 7H3z" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><circle

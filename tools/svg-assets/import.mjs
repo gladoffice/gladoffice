@@ -5,6 +5,9 @@
 //   node tools/svg-assets/import.mjs --approved <file> --from <folder>... --batch <P2>
 //     [--provenance <provenance.json>...] [--waivers <file>] [--out apps/svg/library]
 //     [--sources apps/svg/pixel-sources] [--dry-run]
+//   node tools/svg-assets/import.mjs --reindex [--out apps/svg/library] [--dry-run]
+//     rebuilds index.json from the bundles alone, keeping every batch; refuses when the
+//     bundles miss an asset of the index
 // An asset of a set style (section 4, Set styles) needs a CC0 record of its own set in a
 // --provenance file; the import keeps it in apps/svg/library-provenance.json and lists it in
 // ASSET-MODIFICATIONS.md (section 14, Provenance of the set styles). An asset the owner
@@ -25,6 +28,7 @@ import { PIXEL_CATEGORIES } from './lib/pixel.mjs'
 import { readLibraryIndex, writeLibraryIndex } from './lib/library-index.mjs'
 import { compilePx, loadPalettes } from './pixel/px.mjs'
 import { parseXml } from './lib/xml.mjs'
+import { assetColours } from './lib/colours.mjs'
 import { claudeNameProblem } from '../author-names.mjs'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -63,11 +67,11 @@ function readAsset(text) {
   const root = parseXml(text).root
   const [, width, height] = /^0 0 (\d+) (\d+)$/.exec(root.attrs.get('viewBox') ?? '') ?? []
   const meta = JSON.parse(root.children[0].children[0].text)
-  return { meta, width: Number(width), height: Number(height) }
+  return { meta, width: Number(width), height: Number(height), text }
 }
 
 /** One index entry, its fields in the spec's order. */
-function indexEntry({ meta, width, height }, batch) {
+function indexEntry({ meta, width, height, text }, batch) {
   return {
     id: meta.id,
     name: meta.name,
@@ -81,6 +85,7 @@ function indexEntry({ meta, width, height }, batch) {
     width,
     height,
     swatches: meta.swatches.length,
+    colours: assetColours(text),
     poses: Object.keys(meta.poses ?? {}),
     batch,
   }
@@ -530,19 +535,91 @@ export async function importAssets({
   return result
 }
 
+/**
+ * Rebuilds `index.json` from the bundles alone (svg-asset-library.md, 14, `--reindex`): every
+ * entry read again from its file (so a new field such as `colours` fills in), every asset
+ * keeping the batch the index had for it (`null` for one it did not know).
+ */
+export async function reindexLibrary({
+  out = DEFAULT_OUT,
+  dryRun = false,
+  log = console.log,
+} = {}) {
+  const indexPath = join(out, 'index.json')
+  const bundlesPath = join(out, 'bundles')
+  // an unfetched folder would write an empty index that a later fetch keeps (packs.mjs skips a
+  // file on disk), and a half-fetched one would drop entries and their batches
+  const refuse = (why) => {
+    throw new Error(
+      `${out}: ${why}: fetch the library first (bun run assets:fetch); nothing written`,
+    )
+  }
+  if (!existsSync(indexPath)) refuse('no index.json')
+  if (!existsSync(bundlesPath)) refuse('no bundles folder')
+  const previous = readLibraryIndex(readJson(indexPath))
+  if (!previous) throw new Error(`${indexPath}: unsupported SVG library index`)
+  const texts = readBundles(bundlesPath)
+  // the files are there but do not agree: the index is stale (an older fetch, an edit) and a
+  // plain fetch keeps it; the pinned one comes back with --replace
+  const stale = (why) => {
+    throw new Error(
+      `${indexPath} does not match ${bundlesPath}: ${why}; restore the pinned files with ` +
+        `node tools/packs/packs.mjs fetch --replace --only svg-library; nothing written`,
+    )
+  }
+  const few = (ids) => `${ids.slice(0, 3).join(', ')}${ids.length > 3 ? ', …' : ''}`
+  // the writer takes each id from the SVG's metadata, so a key must be its asset's own id
+  const misfiled = [...texts].filter(([id, text]) => readAsset(text).meta.id !== id)
+  if (misfiled.length)
+    stale(`${misfiled.length} bundle keys hold another asset (${few(misfiled.map(([id]) => id))})`)
+  const ids = previous.assets.map((entry) => entry.id)
+  const twice = ids.filter((id, at) => ids.indexOf(id) !== at)
+  if (twice.length) stale(`the index names ${few([...new Set(twice)])} more than once`)
+  const missing = ids.filter((id) => !texts.has(id))
+  if (missing.length)
+    stale(
+      `${missing.length} of the index's ${ids.length} assets are not in the bundles (${few(missing)})`,
+    )
+  if (texts.size !== ids.length)
+    stale(`the bundles hold ${texts.size} assets, the index ${ids.length}`)
+  const batches = new Map(previous.assets.map((entry) => [entry.id, entry.batch ?? null]))
+  const index = buildIndex(texts, batches)
+  if (dryRun) log(`would write index.json: ${index.assets.length} assets`)
+  else if (writeIfChanged(indexPath, json(index)))
+    log(`wrote index.json: ${index.assets.length} assets`)
+  return index
+}
+
+const REINDEX_USAGE = 'usage: import.mjs --reindex [--out apps/svg/library] [--dry-run]'
+
 async function main(argv) {
   const args = [...argv]
   const takeAll = (flag) => {
     const values = []
     for (let i = args.indexOf(flag); i !== -1; i = args.indexOf(flag)) {
       const [, value] = args.splice(i, 2)
-      if (!value) throw new Error(`${flag} needs a value`)
+      if (!value || value.startsWith('--')) throw new Error(`${flag} needs a value`)
       values.push(value)
     }
     return values
   }
+  // option values are read in the order given, before --dry-run is taken out
   const dryRun = args.includes('--dry-run')
-  if (dryRun) args.splice(args.indexOf('--dry-run'), 1)
+  const dropDryRun = () => {
+    for (let i = args.indexOf('--dry-run'); i !== -1; i = args.indexOf('--dry-run'))
+      args.splice(i, 1)
+  }
+  if (args.includes('--reindex')) {
+    args.splice(args.indexOf('--reindex'), 1)
+    const out = takeAll('--out').at(-1)
+    dropDryRun()
+    if (args.length) {
+      console.error(REINDEX_USAGE)
+      return 2
+    }
+    await reindexLibrary({ out: out ? resolve(out) : DEFAULT_OUT, dryRun })
+    return 0
+  }
   const approvedFile = takeAll('--approved').at(-1)
   const from = takeAll('--from')
   const out = takeAll('--out').at(-1)
@@ -550,6 +627,7 @@ async function main(argv) {
   const sources = takeAll('--sources').at(-1)
   const provenance = takeAll('--provenance')
   const waivers = takeAll('--waivers').at(-1)
+  dropDryRun()
   if (!approvedFile || !from.length || !batch || args.length) {
     console.error(
       'usage: import.mjs --approved <file> --from <folder>... --batch <P2> [--provenance <provenance.json>...] [--waivers <file>] [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]',

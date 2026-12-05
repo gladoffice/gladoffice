@@ -16,6 +16,10 @@ const bundle = join(root, 'dist', 'gladoffice.mjs')
 const SOURCES = [
   'packages/cli/src',
   'packages/cli/guide-lexicon.mjs',
+  // the office pages' bundler (Word and Excel to PDF)
+  'packages/cli/office-page.mjs',
+  // the SVG samples' names in each language, bundled as plain imports (svg/samples.ts)
+  'apps/svg/samples/translations',
   'packages/bridge-protocol/src',
   'packages/docx-engine/src',
   'packages/pdf2docx/src',

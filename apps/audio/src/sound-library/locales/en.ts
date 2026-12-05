@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// The sound effects library's own strings (docs/spec/libraries.md, 4), loaded with its view,
-// never in the Audio editor's first open. English is the source and defines the key set.
+// The sound library's own strings (docs/spec/libraries.md, 4), loaded with its view, never in
+// the Audio editor's first open. English is the source and defines the key set.
 export const en = {
-  title: 'Sound effects library',
+  title: 'Sound library',
   categories: 'Categories',
   all: 'All',
   search: 'Search sounds',

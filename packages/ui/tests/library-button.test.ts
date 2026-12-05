@@ -56,7 +56,7 @@ it('the library button shows its icon, short label and tooltip', () => {
   expect(onclick).toHaveBeenCalledOnce()
 
   // with an address it is a link, so a modified click opens a new tab (Links to routes)
-  const link = render({ label: 'Library', tooltip: 'Music library', href: '#/music-library' })
+  const link = render({ label: 'Library', tooltip: 'Music library', href: '#/music-lib' })
   expect(link.tagName).toBe('A')
-  expect(link.getAttribute('href')).toBe('#/music-library')
+  expect(link.getAttribute('href')).toBe('#/music-lib')
 })

@@ -105,7 +105,7 @@ it('the Elements panel lists the image and SVG vector asset libraries', async ()
   const image = command(panel.container, 'panel.elements.Image library')!
   const svg = command(panel.container, 'panel.elements.SVG vector asset library')!
   expect(image.textContent?.trim()).toBe('Image library')
-  expect(svg.textContent?.trim()).toBe('SVG vector asset library')
+  expect(svg.textContent?.trim()).toBe('SVG asset library')
   await fireEvent.click(image)
   expect(openLibrary).toHaveBeenLastCalledWith('pictures', { insert: true })
   await fireEvent.click(svg)
@@ -126,6 +126,7 @@ it('the sound effects library is where audio is added', async () => {
   flushSync()
   const sounds = command(panel.container, 'panel.elements.Sound effects library')!
   expect(sounds.closest('.pairs')!.querySelector('[data-insert-media="audio"]')).not.toBeNull()
+  expect(sounds.textContent?.trim()).toBe('Sound library')
   await fireEvent.click(sounds)
   expect(openLibrary).toHaveBeenLastCalledWith('sounds', { insert: true })
   panel.unmount()
@@ -142,6 +143,7 @@ it('the sound effects library is where audio is added', async () => {
   const menu = render(AddClipMenu, { lane: 'sfx', at: 0, add: vi.fn(), onclose, onlibrary })
   flushSync()
   const button = command(menu.container, 'video.audio.Sound effects library')!
+  expect(button.textContent?.trim()).toBe('Sound library')
   const sounds2 = menu.container.querySelector('[aria-label="Sounds"]')!
   expect(sounds2.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   await fireEvent.click(button)

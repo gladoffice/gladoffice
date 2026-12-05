@@ -2914,8 +2914,8 @@ export default {
   'Open template library': 'Abrir la biblioteca de plantillas',
   Libraries: 'Bibliotecas',
   'Image library': 'Biblioteca de imágenes',
-  'SVG vector asset library': 'Biblioteca de recursos vectoriales SVG',
-  'Sound effects library': 'Biblioteca de efectos de sonido',
+  'SVG asset library': 'Biblioteca de recursos vectoriales SVG',
+  'Sound library': 'Biblioteca de efectos de sonido',
   'Choose from image library': 'Elegir de la biblioteca de imágenes',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Atenuar cuando hay voz',

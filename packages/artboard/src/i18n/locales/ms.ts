@@ -2904,8 +2904,8 @@ export default {
   'Open template library': 'Buka pustaka templat',
   Libraries: 'Pustaka',
   'Image library': 'Pustaka imej',
-  'SVG vector asset library': 'Pustaka aset vektor SVG',
-  'Sound effects library': 'Pustaka kesan bunyi',
+  'SVG asset library': 'Pustaka aset vektor SVG',
+  'Sound library': 'Pustaka kesan bunyi',
   'Choose from image library': 'Pilih daripada pustaka imej',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Perlahankan bunyi latar ketika ada suara',
