@@ -73,6 +73,8 @@ describe('office page modules', () => {
       ),
     ).toEqual([])
     expect([...files.keys()].filter((name) => /pdf\.worker|markup-worker/.test(name))).toEqual([])
+    // nor the SVG samples' names in other languages (svg/samples.ts imports one file each)
+    expect(inputs.filter((p) => /samples[\\/]translations[\\/]/.test(p))).toEqual([])
   })
 
   it('the Sheets engine worker on the office page is the engine without its save tasks', () => {

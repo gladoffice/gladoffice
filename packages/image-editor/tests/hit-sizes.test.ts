@@ -9,10 +9,14 @@ import editor from '../src/ImageEditor.svelte?raw'
 import rail from '../src/editor/ToolRail.svelte?raw'
 import featherRow from '../src/editor/FeatherRow.svelte?raw'
 import library from '../src/library/PictureBrowser.svelte?raw'
-import colourSelect from '@gladoffice/ui/svelte/GalleryColorSelect.svelte?raw'
 import batch from '../src/batch/BatchDialog.svelte?raw'
 import markers from '../src/adjust/Markers.svelte?raw'
 
+// the shared colour filter, read from its file (a `?raw` import is not one of the package's subpaths)
+const colourSelect = readFileSync(
+  createRequire(import.meta.url).resolve('@gladoffice/ui/svelte/GalleryColorSelect.svelte'),
+  'utf8',
+)
 // the shared menus' rows (vitest empties a CSS import, so the file is read)
 const menus = readFileSync(
   createRequire(import.meta.url).resolve('@gladoffice/ui/menu-bar.css'),
