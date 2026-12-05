@@ -79,8 +79,8 @@
   /** the number typed in the field (with a unit, converted to the field's), or null for an
    *  empty or half-typed one */
   function parsed(input: HTMLInputElement): number | null {
-    const n = unit ? parseUnitValue(input.value, unit) : Number(input.value.trim())
-    return input.value.trim() !== '' && n !== null && Number.isFinite(n) ? round(n) : null
+    const n = parseUnitValue(input.value, unit)
+    return n === null ? null : round(n)
   }
   function set(n: number): void {
     if (n === value) return

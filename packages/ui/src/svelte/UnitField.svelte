@@ -32,7 +32,8 @@
   }: {
     /** the value in `unit`; null shows an empty field (no value, or a mixed selection) */
     value: number | null
-    unit: Unit
+    /** the unit drawn inside; '' draws none and takes a bare number only */
+    unit: Unit | ''
     /** a committed value (null only with `allowEmpty`, for an emptied field) */
     onCommit: (value: number | null) => void
     /** every readable value while typing */

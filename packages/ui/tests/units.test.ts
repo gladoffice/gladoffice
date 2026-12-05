@@ -46,6 +46,11 @@ it('a unit that cannot convert is refused', () => {
   expect(parseUnitValue('', 'pt')).toBeNull()
   expect(parseUnitValue('-', 'pt')).toBeNull()
   expect(parseUnitValue('pt', 'pt')).toBeNull()
+  // a field without a unit takes a bare number only
+  expect(parseUnitValue('3', '')).toBe(3)
+  expect(parseUnitValue('3px', '')).toBeNull()
+  expect(parseUnitValue('90deg/s', '°/s')).toBe(90)
+  expect(parseUnitValue('90°/s', '°')).toBeNull()
 })
 
 it('converts between units and formats a value', () => {

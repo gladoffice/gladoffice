@@ -7,7 +7,8 @@
  */
 
 /** A field's unit, as shown inside it. */
-export type Unit = 'pt' | 'px' | 'cm' | 'mm' | 'in' | 'pi' | 'em' | '°' | '%' | 's' | 'ms' | '×'
+export type Unit =
+  'pt' | 'px' | 'cm' | 'mm' | 'in' | 'pi' | 'em' | '°' | '°/s' | '%' | 's' | 'ms' | '×'
 
 /** Lengths per inch (CSS: 96 px, 72 pt to the inch). */
 const PER_INCH: Partial<Record<Unit, number>> = { in: 1, cm: 2.54, mm: 25.4, pt: 72, pi: 6, px: 96 }
@@ -85,6 +86,8 @@ const WORDS: Record<string, Unit> = {
   秒: 's',
   ms: 'ms',
   毫秒: 'ms',
+  '°/s': '°/s',
+  'deg/s': '°/s',
   '×': '×',
   x: '×',
 }
@@ -108,16 +111,16 @@ export function convertUnit(value: number, from: Unit, to: Unit): number | null 
 /**
  * A typed value in the field's `unit`: a bare number is in that unit, a number with a unit
  * (`16px`, `2,5 cm`, a localized word) converts to it; null for text that is no value or a unit that does
- * not convert.
+ * not convert. A field with no unit (`''`) takes a bare number only.
  */
-export function parseUnitValue(text: string, unit: Unit): number | null {
+export function parseUnitValue(text: string, unit: Unit | ''): number | null {
   const m = /^\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*(.*?)\s*$/.exec(text)
   if (!m) return null
   const value = Number(m[1]!.replace(',', '.'))
   if (!Number.isFinite(value)) return null
   if (m[2] === '') return value
   const from = unitOf(m[2]!)
-  if (!from) return null
+  if (!from || !unit) return null
   const converted = convertUnit(value, from, unit)
   return converted === null ? null : Number(converted.toFixed(6))
 }
