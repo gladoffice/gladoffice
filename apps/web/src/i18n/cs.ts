@@ -433,6 +433,8 @@ export default {
   agentDockClose: 'Zavřít asistenta AI',
   agentDockUnsupported: 'Asistent AI zatím není v tomto editoru k dispozici.',
   agentDockLoadFailed: 'Asistenta AI se nepodařilo načíst: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Asistent AI tuto akci nemohl spustit. Zkuste to znovu.',
   agentNewChat: 'Nový chat',
   bridgeAskTitle: 'Povolit externí AI?',

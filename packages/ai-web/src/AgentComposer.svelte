@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The prompt form, split out of AgentPanel.svelte: the panel's stylesheet styles it. -->
 <script lang="ts">
-  import type { AgentPanelProps, AgentPanelSnapshot } from './agent-panel'
+  import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import type { AgentPanelAction, AgentPanelProps, AgentPanelSnapshot } from './agent-panel'
   import { stripBidiControls } from './agent-panel-markdown'
   import type { AgentPanelKey } from './agent-panel-strings'
   import type { AgentAttachmentStrings } from './agent-attachments-strings'
@@ -17,6 +18,7 @@
     attachmentStrings,
     spellcheck,
     onChooseStyle,
+    actions,
     busy,
     stopping,
     primaryDisabled,
@@ -33,6 +35,7 @@
     attachmentStrings: AgentAttachmentStrings
     spellcheck: boolean
     onChooseStyle: AgentPanelProps['onChooseStyle']
+    actions: readonly AgentPanelAction[]
     busy: boolean
     stopping: boolean
     primaryDisabled: boolean
@@ -135,6 +138,16 @@
         >{t('attach')}</button
       >
     {/if}
+    <!-- the host's tool buttons (ai-panel-runtime-ui.md): trusted icons, never a send -->
+    {#each actions as action (action.id)}<button
+        type="button"
+        class="composer-tool"
+        title={action.title}
+        aria-pressed={action.pressed}
+        data-agent-action={action.id}
+        onclick={() => action.run()}
+        >{@html trustedHtml(action.icon)}<span>{action.label}</span></button
+      >{/each}
     {#if onChooseStyle && snapshot.review !== null}
       <span class="style-choice">
         <button

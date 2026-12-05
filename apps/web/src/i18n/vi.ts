@@ -430,6 +430,8 @@ export default {
   agentDockClose: 'Đóng trợ lý AI',
   agentDockUnsupported: 'Trợ lý AI chưa dùng được trong trình chỉnh sửa này.',
   agentDockLoadFailed: 'Không tải được trợ lý AI: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Trợ lý AI không thể bắt đầu thao tác này. Hãy thử lại.',
   agentNewChat: 'Cuộc trò chuyện mới',
   bridgeAskTitle: 'Cho phép AI bên ngoài?',

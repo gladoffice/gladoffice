@@ -421,6 +421,8 @@ export default {
   agentDockClose: 'סגירת עוזר ה-AI',
   agentDockUnsupported: 'עוזר ה-AI עדיין אינו זמין בעורך זה.',
   agentDockLoadFailed: 'לא ניתן לטעון את עוזר ה-AI: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'עוזר ה-AI לא הצליח להתחיל את הפעולה. יש לנסות שוב.',
   agentNewChat: 'שיחה חדשה',
   bridgeAskTitle: 'לאשר AI חיצוני?',

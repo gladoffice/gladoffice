@@ -415,6 +415,8 @@ export default {
   agentDockClose: '关闭AI助手',
   agentDockUnsupported: 'AI助手暂时还不能在此编辑器中使用。',
   agentDockLoadFailed: '无法加载AI助手：{error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'AI助手无法启动此操作。请重试。',
   agentNewChat: '新对话',
   bridgeAskTitle: '允许外部AI接入吗？',

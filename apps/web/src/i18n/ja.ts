@@ -434,6 +434,8 @@ export default {
   agentDockClose: 'AIアシスタントを閉じる',
   agentDockUnsupported: 'AIアシスタントは、このエディターではまだ利用できません。',
   agentDockLoadFailed: 'AIアシスタントを読み込めませんでした: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'AIアシスタントがこの操作を開始できませんでした。もう一度お試しください。',
   agentNewChat: '新しいチャット',
   bridgeAskTitle: '外部のAIを許可しますか？',

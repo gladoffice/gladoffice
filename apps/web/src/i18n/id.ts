@@ -433,6 +433,8 @@ export default {
   agentDockClose: 'Tutup asisten AI',
   agentDockUnsupported: 'Asisten AI belum tersedia di editor ini.',
   agentDockLoadFailed: 'Asisten AI tidak dapat dimuat: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Asisten AI tidak dapat memulai tindakan ini. Coba lagi.',
   agentNewChat: 'Obrolan baru',
   bridgeAskTitle: 'Izinkan AI eksternal?',

@@ -433,6 +433,8 @@ export default {
   agentDockClose: 'Tutup pembantu AI',
   agentDockUnsupported: 'Pembantu AI belum tersedia dalam editor ini.',
   agentDockLoadFailed: 'Pembantu AI tidak dapat dimuatkan: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Pembantu AI tidak dapat memulakan tindakan ini. Cuba lagi.',
   agentNewChat: 'Sembang baharu',
   bridgeAskTitle: 'Benarkan AI luaran?',

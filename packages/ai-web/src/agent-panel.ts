@@ -14,6 +14,7 @@ import type {
   AgentSessionSnapshot,
 } from './agent-session'
 import { DECLINED_OUTPUT, NOT_COMPLETED_SUMMARY } from './agent-skill'
+import { stripBidiControls } from './agent-panel-markdown'
 import { REVIEW_STEP, type AgentStyleChoice } from './agent-review'
 import type { AgentPanelKey, AgentPanelStrings } from './agent-panel-strings'
 import type { ProviderErrorKind } from './client'
@@ -116,6 +117,17 @@ export interface AgentPanelSnapshot {
   /** Review before finishing in a visual editor; null elsewhere. */
   review: boolean | null
 }
+/** A host's composer tool button (docs/spec/ai-panel-runtime-ui.md, Composer tool buttons). */
+export interface AgentPanelAction {
+  readonly id: string
+  readonly label: string
+  /** Trusted SVG markup from the host's own icon set, never from a document or a model. */
+  readonly icon: string
+  readonly title?: string
+  /** A mode the button toggles is on (`aria-pressed`); absent for a plain action. */
+  readonly pressed?: boolean
+  run(): void
+}
 export interface AgentPanelProps {
   model: AgentPanelModel
   strings: AgentPanelStrings
@@ -135,6 +147,8 @@ export interface AgentPanelProps {
   onNavigate?: (href: string) => void
   /** Open the host's style picker (a visual editor); it answers with `model.setStyle`. */
   onChooseStyle?: () => void
+  /** The host's composer tool buttons, shown after Attach; pressing one never sends. */
+  actions?: readonly AgentPanelAction[]
 }
 /** The panel string that says what a destructive call would do. */
 export const CONFIRM_KEYS: Record<DestructiveKind, AgentPanelKey> = {
@@ -196,6 +210,22 @@ export function agentStepLabel(
   if (summary && summary !== row.call.name && !RAW_TOOL_NAME.test(summary)) return summary
   if (!execution.isError && FILE_WRITES.has(row.call.name)) return t('stepFile')
   return t(execution.isError ? 'toolFailed' : execution.mutated ? 'stepChanged' : 'stepRead')
+}
+/** The transcript index of a failure note after the last user message (Retry's), or -1. */
+export function lastFailedNote(messages: readonly AgentDisplayEntry[]): number {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const entry = messages[i]!
+    if (entry.role === 'user') return -1
+    if (entry.role === 'note' && entry.note === 'failed') return i
+  }
+  return -1
+}
+/** The model's summary of a folded conversation without its header line; '' when none. */
+export function foldedSummary(messages: AgentSessionSnapshot['messages']): string {
+  const first = messages[0]
+  return first?.role === 'user' && first.text.startsWith('[Summary of earlier conversation')
+    ? stripBidiControls(first.text.replace(/^\[[^\]\n]*\]\n?/, ''))
+    : ''
 }
 /** The final line of a run that ended without a text answer: what it changed, or nothing. */
 export function agentFinalSummary(

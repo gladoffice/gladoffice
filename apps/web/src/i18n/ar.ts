@@ -424,6 +424,8 @@ export default {
   agentDockClose: 'إغلاق مساعد الذكاء الاصطناعي',
   agentDockUnsupported: 'مساعد الذكاء الاصطناعي غير متاح في هذا المحرر بعد.',
   agentDockLoadFailed: 'تعذّر تحميل مساعد الذكاء الاصطناعي: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'تعذّر على مساعد الذكاء الاصطناعي بدء هذا الإجراء. حاول مرة أخرى.',
   agentNewChat: 'محادثة جديدة',
   bridgeAskTitle: 'هل تريد السماح بذكاء اصطناعي خارجي؟',

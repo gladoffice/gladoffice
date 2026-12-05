@@ -428,6 +428,8 @@ export default {
   agentDockClose: 'AI 도우미 닫기',
   agentDockUnsupported: 'AI 도우미는 아직 이 편집기에서 사용할 수 없습니다.',
   agentDockLoadFailed: 'AI 도우미를 불러올 수 없습니다: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'AI 도우미가 이 작업을 시작할 수 없습니다. 다시 시도하세요.',
   agentNewChat: '새 채팅',
   bridgeAskTitle: '외부 AI를 허용할까요?',

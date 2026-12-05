@@ -433,6 +433,8 @@ export default {
   agentDockClose: 'Zamknij asystenta AI',
   agentDockUnsupported: 'Asystent AI nie jest jeszcze dostępny w tym edytorze.',
   agentDockLoadFailed: 'Nie udało się wczytać asystenta AI: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Asystent AI nie mógł rozpocząć tej czynności. Spróbuj ponownie.',
   agentNewChat: 'Nowy czat',
   bridgeAskTitle: 'Zezwolić zewnętrznej AI?',

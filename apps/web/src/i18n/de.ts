@@ -439,6 +439,8 @@ export default {
   agentDockClose: 'KI-Assistenten schließen',
   agentDockUnsupported: 'Der KI-Assistent ist in diesem Editor noch nicht verfügbar.',
   agentDockLoadFailed: 'Der KI-Assistent konnte nicht geladen werden: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'Der KI-Assistent konnte diese Aktion nicht starten. Versuchen Sie es erneut.',
   agentNewChat: 'Neuer Chat',
   bridgeAskTitle: 'Externe KI zulassen?',

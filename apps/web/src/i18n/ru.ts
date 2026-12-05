@@ -433,6 +433,8 @@ export default {
   agentDockClose: 'Закрыть ИИ-помощника',
   agentDockUnsupported: 'ИИ-помощник пока недоступен в этом редакторе.',
   agentDockLoadFailed: 'Не удалось загрузить ИИ-помощника: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'ИИ-помощнику не удалось запустить это действие. Повторите попытку.',
   agentNewChat: 'Новый чат',
   bridgeAskTitle: 'Разрешить внешний ИИ?',

@@ -437,6 +437,8 @@ export default {
   agentDockClose: 'Fechar o assistente de IA',
   agentDockUnsupported: 'O assistente de IA ainda não está disponível neste editor.',
   agentDockLoadFailed: 'Não foi possível carregar o assistente de IA: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'O assistente de IA não conseguiu iniciar esta ação. Tente novamente.',
   agentNewChat: 'Novo chat',
   bridgeAskTitle: 'Permitir uma IA externa?',

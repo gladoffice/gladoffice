@@ -438,6 +438,8 @@ export default {
   agentDockClose: 'AI-assistent sluiten',
   agentDockUnsupported: 'De AI-assistent is in deze editor nog niet beschikbaar.',
   agentDockLoadFailed: 'De AI-assistent kon niet worden geladen: {error}',
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentLaunchFailed: 'De AI-assistent kon deze actie niet starten. Probeer het opnieuw.',
   agentNewChat: 'Nieuwe chat',
   bridgeAskTitle: 'Externe AI toestaan?',

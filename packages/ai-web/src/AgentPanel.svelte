@@ -9,6 +9,8 @@
     CONFIRM_KEYS,
     CONFIRM_NAMED_KEYS,
     CONFIRM_UNIT_KEYS,
+    foldedSummary,
+    lastFailedNote,
     type AgentPanelProps,
     type AgentPanelSnapshot,
   } from './agent-panel'
@@ -43,6 +45,7 @@
     onClose,
     onNavigate,
     onChooseStyle,
+    actions = [],
   }: AgentPanelProps = $props()
   let snapshot = $state.raw<AgentPanelSnapshot>(untrack(() => model.snapshot))
   /** A copied prompt shows once: not again when the panel mounts later (ai-copy-prompt.md). */
@@ -94,22 +97,11 @@
   // the selected item shows once, as the scope chip; the queue lists the others
   const waiting = $derived(snapshot.queue.filter((item) => item.id !== snapshot.activeId))
   const messages = $derived(snapshot.session.displayMessages ?? [])
+  // suggestion chips: in the empty conversation, else above the composer (ai-panel-runtime-ui.md)
+  const empty = $derived(!messages.length && !snapshot.session.text)
   const number = (value: number) => new Intl.NumberFormat(lang).format(value)
-  const lastFailed = $derived.by(() => {
-    for (let i = messages.length - 1; i >= 0; i--) {
-      const entry = messages[i]!
-      if (entry.role === 'user') return -1
-      if (entry.role === 'note' && entry.note === 'failed') return i
-    }
-    return -1
-  })
-  // the model's summary of a folded conversation, without its header line
-  const summaryText = $derived.by(() => {
-    const first = snapshot.session.messages[0]
-    return first?.role === 'user' && first.text.startsWith('[Summary of earlier conversation')
-      ? stripBidiControls(first.text.replace(/^\[[^\]\n]*\]\n?/, ''))
-      : ''
-  })
+  const lastFailed = $derived(lastFailedNote(messages))
+  const summaryText = $derived(foldedSummary(snapshot.session.messages))
   // provider problems in the panel's language (the settings dictionary, loaded on demand)
   // (a local agent's under `acp:<problem>`, docs/spec/ai-acp.md)
   let problemTexts = $state.raw<Record<string, string>>({})
@@ -325,6 +317,12 @@
   }
 </script>
 
+{#snippet chips()}{#if presets.length}<div class="presets" role="group" aria-label={t('presets')}>
+      {#each presets as preset (preset.id)}<button
+          type="button"
+          onclick={() => model.applyPreset(preset)}>{preset.label}</button
+        >{/each}
+    </div>{/if}{/snippet}
 {#if visible}
   <!-- Escape stops a run wherever the focus is in the panel (the Stop button too) -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -353,9 +351,8 @@
       aria-live="polite"
       aria-relevant="additions"
     >
-      {#if !messages.length && !snapshot.session.text}<p class="muted">
-          {t('empty')}
-        </p>{/if}
+      {#if empty}<p class="muted">{t('empty')}</p>
+        {#if available}{@render chips()}{/if}{/if}
       {#each messages as message, index (index)}
         {#if message.role === 'note'}
           {#if message.note === 'summarized'}
@@ -588,14 +585,7 @@
           {/each}
         </section>
       {/if}
-      {#if presets.length}
-        <div class="presets" role="group" aria-label={t('presets')}>
-          {#each presets as preset (preset.id)}<button
-              type="button"
-              onclick={() => model.applyPreset(preset)}>{preset.label}</button
-            >{/each}
-        </div>
-      {/if}
+      {#if !empty}{@render chips()}{/if}
       <AgentComposer
         bind:composer
         {model}
@@ -607,6 +597,7 @@
         {attachmentStrings}
         {spellcheck}
         {onChooseStyle}
+        {actions}
         {busy}
         {stopping}
         {primaryDisabled}
@@ -929,6 +920,20 @@
   }
   :global(.agent-panel .composer-actions) {
     justify-content: flex-start;
+  }
+  /* a host's tool button: its icon at text size; pressed while its mode is on */
+  :global(.agent-panel .composer-tool) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  :global(.agent-panel .composer-tool svg) {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+  :global(.agent-panel .composer-tool[aria-pressed='true']) {
+    border-color: var(--color-border-brand);
+    background: var(--hover);
   }
   /* the chosen style and its clear control read as one */
   :global(.agent-panel .style-choice) {

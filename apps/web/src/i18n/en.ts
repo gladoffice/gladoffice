@@ -281,6 +281,9 @@ export const en = {
   agentDockUnsupported: 'The AI assistant is not available in this editor yet.',
   agentDockLoadFailed: 'The AI assistant could not load: {error}',
   agentLaunchFailed: 'The AI assistant could not start this action. Try again.',
+  // the dock's composer tool for the artboard editors (shell.md, Agent dock, Composer tool buttons)
+  agentAnnotate: 'Annotate',
+  agentAnnotateHint: 'Mark up this page for the AI',
   agentNewChat: 'New chat',
   bridgeAskTitle: 'Allow an outside AI?',
   bridgeAskMessage: '{name} wants to control GladOffice.',
