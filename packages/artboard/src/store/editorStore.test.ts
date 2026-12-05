@@ -47,6 +47,20 @@ describe('fit', () => {
     expect(store().isFitted()).toBe(false)
   })
 
+  it('at 100 % the page sits on whole device pixels, as sharp as its export', () => {
+    // an odd canvas height (a 45 px bar) centres the page half a pixel off
+    store().viewportSize = { width: 1281, height: 675 }
+    store().fit()
+    const { zoom, pan } = store()
+    store().zoomTo(1)
+    expect(store().zoom).toBe(1)
+    // the point under the centre stays within half a pixel
+    expect(store().pan.x).toBeCloseTo(1281 / 2 - (1281 / 2 - pan.x) / zoom, -0.3)
+    expect(store().pan.y).toBeCloseTo(675 / 2 - (675 / 2 - pan.y) / zoom, -0.3)
+    expect(Number.isInteger(store().pan.x)).toBe(true)
+    expect(Number.isInteger(store().pan.y)).toBe(true)
+  })
+
   it('a fit asked before the canvas has a size waits for it', () => {
     // a restored tab mounts hidden: the canvas measures 0 × 0
     store().viewportSize = { width: 0, height: 0 }

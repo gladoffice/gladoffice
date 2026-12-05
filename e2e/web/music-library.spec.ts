@@ -99,13 +99,14 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
   await expect(count).toHaveText(/^[\d,]+ of [\d,]+ pieces$/)
   const total = (await count.textContent())!.split(' of ')[1]!.replace(/ pieces$/, '')
   await nav.getByRole('link', { name: /^Classical masterpieces/ }).click()
-  await expect(count).toHaveText(`232 of ${total} pieces`)
+  // 233 with Happy Birthday to You (folk and traditional; owner decision, 2026-12-03)
+  await expect(count).toHaveText(`233 of ${total} pieces`)
   for (const [name, pieces] of [
     ['Baroque (c. 1600–1750)', 32],
     ['Classical era (c. 1750–1820)', 45],
     ['Romantic (c. 1820–1910)', 134],
     ['Early 20th century', 8],
-    ['Folk and traditional', 13],
+    ['Folk and traditional', 14],
   ] as const) {
     await nav.getByRole('link', { name: `${name} ${pieces}`, exact: true }).click()
     await expect(count).toHaveText(`${pieces} of ${total} pieces`)
@@ -217,7 +218,7 @@ test('the music library searches, filters, previews and opens a piece', async ({
     .getByRole('link', { name: /^Classical masterpieces/ })
     .click()
   await expect(rows).toHaveCount(60)
-  await expect(count).toHaveText(`232 of ${whole} pieces`)
+  await expect(count).toHaveText(`233 of ${whole} pieces`)
   await library
     .locator('nav')
     .getByRole('link', { name: /^All music/ })

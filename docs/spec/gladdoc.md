@@ -389,7 +389,10 @@ keeps every file`; `a manifest its reader refuses owns nothing`). A `.glad` medi
     The shell owns the formats (retro-desktop review r6): one table in
     `apps/web/src/package-formats.ts`, media type to a lazy import of the codec's folder format
     (`gladdocFolderFormat`, `gladsheetFolderFormat`, the artboard's `gladFolderFormat`),
-    handed to the platform at startup (`setPackageFormats`) and awaited by the writer at
+    handed to the platform at startup (`setPackageFormats`, from
+    `@gladoffice/platform/package-formats`, which imports nothing at run time so the startup
+    loads no folder check: `the shell's table, set at startup, loads none of the folder
+checks`) and awaited by the writer at
     save; no editor frame registers anything (`a fresh session edits an existing folder and
 saves it`). Without a format a save removes and writes over nothing (`without its format in
 the table a save writes over nothing and removes nothing`). What a `.gladdoc`'s text

@@ -141,6 +141,11 @@ shared module, `@gladoffice/ui/zoom-keys`:
   for the moment before it is there, no zoom key acts.
 - Ctrl/⌘+wheel (a trackpad pinch arrives as Ctrl+wheel) zooms over the canvas or the
   score as each editor's spec says.
+- At 100 % the artboard canvas puts the page on whole device pixels (build 25: the 45 px bar
+  made the canvas an odd number of pixels tall and centred the page half a pixel off), so it
+  draws as sharp as its PNG export (`at 100 % the page sits on whole device pixels, as sharp
+as its export`, `packages/artboard/src/store/editorStore.test.ts`; E2E
+  `ornament-tiling.spec.ts`).
 
 ## Keyboard shortcuts button
 

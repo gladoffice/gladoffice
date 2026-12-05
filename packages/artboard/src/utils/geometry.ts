@@ -108,6 +108,15 @@ export function clamp(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v))
 }
 
+/**
+ * A canvas offset rounded to whole device pixels: at 100 % the page drawn there is as sharp
+ * as its PNG export (an odd canvas size centres it half a pixel off; docs/spec/editors.md).
+ */
+export function onDevicePixels(pan: Point): Point {
+  const ratio = globalThis.devicePixelRatio > 0 ? globalThis.devicePixelRatio : 1
+  return { x: Math.round(pan.x * ratio) / ratio, y: Math.round(pan.y * ratio) / ratio }
+}
+
 /** Normalize degrees to [0, 360) */
 export function normalizeDeg(deg: number): number {
   return ((deg % 360) + 360) % 360
