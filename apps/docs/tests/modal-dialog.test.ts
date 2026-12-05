@@ -76,6 +76,29 @@ describe('Docs dialog shell', () => {
     opener.remove()
   })
 
+  it('a Docs dialog gives the focus back to the document through its editor, which puts the selection back with it', async () => {
+    // the browser alone puts the caret at the start of the text, and ProseMirror keeps that
+    // caret when the user clicked in the text less than 300 ms before the dialog closed
+    const page = document.body.appendChild(document.createElement('div'))
+    page.contentEditable = 'true'
+    const focus = vi.fn(() => page.focus())
+    Object.assign(page, { editor: { view: { dom: page, isDestroyed: false, focus } } })
+    const own = vi.spyOn(page, 'focus')
+    const view = render(Dialog, {
+      label: 'Test modal',
+      lang: 'en',
+      onClose: () => {},
+      returnFocus: page,
+      children: createRawSnippet(() => ({ render: () => '<button>ok</button>' })),
+    })
+    expect(document.activeElement?.textContent).toBe('ok')
+    await view.unmount()
+    expect(focus).toHaveBeenCalledOnce()
+    expect(own).toHaveBeenCalledOnce()
+    expect(own).toHaveBeenCalledWith()
+    page.remove()
+  })
+
   it('Escape in a search field that has text closes the dialog', async () => {
     // Chromium: Escape in a search field with text clears it and fires no cancel
     const onClose = vi.fn()

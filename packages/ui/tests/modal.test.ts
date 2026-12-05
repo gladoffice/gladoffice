@@ -118,6 +118,17 @@ it('gives the focus back to the opener on close, unless the user moved it elsewh
   expect(document.activeElement).toBe(target)
 })
 
+it("gives the focus back through refocus when given (an editor's own focus keeps its selection)", () => {
+  const button = opener()
+  const refocus = vi.fn((element: HTMLElement) => element.focus())
+  const own = vi.spyOn(button, 'focus')
+  modal(card('<input aria-label="a">'), { onClose: () => {}, refocus }).destroy()
+  expect(refocus).toHaveBeenCalledExactlyOnceWith(button)
+  expect(own).toHaveBeenCalledOnce()
+  expect(own).toHaveBeenCalledWith()
+  expect(document.activeElement).toBe(button)
+})
+
 it('tells a press on the backdrop from one on the card or its padding', () => {
   const node = card('<input aria-label="a">')
   vi.spyOn(node, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 400, 200))
