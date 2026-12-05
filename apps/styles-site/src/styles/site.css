@@ -19,9 +19,10 @@
   --r: var(--s-radius, 14px);
   --rule: var(--s-rule, 1px solid);
   --gutter: clamp(16px, 4vw, 56px);
-  /* the top bar's height on a wide screen (apps/web/src/topbar.css), and where the sticky
-     panes (Home's sidebar, the calendar's day card) start and stick, under it */
-  --bar-height: 64px;
+  /* the top bar's height, which apps/web/src/topbar.css sets for every width and pointer,
+     and where the sticky panes (Home's sidebar, the calendar's day card) start and stick,
+     under it */
+  --bar-height: var(--shell-bar-height);
   --pane-top: calc(var(--bar-height) + 8px);
   --max: 1360px;
   --soft: color-mix(in srgb, var(--t) 16%, transparent);
@@ -1045,11 +1046,6 @@ code {
   .toc[popover] a:hover,
   .toc[popover] a:focus-visible {
     background: color-mix(in srgb, var(--t) 12%, var(--g));
-  }
-}
-@media (max-width: 650px) {
-  .style-page {
-    --bar-height: 56px;
   }
 }
 .top {

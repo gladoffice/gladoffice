@@ -26,6 +26,7 @@ export default {
     '开源办公套件，浏览器和桌面版本，纯静态本地运行。AI可选：自备API密钥，或通过MCP使用Claude、Codex等AI订阅',
   openFile: '打开文件',
   openOrDropFile: '打开或拖入文件',
+  newTabMenu: 'New tab',
   hiddenHomeItems: '已隐藏的项目',
   hiddenHomeItemsCount: '已隐藏（{count}）',
   hideHomeItem: '隐藏{name}',

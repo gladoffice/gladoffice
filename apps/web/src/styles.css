@@ -89,27 +89,92 @@ input {
   height: 100dvh;
   min-height: 360px;
 }
+/* A tab is shaped like a browser's (docs/spec/shell.md, Header › Tabs › Look): rounded top
+   corners and, at its foot, curves outward into the bar's bottom line. The shape is drawn by
+   two properties, so its sides and the foot curves (::before and ::after, which mirror
+   themselves) follow every state: its outline, `--tab-line`, and its fill, `--tab-fill`. At
+   rest neither shows; a hovered tab is filled with the hover tone above the bar's line; the
+   active tab is the bar's own colour, outlined in the bar's line colour, and covers the line
+   under it, so it opens into the toolbar below. Resting tabs are parted by a short line,
+   hidden beside a hovered or active tab. */
 .tab {
+  --tab-fill: transparent;
+  --tab-line: transparent;
+  --tab-curve: 8px;
+  /* how far above the bar's bottom line the foot curves end: on it when the tab opens */
+  --tab-foot: 1px;
   position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 100px;
   max-width: 230px;
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid transparent;
+  background: var(--tab-fill);
+  border: 1px solid var(--tab-line);
+  border-bottom: 0;
+  border-radius: var(--tab-curve) var(--tab-curve) 0 0;
   padding: 0 12px;
   font-size: 14px;
   color: var(--text-secondary);
+  outline-offset: -2px;
 }
-.tab[aria-selected='true'] {
-  color: var(--text);
-  border-bottom-color: var(--accent);
-  background: var(--surface-subtle);
+/* a foot curve: a quarter circle from the bar's line up into the tab's side, its own column
+   over the side's, filled outside the circle so the side and the line under it give way */
+.tab::before,
+.tab::after {
+  content: '';
+  position: absolute;
+  bottom: var(--tab-foot);
+  width: var(--tab-curve);
+  height: var(--tab-curve);
+  pointer-events: none;
+}
+.tab::before {
+  left: calc(-1 * var(--tab-curve));
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--tab-curve) - 1.5px),
+    var(--tab-line) calc(var(--tab-curve) - 1px),
+    var(--tab-line) calc(var(--tab-curve) - 0.5px),
+    var(--tab-fill) var(--tab-curve)
+  );
+}
+.tab::after {
+  right: calc(-1 * var(--tab-curve));
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--tab-curve) - 1.5px),
+    var(--tab-line) calc(var(--tab-curve) - 1px),
+    var(--tab-line) calc(var(--tab-curve) - 0.5px),
+    var(--tab-fill) var(--tab-curve)
+  );
+}
+.tab + .tab {
+  background-image: linear-gradient(var(--border), var(--border));
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 1px 18px;
+}
+[dir='rtl'] .tab + .tab {
+  background-position: right center;
+}
+.tab:is(:hover, [aria-selected='true'], .is-dragged),
+.tab:is(:hover, [aria-selected='true'], .is-dragged) + .tab {
+  background-image: none;
 }
 .tab:hover {
-  background: var(--hover);
+  --tab-fill: var(--hover);
+  /* the bar's line stays under a hovered tab */
+  box-shadow: inset 0 -1px var(--border);
+}
+.tab:is([aria-selected='true'], .is-dragged) {
+  --tab-fill: var(--chrome-bg);
+  --tab-line: var(--border);
+  --tab-foot: 0px;
+  /* over its neighbours' curves */
+  z-index: 1;
+  box-shadow: none;
+  color: var(--text);
 }
 .tab .icon {
   width: 20px;

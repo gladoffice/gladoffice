@@ -89,10 +89,14 @@
   {#if search}
     <div class="shell-search">{@render search()}</div>
   {/if}
-  <div class="tab-strip" role="tablist" aria-label={labels.openTabs} bind:this={strip}>
-    {@render tabs?.()}
+  <!-- the tabs and what follows them (the app's "+"), which stays right after the last tab and
+       at the row's end when the tabs scroll -->
+  <div class="tab-row">
+    <div class="tab-strip" role="tablist" aria-label={labels.openTabs} bind:this={strip}>
+      {@render tabs?.()}
+    </div>
+    {@render afterTabs?.()}
   </div>
-  {@render afterTabs?.()}
   <div class="shell-tools">
     {@render status?.()}
     {#if siteLinks}

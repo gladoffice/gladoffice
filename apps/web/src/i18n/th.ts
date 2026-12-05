@@ -26,6 +26,7 @@ export default {
     'ชุดโปรแกรมสำนักงานโอเพนซอร์ส ใช้ได้ทั้งในเบราว์เซอร์และบนเดสก์ท็อป เป็นสแตติกล้วนและทำงานในเครื่อง เลือกใช้ AI ได้ด้วยคีย์ API ของคุณเอง หรือใช้สิทธิ์สมาชิกผ่าน MCP ไม่ว่าจะเป็น Claude, Codex หรือบริการ AI อื่น',
   openFile: 'เปิดไฟล์',
   openOrDropFile: 'เปิดหรือวางไฟล์',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'รายการที่ซ่อน',
   hiddenHomeItemsCount: 'ซ่อนอยู่ ({count})',
   hideHomeItem: 'ซ่อน{name}',

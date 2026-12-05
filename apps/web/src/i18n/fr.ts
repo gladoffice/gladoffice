@@ -26,6 +26,7 @@ export default {
     'Suite bureautique open source, dans le navigateur et en application de bureau, entièrement statique et locale. IA en option avec votre propre clé d’API ou, via MCP, avec un abonnement à Claude, à Codex ou à une autre IA',
   openFile: 'Ouvrir un fichier',
   openOrDropFile: 'Ouvrir ou déposer un fichier',
+  newTabMenu: 'New tab',
   hiddenHomeItems: 'Éléments masqués',
   hiddenHomeItemsCount: 'Masqués ({count})',
   hideHomeItem: 'Masquer {name}',
