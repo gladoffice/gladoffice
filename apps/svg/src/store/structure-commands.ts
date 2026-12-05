@@ -2,6 +2,7 @@
 import { createGroup } from '../model/factories'
 import { findParentId, getNodeWorldMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
+import { inheritingGroup, materializeKeptPaint } from '../model/kept-paint'
 import type { GroupNode, NodeId, Project, SceneNode, Transform } from '../model/types'
 import type { Command } from './commands'
 
@@ -109,12 +110,13 @@ function reparentWithWorldMatrix(
   if (!nextDestination) return project
   next = replaceChildren(next, parentId, insertAt(nextDestination, id, index))
   const localMatrix = multiplyMatrices(parentInverse, worldMatrix)
-  const currentNode = next.nodes[id]
+  // what it inherited from the old parents goes with it
+  const moved = materializeKeptPaint(project, id)
   return {
     ...next,
     nodes: {
       ...next.nodes,
-      [id]: { ...currentNode, transform: transformForMatrix(localMatrix, node.transform) },
+      [id]: { ...moved, transform: transformForMatrix(localMatrix, node.transform) },
     },
   }
 }
@@ -236,7 +238,7 @@ export function GroupCommand(nodeIds: NodeId[], suppliedGroup?: GroupNode): Comm
       const siblings = childrenOf(project, commonParent) ?? project.rootIds
       const positions = ordered.map((id) => siblings.indexOf(id)).filter((index) => index >= 0)
       const insertionIndex = positions.length > 0 ? Math.min(...positions) : siblings.length
-      const groupNode: GroupNode = { ...group, children: ordered }
+      const groupNode: GroupNode = inheritingGroup({ ...group, children: ordered })
 
       let next = project
       ordered.forEach((id) => {
@@ -300,9 +302,10 @@ export function UngroupCommand(groupIds: NodeId[] | NodeId): Command {
         const hierarchy = replaceChildren(next, parentId, nextSiblings)
         const nodes = { ...hierarchy.nodes }
         group.children.forEach((childId) => {
-          const child = nodes[childId]
           const world = worldMatrices.get(childId)
-          if (!child || !world) return
+          if (!nodes[childId] || !world) return
+          // what the children inherited from the group goes with them
+          const child = materializeKeptPaint(next, childId)
           nodes[childId] = {
             ...child,
             transform: transformForMatrix(multiplyMatrices(parentInverse, world), child.transform),

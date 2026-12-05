@@ -218,16 +218,12 @@ describe('groups the editor makes', () => {
     const group = Object.values(editor.document.project.nodes).find(
       (node) => node.type === 'group',
     )!
-    const bare = readSvgFile(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><g/></svg>',
-      'bare.svg',
-    ).project
-    const imported = Object.values(bare.nodes).find((node) => node.type === 'group')!
-    expect(group.fill).toEqual(imported.fill)
-    // neither the old blue nor `none`, which would hide the kept markup
+    // it sets no paint: the kept markup inherits what it did before (svg-editor.md, Kept paints)
+    expect(group.attrs).toMatchObject({ fill: 'inherit', stroke: 'inherit' })
+    // neither the old blue nor `none`, which would hide the kept markup, nor any fill
     const saved = artwork(editor.document.project)
     expect(saved).not.toContain('#4f8cff')
-    expect(saved).not.toContain('fill="none"')
+    expect(saved).not.toMatch(/<g[^>]* (fill|stroke)=/)
   })
 })
 

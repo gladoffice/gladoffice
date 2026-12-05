@@ -12,7 +12,6 @@ import {
   createText,
 } from '../model/factories'
 import { clamp, matrixForTransform, multiplyMatrices } from '../model/geometry'
-import { STROKE_PARTS } from '../model/kept-paint'
 import {
   SWATCH_ATTR,
   type Paint,
@@ -78,7 +77,7 @@ import {
   inlineDeclarations,
   elementDeclarations,
   keptPaint,
-  preservedPaint,
+  keptPaints,
   propertyValue,
   readStyle,
   parseOffset,
@@ -191,7 +190,7 @@ function paintFromValue(
     return gradientPaint(gradient, bounds, context.viewport)
   }
   // `currentColor`, `context-fill` and friends have no model equivalent: the paint
-  // stays neutral and the original value is kept in `attrs` (see `preservedPaint`).
+  // stays neutral and the original value is kept in `attrs` (see `keptPaints`).
   const color = parseColor(value)
   return color === null ? { kind: 'none' } : { kind: 'solid', color }
 }
@@ -259,15 +258,9 @@ function collectAttrs(
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
-  for (const name of ['fill', 'stroke'] as const) {
-    const paint = preservedPaint(element, declarations, name, cascaded, context)
-    if (paint !== null) keep(name, paint)
-  }
-  // a kept stroke paint keeps the layer's own stroke parts verbatim beside it
-  for (const name of attrs.stroke === undefined ? [] : Object.keys(STROKE_PARTS)) {
-    const value = propertyValue(element, declarations, name)
-    if (value !== null) keep(name, value.trim())
-  }
+  const kept = keptPaints(element, declarations, cascaded, context)
+  for (const [name, value] of kept.attributes) keep(name, value)
+  style.push(...kept.style)
   const radius = preservedCornerRadius(element)
   if (radius !== null) attrs.ry = radius
   if (style.length > 0) keep('style', style.join(';'))
@@ -556,7 +549,13 @@ function importElement(
   }
 
   const declarations = elementDeclarations(element, context)
-  const { style, opacity } = readStyle(element, declarations, inherited, context.warnings)
+  const { style, opacity } = readStyle(
+    element,
+    declarations,
+    inherited,
+    context.warnings,
+    context.viewport,
+  )
   const preservedChildren = preservedChildrenOf(context.preservation, element)
   const attrs = collectAttrs(element, declarations, ELEMENT_ATTRIBUTES[tag], style, context)
   const visible = propertyValue(element, declarations, 'display')?.trim() !== 'none'

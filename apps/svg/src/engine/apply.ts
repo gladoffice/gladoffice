@@ -8,6 +8,7 @@ import {
   multiplyMatrices,
 } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
+import { setKeptValue, STROKE_PARTS } from '../model/kept-paint'
 import type { NodeId, Project, SceneNode, Transform } from '../model/types'
 import { sampleProject } from './sample'
 import type { Overrides } from './sample'
@@ -52,6 +53,17 @@ export function nodeWithOverrides(node: SceneNode, overrides: Overrides | undefi
     }
   }
 
+  // a kept part is what the canvas and the export draw: it takes the sampled value
+  let attrs = node.attrs
+  const sampled = [
+    typeof overrides.strokeWidth === 'number' && 'stroke-width',
+    typeof overrides.dashOffset === 'number' && 'stroke-dashoffset',
+  ].filter((name): name is string => name !== false && attrs?.[name] !== undefined)
+  if (stroke && attrs && sampled.length > 0) {
+    attrs = { ...attrs }
+    for (const name of sampled) setKeptValue(attrs, name, STROKE_PARTS[name]!.write(stroke))
+  }
+
   const opacity = typeof overrides.opacity === 'number' ? overrides.opacity : node.opacity
   const pathD =
     node.type === 'path' && typeof overrides.pathD === 'string' ? overrides.pathD : undefined
@@ -69,6 +81,7 @@ export function nodeWithOverrides(node: SceneNode, overrides: Overrides | undefi
     opacity,
     fill,
     stroke,
+    ...(attrs ? { attrs } : {}),
     ...(pathD === undefined ? {} : { d: pathD }),
   } as SceneNode
 }

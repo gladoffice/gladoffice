@@ -4,7 +4,12 @@ import { clipShapeOf } from '../model/clip'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
 import { formatSvgNumber, isIdentityTransform } from '../model/geometry'
-import { INHERITED_PAINT, keepsPreservedPaint, STROKE_PARTS } from '../model/kept-paint'
+import {
+  INHERITED_PAINT,
+  keepsPreservedPaint,
+  keptAttributeOmitted,
+  STROKE_PARTS,
+} from '../model/kept-paint'
 import {
   SWATCH_ATTR,
   isGradient,
@@ -90,6 +95,8 @@ export interface SvgSerializationContext {
    * `stroke="none"` and default stroke parts matter.
    */
   strokeInherited: Set<string>
+  /** Nodes below an ancestor that writes a dash, so their own `stroke-dasharray="none"` matters. */
+  dashInherited: Set<string>
   /** Text layers written as one `<path>` of their glyphs, by node id (Convert to outlines). */
   outlines?: ReadonlyMap<string, string>
 }
@@ -160,10 +167,13 @@ function paintAttributes(
   const inherits = context.strokeInherited.has(node.id)
   if (!node.stroke) return { ...result, stroke: inherits ? 'none' : undefined }
   result.stroke = paintValue(node.stroke.paint, node.id, 'stroke', context)
-  // A part at its initial value is left out unless an ancestor may set another.
+  // A part at its initial value is left out unless an ancestor may set another (a dash
+  // reset only below a dashed ancestor); a kept part is written from `attrs`.
   for (const [name, { initial, write }] of Object.entries(STROKE_PARTS)) {
+    if (node.attrs?.[name] !== undefined) continue
     const value = write(node.stroke)
-    result[name] = value === initial && !inherits ? undefined : value
+    const resets = name === 'stroke-dasharray' ? context.dashInherited.has(node.id) : inherits
+    result[name] = value === initial && !resets ? undefined : value
   }
   return result
 }
@@ -257,22 +267,35 @@ export function createSvgSerializationContext(
     reachable,
     elementIds,
     strokeInherited: strokeInheritedNodes(project),
+    dashInherited: dashInheritedNodes(project),
     ...(options.outlines ? { outlines: options.outlines } : {}),
   }
 }
 
+/** Whether kept attributes set `stroke` or a part (an inherited kept value sets nothing). */
 function setsStroke(attributes: Record<string, string> | undefined): boolean {
   return (
-    Object.keys(attributes ?? {}).some((name) => name.startsWith('stroke')) ||
-    /stroke/i.test(attributes?.style ?? '')
+    Object.entries(attributes ?? {}).some(
+      ([name, value]) => name.startsWith('stroke') && value !== INHERITED_PAINT,
+    ) || /stroke/i.test(attributes?.style ?? '')
   )
 }
 
-/**
- * Nodes that could inherit a stroke: below a stroked group, a root `stroke`, or a
- * kept stylesheet (whose rules the editor does not evaluate).
- */
-function strokeInheritedNodes(project: Project): Set<string> {
+/** Whether kept attributes set a dash. */
+function setsDash(attributes: Record<string, string> | undefined): boolean {
+  const dash = attributes?.['stroke-dasharray']?.trim().toLowerCase()
+  return (
+    (dash !== undefined && dash !== 'none' && dash !== INHERITED_PAINT) ||
+    /stroke-dasharray\s*:\s*(?!none|inherit)/i.test(attributes?.style ?? '')
+  )
+}
+
+/** The nodes below a group (or a root) that `sets` something they may inherit. */
+function inheritingNodes(
+  project: Project,
+  root: boolean,
+  sets: (node: SceneNode) => boolean,
+): Set<string> {
   const result = new Set<string>()
   const visited = new Set<string>()
   const visit = (id: string, inherited: boolean) => {
@@ -282,15 +305,34 @@ function strokeInheritedNodes(project: Project): Set<string> {
     if (!node) return
     if (inherited) result.add(id)
     if (node.type !== 'group') return
-    const passes = inherited || node.stroke !== null || setsStroke(node.attrs)
+    const passes = inherited || sets(node)
     node.children.forEach((child) => visit(child, passes))
   }
+  project.rootIds.forEach((id) => visit(id, root))
+  return result
+}
+
+/**
+ * Nodes that could inherit a stroke: below a stroked group, a root `stroke`, or a
+ * kept stylesheet (whose rules the editor does not evaluate).
+ */
+function strokeInheritedNodes(project: Project): Set<string> {
   const preserved = project.preserved
-  const rootStroke =
+  const root =
     setsStroke(preserved?.rootAttributes) ||
     (preserved?.head.some((entry) => /<style[\s>]/i.test(entry)) ?? false)
-  project.rootIds.forEach((id) => visit(id, rootStroke))
-  return result
+  return inheritingNodes(project, root, (node) => node.stroke !== null || setsStroke(node.attrs))
+}
+
+/** Nodes below a group (or a root) that writes a dash. */
+function dashInheritedNodes(project: Project): Set<string> {
+  return inheritingNodes(
+    project,
+    setsDash(project.preserved?.rootAttributes),
+    (node) =>
+      setsDash(node.attrs) ||
+      (node.attrs?.['stroke-dasharray'] === undefined && (node.stroke?.dash.length ?? 0) > 0),
+  )
 }
 
 function gradientDefinition(id: string, paint: GradientPaint): string {
@@ -443,8 +485,8 @@ function mergeAttributes(
   const merged: Attributes = { ...mapped }
   for (const [name, value] of Object.entries(node.attrs ?? {})) {
     if (name === 'id' || name === 'class' || merged[name] !== undefined) continue
-    // an inherited kept paint is the parent's: written there, not here
-    if ((name === 'fill' || name === 'stroke') && value === INHERITED_PAINT) continue
+    // an inherited kept value is the parent's; one the kept style declares is written there
+    if (keptAttributeOmitted(node.attrs!, name, value)) continue
     merged[name] = value
   }
   const id = context.elementIds.get(node.id)
@@ -466,6 +508,8 @@ function element(tag: string, attributes: string, inner: string): string {
 function foldsTranslation(node: SceneNode): boolean {
   if (!isTranslationOnly(node.transform) || node.preservedChildren) return false
   if (isGradient(node.fill) || (node.stroke && isGradient(node.stroke.paint))) return false
+  // a kept paint, its own or inherited (a pattern in user space), stays where it was measured
+  if (node.attrs?.fill !== undefined || node.attrs?.stroke !== undefined) return false
   return !Object.values(node.attrs ?? {}).some((value) => value.includes('url('))
 }
 

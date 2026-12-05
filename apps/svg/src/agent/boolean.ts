@@ -10,6 +10,7 @@ import { pathRegion, regionPathData, type Clipper, type MultiPolygon } from '../
 import { isConvertibleToPath, shapeToPathData } from '../engine/to-path'
 import { BOOLEAN_MODES, isCombinable, type BooleanMode } from '../model/boolean'
 import { createPath } from '../model/factories'
+import { keptPaintAttributes, materializeKeptPaint } from '../model/kept-paint'
 import {
   applyMatrix,
   getNodeParentWorldMatrix,
@@ -80,7 +81,9 @@ export function booleanShapes(
         : mode === 'intersect'
           ? clip.intersection(first!, ...rest)
           : clip.xor(first!, ...rest)
-  const lead = nodes[0]!
+  // the result takes the first shape's look, kept paints and parts included
+  const lead = materializeKeptPaint(project, nodes[0]!.id)
+  const kept = keptPaintAttributes(lead)
   const parentWorld = getNodeParentWorldMatrix(project, lead.id)
   const toLocal = invertMatrix(parentWorld)
   if (!toLocal) throw new OpError(`"${lead.id}" sits in a group scaled to nothing`)
@@ -100,7 +103,9 @@ export function booleanShapes(
         ? { ...lead.stroke, paint: transformPaint(lead.stroke.paint, own) }
         : null,
       transform: { anchorX: box.x, anchorY: box.y },
-      ...(holes ? { attrs: { 'fill-rule': 'evenodd' } } : {}),
+      ...(holes || kept
+        ? { attrs: { ...kept, ...(holes ? { 'fill-rule': 'evenodd' } : {}) } }
+        : {}),
     }),
     ...(lead.boneId ? { boneId: lead.boneId } : {}),
     ...(lead.visible ? {} : { visible: false }),

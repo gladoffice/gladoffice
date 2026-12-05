@@ -7,6 +7,7 @@
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { coarsePointer } from '../../hooks/coarse-pointer'
   import { getNodeWorldBBox } from '../../model/geometry'
+  import { rootPaintAttributes } from '../../model/kept-paint'
   import {
     ZOOM_MAX,
     ZOOM_MIN,
@@ -45,6 +46,7 @@
   const artboardHeight = $derived(project.height)
   const displayProject = $derived(editor.displayProject)
   const renderProject = $derived(idScope.project(displayProject))
+  const rootPaint = $derived(rootPaintAttributes(project))
   const zoom = $derived(editor.viewport.zoom)
   const panX = $derived(editor.viewport.panX)
   const panY = $derived(editor.viewport.panY)
@@ -280,9 +282,12 @@
             <!-- offline without the overlay: nothing to draw -->
           {/await}
         {/if}
-        {#each project.rootIds as id (id)}
-          <CanvasNode nodes={renderProject.nodes} {id} />
-        {/each}
+        <!-- the root's kept paint, inherited by the layers as in the saved file -->
+        <g {...rootPaint}>
+          {#each project.rootIds as id (id)}
+            <CanvasNode nodes={renderProject.nodes} {id} />
+          {/each}
+        </g>
       </g>
       {#if interaction.shapeDraft && draftBox}
         <g class="drawing-preview" pointer-events="none">

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { BoneLocal, PosePatch } from '../bones/types'
-import { attrsAfterStrokeEdit } from '../model/kept-paint'
+import { attrsAfterStrokeEdit, setKeptValue } from '../model/kept-paint'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
   BlendMode,
@@ -123,10 +123,11 @@ function attrsAfterPaintEdit(
   patch: NodePropsPatch,
 ): Record<string, string> | null {
   const attrs = patch.attrs ?? node.attrs
-  if (!attrs) return null
+  const paints = [patch.fill, patch.stroke, patch.blur, patch.shadow]
+  if (!attrs || paints.every((value) => value === undefined)) return null
   const next =
     patch.stroke === undefined ? { ...attrs } : attrsAfterStrokeEdit(node, attrs, patch.stroke)
-  if (patch.fill !== undefined) delete next.fill
+  if (patch.fill !== undefined) setKeptValue(next, 'fill', undefined)
   // an element has one filter: a modelled blur or shadow takes over a kept one
   if ((patch.blur ?? 0) > 0 || patch.shadow !== undefined) delete next.filter
   const names = Object.keys(next)

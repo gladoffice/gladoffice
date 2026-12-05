@@ -3,6 +3,7 @@
   import { alignNodes, distributeNodes } from '../../model/align'
   import type { AlignMode, DistributionAxis } from '../../model/align'
   import { DEFAULT_STROKE } from '../../model/factories'
+  import { strokeWithPaint } from '../../model/kept-paint'
   import {
     compensateTransformForAnchor,
     getNodeLocalBBox,
@@ -259,10 +260,14 @@
     )
   }
 
-  function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
+  function changeStroke(
+    update: (stroke: Stroke, node: SceneNode) => Stroke | null,
+    label: string,
+    mergeKey?: string,
+  ) {
     executePatches(
       Object.fromEntries(
-        nodes.map((node) => [node.id, { stroke: update(node.stroke ?? DEFAULT_STROKE) }]),
+        nodes.map((node) => [node.id, { stroke: update(node.stroke ?? DEFAULT_STROKE, node) }]),
       ),
       label,
       mergeKey,
@@ -609,7 +614,11 @@
               box={paintBox}
               animated={hasAnimatedTrack('strokeColor')}
               onChange={(paint, mergeKey) =>
-                changeStroke((current) => ({ ...current, paint }), 'Change stroke paint', mergeKey)}
+                changeStroke(
+                  (current, node) => strokeWithPaint(node, current, paint),
+                  'Change stroke paint',
+                  mergeKey,
+                )}
             />
             <KeyframeButton
               {...keyframeControl(

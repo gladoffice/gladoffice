@@ -554,22 +554,47 @@ opening`).
   model's paint is none. A layer that inherits such a paint from a group (or the root)
   keeps `inherit` there, so the export writes no `none` that would hide the group's paint
   (and writes no `inherit` either: the property is inherited anyway). A kept stroke is
-  still a stroke in the model (paint none, with its width, cap, join, dash and offset), so
-  Properties shows and edits them; the layer's own stroke parts (`stroke-width`,
-  `stroke-linecap`, `stroke-linejoin`, `stroke-dasharray`, `stroke-dashoffset`) are kept
-  verbatim beside the paint (a percentage width, `stroke-dasharray="none"`) and the export
-  and the canvas write them from there, never from the model. Editing one part (in
-  Properties or with `setStyle`) writes that part's new value there and keeps the paint and
-  the other parts; a new stroke paint, or Remove stroke, drops the kept paint and parts and
-  the model's stroke takes over. A modelled stroke under a group that may set a dash writes
-  `stroke-dasharray="none"` when it has none. Acceptance (`io/svg-kept-stroke.test.ts`):
-  `a kept stroke keeps its own width, cap, join and dash on an unedited round-trip`, `a
-kept stroke keeps a percentage width and dasharray none`, `a kept stroke keeps its other
-parts after one part is edited`, `a kept stroke keeps its parts after an unrelated edit`,
-  `a new stroke paint drops the kept paint and parts`, `a child inheriting a kept stroke
-gets no stroke="none"`, `a child inheriting a kept fill gets no fill="none"`, `a modelled
-stroke under a dashed group writes dasharray none`, `setStyle stroke width keeps a kept
-stroke paint`.
+  still a stroke in the model (paint none, with its width, cap, join, dash and offset; a
+  percentage width resolved against the viewport's normalised diagonal), so Properties
+  shows and edits them. Beside a kept stroke paint the kept attributes hold every stroke
+  part (`stroke-width`, `stroke-linecap`, `stroke-linejoin`, `stroke-dasharray`,
+  `stroke-dashoffset`): the layer's own value as written (a percentage width,
+  `stroke-dasharray="none"`), or `inherit`. The export and the canvas write kept parts from
+  there, never from the model, and write no `inherit`. A kept value from the inline `style`
+  stays in the written `style` as it was (`!important` included), so it keeps its
+  precedence; an edit replaces it there.
+  - **Edits:** editing one part (in Properties or with `setStyle`) writes that part's new
+    value and keeps the paint and the other parts; a new stroke paint drops the kept paint
+    and keeps the parts as written (an inherited part stays inherited); None in the stroke
+    picker, Remove stroke, or `setStyle` `stroke: "none"` drop the kept paint and parts.
+    An animated width or dash offset writes the sampled value in the kept part, so the
+    canvas, the static export and the frames show it.
+  - **Structure:** a group the editor makes (Group, Make clipping mask, `svg_apply group`
+    and `clip`) sets no paint: it keeps `inherit` for fill and stroke, so its layers keep
+    inheriting. A layer that leaves its ancestors (Ungroup, a move into another group, Copy)
+    takes what it inherited as its own kept values (the ancestor's kept value as written, or
+    its modelled paint or part; the root's), with the inherited `color` when a kept paint is
+    `currentColor`. A boolean result keeps the first shape's kept paints and parts.
+  - **Export:** a layer with a kept paint, own or inherited, keeps its `transform` (a
+    pattern or `context-stroke` is measured in its user space). A modelled stroke writes
+    `stroke-dasharray="none"` only below an ancestor that writes a dash. The canvas draws
+    the root's kept `color`, paints and parts around the layers, as the saved file has them.
+  - A group that sets only stroke parts (no stroke paint) still loses them (TODO.md).
+  - Acceptance (`io/svg-kept-stroke.test.ts`; the first four run for `url(#dots)` and
+    `context-stroke`, the paint in brackets after the name): `a kept stroke keeps its own
+width, cap, join and dash on an unedited round-trip`, `a kept stroke keeps a percentage
+width and dasharray none`, `a kept stroke keeps its other parts after one part is edited`,
+    `a kept stroke keeps its parts after an unrelated edit`, `a new stroke paint drops the
+kept paint and keeps the parts as written`, `a paint edit writes no inherited width onto
+the child`, `choosing None for a kept stroke removes it`, `inline kept declarations stay
+in the style attribute as written`, `a layer with an inherited kept paint keeps its
+transform`, `a dash reset is written only below a dashed ancestor`, `grouping layers that
+inherit a kept paint keeps it`, `a layer leaving its group takes the kept paint it
+inherited`, `a boolean result keeps the first shape’s kept paint and parts`, `the canvas
+draws the root’s kept paint as the export writes it`, `an animated kept width is drawn and
+exported at the playhead`, `a child inheriting a kept stroke gets no stroke="none"`, `a
+child inheriting a kept fill gets no fill="none"`, `a modelled stroke under a dashed group
+writes dasharray none`, `setStyle stroke width keeps a kept stroke paint`.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.

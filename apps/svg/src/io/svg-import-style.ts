@@ -10,7 +10,7 @@ import {
   multiplyMatrices,
   type Matrix,
 } from '../model/geometry'
-import { INHERITED_PAINT } from '../model/kept-paint'
+import { INHERITED_PAINT, STROKE_PARTS } from '../model/kept-paint'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { resolveMatchedStyle, type CssRule } from './svg-css'
 import type { PreservationContext } from './svg-preserve'
@@ -497,7 +497,7 @@ export function keptPaint(value: string, context: ImportContext): string | null 
  * What `attrs` keeps of a paint the model cannot represent: the element's own value, or
  * `inherit` when it inherits one (docs/spec/svg-editor.md, Kept paints).
  */
-export function preservedPaint(
+function preservedPaint(
   element: Element,
   declarations: Map<string, string>,
   name: 'fill' | 'stroke',
@@ -507,6 +507,33 @@ export function preservedPaint(
   const own = inheritedValue(propertyValue(element, declarations, name), INHERITED_PAINT)
   if (own !== INHERITED_PAINT) return keptPaint(own, context)
   return keptPaint(style[name], context) === null ? null : INHERITED_PAINT
+}
+
+/**
+ * The kept paints and, beside a kept stroke paint, every stroke part (its own value as
+ * written, or `inherit`), as attributes. An inline declaration stays in the kept `style`
+ * as written too (`!important` included), so it keeps its precedence.
+ */
+export function keptPaints(
+  element: Element,
+  declarations: Map<string, string>,
+  style: StyleState,
+  context: ImportContext,
+): { attributes: Array<[string, string]>; style: string[] } {
+  const inline = inlineDeclarations(element, createWarningList())
+  const result = { attributes: [] as Array<[string, string]>, style: [] as string[] }
+  const add = (name: string, value: string) => {
+    result.attributes.push([name, value.replace(/\s*!important\s*$/i, '').trim()])
+    if (inline.has(name)) result.style.push(`${name}:${inline.get(name)}`)
+  }
+  for (const name of ['fill', 'stroke'] as const) {
+    const paint = preservedPaint(element, declarations, name, style, context)
+    if (paint !== null) add(name, paint)
+  }
+  if (!result.attributes.some(([name]) => name === 'stroke')) return result
+  for (const name of Object.keys(STROKE_PARTS))
+    add(name, inheritedValue(propertyValue(element, declarations, name), INHERITED_PAINT))
+  return result
 }
 
 function parseDash(
@@ -538,11 +565,26 @@ function parseFontWeight(value: string | null, fallback: number): number {
   return Number.isFinite(weight) ? weight : fallback
 }
 
+/** A stroke width; a percentage of the viewport's normalised diagonal, as SVG draws it. */
+function strokeWidth(
+  value: string | null,
+  fallback: number,
+  warnings: WarningList,
+  label: string,
+  viewport: Viewport | undefined,
+): number {
+  const width = numeric(value, fallback, warnings, `${label} stroke-width`)
+  const percent = /%\s*(!important)?$/i.test(value?.trim() ?? '')
+  if (!viewport || !percent) return width
+  return ((width / 100) * Math.hypot(viewport.width, viewport.height)) / Math.SQRT2
+}
+
 export function readStyle(
   element: Element,
   declarations: Map<string, string>,
   inherited: StyleState,
   warnings: WarningList,
+  viewport?: Viewport,
 ): { style: StyleState; opacity: number } {
   const label = `<${element.localName}>`
   const capValue = inheritedValue(
@@ -590,11 +632,12 @@ export function readStyle(
     style: {
       fill: inheritedValue(propertyValue(element, declarations, 'fill'), inherited.fill),
       stroke: inheritedValue(propertyValue(element, declarations, 'stroke'), inherited.stroke),
-      strokeWidth: numeric(
+      strokeWidth: strokeWidth(
         propertyValue(element, declarations, 'stroke-width'),
         inherited.strokeWidth,
         warnings,
-        `${label} stroke-width`,
+        label,
+        viewport,
       ),
       cap: ['butt', 'round', 'square'].includes(capValue)
         ? (capValue as Stroke['cap'])

@@ -2,6 +2,7 @@
 import { isConvertibleToPath } from '../engine/to-path'
 import { createGroup } from '../model/factories'
 import { findParentId } from '../model/geometry'
+import { materializeKeptPaint } from '../model/kept-paint'
 import type { NodeId, Project, SceneNode, Vec2 } from '../model/types'
 import { SetNodePropsCommand } from './commands'
 import type { Command } from './commands'
@@ -133,9 +134,12 @@ export function copySelection(editor: Editor): void {
   const project = editor.document.project
   const roots = topLevelIds(project, editor.selection.selectedIds)
   if (roots.length === 0) return
+  const nodes = collectSubtrees(project, roots)
+  // a copy may be pasted elsewhere: what the roots inherit goes with them
+  for (const id of roots) nodes[id] = structuredClone(materializeKeptPaint(project, id))
   editor.clipboard = {
     roots,
-    nodes: withoutBones(collectSubtrees(project, roots)),
+    nodes: withoutBones(nodes),
     parents: Object.fromEntries(roots.map((id) => [id, findParentId(project, id)])),
   }
   editor.pasteCount = 0
