@@ -2716,8 +2716,10 @@ never shows a download bar`.
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   An editor may also select another advertised format in its loss warning
-  (`EditorCapture.saveAsFormat`); the shell then uses Save As and reopens the resulting
-  file, as for an explicit type choice.
+  (`EditorCapture.saveAsFormat`); the shell then uses Save As, as for an explicit type choice.
+  A Save As in another format never reopens the tab (owner decision, 2026-12-05): it always
+  writes a copy and the tab keeps its own file, unless the tab has no file of its own yet
+  (TODO.md: Cross-format Save As writes a copy; the code still reopens the tab until then).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
   current format: the format the open file's bytes are (a GladOffice package's stored
   `mimetype`, with its folder form: an Audio project named `Interview.wav` or a folder named
