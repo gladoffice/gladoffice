@@ -219,14 +219,13 @@
     return () => ro.disconnect()
   })
 
-  // the fit a whole document or another page comes up with (actions.ts, comeUp). Only these
-  // values: no edit moves the canvas, and a remount (back from Slide Sorter) keeps the view
-  const opened = $derived(editor.opened)
+  // the fit a whole document, a page size or another page comes up with (actions.ts, comeUp).
+  // Only these values: no other edit moves the canvas, and a remount keeps the view
   const pageKey = $derived(page?.id ?? '')
+  const sizeKey = $derived(`${editor.doc.width}x${editor.doc.height}`)
   $effect(() => {
-    void opened
-    const shownPage = pageKey
-    untrack(() => comeUp(shownPage))
+    const [shownPage, size] = [pageKey, sizeKey, editor.opened]
+    untrack(() => comeUp(shownPage, size))
   })
 
   // another preview width keeps the zoom (website-app.md, Width preview); a remount moves nothing

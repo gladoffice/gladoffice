@@ -231,23 +231,25 @@ export function fitOnOpen(): void {
   fitCanvas(OPENING_FIT[resolveKind(editor.doc)])
 }
 
-/** the count (`editor.opened`) and page the canvas last came up with */
-let shown = { opened: -1, page: '' }
+/** the key of the canvas's last fit: `editor.opened`, the page shown, the page size */
+let shown = { opened: -1, page: '', size: '' }
 
 /**
- * The canvas shows `page` after `editor.opened` whole documents and refit steps. A document
- * that came in or a step that replaced it or changed its page size (a template, Resize; done,
- * undone or redone: editor.refit) drops the old preview size and comes up with its kind's
- * fit; another page of a design, a website or an app does too, at a preview width as well;
- * another slide keeps the deck's view (editor.showPage). The same count and page again (the
- * canvas mounted anew: Slide Sorter or Outline back to Normal) keeps the view.
+ * The canvas shows `page` of a document `size` (width × height) after `editor.opened` whole
+ * documents. Derived, whatever caused the change (docs/spec/editors/design-editing.md, When):
+ * a whole document that came in drops the old preview size and comes up with its kind's
+ * fit; so does another page size (Resize, undone or redone too, an AI run undone) and
+ * another page of a design, a website or an app, at a preview width as well; another slide
+ * of the same size keeps the deck's view (editor.showPage). The same key again (the canvas
+ * mounted anew: Slide Sorter or Outline back to Normal, an edit, an undo) keeps the view.
  */
-export function comeUp(page: string): void {
+export function comeUp(page: string, size: string): void {
   const sameDoc = shown.opened === editor.opened
-  if (sameDoc && shown.page === page) return
-  shown = { opened: editor.opened, page }
+  if (sameDoc && shown.page === page && shown.size === size) return
+  const anotherSlide = sameDoc && shown.size === size
+  shown = { opened: editor.opened, page, size }
   if (!sameDoc) preview.reset()
-  if (sameDoc && resolveKind(editor.doc) === 'deck') editor.showPage()
+  if (anotherSlide && resolveKind(editor.doc) === 'deck') editor.showPage()
   else fitOnOpen()
 }
 

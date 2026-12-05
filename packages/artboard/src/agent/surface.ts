@@ -463,13 +463,13 @@ export function createArtboardAgentSurface(
     if (store.pageIndex >= store.doc.pages.length) store.setPageIndex(store.doc.pages.length - 1)
     return true
   }
-  /** Run one store change and count it in the run's history steps (`refit`: store.refit) */
-  const edit = (runId: string, change: () => boolean, refit = false) => {
+  /** Run one store change and count it in the run's history steps (`whole`: it came in whole) */
+  const edit = (runId: string, change: () => boolean, whole = false) => {
     const before = store.doc
     const past = store.past
     const previous = runs.get(runId)
     if (!change()) return false
-    if (refit) store.refit()
+    if (whole) store.opened++
     // the AI's change landed: sent annotations are done (docs/spec/ai.md, Annotate for AI)
     marks.landed()
     // forget runs whose start left the history for good (a new document, the history limit)
@@ -1053,7 +1053,7 @@ export function createArtboardAgentSurface(
           const lowContrast = lowContrastTexts(next).filter((low) => !unreadable.has(low.id))
           // text the batch hid under a new card or shape ("look more modern" covered slides)
           const hidden = hiddenTexts(next, store.doc)
-          edit(run.id, () => install(next), names.split(', ').includes('resizeDocument'))
+          edit(run.id, () => install(next))
           return edited(
             {
               applied: true,

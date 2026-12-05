@@ -106,6 +106,36 @@ describe('pages', () => {
     vi.restoreAllMocks()
     preview.reset()
   })
+
+  it('a fitted phone page whose bottom is below a 400 × 900 canvas scrolls', async () => {
+    await openEditor([], { kind: 'site', width: 1440, height: 900 })
+    editor.addPage()
+    editor.setPageIndex(0)
+    const v = viewport()
+    Object.defineProperty(v, 'clientHeight', { configurable: true, value: 900 })
+    Object.defineProperty(v, 'clientWidth', { configurable: true, value: 400 })
+    editor.viewportSize = { width: 400, height: 900 }
+    preview.set(390)
+    preview.setHeight(844)
+    // drawn shorter than the canvas, but it starts below the top: its bottom is out of view
+    vi.spyOn(preview, 'layout', 'get').mockReturnValue({
+      boxes: new Map(),
+      height: 960,
+      page: editor.page,
+    })
+    fitCanvas('viewport')
+    flushSync()
+    const pan = editor.pan.y
+    expect(960 * editor.zoom).toBeLessThanOrEqual(900)
+    expect(pan + 960 * editor.zoom).toBeGreaterThan(900)
+    v.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }))
+    flushSync()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(editor.pageIndex).toBe(0)
+    expect(editor.pan.y).toBe(pan - 100)
+    vi.restoreAllMocks()
+    preview.reset()
+  })
 })
 
 describe('corner resizing', () => {

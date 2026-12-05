@@ -32,12 +32,12 @@ export const canvasWheel: Attachment<HTMLDivElement> = (el) => {
       })
       return
     }
-    // the page as drawn: at a preview width, its laid-out height, not the stored desktop one
-    const drawn = (preview.active && preview.layout?.height) || pageHeight(editor.doc, editor.page)
-    const ph = drawn * editor.zoom
+    // the page as drawn: at a preview width, its laid-out height (0 too), not the desktop one
+    const laid = preview.active ? preview.layout?.height : undefined
+    const ph = (laid ?? pageHeight(editor.doc, editor.page)) * editor.zoom
     const vh = el.clientHeight
-    // a fitted page wholly in view: the wheel turns the page, as PowerPoint's
-    if (!e.shiftKey && editor.isFitted() && ph <= vh) {
+    // a fitted page wholly in view, top and bottom: the wheel turns the page, as PowerPoint's
+    if (!e.shiftKey && editor.isFitted() && editor.pan.y >= 0 && editor.pan.y + ph <= vh) {
       const delta = e.deltaY * (UNIT[e.deltaMode] ?? 1)
       if (pager) turn(pager, delta, e.timeStamp)
       else {

@@ -446,11 +446,10 @@ describe('artboard agent template tools', () => {
     const kept = out(await run.call('apply_template', { id: 'sunrise-pitch' }))
     expect(kept).toMatchObject({ applied: true, keptContent: true })
     expect(editor.opened).toBe(before + 2)
-    // undoing and redoing it comes up with the fit again
+    // undo and redo count no whole document: at the same size they keep the zoom
     editor.undo()
-    expect(editor.opened).toBe(before + 3)
     editor.redo()
-    expect(editor.opened).toBe(before + 4)
+    expect(editor.opened).toBe(before + 2)
   })
 
   it("apply_template keeps a design's content", async () => {

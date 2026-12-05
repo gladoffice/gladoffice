@@ -322,19 +322,9 @@ class EditorStore {
   /** the name a new document was made with (the shell's "Untitled …"): a document that
    * still has it reports a new name of its own as a real one */
   untitledName = UNTITLED_DESIGN
-  /** counts the whole documents that came in (new, open) and the steps that replaced one or
-   * changed its page size, done, undone or redone: each comes up with its kind's fit
-   * (actions.ts, comeUp) */
+  /** counts the whole documents that came in (new, open, a template or the AI's write_design
+   * taking the whole design over; never undo): each comes up with its kind's fit (comeUp) */
   opened = $state(0)
-  /** the states such a step made, so that undoing and redoing it fit again */
-  #refits = new WeakSet<ArtboardDocument>()
-
-  /** the step just made replaced the whole document or changed its page size (a template,
-   * Resize, the AI's write_design): it comes up with its kind's fit */
-  refit() {
-    this.#refits.add(this.doc)
-    this.opened++
-  }
 
   loadDoc(doc: ArtboardDocument) {
     this.opened++
@@ -471,11 +461,7 @@ class EditorStore {
   amendFrom(base: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean {
     const at = this.doc === base ? this.past.length : this.past.indexOf(base)
     if (at < 0) return false
-    const amend = (doc: ArtboardDocument) => {
-      const next = produce(doc, fn)
-      if (this.#refits.has(doc)) this.#refits.add(next) // a refit step keeps its mark
-      return next
-    }
+    const amend = (doc: ArtboardDocument) => produce(doc, fn)
     this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
     this.future = this.future.map(amend)
     this.doc = amend(this.doc)
@@ -487,7 +473,6 @@ class EditorStore {
     if (this.#textHistory(false)) return
     const prev = this.past.at(-1)
     if (!prev) return
-    if (this.#refits.has(this.doc)) this.opened++
     this.future = [this.doc, ...this.future].slice(0, HISTORY_LIMIT)
     this.past = this.past.slice(0, -1)
     this.#restore(prev)
@@ -497,7 +482,6 @@ class EditorStore {
     if (this.#textHistory(true)) return
     const next = this.future[0]
     if (!next) return
-    if (this.#refits.has(next)) this.opened++
     this.past = [...this.past, this.doc].slice(-HISTORY_LIMIT)
     this.future = this.future.slice(1)
     this.#restore(next)

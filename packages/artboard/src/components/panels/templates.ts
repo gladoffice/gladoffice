@@ -66,7 +66,7 @@ function applyTemplate(template: Template, mode: ApplyMode) {
     // undoable, unlike loading a new document
     editor.mapDocument((d) => takeTemplate(d, template))
     videoTemplateTaken(music, { token: templateApplied(), base: editor.doc })
-    editor.refit() // the whole document was replaced: its kind's fit, on undo and redo too
+    editor.opened++ // the whole document was replaced: its kind's fit (actions.ts, comeUp)
     editor.setPageIndex(0)
   } else {
     // template pages with fresh ids (links follow), re-laid-out for the open design's size
@@ -119,7 +119,7 @@ async function keepContent(template: Template, only?: number, openNew?: OpenNew)
     if (only === undefined) keepInTemplate(d, result.pages, template.id)
     else d.pages.splice(only, 1, ...result.pages)
   })
-  if (only === undefined) editor.refit() // the whole design was replaced: its kind's fit
+  if (only === undefined) editor.opened++ // the whole design was replaced: its kind's fit
   editor.checkTextFit(result.fit)
   return result
 }

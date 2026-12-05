@@ -258,21 +258,28 @@ describe('the fit a document comes up with', () => {
     handle.dispose()
   })
 
-  it("Resize comes up with the kind's fit at the new size", async () => {
-    const handle = await mount('design', 794, 1123)
-    zoomByHand()
+  /** Resize to A4, landscape or (`portrait`) as it is, and Apply */
+  async function resizeA4(portrait = false) {
     ui.dialog = 'resize'
-    render(ResizeDialog)
+    const dialog = render(ResizeDialog)
     flushSync()
     await tick()
     await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-preset="a4"]')!)
-    await fireEvent.click(
-      [...document.querySelectorAll<HTMLButtonElement>('.segment')].find(
-        (b) => b.textContent!.trim() === 'Landscape',
-      )!,
-    )
+    if (!portrait)
+      await fireEvent.click(
+        [...document.querySelectorAll<HTMLButtonElement>('.segment')].find(
+          (b) => b.textContent!.trim() === 'Landscape',
+        )!,
+      )
     await fireEvent.click(document.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!)
     flushSync()
+    dialog.unmount()
+  }
+
+  it("Resize comes up with the kind's fit at the new size", async () => {
+    const handle = await mount('design', 794, 1123)
+    zoomByHand()
+    await resizeA4()
     expect([editor.doc.width, editor.doc.height]).toEqual([1123, 794])
     expect(editor.zoom).toBeCloseTo(whole(1123, 794))
     // undoing Resize comes up with the fit of the size it goes back to, and redoing it too
@@ -287,20 +294,23 @@ describe('the fit a document comes up with', () => {
     handle.dispose()
   })
 
-  it('undoing and redoing a template that took the whole deck over come up with its fit', async () => {
-    const handle = await mount('deck', 1920, 1080)
-    await chooseAndApply(templateOf('presentation', 1920, 1080))
+  it('Resize at the same size changes nothing: undoing the edit before it keeps the zoom', async () => {
+    const handle = await mount('design', 794, 1123)
+    editor.addElements([createShape({ shapeId: 'rect' })])
     flushSync()
     zoomByHand()
+    await resizeA4(true)
+    expect(editor.zoom).toBe(0.37)
     editor.undo()
     flushSync()
-    expect(editor.zoom).toBeCloseTo(whole(1920, 1080))
-    zoomByHand()
-    editor.redo()
-    flushSync()
-    expect(editor.zoom).toBeCloseTo(whole(1920, 1080))
-    // an ordinary edit's undo keeps the zoom
-    editor.addPage()
+    expect(editor.page.elements).toHaveLength(0)
+    expect(editor.zoom).toBe(0.37)
+    handle.dispose()
+  })
+
+  it('undoing a template applied at the same size keeps the zoom', async () => {
+    const handle = await mount('deck', 1920, 1080)
+    await chooseAndApply(templateOf('presentation', 1920, 1080))
     flushSync()
     zoomByHand()
     editor.undo()
@@ -308,16 +318,54 @@ describe('the fit a document comes up with', () => {
     expect(editor.zoom).toBe(0.37)
     handle.dispose()
   })
+
+  it('a size change without a history step of its own fits (a section collapsed after Resize, then undo)', async () => {
+    const handle = await mount('deck', 1920, 1080)
+    editor.loadDoc(docOf('deck', 1920, 1080, 2))
+    editor.addSection('A')
+    flushSync()
+    editor.resizeDoc(1080, 1080, true)
+    flushSync()
+    editor.setPageIndex(1)
+    editor.collapseSections(true)
+    flushSync()
+    zoomByHand()
+    editor.undo()
+    flushSync()
+    expect(editor.doc.width).toBe(1920)
+    expect(editor.zoom).toBeCloseTo(whole(1920, 1080))
+    handle.dispose()
+  })
+
+  it("the size chooser's undo and redo come up with the fit", async () => {
+    const handle = await mount('design', 794, 1123)
+    editor.resizeDoc(1080, 1080, true)
+    flushSync()
+    expect(editor.zoom).toBeCloseTo(whole(1080, 1080))
+    zoomByHand()
+    editor.undo()
+    flushSync()
+    expect(editor.zoom).toBeCloseTo(whole(794, 1123))
+    zoomByHand()
+    editor.redo()
+    flushSync()
+    expect(editor.zoom).toBeCloseTo(whole(1080, 1080))
+    handle.dispose()
+  })
 })
 
 describe('the fit after an AI change of the whole document or its size', () => {
+  const sunrise = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
+  const { pages, ...meta } = sunrise
   const library: TemplateLibrary = {
-    index: [{ ...rolesTemplate('sunrise', 'Sunrise', '#ff7a00'), pages: undefined } as never],
-    loadCategory: async () => [],
-    load: async () => rolesTemplate('sunrise', 'Sunrise', '#ff7a00'),
+    index: [meta],
+    loadCategory: async (category) =>
+      category === sunrise.category ? [{ ...meta, pageCount: pages.length }] : [],
+    load: async () => structuredClone(sunrise),
   }
+  let agent: ReturnType<typeof createArtboardAgentSurface>
   async function agentRun() {
-    const agent = createArtboardAgentSurface({ templates: library })
+    agent = createArtboardAgentSurface({ templates: library, decide: async () => null })
     const value = <T>(reply: Reply<T>): T => {
       if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
       return reply.value
@@ -333,6 +381,50 @@ describe('the fit after an AI change of the whole document or its size', () => {
       return JSON.parse(result.output) as Record<string, unknown>
     }
   }
+
+  it('write_content comes up with the fit', async () => {
+    // the template's fonts load before its text is fitted (keep/measure.ts)
+    Object.assign(document.fonts, { load: async () => [] })
+    const handle = await mount('deck', 1920, 1080)
+    const call = await agentRun()
+    zoomByHand()
+    const written = await call('write_content', {
+      template: 'sunrise',
+      pages: [
+        { role: 'title', title: 'Forest walks' },
+        { role: 'closing', title: 'Bye' },
+      ],
+    })
+    expect(written).toMatchObject({ applied: true })
+    expect(editor.zoom).toBeCloseTo(whole(1920, 1080))
+    handle.dispose()
+  })
+
+  it('resizeDocument comes up with the fit of the new size, and so does undoing the run it was merged into', async () => {
+    const handle = await mount('deck', 1920, 1080)
+    const call = await agentRun()
+    await call('design_apply', { ops: [{ op: 'resizeDocument', width: 1080, height: 1080 }] })
+    expect(editor.zoom).toBeCloseTo(whole(1080, 1080))
+    await call('set_slide_notes', { page: 0, text: 'Hi' })
+    await agent.endRun({ runId: 'r' })
+    zoomByHand()
+    await agent.undoRun({ runId: 'r' })
+    flushSync()
+    expect(editor.doc.width).toBe(1920)
+    expect(editor.zoom).toBeCloseTo(whole(1920, 1080))
+    handle.dispose()
+  })
+
+  it('restoring a review snapshot of another size comes up with its fit', async () => {
+    const handle = await mount('design', 794, 1123)
+    const call = await agentRun()
+    await call('design_check', { snapshot: true })
+    await call('design_apply', { ops: [{ op: 'resizeDocument', width: 1123, height: 794 }] })
+    zoomByHand()
+    expect(await call('design_check', { restore: true })).toMatchObject({ restored: true })
+    expect(editor.zoom).toBeCloseTo(whole(794, 1123))
+    handle.dispose()
+  })
 
   it('apply_template keeping the content comes up with the fit', async () => {
     const handle = await mount('deck', 1920, 1080)
@@ -356,15 +448,6 @@ describe('the fit after an AI change of the whole document or its size', () => {
     })
     expect(preview.active).toBe(false)
     expect(editor.zoom).toBeCloseTo(whole(1440, 900))
-    handle.dispose()
-  })
-
-  it('resizeDocument comes up with the fit of the new size', async () => {
-    const handle = await mount('design', 794, 1123)
-    const call = await agentRun()
-    zoomByHand()
-    await call('design_apply', { ops: [{ op: 'resizeDocument', width: 1123, height: 794 }] })
-    expect(editor.zoom).toBeCloseTo(whole(1123, 794))
     handle.dispose()
   })
 })
