@@ -11,7 +11,7 @@ import {
   createShape,
   createText,
 } from '../model/factories'
-import type { AnimTrack, Project, SceneNode } from '../model/types'
+import type { AnimTrack, Paint, Project, SceneNode } from '../model/types'
 import { exportLottie } from './lottie-export'
 import { importLottie } from './lottie-import'
 
@@ -495,26 +495,85 @@ describe('exportLottie', () => {
   })
 
   it('a gallery ring keeps its hole: each subpath, filled even-odd', () => {
-    const ring = createShape({
-      id: 'ring',
-      name: 'Ring',
-      shapeId: 'donut',
-      width: 100,
-      height: 100,
-      d: 'M0 50A50 50 0 1 1 100 50A50 50 0 1 1 0 50ZM25 50A25 25 0 1 0 75 50A25 25 0 1 0 25 50Z',
+    const shapes = exportedLayers(project([ring(SOLID)]))[0]!.shapes as Array<
+      Record<string, unknown>
+    >
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 2 })
+    expect(exportLottie(project([ring(SOLID)])).warnings).toEqual([])
+  })
+
+  it('a keyed compound path is one keyed sh per contour', () => {
+    const frame = (inner: number) =>
+      `M0 0H100V100H0Z M${50 - inner} ${50 - inner}H${50 + inner}V${50 + inner}H${50 - inner}Z`
+    const path = createPath({
+      id: 'frame',
+      name: 'Frame',
+      d: frame(10),
       attrs: { 'fill-rule': 'evenodd' },
       fill: { kind: 'solid', color: '#336699' },
     })
-    const result = exportLottie(project([ring]))
-    const shapes = exportedLayers(project([ring]))[0]!.shapes as Array<Record<string, unknown>>
-    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
-    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 2 })
+    const track: AnimTrack = {
+      id: 'frame-d',
+      nodeId: 'frame',
+      property: 'pathD',
+      keyframes: [
+        keyframe('a', 0, frame(10), { kind: 'linear' }),
+        keyframe('b', 1000, frame(30), { kind: 'linear' }),
+      ],
+    }
+    const result = exportLottie(project([path], [track]))
     expect(result.warnings).toEqual([])
-    // imported again it is one compound path, filled even-odd: the hole stays
-    const imported = importLottie(result.lottie).project
-    const paths = Object.values(imported.nodes).filter((node) => node.type === 'path')
-    expect(paths).toHaveLength(1)
-    expect(paths[0]!.attrs?.['fill-rule']).toBe('evenodd')
-    expect(paths[0]!.type === 'path' && paths[0]!.d.match(/M/gi)).toHaveLength(2)
+    const shapes = (result.lottie.layers as Array<Record<string, unknown>>)[0]!.shapes as Array<
+      Record<string, unknown>
+    >
+    const contours = shapes.filter((shape) => shape.ty === 'sh')
+    expect(contours.map((shape) => (shape.ks as { a: number }).a)).toEqual([1, 1])
+  })
+
+  it('a ring keeps its hole through export, import, export and import, solid or gradient', () => {
+    for (const fill of [SOLID, GRADIENT]) {
+      let current = project([ring(fill)])
+      for (const round of [1, 2]) {
+        const result = exportLottie(current)
+        expect(result.warnings, `round ${round}`).toEqual([])
+        const shapes = (result.lottie.layers as Array<Record<string, unknown>>)[0]!.shapes as Array<
+          Record<string, unknown>
+        >
+        expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
+        expect(shapes.find((shape) => shape.ty === 'fl' || shape.ty === 'gf')).toMatchObject({
+          r: 2,
+        })
+        current = importLottie(result.lottie).project
+        const paths = Object.values(current.nodes).filter((node) => node.type === 'path')
+        expect(paths).toHaveLength(1)
+        expect(paths[0]!.attrs?.['fill-rule']).toBe('evenodd')
+        expect(paths[0]!.type === 'path' && paths[0]!.d.match(/M/gi)).toHaveLength(2)
+      }
+    }
   })
 })
+
+const SOLID: Paint = { kind: 'solid', color: '#336699' }
+const GRADIENT: Paint = {
+  kind: 'linear-gradient',
+  from: { x: 0, y: 0 },
+  to: { x: 100, y: 0 },
+  stops: [
+    { offset: 0, color: '#336699', opacity: 1 },
+    { offset: 1, color: '#993366', opacity: 1 },
+  ],
+}
+
+function ring(fill: Paint) {
+  return createShape({
+    id: 'ring',
+    name: 'Ring',
+    shapeId: 'donut',
+    width: 100,
+    height: 100,
+    d: 'M0 50A50 50 0 1 1 100 50A50 50 0 1 1 0 50ZM25 50A25 25 0 1 0 75 50A25 25 0 1 0 25 50Z',
+    attrs: { 'fill-rule': 'evenodd' },
+    fill,
+  })
+}

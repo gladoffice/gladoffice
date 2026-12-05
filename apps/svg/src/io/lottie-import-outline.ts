@@ -29,6 +29,8 @@ export interface Outline {
   sources: ReadonlyArray<ParsedProperty<unknown>>
   /** it moves in a straight line with any one of its sources alone */
   affine: boolean
+  /** each source moves its own subpaths (joined contours) */
+  independent?: boolean
 }
 
 export function isStatic(outline: Outline): boolean {

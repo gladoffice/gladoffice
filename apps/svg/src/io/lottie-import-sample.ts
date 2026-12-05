@@ -59,10 +59,22 @@ function keyTimes(sources: ReadonlyArray<ParsedProperty<unknown>>): number[] {
   return [...times].sort((left, right) => left - right)
 }
 
+/** Whether the animated properties among `sources` have their keys at the same times, eased alike. */
+export function sharedKeys(sources: ReadonlyArray<ParsedProperty<unknown>>): boolean {
+  const animated = sources.filter((source) => source.keyframes)
+  const [first, ...rest] = animated
+  if (!first) return true
+  const keys = (source: ParsedProperty<unknown>) =>
+    JSON.stringify(source.keyframes!.map((key) => [key.time, key.easing]))
+  return rest.every((source) => keys(source) === keys(first))
+}
+
 /**
  * One editor track whose value `compute(timeMs)` reads several Lottie properties.
  * Null when none of `sources` is animated. With `affine` (the value moves in a straight line
  * with the one animated source) and one animated source, its own keys and easings are kept;
+ * so are several sources keyed at the same times and eased alike when they are `independent`
+ * (each moves its own part of the value, as the contours of a compound path);
  * otherwise the value is sampled at every frame between the first and the last key, with
  * linear steps (`ip`..`op` frames, as players draw them).
  */
@@ -72,10 +84,11 @@ export function bakedTrack(
   compute: (timeMs: number) => number | string,
   context: ImportContext,
   affine = false,
+  independent = false,
 ): TrackSpec | null {
   const animated = sources.filter((source) => source.keyframes)
   if (animated.length === 0) return null
-  if (affine && animated.length === 1) {
+  if (affine && (animated.length === 1 || (independent && sharedKeys(animated)))) {
     return {
       property,
       keyframes: animated[0].keyframes!.map((keyframe) => ({

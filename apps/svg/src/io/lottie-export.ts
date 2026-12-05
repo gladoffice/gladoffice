@@ -16,8 +16,10 @@ import {
   type GroupNode,
   type Keyframe,
   type Paint,
+  type PathNode,
   type Project,
   type SceneNode,
+  type ShapeNode,
   type Stroke,
   type Vec2,
 } from '../model/types'
@@ -114,6 +116,15 @@ function pathProperty(
       easing: keyframe.easing,
     })
   }
+  return animatedShape(points, node, context)
+}
+
+/** Keyed Lottie shapes, held where their vertex counts differ (players cannot morph them). */
+function animatedShape(
+  points: TimedValue<JsonObject>[],
+  node: SceneNode,
+  context: ExportContext,
+): JsonObject {
   points.sort((left, right) => left.time - right.time)
   if (
     points.some((point, index) => index > 0 && !sameShapeTopology(points[0].value, point.value))
@@ -129,6 +140,40 @@ function pathProperty(
     })
   }
   return animatedProperty(points, context, (value) => value, true)
+}
+
+/**
+ * The `ks` of each contour of a path or gallery shape, one `sh` each, so a compound path's
+ * hole stays a hole under an even-odd fill (`fillItem`); a simple path's one. Keyed path data
+ * is split the same way when every key has the same number of contours; otherwise the first
+ * contour alone, with a warning (`shapeForPath`).
+ */
+function contourProperties(node: PathNode | ShapeNode, context: ExportContext): JsonObject[] {
+  const contours = pathDataToCubicPaths(node.d) ?? []
+  const track = node.type === 'path' ? trackFor(node, 'pathD', context) : undefined
+  if (contours.length < 2)
+    return [
+      node.type === 'path'
+        ? pathProperty(node, context)
+        : { a: 0, k: shapeForPath(node.d, node, context) },
+    ]
+  if (!track) return contours.map((contour) => ({ a: 0, k: shapeFromCubic(contour) }))
+  const keys = track.keyframes.map((keyframe) =>
+    typeof keyframe.value === 'string' ? pathDataToCubicPaths(keyframe.value) : null,
+  )
+  if (keys.some((key) => key?.length !== contours.length))
+    return [pathProperty(node as PathNode, context)]
+  return contours.map((_, index) =>
+    animatedShape(
+      track.keyframes.map((keyframe, key) => ({
+        time: keyframe.time,
+        value: shapeFromCubic(keys[key]![index]!),
+        easing: keyframe.easing,
+      })),
+      node,
+      context,
+    ),
+  )
 }
 
 function pointShape(points: Vec2[], closed: boolean): JsonObject {
@@ -193,38 +238,18 @@ function shapeItem(node: SceneNode, context: ExportContext): JsonObject | JsonOb
       ks: { a: 0, k: pointShape(node.points, node.closed) },
     }
   }
-  if (node.type === 'path') {
-    return {
-      ty: 'sh',
-      d: 1,
-      nm: node.name,
-      mn: 'gladoffice:path',
-      smId: node.id,
-      ks: pathProperty(node, context),
-    }
-  }
-  // a gallery shape is its outline (docs/spec/svg-editor.md, Basic shapes); a ring's hole is
-  // its second subpath, one `sh` each, which the layer's fill paints together
-  const subpaths = node.type === 'shape' ? (pathDataToCubicPaths(node.d) ?? []) : []
-  if (node.type === 'shape' && subpaths.length > 1) {
-    return subpaths.map((subpath, index) => ({
+  // a gallery shape is its outline (docs/spec/svg-editor.md, Basic shapes); a compound
+  // path's or a ring's hole is a contour of its own, which the layer's fill paints together
+  if (node.type === 'path' || node.type === 'shape') {
+    const items = contourProperties(node, context).map((ks, index) => ({
       ty: 'sh',
       d: 1,
       nm: node.name,
       mn: 'gladoffice:path',
       ...(index === 0 ? { smId: node.id } : {}),
-      ks: { a: 0, k: shapeFromCubic(subpath) },
+      ks,
     }))
-  }
-  if (node.type === 'shape') {
-    return {
-      ty: 'sh',
-      d: 1,
-      nm: node.name,
-      mn: 'gladoffice:path',
-      smId: node.id,
-      ks: { a: 0, k: shapeForPath(node.d, node, context) },
-    }
+    return items.length === 1 ? items[0]! : items
   }
   return null
 }
