@@ -104,3 +104,12 @@ it("links to other sites and new-tab links keep the browser's behaviour", () => 
   expect(press('tab', { button: 1 }).defaultPrevented).toBe(false)
   expect(plain).not.toHaveBeenCalled()
 })
+
+it('the document says while the rule listens, so nothing clicks before it is in place', () => {
+  expect(document.documentElement.hasAttribute('data-in-app-clicks')).toBe(false)
+  page()
+  expect(document.documentElement.hasAttribute('data-in-app-clicks')).toBe(true)
+  undo?.()
+  undo = undefined
+  expect(document.documentElement.hasAttribute('data-in-app-clicks')).toBe(false)
+})

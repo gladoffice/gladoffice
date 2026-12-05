@@ -156,6 +156,8 @@ test('a middle click on a Home card opens a new document in the app unless the b
   context.on('page', () => opened++)
   const tabs = page.locator('.tab')
   await expect(tabs).toHaveCount(0)
+  // the shell's click rule loads after the first paint (shell.md, Links to routes)
+  await expect(page.locator('html[data-in-app-clicks]')).toHaveCount(1)
   // by default a middle click on a card opens its new document in a GladOffice tab
   await page.locator('a.create-card.docs').click({ button: 'middle' })
   await expect(tabs).toHaveCount(1)

@@ -1099,7 +1099,9 @@ without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
     of ours in a new tab are not in-app links and keep the browser's behaviour. One listener
     on the document (`inAppClicks`, in the shell and in each editor's frame, loaded after
     the first paint in a lazy chunk of its own, so it is in no first open) turns such a
-    click into a plain one on the same control, so every control keeps one handler.
+    click into a plain one on the same control, so every control keeps one handler. While it
+    listens, the document's root element carries `data-in-app-clicks` (`the document says
+while the rule listens, so nothing clicks before it is in place`), which tests wait for.
   - **With "Open links in a new browser tab on middle click" on** (web only), a middle,
     Ctrl or ⌘ click is the browser's again: a new browser tab (the rule of 2026-10-29).
     Actions that go nowhere (Hide, Move, the format bubbles) stay buttons. Links look like

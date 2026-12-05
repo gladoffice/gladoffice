@@ -51,9 +51,12 @@ export function inAppClicks(root: Document, browser: () => boolean): () => void 
   root.addEventListener('mousedown', down, true)
   root.addEventListener('auxclick', aux, true)
   root.addEventListener('click', click, true)
+  // the rule loads after the first paint: the document says when it listens (tests wait on it)
+  root.documentElement.toggleAttribute('data-in-app-clicks', true)
   return () => {
     root.removeEventListener('mousedown', down, true)
     root.removeEventListener('auxclick', aux, true)
     root.removeEventListener('click', click, true)
+    root.documentElement.removeAttribute('data-in-app-clicks')
   }
 }
