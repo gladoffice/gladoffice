@@ -3714,7 +3714,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   the same in every UI language and are never translated: pt, px, cm, mm, in, pi, em, °, %,
   s, ms, × (a label that only repeated the unit, such as "Size (pt)", drops it). Typing a
   value with a unit converts it to the field's unit: `16px`, `0.5cm`, `12pt`, `1in`, `2,5 cm`,
-  and the localized words a user may type (磅, 厘米, 毫米, 英寸, 像素, 派卡, см, пт…); a unit that
+  and the localized unit words a user may type (Chinese, Japanese, Korean, Russian, Hebrew,
+  Arabic, Hindi, Thai and the others the dictionaries used, listed in `units.ts`); a unit that
   cannot convert (`em` into a pt field) leaves the value as it was. Each editor keeps its
   domain unit: Docs, Sheets, Slides (the deck) and PDF use pt; Design, Website & App, Video,
   SVG Vector and Image use px. Slides stores px and shows font sizes and paragraph spacing in

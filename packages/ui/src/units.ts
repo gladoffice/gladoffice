@@ -2,7 +2,7 @@
 /**
  * The units number fields show and the values typed into them (docs/spec/shell.md, UI
  * consistency › Units inside number fields). The symbols are the same in every UI language;
- * typing a value with a unit (also a localized word such as 磅 or 厘米) converts it to the
+ * typing a value with a unit (also a localized word, such as the Chinese for point) converts it to the
  * field's unit.
  */
 
@@ -107,7 +107,7 @@ export function convertUnit(value: number, from: Unit, to: Unit): number | null 
 
 /**
  * A typed value in the field's `unit`: a bare number is in that unit, a number with a unit
- * (`16px`, `2,5 cm`, `12磅`) converts to it; null for text that is no value or a unit that does
+ * (`16px`, `2,5 cm`, a localized word) converts to it; null for text that is no value or a unit that does
  * not convert.
  */
 export function parseUnitValue(text: string, unit: Unit): number | null {
@@ -124,6 +124,7 @@ export function parseUnitValue(text: string, unit: Unit): number | null {
 
 /** A value as the field shows it: at most `decimals` places, trailing zeros dropped. */
 export function formatUnitValue(value: number, decimals = 2): string {
-  const text = value.toFixed(decimals).replace(/\.?0+$/, '')
+  const fixed = value.toFixed(decimals)
+  const text = fixed.includes('.') ? fixed.replace(/\.?0+$/, '') : fixed
   return text === '-0' || text === '' ? '0' : text
 }

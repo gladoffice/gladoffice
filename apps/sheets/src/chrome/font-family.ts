@@ -35,7 +35,7 @@ export async function loadPickedFont(chrome: SheetsChrome, family: string): Prom
 }
 
 /**
- * A typed font size in points (`16px` and `12磅` convert; shell.md, Units inside number
+ * A typed font size in points (`16px` and a localized `12 pt` convert; shell.md, Units inside number
  * fields), within Excel's 1–409 bounds, or null.
  */
 export function typedFontSize(text: string): number | null {
