@@ -5,23 +5,22 @@
  * (`sound-tags`) out of the first open. mount.svelte.ts loads it beside an opened sound
  * file's decoding and before a save or export of a sound (loadTagParts).
  */
-import { inPlaceWriterOf, type EncodingId } from '@gladoffice/audio-core/sound-write'
-import { readSoundTags } from '@gladoffice/audio-core/tags-file'
-import type { FormatId } from './formats'
-
-export { readSoundTags, soundInfo } from '@gladoffice/audio-core/tags-file'
-export {
+import {
   infoFault,
+  inPlaceWriterOf,
   InfoNotWritten,
   planSave,
   sameInfo,
   soundEncoding,
   unheld,
   writeSoundInfo,
+  type EncodingId,
 } from '@gladoffice/audio-core/sound-write'
+import { readSoundTags, soundInfo } from '@gladoffice/audio-core/tags-file'
+import type { FormatId } from './formats'
 
 /** the encoding each format's encoder writes (sound-write.ts, ENCODINGS) */
-export const ENCODING: Partial<Record<FormatId, EncodingId>> = {
+const ENCODING: Partial<Record<FormatId, EncodingId>> = {
   wav: 'wav-pcm16',
   wav24: 'wav-pcm24',
   flac: 'flac16',
@@ -38,7 +37,7 @@ export const ENCODING: Partial<Record<FormatId, EncodingId>> = {
  * another encoding under the file's name. `source`: the opened file's bytes; `formats`: the
  * formats this browser writes.
  */
-export function sourceTarget(
+function sourceTarget(
   encoding: EncodingId | undefined,
   source: Uint8Array | undefined,
   formats: readonly { id: string }[],
@@ -61,4 +60,18 @@ export function sourceTarget(
           : writer.format
   if (!formats.some((f) => f.id === id)) return undefined
   return { id, ...(writer.float ? { float: writer.float } : {}) }
+}
+
+/** what the editor takes, as one value (the editor reads it after one dynamic import) */
+export const soundInfoParts = {
+  ENCODING,
+  infoFault,
+  InfoNotWritten,
+  planSave,
+  sameInfo,
+  soundEncoding,
+  soundInfo,
+  sourceTarget,
+  unheld,
+  writeSoundInfo,
 }

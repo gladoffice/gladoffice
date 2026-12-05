@@ -44,7 +44,7 @@ function pickFile(): Promise<File | null> {
 
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
 
-type TagParts = typeof import('./sound-info')
+type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
 /**
  * The tag reader and the one writer of Info into sound files (docs/format/gladaudio.md, One
@@ -55,7 +55,7 @@ let tagParts: TagParts | undefined
  * sound file is on disk or once a sound was written.
  */
 async function loadTagParts(): Promise<TagParts> {
-  tagParts ??= await import('./sound-info')
+  tagParts ??= (await import('./sound-info')).soundInfoParts
   return tagParts
 }
 const tags = (): TagParts => {
