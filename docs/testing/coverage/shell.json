@@ -1912,7 +1912,8 @@
       "tests": [
         "apps/web/tests/components/settings-dialog.test.ts › the Settings dialog lists Links and Home and applies each change at once",
         "apps/web/tests/components/settings-dialog.test.ts › Restore default Home layout resets the layout and Undo brings it back",
-        "apps/web/tests/components/header-open.test.ts › hiding the Home heading shows the top bar's Open button, which opens the file picker",
+        "apps/web/tests/components/home-settings.test.ts › hiding the Home heading and the card descriptions applies at once",
+        "apps/web/tests/components/header-open.test.ts › the \"+\" is always shown and opens a menu of the create cards and Open file",
         "packages/ui/tests/plain-click.test.ts › by default a middle click on an in-app link acts as a plain click and a middle, Ctrl or ⌘ click on a document control opens it in the app",
         "e2e/web/settings.spec.ts › a middle click on a Home card opens a new document in the app unless the browser setting is on"
       ],

@@ -163,11 +163,18 @@
     {
       "id": "agent-tools",
       "files": [
-        "packages/image-editor/src/agent/surface.ts",
-        "packages/image-editor/src/agent/picture-search-tool.ts"
+        "packages/image-editor/src/agent/surface.ts"
       ],
       "pattern": "^\\s+name: '(\\w+)',$",
       "flags": "m",
+      "prefix": "agent."
+    },
+    {
+      "id": "agent-tools:picture-search",
+      "files": [
+        "packages/platform/src/library-search-tools.ts"
+      ],
+      "pattern": "\\bname: '(picture_search)',",
       "prefix": "agent."
     },
     {
@@ -2948,7 +2955,7 @@
       "id": "agent.picture_search",
       "label": "picture_search",
       "surface": "ai-tool",
-      "defined": "packages/image-editor/src/agent/picture-search-tool.ts",
+      "defined": "packages/platform/src/library-search-tools.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › offers image_read, image_apply, picture_search and guide",
         "packages/image-editor/tests/agent-ops.test.ts › searches the image library with the query, limit and kinds"

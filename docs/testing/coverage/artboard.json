@@ -338,7 +338,8 @@
     {
       "id": "toolbar.top",
       "files": [
-        "packages/artboard/src/components/toolbar/TopBar.svelte"
+        "packages/artboard/src/components/toolbar/TopBar.svelte",
+        "packages/artboard/src/components/toolbar/ShowMenu.svelte"
       ],
       "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
       "prefix": "toolbar.top.",
@@ -347,7 +348,8 @@
     {
       "id": "toolbar.top:buttons",
       "files": [
-        "packages/artboard/src/components/toolbar/TopBar.svelte"
+        "packages/artboard/src/components/toolbar/TopBar.svelte",
+        "packages/artboard/src/components/toolbar/ShowMenu.svelte"
       ],
       "pattern": "\\{t\\('([^']+)'\\)\\}\\s*<\\/button",
       "prefix": "toolbar.top.",
@@ -4743,7 +4745,7 @@
       "id": "toolbar.top.Normal|slide show",
       "label": "Normal",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "defined": "packages/artboard/src/components/toolbar/ShowMenu.svelte",
       "tests": [
         "packages/artboard/src/components/toolbar/top-bar.test.ts › Normal presents from the current slide and Presenter view opens the presenter view"
       ],
@@ -4753,7 +4755,7 @@
       "id": "toolbar.top.Loop until Esc",
       "label": "Loop until Esc",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "defined": "packages/artboard/src/components/toolbar/ShowMenu.svelte",
       "tests": [
         "packages/artboard/src/components/toolbar/top-bar.test.ts › Loop until Esc is a checkable row that toggles the deck's loop and undoes",
         "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a looping show goes from the last slide to the first"
@@ -4764,7 +4766,7 @@
       "id": "toolbar.top.Presenter view",
       "label": "Presenter view",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "defined": "packages/artboard/src/components/toolbar/ShowMenu.svelte",
       "tests": [
         "e2e/web/design.spec.ts › a deck shows a slide rail and speaker notes, and notes survive save",
         "packages/artboard/src/components/toolbar/top-bar.test.ts › Normal presents from the current slide and Presenter view opens the presenter view"
@@ -4795,7 +4797,7 @@
       "id": "toolbar.top.Custom slide show…",
       "label": "Custom slide show…",
       "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "defined": "packages/artboard/src/components/toolbar/ShowMenu.svelte",
       "tests": [
         "e2e/web/slides-show.spec.ts › a custom show plays its slides in its order"
       ],

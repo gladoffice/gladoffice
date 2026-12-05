@@ -98,7 +98,7 @@
         "apps/svg/src/agent/surface.ts",
         "apps/svg/src/agent/trace-assets.ts",
         "packages/artboard/src/agent/svg-asset-tools.ts",
-        "packages/artboard/src/agent/svg-asset-search-tool.ts"
+        "packages/platform/src/library-search-tools.ts"
       ],
       "pattern": "name: '(svg_\\w+)'",
       "prefix": "ai.",
@@ -2660,7 +2660,7 @@
       "id": "ai.svg_asset_search",
       "label": "svg_asset_search",
       "surface": "ai-op",
-      "defined": "packages/artboard/src/agent/svg-asset-search-tool.ts",
+      "defined": "packages/platform/src/library-search-tools.ts",
       "tests": [
         "apps/svg/src/agent/trace-assets.test.ts › svg_asset_search finds the same assets as the design agent"
       ],
