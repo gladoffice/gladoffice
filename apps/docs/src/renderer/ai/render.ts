@@ -2,7 +2,8 @@
 /**
  * The Docs `render` tool (docs/spec/docs-shared-agent.md, Render): pages of the
  * pagination preview, drawn as the PDF export draws its page pictures but with their
- * text. A closed preview opens for the render and closes again.
+ * text. A closed preview opens for the render and closes again. The tool's definition,
+ * which the catalog lists at once, is `./render-tool`; this module loads with the first call.
  */
 import type { Editor } from '@tiptap/core'
 import type { AgentImage, AgentProgress, ToolExecution } from '@gladoffice/platform'
@@ -18,9 +19,6 @@ import { t } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from '../gladoffice-fonts'
 import { isBlankPicture } from './blank-picture'
 import type { DocsPagePreview } from './render-tool'
-
-// the definition, listed at once, lives in ./render-tool; this module loads with the first call
-export { DOCS_RENDER, type DocsPagePreview } from './render-tool'
 
 /** How long a preview that was just opened may take to lay out its first page. */
 const PREVIEW_WAIT_MS = 15_000

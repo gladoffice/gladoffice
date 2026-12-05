@@ -62,8 +62,8 @@ async function fixture() {
       input: { plan: 'One useful paragraph', afterBlockIndex: 0 },
     },
   })
-  await flush()
-  expect(stream).toHaveBeenCalledTimes(1)
+  // the tool executors load with the first call (agent-surface.ts, loadTools)
+  await vi.waitFor(() => expect(stream).toHaveBeenCalledTimes(1))
   const decide = () => {
     const state = writer.snapshot
     if (state.status !== 'partial') throw new Error('Expected pending partial output')
