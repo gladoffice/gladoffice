@@ -3705,6 +3705,28 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
   confirmed or very likely to look different across Chromium, WebKit and WebKitGTK are
   restyled; the rest stay native.
+- **Units inside number fields** (owner decisions, 2026-12-05). Every number the UI shows
+  for a length or size carries its unit, written inside the field at its end (the right in
+  left-to-right languages) in `--text-secondary`; the unit takes no pointer, is not
+  selectable and typing never changes it. It is the field's accessible description
+  (`aria-describedby` on the unit). The same holds for angles (°), percentages (%), times
+  (s, ms) and em; a unitless factor (a line height of 1.25, a ratio) shows ×. The symbols are
+  the same in every UI language and are never translated: pt, px, cm, mm, in, pi, em, °, %,
+  s, ms, × (a label that only repeated the unit, such as "Size (pt)", drops it). Typing a
+  value with a unit converts it to the field's unit: `16px`, `0.5cm`, `12pt`, `1in`, `2,5 cm`,
+  and the localized words a user may type (磅, 厘米, 毫米, 英寸, 像素, 派卡, см, пт…); a unit that
+  cannot convert (`em` into a pt field) leaves the value as it was. Each editor keeps its
+  domain unit: Docs, Sheets, Slides (the deck) and PDF use pt; Design, Website & App, Video,
+  SVG Vector and Image use px. Slides stores px and shows font sizes and paragraph spacing in
+  pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`); its X, Y, W and H show px for now.
+  Docs' length fields follow its measurement-unit preference. One helper parses, converts
+  and formats (`@gladoffice/ui/units`), and one box draws the unit (`UnitBox.svelte`; the
+  number field with a unit, `UnitField.svelte`; `SliderField` and `EditableMenuSelect` use the
+  box). Acceptance (`packages/ui/tests/units.test.ts`, `packages/ui/tests/unit-field.test.ts`):
+  `a typed value with a unit converts to the field's unit`, `localized unit words convert`,
+  `a unit that cannot convert is refused`, `the unit sits inside the field, muted, and
+describes it`; per editor, `<editor>: the font size field shows its unit` (Docs, Sheets,
+  Artboard per kind, SVG Vector, Image, PDF).
 - **Long lists are menus.** A native select whose list is long (the Batch convert
   formats, the Save As and Export formats, the template filters) is cut off by the desktop
   app's webview, so it is the shared `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`).
