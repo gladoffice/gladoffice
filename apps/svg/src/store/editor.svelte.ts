@@ -258,6 +258,34 @@ class SelectionState {
     this.selectedIds = []
     this.selectedBoneId = null
   }
+
+  /** What is selected now, for an edit that lands later (a number field's typed text). */
+  snapshot(): SelectionSnapshot {
+    return { ids: this.selectedIds, bone: this.selectedBoneId }
+  }
+
+  /**
+   * Runs an edit on what `snapshot` saw selected, then gives the current selection back;
+   * if any of those layers or that bone is gone from `project`, the edit is dropped.
+   */
+  withSnapshot(project: Project, snapshot: SelectionSnapshot, edit: () => void): void {
+    if (snapshot.ids.some((id) => !project.nodes[id])) return
+    if (snapshot.bone !== null && !project.bones?.[snapshot.bone]) return
+    const now = this.snapshot()
+    this.selectedIds = snapshot.ids
+    this.selectedBoneId = snapshot.bone
+    try {
+      edit()
+    } finally {
+      this.selectedIds = now.ids
+      this.selectedBoneId = now.bone
+    }
+  }
+}
+
+export interface SelectionSnapshot {
+  readonly ids: NodeId[]
+  readonly bone: BoneId | null
 }
 
 /**

@@ -45,6 +45,45 @@ const gradient = (colors: string[], width: number): Paint => ({
 })
 
 describe('editing several layers at once', () => {
+  it('typed text goes to the layers selected when the typing started', () => {
+    const { editor, view, node } = setup([createRect({ id: 'a', width: 10 })])
+    editor.document.replaceProject(
+      makeProject({
+        bones: [],
+        nodes: [createRect({ id: 'a', width: 10 }), createRect({ id: 'b', width: 20 })],
+      }),
+      false,
+    )
+    flushSync()
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '77'
+    fireEvent.input(width)
+    // another layer is selected with no blur (a shortcut, the agent), then the field goes
+    editor.selection.select(['b'])
+    flushSync()
+    view.unmount()
+    expect(node('a').width).toBe(77)
+    expect(node('b').width).toBe(20)
+    expect(editor.selection.selectedIds).toEqual(['b'])
+  })
+
+  it('typed text for a layer that is gone is dropped', () => {
+    const { editor, view, node } = setup([createRect({ id: 'a', width: 10 })])
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '77'
+    fireEvent.input(width)
+    editor.document.replaceProject(
+      makeProject({ bones: [], nodes: [createRect({ id: 'b', width: 20 })] }),
+      false,
+    )
+    editor.selection.select(['b'])
+    flushSync()
+    view.unmount()
+    expect(node('b').width).toBe(20)
+  })
+
   it('one shadow field changes only that field on each layer', () => {
     const { view, node } = setup([
       { ...createRect({ id: 'a' }), shadow: shadow('#000000') },
