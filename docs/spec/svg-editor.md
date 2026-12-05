@@ -527,20 +527,27 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   collapsed **More** group. Labels are full words (Rotation, Skew, Scale X, Scale Y),
   never symbols or cut words.
 - **Several layers selected:** an edit changes the one value edited on each layer and
-  keeps each layer's others: a shadow field leaves the other shadow fields, a stroke edit
-  changes only the layers that have a stroke, and Add shadow or Add stroke leaves a layer
-  that has one. The fill or stroke picker edits a gradient (angle, stops, colours, radial
-  fields) only when every selected layer has the same paint (a kept `url(…)` paint
-  included); otherwise it shows Mixed and offers None and a solid colour, which replaces
-  them all. A number field shows what is typed until it is left, so the next key adds to
-  the typed text, not to the value the model reads back; a tidy-up such as leaving out an
-  `ry` equal to `rx` runs once the field is left or Enter is pressed, in the same undo
-  step. Acceptance (`PropertiesPanel.multi.test.ts`, `ShapeSection.test.ts`): `one shadow
-field changes only that field on each layer`, `adding a shadow leaves a layer that has one
+  keeps each layer's others: a shadow field leaves the other shadow fields, a stroke width,
+  dash, cap or join changes only the layers with a modelled stroke, and Add shadow or Add
+  stroke leaves a layer that has one (a kept `url(…)` stroke counts). The fill or stroke
+  picker of several layers offers only None and Solid, and the colour and alpha of a solid
+  paint they share; a stroke paint replaces a kept stroke too. A shared gradient is shown,
+  not edited (its angle and centre are one layer's box): gradients are edited one layer at
+  a time. Different paints (two gradients differing only in a stop included) show Mixed,
+  with nothing to edit but None and Solid. A gradient stop's colour reads its own alpha
+  (`rgba()`, `#rrggbbaa`) with its opacity. A number field shows what is typed until it
+  is left, so the next key adds to the typed text, not to the value the model reads back;
+  a tidy-up such as leaving out an `ry` equal to `rx` runs once the field is left or Enter
+  is pressed, in the same undo step, and the next typing is an undo step of its own.
+  Acceptance (`PropertiesPanel.multi.test.ts`, `ShapeSection.test.ts`): `one shadow field
+changes only that field on each layer`, `adding a shadow leaves a layer that has one
 alone`, `different paints offer no gradient edit, and a solid colour replaces them all`,
-  `one gradient shared by the layers is edited on all of them`, `a stroke edit never gives
-an unstroked layer a stroke`, `adding a stroke leaves a layer that has one alone`,
-  `typing Radius X digit by digit keeps a differing Radius Y`.
+  `a gradient shared by several layers is shown, not edited`, `two gradients differing
+only in stops are Mixed, with nothing but None and Solid`, `a stroke paint replaces a kept
+pattern stroke; Add stroke leaves it`, `a stop's rgba() alpha is the picker's alpha`,
+  `a stroke edit never gives an unstroked layer a stroke`, `adding a stroke leaves a layer
+that has one alone`, `typing Radius X digit by digit keeps a differing Radius Y`, `Enter
+ends an undo step: the next typing in the field is one of its own`.
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the

@@ -2,7 +2,7 @@
 // An edit of several selected layers changes the one value edited, each layer keeping its
 // own others (docs/spec/svg-editor.md, Properties).
 import { fireEvent, render } from '@testing-library/svelte'
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import { makeProject } from '../../bones/testing'
 import { createRect, DEFAULT_STROKE } from '../../model/factories'
@@ -22,6 +22,18 @@ function setup(nodes: SceneNode[]) {
   flushSync()
   const node = (id: string) => editor.document.project.nodes[id] as RectNode
   return { editor, view, node }
+}
+
+/** Waits for the picker's lazily loaded colour controls, so a wrongly shown one is there. */
+async function openedControls() {
+  flushSync()
+  await import('../ColorPicker/ColorControls.svelte')
+  await tick()
+  await tick()
+}
+
+function popoverInputs(view: ReturnType<typeof render>) {
+  return [...view.container.querySelectorAll('.color-popover input')]
 }
 
 const shadow = (color: string): DropShadow => ({ x: 2, y: 2, blur: 3, color, opacity: 0.5 })
@@ -81,20 +93,61 @@ describe('editing several layers at once', () => {
     expect(node('b').fill).toEqual(node('a').fill)
   })
 
-  it('one gradient shared by the layers is edited on all of them', () => {
+  it('a gradient shared by several layers is shown, not edited', async () => {
     const shared = gradient(['#000000', '#ffffff'], 50)
     const { view, node } = setup([
       createRect({ id: 'a', width: 100, height: 50, fill: shared }),
-      createRect({ id: 'b', width: 100, height: 50, fill: shared }),
+      createRect({ id: 'b', width: 400, height: 50, fill: shared }),
     ])
-    view.getByRole('button', { name: 'Edit Fill' }).click()
+    const trigger = view.getByRole('button', { name: 'Edit Fill' })
+    expect(trigger.textContent).not.toContain('Mixed')
+    trigger.click()
+    await openedControls()
+    // its geometry is one layer's box: no angle, type, stop or colour to edit
+    expect(view.queryByRole('group', { name: 'Angle presets' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Gradient' })).toBeNull()
+    expect(popoverInputs(view)).toEqual([])
+    expect(node('b').fill).toEqual(shared)
+  })
+
+  it('two gradients differing only in stops are Mixed, with nothing but None and Solid', async () => {
+    const { view, node } = setup([
+      createRect({ id: 'a', fill: gradient(['#000000', '#ffffff'], 50) }),
+      createRect({ id: 'b', fill: gradient(['#ff0000', '#ffffff'], 50) }),
+    ])
+    const trigger = view.getByRole('button', { name: 'Edit Fill' })
+    expect(trigger.textContent).toContain('Mixed')
+    trigger.click()
+    await openedControls()
+    // no alpha, colour or stop control to move
+    expect(popoverInputs(view)).toEqual([])
+    expect(node('a').fill).toEqual(gradient(['#000000', '#ffffff'], 50))
+    expect(node('b').fill).toEqual(gradient(['#ff0000', '#ffffff'], 50))
+  })
+
+  it('a stroke paint replaces a kept pattern stroke; Add stroke leaves it', () => {
+    const red = { ...DEFAULT_STROKE, paint: { kind: 'solid', color: '#ff0000' } } as Stroke
+    const dotted = { ...createRect({ id: 'b' }), stroke: null, attrs: { stroke: 'url(#dots)' } }
+    const kept = setup([{ ...createRect({ id: 'a' }), stroke: null }, dotted as RectNode])
+    kept.view.getByRole('button', { name: 'Add stroke' }).click()
     flushSync()
-    const presets = view.getByRole('group', { name: 'Angle presets' })
-    ;(presets.querySelector('button') as HTMLButtonElement).click()
+    expect(kept.node('b').attrs).toEqual({ stroke: 'url(#dots)' })
+    expect(kept.node('b').stroke).toBeNull()
+    document.body.replaceChildren()
+
+    const { view, node } = setup([{ ...createRect({ id: 'a' }), stroke: red }, dotted as RectNode])
+    view.getByRole('button', { name: 'Edit Stroke' }).click()
     flushSync()
-    const a = node('a').fill as Extract<Paint, { kind: 'linear-gradient' }>
-    expect(a.to.x).toBe(100)
-    expect(node('b').fill).toEqual(a)
+    view.getByRole('button', { name: 'Solid' }).click()
+    flushSync()
+    expect(node('b').stroke?.paint).toEqual(node('a').stroke?.paint)
+    expect(node('b').attrs?.stroke).toBeUndefined()
+  })
+
+  it("a stop's rgba() alpha is the picker's alpha", () => {
+    const fill = gradient(['rgba(255,0,0,0.25)', '#ffffff'], 50)
+    const { view } = setup([createRect({ id: 'a', fill })])
+    expect(view.getByRole('button', { name: 'Edit Fill' }).textContent).toContain('25%')
   })
 
   it('a stroke edit never gives an unstroked layer a stroke', () => {

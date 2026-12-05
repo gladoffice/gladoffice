@@ -45,6 +45,7 @@
     box,
     compact = false,
     mixed = false,
+    several = false,
     command,
     onChange,
   }: {
@@ -60,9 +61,12 @@
     /** the chip alone, without the value (the swatch panel) */
     compact?: boolean
     /**
-     * the selected layers' paints differ: only None or a solid colour is offered, and it
-     * replaces them all (no gradient edit made from one layer's gradient)
+     * several layers are selected: only None or Solid is offered, and a solid colour once
+     * Solid is the shared paint; a shared gradient is shown, not edited (its geometry is
+     * one layer's box)
      */
+    several?: boolean
+    /** the selected layers' paints differ: shown as Mixed, with no colour to edit */
     mixed?: boolean
     onChange(paint: Paint, mergeKey: string): void
   } = $props()
@@ -76,16 +80,22 @@
   let placement = $state<{ above: boolean; maxHeight: number } | null>(null)
   let mergeKey = ''
 
-  const gradient = $derived(!mixed && isGradient(paint) ? paint : null)
+  // a gradient is edited on one layer only
+  const gradient = $derived(!several && !mixed && isGradient(paint) ? paint : null)
   const offered = $derived(
-    mixed ? kinds.filter((kind) => kind === 'none' || kind === 'solid') : kinds,
+    several || mixed ? kinds.filter((kind) => kind === 'none' || kind === 'solid') : kinds,
   )
   const stopIndex = $derived(gradient ? Math.min(selectedStop, gradient.stops.length - 1) : 0)
   const activeColor = $derived(
     paint.kind === 'solid'
       ? parseColor(paint.color)
       : gradient
-        ? { ...parseColor(gradient.stops[stopIndex].color), a: gradient.stops[stopIndex].opacity }
+        ? (() => {
+            // an rgba() or #rrggbbaa stop colour carries its own alpha
+            const stop = gradient.stops[stopIndex]
+            const color = parseColor(stop.color)
+            return { ...color, a: color.a * stop.opacity }
+          })()
         : parseColor('#4f8cff'),
   )
   const colorString = $derived(rgbaString({ ...activeColor, a: 1 }))
@@ -150,7 +160,8 @@
   }
 
   function updateActiveColor(color: string, alpha: number) {
-    if (paint.kind === 'solid' || mixed) {
+    if (mixed) return
+    if (paint.kind === 'solid') {
       emit({ kind: 'solid', color: rgbaString({ ...parseColor(color), a: alpha }) })
     } else if (gradient) {
       emit({
@@ -366,7 +377,7 @@
         </div>
       {/if}
 
-      {#if (mixed || paint.kind !== 'none') && ColorControls}
+      {#if !mixed && (paint.kind === 'solid' || gradient) && ColorControls}
         <ColorControls
           color={colorString}
           alpha={activeColor.a}
