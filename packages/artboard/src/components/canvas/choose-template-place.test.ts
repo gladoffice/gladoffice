@@ -59,4 +59,21 @@ describe("the empty deck's Choose a template button", () => {
     expect(contentBottom([{ ...base, id: 'a', type: 'shape' } as never])).toBeCloseTo(110)
     expect(contentBottom([{ ...base, id: 'b', type: 'shape', hidden: true } as never])).toBe(0)
   })
+
+  it("counts a background picture as content down to the slide's bottom edge", () => {
+    const page = { backgroundImage: { src: 'data:image/png;base64,AA', mode: 'fill' as const } }
+    expect(contentBottom([], { page, height: 1080 })).toBe(1080)
+    // so the button goes below the slide, never over the picture
+    const at = choosePlace({
+      slideTop: 0,
+      slideBottom: 540,
+      content: 540,
+      viewTop: 0,
+      viewBottom: 700,
+      height: HEIGHT,
+      margin: MARGIN,
+    })
+    expect(at?.on).toBe('below')
+    expect(contentBottom([], { page: {}, height: 1080 })).toBe(0)
+  })
 })

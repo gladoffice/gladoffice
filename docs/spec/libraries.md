@@ -333,9 +333,10 @@ The design editors (Design, Slides, Website & App, Video):
   preview page (`ui.templateLibrary = { id, lang }`; editors/design.md, Template library in
   the editor), where the user takes one of the choices (template-semantics.md, The choice
   and Entry points). Nothing is applied before that. The item carries the template's id and
-  the language its preview chose, which the editor's preview starts in. A template the
-  editor's library does not hold, or any template in Slide Master view, is refused, and
-  the shell opens it apart. A template of another editor opens as a new document (3.2).
+  the language its preview chose, which the editor's preview starts in. The editor loads
+  the template's catalogue entry before it answers, so the preview opens when the shell is
+  told it did. A template the editor's library does not hold, one whose catalogue cannot
+  load, or any template in Slide Master view, is refused, and the shell opens it apart. A template of another editor opens as a new document (3.2).
 
 The design editors' controls:
 

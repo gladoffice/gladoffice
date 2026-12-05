@@ -127,6 +127,7 @@
   {onClose}
   bind:page
   {stagePage}
+  stageSize={{ width: editor.doc.width, height: editor.doc.height }}
   {onLink}
   onTemplate={(loaded) => (template = loaded)}
 >
@@ -268,11 +269,6 @@
     color: var(--color-danger);
   }
 
-  .choice:disabled {
-    cursor: default;
-    opacity: 0.6;
-  }
-
   @media (hover: hover) {
     .choice:not(:disabled):hover {
       background-color: var(--color-ink-50);
@@ -316,11 +312,6 @@
     border: 1px solid var(--color-ink-200);
     background-color: var(--color-surface);
     color: var(--color-ink-600);
-  }
-
-  .page-actions button:disabled {
-    cursor: default;
-    opacity: 0.5;
   }
 
   @media (hover: hover) {

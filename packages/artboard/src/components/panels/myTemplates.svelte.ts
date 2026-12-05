@@ -2,6 +2,7 @@
 // My templates (docs/spec/editors/design-slides-more.md, My templates (Slides)): a deck's
 // style saved as a template of the user's own, as a file and as a browser copy.
 import { GLADOFFICE_MIME } from '../../export/formats'
+import { forgetTemplate } from '../../gallery/templateCache'
 import { resolveKind } from '../../export/html/kind'
 import { t } from '../../i18n'
 import type { ArtboardDocument, CanvasElement, Page, Template } from '../../types'
@@ -144,6 +145,8 @@ export async function saveMyTemplate(
   // one of the same id (its file opened again) is replaced
   const others = myTemplates.list.filter((own) => own.id !== template.id)
   files.delete(template.id)
+  // the previews show the new version, not the one loaded before
+  forgetTemplate(template.id)
   await store(storage, [template, ...others].slice(0, MAX_MY_TEMPLATES))
   return template
 }

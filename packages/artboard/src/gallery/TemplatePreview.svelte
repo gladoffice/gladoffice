@@ -30,6 +30,7 @@
     onClose,
     page = $bindable(0),
     stagePage,
+    stageSize,
     head,
     actions,
     pageActions,
@@ -68,6 +69,8 @@
      * content in it, template-semantics.md, Preview)
      */
     stagePage?: Page
+    /** the size `stagePage` is laid out for (the document's), when it is not the template's */
+    stageSize?: { width: number; height: number }
     /** in an editor: above the facts (the Template | My content switch) */
     head?: Snippet
     /** in an editor: in place of Use this template (the choices, template-semantics.md) */
@@ -115,10 +118,14 @@
     })
   })
   const currentPage = $derived(stagePage ?? pages[Math.min(page, pages.length - 1)])
-  const longPage = $derived(!!template && pageHeight(template, currentPage) > template.height * 1.3)
+  /** the large page's size: the document's for the user's content in it, else the template's */
+  const size = $derived(
+    stagePage && stageSize ? stageSize : (template ?? { width: meta.width, height: meta.height }),
+  )
+  const longPage = $derived(!!template && pageHeight(size, currentPage) > size.height * 1.3)
   // fit the page inside the stage
   const fitW = $derived(
-    stageW && stageH ? Math.min(stageW, (stageH * meta.width) / meta.height) : 0,
+    stageW && stageH ? Math.min(stageW, (stageH * size.width) / size.height) : 0,
   )
 
   /** each fact: its label, its value and, for the size, the gallery on it */
@@ -198,8 +205,8 @@
           >
             <PageThumbnail
               page={currentPage}
-              width={template.width}
-              height={pageHeight(template, currentPage)}
+              width={size.width}
+              height={pageHeight(size, currentPage)}
               targetWidth={stageW}
               flyThrough={shotOf?.(currentPage!)}
               hints
@@ -209,8 +216,8 @@
           <div class="page-frame">
             <PageThumbnail
               page={currentPage}
-              width={template.width}
-              height={template.height}
+              width={size.width}
+              height={size.height}
               targetWidth={fitW}
               flyThrough={shotOf?.(currentPage!)}
               hints

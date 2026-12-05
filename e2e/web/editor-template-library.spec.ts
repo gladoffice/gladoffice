@@ -69,11 +69,17 @@ test("the rail's Templates button opens the library over the editor", async ({ p
   })
   await expect(title).toHaveCount(1)
   const before = await elementIds(frame)
+  // selected, so a Delete that reached the editor would remove it
+  await title.click()
 
   const library = await openEditorTemplateLibrary(frame)
   // a deck's library: presentations only
   const cards = library.getByTestId('template-card')
   await expect(cards.first()).toBeVisible({ timeout: 30_000 })
+  // the editor's shortcuts never reach the selection behind the library
+  await page.keyboard.press('Delete')
+  await expect(title).toHaveCount(1)
+  await expect.poll(() => elementIds(frame)).toBe(before)
   await expect(library.locator('[data-gallery-frame] aside nav .category-name')).toHaveText([
     'All',
     'Presentation',

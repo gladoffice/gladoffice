@@ -14,14 +14,21 @@
    */
   let { onPick }: { onPick: () => void } = $props()
 
-  const library = getEditorConfig().templates
+  const config = getEditorConfig()
   const id = editor.doc.template
   let template = $state.raw<Template | null>(null)
-  if (id && library?.index.some((summary) => summary.id === id))
-    library
-      .load(id, locale.current)
-      .then((loaded) => (template = loaded))
-      .catch(() => {})
+  // the editor's library, My templates in it (a deck made from one of them)
+  async function load(id: string, catalog: NonNullable<typeof config.templates>) {
+    const [{ loadMyTemplates, myTemplates }, { editorLibrary }] = await Promise.all([
+      import('../panels/myTemplates.svelte'),
+      import('../library/scope'),
+    ])
+    await loadMyTemplates(config.storage)
+    const library = editorLibrary(catalog, 'deck', myTemplates.list)
+    if (library.index.some((summary) => summary.id === id))
+      template = await library.load(id, locale.current)
+  }
+  if (id && config.templates) load(id, config.templates).catch(() => {})
 
   const THUMB = 128
 </script>

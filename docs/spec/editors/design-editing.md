@@ -142,7 +142,8 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
   beside New slide, `data-add-slide-layout`) starts with a group "From this template"
   (`components/pickers/TemplatePages.svelte`, `data-template-pages`, each page
   `data-template-page="<n>"` counting from 1): the pages of the template the deck was made
-  from (`ArtboardDocument.template`, loaded from the template library). A click adds that
+  from (`ArtboardDocument.template`, loaded from the editor's template library, My
+  templates included). A click adds that
   page, with its sample content, after the current slide in one undo step, and makes it the
   current slide; it always adds, never replaces an empty slide (template-semantics.md, One
   template page). The group is hidden when the deck has no template or the template does

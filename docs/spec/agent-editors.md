@@ -1273,19 +1273,27 @@ readable`), and
   `templatePage` counts from 1; `page` is a page index (default the current page).
   Without `layout` the template page goes in with its sample content after `page`, laid
   out for the document's size; an empty page (a slide with only empty placeholders, any
-  other page with no elements) is replaced instead. With `layout: true` the page `page`
+  other page with no elements, never one with speaker notes or comments) is replaced
+  instead; that page's pictures are inlined as the editor's Add this page inlines them
+  (`inlineTemplatePage`), so a saved file keeps them. With `layout: true` the page `page`
   takes that template page's layout and keeps its own content, as Use this layout on the
   current page does (only with a template of the document's kind, never in a video). Each
   is one undo step and becomes the current page. It is never a destructive call: it does
   not ask first. Errors name the problem: `templatePage: the template has pages 1 to N`,
-  `layout needs a template of the document's kind (…)`. The CLI is `gladoffice design
+  `layout needs a template of the document's kind (…)`; `page` or `layout` without
+  `templatePage` is refused (`page and layout need templatePage`), never a whole-template
+  apply. The CLI is `gladoffice design
 apply-template <file> --template <id> --template-page n [--page n] [--layout]` (`--page`
-  0-based, default the last page; `--layout` needs `--page`); MCP `design_apply_template`
-  takes `template_page`, `page` and `layout`. One function does it everywhere
+  0-based, default the last page; `--layout` needs `--page`; `--page` or `--layout` without
+  `--template-page` is refused); MCP `design_apply_template` takes `template_page` and
+  `page` (integers) and `layout`. One function does it everywhere
   (`templatePageStep`, `packages/artboard/src/keep/template-page.ts`). Acceptance:
   `apply_template with templatePage adds that page after a page or lays one out, one undo
 step each`, `an empty slide is replaced by the template page, and one template page never
-asks first` (`packages/artboard/src/agent/surface-templates.test.ts`), `apply-template
+asks first`, `a template page from the agent has its pictures inlined, as the editor's Add
+this page` (`packages/artboard/src/agent/surface-templates.test.ts`), `page or layout
+without templatePage is refused, never a whole-template apply`
+  (`packages/artboard/src/keep/template-page.test.ts`), `apply-template
 --template-page adds one page of a template, or lays a page out with --layout`
   (`packages/cli/tests/design-content.test.ts`).
 - Decks only: `add_slide {layout?, after?}` adds a slide from a layout,

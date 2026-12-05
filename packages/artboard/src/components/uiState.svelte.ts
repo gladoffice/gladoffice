@@ -2,7 +2,7 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 import type { Pen } from '../utils/ink'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
-import type { ArtboardDocument } from '../types'
+import type { ArtboardDocument, TemplateMeta } from '../types'
 import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
 import { provideCanvasHost } from './canvas/host'
 /** Which editor dialogs / modes are open. Separate from the document store:
@@ -59,9 +59,10 @@ class UiState {
   dialog = $state<EditorDialog>(null)
   /**
    * The template library over the editor (docs/spec/editors/design.md, Template library in
-   * the editor): open, on a template's preview when `id` names one, in `lang`
+   * the editor): open, on a template's preview when `id` names one, in `lang`; `meta` its
+   * catalogue entry when the opener already has it (the shell's insert mode)
    */
-  templateLibrary = $state.raw<{ id?: string; lang?: string } | null>(null)
+  templateLibrary = $state.raw<{ id?: string; lang?: string; meta?: TemplateMeta } | null>(null)
   presenting = $state(false)
   /** the show that is running records each slide's time (Rehearse Timings) */
   rehearse = $state(false)

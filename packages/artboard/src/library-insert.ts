@@ -81,12 +81,17 @@ async function soundStep(id: Parameters<typeof sfxWav>[0], name: string) {
  * a template of this editor's kind, chosen in the shell's template library in insert mode:
  * the editor's own library opens on its preview page, in the shell preview's language, with
  * this document's choices (docs/spec/template-semantics.md, Entry points; the user's choice
- * there is the edit)
+ * there is the edit). Its catalogue entry loads first: a catalogue that cannot load is
+ * refused, so the shell opens the template apart.
  */
 async function templateStep(
   { id, lang }: { id: string; lang: string },
   { templates }: Pick<EditorConfig, 'templates'>,
 ): Promise<LibraryApply | false> {
-  if (!templates?.index.some((summary) => summary.id === id)) return false
-  return () => !editor.masterView && ((ui.templateLibrary = { id, lang }), true)
+  const category = templates?.index.find((summary) => summary.id === id)?.category
+  if (!templates || !category) return false
+  const { loadCatalog } = await import('./gallery/catalogSearch')
+  const meta = (await loadCatalog(templates, [category]).catch(() => [])).find((m) => m.id === id)
+  if (!meta) return false
+  return () => !editor.masterView && ((ui.templateLibrary = { id, lang, meta }), true)
 }

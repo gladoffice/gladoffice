@@ -259,7 +259,10 @@ function spillPage(
  */
 function redesigned(source: Page, design: Page, moved: string[], content: PageContent): Page {
   const notes = [source.notes?.trim(), ...moved].filter(Boolean).join('\n\n')
-  const role = design.role ?? (content.ownRole ? content.role : undefined)
+  // a website post stays a post, its draft flag with it (website-app.md, Posts)
+  const role = source.post
+    ? source.role
+    : (design.role ?? (content.ownRole ? content.role : undefined))
   // a transition the user set by hand stays; otherwise the template page's wins
   const mine = !!source.custom?.includes('transition')
   const transition = mine ? source.transition : design.transition
@@ -292,6 +295,7 @@ function redesigned(source: Page, design: Page, moved: string[], content: PageCo
     ...(source.custom?.length ? { custom: source.custom } : {}),
     ...(source.advanceAfter !== undefined ? { advanceAfter: source.advanceAfter } : {}),
     ...(source.comments ? { comments: source.comments } : {}),
+    ...(source.post ? { post: source.post } : {}),
     ...(source.hidden ? { hidden: true } : {}),
     ...(notes ? { notes } : {}),
   }

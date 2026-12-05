@@ -477,16 +477,17 @@ since Slides opens with no side panel (design.md, Template library in the editor
   zoom, follows zoom and scroll, is reachable from the keyboard, and uses theme tokens only.
 - **Where** (`choosePlace`, `contentBottom`, `components/canvas/choose-template-place.ts`;
   screen px, so every zoom, scroll and screen size is measured as shown): in the free band
-  between the lowest visible element (a turned element by its corners; hidden ones skipped)
-  and the slide's bottom edge, when the 32 px pill fits there with a 12 px margin, so it
-  covers no placeholder; else in the grey area below the slide, when there is room; else
+  between the lowest visible element (a turned element by its corners; hidden ones skipped;
+  a background picture fills the slide, so it reaches the bottom edge) and the slide's
+  bottom edge, when the 32 px pill fits there with a 12 px margin, so it covers no
+  placeholder or picture; else in the grey area below the slide, when there is room; else
   nowhere (the rail's Templates button is still there). It is placed again on resize, zoom
   and scroll.
 - Acceptance (`packages/artboard/src/components/canvas/choose-template-place.test.ts`):
   `the empty deck's Choose a template button sits over the slide without covering a
 placeholder and changes no zoom`, `goes below the slide when the slide has no room, and
 nowhere when neither has`, `measures a turned element by its corners and skips hidden
-ones`; (`packages/artboard/src/components/library/TemplateLibrary.test.ts`) `the empty
+ones`, `counts a background picture as content down to the slide's bottom edge`; (`packages/artboard/src/components/library/TemplateLibrary.test.ts`) `the empty
 deck's Or Choose a template shows only while the deck is empty`.
 
 ## Interactive slides (Alpha, owner decision, 2026-11-17)

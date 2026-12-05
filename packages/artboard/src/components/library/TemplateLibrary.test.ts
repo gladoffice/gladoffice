@@ -77,7 +77,8 @@ const template = (
 async function open(
   doc: ArtboardDocument,
   catalog: Template[],
-  load: (id: string, lang?: string) => Template = (id) => catalog.find((m) => m.id === id)!,
+  load: (id: string, lang?: string) => Template | Promise<Template> = (id) =>
+    catalog.find((m) => m.id === id)!,
 ) {
   const host = document.body.appendChild(document.createElement('div'))
   const handle = await mountEditor(host, {
@@ -140,6 +141,23 @@ it("the rail's Templates button opens the library over the editor, scoped to it"
   library()!.querySelector<HTMLButtonElement>('[data-command="library.Close"]')!.click()
   flushSync()
   expect(ui.templateLibrary).toBeNull()
+})
+
+it("the library over the editor keeps the editor's shortcuts from the selection behind it", async () => {
+  const doc = deckWith('Quarterly results')
+  const { host, library } = await open(doc, [template('Deck one', 'presentation', 1920, 1080)])
+  const title = editor.doc.pages[0]!.elements[0]!.id
+  editor.select([title])
+  ui.templateLibrary = {}
+  flushSync()
+  await vi.waitFor(() => expect(library()).not.toBeNull())
+  expect(library()!.getAttribute('aria-modal')).toBe('true')
+  const inside = library()!.querySelector<HTMLButtonElement>('[data-command="library.Close"]')!
+  inside.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }))
+  inside.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }))
+  flushSync()
+  expect(editor.doc.pages[0]!.elements.map((e) => e.id)).toContain(title)
+  expect(host.isConnected).toBe(true)
 })
 
 it("the empty page's Choose a template opens the library", async () => {
@@ -246,6 +264,80 @@ it('applies the template in the language the preview shows', async () => {
   ])
 })
 
+it('after a language switch the page buttons wait for that language, never the one before', async () => {
+  const english = {
+    ...template('Deck four', 'presentation', 1920, 1080, ['Hello', 'More']),
+    tr: ['fr'],
+  }
+  const french = template('Deck four', 'presentation', 1920, 1080, ['Bonjour', 'Plus'])
+  // French takes a while to come
+  let arrive = () => {}
+  const slow = new Promise<void>((resolve) => (arrive = resolve))
+  const { library } = await open(deckWith('Quarterly results'), [english], (_id, lang) =>
+    lang === 'fr' ? slow.then(() => french) : english,
+  )
+  ui.templateLibrary = { id: english.id, lang: 'en' }
+  flushSync()
+  const lang = await vi.waitFor(() => {
+    const found = library()?.querySelector<HTMLSelectElement>('.template-preview-lang')
+    expect(found).toBeTruthy()
+    expect(library()!.querySelector<HTMLButtonElement>('[data-template-page-add]')?.disabled).toBe(
+      false,
+    )
+    return found!
+  })
+  lang.value = 'fr'
+  lang.dispatchEvent(new Event('change', { bubbles: true }))
+  flushSync()
+  // the English text is no longer offered
+  expect(library()!.querySelector<HTMLButtonElement>('[data-template-page-add]')?.disabled).toBe(
+    true,
+  )
+  arrive()
+  await vi.waitFor(() =>
+    expect(library()!.querySelector<HTMLButtonElement>('[data-template-page-add]')?.disabled).toBe(
+      false,
+    ),
+  )
+  library()!.querySelectorAll<HTMLButtonElement>('[data-template-page-add]')[0]!.click()
+  await vi.waitFor(() => expect(editor.doc.pages).toHaveLength(2))
+  expect(editor.doc.pages[1]!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+    'Bonjour',
+  ])
+})
+
+it("My content shows the page at the document's size, not the template's", async () => {
+  // jsdom lays nothing out: the stage has a size
+  const sized = (name: 'clientWidth' | 'clientHeight', px: number) =>
+    Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => px })
+  sized('clientWidth', 800)
+  sized('clientHeight', 600)
+  try {
+    const design = { ...createDocument({ width: 1920, height: 1080 }), kind: 'design' as DocKind }
+    design.pages[0]!.elements = [createText({ text: 'Wide words', role: 'title', x: 1500 })]
+    const tall = template('Tall one', 'poster', 1080, 1920)
+    const { library } = await open(design, [tall])
+    ui.templateLibrary = { id: tall.id }
+    flushSync()
+    const mine = await vi.waitFor(() => {
+      const found = [
+        ...(library()?.querySelectorAll<HTMLButtonElement>('[data-template-preview] button') ?? []),
+      ].find((b) => b.textContent?.trim() === 'My content')
+      expect(found).toBeTruthy()
+      return found!
+    })
+    mine.click()
+    await vi.waitFor(() =>
+      expect(
+        library()!.querySelector('.page-frame [style*="width: 1920px"][style*="height: 1080px"]'),
+      ).not.toBeNull(),
+    )
+  } finally {
+    delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth
+    delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight
+  }
+})
+
 it('Add this page puts that template page after the current one, in one undo step', async () => {
   // a name of its own: loaded templates are cached by id
   const catalog = [template('Deck two', 'presentation', 1920, 1080, ['First', 'Second'])]
@@ -329,4 +421,51 @@ it("the New slide menu's From this template adds a page of the deck's template",
   flushSync()
   await tick()
   expect(host.querySelector('[data-template-pages]')).toBeNull()
+})
+
+it('deleting the last of My templates leaves its category for all templates', async () => {
+  const { myTemplates } = await import('../panels/myTemplates.svelte')
+  const own = { ...template('Mine', 'presentation', 1920, 1080), id: 'my-own' }
+  myTemplates.list = [own]
+  myTemplates.loaded = true
+  try {
+    const catalog = [template('Deck one', 'presentation', 1920, 1080)]
+    const { library, names } = await open(deckWith('Hello'), catalog)
+    ui.templateLibrary = {}
+    flushSync()
+    const chip = await vi.waitFor(() => {
+      const found = [...(library()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find(
+        (b) => b.textContent?.trim().startsWith('My templates'),
+      )
+      expect(found).toBeTruthy()
+      return found!
+    })
+    chip.click()
+    await vi.waitFor(() => expect(names()).toEqual(['Mine']))
+    myTemplates.list = []
+    flushSync()
+    await vi.waitFor(() => expect(names()).toEqual(['Deck one']))
+    expect(library()!.textContent).not.toContain('Could not load')
+  } finally {
+    myTemplates.list = []
+    myTemplates.loaded = false
+  }
+})
+
+it('the New slide menu offers the pages of a deck made from My templates', async () => {
+  const { myTemplates } = await import('../panels/myTemplates.svelte')
+  const own = { ...template('Mine', 'presentation', 1920, 1080, ['One', 'Two']), id: 'my-own' }
+  myTemplates.list = [own]
+  myTemplates.loaded = true
+  try {
+    const { host } = await open({ ...deckWith('Hello'), template: own.id }, [])
+    host.querySelector<HTMLButtonElement>('[data-add-slide-layout]')!.click()
+    flushSync()
+    await vi.waitFor(() =>
+      expect(host.querySelectorAll('[data-template-pages] button')).toHaveLength(2),
+    )
+  } finally {
+    myTemplates.list = []
+    myTemplates.loaded = false
+  }
 })

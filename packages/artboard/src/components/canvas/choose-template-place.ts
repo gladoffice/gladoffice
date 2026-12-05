@@ -3,10 +3,17 @@
 // Choose a template): in the free band between the slide's lowest element and its bottom
 // edge, else in the grey area below the slide, else nowhere. Screen px, so every zoom,
 // scroll and screen size is measured as it is shown.
-import type { CanvasElement } from '../../types'
+import type { CanvasElement, Page } from '../../types'
 
-/** the lowest bottom of the elements on the slide (page px); its top when it has none */
-export function contentBottom(elements: readonly CanvasElement[]): number {
+/**
+ * the lowest bottom of the elements on the slide (page px); its top when it has none; the
+ * slide's bottom edge when `slide`'s page has a background picture, which fills it
+ */
+export function contentBottom(
+  elements: readonly CanvasElement[],
+  slide?: { page: Pick<Page, 'backgroundImage'>; height: number },
+): number {
+  if (slide?.page.backgroundImage) return slide.height
   let bottom = 0
   for (const el of elements) {
     if (el.hidden) continue

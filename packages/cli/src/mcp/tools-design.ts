@@ -160,7 +160,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
         required: true,
       },
       'sample-content',
-      { key: 'template_page', option: 'template-page', min: 1 },
+      { key: 'template_page', option: 'template-page', kind: 'integer', min: 1 },
       {
         key: 'page',
         description:

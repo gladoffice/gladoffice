@@ -21,7 +21,8 @@ export interface ModalOptions {
  * the editor's own shortcuts. A control the dialog focused itself keeps the focus;
  * otherwise the `[data-autofocus]` control, else its first control (not a `[data-close]`
  * button), else the dialog takes it. On close the opener gets the focus back, unless the
- * user has put it somewhere else meanwhile.
+ * user has put it somewhere else meanwhile. It says `aria-modal="true"`, which the editors'
+ * window shortcuts skip (Delete, Ctrl+Z… never reach the selection behind it).
  */
 export function modal(card: HTMLDialogElement, options: ModalOptions | (() => void)) {
   let current = typeof options === 'function' ? { onClose: options } : options
@@ -29,6 +30,7 @@ export function modal(card: HTMLDialogElement, options: ModalOptions | (() => vo
   const document = card.ownerDocument
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
   const opener = current.returnFocus ?? (active && !card.contains(active) ? active : null)
+  card.setAttribute('aria-modal', 'true')
   if (!card.open) card.showModal()
   const target =
     (active && card.contains(active) ? active : null) ??

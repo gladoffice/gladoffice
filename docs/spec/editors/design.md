@@ -239,7 +239,12 @@ it`. A template applied to a document with content keeps the content when the
     - Video: only `video`, `mobile-video` and `social-story` (video.md, 1).
     - **My templates** (Slides; design-slides-more.md, My templates): the user's saved
       templates are a category of the library, listed first, shown only when there are
-      some. Their preview page has a Delete template button.
+      some. Their preview page has a Delete template button; deleting the last one shows
+      every template again. A template file opened again (File › Open template file…)
+      replaces the cached copy, so its preview shows the new version.
+    - The overlay is a modal dialog (`aria-modal`, through the shared `modal` action of
+      `@gladoffice/ui/modal`): the editor's shortcuts (Delete, Ctrl+Z…) never reach the
+      selection behind it.
     - Category names (owner decision, 2026-12-05): the `doc` category is called
       "Printable page" and the `worksheet` category "Worksheet" (until then "Doc" and
       "Worksheet & Sheet"); the ids stay.
@@ -263,10 +268,16 @@ turn, each in its ranked order` (`packages/artboard/src/components/library/scope
 opens the library over the editor, scoped to it`, `the empty page's Choose a template opens
 the library`, `the preview page shows the choices instead of Use this template`, `the
 Design library's All view filters by size before it takes the categories in turn`, `This
-size keeps the open design's shape, and every size when there is none`
-      (`packages/artboard/src/components/library/TemplateLibrary.test.ts`; the last also in
+size keeps the open design's shape, and every size when there is none`, `the library over
+the editor keeps the editor's shortcuts from the selection behind it`, `deleting the last of
+My templates leaves its category for all templates`, `the New slide menu offers the pages of
+a deck made from My templates`
+      (`packages/artboard/src/components/library/TemplateLibrary.test.ts`; `This size…` also in
       `packages/artboard/src/gallery/sizes.test.ts`), `change layout opens the template
-library` (`packages/artboard/src/components/panels/DesignPanel.test.ts`), `the doc category is called Printable
+library` (`packages/artboard/src/components/panels/DesignPanel.test.ts`), `a template file
+opened again after an edit previews and applies the new version`
+      (`packages/artboard/src/components/panels/myTemplates.test.ts`), `says aria-modal, which the
+editors' window shortcuts skip` (`packages/ui/tests/modal.test.ts`), `the doc category is called Printable
 page and the worksheet category Worksheet` (`packages/templates/src/categories.test.ts`),
       `the rail's Templates button opens the library over the editor` (E2E,
       `e2e/web/editor-template-library.spec.ts`).

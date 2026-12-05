@@ -1874,12 +1874,21 @@ the template in the language the preview shows`
   - **Add this page** (`data-template-page-add`): that page with its sample content, in the
     preview's language, laid out for the document's size with fresh ids, goes after the
     current page; when the current page is empty (a slide with only empty placeholders;
-    any other page with no elements) it replaces it. It becomes the current page.
+    any other page with no elements; never a page with speaker notes or comments, which
+    would be lost) it replaces it. It becomes the current page. The page it goes after is
+    the one shown when the button was pressed, whichever page is shown when its pictures
+    have loaded; only that template page's pictures are fetched and kept in the document
+    as data (`inlineTemplatePage`, the agent's path too). Its links to the template's other
+    pages go to the document's page of the same name, else they are dropped (never a link
+    to nowhere). A text editing, crop or Edit Points left open is ended first, so the
+    page is its own undo step. After the preview's language changes, the buttons wait for
+    that language's text.
   - **Use this layout on the current page** (`data-template-page-layout`; only where the
     template keeps content: a template of the document's kind, never in a video): the
     current page is redesigned in that template page, keeping its content (Filling,
     Nothing is lost; the page choice is that page instead of the best fit), as "Apply to
-    this page" does; it keeps the document's record.
+    this page" does; it keeps the document's record. A website post stays a post (its
+    role and `post`, a draft too, so a draft stays out of the export).
     Each is one undo step and closes the library; Add this page says "Page added" with Undo
     on the toast. The code is `packages/artboard/src/keep/template-page.ts`
     (`addTemplatePage`, `layoutPage`, `templatePageStep`; the keep option `layout`) and
@@ -1888,10 +1897,18 @@ the template in the language the preview shows`
 --template-page` (agent-editors.md, One template page). Tests: `Add this page inserts after
 the current page or replaces an empty one`, `Use this layout on the current page keeps its
 content in the chosen template page`, `an empty deck is one slide of empty placeholders`,
-    `names the template page range` (`packages/artboard/src/keep/template-page.test.ts`),
-    `each template page offers Add this page and Use this layout, one undo step each`
+    `a slide with speaker notes or comments is not empty: the page goes after it`, `Use
+this layout keeps a website article as a post, so a draft stays out of the export`, `a
+link to another template page goes to the document's page of that name, else it is
+dropped`, `names the template page range`
+    (`packages/artboard/src/keep/template-page.test.ts`), `each template page offers Add
+this page and Use this layout, one undo step each`, `Add this page fetches only that
+page's pictures and goes after the page it was asked on`, `a crop left open never
+swallows the template page's undo step`
     (`packages/artboard/src/components/panels/templates.test.ts`), `Add this page puts that
-template page after the current one, in one undo step`
+template page after the current one, in one undo step`, `after a language switch the page
+buttons wait for that language, never the one before`, `My content shows the page at the
+document's size, not the template's`
     (`packages/artboard/src/components/library/TemplateLibrary.test.ts`).
 
 - **The template's style** (owner decision, 2026-10-25): applying to every page (or

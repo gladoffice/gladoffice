@@ -11,9 +11,11 @@ const emptyOnSlide = (el: CanvasElement): boolean =>
 
 /**
  * A page "Add this page" replaces instead of adding after it: a slide with only empty
- * placeholders, any other page with no elements.
+ * placeholders, any other page with no elements; never one with speaker notes or comments,
+ * which a replacement would lose.
  */
 export function isEmptyPage(doc: ArtboardDocument, page: Page): boolean {
+  if (page.notes?.trim() || page.comments?.length) return false
   return resolveKind(doc) === 'deck'
     ? page.elements.every(emptyOnSlide)
     : page.elements.length === 0

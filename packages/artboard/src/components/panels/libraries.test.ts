@@ -280,8 +280,24 @@ it("a template from the shell's library opens on the editor's preview page", asy
   expect(
     await insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'fr' }, config),
   ).toBe(true)
-  expect(ui.templateLibrary).toEqual({ id: deck.meta.id, lang: 'fr' })
+  expect(ui.templateLibrary).toMatchObject({ id: deck.meta.id, lang: 'fr' })
+  // the preview's entry is in hand before the shell is told it opened
+  expect((ui.templateLibrary as { meta?: { id: string } } | null)?.meta?.id).toBe(deck.meta.id)
   expect(editor.doc).toBe(before)
+  // a catalogue that cannot load: refused, so the shell opens the template apart
+  ui.templateLibrary = null
+  const failing = {
+    templates: {
+      ...deck.templates,
+      loadCategory: async () => {
+        throw new Error('offline')
+      },
+    },
+  }
+  expect(
+    await insertLibraryItem({ library: 'templates', id: deck.meta.id, lang: 'en' }, failing),
+  ).toBe(false)
+  expect(ui.templateLibrary).toBeNull()
   // a template the library does not hold is refused for the shell to open apart
   ui.templateLibrary = null
   expect(await insertLibraryItem({ library: 'templates', id: 'missing', lang: 'en' }, config)).toBe(

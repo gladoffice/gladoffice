@@ -20,6 +20,11 @@ const cacheKey = (id: string, lang: string) => `${lang}:${id}`
 export const cachedTemplate = (id: string, lang = '') =>
   templateCache.get(cacheKey(id, lang)) ?? null
 
+/** forget every language of a template whose content changed (a My templates file opened again) */
+export function forgetTemplate(id: string): void {
+  for (const key of [...templateCache.keys()]) if (key.endsWith(`:${id}`)) templateCache.delete(key)
+}
+
 /**
  * A template's content in `lang` (from `templateLang`), loaded once however many cards
  * ask for it at the same time.

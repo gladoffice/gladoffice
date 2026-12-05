@@ -6,7 +6,7 @@
 import type { ArtboardDocument, Page, Template } from '../../types'
 import { editor } from '../../store/editorStore.svelte'
 import { locale, t } from '../../i18n'
-import { inlineTemplateImages } from '../../utils/inlineImages'
+import { inlineTemplateImages, inlineTemplatePage } from '../../utils/inlineImages'
 import type { TemplateLibrary } from '../config'
 import { errorToast, missingPictures, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
@@ -84,6 +84,16 @@ async function refusedHere(template: Template, openNew?: OpenNew) {
  * goes to new pages (there are no notes to see). Every page takes the template's style as
  * the agent's apply_template does (keepInTemplate, The template's style).
  */
+/**
+ * text editing, a crop or Edit Points ended first: a gesture left open would take the
+ * template's edit into its own undo step, or swallow it
+ */
+function endGestures(): void {
+  editor.stopTextEdit()
+  editor.stopCrop()
+  editor.stopEditPoints()
+}
+
 async function keepContent(template: Template, only?: number, openNew?: OpenNew, layout?: number) {
   const [keep, { keepFitted }] = await Promise.all([
     import('../../keep/apply'),
@@ -123,9 +133,7 @@ async function keepContent(template: Template, only?: number, openNew?: OpenNew,
 export async function restoreDesign(library: TemplateLibrary | undefined): Promise<boolean> {
   const id = editor.doc.template
   if (!id || !library || editor.masterView) return false
-  editor.stopTextEdit()
-  editor.stopCrop()
-  editor.stopEditPoints()
+  endGestures()
   const template = await inlineTemplateImages(
     await library.load(id, locale.current),
     fetch,
@@ -221,15 +229,19 @@ export async function addPageFrom(
   replaceEmpty = true,
 ): Promise<boolean> {
   if (editor.masterView || !shown.pages[n]) return false
+  // the page it was asked on, whichever page is shown when the pictures are in
+  const asked = editor.doc.pages[editor.pageIndex]?.id
+  endGestures()
   const [template, { addTemplatePage }] = await Promise.all([
-    inlined(shown),
+    inlineTemplatePage(shown, n, fetch, missingPictures),
     import('../../keep/template-page'),
   ])
   if (editor.masterView || !writable()) return false
-  let index = editor.pageIndex
-  editor.mapDocument(
-    (d) => (index = addTemplatePage(d, template, n, editor.pageIndex, replaceEmpty).index),
-  )
+  const found = editor.doc.pages.findIndex((p) => p.id === asked)
+  const at = found < 0 ? editor.pageIndex : found
+  endGestures()
+  let index = at
+  editor.mapDocument((d) => (index = addTemplatePage(d, template, n, at, replaceEmpty).index))
   editor.setPageIndex(index)
   editor.select([])
   toast(t('Page added'), undoAction())
@@ -242,7 +254,13 @@ export async function addPageFrom(
  */
 export async function layoutFrom(shown: Template, n: number): Promise<boolean> {
   if (editor.masterView || !shown.pages[n]) return false
-  const result = await keepContent(await inlined(shown), editor.pageIndex, undefined, n)
+  const asked = editor.doc.pages[editor.pageIndex]?.id
+  endGestures()
+  const template = await inlineTemplatePage(shown, n, fetch, missingPictures)
+  const at = editor.doc.pages.findIndex((p) => p.id === asked)
+  if (at < 0) return false
+  endGestures()
+  const result = await keepContent(template, at, undefined, n)
   if (!result) return false
   toast(appliedMessage(result.moved, result.placed, result.added), undoAction())
   return true

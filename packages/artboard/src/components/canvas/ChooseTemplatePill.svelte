@@ -26,7 +26,7 @@
     return choosePlace({
       slideTop: pan.y,
       slideBottom: pan.y + height * zoom,
-      content: pan.y + contentBottom(editor.page.elements) * zoom,
+      content: pan.y + contentBottom(editor.page.elements, { page: editor.page, height }) * zoom,
       viewTop: 0,
       viewBottom: viewportSize.height,
       height: HEIGHT,

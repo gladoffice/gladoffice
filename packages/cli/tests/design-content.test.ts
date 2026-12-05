@@ -235,6 +235,21 @@ describe('design template tools', () => {
     ])
     expect(missing.code).toBe(1)
     expect(missing.json().message).toMatch(/--page/)
+    // --page or --layout without --template-page never falls back to the whole template
+    const partial = await run([
+      'design',
+      'apply-template',
+      file,
+      '--template',
+      DECK_B,
+      '--page',
+      '0',
+      '--layout',
+      '--json',
+    ])
+    expect(partial.code).toBe(1)
+    expect(partial.json().message).toMatch(/--template-page/)
+    expect(await texts(file)).toEqual(own)
     const laid = await run([
       'design',
       'apply-template',

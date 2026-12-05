@@ -797,6 +797,11 @@ async function applyTemplate(
     })
   const templatePage = flagString(args, 'template-page')
   const page = flagString(args, 'page')
+  // one page's flags without the page never apply the whole template instead
+  if (templatePage === undefined && (page !== undefined || flagBool(args, 'layout')))
+    throw new CliError(EXIT.usage, '--page and --layout need --template-page <n>', undefined, {
+      reason: 'missing_argument',
+    })
   const result = applyTemplateTo(
     doc,
     template,

@@ -6,7 +6,13 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
-import type { ArtboardDocument, CanvasElement, ImageElement, MediaElement } from '../../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  ImageElement,
+  MediaElement,
+  Template,
+} from '../../types'
 import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { docFromTemplate } from '../../utils/factory'
 import { readGlad, writeGlad } from '../../export/glad-package'
@@ -267,6 +273,22 @@ describe('my templates', () => {
     // the same file again replaces its browser copy
     await applyTemplateFile(storage, file)
     expect(myTemplates.list).toHaveLength(1)
+  })
+
+  it('a template file opened again after an edit previews and applies the new version', async () => {
+    const { applyTemplateFile } = await import('./myTemplates.svelte')
+    const { fetchTemplate } = await import('../../gallery/templateCache')
+    await opened()
+    const first = templateFromDeck(sampleDeck(), 'Brand')
+    const fileOf = async (template: Template) =>
+      new File([(await writeGlad(docFromTemplate(template))) as BlobPart], 'Brand template.glad')
+    await applyTemplateFile(storage, await fileOf(first))
+    const id = myTemplates.list[0]!.id
+    const load = async () => myTemplates.list.find((tpl) => tpl.id === id)!
+    expect((await fetchTemplate(id, '', load)).name).toBe('Brand')
+    // edited outside, its id kept
+    await applyTemplateFile(storage, await fileOf({ ...first, name: 'Brand 2' }))
+    expect((await fetchTemplate(id, '', load)).name).toBe('Brand 2')
   })
 
   it('a file that is not a deck is refused', async () => {

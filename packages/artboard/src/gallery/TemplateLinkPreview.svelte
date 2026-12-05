@@ -25,6 +25,7 @@
     stylePicker,
     page = $bindable(0),
     stagePage,
+    stageSize,
     head,
     actions,
     pageActions,
@@ -45,6 +46,7 @@
     // in an editor (design.md, Template library in the editor): as TemplatePreview's
     page?: number
     stagePage?: Page
+    stageSize?: { width: number; height: number }
     head?: Snippet
     actions?: Snippet
     pageActions?: Snippet<[number]>
@@ -137,7 +139,9 @@
    */
   let picked = $state<string | undefined>(untrack(() => initialLang))
   const lang = $derived(picked ?? defaultTemplateLanguage(meta, locale.current))
-  $effect(() => onTemplate?.(template, lang))
+  /** the language `template` was loaded in: until the chosen one's text is in, none is used */
+  let loadedIn = $state<string | undefined>()
+  $effect(() => onTemplate?.(loadedIn === templateLang(meta, lang) ? template : null, lang))
 
   $effect(() => {
     // an entry another editor opens has no template: the preview shows its file
@@ -148,7 +152,9 @@
     void fetchTemplate(meta.id, wanted, (...args) => library.load(...args))
       .then(async (loaded) => {
         await ensureDocumentFonts(loaded).catch(() => undefined)
-        if (alive) template = loaded
+        if (!alive) return
+        template = loaded
+        loadedIn = wanted
       })
       .catch(() => {
         if (alive) failed = true
@@ -184,6 +190,7 @@
     {onClose}
     bind:page
     {stagePage}
+    {stageSize}
     {onLink}
     {head}
     {actions}

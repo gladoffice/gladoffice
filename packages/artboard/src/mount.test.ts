@@ -289,7 +289,7 @@ describe('mountEditor', () => {
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Unbenanntes Design')
     const item = { library: 'templates', id: template.id, lang: 'en' } as const
     expect(await deliverLibraryItem(handle, item, () => true)).toBe(true)
-    expect(ui.templateLibrary).toEqual({ id: template.id, lang: 'en' })
+    expect(ui.templateLibrary).toMatchObject({ id: template.id, lang: 'en' })
     // its Use this template (an empty design) takes it whole
     const { useTemplate } = await import('./components/panels/templates')
     expect(await useTemplate(template, 'design')).toBe(true)

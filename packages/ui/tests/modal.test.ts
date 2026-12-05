@@ -41,6 +41,12 @@ it('opens modal and focuses its first control, not the close button', () => {
   expect(document.activeElement).toBe(node.querySelector('a'))
 })
 
+it("says aria-modal, which the editors' window shortcuts skip", () => {
+  const node = card('<button>OK</button>')
+  modal(node, () => {})
+  expect(node.getAttribute('aria-modal')).toBe('true')
+})
+
 it('focuses the [data-autofocus] control, or keeps a control the dialog focused itself', () => {
   const node = card('<input aria-label="a"><input aria-label="b" data-autofocus>')
   modal(node, () => {})

@@ -5,7 +5,13 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument, Template } from '../../types'
-import { createDocument, createPage, createShape, createText } from '../../utils/factory'
+import {
+  createDocument,
+  createImage,
+  createPage,
+  createShape,
+  createText,
+} from '../../utils/factory'
 import { addPageFrom, layoutFrom, previewPage, useTemplate } from './templates'
 import { parseGladOfficeFile, serializeDoc } from '../../export/gladoffice-file'
 import { clearToast, lastToast } from '../../../dev/src/toasts'
@@ -346,4 +352,48 @@ it('each template page offers Add this page and Use this layout, one undo step e
   expect(texts()).toEqual(['Sample title', 'Sample body'])
   await addPageFrom(twoPages(), 1, false)
   expect(editor.doc.pages).toHaveLength(2)
+})
+
+it("Add this page fetches only that page's pictures and goes after the page it was asked on", async () => {
+  deckWithContent()
+  editor.setPageIndex(0)
+  const tpl = twoPages()
+  tpl.pages[0]!.elements.push(createImage({ src: '/t/cover.webp' }))
+  tpl.pages[1]!.elements.push(createImage({ src: '/t/inner.webp' }))
+  const fetched: string[] = []
+  let release = () => {}
+  vi.stubGlobal('fetch', async (url: string) => {
+    fetched.push(url)
+    await new Promise<void>((resolve) => (release = resolve))
+    return new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' }))
+  })
+  try {
+    const done = addPageFrom(tpl, 1, false)
+    await vi.waitFor(() => expect(fetched).toHaveLength(1))
+    // another slide chosen while the picture loads: the page still goes after the first
+    editor.setPageIndex(1)
+    release()
+    expect(await done).toBe(true)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+  expect(fetched).toEqual(['/t/inner.webp'])
+  expect(editor.doc.pages).toHaveLength(3)
+  expect(texts(1)).toContain('Second sample')
+  const picture = editor.doc.pages[1]!.elements.find((e) => e.type === 'image')
+  expect(picture?.type === 'image' ? picture.src : '').toMatch(/^data:/)
+})
+
+it("a crop left open never swallows the template page's undo step", async () => {
+  deckWithContent()
+  const photo = createImage({ src: 'data:image/png;base64,iVBORw0KGgo=' })
+  editor.mapDocument((d) => void d.pages[0]!.elements.push(photo), { noHistory: true })
+  editor.setPageIndex(0)
+  editor.startCrop(photo.id)
+  const before = editor.doc.pages.length
+  expect(await addPageFrom(twoPages(), 1)).toBe(true)
+  expect(editor.croppingId).toBeNull()
+  expect(editor.doc.pages).toHaveLength(before + 1)
+  editor.undo()
+  expect(editor.doc.pages).toHaveLength(before)
 })

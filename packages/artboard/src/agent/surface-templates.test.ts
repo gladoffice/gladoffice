@@ -7,7 +7,7 @@ import type { Reply, ToolExecution } from '@gladoffice/platform'
 import type { TemplateLibrary } from '../components/config'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, Template, TemplateMeta } from '../types'
-import { createDocument, createText } from '../utils/factory'
+import { createDocument, createImage, createText } from '../utils/factory'
 import { takeTemplate } from '../utils/take-template'
 import { createArtboardAgentSurface, type Decider } from './surface'
 import { H, W, posterTemplate, rolesTemplate, siteTemplate, textsOf } from './test-deck'
@@ -647,6 +647,40 @@ describe('one template page', () => {
     await run.end()
     await undo('one-page')
     expect(editor.doc).toBe(before)
+  })
+
+  it("a template page from the agent has its pictures inlined, as the editor's Add this page", async () => {
+    // a hosted picture on the template's first page (loaded templates are cached by id)
+    const { cachedTemplate } = await import('../gallery/templateCache')
+    const photo = createImage({ src: '/hosted/photo.webp' })
+    const withPhoto = (t: Template) => void t.pages[0]!.elements.push(structuredClone(photo))
+    const cached = cachedTemplate('forest-pitch')
+    if (cached) withPhoto(cached)
+    const load = library.load
+    library.load = async (id) => {
+      const t = await load(id)
+      withPhoto(t)
+      return t
+    }
+    const fetched: string[] = []
+    vi.stubGlobal('fetch', async (url: string) => {
+      fetched.push(url)
+      return new Response(new Uint8Array([1, 2, 3]))
+    })
+    try {
+      const { begin } = open(deckWithContent())
+      const run = await begin('page-pictures')
+      out(await run.call('apply_template', { id: 'forest-pitch', templatePage: 1 }))
+      await run.end()
+    } finally {
+      library.load = load
+      if (cached) cached.pages[0]!.elements.pop()
+      vi.unstubAllGlobals()
+    }
+    // only that page's pictures, kept in the document as data (a saved file keeps them)
+    expect(fetched).toEqual(['/hosted/photo.webp'])
+    const picture = editor.doc.pages[1]!.elements.find((e) => e.type === 'image')
+    expect(picture?.type === 'image' ? picture.src : '').toMatch(/^data:/)
   })
 
   it('an empty slide is replaced by the template page, and one template page never asks first', async () => {

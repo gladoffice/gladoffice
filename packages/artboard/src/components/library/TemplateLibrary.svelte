@@ -16,7 +16,7 @@
   import { ui } from '../uiState.svelte'
   import { loadMyTemplates, myTemplates } from '../panels/myTemplates.svelte'
   import LibraryPreview from './LibraryPreview.svelte'
-  import { editorLibrary, interleaveCategories, startFilters } from './scope'
+  import { editorLibrary, interleaveCategories, MY_TEMPLATES, startFilters } from './scope'
 
   /**
    * The template library over the editor (docs/spec/editors/design.md, Template library in
@@ -55,6 +55,10 @@
       preview = null
       const id = open.id
       const lib = library
+      if (open.meta) {
+        preview = { meta: open.meta, lang: open.lang }
+        return
+      }
       if (!id || !lib) return
       const category = lib.index.find((m) => m.id === id)?.category
       if (!category) return
@@ -63,6 +67,13 @@
         if (meta && ui.templateLibrary === open) preview = { meta, lang: open.lang }
       })
     })
+  })
+
+  // My templates emptied (its last one deleted): every template again, never a category
+  // with nothing to load
+  $effect(() => {
+    if (filters.category === MY_TEMPLATES && !myTemplates.list.length)
+      untrack(() => (filters = { ...filters, category: undefined }))
   })
 
   const close = () => {

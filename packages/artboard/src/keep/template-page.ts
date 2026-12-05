@@ -4,11 +4,12 @@
 // layout taken by one page that keeps its content. Pure: the editor, the agent's
 // `template_page` and the CLI's `design apply-template --template-page` commit the result
 // in one undo step.
-import type { ArtboardDocument } from '../types'
+import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
 import { copyPages } from '../utils/resize'
 import { docKindFor, kindFamily, replacePage } from '../utils/pages'
 import { isEmptyPage } from '../utils/empty-page'
+import { inlineTemplatePage } from '../utils/inlineImages'
 import { keepContent, type KeepResult } from './apply'
 import type { LineMeasurer } from './fit'
 
@@ -39,10 +40,33 @@ export function addTemplatePage(
     { width: template.width, height: template.height, pages: [template.pages[n]!] },
     differs ? { width: doc.width, height: doc.height } : undefined,
   )
+  linkToDocument(page!, template, doc)
   const replaced = replaceEmpty && isEmptyPage(doc, doc.pages[at]!)
   if (replaced) replacePage(doc, at, [page!])
   else doc.pages.splice(at + 1, 0, page!)
   return { index: replaced ? at : at + 1, replaced }
+}
+
+/**
+ * The copied page's links to the template's other pages go to the document's page of the
+ * same name (a site made from this template keeps its page names); a link with no such page
+ * is dropped rather than left pointing nowhere. Links to the page itself were remapped by
+ * the copy.
+ */
+function linkToDocument(page: Page, template: Pages, doc: ArtboardDocument): void {
+  const own = new Set([page.id, ...doc.pages.map((p) => p.id)])
+  const visit = (els: CanvasElement[]) => {
+    for (const el of els) {
+      if (el.type === 'group') visit(el.children)
+      if (!el.link || !('page' in el.link) || own.has(el.link.page)) continue
+      const target = el.link.page
+      const name = template.pages.find((p) => p.id === target)?.name
+      const to = name ? doc.pages.find((p) => p.name === name) : undefined
+      if (to) el.link = { page: to.id }
+      else delete el.link
+    }
+  }
+  visit(page.elements)
 }
 
 /** what the agent's and the CLI's one-page call does, before it is committed */
@@ -117,7 +141,8 @@ export function templatePageStep(
  * `templatePageStep` with the text measured as `fit` measures it (the editor's fonts, or the
  * CLI's estimate): `fit` runs the step twice at most, as `keepFitted` does. Null when `fit`
  * gives up (Slide Master view opened meanwhile); undefined when the call names no
- * `templatePage` (the whole template is applied).
+ * `templatePage` (the whole template is applied), an error when it names `page` or `layout`
+ * without one (never a silent whole-template apply).
  */
 export async function fittedTemplatePageStep(
   doc: () => ArtboardDocument,
@@ -126,7 +151,13 @@ export async function fittedTemplatePageStep(
   current: number,
   fit: (run: (measurer?: LineMeasurer) => KeepResult | null) => Promise<KeepResult | null>,
 ): Promise<TemplatePageStep | { error: string } | null | undefined> {
-  if (input.templatePage === undefined) return undefined
+  if (input.templatePage === undefined) {
+    const partial = input.page !== undefined || input.layout !== undefined
+    return partial ? { error: 'page and layout need templatePage' } : undefined
+  }
+  // the page's pictures inlined, as the editor's Add this page inlines them: the document
+  // keeps them as data, which a saved file keeps
+  template = await inlineTemplatePage(template, Number(input.templatePage) - 1)
   let step = templatePageStep(doc(), template, input, current)
   if ('error' in step || !step.kept) return step
   const kept = await fit((measurer) => {
