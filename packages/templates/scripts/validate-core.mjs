@@ -162,16 +162,32 @@ export const CATEGORY_SIZES = {
  */
 export const SIZE_PENDING = new Set(['vertical-post-entre-rios-cloud-ronda-g11087'])
 
-/** Why a template's size is not one its category allows (template-semantics.md, Sizes by category), or null. */
+/** Whether `<width>x<height>` is one of `sizes` (`<width>x*` is any height). */
+const sizeAllowed = (sizes, width, height) =>
+  sizes.some(
+    (s) => s === `${width}x${height}` || (s.endsWith('x*') && s.split('x')[0] === String(width)),
+  )
+
+/** The categories whose pages scroll: a page's own `height` is any (AUTHORING.md, Websites and Mobile apps). */
+const SCROLLING = new Set(['website', 'mobile-app'])
+
+/**
+ * Why a template's size is not one its category allows (template-semantics.md, Sizes by
+ * category), or null: the template's own size, then each page's, whose own `height` replaces
+ * the template's (the editor reads it) except in the categories that scroll.
+ */
 export function categorySizeProblem(t) {
+  if (!Object.hasOwn(CATEGORY_SIZES, t.category)) return null
   const sizes = CATEGORY_SIZES[t.category]
-  if (!sizes) return null
-  const own = `${t.width}x${t.height}`
-  if (sizes.some((s) => s === own || (s.endsWith('x*') && s.split('x')[0] === String(t.width))))
-    return null
-  return `size ${t.width}×${t.height} is not one a ${t.category} template allows (${sizes
-    .map((s) => s.replace('x*', ' wide').replace('x', '×'))
-    .join(', ')}): move it to the category its size fits`
+  const allowed = sizes.map((s) => s.replace('x*', ' wide').replace('x', '×')).join(', ')
+  const refuse = (where, width, height) =>
+    `${where}size ${width}×${height} is not one a ${t.category} template allows (${allowed}): move it to the category its size fits`
+  if (!sizeAllowed(sizes, t.width, t.height)) return refuse('', t.width, t.height)
+  if (SCROLLING.has(t.category)) return null
+  for (const page of Array.isArray(t.pages) ? t.pages : [])
+    if (!sizeAllowed(sizes, t.width, page?.height ?? t.height))
+      return refuse(`page "${page?.id}": `, t.width, page?.height ?? t.height)
+  return null
 }
 
 /**

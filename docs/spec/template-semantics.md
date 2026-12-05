@@ -784,9 +784,17 @@ conversion did not look at the size of a `video` template):
 
 - **The check** (`categorySizeProblem` in `scripts/validate-core.mjs`, part of
   `validateTemplate`, so the CLI, the delivery import and the catalogue tests run it): an
-  error that names the size, the category and the sizes it allows. `SIZE_PENDING` lists the
-  templates already in the library that break it and wait for the owner (an id leaves it
-  when its size or category is fixed); a template not in it fails.
+  error that names the size, the category and the sizes it allows. A page's own `height`
+  replaces the template's for that page (the editor reads it, `pageHeight`), so every page
+  of a fixed-size category is checked too: a 1920×1080 Presentation with one 1920-tall page
+  opens as a square slide and is refused. A website's and an app's pages scroll, so their
+  heights are any (AUTHORING.md, Websites and Mobile apps). A category the table does not
+  name has no check (an own-property lookup: `constructor` is no category). `SIZE_PENDING`
+  lists the templates already in the library that break it and wait for the owner; the corpus
+  pass of `templates.test.ts` fails unless the templates that break the rule are exactly the
+  pending ones, so a fixed, moved or renamed one must leave the list.
+- **A website's top-level height** is not checked (width only): AUTHORING.md gives 1440×900,
+  the library has five sites at another top-level height (TODO.md).
 - **Moving a template** to the category its size fits changes `category`, the id's category
   prefix (`quote-…`, `social-post-…`; an id keeps the `-gNNNNN` tail), the first tag (the
   category's id) and the files named by the id (`translations/<lang>/<id>.json`);
@@ -797,8 +805,10 @@ conversion did not look at the size of a `video` template):
 Acceptance (`packages/templates/src/category-sizes.test.ts`): `a Presentation is one of the
 three 16:9 sizes`, `every category the specs give a size refuses another size`, `a category's
 own size in the category list is one it allows`, `a category the specs give no size has none
-checked`, `the validator refuses a template whose size its category does not allow`, `every
-template in the catalogue has a size its category allows`.
+checked`, `a page of a fixed-size category keeps the size too`, `a category named like an Object
+method is no category with a size`, `the validator refuses a template whose size its
+category does not allow`; (`src/templates.test.ts`) `the templates that break their category
+size are exactly the pending ones`.
 
 ## Creation time
 
@@ -1639,10 +1649,12 @@ published, so no redirects).
   good page goes to YouTube Thumbnail (1280×720, the same aspect) as that single page, like
   every YouTube Thumbnail template (`presentationLike` in the tool). A `video` template that is not 16:9
   never becomes slides or a thumbnail (2026-12-05): 1080×1920 goes to Vertical Post, 1080×1080
-  and 1080×1350 to Social Post, each at its own size and with no deck page roles or fades; any
+  and 1080×1350 to Social Post, each at its own size with no deck page role or fade added (a role the source page carries is
+  a content role and stays); any
   other size (4:3, 21:9) is skipped with the size in its reason, as is any result whose size
-  its category does not allow (Sizes by category, above; `categorySizeProblem`: a 16:9 video of
-  2 or more good pages in a size a Presentation does not hold). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
+  its category does not allow, a page's own height included and before the id is looked at, so a
+  taken id never turns a skip into an error (Sizes by category, above; `categorySizeProblem`: a
+  16:9 video of 2 or more good pages in a size a Presentation does not hold). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
 - **The moment.** Each page becomes the frame in which every element has arrived and the
   composition is complete: the motion checker's last arrival of the scene (`lastArrival`,
   `video/motion-check.ts`: the end of the last entrance, or the last element's time start),

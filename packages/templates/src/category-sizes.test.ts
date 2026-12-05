@@ -6,20 +6,11 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   CATEGORY_SIZES,
-  SIZE_PENDING,
   categorySizeProblem,
   loadCatalog,
   validateTemplate,
 } from '../scripts/validate-core.mjs'
-import { readTemplates } from '../scripts/build-library.mjs'
 import { TEMPLATE_CATEGORIES } from './categories'
-
-interface Sized {
-  id: string
-  category: string
-  width: number
-  height: number
-}
 
 const problem = (category: string, width: number, height: number) =>
   categorySizeProblem({ id: 'x', category, width, height })
@@ -80,6 +71,39 @@ describe('the size a category allows', () => {
       expect(problem(category, 321, 123), category).toBeNull()
   })
 
+  it('a page of a fixed-size category keeps the size too', () => {
+    const deck = (pages: { id: string; height?: number }[]) =>
+      categorySizeProblem({ id: 'x', category: 'presentation', width: 1920, height: 1080, pages })
+    expect(deck([{ id: 'p1' }, { id: 'p2', height: 1080 }])).toBeNull()
+    // a page's own height is the page's height (the editor reads it), so a 1920-tall page is square
+    expect(deck([{ id: 'p1' }, { id: 'p2', height: 1920 }])).toMatch(/page "p2".*1920×1920/)
+    const story = categorySizeProblem({
+      id: 'x',
+      category: 'vertical-post',
+      width: 1080,
+      height: 1920,
+      pages: [{ id: 'p1', height: 1350 }],
+    })
+    expect(story).toMatch(/page "p1".*1080×1350/)
+    // a website's and an app's pages scroll: any height, the width as the template's
+    const scrolling = (category: string, width: number, height: number, tall: number) =>
+      categorySizeProblem({ id: 'x', category, width, height, pages: [{ id: 'a', height: tall }] })
+    expect(scrolling('website', 1440, 900, 3600)).toBeNull()
+    expect(scrolling('mobile-app', 390, 844, 1700)).toBeNull()
+    expect(scrolling('website', 1280, 900, 3600)).not.toBeNull()
+  })
+
+  it('a category named like an Object method is no category with a size', () => {
+    for (const category of ['constructor', 'toString', '__proto__', 'hasOwnProperty'])
+      expect(problem(category, 321, 123), category).toBeNull()
+    const cat = loadCatalog()
+    const dir = join(import.meta.dirname, '..', 'templates')
+    const file = readdirSync(dir).find((f) => f.startsWith('presentation-'))!
+    const t = JSON.parse(readFileSync(join(dir, file), 'utf8'))
+    const errors = validateTemplate({ ...t, category: 'constructor' }, file, cat)
+    expect(errors.join('\n')).toMatch(/unknown category "constructor"/)
+  })
+
   it('the validator refuses a template whose size its category does not allow', () => {
     const cat = loadCatalog()
     const dir = join(import.meta.dirname, '..', 'templates')
@@ -91,17 +115,9 @@ describe('the size a category allows', () => {
     const square = sizeErrors({ ...t, width: 1080, height: 1080 })
     expect(square).toHaveLength(1)
     expect(square[0]).toMatch(/presentation/)
+    // one page 1920 px tall opens as a square slide
+    const tall = sizeErrors({ ...t, pages: [{ ...t.pages[0], height: 1920 }, ...t.pages.slice(1)] })
+    expect(tall).toHaveLength(1)
+    expect(tall[0]).toContain(`page "${t.pages[0].id}"`)
   })
-
-  it('every template in the catalogue has a size its category allows', () => {
-    const all = readTemplates() as unknown as Sized[]
-    const bad = all
-      .filter((t) => categorySizeProblem(t) && !SIZE_PENDING.has(t.id))
-      .map((t) => `${t.id} ${t.category} ${t.width}x${t.height}`)
-    expect(bad).toEqual([])
-    // a pending template that passes now leaves the list
-    expect(
-      all.filter((t) => SIZE_PENDING.has(t.id) && !categorySizeProblem(t)).map((t) => t.id),
-    ).toEqual([])
-  }, 120_000) // reads every template in the catalogue
 })

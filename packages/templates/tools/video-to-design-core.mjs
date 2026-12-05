@@ -378,16 +378,7 @@ export function convertTemplate(source, { exists = () => false } = {}) {
     })
   }
   const id = newId(source, target)
-  if (exists(id)) throw new Error(`${id} exists: never overwritten`)
   const doc = { width: source.width, height: source.height, pages }
-  // never a template the validator refuses on size (Sizes by category)
-  const size = categorySizeProblem({
-    id,
-    category: target.category,
-    width: target.width ?? doc.width,
-    height: target.height ?? doc.height,
-  })
-  if (size) return skipped(size)
   const scale = target.width ? target.width / source.width : 1
   if (target.width) {
     resizeDocument(
@@ -400,6 +391,11 @@ export function convertTemplate(source, { exists = () => false } = {}) {
     )
     for (const page of pages) for (const el of walk(page.elements)) roundGeometry(el)
   }
+  // never a template the validator refuses on size, a page's own height included (Sizes by
+  // category); judged before the id, so a taken id never turns a skip into an error
+  const size = categorySizeProblem({ category: target.category, ...doc })
+  if (size) return skipped(size)
+  if (exists(id)) throw new Error(`${id} exists: never overwritten`)
   const meta = staticMeta(source, target.category)
   /** @type {Record<string, any>} */
   const template = { id, from: source.id }

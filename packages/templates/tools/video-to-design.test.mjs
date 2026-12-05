@@ -363,6 +363,19 @@ describe('video to design', () => {
     expect([tall.id, tall.category]).toEqual(['vertical-post-story-g32', 'vertical-post'])
     expect([tall.width, tall.height]).toEqual([1080, 1920])
     expect(tall.pages).toHaveLength(2)
+    // a role the source page carries is a content role and stays; none is added
+    const roles = convertTemplate(
+      video(
+        'video',
+        'video-roles-g36',
+        [
+          page([text('t1'), shape('bg')], { role: 'stats' }),
+          page([text('t2'), shape('bg')], { id: 'p2' }),
+        ],
+        { width: 1080, height: 1080 },
+      ),
+    ).template
+    expect(roles.pages.map((p) => p.role)).toEqual(['stats', undefined])
     // one good page is still a design, not a YouTube Thumbnail scaled to 16:9
     const one = convertTemplate(
       video('video', 'video-one-g33', [page([text('t1'), shape('bg')])], {
@@ -387,6 +400,21 @@ describe('video to design', () => {
       expect(template).toBeUndefined()
       expect(skip).toContain(`${width}×${height}`)
     }
+    // a page's own height is the page's height: two 1920-tall pages are not 16:9 slides
+    const tallPages = convertTemplate(
+      video('video', 'video-tall-g37', [
+        page([text('t1'), shape('bg')], { height: 1920 }),
+        page([text('t2'), shape('bg')], { id: 'p2', height: 1920 }),
+      ]),
+    )
+    expect(tallPages.template).toBeUndefined()
+    expect(tallPages.skip).toMatch(/page "p1".*1920×1920.*presentation/)
+    // the size is judged before the id: a taken id never turns it into an error
+    const taken = convertTemplate(
+      video('video', 'video-big-g38', pages, { width: 3840, height: 2160 }),
+      { exists: () => true },
+    )
+    expect(taken.skip).toContain('3840×2160')
     // a 16:9 size a Presentation does not allow (the validator's Sizes by category)
     const big = convertTemplate(
       video('video', 'video-big-g35', pages, { width: 3840, height: 2160 }),
