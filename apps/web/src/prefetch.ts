@@ -189,6 +189,8 @@ function fetchOnce(href: string, priority: 'auto' | 'low', signal?: AbortSignal)
         watchers.forEach((watch) => watch())
       })
       if (container && !controlled) cacheOnControl(href, container)
+      // fetched (by an opening too): the idle preload may ask for it again later
+      idleFailed.delete(href)
       return true
     } catch {
       if (downloads.get(href) === download) downloads.delete(href)
@@ -223,16 +225,37 @@ let idleTimer: ReturnType<typeof setTimeout> | undefined
 /** speculative fetches of other editors' openings, which an opening drops for good */
 const idleFiles = new Set<string>()
 /**
- * files this idle period could not fetch (offline, or the host refused them): asked for
- * again only in the next one, never at once in a loop
+ * files the idle preload could not fetch (offline, or the host refused them): how often, and
+ * not before when it asks again (1 s, 2 s, 4 s…, at most 60 s); after GIVE_UP failures it
+ * leaves the file until an opening fetches it or the browser comes back online
  */
-const idleFailed = new Set<string>()
+const idleFailed = new Map<string, { count: number; waiting: boolean }>()
+const RETRY_FIRST_MS = 1000
+const RETRY_MAX_MS = 60_000
+const GIVE_UP = 3
+function idleFetchFailed(href: string): void {
+  const failed = { count: (idleFailed.get(href)?.count ?? 0) + 1, waiting: true }
+  idleFailed.set(href, failed)
+  if (failed.count >= GIVE_UP) return
+  setTimeout(
+    () => {
+      failed.waiting = false
+      void pumpIdle()
+    },
+    Math.min(RETRY_FIRST_MS * 2 ** (failed.count - 1), RETRY_MAX_MS),
+  )
+}
+
+/** whether the idle preload leaves `href` for now after failing to fetch it */
+function waitsAfterFailure(href: string): boolean {
+  const failed = idleFailed.get(href)
+  return !!failed && (failed.count >= GIVE_UP || failed.waiting)
+}
 
 /** The user did something (typing, a click, a scroll, a drag): the 10 s start again. */
 function noteActivity(): void {
   if (!page) return
   idleNow = false
-  idleFailed.clear()
   clearTimeout(idleTimer)
   idleTimer = setTimeout(checkIdle, IDLE_MS)
 }
@@ -307,11 +330,11 @@ async function pumpIdle(): Promise<void> {
   if (!idleNow || pageBusy()) return
   for (const href of idleTargets(preload)) {
     if (speculative.size >= AT_ONCE) return
-    if (downloads.has(href) || idleFailed.has(href)) continue
+    if (downloads.has(href) || waitsAfterFailure(href)) continue
     idleFiles.add(href)
     startSpeculative(href, (failed) => {
       idleFiles.delete(href)
-      if (failed) idleFailed.add(href)
+      if (failed) idleFetchFailed(href)
       void pumpIdle()
     })
   }
@@ -479,6 +502,11 @@ export function startIdlePrefetch(installed: boolean, state?: PageState, app?: s
 function startIdlePreload(state: PageState): void {
   page = state
   watchActivity(window)
+  // back online, the files that failed are asked for again at the next idle moment
+  window.addEventListener('online', () => {
+    idleFailed.clear()
+    void pumpIdle()
+  })
   if (document.readyState === 'complete') loaded = true
   else window.addEventListener('load', () => (loaded = true), { once: true })
   noteActivity()

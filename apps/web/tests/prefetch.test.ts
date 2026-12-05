@@ -543,7 +543,7 @@ describe('no editor before the first open', () => {
     await vi.waitFor(() => expect(browser.fetched).toHaveLength(6))
   })
 
-  it('a file the idle preload could not fetch is asked for again only after the next activity', async () => {
+  it('offline, the idle preload asks for each file at most 3 times in 60 s, then again once online', async () => {
     const browser = installBrowser(openings, openings)
     const answer = globalThis.fetch
     let offline = true
@@ -557,14 +557,18 @@ describe('no editor before the first open', () => {
     })
     const tab = await startTab()
     await vi.advanceTimersByTimeAsync(IDLE + 2000)
-    await vi.advanceTimersByTimeAsync(30_000)
     const asked = () => browser.requested.filter((url) => !url.endsWith('editor-preload.json'))
-    // each file once in this idle period, never again at once in a loop
-    expect(asked()).toHaveLength(3)
-    // back online, the next idle period after an activity fetches them
-    offline = false
+    // the first failures wait 1 s and 2 s, never a loop; after 3 the file is left
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(asked()).toHaveLength(3 * 3)
+    for (const url of new Set(asked())) expect(asked().filter((u) => u === url)).toHaveLength(3)
+    // other idle periods ask no more
     tab.window.dispatchEvent(new Event('keydown'))
-    await vi.advanceTimersByTimeAsync(IDLE + 2000)
+    await vi.advanceTimersByTimeAsync(IDLE + 60_000)
+    expect(asked()).toHaveLength(9)
+    // back online, the files are fetched
+    offline = false
+    tab.window.dispatchEvent(new Event('online'))
     await vi.waitFor(() => expect(browser.fetched).toHaveLength(3))
   })
 
