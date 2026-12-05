@@ -74,7 +74,7 @@ describe('the text editing box', () => {
   it('over a drawn text the box spans the drawn run, whatever its anchor, direction or textLength', () => {
     // a right-to-left, end-anchored run drawn from -60 to 0 (its textLength or dx included)
     const style = textEditStyle(
-      box({ anchor: 'end', direction: 'rtl', drawn: { left: -60, width: 60 } }),
+      box({ anchor: 'end', direction: 'rtl', drawn: { left: -60, width: 60, setLength: false } }),
       view,
     )
     expect(style.width).toBe(120)
@@ -111,7 +111,7 @@ describe('the text editing box', () => {
           }),
         },
       },
-      getAttribute: (name: string) => (name === 'xml:space' ? 'preserve' : null),
+      getAttribute: (name: string) => ({ 'xml:space': 'preserve', textLength: '60' })[name] ?? null,
       // a dominant-baseline of middle: the run sits lower; a dx of 5 moves its start
       getBBox: () => run,
     } as unknown as SVGTextElement
@@ -125,7 +125,7 @@ describe('the text editing box', () => {
       wordSpacing: 0,
       lineTop: -14,
       lineHeight: 28,
-      drawn: { left: -25, width: 60 },
+      drawn: { left: -25, width: 60, setLength: true },
     })
     expect(measured.font).toMatchObject({ 'font-family': 'serif', 'font-style': 'italic' })
     // emptied: the line stays, the box takes its own width about the anchor

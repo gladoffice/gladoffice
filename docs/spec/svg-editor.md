@@ -540,7 +540,8 @@ opening`).
   `textLength` included): its line is the run's height (the font's ascent and descent
   around the baseline as the drawing sets it, a `dominant-baseline` or `baseline-shift`
   included), so CSS puts the baseline where the drawing has it, and its left edge and
-  width are the run's, measured again whenever the drawing changes (a keystroke, a style).
+  width are the run's, measured again whenever the drawing changes (a keystroke, a style); a text
+  with a set length (`textLength`) has the box's letters scaled across to the run.
   The box follows its layer while it is open: moved, restyled or animated (each frame
   while playing), it is placed again from the layer as drawn. The edited layer's
   selection handles are hidden while its box is open, so they cover no letter; a press

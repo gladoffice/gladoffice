@@ -45,7 +45,12 @@ export interface TextEditBox {
    * `textLength` included); absent for a text not drawn yet, whose box takes its own width
    * and is shifted by its anchor's share of it.
    */
-  drawn?: { left: number; width: number }
+  drawn?: {
+    left: number
+    width: number
+    /** Its length is set (`textLength`): the box's letters are fitted to the run. */
+    setLength: boolean
+  }
 }
 
 /** What the view shows: the zoom, the pan and the artboard's size (artboard units). */
@@ -196,7 +201,11 @@ export function measureTextEditBox(
       ...measured,
       lineTop: run.y,
       lineHeight: run.height,
-      drawn: { left: run.x, width: run.width },
+      drawn: {
+        left: run.x,
+        width: run.width,
+        setLength: element.getAttribute('textLength') !== null,
+      },
     }
   } catch {
     return box

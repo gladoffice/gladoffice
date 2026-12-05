@@ -50,6 +50,16 @@
   })
   const box = $derived(textEditStyle({ ...measured, matrix }, view))
 
+  // a text with a set length (`textLength`) is drawn stretched or squeezed to it: the box's
+  // letters, laid out at their own width (the hidden copy's), are scaled to the run
+  let sizer = $state<HTMLSpanElement>()
+  let fit = $state(1)
+  $effect(() => {
+    void draft.value
+    const natural = sizer?.offsetWidth ?? 0
+    fit = measured.drawn?.setLength && box.width && natural > 0 ? box.width / natural : 1
+  })
+
   /** each font property set on its own (a family's text never becomes other declarations) */
   function setFont(element: HTMLElement) {
     const font = measured.font
@@ -84,12 +94,14 @@
   {@attach setFont}
 >
   <span
+    bind:this={sizer}
     class="canvas-text-size"
     aria-hidden="true"
     style:white-space={measured.keepsSpaces ? 'pre' : 'nowrap'}>{draft.value}</span
   >
   <input
     class="canvas-text-editor"
+    style:transform={fit === 1 ? undefined : `scaleX(${fit})`}
     aria-label={label}
     value={draft.value}
     size="1"
@@ -164,10 +176,12 @@
     word-spacing: inherit;
     direction: inherit;
     text-align: start;
+    transform-origin: 0 0;
   }
 
   .is-rtl .canvas-text-editor {
     inset: -0.25em 0 -0.25em -1em;
+    transform-origin: 100% 0;
   }
 
   /* over a drawn text: the drawing shows the letters, the box the caret and the selection;
