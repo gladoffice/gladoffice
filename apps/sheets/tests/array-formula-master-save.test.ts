@@ -90,12 +90,16 @@ describe('legacy CSE array master on the streamed save path', () => {
     )
   })
 
-  it('leaves the followers of an edited master untouched', async () => {
-    const source = await buildWorksheet(CSE_SHEET_DATA)
+  // docs/spec/editors/spreadsheet.md, Cell edits over arrays and shared formulas (Codex
+  // review 9): the former results of the range go, a follower's own formatting stays
+  it('clears the former results of an edited master, keeping their formatting', async () => {
+    const source = await buildWorksheet(
+      CSE_SHEET_DATA.replace('<c r="C1"><v>3</v></c>', '<c r="C1" s="2"><v>3</v></c>'),
+    )
     const worksheet = await saveWorksheet(source, [editMaster('=SUM(A2:A3*B2:B3)*2')])
-    expect(worksheet).toContain('<c r="B1"><v>2</v></c>')
-    expect(worksheet).toContain('<c r="C1"><v>3</v></c>')
-    expect(worksheet).toContain('<c r="C3"><v>6</v></c>')
+    expect(worksheet).not.toContain('<c r="B1"')
+    expect(worksheet).toContain('<c r="C1" s="2"/>')
+    expect(worksheet).not.toContain('<v>6</v>')
   })
 
   it('keeps a single-cell CSE extent', async () => {

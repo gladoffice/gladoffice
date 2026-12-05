@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { attributeValue, readXmlTags, rewriteStartTag } from '../src/xml-tag'
+import {
+  attributeValue,
+  readXmlTags,
+  rewriteStartTag,
+  xmlTags,
+  XmlUnreadable,
+} from '../src/xml-tag'
 
 const MAIN = 'urn:main'
 
@@ -42,6 +48,20 @@ describe('readXmlTags', () => {
     expect(readXmlTags('<a><!-- open </a>')).toBeNull()
     expect(readXmlTags('<a></b>')).toBeNull()
     expect(readXmlTags('<a b="1" b="2"/>')).toBeNull()
+  })
+
+  it('reads a reference XML does not define, or a character it forbids, as unreadable', () => {
+    expect(readXmlTags('<a b="&constructor;"/>')).toBeNull()
+    expect(readXmlTags('<a b="&#0;"/>')).toBeNull()
+    expect(readXmlTags('<a b="&#xFFFE;"/>')).toBeNull()
+    expect(readXmlTags('<a b="&#9;&#x1F600;"/>')?.[0]?.attributes[0]?.value).toBe('\t\u{1F600}')
+  })
+
+  it('reads tags one at a time, and throws where the whole read answers null', () => {
+    const tags = xmlTags('<a><b/></a>')
+    expect(tags.next().value).toMatchObject({ name: 'a', depth: 0 })
+    expect(tags.next().value).toMatchObject({ name: 'b', depth: 1, selfClosing: true })
+    expect(() => [...xmlTags('<a><b></a>')]).toThrow(XmlUnreadable)
   })
 })
 

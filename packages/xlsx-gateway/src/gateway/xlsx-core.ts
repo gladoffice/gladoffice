@@ -47,6 +47,7 @@ import {
   attributeValue,
   readXmlTags,
   rewriteStartTag,
+  startTagText,
   type XmlTag,
 } from '@gladoffice/platform/xml-tag'
 import type { SheetAllocation, SheetEditPlan, SheetElement } from './xlsx-sheets'
@@ -994,7 +995,10 @@ export async function planCellEditsToXlsx(
       fillsBySheet.get(sheetName) ?? [],
       editsBySheet.get(sheetName) ?? [],
     )
-    const materialized = materializeEditedSharedFormulaGroups(worksheetXml, cellMutations)
+    const materialized = clearRewrittenArrayRanges(
+      materializeEditedSharedFormulaGroups(worksheetXml, cellMutations),
+      cellMutations,
+    )
     const dimensionPatch = worksheetDimensionPatcher(cellMutations, materialized)
     const edited = transformWorksheetCells(
       materialized,
@@ -2179,7 +2183,7 @@ export function patchFormulaCachedValue(
   if (!formula) return cellXml
   // array and data-table formulas keep what the file stores
   const kind = attributeValue(formula, 't')
-  if (kind === 'array' || kind === 'dataTable' || cellXml.includes('<!--')) return cellXml
+  if (kind === 'array' || kind === 'dataTable') return cellXml
   // Formula results carry t="str" for text, t="e" for an engine-typed error,
   // no t (numeric default) otherwise; booleans use t="b" with 1/0. A null
   // result drops the cached value entirely.
@@ -2197,19 +2201,26 @@ export function patchFormulaCachedValue(
     type = 'str'
     valueXml = `<v>${escapeCellText(String(value))}</v>`
   }
-  // Keep <f> (and any other children apart from the cached value) verbatim.
+  // Keep <f> (and any other children apart from the cached value) verbatim; the new value
+  // goes right after </f>, in CT_Cell order (f, v, is, extLst).
   const close = tags.at(-1)!
-  let body = ''
-  let at = cell.end
-  for (const child of children.filter((tag) => tag.local === 'v')) {
-    body += cellXml.slice(at, child.start)
-    at = child.selfClosing
+  const endOf = (child: XmlTag) =>
+    child.selfClosing
       ? child.end
       : tags.find((tag) => tag.kind === 'end' && tag.depth === 1 && tag.start > child.start)!.end
+  const formulaEnd = endOf(formula)
+  let body = ''
+  let at = cell.end
+  // where </f> ends inside the body, less any <v> cut before it
+  let split = formulaEnd - cell.end
+  for (const child of children.filter((tag) => tag.local === 'v')) {
+    body += cellXml.slice(at, child.start)
+    at = endOf(child)
+    if (at <= formulaEnd) split -= at - child.start
   }
   body += cellXml.slice(at, close.start)
-  const start = rewriteStartTag(cellXml.slice(0, cell.end), cell, { t: type })
-  return `${start}${body}${valueXml}${cellXml.slice(close.start)}`
+  const start = startTagText(cellXml, cell, { t: type })
+  return `${start}${body.slice(0, split)}${valueXml}${body.slice(split)}${cellXml.slice(close.start)}`
 }
 
 /// Row number (1-based, as in <row r=…>) → column (0-based) → the pending
@@ -2276,20 +2287,7 @@ function materializeEditedSharedFormulaGroups(
   cellMutations: SheetCellItems<CellMutation>,
 ): string {
   if (!worksheetXml.includes('t="shared"')) return worksheetXml
-  const rewritten = new Set<string>()
-  for (const [rowNumber, columns] of cellMutations) {
-    for (const [column, mutation] of columns) {
-      const edits =
-        mutation.edits === undefined
-          ? []
-          : Array.isArray(mutation.edits)
-            ? mutation.edits
-            : [mutation.edits]
-      if (mutation.fill !== undefined || edits.some((edit) => edit.writeValue)) {
-        rewritten.add(toA1Address(rowNumber - 1, column))
-      }
-    }
-  }
+  const rewritten = rewrittenAddresses(cellMutations)
   if (rewritten.size === 0) return worksheetXml
 
   interface SharedFragment {
@@ -2372,6 +2370,81 @@ function materializeEditedSharedFormulaGroups(
   if (parts.length === 0) return worksheetXml
   parts.push(worksheetXml.slice(cursor))
   return parts.join('')
+}
+
+/// The addresses (A1) whose stored content the mutations rewrite.
+function rewrittenAddresses(cellMutations: SheetCellItems<CellMutation>): Set<string> {
+  const rewritten = new Set<string>()
+  for (const [rowNumber, columns] of cellMutations) {
+    for (const [column, mutation] of columns) {
+      const edits =
+        mutation.edits === undefined
+          ? []
+          : Array.isArray(mutation.edits)
+            ? mutation.edits
+            : [mutation.edits]
+      if (mutation.fill !== undefined || edits.some((edit) => edit.writeValue)) {
+        rewritten.add(toA1Address(rowNumber - 1, column))
+      }
+    }
+  }
+  return rewritten
+}
+
+/// GladOffice: a value or formula written over an array formula's anchor removes the
+/// other cells of its former range (read from the part before the edit), as Excel clears
+/// a spill when its anchor changes; they would otherwise stay as literals no formula owns.
+/// The part has the pipeline's spelling here (`spellCellTagsPlainly`).
+function clearRewrittenArrayRanges(
+  worksheetXml: string,
+  cellMutations: SheetCellItems<CellMutation>,
+): string {
+  if (!worksheetXml.includes('t="array"')) return worksheetXml
+  const rewritten = rewrittenAddresses(cellMutations)
+  const ranges: { anchor: string; area: { r1: number; c1: number; r2: number; c2: number } }[] = []
+  for (const match of worksheetXml.matchAll(
+    /<c\b[^>]*?\br="([A-Z]{1,3}[1-9][0-9]*)"[^>]*>\s*<f\b[^>]*?\bt="array"[^>]*?\bref="([^"]+)"/g,
+  )) {
+    const anchor = match[1]!
+    if (!rewritten.has(anchor)) continue
+    const [start, end = start] = match[2]!.split(':')
+    if (!start || !isGridCellAddress(start) || !end || !isGridCellAddress(end)) continue
+    const cell = (address: string) => ({
+      row: Number(/[0-9]+$/.exec(address)![0]) - 1,
+      column: parseA1Column(address),
+    })
+    const a = cell(start)
+    const b = cell(end)
+    ranges.push({
+      anchor,
+      area: {
+        r1: Math.min(a.row, b.row),
+        c1: Math.min(a.column, b.column),
+        r2: Math.max(a.row, b.row),
+        c2: Math.max(a.column, b.column),
+      },
+    })
+  }
+  if (ranges.length === 0) return worksheetXml
+  return worksheetXml.replace(
+    /<c\b[^>]*?\br="([A-Z]{1,3})([1-9][0-9]*)"[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g,
+    (cellXml: string, letters: string, digits: string) => {
+      const row = Number(digits) - 1
+      const column = lettersToColumn(letters)
+      const owned = ranges.some(
+        ({ anchor, area }) =>
+          anchor !== `${letters}${digits}` &&
+          row >= area.r1 &&
+          row <= area.r2 &&
+          column >= area.c1 &&
+          column <= area.c2,
+      )
+      if (!owned) return cellXml
+      // the former result goes; a cell's own formatting stays
+      const style = /\ss="([0-9]+)"/.exec(cellXml.slice(0, cellXml.indexOf('>')))?.[1]
+      return style ? `<c r="${letters}${digits}" s="${style}"/>` : ''
+    },
+  )
 }
 
 function groupCellMutations(
@@ -2854,49 +2927,61 @@ export function ensureFullCalcOnLoad(workbookXml: string): string {
   // GladOffice: read with the tag reader (@gladoffice/platform/xml-tag): the workbook's
   // own calcPr, by namespace and in either quote style, never one in a comment; markup it
   // cannot read is left unchanged, and `hasFullCalcOnLoad` then says the flag is not set.
+  // A calcMode (manual included) is kept: ECMA-376 calcPr's fullCalcOnLoad has no exception.
   const tags = readXmlTags(workbookXml)
   const root = tags?.[0]
-  if (!tags || root?.local !== 'workbook' || root.namespace !== SPREADSHEETML_NAMESPACE)
+  if (!tags || root?.local !== 'workbook' || !WORKBOOK_NAMESPACES.has(root.namespace ?? ''))
     return workbookXml
-  const own = (local: string) =>
-    tags.find(
-      (tag) =>
-        tag.kind === 'start' &&
-        tag.depth === 1 &&
-        tag.local === local &&
-        tag.namespace === SPREADSHEETML_NAMESPACE,
-    )
-  const calcPr = own('calcPr')
+  const children = tags.filter(
+    (tag) => tag.kind === 'start' && tag.depth === 1 && tag.namespace === root.namespace,
+  )
+  const calcPr = children.find((tag) => tag.local === 'calcPr')
   if (calcPr) {
     if (calcFlagSet(calcPr)) return workbookXml
     return rewriteStartTag(workbookXml, calcPr, { fullCalcOnLoad: '1' })
   }
-  // Schema order places calcPr after definedNames (or after sheets), in the root's prefix.
-  const anchor = own('definedNames') ?? own('sheets')
-  if (!anchor) return workbookXml
-  const at = anchor.selfClosing
-    ? anchor.end
-    : tags.find((tag) => tag.kind === 'end' && tag.depth === 1 && tag.start > anchor.start)!.end
+  // CT_Workbook order: calcPr comes before the first of these, else last in the root.
+  const next = children.find((tag) => AFTER_CALC_PR.has(tag.local))
+  const rootEnd = tags.at(-1)!
+  if (next === undefined && (root.selfClosing || rootEnd.kind !== 'end' || rootEnd.depth !== 0))
+    return workbookXml
+  const at = next?.start ?? rootEnd.start
   const name = root.prefix === undefined ? 'calcPr' : `${root.prefix}:calcPr`
   return `${workbookXml.slice(0, at)}<${name} fullCalcOnLoad="1"/>${workbookXml.slice(at)}`
 }
 
+/** The SpreadsheetML namespaces of a workbook part: Transitional and Strict. */
+const WORKBOOK_NAMESPACES = new Set([
+  SPREADSHEETML_NAMESPACE,
+  'http://purl.oclc.org/ooxml/spreadsheetml/main',
+])
+/** CT_Workbook's children after calcPr. */
+const AFTER_CALC_PR = new Set([
+  'oleSize',
+  'customWorkbookViews',
+  'pivotCaches',
+  'smartTagPr',
+  'smartTagTypes',
+  'webPublishing',
+  'fileRecoveryPr',
+  'webPublishObjects',
+  'extLst',
+])
+
 /** Whether `xl/workbook.xml` asks Excel to recalculate every formula on open. */
 export function hasFullCalcOnLoad(workbookXml: string): boolean {
   const tags = readXmlTags(workbookXml)
-  const calcPr = tags?.find(
+  const root = tags?.[0]
+  if (!tags || root?.local !== 'workbook' || !WORKBOOK_NAMESPACES.has(root.namespace ?? ''))
+    return false
+  const calcPr = tags.find(
     (tag) =>
       tag.kind === 'start' &&
       tag.depth === 1 &&
       tag.local === 'calcPr' &&
-      tag.namespace === SPREADSHEETML_NAMESPACE,
+      tag.namespace === root.namespace,
   )
-  return (
-    tags?.[0]?.local === 'workbook' &&
-    tags[0].namespace === SPREADSHEETML_NAMESPACE &&
-    calcPr !== undefined &&
-    calcFlagSet(calcPr)
-  )
+  return calcPr !== undefined && calcFlagSet(calcPr)
 }
 
 const calcFlagSet = (calcPr: XmlTag) => {

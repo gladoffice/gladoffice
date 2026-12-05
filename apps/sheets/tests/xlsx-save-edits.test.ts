@@ -123,7 +123,7 @@ describe('applyCellEditsToXlsx', () => {
       edit(0, 2, { value: 6 }),
     ])
     const workbookXml = await entryText(mutation.buffer, 'xl/workbook.xml')
-    expect(workbookXml).toContain('</definedNames><calcPr fullCalcOnLoad="1"/>')
+    expect(workbookXml).toMatch(/<\/definedNames>\s*<calcPr fullCalcOnLoad="1"\/>/)
   })
 
   it('writes boolean and numeric scalars with the right cell types', async () => {

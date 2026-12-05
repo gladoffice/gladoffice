@@ -41,13 +41,21 @@ function decode(value: string): string | null {
   let failed = false
   const out = value.replace(/&([^;&]*);?/g, (whole, body: string) => {
     if (!whole.endsWith(';')) return ((failed = true), whole)
-    if (body in NAMED) return NAMED[body]!
+    if (Object.hasOwn(NAMED, body)) return NAMED[body]!
     const code = /^#x([0-9a-f]+)$/i.exec(body)
       ? parseInt(body.slice(2), 16)
       : /^#[0-9]+$/.test(body)
         ? parseInt(body.slice(1), 10)
         : NaN
-    if (!Number.isInteger(code) || code > 0x10ffff) return ((failed = true), whole)
+    // only a character XML allows (XML 1.0, Char)
+    const allowed =
+      code === 0x9 ||
+      code === 0xa ||
+      code === 0xd ||
+      (code >= 0x20 && code <= 0xd7ff) ||
+      (code >= 0xe000 && code <= 0xfffd) ||
+      (code >= 0x10000 && code <= 0x10ffff)
+    if (!Number.isInteger(code) || !allowed) return ((failed = true), whole)
     return String.fromCodePoint(code)
   })
   return failed ? null : out
@@ -60,10 +68,32 @@ function split(name: string): { prefix: string | undefined; local: string } {
     : { prefix: name.slice(0, colon), local: name.slice(colon + 1) }
 }
 
+/** Thrown by `xmlTags` for markup it cannot read. */
+export class XmlUnreadable extends Error {
+  constructor() {
+    super('unreadable XML markup')
+  }
+}
+
 /** Every start and end tag in document order; null when the markup cannot be read (an
  * unclosed tag, quote, comment or section, a repeated attribute, unbalanced elements). */
 export function readXmlTags(xml: string): XmlTag[] | null {
-  const tags: XmlTag[] = []
+  try {
+    return [...xmlTags(xml)]
+  } catch (error) {
+    if (error instanceof XmlUnreadable) return null
+    throw error
+  }
+}
+
+/**
+ * The tags of `readXmlTags` one at a time, so a large part is read without holding every
+ * tag; throws `XmlUnreadable` where `readXmlTags` answers null (possibly after yielding).
+ */
+export function* xmlTags(xml: string): Generator<XmlTag, void, undefined> {
+  const fail = (): never => {
+    throw new XmlUnreadable()
+  }
   const open: { name: string; bindings: Map<string, string> }[] = []
   const resolve = (prefix: string | undefined, own: Map<string, string>): string | undefined => {
     if (prefix === 'xml') return XML_NAMESPACE
@@ -75,16 +105,16 @@ export function readXmlTags(xml: string): XmlTag[] | null {
     }
     return undefined
   }
-  const skip = (at: number, opener: string, closer: string): number | null => {
+  const skip = (at: number, opener: string, closer: string): number => {
     if (!xml.startsWith(opener, at)) return at
     const close = xml.indexOf(closer, at + opener.length)
-    return close < 0 ? null : close + closer.length
+    return close < 0 ? fail() : close + closer.length
   }
   let at = 0
   for (;;) {
     at = xml.indexOf('<', at)
     if (at < 0) break
-    let next: number | null = at
+    let next = at
     for (const [opener, closer] of [
       ['<!--', '-->'],
       ['<![CDATA[', ']]>'],
@@ -93,7 +123,6 @@ export function readXmlTags(xml: string): XmlTag[] | null {
       next = skip(at, opener, closer)
       if (next !== at) break
     }
-    if (next === null) return null
     if (next !== at) {
       at = next
       continue
@@ -102,9 +131,9 @@ export function readXmlTags(xml: string): XmlTag[] | null {
       // a doctype, with an internal subset in brackets when it has one
       const bracket = xml.indexOf('[', at)
       const close = xml.indexOf('>', at)
-      if (close < 0) return null
+      if (close < 0) return fail()
       const end = bracket >= 0 && bracket < close ? xml.indexOf(']>', bracket) : close - 1
-      if (end < 0) return null
+      if (end < 0) return fail()
       at = end + 2
       continue
     }
@@ -114,36 +143,36 @@ export function readXmlTags(xml: string): XmlTag[] | null {
     while (cursor < xml.length && !SPACE.test(xml[cursor]!) && !'/>'.includes(xml[cursor]!))
       cursor += 1
     const name = xml.slice(nameStart, cursor)
-    if (name === '') return null
+    if (name === '') return fail()
     const nameEnd = cursor
     const attributes: XmlAttribute[] = []
     let selfClosing = false
     for (;;) {
       const from = cursor
       while (cursor < xml.length && SPACE.test(xml[cursor]!)) cursor += 1
-      if (cursor >= xml.length) return null
+      if (cursor >= xml.length) return fail()
       if (xml[cursor] === '>') break
       if (xml.startsWith('/>', cursor) && !closing) {
         selfClosing = true
         cursor += 1
         break
       }
-      if (closing) return null
+      if (closing) return fail()
       const attributeStart = cursor
       while (cursor < xml.length && !SPACE.test(xml[cursor]!) && !'=/>'.includes(xml[cursor]!))
         cursor += 1
       const attributeName = xml.slice(attributeStart, cursor)
       while (cursor < xml.length && SPACE.test(xml[cursor]!)) cursor += 1
-      if (attributeName === '' || xml[cursor] !== '=') return null
+      if (attributeName === '' || xml[cursor] !== '=') return fail()
       cursor += 1
       while (cursor < xml.length && SPACE.test(xml[cursor]!)) cursor += 1
       const quote = xml[cursor]
-      if (quote !== '"' && quote !== "'") return null
+      if (quote !== '"' && quote !== "'") return fail()
       const close = xml.indexOf(quote, cursor + 1)
-      if (close < 0) return null
+      if (close < 0) return fail()
       const raw = xml.slice(cursor + 1, close)
       const value = raw.includes('<') ? null : decode(raw)
-      if (value === null || attributes.some((other) => other.name === attributeName)) return null
+      if (value === null || attributes.some((other) => other.name === attributeName)) return fail()
       cursor = close + 1
       attributes.push({ name: attributeName, value, from, to: cursor })
     }
@@ -151,8 +180,8 @@ export function readXmlTags(xml: string): XmlTag[] | null {
     const { prefix, local } = split(name)
     if (closing) {
       const top = open.pop()
-      if (top?.name !== name) return null
-      tags.push({
+      if (top?.name !== name) return fail()
+      yield {
         kind: 'end',
         start: at,
         end,
@@ -164,7 +193,7 @@ export function readXmlTags(xml: string): XmlTag[] | null {
         selfClosing: false,
         depth: open.length,
         nameEnd,
-      })
+      }
     } else {
       const bindings = new Map<string, string>()
       for (const attribute of attributes) {
@@ -172,7 +201,7 @@ export function readXmlTags(xml: string): XmlTag[] | null {
         else if (attribute.name.startsWith('xmlns:'))
           bindings.set(attribute.name.slice(6), attribute.value)
       }
-      tags.push({
+      yield {
         kind: 'start',
         start: at,
         end,
@@ -184,12 +213,12 @@ export function readXmlTags(xml: string): XmlTag[] | null {
         selfClosing,
         depth: open.length,
         nameEnd,
-      })
+      }
       if (!selfClosing) open.push({ name, bindings })
     }
     at = end
   }
-  return open.length === 0 ? tags : null
+  if (open.length > 0) fail()
 }
 
 /** An attribute's decoded value, by its name as written. */
@@ -202,6 +231,15 @@ export function attributeValue(tag: XmlTag, name: string): string | undefined {
  * (in place, or added at the end) or removed (null); every other attribute stays as written.
  */
 export function rewriteStartTag(
+  xml: string,
+  tag: XmlTag,
+  changes: Readonly<Record<string, string | null>>,
+): string {
+  return xml.slice(0, tag.start) + startTagText(xml, tag, changes) + xml.slice(tag.end)
+}
+
+/** The text of one start tag of `xml` with `changes` made (as `rewriteStartTag`). */
+export function startTagText(
   xml: string,
   tag: XmlTag,
   changes: Readonly<Record<string, string | null>>,
@@ -221,5 +259,5 @@ export function rewriteStartTag(
   for (const [name, value] of Object.entries(changes))
     if (!done.has(name) && value !== null) out += written(name, value)
   const tail = tag.attributes.at(-1)?.to ?? tag.nameEnd
-  return xml.slice(0, tag.start) + out + xml.slice(tail, tag.end) + xml.slice(tag.end)
+  return out + xml.slice(tail, tag.end)
 }

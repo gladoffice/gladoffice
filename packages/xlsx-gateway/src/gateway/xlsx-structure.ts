@@ -1,9 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Structural row/column transforms for worksheet XML. Operations replay in
 /// order; each rewrites row/cell addresses, same-sheet formula references,
 /// merges, and range-scoped features (hyperlinks, autoFilter, data
 /// validations, conditional formatting). Anything that cannot be shifted
 /// safely throws — the save must fail closed rather than corrupt references.
 
+import { startTagText, XmlUnreadable, xmlTags } from '@gladoffice/platform/xml-tag'
 import type { WorkbookStyleEdit } from '../shared/edit-schemas'
 
 /// Excel grid bounds, mirrored from gateway/xlsx-gateway.ts: importing them
@@ -77,7 +80,37 @@ export type RowColumnOp = Extract<StructuralOp, { index: number }>
 
 export class StructuralShiftError extends Error {}
 
-export function inferWorksheetAddresses(worksheetXml: string): string {
+/// GladOffice: a row, cell or formula start tag with an attribute in single quotes or a
+/// character reference in it is rewritten in the pipeline's own spelling (double quotes,
+/// values escaped), read with the tag reader (@gladoffice/platform/xml-tag), so the text
+/// patterns of the edit path read `r`, `t`, `s`, `si` and `ref` however they were written
+/// (`<c r='B20'>` no longer gets a second `r`). Markup the reader cannot read is left.
+const ODD_CELL_SPELLING = /<(?:row|c|f)\b[^>]*?(?:=\s*'|&)/
+const CELL_TAGS = new Set(['row', 'c', 'f'])
+
+export function spellCellTagsPlainly(worksheetXml: string): string {
+  if (!ODD_CELL_SPELLING.test(worksheetXml)) return worksheetXml
+  const parts: string[] = []
+  let cursor = 0
+  try {
+    for (const tag of xmlTags(worksheetXml)) {
+      if (tag.kind !== 'start' || tag.prefix !== undefined || !CELL_TAGS.has(tag.local)) continue
+      if (!/=\s*'|&/.test(worksheetXml.slice(tag.nameEnd, tag.end))) continue
+      const changes = Object.fromEntries(tag.attributes.map((a) => [a.name, a.value]))
+      parts.push(worksheetXml.slice(cursor, tag.start), startTagText(worksheetXml, tag, changes))
+      cursor = tag.end
+    }
+  } catch (error) {
+    if (error instanceof XmlUnreadable) return worksheetXml
+    throw error
+  }
+  if (parts.length === 0) return worksheetXml
+  parts.push(worksheetXml.slice(cursor))
+  return parts.join('')
+}
+
+export function inferWorksheetAddresses(xml: string): string {
+  const worksheetXml = spellCellTagsPlainly(xml)
   const sheetDataOpen = /<sheetData\b[^>]*>/.exec(worksheetXml)
   const closeIndex = worksheetXml.lastIndexOf('</sheetData>')
   if (!sheetDataOpen || closeIndex < sheetDataOpen.index + sheetDataOpen[0].length) {
