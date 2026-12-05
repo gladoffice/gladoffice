@@ -545,13 +545,15 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   of Properties and the colour picker is one component (`NumberInput`): typing changes
   nothing in the document; leaving the field or Enter sends the number as one undo step (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
   or invalid text sends nothing and shows the value again. What is typed is for the document
-  and the selection as they were when the typing started: any other change to it since (an AI edit, an undo, an
-  import, another file, a layer selected by a shortcut or the AI
-  without leaving the field) discards the text unsent. Whatever removes a focused field or reads
-  the document first leaves the field, so it sends what was typed while all is current:
-  closing the colour popover (Firefox removes a focused field with no blur), Save (not a
-  recovery capture, which never takes the field from the user), and closing the tab (the
-  shell leaves the focused field before it asks about unsaved changes). A path's outline is measured
+  and the selection as they are: any change to either before the field is left (an AI
+  edit, an undo or redo, another file, a layer or bone selected by a shortcut or the AI)
+  drops the text, and the field shows the value again (the store's `revision` counts
+  every change of the project, undo then redo included). Closing the colour popover leaves
+  its focused field first (Firefox removes a focused field with no blur), and Ctrl or
+  Cmd+S in the editor leaves the focused field before the save is asked for, so the shell
+  saves the number and the tab ends clean. Text typed and not yet sent is not part of the
+  document: a tab closed or a document read some other way (an AI's save, a recovery
+  copy) leaves it out, as before. A path's outline is measured
   once per path data and kept by that data (its convex hull; least recently used first
   out; each entry costs its measured points, at least one, plus an eighth of its data's
   length, two million together, and one costing more than that is measured each time,
@@ -559,7 +561,8 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   outline again, and a reshape's passing outlines age out.
   Acceptance (`PropertiesPanel.multi.test.ts`, `ShapeSection.test.ts`,
   `model/geometry-cache.svelte.test.ts`, `io/svg-import.test.ts`, `mount.test.ts`,
-  `ColorPicker.svelte.test.ts`, `apps/web/tests/workspace-saving.test.ts`): `one shadow field changes only
+  `ColorPicker.svelte.test.ts`, `BoneSection.test.ts`,
+  `apps/web/tests/components/svg-save-draft.test.ts`): `one shadow field changes only
 that field on each layer`, `adding a shadow leaves a layer that has one alone`,
   `different paints offer no gradient edit, and a solid colour replaces them all`, `a
 gradient shared by several layers is shown, not edited`, `two gradients differing only in
@@ -579,9 +582,11 @@ measured twice in turn are measured once`, `moving a path does not measure it ag
   `opening a document empties the outlines`, `Solid or None on a kept stroke drops the
 stroke parts kept with it`, `a number typed and not left is sent when a click outside
 closes the popover`, `typed text is dropped once another layer is selected without leaving the field`,
-  `typed text is dropped once the document has changed some other way`, `Ctrl+S with a
-typed number not yet left saves that number`, `closing a tab first sends what a focused
-field holds, so its change is asked about`, `an outline larger than the whole budget
+  `typed text is dropped once the document has changed some other way`, `typed text is dropped
+by an undo and redo, though they bring the document back`, `typed text is dropped once
+another bone is selected without leaving the field`, `Ctrl+S with a typed number not yet
+left saves that number`, `Ctrl+S in an SVG number field saves the typed number and leaves
+the tab clean`, `an outline larger than the whole budget
 leaves the others kept`.
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither

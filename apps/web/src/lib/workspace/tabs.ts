@@ -28,7 +28,6 @@ import {
   scheduleSession,
   workspace,
 } from './state.svelte'
-import { commitFocusedField } from '@gladoffice/ui/editable-target'
 import type { SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
 import type { ShellToEditor } from '../../protocol'
 import { askClose, askConfirm } from '../dialogs.svelte'
@@ -57,8 +56,6 @@ let closing = false
  */
 export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<boolean | undefined> {
   if (tab.closed || tab.closing || tab.saveRunning || closing) return
-  // a field still focused sends what was typed now, so the tab's changes are counted below
-  commitFocusedField()
   // a long action that closing would stop asks first (shell.md, Long actions)
   if (tab.busy && !options.discard) {
     closing = true

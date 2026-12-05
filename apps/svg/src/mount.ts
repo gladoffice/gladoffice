@@ -7,7 +7,6 @@ import {
   type EditorHandle,
   type OfficeFile,
 } from '@gladoffice/platform'
-import { commitFocusedField } from '@gladoffice/ui/editable-target'
 import { setToastLoader } from '@gladoffice/ui/toast-bus'
 import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'
@@ -136,9 +135,6 @@ export async function mountEditor(
 
   return {
     async save(options?: { background?: boolean }): Promise<OfficeFile> {
-      // a number typed and not yet left is part of the save (never for a recovery capture,
-      // which must not take the field from the user)
-      if (!options?.background) commitFocusedField(container)
       // An unedited file goes back byte for byte.
       if (original && !editor.document.isDirty()) return original
       const bytes = new TextEncoder().encode(serializeSvgFile(editor.document.project))
@@ -214,8 +210,6 @@ export async function mountEditor(
       }
     },
     dispose() {
-      // what was typed is sent while the document still reports its changes
-      commitFocusedField(container)
       agent?.dispose()
       editor.document.onDirty = null
       void unmount(app)

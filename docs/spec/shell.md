@@ -2650,10 +2650,7 @@ and comes back clean`.
   - A background capture the editor declines or cancels (it is busy, or edits keep
     landing) is retried later and never shown as an error. Test: `a background
 capture the editor cancels is not reported as a recovery failure`.
-  - Closing a tab with unsaved changes asks Save, Discard or Cancel. A form field still
-    focused in the page is left first, so a field that sends what was typed on leaving counts
-    as a change. Test: `closing a tab first sends what a focused field holds, so its change
-is asked about`.
+  - Closing a tab with unsaved changes asks Save, Discard or Cancel.
   - A successful save removes the tab's recovery copy, unless the user edited during
     the save (the next recovery copy then follows). A recovery copy written before the
     save is older than the saved file and is never restored over it. Test:
