@@ -101,6 +101,16 @@ describe('measuring paths', () => {
     expect(outlineCache.cost).toBeLessThanOrEqual(100)
   })
 
+  it('an outline larger than the whole budget leaves the others kept', () => {
+    const small = 'M0 0 L1 0 L1 1 Z'
+    measure(small)
+    outlineCache.budget = outlineCache.cost + 10
+    const huge = 'M0 0 ' + Array.from({ length: 40 }, (_, i) => `L${i} ${i % 3}`).join(' ')
+    measure(huge)
+    expect(outlineCache.entries.has(huge)).toBe(false)
+    expect(remeasures(small)).toBe(false)
+  })
+
   it('4,097 paths measured twice in turn are measured once', () => {
     const outlines = Array.from({ length: 4097 }, (_, i) => `M${i} 0 L${i + 3} 0 L${i} 4 Z`)
     outlines.forEach(measure)

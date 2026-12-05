@@ -280,6 +280,9 @@ function pathHull(path: string): Vec2[] {
   const hull = convexHull(points)
   // the measured points, at least one, and the data itself, which the key holds
   const cost = Math.max(1, points.length) + Math.ceil(path.length / 8)
+  // one outline over the whole budget is measured each time, never kept: keeping it would
+  // push every other outline out, then itself
+  if (cost > outlineCache.budget) return hull
   entries.set(path, { hull, cost })
   outlineCache.cost += cost
   // the least recently used go first; a reshape's passing outlines age out
