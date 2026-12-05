@@ -13,6 +13,7 @@ import {
   getNodeWorldBBox,
   getNodeWorldMatrix,
   normalizedBox,
+  parentIndex,
   unionBBoxes,
   type BBox,
 } from '../model/geometry'
@@ -201,8 +202,10 @@ export class CanvasInteraction {
   /** What the moving shapes snap to: every other visible shape and the artboard. */
   #snapTargets(moving: NodeId[]): SnapTargets {
     const project = this.#displayProject()
+    // one parent index for all the boxes: a search per box is quadratic in a large drawing
+    const parents = parentIndex(project)
     const boxes = visibleLeafIds(project, true, new Set(moving)).map((id) =>
-      getNodeWorldBBox(project, id),
+      getNodeWorldBBox(project, id, parents),
     )
     return snapTargets(boxes, project.width, project.height)
   }

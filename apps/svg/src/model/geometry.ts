@@ -558,10 +558,15 @@ export function getNodeOwnBBox(project: Project, id: NodeId, options: BoxOptions
   return unionBounds(boxes)
 }
 
-export function getNodeWorldBBox(project: Project, id: NodeId): BBox {
+/** `parents`: the document's `parentIndex`, when many boxes are looked up */
+export function getNodeWorldBBox(
+  project: Project,
+  id: NodeId,
+  parents?: ReadonlyMap<NodeId, NodeId>,
+): BBox {
   const node = project.nodes[id]
   if (!node) return { x: 0, y: 0, width: 0, height: 0 }
-  return bboxWithParent(project, id, getNodeParentWorldMatrix(project, id), new Set())
+  return bboxWithParent(project, id, getNodeParentWorldMatrix(project, id, parents), new Set())
 }
 
 export function unionBBoxes(boxes: BBox[]): BBox | null {
