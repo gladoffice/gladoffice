@@ -150,6 +150,15 @@ export function redrawShape(
 }
 
 /**
+ * Whether a resize draws `node`'s outline again (any gallery id, a preset the flyout hides
+ * too) rather than keeping it under a transform: the one rule for the bake and for the
+ * layers that limit a resize gesture (docs/spec/svg-editor.md, Basic shapes).
+ */
+export function bakesOnResize(node: ShapeNode): boolean {
+  return isShapeId(node.shapeId)
+}
+
+/**
  * A resize by the selection handles (a transform scale) turned into a new width and height
  * with the outline drawn again; the scale becomes ±1 and the layer covers what the scaled
  * one covered. Each axis on its own: a zero scale stays as it is. A skew comes before the
@@ -160,7 +169,7 @@ export function bakeShapeScale(node: ShapeNode): ShapeNode {
   const { scaleX, scaleY, anchorX, anchorY, x, y, skewX } = node.transform
   const bakeX = scaleX !== 0 && Math.abs(scaleX) !== 1
   const bakeY = scaleY !== 0 && Math.abs(scaleY) !== 1
-  if ((!bakeX && !bakeY) || !isShapeId(node.shapeId)) return node
+  if ((!bakeX && !bakeY) || !bakesOnResize(node)) return node
   const width = bakeX ? sized(node.width * Math.abs(scaleX)) : node.width
   const height = bakeY ? sized(node.height * Math.abs(scaleY)) : node.height
   const fx = width / node.width

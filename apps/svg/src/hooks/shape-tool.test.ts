@@ -536,6 +536,45 @@ describe('basic shapes tool', { timeout: 30_000 }, () => {
     expect(app.project().nodes.plain!.transform.scaleX).toBeCloseTo(0.5)
   })
 
+  it('a hidden preset limits the resize as the bake draws it again', async () => {
+    const kit = await loadShapeKit()
+    // not in the flyout, yet a gallery id the bake draws again (Codex r8)
+    const funnel = kit.newShapeNode('prst:funnel', { x: 0, y: 0, width: 1, height: 100 })
+    expect(kit.bakesOnResize(funnel)).toBe(true)
+    const app = mountApp([funnel as never, rect('plain', { x: 20, y: 0 })])
+    app.editor.selection.select([funnel.id, 'plain'])
+    flushSync()
+    const corner = () => app.viewport.querySelector('[data-transform-handle="se"]')!
+    // half size would draw it below 1 px: the gesture holds, as for any shape it bakes
+    app.drag(
+      [
+        [60, 100],
+        [45, 75],
+        [30, 50],
+      ],
+      { shiftKey: true, ctrlKey: true },
+      corner(),
+    )
+    expect(app.project().nodes[funnel.id]).toEqual(funnel)
+    expect(app.project().nodes.plain!.transform.scaleX).toBeCloseTo(1)
+    // double size: its outline is drawn again at 2 × 200
+    app.drag(
+      [
+        [60, 100],
+        [90, 150],
+        [120, 200],
+      ],
+      { shiftKey: true, ctrlKey: true },
+      corner(),
+    )
+    const after = app.project().nodes[funnel.id] as ShapeNode
+    // about 2 × 200: the handles follow the selection box, not exactly the layer's size
+    expect(after.width).toBeCloseTo(2, 1)
+    expect(after.height).toBeCloseTo(200, 0)
+    expect(after.transform.scaleX).toBe(1)
+    expect(after.d).toBe(kit.shapeOutline('prst:funnel', after.width, after.height).d)
+  })
+
   it('a resize at the 1 px floor keeps the fixed edge', async () => {
     const kit = await loadShapeKit()
     const thin = kit.newShapeNode('rect', { x: 100, y: 100, width: 1, height: 100 })
