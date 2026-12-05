@@ -1259,10 +1259,14 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     refuses. Canonical: an XML declaration at the start and nothing else of the kind (no
     comment, processing instruction or DOCTYPE in the part); no SpreadsheetML element at any
     depth inside `mc:AlternateContent` (`sheetData`, `calcPr`, `f`, …: a Fallback the save
-    does not edit would disagree with its Choice; Codex review 12), while an
-    AlternateContent around other vocabularies only stays (Excel's `x15ac:absPath`, in 997
-    of the 3,200 corpus workbooks; the rule refuses none of them and 24 worksheets, which
-    hold controls or OLE objects); SpreadsheetML (Transitional or Strict) only as
+    does not edit would disagree with its Choice; Codex review 12), except the object
+    markup Excel writes that way and no save rewrites inside: embedded objects and form
+    controls with all they hold (the structure pass moves an object's anchors in both
+    branches) and `legacyDrawing`. An AlternateContent around other vocabularies only
+    stays (Excel's `x15ac:absPath`, in 997 of the 3,200 corpus workbooks). The rule
+    refuses 2 corpus worksheets (a data validation's formula in a Fallback) and keeps the
+    16 with check boxes and the 4 with comments; the whole scan refuses 14 of 3,200 files;
+    SpreadsheetML (Transitional or Strict) only as
     the default namespace, never on a prefix; end tags without whitespace; every
     attribute written `name="value"`, character references decoded and written again
     the one way; CDATA as escaped text. The planner and the removal pass read only that
@@ -1282,8 +1286,11 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     `workbookParts` (`packages/xlsx-gateway/src/gateway/workbook-parts.ts`): relationship
     types match exactly (Transitional or Strict `officeDocument` and `worksheet`, never by
     suffix) and a sheet's id is read in the Office relationships namespace under whatever
-    prefix binds it, never by the spelling `r:id`; a sheet with two such ids, two sheets
-    of one name or two sheets sharing one part refuse (Codex review 12). Each target becomes a part path through
+    prefix binds it, never by the spelling `r:id` (a hand-written part that declares no
+    namespace at all has its ids on an unbound prefix, taken only there); a sheet with two
+    such ids, two sheets of one name or two sheets sharing one part refuse (Codex review
+    12). Chart, dialog and macro sheets are found by name the same way; only worksheets
+    lose formula values. A read takes the workbook part as it is (`workbookParts` with `read`), so a workbook the save refuses still opens and reads. Each target becomes a part path through
     `@gladoffice/platform/part-path` and is matched to a ZIP entry as Open Packaging
     Conventions match part names, without regard to letter case. Two `officeDocument`
     relationships, two relationships with one `Id`, a target that does not decode or
@@ -1352,8 +1359,8 @@ same way`, `a cell without an r attribute is placed by its position in the row`,
 the reader cannot read fails the save, naming the part`, `every save operation kind is
 classified, and only formatting and metadata keep values`, `a worksheet whose entry
 differs from its relationship only in case loses its values too`, `a target with no entry fails the save`, `many single-cell arrays cost one look per cell`, and from round 12 `arrayRanges reads array and data-table ranges from a whole part or a band`, `shiftedRanges moves, grows and shrinks ranges with the row and column operations`, `the stripper keeps the cells this save wrote and clears the rest of a former range`, `a cell inside a range the batch filled whole counts as written`, `sheetStripOptions plans every worksheet, unnamed ones with empty options`, `a smaller array over a spill keeps a value the batch wrote inside the old range` (and, from Codex review 12, after a reopen and a second save), `removing the anchor row clears the surviving spill cells`, and from Codex review 12 `many former single-cell ranges cost a bounded number of looks each`, `a duplicated sheet keeps a value the batch wrote inside its copied spill`;
-    (`packages/xlsx-gateway/tests/workbook-parts.test.ts`) `reads a sheet id by its namespace, never by the spelling r:id`, `takes only the exact officeDocument and worksheet types`, `refuses a sheet with two Office ids, two sheets of one name or one part`, `the cross-sheet pass finds worksheets by relationship, wherever they are stored`;
-    (`packages/xlsx-gateway/tests/canonical-xml.test.ts`) `returns a canonical part as the same string`, `re-spells quotes, spaces, references, end tags and CDATA`, `refuses %s` (comments, processing instructions, DOCTYPE, prefixed elements, SpreadsheetML at any depth inside AlternateContent, unreadable markup), `keeps an mc:AlternateContent around other vocabularies only`, `refuses a calcPr inside mc:AlternateContent`, `refuses a prefixed workbook and prefixed relationships`, `resolves targets from the part the relationships describe`, `refuses a comment, a duplicate Id, an undecodable target and two workbooks`;
+    (`packages/xlsx-gateway/tests/workbook-parts.test.ts`) `reads a sheet id by its namespace, never by the spelling r:id`, `takes only the exact officeDocument and worksheet types`, `refuses a sheet with two Office ids, two sheets of one name or one part`, `the cross-sheet pass finds worksheets by relationship, wherever they are stored`, `a workbook the save refuses still reads its sheets`, `finds a chart sheet by name and keeps it out of the worksheets`;
+    (`packages/xlsx-gateway/tests/canonical-xml.test.ts`) `returns a canonical part as the same string`, `re-spells quotes, spaces, references, end tags and CDATA`, `refuses %s` (comments, processing instructions, DOCTYPE, prefixed elements, SpreadsheetML at any depth inside AlternateContent, unreadable markup), `keeps an mc:AlternateContent around other vocabularies only`, `keeps the object markup Excel writes inside mc:AlternateContent, and nothing else`, `refuses a calcPr inside mc:AlternateContent`, `refuses a prefixed workbook and prefixed relationships`, `resolves targets from the part the relationships describe`, `refuses a comment, a duplicate Id, an undecodable target and two workbooks`;
     (`apps/sheets/tests/former-spills-save.test.ts`) `a cell written inside a former spill keeps it; the rest lose theirs`, `a removed anchor row leaves the spill it had without values`, `a value written inside a shrunk spill survives a later save of the reopened file`, `a duplicated sheet keeps a value written inside the spill it copied`;
     (`apps/sheets/tests/streaming-save.test.ts`) `a streamed worksheet with SpreadsheetML on a prefix refuses the save, naming it`;
     (`apps/sheets/tests/formula-results-save.test.ts`) `an edited save leaves every
