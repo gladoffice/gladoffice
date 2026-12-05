@@ -354,7 +354,7 @@ describe('the edit path reads every spelling with the tag reader (Codex review 1
       `<row r="1"><c r="A1"><v>1</v></c><c r="B1"><mc:AlternateContent xmlns:mc="${MC}"><mc:Choice Requires="x"><f>A1*2</f></mc:Choice><mc:Fallback><f>A1*2</f></mc:Fallback></mc:AlternateContent><v>2</v></c></row>`,
     )
     await expect(savedSheet(bytes, [valueEdit('Data', 'A1', 5)])).rejects.toThrow(
-      'mc:AlternateContent inside sheetData',
+      'a <f> inside mc:AlternateContent',
     )
   })
 
@@ -439,7 +439,7 @@ describe('fullCalcOnLoad and markup compatibility (Codex review 11)', () => {
     const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
     const xml = `<workbook xmlns="${MAIN}" xmlns:mc="${MC}"><sheets/><mc:AlternateContent><mc:Choice Requires="x15"><calcPr calcId="1"/></mc:Choice><mc:Fallback><calcPr calcId="1"/></mc:Fallback></mc:AlternateContent></workbook>`
     expect(() => workbookWithFullCalc(xml, 'xl/workbook.xml')).toThrow(
-      '(a calcPr inside mc:AlternateContent in xl/workbook.xml)',
+      '(a <calcPr> inside mc:AlternateContent in xl/workbook.xml)',
     )
   })
 })

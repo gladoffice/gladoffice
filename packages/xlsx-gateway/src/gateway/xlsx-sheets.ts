@@ -3,6 +3,7 @@
 import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from './xlsx-structure'
 import { attributeValue, readXmlTags } from '@gladoffice/platform/xml-tag'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
+import { sheetElements } from './workbook-parts'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
 
 /// '>' is legal inside XML attribute values (sheet names can carry it), so
@@ -284,26 +285,22 @@ export interface SheetElement {
   readonly relationshipId: string | undefined
 }
 
+// GladOffice: the <sheet> elements through the tag reader, each id by its namespace, never
+// the spelling r:id (workbook-parts.ts; Codex review 12)
 export function parseSheetElements(workbookXml: string): SheetElement[] {
-  const elements: SheetElement[] = []
-  for (const match of workbookXml.matchAll(
-    new RegExp(`<sheet\\b${TAG_ATTRIBUTES}(?:/>|>[\\s\\S]*?</sheet>)`, 'g'),
-  )) {
-    const xml = match[0]
-    const name = readAttribute(xml, 'name')
-    if (name === undefined) continue
+  return sheetElements(workbookXml).flatMap((element) => {
+    if (element.name === undefined) return []
+    const xml = workbookXml.slice(element.start, element.end)
     const state = readAttribute(xml, 'state')
-    elements.push({
-      xml,
-      name: decodeAttribute(name),
-      hidden: state === 'hidden' || state === 'veryHidden',
-      // The relationships namespace is conventionally bound to "r", but any
-      // prefix is legal — fall back to whatever prefix the producer chose.
-      relationshipId:
-        readAttribute(xml, 'r:id') ?? /(?:^|\s)[A-Za-z_][\w.-]*:id="([^"]*)"/.exec(xml)?.[1],
-    })
-  }
-  return elements
+    return [
+      {
+        xml,
+        name: element.name,
+        hidden: state === 'hidden' || state === 'veryHidden',
+        relationshipId: element.id,
+      },
+    ]
+  })
 }
 
 export function maxSheetIdInWorkbook(workbookXml: string): number {

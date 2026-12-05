@@ -8,7 +8,9 @@
 //   instruction or doctype anywhere;
 // - SpreadsheetML (Transitional or Strict) and package relationships only in the default
 //   namespace: a prefixed element of either refuses;
-// - no mc:AlternateContent inside sheetData, nor around calcPr;
+// - no SpreadsheetML element anywhere inside mc:AlternateContent (a Fallback the save does
+//   not edit would disagree with its Choice; Codex review 12); an AlternateContent around
+//   other vocabularies only (Excel's x15ac:absPath in nearly every workbook) is kept;
 // - start tags `<name a="v" b="w">` or `<name/>`, one space before each attribute, double
 //   quotes, values with `&`, `<`, `>`, `"`, tab and line breaks as references and every other
 //   character plain; end tags `</name>`; CDATA written as escaped text.
@@ -37,10 +39,15 @@ const SPREADSHEETML = new Set([
 ])
 const PACKAGE_RELATIONSHIPS = 'http://schemas.openxmlformats.org/package/2006/relationships'
 const MARKUP_COMPATIBILITY = 'http://schemas.openxmlformats.org/markup-compatibility/2006'
-const OFFICE_DOCUMENT =
-  'http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument'
-const STRICT_OFFICE_DOCUMENT =
-  'http://purl.oclc.org/ooxml/officeDocument/relationships/officeDocument'
+const TRANSITIONAL_TYPES = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
+const STRICT_TYPES = 'http://purl.oclc.org/ooxml/officeDocument/relationships/'
+
+/**
+ * Whether a relationship's Type is exactly the Office type `kind` (Transitional or Strict),
+ * never a vendor type that merely ends the same way (Codex review 12).
+ */
+export const isRelationshipType = (type: string, kind: 'officeDocument' | 'worksheet'): boolean =>
+  type === TRANSITIONAL_TYPES + kind || type === STRICT_TYPES + kind
 
 /** Whether a part is one the canonical reader governs: relationships, workbook, worksheet. */
 export function isCanonicalKind(xml: string, path: string): boolean {
@@ -137,7 +144,6 @@ export function canonicalPart(xml: string, part: string): string {
   }
   // the declaration is the one processing instruction kept
   let cursor = DECLARATION.exec(xml)?.[0].length ?? 0
-  let sheetDataDepth = -1
   let alternateContent = 0
   try {
     for (const tag of xmlTags(xml)) {
@@ -149,19 +155,15 @@ export function canonicalPart(xml: string, part: string): string {
       if (tag.kind === 'end') {
         if (tag.end - tag.start !== tag.name.length + 3)
           replace(tag.start, tag.end, `</${tag.name}>`)
-        if (tag.depth === sheetDataDepth) sheetDataDepth = -1
         if (tag.local === 'AlternateContent' && tag.namespace === MARKUP_COMPATIBILITY)
           alternateContent -= 1
         continue
       }
       if (governed && tag.prefix !== undefined) refuse(`a prefixed element <${tag.name}>`)
       if (tag.local === 'AlternateContent' && tag.namespace === MARKUP_COMPATIBILITY) {
-        if (sheetDataDepth >= 0) refuse('mc:AlternateContent inside sheetData')
         if (!tag.selfClosing) alternateContent += 1
-      }
-      if (governed && tag.local === 'calcPr' && alternateContent > 0)
-        refuse('a calcPr inside mc:AlternateContent')
-      if (governed && tag.local === 'sheetData' && !tag.selfClosing) sheetDataDepth = tag.depth
+      } else if (governed && alternateContent > 0)
+        refuse(`a <${tag.local}> inside mc:AlternateContent`)
       const text = startTagText(xml, tag)
       if (tag.end - tag.start !== text.length || !xml.startsWith(text, tag.start))
         replace(tag.start, tag.end, text)
@@ -213,7 +215,7 @@ export function relationshipTargets(relsXml: string, relsPath: string): Relation
       throw new NonCanonicalPart(relsPath, 'a relationship without Id, Type or Target')
     if (ids.has(id)) throw new NonCanonicalPart(relsPath, `two relationships with Id ${id}`)
     ids.add(id)
-    if (type === OFFICE_DOCUMENT || type === STRICT_OFFICE_DOCUMENT) documents += 1
+    if (isRelationshipType(type, 'officeDocument')) documents += 1
     if (documents > 1) throw new NonCanonicalPart(relsPath, 'two officeDocument relationships')
     const external = value('TargetMode') === 'External'
     const part = external ? undefined : partPath(from, target.split('#', 1)[0] ?? '')

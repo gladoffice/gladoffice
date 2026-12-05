@@ -44,7 +44,13 @@ import type { SheetFilterState } from './xlsx-filter'
 import { applyFilterState } from './xlsx-filter'
 import { normalizeOoxmlPartPrefix, SPREADSHEETML_NAMESPACE } from './xlsx-namespace'
 import { worksheetCells } from './xlsx-worksheet-cells'
-import { canonicalPart, isCanonicalKind, relationshipTargets } from './canonical-xml'
+import {
+  canonicalPart,
+  isCanonicalKind,
+  NonCanonicalPart,
+  relationshipTargets,
+} from './canonical-xml'
+import { workbookParts } from './workbook-parts'
 import {
   attributeValue,
   readXmlTags,
@@ -788,6 +794,11 @@ export async function planCellEditsToXlsx(
   }
   const pkg = new PackageEditor(source)
   const touchedEntries = new Set<string>()
+  // GladOffice: the planner edits the workbook at its usual path; a package whose
+  // officeDocument relationship names another part refuses (Codex review 12)
+  const { workbook: workbookEntry } = await workbookParts(pkg)
+  if (workbookEntry !== 'xl/workbook.xml')
+    throw new NonCanonicalPart(workbookEntry, 'a workbook stored away from xl/workbook.xml')
 
   // Added sheets get their parts up front so cell edits, structural ops, and
   // the cross-sheet scan below all see them. Duplicates are seeded from the
@@ -960,9 +971,11 @@ export async function planCellEditsToXlsx(
       }
     }
     const nameByPath = new Map([...worksheetPaths].map(([name, path]) => [path, name]))
+    // GladOffice: every worksheet the workbook's relationships name, wherever it is stored
+    // (workbook-parts.ts; Codex review 12)
+    const sheetEntries = new Set((await workbookParts(pkg)).worksheets)
     for (const path of await pkg.paths()) {
-      const isOtherSheet =
-        path.startsWith('xl/worksheets/') && path.endsWith('.xml') && path !== editedPath
+      const isOtherSheet = sheetEntries.has(path) && path !== editedPath
       const isChart = path.startsWith('xl/charts/') && path.endsWith('.xml')
       if (!isOtherSheet && !isChart) continue
       // A sheet with its own pending edits lives in worksheetXmls — shift that
@@ -1927,23 +1940,16 @@ function findSheetElement(workbookXml: string, sheetName: string): SheetElement 
   return parseSheetElements(workbookXml).find((element) => element.name === sheetName)
 }
 
+// GladOffice: the one lookup every save path uses (workbook-parts.ts): the <sheet>'s id in
+// the Office relationships namespace, a relationship of exactly the worksheet type, through
+// the canonical reader (Codex reviews 11 and 12).
 async function resolveWorksheetPath(
-  reader: Pick<EntrySource, 'readText'>,
+  reader: Pick<EntrySource, 'readText' | 'paths'>,
   sheetName: string,
 ): Promise<string> {
-  const workbookXml = await reader.readText('xl/workbook.xml')
-  const relationshipId = findSheetElement(workbookXml, sheetName)?.relationshipId
-  if (relationshipId === undefined)
-    throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
-
-  // GladOffice: one relationship reader (canonical-xml.ts), never a pattern over the raw
-  // part: a commented-out relationship cannot redirect an edit (Codex review 11)
-  const relsPath = 'xl/_rels/workbook.xml.rels'
-  const target = relationshipTargets(await reader.readText(relsPath), relsPath).find(
-    (relationship) => relationship.id === relationshipId,
-  )?.part
-  if (target === undefined) throw new Error(`Relationship ${relationshipId} was not found.`)
-  return target
+  const part = (await workbookParts(reader)).sheets.get(sheetName)
+  if (part === undefined) throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
+  return part
 }
 
 function replaceSheetName(workbookXml: string, before: string, after: string): string {

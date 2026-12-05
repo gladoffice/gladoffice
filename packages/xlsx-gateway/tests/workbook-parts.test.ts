@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/editors/spreadsheet.md, Relationships (Codex review 12): one lookup of the
+// workbook and its worksheets for the planner, the cross-sheet pass and the removal of
+// formula results, by namespace-resolved ids and exact relationship types.
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+import { NonCanonicalPart } from '../src/gateway/canonical-xml'
+import { formulaResultsRemoved } from '../src/gateway/formula-results'
+import { workbookParts } from '../src/gateway/workbook-parts'
+import { createBufferEntrySource, planCellEditsToXlsx } from '../src/gateway/xlsx-gateway'
+
+const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const PKG = 'http://schemas.openxmlformats.org/package/2006/relationships'
+const sheet = (rows: string) =>
+  `<worksheet xmlns="${MAIN}"><sheetData>${rows}</sheetData></worksheet>`
+
+const parts = (extra: Record<string, string> = {}) =>
+  new Map<string, string>([
+    [
+      '[Content_Types].xml',
+      `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>`,
+    ],
+    [
+      '_rels/.rels',
+      `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    ],
+    [
+      'xl/_rels/workbook.xml.rels',
+      `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`,
+    ],
+    [
+      'xl/workbook.xml',
+      `<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets><sheet name="One" sheetId="1" r:id="rId1"/><sheet name="Two" sheetId="2" r:id="rId2"/></sheets></workbook>`,
+    ],
+    ['xl/worksheets/sheet1.xml', sheet('<row r="1"><c r="A1"><v>1</v></c></row>')],
+    ['xl/worksheets/sheet2.xml', sheet('<row r="1"><c r="A1"><v>2</v></c></row>')],
+    ...Object.entries(extra),
+  ])
+const sourceOf = (map: Map<string, string>) => ({
+  paths: async () => [...map.keys()],
+  readText: async (path: string) => {
+    const text = map.get(path)
+    if (text === undefined) throw new Error(`missing ${path}`)
+    return text
+  },
+})
+async function zip(map: Map<string, string>): Promise<Buffer> {
+  const out = new JSZip()
+  for (const [name, text] of map) out.file(name, text)
+  return out.generateAsync({ type: 'nodebuffer' })
+}
+
+describe('workbookParts', () => {
+  // P1-2: `r` declared for an extension, the Office id under another prefix
+  it('reads a sheet id by its namespace, never by the spelling r:id', async () => {
+    const map = parts({
+      'xl/workbook.xml': `<workbook xmlns="${MAIN}" xmlns:rel="${REL}" xmlns:r="urn:vendor"><sheets><sheet name="One" sheetId="1" rel:id="rId1" r:id="rId2"/><sheet name="Two" sheetId="2" rel:id="rId2"/></sheets></workbook>`,
+    })
+    const { sheets } = await workbookParts(sourceOf(map))
+    expect(sheets.get('One')).toBe('xl/worksheets/sheet1.xml')
+    const plan = await planCellEditsToXlsx(await createBufferEntrySource(await zip(map)), [
+      { sheetName: 'One', row: 0, column: 0, writeValue: true, cell: { value: 4242 } },
+    ])
+    expect(plan.replaced.get('xl/worksheets/sheet1.xml')).toContain('<v>4242</v>')
+    expect(plan.replaced.has('xl/worksheets/sheet2.xml')).toBe(false)
+  })
+
+  // P1-7: a vendor type that ends like officeDocument names no workbook
+  it('takes only the exact officeDocument and worksheet types', async () => {
+    const map = parts({
+      '_rels/.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId0" Type="https://example.test/vendor/officeDocument" Target="xl/other.xml"/><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+      'xl/other.xml': `<workbook xmlns="${MAIN}"><sheets/></workbook>`,
+      'xl/worksheets/sheet2.xml': sheet(`<row r="1"><c r="A1"><f>'One'!A1</f><v>10</v></c></row>`),
+    })
+    const { workbook, worksheets } = await workbookParts(sourceOf(map))
+    expect(workbook).toBe('xl/workbook.xml')
+    expect(worksheets).toEqual(['xl/worksheets/sheet1.xml', 'xl/worksheets/sheet2.xml'])
+    const { replaced } = await formulaResultsRemoved(sourceOf(map))
+    expect(replaced.get('xl/worksheets/sheet2.xml')).not.toContain('<v>10</v>')
+  })
+
+  it('refuses a sheet with two Office ids, two sheets of one name or one part', async () => {
+    for (const sheets of [
+      `<sheet name="One" sheetId="1" r:id="rId1" rel:id="rId2"/>`,
+      `<sheet name="One" sheetId="1" r:id="rId1"/><sheet name="One" sheetId="2" r:id="rId2"/>`,
+      `<sheet name="One" sheetId="1" r:id="rId1"/><sheet name="Two" sheetId="2" r:id="rId1"/>`,
+    ])
+      await expect(
+        workbookParts(
+          sourceOf(
+            parts({
+              'xl/workbook.xml': `<workbook xmlns="${MAIN}" xmlns:r="${REL}" xmlns:rel="${REL}"><sheets>${sheets}</sheets></workbook>`,
+            }),
+          ),
+        ),
+      ).rejects.toThrow(NonCanonicalPart)
+  })
+
+  // P2: a sheet stored outside xl/worksheets still follows a row insertion on another sheet
+  it('the cross-sheet pass finds worksheets by relationship, wherever they are stored', async () => {
+    const map = parts({
+      'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${PKG}"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/worksheet" Target="other/summary.xml"/></Relationships>`,
+      'xl/other/summary.xml': sheet(`<row r="1"><c r="A1"><f>One!A1</f></c></row>`),
+    })
+    map.delete('xl/worksheets/sheet2.xml')
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(await zip(map)),
+      [],
+      [{ sheetName: 'One', ops: [{ kind: 'insert-rows', index: 0, count: 1 }] }],
+    )
+    expect(plan.replaced.get('xl/other/summary.xml')).toContain('<f>One!A2</f>')
+  })
+})

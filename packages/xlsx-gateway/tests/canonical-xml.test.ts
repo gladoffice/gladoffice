@@ -42,10 +42,15 @@ describe('canonicalPart', () => {
     ['a doctype', `<!DOCTYPE worksheet>${sheet('')}`],
     ['a prefixed element <x:row>', sheet(`<x:row xmlns:x="${MAIN}" r="1"/>`)],
     [
-      'mc:AlternateContent inside sheetData',
+      'a <f> inside mc:AlternateContent',
       sheet(
         '<row r="1"><c r="B1"><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="x"><f>A1*2</f></mc:Choice><mc:Fallback><f>A1*2</f></mc:Fallback></mc:AlternateContent><v>4</v></c></row>',
       ),
+    ],
+    // Codex review 12, P1-6: a whole sheetData per alternative
+    [
+      'a <sheetData> inside mc:AlternateContent',
+      `<worksheet xmlns="${MAIN}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:AlternateContent><mc:Choice Requires="x"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData></mc:Choice><mc:Fallback><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData></mc:Fallback></mc:AlternateContent></worksheet>`,
     ],
     ['markup the reader cannot read', sheet('<row r="1" r="2"/>')],
   ])('refuses %s', (reason, xml) => {
@@ -55,12 +60,18 @@ describe('canonicalPart', () => {
     )
   })
 
+  it('keeps an mc:AlternateContent around other vocabularies only', () => {
+    // Excel writes x15ac:absPath this way in about a third of the corpus's workbooks
+    const xml = `<workbook xmlns="${MAIN}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:AlternateContent><mc:Choice Requires="x15"><x15ac:absPath xmlns:x15ac="http://schemas.microsoft.com/office/spreadsheetml/2010/11/ac" url="C:\\"/></mc:Choice></mc:AlternateContent><sheets/></workbook>`
+    expect(canonicalPart(xml, 'xl/workbook.xml')).toBe(xml)
+  })
+
   it('refuses a calcPr inside mc:AlternateContent', () => {
     const xml =
       `<workbook xmlns="${MAIN}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><sheets/>` +
       '<mc:AlternateContent><mc:Choice Requires="x"><calcPr calcId="1"/></mc:Choice><mc:Fallback/></mc:AlternateContent></workbook>'
     expect(() => canonicalPart(xml, 'xl/workbook.xml')).toThrow(
-      'a calcPr inside mc:AlternateContent',
+      'a <calcPr> inside mc:AlternateContent',
     )
   })
 

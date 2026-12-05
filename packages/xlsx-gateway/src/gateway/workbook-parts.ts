@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: Apache-2.0
+// The one way a save finds the workbook part and its worksheets (docs/spec/editors/
+// spreadsheet.md, Relationships): the package relationship of exactly the Office
+// officeDocument type, the workbook's relationships of exactly the worksheet type, and each
+// <sheet>'s id in the Office relationships namespace under whatever prefix binds it, all
+// through the canonical reader. The save planner, the cross-sheet pass and the removal of
+// formula results use it; anything ambiguous refuses (Codex review 12).
+import { attributeValue, xmlTags } from '@gladoffice/platform/xml-tag'
+import {
+  canonicalPart,
+  isRelationshipType,
+  NonCanonicalPart,
+  relationshipTargets,
+} from './canonical-xml'
+import type { EntrySource } from './xlsx-core'
+
+/** A part the save cannot process: the save fails with this message. */
+export class FormulaResultsError extends Error {
+  constructor(part: string, why: string) {
+    super(`The workbook could not be saved: ${part} ${why}.`)
+    this.name = 'FormulaResultsError'
+  }
+}
+
+type PartReader = Pick<EntrySource, 'paths' | 'readText'>
+
+const SPREADSHEETML = new Set([
+  'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+  'http://purl.oclc.org/ooxml/spreadsheetml/main',
+])
+const RELATIONSHIPS_NAMESPACES = new Set([
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+  'http://purl.oclc.org/ooxml/officeDocument/relationships',
+])
+
+/**
+ * The ZIP entry of a part, matched as Open Packaging Conventions match part names (letter
+ * case ignored); throws when no entry or more than one matches.
+ */
+export function entryOf(entries: readonly string[], part: string): string {
+  const folded = part.toLowerCase()
+  const matches = entries.filter((name) => name.replaceAll('\\', '/').toLowerCase() === folded)
+  if (matches.length === 1) return matches[0]!
+  throw new FormulaResultsError(
+    part,
+    matches.length ? 'is stored twice, in different letter case' : 'is missing',
+  )
+}
+
+/** `xl/workbook.xml` → `xl/_rels/workbook.xml.rels` */
+export const relsOf = (part: string): string => {
+  const slash = part.lastIndexOf('/')
+  return `${part.slice(0, slash + 1)}_rels/${part.slice(slash + 1)}.rels`
+}
+
+/** The workbook of a package and its worksheets, as ZIP entry names. */
+export interface WorkbookParts {
+  readonly workbook: string
+  /** every worksheet the workbook's relationships name */
+  readonly worksheets: readonly string[]
+  /** sheet name → worksheet entry, for the <sheet> elements that name one */
+  readonly sheets: ReadonlyMap<string, string>
+}
+
+export async function workbookParts(source: PartReader): Promise<WorkbookParts> {
+  const entries = (await source.paths()).filter((name) => !name.endsWith('/'))
+  const read = async (part: string) => {
+    let text: string
+    try {
+      text = await source.readText(part)
+    } catch (error) {
+      if (error instanceof NonCanonicalPart) throw error
+      throw new FormulaResultsError(part, 'could not be read')
+    }
+    return canonicalPart(text, part)
+  }
+  const relationships = async (relsPart: string) =>
+    relationshipTargets(await read(entryOf(entries, relsPart)), relsPart)
+  const main = (await relationships('_rels/.rels')).find(
+    (relationship) =>
+      isRelationshipType(relationship.type, 'officeDocument') && !relationship.external,
+  )?.part
+  if (!main) throw new FormulaResultsError('_rels/.rels', 'names no workbook')
+  const workbook = entryOf(entries, main)
+  const targets = new Map<string, string>()
+  for (const relationship of await relationships(relsOf(main)))
+    if (isRelationshipType(relationship.type, 'worksheet') && relationship.part)
+      targets.set(relationship.id, entryOf(entries, relationship.part))
+  const workbookXml = await read(workbook)
+  const sheets = new Map<string, string>()
+  const used = new Set<string>()
+  for (const element of sheetElements(workbookXml, workbook)) {
+    const part = element.id === undefined ? undefined : targets.get(element.id)
+    if (element.name === undefined || part === undefined) continue
+    if (sheets.has(element.name))
+      throw new NonCanonicalPart(workbook, `two sheets named ${element.name}`)
+    if (used.has(part)) throw new NonCanonicalPart(workbook, `two sheets sharing ${part}`)
+    sheets.set(element.name, part)
+    used.add(part)
+  }
+  return { workbook, worksheets: [...targets.values()], sheets }
+}
+
+/** A workbook's <sheet> element: its span, its name and its Office relationship id. */
+export interface SheetElementSpan {
+  readonly start: number
+  readonly end: number
+  readonly name: string | undefined
+  readonly id: string | undefined
+}
+
+/**
+ * The workbook's <sheet> elements (workbook/sheets/sheet in SpreadsheetML), each id read
+ * in the Office relationships namespace under whatever prefix binds it; a sheet with two
+ * such ids refuses. `workbookXml` is in the canonical spelling.
+ */
+export function sheetElements(workbookXml: string, part = 'xl/workbook.xml'): SheetElementSpan[] {
+  const found: SheetElementSpan[] = []
+  // the prefixes bound to the relationships namespace, per open element
+  const scopes: Set<string>[] = []
+  let open:
+    { start: number; depth: number; name: string | undefined; id: string | undefined } | undefined
+  for (const tag of xmlTags(workbookXml)) {
+    if (tag.kind === 'end') {
+      scopes.pop()
+      if (open && tag.depth === open.depth) {
+        found.push({ start: open.start, end: tag.end, name: open.name, id: open.id })
+        open = undefined
+      }
+      continue
+    }
+    const scope = new Set(scopes.at(-1))
+    for (const attribute of tag.attributes) {
+      if (!attribute.name.startsWith('xmlns:')) continue
+      const prefix = attribute.name.slice(6)
+      if (RELATIONSHIPS_NAMESPACES.has(attribute.value)) scope.add(prefix)
+      else scope.delete(prefix)
+    }
+    if (!tag.selfClosing) scopes.push(scope)
+    if (
+      tag.local !== 'sheet' ||
+      tag.depth !== 2 ||
+      tag.namespace === undefined ||
+      !SPREADSHEETML.has(tag.namespace)
+    )
+      continue
+    const ids = tag.attributes.filter(
+      (attribute) => attribute.name.endsWith(':id') && scope.has(attribute.name.slice(0, -3)),
+    )
+    if (ids.length > 1) throw new NonCanonicalPart(part, 'a sheet with two relationship ids')
+    const element = { name: attributeValue(tag, 'name'), id: ids[0]?.value }
+    if (tag.selfClosing) found.push({ start: tag.start, end: tag.end, ...element })
+    else open = { start: tag.start, depth: tag.depth, ...element }
+  }
+  return found
+}
