@@ -90,7 +90,9 @@ describe.each(files)('%s', (name, file) => {
     } finally {
       await client.close(meta.sessionId)
     }
-  }, 60_000)
+    // two saves and three full reads of the 50,000-row workbook: about 36 s alone, past
+    // 60 s beside the other suites
+  }, 120_000)
 
   it.skipIf(!xmllintAvailable())(
     'a saved workbook with one cell changed passes the Office schema check',
