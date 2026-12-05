@@ -12,6 +12,7 @@
     label,
     value,
     onChange,
+    onCommit,
     step = 1,
     min,
     max,
@@ -23,6 +24,8 @@
     label: string
     value: number | ''
     onChange(value: number, mergeKey: string): void
+    /** the typing is done (the field is left, or Enter): a tidy-up that must not run per key */
+    onCommit?(mergeKey: string): void
     step?: number
     min?: number
     max?: number
@@ -39,6 +42,11 @@
    * 360), and the next key must add to what was typed, not to that.
    */
   let typed = $state<string | null>(null)
+
+  function commit() {
+    if (typed !== null && mergeKey) onCommit?.(mergeKey)
+    typed = null
+  }
 </script>
 
 <!-- the number field is the shared form control: no spin buttons (shell.md, UI consistency) -->
@@ -65,8 +73,9 @@
       onfocus={() => {
         mergeKey = nextMergeKey(fieldKey)
       }}
-      onblur={() => {
-        typed = null
+      onblur={commit}
+      onkeydown={(event) => {
+        if (event.key === 'Enter') commit()
       }}
       oninput={(event) => {
         typed = event.currentTarget.value

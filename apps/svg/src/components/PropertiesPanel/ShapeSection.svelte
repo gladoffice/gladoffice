@@ -70,6 +70,21 @@
     )
   }
 
+  /**
+   * Once a radius is typed: an ry equal to rx is left out, as the file leaves it out. Not per
+   * key, or typing 30 over an rx of 1 with ry 3 would drop ry at the 3 and lose it.
+   */
+  function tidyRadii(mergeKey: string): void {
+    execute(
+      eachNode(rects, (node) => {
+        const tidy = roundedCorners(node.rx, node.ry ?? node.rx)
+        return tidy.ry === node.ry ? undefined : tidy
+      }),
+      'Set corner radius',
+      mergeKey,
+    )
+  }
+
   function setArcType(type: ArcType): void {
     execute(
       eachNode(ellipses, (node) => (isPartialEllipse(node) ? { arcType: type } : undefined)),
@@ -88,15 +103,13 @@
         value={sharedValue(rects.map((node) => node.rx))}
         min={0}
         onChange={(value, mergeKey) =>
+          // an absent ry follows rx, as in SVG; a set one stays while typing
           execute(
-            // an absent ry follows rx, as in SVG
-            eachNode(rects, (node) => {
-              const rx = Math.max(0, value)
-              return roundedCorners(rx, node.ry ?? rx)
-            }),
+            eachNode(rects, () => ({ rx: Math.max(0, value) })),
             'Set corner radius',
             mergeKey,
           )}
+        onCommit={tidyRadii}
       />
       <NumericProperty
         fieldKey="rect-ry"
@@ -105,10 +118,11 @@
         min={0}
         onChange={(value, mergeKey) =>
           execute(
-            eachNode(rects, (node) => roundedCorners(node.rx, Math.max(0, value))),
+            eachNode(rects, () => ({ ry: Math.max(0, value) })),
             'Set corner radius',
             mergeKey,
           )}
+        onCommit={tidyRadii}
       />
     </div>
   </section>

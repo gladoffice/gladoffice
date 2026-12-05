@@ -25,6 +25,8 @@ function setup(node: BoneNode) {
     fireEvent.focus(input)
     input.value = value
     fireEvent.input(input)
+    // leaving the field commits the typing
+    fireEvent.blur(input)
     flushSync()
   }
   const button = (name: string) => view.getByRole('button', { name }) as HTMLButtonElement
@@ -74,6 +76,27 @@ describe('Properties › Rectangle and Ellipse', () => {
     const box = setup({ ...rect('width', { x: 10, y: 10 }) })
     box.type('Radius X', '5')
     expect(box.current<RectNode>()).toMatchObject({ width: 40, height: 20, rx: 5 })
+  })
+
+  it('typing Radius X digit by digit keeps a differing Radius Y', () => {
+    const box = setup({ ...rect('box', { x: 10, y: 10 }), rx: 1, ry: 3 } as RectNode)
+    const input = box.view.getByRole('spinbutton', { name: 'Radius X' }) as HTMLInputElement
+    fireEvent.focus(input)
+    input.value = ''
+    for (const key of ['3', '0']) {
+      input.value += key
+      fireEvent.input(input)
+      flushSync()
+    }
+    fireEvent.blur(input)
+    flushSync()
+    expect(box.current<RectNode>()).toMatchObject({ rx: 30, ry: 3 })
+    // equal radii once typed: ry is left out
+    box.type('Radius Y', '30')
+    expect(box.current<RectNode>().ry).toBeUndefined()
+    // the typing and its tidy-up are one undo step
+    box.editor.document.undo()
+    expect(box.current<RectNode>()).toMatchObject({ rx: 30, ry: 3 })
   })
 
   it('typing an angle digit by digit keeps the other angle and the arc type', () => {
