@@ -145,12 +145,14 @@ export class XlsxWorkerClient {
   archiveManifest(bytes: Uint8Array): Promise<ArchiveEntry[]> {
     return this.request('archiveManifest', [this.hold(bytes)])
   }
+  /** `exact`: only the rows asked for, without the shared-formula rows the planner needs. */
   readSheetRows(
     bytes: Uint8Array,
     name: string,
     rows: readonly number[],
+    exact = false,
   ): Promise<import('./protocol').SheetRows> {
-    return this.request('readSheetRows', [this.hold(bytes), name, rows])
+    return this.request('readSheetRows', [this.hold(bytes), name, rows, exact])
   }
   readEntries(bytes: Uint8Array, names: readonly string[]): Promise<BytesEntry[]> {
     return this.request('readEntries', [this.hold(bytes), names])

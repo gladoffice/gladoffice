@@ -109,8 +109,13 @@ fn xml(bytes: &[u8]) -> Result<String, SidecarError> {
 
 /// Rows use one-based worksheet coordinates. Missing rows get an empty insertion
 /// span before the next row. Shared-formula rows also travel to the planner, which
-/// must materialize followers when an edited cell replaces their master.
-pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRows, SidecarError> {
+/// must materialize followers when an edited cell replaces their master; an `exact`
+/// read (the formula-value pass, which reads the sheet in bands) leaves them out.
+pub(crate) fn select_rows(
+    entry: impl Read,
+    requested: &[u32],
+    exact: bool,
+) -> Result<SheetRows, SidecarError> {
     let mut pending: BTreeSet<u32> = requested.iter().copied().collect();
     if pending.iter().any(|row| *row == 0 || *row > 1_048_576) {
         return Err(invalid("Worksheet row is outside Excel's grid."));
@@ -260,7 +265,7 @@ pub(crate) fn select_rows(entry: impl Read, requested: &[u32]) -> Result<SheetRo
                 _ => false,
             };
         if row_end {
-            if wanted.contains(&row) || (shared && !wanted.is_empty()) {
+            if wanted.contains(&row) || (shared && !exact && !wanted.is_empty()) {
                 let bytes = &fragment.get_ref().0;
                 total = total.saturating_add(bytes.len());
                 if total > MAX_ENTRY_BYTES as usize {
