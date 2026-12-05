@@ -70,7 +70,7 @@ import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { DOCS_EXPORT_FORMATS, GLADDOC_FOLDER, docsSaveFormats } from './save-as'
-import { captureAs, type CaptureAsMount } from './capture-as'
+import type { CaptureAsMount } from './capture-as'
 import type { DecryptedDocx } from './docx-crypto'
 
 /** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
@@ -698,8 +698,9 @@ export async function mountEditor(
         throw new Error(
           translate(currentLanguage, 'appDocsSaveAsUnsupported', { format: String(format) }),
         )
+      // Save As in another format loads with its first use (Docs' onUseAfterOpen)
       if (!background && target !== sourceFormat)
-        return captureAs(captureAsMount, target, keepAlive)
+        return (await import('./capture-as')).captureAs(captureAsMount, target, keepAlive)
       await waitUntilReady()
       if (disposed || !controller) throw closedError()
       if (markdown) {

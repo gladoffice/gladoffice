@@ -682,6 +682,14 @@ export const kindBuild = {
         why: "the agent tools' executors, loaded with an agent's first tool call (agent-surface.ts)",
       },
       {
+        module: /\/apps\/docs\/src\/renderer\/ai\/render\.ts$/,
+        why: "the agent's render tool, its drawing loaded with the first render (docs-shared-agent.md, Render)",
+      },
+      {
+        module: /\/apps\/docs\/src\/web\/capture-as\.ts$/,
+        why: 'Save As in another format (docs-format-entry.md), loaded with its first use',
+      },
+      {
         module:
           /\/packages\/image-editor\/src\/agent\/picture-search-tool\.ts$|\/apps\/svg\/src\/agent\/asset-tools\.ts$/,
         why: "the agent's picture_search and svg_asset_search, with the library picture or SVG asset an insert_picture names (agent-editors.md, Library pictures and SVG assets in Docs and PDF; library-tools.ts), so a first offline call finds them",

@@ -12,32 +12,15 @@ import {
   renderPages,
   renderRatio,
   renderScale,
-  renderTool,
 } from '@gladoffice/platform/agent-render'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from '../gladoffice-fonts'
 import { isBlankPicture } from './blank-picture'
+import type { DocsPagePreview } from './render-tool'
 
-/** The page preview's switch (the View menu's Page preview). */
-export interface DocsPagePreview {
-  readonly shown: boolean
-  show(shown: boolean): void
-}
-
-export const DOCS_RENDER = renderTool(
-  'Picture of document pages as laid out for print and PDF (paper size, margins, headers and footers, page breaks). pages lists one-based page numbers, up to 4 (default: the first page in view of the page preview, else page 1).',
-  {
-    pages: {
-      type: 'array',
-      items: { type: 'integer', minimum: 1 },
-      minItems: 1,
-      maxItems: 4,
-      uniqueItems: true,
-      description: 'One-based page numbers (default: the page in view)',
-    },
-  },
-)
+// the definition, listed at once, lives in ./render-tool; this module loads with the first call
+export { DOCS_RENDER, type DocsPagePreview } from './render-tool'
 
 /** How long a preview that was just opened may take to lay out its first page. */
 const PREVIEW_WAIT_MS = 15_000

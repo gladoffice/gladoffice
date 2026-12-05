@@ -69,7 +69,7 @@ import type { DocsAgentStorePort } from './store-access'
 import { remap, whileActive, withinBatch } from './agent-steps'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
 import { toBase64 } from '@gladoffice/platform/base64'
-import { DOCS_RENDER, renderDocs, type DocsPagePreview } from './render'
+import { DOCS_RENDER, type DocsPagePreview } from './render-tool'
 import { REFERENCE_TOOLS, executeReferenceTool, type ReferenceStores } from './reference-tools'
 import { advertiseDocsTools, readDocsGuide } from './guide'
 import { loadMoreOps } from '@gladoffice/docs-core/ai/more-op-catalog'
@@ -489,7 +489,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       }
     }
     if (call.name === DOCS_RENDER.tool.name && options.pagePreview)
-      return renderDocs(
+      // the drawing loads with the first render (Docs' onUseAfterOpen keeps it offline)
+      return (await import('./render')).renderDocs(
         editor,
         options.pagePreview,
         call.input,
