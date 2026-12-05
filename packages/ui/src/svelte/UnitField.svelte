@@ -73,6 +73,9 @@
   function commit(): void {
     const raw = text
     text = null
+    // the field shows the value again even when no update ran since the typing (a refused
+    // text, or input and commit in one task); a committed value redraws it after
+    if (field) field.value = shown
     if (raw === null || raw.trim() === shown) return
     if (raw.trim() === '') {
       if (allowEmpty) onCommit(null)

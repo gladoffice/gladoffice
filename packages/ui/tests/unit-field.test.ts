@@ -73,6 +73,16 @@ it('an unreadable value or Escape goes back; the range clamps; arrows step', () 
   expect(onCommit).toHaveBeenLastCalledWith(13)
 })
 
+it('a refused value typed and committed in one task still goes back', () => {
+  const { field, onCommit } = render()
+  field.value = 'abc'
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.dispatchEvent(new FocusEvent('blur'))
+  flushSync()
+  expect(onCommit).not.toHaveBeenCalled()
+  expect(field.value).toBe('12')
+})
+
 it('an empty value shows an empty field and commits null only when allowed', () => {
   const { field, onCommit } = render({ value: null, allowEmpty: true })
   expect(field.value).toBe('')
