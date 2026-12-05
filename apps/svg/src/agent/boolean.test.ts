@@ -161,7 +161,7 @@ describe('boolean ops', () => {
   it("a boolean is refused when the bottom layer's paint is kept from the file", async () => {
     const top = createPath({ id: 'top', d: 'M5 0H15V10H5Z' })
     // a fill, an inherited colour and a stroke the model does not hold (Codex r6, 1 to 3)
-    for (const attrs of [
+    for (const attrs of <Record<string, string>[]>[
       { fill: 'currentColor', color: 'red' },
       { fill: 'currentColor', color: 'inherit' },
       { stroke: 'currentColor', color: 'red' },
