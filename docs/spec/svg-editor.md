@@ -529,37 +529,43 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
 - **Several layers selected:** an edit changes the one value edited on each layer and
   keeps each layer's others: a shadow field leaves the other shadow fields, a stroke width,
   dash, cap or join changes only the layers with a stroke, and Add shadow or Add stroke
-  leaves a layer that has one. A stroke the model cannot paint (`stroke="url(#dots)"`) is a
-  stroke like any other: its width, cap and join are modelled (SVG's initial 1, butt and
-  miter where the element sets none) and its paint is kept as written, as a kept fill is;
-  it exports unchanged, and a new paint replaces only the paint. The fill or stroke picker
-  of several layers offers only None and Solid, and the colour and alpha of a solid paint
-  they share; Solid starts from the paint's own colour and alpha (a gradient's first
-  stop). A shared gradient is shown,
-  not edited (its angle and centre are one layer's box): gradients are edited one layer at
-  a time. Different paints (two gradients differing only in a stop included) show Mixed,
-  with nothing to edit but None and Solid. A gradient stop's colour reads its own alpha
-  (`rgba()`, `#rrggbbaa`) with its opacity. A number field shows what is typed until it
-  is left, so the next key adds to the typed text, not to the value the model reads back;
-  a tidy-up such as leaving out an `ry` equal to `rx` runs once the field is left or Enter
-  is pressed, in the same undo step, and the next typing is an undo step of its own. Every
-  number field of Properties and the colour picker is one component (`NumberInput`) with
-  this rule. A path's outline is measured once per path data, so a colour drag measures
-  no outline again.
-  Acceptance (`PropertiesPanel.multi.test.ts`, `ShapeSection.test.ts`): `one shadow field
-changes only that field on each layer`, `adding a shadow leaves a layer that has one
-alone`, `different paints offer no gradient edit, and a solid colour replaces them all`,
-  `a gradient shared by several layers is shown, not edited`, `two gradients differing
-only in stops are Mixed, with nothing but None and Solid`, `a stop's rgba() alpha is the picker's alpha`,
-  `a kept pattern stroke is a stroke: shown, replaced by Solid in its paint only`,
-  `Solid from a shared gradient starts from its first stop's colour and alpha`,
-  `a solid paint shared by several layers keeps its colour controls`,
-  `Enter ends a gradient angle's undo step, as in every number field`,
-  `a url() stroke keeps its width, cap and join, and round-trips unchanged`,
-  `a paint-only edit does not measure a path again`,
-  `a stroke edit never gives an unstroked layer a stroke`, `adding a stroke leaves a layer
-that has one alone`, `typing Radius X digit by digit keeps a differing Radius Y`, `Enter
-ends an undo step: the next typing in the field is one of its own`.
+  leaves a layer that has one. A stroke paint the importer keeps as written (`url(…)`,
+  `context-stroke`) stays in the layer's kept attributes, as a kept fill does, and exports
+  as it came; the panel shows it read-only: Mixed, with only None and Solid, which replace
+  the stroke whole, and no width, cap, join or dash controls. The fill or stroke picker of
+  several layers offers only None and Solid, and the colour and alpha of a solid paint they
+  share; Solid starts from the paint's own colour and alpha (a gradient's first stop). A
+  shared gradient is shown, not edited (its angle and centre are one layer's box):
+  gradients are edited one layer at a time, and a gradient without stops not at all.
+  Different paints (two gradients differing only in a stop included) show Mixed, with
+  nothing to edit but None and Solid. A gradient stop's colour reads its own alpha
+  (`rgba()`, `#rrggbbaa`) with its opacity, and a new colour keeps it. Every number field
+  of Properties and the colour picker is one component (`NumberInput`): typing changes
+  nothing in the document; leaving the field or Enter sends the number as one undo step
+  (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
+  or invalid text sends nothing and shows the value again. A path's outline is measured
+  once per path data and kept (its convex hull, least recently used first out, up to two
+  million measured points together; none while a drag is in progress; emptied when
+  another document opens), so a colour drag measures no outline again.
+  Acceptance (`PropertiesPanel.multi.test.ts`, `ShapeSection.test.ts`,
+  `model/geometry-cache.test.ts`, `io/svg-import.test.ts`): `one shadow field changes only
+that field on each layer`, `adding a shadow leaves a layer that has one alone`,
+  `different paints offer no gradient edit, and a solid colour replaces them all`, `a
+gradient shared by several layers is shown, not edited`, `two gradients differing only in
+stops are Mixed, with nothing but None and Solid`, `a kept pattern stroke is read-only:
+only None or Solid, which replace it whole`, `a kept url() stroke exports from attrs as
+before: the model does not take it over`, `Solid from a shared gradient starts from its
+first stop's colour and alpha`, `a solid paint shared by several layers keeps its colour
+controls`, `a stop's rgba() alpha is the picker's alpha, and a new colour keeps it`, `a
+gradient without stops reads and turns Solid without failing`, `Enter ends a gradient
+angle's undo step, as in every number field`, `a stroke edit never gives an unstroked layer
+a stroke`, `adding a stroke leaves a layer that has one alone`, `typing Radius X digit by
+digit keeps a differing Radius Y`, `an empty or invalid field left sends nothing and shows
+the value again`, `Enter ends an undo step: the next typing in the field is one of its
+own`, `a paint-only edit does not measure a path again`, `the kept outlines stay within
+their budget, least recently used first out`, `4,097 paths measured twice in turn are
+measured once`, `a drag's outlines are measured, not kept; a new document empties the
+cache`.
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the

@@ -268,21 +268,62 @@ export function boundsFromPoints(points: Vec2[]): BBox {
  * alone). Unparsable data falls back to its end and control points as written.
  */
 function pathHull(path: string): Vec2[] {
-  const known = hulls.get(path)
-  if (known) return known
+  const { entries } = outlineCache
+  const known = entries.get(path)
+  if (known) {
+    // the most recently used outline is the last to go
+    entries.delete(path)
+    entries.set(path, known)
+    return known.hull
+  }
   const points = measureHull(path)
-  // the oldest goes first: a large drawing measures each outline once per change
-  if (hulls.size >= HULL_CACHE) hulls.delete(hulls.keys().next().value!)
-  hulls.set(path, points)
-  return points
+  const hull = convexHull(points)
+  // an outline of a drag in progress is measured, never kept: the drag's last one is kept
+  // once the drag ends
+  if (!outlineCache.live && points.length <= outlineCache.budget) {
+    entries.set(path, { hull, segments: points.length })
+    outlineCache.segments += points.length
+    for (const [oldest, entry] of entries) {
+      if (outlineCache.segments <= outlineCache.budget) break
+      entries.delete(oldest)
+      outlineCache.segments -= entry.segments
+    }
+  }
+  return hull
 }
 
 /**
- * Each path data's hull, so a paint-only edit (a colour drag over many long paths) measures
- * no outline again; callers only read the points.
+ * Each path data's convex hull, which holds its box under any matrix, so a paint-only edit
+ * (a colour drag over many long paths) measures no outline again. Bounded by the outlines'
+ * points together (`budget`, least recently used first out), not kept during a drag
+ * (`live`), and emptied when another document opens.
  */
-const hulls = new Map<string, Vec2[]>()
-const HULL_CACHE = 4096
+export const outlineCache = {
+  budget: 2_000_000,
+  segments: 0,
+  live: false,
+  entries: new Map<string, { hull: Vec2[]; segments: number }>(),
+  clear(): void {
+    this.entries.clear()
+    this.segments = 0
+  },
+}
+
+/** The convex hull of points (Andrew's monotone chain), in order round it. */
+function convexHull(points: Vec2[]): Vec2[] {
+  if (points.length <= 3) return points
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y)
+  const cross = (o: Vec2, a: Vec2, b: Vec2) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+  const half = (ordered: Vec2[]) => {
+    const chain: Vec2[] = []
+    for (const point of ordered) {
+      while (chain.length >= 2 && cross(chain.at(-2)!, chain.at(-1)!, point) <= 0) chain.pop()
+      chain.push(point)
+    }
+    return chain.slice(0, -1)
+  }
+  return [...half(sorted), ...half(sorted.reverse())]
+}
 
 function measureHull(path: string): Vec2[] {
   const cubics = pathDataToCubicPaths(path)

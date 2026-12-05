@@ -13,6 +13,7 @@ import {
   getNodeWorldBBox,
   getNodeWorldMatrix,
   normalizedBox,
+  outlineCache,
   parentIndex,
   unionBBoxes,
   type BBox,
@@ -438,6 +439,8 @@ export class CanvasInteraction {
   }
 
   onPointerDown = (event: CanvasPointerEvent): void => {
+    // the outlines of a drag are measured live, not kept (model/geometry.ts, outlineCache)
+    outlineCache.live = true
     const activeTool = this.#editor.tool.active
     const { zoom, panX, panY } = this.#editor.viewport
     const shouldPan = event.button === 1 || this.spacePressed || activeTool === 'hand'
@@ -780,6 +783,7 @@ export class CanvasInteraction {
 
   /** Pointer up and pointer cancel both end the gesture. */
   onPointerUp = (event: CanvasPointerEvent): void => {
+    outlineCache.live = false
     if (this.shapeHandles.onPointerUp(event)) {
       this.#pointTargets = null
       this.snapGuides = []

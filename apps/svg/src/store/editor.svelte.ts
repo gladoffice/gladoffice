@@ -5,7 +5,7 @@ import { boneWorldMatrices, ikBoneIds, poseAt, validIk } from '../bones/pose'
 import type { Pose, PosePatch } from '../bones/types'
 import { displayProjectAt } from '../engine/apply'
 import type { AnchorRef } from '../engine/path-edit'
-import { applyMatrix } from '../model/geometry'
+import { applyMatrix, outlineCache } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import {
   loadLocale,
@@ -229,7 +229,8 @@ class DocumentState {
     this.project = project
     this.historyRevision = revision
     if (resetHistory) {
-      // A freshly loaded document starts clean.
+      // A freshly loaded document starts clean, its outlines measured afresh.
+      outlineCache.clear()
       this.#undoStack = []
       this.#redoStack = []
       this.savedRevision = revision
