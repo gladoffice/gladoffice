@@ -86,6 +86,8 @@ describe('local agent settings', () => {
       apiKey: '',
       model: '',
       agent: 'opencode',
+      // its command was found: usable (docs/spec/ai.md, Usable configuration)
+      verified: true,
       remember: false,
     })
     expect(root.querySelector('#acp-status a')).toBeNull()

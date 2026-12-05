@@ -2,10 +2,8 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'Poskytovatel AI a nastavení místního klíče',
-  statusKeyRemembered: 'klíč uložen',
-  statusKeySession: 'klíč pouze pro tuto relaci',
-  byokTitle: 'Použijte vlastní klíč',
+  helpAbout: 'About: {topic}',
+  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
     'GladOffice nemá žádný server AI, účet ani kredity. Vybraného poskytovatele kontaktují jen tlačítka Odeslat a Otestovat připojení. Poskytovatel si může za používání účtovat poplatky.',
   provider: 'Poskytovatel',

@@ -327,6 +327,7 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
       apiKey: '',
       model: '',
       agent: agent.id,
+      ...verifiedOf(value),
       remember: value.remember === true,
     }
   }
@@ -362,6 +363,7 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
       baseUrl: url.href.replace(/\/+$/, ''),
       ...(typeof value.thinking === 'boolean' ? { thinking: value.thinking } : {}),
       ...(typeof value.pictures === 'boolean' ? { pictures: value.pictures } : {}),
+      ...verifiedOf(value),
       remember: value.remember === true,
     }
   }
@@ -369,8 +371,20 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
     provider: value.provider,
     apiKey: value.apiKey.trim(),
     model: value.model.trim(),
+    ...verifiedOf(value),
     remember: value.remember === true,
   }
+}
+/** `verified` is kept only as `true` (docs/spec/ai.md, Usable configuration). */
+const verifiedOf = (value: AiConfiguration): { verified?: true } =>
+  value.verified === true ? { verified: true } : {}
+/**
+ * Whether a configuration is usable (docs/spec/ai.md, Usable configuration): Copy prompt
+ * always; a key or a local agent once it passed its connection test.
+ */
+export function usableConfiguration(configuration: AiConfiguration | null | undefined): boolean {
+  if (!configuration) return false
+  return configuration.provider === 'prompt' || configuration.verified === true
 }
 /**
  * A provider without an endpoint: a local agent or copy prompt. The panel runs on it, and

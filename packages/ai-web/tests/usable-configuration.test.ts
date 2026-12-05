@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+// Usable configuration (docs/spec/ai.md, Usable configuration): a key once it passed a
+// connection test, a local agent once its command was found, Copy prompt always.
+import { afterEach, expect, it, vi } from 'vitest'
+import {
+  forgetConfiguration,
+  getConfiguration,
+  setConfiguration,
+  usableConfiguration,
+  validateConfiguration,
+} from '../src/settings'
+
+const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
+vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
+afterEach(async () => {
+  await forgetConfiguration()
+})
+
+// first: the session has not read the remembered configuration yet
+it('a configuration saved before verification is not usable', async () => {
+  // a remembered configuration from before 2026-12-05 has no `verified`
+  store.get.mockResolvedValue({
+    provider: 'anthropic',
+    apiKey: 'k',
+    model: 'claude-x',
+    remember: true,
+  })
+  const saved = await getConfiguration()
+  expect(saved?.model).toBe('claude-x')
+  expect(usableConfiguration(saved)).toBe(false)
+})
+
+it('a key is usable only after it passed a connection test', async () => {
+  const key = { provider: 'openai' as const, apiKey: 'k', model: 'gpt-x', remember: false }
+  expect(usableConfiguration(validateConfiguration(key))).toBe(false)
+  expect(usableConfiguration(validateConfiguration({ ...key, verified: true }))).toBe(true)
+  // only true is kept
+  expect(validateConfiguration({ ...key, verified: false })).not.toHaveProperty('verified')
+  await setConfiguration({ ...key, verified: true })
+  expect(usableConfiguration(await getConfiguration())).toBe(true)
+  expect(usableConfiguration(null)).toBe(false)
+})
+
+it('a local agent and Copy prompt are usable', () => {
+  const prompt = { provider: 'prompt' as const, apiKey: '', model: '', remember: false }
+  expect(usableConfiguration(validateConfiguration(prompt))).toBe(true)
+  const acp = { provider: 'acp' as const, apiKey: '', model: '', agent: 'custom', remember: false }
+  expect(usableConfiguration(validateConfiguration(acp))).toBe(false)
+  expect(usableConfiguration(validateConfiguration({ ...acp, verified: true }))).toBe(true)
+})

@@ -261,13 +261,7 @@ describe('incremental direct-provider streaming', () => {
     },
   )
 
-  it.each([
-    'truncated',
-    'malformed',
-    'error',
-    'named-error',
-    'array-tool',
-  ] as const)(
+  it.each(['truncated', 'malformed', 'error', 'named-error', 'array-tool'] as const)(
     'truncated malformed and failed streams release no tools and sanitize errors: %s',
     async (kind) => {
       const s = await transport()
@@ -777,7 +771,8 @@ describe('incremental direct-provider streaming', () => {
 
 // docs/spec/ai.md, Output limit: DeepSeek wrote broken JSON in a design_apply call (showcase 2026-11-05)
 describe('a tool call whose arguments are not valid JSON goes back to the model', () => {
-  const broken = '{"ops": [{"element": {"id": "date", "op": "removeElement"}, {"element": {"id": "rule"}}]}'
+  const broken =
+    '{"ops": [{"element": {"id": "date", "op": "removeElement"}, {"element": {"id": "rule"}}]}'
   it('in a stream', async () => {
     const s = await transport()
     s.write(tool(0, 'call-a', 'design_apply', broken) + tool(1, 'call-b', 'render', '{}'))

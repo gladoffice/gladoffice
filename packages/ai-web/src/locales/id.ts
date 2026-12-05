@@ -2,10 +2,8 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'Penyedia AI dan pengaturan kunci lokal',
-  statusKeyRemembered: 'kunci disimpan',
-  statusKeySession: 'kunci hanya untuk sesi ini',
-  byokTitle: 'Gunakan kunci Anda sendiri',
+  helpAbout: 'About: {topic}',
+  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
     'GladOffice tidak memiliki server AI, akun, atau kredit. Hanya Kirim dan Uji koneksi yang menghubungi penyedia pilihan Anda, dan penyedia itu mungkin memungut biaya atas penggunaannya.',
   provider: 'Penyedia',

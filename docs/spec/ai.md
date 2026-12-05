@@ -186,26 +186,49 @@ through the shell, which adds the key for the provider only`
     (`packages/ai-web/tests/key-in-shell.test.ts`); Chromium and Firefox
     `an editor frame cannot read the key: it is on no global and requests go through the
 shell` (`packages/ai-web/tests/browser/vault.spec.ts`).
-  - Until a provider is configured, no AI control is visible anywhere. Document
-    content is never hidden with them: a Docs block an outside AI edited carries the AI
-    highlight class `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it
-    visible (`a Docs block an outside client wrote shows at once with no AI provider
-set`).
-  - The settings (`panel.ts`) hold only the provider, model, key, Thinking,
-    Remember, Forget and Test connection, and, once a provider is configured, the
-    Instructions (below). They have no chat and send a request only when Test connection is
-    clicked; conversations run in the agent panel.
-  - **Where they show** (owner decision, 2026-11-30; shell.md, Header and Agent dock): there
-    is no settings modal. The shell's one AI button opens the agent dock; until a provider is
-    configured, and on Home, the dock is these settings, expanded. Once one is configured
-    they sit at the top of the dock over the assistant, collapsed to their summary: "AI
-    provider and local key settings" and one status line, provider · model · whether the
-    key is remembered ("key remembered") or kept for this session only ("key for this session
-    only"); a local agent shows its agent and Copy prompt only its name. Clicking the summary
-    expands the whole form in the dock (`mountAiPanel` option `open`; its handle's `setOpen`,
-    `open` and `focus`). Acceptance (`packages/ai-web/tests/panel-summary.test.ts`): `the
-collapsed AI settings say provider, model and whether the key is remembered`, `a remembered
-key says so`.
+  - **Usable configuration** (owner decision, 2026-12-05). A configuration is _usable_ when
+    its key passed a connection test (`verified: true`, stored with the configuration and
+    remembered with it), when it is a local agent (ACP) whose command was found (also
+    `verified: true`), or when it is Copy prompt (`usableConfiguration` in
+    `packages/ai-web/src/settings.ts`). A saved configuration without `verified` (saved
+    before this decision) is not usable until "Use these settings" is pressed again. Until
+    a configuration is usable no assistant control is visible anywhere: the assistant tab,
+    the editors' AI controls behind the AI gate and every control with the AI mark (the
+    shell's `ai.available` follows usability, not a saved configuration). The top bar's AI
+    button is the exception: it is always shown (shell.md, Agent dock). Document content is
+    never hidden with them: a Docs block an outside AI edited carries the AI highlight class
+    `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it visible (`a Docs block
+an outside client wrote shows at once with no AI provider set`). Acceptance
+    (`packages/ai-web/tests/usable-configuration.test.ts`): `a key is usable only after it
+passed a connection test`, `a local agent and Copy prompt are usable`, `a configuration
+saved before verification is not usable`.
+  - **Use these settings runs the connection test** (owner decision, 2026-12-05; the request
+    goes only to the user's own provider). The form's values are tested first, as Test
+    connection tests them (a local agent: its command is looked up; Copy prompt: nothing to
+    test), then saved with `verified` set to whether the test passed. Passed: the saved line
+    and, when no usable configuration existed before, the shell's modal "The AI assistant is
+    ready" with **Go to AI assistant** (the dock switches to the assistant tab) and
+    **Cancel** (`mountAiPanel` option `onReady`). Failed: the provider problem in plain
+    words under the buttons, and the configuration is saved but not usable, so no check
+    mark and no assistant tab. Test connection stays: it tests without saving. A connected
+    provider that does not list the model passes (the model may still answer; the line
+    says it is not listed). Acceptance (`packages/ai-web/tests/panel-use-settings.test.ts`):
+    `Use these settings tests first and saves a passing key as verified`, `a failing test
+saves the configuration unverified and names the problem`, `onReady fires only when no
+usable configuration existed before`.
+  - The settings (`panel.ts`) hold only the provider, model, key, Thinking, Remember, Forget
+    and Test connection, and, once a provider is configured, the Instructions (below). They
+    have no chat; conversations run in the assistant.
+  - **Where they show** (owner decision, 2026-12-05, replacing the collapsed summary of
+    2026-11-30; shell.md, Agent dock): the settings are the dock's **key tab**, a plain form:
+    no disclosure, no summary line and no heading of their own ("AI provider and local key
+    settings", its status line and "Bring your own key" are gone). Long help texts sit
+    behind a small **?** toggle after their field, one pattern everywhere (a native
+    disclosure whose summary is a "?" named "About: {topic}"): the provider's help with the
+    no-server note, Thinking, pictures, Remember and the Instructions; short lines (the
+    added hosts note, the agent vendor's terms) stay as they are. Acceptance
+    (`packages/ai-web/tests/panel-help.test.ts`): `the settings show the form without a
+summary or a heading`, `long help texts open from a ? toggle after their field`.
   - **The AI mark** (owner decision, 2026-11-30). Every control that sends content to the
     user's AI provider shows one small star after its label: the AI button's star (lucide
     Astroid) filled, in `--color-brand-secondary`, with the tooltip "Uses your AI provider"

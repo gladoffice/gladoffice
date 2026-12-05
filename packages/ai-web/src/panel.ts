@@ -25,6 +25,8 @@ import {
   providerOrigin,
   setConfiguration,
   setInstructions,
+  usableConfiguration,
+  validateConfiguration,
   type AiInstructions,
   type InstructionEditor,
 } from './settings'
@@ -120,18 +122,15 @@ export interface AiPanelOptions {
    */
   agentHost?: () => AgentHost | undefined | Promise<AgentHost | undefined>
   /**
-   * Whether the settings start expanded (the default). The agent dock collapses them to
-   * their summary line once a provider is configured (docs/spec/shell.md, Agent dock).
+   * "Use these settings" passed its connection test and no usable configuration existed
+   * before: the shell offers the assistant (docs/spec/ai.md, Use these settings runs the
+   * connection test).
    */
-  open?: boolean
+  onReady?: () => void
 }
 
 export interface AiPanelHandle {
   dispose(): void
-  /** expand or collapse the settings under their summary line */
-  setOpen(open: boolean): void
-  /** whether the settings are expanded now */
-  readonly open: boolean
   /** focus the first field (the provider menu) */
   focus(): void
   /** the Instructions section follows the active tab's editor; the rest of the form stays */
@@ -149,6 +148,11 @@ export async function mountAiPanel(
     return format(strings[own] ?? en[own], params)
   }
   const h = (key: AiPanelKey) => escapeMarkup(t(key))
+  /** A long help text behind a small "?" toggle after its field (docs/spec/ai.md, Where they show). */
+  const help = (topic: AiPanelKey, body: string) => {
+    const name = escapeMarkup(t('helpAbout', { topic: t(topic) }))
+    return `<details class="help"><summary aria-label="${name}" title="${name}">?</summary>${body}</details>`
+  }
   const host = document.createElement('div')
   container.append(host)
   const root = host.attachShadow({ mode: 'open' })
@@ -161,19 +165,18 @@ export async function mountAiPanel(
     button {padding:8px 12px;border-radius:var(--radius-md,6px);border:1px solid var(--border,ButtonBorder);background:var(--hover,ButtonFace);cursor:pointer} button:disabled {opacity:.6;cursor:wait}
     button[type=submit] {border-color:var(--accent,ButtonBorder);background:var(--accent,ButtonFace);color:var(--surface,ButtonText)}
     .buttons {display:flex;gap:8px;flex-wrap:wrap} .muted {font-size:12px;color:var(--text-secondary,GrayText)} [role=status] {white-space:pre-wrap;margin:10px 0}
-    details {border-bottom:1px solid var(--border,ButtonBorder)} summary {padding:12px 16px;cursor:pointer}
-    .summary-status {display:block;overflow-wrap:anywhere} .summary-status:empty {display:none}
+    details.help {margin:-6px 0 10px} details.help > summary {list-style:none;display:inline-grid;place-items:center;inline-size:20px;block-size:20px;border:1px solid var(--border,ButtonBorder);border-radius:50%;font-size:12px;line-height:1;color:var(--text-secondary,GrayText);cursor:pointer}
+    details.help > summary::-webkit-details-marker {display:none} details.help[open] > summary {color:var(--text,CanvasText);background:var(--hover,ButtonFace)} details.help p {margin:6px 0}
+    label[hidden] + details.help {display:none}
     fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden] {display:none}
     textarea {display:block;width:100%;margin-top:4px;resize:vertical}
     .acp-status p {margin:4px 0} .acp-line {display:flex;gap:8px;align-items:center;flex-wrap:wrap} .acp-line code {overflow-wrap:anywhere} .acp-copy {padding:2px 8px}
     .acp-local h3 {font-size:15px;margin:16px 0 4px} .acp-local label {margin:6px 0} .acp-notice {border:1px solid var(--border,ButtonBorder);border-radius:6px;padding:4px 12px;margin:6px 0} .acp-notice ul {margin:4px 0;padding-inline-start:20px} .acp-local [hidden] {display:none}
   </style>
-  <details id="settings-details"${options.open === false ? '' : ' open'}><summary>${h('settingsSummary')}<span id="summary-status" class="muted summary-status"></span></summary><form id="settings" class="gladoffice-form">
-    <h2>${h('byokTitle')}</h2>
-    <p class="muted">${h('byokNote')}</p>
+  <form id="settings" class="gladoffice-form">
     <label>${h('provider')}<select id="provider"></select></label>
+    ${help('provider', '<p id="provider-help" class="muted"></p><p class="muted">' + h('byokNote') + '</p>')}
     <label id="endpoint-label" hidden>${h('customBaseUrl')}<input id="endpoint" type="url" placeholder="https://example.com/v1" autocomplete="off" dir="ltr"></label>
-    <p id="provider-help" class="muted"></p>
     <label id="acp-agent-label" hidden>${h('acpAgent')}<select id="acp-agent"></select></label>
     <p id="acp-terms" class="muted" hidden>${h('acpTermsNote')}</p>
     <div id="acp-status" class="acp-status" hidden></div>
@@ -181,21 +184,23 @@ export async function mountAiPanel(
     <label id="model-label">${h('modelId')}<input id="model" required list="models" placeholder="${h('modelPlaceholder')}" autocomplete="off" dir="ltr"></label>
     <datalist id="models"></datalist>
     <label id="key-label">${h('apiKey')}<input id="key" type="password" required autocomplete="off" spellcheck="false" dir="ltr"></label>
-    <label id="thinking-label" hidden>${h('thinkingMode')}<select id="thinking"><option value="auto">${h('thinkingAuto')}</option><option value="on">${h('thinkingOn')}</option><option value="off">${h('thinkingOff')}</option></select><span class="muted" style="display:block">${h('thinkingModeNote')}</span></label>
-    <label id="pictures-label" hidden><input id="pictures" type="checkbox"> ${h('pictures')}<span class="muted" style="display:block">${h('picturesNote')}</span></label>
+    <label id="thinking-label" hidden>${h('thinkingMode')}<select id="thinking"><option value="auto">${h('thinkingAuto')}</option><option value="on">${h('thinkingOn')}</option><option value="off">${h('thinkingOff')}</option></select></label>
+    ${help('thinkingMode', `<p class="muted">${h('thinkingModeNote')}</p>`)}
+    <label id="pictures-label" hidden><input id="pictures" type="checkbox"> ${h('pictures')}</label>
+    ${help('pictures', `<p class="muted">${h('picturesNote')}</p>`)}
     <label><input id="remember" type="checkbox"> ${h('remember')}</label>
-    <p class="muted">${h('rememberNote')}</p>
-    <div class="buttons"><button type="submit">${h('useSettings')}</button><button id="test" type="button">${h('testConnection')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
+    ${help('remember', `<p class="muted">${h('rememberNote')}</p>`)}
+    <div class="buttons"><button id="use" type="submit">${h('useSettings')}</button><button id="test" type="button">${h('testConnection')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
     <p id="settings-status" role="status"></p>
     <label id="hosts-label" hidden>${h('hostsLabel')}<textarea id="hosts" rows="3" dir="ltr" spellcheck="false" placeholder="api.example.com"></textarea><span class="muted" style="display:block">${h('hostsNote')}</span></label>
     <fieldset id="instructions" hidden><legend>${h('instructionsTitle')}</legend>
-      <p class="muted">${h('instructionsNote')}</p>
+      ${help('instructionsTitle', `<p class="muted">${h('instructionsNote')}</p>`)}
       <label>${h('instructionsEditor')}<select id="instructions-editor"></select></label>
       <label>${h('instructionsText')}<textarea id="instructions-text" rows="5" maxlength="${MAX_INSTRUCTIONS}" dir="auto" placeholder="${h('instructionsPlaceholder')}"></textarea></label>
       <div class="buttons"><button id="instructions-save" type="button">${h('saveInstructions')}</button></div>
       <p id="instructions-status" role="status"></p>
     </fieldset>
-  </form></details>`)
+  </form>`)
   if (options.formStyles) {
     // first, so the panel's own rules below win over the shared zero-specificity ones
     const shared = document.createElement('style')
@@ -276,48 +281,6 @@ export async function mountAiPanel(
     }
   })
   const stopListening = onConfigurationChange(showInstructionsSection)
-  /** The summary's one line: provider · model · whether the key is remembered (docs/spec/ai.md, Settings). */
-  const summaryStatus = get('summary-status')
-  const summaryLine = (saved: AiConfiguration): string => {
-    const choice = choiceOf(saved)
-    const keyless = saved.provider === 'acp' || saved.provider === 'prompt'
-    let host = ''
-    try {
-      host = choice === 'custom' && saved.baseUrl ? new URL(saved.baseUrl).host : ''
-    } catch {
-      /* an address the form refused shows the provider's name */
-    }
-    const name =
-      NAMES[choice] ??
-      (host ||
-        t(
-          choice === 'acp'
-            ? 'localAgent'
-            : choice === 'prompt'
-              ? 'copyPromptProvider'
-              : 'customProvider',
-        ))
-    const detail =
-      saved.provider === 'acp'
-        ? saved.agent === 'custom'
-          ? t('acpCustomAgent')
-          : (acpAgent(saved.agent ?? '')?.name ?? '')
-        : saved.model
-    const kept = keyless ? '' : t(saved.remember ? 'statusKeyRemembered' : 'statusKeySession')
-    return [name, detail, kept].filter(Boolean).join(' · ')
-  }
-  let summaryRevision = 0
-  const refreshSummary = () => {
-    const revision = ++summaryRevision
-    void getConfiguration().then(
-      (saved) => {
-        if (revision === summaryRevision)
-          summaryStatus.textContent = saved ? summaryLine(saved) : ''
-      },
-      () => {},
-    )
-  }
-  const stopSummary = onConfigurationChange(refreshSummary)
   // the mobile app has no agent host and no live tools (docs/spec/ai-acp.md, Settings;
   // docs/spec/ai-copy-prompt.md)
   for (const id of CHOICES) {
@@ -450,7 +413,6 @@ export async function mountAiPanel(
       pictures.checked = modelReadsPictures(saved) !== false
       remember.checked = saved.remember
       acpChosen = saved.agent ?? ''
-      summaryStatus.textContent = summaryLine(saved)
     }
   } catch {
     status.textContent = t('storageUnavailable')
@@ -527,20 +489,75 @@ export async function mountAiPanel(
               : {}),
           }
   let settingsRevision = 0
+  /**
+   * The connection test of `configuration` (docs/spec/ai.md, Test connection): whether it
+   * passed and the line that says so, or null when a later save or test took over. A local
+   * agent's test only looks the command up (docs/spec/ai-acp.md, Settings); Copy prompt has
+   * nothing to test. Throws what the configuration's validation throws.
+   */
+  const runTest = async (
+    configuration: AiConfiguration,
+    revision: number,
+  ): Promise<{ ok: boolean; text: string } | null> => {
+    if (configuration.provider === 'prompt') return { ok: true, text: '' }
+    if (configuration.provider === 'acp') {
+      await probe()
+      if (revision !== settingsRevision) return null
+      // the Status line under the agent menu says what was found
+      return { ok: acpStatusFor(acpProbe, acpAgentSelect.value).kind === 'found', text: '' }
+    }
+    const warning = blocked(configuration)
+    if (warning) return { ok: false, text: warning }
+    const result = await testConnection(configuration)
+    if (revision !== settingsRevision) return null
+    if (!result.ok) return { ok: false, text: t(providerProblemKey(result.problem)) }
+    if (result.models) suggest(result.models)
+    if (result.pictures !== undefined) pictures.checked = result.pictures
+    const params = { model: configuration.model.trim() }
+    return {
+      ok: true,
+      text: result.listed
+        ? [
+            t('testOk', params),
+            ...(result.pictures === undefined
+              ? []
+              : [t(result.pictures ? 'testPictures' : 'testNoPictures')]),
+          ].join(' ')
+        : t('testModelMissing', params),
+    }
+  }
+  /** host exception text is never shown: it is not in the panel's language */
+  const failure = (error: unknown) =>
+    error instanceof AiConfigurationError ? t(`error_${error.problem}`) : t('saveFailed')
+  // Use these settings tests the form first, then saves it with whether the test passed
+  // (docs/spec/ai.md, Use these settings runs the connection test).
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()
     const revision = ++settingsRevision
-    // The key is bound to its origin now, before the configuration is installed and storage
-    // awaited: a provider change while the save is pending must not carry it along. A
+    // The key is bound to its origin now, before the test, the configuration is installed and
+    // storage awaited: a provider change while the save is pending must not carry it along. A
     // configuration with no key (Copy prompt, a local agent) leaves the field's binding.
     const configuration = formConfiguration()
     const boundBefore = keyOrigin
     const bound = configuration.apiKey.trim() ? providerOrigin(configuration) : null
     if (bound) keyOrigin = bound
+    const button = get<HTMLButtonElement>('use')
     try {
-      const result = await setConfiguration(configuration)
+      // the form's own problems first, before any request
+      validateConfiguration(configuration)
+      const before = usableConfiguration(await getConfiguration().catch(() => null))
+      if (revision !== settingsRevision) return
+      status.textContent = t('testing')
+      button.disabled = true
+      const test = await runTest(configuration, revision)
+      if (!test) return
+      const result = await setConfiguration({ ...configuration, verified: test.ok })
       showInstructionsSection()
       if (revision !== settingsRevision) return
+      if (!test.ok) {
+        status.textContent = [test.text, t('notReady')].filter(Boolean).join(' ')
+        return
+      }
       const saved = t(
         result.warning
           ? 'sessionNotStored'
@@ -548,59 +565,30 @@ export async function mountAiPanel(
             ? 'savedRemembered'
             : 'savedSession',
       )
-      // saved, but this page cannot reach it until the host is added and the page reloaded
-      const warning = blocked(result.configuration)
-      status.textContent = warning ? `${saved} ${warning}` : saved
+      status.textContent = [test.text, saved].filter(Boolean).join(' ')
+      if (!before) options.onReady?.()
     } catch (error) {
       // a later save or test has started: its binding stands, never this one's old one
       if (revision !== settingsRevision) return
       // nothing was saved: the field keeps the binding it had (unless it has moved on since)
       if (bound && keyOrigin === bound) keyOrigin = boundBefore
-      // host exception text is never shown: it is not in the panel's language
-      status.textContent =
-        error instanceof AiConfigurationError ? t(`error_${error.problem}`) : t('saveFailed')
+      status.textContent = failure(error)
+    } finally {
+      button.disabled = false
     }
   })
-  // The dialog's only request, and only on this click (docs/spec/ai.md, Test connection).
+  // Tests without saving; a request only on this click (docs/spec/ai.md, Test connection).
   get<HTMLButtonElement>('test').addEventListener('click', async () => {
     const revision = ++settingsRevision
     const button = get<HTMLButtonElement>('test')
-    status.textContent = t('testing')
+    status.textContent = provider.value === 'acp' ? '' : t('testing')
     button.disabled = true
     try {
-      // a local agent's test only looks the command up (docs/spec/ai-acp.md, Settings)
-      if (provider.value === 'acp') {
-        status.textContent = ''
-        await probe()
-        return
-      }
-      const configuration = formConfiguration()
-      const warning = blocked(configuration)
-      if (warning) {
-        status.textContent = warning
-        return
-      }
-      const result = await testConnection(configuration)
-      if (revision !== settingsRevision) return
-      if (!result.ok) {
-        status.textContent = t(providerProblemKey(result.problem))
-        return
-      }
-      if (result.models) suggest(result.models)
-      if (result.pictures !== undefined) pictures.checked = result.pictures
-      const params = { model: configuration.model.trim() }
-      status.textContent = result.listed
-        ? [
-            t('testOk', params),
-            ...(result.pictures === undefined
-              ? []
-              : [t(result.pictures ? 'testPictures' : 'testNoPictures')]),
-          ].join(' ')
-        : t('testModelMissing', params)
+      const test = await runTest(formConfiguration(), revision)
+      if (test) status.textContent = test.text
     } catch (error) {
       if (revision !== settingsRevision) return
-      status.textContent =
-        error instanceof AiConfigurationError ? t(`error_${error.problem}`) : t('saveFailed')
+      status.textContent = failure(error)
     } finally {
       button.disabled = false
     }
@@ -617,19 +605,11 @@ export async function mountAiPanel(
       status.textContent = t('forgetFailed')
     }
   })
-  const details = get<HTMLDetailsElement>('settings-details')
   return {
     dispose() {
       stopListening()
-      stopSummary()
       key.value = ''
       host.remove()
-    },
-    setOpen(open: boolean) {
-      details.open = open
-    },
-    get open() {
-      return details.open
     },
     focus() {
       provider.focus()

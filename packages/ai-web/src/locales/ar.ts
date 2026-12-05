@@ -2,10 +2,8 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'مزوّد الذكاء الاصطناعي وإعدادات المفتاح المحلي',
-  statusKeyRemembered: 'المفتاح محفوظ',
-  statusKeySession: 'المفتاح لهذه الجلسة فقط',
-  byokTitle: 'استخدم مفتاحك الخاص',
+  helpAbout: 'About: {topic}',
+  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
     'لا يملك GladOffice خادم ذكاء اصطناعي ولا حسابًا ولا رصيدًا. لا يتصل بالمزوّد الذي اخترته إلا «إرسال» و«اختبار الاتصال»، وقد يفرض المزوّد رسومًا على استخدامه.',
   provider: 'المزوّد',

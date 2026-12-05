@@ -168,9 +168,15 @@ describe('the settings panel on the desktop', () => {
     expect(root.textContent).toContain(en.rememberDesktop)
     expect(root.textContent).not.toContain(en.remember)
     ;(root.getElementById('remember') as HTMLInputElement).checked = true
+    // Use these settings tests first, with one tiny completion through the app
+    desktop.fetch.mockResolvedValue(
+      json({ content: [{ type: 'text', text: 'Hi' }], stop_reason: 'end_turn' }),
+    )
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() =>
-      expect(root.getElementById('settings-status')!.textContent).toBe(en.savedRememberedDesktop),
+      expect(root.getElementById('settings-status')!.textContent).toContain(
+        en.savedRememberedDesktop,
+      ),
     )
     expect(JSON.parse(desktop.entries.get('ai-configuration')!).apiKey).toBe('desktop-chat-key')
   })

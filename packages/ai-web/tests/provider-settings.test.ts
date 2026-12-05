@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildRequest } from '../src/client'
 import { readProviderStream } from '../src/provider-stream'
 import { mountAiPanel } from '../src/panel'
@@ -30,6 +30,24 @@ const request: CompletionRequest = { system: 's', messages: [{ role: 'user', tex
 const body = (config: AiConfiguration, r = request) =>
   buildRequest(config, r).body as Record<string, unknown>
 
+/** OpenAI answers the connection test; every other provider refuses the key. */
+const openaiOnly = () =>
+  vi.fn(async (url: string | URL) =>
+    String(url).startsWith('https://api.openai.com/')
+      ? new Response('{}', { status: 200 })
+      : new Response('{}', { status: 401 }),
+  )
+/** The calls that went to another origin than OpenAI's. */
+const elsewhere = (fetch: ReturnType<typeof openaiOnly>) =>
+  fetch.mock.calls.filter(([url]) => !String(url).startsWith('https://api.openai.com/'))
+
+// Use these settings tests the form first: no test here reaches a real provider
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response('{}', { status: 401 })),
+  )
+})
 let dispose: (() => void) | undefined
 afterEach(async () => {
   dispose?.()
@@ -314,10 +332,11 @@ describe('AI settings dialog', () => {
   })
 
   it('a saved key is bound to its origin whatever path the dialog took', async () => {
-    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    const fetch = openaiOnly()
     vi.stubGlobal('fetch', fetch)
+    // Use these settings tests the key at its own provider; no other origin may get it
     const sentKeys = () =>
-      fetch.mock.calls.map(([url, init]) => {
+      elsewhere(fetch).map(([url, init]) => {
         const headers = new Headers((init as RequestInit | undefined)?.headers)
         return `${String(url)} ${headers.get('authorization') ?? ''}${headers.get('x-goog-api-key') ?? ''}${headers.get('x-api-key') ?? ''}`
       })
@@ -328,7 +347,7 @@ describe('AI settings dialog', () => {
     key.value = 'saved-key '
     key.dispatchEvent(new Event('input'))
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
-    await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.savedSession))
+    await vi.waitFor(() => expect(get('settings-status').textContent).toContain(en.savedSession))
     // Copy prompt saved in between, then another provider tested
     choose(get<HTMLSelectElement>('provider'), 'prompt')
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
@@ -344,7 +363,7 @@ describe('AI settings dialog', () => {
   })
 
   it('a typed key is bound to its origin the moment Save is pressed, before storage answers', async () => {
-    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    const fetch = openaiOnly()
     vi.stubGlobal('fetch', fetch)
     const { get } = await mount()
     choose(get<HTMLSelectElement>('provider'), 'openai')
@@ -354,20 +373,23 @@ describe('AI settings dialog', () => {
     key.dispatchEvent(new Event('input'))
     // storage never answers: the session configuration is installed, the save still pending
     store.set.mockReturnValueOnce(new Promise(() => {}))
+    const calls = store.set.mock.calls.length
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    // the connection test passed and the save waits on storage
+    await vi.waitFor(() => expect(store.set).toHaveBeenCalledTimes(calls + 1))
     choose(get<HTMLSelectElement>('provider'), 'gemini')
     get<HTMLInputElement>('model').value = 'gemini-x'
     get('test').click()
     await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
     expect(key.value).toBe('')
-    const sent = fetch.mock.calls.map(([, init]) =>
+    const sent = elsewhere(fetch).map(([, init]) =>
       JSON.stringify([...new Headers((init as RequestInit | undefined)?.headers)]),
     )
     expect(sent.join('\n')).not.toContain('typed-key')
   })
 
   it('an older save that fails never unbinds the key a later save bound', async () => {
-    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    const fetch = openaiOnly()
     vi.stubGlobal('fetch', fetch)
     const { get } = await mount()
     choose(get<HTMLSelectElement>('provider'), 'openai')
@@ -379,9 +401,12 @@ describe('AI settings dialog', () => {
     let failFirst!: (error: Error) => void
     store.set.mockReturnValueOnce(new Promise((_, reject) => (failFirst = reject)))
     store.set.mockResolvedValueOnce(undefined)
+    const calls = store.set.mock.calls.length
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    // the first save reaches storage (after its connection test) before the second starts
+    await vi.waitFor(() => expect(store.set).toHaveBeenCalledTimes(calls + 1))
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
-    await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.savedRemembered))
+    await vi.waitFor(() => expect(get('settings-status').textContent).toContain(en.savedRemembered))
     failFirst(new Error('disk full'))
     await new Promise((resolve) => setTimeout(resolve, 0))
     choose(get<HTMLSelectElement>('provider'), 'gemini')
@@ -389,19 +414,20 @@ describe('AI settings dialog', () => {
     get('test').click()
     await vi.waitFor(() => expect(get('settings-status').textContent).not.toBe(en.testing))
     expect(key.value).toBe('')
-    const sent = fetch.mock.calls.map(([, init]) =>
+    const sent = elsewhere(fetch).map(([, init]) =>
       JSON.stringify([...new Headers((init as RequestInit | undefined)?.headers)]),
     )
     expect(sent.join('\n')).not.toContain('typed-key')
   })
 
   it('says nothing is sent until Send when saved for the session', async () => {
+    vi.stubGlobal('fetch', openaiOnly())
     const { get } = await mount()
     choose(get<HTMLSelectElement>('provider'), 'openai')
     get<HTMLInputElement>('model').value = 'gpt-x'
     get<HTMLInputElement>('key').value = 'k'
     get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
-    await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.savedSession))
+    await vi.waitFor(() => expect(get('settings-status').textContent).toContain(en.savedSession))
     expect(en.savedSession).not.toMatch(/network request/i)
     expect(en.help_custom).not.toMatch(/OPTIONS|preflight|CORS/)
   })

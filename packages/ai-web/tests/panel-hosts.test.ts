@@ -55,10 +55,11 @@ describe('hosts in the AI settings', () => {
     expect(fetch).not.toHaveBeenCalled()
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() => expect(status.textContent).toContain(expected))
-    // a local server is allowed
+    // a local server is allowed (Use these settings tests it first)
+    fetch.mockResolvedValue(models())
     fillCustom(root, 'http://127.0.0.1:1234/v1')
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
-    await vi.waitFor(() => expect(status.textContent).toBe(en.savedSession))
+    await vi.waitFor(() => expect(status.textContent).toContain(en.savedSession))
   })
 
   it('the hosts field saves valid hosts in this browser and says they need a reload', async () => {
@@ -77,12 +78,17 @@ describe('hosts in the AI settings', () => {
   it('has no hosts field where the page is not narrowed (the desktop app)', async () => {
     const root = await mount()
     expect(root.getElementById('hosts')!.closest('[hidden]')).not.toBeNull()
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(models())
     fillCustom(root, 'https://api.groq.com/openai/v1')
     root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
     const status = root.getElementById('settings-status')!
-    await vi.waitFor(() => expect(status.textContent).toBe(en.savedSession))
+    await vi.waitFor(() => expect(status.textContent).toContain(en.savedSession))
   })
 })
+/** A model list naming the model the form asks for. */
+function models() {
+  return new Response(JSON.stringify({ data: [{ id: 'some-model' }] }), { status: 200 })
+}
 
 describe('Test connection', () => {
   it('says the key and model work with a stub provider, and why not when they do not', async () => {

@@ -2,10 +2,8 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'Nhà cung cấp AI và cài đặt khóa cục bộ',
-  statusKeyRemembered: 'đã lưu khóa',
-  statusKeySession: 'chỉ giữ khóa trong phiên này',
-  byokTitle: 'Dùng khóa của riêng bạn',
+  helpAbout: 'About: {topic}',
+  notReady: 'Saved, but the AI assistant stays off until the connection test passes.',
   byokNote:
     'GladOffice không có máy chủ AI, tài khoản hay điểm sử dụng AI. Chỉ Gửi và Kiểm tra kết nối mới liên hệ với nhà cung cấp bạn chọn, và nhà cung cấp đó có thể tính phí khi sử dụng.',
   provider: 'Nhà cung cấp',

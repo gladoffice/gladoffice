@@ -34,6 +34,11 @@ describe('visible key-storage failure warnings', () => {
     store.get.mockResolvedValue(null)
     const root = await mount()
     store.set.mockRejectedValue(new Error('Storage denied'))
+    // Use these settings tests the key first
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 200 })),
+    )
     ;(root.getElementById('provider') as HTMLSelectElement).value = config.provider
     ;(root.getElementById('key') as HTMLInputElement).value = config.apiKey
     ;(root.getElementById('model') as HTMLInputElement).value = config.model
@@ -44,7 +49,8 @@ describe('visible key-storage failure warnings', () => {
       )
     })
     expect(root.getElementById('settings-status')!.textContent).toContain('Ready for this session')
-    expect(await getConfiguration()).toEqual(config)
+    expect(await getConfiguration()).toEqual({ ...config, verified: true })
+    vi.unstubAllGlobals()
   })
 
   it('clears visible credentials immediately and never claims deletion when Forget fails', async () => {
