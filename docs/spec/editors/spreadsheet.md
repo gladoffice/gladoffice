@@ -1365,7 +1365,7 @@ without a value and sets fullCalcOnLoad`, `a style-only apply keeps every stored
     `a manual-calculation workbook gets the manual_calculation note`, `a column width or a
 hidden row keeps every stored value`, `a mis-cased worksheet entry never keeps a stale
 value on apply` (the CLI's writer finds parts by their exact names and refuses such a
-file unchanged), `an ODS converted to xlsx keeps no converted value`, `a gladsheet with a
+    file unchanged), `an ODS converted to xlsx keeps no converted value`, `a gladsheet with a
 stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-once.test.ts`)
     `an apply writes the destination once`;
     (`packages/platform/tests/xml-tag.test.ts`) the tag reader's own tests.

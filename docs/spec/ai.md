@@ -1663,10 +1663,11 @@ path goes into a deck with addPicture and into a design as an image src`).
   `manual_calculation` note.
   `sheet check` reads stored results, and has the engine compute formulas the file
   stores none for, reading only those cells (runs of adjacent cells in a row, never the
-  sheet's whole rectangle). A stored error result is `formula_error` at level error; an
-  error the local engine computes is `formula_error` at level warning, as the engine is
-  not Excel (a 3D reference such as `SUM(January:March!B8)` answers `#VALUE!` there), so
-  `--fail-on error` never fails on it. Only a formula the engine cannot compute (a
+  sheet's whole rectangle). A stored error result is `formula_error` at level error, and
+  so is a `#DIV/0!` or `#REF!` the local engine computes (an error in any engine); any
+  other error the local engine computes is `formula_error` at level warning, as the
+  engine is not Excel (a 3D reference such as `SUM(January:March!B8)` answers `#VALUE!`
+  there), so `--fail-on error` does not fail on it. Only a formula the engine cannot compute (a
   function it lacks, a formula it cannot parse, any formula of a workbook with array
   formulas) is `formula_not_evaluated`. Acceptance
   (`packages/cli/tests/mcp-workflows-office.test.ts`) `sheet_check over MCP names a

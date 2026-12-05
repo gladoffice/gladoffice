@@ -256,15 +256,17 @@ function checkFormulas(
     const stored = c.type === 'e' && c.value ? c.value : undefined
     const error = stored ?? (result?.isError ? result.formatted : undefined)
     if (error) {
-      // a stored error is Excel's; one only the local engine computes is a warning, as the
+      // a stored error is Excel's, and a division by zero or a missing reference is one in
+      // any engine; any other error only the local engine computes is a warning, as the
       // engine is not Excel (a 3D reference gives #VALUE! there) (docs/spec/ai.md)
+      const certain = stored !== undefined || error === '#DIV/0!' || error === '#REF!'
       issues.push({
         code: 'formula_error',
-        level: stored ? 'error' : 'warning',
+        level: certain ? 'error' : 'warning',
         path: at,
         sheet,
         cell: c.ref,
-        message: stored
+        message: certain
           ? `formula evaluates to ${error}`
           : `the local engine computes ${error} for this formula; Excel may compute a result`,
         ...(c.formula ? { context: `=${excerpt(c.formula)}` } : {}),
