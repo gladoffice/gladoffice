@@ -1264,7 +1264,7 @@ export const it = {
   appColWidth: 'Larghezza colonna',
   appAutoFitRowHeight: 'Adatta altezza righe',
   appAutoFitColWidth: 'Adatta larghezza colonne',
-  appRowHeightLabel: 'Altezza riga (punti)',
+  appRowHeightLabel: 'Altezza riga',
   appColWidthLabel: 'Larghezza colonna (caratteri)',
   appDeleteRow: 'Elimina riga',
   appInsertCol: 'Inserisci colonna',

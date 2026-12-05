@@ -1185,7 +1185,7 @@ export const ar = {
   appColWidth: 'عرض العمود',
   appAutoFitRowHeight: 'احتواء تلقائي لارتفاع الصف',
   appAutoFitColWidth: 'احتواء تلقائي لعرض العمود',
-  appRowHeightLabel: 'ارتفاع الصف (نقاط)',
+  appRowHeightLabel: 'ارتفاع الصف',
   appColWidthLabel: 'عرض العمود (أحرف)',
   appDeleteRow: 'حذف صف',
   appInsertCol: 'إدراج عمود',

@@ -1262,7 +1262,7 @@ export const es = {
   appColWidth: 'Ancho de columna',
   appAutoFitRowHeight: 'Autoajustar alto de fila',
   appAutoFitColWidth: 'Autoajustar ancho de columna',
-  appRowHeightLabel: 'Alto de fila (puntos)',
+  appRowHeightLabel: 'Alto de fila',
   appColWidthLabel: 'Ancho de columna (caracteres)',
   appDeleteRow: 'Eliminar fila',
   appInsertCol: 'Insertar columna',

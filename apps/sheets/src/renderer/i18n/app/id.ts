@@ -1224,7 +1224,7 @@ export const id = {
   appColWidth: 'Lebar kolom',
   appAutoFitRowHeight: 'Sesuaikan Tinggi Baris Otomatis',
   appAutoFitColWidth: 'Sesuaikan Lebar Kolom Otomatis',
-  appRowHeightLabel: 'Tinggi baris (poin)',
+  appRowHeightLabel: 'Tinggi baris',
   appColWidthLabel: 'Lebar kolom (karakter)',
   appDeleteRow: 'Hapus baris',
   appInsertCol: 'Sisipkan kolom',

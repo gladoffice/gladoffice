@@ -1241,7 +1241,7 @@ export const ru = {
   appColWidth: 'Ширина столбца',
   appAutoFitRowHeight: 'Автоподбор высоты строки',
   appAutoFitColWidth: 'Автоподбор ширины столбца',
-  appRowHeightLabel: 'Высота строки (пункты)',
+  appRowHeightLabel: 'Высота строки',
   appColWidthLabel: 'Ширина столбца (символы)',
   appDeleteRow: 'Удалить строку',
   appInsertCol: 'Вставить столбец',

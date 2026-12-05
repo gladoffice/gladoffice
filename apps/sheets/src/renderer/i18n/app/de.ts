@@ -1270,7 +1270,7 @@ export const de = {
   appColWidth: 'Spaltenbreite',
   appAutoFitRowHeight: 'Zeilenhöhe automatisch anpassen',
   appAutoFitColWidth: 'Spaltenbreite automatisch anpassen',
-  appRowHeightLabel: 'Zeilenhöhe (Punkt)',
+  appRowHeightLabel: 'Zeilenhöhe',
   appColWidthLabel: 'Spaltenbreite (Zeichen)',
   appDeleteRow: 'Zeile löschen',
   appInsertCol: 'Spalte einfügen',

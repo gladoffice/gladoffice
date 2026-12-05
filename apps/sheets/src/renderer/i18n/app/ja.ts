@@ -1264,7 +1264,7 @@ export const ja = {
   appColWidth: '列の幅',
   appAutoFitRowHeight: '行の高さの自動調整',
   appAutoFitColWidth: '列の幅の自動調整',
-  appRowHeightLabel: '行の高さ（ポイント）',
+  appRowHeightLabel: '行の高さ',
   appColWidthLabel: '列の幅（文字数）',
   appDeleteRow: '行の削除',
   appInsertCol: '列の挿入',

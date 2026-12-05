@@ -1257,7 +1257,7 @@ export const nl = {
   appColWidth: 'Kolombreedte',
   appAutoFitRowHeight: 'Rijhoogte automatisch aanpassen',
   appAutoFitColWidth: 'Kolombreedte automatisch aanpassen',
-  appRowHeightLabel: 'Rijhoogte (punten)',
+  appRowHeightLabel: 'Rijhoogte',
   appColWidthLabel: 'Kolombreedte (tekens)',
   appDeleteRow: 'Rij verwijderen',
   appInsertCol: 'Kolom invoegen',
