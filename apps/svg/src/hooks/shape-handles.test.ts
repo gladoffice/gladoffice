@@ -180,6 +180,18 @@ describe('shape handles on the canvas', { timeout: 30_000 }, () => {
     expect(view.handle('rect-size')).not.toBeNull()
   })
 
+  it('a release past the drag threshold counts after a tiny move', () => {
+    const view = app(oval())
+    view.editor.selection.select(['o'])
+    flushSync()
+    const pointer = { pointerId: 1, button: 0 }
+    fireEvent.pointerDown(view.handle('arc-start')!, { ...pointer, clientX: 350, clientY: 300 })
+    fireEvent.pointerMove(view.viewport, { ...pointer, clientX: 350, clientY: 301 })
+    fireEvent.pointerUp(view.viewport, { ...pointer, clientX: 350, clientY: 312 })
+    flushSync()
+    expect(view.node<EllipseNode>('o').arcType).toBeDefined()
+  })
+
   it('an arc handle counts the release point, not the last move', () => {
     const view = app(oval())
     view.editor.selection.select(['o'])
