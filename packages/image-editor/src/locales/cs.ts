@@ -449,4 +449,5 @@ export default {
   editShape: 'Upravit tvar',
   makeShape: 'Vytvořit tvar',
   documentInfo: 'Document info',
+  pngTextDamaged: 'The picture was not saved: its {chunk} text is damaged.',
 } satisfies Record<keyof typeof en, string>

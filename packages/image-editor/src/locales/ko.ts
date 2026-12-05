@@ -448,4 +448,5 @@ export default {
   editShape: '도형 편집',
   makeShape: '도형 만들기',
   documentInfo: 'Document info',
+  pngTextDamaged: 'The picture was not saved: its {chunk} text is damaged.',
 } satisfies Record<keyof typeof en, string>

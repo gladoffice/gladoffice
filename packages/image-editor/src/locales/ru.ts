@@ -450,4 +450,5 @@ export default {
   editShape: 'Редактировать фигуру',
   makeShape: 'Создать фигуру',
   documentInfo: 'Document info',
+  pngTextDamaged: 'The picture was not saved: its {chunk} text is damaged.',
 } satisfies Record<keyof typeof en, string>

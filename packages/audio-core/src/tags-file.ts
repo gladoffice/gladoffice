@@ -88,9 +88,10 @@ function decodeText(b: Uint8Array): string {
   }
 }
 /** UTF-8 only, as Vorbis comments must be */
+const UTF8 = new TextDecoder('utf-8', { fatal: true })
 function decodeUtf8(b: Uint8Array): string {
   try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(b)
+    return UTF8.decode(b)
   } catch {
     return fail('a comment is not UTF-8')
   }
@@ -217,6 +218,13 @@ interface Wav {
  * A RIFF WAVE's chunks and its one LIST INFO, strictly: the RIFF size is the file's and every
  * chunk whole with its pad byte; an RF64 or BW64 WAV, a damaged LIST INFO or two fail
  */
+/**
+ * the top-level chunks a WAV may have to be read and written: the sound's, our tags', our
+ * labels' (`cue ` and `LIST adtl`) and filler; anything else (an `id3 ` or `bext` chunk,
+ * another LIST) may hold tags or sound this version does not know
+ */
+const WAV_CHUNKS = ['fmt ', 'fact', 'data', 'LIST', 'cue ', 'JUNK', 'PAD ']
+
 function parseWav(b: Uint8Array): Wav {
   const head = ascii(b, 0)
   if (head === 'RF64' || head === 'BW64')
@@ -230,17 +238,21 @@ function parseWav(b: Uint8Array): Wav {
     const id = ascii(b, at)
     const size = le(b, at + 4)
     const body = at + 8 + size
-    const isInfo = id === 'LIST' && size >= 4 && ascii(b, at + 8) === 'INFO'
-    if (body + (size & 1) > b.length)
-      fail(`its ${isInfo ? 'LIST INFO' : id} chunk runs past the file`)
+    if (id === 'LIST' && size < 4) fail('a LIST chunk is too short to name its type')
+    const list = id === 'LIST' ? ascii(b, at + 8) : ''
+    const name = list ? `LIST ${list}` : id
+    if (!WAV_CHUNKS.includes(id) || (list && list !== 'INFO' && list !== 'adtl'))
+      fail(`it has a ${name.trim()} chunk, whose tags or layout this version does not read`)
+    if (body + (size & 1) > b.length) fail(`its ${name.trim()} chunk runs past the file`)
     const chunk = { id, at, end: body + (size & 1) }
     chunks.push(chunk)
-    if (isInfo) {
+    if (list === 'INFO') {
       if (info) fail('it has two LIST INFO chunks')
       info = { chunk, items: infoItems(b, at + 12, body, chunk.end) }
     }
     at = chunk.end
   }
+  if (chunks.filter((c) => c.id === 'data').length !== 1) fail('it has no data chunk or two')
   return { chunks, ...(info ? { info } : {}) }
 }
 
@@ -344,6 +356,7 @@ function commentList(b: Uint8Array, from: number, end: number, trailing: boolean
   if (from + 8 > end) fail('its comment header is cut off')
   const vendorEnd = from + 4 + le(b, from)
   if (vendorEnd + 4 > end) fail('its vendor string runs past the comments')
+  decodeUtf8(b.subarray(from + 4, vendorEnd))
   const count = le(b, vendorEnd)
   const items: Span[] = []
   let at = vendorEnd + 4
@@ -355,6 +368,8 @@ function commentList(b: Uint8Array, from: number, end: number, trailing: boolean
     for (; eq < stop && b[eq] !== 0x3d; eq++)
       if (b[eq]! < 0x20 || b[eq]! > 0x7d) fail('a comment name holds a character names cannot')
     if (eq === stop) fail('a comment has no "="')
+    // every comment, ours or not, is UTF-8 (RFC 9639, 8.6)
+    decodeUtf8(b.subarray(eq + 1, stop))
     if (eq - at - 4 <= 11) {
       const id = ascii(b, at + 4, eq - at - 4).toUpperCase()
       if (VORBIS_IDS.includes(id)) items.push({ id, at, end: stop })
@@ -403,7 +418,10 @@ function parseFlac(b: Uint8Array): Flac {
     blocks.push({ type, at, size })
     at += 4 + size
   }
-  if (at < b.length && !(b[at] === 0xff && (b[at + 1]! & 0xfe) === 0xf8))
+  // an audio frame follows, unless STREAMINFO says the stream has no samples
+  const info = blocks[0]!.at + 4
+  const samples = (b[info + 13]! & 0x0f) * 2 ** 32 + be(b, info + 14)
+  if ((at < b.length || samples > 0) && !(b[at] === 0xff && (b[at + 1]! & 0xfe) === 0xf8))
     fail('no audio frame follows its metadata')
   const found = blocks.filter((block) => block.type === 4)
   if (found.length > 1) fail('it has two VORBIS_COMMENT blocks')
@@ -435,8 +453,8 @@ function fitPadding(pads: Block[], grow: number): Map<Block, number> | null {
       left -= 4
     }
   }
-  // a shrink, or a block's header freed more than needed: the first kept block takes it
-  const kept = pads.find((p) => sizes.get(p)! >= 0)
+  // a shrink, or a block's header freed more than needed: the first kept block with room
+  const kept = pads.find((p) => sizes.get(p)! >= 0 && sizes.get(p)! - left <= FLAC_BLOCK_MAX)
   if (left < 0 && kept) {
     sizes.set(kept, sizes.get(kept)! - left)
     left = 0
@@ -759,10 +777,12 @@ export function soundInfo(bytes: Uint8Array): SoundInfo {
       meta: {},
       locked: `this sound file's tags could not be read with certainty (${read.unreadable}), so its Info is not edited: an edit would write over them. Export it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there`,
     }
+  // only a WAV's and a FLAC's tags are read with certainty; any other file's are shown as
+  // read, never checked, and locked (review r7)
   const head = ascii(bytes, 0)
   return head === 'RIFF' || head === 'fLaC'
     ? { meta: read.meta }
-    : { meta: read.meta, locked: RETAG_REFUSED }
+    : { meta: read.meta, locked: `its tags are shown as read, not checked. ${RETAG_REFUSED}` }
 }
 
 /**
@@ -793,6 +813,12 @@ export function infoFault(bytes: Uint8Array, tags: ProjectMeta): string | undefi
   const out = retagSound(bytes, tags)
   return 'refused' in out ? out.refused : undefined
 }
+
+/** the meta fields whose values differ between `before` and `after` (an Info edit's fields) */
+export const changedFields = (before: ProjectMeta, after: ProjectMeta): string[] =>
+  GROUPS.filter(([group]) => groupValue(before, group) !== groupValue(after, group)).flatMap(
+    ([group]) => group.filter((f) => before[f] !== undefined || after[f] !== undefined),
+  )
 
 /**
  * The fields among `fields` that a file just written does not read back as `meta` says

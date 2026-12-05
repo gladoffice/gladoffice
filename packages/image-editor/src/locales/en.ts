@@ -480,4 +480,5 @@ export const en = {
   makeShape: 'Make shape',
   // a history step: the agent's setDocumentInfo (docs/spec/image-editor.md, AI › document)
   documentInfo: 'Document info',
+  pngTextDamaged: 'The picture was not saved: its {chunk} text is damaged.',
 }

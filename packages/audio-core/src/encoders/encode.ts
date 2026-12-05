@@ -42,8 +42,15 @@ export async function encodeAudio(
   } = {},
 ): Promise<Uint8Array> {
   if (format === 'wav') return writeWav(channels, rate, bits)
-  if (format === 'flac')
-    return (await import('../flac')).encodeFlacFile(channels, rate, bits, progress)
+  if (format === 'flac') {
+    // every FLAC export carries a comment block and PADDING, so Info can later be written
+    // in place (docs/format/gladaudio.md, The project's tags)
+    const [{ encodeFlacFile }, { withTags }] = await Promise.all([
+      import('../flac'),
+      import('../tags'),
+    ])
+    return withTags(encodeFlacFile(channels, rate, bits, progress), undefined)
+  }
   const { encodeMp3 } = await import('./mp3')
   return encodeMp3(stereo(channels, rate, MP3_RATES), wasm, kbps)
 }

@@ -75,6 +75,8 @@ function sniffPicture(bytes: Uint8Array, path: string): PictureFormat | { unread
 interface LoadedPicture {
   doc: PictureDoc
   format: PictureFormat
+  /** the file as read, once: an Info-only save and a PNG's kept text come from these bytes */
+  bytes: Uint8Array
 }
 
 /** the picture at `path` as the editor's document: its layers (PSD) or one layer */
@@ -168,7 +170,7 @@ export async function loadPicture(
   )
   // masks, blend modes, groups and adjustment layers composite (and merge) through the layer model, as in the app
   if (doc.advanced) (await import('@gladoffice/image-editor/layers/model')).install(doc)
-  return { doc, format }
+  return { doc, format, bytes }
 }
 
 /** the app's save options as flags (src/formats/save-options.ts) */
@@ -238,7 +240,7 @@ export async function encodePicture(
   target: Writable,
   flags: SaveFlags,
   browser: PictureBrowser,
-  /** the PNG the picture was opened from: its unread and unchanged Info chunks are kept */
+  /** the file the picture was opened from: a PNG's text chunks are kept, byte for byte */
   source?: Uint8Array,
 ): Promise<Uint8Array> {
   const flat = doc.flatten()
@@ -252,13 +254,16 @@ export async function encodePicture(
           )
         : pngBytes(flat)
       // the picture's Info as iTXt chunks (image-editor.md, Formats › Info)
-      return doc.info || source
-        ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(
-            png,
-            doc.info,
-            source,
-          )
-        : png
+      if (!doc.info && !source) return png
+      const { withPngInfo, PngTextError } =
+        await import('@gladoffice/image-editor/formats/png-info')
+      try {
+        return withPngInfo(png, doc.info, source)
+      } catch (err) {
+        // a damaged text chunk of the source is never carried into a new file
+        if (!(err instanceof PngTextError)) throw err
+        throw new CliError(EXIT.conversion, err.message, undefined, { reason: 'unsupported' })
+      }
     }
     case 'jpeg':
       return browser.encode(flat, 'image/jpeg', flags.quality ?? (await qualityStart()))

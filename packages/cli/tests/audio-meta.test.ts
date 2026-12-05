@@ -235,6 +235,27 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(out.subarray(8, wav.length), wav.subarray(8))).toBe(0)
     expect(out.toString('latin1')).toContain('INAM')
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Float' })
+    // review r7: the choice follows the resulting sound, not the ops' names: a selection
+    // changes no sound, so the file is still retagged in place, never encoded
+    const tagged = readFileSync(path)
+    const both = await cli(
+      [
+        'audio',
+        'apply',
+        path,
+        '--ops',
+        ops(dir, [
+          { op: 'select', from: 0, to: 0.0002 },
+          { op: 'setDocumentInfo', title: 'Again' },
+        ]),
+      ],
+      dir,
+    )
+    expect(both.code, both.stdout).toBe(0)
+    const again = readFileSync(path)
+    expect(Buffer.compare(again.subarray(8, wav.length), wav.subarray(8))).toBe(0)
+    expect(again.length).toBe(tagged.length)
+    expect(again.toString('latin1')).toContain('Again')
   })
 
   it('an apply writes all the Info asked for or nothing', async () => {
@@ -263,6 +284,23 @@ describe('audio meta in the CLI', () => {
     expect(trimmed.code).not.toBe(0)
     expect(trimmed.stdout).toContain('language')
     expect(existsSync(join(dir, 'other.wav'))).toBe(false)
+    // review r7: encoded into another format, a field it cannot hold refuses the write
+    const flac = join(dir, 'other.flac')
+    const converted = await cli(
+      [
+        'audio',
+        'apply',
+        path,
+        '--ops',
+        ops(dir, [{ op: 'setDocumentInfo', title: 'T', keywords: ['radio'] }]),
+        '--out',
+        flac,
+      ],
+      dir,
+    )
+    expect(converted.code).not.toBe(0)
+    expect(converted.stdout).toContain('keywords')
+    expect(existsSync(flac)).toBe(false)
     // a project keeps everything
     const kept = await cli(
       ['audio', 'apply', path, '--ops', ops(dir, [asked]), '--out', join(dir, 'p.gladaudio')],

@@ -19,7 +19,7 @@ vi.mock('fflate', async (original) => {
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { PictureDoc } from '../src/doc'
 import { applyImageOps, imageOpCatalogBody, readImage } from '../src/agent'
-import { readPngInfo, withPngInfo } from '../src/formats/png-info'
+import { PngTextError, readPngInfo, withPngInfo } from '../src/formats/png-info'
 import { solid } from './harness'
 
 const picture = () => new PictureDoc(4, 3, solid(4, 3, [0, 0, 255, 255]))
@@ -203,6 +203,27 @@ describe('the picture Info', () => {
     const again = withPngInfo(encoded, { source: 'https://example.com' }, spent)
     expect(Buffer.from(again).includes(Buffer.from(ztxt('Title', utf8('Early'))))).toBe(true)
     expect(Buffer.from(again).includes(Buffer.from(encoded.subarray(33)))).toBe(true)
+  })
+
+  it('a save that encodes the pixels again carries every whole text chunk and refuses a damaged one', () => {
+    // review r7: tEXt Software went; a short final tEXt broke the new file
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const software = pngChunk('tEXt', new TextEncoder().encode('Software\0Recorder'))
+    const title = pngChunk('tEXt', new TextEncoder().encode('Title\0Harbour'))
+    const opened = concat([png.subarray(0, 33), software, title, png.subarray(33)])
+    const encoded = encodePng(2, 2, new Uint8Array(16).fill(0))
+    const saved = Buffer.from(withPngInfo(encoded, readPngInfo(opened), opened))
+    expect(saved.includes(Buffer.from(software))).toBe(true)
+    expect(saved.includes(Buffer.from(title))).toBe(true)
+    expect(readPngInfo(saved)).toEqual({ title: 'Harbour' })
+    // a text chunk whose length runs past the file, or whose CRC is wrong: refused, named
+    const iend = png.length - 12
+    const short = concat([png.subarray(0, iend), title.subarray(0, title.length - 1)])
+    expect(() => withPngInfo(encoded, undefined, short)).toThrow(/tEXt chunk "Title" is damaged/)
+    const crc = concat([png.subarray(0, 33), title, png.subarray(33)])
+    const last = 33 + title.length - 1
+    crc[last] = crc[last]! ^ 1
+    expect(() => withPngInfo(encoded, undefined, crc)).toThrow(PngTextError)
   })
 
   it('a text that gives the Info no value is never read as none, so an edit of another field keeps it', () => {

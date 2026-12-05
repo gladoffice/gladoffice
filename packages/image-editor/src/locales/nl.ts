@@ -451,4 +451,5 @@ export default {
   editShape: 'Vorm bewerken',
   makeShape: 'Vorm maken',
   documentInfo: 'Document info',
+  pngTextDamaged: 'The picture was not saved: its {chunk} text is damaged.',
 } satisfies Record<keyof typeof en, string>

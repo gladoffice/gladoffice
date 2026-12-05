@@ -448,4 +448,5 @@ export default {
   editShape: 'Chỉnh sửa hình dạng',
   makeShape: 'Tạo hình dạng',
   documentInfo: 'Document info',
+  pngTextDamaged: 'The picture was not saved: its {chunk} text is damaged.',
 } satisfies Record<keyof typeof en, string>

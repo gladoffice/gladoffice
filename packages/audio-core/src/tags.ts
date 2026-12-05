@@ -233,16 +233,19 @@ function id3Tags(mp3: Uint8Array, tags: SoundTags): Uint8Array {
 
 /**
  * The sound file our encoders wrote, with the tags written in its own format's way; unchanged
- * with no tag. A file it cannot tag as asked throws, never comes back untagged.
+ * with no tag, but a FLAC, which always gets a comment block and PADDING. A file it cannot
+ * tag as asked throws, never comes back untagged.
  */
 export function withTags(given: Uint8Array, tags: SoundTags | undefined): Uint8Array {
-  if (!tags || given.length < 12) return given
+  if (given.length < 12) return given
   const bytes = plainBytes(given)
   const head = ascii(bytes, 0)
+  // a FLAC always gets its comment block and PADDING, tags or not
+  if (head === 'fLaC') return flacTags(bytes, tags ?? {})
+  if (!tags) return given
   const has = (kind: Kind) => tagItems(tags, kind).length > 0
   if ((head === 'RIFF' || head === 'RF64' || head === 'BW64') && ascii(bytes, 8) === 'WAVE')
     return has('wav') ? wavTags(bytes, tags) : bytes
-  if (head === 'fLaC') return has('vorbis') ? flacTags(bytes, tags) : bytes
   if (head === 'OggS') return has('vorbis') ? opusTags(bytes, tags) : bytes
   if (ascii(bytes, 0, 3) === 'ID3' || (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0))
     return has('id3') ? id3Tags(bytes, tags) : bytes

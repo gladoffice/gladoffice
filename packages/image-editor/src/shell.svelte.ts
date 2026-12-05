@@ -353,10 +353,21 @@ export async function mountEditor(
       ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
       bytes = new Uint8Array(await blob.arrayBuffer())
       // the picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info), loaded on use;
-      // the opened PNG's Info chunks that were not read or not changed go with it
-      const source = original?.mimeType === 'image/png' ? original.bytes : undefined
-      if (type === 'image/png' && (doc.info || source))
-        bytes = (await import('./formats/png-info')).withPngInfo(bytes, doc.info, source)
+      // the opened PNG's text chunks go with it (a PNG by its bytes, whatever its type says),
+      // and a damaged one refuses the save
+      const source = original?.bytes
+      if (type === 'image/png' && (doc.info || source)) {
+        const { withPngInfo, PngTextError } = await import('./formats/png-info')
+        try {
+          bytes = withPngInfo(bytes, doc.info, source)
+        } catch (error) {
+          if (!(error instanceof PngTextError) || !editor) throw error
+          throw new Error(
+            editor.context().t('pngTextDamaged', { chunk: error.keyword ?? error.chunk }),
+            { cause: error },
+          )
+        }
+      }
     } finally {
       editor?.context().release('save')
     }

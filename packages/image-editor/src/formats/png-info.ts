@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // A picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info): written as iTXt
 // chunks right after IHDR, read back from tEXt, zTXt and iTXt. Loaded on use (a PNG save of a
-// picture with Info, a PNG open that has text chunks).
+// picture with Info or opened from a file, a PNG open that has text chunks).
 import { Unzlib } from 'fflate'
-import { concat, pngChunk } from '@gladoffice/platform/png'
+import { concat, crc32, pngChunk } from '@gladoffice/platform/png'
 import {
   cleanMetadata,
   isSpdxExpression,
@@ -58,6 +58,31 @@ function chunksOf(b: Uint8Array): Chunk[] {
   return out
 }
 
+const TEXT_CHUNKS = new Set(['tEXt', 'zTXt', 'iTXt'])
+
+/** the chunk is whole: its declared length inside the file and its CRC right */
+function whole(b: Uint8Array, c: Chunk): boolean {
+  const length = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(c.start)
+  if (c.end - c.start !== length + 12) return false
+  const crc = new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(c.end - 4)
+  return crc32(b.subarray(c.start + 4, c.end - 4)) === crc
+}
+
+/** a damaged text chunk of the opened PNG: a save that encodes the pixels again refuses */
+export class PngTextError extends Error {
+  /** the chunk's type: tEXt, zTXt or iTXt */
+  readonly chunk: string
+  constructor(
+    chunk: Chunk,
+    readonly keyword: string | undefined,
+  ) {
+    super(
+      `the PNG's ${chunk.type} chunk${keyword ? ` "${keyword}"` : ''} is damaged, so the picture is not saved over it`,
+    )
+    this.chunk = chunk.type
+  }
+}
+
 /** a text chunk's keyword (1 to 79 Latin-1 bytes before a NUL, as PNG says), or undefined */
 function keywordOf(chunk: Chunk): string | undefined {
   if (chunk.type !== 'tEXt' && chunk.type !== 'iTXt' && chunk.type !== 'zTXt') return undefined
@@ -99,8 +124,8 @@ function inflated(data: Uint8Array, left: { bytes: number }): Uint8Array | undef
  * `png` with `info` as iTXt chunks after IHDR, in place of the Info chunks of the keywords
  * whose text changed; the chunks of an unchanged keyword (a compressed or a localized
  * variant included) keep their bytes and place. `source`: the PNG the picture was opened
- * from when `png` is a new encode of it, whose unchanged and unread Info chunks the new
- * file takes, byte for byte, after IHDR.
+ * from when `png` is a new encode of it, whose text chunks (tEXt, zTXt, iTXt, Info or not)
+ * the new file takes, byte for byte, after IHDR; a damaged one throws PngTextError.
  */
 export function withPngInfo(
   png: Uint8Array,
@@ -108,13 +133,15 @@ export function withPngInfo(
   source: Uint8Array = png,
 ): Uint8Array {
   if (source !== png && isPng(source)) {
-    // the new encode's own Info chunks (none, from our encoders) give way to the source's
-    const carried = chunksOf(source).filter((c) => INFO_KEYWORDS.has(keywordOf(c) ?? ''))
+    // every text chunk of the source, byte for byte, in place of the new encode's own (none,
+    // from our encoders); a damaged one refuses the save rather than break the new file
+    const carried = chunksOf(source).filter((c) => TEXT_CHUNKS.has(c.type))
+    for (const c of carried) if (!whole(source, c)) throw new PngTextError(c, keywordOf(c))
     const chunks = chunksOf(png)
     const head = chunks[0]?.end ?? 8
     const rest = chunks
       .slice(1)
-      .filter((c) => !INFO_KEYWORDS.has(keywordOf(c) ?? ''))
+      .filter((c) => !TEXT_CHUNKS.has(c.type))
       .map((c) => png.subarray(c.start, c.end))
     const joined = concat([
       png.subarray(0, head),

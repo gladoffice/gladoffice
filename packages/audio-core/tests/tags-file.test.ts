@@ -7,7 +7,7 @@ import { encodeFlacFile } from '../src/flac'
 import { readFlac } from '../src/flac-decode'
 import { muxOpus, oggCrc, oggPages } from '../src/encoders/ogg-mux'
 import { withTags } from '../src/tags'
-import { readSoundTags, retagSound } from '../src/tags-file'
+import { readSoundTags, retagSound, soundInfo } from '../src/tags-file'
 import { readWav, writeWav } from '../src/wav'
 import { readWavLabels, withWavLabels } from '../src/wav-labels'
 import { sine } from './helpers'
@@ -528,5 +528,67 @@ describe("a sound file's own tags", () => {
     const long = withTags(plain, big)
     expect(plain.equals(before)).toBe(true)
     expect(meta(long)).toEqual(big)
+  })
+
+  it('a WAV is read and written only in the allowed layout: any other chunk locks its Info', () => {
+    // review r7: an id3 chunk kept a cleared title; LIST wavl and a second data moved samples
+    const fmt = floatWav([0.5]).subarray(12, 36)
+    const data = chunk('data', new Uint8Array(Float32Array.of(0.5, 1.25).buffer))
+    const title = info(['INAM', 'Old'])
+    const id3 = chunk('id3 ', cat(enc('ID3'), new Uint8Array(7)))
+    expect(meta(riff(fmt, title, id3, data))).toMatch(/^unreadable: .*id3/)
+    expect(meta(riff(fmt, chunk('bext', new Uint8Array(8)), data))).toMatch(/bext/)
+    expect(meta(riff(fmt, title, chunk('LIST', cat(enc('wavl'), data))))).toMatch(/LIST wavl/)
+    expect(meta(riff(fmt, data, title, data))).toMatch(/data chunk or two/)
+    expect(meta(riff(fmt, title))).toMatch(/data chunk or two/)
+    // a LIST too short to name its type
+    expect(meta(riff(fmt, chunk('LIST', enc('IN')), data))).toMatch(/LIST chunk is too short/)
+    // a RIFF size two bytes short with no LIST at all
+    const short = riff(fmt, data)
+    new DataView(short.buffer).setUint32(4, short.length - 10, true)
+    expect(soundInfo(short).locked).toMatch(/RIFF size/)
+    // our own layouts read and write: tags, labels (cue and LIST adtl), filler
+    const labelled = withWavLabels(riff(fmt, chunk('JUNK', new Uint8Array(4)), data), [
+      { id: 'l1', at: 0, end: 1, text: 'Hit' },
+    ])
+    expect(soundInfo(labelled)).toEqual({ meta: {} })
+    expect(meta(retagged(labelled, { title: 'T' }))).toEqual({ title: 'T' })
+  })
+
+  it('a FLAC is read only when every comment is UTF-8 and its audio frames follow', () => {
+    // review r7: a comment of another program with byte FF, and a FLAC cut after its metadata
+    const foreign = flacWith([4, comments('v', cat(enc('EXTRA='), Uint8Array.of(0xff)))])
+    expect(meta(foreign)).toMatch(/UTF-8/)
+    const cut = flacWith([4, comments('v')], [1, new Uint8Array(64)])
+    expect(meta(cut.subarray(0, audioAt(cut)))).toMatch(/audio frame/)
+  })
+
+  it('FLAC padding takes an exact fit in any block, and every FLAC export has room for Info', async () => {
+    // review r7 P3: a full first block, an empty second one; one byte shorter
+    const flac = flacWith(
+      [4, comments('v', enc('TITLE=Long'))],
+      [1, new Uint8Array(0xffffff)],
+      [1, new Uint8Array(0)],
+    )
+    const out = retagged(flac, { title: 'Lon' })
+    expect(audioAt(out)).toBe(audioAt(flac))
+    expect(meta(out)).toEqual({ title: 'Lon' })
+    // review r7: an untagged export takes its first title in place
+    const { encodeAudio } = await import('../src/encoders/encode')
+    const exported = await encodeAudio(tone, 8000, 'flac')
+    const titled = retagged(exported, { title: 'First' })
+    expect(audioAt(titled)).toBe(audioAt(exported))
+    expect(meta(titled)).toEqual({ title: 'First' })
+  })
+
+  it("only a WAV's and a FLAC's tags are read with certainty: any other file's are shown as read and locked", () => {
+    // review r7: a truncated Opus kept a title that looked certain
+    const opusFile = withTags(opus(), { title: 'Test' })
+    expect(soundInfo(opusFile)).toEqual({
+      meta: { title: 'Test' },
+      locked: expect.stringMatching(/^its tags are shown as read, not checked/),
+    })
+    const mp3 = cat(id3v23([['TIT2', latin1Text('Old')]]), frames)
+    expect(soundInfo(mp3).locked).toMatch(/shown as read/)
   })
 })

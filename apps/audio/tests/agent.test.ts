@@ -303,6 +303,28 @@ describe('audio agent', () => {
     expect(readWav(saved).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
   })
 
+  it('Save As and an export always encode, and refuse an Info edit the new format cannot hold', async () => {
+    // review r7: Save As FLAC lost the keywords; an explicit Save As handed back the original
+    const file = wavFile()
+    const host = document.body.appendChild(document.createElement('div'))
+    const h = (handle = await mountEditor(host, context(file)))
+    flushSync()
+    // an explicit Save As in the same format encodes with its options, never hands back the file
+    expect((await h.save({ format: 'wav' })).bytes).not.toBe(file.bytes)
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const set = await call(agent, 'audio_apply', {
+      ops: [{ op: 'setDocumentInfo', title: 'Take', keywords: ['radio'] }],
+    })
+    expect(set.isError, set.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    await expect(h.save({ format: 'flac' })).rejects.toThrow(/keywords/)
+    await expect(h.exportAs!('flac')).rejects.toThrow(/keywords/)
+    // a WAV holds both
+    const saved = (await h.save({ format: 'wav' })).bytes
+    expect(new TextDecoder('latin1').decode(saved)).toMatch(/IKEY.{4}radio/s)
+  })
+
   it("undoing an older run that only set tags refuses while a newer run's tags are on top", async () => {
     const h = await open()
     const agent = h.agent!

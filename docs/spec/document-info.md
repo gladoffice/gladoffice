@@ -207,8 +207,12 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   a keyword left unread (the budget, a damaged chunk, a text that gives no value such as
   `Author=;`, which leaves an earlier chunk's text to be read) unless the save sets it: a
   text never shown is never taken as cleared. A save that encodes the pixels again (the
-  editor's dirty Save, `image apply` with a pixel op) takes those chunks from the PNG the
-  picture was opened from, byte for byte, after `IHDR`. `image apply` rewrites only the text chunks (every
+  editor's dirty Save, `image apply` with a pixel op) takes **every** text chunk (`tEXt`,
+  `zTXt`, `iTXt`, Info or not, such as `Software`) from the PNG the picture was opened from
+  (a PNG by its bytes, whatever its type says; the CLI reads the source once), byte for byte,
+  after `IHDR`, and then sets the Info as above. Only whole chunks are carried: one whose
+  declared length runs past the file or whose CRC is wrong refuses the save, naming it (the
+  editor says `pngTextDamaged`), so a new file is never broken by an old chunk. `image apply` rewrites only the text chunks (every
   other byte kept, an animated PNG too) when the input and the output are PNG, at least one
   `setDocumentInfo` applied, no pixel op applied and no `--colors` was given; anything else
   is encoded in the output's format. The other
@@ -299,7 +303,8 @@ carries the Info and opening it reads it back`, `a zTXt is read, and a save keep
 chunks of the fields that did not change`, `a PNG whose Info is only in zTXt chunks opens
 with it`, `a picture's compressed text inflates to a bounded total, the last text of each
 keyword read`, `a text that gives the Info no value is never read as none, so an edit of
-another field keeps it` (`packages/image-editor`)
+another field keeps it`, `a save that encodes the pixels again carries every whole text
+chunk and refuses a damaged one` (`packages/image-editor`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (`apps/pdf/tests/app/`)
 

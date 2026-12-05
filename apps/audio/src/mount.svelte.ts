@@ -12,7 +12,7 @@ import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { decodeAudio, decodeFailure, fileInfo, isProject } from './decode'
+import { decodeAudio, decodeFailure, isProject } from './decode'
 import {
   ACCEPT,
   availableFormats,
@@ -167,7 +167,7 @@ export async function mountEditor(
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
     // the file's tags are the document's meta (docs/format/gladaudio.md, The project's tags);
     // Info is edited only in a WAV or FLAC whose tags read with certainty (Tags)
-    const tags = await fileInfo(file.bytes)
+    const tags = (await loadTags()).soundInfo(file.bytes)
     if (decoded.labels || Object.keys(tags.meta).length)
       doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, tags.meta)
     if (tags.locked) doc.infoLocked = tags.locked
@@ -208,10 +208,9 @@ export async function mountEditor(
   // save never writes less than was asked (Tags)
   const checkInfo = (meta: AudioDoc['meta']) =>
     original && tagsFile ? tagsFile.infoFault(original.bytes, meta) : undefined
-  if (pristine && !doc.infoLocked) {
-    doc.infoCheck = checkInfo
-    void loadTags()
-  }
+  if (pristine && !doc.infoLocked) doc.infoCheck = checkInfo
+  // the Info as opened: a save checks that its file holds every field edited since
+  const openedMeta = doc.meta
 
   const props = $state({
     controller: undefined as unknown as AudioController,
@@ -327,6 +326,7 @@ export async function mountEditor(
     id: FormatId,
     kbps: number | undefined,
     quiet: boolean,
+    inPlace = false,
   ): Promise<{ bytes: Uint8Array; state: AudioDoc['state'] }> {
     if (isProjectFormat(id)) {
       // the project is written from the state at its start, frozen: an edit made while it is
@@ -346,11 +346,13 @@ export async function mountEditor(
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
     let state = doc.state
-    // only Info changed since the file on disk, saved in its own format: its tags rewritten
-    // in place and every other byte kept, never its sound encoded again (docs/spec/audio.md,
-    // Tags); a file that cannot take it refuses the save. A codec the format's encoder does
-    // not write (Ogg Vorbis saved as Opus) is always encoded.
+    // Save (no format chosen, no encoding option) of a sound still as on disk, by the
+    // resulting state: the file's own bytes, its tags rewritten in place when Info changed,
+    // never its sound encoded again (docs/spec/audio.md, Tags); a file that cannot take it
+    // refuses the save. Save As and an export always encode, and so does a codec the
+    // format's encoder does not write (Ogg Vorbis saved as Opus).
     if (
+      inPlace &&
       original &&
       pristine &&
       id === format &&
@@ -383,6 +385,22 @@ export async function mountEditor(
     const bytes = Object.keys(state.meta).length
       ? (await import('@gladoffice/audio-core/tags')).withTags(labelled, state.meta)
       : labelled
+    // every Info field edited since the open is in the file, or the save is refused, as in
+    // the CLI (Tags)
+    if (state.meta !== openedMeta) {
+      const tags = await loadTags()
+      const missed = tags.missedFields(
+        bytes,
+        state.meta,
+        tags.changedFields(openedMeta, state.meta),
+      )
+      if (missed.length)
+        throw new Error(
+          controller.t('infoNotWritten', {
+            reason: `this file type's tags cannot hold ${missed.join(', ')}`,
+          }),
+        )
+    }
     return { bytes, state }
   }
 
@@ -494,7 +512,13 @@ export async function mountEditor(
           ? given
           : bitrateOf(savingFormat)
       // a recovery copy is written quietly, with no status
-      const { bytes, state: mixed } = await bytesFor(savingFormat, kbps, !!options?.background)
+      // only Save (no format chosen) may keep the file's own bytes
+      const { bytes, state: mixed } = await bytesFor(
+        savingFormat,
+        kbps,
+        !!options?.background,
+        !chosen,
+      )
       // a recovery copy is never adopted as the saved file
       if (!options?.background) handOut(bytes, mixed)
       const wav = savingFormat === 'wav' || savingFormat === 'wav24'

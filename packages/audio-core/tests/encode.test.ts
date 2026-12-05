@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { encodeAudio, stereo } from '../src/encoders/encode'
+import { encodeFlacFile } from '../src/flac'
+import { withTags } from '../src/tags'
 import type { Channels } from '../src/model'
 
 /** sines with a little seeded noise: the same samples on every machine */
@@ -31,8 +33,9 @@ describe('encode', () => {
     const hashes = {
       wav16: sha(await encodeAudio(pair, 44100, 'wav')),
       wav24: sha(await encodeAudio(surround, 22050, 'wav', { bits: 24 })),
-      flac16: sha(await encodeAudio(pair, 44100, 'flac')),
-      flac24: sha(await encodeAudio(surround, 22050, 'flac', { bits: 24 })),
+      // the encoder's own bytes; encodeAudio adds the comment block and PADDING (below)
+      flac16: sha(encodeFlacFile(pair, 44100)),
+      flac24: sha(encodeFlacFile(surround, 22050, 24)),
       mp3: sha(await encodeAudio(pair, 44100, 'mp3', { wasm, kbps: 192 })),
       mp3Default: sha(await encodeAudio(pair, 44100, 'mp3', { wasm })),
       // a surround sound at a rate MP3 lacks: mixed down and resampled to 48 kHz
@@ -48,6 +51,10 @@ describe('encode', () => {
       mp3Default: mp3,
       mp3Resampled: '9ee3a83bbbf6190e7b8c4c3e3ab05c35d2088d0dea7487afe5b16b4bce950cb9',
     })
+    // review r7: every FLAC export has a comment block and PADDING, so Info fits in place
+    expect(await encodeAudio(pair, 44100, 'flac')).toEqual(
+      withTags(encodeFlacFile(pair, 44100), undefined),
+    )
   })
 
   it('stereo keeps an MPEG-1 rate and resamples others to 48 kHz', () => {
