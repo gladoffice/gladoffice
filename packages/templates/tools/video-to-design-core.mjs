@@ -3,7 +3,8 @@
  * Design templates from video templates (docs/spec/template-semantics.md, Design templates from
  * video templates): each scene's layout at the moment its composition is complete, with
  * light entrances (the Design editor's presets) and without video motion, time, sound or
- * captions, as a Vertical Post (9:16) or a YouTube Thumbnail (16:9, scaled to 1280 × 720). Pure: the tool (`video-to-design.mjs`) reads and writes the files.
+ * captions, as a Vertical Post (9:16), a Social Post (1:1, 4:5), a Presentation or a YouTube
+ * Thumbnail (16:9, scaled to 1280 × 720). Pure: the tool (`video-to-design.mjs`) reads and writes the files.
  * Node needs `./lib/ts-imports.mjs` loaded before this module (it imports the editor's
  * TypeScript).
  */
@@ -14,6 +15,7 @@ import { planVideo } from '../../artboard/src/export/video/plan.ts'
 import { resizeDocument } from '../../artboard/src/utils/resize.ts'
 import { lastArrival } from '../../artboard/src/video/motion-check.ts'
 import { filmOf } from '../../artboard/src/video/motion-film.ts'
+import { categorySizeProblem } from '../scripts/validate-core.mjs'
 import { entering, leaving } from '../../artboard/src/video/motion-steps.ts'
 
 /** each video category's target: the Design category, its id prefix and size */
@@ -30,15 +32,25 @@ export const TARGETS = {
 }
 /** a 16:9 video that reads as a sequence of slides: a Presentation at its own size */
 const SLIDES = { from: 'video-', category: 'presentation', prefix: 'presentation-' }
+/** a `video` template that is not 16:9: the Design category its size fits, at its own size */
+const SOCIAL = { from: 'video-', category: 'social-post', prefix: 'social-post-' }
+const BY_SIZE = {
+  '1080x1920': TARGETS['mobile-video'],
+  '1080x1080': SOCIAL,
+  '1080x1350': SOCIAL,
+}
+/** whether a template is 16:9 */
+const sixteenNine = (t) => t.width * 9 === t.height * 16
 const DECK_ROLES = new Set(DECK_PAGE_ROLES)
 
 /**
  * Whether a 16:9 video becomes a Presentation (template-semantics.md, Design templates from
  * video templates; owner, 2026-11-16): 2 or more good pages, whatever its content. With one
- * good page it is a YouTube Thumbnail, which is always a single page.
+ * good page it is a YouTube Thumbnail, which is always a single page. A video of another
+ * shape never does.
  */
 export function presentationLike(source, pages) {
-  return source.category === 'video' && pages.length >= 2
+  return source.category === 'video' && sixteenNine(source) && pages.length >= 2
 }
 
 /** what only a video has, by level */
@@ -323,6 +335,12 @@ export function convertTemplate(source, { exists = () => false } = {}) {
   let target = TARGETS[source.category]
   if (!target) throw new Error(`${source.id}: not a video template (${source.category})`)
   const skipped = (skip) => ({ skip, report: { from: source.id, skip } })
+  // a `video` template that is not 16:9 goes where its size fits, or is left
+  if (source.category === 'video' && !sixteenNine(source)) {
+    target = BY_SIZE[`${source.width}x${source.height}`]
+    if (!target)
+      return skipped(`a ${source.width}×${source.height} video fits no Design category yet`)
+  }
   const named = [source.id, source.name, ...(source.tags ?? [])].join(' ')
   if (ASSET_PACK.test(named)) return skipped('an asset pack (lower thirds, caption bars, packs)')
   const moments = sceneMoments(source)
@@ -362,6 +380,14 @@ export function convertTemplate(source, { exists = () => false } = {}) {
   const id = newId(source, target)
   if (exists(id)) throw new Error(`${id} exists: never overwritten`)
   const doc = { width: source.width, height: source.height, pages }
+  // never a template the validator refuses on size (Sizes by category)
+  const size = categorySizeProblem({
+    id,
+    category: target.category,
+    width: target.width ?? doc.width,
+    height: target.height ?? doc.height,
+  })
+  if (size) return skipped(size)
   const scale = target.width ? target.width / source.width : 1
   if (target.width) {
     resizeDocument(

@@ -336,6 +336,65 @@ describe('video to design', () => {
     expect(convertTemplate(tall).template.category).toBe('vertical-post')
   })
 
+  test('a video that is not 16:9 never becomes a Presentation: it goes to the category its size fits', () => {
+    const pages = () => [
+      page([text('t1', { animation: rise(0) }), shape('bg')]),
+      page([text('t2'), shape('bg')], { id: 'p2' }),
+    ]
+    const shaped = (id, width, height) =>
+      convertTemplate(video('video', id, pages(), { width, height }))
+    // square and 4:5 go to Social Post, 9:16 to Vertical Post, each at its own size
+    for (const [id, width, height] of [
+      ['video-square-g30', 1080, 1080],
+      ['video-portrait-g31', 1080, 1350],
+    ]) {
+      const { template } = shaped(id, width, height)
+      expect(template.category, id).toBe('social-post')
+      expect(template.id).toBe(id.replace('video-', 'social-post-'))
+      expect(template.tags[0]).toBe('social-post')
+      expect([template.width, template.height]).toEqual([width, height])
+      // a deck's page roles and fades are for a Presentation only
+      for (const p of template.pages) {
+        expect(p).not.toHaveProperty('role')
+        expect(p).not.toHaveProperty('transition')
+      }
+    }
+    const tall = shaped('video-story-g32', 1080, 1920).template
+    expect([tall.id, tall.category]).toEqual(['vertical-post-story-g32', 'vertical-post'])
+    expect([tall.width, tall.height]).toEqual([1080, 1920])
+    expect(tall.pages).toHaveLength(2)
+    // one good page is still a design, not a YouTube Thumbnail scaled to 16:9
+    const one = convertTemplate(
+      video('video', 'video-one-g33', [page([text('t1'), shape('bg')])], {
+        width: 1080,
+        height: 1080,
+      }),
+    )
+    expect(one.template.category).toBe('social-post')
+    expect([one.template.width, one.template.height]).toEqual([1080, 1080])
+  })
+
+  test('a video of a size no Design category fits is skipped with the reason', () => {
+    const pages = [page([text('t1'), shape('bg')]), page([text('t2'), shape('bg')], { id: 'p2' })]
+    // 4:3 and 21:9 have no category yet
+    for (const [width, height] of [
+      [1440, 1080],
+      [2560, 1080],
+    ]) {
+      const { skip, template } = convertTemplate(
+        video('video', 'video-odd-g34', pages, { width, height }),
+      )
+      expect(template).toBeUndefined()
+      expect(skip).toContain(`${width}×${height}`)
+    }
+    // a 16:9 size a Presentation does not allow (the validator's Sizes by category)
+    const big = convertTemplate(
+      video('video', 'video-big-g35', pages, { width: 3840, height: 2160 }),
+    )
+    expect(big.template).toBeUndefined()
+    expect(big.skip).toMatch(/3840×2160.*presentation/)
+  })
+
   test('an element outside its time at the moment is left out', () => {
     const src = video('mobile-video', 'mobile-video-times-g5', [
       page([

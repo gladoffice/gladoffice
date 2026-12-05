@@ -1637,7 +1637,12 @@ published, so no redirects).
   videos (`video-*`) with 2 or more good pages (below) become **Presentation** templates in
   Slides at 1920×1080, whatever their content (owner, 2026-11-16); one left with exactly one
   good page goes to YouTube Thumbnail (1280×720, the same aspect) as that single page, like
-  every YouTube Thumbnail template (`presentationLike` in the tool). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
+  every YouTube Thumbnail template (`presentationLike` in the tool). A `video` template that is not 16:9
+  never becomes slides or a thumbnail (2026-12-05): 1080×1920 goes to Vertical Post, 1080×1080
+  and 1080×1350 to Social Post, each at its own size and with no deck page roles or fades; any
+  other size (4:3, 21:9) is skipped with the size in its reason, as is any result whose size
+  its category does not allow (Sizes by category, above; `categorySizeProblem`: a 16:9 video of
+  2 or more good pages in a size a Presentation does not hold). A category without templates (Vertical Post until the conversion runs) has no catalogue file: the gallery and Home leave it out (`catalogCategories`, `packages/artboard/src/gallery/catalogSearch.ts`). Acceptance (`catalogSearch.test.ts`): `leaves out a category without templates, so All never loads its missing catalogue`.
 - **The moment.** Each page becomes the frame in which every element has arrived and the
   composition is complete: the motion checker's last arrival of the scene (`lastArrival`,
   `video/motion-check.ts`: the end of the last entrance, or the last element's time start),
@@ -1686,7 +1691,7 @@ published, so no redirects).
   shadows, runs and groups' children by 2/3); translation `sizes` are scaled by the same
   factor. The converter reports every reading text (a text with a role, or any text not
   marked `deco`) that ends up below 14 px.
-- **Identity.** A new id: the category prefix (`vertical-post-`, `youtube-`, `presentation-`) and the source
+- **Identity.** A new id: the category prefix (`vertical-post-`, `social-post-`, `youtube-`, `presentation-`) and the source
   id without its own prefix (`story-`, `mobile-video-`, `video-`, or its category's id, such as
   `social-story-`; a few old ids have none); an existing id is an
   error, never overwritten. `from` (after `id`) holds the source template's id. The English
@@ -1722,7 +1727,9 @@ published, so no redirects).
 Acceptance (`packages/templates/tools/video-to-design.test.mjs`): `a vertical video becomes
 a Vertical Post with a from link and no video motion`, `a 16:9 video with 2 or more
 good pages becomes a Presentation with deck page roles and plain transitions`, `a 16:9 video
-with one good page is a single-page YouTube Thumbnail`, `an empty first page is dropped and the rest kept`, `entrances become staggered Design
+with one good page is a single-page YouTube Thumbnail`, `a video that is not 16:9 never
+becomes a Presentation: it goes to the category its size fits`, `a video of a size no Design
+category fits is skipped with the reason`, `an empty first page is dropped and the rest kept`, `entrances become staggered Design
 presets`, `a page with fewer than 2 elements is dropped`, `a template without a good page or an
 asset pack is skipped`, `a landscape video becomes a YouTube
 Thumbnail scaled by two thirds`, `an element outside its time at the moment is left out`,
