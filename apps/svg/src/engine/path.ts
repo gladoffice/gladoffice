@@ -253,18 +253,6 @@ export function pathDataToCubicPaths(path: string): CubicPath[] | null {
     const relative = segment.command === segment.command.toLowerCase()
     const values = segment.values
 
-    // a drawing command after Z starts a new subpath where the closed one started (SVG 2,
-    // 9.3.4), so a contour drawn without its own M is still a contour
-    if (upper !== 'M' && upper !== 'Z' && current?.closed) {
-      finish()
-      current = {
-        vertices: [start],
-        inTangents: [point(0, 0)],
-        outTangents: [point(0, 0)],
-        closed: false,
-      }
-    }
-
     if (upper === 'M') {
       finish()
       cursor = absolutePoint(values, relative, cursor)
