@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // The one reader of a workbook's cell metadata part (xl/metadata.xml) for dynamic arrays
 // (docs/spec/editors/spreadsheet.md, Formula results in the saved file; Codex reviews 14
 // and 15): the planner takes the record it puts on a new spill anchor from it, and the
 // removal pass the records whose anchors it shrinks. Read as it is (a comment or a vendor
 // element is no reason to refuse: the save does not rewrite the part), with namespaces
 // resolved and numbers and flags read as XML Schema spells them. What it would otherwise
-// have to skip or guess (mc:AlternateContent anywhere, SpreadsheetML where the schema puts
-// none, ambiguous records) refuses the value-changing save that asked.
+// have to skip or guess (markup compatibility anywhere, elements or attributes; SpreadsheetML
+// where the schema puts none or inside another vocabulary's element; ambiguous records) refuses the value-changing save that asked.
 import {
   attributeValue,
   xmlTags,
@@ -61,16 +62,29 @@ export function dynamicArrayMetadata(xml: string, part: string): DynamicArrayMet
   let depth = 0
   let inBlock = false
   let inExtensions = false
+  // the depth of the outermost open element of another vocabulary, or -1: SpreadsheetML
+  // inside one (records in a vendor wrapper) refuses
+  let foreignAt = -1
+  // the XLDAPR type's index, read once at the first record
+  let typeIndex: number | undefined
   try {
     for (const tag of xmlTags(xml)) {
       if (tag.namespace === MARKUP_COMPATIBILITY) refuse(`mc:${tag.local}`)
       if (tag.kind === 'end') {
+        if (tag.depth === foreignAt) foreignAt = -1
         if (!ours(tag)) continue
         if (tag.depth === depth && scope !== undefined) scope = undefined
         else if (tag.depth === depth + 1 && tag.local === 'bk') inBlock = false
         else if (tag.depth === depth + 1 && tag.local === 'extLst') inExtensions = false
         continue
       }
+      for (const { name, value } of tag.attributes) {
+        const declaration = name === 'xmlns' || name.startsWith('xmlns:')
+        if (name.startsWith('mc:') || (declaration && value === MARKUP_COMPATIBILITY))
+          refuse(`a markup-compatibility attribute ${name}`)
+      }
+      if (foreignAt >= 0 && ours(tag)) refuse(`a <${tag.local}> inside another vocabulary`)
+      if (!ours(tag) && foreignAt < 0 && !tag.selfClosing) foreignAt = tag.depth
       if (tag.depth === 0) {
         if (!ours(tag) || tag.local !== 'metadata') refuse(`a root <${tag.name}>`)
         continue
@@ -93,9 +107,10 @@ export function dynamicArrayMetadata(xml: string, part: string): DynamicArrayMet
       }
       if (scope === undefined || scope === 'other') continue
       if (scope === 'types') {
-        if (ours(tag) && tag.local === 'metadataType' && tag.depth === 2)
+        if (ours(tag) && tag.local === 'metadataType' && tag.depth === 2) {
+          if (typeIndex !== undefined) refuse('metadata types after the cell metadata')
           types.push(attributeValue(tag, 'name') ?? '')
-        else if (ours(tag)) refuse(`a <${tag.local}> among the metadata types`)
+        } else if (ours(tag)) refuse(`a <${tag.local}> among the metadata types`)
         continue
       }
       if (tag.depth === 2) {
@@ -130,7 +145,7 @@ export function dynamicArrayMetadata(xml: string, part: string): DynamicArrayMet
       if (!ours(tag)) continue
       if (tag.local !== 'rc' || tag.depth !== 3 || !inBlock)
         refuse(`a <${tag.local}> in cell metadata`)
-      const typeIndex = xldaprType(types, refuse)
+      typeIndex ??= xldaprType(types, refuse)
       const type = xsdUnsignedInt(attributeValue(tag, 't'))
       if (type === undefined) refuse('a record type that is no number')
       if (type !== typeIndex) continue

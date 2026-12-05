@@ -569,8 +569,12 @@ describe('dynamicArrayMetadata', () => {
   // Codex review 15: numbers and flags as XML Schema spells them, and a large part
   it('reads XML Schema spellings and many records', () => {
     expect(read(part(['XLDAPR'], [block(' true ')], ['<rc t=" 1" v="+0"/>'])).first).toBe(1)
-    const many = Array.from({ length: 150_000 }, () => '<rc t="1" v="0"/>')
-    const large = read(part(['XLDAPR'], [block('1')], many))
+    // Codex review 16: many types too, the XLDAPR one found once per read
+    const many = Array.from({ length: 150_000 }, () => '<rc t="20000" v="0"/>')
+    const types = [...Array.from({ length: 19_999 }, (_, i) => `T${i}`), 'XLDAPR']
+    const started = performance.now()
+    const large = read(part(types, [block('1')], many))
+    expect(performance.now() - started).toBeLessThan(5000)
     expect(large.first).toBe(1)
     expect(large.dynamic.size).toBe(150_000)
   })
@@ -604,6 +608,24 @@ describe('dynamicArrayMetadata', () => {
       ),
     ],
     ['a <bk> in cell metadata', part(['XLDAPR'], [block('1')], ['<bk/>'])],
+    // Codex review 16: markup-compatibility attributes, and records in a vendor wrapper
+    [
+      'a markup-compatibility attribute xmlns:mc',
+      part(['XLDAPR'], [block('1')], ['<rc t="1" v="0"/>']).replace(
+        '<metadata ',
+        '<metadata xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="v" ',
+      ),
+    ],
+    [
+      'a markup-compatibility attribute mc:MustUnderstand',
+      part(['XLDAPR'], [block('1')], ['<rc t="1" v="0" mc:MustUnderstand="v"/>']),
+    ],
+    [
+      'a <cellMetadata> inside another vocabulary',
+      part(['XLDAPR'], [block('1')], ['<rc t="1" v="0"/>'])
+        .replace('<cellMetadata>', '<v:wrap><cellMetadata>')
+        .replace('</cellMetadata>', '</cellMetadata></v:wrap>'),
+    ],
     ['fDynamic="yes"', part(['XLDAPR'], [block('yes')], ['<rc t="1" v="0"/>'])],
   ])('refuses %s', (reason, xml) => {
     expect(() => read(xml)).toThrow(FormulaResultsError)
