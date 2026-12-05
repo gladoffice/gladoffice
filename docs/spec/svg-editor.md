@@ -332,7 +332,8 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     and H do the same through the same function (a scaled layer's scale becomes its size
     first), keeping the top left corner. A width or height is 1 to `MAX_SHAPE_SIZE`
     (10,000,000 px), one rule for a resize gesture of one layer or several: every shape
-    layer in it allows, per axis, the factors that keep its shown side within those limits;
+    layer the gesture bakes (a selected one, not inside another selected layer, once the
+    gallery has loaded and in Design mode) allows, per axis, the factors that keep its shown side within those limits;
     the gesture takes one factor per axis (one for both with Shift) within what every layer
     allows, the same for all of them about the shared fixed point, so the size is final
     before the pivot moves and the fixed edge stays; when no factor fits every layer the
@@ -350,12 +351,15 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape
     into a plain path with the same `d` and every other field of the layer (effects, blend,
     markers, its bone; a boolean's result keeps the bottom layer's, through the same
-    type-checked field list, its paint as the layer shows it (a `currentColor` fill or
-    stroke as the colour it resolves to), and of its unmodelled attributes only the paint
+    type-checked field list, its model fill and stroke exactly as the SVG writer writes them
+    (width, caps and dashes with them), and of its unmodelled attributes only the paint
     ones that mean the same at any position (`fill-opacity`, `stroke-opacity`, `opacity`,
     `mix-blend-mode`, the stroke's caps, joins and dashes, `paint-order`…); a clip, mask or
     filter reference, anything in coordinates and its kept children (an animation such as a
-    `<set>`) are dropped): explicit, the only way the parameters are dropped.
+    `<set>`) are dropped; when the bottom layer shows a fill or stroke the model does not
+    hold, a kept attribute such as `currentColor`, the boolean is refused with "The bottom
+    shape's colour is kept from the file as written; set its fill and stroke, then try
+    again." rather than guessed): explicit, the only way the parameters are dropped.
     Shape layers animate like any layer (position, rotation, scale, opacity, colours, stroke)
     but not their outline (`pathD` is a path's).
   - **File**: in the model, the `shape` node with its fields; in the markup, a plain
@@ -370,7 +374,8 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     out like every `data-gladoffice-*`. A file with a shape layer is model minor 1 (Model
     version): an older editor opens it read-only, its first Save a Save As. A gallery id is
     only ever looked up among the gallery's own entries. Lottie export writes a gallery
-    shape with several contours (a ring) as one `sh` per contour under its fill (`fl` or
+    shape with several contours (a ring; contours as the exporter's path parser splits them,
+    so a drawing command after `Z` starts one) as one `sh` per contour under its fill (`fl` or
     `gf`) with `r: 2` when `fill-rule` is even-odd, so players keep the hole; paths, keyed or
     not, export as before, and Lottie import is unchanged (a ring read back from Lottie is
     separate filled paths; TODO.md).
@@ -386,7 +391,9 @@ id: a rectangle named constructor keeps its geometry`, `W in Properties with a z
 on the other axis sets the shown width`, `a resize past MAX_SHAPE_SIZE stops there, its fixed
 edge in place`, `a proportional resize clamps one factor for both axes`, `a resize at the
 1 px floor keeps the fixed edge`, `a Shift resize of several layers takes one factor they all
-allow`, `a Shift resize no factor fits changes nothing`, `Escape on the button closes the
+allow`, `a Shift resize no factor fits changes nothing`, `a resize holds the last size
+every shape allowed`, `a shape inside a selected group does not limit the resize`, `before
+the gallery loads a shape does not limit the resize`, `Escape on the button closes the
 flyout it opened`, `convert to path keeps the outline and drops the parameters`;
     `shapes/shape-path.test.ts`: `a handle resize turns the scale into the size, the layer
 covering the same box`, `a skewed shape covers the same box once its scale is baked`,
@@ -394,7 +401,7 @@ covering the same box`, `a skewed shape covers the same box once its scale is ba
 adjustments keeps them`, `each axis is baked on its own: a zero scale stays and the other
 axis still bakes`, `a shape size stays within MAX_SHAPE_SIZE and the redraw maths
 stays finite`; `io/shape-file.test.ts`: `a shape layer round-trips through
-the saved file`, `a shape path opens as the shape without the model`, `a path whose
+the saved file`, `a saved outline and its track open as written, not drawn again`, `a shape path opens as the shape without the model`, `a path whose
 shape attributes are broken stays a plain path`, `a file with a shape layer is marked as
 the newer model it is`, `a model shape with no size or a size beyond the numbers does not
 open`, `a clean save of adjustments in any order matches its markup`, `a tiny size is
@@ -402,9 +409,10 @@ written as a size the markup reader takes`;
     `store/path-commands.test.ts`: `keeps effects, blend, markers and the bone a gallery
 shape had`; `agent/boolean.test.ts`: `a boolean result keeps the bottom layer's effects,
 as Convert to Path does`, `a boolean result drops the bottom layer's clip, mask and filter`, `a boolean result paints
-the bottom layer's currentColor as the colour it shows`, `a boolean result drops the bottom
+as the bottom layer's model fill and stroke`, `a boolean is refused when the bottom layer's
+paint is kept from the file`, `a boolean result drops the bottom
 layer's kept animations`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
-filled even-odd`, `a nonzero square frame path round-trips as before`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
+filled even-odd`, `a contour that starts after Z counts as a contour`, `a nonzero square frame path round-trips as before`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
     `update changes a shape's size and adjustments`, `a shape size beyond MAX_SHAPE_SIZE is
 refused`; `agent/surface.test.ts`: `the gallery loads for a drawing or a batch with shapes, never
 for one without`, `a Stop while the shape gallery loads adds nothing`; `store/move.test.ts`: `a
