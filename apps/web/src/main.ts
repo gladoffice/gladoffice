@@ -236,22 +236,31 @@ window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.
 void import('@gladoffice/ai-web/settings')
-  .then(({ getConfiguration, modelReadsPictures, noEndpoint, onConfigurationChange }) => {
-    const refresh = () =>
-      void getConfiguration()
-        .then((configuration) => {
-          ai.available = configuration !== null
-          ai.pictures = !configuration || modelReadsPictures(configuration) !== false
-          // a local agent and copy prompt run the panel only (docs/spec/ai-acp.md,
-          // docs/spec/ai-copy-prompt.md)
-          ai.direct = !noEndpoint(configuration?.provider)
-          // copy prompt keeps the direct controls, which copy a prompt instead (ai-copy-prompt.md, 5)
-          ai.prompt = configuration?.provider === 'prompt'
-        })
-        .catch(() => (ai.available = false))
-    onConfigurationChange(refresh)
-    refresh()
-  })
+  .then(
+    ({
+      getConfiguration,
+      modelReadsPictures,
+      noEndpoint,
+      onConfigurationChange,
+      usableConfiguration,
+    }) => {
+      const refresh = () =>
+        void getConfiguration()
+          .then((configuration) => {
+            // only a usable configuration shows the assistant (docs/spec/ai.md, Usable configuration)
+            ai.available = usableConfiguration(configuration)
+            ai.pictures = !configuration || modelReadsPictures(configuration) !== false
+            // a local agent and copy prompt run the panel only (docs/spec/ai-acp.md,
+            // docs/spec/ai-copy-prompt.md)
+            ai.direct = !noEndpoint(configuration?.provider)
+            // copy prompt keeps the direct controls, which copy a prompt instead (ai-copy-prompt.md, 5)
+            ai.prompt = configuration?.provider === 'prompt'
+          })
+          .catch(() => (ai.available = false))
+      onConfigurationChange(refresh)
+      refresh()
+    },
+  )
   .catch(() => {
     /* AI stays hidden if its settings cannot load. */
   })

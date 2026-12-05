@@ -437,7 +437,12 @@ export default {
   agentDock: 'KI-Assistent',
   agentDockOpen: 'KI-Assistenten öffnen',
   agentDockClose: 'KI-Assistenten schließen',
-  agentDockUnsupported: 'Der KI-Assistent ist in diesem Editor noch nicht verfügbar.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Der KI-Assistent konnte nicht geladen werden: {error}',
   agentLaunchFailed: 'Der KI-Assistent konnte diese Aktion nicht starten. Versuchen Sie es erneut.',
   agentNewChat: 'Neuer Chat',

@@ -20,6 +20,8 @@ import {
   NotebookText,
   Type,
   Check,
+  KeyRound,
+  Bot,
   CloudCheck,
   CodeXml,
   Copy,
@@ -63,9 +65,13 @@ const paths: Record<
   | 'cloudCheck'
   | 'minimize'
   | 'maximize'
-  | 'restore',
+  | 'restore'
+  | 'key'
+  | 'bot',
   string
 > = {
+  key: stroked(KeyRound),
+  bot: stroked(Bot),
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
   sheets:
     '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16M4 15h16M15 10v10"/>',

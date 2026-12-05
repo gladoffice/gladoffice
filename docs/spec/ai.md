@@ -116,8 +116,9 @@ that fails never unbinds the key a later save bound`).
       data, coordinates and keyframes are numbers) and the viewers (the `viewer` domain:
       answers from a file's facts);
     - off: Design, Website & App and Slides (the `artboard` domain: quality was as good
-      with it off), Music (composition works either way, so the faster setting) and
-      Audio (its ops take numbers the read gives).
+      with it off), Music (composition works either way, so the faster setting),
+      Audio (its ops take numbers the read gives) and the shell conversation (the `shell`
+      domain: where things are and how to do them; shell.md, Agent dock).
 
     The dock passes its editor's domain to the transport (the Docs writer counts as
     Docs), which puts the Auto choice on the request; a request without one does not

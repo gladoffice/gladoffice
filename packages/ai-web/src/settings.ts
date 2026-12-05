@@ -256,6 +256,8 @@ export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.free
   image: false,
   // answers from a file's facts (docs/spec/viewers.md, AI)
   viewer: true,
+  // the shell conversation answers where things are and how to do them (shell.md, Agent dock)
+  shell: false,
 })
 
 /** DeepSeek's own API: it thinks unless told not to (docs/spec/ai.md, Thinking). */

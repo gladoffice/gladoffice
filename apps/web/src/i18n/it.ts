@@ -432,7 +432,12 @@ export default {
   agentDock: 'Assistente AI',
   agentDockOpen: 'Apri l’assistente AI',
   agentDockClose: 'Chiudi l’assistente AI',
-  agentDockUnsupported: 'L’assistente AI non è ancora disponibile in questo editor.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Impossibile caricare l’assistente AI: {error}',
   agentLaunchFailed: 'L’assistente AI non è riuscito ad avviare questa azione. Riprova.',
   agentNewChat: 'Nuova chat',

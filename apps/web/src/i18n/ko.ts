@@ -426,7 +426,12 @@ export default {
   agentDock: 'AI 도우미',
   agentDockOpen: 'AI 도우미 열기',
   agentDockClose: 'AI 도우미 닫기',
-  agentDockUnsupported: 'AI 도우미는 아직 이 편집기에서 사용할 수 없습니다.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'AI 도우미를 불러올 수 없습니다: {error}',
   agentLaunchFailed: 'AI 도우미가 이 작업을 시작할 수 없습니다. 다시 시도하세요.',
   agentNewChat: '새 채팅',

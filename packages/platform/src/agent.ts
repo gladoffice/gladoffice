@@ -28,6 +28,8 @@ export type AgentDomain =
   | 'audio'
   | 'image'
   | 'viewer'
+  /** the shell conversation: Home and tabs without an agent surface (docs/spec/shell.md, Agent dock) */
+  | 'shell'
 export type AgentErrorCode =
   'invalid' | 'unsupported' | 'forbidden' | 'stale' | 'busy' | 'timeout' | 'disposed'
 export type Reply<T> = { ok: true; value: T } | { ok: false; code: AgentErrorCode; message: string }

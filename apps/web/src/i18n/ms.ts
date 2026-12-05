@@ -431,7 +431,12 @@ export default {
   agentDock: 'Pembantu AI',
   agentDockOpen: 'Buka pembantu AI',
   agentDockClose: 'Tutup pembantu AI',
-  agentDockUnsupported: 'Pembantu AI belum tersedia dalam editor ini.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Pembantu AI tidak dapat dimuatkan: {error}',
   agentLaunchFailed: 'Pembantu AI tidak dapat memulakan tindakan ini. Cuba lagi.',
   agentNewChat: 'Sembang baharu',

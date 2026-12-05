@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- AI settings at the top of the agent dock (docs/spec/shell.md, Agent dock › Settings):
-     expanded while no provider is configured and on Home, else collapsed to its summary
-     line (provider · model · whether the key is remembered). -->
+<!-- The AI settings, the agent dock's key tab (docs/spec/shell.md, Agent dock › One AI button,
+     two tabs): the form itself, with no summary or heading of its own. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { AiPanelHandle } from '@gladoffice/ai-web'
@@ -10,13 +9,13 @@
   import { activeTab } from '../lib/workspace.svelte'
 
   let {
-    expanded,
     focusRequest = 0,
+    onReady,
   }: {
-    /** expanded now; the user's own collapse stays until this turns true again */
-    expanded: boolean
-    /** bumped to focus the provider menu once mounted, when expanded */
+    /** bumped to focus the provider menu once mounted */
     focusRequest?: number
+    /** Use these settings passed its test and no usable configuration existed before */
+    onReady?: () => void
   } = $props()
   let panel = $state<HTMLElement>()
   let status = $state('')
@@ -42,14 +41,13 @@
     return rules.join('\n')
   }
 
-  // Mounted with the dock and again when the language changes, keeping its open state.
+  // Mounted with the dock and again when the language changes.
   $effect(() => {
     const lang = currentLang()
     const container = panel
     if (!container) return
     // the Instructions section opens on the active tab's editor
     const editor = untrack(() => activeTab()?.kind)
-    const open = untrack(() => handle?.open ?? expanded)
     let disposed = false
     let mounted: AiPanelHandle | undefined
     status = t('aiLoading')
@@ -60,7 +58,7 @@
         const next = await mountAiPanel(container, {
           lang,
           formStyles: formStyles(),
-          open,
+          onReady: () => onReady?.(),
           ...(editor ? { editor } : {}),
           // a local agent's host: the desktop app's, else the browser extension's, loaded
           // with the page bridge's chunk on the first probe (docs/spec/ai-acp.md, Settings)
@@ -78,10 +76,6 @@
       mounted?.dispose()
       container.replaceChildren()
     }
-  })
-  // expanding is the shell's; collapsing is the user's (a save keeps its message in view)
-  $effect(() => {
-    if (expanded) handle?.setOpen(true)
   })
   // the Instructions section follows the active tab's editor while the dock stays open
   $effect(() => {
@@ -103,7 +97,7 @@
     const current = handle
     if (!current || !request || request === focused) return
     focused = request
-    if (current.open && document.activeElement === owner) current.focus()
+    if (document.activeElement === owner) current.focus()
   })
 </script>
 

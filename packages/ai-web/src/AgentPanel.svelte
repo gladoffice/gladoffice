@@ -40,6 +40,7 @@
     focusRequest = 0,
     spellcheck = true,
     pictures = true,
+    heading = true,
     onClose,
     onNavigate,
     onChooseStyle,
@@ -337,10 +338,12 @@
     dir={htmlDir(lang)}
     data-theme={theme}
   >
-    <header>
-      <h2>{t('title')}</h2>
-      {#if onClose}<button type="button" onclick={close} aria-label={t('close')}>×</button>{/if}
-    </header>
+    {#if heading}
+      <header>
+        <h2>{t('title')}</h2>
+        {#if onClose}<button type="button" onclick={close} aria-label={t('close')}>×</button>{/if}
+      </header>
+    {/if}
     <div
       class="transcript"
       bind:this={transcript}

@@ -212,12 +212,14 @@ export function createWorkspaceAgentMount(options: {
       import('@gladoffice/ai-web/agent-attachments'),
       import('./agent-writer-host'),
       import('@gladoffice/i18n/ocr-languages'),
+      import('./assistant-guide'),
     ]).then(
       ([
         { createAgentSession },
         { createAgentAttachmentRegistry },
         { createAgentWriterHost },
         { ocrLanguagesFor },
+        { ASSISTANT_GUIDE },
       ]) => {
         if (disposed || !options.alive() || !ready) return
         kind = 'api'
@@ -231,6 +233,8 @@ export function createWorkspaceAgentMount(options: {
           attachments,
           ...(workspace ? { workspace } : {}),
           ...(options.kind ? { instructions: () => instructionsPrompt(options.kind!) } : {}),
+          // every dock conversation can find and show a control (docs/spec/shell.md, Agent dock)
+          systemSuffix: () => `\n\n${ASSISTANT_GUIDE}`,
         })
         writer = createAgentWriterHost({
           sessionId: options.sessionId,

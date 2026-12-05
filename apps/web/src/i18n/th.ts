@@ -424,7 +424,12 @@ export default {
   agentDock: 'ผู้ช่วย AI',
   agentDockOpen: 'เปิดผู้ช่วย AI',
   agentDockClose: 'ปิดผู้ช่วย AI',
-  agentDockUnsupported: 'ผู้ช่วย AI ยังไม่พร้อมใช้งานในตัวแก้ไขนี้',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'โหลดผู้ช่วย AI ไม่ได้: {error}',
   agentLaunchFailed: 'ผู้ช่วย AI เริ่มการทำงานนี้ไม่ได้ ลองอีกครั้ง',
   agentNewChat: 'แชตใหม่',

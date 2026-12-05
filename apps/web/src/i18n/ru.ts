@@ -431,7 +431,12 @@ export default {
   agentDock: 'ИИ-помощник',
   agentDockOpen: 'Открыть ИИ-помощника',
   agentDockClose: 'Закрыть ИИ-помощника',
-  agentDockUnsupported: 'ИИ-помощник пока недоступен в этом редакторе.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Не удалось загрузить ИИ-помощника: {error}',
   agentLaunchFailed: 'ИИ-помощнику не удалось запустить это действие. Повторите попытку.',
   agentNewChat: 'Новый чат',

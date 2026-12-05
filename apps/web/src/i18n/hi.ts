@@ -426,7 +426,12 @@ export default {
   agentDock: 'AI सहायक',
   agentDockOpen: 'AI सहायक खोलें',
   agentDockClose: 'AI सहायक बंद करें',
-  agentDockUnsupported: 'AI सहायक अभी इस एडिटर में उपलब्ध नहीं है।',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'AI सहायक लोड नहीं हो सका: {error}',
   agentLaunchFailed: 'AI सहायक यह कार्रवाई शुरू नहीं कर सका। फिर कोशिश करें।',
   agentNewChat: 'नई चैट',

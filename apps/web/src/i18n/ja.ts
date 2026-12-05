@@ -432,7 +432,12 @@ export default {
   agentDock: 'AIアシスタント',
   agentDockOpen: 'AIアシスタントを開く',
   agentDockClose: 'AIアシスタントを閉じる',
-  agentDockUnsupported: 'AIアシスタントは、このエディターではまだ利用できません。',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'AIアシスタントを読み込めませんでした: {error}',
   agentLaunchFailed: 'AIアシスタントがこの操作を開始できませんでした。もう一度お試しください。',
   agentNewChat: '新しいチャット',

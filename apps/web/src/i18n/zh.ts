@@ -413,7 +413,12 @@ export default {
   agentDock: 'AI助手',
   agentDockOpen: '打开AI助手',
   agentDockClose: '关闭AI助手',
-  agentDockUnsupported: 'AI助手暂时还不能在此编辑器中使用。',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: '无法加载AI助手：{error}',
   agentLaunchFailed: 'AI助手无法启动此操作。请重试。',
   agentNewChat: '新对话',

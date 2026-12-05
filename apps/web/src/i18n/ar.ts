@@ -422,7 +422,12 @@ export default {
   agentDock: 'مساعد الذكاء الاصطناعي',
   agentDockOpen: 'فتح مساعد الذكاء الاصطناعي',
   agentDockClose: 'إغلاق مساعد الذكاء الاصطناعي',
-  agentDockUnsupported: 'مساعد الذكاء الاصطناعي غير متاح في هذا المحرر بعد.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'تعذّر تحميل مساعد الذكاء الاصطناعي: {error}',
   agentLaunchFailed: 'تعذّر على مساعد الذكاء الاصطناعي بدء هذا الإجراء. حاول مرة أخرى.',
   agentNewChat: 'محادثة جديدة',

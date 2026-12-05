@@ -278,8 +278,14 @@ export const en = {
   agentDock: 'AI assistant',
   agentDockOpen: 'Open AI assistant',
   agentDockClose: 'Close AI assistant',
-  agentDockUnsupported: 'The AI assistant is not available in this editor yet.',
   agentDockLoadFailed: 'The AI assistant could not load: {error}',
+  // the dock's head and the ready offer (docs/spec/shell.md, Agent dock)
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentLaunchFailed: 'The AI assistant could not start this action. Try again.',
   agentNewChat: 'New chat',
   bridgeAskTitle: 'Allow an outside AI?',

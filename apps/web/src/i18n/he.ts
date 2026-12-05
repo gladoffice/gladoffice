@@ -419,7 +419,12 @@ export default {
   agentDock: 'עוזר AI',
   agentDockOpen: 'פתיחת עוזר ה-AI',
   agentDockClose: 'סגירת עוזר ה-AI',
-  agentDockUnsupported: 'עוזר ה-AI עדיין אינו זמין בעורך זה.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'לא ניתן לטעון את עוזר ה-AI: {error}',
   agentLaunchFailed: 'עוזר ה-AI לא הצליח להתחיל את הפעולה. יש לנסות שוב.',
   agentNewChat: 'שיחה חדשה',

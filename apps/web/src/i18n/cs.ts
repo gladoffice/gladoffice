@@ -431,7 +431,12 @@ export default {
   agentDock: 'Asistent AI',
   agentDockOpen: 'Otevřít asistenta AI',
   agentDockClose: 'Zavřít asistenta AI',
-  agentDockUnsupported: 'Asistent AI zatím není v tomto editoru k dispozici.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Asistenta AI se nepodařilo načíst: {error}',
   agentLaunchFailed: 'Asistent AI tuto akci nemohl spustit. Zkuste to znovu.',
   agentNewChat: 'Nový chat',

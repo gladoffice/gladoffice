@@ -1,13 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The AI button's panel beside the active editor (docs/spec/shell.md, Agent dock): the AI
-     settings, expanded until a provider is configured and collapsed to one line after, over
-     the shared agent panel. Loaded lazily once a provider is configured or the AI button
-     opens it; stays mounted afterwards so every tab keeps its conversation and Undo run
-     after Forget. -->
+<!-- The AI button's panel beside the active editor (docs/spec/shell.md, Agent dock): the title
+     AI, a key tab (the AI settings) and, with a usable configuration, a robot tab (the shared
+     agent panel: the tab's conversation, or the shell conversation on Home and in tabs without
+     an agent surface). Loaded lazily once a usable configuration exists or the AI button opens
+     it; stays mounted afterwards so every tab keeps its conversation and Undo run after
+     Forget. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { onDestroy, untrack } from 'svelte'
-  import { format } from '@gladoffice/i18n'
+  import { format, htmlDir } from '@gladoffice/i18n'
+  import { tabListKeydown } from '@gladoffice/ui/tab-keys'
+  import type { AgentSession } from '@gladoffice/ai-web/agent-session'
   import AgentPanel from '@gladoffice/ai-web/AgentPanel.svelte'
   import { createAgentPanelModel, type AgentPanelSnapshot } from '@gladoffice/ai-web/agent-panel'
   import {
@@ -23,14 +26,20 @@
   import { loadSheetsAgentPresets } from '@gladoffice/ai-web/agent-panel-sheets-presets'
   import { loadDocsAgentPresets } from '@gladoffice/docs-core/ai/agent-presets'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
-  import { createAgentDockController, VISUAL_KINDS } from '../agent-dock'
+  import { createAgentDockController, VISUAL_KINDS, type AgentDockSource } from '../agent-dock'
   import { stylePickerService } from '../style-service'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme } from '../lib/theme.svelte'
   import { notify } from '../lib/notices.svelte'
   import { workspace, ai, activeTab } from '../lib/workspace.svelte'
-  import { agentDock, closeAgentDock } from '../lib/agent-dock.svelte'
+  import {
+    agentDock,
+    closeAgentDock,
+    showAgentDockTab,
+    SHELL_CONVERSATION,
+    type AgentDockTab,
+  } from '../lib/agent-dock.svelte'
   import { askConfirm } from '../lib/dialogs.svelte'
   import AiSettings from './AiSettings.svelte'
 
@@ -59,7 +68,8 @@
     open(tabId) {
       if (workspace.active !== tabId) return
       agentDock.open = true
-      agentDock.focusRequest += 1
+      // an editor's AI action asks the assistant
+      showAgentDockTab('assistant')
     },
     // Clearing an editor's batch queue asks in the shell's own dialog.
     confirmClear: (count) => {
@@ -84,7 +94,7 @@
 
   // One model per tab session; a session that ends disposes its model.
   $effect(() => {
-    const sources = workspace.tabs.map((tab) => {
+    const sources: AgentDockSource[] = workspace.tabs.map((tab) => {
       const mount = tab.agentMount
       return {
         id: tab.id,
@@ -106,7 +116,15 @@
           : {}),
       }
     })
-    const active = workspace.active
+    // the shell conversation: Home, and tabs whose editor has no agent surface
+    if (shellSession)
+      sources.push({
+        id: SHELL_CONVERSATION,
+        kind: 'shell',
+        sessionId: SHELL_CONVERSATION,
+        session: shellSession,
+      })
+    const active = conversation
     untrack(() => {
       controller.sync(sources, active)
       version += 1
@@ -114,9 +132,42 @@
   })
 
   const tab = $derived(activeTab())
+  // The shell conversation (docs/spec/shell.md, Agent dock › Everywhere): created once a usable
+  // configuration exists, kept for the page.
+  let shellSession = $state.raw<AgentSession | undefined>()
+  let shellMount: { dispose(): Promise<void> } | undefined
+  let shellLoading = false
+  $effect(() => {
+    if (!ai.available || shellMount || shellLoading) return
+    shellLoading = true
+    void import('../shell-conversation')
+      .then(({ loadShellConversation }) =>
+        loadShellConversation({
+          where: () => shellWhere(),
+          changed: (session) => (shellSession = session),
+        }),
+      )
+      .then((mount) => {
+        shellMount = mount
+      })
+      .catch(() => {
+        /* no shell conversation: Home's assistant tab says it is opening */
+      })
+      .finally(() => (shellLoading = false))
+  })
+  onDestroy(() => void shellMount?.dispose())
+  /** Where the user is, for the shell conversation's context (English: the model reads it). */
+  function shellWhere(): string {
+    const current = activeTab()
+    if (!current)
+      return 'The user is on Home: the start page with the create cards, templates, recent files and the libraries.'
+    return `The user is in the ${current.kind} tab "${current.title}", whose editor offers no AI tools of its own; answer with the workspace tools and the guide.`
+  }
+  /** The conversation the assistant tab shows: the active tab's, else the shell's. */
+  const conversation = $derived(tab?.agentSession ? tab.id : SHELL_CONVERSATION)
   const model = $derived.by(() => {
     void version
-    return tab ? controller.model(tab.id) : undefined
+    return controller.model(conversation)
   })
   let snapshot = $state.raw<AgentPanelSnapshot | undefined>()
   $effect(() => {
@@ -135,11 +186,32 @@
         snapshot.session.runs.length > 0 ||
         snapshot.session.status !== 'idle'),
   )
-  // The assistant shows on a tab with an agent session while a provider is configured, and
-  // after Forget while its transcript or Undo run is there; else the dock is its settings.
-  const panelShown = $derived(!!tab && !!model && (ai.available || history))
-  // the settings stay expanded on Home (no editor to assist) and until a provider is set
-  const settingsExpanded = $derived(!ai.available || !tab)
+  // The robot tab exists while a usable configuration exists, and after Forget while the
+  // conversation's transcript or Undo run is there (docs/spec/shell.md, Agent dock).
+  const assistantTab = $derived(ai.available || history)
+  /** The tab the dock shows: the key tab whenever the robot tab is gone. */
+  const shown = $derived<AgentDockTab>(
+    agentDock.tab === 'assistant' && assistantTab ? 'assistant' : 'key',
+  )
+  const panelShown = $derived(shown === 'assistant' && !!model)
+  let tabList = $state<HTMLElement>()
+  function tabKeydown(event: KeyboardEvent) {
+    if (!tabList) return
+    tabListKeydown(
+      event,
+      [...tabList.querySelectorAll<HTMLElement>('[role="tab"]')],
+      htmlDir(currentLang()) === 'rtl',
+    )
+  }
+  /** Use these settings passed and nothing was usable before: offer the assistant. */
+  async function offerAssistant() {
+    const go = await askConfirm({
+      title: t('aiReadyTitle'),
+      message: t('aiReadyMessage'),
+      confirm: t('aiReadyGo'),
+    })
+    if (go && agentDock.open) showAgentDockTab('assistant')
+  }
   // New chat: a conversation, a run or captured selections exist and no run is stopping.
   const canNewChat = $derived(
     !!snapshot &&
@@ -154,12 +226,12 @@
   )
   let clearing = $state(false)
   async function newChat() {
-    const current = tab
-    if (!current || clearing) return
+    const current = conversation
+    if (clearing) return
     clearing = true
     try {
       // A refusal (an uncertain outcome) keeps everything; the panel shows the status.
-      await controller.newChat(current.id)
+      await controller.newChat(current)
     } finally {
       clearing = false
     }
@@ -174,7 +246,7 @@
   let pending: Element | null | undefined
   $effect(() => {
     const request = agentDock.focusRequest
-    const waiting = !!tab && ai.available && !model
+    const waiting = shown === 'assistant' && !model
     const ready = agentDock.open && !waiting
     if (request !== seenRequest) {
       seenRequest = request
@@ -188,7 +260,7 @@
     if (panelShown) panelFocus += 1
     else settingsFocus += 1
   })
-  /** Escape closes the settings-only dock (the assistant handles its own) and gives the focus back. */
+  /** Escape on the key tab closes the dock (the assistant handles its own) and gives the focus back. */
   function keydown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || panelShown || event.defaultPrevented) return
     event.preventDefault()
@@ -278,7 +350,10 @@
       notify(() => t('agentLaunchFailed'), true)
     }
   }
-  const chooser = $derived(tab && VISUAL_KINDS.has(tab.kind) ? () => void chooseStyle() : undefined)
+  // the Style button and the chips belong to a tab's own conversation, not the shell's
+  const chooser = $derived(
+    tab?.agentSession && VISUAL_KINDS.has(tab.kind) ? () => void chooseStyle() : undefined,
+  )
   const pickerKind = $derived(tab?.kind === 'slides' ? 'deck' : (tab?.docKind ?? 'design'))
   // a tab switch closes the picker
   $effect(() => {
@@ -286,7 +361,7 @@
   })
 
   const presets = $derived.by(() => {
-    const kind = tab?.kind ?? ''
+    const kind = (tab?.agentSession && tab.kind) || ''
     const all = registry[kind] ?? []
     const chips = chipIds[kind]
     return chips
@@ -301,44 +376,94 @@
 <!-- The panel inside is the labelled landmark; the dock is only its frame. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="agent-dock" id="agent-dock" hidden={!agentDock.open} onkeydown={keydown}>
-  {#if !panelShown}
-    <div class="agent-dock-head">
-      <h2>{t('agentDock')}</h2>
+  <div class="agent-dock-head">
+    <h2 id="agent-dock-title">{t('aiPanelTitle')}</h2>
+    <!-- two tabs shaped like the file tabs (styles.css, .tab-shape) -->
+    <!-- svelte-ignore a11y_interactive_supports_focus -->
+    <div
+      class="agent-dock-tabs"
+      role="tablist"
+      aria-labelledby="agent-dock-title"
+      bind:this={tabList}
+      onkeydown={tabKeydown}
+    >
       <button
-        class="icon-button"
-        aria-label={t('agentDockClose')}
-        title={t('agentDockClose')}
-        onclick={closeAgentDock}>{@html trustedHtml(icon('close'))}</button
+        type="button"
+        role="tab"
+        id="agent-dock-key-tab"
+        class="tab-shape agent-dock-tab"
+        class:ai-ready={ai.available}
+        aria-selected={shown === 'key'}
+        aria-controls="agent-dock-content"
+        tabindex={shown === 'key' ? 0 : -1}
+        aria-label={t('aiKeyTab')}
+        title={t('aiKeyTab')}
+        onclick={() => (agentDock.tab = 'key')}
+        >{@html trustedHtml(icon('key'))}{#if ai.available}{@html trustedHtml(
+            icon('check', 'ai-ready-check'),
+          )}{/if}</button
       >
+      {#if assistantTab}
+        <button
+          type="button"
+          role="tab"
+          id="agent-dock-assistant-tab"
+          class="tab-shape agent-dock-tab"
+          aria-selected={shown === 'assistant'}
+          aria-controls="agent-dock-content"
+          tabindex={shown === 'assistant' ? 0 : -1}
+          aria-label={t('agentDock')}
+          title={t('agentDock')}
+          onclick={() => (agentDock.tab = 'assistant')}>{@html trustedHtml(icon('bot'))}</button
+        >
+      {/if}
     </div>
-  {/if}
-  {#if agentDock.open}
-    <AiSettings expanded={settingsExpanded} focusRequest={settingsFocus} />
-  {/if}
-  {#if panelShown && model}
-    <div class="agent-dock-panel">
-      <AgentPanel
-        {model}
-        strings={panelLocale.strings}
-        queueStrings={panelLocale.queueStrings}
-        {attachmentStrings}
-        lang={panelLocale.lang}
-        theme={theme.effective}
-        {presets}
-        focusRequest={panelFocus}
-        pictures={ai.pictures}
-        onChooseStyle={chooser}
-        onClose={closeAgentDock}
-        onNavigate={(href) => {
-          if (tab) controller.navigate(tab.id, href)
-        }}
-      />
-    </div>
-  {:else if tab && ai.available}
-    <p class="agent-dock-note" role="status">
-      {tab.mounted ? t('agentDockUnsupported') : t('openingWorkspace')}
-    </p>
-  {/if}
+    <button
+      class="icon-button agent-dock-close"
+      aria-label={t('agentDockClose')}
+      title={t('agentDockClose')}
+      onclick={() => {
+        closeAgentDock()
+        document.getElementById('ai-button')?.focus()
+      }}>{@html trustedHtml(icon('close'))}</button
+    >
+  </div>
+  <div
+    class="agent-dock-content"
+    id="agent-dock-content"
+    role="tabpanel"
+    aria-labelledby={shown === 'key' ? 'agent-dock-key-tab' : 'agent-dock-assistant-tab'}
+  >
+    {#if agentDock.open}
+      <!-- kept mounted while the assistant shows, so a save's message stays -->
+      <div class="agent-dock-key" hidden={shown !== 'key'}>
+        <AiSettings focusRequest={settingsFocus} onReady={() => void offerAssistant()} />
+      </div>
+    {/if}
+    {#if shown === 'assistant'}
+      {#if panelShown && model}
+        <div class="agent-dock-panel">
+          <AgentPanel
+            {model}
+            strings={panelLocale.strings}
+            queueStrings={panelLocale.queueStrings}
+            {attachmentStrings}
+            lang={panelLocale.lang}
+            theme={theme.effective}
+            {presets}
+            focusRequest={panelFocus}
+            pictures={ai.pictures}
+            heading={false}
+            onChooseStyle={chooser}
+            onClose={closeAgentDock}
+            onNavigate={(href) => controller.navigate(conversation, href)}
+          />
+        </div>
+      {:else}
+        <p class="agent-dock-note" role="status">{t('openingWorkspace')}</p>
+      {/if}
+    {/if}
+  </div>
   {#if Picker && pickerService && model && pickerTab === tab?.id}
     <Picker
       service={pickerService}
@@ -382,29 +507,58 @@
     min-block-size: 0;
     overflow: hidden;
   }
+  /* the title, the two tabs right after it, the close button at the end; the tabs stand on
+     the head's bottom line and the selected one opens into the content */
   .agent-dock-head {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    align-items: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-2) 0 var(--space-4);
     border-block-end: 1px solid var(--border);
   }
   .agent-dock-head h2 {
     margin: 0;
+    align-self: center;
     font-size: var(--text-md, 15px);
     font-weight: 600;
   }
-  /* the settings scroll: above the assistant in at most half the dock, alone in all of it */
-  .agent-dock > :global(.agent-dock-settings) {
-    flex: 0 0 auto;
-    max-block-size: 50%;
-    overflow: auto;
+  .agent-dock-tabs {
+    display: flex;
+    gap: 2px;
+    /* room for the outer foot curves */
+    padding-inline: 8px;
+    margin-block-end: -1px;
   }
-  .agent-dock > :global(.agent-dock-settings:last-child) {
+  .agent-dock-tab {
+    --tab-selected-fill: var(--surface);
+    justify-content: center;
+    inline-size: 40px;
+    block-size: 32px;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+  .agent-dock-tab :global(.icon) {
+    width: 18px;
+    height: 18px;
+  }
+  .agent-dock-close {
+    margin-inline-start: auto;
+    align-self: center;
+  }
+  .agent-dock-content {
+    display: flex;
+    flex-direction: column;
     flex: 1 1 auto;
     min-block-size: 0;
-    max-block-size: none;
+  }
+  .agent-dock-key {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+  }
+  .agent-dock-key[hidden] {
+    display: none;
   }
   .agent-dock-note {
     margin: 0;

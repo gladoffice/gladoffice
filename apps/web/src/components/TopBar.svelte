@@ -28,6 +28,7 @@
     homeFileHref,
     aiHref,
     aiOpen = false,
+    aiReady = false,
     installHref,
     installFileHref,
     settingsHref,
@@ -152,10 +153,12 @@
       onclick={onTheme}>{@html trustedHtml(icon('sun'))}{@html trustedHtml(icon('moon'))}</button
     >
     {#if !staticPage}
-      <!-- the one AI button: it opens and closes the agent dock, which shows the AI
-           settings while no provider is configured (shell.md, Header, Agent dock) -->
+      <!-- the one AI button: it opens and closes the agent dock, on its key tab until a usable
+           configuration exists and on the assistant after, with a check (shell.md, Header,
+           Agent dock) -->
       <a
         class="icon-button"
+        class:ai-ready={aiReady}
         id="ai-button"
         role="button"
         onkeydown={pressOnSpace}
@@ -165,7 +168,9 @@
         aria-controls={aiOpen ? 'agent-dock' : undefined}
         title={aiOpen ? labels.agentDockClose : labels.agentDockOpen}
         onclick={(event) => plainClick(event) && onAiSettings?.(event)}
-        >{@html trustedHtml(icon('ai'))}</a
+        >{@html trustedHtml(icon('ai'))}{#if aiReady}{@html trustedHtml(
+            icon('check', 'ai-ready-check'),
+          )}{/if}</a
       >
     {/if}
     {#if info}

@@ -3993,13 +3993,14 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
     editor's tools and the workspace tools. On Home, and on a tab whose editor has no agent
     surface (an editor whose `agent-ready` says `available: false`, or one that is still
     loading), it is the **shell conversation**: one session kept for the page
-    (`home-agent.ts`), with no editor tools, the workspace tools (find and show a control,
-    new documents, templates, recent files, tabs) and the assistant guide (what GladOffice
-    can do, where things are). Every conversation's system prompt carries the assistant
-    guide (`assistant-guide.ts`): it names the page, editor or viewer the user is in, the
-    editors and viewers GladOffice has, and tells the model to point at controls with
-    `show_control` and to explain steps by the names the user sees, or to do the work
-    with its tools when asked. Per-editor differences are small: extra composer actions and
+    (`shell-conversation.ts`, domain `shell`, thinking off), with no editor tools, the
+    workspace tools of the Home conversation (`dockWorkspace(undefined)`: find and show a
+    control, new documents, templates, recent files, tabs) and a context line naming Home
+    or the tab the user is in. Every API conversation's system prompt ends with the
+    assistant guide (`assistant-guide.ts`, the session's `systemSuffix`): it tells the
+    model to find a control with `find_control`, point at it with `show_control` and
+    explain the steps by the names the user sees, or to do the work with its tools when
+    asked. Per-editor differences are small: extra composer actions and
     chips only where that editor is open.
   - If the configuration is removed (Forget) while the dock is open, the dock stays open on
     the key tab: a conversation with a transcript or an Undo run keeps the assistant tab,

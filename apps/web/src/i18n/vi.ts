@@ -428,7 +428,12 @@ export default {
   agentDock: 'Trợ lý AI',
   agentDockOpen: 'Mở trợ lý AI',
   agentDockClose: 'Đóng trợ lý AI',
-  agentDockUnsupported: 'Trợ lý AI chưa dùng được trong trình chỉnh sửa này.',
+  aiPanelTitle: 'AI',
+  aiKeyTab: 'AI provider and key settings',
+  aiReadyTitle: 'The AI assistant is ready',
+  aiReadyMessage:
+    'Congratulations! You can now ask the AI assistant about this page, find any control or let it do the work.',
+  aiReadyGo: 'Go to AI assistant',
   agentDockLoadFailed: 'Không tải được trợ lý AI: {error}',
   agentLaunchFailed: 'Trợ lý AI không thể bắt đầu thao tác này. Hãy thử lại.',
   agentNewChat: 'Cuộc trò chuyện mới',

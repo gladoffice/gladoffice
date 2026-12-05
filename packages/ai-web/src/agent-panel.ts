@@ -130,6 +130,12 @@ export interface AgentPanelProps {
   spellcheck?: boolean
   /** Whether the configured model reads pictures (docs/spec/ai.md, Pictures); true when absent. */
   pictures?: boolean
+  /**
+   * Whether the panel draws its own heading and close button (the default); the shell's dock
+   * has its own head with the title and the tabs (docs/spec/shell.md, Agent dock). Escape in
+   * an idle composer still calls `onClose`.
+   */
+  heading?: boolean
   onClose?: () => void
   /** Follow a trusted citation link (docnav://, sheetnav:// or pagenav://) in the tab's editor. */
   onNavigate?: (href: string) => void

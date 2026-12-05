@@ -98,6 +98,7 @@ describe('DeepSeek thinking follows the editor unless the configuration says alw
       audio: false,
       image: false,
       viewer: true,
+      shell: false,
     })
   })
   it('sends no thinking field to other endpoints and providers', () => {
