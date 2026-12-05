@@ -467,7 +467,10 @@ and place`, `the assistant shows a control as a row does: it is revealed and spo
 nothing runs`, `the assistant hears the note of a shortcut-only, a context-only and an
 unavailable command`, `an editor without quick access has no controls index`
 (`packages/ui/tests/command-search-assistant.test.ts`); `find_control and show_control reach
-the tab's editor and the shell's controls` (`apps/web/tests/control.test.ts`); E2E `the
+the tab's editor and the shell's controls`, `the assistant guide sends where and how questions
+to find_control and show_control` (`apps/web/tests/control.test.ts`); `the generic adapter
+reads a control whose stable id is its command id, and shows it`
+(`packages/ui/tests/command-search-assistant.test.ts`); E2E `the
 assistant shows where a control is and spotlights it` (`e2e/web/ai-assistant-where.spec.ts`).
 
 ## Acceptance (test names)
