@@ -91,6 +91,6 @@ export const partCaseTask = (
   bytes: Uint8Array,
   generated = false,
 ): Promise<Uint8Array | null> =>
-  partCaseFixed(bytes, (archive, wanted) =>
+  partCaseFixed(bytes, async (archive, wanted) =>
     context.call<BytesEntry[]>('readEntries', archive, wanted, generated),
   )
