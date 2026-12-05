@@ -60,15 +60,11 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/svelte/lazy-part.svelte.ts',
       // the one-time stylesheet helper of the menu bar and the dialog frame styles
       'packages/ui/src/styles-once.ts',
-      // the one author name the PDF editor and the artboard's Comments read
-      'packages/ui/src/user-name.ts',
       // the lazy dictionary whose labels follow their language (Settings, late strings, lists)
       'packages/ui/src/svelte/reactive-strings.svelte.ts',
       // the AI mark's loader, which must survive a failed load of the mark's own chunk
       'packages/ui/src/ai-mark-load.ts',
       'packages/ui/src/optional-load.ts',
-      // the playback report of Music, Audio, the video viewer and the artboard (shell.md)
-      'packages/platform/src/playback.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
@@ -124,6 +120,30 @@ describe("the editors' shared helpers", () => {
         ),
       ).toBe(true)
     }
+    // the playback report of Music, Audio, the video viewer and the artboard (shell.md): a
+    // chunk of its own, so the openings that never play do not carry it; it imports nothing
+    const playback = 'packages/platform/src/playback.ts'
+    expect(editorHelpers.test(`/repo/${playback}`)).toBe(false)
+    expect(sharedLibraryChunk(`/repo/${playback}`)).toBe('playback')
+    expect(readFileSync(resolve(repo, playback), 'utf8')).not.toMatch(
+      /^\s*import\s(?!type\s)[^'"]*['"]/m,
+    )
+    // the platform's errors and text decoding, out of its entry chunk: the viewers, the image
+    // editor and the SVG editor open with them alone; they import nothing but each other
+    for (const file of [
+      'packages/platform/src/errors.ts',
+      'packages/platform/src/browser-limit.ts',
+      'packages/platform/src/text.ts',
+    ]) {
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('platform-text')
+      const imports = [
+        ...readFileSync(resolve(repo, file), 'utf8').matchAll(
+          /^(?:import|export)\s(?!type\s)[^;'"]*\sfrom\s'([^']+)'/gm,
+        ),
+      ].map((match) => match[1])
+      expect(imports.every((name) => name === './browser-limit'), file).toBe(true)
+    }
+    expect(sharedLibraryChunk('/repo/packages/platform/src/text-legacy.ts')).toBeUndefined()
     // the package part path loads on use only (PowerPoint and 3D import)
     expect(editorHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
     expect(editorHelpers.test('/repo/packages/platform/tests/escape.test.ts')).toBe(false)
@@ -231,8 +251,9 @@ describe('command search', () => {
 })
 
 describe('the dialog chunk', () => {
-  it('the modal contract, its Tab wrap and the in-view attachments are one chunk', () => {
-    for (const name of ['modal', 'dialog-tab', 'in-view']) {
+  it('the modal contract, its Tab wrap, the in-view attachments and the author name are one chunk', () => {
+    // the author name: the PDF editor and the artboard's Comments, the openings of this chunk
+    for (const name of ['modal', 'dialog-tab', 'in-view', 'user-name']) {
       expect(dialogShared.test(`/repo/packages/ui/src/${name}.ts`)).toBe(true)
       expect(sharedLibraryChunk(`/repo/packages/ui/src/${name}.ts`)).toBe('dialog-tab')
     }

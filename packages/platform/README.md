@@ -55,6 +55,12 @@ playing, paused or length at once, the moving position at most 4 times a second,
 shell's tab shows a speaker, a progress line and a popover; the tab's commands arrive through
 `EditorHandle.playback` (docs/spec/shell.md, Playback control on the tab).
 
+An editor whose opening needs only the errors or the text decoding imports them from `./errors`,
+`./browser-limit` (`BrowserLimitError`, `EditorNotReadyError` and their tests by name) or
+`./text` rather than the package root, so its first open does not load the root's chunk (the
+viewers, the image and SVG editors; apps/web/config/shared-helpers.ts, platformBasics). The
+root re-exports them all.
+
 `./library-search-tools` holds the definitions alone of the editor agents' shared library
 searches, `picture_search` (`pictureSearchTool(then)`) and `svg_asset_search`
 (`SVG_ASSET_SEARCH_TOOL`): data that a catalog lists in its first open, while the searches

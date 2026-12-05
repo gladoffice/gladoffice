@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The video viewer (docs/spec/viewers.md, Video): the file in the browser's own <video>. */
 import { mount, unmount } from 'svelte'
-import { BrowserLimitError, type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { BrowserLimitError } from '@gladoffice/platform/browser-limit'
 import { playbackReporter } from '@gladoffice/platform/playback'
 import { baseName, type Converter, type Viewer } from '@gladoffice/viewer-kit'
 import { rangeOf, type Cut } from './cut'

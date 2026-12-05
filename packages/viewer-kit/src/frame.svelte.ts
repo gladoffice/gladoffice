@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The viewer's tab as an editor of the shell (docs/spec/viewers.md, The viewer frame). */
 import { mount, unmount } from 'svelte'
-import { isBrowserLimit } from '@gladoffice/platform'
+import { isBrowserLimit } from '@gladoffice/platform/browser-limit'
 import type {
   AgentErrorCode,
   AgentSurface,

@@ -48,21 +48,45 @@ export const formatVersion =
  * Design and Slides load the chunk too since the loader of first-use parts joined. None
  * imports anything but Svelte, `@gladoffice/i18n` and the toast bus. The one-time stylesheet
  * helper (`@gladoffice/ui` styles-once, about 0.2 KB) that the SVG family's menu bar and the
- * speech dialog's frame share joined them too, so it is no request of its own. The one author name (`@gladoffice/ui/user-name`, about
- * 0.3 KB; shell.md, Settings › Comments), which the PDF editor and the artboard's Comments read,
- * joins it too rather than becoming a request of its own, and so does the lazy dictionary whose
- * labels follow their language (`@gladoffice/ui/svelte/reactive-strings`, about 0.2 KB), which
- * the shell's Settings and the editors' late strings and shortcut lists share. The long press
+ * speech dialog's frame share joined them too, so it is no request of its own. The one author
+ * name is not one of them (`dialogShared`, below). The lazy dictionary whose labels follow
+ * their language (`@gladoffice/ui/svelte/reactive-strings`, about 0.2 KB), which the shell's
+ * Settings and the editors' late strings and shortcut lists share, joins them. The long press
  * that opens a button's menu (`@gladoffice/ui/press-menu`) is not one of them: only the image
  * editor's rail and the view tools use it, so the other editors' first opens do not carry it.
  * The AI mark's loader and the decorative-part loader under it (`@gladoffice/ui/ai-mark-load`,
  * `@gladoffice/ui/optional-load`, about 0.2 KB; ai.md, The AI mark) join it too: they must stay
- * out of the mark's own chunk, whose failed load they survive. The playback report the tab's
- * control reads (`@gladoffice/platform/playback`, about 0.4 KB; shell.md, Playback control on
- * the tab), which Music, Audio, the video viewer and the artboard open with, joins it too.
+ * out of the mark's own chunk, whose failed load they survive. The playback report is not one
+ * of them (`playback`, below).
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface|playback)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+
+/**
+ * The playback report the tab's control reads (`@gladoffice/platform/playback`, about 0.4 KB
+ * Brotli; shell.md, Playback control on the tab), which Music, Audio, the video viewer and the
+ * artboard open with: a small chunk of its own, `playback`. In the `FileMenu` chunk every
+ * other first open carried it too (build 25: the e-mail viewer 652 ms of 650, the calendar
+ * 682 of 680, the hex viewer 651 of 650); no existing chunk is shared by those four openings
+ * alone (op-catalog would bring 2.6 KB into the video viewer's), so it is an exception to "a
+ * new lazy module joins an existing chunk" (AGENTS.md, pitfall 9). The four load it with
+ * their opening at the same level: a request more, no round trip more.
+ */
+export const playbackReport = /\/packages\/platform\/src\/playback\.ts$/
+
+/**
+ * The platform's errors and text decoding (`@gladoffice/platform/errors`, `/browser-limit`,
+ * `/text`, about 1.4 KB Brotli together), out of the platform's entry chunk:
+ * `platform-text`. The openings that need only them of the entry no longer load its 9 KB
+ * chunk: the viewers and the image editor (the errors an opening throws, `browser-limit`;
+ * build 25: the image editor 885 ms of 860) and the SVG editor (its decode and its pick's
+ * cancel; 1,282 ms of 1,270). The entry chunk imports this one, so the shell and the openings
+ * that load the entry load it at the same level. In the `svelte` chunk it would weigh on
+ * Audio's first open, which loads neither; no other chunk is shared by those openings and
+ * the entry alone, so it is an exception to "a new lazy module joins an existing chunk"
+ * (AGENTS.md, pitfall 9). None imports anything but the others.
+ */
+export const platformBasics = /\/packages\/platform\/src\/(?:errors|browser-limit|text)\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {
@@ -187,8 +211,11 @@ export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.t
  * Slides and Design open with all three (the PDF dialogs take the shared modal since
  * 2026-11-20; quality.md, Web platform), which were three requests in PDF's first open and two
  * in Slides' and Design's (docs/spec/quality.md, Budgets). The others load the modal on use.
+ * The one author name (`@gladoffice/ui/user-name`, about 0.2 KB; shell.md, Settings ›
+ * Comments) joins them: the PDF editor and the artboard's Comments read it, the same three
+ * openings, and in the `FileMenu` chunk every other first open carried it too (build 25).
  */
-export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view)\.ts$/
+export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view|user-name)\.ts$/
 
 /**
  * Version history (docs/spec/version-history.md): the store, its actions and the dialog as ONE

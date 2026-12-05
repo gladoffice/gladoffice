@@ -4,14 +4,8 @@
  * a normal tab, with the shared File menu and Quick access.
  */
 import { mount, unmount } from 'svelte'
-import {
-  BrowserLimitError,
-  EditorNotReadyError,
-  type EditorContext,
-  type EditorHandle,
-  type OfficeFile,
-  type SaveFormat,
-} from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, OfficeFile, SaveFormat } from '@gladoffice/platform'
+import { BrowserLimitError, EditorNotReadyError } from '@gladoffice/platform/browser-limit'
 import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'

@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { mount, unmount } from 'svelte'
-import {
-  decodeText,
-  isPlatformCancellation,
-  type EditorContext,
-  type EditorHandle,
-  type OfficeFile,
-} from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+// the modules alone, not the platform's entry, whose 9 KB chunk the SVG editor's first open
+// does not need (apps/web/config/shared-helpers.ts, platformBasics)
+import { isPlatformCancellation } from '@gladoffice/platform/errors'
+import { decodeText } from '@gladoffice/platform/text'
 import { setToastLoader } from '@gladoffice/ui/toast-bus'
 import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'

@@ -374,7 +374,7 @@ export function audioEffectOpeningErrors(preload) {
 }
 
 /**
- * The platform's entry chunk is in every editor's first open: the agent RPC (the shell's and
+ * The platform's entry chunk is in the shell and most editors' first opens: the agent RPC (the shell's and
  * the editor frame's, imported from `@gladoffice/platform/agent-rpc`) stays out of it, so a
  * page editor (a viewer, Audio, Image, SVG) does not load it (docs/spec/agent-rpc.md).
  */

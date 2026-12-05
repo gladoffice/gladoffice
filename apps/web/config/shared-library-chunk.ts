@@ -19,6 +19,8 @@ import {
   musicNoteValues,
   opCatalog,
   pdfIdle,
+  playbackReport,
+  platformBasics,
   editorControlChunk,
   shapeGeometry,
   sharedHelpers,
@@ -108,6 +110,10 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // SVG and the viewers draw them; the Office and Artboard editors load no CSS of theirs;
   // docs/spec/shell.md, Editor families › Loading)
   if (fileMenuParts.test(path) || editorHelpers.test(path)) return 'FileMenu'
+  // the playback report of the editors that play (config/shared-helpers.ts)
+  if (playbackReport.test(path)) return 'playback'
+  // the platform's errors and text decoding, out of its entry chunk (config/shared-helpers.ts)
+  if (platformBasics.test(path)) return 'platform-text'
   // the artboard's export fonts and the list markers they read: Design's and Slides' first
   // open loads them, and the SVG editor's SVG export too, from outside the artboard; one
   // chunk instead of two split off the artboard's; with the editor's capability registry and

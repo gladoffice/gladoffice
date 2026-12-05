@@ -1,4 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
+import { errorName } from './browser-limit'
+
+// the errors an editor's opening throws, in a module of their own (browser-limit.ts)
+export {
+  BrowserLimitError,
+  EditorNotReadyError,
+  isBrowserLimit,
+  isEditorNotReady,
+} from './browser-limit'
+
 /** Stable for the UI: the shell shows each code in the user's language (docs/spec/shell.md). */
 export type PlatformErrorCode =
   | 'cancelled'
@@ -49,23 +59,6 @@ export class PlatformCancelledError extends PlatformError {
   }
 }
 
-/**
- * A file this browser cannot open because it lacks what the format needs (HEIC without an
- * HEVC decoder): a known limit, not a fault. The message says what to use instead, in the
- * UI language (docs/spec/shell.md, Opening).
- */
-export class BrowserLimitError extends Error {
-  constructor(message: string, options?: ErrorOptions) {
-    super(message, options)
-    this.name = 'BrowserLimitError'
-  }
-}
-
-/** By name, so an error from another realm (an editor frame) is recognized too. */
-export function isBrowserLimit(error: unknown): boolean {
-  return errorName(error) === 'BrowserLimitError'
-}
-
 export class UnsupportedCapabilityError extends PlatformError {
   constructor(capability: string) {
     super(`${capability} is not available in this browser.`, 'unsupported', capability)
@@ -73,28 +66,8 @@ export class UnsupportedCapabilityError extends PlatformError {
   }
 }
 
-/**
- * An editor declines a save or capture because its document is still opening: there is
- * nothing to save yet. The shell answers with its own "not ready" text in the user's
- * language, never this message (docs/spec/shell.md, Opening).
- */
-export class EditorNotReadyError extends Error {
-  constructor(message = 'The editor is not ready.') {
-    super(message)
-    this.name = 'EditorNotReadyError'
-  }
-}
-
-export function isEditorNotReady(error: unknown): boolean {
-  return errorName(error) === 'EditorNotReadyError'
-}
-
 export function isPlatformCancellation(error: unknown): boolean {
   return error instanceof PlatformCancelledError || errorName(error) === 'AbortError'
-}
-
-function errorName(error: unknown): string | undefined {
-  return error && typeof error === 'object' && 'name' in error ? String(error.name) : undefined
 }
 
 export function platformError(error: unknown, operation: string): PlatformError {

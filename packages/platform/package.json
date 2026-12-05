@@ -25,6 +25,8 @@
     "./lazy-agent-surface": "./src/lazy-agent-surface.ts",
     "./agent-render": "./src/agent-render.ts",
     "./library-search-tools": "./src/library-search-tools.ts",
+    "./browser-limit": "./src/browser-limit.ts",
+    "./errors": "./src/errors.ts",
     "./rulers": "./src/rulers.ts",
     "./error-report": "./src/error-report.ts",
     "./timed-worker": "./src/timed-worker.ts",
