@@ -344,7 +344,6 @@ input {
   cursor: pointer;
 }
 .tab-playback-seek:disabled {
-  cursor: default;
   opacity: var(--disabled-opacity);
 }
 .tab-playback-time {
