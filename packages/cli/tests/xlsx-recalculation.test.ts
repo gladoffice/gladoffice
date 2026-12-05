@@ -343,18 +343,6 @@ it.each([
     (xml: string) =>
       xml.replace('</sheets>', `</sheets><calcPr calcId="191029" fullCalcOnLoad='0'/>`),
   ],
-  [
-    'x:-prefixed',
-    (xml: string) =>
-      prefixed(xml.replace('</sheets>', '</sheets><calcPr calcId="191029" fullCalcOnLoad="0"/>')),
-  ],
-  [
-    'x:-prefixed (single-quoted r: binding)',
-    (xml: string) =>
-      prefixed(
-        xml.replace('</sheets>', '</sheets><calcPr calcId="191029" fullCalcOnLoad="0"/>'),
-      ).replace(/\sxmlns:r="([^"]*)"/, " xmlns:r='$1'"),
-  ],
 ])('a value-changing apply writes one fullCalcOnLoad into a %s calcPr', async (_, calc) => {
   const file = await b1Book(DYNAMIC_ARRAY)
   await rewritePart(file, 'xl/workbook.xml', (xml) => calc(xml.replace(/<calcPr\b[^>]*\/>/, '')))
@@ -369,6 +357,20 @@ it.each([
   // the file still opens
   const read = await run(['sheet', 'read', file, '--range', 'A1:D1', '--json'])
   expect(read.code, read.stdout).toBe(0)
+})
+
+// docs/spec/editors/spreadsheet.md, Canonical parts, or no save (round 12)
+it('an apply to a workbook with SpreadsheetML on a prefix refuses, naming the part', async () => {
+  const file = await b1Book(DYNAMIC_ARRAY)
+  await rewritePart(file, 'xl/workbook.xml', prefixed)
+  const before = readFileSync(file)
+  const ops = join(tempDir(), 'ops.json')
+  writeFileSync(ops, JSON.stringify([{ op: 'setCell', sheet: 'table', address: 'A3', value: 7 }]))
+  const result = await run(['sheet', 'apply', file, '--ops', ops, '--json'])
+  expect(result.code).not.toBe(0)
+  expect(result.json()).toMatchObject({ code: 'invalid_file' })
+  expect(result.json().message).toMatch(/can't safely rewrite.*xl\/workbook\.xml/)
+  expect(readFileSync(file).equals(before)).toBe(true)
 })
 
 it('a value-changing apply keeps every part deflated', async () => {
@@ -612,13 +614,22 @@ it('sheet apply writes the functions the headless engine adds, and a read comput
 // docs/spec/ai.md, sheet check: an error only the local engine computes is a warning
 it('sheet check warns, not errs, on an error only the local engine computes', async () => {
   const file = await engineGapBook()
-  // an unrelated edit leaves SUM(Jan:Feb!A2) without Excel's result
-  await apply(file, [{ op: 'setCell', sheet: 'Summary', address: 'H9', value: 1 }])
-  const r = await run(['sheet', 'check', file, '--fail-on', 'error', '--json'])
-  expect(r.code, r.stdout).toBe(0)
+  // an unrelated edit leaves SUM(Jan:Feb!A2) without Excel's result; behind IFERROR the
+  // engine's #VALUE! becomes a division by zero Excel never computes
+  await apply(file, [
+    { op: 'setCell', sheet: 'Summary', address: 'H9', value: 1 },
+    { op: 'setCell', sheet: 'Summary', address: 'H10', value: '=1/IFERROR(SUM(Jan:Feb!A2),0)' },
+    { op: 'setCell', sheet: 'Summary', address: 'H11', value: '=1/0' },
+  ])
+  const r = await run(['sheet', 'check', file, '--json'])
   const issues = r.json().detail.issues as { code: string; level: string; path: string }[]
-  for (const issue of issues.filter((i) => i.code === 'formula_error'))
-    expect(issue.level, issue.path).toBe('warning')
+  const levels = Object.fromEntries(
+    issues.filter((i) => i.code === 'formula_error').map((i) => [i.path, i.level]),
+  )
+  expect(levels['Summary!H10']).not.toBe('error')
+  expect(levels['Summary!H11']).toBe('error')
+  for (const [path, level] of Object.entries(levels))
+    if (path !== 'Summary!H11') expect(level, path).toBe('warning')
 })
 
 it('sheet check reads only the cells of formulas without a stored result', async () => {
@@ -638,16 +649,27 @@ it('sheet check reads only the cells of formulas without a stored result', async
 })
 
 // Codex review 10: one classifier, every part or no write, conversions without their values
-it('a column width or a hidden row keeps every stored value', async () => {
+it('a column width or a row height keeps every stored value', async () => {
   const file = await engineGapBook()
   const before = formulaCellsOf(await part(file, SUMMARY))
   const detail = await apply(file, [
     { op: 'setColWidth', sheet: 'Jan', column: 'A', widthPx: 120 },
     { op: 'setRowHeight', sheet: 'Summary', row: 2, heightPoints: 30 },
-    { op: 'setRowsHidden', sheet: 'Summary', row: 3, hidden: true },
   ])
   expect(detail.cached_values).toBe(true)
   expect(formulaCellsOf(await part(file, SUMMARY))).toEqual(before)
+})
+
+// a hidden row changes what SUBTOTAL and AGGREGATE return (Codex review 11)
+it('hiding a row leaves every formula without a stored value', async () => {
+  const file = await engineGapBook()
+  const detail = await apply(file, [
+    { op: 'setRowsHidden', sheet: 'Summary', row: 3, hidden: true },
+  ])
+  expect(detail.cached_values).toBe(false)
+  const after = formulaCellsOf(await part(file, SUMMARY))
+  expect(after.length).toBeGreaterThan(0)
+  for (const c of after) expect(c).not.toMatch(/<v[\s/>]/)
 })
 
 it('a mis-cased worksheet entry never keeps a stale value on apply', async () => {
@@ -726,6 +748,20 @@ it('a gladsheet with a stale cache sidecar converts without values', async () =>
   expect(result.code, result.stdout).toBe(0)
   expect(result.json().detail.cached_values).toBe(false)
   expect((await cells(out, 'xl/worksheets/sheet1.xml')).get('B1')).toEqual({
+    formula: 'A1*2',
+    value: null,
+  })
+  // a style-only apply to an xlsx: the source is converted, whatever the ops (Codex review 11)
+  const ops = join(dir, 'ops.json')
+  writeFileSync(
+    ops,
+    JSON.stringify([{ op: 'formatRange', sheet: 'table', range: 'A1', format: { bold: true } }]),
+  )
+  const styled = join(dir, 'styled.xlsx')
+  const applied = await run(['sheet', 'apply', glad, '--ops', ops, '--out', styled, '--json'])
+  expect(applied.code, applied.stdout).toBe(0)
+  expect(applied.json().detail.cached_values).toBe(false)
+  expect((await cells(styled, 'xl/worksheets/sheet1.xml')).get('B1')).toEqual({
     formula: 'A1*2',
     value: null,
   })

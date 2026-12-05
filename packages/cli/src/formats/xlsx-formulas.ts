@@ -143,7 +143,7 @@ export async function evaluateFormulas(
     const unparsed: SheetCell[] = []
     const errorCells: (SheetCell & { error: string })[] = []
     for (const [sheet, cells] of bySheet) {
-      const evaluated = await recalcRange(client, path, renames[sheet] ?? sheet, boundingBox(cells))
+      const evaluated = await recalcCellsAt(client, path, renames[sheet] ?? sheet, cells)
       const values = evaluated
         .filter((cell) => wanted.has(cellKey({ ...cell, sheetName: originalName(cell.sheet) })))
         .map((cell) => {
@@ -189,49 +189,64 @@ export async function evaluateFormulas(
  */
 export async function computeFormulaCells(
   path: string,
-  sheet: string,
-  cells: readonly { row: number; column: number }[],
-): Promise<Map<string, { isError: boolean; formatted: string } | undefined>> {
-  const out = new Map<string, { isError: boolean; formatted: string } | undefined>()
-  const wanted = new Set(cells.map((c) => `${c.row}|${c.column}`))
+  cellsBySheet: ReadonlyMap<string, readonly { row: number; column: number }[]>,
+): Promise<Map<string, Map<string, { isError: boolean; formatted: string } | undefined>>> {
+  const out = new Map<string, Map<string, { isError: boolean; formatted: string } | undefined>>()
+  // the workbook opens once for every sheet
   await withOpenWorkbook(path, async (client, wb) => {
     if ((await arrayFormulaCells(client, wb)).length) return
-    // only the cells asked for: runs of adjacent cells in a row, never the rectangle
-    // around them (two cells at A1 and XFD1048576 are two reads)
-    const results: RecalcResult['cells'] = []
-    const runs = rowRuns(cells)
-    // many runs per request, at most RECALC_CELL_CAP cells read in each
-    for (let at = 0; at < runs.length;) {
-      const reads: { sheet: string; range: Bounds }[] = []
-      for (let size = 0; at < runs.length; at += 1) {
-        const run = runs[at]!
-        const width = run.endColumn - run.startColumn + 1
-        if (reads.length && size + width > RECALC_CELL_CAP) break
-        size += width
-        reads.push({ sheet, range: run })
-      }
+    for (const [sheet, cells] of cellsBySheet) {
+      const wanted = new Set(cells.map((c) => `${c.row}|${c.column}`))
+      const results = new Map<string, { isError: boolean; formatted: string } | undefined>()
+      out.set(sheet, results)
+      let found: RecalcResult['cells']
       try {
-        results.push(
-          ...((await client.recalcCells({ path, edits: [], reads })) as RecalcResult).cells,
-        )
+        found = await recalcCellsAt(client, path, sheet, cells)
       } catch (error) {
         // a workbook the formula engine cannot load: its formulas stay not evaluated
         if (/Formula engine import failed/.test(String(error))) return
         throw error
       }
-    }
-    for (const cell of results) {
-      const key = `${cell.row}|${cell.column}`
-      if (!wanted.has(key)) continue
-      const unknown =
-        cell.formatted === UNKNOWN_FUNCTION_RESULT || cell.formatted === UNPARSED_RESULT
-      out.set(
-        key,
-        unknown ? undefined : { isError: cell.isError === true, formatted: cell.formatted },
-      )
+      for (const cell of found) {
+        const key = `${cell.row}|${cell.column}`
+        if (!wanted.has(key)) continue
+        const unknown =
+          cell.formatted === UNKNOWN_FUNCTION_RESULT || cell.formatted === UNPARSED_RESULT
+        results.set(
+          key,
+          unknown ? undefined : { isError: cell.isError === true, formatted: cell.formatted },
+        )
+      }
     }
   })
   return out
+}
+
+/**
+ * The engine's results for these cells of a sheet, read as runs of adjacent cells in a row,
+ * never the rectangle around them (two cells at A1 and XFD1048576 are two reads), many
+ * runs per request and at most RECALC_CELL_CAP cells in each.
+ */
+async function recalcCellsAt(
+  client: XlsxEngineClient,
+  path: string,
+  sheet: string,
+  cells: readonly { row: number; column: number }[],
+): Promise<RecalcResult['cells']> {
+  const results: RecalcResult['cells'] = []
+  const runs = rowRuns(cells)
+  for (let at = 0; at < runs.length;) {
+    const reads: { sheet: string; range: Bounds }[] = []
+    for (let size = 0; at < runs.length; at += 1) {
+      const run = runs[at]!
+      const width = run.endColumn - run.startColumn + 1
+      if (reads.length && size + width > RECALC_CELL_CAP) break
+      size += width
+      reads.push({ sheet, range: run })
+    }
+    results.push(...((await client.recalcCells({ path, edits: [], reads })) as RecalcResult).cells)
+  }
+  return results
 }
 
 export interface Bounds {

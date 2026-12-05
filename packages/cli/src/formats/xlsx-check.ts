@@ -75,9 +75,8 @@ interface SheetXml {
  * it cannot parse, a workbook with array formulas).
  */
 type ComputeCells = (
-  sheet: string,
-  cells: readonly { row: number; column: number }[],
-) => Promise<Map<string, { isError: boolean; formatted: string } | undefined>>
+  cellsBySheet: ReadonlyMap<string, readonly { row: number; column: number }[]>,
+) => Promise<Map<string, Map<string, { isError: boolean; formatted: string } | undefined>>>
 
 interface WorkbookCheck {
   issues: IssueDraft[]
@@ -106,12 +105,20 @@ export async function checkWorkbook(
   const date1904 = /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/.test(workbook)
   const issues: IssueDraft[] = []
 
+  // a written workbook stores no formula results (spreadsheet.md, Formula results in the
+  // saved file): the engine computes them for the check, every sheet in one opening
+  const uncached = new Map<string, { row: number; column: number }[]>()
+  if (compute)
+    for (const sheet of sheets) {
+      const cells = parseCells(sheet.xml)
+        .filter((c) => c.hasFormula && c.value === undefined)
+        .map(({ row, column }) => ({ row, column }))
+      if (cells.length) uncached.set(sheet.name, cells)
+    }
+  const computedBySheet = compute && uncached.size ? await compute(uncached) : undefined
   for (const sheet of sheets) {
     const cells = parseCells(sheet.xml)
-    // a written workbook stores no formula results (spreadsheet.md, Formula results in the
-    // saved file): the engine computes them for the check
-    const uncached = cells.filter((c) => c.hasFormula && c.value === undefined)
-    const computed = compute && uncached.length ? await compute(sheet.name, uncached) : undefined
+    const computed = computedBySheet?.get(sheet.name)
     checkFormulas(sheet.name, cells, names, issues, computed)
     checkOverflow(sheet, cells, styles, shared, date1904, issues)
     checkPlaceholders(sheet.name, cells, shared, issues)
@@ -241,12 +248,18 @@ function sameSheet(qualifier: string, name: string): boolean {
   return qualifierMatches(qualifier.toLowerCase(), name.toLowerCase())
 }
 
+/** Whether a formula is arithmetic on number and text literals alone (no cell, name or function). */
+function literalArithmetic(formula: string): boolean {
+  const bare = formula.replace(/"(?:[^"]|"")*"/g, '0').replace(/\d*\.?\d+E[+-]?\d+/gi, '0')
+  return bare.trim() !== '' && !/[A-Za-z_$!:#[\]{}\\@']/.test(bare)
+}
+
 function checkFormulas(
   sheet: string,
   cells: Cell[],
   names: readonly string[],
   issues: IssueDraft[],
-  computed?: Awaited<ReturnType<ComputeCells>>,
+  computed?: ReadonlyMap<string, { isError: boolean; formatted: string } | undefined>,
 ): void {
   const unevaluated: string[] = []
   for (const c of cells) {
@@ -256,10 +269,11 @@ function checkFormulas(
     const stored = c.type === 'e' && c.value ? c.value : undefined
     const error = stored ?? (result?.isError ? result.formatted : undefined)
     if (error) {
-      // a stored error is Excel's, and a division by zero or a missing reference is one in
-      // any engine; any other error only the local engine computes is a warning, as the
-      // engine is not Excel (a 3D reference gives #VALUE! there) (docs/spec/ai.md)
-      const certain = stored !== undefined || error === '#DIV/0!' || error === '#REF!'
+      // a stored error is Excel's, and so is one of arithmetic on literals alone (=1/0); an
+      // error the local engine computes from cells, names or functions is a warning, as
+      // the engine is not Excel (a 3D reference gives #VALUE! there, and
+      // =1/IFERROR(SUM(Jan:Mar!B8),0) #DIV/0!) (docs/spec/ai.md)
+      const certain = stored !== undefined || literalArithmetic(c.formula ?? '')
       issues.push({
         code: 'formula_error',
         level: certain ? 'error' : 'warning',

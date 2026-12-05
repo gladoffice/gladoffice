@@ -16,7 +16,7 @@ import { computeFormulaCells } from '../formats/xlsx-formulas'
 import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
-import { readInput, resolveInput, resolveOutput, writeOutput } from '../fs'
+import { readInput, resolveInput, resolveOutput } from '../fs'
 import {
   docInfoFailures,
   docInfoPatch,
@@ -102,7 +102,7 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   const own = gladsheet ? checkGladsheet(gladsheet.files).map(packageIssue) : []
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, SHEET_CHECKS)
   const { issues } = await withSheetFile(path, (xlsx) =>
-    checkWorkbook(readInput(xlsx), (sheet, cells) => computeFormulaCells(xlsx, sheet, cells)),
+    checkWorkbook(readInput(xlsx), (cells) => computeFormulaCells(xlsx, cells)),
   )
   return checkResult(
     path,
@@ -229,7 +229,7 @@ async function writeSheet<W>(
   input: SheetInput,
   output: string,
   out: string | undefined,
-  write: (xlsx: string) => Promise<W>,
+  write: (xlsx: string, converted: boolean) => Promise<W>,
 ): Promise<{ written: W; gladsheet?: Record<string, unknown> }> {
   const form =
     out === undefined
@@ -237,10 +237,13 @@ async function writeSheet<W>(
       : isGladsheetPath(out)
         ? outputForm(out, output)
         : undefined
-  if (!form) return { written: await write(output) }
+  // a .gladsheet's values (its cache sidecar) are not Excel's: every xlsx written from one
+  // keeps none, whatever the ops (spreadsheet.md, Conversions)
+  const converted = input.gladsheet !== undefined
+  if (!form) return { written: await write(output, converted) }
   return withTempDir(async (dir) => {
     const xlsx = join(dir, 'workbook.xlsx')
-    const written = await write(xlsx)
+    const written = await write(xlsx, converted)
     const gladsheet = await writeGladsheet(output, readInput(xlsx), {
       form,
       previous: input.gladsheet?.files,
@@ -317,17 +320,17 @@ async function applyOps(
     input,
     output,
     flagString(args, 'out'),
-    async (target) => {
-      const written = await writeWorkbook(source, r.edits, target, {
+    (target, converted) =>
+      writeWorkbook(source, r.edits, target, {
         plan: r.sheetPlan,
         structuralOps: r.structuralOps,
         renames: r.renames,
         gateway: r.gateway,
-      })
-      // setDocumentInfo: its fields over the Info the file had (doc-info.ts)
-      if (info) writeOutput(target, await withInfoPatch(readInput(target), 'xlsx', info, source))
-      return written
-    },
+        converted,
+        // setDocumentInfo: its fields over the Info the file had (doc-info.ts), in the same
+        // single write as the cells (spreadsheet.md, Conversions)
+        ...(info ? { finish: (bytes) => withInfoPatch(bytes, 'xlsx', info, source) } : {}),
+      }),
   )
   return batchResult(
     {
@@ -509,7 +512,7 @@ async function applyCells(
     input,
     output,
     flagString(args, 'out'),
-    (target) => writeWorkbook(source, edits, target),
+    (target, converted) => writeWorkbook(source, edits, target, { converted }),
   )
   return {
     summary: `wrote ${r.cells} cells to ${basename(output)}`,

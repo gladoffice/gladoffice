@@ -23,7 +23,8 @@ import {
   nextFreeRelationshipId,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
-import { batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { batchCells, batchChangesValues, withoutFormulaValues } from './xlsx-save-operations'
 import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
 import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
@@ -339,6 +340,8 @@ export async function writeWorkbook(
     gateway?: GatewayPayloads
     /** the workbook was converted from another format: its stored values are not Excel's */
     converted?: boolean
+    /** a last step over the finished bytes (document properties), before the one write */
+    finish?: (bytes: Buffer) => Promise<Uint8Array>
   } = {},
 ): Promise<WriteOutcome> {
   const { plan, structuralOps = [], renames = {}, gateway = EMPTY_PAYLOADS } = opts
@@ -384,6 +387,10 @@ export async function writeWorkbook(
   try {
     first = await save()
   } catch (err) {
+    // a part the save cannot rewrite safely: the file, not the ops (spreadsheet.md,
+    // Canonical parts, or no save)
+    if (err instanceof NonCanonicalPart)
+      throw new CliError(EXIT.file, err.message, undefined, { reason: 'invalid_file' })
     // the gateway fails closed with a sentence about the file (x14 rules, name clashes, table overlaps)
     throw new CliError(
       EXIT.usage,
@@ -405,7 +412,10 @@ export async function writeWorkbook(
   // written once.
   let output = first.buffer
   if (opts.converted || batchChangesValues(edits, structuralOps, plan, gateway)) {
-    const removed = await withoutFormulaValues(output)
+    const removed = await withoutFormulaValues(output, {
+      bytes: source,
+      batch: batchCells(edits, structuralOps, renames),
+    })
     output = removed.bytes
     base.cachedValues = false
     if (removed.manual)
@@ -416,6 +426,7 @@ export async function writeWorkbook(
       })
     if (notes.length) base.notes = notes
   }
+  if (opts.finish) output = Buffer.from(await opts.finish(output))
   await writeChecked(outputPath, output)
   // the formulas this batch wrote are checked with the engine, for the report only
   const writtenCells = edits

@@ -14,8 +14,11 @@ import {
   changesValues,
   FormulaResultsError,
   formulaResultsRemoved,
+  type BatchCells,
+  type CellRef,
   type SaveOperation,
 } from '@gladoffice/xlsx-gateway/gateway/formula-results'
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
 import { CliError, EXIT } from '../result'
 import type { GatewayPayloads } from './xlsx-gateway-ops'
 
@@ -77,6 +80,28 @@ export function cliSaveOperations(
   return operations
 }
 
+/**
+ * What a CLI batch wrote and moved, by the file's original sheet names, for the removal of
+ * former spills (spreadsheet.md, Former spills come from the original sheet).
+ */
+export function batchCells(
+  edits: readonly CellEdit[],
+  structuralOps: readonly { readonly sheetName: string; readonly ops: readonly StructuralOp[] }[],
+  renames: Readonly<Record<string, string>>,
+): BatchCells {
+  const written = new Map<string, CellRef[]>()
+  for (const edit of edits)
+    if (edit.writeValue)
+      written.set(edit.sheetName, [
+        ...(written.get(edit.sheetName) ?? []),
+        { row: edit.row, column: edit.column },
+      ])
+  const structural = new Map<string, StructuralOp[]>()
+  for (const { sheetName, ops } of structuralOps)
+    structural.set(sheetName, [...(structural.get(sheetName) ?? []), ...ops])
+  return { written, structural, renames: new Map(Object.entries(renames)) }
+}
+
 /** Whether a CLI batch changes anything formulas may read. */
 export function batchChangesValues(...batch: Parameters<typeof cliSaveOperations>): boolean {
   return changesValues(cliSaveOperations(...batch))
@@ -89,12 +114,18 @@ export function batchChangesValues(...batch: Parameters<typeof cliSaveOperations
  */
 export async function withoutFormulaValues(
   bytes: Buffer,
+  /** the workbook before the batch and what the batch wrote: former spills are read from it */
+  before?: { bytes: Buffer; batch: BatchCells },
 ): Promise<{ bytes: Buffer; manual: boolean }> {
   let removed: Awaited<ReturnType<typeof formulaResultsRemoved>>
   try {
-    removed = await formulaResultsRemoved(await createBufferEntrySource(bytes))
+    removed = await formulaResultsRemoved(
+      await createBufferEntrySource(bytes),
+      before && (await createBufferEntrySource(before.bytes)),
+      before?.batch,
+    )
   } catch (error) {
-    if (!(error instanceof FormulaResultsError)) throw error
+    if (!(error instanceof FormulaResultsError) && !(error instanceof NonCanonicalPart)) throw error
     throw new CliError(EXIT.file, error.message, undefined, { reason: 'invalid_file' })
   }
   const { replaced, manual } = removed
