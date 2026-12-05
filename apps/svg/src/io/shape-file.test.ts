@@ -33,6 +33,31 @@ describe('shape layers in the file', () => {
     expect(opened.project.nodes.arrow).toEqual(shape)
   })
 
+  it('a saved outline and its track open as written, not drawn again', () => {
+    const shape = arrow()
+    // a d the gallery would not draw for these parameters, and a path morph track on it
+    const saved = 'M0 0H10V10H0Z'
+    const project: Project = {
+      ...withShape({ ...shape, d: saved }),
+      tracks: [
+        {
+          id: 'morph',
+          nodeId: shape.id,
+          property: 'pathD',
+          keyframes: [saved, shape.d].map((value, index) => ({
+            id: `k${index}`,
+            time: index * 500,
+            value,
+            easing: { kind: 'linear' as const },
+          })),
+        },
+      ],
+    }
+    const opened = readSvgFile(serializeSvgFile(project), 'arrow.svg')
+    expect((opened.project.nodes[shape.id] as ShapeNode).d).toBe(saved)
+    expect(opened.project.tracks).toEqual(project.tracks)
+  })
+
   it('a shape path opens as the shape without the model', () => {
     const shape = arrow()
     const text = serializeSvgFile(withShape(shape))
