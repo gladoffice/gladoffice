@@ -32,7 +32,7 @@ async function openedControls() {
   await tick()
 }
 
-function popoverInputs(view: ReturnType<typeof render>) {
+function popoverInputs(view: { container: HTMLElement }) {
   return [...view.container.querySelectorAll('.color-popover input')]
 }
 
