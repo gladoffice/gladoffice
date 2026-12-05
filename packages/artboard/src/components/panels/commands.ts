@@ -109,8 +109,9 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   // Elements
   { id: 'panel.elements.Image library', label: 'Image library', panel: 'elements', stateful: true },
   {
+    // the command ids keep their former words (libraries.md, 1, Names and addresses)
     id: 'panel.elements.SVG vector asset library',
-    label: 'SVG vector asset library',
+    label: 'SVG asset library',
     panel: 'elements',
     stateful: true,
   },
@@ -138,7 +139,7 @@ export const PANEL_COMMANDS: readonly PanelCommand[] = [
   },
   {
     id: 'panel.elements.Sound effects library',
-    label: 'Sound effects library',
+    label: 'Sound library',
     panel: 'elements',
     stateful: true,
   },

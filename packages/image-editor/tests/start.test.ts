@@ -33,7 +33,7 @@ describe('start card', () => {
       onTitle() {},
       request,
       openLibrary,
-      libraryHref: () => '#/pictures?new=tab-1',
+      libraryHref: () => '#/image-lib?new=tab-1',
     } as unknown as EditorContext
     const handle = await mountTab(container, context)
     const card = await vi.waitFor(() => {
@@ -52,7 +52,7 @@ describe('start card', () => {
     const library = card.querySelector<HTMLAnchorElement>('[data-pe-start-library]')!
     // a link to that address (shell.md, Links to routes): a modified click is the browser's
     expect(library.tagName).toBe('A')
-    expect(library.getAttribute('href')).toBe('#/pictures?new=tab-1')
+    expect(library.getAttribute('href')).toBe('#/image-lib?new=tab-1')
     await fireEvent.click(library, { ctrlKey: true })
     expect(openLibrary).not.toHaveBeenCalled()
     await fireEvent.click(library)

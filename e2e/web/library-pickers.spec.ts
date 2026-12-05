@@ -56,8 +56,8 @@ test.describe('the SVG assets in the gallery frame', () => {
   test.skip(!featureSvg, featureSvgOff)
 
   test('the SVG assets dialog has the gallery frame and opens an asset', async ({ page }) => {
-    await page.goto('/#/svg-assets')
-    const dialog = page.getByRole('dialog', { name: 'SVG vector asset library' })
+    await page.goto('/#/svg-lib')
+    const dialog = page.getByRole('dialog', { name: 'SVG asset library' })
     await expect(dialog).toBeVisible()
     await expectGallerySize(dialog)
     const rail = dialog.locator('[data-gallery-frame] aside nav')

@@ -150,7 +150,7 @@
     }
   }
 
-  /** each rail entry's address: the library on that category, with the search and type kept */
+  /** each rail entry's address: the library on that category, its search and filters kept */
   const href = (category: string | undefined) =>
     view
       ? libraryAddress({
@@ -158,6 +158,7 @@
           ...(category ? { category } : {}),
           query: view.query,
           type: view.type,
+          color: view.color,
         })
       : ''
   /** the mode dropdown's choices: New file, then every open tab that inserts these items */
@@ -263,12 +264,14 @@
           <View
             {...common}
             type={view.type}
+            color={view.color}
             heading={names.pictures()}
             onpick={(pick: PicturePick) => choose(pick.name, choices.pictures(pick))}
           />
         {:else if view.library === 'svg-assets'}
           <View
             {...common}
+            color={view.color}
             labels={{
               title: t('svgAssets'),
               search: t('svgAssetsSearch'),

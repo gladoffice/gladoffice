@@ -2908,8 +2908,8 @@ export default {
   'Open template library': 'Vorlagenbibliothek öffnen',
   Libraries: 'Bibliotheken',
   'Image library': 'Bildbibliothek',
-  'SVG vector asset library': 'SVG-Vektor-Asset-Bibliothek',
-  'Sound effects library': 'Soundeffekt-Bibliothek',
+  'SVG asset library': 'SVG-Vektor-Asset-Bibliothek',
+  'Sound library': 'Soundeffekt-Bibliothek',
   'Choose from image library': 'Aus Bildbibliothek wählen',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Bei Sprache absenken',

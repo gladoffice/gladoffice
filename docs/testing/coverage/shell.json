@@ -3039,7 +3039,7 @@
     },
     {
       "id": "route.music-library",
-      "label": "#/music-library",
+      "label": "#/music-lib",
       "surface": "address",
       "defined": "apps/web/src/lib/music-library.svelte.ts",
       "tests": [

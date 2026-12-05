@@ -259,7 +259,7 @@ test('svg: the library button sits right after quick access', async ({ page }) =
   expect(order).toEqual(['gladoffice-file-menu', 'gladoffice-quick-access', 'library'])
   const button = root.locator('[data-library-button]')
   await expect(button).toHaveText('Assets')
-  await expect(button).toHaveAttribute('title', 'Insert from SVG assets')
+  await expect(button).toHaveAttribute('title', 'Insert from SVG asset library')
   const group = await root.locator('.gladoffice-quick-access').boundingBox()
   const box = (await button.boundingBox())!
   expect(box.x).toBeGreaterThan(group!.x + group!.width - 1)
@@ -298,7 +298,7 @@ test('music: the library button sits right after quick access', async ({ page })
       }
     }),
   ).toEqual({ after: true, shared: true, gap: 8, icon: 16 })
-  await expect(library).toHaveAttribute('href', '#/music-library')
+  await expect(library).toHaveAttribute('href', '#/music-lib')
   await expect(library).toHaveAttribute('title', 'Open a piece from the music library')
   await expect(library.locator('.gladoffice-library-button-label')).toHaveText('Library')
   // a phone hides the label; the name stays

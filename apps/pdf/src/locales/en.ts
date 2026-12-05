@@ -493,7 +493,7 @@ export const en = {
   // Insert image's menu (docs/spec/pdf-image-tools.md, Insert image)
   'edit.image.upload': 'Upload image…',
   'edit.image.imageLibrary': 'Image library…',
-  'edit.image.svgLibrary': 'SVG library…',
+  'edit.image.svgLibrary': 'SVG asset library…',
   'edit.image.replace': 'Replace',
   'edit.image.extract': 'Extract',
   'edit.image.rotateCw': 'Rotate right',

@@ -2960,8 +2960,8 @@ export const en = {
   'Open template library': 'Open template library',
   Libraries: 'Libraries',
   'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
+  'SVG asset library': 'SVG asset library',
+  'Sound library': 'Sound library',
   'Choose from image library': 'Choose from image library',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'Duck under voice',

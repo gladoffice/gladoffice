@@ -1147,8 +1147,9 @@ in the SVG assets dialog` (`apps/web/tests/components/libraries-home.test.ts`).
     `the picture count is what the library browser lists`
     (`packages/templates/src/picture-library.test.ts`), `Home's image count opens the Image
 editor with the image library` (`e2e/web/image-editor-library.spec.ts`).
-    The Audio card counts the built-in sound effects: "{n} sound effects"
-    (`soundEffectCount`, title "Open the sound effects", `openSoundEffects`), a link to
+    The Audio card counts the built-in sound effects: "{n} sounds" (since 2026-12-04, the
+    sound library's own word; formerly "{n} sound effects") (`soundEffectCount`, title "Open
+    the sound library", `openSoundEffects`), a link to
     `#/new/audio?sounds` that opens a new Audio tab with its Sound effects list open
     (owner decision, 2026-11-17; audio.md, Sound effects; New links). The number is the
     length of the sound list the Audio editor offers (`SFX`, `@gladoffice/music-core/sfx-ids`,

@@ -33,7 +33,7 @@ export const en = {
   'menu.view.runScriptPreview': 'Run script preview',
   'preview.close': 'Close preview',
   'menu.assets': 'Assets',
-  'menu.assetsTip': 'Insert from SVG assets',
+  'menu.assetsTip': 'Insert from SVG asset library',
 
   'mode.switch': 'Editor mode',
   'mode.design': 'Design',

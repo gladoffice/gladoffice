@@ -26,7 +26,7 @@ interface Source {
 }
 
 /** A search hit with where its SVG is: a sample's file, or a library asset's bundle */
-type SvgAssetResult =SvgAssetHit & { path?: string; bundle?: string }
+type SvgAssetResult = SvgAssetHit & { path?: string; bundle?: string }
 
 const folderUrl = (dir: string) => `${pathToFileURL(resolve(dir)).href}/`
 

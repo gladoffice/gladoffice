@@ -223,7 +223,7 @@ it('the Home music search opens the library with its words and See all opens the
   expect(openMusicLibrary).toHaveBeenLastCalledWith({ query: '' })
 
   const seeAll = heading.querySelector<HTMLAnchorElement>('[data-see-all]')!
-  expect(seeAll.getAttribute('href')).toBe('#/music-library')
+  expect(seeAll.getAttribute('href')).toBe('#/music-lib')
   const total = catalog.pieces.length
   await vi.waitFor(() =>
     expect(seeAll.textContent!.trim()).toBe(`See all ${total.toLocaleString('en')} pieces`),

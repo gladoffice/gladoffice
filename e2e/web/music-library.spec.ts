@@ -26,7 +26,7 @@ test('the music library sorts by popularity and keyboard choices on desktop and 
 }) => {
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   const names = library.locator('.ml-rows > li .ml-name-text')
@@ -90,7 +90,7 @@ test('Classical masterpieces filters every period and opens a ready-encoded scor
   await expect(badge).toHaveText(/^[\d,]+ pieces$/)
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   const nav = library.locator('nav')
@@ -136,7 +136,7 @@ test('the music library aligns every duration, BPM and author cell with its head
   await page.setViewportSize({ width: 1280, height: 900 })
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   await library.locator('[data-facet-button=sort]').click()
@@ -193,7 +193,7 @@ test('the music library searches, filters, previews and opens a piece', async ({
   const homeTotal = (await badge.textContent())!.replace(/ pieces$/, '')
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   await expect(library).toBeVisible()
@@ -318,7 +318,7 @@ test('the music library filters, previews and opens re-orchestrated regional ins
   })
   await page
     .locator('.create-slot:has(.create-card.music)')
-    .getByRole('button', { name: /pieces$/ })
+    .getByRole('link', { name: /pieces$/ })
     .click()
   const library = page.locator('dialog.music-library')
   await library.getByRole('button', { name: /^Instrument/ }).click()

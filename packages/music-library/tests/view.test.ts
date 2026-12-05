@@ -588,11 +588,9 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
   it('the left column and the sort choices are links that keep the other parameters', async () => {
     await mount(vi.fn(), 'q=rain&loop=1')
     const all = navLink('All music')
-    expect(all.getAttribute('href')).toBe('#/music-library?q=rain&loop=1')
+    expect(all.getAttribute('href')).toBe('#/music-lib?q=rain&loop=1')
     expect(all.getAttribute('aria-current')).toBe('page')
-    expect(navLink('Celtic').getAttribute('href')).toBe(
-      '#/music-library?q=rain&style=celtic&loop=1',
-    )
+    expect(navLink('Celtic').getAttribute('href')).toBe('#/music-lib?q=rain&style=celtic&loop=1')
     expect(navLink('Celtic').hasAttribute('aria-current')).toBe(false)
     expect(document.querySelector('nav [aria-pressed]')).toBeNull()
     expect(document.querySelector('nav button')).toBeNull()
@@ -600,7 +598,7 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     const choices = [...document.querySelectorAll<HTMLAnchorElement>('.ml-popover a')]
     expect(choices.map((a) => a.getAttribute('href'))).toEqual(
       ['default', 'popularity', 'name', 'author', 'length', 'tempo'].map(
-        (sort) => `#/music-library?q=rain&loop=1${sort === 'popularity' ? '' : `&sort=${sort}`}`,
+        (sort) => `#/music-lib?q=rain&loop=1${sort === 'popularity' ? '' : `&sort=${sort}`}`,
       ),
     )
     expect(
@@ -638,14 +636,14 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     const row = rows().find(original)!
     const piece = original(row)!
     const style = row.querySelector<HTMLAnchorElement>('a.ml-col-style')!
-    expect(style.getAttribute('href')).toBe(`#/music-library?style=${piece.style}&sort=name`)
+    expect(style.getAttribute('href')).toBe(`#/music-lib?style=${piece.style}&sort=name`)
     const moods = [...row.querySelectorAll<HTMLAnchorElement>('a.ml-tag')]
     expect(moods.map((a) => a.getAttribute('href'))).toEqual(
-      piece.moods.slice(0, 3).map((mood) => `#/music-library?mood=${mood}&sort=name`),
+      piece.moods.slice(0, 3).map((mood) => `#/music-lib?mood=${mood}&sort=name`),
     )
     const author = row.querySelector<HTMLAnchorElement>('a.ml-col-author')!
     expect(author.getAttribute('href')).toBe(
-      `#/music-library?author=${encodeURIComponent(catalog.authors[piece.author]!).replace(/%20/g, '+')}&sort=name`,
+      `#/music-lib?author=${encodeURIComponent(catalog.authors[piece.author]!).replace(/%20/g, '+')}&sort=name`,
     )
     // a composer is not a filter value
     await fireEvent.input(search(), { target: { value: 'Pachelbel' } })

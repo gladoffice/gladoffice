@@ -293,7 +293,7 @@ test('File › New from asset in the SVG Vector editor applies an asset in the b
   await expect(svg.getByRole('menuitem', { name: /^New from template/ })).toHaveCount(0)
   await svg.getByRole('menuitem', { name: /^New from asset/ }).click()
   // the shell's shared library dialog at the SVG asset library's address (libraries.md, 1)
-  const dialog = page.getByRole('dialog', { name: 'SVG vector asset library' })
+  const dialog = page.getByRole('dialog', { name: 'SVG asset library' })
   await expect(dialog).toHaveAttribute('data-library', 'svg-assets')
   const tiles = dialog.locator('[data-svg-asset]')
   // the grid shows a page at a time; the status line counts them all

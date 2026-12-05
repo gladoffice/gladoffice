@@ -185,17 +185,20 @@ export function libraryViewChanged({
   category,
   query,
   type,
+  color,
 }: {
   category?: string
   query?: string
   type?: string
+  color?: string
 }): void {
   const view = libraries.view
   if (!view || !onLibrary()) return
-  const next: LibraryView = { ...view, category, query, type }
+  const next: LibraryView = { ...view, category, query, type, color }
   if (!category) delete next.category
   if (!query) delete next.query
   if (!type) delete next.type
+  if (!color) delete next.color
   libraries.view = next
   historyReplace(libraryAddress(next))
 }

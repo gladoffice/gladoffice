@@ -305,7 +305,7 @@ export async function mountEditor(
     onSaveAs: () => context.request?.('save-as'),
     audioFormats,
     // the shell's music library at its route (docs/spec/music-library.md, Shell)
-    musicLibrary: { href: '#/music-library', open: () => context.request?.('music-library') },
+    musicLibrary: { href: '#/music-lib', open: () => context.request?.('music-library') },
     async onImport() {
       // an export or import already running: Import starts nothing (Editor wiring)
       if (props.busy) return

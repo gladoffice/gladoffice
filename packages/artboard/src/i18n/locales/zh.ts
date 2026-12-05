@@ -2760,8 +2760,8 @@ export default {
   'Open template library': '打开模版库',
   Libraries: '库',
   'Image library': '图片库',
-  'SVG vector asset library': 'SVG矢量素材库',
-  'Sound effects library': '音效库',
+  'SVG asset library': 'SVG矢量素材库',
+  'Sound library': '音效库',
   'Choose from image library': '从图片库选择',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '有人声时压低背景音',

@@ -32,14 +32,14 @@
     t,
     onOpen,
     onLibrary,
-    libraryHref = '#/pictures',
+    libraryHref = '#/image-lib',
     onDraw,
   }: {
     t: (key: Key, params?: Record<string, string | number>) => string
     onOpen: () => void
     /** the host's image library for this blank tab; none: no Image library link */
     onLibrary?: () => void
-    /** that library's address (`#/pictures?new=<tab>`): the control is a link to it */
+    /** that library's address (`#/image-lib?new=<tab>`): the control is a link to it */
     libraryHref?: string
     onDraw: (width: number, height: number, transparent: boolean) => void
   } = $props()

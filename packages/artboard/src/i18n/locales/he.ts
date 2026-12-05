@@ -2799,8 +2799,8 @@ export default {
   'Open template library': 'פתיחת ספריית התבניות',
   Libraries: 'ספריות',
   'Image library': 'ספריית תמונות',
-  'SVG vector asset library': 'ספריית משאבי SVG וקטוריים',
-  'Sound effects library': 'ספריית אפקטים קוליים',
+  'SVG asset library': 'ספריית משאבי SVG וקטוריים',
+  'Sound library': 'ספריית אפקטים קוליים',
   'Choose from image library': 'בחירה מספריית התמונות',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': 'הנמכת צלילי הרקע בזמן דיבור',

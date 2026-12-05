@@ -57,16 +57,16 @@ async function useFirstTemplate(page: Page): Promise<string> {
 test('each library opens at its address from Home', async ({ page }) => {
   await page.goto('/')
   const cards = [
-    ['image', 'pictures'],
-    ...(featureSvg ? [['svg', 'svg-assets']] : []),
-    ['audio', 'sounds'],
+    ['image', 'pictures', 'image-lib'],
+    ...(featureSvg ? [['svg', 'svg-assets', 'svg-lib']] : []),
+    ['audio', 'sounds', 'sound-lib'],
   ] as const
-  for (const [card, address] of cards) {
+  for (const [card, id, address] of cards) {
     const count = page.locator(`.create-slot:has(.create-card.${card}) a.card-templates`)
     await expect(count).toHaveAttribute('href', `#/${address}`)
     await count.click()
     await expect(library(page)).toBeVisible()
-    await expect(library(page)).toHaveAttribute('data-library', address)
+    await expect(library(page)).toHaveAttribute('data-library', id)
     await expect(page).toHaveURL(new RegExp(`#/${address}$`))
     // the rail's entries are links; a category replaces the address, so Back closes it at once
     const entry = library(page).locator('[data-gallery-frame] aside nav a.category-link').nth(1)
@@ -83,7 +83,7 @@ test('each library opens at its address from Home', async ({ page }) => {
     page.locator('.create-slot:has(.create-card.design) a.card-templates'),
   ).toHaveAttribute('href', '#/templates?category=designs')
   // an address opens its view; the old new-link is rewritten to it
-  await page.goto('/#/sounds?q=pop')
+  await page.goto('/#/sound-lib?q=pop')
   await expect(library(page)).toHaveAttribute('data-library', 'sounds')
   await page.goto('/#/new/image?library')
   await expect(page).toHaveURL(/#\/pictures$/)

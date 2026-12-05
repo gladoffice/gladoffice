@@ -132,7 +132,7 @@
   </ul>
   <a
     class="au-sound-library"
-    href="#/sounds"
+    href="#/sound-lib"
     data-command="audio.Sound effects library"
     onclick={library}>{c.t('soundLibrary')}</a
   >

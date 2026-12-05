@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The music library over the shell (docs/spec/music-library.md, Shell): open from Home's
- * Music card, the music editor's File menu or the address `#/music-library`. Its view is a
+ * Music card, the music editor's File menu or the address `#/music-lib`. Its view is a
  * chunk of its own (`@gladoffice/music-library/view`), loaded on first open.
  */
 import type { OfficeFile } from '@gladoffice/platform'
