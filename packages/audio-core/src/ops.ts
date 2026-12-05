@@ -779,7 +779,8 @@ export function applyAudioOpsSync(
   const rawOps = canonicalAudioOps(ops)
   if (doc.readOnly) return readOnly(rawOps)
   const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels, doc.meta)
-  scratch.tagsUnreadable = doc.tagsUnreadable
+  scratch.infoLocked = doc.infoLocked
+  scratch.infoCheck = doc.infoCheck
   const selection = env.selection ?? { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
   const state: State = {
     doc: scratch,

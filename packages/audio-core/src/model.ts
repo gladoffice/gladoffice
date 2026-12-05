@@ -198,10 +198,15 @@ export class AudioDoc {
   /** a project of a newer minor: every edit is refused until Save As (`READ_ONLY`) */
   readOnly = false
   /**
-   * why the sound file's own tags could not be read with certainty (`readSoundTags`): its
-   * meta stays empty and setDocumentInfo is refused, so no edit writes over them
+   * why this sound file's Info cannot be edited (`soundInfo`: its tags could not be read with
+   * certainty, or it is no WAV or FLAC): setDocumentInfo is refused with it
    */
-  tagsUnreadable?: string
+  infoLocked?: string
+  /**
+   * why new Info cannot be written into the sound file in place (`infoFault`), or undefined:
+   * setDocumentInfo is refused with it, so a save never writes less than was asked
+   */
+  infoCheck?: (meta: ProjectMeta) => string | undefined
   #tracks: readonly Track[]
   #labels: readonly Label[]
   #meta: ProjectMeta

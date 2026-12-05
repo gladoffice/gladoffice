@@ -164,9 +164,7 @@ async function read(file: string | undefined, ctx: CommandContext): Promise<Comm
         `${t.id} "${t.name}": ${t.seconds} s, ${t.loudness ?? '-'} LUFS, peak ${t.peakDb ?? '-'} dBFS, ${t.quiet.length} quiet stretch(es)`,
     )
     .join('\n')
-  const unreadable = info.tagsUnreadable
-    ? `\nits tags could not be read (${info.tagsUnreadable}): setDocumentInfo is refused`
-    : ''
+  const unreadable = info.infoLocked ? `\nsetDocumentInfo is refused: ${info.infoLocked}` : ''
   return {
     summary: `${basename(path)}: ${format}, ${info.seconds} s, ${info.sampleRate} Hz, ${info.channels} channel(s), ${info.tracks.length} track(s)${info.labels ? `, ${info.labels.length} label(s)` : ''}\n${tracks}${unreadable}`,
     detail: { format, ...info, ...projectDetail },
@@ -351,10 +349,24 @@ async function apply(
         suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
       },
     )
-  await writeChecked(
-    output,
-    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta),
-  )
+  const encoded = await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta)
+  // every Info field asked for is in the file, or nothing is written
+  const fields = ran.filter(isInfoOp).flatMap((op) => Object.keys(op as object))
+  if (fields.length) {
+    const { missedFields } = await import('@gladoffice/audio-core/tags-file')
+    const missed = missedFields(encoded, doc.meta, fields)
+    if (missed.length)
+      throw new CliError(
+        EXIT.conversion,
+        `${basename(output)}: a .${target} file's tags cannot hold ${missed.join(', ')} as asked, so nothing was written`,
+        undefined,
+        {
+          reason: 'unsupported',
+          suggestion: 'give --out x.gladaudio to keep the Info in a project',
+        },
+      )
+  }
+  await writeChecked(output, encoded)
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,
     outputPath: output,

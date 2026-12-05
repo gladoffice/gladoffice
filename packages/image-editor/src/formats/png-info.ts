@@ -98,9 +98,31 @@ function inflated(data: Uint8Array, left: { bytes: number }): Uint8Array | undef
 /**
  * `png` with `info` as iTXt chunks after IHDR, in place of the Info chunks of the keywords
  * whose text changed; the chunks of an unchanged keyword (a compressed or a localized
- * variant included) keep their bytes and place
+ * variant included) keep their bytes and place. `source`: the PNG the picture was opened
+ * from when `png` is a new encode of it, whose unchanged and unread Info chunks the new
+ * file takes, byte for byte, after IHDR.
  */
-export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8Array {
+export function withPngInfo(
+  png: Uint8Array,
+  info: ImageInfo | undefined,
+  source: Uint8Array = png,
+): Uint8Array {
+  if (source !== png && isPng(source)) {
+    // the new encode's own Info chunks (none, from our encoders) give way to the source's
+    const carried = chunksOf(source).filter((c) => INFO_KEYWORDS.has(keywordOf(c) ?? ''))
+    const chunks = chunksOf(png)
+    const head = chunks[0]?.end ?? 8
+    const rest = chunks
+      .slice(1)
+      .filter((c) => !INFO_KEYWORDS.has(keywordOf(c) ?? ''))
+      .map((c) => png.subarray(c.start, c.end))
+    const joined = concat([
+      png.subarray(0, head),
+      ...carried.map((c) => source.subarray(c.start, c.end)),
+      ...rest,
+    ])
+    return withPngInfo(joined, info)
+  }
   const read = pngTexts(png)
   const had = new Map(keywordsOf(infoOf(read.texts) ?? {}))
   // a keyword left unread (the inflate budget, a damaged chunk) was never shown: kept unless set
@@ -135,7 +157,7 @@ export function withPngInfo(png: Uint8Array, info: ImageInfo | undefined): Uint8
  * that holds a text, read from the end, so no earlier chunk of a keyword already found is
  * decoded; all compressed texts together inflate to at most MAX_INFLATED, and once that is
  * spent no compressed text is inflated at all. `unread`: the keywords with an Info chunk but
- * no text read (left by the budget, damaged or empty).
+ * no text read (left by the budget, damaged, empty or giving no value).
  */
 function pngTexts(b: Uint8Array): { texts: Map<string, string>; unread: Set<string> } {
   const out = new Map<string, string>()
@@ -163,7 +185,9 @@ function pngTexts(b: Uint8Array): { texts: Map<string, string>; unread: Set<stri
       const bytes = data[nul + 1] === 0 ? raw : data[nul + 2] === 0 ? inflate(raw) : undefined
       if (bytes) text = new TextDecoder().decode(bytes)
     }
-    if (text) out.set(keyword, text)
+    // a text that gives the Info nothing (`Author=;`) is no text read: an earlier chunk's
+    // may be, else the keyword is unread and its chunks kept
+    if (text && infoOf(new Map([[keyword, text]]))) out.set(keyword, text)
   }
   return { texts: out, unread: new Set([...seen].filter((k) => !out.has(k))) }
 }

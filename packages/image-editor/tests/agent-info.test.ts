@@ -198,5 +198,26 @@ describe('the picture Info', () => {
     // and replaced when the edit sets it
     const titled = withPngInfo(spent, { title: 'Late' })
     expect(Buffer.from(titled).includes(Buffer.from(ztxt('Title', utf8('Early'))))).toBe(false)
+    // review r6: a save that encodes the pixels again keeps them too, from the opened file
+    const encoded = encodePng(2, 2, new Uint8Array(16).fill(0))
+    const again = withPngInfo(encoded, { source: 'https://example.com' }, spent)
+    expect(Buffer.from(again).includes(Buffer.from(ztxt('Title', utf8('Early'))))).toBe(true)
+    expect(Buffer.from(again).includes(Buffer.from(encoded.subarray(33)))).toBe(true)
+  })
+
+  it('a text that gives the Info no value is never read as none, so an edit of another field keeps it', () => {
+    // review r6: Author=Alice then Author=; both went when only the source changed
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const alice = pngChunk('tEXt', new TextEncoder().encode('Author\0Alice'))
+    const empty = pngChunk('tEXt', new TextEncoder().encode('Author\0;'))
+    const file = concat([png.subarray(0, 33), alice, empty, png.subarray(33)])
+    const saved = Buffer.from(withPngInfo(file, { ...readPngInfo(file), source: 'https://x.org' }))
+    expect(saved.includes(Buffer.from(alice))).toBe(true)
+    expect(saved.includes(Buffer.from(empty))).toBe(true)
+    // alone it is unread, and kept as well
+    const only = concat([png.subarray(0, 33), empty, png.subarray(33)])
+    expect(readPngInfo(only)).toBeUndefined()
+    const kept = Buffer.from(withPngInfo(only, { source: 'https://x.org' }))
+    expect(kept.includes(Buffer.from(empty))).toBe(true)
   })
 })

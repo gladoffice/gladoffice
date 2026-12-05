@@ -352,9 +352,11 @@ export async function mountEditor(
         await codec()
       ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
       bytes = new Uint8Array(await blob.arrayBuffer())
-      // the picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info), loaded on use
-      if (type === 'image/png' && doc.info)
-        bytes = (await import('./formats/png-info')).withPngInfo(bytes, doc.info)
+      // the picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info), loaded on use;
+      // the opened PNG's Info chunks that were not read or not changed go with it
+      const source = original?.mimeType === 'image/png' ? original.bytes : undefined
+      if (type === 'image/png' && (doc.info || source))
+        bytes = (await import('./formats/png-info')).withPngInfo(bytes, doc.info, source)
     } finally {
       editor?.context().release('save')
     }

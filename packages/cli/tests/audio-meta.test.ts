@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A .gladaudio's meta in the CLI (docs/format/gladaudio.md, Interop): read shows it, the
 // setDocumentInfo op sets it with the common metadata's checks, and a sound file gets it as tags.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
@@ -156,7 +156,7 @@ describe('audio meta in the CLI', () => {
     damaged.writeUInt32LE(damaged.length - 8, 4)
     writeFileSync(path, damaged)
     const read = (await cli(['audio', 'read', path], dir)).json()
-    expect(read.detail.tagsUnreadable).toMatch(/LIST INFO/)
+    expect(read.detail.infoLocked).toMatch(/LIST INFO/)
     expect(read.summary).toContain('setDocumentInfo is refused')
     const r = await cli(
       ['audio', 'apply', path, '--ops', ops(dir, [{ op: 'setDocumentInfo', title: 'T' }])],
@@ -190,10 +190,15 @@ describe('audio meta in the CLI', () => {
     )
     expect(r.code, r.stdout).toBe(0)
     const after = readFileSync(path)
-    // the new comment follows the old one; every byte after the comments is as it was
-    const rest = (b: Buffer, last: string) => b.subarray(b.indexOf(last) + last.length)
-    expect(Buffer.compare(rest(after, 'ALBUM=Talks'), rest(before, 'TITLE=A'))).toBe(0)
-    expect(rest(before, 'TITLE=A').length).toBeGreaterThan(1000)
+    // the audio frames start where they did, the very bytes (the export's PADDING gave room)
+    const audio = (b: Buffer) => {
+      let at = 4
+      for (let last = 0; !last; at += 4 + b.readUIntBE(at + 1, 3)) last = b[at]! & 0x80
+      return at
+    }
+    expect(audio(after)).toBe(audio(before))
+    expect(Buffer.compare(after.subarray(audio(after)), before.subarray(audio(before)))).toBe(0)
+    expect(before.length - audio(before)).toBeGreaterThan(1000)
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({
       title: 'A',
       album: 'Talks',
@@ -230,5 +235,39 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(out.subarray(8, wav.length), wav.subarray(8))).toBe(0)
     expect(out.toString('latin1')).toContain('INAM')
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Float' })
+  })
+
+  it('an apply writes all the Info asked for or nothing', async () => {
+    // review r6: a title written and the source left out was reported a success
+    const dir = tempDir()
+    const path = tone(dir)
+    const before = readFileSync(path)
+    const asked = { op: 'setDocumentInfo', title: 'T', source: 'https://example.com' }
+    const r = await cli(['audio', 'apply', path, '--ops', ops(dir, [asked])], dir)
+    expect(r.code).not.toBe(0)
+    expect(r.stdout).toContain('source')
+    expect(Buffer.compare(readFileSync(path), before)).toBe(0)
+    // written to another file: it holds all of it, or is not written
+    const trimmed = await cli(
+      [
+        'audio',
+        'apply',
+        path,
+        '--ops',
+        ops(dir, [{ op: 'setDocumentInfo', language: ['de'] }]),
+        '--out',
+        join(dir, 'other.wav'),
+      ],
+      dir,
+    )
+    expect(trimmed.code).not.toBe(0)
+    expect(trimmed.stdout).toContain('language')
+    expect(existsSync(join(dir, 'other.wav'))).toBe(false)
+    // a project keeps everything
+    const kept = await cli(
+      ['audio', 'apply', path, '--ops', ops(dir, [asked]), '--out', join(dir, 'p.gladaudio')],
+      dir,
+    )
+    expect(kept.code, kept.stdout).toBe(0)
   })
 })

@@ -282,31 +282,69 @@ expression is `license`, any other `licenseText`; a value a field cannot hold is
 Importing or joining a sound into a project takes its samples only.
 
 The reader is strict. The tags are **unreadable** rather than empty when they cannot be read
-with certainty: a damaged or ambiguous WAV `LIST INFO` (an item cut off or past its list, two
-`LIST INFO` chunks), an RF64 or BW64 WAV; a FLAC whose metadata is inconsistent (STREAMINFO
+with certainty: a damaged or ambiguous WAV (an RF64 or BW64 always; a RIFF size that is not
+the file's, so one that ends before a `LIST INFO` too; a chunk or a `LIST INFO` item cut off
+or past its list; two `LIST INFO` chunks); a FLAC whose metadata is inconsistent (STREAMINFO
 missing or repeated, a block past the file or of type 127, two `VORBIS_COMMENT` blocks, a
-comment without `=`, bytes after the last comment, no audio frame after the metadata); an Ogg
-page cut off or with a wrong checksum, a comment packet broken across pages or past 16 MiB,
-more than one stream or another codec; an ID3 tag that is not v2.3 or v2.4, uses
-unsynchronisation, an extended header or an unknown flag, has a size that is not synchsafe, a
-frame past the tag, bytes after the frames that are not zeros, or one of our frames
-compressed, encrypted or otherwise encoded; an MP3 with only an ID3v1 or APE tag; an M4A with
-a `udta` or `meta` box; any other kind of file. A document opened from such a file keeps an
-empty `meta`, says why (`tagsUnreadable`) and refuses `setDocumentInfo`, so no edit writes
-over tags it never read.
+comment without `=` or not UTF-8, bytes after the last comment, no audio frame after the
+metadata); an Ogg page cut off or with a wrong checksum, a comment packet broken across pages
+or past 16 MiB, more than one logical stream (chained or multiplexed: a second page that
+begins a stream or another serial number anywhere in the file), a Vorbis comment header
+without its framing bit, a comment not UTF-8, another codec; an ID3 tag that is not v2.3 or
+v2.4, uses unsynchronisation, an extended header or an unknown flag, has a size that is not
+synchsafe, a frame past the tag, bytes after the frames that are not zeros, a footer its
+header names but the file lacks, anything but MPEG audio after it (a FLAC behind an ID3 tag),
+or one of our frames compressed, encrypted or otherwise encoded; an MP3 with only an ID3v1 or
+APE tag; an M4A with a `udta` or `meta` box; any other kind of file. An ID3 comment's
+description is decoded before it is judged empty (a UTF-16 one is its byte order mark alone).
 
-Info is written into a sound file **in place** (an Info-only save, docs/spec/audio.md, CLI and
-MCP) only in a WAV (`RIFF`) and a FLAC, and only byte for byte: the tags of the fields whose
-values changed are replaced where they were (a WAV's `LIST INFO` items, a FLAC's comments;
-the first of an id takes the new values, the others of that id go, an id the file lacks is
-added at the end); every other byte stays as it was: the sound, the other chunks and blocks,
-the tags of fields not changed (even those the reader cut or left out), the tags of other
-programs with their pad bytes, the FLAC vendor string. A FLAC's `PADDING` block gives or takes
-the difference, so its audio stays where it was. A WAV must be whole (its RIFF size the
-file's, every chunk with its pad byte) and a FLAC consistent, as the reader asks, and a FLAC
-comment block may not pass 16 MiB; otherwise the save is refused with the reason. MP3, Ogg,
-M4A and every other file are refused: their Info cannot be written without encoding the sound
-again (save the project as `.gladaudio`, or export WAV or FLAC).
+**Which files take Info.** A document opened from a sound file edits its Info only when the
+file is a WAV (`RIFF`) or a FLAC whose tags read with certainty. Otherwise its `meta` is what
+was read (empty when unreadable), `infoLocked` says why, and `setDocumentInfo` is refused
+with it everywhere (the editor's agent, a live tab, the CLI and MCP), whatever the save's
+format; every other edit works. To give such a sound Info, export it as WAV or FLAC, or save
+it as a `.gladaudio` project, and edit the Info there.
+
+**The in-place writer** (`retagSound`). A save that changed only Info since the file on disk
+was read or written, in that file's own format, rewrites its tags in place and is the only
+way Info reaches an existing sound file (docs/spec/audio.md, Tags; CLI and MCP). Its contract:
+
+- The sample data never moves and is never rewritten: a WAV's `data` chunk and a FLAC's audio
+  frames keep their offset and every byte.
+- Only the tags of the fields whose values changed are replaced (a WAV's `LIST INFO` items, a
+  FLAC's comments): the first of an id takes the new values, the others of that id go, an id
+  the file lacks is added at the end. When the authors change, every name tag (artist,
+  composer, lyricist) is replaced together, so a role change keeps the author. Fields are
+  compared by value, an author without a role counting as `artist`.
+- Every other byte is identical: the other chunks and blocks, the tags of fields not changed
+  (even those the reader cut or left out), the items and comments of other programs with
+  their own pad bytes (an odd last item's pad byte after the `LIST` body included), the FLAC
+  vendor string.
+- WAV: a `LIST INFO` after the `data` chunk is rewritten where it is (it ends the file or is
+  followed by the chunks after it, moved by its change in size, never the samples). One
+  before the `data` chunk keeps its size: what it no longer needs becomes a `JUNK` chunk
+  after it; when the new list does not fit (or leaves less than the 8 bytes a `JUNK` header
+  takes), the old list becomes a `JUNK` chunk of its own size, zeros, and the new `LIST INFO`
+  ends the file. The RIFF size is set to the new length.
+- FLAC: all `PADDING` blocks together give or take the difference: each gives what it has
+  (an emptied one may go, its 4-byte header with it) and a shrink goes to the first (with
+  none, to a new `PADDING` block after the others when it frees 4 bytes or more); when
+  they cannot take it exactly, the save is **refused** rather than shift the audio. A FLAC
+  GladOffice writes carries an 8 KiB `PADDING` block for this. A comment block may not pass
+  16 MiB.
+- The result is read back before it is returned: it must read with certainty and every
+  changed field must read back as asked. A field the format has no tag for (`source`
+  anywhere, `keywords` in a FLAC, `language` in a WAV, an author role other than artist in a
+  WAV, an arranger, editor, translator or illustrator anywhere, a licence and a licence text
+  together) refuses the whole save, named in the reason: an apply writes everything asked or
+  nothing.
+- A WAV must be whole (its RIFF size the file's, every chunk with its pad byte) and a FLAC
+  consistent, as the reader asks; otherwise the save is refused with the reason. MP3, Ogg,
+  M4A and every other file are refused: their Info cannot be written without encoding the
+  sound again.
+
+Neither the reader nor a writer ever writes into the bytes it is given (a Node `Buffer`
+included, whose `slice` shares memory): each works on its own copy.
 
 ### Sources
 

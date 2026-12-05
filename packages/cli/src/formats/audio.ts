@@ -17,7 +17,7 @@ import { readFlac, type FlacLimits } from '@gladoffice/audio-core/flac-decode'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import { readSoundTags } from '@gladoffice/audio-core/tags-file'
+import { soundInfo } from '@gladoffice/audio-core/tags-file'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -163,10 +163,11 @@ export async function openAudio(
   // a WAV's cue points are its labels (docs/spec/audio.md, Labels), the file's tags its meta
   // (docs/format/gladaudio.md, The project's tags)
   const labels = isWav(bytes) ? readWavLabels(bytes) : []
-  // tags it cannot read with certainty leave meta empty and refuse Info edits
-  const tags = readSoundTags(bytes)
-  const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, tags.meta ?? {})
-  if (tags.unreadable) doc.tagsUnreadable = tags.unreadable
+  // Info is edited only in a WAV or FLAC whose tags read with certainty (docs/spec/audio.md,
+  // Tags); what it writes is checked when `apply` writes the file, all of it or nothing
+  const info = soundInfo(bytes)
+  const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, info.meta)
+  if (info.locked) doc.infoLocked = info.locked
   return { doc, format, bits, bytes }
 }
 

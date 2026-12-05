@@ -238,6 +238,8 @@ export async function encodePicture(
   target: Writable,
   flags: SaveFlags,
   browser: PictureBrowser,
+  /** the PNG the picture was opened from: its unread and unchanged Info chunks are kept */
+  source?: Uint8Array,
 ): Promise<Uint8Array> {
   const flat = doc.flatten()
   switch (target) {
@@ -250,8 +252,12 @@ export async function encodePicture(
           )
         : pngBytes(flat)
       // the picture's Info as iTXt chunks (image-editor.md, Formats › Info)
-      return doc.info
-        ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(png, doc.info)
+      return doc.info || source
+        ? (await import('@gladoffice/image-editor/formats/png-info')).withPngInfo(
+            png,
+            doc.info,
+            source,
+          )
         : png
     }
     case 'jpeg':

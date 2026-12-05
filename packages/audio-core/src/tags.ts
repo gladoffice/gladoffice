@@ -73,6 +73,15 @@ export const le32 = (n: number): Uint8Array => {
   return b
 }
 
+/**
+ * A plain Uint8Array over the caller's bytes: a Node Buffer's `slice` shares memory, a plain
+ * array's copies, so nothing here can write into the caller's file
+ */
+export const plainBytes = (b: Uint8Array): Uint8Array =>
+  Object.getPrototypeOf(b) === Uint8Array.prototype
+    ? b
+    : new Uint8Array(b.buffer, b.byteOffset, b.byteLength)
+
 export function concat(parts: Uint8Array[]): Uint8Array {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
   let at = 0
@@ -124,7 +133,13 @@ function vorbisComments(tags: SoundTags): Uint8Array {
 /** the most a FLAC metadata block holds: its length has 24 bits (RFC 9639, 8.1) */
 export const FLAC_BLOCK_MAX = 0xffffff
 
-/** FLAC: a VORBIS_COMMENT block right after STREAMINFO, in place of the encoder's */
+/** the PADDING a FLAC export gets after its comments, so later Info fits without moving audio */
+const FLAC_PADDING = 8192
+
+/**
+ * FLAC: a VORBIS_COMMENT block right after STREAMINFO, in place of the encoder's, and a
+ * PADDING block when the file has none
+ */
 function flacTags(flac: Uint8Array, tags: SoundTags): Uint8Array {
   const blocks: { type: number; body: Uint8Array }[] = []
   let at = 4
@@ -141,6 +156,8 @@ function flacTags(flac: Uint8Array, tags: SoundTags): Uint8Array {
   if (comments.length > FLAC_BLOCK_MAX)
     throw new Error('FLAC: the tags pass 16 MiB, the most a metadata block holds')
   blocks.splice(1, 0, { type: 4, body: comments })
+  if (!blocks.some((block) => block.type === 1))
+    blocks.splice(2, 0, { type: 1, body: new Uint8Array(FLAC_PADDING) })
   const parts = [flac.subarray(0, 4)]
   blocks.forEach((block, i) => {
     const size = block.body.length
@@ -183,17 +200,18 @@ function opusTags(ogg: Uint8Array, tags: SoundTags): Uint8Array {
   const serial = new DataView(ogg.buffer, ogg.byteOffset).getUint32(second + 14, true)
   const pages = oggPages(concat([utf8('OpusTags'), vorbisComments(tags)]), 0, first, 0, serial)
   const shift = pages.length - (sequence(ogg, lastAt) - first + 1)
-  // the pages after the packet, numbered on, their checksums made again
-  const rest = ogg.slice(end)
-  const view = new DataView(rest.buffer)
-  for (let at = 0; shift && at < rest.length;) {
-    const next = page(rest, at).end
-    view.setUint32(at + 18, sequence(rest, at) + shift, true)
+  // one new file; the pages after the packet numbered on in it, their checksums made again
+  // (the caller's bytes, a Node Buffer too, are never written)
+  const out = concat([ogg.subarray(0, second), ...pages, ogg.subarray(end)])
+  const view = new DataView(out.buffer)
+  for (let at = out.length - (ogg.length - end); shift && at < out.length;) {
+    const next = page(out, at).end
+    view.setUint32(at + 18, sequence(out, at) + shift, true)
     view.setUint32(at + 22, 0, true)
-    view.setUint32(at + 22, oggCrc(rest.subarray(at, next)), true)
+    view.setUint32(at + 22, oggCrc(out.subarray(at, next)), true)
     at = next
   }
-  return concat([ogg.subarray(0, second), ...pages, rest])
+  return out
 }
 
 /** an ID3v2.4 tag, UTF-8 text frames and a COMM, before the MP3 frames our encoder wrote */
@@ -217,8 +235,9 @@ function id3Tags(mp3: Uint8Array, tags: SoundTags): Uint8Array {
  * The sound file our encoders wrote, with the tags written in its own format's way; unchanged
  * with no tag. A file it cannot tag as asked throws, never comes back untagged.
  */
-export function withTags(bytes: Uint8Array, tags: SoundTags | undefined): Uint8Array {
-  if (!tags || bytes.length < 12) return bytes
+export function withTags(given: Uint8Array, tags: SoundTags | undefined): Uint8Array {
+  if (!tags || given.length < 12) return given
+  const bytes = plainBytes(given)
   const head = ascii(bytes, 0)
   const has = (kind: Kind) => tagItems(tags, kind).length > 0
   if ((head === 'RIFF' || head === 'RF64' || head === 'BW64') && ascii(bytes, 8) === 'WAVE')

@@ -280,7 +280,13 @@ async function apply(
           readInput(path),
           picture.info,
         )
-      : await encodePicture(picture, target, flags, browser),
+      : await encodePicture(
+          picture,
+          target,
+          flags,
+          browser,
+          format === 'png' ? readInput(path) : undefined,
+        ),
   )
   const what = ops.length ? `applied ${applied} op(s) to` : 'wrote'
   return done({

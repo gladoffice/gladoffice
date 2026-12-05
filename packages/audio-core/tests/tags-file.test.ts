@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { encodeFlacFile } from '../src/flac'
 import { readFlac } from '../src/flac-decode'
-import { muxOpus, oggCrc } from '../src/encoders/ogg-mux'
+import { muxOpus, oggCrc, oggPages } from '../src/encoders/ogg-mux'
 import { withTags } from '../src/tags'
 import { readSoundTags, retagSound } from '../src/tags-file'
 import { readWav, writeWav } from '../src/wav'
@@ -345,9 +345,12 @@ describe("a sound file's own tags", () => {
     expect(audioAt(out)).toBe(audioAt(flac))
     expect(same(out.subarray(audioAt(out)), flac.subarray(audioAt(flac)))).toBe(true)
     expect(readFlac(out).channels[0]).toEqual(readFlac(flac).channels[0])
-    // nothing changed: the very bytes; a FLAC without comments gets a block
+    // nothing changed: the very bytes; an exported FLAC has padding for later Info
     expect(retagged(flac, meta(flac) as object)).toBe(flac)
-    expect(meta(retagged(plainFlac, { title: 'T' }))).toEqual({ title: 'T' })
+    const exported = withTags(plainFlac, { title: 'A' })
+    const titled = retagged(exported, { title: 'A much longer title', album: 'Talks' })
+    expect(meta(titled)).toEqual({ title: 'A much longer title', album: 'Talks' })
+    expect(audioAt(titled)).toBe(audioAt(exported))
   })
 
   it('retagSound refuses a FLAC comment block past 16 MiB rather than write a wrong length', () => {
@@ -389,5 +392,141 @@ describe("a sound file's own tags", () => {
     expect(retag(cat(flac.subarray(0, audioAt(flac)), enc('junk')), { title: 'U' })).toMatch(
       /audio frame/,
     )
+  })
+
+  it("retagSound never moves a WAV's samples and keeps the pad byte after an odd last item", () => {
+    // review r6: the pad byte of an odd last item lies outside the LIST body
+    const odd = cat(enc('ISFT'), le32(3), enc('abc'))
+    const list = cat(enc('LIST'), le32(4 + odd.length), enc('INFO'), odd, Uint8Array.of(0x55))
+    const after = floatWav([0.5, 1.25], list)
+    const out = retagged(after, { title: 'T' })
+    expect(latin(out)).toContain(latin(cat(odd, Uint8Array.of(0x55))))
+    expect(meta(out)).toEqual({ title: 'T' })
+    // review r6: a LIST before the data that grows leaves JUNK in its place, the samples
+    // where they were
+    const fmt = floatWav([0.5]).subarray(12, 36)
+    const data = chunk('data', new Uint8Array(Float32Array.of(0.5, 1.25, -1.5).buffer))
+    const before = riff(fmt, info(['INAM', 'Old'], ['ISFT', 'Rec']), data)
+    const at = latin(before).indexOf('data')
+    const grown = retagged(before, { title: 'A much longer title' })
+    expect(latin(grown).indexOf('data')).toBe(at)
+    expect(same(grown.subarray(at, at + data.length), data)).toBe(true)
+    expect(latin(grown)).toContain('JUNK')
+    expect(latin(grown)).not.toContain('Old')
+    expect(meta(grown)).toEqual({ title: 'A much longer title' })
+    expect(readWav(grown).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5))
+    // one that shrinks keeps its place, JUNK filling the rest
+    const shrunk = retagged(before, {})
+    expect(latin(shrunk).indexOf('data')).toBe(at)
+    expect(latin(shrunk)).toMatch(/ISFT.{4}Rec/s)
+    expect(meta(shrunk)).toEqual({})
+  })
+
+  it('retagSound never moves FLAC audio: every PADDING block gives room, else it refuses', () => {
+    // review r6: padding of 1 and 100 bytes; the first alone cannot take the growth
+    const flac = flacWith(
+      [4, comments('v', enc('ALBUM=A'))],
+      [1, new Uint8Array(1)],
+      [1, new Uint8Array(100)],
+    )
+    const out = retagged(flac, { album: 'A', title: 'X' })
+    expect(audioAt(out)).toBe(audioAt(flac))
+    expect(out.length).toBe(flac.length)
+    expect(meta(out)).toEqual({ title: 'X', album: 'A' })
+    // no padding, or too little: refused, the sound never moved
+    expect(retag(flacWith([4, comments('v')]), { title: 'X' })).toMatch(/PADDING/)
+    expect(retag(flacWith([4, comments('v')], [1, new Uint8Array(3)]), { title: 'Long' })).toMatch(
+      /PADDING/,
+    )
+    // a shrink with no padding: a new PADDING block takes the bytes
+    const titled = flacWith([4, comments('v', enc('TITLE=A long old title'))])
+    const cleared = retagged(titled, {})
+    expect(audioAt(cleared)).toBe(audioAt(titled))
+    expect(meta(cleared)).toEqual({})
+  })
+
+  it('retagSound replaces every name tag when the authors change, so a role change keeps the author', () => {
+    // review r6: COMPOSER=Ana made the artist Ana; the composer tag went and no author was left
+    const flac = flacWith([4, comments('v', enc('COMPOSER=Ana'))], [1, new Uint8Array(64)])
+    const out = retagged(flac, { authors: [{ name: 'Ana', role: 'artist' }] })
+    expect(meta(out)).toEqual({ authors: [{ name: 'Ana', role: 'artist' }] })
+    expect(latin(out)).not.toContain('COMPOSER')
+  })
+
+  it('retagSound writes everything asked or refuses: a field the format has no tag for is named', () => {
+    // review r6: source has no tag anywhere; language none in a WAV, keywords none in a FLAC
+    const wav = floatWav([0.5])
+    expect(retag(wav, { title: 'T', source: 'https://example.com' })).toMatch(/source/)
+    expect(retag(wav, { language: ['de'] })).toMatch(/language/)
+    expect(retag(wav, { authors: [{ name: 'Cy', role: 'composer' }] })).toMatch(/authors/)
+    const flac = withTags(plainFlac, { title: 'A' })
+    expect(retag(flac, { title: 'A', keywords: ['x'] })).toMatch(/keywords/)
+    expect(retag(flac, { title: 'A', license: 'MIT', licenseText: 'Ask' })).toMatch(/license/)
+    // what both formats hold goes through
+    expect(meta(retagged(wav, { title: 'T', keywords: ['a', 'b'] }))).toEqual({
+      title: 'T',
+      keywords: ['a', 'b'],
+    })
+  })
+
+  it('readSoundTags reports more ambiguous tags as unreadable (review r6)', () => {
+    // RF64 always; a RIFF whose size ends before its LIST INFO
+    const rf64 = writeWav(tone, 8000)
+    rf64.set(enc('RF64'))
+    expect(meta(rf64)).toMatch(/RF64/)
+    const tagged = withTags(writeWav(tone, 8000), { title: 'T' })
+    const short = tagged.slice()
+    new DataView(short.buffer).setUint32(4, latin(tagged).indexOf('LIST') - 8, true)
+    expect(meta(short)).toMatch(/^unreadable: .*RIFF size/)
+    // two chained Ogg streams; a Vorbis comment header without its framing bit
+    const one = withTags(opus(), { title: 'One' })
+    expect(meta(cat(one, withTags(opus(), { title: 'Two' })))).toMatch(/more than one stream/)
+    const vorbisId = cat(enc('\x01vorbis'), new Uint8Array(23))
+    const vorbis = (framing: number) =>
+      cat(
+        ...oggPages(vorbisId, 0, 0, 2, 7),
+        ...oggPages(
+          cat(enc('\x03vorbis'), comments('v', enc('TITLE=V')), Uint8Array.of(framing)),
+          0,
+          1,
+          0,
+          7,
+        ),
+      )
+    expect(meta(vorbis(1))).toEqual({ title: 'V' })
+    expect(meta(vorbis(0))).toMatch(/framing bit/)
+    // a FLAC comment that is not UTF-8; an ID3 tag in front of a FLAC; an ID3v2.4 footer
+    // flag without its footer
+    expect(meta(flacWith([4, comments('v', cat(enc('TITLE='), Uint8Array.of(0xff)))]))).toMatch(
+      /UTF-8/,
+    )
+    const empty = cat(enc('ID3'), Uint8Array.of(4, 0, 0), syncsafe(0))
+    expect(meta(cat(empty, flacWith([4, comments('v', enc('ALBUM=Interview'))])))).toMatch(
+      /^unreadable/,
+    )
+    const footer = cat(enc('ID3'), Uint8Array.of(4, 0, 0x10), syncsafe(0))
+    expect(meta(cat(footer, frames))).toMatch(/footer/)
+  })
+
+  it('readSoundTags reads an ID3v2.3 comment whose empty description is UTF-16 with a BOM', () => {
+    // review r6: FF FE 00 00 is an empty description, not content
+    const text = utf16('Evening').subarray(1)
+    const comm = cat(Uint8Array.of(1), enc('eng'), Uint8Array.of(0xff, 0xfe, 0, 0), text)
+    expect(meta(cat(id3v23([['COMM', comm]]), frames))).toEqual({ description: 'Evening' })
+  })
+
+  it('neither reading nor tagging changes a Node Buffer the caller holds', () => {
+    // review r6: Buffer.slice shares memory; the reader zeroed a page CRC in the caller's file
+    const file = Buffer.from(withTags(opus(), { title: 'Test' }))
+    const copy = Buffer.from(file)
+    expect(meta(file)).toEqual({ title: 'Test' })
+    expect(file.equals(copy)).toBe(true)
+    const plain = Buffer.from(opus())
+    const before = Buffer.from(plain)
+    // a packet on two pages: the pages after it numbered on
+    const big = { title: 't'.repeat(4000), description: 'd'.repeat(65_000) }
+    const long = withTags(plain, big)
+    expect(plain.equals(before)).toBe(true)
+    expect(meta(long)).toEqual(big)
   })
 })

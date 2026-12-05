@@ -204,8 +204,11 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   at `;`; `Copyright` is `license` when it is an SPDX expression, else `licenseText`). A save
   replaces only the chunks of a keyword whose text changed; the chunks of an unchanged one (a
   compressed or a localized variant included) keep their bytes and place, and so do those of
-  a keyword left unread (the budget, a damaged chunk) unless the save sets it: a text never
-  shown is never taken as cleared. `image apply` rewrites only the text chunks (every
+  a keyword left unread (the budget, a damaged chunk, a text that gives no value such as
+  `Author=;`, which leaves an earlier chunk's text to be read) unless the save sets it: a
+  text never shown is never taken as cleared. A save that encodes the pixels again (the
+  editor's dirty Save, `image apply` with a pixel op) takes those chunks from the PNG the
+  picture was opened from, byte for byte, after `IHDR`. `image apply` rewrites only the text chunks (every
   other byte kept, an animated PNG too) when the input and the output are PNG, at least one
   `setDocumentInfo` applied, no pixel op applied and no `--colors` was given; anything else
   is encoded in the output's format. The other
@@ -219,10 +222,11 @@ apply` and `image apply` run the op on the document like any other; `pdf apply` 
   tags of the file it writes (docs/format/gladaudio.md, The project's tags). It is an op of
   the Audio editor's own catalogue (`packages/audio-core/src/ops-meta.ts`), so the in-app AI
   and a live tab set the tags the same way, as an undoable edit (docs/spec/audio.md, AI).
-  `audio read` gives them as `detail.meta`. On its own it rewrites only a WAV's or a FLAC's
-  tags in place, byte for byte; any other sound file is refused, and a file whose tags could
-  not be read with certainty (`detail.tagsUnreadable`) refuses the op (docs/spec/audio.md,
-  Tags; CLI and MCP).
+  `audio read` gives them as `detail.meta`. Info is edited only in a WAV or a FLAC whose tags
+  read with certainty; any other sound file says why (`detail.infoLocked`) and refuses the op,
+  in the editor, a live tab, the CLI and MCP alike. A save that changed only Info rewrites the
+  WAV's or FLAC's tags in place, byte for byte, the samples never moved; it writes all the
+  Info asked for or refuses (docs/spec/audio.md, Tags; CLI and MCP).
 
 ## Acceptance
 
@@ -294,7 +298,8 @@ stores nothing`)
 carries the Info and opening it reads it back`, `a zTXt is read, and a save keeps the
 chunks of the fields that did not change`, `a PNG whose Info is only in zTXt chunks opens
 with it`, `a picture's compressed text inflates to a bounded total, the last text of each
-keyword read` (`packages/image-editor`)
+keyword read`, `a text that gives the Info no value is never read as none, so an edit of
+another field keeps it` (`packages/image-editor`)
 - `pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it`
   (`apps/pdf/tests/app/`)
 

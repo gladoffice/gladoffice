@@ -161,13 +161,21 @@ label and sound of the document, the sounds kept as the bytes they were imported
   for it; the in-app AI, a live tab, the CLI and MCP set it with the catalogue's
   `setDocumentInfo` (AI, below). A sound file saved or rendered from a document with tags
   carries them too, and a sound file opens with its own tags as `meta`
-  (`@gladoffice/audio-core/tags-file`; its reader loads for any file but a WAV without a
-  `LIST` chunk). The reader is strict (gladaudio.md, The project's tags): tags it cannot read
+  (`@gladoffice/audio-core/tags-file`; its reader loads for any file but a `RIFF` WAV without
+  a `LIST` chunk). The reader is strict (gladaudio.md, The project's tags): tags it cannot read
   with certainty (damaged, ambiguous, or a kind this version does not read) are never shown as
-  none. The document keeps an empty `meta`, `audio_read` and `audio read` give
-  `tagsUnreadable` with the reason, and `setDocumentInfo` is refused with it (every other edit
-  works), so no Info edit writes over tags that were never read. Info is written into a sound
-  file in place only in a WAV or a FLAC, byte for byte (CLI and MCP, below).
+  none. **One rule for Info in a sound file**, in the editor, its agent, a live tab, the CLI
+  and MCP: Info is edited only in a WAV or a FLAC whose tags read with certainty
+  (`soundInfo`). For any other file `audio_read` and `audio read` give `infoLocked` with the
+  reason and `setDocumentInfo` is refused with it (every other edit works; the Audio editor
+  has no Info dialog of its own). A save that changed only Info since the file on disk, in
+  that file's own format, goes through the in-place writer `retagSound` (the editor's Save
+  and an agent's export as much as `audio apply`): the samples never move and every byte but
+  the changed tags stays as it was, or the save is refused with the reason (the editor says
+  `infoNotWritten`); a save that also changed the sound encodes it as before, with the tags.
+  An Info edit in the editor is refused at once when the file could not take all of it in
+  place (`infoFault`), so a save never writes less than was asked; the CLI checks the file it
+  writes instead (CLI and MCP, below).
   Acceptance: `packages/audio-core/tests/tags-file.test.ts`: `readSoundTags reads back what
 each format was tagged with, roles from the tags`, `readSoundTags reads ID3v2.3 UTF-16
 frames, its date and time frames as one date, and leaves out what a field cannot hold`,
@@ -179,17 +187,27 @@ included, byte for byte`, `retagSound replaces only the changed fields of a FLAC
 and keeps its vendor, its other comments and blocks and its sound`, `retagSound refuses a
 FLAC comment block past 16 MiB rather than write a wrong length`, `retagSound keeps 200,000
 comments of another program without one call per comment`, `retagSound refuses every file
-type but WAV and FLAC, and a WAV or FLAC it cannot rewrite exactly`;
-  `packages/audio-core/tests/ops-meta.test.ts`: `a sound whose tags could not be read refuses
-setDocumentInfo and says why, and takes every other edit`, `a sound's own fields are limited
-in UTF-16 units, as the reader cuts them`; `apps/audio/tests/labels.test.ts`: `a sound file
-opens with its own tags, and each exported label range carries them`;
+type but WAV and FLAC, and a WAV or FLAC it cannot rewrite exactly`, `retagSound never moves
+a WAV's samples and keeps the pad byte after an odd last item`, `retagSound never moves FLAC
+audio: every PADDING block gives room, else it refuses`, `retagSound replaces every name tag
+when the authors change, so a role change keeps the author`, `retagSound writes everything
+asked or refuses: a field the format has no tag for is named`, `readSoundTags reports more
+ambiguous tags as unreadable (review r6)`, `readSoundTags reads an ID3v2.3 comment whose
+empty description is UTF-16 with a BOM`, `neither reading nor tagging changes a Node Buffer
+the caller holds`;
+  `packages/audio-core/tests/ops-meta.test.ts`: `a sound whose Info is locked refuses
+setDocumentInfo and says why, and takes every other edit`, `setDocumentInfo is refused whole
+when the sound file cannot take all of it`, `a sound's own fields are limited in UTF-16
+units, as the reader cuts them`; `apps/audio/tests/labels.test.ts`: `a sound file opens with
+its own tags, and each exported label range carries them`;
   `apps/audio/tests/agent.test.ts`: `a sound file whose tags cannot be read opens with them
-marked unreadable, and the agent cannot edit its Info`;
+marked unreadable, and the agent cannot edit its Info`, `saving a sound file whose only
+change is its Info rewrites its tags in place and keeps every other byte`;
   `packages/cli/tests/audio-meta.test.ts`: `a sound file opens with its own tags, so a second
 Info edit keeps the first`, `an Info-only apply rewrites the tags and keeps every sample of
 a float WAV`, `an Info-only apply rewrites a FLAC's tags in place and keeps its audio
-frames`, `a sound file whose tags cannot be read refuses an Info edit and stays as it was`.
+frames`, `a sound file whose tags cannot be read refuses an Info edit and stays as it was`,
+  `an apply writes all the Info asked for or nothing`.
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
 - **Recovery** copies of a project tab are projects.
@@ -727,11 +745,16 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   of `setDocumentInfo` ops alone, written in the source's own format without `--bits`,
   rewrites only the tags of a WAV or a FLAC, in place (audio-core's `retagSound`;
   gladaudio.md, The project's tags): only the tags of the fields that changed are replaced,
-  every other byte stays as it was. Any other file (MP3, Ogg, M4A…), and a WAV or FLAC it
-  cannot rewrite exactly (RF64, a damaged or ambiguous chunk or block, a comment block past
-  16 MiB), is refused with `unsupported` and the reason ("Info can't be written into this file
-  type without encoding its sound again: save the project as .gladaudio, or export WAV or
-  FLAC"), never encoded again and never partly written;
+  the samples never move and every other byte stays as it was. A WAV or FLAC it cannot
+  rewrite exactly (RF64, a damaged or ambiguous chunk or block, no room in a FLAC's padding,
+  a comment block past 16 MiB, a field its tags cannot hold) is refused with `unsupported`
+  and the reason, never encoded again and never partly written. Any other file (MP3, Ogg,
+  M4A…) is `infoLocked` (Tags, above): its `setDocumentInfo` is refused whatever `--out`
+  says ("Info can't be written into this file type without encoding its sound again: export
+  it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there"). An apply
+  that encodes (with an edit of the sound, or into another format) reads the file it wrote
+  back and writes nothing when a field asked for is not in it; a `.gladaudio` keeps every
+  field;
   `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
   audio-core's own decoder (`src/flac-decode.ts`).
 - **One encode path** (parity audit D4-D6, 2026-11-18): the editor's Save As (`encodePcm`,

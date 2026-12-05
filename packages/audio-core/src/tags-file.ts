@@ -5,11 +5,12 @@
  * strictly: WAV `LIST INFO`, FLAC Vorbis comments, the comment packet of an Ogg Opus or
  * Vorbis (assembled across pages) and an ID3v2.3 or 2.4 tag before an MP3. A damaged or
  * ambiguous tag, or a file whose kind of tags this version does not read, is reported
- * unreadable, never as no tags: the document then refuses Info edits. `retagSound` writes Info
- * into a WAV or a FLAC in place: only the tags of the fields that changed are replaced, and
- * every other byte stays as it was; every other file is refused, since an Info-only save would
- * need its sound encoded again. DOM-free; loaded only for a file that may have tags and for
- * such a save.
+ * unreadable, never as no tags. `soundInfo` adds which files take Info at all: only a WAV or
+ * a FLAC, where `retagSound` writes it in place: the tags of the fields that changed are
+ * replaced, the sound never moves and every other byte stays as it was, or the write is
+ * refused with the reason. `infoFault` is that refusal as an op's check, so the editor, a
+ * live tab, the CLI and MCP refuse the same Info. Never writes into the caller's bytes.
+ * DOM-free.
  */
 import {
   cut,
@@ -29,6 +30,7 @@ import {
   FLAC_BLOCK_MAX,
   infoItem,
   le32,
+  plainBytes,
   TAG_IDS,
   tagItems,
   utf8,
@@ -85,6 +87,14 @@ function decodeText(b: Uint8Array): string {
     return new TextDecoder('latin1').decode(b)
   }
 }
+/** UTF-8 only, as Vorbis comments must be */
+function decodeUtf8(b: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(b)
+  } catch {
+    return fail('a comment is not UTF-8')
+  }
+}
 const untilNul = (b: Uint8Array) => {
   const zero = b.indexOf(0)
   return zero < 0 ? b : b.subarray(0, zero)
@@ -124,36 +134,79 @@ function toMeta(found: Found, kind: Kind): ProjectMeta {
   return cleanProjectMeta({ ...readMetadata(raw), ...own })
 }
 
-/** the tag ids of a format this module reads and writes: each field's, and LANGUAGE */
-const ownIds = (kind: Kind) => [
-  ...TAG_IDS[kind].filter(Boolean),
-  ...(kind === 'vorbis' ? ['LANGUAGE'] : []),
+// ── what changed, and whether it reads back ────────────────────────────
+
+type Field = keyof ProjectMeta
+/** the meta's fields in groups, each with the TAG_IDS slots that hold it (-1: LANGUAGE) */
+const GROUPS: [fields: Field[], slots: number[]][] = [
+  [['title'], [0]],
+  [['authors'], [1, 2, 3]],
+  [['description'], [4]],
+  [['keywords'], [5]],
+  [['license', 'licenseText'], [6]],
+  [['album'], [7]],
+  [['date'], [8]],
+  [['language'], [-1]],
+  [['source'], []],
 ]
+const groupIds = (slots: number[], kind: Kind) =>
+  slots
+    .map((slot) => (slot < 0 ? (kind === 'vorbis' ? 'LANGUAGE' : '') : TAG_IDS[kind][slot]!))
+    .filter(Boolean)
+
+/** a group's values to compare; an author without a role reads back as the artist */
+function groupValue(meta: ProjectMeta, fields: Field[]): string {
+  return JSON.stringify(
+    fields.map((field) =>
+      field === 'authors'
+        ? meta.authors?.map((a) => ({
+            name: a.name,
+            role: !a.role || a.role === 'author' ? 'artist' : a.role,
+          }))
+        : meta[field],
+    ),
+  )
+}
 
 /**
- * The tags `after` changes from `before`: each id whose values differ, with its new values,
- * in TAG_IDS order. A field the user did not change keeps the file's own tags, even those
- * the reader cut or left out.
+ * What a rewrite replaces: the fields whose values changed, and each tag id of theirs with
+ * its new values (none: its tags go). An unchanged field keeps the file's own tags, even
+ * those the reader cut or left out; a changed one replaces all its ids (all name tags when
+ * the authors change, so a role change never loses the author).
  */
-function changedTags(before: ProjectMeta, after: ProjectMeta, kind: Kind): Map<string, string[]> {
-  const group = (meta: ProjectMeta) => {
-    const out = new Map<string, string[]>()
-    for (const [id, value] of tagItems(meta, kind)) out.set(id, [...(out.get(id) ?? []), value])
-    return out
+function changes(before: ProjectMeta, after: ProjectMeta, kind: Kind) {
+  const fields: Field[] = []
+  const ids = new Map<string, string[]>()
+  const now = new Map<string, string[]>()
+  for (const [id, value] of tagItems(after, kind)) now.set(id, [...(now.get(id) ?? []), value])
+  for (const [group, slots] of GROUPS) {
+    if (groupValue(before, group) === groupValue(after, group)) continue
+    fields.push(...group)
+    for (const id of groupIds(slots, kind)) ids.set(id, now.get(id) ?? [])
   }
-  const was = group(before)
-  const now = group(after)
-  const out = new Map<string, string[]>()
-  for (const id of ownIds(kind)) {
-    const values = now.get(id) ?? []
-    if ((was.get(id) ?? []).join('\0') !== values.join('\0')) out.set(id, values)
-  }
-  return out
+  return { fields, ids }
+}
+
+/**
+ * The file's rewrite read back: refused unless it reads, and every changed field as asked
+ * (a field its format has no tag for, an author role it cannot hold, a licence and a licence
+ * text together: named)
+ */
+function checkReadBack(out: Uint8Array, after: ProjectMeta, fields: Field[]): void {
+  const read = readSoundTags(out)
+  if (read.unreadable !== undefined) fail(`the result would not read back (${read.unreadable})`)
+  const missed = GROUPS.filter(
+    ([group]) =>
+      group.some((f) => fields.includes(f)) &&
+      groupValue(read.meta!, group) !== groupValue(after, group),
+  ).flatMap(([group]) => group.filter((f) => after[f] !== undefined || read.meta![f] !== undefined))
+  if (missed.length)
+    fail(`its tags cannot hold ${missed.join(', ')} as asked, so nothing was written`)
 }
 
 // ── WAV ────────────────────────────────────────────────────────────────
 
-const WAV_IDS = ownIds('wav')
+const WAV_IDS = [...TAG_IDS.wav.filter(Boolean)]
 
 interface Wav {
   chunks: Span[]
@@ -161,55 +214,49 @@ interface Wav {
 }
 
 /**
- * A RIFF WAVE's chunks and its one LIST INFO. Strict (for a rewrite): the RIFF size is the
- * file's and every chunk whole with its pad byte. Otherwise a cut chunk ends the walk, unless
- * it is the LIST INFO. A damaged LIST INFO, or two, fails either way.
+ * A RIFF WAVE's chunks and its one LIST INFO, strictly: the RIFF size is the file's and every
+ * chunk whole with its pad byte; an RF64 or BW64 WAV, a damaged LIST INFO or two fail
  */
-function parseWav(b: Uint8Array, strict: boolean): Wav {
+function parseWav(b: Uint8Array): Wav {
   const head = ascii(b, 0)
   if (head === 'RF64' || head === 'BW64')
     fail(`it is an ${head} WAV, whose tags this version does not read or write`)
   if (b.length < 12 || head !== 'RIFF' || ascii(b, 8) !== 'WAVE') fail('it is no RIFF WAVE')
-  const riffEnd = 8 + le(b, 4)
-  if (strict && riffEnd !== b.length) fail('its RIFF size does not match the file')
-  const end = Math.min(riffEnd, b.length)
+  if (8 + le(b, 4) !== b.length) fail('its RIFF size does not match the file')
   const chunks: Span[] = []
   let info: Wav['info']
-  for (let at = 12; at < end;) {
-    if (at + 8 > end) {
-      if (strict) fail('a chunk header is cut off')
-      break
-    }
+  for (let at = 12; at < b.length;) {
+    if (at + 8 > b.length) fail('a chunk header is cut off')
     const id = ascii(b, at)
     const size = le(b, at + 4)
     const body = at + 8 + size
-    const isInfo = id === 'LIST' && size >= 4 && at + 12 <= end && ascii(b, at + 8) === 'INFO'
-    if (body > end) {
-      if (strict || isInfo) fail(`its ${isInfo ? 'LIST INFO' : id} chunk runs past the file`)
-      break
-    }
-    if (strict && body + (size & 1) > end) fail(`its ${id} chunk has no pad byte`)
-    const chunk = { id, at, end: Math.min(end, body + (size & 1)) }
+    const isInfo = id === 'LIST' && size >= 4 && ascii(b, at + 8) === 'INFO'
+    if (body + (size & 1) > b.length)
+      fail(`its ${isInfo ? 'LIST INFO' : id} chunk runs past the file`)
+    const chunk = { id, at, end: body + (size & 1) }
     chunks.push(chunk)
     if (isInfo) {
       if (info) fail('it has two LIST INFO chunks')
-      info = { chunk, items: infoItems(b, at + 12, body) }
+      info = { chunk, items: infoItems(b, at + 12, body, chunk.end) }
     }
     at = chunk.end
   }
   return { chunks, ...(info ? { info } : {}) }
 }
 
-/** a LIST INFO's items, each whole up to the list's end (an odd last one may lack its pad) */
-function infoItems(b: Uint8Array, from: number, end: number): Span[] {
+/**
+ * a LIST INFO's items, each whole up to the list's end; an odd last one's pad byte may be
+ * the chunk's own, after the list (up to `chunkEnd`), and is kept with it
+ */
+function infoItems(b: Uint8Array, from: number, end: number, chunkEnd: number): Span[] {
   const items: Span[] = []
   for (let at = from; at < end;) {
     if (at + 8 > end) fail('an item of its LIST INFO is cut off')
     const size = le(b, at + 4)
     const body = at + 8 + size
     if (body > end) fail('an item of its LIST INFO runs past the list')
-    items.push({ id: ascii(b, at), at, end: Math.min(end, body + (size & 1)) })
-    at = items[items.length - 1]!.end
+    items.push({ id: ascii(b, at), at, end: Math.min(chunkEnd, body + (size & 1)) })
+    at = Math.min(end, body + (size & 1))
   }
   return items
 }
@@ -222,39 +269,59 @@ const wavFound = (b: Uint8Array, wav: Wav): Found =>
       decodeText(untilNul(b.subarray(item.at + 8, item.at + 8 + le(b, item.at + 4)))),
     ])
 
-/** the WAV with the changed tags' items replaced in its LIST INFO, in place (or one added) */
+/** a JUNK chunk `n` bytes long in all (n even, at least 8), its body zeros */
+const junk = (n: number) => concat([utf8('JUNK'), le32(n - 8), new Uint8Array(n - 8)])
+
+/**
+ * The WAV with the changed fields' LIST INFO items replaced. The samples never move: a LIST
+ * after the `data` chunk is rewritten in place; one before it keeps its size, with JUNK for
+ * what it no longer needs, or becomes JUNK of its own size and the new LIST ends the file.
+ */
 function retagWav(b: Uint8Array, tags: ProjectMeta): Uint8Array {
-  const wav = parseWav(b, true)
-  const plan = changedTags(toMeta(wavFound(b, wav), 'wav'), tags, 'wav')
-  if (!plan.size) return b
+  const wav = parseWav(b)
+  const { fields, ids } = changes(toMeta(wavFound(b, wav), 'wav'), tags, 'wav')
+  if (!fields.length) return b
   const items: Uint8Array[] = [utf8('INFO')]
   const done = new Set<string>()
   const add = (id: string) => {
     done.add(id)
-    for (const value of plan.get(id)!) items.push(infoItem(id, value))
+    for (const value of ids.get(id)!) items.push(infoItem(id, value))
   }
   for (const item of wav.info?.items ?? []) {
-    if (!plan.has(item.id)) {
-      // another item as it was, its own pad byte included; an odd last one gets one
-      const raw = b.subarray(item.at, item.end)
-      items.push(raw.length % 2 ? concat([raw, new Uint8Array(1)]) : raw)
+    // another item as it was, its own pad byte included (one that had none gets a zero)
+    if (!ids.has(item.id)) {
+      items.push(b.subarray(item.at, item.end))
+      if ((item.end - item.at) & 1) items.push(new Uint8Array(1))
     } else if (!done.has(item.id)) add(item.id)
   }
-  for (const id of plan.keys()) if (!done.has(id)) add(id)
+  for (const id of ids.keys()) if (!done.has(id)) add(id)
   const body = concat(items)
   const list = body.length > 4 ? concat([utf8('LIST'), le32(body.length), body]) : body.subarray(4)
+  const info = wav.info?.chunk
+  const data = wav.chunks.findIndex((c) => c.id === 'data')
+  let here = [list]
+  let tail: Uint8Array | undefined
+  if (info && data >= 0 && wav.chunks.indexOf(info) < data) {
+    const room = info.end - info.at
+    if (room - list.length >= 8) here = [list, junk(room - list.length)]
+    else if (room !== list.length) {
+      here = [junk(room)]
+      tail = list
+    }
+  } else if (!info) tail = list
   const parts = [b.subarray(0, 12)]
-  for (const c of wav.chunks) parts.push(c === wav.info?.chunk ? list : b.subarray(c.at, c.end))
-  if (!wav.info) parts.push(list)
+  for (const c of wav.chunks) parts.push(...(c === info ? here : [b.subarray(c.at, c.end)]))
+  if (tail) parts.push(tail)
   const out = concat(parts)
   if (out.length - 8 > 0xffffffff) fail('the file would pass 4 GiB, the most a RIFF holds')
   new DataView(out.buffer).setUint32(4, out.length - 8, true)
+  checkReadBack(out, tags, fields)
   return out
 }
 
 // ── Vorbis comments (FLAC and Ogg) ─────────────────────────────────────
 
-const VORBIS_IDS = ownIds('vorbis')
+const VORBIS_IDS = [...TAG_IDS.vorbis.filter(Boolean), 'LANGUAGE']
 
 interface Comments {
   /** where the structure starts, its vendor string's length first */
@@ -262,6 +329,8 @@ interface Comments {
   end: number
   vendorEnd: number
   count: number
+  /** past the last comment */
+  stop: number
   /** our comments only: the others are never taken apart */
   items: Span[]
 }
@@ -293,11 +362,11 @@ function commentList(b: Uint8Array, from: number, end: number, trailing: boolean
     at = stop
   }
   if (!trailing && at !== end) fail('its comment block holds bytes after the last comment')
-  return { at: from, end, vendorEnd, count, items }
+  return { at: from, end, vendorEnd, count, stop: at, items }
 }
 
 const commentFound = (b: Uint8Array, list: Comments): Found =>
-  list.items.map((s) => [s.id, decodeText(b.subarray(b.indexOf(0x3d, s.at + 4) + 1, s.end))])
+  list.items.map((s) => [s.id, decodeUtf8(b.subarray(b.indexOf(0x3d, s.at + 4) + 1, s.end))])
 
 // ── FLAC ───────────────────────────────────────────────────────────────
 
@@ -345,55 +414,87 @@ function parseFlac(b: Uint8Array): Flac {
 }
 
 /**
- * The FLAC with the changed tags' comments replaced inside its VORBIS_COMMENT block (the
- * vendor, the other comments and the other blocks as they were); a PADDING block gives or
- * takes the difference, so the audio stays where it was
+ * The PADDING blocks' new sizes so the metadata grows by `grow` bytes in all and the audio
+ * stays where it was: each gives what it has, an emptied one may go (4 bytes more), a
+ * shrink goes to the first; null when they cannot take it exactly
+ */
+function fitPadding(pads: Block[], grow: number): Map<Block, number> | null {
+  const sizes = new Map(pads.map((p) => [p, p.size]))
+  if (!pads.length) return grow === 0 ? sizes : null
+  let left = grow
+  for (const p of pads) {
+    const take = Math.max(0, Math.min(p.size, left))
+    sizes.set(p, p.size - take)
+    left -= take
+  }
+  // still short: emptied blocks go, 4 header bytes each
+  for (const p of pads) {
+    if (left <= 0) break
+    if (sizes.get(p) === 0) {
+      sizes.set(p, -1)
+      left -= 4
+    }
+  }
+  // a shrink, or a block's header freed more than needed: the first kept block takes it
+  const kept = pads.find((p) => sizes.get(p)! >= 0)
+  if (left < 0 && kept) {
+    sizes.set(kept, sizes.get(kept)! - left)
+    left = 0
+  }
+  return left === 0 && [...sizes.values()].every((n) => n <= FLAC_BLOCK_MAX) ? sizes : null
+}
+
+/**
+ * The FLAC with the changed fields' comments replaced inside its VORBIS_COMMENT block (the
+ * vendor, the other comments and the other blocks as they were); its PADDING blocks give or
+ * take the difference, so the audio never moves, or the rewrite is refused
  */
 function retagFlac(b: Uint8Array, tags: ProjectMeta): Uint8Array {
   const flac = parseFlac(b)
   const list = flac.comments
-  const plan = changedTags(toMeta(list ? commentFound(b, list) : [], 'vorbis'), tags, 'vorbis')
-  if (!plan.size) return b
+  const before = toMeta(list ? commentFound(b, list) : [], 'vorbis')
+  const { fields, ids } = changes(before, tags, 'vorbis')
+  if (!fields.length) return b
   const parts: Uint8Array[] = []
   let count = list?.count ?? 0
   const done = new Set<string>()
   const add = (id: string) => {
     done.add(id)
-    for (const value of plan.get(id)!) parts.push(commentItem(id, value))
-    count += plan.get(id)!.length
+    for (const value of ids.get(id)!) parts.push(commentItem(id, value))
+    count += ids.get(id)!.length
   }
   // the other comments as runs of bytes, never one by one
   let from = list ? list.vendorEnd + 4 : 0
   for (const item of list?.items ?? []) {
-    if (!plan.has(item.id)) continue
+    if (!ids.has(item.id)) continue
     parts.push(b.subarray(from, item.at))
     from = item.end
     count--
     if (!done.has(item.id)) add(item.id)
   }
   if (list) parts.push(b.subarray(from, list.end))
-  for (const id of plan.keys()) if (!done.has(id)) add(id)
+  for (const id of ids.keys()) if (!done.has(id)) add(id)
   const vendor = list ? b.subarray(list.at, list.vendorEnd) : concat([le32(10), utf8('GladOffice')])
   const body = concat([vendor, le32(count), ...parts])
   if (body.length > FLAC_BLOCK_MAX)
     fail('its comment block would pass 16 MiB, the most a FLAC metadata block holds')
   const grow = flac.comment ? body.length - flac.comment.size : 4 + body.length
-  const pad = flac.blocks.find((block) => block.type === 1)
-  // the padding's new size; -1 when the whole block gives way
-  let padSize = pad?.size ?? 0
-  if (pad) {
-    const left = pad.size - grow
-    if (left >= 0 && left <= FLAC_BLOCK_MAX) padSize = left
-    else if (left === -4) padSize = -1
-  }
+  const pads = flac.blocks.filter((block) => block.type === 1)
+  const sizes = fitPadding(pads, grow)
+  // no PADDING to take a shrink of 4 bytes or more: a new block after the others does
+  const added = !sizes && !pads.length && grow <= -4 ? new Uint8Array(-grow - 4) : undefined
+  if (!sizes && !added)
+    fail('its PADDING has no room for the new tags, and the audio would have to move')
   const out: [type: number, body: Uint8Array][] = []
   for (const block of flac.blocks) {
+    const size = sizes?.get(block)
     if (block === flac.comment) out.push([4, body])
-    else if (block !== pad || padSize === pad.size)
+    else if (size === undefined || size === block.size)
       out.push([block.type, b.subarray(block.at + 4, block.at + 4 + block.size)])
-    else if (padSize >= 0) out.push([1, new Uint8Array(padSize)])
+    else if (size >= 0) out.push([1, new Uint8Array(size)])
     if (!flac.comment && block.type === 0) out.push([4, body])
   }
+  if (added) out.push([1, added])
   const blocks = out.flatMap(([type, data], i) => [
     Uint8Array.of(
       type | (i === out.length - 1 ? 0x80 : 0),
@@ -403,7 +504,9 @@ function retagFlac(b: Uint8Array, tags: ProjectMeta): Uint8Array {
     ),
     data,
   ])
-  return concat([b.subarray(0, 4), ...blocks, b.subarray(flac.audio)])
+  const result = concat([b.subarray(0, 4), ...blocks, b.subarray(flac.audio)])
+  checkReadBack(result, tags, fields)
+  return result
 }
 
 // ── Ogg ────────────────────────────────────────────────────────────────
@@ -420,8 +523,8 @@ interface Page {
   end: number
 }
 
-/** an Ogg page, whole and with its checksum right */
-function oggPage(b: Uint8Array, at: number): Page {
+/** an Ogg page's header; `checked`: whole, with its checksum right */
+function oggPage(b: Uint8Array, at: number, checked: boolean): Page {
   if (at + 27 > b.length || ascii(b, at) !== 'OggS' || b[at + 4] !== 0)
     fail('an Ogg page is damaged or cut off')
   const count = b[at + 26]!
@@ -429,25 +532,32 @@ function oggPage(b: Uint8Array, at: number): Page {
   let size = 0
   for (let i = 0; i < count; i++) size += b[lacing + i] ?? 0
   const end = lacing + count + size
-  if (end > b.length) fail('an Ogg page is cut off')
-  const page = b.slice(at, end)
-  page.fill(0, 22, 26)
-  if (oggCrc(page) !== le(b, at + 22)) fail('an Ogg page checksum is wrong')
+  if (checked) {
+    if (end > b.length) fail('an Ogg page is cut off')
+    const page = b.slice(at, end)
+    page.fill(0, 22, 26)
+    if (oggCrc(page) !== le(b, at + 22)) fail('an Ogg page checksum is wrong')
+  }
   return { flags: b[at + 5]!, serial: le(b, at + 14), lacing, count, data: lacing + count, end }
 }
 
-/** the comments of an Ogg Opus or Vorbis: its second packet, assembled across its pages */
+/**
+ * The comments of an Ogg Opus or Vorbis: its second packet, assembled across its pages; one
+ * stream only (no second stream chained or multiplexed), a Vorbis header with its framing bit
+ */
 function oggFound(b: Uint8Array): Found {
-  const first = oggPage(b, 0)
+  const first = oggPage(b, 0, true)
   if (!(first.flags & 2)) fail('its first Ogg page begins no stream')
   const opus = ascii(b, first.data, 8) === 'OpusHead'
   if (!opus && ascii(b, first.data, 7) !== '\x01vorbis')
     fail('the tags of this Ogg codec are not read')
   const parts: Uint8Array[] = []
   let size = 0
-  for (let at = first.end, n = 0, ended = false; !ended; n++) {
-    const page = oggPage(b, at)
-    if (page.serial !== first.serial) fail('the Ogg file holds more than one stream')
+  let at = first.end
+  for (let n = 0, ended = false; !ended; n++) {
+    const page = oggPage(b, at, true)
+    if (page.serial !== first.serial || page.flags & 2)
+      fail('the Ogg file holds more than one stream')
     if ((page.flags & 1) !== (n ? 1 : 0)) fail('an Ogg page breaks its comment packet')
     let stop = page.data
     for (let i = 0; i < page.count && !ended; i++) {
@@ -459,17 +569,26 @@ function oggFound(b: Uint8Array): Found {
     if (size > MAX_PACKET) fail('its comment packet passes 16 MiB')
     at = page.end
   }
+  // the rest: pages of this stream only
+  while (at + 27 <= b.length) {
+    const page = oggPage(b, at, false)
+    if (page.serial !== first.serial || page.flags & 2)
+      fail('the Ogg file holds more than one stream')
+    at = page.end
+  }
   const packet = concat(parts)
   const head = opus ? 'OpusTags' : '\x03vorbis'
   if (ascii(packet, 0, head.length) !== head) fail('its comment packet is missing')
-  return commentFound(packet, commentList(packet, head.length, packet.length, true))
+  const list = commentList(packet, head.length, packet.length, true)
+  if (!opus && !((packet[list.stop] ?? 0) & 1)) fail('its Vorbis comment header has no framing bit')
+  return commentFound(packet, list)
 }
 
 // ── ID3 ────────────────────────────────────────────────────────────────
 
 /** an ID3v2.3 tag's date frames, read as one date */
 const V23_DATE = ['TYER', 'TDAT', 'TIME']
-const ID3_IDS = [...ownIds('id3'), ...V23_DATE]
+const ID3_IDS = [...TAG_IDS.id3.filter(Boolean), ...V23_DATE]
 
 /** a synchsafe size: each of its four bytes under 0x80 */
 function synchsafe(b: Uint8Array, at: number, what: string): number {
@@ -503,13 +622,15 @@ function id3Value(id: string, body: Uint8Array): string | undefined {
       .filter(Boolean)
       .join('; ')
   // encoding, language, then the description and the text, a NUL (two when wide) between
+  if (body.length < 4) fail('its COMM frame is malformed')
   const rest = body.subarray(4)
   const wide = enc === 1 || enc === 2
   let at = 0
   while (at < rest.length && !(rest[at] === 0 && (!wide || rest[at + 1] === 0))) at += wide ? 2 : 1
-  if (body.length < 4 || at >= rest.length) fail('its COMM frame is malformed')
-  if (at) return undefined
-  return id3Text(enc, rest.subarray(wide ? 2 : 1))
+  if (at >= rest.length) fail('its COMM frame is malformed')
+  // the description decoded first: a UTF-16 one is its BOM alone when empty
+  if (id3Text(enc, rest.subarray(0, at))) return undefined
+  return id3Text(enc, rest.subarray(at + (wide ? 2 : 1)))
 }
 
 /** an ID3v2.3 year, day and month, hour and minute as one date (2026-12-24T18:30) */
@@ -521,13 +642,13 @@ function v23Date(parts: Record<string, string>): string | undefined {
   return /^\d{4}$/.test(time!) ? `${date}T${time!.slice(0, 2)}:${time!.slice(2)}` : date
 }
 
-const isMpegFrame = (b: Uint8Array) => b[0] === 0xff && (b[1]! & 0xe0) === 0xe0
+const isMpegFrame = (b: Uint8Array, at = 0) => b[at] === 0xff && (b[at + 1]! & 0xe0) === 0xe0
 
 /**
  * The ID3v2.3 or 2.4 tag at the start, strictly: no unsynchronisation, extended header or
- * unknown flag, synchsafe sizes, every frame whole, zeros after the frames, and none of our
- * frames compressed, encrypted or otherwise encoded. Without one, an ID3v1 or APE tag at
- * the end is not read.
+ * unknown flag, synchsafe sizes, every frame whole, zeros after the frames, a footer where
+ * the header says, MPEG audio after it, and none of our frames compressed, encrypted or
+ * otherwise encoded. Without one, an ID3v1 or APE tag at the end is not read.
  */
 function id3Found(b: Uint8Array): Found {
   if (ascii(b, 0, 3) !== 'ID3') {
@@ -563,6 +684,14 @@ function id3Found(b: Uint8Array): Found {
     at += 10 + size
   }
   for (; at < end; at++) if (b[at]) fail('its ID3 tag holds bytes after its frames')
+  let audio = end
+  if (flags & 0x10) {
+    if (ascii(b, end, 3) !== '3DI') fail('its ID3 footer is missing')
+    audio += 10
+  }
+  while (audio < b.length && b[audio] === 0) audio++
+  if (audio < b.length && !isMpegFrame(b, audio))
+    fail('its ID3 tag is followed by something other than MPEG audio')
   const date = v23Date(dates)
   if (date) found.push(['TDRC', date])
   return found
@@ -592,11 +721,12 @@ function m4aFound(b: Uint8Array): Found {
  * The project meta a sound file's own tags say (`{}` for none), or why they cannot be read
  * with certainty: a damaged or ambiguous tag, or a kind of tags this version does not read.
  */
-export function readSoundTags(bytes: Uint8Array): SoundTagsRead {
+export function readSoundTags(given: Uint8Array): SoundTagsRead {
+  const bytes = plainBytes(given)
   try {
     const head = ascii(bytes, 0)
     if (head === 'RIFF' || head === 'RF64' || head === 'BW64')
-      return { meta: toMeta(wavFound(bytes, parseWav(bytes, false)), 'wav') }
+      return { meta: toMeta(wavFound(bytes, parseWav(bytes)), 'wav') }
     if (head === 'fLaC') {
       const list = parseFlac(bytes).comments
       return { meta: toMeta(list ? commentFound(bytes, list) : [], 'vorbis') }
@@ -611,18 +741,40 @@ export function readSoundTags(bytes: Uint8Array): SoundTagsRead {
   }
 }
 
-/** what an Info-only save of any other file is told */
+/** what an Info edit of any file but a WAV or a FLAC is told */
 const RETAG_REFUSED =
-  "Info can't be written into this file type without encoding its sound again: save the project as .gladaudio, or export WAV or FLAC"
+  "Info can't be written into this file type without encoding its sound again: export it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there"
+
+/** a sound file's Info: its meta, and why it cannot be edited (unreadable, or no WAV or FLAC) */
+export interface SoundInfo {
+  meta: ProjectMeta
+  locked?: string
+}
+
+/** A sound file's Info as a document opens it (docs/spec/audio.md, Tags). */
+export function soundInfo(bytes: Uint8Array): SoundInfo {
+  const read = readSoundTags(bytes)
+  if (read.unreadable !== undefined)
+    return {
+      meta: {},
+      locked: `this sound file's tags could not be read with certainty (${read.unreadable}), so its Info is not edited: an edit would write over them. Export it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there`,
+    }
+  const head = ascii(bytes, 0)
+  return head === 'RIFF' || head === 'fLaC'
+    ? { meta: read.meta }
+    : { meta: read.meta, locked: RETAG_REFUSED }
+}
 
 /**
- * The file with `tags` in place of its own and every other byte as it was (docs/spec/audio.md,
- * CLI and MCP): a WAV's LIST INFO items or a FLAC's comments of the fields that changed,
- * replaced in place. Refused, with the reason, for any other file and for a WAV or a FLAC it
- * cannot rewrite exactly (RF64, a damaged or ambiguous chunk or block, a comment block past
- * 16 MiB).
+ * The file with `tags` in place of its own and every other byte as it was (docs/format/
+ * gladaudio.md, The project's tags): a WAV's LIST INFO items or a FLAC's comments of the
+ * fields that changed, replaced; the samples never move. Refused, with the reason, for any
+ * other file, for a WAV or a FLAC it cannot rewrite exactly (RF64, a damaged or ambiguous
+ * chunk or block, no room in a FLAC's padding, a comment block past 16 MiB) and when a field
+ * would not read back as asked.
  */
-export function retagSound(bytes: Uint8Array, tags: ProjectMeta): Retagged {
+export function retagSound(given: Uint8Array, tags: ProjectMeta): Retagged {
+  const bytes = plainBytes(given)
   const head = ascii(bytes, 0)
   const wav = head === 'RIFF' || head === 'RF64' || head === 'BW64'
   if (!wav && head !== 'fLaC') return { refused: RETAG_REFUSED }
@@ -634,4 +786,27 @@ export function retagSound(bytes: Uint8Array, tags: ProjectMeta): Retagged {
       refused: `the tags of this ${wav ? 'WAV' : 'FLAC'} cannot be rewritten exactly: ${why}`,
     }
   }
+}
+
+/** Why `tags` cannot be written into this sound file in place, or undefined (an op's check). */
+export function infoFault(bytes: Uint8Array, tags: ProjectMeta): string | undefined {
+  const out = retagSound(bytes, tags)
+  return 'refused' in out ? out.refused : undefined
+}
+
+/**
+ * The fields among `fields` that a file just written does not read back as `meta` says
+ * (for a save that encodes: everything asked is written, or the save is refused)
+ */
+export function missedFields(
+  bytes: Uint8Array,
+  meta: ProjectMeta,
+  fields: readonly string[],
+): string[] {
+  const read = readSoundTags(bytes)
+  return GROUPS.filter(
+    ([group]) =>
+      group.some((f) => fields.includes(f)) &&
+      (read.unreadable !== undefined || groupValue(read.meta, group) !== groupValue(meta, group)),
+  ).flatMap(([group]) => group.filter((f) => fields.includes(f)))
 }

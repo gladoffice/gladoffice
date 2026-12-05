@@ -238,13 +238,69 @@ describe('audio agent', () => {
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const read = JSON.parse((await call(agent, 'audio_read')).output)
     expect(read.meta).toBeUndefined()
-    expect(read.tagsUnreadable).toMatch(/LIST INFO/)
+    expect(read.infoLocked).toMatch(/LIST INFO/)
     const refused = await call(agent, 'audio_apply', {
       ops: [{ op: 'setDocumentInfo', title: 'Interview' }],
     })
     expect(refused.isError).toBe(true)
     expect(refused.output).toMatch(/could not be read/)
     await agent.endRun({ runId: 'r1' })
+  })
+
+  it('saving a sound file whose only change is its Info rewrites its tags in place and keeps every other byte', async () => {
+    // review r6 P1: a float WAV's 1.25 was clipped by an encode, its ISFT dropped
+    const enc = (s: string) => new TextEncoder().encode(s)
+    const head = new Uint8Array(44)
+    const v = new DataView(head.buffer)
+    const samples = new Uint8Array(Float32Array.of(0.5, 1.25, -1.5, 0).buffer)
+    const isft = new Uint8Array([
+      ...enc('LIST'),
+      18,
+      0,
+      0,
+      0,
+      ...enc('INFOISFT'),
+      5,
+      0,
+      0,
+      0,
+      ...enc('Rec'),
+      0,
+      0,
+      0,
+    ])
+    head.set(enc('RIFF'))
+    head.set(enc('WAVEfmt '), 8)
+    v.setUint32(16, 16, true)
+    v.setUint16(20, 3, true)
+    v.setUint16(22, 1, true)
+    v.setUint32(24, RATE, true)
+    v.setUint32(28, RATE * 4, true)
+    v.setUint16(32, 4, true)
+    v.setUint16(34, 32, true)
+    head.set(enc('data'), 36)
+    v.setUint32(40, samples.length, true)
+    const bytes = new Uint8Array([...head, ...samples, ...isft])
+    v.setUint32(4, bytes.length - 8, true)
+    bytes.set(head.subarray(4, 8), 4)
+    const host = document.body.appendChild(document.createElement('div'))
+    handle = await mountEditor(host, context({ ...wavFile(), name: 'float.wav', bytes }))
+    flushSync()
+    const agent = handle.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const set = await call(agent, 'audio_apply', {
+      ops: [{ op: 'setDocumentInfo', title: 'Take' }],
+    })
+    expect(set.isError, set.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    const saved = (await handle.save()).bytes
+    // the samples and the chunks before the tags are the very bytes; the other tag is kept
+    expect([...saved.subarray(8, 60)]).toEqual([...bytes.subarray(8, 60)])
+    const text = new TextDecoder('latin1').decode(saved)
+    expect(text).toMatch(/ISFT.{4}Rec/s)
+    expect(text).toMatch(/INAM.{4}Take/s)
+    expect(new DataView(saved.buffer, saved.byteOffset).getUint32(4, true)).toBe(saved.length - 8)
+    expect(readWav(saved).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
   })
 
   it("undoing an older run that only set tags refuses while a newer run's tags are on top", async () => {

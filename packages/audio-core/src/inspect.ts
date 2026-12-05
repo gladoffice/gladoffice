@@ -242,8 +242,8 @@ export interface AudioInfo {
   labels?: { id: string; from: number; to: number; text: string }[]
   /** the project's tags (setDocumentInfo; docs/format/gladaudio.md, The project's tags); absent when none */
   meta?: ProjectMeta
-  /** why the sound file's own tags could not be read: setDocumentInfo is refused; absent when they were */
-  tagsUnreadable?: string
+  /** why setDocumentInfo is refused for this sound file (its tags unreadable, or no WAV or FLAC); absent when it is not */
+  infoLocked?: string
 }
 
 export function describeAudio(doc: AudioDoc, selection?: AudioSelection): AudioInfo {
@@ -289,7 +289,7 @@ export function describeAudio(doc: AudioDoc, selection?: AudioSelection): AudioI
       ? { labels: doc.labels.map((l) => ({ id: l.id, from: s(l.at), to: s(l.end), text: l.text })) }
       : {}),
     ...(Object.keys(doc.meta).length ? { meta: doc.meta } : {}),
-    ...(doc.tagsUnreadable ? { tagsUnreadable: doc.tagsUnreadable } : {}),
+    ...(doc.infoLocked ? { infoLocked: doc.infoLocked } : {}),
   }
 }
 

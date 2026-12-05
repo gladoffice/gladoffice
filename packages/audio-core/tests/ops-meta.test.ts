@@ -102,15 +102,26 @@ describe('setDocumentInfo in the audio catalogue', () => {
     expect(doc.meta).toEqual({})
   })
 
-  it('a sound whose tags could not be read refuses setDocumentInfo and says why, and takes every other edit', () => {
+  it('a sound whose Info is locked refuses setDocumentInfo and says why, and takes every other edit', () => {
     const doc = twoTracks()
-    doc.tagsUnreadable = 'its ID3 tag uses unsynchronisation'
+    doc.infoLocked = 'its ID3 tag uses unsynchronisation'
     const r = applyAudioOpsSync(doc, [op({ title: 'T' })])
-    expect('failure' in r && r.failure.error).toMatch(/could not be read.*unsynchronisation/)
+    expect('failure' in r && r.failure.error).toMatch(/unsynchronisation/)
     expect(doc.meta).toEqual({})
     expect(doc.canUndo).toBe(false)
-    expect(describeAudio(doc).tagsUnreadable).toBe('its ID3 tag uses unsynchronisation')
+    expect(describeAudio(doc).infoLocked).toBe('its ID3 tag uses unsynchronisation')
     expect('failure' in applyAudioOpsSync(doc, [{ op: 'setTrack', name: 'A' }])).toBe(false)
+  })
+
+  it('setDocumentInfo is refused whole when the sound file cannot take all of it', () => {
+    // review r6: never a title saved and the source silently left out
+    const doc = twoTracks()
+    doc.infoCheck = (meta) => (meta.source ? 'its tags cannot hold source as asked' : undefined)
+    const r = applyAudioOpsSync(doc, [op({ title: 'T', source: 'https://example.com' })])
+    expect('failure' in r && r.failure.error).toMatch(/source/)
+    expect(doc.meta).toEqual({})
+    expect('failure' in applyAudioOpsSync(doc, [op({ title: 'T' })])).toBe(false)
+    expect(doc.meta).toEqual({ title: 'T' })
   })
 
   it("a sound's own fields are limited in UTF-16 units, as the reader cuts them", () => {

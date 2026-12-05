@@ -77,13 +77,13 @@ export function metaOpFault(op: Record<string, unknown>): string | undefined {
 
 /** One checked setDocumentInfo op on `doc`: its fields over the tags; the summary line. */
 export function applyMetaOp(doc: AudioDoc, op: Record<string, unknown>): string {
-  if (doc.tagsUnreadable)
-    throw new OpError(
-      `${META_OP}: this sound file's own tags could not be read with certainty (${doc.tagsUnreadable}), so its Info is not edited: an edit would write over them. Export it as WAV or FLAC, or save it as a .gladaudio project, to start new Info`,
-      'op_rejected',
-    )
+  if (doc.infoLocked) throw new OpError(`${META_OP}: ${doc.infoLocked}`, 'op_rejected')
   const given = NAMES.filter((field) => op[field] !== undefined)
   const patch = Object.fromEntries(given.map((f) => [f, op[f]])) as ProjectMeta
-  doc.setMeta(cleanProjectMeta({ ...doc.meta, ...patch }))
+  const meta = cleanProjectMeta({ ...doc.meta, ...patch })
+  // the sound file takes all of it in place, or nothing is set (docs/spec/audio.md, Tags)
+  const fault = doc.infoCheck?.(meta)
+  if (fault) throw new OpError(`${META_OP}: ${fault}`, 'op_rejected')
+  doc.setMeta(meta)
   return `set the project's ${given.join(', ')}`
 }

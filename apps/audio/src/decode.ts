@@ -15,7 +15,7 @@ import {
   type Channels,
   type Label,
 } from '@gladoffice/audio-core'
-import type { SoundTagsRead } from '@gladoffice/audio-core/tags-file'
+import type { SoundInfo } from '@gladoffice/audio-core/tags-file'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 
 /**
@@ -72,13 +72,14 @@ async function wavLabels(bytes: Uint8Array): Promise<Label[]> {
 }
 
 /**
- * A sound file's own tags as the document's meta, or why they could not be read with
- * certainty (docs/format/gladaudio.md, The project's tags); their reader loads for any file
- * but a WAV without a LIST chunk
+ * A sound file's Info: its own tags as the document's meta, and why Info is not edited in
+ * it (docs/spec/audio.md, Tags); the tag reader loads for any file but a RIFF WAV without a
+ * LIST chunk, which has no tags (an RF64 or BW64 is read, and locked)
  */
-export async function fileTags(bytes: Uint8Array): Promise<SoundTagsRead> {
-  if (isWav(bytes) && wavChunk(bytes, 'LIST') === undefined) return { meta: {} }
-  return (await import('@gladoffice/audio-core/tags-file')).readSoundTags(bytes)
+export async function fileInfo(bytes: Uint8Array): Promise<SoundInfo> {
+  const riff = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
+  if (riff && isWav(bytes) && wavChunk(bytes, 'LIST') === undefined) return { meta: {} }
+  return (await import('@gladoffice/audio-core/tags-file')).soundInfo(bytes)
 }
 
 /**

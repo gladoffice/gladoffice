@@ -12,7 +12,7 @@ import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
 import { AudioController } from './controller.svelte'
-import { decodeAudio, decodeFailure, fileTags, isProject } from './decode'
+import { decodeAudio, decodeFailure, fileInfo, isProject } from './decode'
 import {
   ACCEPT,
   availableFormats,
@@ -88,6 +88,12 @@ export async function mountEditor(
   let info: ProjectInfo | undefined
   // what the project's reader found, shown once the editor is up
   let warnings: ProjectWarning[] = []
+  // the tracks and labels the sound file on disk holds: a save that changed only Info
+  // rewrites that file's tags in place (docs/spec/audio.md, Tags); absent for a project
+  let pristine: AudioDoc['state'] | undefined
+  // the tag reader and writer, loaded on the first sound file that needs them
+  let tagsFile: typeof import('@gladoffice/audio-core/tags-file') | undefined
+  const loadTags = async () => (tagsFile ??= await import('@gladoffice/audio-core/tags-file'))
 
   /**
    * The opened file decoded, with the step "Decoding…" and Cancel in front of the shell's
@@ -159,12 +165,13 @@ export async function mountEditor(
       name: file.name,
     })
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
-    // the file's tags are the document's meta (docs/format/gladaudio.md, The project's tags)
-    // tags it cannot read with certainty leave meta empty and refuse Info edits
-    const tags = await fileTags(file.bytes)
-    if (decoded.labels || Object.keys(tags.meta ?? {}).length)
+    // the file's tags are the document's meta (docs/format/gladaudio.md, The project's tags);
+    // Info is edited only in a WAV or FLAC whose tags read with certainty (Tags)
+    const tags = await fileInfo(file.bytes)
+    if (decoded.labels || Object.keys(tags.meta).length)
       doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, tags.meta)
-    if (tags.unreadable) doc.tagsUnreadable = tags.unreadable
+    if (tags.locked) doc.infoLocked = tags.locked
+    pristine = doc.state
   } else
     doc = new AudioDoc(48000, 2, [AudioDoc.newTrack(text(strings, lang, 'trackName', { n: 1 }))])
 
@@ -197,6 +204,14 @@ export async function mountEditor(
   // the shell adopted a file whose sound no snapshot names: it is not the saved state, so
   // Save never hands it back as the unchanged file and the tab stays unsaved
   let adoptedUnknown = false
+  // an Info edit of a sound file is refused unless the file takes all of it in place, so a
+  // save never writes less than was asked (Tags)
+  const checkInfo = (meta: AudioDoc['meta']) =>
+    original && tagsFile ? tagsFile.infoFault(original.bytes, meta) : undefined
+  if (pristine && !doc.infoLocked) {
+    doc.infoCheck = checkInfo
+    void loadTags()
+  }
 
   const props = $state({
     controller: undefined as unknown as AudioController,
@@ -330,8 +345,27 @@ export async function mountEditor(
       }
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
     }
-    let sound: Uint8Array
     let state = doc.state
+    // only Info changed since the file on disk, saved in its own format: its tags rewritten
+    // in place and every other byte kept, never its sound encoded again (docs/spec/audio.md,
+    // Tags); a file that cannot take it refuses the save. A codec the format's encoder does
+    // not write (Ogg Vorbis saved as Opus) is always encoded.
+    if (
+      original &&
+      pristine &&
+      id === format &&
+      !foreign &&
+      !converted &&
+      !adoptedUnknown &&
+      state.tracks === pristine.tracks &&
+      state.labels === pristine.labels
+    ) {
+      if (state.meta === pristine.meta) return { bytes: original.bytes, state }
+      const out = (await loadTags()).retagSound(original.bytes, state.meta)
+      if ('refused' in out) throw new Error(controller.t('infoNotWritten', { reason: out.refused }))
+      return { bytes: out.bytes, state }
+    }
+    let sound: Uint8Array
     try {
       if (quiet) sound = await encode(id, mix(doc), doc.sampleRate, { kbps })
       else ({ bytes: sound, state } = await encodeForSave(id, kbps))
@@ -521,6 +555,18 @@ export async function mountEditor(
       adoptedUnknown = mixed
         ? false
         : adoptedUnknown || !before || !sameBytes(before.bytes, file.bytes)
+      // the sound file now on disk: its state, and whether its Info is edited (Tags)
+      if (isProjectFormat(format) || adoptedUnknown) pristine = undefined
+      else if (mixed) pristine = mixed.state
+      if (isProjectFormat(format)) {
+        doc.infoLocked = undefined
+        doc.infoCheck = undefined
+      } else if (mixed && before?.bytes !== file.bytes)
+        void loadTags().then((tags) => {
+          const locked = tags.soundInfo(file.bytes).locked
+          doc.infoLocked = locked
+          doc.infoCheck = locked ? undefined : checkInfo
+        })
       props.unsaved = doc.dirty || adoptedUnknown
       if (props.unsaved) context.onDirty(true)
       props.title = name
