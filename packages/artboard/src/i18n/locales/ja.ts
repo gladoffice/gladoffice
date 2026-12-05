@@ -544,9 +544,9 @@ export default {
   'Landscape Video': '横向き動画',
   'Mobile Video': '縦向き動画',
   'Photo Collage': 'フォトコラージュ',
-  Doc: 'ドキュメント',
+  'Printable page': 'ドキュメント',
   Whiteboard: 'ホワイトボード',
-  'Worksheet & Sheet': 'ワークシート',
+  Worksheet: 'ワークシート',
   'Mobile App': 'モバイルアプリ',
   'Quote|template category': '名言',
   // ── toolbar

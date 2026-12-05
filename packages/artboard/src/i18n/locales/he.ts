@@ -542,9 +542,9 @@ export default {
   'Landscape Video': 'סרטון לרוחב',
   'Mobile Video': 'סרטון לנייד',
   'Photo Collage': 'קולאז׳ תמונות',
-  Doc: 'מסמך',
+  'Printable page': 'מסמך',
   Whiteboard: 'לוח מחיק',
-  'Worksheet & Sheet': 'דף עבודה וגיליון',
+  Worksheet: 'דף עבודה וגיליון',
   'Mobile App': 'אפליקציית נייד',
   'Quote|template category': 'ציטוט',
   // ── toolbar

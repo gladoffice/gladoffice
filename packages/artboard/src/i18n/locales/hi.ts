@@ -544,9 +544,9 @@ export default {
   'Landscape Video': 'लैंडस्केप वीडियो',
   'Mobile Video': 'मोबाइल वीडियो',
   'Photo Collage': 'फ़ोटो कोलाज',
-  Doc: 'दस्तावेज़',
+  'Printable page': 'दस्तावेज़',
   Whiteboard: 'व्हाइटबोर्ड',
-  'Worksheet & Sheet': 'वर्कशीट और शीट',
+  Worksheet: 'वर्कशीट और शीट',
   'Mobile App': 'मोबाइल ऐप',
   'Quote|template category': 'उद्धरण',
   // ── toolbar

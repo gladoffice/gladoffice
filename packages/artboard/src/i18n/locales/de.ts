@@ -546,9 +546,9 @@ export default {
   'Landscape Video': 'Querformat-Video',
   'Mobile Video': 'Mobiles Video',
   'Photo Collage': 'Fotocollage',
-  Doc: 'Dokument',
+  'Printable page': 'Dokument',
   Whiteboard: 'Whiteboard',
-  'Worksheet & Sheet': 'Arbeitsblatt & Tabelle',
+  Worksheet: 'Arbeitsblatt & Tabelle',
   'Mobile App': 'Mobile App',
   'Quote|template category': 'Zitat',
   // ── toolbar

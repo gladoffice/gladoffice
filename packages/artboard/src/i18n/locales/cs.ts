@@ -544,9 +544,9 @@ export default {
   'Landscape Video': 'Video na šířku',
   'Mobile Video': 'Video pro mobil',
   'Photo Collage': 'Fotokoláž',
-  Doc: 'Dokument',
+  'Printable page': 'Dokument',
   Whiteboard: 'Bílá tabule',
-  'Worksheet & Sheet': 'Pracovní list a tabulka',
+  Worksheet: 'Pracovní list a tabulka',
   'Mobile App': 'Mobilní aplikace',
   'Quote|template category': 'Citát',
   // ── toolbar

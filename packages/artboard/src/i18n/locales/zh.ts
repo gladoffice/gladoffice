@@ -540,9 +540,9 @@ export default {
   'Landscape Video': '横版视频',
   'Mobile Video': '竖版视频',
   'Photo Collage': '照片拼贴',
-  Doc: '文档',
+  'Printable page': '文档',
   Whiteboard: '白板',
-  'Worksheet & Sheet': '工作表',
+  Worksheet: '工作表',
   'Mobile App': '手机App',
   'Quote|template category': '摘录',
   // ── toolbar
