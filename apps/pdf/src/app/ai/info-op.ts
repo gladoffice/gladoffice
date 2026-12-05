@@ -20,14 +20,14 @@ const OPTIONS: InfoOpOptions = {
       : undefined,
 };
 
-// what infoOpError checks itself: limits, patterns, required names and unknown keys
+// what infoOpError checks itself: limits, patterns and unknown keys; `required` stays, so an
+// author's name reads as required in the shared Info op's catalog line
 const ANNOTATIONS = new Set([
   'description',
   'pattern',
   'maxLength',
   'maxItems',
   'minLength',
-  'required',
   'additionalProperties',
 ]);
 
