@@ -4,7 +4,7 @@
 // a slow layout; the fit keeps a tight margin along its limiting axis; another slide keeps
 // the deck's zoom or fit.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, savedSession } from './helpers'
 
 /** room kept around the page by a fit (FIT_MARGIN), a third of it along the limiting axis */
 const MARGIN = 56
@@ -12,30 +12,7 @@ const TIGHT = 19
 /** a new deck's slide */
 const SLIDE = { width: 1920, height: 1080 }
 
-/** the saved session: how many tabs, and the active one */
-async function savedSession(page: Page): Promise<{ tabs: number; active?: string }> {
-  return page.evaluate(
-    () =>
-      new Promise<{ tabs: number; active?: string }>((resolve, reject) => {
-        const open = indexedDB.open('gladoffice-browser-v1')
-        open.onerror = () => reject(open.error)
-        open.onsuccess = () => {
-          const db = open.result
-          const read = db.transaction('settings').objectStore('settings').get('shell.session')
-          read.onerror = () => {
-            db.close()
-            reject(read.error)
-          }
-          read.onsuccess = () => {
-            db.close()
-            const value = read.result?.value
-            resolve({ tabs: value?.tabs?.length ?? 0, active: value?.active })
-          }
-        }
-      }),
-  )
-}
-const savedTabs = async (page: Page) => (await savedSession(page)).tabs
+const savedTabs = async (page: Page) => (await savedSession(page)).tabs.length
 const savedActive = async (page: Page) => (await savedSession(page)).active
 
 async function gaps(frame: FrameLocator) {
@@ -118,7 +95,9 @@ for (const size of [
 }
 
 test('Slides: another slide keeps the deck zoom, and a fit stays a fit', async ({ page }) => {
-  await page.setViewportSize({ width: 1400, height: 900 })
+  // a canvas clearly wider than a 16:9 slide, so its height limits the fit: at 1400 × 900
+  // the 45 px top bar left a canvas whose width limits it, by a hair (build 25)
+  await page.setViewportSize({ width: 1600, height: 900 })
   await fallbackFileApis(page)
   await page.goto('/')
   await page.locator('.create-card.slides').click()

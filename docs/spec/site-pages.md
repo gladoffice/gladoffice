@@ -209,7 +209,8 @@ Open Peeps also "coloured with its official palette", with a link to the asset m
 record; owner decision 2026-11-21, svg-asset-library.md 14), icons (Phosphor Icons, Octicons and Fluent UI
 System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 410 font families (OFL or Apache,
 embedding, reserved names and OFL's ban on selling fonts alone), music and sounds,
-upstream and third-party credits, source offers, trademarks and copyright contact.
+OpenH264 for the Linux desktop app (Cisco's required text and its binary licence; owner
+decision 2026-12-02, desktop.md, OpenH264 from Cisco), upstream and third-party credits, source offers, trademarks and copyright contact.
 
 **GladOffice's own copyright line** reads `© Tom Chen & GladOffice contributors` everywhere
 it appears, with the year where the line has one (owner decision, 2026-11-17); NOTICE and the
