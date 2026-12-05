@@ -84,7 +84,7 @@ export const designCommand: CommandDef = {
     {
       name: 'layout',
       description:
-        "apply-template with --template-page: only that page's layout on --page, keeping the page's content",
+        "apply-template with a template page: only that page's layout on --page, keeping the page's content",
     },
     { name: 'category', value: 'id', description: 'search: only this catalogue category' },
     {
