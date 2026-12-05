@@ -184,26 +184,23 @@ describe('formula results in the saved file', () => {
     ).toBe(true)
   })
 
-  it('a worksheet past the entry limit loses its values in bands of rows', async () => {
+  // Codex review 12: no band pass; such a worksheet is saved as before this feature
+  it('a worksheet past the entry limit keeps what the planner wrote; the workbook recalculates', async () => {
     const { saved: edited } = await saveOne('08-formulas-basic-shared.xlsx', 'Budget', {
       row: 3,
       column: 1,
       writeValue: false,
       style: { bold: true },
     })
-    // every worksheet counts as too large to read whole; bands of two rows
-    const streamed = await withoutFormulaValues(client, edited, { wholePartBytes: 0, bandRows: 2 })
-    const whole = await withoutFormulaValues(client, edited)
+    // every worksheet counts as too large to read whole
+    const large = await withoutFormulaValues(client, edited, { wholePartBytes: 0 })
     let formulas = 0
-    for (const part of worksheets(streamed)) {
-      for (const c of formulaCells(text(streamed, part))) {
-        formulas += 1
-        expect(c, part).not.toMatch(/<v[\s/>]/)
-      }
-      expect(formulaCells(text(streamed, part)).length).toBe(formulaCells(text(whole, part)).length)
+    for (const part of worksheets(large)) {
+      expect(text(large, part), part).toBe(text(edited, part))
+      formulas += formulaCells(text(large, part)).length
     }
     expect(formulas).toBeGreaterThan(0)
-    expect(text(streamed, 'xl/workbook.xml')).toMatch(/fullCalcOnLoad="1"/)
+    expect(text(large, 'xl/workbook.xml')).toMatch(/fullCalcOnLoad="1"/)
   }, 60_000)
 
   it('a part the pass cannot find fails the save, naming it', async () => {

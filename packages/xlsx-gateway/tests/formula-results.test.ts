@@ -85,7 +85,8 @@ describe('withoutFormulaResults', () => {
     )
     expect(withoutFormulaResults(xml)).toBe(
       sheet(
-        `<row r="2"><c r="M2" cm="1"><f t="array" ref="M2:M3">SEQUENCE(2)</f></c>` +
+        // a dynamic-array anchor keeps only itself as its extent (Codex review 12)
+        `<row r="2"><c r="M2" cm="1"><f t="array" ref="M2">SEQUENCE(2)</f></c>` +
           `<c r="N2"><f t="dataTable" ref="N2:O3" dt2D="1" r1="A1" r2="B1"/></c><c r="O2"></c><c r="P2"><v>9</v></c></row>` +
           `<row r="3"><c r="M3"></c><c r="N3"></c><c r="O3"></c></row>` +
           `<row r="4"><c r="M4"><v>7</v></c></row>`,
@@ -202,6 +203,30 @@ describe('withoutFormulaResults', () => {
     )
   })
 
+  // Codex review 12: a normal save gives the original's ranges too; each is looked at a
+  // bounded number of times, not once per row before it
+  it('many former single-cell ranges cost a bounded number of looks each', () => {
+    const count = 1_000
+    let looks = 0
+    const former = Array.from({ length: count }, (_, index) => {
+      const area = { top: index + 1, left: 1, bottom: index + 1, right: 1 }
+      return new Proxy(area, {
+        get: (target, key) => {
+          looks += 1
+          return target[key as keyof Area]
+        },
+      })
+    })
+    const xml = sheet(
+      Array.from(
+        { length: count },
+        (_, index) => `<row r="${index + 1}"><c r="A${index + 1}"><v>1</v></c></row>`,
+      ).join(''),
+    )
+    withoutFormulaResults(xml, 'p', { former })
+    expect(looks).toBeLessThan(count * 20)
+  })
+
   it('a worksheet given in bands of rows carries its array ranges across bands', () => {
     const strip = formulaResultsStripper()
     const first = strip(
@@ -264,6 +289,8 @@ describe('ranges of the original file (Codex review 11)', () => {
     cell,
   })
   /** The saved package (original entries with the plan over them) and the original. */
+  /** the whole file the last save() wrote, for a save after reopening it */
+  let lastSaved: Buffer | undefined
   async function save(
     bytes: Buffer,
     edits: readonly CellEdit[],
@@ -303,10 +330,51 @@ describe('ranges of the original file (Codex review 11)', () => {
     expect(withoutFormulaResults(parts.get(sheetPart)!, sheetPart, strip.get(sheetPart))).toBe(
       result,
     )
+    for (const [name, text] of replaced) parts.set(name, text)
+    for (const name of plan.removedEntries) zip.remove(name)
+    for (const [name, text] of parts) zip.file(name, text)
+    lastSaved = await zip.generateAsync({ type: 'nodebuffer' })
     return result
   }
   const cellOf = (xml: string, address: string) =>
     new RegExp(`<c r="${address}"[^>]*?(?:/>|>[\\s\\S]*?</c>)`).exec(xml)?.[0]
+
+  // Codex review 12, P1-3: a duplicate starts with its source's ranges and keeps its writes
+  it('a duplicated sheet keeps a value the batch wrote inside its copied spill', async () => {
+    const bytes = fs.readFileSync(FIXTURE)
+    const zip = await JSZip.loadAsync(bytes)
+    const parts = new Map<string, string>()
+    for (const name of Object.keys(zip.files))
+      if (!zip.files[name]!.dir && /\.(xml|rels)$/.test(name))
+        parts.set(name, await zip.file(name)!.async('string'))
+    const original = new Map(parts)
+    const plan = await planCellEditsToXlsx(
+      await createBufferEntrySource(bytes),
+      [{ sheetName: 'Copy', row: 5, column: 12, writeValue: true, cell: { value: 99 } }],
+      [],
+      [],
+      {
+        renames: [],
+        additions: [{ name: 'Copy', sourceSheetName: 'Dynamic arrays' }],
+        removals: [],
+        order: ['Dynamic arrays', 'Errors', 'Copy'],
+      },
+    )
+    for (const [name, text] of [...plan.replaced, ...plan.added]) parts.set(name, text)
+    const batch: BatchCells = {
+      written: new Map(),
+      structural: new Map(),
+      renames: new Map(),
+      added: new Map([
+        ['Copy', { source: 'Dynamic arrays', written: [{ row: 5, column: 12 }], structural: [] }],
+      ]),
+    }
+    const copyPart = (await sheetParts(sourceOf(parts))).get('Copy')!
+    const { replaced } = await formulaResultsRemoved(sourceOf(parts), sourceOf(original), batch)
+    const xml = replaced.get(copyPart) ?? parts.get(copyPart)!
+    expect(cellOf(xml, 'M6')).toContain('<v>99</v>')
+    expect(cellOf(xml, 'M3') ?? '').not.toContain('<v>')
+  })
 
   it('a cell inside a range the batch filled whole counts as written', async () => {
     const edits = [
@@ -341,8 +409,13 @@ describe('ranges of the original file (Codex review 11)', () => {
     ])
     expect(cellOf(xml, 'M6')).toContain('<v>99</v>')
     expect(cellOf(xml, 'M2')).not.toContain('<v>')
+    // the anchor keeps only itself as its extent: M6 is outside every range afterwards
+    expect(cellOf(xml, 'M2')).toContain('ref="M2"')
     for (const address of ['M3', 'M4', 'M5'])
       expect(cellOf(xml, address) ?? '').not.toContain('<v>')
+    // Codex review 12, P1-1: reopened, an unrelated edit saved again keeps the 99
+    const again = await save(lastSaved!, [edit(0, 0, { value: 5 })])
+    expect(cellOf(again, 'M6')).toContain('<v>99</v>')
   })
 
   // P1-3: the anchor row removed, the spilled value moved up must not stay as a literal

@@ -88,18 +88,43 @@ export function batchCells(
   edits: readonly CellEdit[],
   structuralOps: readonly { readonly sheetName: string; readonly ops: readonly StructuralOp[] }[],
   renames: Readonly<Record<string, string>>,
+  plan?: SheetEditPlan,
 ): BatchCells {
+  // a sheet the batch adds is addressed by its new name; a duplicate starts with its
+  // source's ranges (Codex review 12)
+  const added = new Map(
+    (plan?.additions ?? []).map((addition) => [
+      addition.name,
+      {
+        ...(addition.sourceSheetName === undefined ? {} : { source: addition.sourceSheetName }),
+        written: [] as CellRef[],
+        structural: [] as StructuralOp[],
+      },
+    ]),
+  )
   const written = new Map<string, CellRef[]>()
-  for (const edit of edits)
-    if (edit.writeValue)
-      written.set(edit.sheetName, [
-        ...(written.get(edit.sheetName) ?? []),
-        { row: edit.row, column: edit.column },
-      ])
   const structural = new Map<string, StructuralOp[]>()
-  for (const { sheetName, ops } of structuralOps)
-    structural.set(sheetName, [...(structural.get(sheetName) ?? []), ...ops])
-  return { written, structural, renames: new Map(Object.entries(renames)) }
+  for (const edit of edits) {
+    if (!edit.writeValue) continue
+    const cell = { row: edit.row, column: edit.column }
+    const sheet = added.get(edit.sheetName)
+    if (sheet) sheet.written.push(cell)
+    else {
+      let list = written.get(edit.sheetName)
+      if (!list) written.set(edit.sheetName, (list = []))
+      list.push(cell)
+    }
+  }
+  for (const { sheetName, ops } of structuralOps) {
+    const sheet = added.get(sheetName)
+    if (sheet) sheet.structural.push(...ops)
+    else {
+      let list = structural.get(sheetName)
+      if (!list) structural.set(sheetName, (list = []))
+      list.push(...ops)
+    }
+  }
+  return { written, structural, renames: new Map(Object.entries(renames)), added }
 }
 
 /** Whether a CLI batch changes anything formulas may read. */

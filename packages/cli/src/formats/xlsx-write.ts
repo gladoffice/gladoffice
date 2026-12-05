@@ -414,7 +414,7 @@ export async function writeWorkbook(
   if (opts.converted || batchChangesValues(edits, structuralOps, plan, gateway)) {
     const removed = await withoutFormulaValues(output, {
       bytes: source,
-      batch: batchCells(edits, structuralOps, renames),
+      batch: batchCells(edits, structuralOps, renames, plan),
     })
     output = removed.bytes
     base.cachedValues = false

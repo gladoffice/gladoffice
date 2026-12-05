@@ -3,15 +3,13 @@
 // an engine-computed value into <v>; a save that changes what formulas may read leaves
 // every formula without its cached value and sets fullCalcOnLoad, through the gateway's
 // classifier and functions the CLI uses too. A worksheet past the engine's entry limit is
-// processed in bands of rows through the engine's row reader; a part that cannot be
-// processed fails the save.
+// left as the planner wrote it; a part that cannot be processed fails the save.
 import { MAX_ENTRY_BYTES, type XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import {
   arrayRanges,
   changesValues as operationsChangeValues,
   FormulaResultsError,
   formulaResultParts,
-  formulaResultsStripper,
   sheetStripOptions,
   withoutFormulaResults,
   workbookWithFullCalc,
@@ -19,16 +17,12 @@ import {
   type BatchCells,
   type CellRef,
   type SaveOperation,
-  type StripOptions,
 } from '@gladoffice/xlsx-gateway/gateway/formula-results'
-import { canonicalPart, NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
+import { canonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
 import type { StructuralOp } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
 
-type Client = Pick<
-  XlsxWorkerClient,
-  'archiveManifest' | 'readEntries' | 'readSheetRows' | 'saveArchive'
->
+type Client = Pick<XlsxWorkerClient, 'archiveManifest' | 'readEntries' | 'saveArchive'>
 type Request = WorkbookSaveRequest
 
 const some = (count: number | undefined, operation: SaveOperation) => (count ? [operation] : [])
@@ -87,76 +81,6 @@ export function changesValues(request: Request): boolean {
 const decoder = new TextDecoder()
 const encoder = new TextEncoder()
 
-/** The rows of a worksheet past the entry limit, read in bands of exactly those rows. */
-async function* bands(client: Client, bytes: Uint8Array, name: string, bandRows: number) {
-  const shape = await client.readSheetRows(bytes, name, [], true)
-  const lastRow = Number(/[0-9]+$/.exec(shape.dimension)?.[0] ?? 0)
-  let size = bandRows
-  for (let first = 1; first <= lastRow;) {
-    const last = Math.min(lastRow, first + size - 1)
-    const wanted = Array.from({ length: last - first + 1 }, (_, index) => first + index)
-    let band
-    try {
-      // only these rows: the planner's reads add every shared-formula row, which on a
-      // sheet of many would make every band too large (Codex review 11)
-      band = await client.readSheetRows(bytes, name, wanted, true)
-    } catch (error) {
-      // a band past the engine's allocation limit is read again in halves
-      if (size > 1 && /allocation limit/.test(String(error))) {
-        size = Math.ceil(size / 2)
-        continue
-      }
-      throw new FormulaResultsError(name, 'could not be read')
-    }
-    yield band
-    first = last + 1
-  }
-}
-
-/** The array and data-table ranges of a worksheet past the entry limit, band by band. */
-async function streamedRanges(client: Client, bytes: Uint8Array, name: string, bandRows: number) {
-  const ranges: Area[] = []
-  for await (const band of bands(client, bytes, name, bandRows)) {
-    const xml = band.prefix.xml + band.rows.map((row) => row.xml).join('') + band.suffix.xml
-    try {
-      ranges.push(...arrayRanges(canonicalPart(xml, name)))
-    } catch (error) {
-      if (error instanceof NonCanonicalPart) throw error
-      throw new FormulaResultsError(name, 'holds markup the save cannot read')
-    }
-  }
-  return ranges
-}
-
-/** A worksheet past the entry limit without its formula results, as patches. */
-async function streamedPatches(
-  client: Client,
-  bytes: Uint8Array,
-  name: string,
-  bandRows: number,
-  options: StripOptions,
-) {
-  const strip = formulaResultsStripper({ ...options, part: name })
-  const patches: { start: number; end: number; bytes: Uint8Array }[] = []
-  for await (const band of bands(client, bytes, name, bandRows)) {
-    for (const row of band.rows) {
-      if (!row.xml) continue
-      const doc = band.prefix.xml + row.xml + band.suffix.xml
-      let stripped: string
-      try {
-        stripped = strip(doc)
-      } catch (error) {
-        if (error instanceof NonCanonicalPart) throw error
-        throw new FormulaResultsError(name, 'holds markup the save cannot read')
-      }
-      const xml = stripped.slice(band.prefix.xml.length, stripped.length - band.suffix.xml.length)
-      if (xml !== row.xml)
-        patches.push({ start: row.start, end: row.end, bytes: encoder.encode(xml) })
-    }
-  }
-  return patches.sort((a, b) => a.start - b.start)
-}
-
 /** The parts of an archive through the engine, each read whole only when it fits. */
 async function archiveReader(client: Client, bytes: Uint8Array) {
   const manifest = await client.archiveManifest(bytes)
@@ -177,56 +101,78 @@ export function requestBatch(
   request: Request,
   sheetNames: ReadonlyMap<string, string>,
 ): BatchCells {
-  const added = new Map<string, string>()
   const renames = new Map<string, string>()
+  // the sheets the batch added, by id: their saved name and, for a duplicate, the original
+  // name of the sheet it copies (save-plan.ts resolves them the same way)
+  const addedById = new Map<string, { name: string; source?: string }>()
   for (const op of request.sheetOps) {
-    if (op.kind === 'add-sheet' || op.kind === 'duplicate-sheet') added.set(op.sheetId, op.name)
-    else if (op.kind === 'rename-sheet') {
+    if (op.kind === 'add-sheet') addedById.set(op.sheetId, { name: op.name })
+    else if (op.kind === 'duplicate-sheet') {
+      const source = sheetNames.get(op.sourceSheetId)
+      addedById.set(op.sheetId, { name: op.name, ...(source === undefined ? {} : { source }) })
+    } else if (op.kind === 'rename-sheet') {
       const name = sheetNames.get(op.sheetId)
       if (name !== undefined) renames.set(name, op.newName)
     }
   }
-  // a sheet the batch added has no original: its cells are keyed by no original name
-  const nameOf = (sheetId: string) => (added.has(sheetId) ? undefined : sheetNames.get(sheetId))
-  const push = <T>(map: Map<string, T[]>, sheetId: string, item: T) => {
-    const name = nameOf(sheetId)
-    if (name !== undefined) map.set(name, [...(map.get(name) ?? []), item])
-  }
   const written = new Map<string, CellRef[]>()
-  for (const edit of request.edits)
-    if (edit.writeValue) push(written, edit.sheetId, { row: edit.row, column: edit.column })
   const filled = new Map<string, Area[]>()
+  const structural = new Map<string, StructuralOp[]>()
+  const added = new Map<
+    string,
+    { source?: string; written: CellRef[]; filled: Area[]; structural: StructuralOp[] }
+  >()
+  for (const { name, source } of addedById.values())
+    added.set(name, {
+      ...(source === undefined ? {} : { source }),
+      written: [],
+      filled: [],
+      structural: [],
+    })
+  /** the list of `sheetId`'s sheet under `key`, created once (no copies per item) */
+  const listOf = <K extends 'written' | 'filled' | 'structural'>(
+    key: K,
+    original: Map<string, (typeof added extends Map<string, infer A> ? A : never)[K]>,
+    sheetId: string,
+  ) => {
+    const sheet = addedById.get(sheetId)
+    if (sheet) return added.get(sheet.name)![key]
+    const name = sheetNames.get(sheetId)
+    if (name === undefined) return undefined
+    let list = original.get(name)
+    if (!list) original.set(name, (list = []))
+    return list
+  }
+  for (const edit of request.edits)
+    if (edit.writeValue)
+      listOf('written', written, edit.sheetId)?.push({ row: edit.row, column: edit.column })
   for (const fill of request.bulkConstantFills ?? [])
-    push(filled, fill.sheetId, {
+    listOf('filled', filled, fill.sheetId)?.push({
       top: fill.startRow,
       left: fill.startColumn,
       bottom: fill.endRow,
       right: fill.endColumn,
     })
-  const structural = new Map<string, StructuralOp[]>()
   for (const { sheetId, ...op } of request.structuralOps)
-    push(structural, sheetId, op as StructuralOp)
-  return { written, filled, structural, renames }
+    listOf('structural', structural, sheetId)?.push(op as StructuralOp)
+  return { written, filled, structural, renames, added }
 }
 
 /**
  * The saved bytes with every formula left without its cached value and fullCalcOnLoad set,
  * and, given the bytes the save started from and what it did, the cells of the original's
- * array ranges without theirs too (sheetStripOptions, the CLI's rule). Throws
- * FormulaResultsError or NonCanonicalPart when a part cannot be processed. The limits are
- * for tests.
+ * array ranges without theirs too (sheetStripOptions, the CLI's rule). A worksheet past the
+ * engine's entry limit is left as the save planner wrote it, its stored values with it, as
+ * before this feature: Excel recalculates it on open (fullCalcOnLoad; spreadsheet.md, Large
+ * worksheets, Codex review 12). Throws FormulaResultsError or NonCanonicalPart when a part
+ * cannot be processed. `wholePartBytes` is for tests.
  */
 export async function withoutFormulaValues(
   client: Client,
   bytes: Uint8Array,
-  options: {
-    wholePartBytes?: number
-    bandRows?: number
-    original?: Uint8Array
-    batch?: BatchCells
-  } = {},
+  options: { wholePartBytes?: number; original?: Uint8Array; batch?: BatchCells } = {},
 ): Promise<Uint8Array> {
-  const { wholePartBytes = MAX_ENTRY_BYTES, bandRows = 20_000 } = options
+  const { wholePartBytes = MAX_ENTRY_BYTES } = options
   const saved = await archiveReader(client, bytes)
   const original = options.original && (await archiveReader(client, options.original))
   const large = (sizes: Map<string, number>, name: string) =>
@@ -239,18 +185,12 @@ export async function withoutFormulaValues(
     original &&
       (async (part) =>
         large(original.sizes, part)
-          ? streamedRanges(client, options.original!, part, bandRows)
+          ? []
           : arrayRanges(canonicalPart(await original.reader.readText(part), part))),
   )
   const replacements: { name: string; bytes: Uint8Array }[] = []
-  const patches: { name: string; patches: { start: number; end: number; bytes: Uint8Array }[] }[] =
-    []
   for (const [sheet, strip] of plans) {
-    if (large(saved.sizes, sheet)) {
-      const edits = await streamedPatches(client, bytes, sheet, bandRows, strip)
-      if (edits.length) patches.push({ name: sheet, patches: edits })
-      continue
-    }
+    if (large(saved.sizes, sheet)) continue
     const before = await saved.reader.readText(sheet)
     const after = withoutFormulaResults(before, sheet, strip)
     if (after !== before) replacements.push({ name: sheet, bytes: encoder.encode(after) })
@@ -258,6 +198,6 @@ export async function withoutFormulaValues(
   const before = await saved.reader.readText(workbook)
   const after = workbookWithFullCalc(before, workbook)
   if (after !== before) replacements.push({ name: workbook, bytes: encoder.encode(after) })
-  if (!replacements.length && !patches.length) return bytes
-  return client.saveArchive(bytes, { replacements, ...(patches.length ? { patches } : {}) })
+  if (!replacements.length) return bytes
+  return client.saveArchive(bytes, { replacements })
 }
