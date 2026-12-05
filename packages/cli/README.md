@@ -119,7 +119,7 @@ gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--quiet] [--ou
 gladoffice music check song.gladmusic --json
 gladoffice music conform song.gladmusic --anchors anchors.json [--pulse 0.25] [--apply] --json   # a bar plan that puts the film's hits on downbeats
 gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30] [--tail]
-gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment]   # the notation; png needs a local Chrome
+gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment] [--allow-missing-fonts]   # the notation; png needs a local Chrome; a PDF refuses lyrics no font draws unless allowed
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--tag wedding] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic [--lang fr]   # a copy of a library piece, a song with its words in --lang when the library has them (with the music library: GLADOFFICE_MUSIC_LIBRARY)
