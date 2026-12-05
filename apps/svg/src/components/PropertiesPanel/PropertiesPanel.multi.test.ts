@@ -224,10 +224,47 @@ describe('editing several layers at once', () => {
     expect(at()).toBe(45)
   })
 
-  it("a stop's rgba() alpha is the picker's alpha", () => {
+  it("a stop's rgba() alpha is the picker's alpha, and a new colour keeps it", async () => {
     const fill = gradient(['rgba(255,0,0,0.25)', '#ffffff'], 50)
-    const { view } = setup([createRect({ id: 'a', fill })])
-    expect(view.getByRole('button', { name: 'Edit Fill' }).textContent).toContain('25%')
+    const { view, node } = setup([createRect({ id: 'a', fill })])
+    const trigger = view.getByRole('button', { name: 'Edit Fill' })
+    expect(trigger.textContent).toContain('25%')
+    trigger.click()
+    flushSync()
+    const hex = (await view.findByRole(
+      'textbox',
+      { name: /Hex/ },
+      { timeout: 15_000 },
+    )) as HTMLInputElement
+    fireEvent.focus(hex)
+    hex.value = '#00ff00'
+    fireEvent.input(hex)
+    flushSync()
+    const [first] = (node('a').fill as Extract<Paint, { kind: 'linear-gradient' }>).stops
+    expect(first).toMatchObject({ color: '#00ff00', opacity: 0.25 })
+  })
+
+  it('a gradient without stops reads and turns Solid without failing', () => {
+    const empty: Paint = {
+      kind: 'linear-gradient',
+      from: { x: 0, y: 0 },
+      to: { x: 10, y: 0 },
+      stops: [],
+    }
+    const single = setup([createRect({ id: 'a', fill: empty })])
+    single.view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    document.body.replaceChildren()
+    const { view, node } = setup([
+      createRect({ id: 'a', fill: empty }),
+      createRect({ id: 'b', fill: empty }),
+    ])
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    view.getByRole('button', { name: 'Solid' }).click()
+    flushSync()
+    expect(node('a').fill.kind).toBe('solid')
+    expect(node('b').fill).toEqual(node('a').fill)
   })
 
   it('a stroke edit never gives an unstroked layer a stroke', () => {

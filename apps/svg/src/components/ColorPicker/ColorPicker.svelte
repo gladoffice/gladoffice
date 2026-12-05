@@ -82,19 +82,23 @@
   let placement = $state<{ above: boolean; maxHeight: number } | null>(null)
   let mergeKey = ''
 
-  // a gradient is edited on one layer only
-  const gradient = $derived(!several && !mixed && isGradient(paint) ? paint : null)
+  // a gradient is edited on one layer only, and only with a stop (a file may hold none)
+  const gradient = $derived(
+    !several && !mixed && isGradient(paint) && paint.stops.length > 0 ? paint : null,
+  )
   const offered = $derived(
     several || mixed ? kinds.filter((kind) => kind === 'none' || kind === 'solid') : kinds,
   )
   const stopIndex = $derived(gradient ? Math.min(selectedStop, gradient.stops.length - 1) : 0)
+  /** The stop a gradient's colour is read from: the selected one, or the first where shown. */
+  const shownStop = $derived(isGradient(paint) ? paint.stops[gradient ? stopIndex : 0] : undefined)
   // a gradient's colour is its selected stop's (the first where it is only shown), with the
   // alpha of an rgba() or #rrggbbaa stop colour times its opacity
   const activeColor = $derived(
     paint.kind === 'solid'
       ? parseColor(paint.color)
-      : isGradient(paint)
-        ? stopColor(paint.stops[gradient ? stopIndex : 0]!)
+      : shownStop
+        ? stopColor(shownStop)
         : parseColor('#4f8cff'),
   )
   const colorString = $derived(rgbaString({ ...activeColor, a: 1 }))
@@ -179,7 +183,9 @@
     if (kind === 'solid')
       emit({
         kind: 'solid',
-        color: rgbaString(isGradient(paint) ? stopColor(paint.stops[0]!) : activeColor),
+        color: rgbaString(
+          isGradient(paint) && paint.stops[0] ? stopColor(paint.stops[0]) : activeColor,
+        ),
       })
     if (kind === 'linear-gradient') emit(defaultGradient(colorString))
     if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
