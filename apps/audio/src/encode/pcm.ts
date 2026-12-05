@@ -12,8 +12,8 @@ export async function encodePcm(
   progress?: (share: number) => void,
   /** MP3: the bitrate, kbit/s (default 192) */
   kbps?: number,
-  /** a WAV in 32 or 64-bit float, every sample as it is: a float WAV's faithful save */
-  float?: 32 | 64,
+  /** a WAV in 32-bit float, every sample as it is: a float WAV's faithful save */
+  float?: 32,
 ): Promise<Uint8Array> {
   const format = id === 'wav24' ? 'wav' : id === 'flac24' ? 'flac' : id
   if (format !== 'wav' && format !== 'flac' && format !== 'mp3')

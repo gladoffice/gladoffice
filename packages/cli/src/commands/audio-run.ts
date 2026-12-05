@@ -10,7 +10,6 @@ import {
   audioIssueDrafts,
   encodeLabelParts,
   encodeMix,
-  soundDestination,
   infoDroppedWarning,
   loadForDoc,
   MP3_BITRATES,
@@ -20,7 +19,14 @@ import {
   type OpenedAudio,
 } from '../formats/audio'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import {
+  readInput,
+  renderOverSource,
+  resolveInput,
+  resolveOutput,
+  resolveSoundOutput,
+  writeChecked,
+} from '../fs'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
 import { opSuggestion, type OpFailure } from '../op-errors'
@@ -321,27 +327,34 @@ async function apply(
   const ext = extname(output).slice(1).toLowerCase()
   // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
   const asked = out === undefined ? format : ext
-  // One save rule (docs/format/gladaudio.md; docs/spec/audio.md, CLI and MCP): the source's
-  // own bytes, retagged when the Info changed, only when no sound-changing op ran, no --bits
-  // was given and the destination's encoding is the source's, sniffed from its bytes
-  // (ENCODINGS: in place, or an --out whose extension the source's encoding takes exactly);
-  // else an encode in that encoding (a float WAV stays float), refused when the CLI has no
-  // writer for it. The destination is the source by its real path (soundDestination): a
-  // write into it takes every field asked, checked before anything is written.
+  // One save rule (docs/format/gladaudio.md; docs/spec/audio.md, CLI and MCP; planSave):
+  // with no sound-changing op and no --bits into the source's own encoding, the source's
+  // bytes, a WAV's or FLAC's tags rewritten when the Info changed, any other Info change
+  // refused, never encoded; else an encode with that encoding's exact writer, refused when
+  // there is none. A write into the source takes every field asked, checked first.
   const sw = await import('@gladoffice/audio-core/sound-write')
   const now = doc.state
-  const dest = soundDestination(output, path)
+  // the one destination: canonical once, checked there, written there (resolveSoundOutput)
+  const dest = resolveSoundOutput(
+    out,
+    ctx,
+    { fallback: path, force: flagBool(args, 'force'), fresh: out !== undefined },
+    path,
+  )
   const toSource = out === undefined || dest.toSource
   const explicit = bitsFlag(args)
   const encoding = bytes ? sw.soundEncoding(bytes) : undefined
-  const family = (out === undefined ? sw.writerOf(encoding)?.format : undefined) ?? asked
+  // the encoding a file at the destination is written in: --bits in the destination's
+  // family (in place, the source's), else the source's own when the extension takes it,
+  // else the extension's default
+  const family = toSource && bytes ? sw.soundKind(bytes) : asked
   const destination: EncodingId | undefined = explicit
     ? family === 'wav'
       ? `wav-pcm${explicit}`
       : family === 'flac'
         ? `flac${explicit}`
         : undefined
-    : encoding && (out === undefined || sw.takesExtension(encoding, asked))
+    : encoding && sw.takesExtension(encoding, asked)
       ? encoding
       : asked === 'wav'
         ? `wav-pcm${bits}`
@@ -350,49 +363,53 @@ async function apply(
           : asked === 'mp3'
             ? 'mp3'
             : undefined
-  const route = sw.saveRoute({
+  const infoChanged = JSON.stringify(now.meta) !== openedInfo
+  const plan = sw.planSave({
+    source: bytes,
     soundEdited: doc.soundEdited,
+    infoChanged,
+    inPlace: toSource,
     explicit: explicit !== undefined,
-    source: encoding,
     destination,
   })
   const refuse = (why: string) =>
     new CliError(EXIT.conversion, `${basename(path)}: ${why}`, undefined, {
       reason: 'unsupported',
       suggestion:
-        'give --out x.gladaudio to keep the Info in a project, or --out another file to write the sound with the Info it holds',
+        'give --out x.gladaudio to keep the Info in a project, or --out a .wav, .flac or .mp3 file to write the sound in that format',
     })
-  const infoChanged = JSON.stringify(now.meta) !== openedInfo
-  const writer = sw.writerOf(destination)
-  // the source's bytes as they were need no check; any other write into it does
-  if (toSource && (route === 'encode' || infoChanged)) {
-    // the kind the file written is: the source's own when it is kept, else the encode's
-    const kind =
-      route === 'keep' && bytes
-        ? sw.soundKind(bytes)
-        : writer?.format === 'wav' || writer?.format === 'flac' || writer?.format === 'mp3'
-          ? writer.format
-          : undefined
-    const unfit = sw.unfit(now.meta, kind)
+  if (plan.route === 'refuse') throw refuse(plan.why)
+  const target = plan.route === 'encode' ? plan.writer.format : undefined
+  if (target !== undefined && target !== 'wav' && target !== 'flac' && target !== 'mp3')
+    throw new CliError(
+      EXIT.usage,
+      `cannot write audio as ${sw.ENCODINGS[plan.route === 'encode' ? plan.encoding : 'mp3'].name}: the CLI writes WAV, FLAC and MP3`,
+      { supported: APPLY_FORMATS },
+      {
+        reason: 'unsupported',
+        suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
+      },
+    )
+  // the source's bytes as they were need no check; any other write into it takes every
+  // field, checked before the encode (writeSoundInfo checks it again)
+  if (toSource && (plan.route === 'encode' || infoChanged)) {
+    const unfit = sw.unfit(now.meta, plan.route === 'keep' && bytes ? sw.soundKind(bytes) : target)
     if (unfit.length)
       throw refuse(`its tags cannot hold ${unfit.join('; ')} as asked, so nothing was written`)
   }
-  let kept: Uint8Array | undefined
-  if (route === 'keep' && bytes) {
-    // the Info as opened: the file's own bytes, never rewritten (a locked file's too)
-    if (!infoChanged) kept = bytes
-    else
+  if (plan.route === 'keep' && bytes) {
+    // the Info as opened: the file's own bytes, never rewritten (a locked file's too); a
+    // changed Info only ever rewrites the tags of a WAV or a FLAC, never encodes
+    let kept = bytes
+    if (infoChanged)
       try {
         const written = sw.writeSoundInfo(bytes, now.meta, { keep: true, toSource })
         kept = written.bytes
         if (written.dropped.length) warnings.push(infoDroppedWarning(asked, written.dropped))
       } catch (err) {
         if (!(err instanceof sw.InfoNotWritten)) throw err
-        // into the source: refused, never encoded over it; another file is encoded instead
-        if (toSource) throw refuse(err.message)
+        throw refuse(err.message)
       }
-  }
-  if (kept) {
     await writeChecked(dest.path, kept)
     return done({
       summary: `applied ${applied} op(s) to ${basename(output)}, ${kept === bytes ? 'its bytes as they were' : 'its tags rewritten in place'}${summaryTail}`,
@@ -401,25 +418,13 @@ async function apply(
       ...(warnings.length ? { warnings } : {}),
     })
   }
-  const target = writer?.format
-  if (target !== 'wav' && target !== 'flac' && target !== 'mp3')
-    throw new CliError(
-      EXIT.usage,
-      destination && out === undefined
-        ? `${basename(path)} is ${sw.ENCODINGS[destination].name}, which the CLI does not write: its sound cannot be saved in place`
-        : `cannot write audio as "${asked}"`,
-      { supported: APPLY_FORMATS },
-      {
-        reason: 'unsupported',
-        suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
-      },
-    )
+  if (plan.route !== 'encode' || !target) throw refuse('it has no sound file to keep')
   // the Info the format holds is in the file as asked, or nothing is written; what it cannot
   // hold is left out and named (encodeMix)
   const encoded = await encodeMix(
     doc,
     target,
-    writer!.float ? { float: writer!.float } : (writer!.bits ?? bits),
+    plan.writer.float ? { float: plan.writer.float } : (plan.writer.bits ?? bits),
     undefined,
     doc.meta,
     toSource,
@@ -461,7 +466,7 @@ async function render(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, bits } = await load(file, ctx)
+  const { path, doc, bits, project } = await load(file, ctx)
   const tags = doc.meta
   const out = flagString(args, 'out')
   if (!out)
@@ -482,11 +487,12 @@ async function render(
   const kbps = bitrateFlag(args, format)
   const depth = bitsFlag(args) ?? bits
   if (flagBool(args, 'labels'))
-    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags })
-  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
-  // the one destination rule: a render over its own source takes every field or nothing
-  // (review r10); a newer project is never written over (writeChecked)
-  const dest = soundDestination(output, path)
+    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags, project })
+  // the one destination: canonical once, checked there, written there; a render over its
+  // own sound file takes every field or nothing, never over a project (renderOverSource)
+  const dest = resolveSoundOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true }, path)
+  const output = dest.path
+  if (dest.toSource && project) throw renderOverSource(path)
   const rendered = await encodeMix(
     doc,
     format as AudioRenderFormat,
@@ -524,12 +530,14 @@ async function renderLabels(
     depth,
     kbps,
     tags,
+    project,
   }: {
     doc: OpenedAudio['doc']
     format: string
     depth: 16 | 24
     kbps?: number
     tags?: SoundTags
+    project?: OpenedAudio['project']
   },
 ): Promise<CommandResult> {
   const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags)
@@ -540,27 +548,28 @@ async function renderLabels(
     })
   const stem = basename(out, extname(out))
   const written: string[] = []
+  // each part's one destination, canonical once and checked there (resolveSoundOutput)
   const outputs = parts.map((part) =>
-    soundDestination(
-      resolveOutput(join(dirname(out), `${stem} ${part.name}.${format}`), ctx, {
-        force: flagBool(args, 'force'),
-        fresh: true,
-      }),
+    resolveSoundOutput(
+      join(dirname(out), `${stem} ${part.name}.${format}`),
+      ctx,
+      { force: flagBool(args, 'force'), fresh: true },
       path,
     ),
   )
-  // a part over the source itself takes every field or none, checked before any is written
-  const unfit = (await import('@gladoffice/audio-core/sound-write')).unfit(
-    tags ?? {},
-    format === 'wav' || format === 'flac' || format === 'mp3' ? format : undefined,
-  )
-  if (unfit.length && outputs.some((o) => o.toSource))
-    throw new CliError(
-      EXIT.conversion,
-      `${basename(path)}: its tags cannot hold ${unfit.join('; ')} as asked, so nothing was written`,
-      undefined,
-      { reason: 'unsupported', suggestion: 'give --out another file' },
-    )
+  // a part over the source itself: never over a project, and over a sound file only with
+  // every field of that part's Info (its own `dropped`, the one filter), before any is written
+  for (const [i, part] of parts.entries()) {
+    if (!outputs[i]!.toSource) continue
+    if (project) throw renderOverSource(path)
+    if (part.dropped.length)
+      throw new CliError(
+        EXIT.conversion,
+        `${basename(path)}: its tags cannot hold ${[...new Set(part.dropped)].join('; ')} as asked, so nothing was written`,
+        undefined,
+        { reason: 'unsupported', suggestion: 'give --out another file' },
+      )
+  }
   for (const [i, part] of parts.entries()) {
     await writeChecked(outputs[i]!.path, part.bytes)
     written.push(outputs[i]!.path)

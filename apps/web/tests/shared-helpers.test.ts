@@ -149,6 +149,13 @@ describe('the sound-tags chunk', () => {
       expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
     expect(sharedLibraryChunk('/repo/packages/audio-core/src/tags.ts')).toBeUndefined()
   })
+
+  it('review r11: the Audio editor imports it statically, so its first open and budget count it', () => {
+    const mount = readFileSync(resolve(repo, 'apps/audio/src/mount.svelte.ts'), 'utf8')
+    expect(mount).toMatch(/^import \{[^}]*\} from '@gladoffice\/audio-core\/tags-file'$/m)
+    expect(mount).toMatch(/^\} from '@gladoffice\/audio-core\/sound-write'$/m)
+    expect(mount).not.toMatch(/import\(\s*'@gladoffice\/audio-core\/(?:tags-file|sound-write)'/)
+  })
 })
 
 describe('the shapes chunk', () => {

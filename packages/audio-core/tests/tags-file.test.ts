@@ -10,9 +10,12 @@ import { withTags } from '../src/tags'
 import { readSoundTags, retagSound, soundInfo } from '../src/tags-file'
 import {
   heldAuthors,
+  fitFields,
   InfoNotWritten,
-  saveRoute,
+  planSave,
   soundEncoding,
+  soundKind,
+  unfit,
   SOUND_INFO_FIELDS,
   takesExtension,
   writerOf,
@@ -161,6 +164,43 @@ const utf16 = (s: string) => {
 }
 const frames = Uint8Array.of(0xff, 0xfb, 0x90, 0x64, ...Array.from({ length: 60 }, (_, i) => i))
 const opus = () => muxOpus([{ data: new Uint8Array(3), samples: 960 }], 312, 900, 1)
+
+// ── encodings without a writer (review r11) ──
+/** a mono 8 kHz WAV of this coding (1 PCM, 3 float) and depth, with these sample bytes */
+function wavOf(format: number, bits: number, data: Uint8Array): Uint8Array {
+  const fmt = new Uint8Array(16)
+  const v = new DataView(fmt.buffer)
+  v.setUint16(0, format, true)
+  v.setUint16(2, 1, true)
+  v.setUint32(4, 8000, true)
+  v.setUint32(8, 8000 * (bits / 8), true)
+  v.setUint16(12, bits / 8, true)
+  v.setUint16(14, bits, true)
+  return riff(chunk('fmt ', fmt), chunk('data', data))
+}
+const pcm8 = wavOf(1, 8, Uint8Array.of(128, 200, 50, 128))
+const float64 = wavOf(3, 64, new Uint8Array(Float64Array.of(1.0000000009313226, -0.5).buffer))
+/** the encoder's FLAC with its STREAMINFO saying 8 bits a sample */
+const flac8 = (() => {
+  const f = plainFlac.slice()
+  f[20] = f[20]! & 0xfe
+  f[21] = (f[21]! & 0x0f) | 0x70
+  return f
+})()
+/** an MP4 whose first audio sample entry is this codec ('mp4a' AAC, 'alac') */
+const mp4 = (codec: string) =>
+  cat(
+    be32(16),
+    enc('ftypM4A '),
+    be32(0),
+    enc('moov'),
+    enc('stsd'),
+    new Uint8Array(12),
+    enc(codec),
+    new Uint8Array(8),
+  )
+/** an MPEG-1 Layer II frame header (layer bits 10) */
+const mp2 = Uint8Array.of(0xff, 0xfd, 0xe0, 0xc4, ...new Uint8Array(60))
 
 describe("a sound file's own tags", () => {
   it('readSoundTags reads back what each format was tagged with, roles from the tags', () => {
@@ -791,15 +831,23 @@ describe("a sound file's own tags", () => {
     const route = (
       soundEdited: boolean,
       explicit: boolean,
-      source: EncodingId,
+      source: Uint8Array,
       destination: EncodingId,
-    ) => saveRoute({ soundEdited, explicit, source, destination })
-    expect(route(false, false, 'wav-float32', 'wav-float32')).toBe('keep')
+    ) =>
+      planSave({
+        source,
+        soundEdited,
+        infoChanged: false,
+        inPlace: false,
+        explicit,
+        destination,
+      }).route
+    expect(route(false, false, float, 'wav-float32')).toBe('keep')
     // a sound op ran (a no-op too), a bitrate or depth was given, or the encodings differ
-    expect(route(true, false, 'wav-float32', 'wav-float32')).toBe('encode')
-    expect(route(false, true, 'mp3', 'mp3')).toBe('encode')
-    expect(route(false, false, 'wav-float32', 'wav-pcm24')).toBe('encode')
-    expect(route(false, false, 'wav-pcm16', 'flac16')).toBe('encode')
+    expect(route(true, false, float, 'wav-float32')).toBe('encode')
+    expect(route(false, true, Uint8Array.of(0xff, 0xfb, 0x90, 0x64), 'mp3')).toBe('encode')
+    expect(route(false, false, float, 'wav-pcm24')).toBe('encode')
+    expect(route(false, false, writeWav(tone, 8000), 'flac16')).toBe('encode')
   })
 
   it('review r10: fields never throw into another file; a FLAC keeps its own author order', () => {
@@ -830,15 +878,86 @@ describe("a sound file's own tags", () => {
   })
 
   it('review r10: one closed encoding table, sniffed from the bytes, with exact extensions', () => {
-    expect(soundEncoding(writeFloatWav([Float32Array.of(1.25)], 8000, 64))).toBe('wav-float64')
-    expect(readWav(writeFloatWav([Float32Array.of(1.25)], 8000, 64)).channels[0]![0]).toBe(1.25)
     // an ADTS AAC frame (layer bits 00) is no MP3
     expect(soundEncoding(Uint8Array.of(0xff, 0xf1, 0x50, 0x80, 0, 0x1f, 0xfc))).toBe('aac')
     expect(soundEncoding(Uint8Array.of(0xff, 0xfb, 0x90, 0x64))).toBe('mp3')
     expect(writerOf('aac')).toBeUndefined()
-    expect(writerOf('wav-float64')).toEqual({ format: 'wav', float: 64 })
+    expect(writerOf('wav-float32')).toEqual({ format: 'wav', float: 32 })
     expect(takesExtension('wav-pcm16', 'wa')).toBe(false)
     expect(takesExtension('opus', 'opus')).toBe(true)
     expect(takesExtension('aac', 'mp3')).toBe(false)
+  })
+
+  const plan = (source: Uint8Array, more: Partial<Parameters<typeof planSave>[0]> = {}) =>
+    planSave({
+      source,
+      soundEdited: false,
+      infoChanged: true,
+      inPlace: true,
+      explicit: false,
+      destination: undefined,
+      ...more,
+    })
+
+  it('review r11: an Info-only save rewrites only the tags of a WAV or FLAC of any coding; any other file refuses, never encodes', () => {
+    // an 8-bit FLAC had no encoding and was encoded again as 16-bit FLAC, its blocks lost
+    expect(soundEncoding(pcm8)).toBe('wav-pcm8')
+    expect(soundEncoding(flac8)).toBe('flac-other')
+    expect(plan(pcm8).route).toBe('keep')
+    expect(plan(flac8).route).toBe('keep')
+    expect(plan(flac8, { inPlace: false, destination: 'flac-other' }).route).toBe('keep')
+    // an MP3's, an Ogg's or an M4A's Info change: refused, never encoded; unchanged, kept
+    for (const other of [frames, opus(), mp4('mp4a'), mp2]) {
+      expect(plan(other).route).toBe('refuse')
+      expect(plan(other, { infoChanged: false }).route).toBe(
+        soundEncoding(other) ? 'keep' : 'refuse',
+      )
+    }
+    // the 8-bit WAV retagged: its samples as they were
+    const out = writeSoundInfo(pcm8, { title: 'T' }, SOURCE)
+    expect(meta(out.bytes)).toEqual({ title: 'T' })
+    expect(readWav(out.bytes).channels).toEqual(readWav(pcm8).channels)
+  })
+
+  it('review r11: a sound-edit save only with the exact writer of the codec: no ALAC as AAC, no 64-bit float, no MP2 as MP3', () => {
+    expect(soundEncoding(mp4('mp4a'))).toBe('m4a')
+    expect(soundEncoding(mp4('alac'))).toBe('mp4-other')
+    expect(soundEncoding(mp2)).toBe('mp2')
+    expect(soundKind(mp2)).toBeUndefined()
+    expect(soundEncoding(float64)).toBe('wav-float64')
+    expect(writerOf('wav-float64')).toBeUndefined()
+    const edited = (source: Uint8Array) => plan(source, { soundEdited: true, infoChanged: false })
+    for (const source of [mp4('alac'), float64, mp2, pcm8, flac8])
+      expect(edited(source).route).toBe('refuse')
+    expect(edited(mp4('mp4a'))).toEqual({
+      route: 'encode',
+      encoding: 'm4a',
+      writer: { format: 'm4a' },
+    })
+    expect(edited(floatWav([0.5]))).toMatchObject({ writer: { format: 'wav', float: 32 } })
+    // a copy of an MP2 named .mp3 is an MP3 encode, never its Layer II frames kept
+    expect(plan(mp2, { infoChanged: false, inPlace: false, destination: 'mp3' }).route).toBe(
+      'encode',
+    )
+  })
+
+  it('review r11: fields are filtered once before writing, and the file read back is what it holds', () => {
+    expect(fitFields({ title: 'T', keywords: ['a, b'] }, 'wav')).toEqual({
+      kept: { title: 'T' },
+      dropped: ['keywords'],
+    })
+    expect(unfit({ keywords: ['a, b'] }, 'wav')).toEqual(['keywords'])
+    expect(unfit({ title: ' T' }, 'flac')).toEqual(['title'])
+    expect(unfit({ title: 'T', keywords: ['a', 'b'] }, 'wav')).toEqual([])
+    // the 8-bit WAV copied with a title and a keyword with the separator: the title written,
+    // the keyword named, its samples copied, never a refusal
+    const out = writeSoundInfo(pcm8, { title: 'T', keywords: ['a, b'] }, COPY)
+    expect(out.dropped).toEqual(['keywords'])
+    expect(out.held).toEqual({ title: 'T' })
+    expect(readWav(out.bytes).channels).toEqual(readWav(pcm8).channels)
+    // into the source itself: refused, nothing written
+    expect(() => writeSoundInfo(pcm8, { title: 'T', keywords: ['a, b'] }, SOURCE)).toThrow(
+      /keywords/,
+    )
   })
 })

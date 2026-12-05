@@ -423,7 +423,7 @@ describe('audio agent', () => {
     expect(readWav(edited).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
   })
 
-  it('review r10: a 64-bit float WAV saves as 64-bit float after a neutral edit', async () => {
+  it('review r11: a 64-bit float WAV after a neutral edit is Save As, never narrowed under its name', async () => {
     const head = new Uint8Array(44)
     const v = new DataView(head.buffer)
     const samples = new Uint8Array(Float64Array.of(0.5, 1.25, -1.5, 0).buffer)
@@ -441,17 +441,71 @@ describe('audio agent', () => {
     v.setUint32(40, samples.length, true)
     const bytes = new Uint8Array([...head, ...samples])
     const host = document.body.appendChild(document.createElement('div'))
-    const h = (handle = await mountEditor(host, context({ ...wavFile(), name: 'f64.wav', bytes })))
+    const ctx = context({ ...wavFile(), name: 'f64.wav', bytes })
+    const h = (handle = await mountEditor(host, ctx))
     flushSync()
     const agent = h.agent!
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const r = await call(agent, 'audio_apply', { ops: [{ op: 'setTrack', mute: false }] })
     expect(r.isError, r.output).toBeFalsy()
     await agent.endRun({ runId: 'r1' })
+    // the mix is 32-bit float: no exact writer of 64-bit float, so Save asks for Save As
+    await expect(h.save()).rejects.toMatchObject({ name: 'AbortError' })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(ctx.request).toHaveBeenCalledWith('save-as')
+  })
+
+  it('review r11: an Info-only Save of an 8-bit WAV rewrites its tags, every sample byte as it was', async () => {
+    const head = new Uint8Array(44)
+    const v = new DataView(head.buffer)
+    const samples = Uint8Array.from({ length: RATE }, (_, i) => 128 + Math.round(60 * Math.sin(i)))
+    head.set(new TextEncoder().encode('RIFF'))
+    v.setUint32(4, 36 + samples.length, true)
+    head.set(new TextEncoder().encode('WAVEfmt '), 8)
+    v.setUint32(16, 16, true)
+    v.setUint16(20, 1, true)
+    v.setUint16(22, 1, true)
+    v.setUint32(24, RATE, true)
+    v.setUint32(28, RATE, true)
+    v.setUint16(32, 1, true)
+    v.setUint16(34, 8, true)
+    head.set(new TextEncoder().encode('data'), 36)
+    v.setUint32(40, samples.length, true)
+    const bytes = new Uint8Array([...head, ...samples])
+    const host = document.body.appendChild(document.createElement('div'))
+    const h = (handle = await mountEditor(
+      host,
+      context({ ...wavFile(), name: 'eight.wav', bytes }),
+    ))
+    flushSync()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const r = await call(agent, 'audio_apply', { ops: [{ op: 'setDocumentInfo', title: 'Eight' }] })
+    expect(r.isError, r.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
     const saved = (await h.save()).bytes
-    const view = new DataView(saved.buffer, saved.byteOffset)
-    expect([view.getUint16(20, true), view.getUint16(34, true)]).toEqual([3, 64])
-    expect(readWav(saved).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
+    expect(readSoundTags(saved).meta).toEqual({ title: 'Eight' })
+    expect(new DataView(saved.buffer, saved.byteOffset).getUint16(34, true)).toBe(8)
+    expect([...saved.subarray(44, 44 + samples.length)]).toEqual([...samples])
+  })
+
+  it('review r11: after a save the Info saved is what the file holds, so the next export names the dropped field again', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const h = (handle = await mountEditor(host, context()))
+    flushSync()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const r = await call(agent, 'audio_apply', {
+      ops: [{ op: 'setDocumentInfo', title: 'Rec', language: ['fr'] }],
+    })
+    expect(r.isError, r.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    const saved = await h.save()
+    expect(saved.infoDropped).toEqual(['language'])
+    h.saved!(saved)
+    const again = await h.exportAs!('wav')
+    expect(again.infoDropped).toEqual(['language'])
+    expect(readSoundTags(again.bytes).meta).toEqual({ title: 'Rec' })
   })
 
   it('review r10: a new tab has no source to protect: Save and the recovery copy name what a WAV cannot hold', async () => {

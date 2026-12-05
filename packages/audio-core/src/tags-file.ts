@@ -137,6 +137,14 @@ function toMeta(found: Found, kind: Kind): ProjectMeta {
   return cleanProjectMeta({ ...readMetadata(raw), ...own })
 }
 
+/**
+ * What the tag reader reads back from the tags `meta` is written as in this kind of tags:
+ * the writer's items (tags.ts, tagItems) through the reader's own mapping, cuts and
+ * splits, no bytes written (sound-write.ts, fitFields)
+ */
+export const readBackOf = (meta: ProjectMeta, kind: Kind): ProjectMeta =>
+  toMeta(tagItems(meta, kind), kind)
+
 // ── what changed, and whether it reads back ────────────────────────────
 
 export type Field = keyof ProjectMeta

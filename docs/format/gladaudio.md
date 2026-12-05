@@ -324,15 +324,22 @@ it as WAV or FLAC, or save it as a `.gladaudio` project, and edit the Info there
 
 **One save rule** (audio-core's `sound-write`). **One encoding table**, `ENCODINGS`, closed:
 each encoding a file's bytes are (`soundEncoding` sniffs them; the name never decides) with the
-exact extensions a file of it takes and its writer: `wav-pcm8`, `wav-pcm16`, `wav-pcm24`,
-`wav-pcm32`, `wav-float32`, `wav-float64`, `flac16`, `flac24`, `mp3`, `aac` (ADTS: MPEG
-layer bits 00, never taken for MP3), `m4a`, `opus` (`.opus`, `.ogg`) and `vorbis`. 8 and 32-bit
-integer WAV, AAC and Vorbis have no writer, nor has an encoding outside the table: such a file
-is never encoded again (the editor's Save becomes Save As after a sound edit; the CLI refuses
-with the encoding's name). A save keeps the opened file's own bytes (through the in-place
-writer when the Info changed) only when **no sound-changing op ran** since the file was opened
-or last written, **no encoding option** was given and the destination's encoding is exactly
-the file's (`saveRoute`). A sound edit is decided by **op kind** from one closed table,
+exact extensions a file of it takes and its writer, a writer only where it writes that
+encoding exactly: `wav-pcm8`, `wav-pcm16`, `wav-pcm24`, `wav-pcm32`, `wav-float32`,
+`wav-float64`, `wav-other` (any other coding), `flac16`, `flac24`, `flac-other` (any other
+depth), `mp3` (MPEG layer bits 01 only), `mp2` (layers I and II), `aac` (ADTS: layer bits
+00), `m4a` (an MP4 whose sample entry the codec reader names AAC), `mp4-other` (ALAC and any
+other codec), `opus` (`.opus`, `.ogg`) and `vorbis`. Only 16 and 24-bit PCM and 32-bit float
+WAV, 16 and 24-bit FLAC, MP3, AAC in M4A and Opus have a writer (the mix is 32-bit float, so
+no 64-bit float writer); a file of any other encoding is never encoded again (the editor's
+Save becomes Save As after a sound edit; the CLI refuses with the encoding's name). The rule
+is one function, `planSave`, for the editor and the CLI. A save keeps the opened file's own
+bytes only when **no sound-changing op ran** since the file was opened or last written, **no
+encoding option** was given and the destination's encoding is exactly the file's. **An
+Info-only change never encodes**: it is the in-place writer on those bytes, for a WAV of any
+coding and depth (its chunks) and a FLAC of any depth (its metadata blocks, the other blocks
+kept); any other file's Info change is refused, and so is one the in-place writer refuses (a
+FLAC without room in its PADDING), never an encode instead. A sound edit is decided by **op kind** from one closed table,
 `NON_SOUND_OPS` (`setDocumentInfo`, `select`, `copy`): any other op that runs, even one that
 changes nothing (`setTrack` with `pan: 0`), sets the document's `soundEdited`, as does a new
 track list or labels; an undo or redo sets it unless it comes back to the saved tracks and
@@ -342,16 +349,18 @@ is a 24-bit WAV). The destination of a **plain Save** (the editor) or an apply w
 (the CLI) is always the source's sniffed encoding, whatever its name says (a float WAV named
 `.flac` stays a float WAV); an `--out` whose extension the source's encoding takes exactly is
 the source's encoding too, any other the extension's own. Everything not kept encodes, and the
-**encode is faithful**: in the source's encoding, a float WAV as 32 or 64-bit float with its
-`fact` chunk (every sample as it is, past ±1 too), a FLAC at its depth. **The destination
-rule** is one function in each writer (the CLI's `soundDestination`, for apply, render and
-each label part): the real destination (a symlinked folder or file is followed, so a symlink's
-target is written and the link stays), and the source when that is the same file by its real
-path (the editor: a plain Save of an opened sound file; a new tab, a recovery copy or a file
-renamed to WAV has no source to protect). A write into the source takes every field asked,
-**checked before anything is written**, whatever the options: a field its format cannot hold,
-or one that would not read back, refuses the write and the file stays as it was. Into another
-file a kept file's bytes are a copy when its Info fits in place, else the sound is encoded.
+**encode is exact**: with the writer of the destination's encoding, a float WAV as 32-bit
+float with its `fact` chunk (every sample as it is, past ±1 too), a FLAC at its depth.
+**One CLI destination** (`resolveSoundOutput`, for apply, render, each label part and music
+render): the output made canonical once (a symlinked folder or file is followed, so a
+symlink's target is written and the link stays; a link to nothing is refused), the
+allowed-roots check and the source check run on that path, and the write goes to exactly that
+path; a render never replaces the project or score it renders. The source is the same file by
+its real path (the editor: a plain Save of an opened sound file; a new tab, a recovery copy or
+a file renamed to WAV has no source to protect). A write into the source takes every field
+asked, **checked before anything is written**, whatever the options: a field its format cannot
+hold exactly refuses the write and the file stays as it was. Into another file of the same
+encoding an Info-only write is the in-place writer on a copy of the bytes.
 **One writer** (`writeSoundInfo`) takes every sound file with Info, in place or encoded: save,
 Save As, every export, each part of Export label ranges and `audio render --labels`, the CLI's
 apply and render, and the music editor's and `music render`'s audio. **Which fields each
@@ -366,10 +375,14 @@ artists (an author without a role is one), else every author, all read back as a
 others, or the roles lost, are named. An MP3, a FLAC and an Ogg have an artist, a composer and
 a lyricist tag; any other role (an arranger) is named. A credit the tags cannot hold exactly
 (a second entry of a name, a name with the list separator `;` or spaces around it) is named
-too. **Fields never throw** into another file (Save As, an export, another `--out`, a render,
-a new tab's Save): the fields the format cannot hold, and any the written file does not read
-back as asked (a keyword with a separator, a title past what a tag takes), are left out and
-**named**, and the file is written with the rest. The names are **returned to every caller**:
+too. **Fields are filtered once, before writing** (`fitFields`): per target format, the
+fields it cannot hold and any the tag reader would read back otherwise (`readBackOf`: a
+keyword with a separator, spaces around a value, a title past what a tag takes) are left out;
+the writers only ever get the fields that fit, so a field never makes them refuse. Into
+another file (Save As, an export, another `--out`, a render, a new tab's Save) what is left
+out is **named**, and the file is written with the rest; the file written is read back, and
+what it holds is the Info a document records as saved (`held`), so a field left out is named
+again by the next save or export. The names are **returned to every caller**:
 in the editor's save notices (the shell shows them; Batch Convert lists them), the Music
 editor's status line (only once the file is written, never after a cancelled save), an
 `info_dropped` warning of the CLI and MCP, and `infoDropped` in a live save's, Save As's or

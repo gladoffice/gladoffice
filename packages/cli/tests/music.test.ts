@@ -368,6 +368,20 @@ describe('music command', () => {
     expect(existsSync(join(dir, 'x.ogg'))).toBe(false)
   })
 
+  it('review r11: music render never writes over its own score, however the path is spelt', async () => {
+    const dir = tempDir()
+    const path = await song(dir, 'song.gladmusic', ['--title', 'Lantern Waltz'])
+    const before = readFileSync(path)
+    for (const out of [path, 'song.gladmusic', './song.gladmusic']) {
+      const r = await cli(
+        ['music', 'render', path, '--format', 'wav', '--out', out, '--force', '--end', '1'],
+        dir,
+      )
+      expect(r.code).not.toBe(0)
+      expect(Buffer.compare(readFileSync(path), before)).toBe(0)
+    }
+  })
+
   it('music render writes FLAC, a PDF score and an SVG score', async () => {
     const dir = tempDir()
     const path = await song(dir, 'song.gladmusic', ['--title', 'Lantern Waltz'])

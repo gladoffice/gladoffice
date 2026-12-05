@@ -2,13 +2,22 @@
 /**
  * Every writer of a sound file with Info (docs/format/gladaudio.md, One save rule): which
  * fields each format holds (`SOUND_INFO_FIELDS`, `heldAuthors`), whether a save keeps the
- * opened file's bytes or encodes (`saveRoute`), and the one write with its read-back
+ * opened file's bytes or encodes (`planSave`), and the one write with its read-back
  * (`writeSoundInfo`). Used by the Audio and Music editors, the CLI and MCP. DOM-free.
  */
 import type { Author } from '@gladoffice/gladformat/metadata'
 import type { ProjectMeta } from './project-meta'
 import { withTags } from './tags'
-import { GROUPS, groupValue, isMpegFrame, readSoundTags, retagSound, type Field } from './tags-file'
+import { sniffCodec } from './sniff'
+import {
+  GROUPS,
+  groupValue,
+  isMpegFrame,
+  readBackOf,
+  readSoundTags,
+  retagSound,
+  type Field,
+} from './tags-file'
 
 /** an Info write refused: nothing is written; `message` says why */
 export class InfoNotWritten extends Error {}
@@ -38,8 +47,9 @@ export function soundKind(b: Uint8Array): SoundKind | undefined {
   if (head === 'RIFF' || head === 'RF64' || head === 'BW64') return 'wav'
   if (head === 'fLaC') return 'flac'
   if (head === 'OggS') return 'ogg'
+  // MPEG audio is MP3 only by its exact layer bits (an MP2 or an ADTS AAC holds no Info here)
   if (ascii(b, 0, 3) === 'ID3' || isMpegFrame(b))
-    return soundEncoding(b) === 'aac' ? undefined : 'mp3'
+    return soundEncoding(b) === 'mp3' ? 'mp3' : undefined
   if (ascii(b, 4) === 'ftyp') return 'm4a'
   return undefined
 }
@@ -90,11 +100,18 @@ export function heldAuthors(
   return { held, dropped }
 }
 
+/** the kind of tags each sound file kind is written with (tags.ts) */
+const TAG_KIND = { wav: 'wav', flac: 'vorbis', ogg: 'vorbis', mp3: 'id3' } as const
+
 /**
- * `meta` cut to what a file of this kind holds, and what is left out, named: a field the kind
- * has no tag for, a licence text beside a licence, the authors `heldAuthors` leaves out
+ * The one filter of Info before any write (docs/format/gladaudio.md, One save rule): `meta`
+ * cut to what a file of this kind holds exactly, and what is left out, named. Left out: a
+ * field the kind has no tag for, a licence text beside a licence, the authors `heldAuthors`
+ * leaves out, and a field the tag reader would read back otherwise (`readBackOf`: a keyword
+ * with the list separator, spaces around a value, a value past the reader's limit). The
+ * writers only ever get `kept`, so a field never makes them refuse.
  */
-function holdable(
+export function fitFields(
   meta: ProjectMeta,
   kind: SoundKind | undefined,
 ): { kept: ProjectMeta; dropped: string[] } {
@@ -114,67 +131,76 @@ function holdable(
       dropped.push(field)
     else kept[field] = value
   }
+  const tags = kind && kind !== 'm4a' ? TAG_KIND[kind] : undefined
+  if (tags) {
+    const read = readBackOf(kept as ProjectMeta, tags)
+    for (const [group] of GROUPS) {
+      const asked = group.filter((f) => kept[f] !== undefined)
+      if (!asked.length || groupValue(read, group) === groupValue(kept as ProjectMeta, group))
+        continue
+      for (const field of asked) delete kept[field]
+      dropped.push(...asked)
+    }
+  }
   return { kept: kept as ProjectMeta, dropped }
 }
 
 /**
- * Where a writer puts the Info. `keep`: the bytes are the opened file's own, retagged (the
- * sound is not encoded again); else they are a new encode, tagged. `toSource`: the
- * destination is the opened file itself, so every field must fit, checked before anything is
- * written; into another file what the format cannot hold is left out and named.
+ * Where a writer puts the Info. `keep`: the bytes are the opened file's own, retagged byte
+ * for byte (the sound is not encoded again); else they are a new encode, tagged. `toSource`:
+ * the destination is the opened file itself, so every field must fit, checked before
+ * anything is written; into another file what the format cannot hold is left out and named.
  */
 export interface InfoWrite {
   keep: boolean
   toSource: boolean
 }
 
-/** the fields `meta` asks for that a file of this kind cannot hold (empty: all fit) */
-export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] =>
-  holdable(meta, kind).dropped
+/** whether two Infos say the same, field by field as the tags compare them (groupValue) */
+export const sameInfo = (a: ProjectMeta, b: ProjectMeta): boolean =>
+  GROUPS.every(([group]) => groupValue(a, group) === groupValue(b, group))
 
-/** the fields of `kept` that `out` does not read back as asked */
-function missedFields(out: Uint8Array, kept: ProjectMeta): Field[] {
-  const read = readSoundTags(out)
-  return GROUPS.filter(
-    ([group]) =>
-      group.some((f) => kept[f] !== undefined) &&
-      (read.unreadable !== undefined || groupValue(read.meta, group) !== groupValue(kept, group)),
-  ).flatMap(([group]) => group.filter((f) => kept[f] !== undefined))
-}
+/** the fields `meta` asks for that a file of this kind cannot hold exactly (empty: all fit) */
+export const unfit = (meta: ProjectMeta, kind: SoundKind | undefined): string[] =>
+  fitFields(meta, kind).dropped
 
 /**
- * The one write of Info into a sound file. Into another file nothing refuses: the fields its
- * format cannot hold, and any that would not read back as asked (a keyword with the list
- * separator, a title past what a tag takes), are left out and named in `dropped` (the
- * editor's note, the CLI's and MCP's `info_dropped` warning, a live save's or export's
- * `infoDropped`). Into the source itself (`toSource`) every field must fit and read back:
- * else InfoNotWritten names them, and nothing may be written. `keep` without room in place
- * (a FLAC without padding) is InfoNotWritten too: the caller encodes instead.
+ * The one write of Info into a sound file. The fields are filtered once (`fitFields`):
+ * into another file what does not fit is left out and named in `dropped` (the editor's note,
+ * the CLI's and MCP's `info_dropped` warning, a live save's or export's `infoDropped`); into
+ * the source itself (`toSource`) every field must fit, else InfoNotWritten names them before
+ * anything is written. `keep` rewrites the opened file's tags only (retagSound): a file it
+ * cannot rewrite exactly is InfoNotWritten, never encoded instead. `held`: the Info the file
+ * written holds, read back from it, what a document records as saved.
  */
 export function writeSoundInfo(
   bytes: Uint8Array,
   meta: ProjectMeta,
   { keep, toSource }: InfoWrite,
-): { bytes: Uint8Array; dropped: string[] } {
-  const { kept, dropped } = holdable(meta, soundKind(bytes))
+): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
+  const { kept, dropped } = fitFields(meta, soundKind(bytes))
   const refuse = (fields: string[]) =>
     new InfoNotWritten(`its tags cannot hold ${fields.join('; ')} as asked, so nothing was written`)
   if (toSource && dropped.length) throw refuse(dropped)
-  const write = (tags: ProjectMeta) => {
-    if (!keep) return Object.keys(tags).length ? withTags(bytes, tags) : bytes
-    const done = retagSound(bytes, tags)
+  // a new encode given no Info holds none (its encoder writes no tags)
+  if (!keep && !Object.keys(kept).length) return { bytes, dropped, held: {} }
+  let out: Uint8Array
+  if (keep) {
+    const done = retagSound(bytes, kept)
     if ('refused' in done) throw new InfoNotWritten(done.refused)
-    return done.bytes
-  }
-  const out = write(kept)
-  const missed = Object.keys(kept).length ? missedFields(out, kept) : []
-  if (!missed.length) return { bytes: out, dropped }
-  if (toSource) throw refuse(missed)
-  const fewer: Record<string, unknown> = { ...kept }
-  for (const field of missed) delete fewer[field]
-  const again = write(fewer as ProjectMeta)
-  if (missedFields(again, fewer as ProjectMeta).length) throw refuse(missed)
-  return { bytes: again, dropped: [...dropped, ...missed] }
+    out = done.bytes
+  } else out = withTags(bytes, kept)
+  // the file as written: what it holds is what was kept, else nothing is handed out
+  const read = readSoundTags(out)
+  if (read.unreadable !== undefined)
+    throw new InfoNotWritten(`the file written would not read back (${read.unreadable})`)
+  const missed = GROUPS.filter(
+    ([group]) =>
+      group.some((f) => kept[f] !== undefined) &&
+      groupValue(read.meta, group) !== groupValue(kept, group),
+  ).flatMap(([group]) => group.filter((f: Field) => kept[f] !== undefined))
+  if (missed.length) throw refuse(missed)
+  return { bytes: out, dropped, held: read.meta }
 }
 
 /**
@@ -196,14 +222,16 @@ export function infoFault(bytes: Uint8Array, meta: ProjectMeta): string | undefi
 export interface EncodingWriter {
   format: 'wav' | 'flac' | 'mp3' | 'opus' | 'm4a'
   bits?: 16 | 24
-  float?: 32 | 64
+  float?: 32
 }
 
 /**
  * The closed table of sound encodings told apart by their bytes (`soundEncoding`; docs/
  * format/gladaudio.md, One save rule): each with the exact extensions a file of it takes and
- * its writer. An encoding without a writer is never encoded again: a save that would must go
- * to another format. Opus and M4A are written by the editors (WebCodecs), not the CLI.
+ * its writer, only where the writer writes that encoding exactly (no other depth, no other
+ * codec). An encoding without a writer is never encoded again: a save after a sound edit
+ * must go to another format. Opus and M4A are written by the editors (WebCodecs), not the
+ * CLI.
  */
 export const ENCODINGS = {
   'wav-pcm8': { name: '8-bit WAV', extensions: ['wav'] },
@@ -215,16 +243,16 @@ export const ENCODINGS = {
     extensions: ['wav'],
     writer: { format: 'wav', float: 32 },
   },
-  'wav-float64': {
-    name: '64-bit float WAV',
-    extensions: ['wav'],
-    writer: { format: 'wav', float: 64 },
-  },
+  'wav-float64': { name: '64-bit float WAV', extensions: ['wav'] },
+  'wav-other': { name: 'WAV in another coding', extensions: ['wav'] },
   flac16: { name: '16-bit FLAC', extensions: ['flac'], writer: { format: 'flac', bits: 16 } },
   flac24: { name: '24-bit FLAC', extensions: ['flac'], writer: { format: 'flac', bits: 24 } },
+  'flac-other': { name: 'FLAC of another bit depth', extensions: ['flac'] },
   mp3: { name: 'MP3', extensions: ['mp3'], writer: { format: 'mp3' } },
+  mp2: { name: 'MPEG audio Layer I or II', extensions: ['mp2', 'mpa'] },
   aac: { name: 'AAC (ADTS)', extensions: ['aac'] },
-  m4a: { name: 'M4A', extensions: ['m4a'], writer: { format: 'm4a' } },
+  m4a: { name: 'AAC in M4A', extensions: ['m4a'], writer: { format: 'm4a' } },
+  'mp4-other': { name: 'M4A of another codec', extensions: ['m4a', 'mp4'] },
   opus: { name: 'Ogg Opus', extensions: ['opus', 'ogg'], writer: { format: 'opus' } },
   vorbis: { name: 'Ogg Vorbis', extensions: ['ogg', 'oga'] },
 } as const satisfies Record<
@@ -244,8 +272,10 @@ export const takesExtension = (id: EncodingId, ext: string): boolean =>
 
 /**
  * A sound file's encoding by its bytes, from the closed table (`ENCODINGS`), or undefined
- * for one it does not know (a FLAC of another depth or behind an ID3 tag, a WAV of another
- * coding, any other file): such a file is never encoded again.
+ * for a file that is none of them (an Ogg of another codec, a FLAC behind an ID3 tag): such
+ * a file is never encoded again. A WAV of any coding and a FLAC of any depth have one; an
+ * MP4 is AAC only by the codec its sample entry names (sniffCodec), MPEG audio MP3 only by
+ * its exact layer bits.
  */
 export function soundEncoding(b: Uint8Array): EncodingId | undefined {
   const head = ascii(b, 0)
@@ -258,17 +288,17 @@ export function soundEncoding(b: Uint8Array): EncodingId | undefined {
         if (format === 0xfffe && size >= 40 && at + 34 <= b.length)
           format = view.getUint16(at + 32, true)
         const id = `wav-${format === 3 ? 'float' : format === 1 ? 'pcm' : '?'}${view.getUint16(at + 22, true)}`
-        return id in ENCODINGS ? (id as EncodingId) : undefined
+        return id in ENCODINGS ? (id as EncodingId) : 'wav-other'
       }
       at += 8 + size + (size & 1)
     }
-    return undefined
+    return 'wav-other'
   }
   if (head === 'fLaC') {
-    if (b.length < 42) return undefined
+    if (b.length < 42) return 'flac-other'
     // STREAMINFO: bits per sample - 1 in 5 bits at byte 20 (low bit) and 21 (high 4)
     const id = `flac${(((b[20]! & 1) << 4) | (b[21]! >> 4)) + 1}`
-    return id in ENCODINGS ? (id as EncodingId) : undefined
+    return id === 'flac16' || id === 'flac24' ? id : 'flac-other'
   }
   if (head === 'OggS')
     return ascii(b, 28, 8) === 'OpusHead'
@@ -276,9 +306,9 @@ export function soundEncoding(b: Uint8Array): EncodingId | undefined {
       : ascii(b, 29, 6) === 'vorbis' && b[28] === 1
         ? 'vorbis'
         : undefined
-  if (ascii(b, 4) === 'ftyp') return 'm4a'
-  // MPEG audio: layer bits 00 is AAC in ADTS, any other layer MPEG audio (MP3); an ID3 tag
-  // says nothing of what follows it
+  if (ascii(b, 4) === 'ftyp') return sniffCodec(b) === 'AAC' ? 'm4a' : 'mp4-other'
+  // MPEG audio by its layer bits: 00 is AAC in ADTS, 01 Layer III (MP3), 10 and 11 Layers
+  // II and I; an ID3 tag says nothing of what follows it
   let at = 0
   if (ascii(b, 0, 3) === 'ID3' && b.length >= 10)
     at =
@@ -286,24 +316,55 @@ export function soundEncoding(b: Uint8Array): EncodingId | undefined {
       (((b[6]! & 0x7f) << 21) | ((b[7]! & 0x7f) << 14) | ((b[8]! & 0x7f) << 7) | (b[9]! & 0x7f)) +
       (b[5]! & 0x10 ? 10 : 0)
   if (!isMpegFrame(b, at)) return undefined
-  return (b[at + 1]! & 0x06) === 0 ? 'aac' : 'mp3'
+  const layer = (b[at + 1]! >> 1) & 3
+  return layer === 0 ? 'aac' : layer === 1 ? 'mp3' : 'mp2'
 }
 
+/** the kinds whose tags are rewritten byte for byte (retagSound): chunks, metadata blocks */
+const RETAGGED: readonly (SoundKind | undefined)[] = ['wav', 'flac']
+
+/** how a save writes the sound file (`planSave`) */
+export type SavePlan =
+  | { route: 'keep' }
+  | { route: 'encode'; encoding: EncodingId; writer: EncodingWriter }
+  | { route: 'refuse'; why: string }
+
 /**
- * The one destination rule (docs/format/gladaudio.md, One save rule): a save keeps the
- * opened file's bytes (retagged when the Info changed) only when no sound-changing op ran
- * since it was opened or saved, no encoding option was given (a bit depth, a bitrate) and
- * its actual encoding, sniffed from its bytes, is the destination's. Everything else
- * encodes; without an option, into the source's own encoding (`faithful`), so a float WAV
- * stays float and a FLAC keeps its depth.
+ * The one save rule (docs/format/gladaudio.md, One save rule), for the editor and the CLI.
+ * With no sound edit since the file was opened or saved, no encoding option and the
+ * destination in the source's own encoding (in place always), the save is the source's own
+ * bytes (`keep`), its tags rewritten byte for byte when the Info changed: only a WAV or a
+ * FLAC's are; any other file's Info change is refused, never encoded. Everything else encodes
+ * in the destination's encoding (in place: the source's own) with that encoding's exact
+ * writer, refused when it has none (an 8-bit or 64-bit float WAV, ALAC, MP2): never another
+ * encoding under the file's name.
  */
-export function saveRoute(o: {
+export function planSave(o: {
+  /** the opened sound file's bytes; undefined for a new recording or a project */
+  source: Uint8Array | undefined
   soundEdited: boolean
+  infoChanged: boolean
+  /** the destination is the opened file itself (a plain Save, an apply without --out) */
+  inPlace: boolean
+  /** an encoding option was given (a bit depth, a bitrate): `destination` is that encoding */
   explicit: boolean
-  source: EncodingId | undefined
+  /** the encoding a file at the destination is written in, when it is not the source's */
   destination: EncodingId | undefined
-}): 'keep' | 'encode' {
-  return !o.soundEdited && !o.explicit && o.source !== undefined && o.source === o.destination
-    ? 'keep'
-    : 'encode'
+}): SavePlan {
+  const source = o.source ? soundEncoding(o.source) : undefined
+  const encoding = o.inPlace && !o.explicit ? source : o.destination
+  if (o.source && !o.soundEdited && !o.explicit && source && encoding === source) {
+    if (!o.infoChanged || RETAGGED.includes(soundKind(o.source))) return { route: 'keep' }
+    return {
+      route: 'refuse',
+      why: `the Info of ${ENCODINGS[source].name} is not written without encoding its sound again`,
+    }
+  }
+  const writer = writerOf(encoding)
+  if (!encoding || !writer)
+    return {
+      route: 'refuse',
+      why: `${encoding ? ENCODINGS[encoding].name : 'this file'} is not written here, so its sound cannot be saved in it`,
+    }
+  return { route: 'encode', encoding, writer }
 }

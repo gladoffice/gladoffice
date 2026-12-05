@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 import {
   chmodSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -269,6 +270,52 @@ export function resolveOutput(
   mkdirSync(dirname(abs), { recursive: true })
   return abs
 }
+
+/**
+ * A sound or music file's destination (docs/format/gladaudio.md, One save rule): the output
+ * made canonical once (a symlink's target, through linked folders too; a link to nothing is
+ * refused, never replaced by a file), the allowed-roots and existing-output checks run on
+ * that path, and `toSource` when it is the source's own canonical path. The caller writes
+ * exactly `path` (writeOutput replaces it by rename, never through a link made since).
+ */
+export function resolveSoundOutput(
+  spec: string | undefined,
+  ctx: PathContext,
+  opts: OutputOptions,
+  source: string,
+): { path: string; toSource: boolean } {
+  if (spec === '') throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
+  const abs = spec ? absolutePath(spec, ctx) : opts.fallback
+  if (!abs) throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
+  let link = false
+  try {
+    link = lstatSync(abs).isSymbolicLink()
+  } catch {
+    // nothing there yet
+  }
+  if (link && !existsSync(abs))
+    throw new CliError(EXIT.file, `${abs} is a symlink to nothing: it is not written`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'give --out the path of a file, or fix the link',
+    })
+  const path = resolveOutput(realizedPath(abs), ctx, { ...opts, fallback: undefined })
+  let real = source
+  try {
+    real = realpathSync(source)
+  } catch {
+    // a source read once and gone since is no destination
+  }
+  return { path, toSource: path === real }
+}
+
+/** a render whose destination is its own project or score: refused, nothing is written */
+export const renderOverSource = (source: string): CliError =>
+  new CliError(
+    EXIT.file,
+    `the output is ${basename(source)} itself: a render never replaces the project or score it renders`,
+    undefined,
+    { reason: 'invalid_argument', suggestion: 'give --out another file' },
+  )
 
 export function readInput(abs: string): Uint8Array {
   const buf = readFileSync(abs)

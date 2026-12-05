@@ -35,7 +35,14 @@ import {
   type VoiceNo,
   type ImportResult,
 } from '@gladoffice/music-core'
-import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import {
+  readInput,
+  renderOverSource,
+  resolveInput,
+  resolveOutput,
+  resolveSoundOutput,
+  writeChecked,
+} from '../fs'
 import { opSuggestion, type OpFailure } from '../op-errors'
 import { rejectedBatch, runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
@@ -515,8 +522,15 @@ async function render(
         suggestion: 'use --format mp3, flac or wav',
       },
     )
+  // the one destination of every render: canonical once, checked there, written there, and
+  // never the score itself (resolveSoundOutput)
+  const destination = () => {
+    const dest = resolveSoundOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true }, path)
+    if (dest.toSource) throw renderOverSource(path)
+    return dest.path
+  }
   if (format === 'pdf' || format === 'svg' || format === 'png') {
-    const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+    const output = destination()
     const result = await renderScoreFile(doc, format, {
       accompaniment: !flagBool(args, 'no-accompaniment'),
     })
@@ -538,7 +552,7 @@ async function render(
     throw new CliError(EXIT.usage, '--end must be after --start', undefined, {
       reason: 'invalid_argument',
     })
-  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+  const output = destination()
   const result = await renderMusic(doc, format as 'wav' | 'mp3' | 'flac', {
     ...(bitsRaw ? { bits: bitsRaw as 16 | 24 } : {}),
     ...(start !== undefined ? { start } : {}),

@@ -316,7 +316,7 @@ describe('audio meta in the CLI', () => {
     expect(other.json().warnings?.[0]?.code).toBe('info_dropped')
   })
 
-  it('a same-format --out is another file: its Info is written there even when the source has no room', async () => {
+  it('a same-format --out is another file, still an Info-only retag: no room refuses it, --bits encodes it', async () => {
     // review r8: a FLAC without padding and --out copy.flac was refused as if in place
     const dir = tempDir()
     const path = join(dir, 'plain.flac')
@@ -334,9 +334,15 @@ describe('audio meta in the CLI', () => {
       dir,
     )
     expect(named.code).not.toBe(0)
-    // into another file: written, the title read back, the source untouched
+    // into another file of its encoding: an Info-only write is a retag, never an encode, so
+    // it is refused as well (review r11); with --bits the encode is asked for and written
     const copy = join(dir, 'copy.flac')
-    const r = await cli(['audio', 'apply', path, '--ops', titled, '--out', copy], dir)
+    const retag = await cli(['audio', 'apply', path, '--ops', titled, '--out', copy], dir)
+    expect(retag.code).not.toBe(0)
+    const r = await cli(
+      ['audio', 'apply', path, '--ops', titled, '--out', copy, '--bits', '16', '--force'],
+      dir,
+    )
     expect(r.code, r.stdout).toBe(0)
     expect((await cli(['audio', 'read', copy], dir)).json().detail.meta).toEqual({ title: 'Copy' })
     expect(Buffer.compare(readFileSync(path), plain)).toBe(0)
@@ -406,7 +412,7 @@ describe('audio meta in the CLI', () => {
     expect((await cli(['audio', 'read', wav], dir)).json().detail.meta).toEqual({ title: 'T' })
   })
 
-  it('review r10: every audio write goes through one destination: a render over its source, a file symlink, a 64-bit float WAV', async () => {
+  it('review r10: every audio write goes through one destination: a render over its source, a file symlink, a 64-bit float WAV refused', async () => {
     const dir = tempDir()
     const path = tone(dir)
     // keywords set: a FLAC cannot hold them, so a render over the source is refused
@@ -433,7 +439,8 @@ describe('audio meta in the CLI', () => {
     expect(through.code, through.stdout).toBe(0)
     expect(lstatSync(alias).isSymbolicLink()).toBe(true)
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta.title).toBe('Linked')
-    // a 64-bit float WAV after a neutral edit is a 64-bit float WAV, its 1.25 kept
+    // a 64-bit float WAV after a neutral edit: no exact writer (the mix is 32-bit float), so
+    // refused, never narrowed under its name (review r11)
     const f64 = join(dir, 'f64.wav')
     const head = Buffer.alloc(44)
     const samples = Buffer.from(Float64Array.of(0.5, 1.25, -1.5, 0).buffer)
@@ -449,14 +456,87 @@ describe('audio meta in the CLI', () => {
     head.writeUInt16LE(64, 34)
     head.write('data', 36, 'latin1')
     head.writeUInt32LE(samples.length, 40)
-    writeFileSync(f64, Buffer.concat([head, samples]))
+    const wav64 = Buffer.concat([head, samples])
+    writeFileSync(f64, wav64)
     const neutral = await cli(
       ['audio', 'apply', f64, '--ops', ops(dir, [{ op: 'setTrack', mute: false }])],
       dir,
     )
-    expect(neutral.code, neutral.stdout).toBe(0)
-    const out = readFileSync(f64)
-    expect([out.readUInt16LE(20), out.readUInt16LE(34)]).toEqual([3, 64])
-    expect([...readWav(out).channels[0]!]).toEqual([0.5, 1.25, -1.5, 0])
+    expect(neutral.code).not.toBe(0)
+    expect(neutral.json().message).toMatch(/64-bit float WAV/)
+    expect(Buffer.compare(readFileSync(f64), wav64)).toBe(0)
+  })
+
+  it('review r11: an Info-only write keeps the samples of any WAV, every field filtered once; one canonical destination for every render', async () => {
+    const dir = tempDir()
+    // an 8-bit WAV, copied with a title and a keyword holding the list separator: the title
+    // written, the keyword named, the samples byte for byte, never an encoder asked for
+    const pcm8 = Buffer.alloc(48)
+    pcm8.write('RIFF', 0, 'latin1')
+    pcm8.writeUInt32LE(40, 4)
+    pcm8.write('WAVEfmt ', 8, 'latin1')
+    pcm8.writeUInt32LE(16, 16)
+    pcm8.writeUInt16LE(1, 20)
+    pcm8.writeUInt16LE(1, 22)
+    pcm8.writeUInt32LE(8000, 24)
+    pcm8.writeUInt32LE(8000, 28)
+    pcm8.writeUInt16LE(1, 32)
+    pcm8.writeUInt16LE(8, 34)
+    pcm8.write('data', 36, 'latin1')
+    pcm8.writeUInt32LE(4, 40)
+    pcm8.set([128, 200, 50, 128], 44)
+    const eight = join(dir, 'eight.wav')
+    writeFileSync(eight, pcm8)
+    const info = ops(dir, [{ op: 'setDocumentInfo', title: 'T', keywords: ['a, b'] }])
+    const copy = join(dir, 'copy.wav')
+    const r = await cli(['audio', 'apply', eight, '--ops', info, '--out', copy], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().warnings.map((w: { code: string }) => w.code)).toContain('info_dropped')
+    const written = readFileSync(copy)
+    expect(written.readUInt16LE(34)).toBe(8)
+    expect([...written.subarray(44, 48)]).toEqual([128, 200, 50, 128])
+    expect((await cli(['audio', 'read', copy], dir)).json().detail.meta).toEqual({ title: 'T' })
+    // a symlink to nothing is refused, never replaced by a file
+    const dangling = join(dir, 'alias.wav')
+    symlinkSync(join(dir, 'gone.wav'), dangling)
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'X' }])
+    const nowhere = await cli(
+      ['audio', 'apply', eight, '--ops', titled, '--out', dangling, '--force'],
+      dir,
+    )
+    expect(nowhere.code).not.toBe(0)
+    expect(lstatSync(dangling).isSymbolicLink()).toBe(true)
+    // a label part whose name is the project itself: refused before any part is written
+    const session = await project(dir)
+    const labelled = await cli(
+      [
+        'audio',
+        'apply',
+        session,
+        '--ops',
+        ops(dir, [
+          { op: 'setDocumentInfo', keywords: ['a, b'] },
+          { op: 'addLabel', at: 0, to: 0.5, text: 'Intro' },
+        ]),
+      ],
+      dir,
+    )
+    expect(labelled.code, labelled.stdout).toBe(0)
+    const before = readFileSync(session)
+    const part = join(dir, 'mix 01 Intro.wav')
+    symlinkSync(session, part)
+    const parts = await cli(
+      ['audio', 'render', session, '--labels', '--out', join(dir, 'mix.wav'), '--force'],
+      dir,
+    )
+    expect(parts.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(session), before)).toBe(0)
+    // a render over its own project: refused
+    const over = await cli(
+      ['audio', 'render', session, '--format', 'wav', '--out', session, '--force'],
+      dir,
+    )
+    expect(over.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(session), before)).toBe(0)
   })
 })

@@ -173,22 +173,30 @@ label and sound of the document, the sounds kept as the bytes they were imported
   One save rule) goes by **op kind**: a plain Save (no format chosen; an AI's save and a
   recovery copy too) with no sound-changing op since the file was opened or saved
   (`doc.soundEdited`; only `setDocumentInfo`, `select` and `copy` leave it) and the file's
-  actual encoding (sniffed from its bytes) writes the file's own bytes, its tags rewritten in
-  place by `retagSound` when Info changed: the samples never move and every byte but the
-  changed tags stays as it was, or the save is refused with the reason (the editor says
-  `infoNotWritten`). Any sound op, a no-op too, encodes, and a plain Save encodes faithfully
-  in the file's own encoding, sniffed from its bytes whatever its name says (a float WAV as
-  32 or 64-bit float, its 1.25 kept; an encoding with no writer here makes Save a Save As). Save As and an export
-  write the chosen format's own encoding: a copy of the file's bytes with the Info rewritten
-  when that is the file's encoding and no bitrate was chosen, else an encode (a 24-bit WAV of
-  a float WAV is 24-bit PCM). The FLAC's frames are checked on the first Info edit or in-place
-  save, not on open. Every writer (save, Save As,
-  exports, each part of Export label ranges, whose refusal the toolbar shows) goes through
-  `writeSoundInfo`: into another file the fields its format cannot hold (`SOUND_INFO_FIELDS`,
-  gladaudio.md; the authors by `heldAuthors`) are left out and named in the toolbar
-  (`infoDropped`) and returned to a live save or export as `infoDropped`, never refusing it;
-  the file written must read back with every field it holds, or nothing is written, the
-  fields named. A WAV or FLAC is certain only when
+  actual encoding (sniffed from its bytes) writes the file's own bytes, a WAV's (any coding
+  and depth) or FLAC's (any depth) tags rewritten by `retagSound` when Info changed: the
+  samples never move and every byte but the changed tags stays as it was, or the save is
+  refused with the reason (the editor says `infoNotWritten`). **An Info-only change never
+  encodes** (`planSave`), in the editor and the CLI: any other file's Info change is refused,
+  and a WAV or FLAC that cannot be rewritten exactly (a FLAC without room in its PADDING)
+  refuses it too. Any sound op, a no-op too, encodes, and only with the **exact writer** of
+  the file's encoding, sniffed from its bytes whatever its name says (`ENCODINGS`: 16 and
+  24-bit PCM and 32-bit float WAV, 16 and 24-bit FLAC, MP3 by its layer bits, AAC in M4A by
+  the codec its sample entry names, Ogg Opus); an encoding with no writer (an 8-bit, 32-bit
+  integer or 64-bit float WAV, a FLAC of another depth, ALAC, MP2, Ogg Vorbis) makes Save a
+  Save As in the editor and is refused by the CLI, never narrowed under its name. Save As and
+  an export write the chosen format's own encoding: a copy of the file's bytes with the Info
+  rewritten when that is the file's encoding and no bitrate was chosen, else an encode (a
+  24-bit WAV of a float WAV is 24-bit PCM). The FLAC's frames are checked on the first Info
+  edit or in-place save, not on open. Every writer (save, Save As, exports, each part of
+  Export label ranges, whose refusal the toolbar shows) goes through `writeSoundInfo`, whose
+  fields are **filtered once before writing** (`fitFields`): into another file the fields
+  its format cannot hold exactly (`SOUND_INFO_FIELDS`, gladaudio.md; the authors by
+  `heldAuthors`; a value the tag reader would read back otherwise, such as a keyword with the
+  list separator) are left out and named in the toolbar (`infoDropped`) and returned to a
+  live save or export as `infoDropped`, never refusing it; the writers only get what fits.
+  After a save the document's saved Info is what the file holds, read back from it, so a
+  field it left out is named again by the next save or export. A WAV or FLAC is certain only when
   its whole file is accounted for (the decoder accepts it, a WAV's data is whole sample
   frames, a FLAC has at least one complete frame, and nothing trails it: a FLAC with an ID3v1
   tag is locked); tags read but not certain stay the Info, carried into every save and export,
@@ -232,9 +240,13 @@ frame, and a FLAC of no whole frame, are not certain`, `review r9: one author ma
 and structured, for the writer and the read-back`, `review r9: a faithful encode and one save
 route, by the sniffed encoding and op kind`, `review r10: fields never throw into another file; a
 FLAC keeps its own author order`, `review r10: one closed encoding table, sniffed from the bytes,
-with exact extensions`; `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and
-names the Info a WAV cannot hold`, `a project with a source saves as a WAV without it, and the toolbar
-names it`;
+with exact extensions`, `review r11: an Info-only save rewrites only the tags of a WAV or FLAC
+of any coding; any other file refuses, never encodes`, `review r11: a sound-edit save only with
+the exact writer of the codec: no ALAC as AAC, no 64-bit float, no MP2 as MP3`, `review r11:
+fields are filtered once before writing, and the file read back is what it holds`;
+  `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and names the
+Info a WAV cannot hold`, `a project with a source saves as a WAV without it, and the save names
+it`;
   `apps/audio/tests/agent.test.ts`: `a sound file whose tags cannot be read opens with them
 marked unreadable, and the agent cannot edit its Info`, `saving a sound file whose only
 change is its Info rewrites its tags in place and keeps every other byte`, `Save As in the
@@ -242,20 +254,29 @@ same format copies the file when its Info fits; another format or option encodes
 what it cannot hold`, `a sound op encodes, faithfully: Save after a neutral track edit keeps
 every float sample`, `a save writes the encoding its format names, sniffed from the bytes,
 never a WAV in a .flac`, `review r10: a plain Save writes the encoding the bytes are, whatever
-the name says, float unclipped`, `review r10: a 64-bit float WAV saves as 64-bit float after a
-neutral edit`, `review r10: a new tab has no source to protect: Save and the recovery copy name
-what a WAV cannot hold`, `a save reads back the whole Info of the document, not only what changed
-since the open`;
+the name says, float unclipped`, `review r11: a 64-bit float WAV after a neutral edit is Save
+As, never narrowed under its name`, `review r11: an Info-only Save of an 8-bit WAV rewrites its
+tags, every sample byte as it was`, `review r11: after a save the Info saved is what the file
+holds, so the next export names the dropped field again`, `review r10: a new tab has no source
+to protect: Save and the recovery copy name what a WAV cannot hold`, `a save reads back the
+whole Info of the document, not only what changed since the open`;
   `packages/cli/tests/audio-meta.test.ts`: `a sound file opens with its own tags, so a second
 Info edit keeps the first`, `an Info-only apply rewrites the tags and keeps every sample of
 a float WAV`, `an Info-only apply rewrites a FLAC's tags in place and keeps its audio
 frames`, `a sound file whose tags cannot be read refuses an Info edit and stays as it was`,
   `an apply into the source writes all the Info or nothing; another file leaves out what its
-format cannot hold and names it`, `a same-format --out is another file: its
-Info is written there even when the source has no room`, `review r9: a write into the source
-takes every field asked, checked before writing, whatever the options and however the path is
-spelt`, `review r10: every audio write goes through one destination: a render over its source, a
-file symlink, a 64-bit float WAV`.
+format cannot hold and names it`, `a same-format --out is another file, still an Info-only
+retag: no room refuses it, --bits encodes it`, `review r9: a write into the source takes every
+field asked, checked before writing, whatever the options and however the path is spelt`,
+  `review r10: every audio write goes through one destination: a render over its source, a file
+symlink, a 64-bit float WAV refused`, `review r11: an Info-only write keeps the samples of any
+WAV, every field filtered once; one canonical destination for every render`;
+  `packages/cli/tests/music.test.ts`: `review r11: music render never writes over its own score,
+however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): every audio and
+  music write (apply, render, each `render --labels` part, music render) makes its output
+  canonical once (a link to nothing is refused), runs the allowed-roots check and the source
+  check on that path and writes exactly there; a render never replaces the project or score it
+  renders, and a part over a sound source must hold all of that part's Info.
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
 - **Recovery** copies of a project tab are projects.

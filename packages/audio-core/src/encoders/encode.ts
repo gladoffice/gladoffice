@@ -34,8 +34,8 @@ export async function encodeAudio(
   }: {
     /** WAV and FLAC: the PCM sample depth */
     bits?: 16 | 24
-    /** WAV: IEEE float of 32 or 64 bits instead, every sample as it is (One save rule) */
-    float?: 32 | 64
+    /** WAV: 32-bit IEEE float instead, every sample as it is (One save rule) */
+    float?: 32
     /** MP3: the constant bitrate, kbit/s (the encoder's default 192) */
     kbps?: number
     /** MP3: the encoder's bytes where it cannot be fetched (the CLI reads its file) */
@@ -46,7 +46,7 @@ export async function encodeAudio(
 ): Promise<Uint8Array> {
   if (format === 'wav')
     return float
-      ? (await import('../project-media')).writeFloatWav(channels, rate, float)
+      ? (await import('../project-media')).writeFloatWav(channels, rate)
       : writeWav(channels, rate, bits)
   if (format === 'flac') {
     // every FLAC export carries a comment block and PADDING, so Info can later be written

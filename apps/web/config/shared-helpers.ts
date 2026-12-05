@@ -325,7 +325,8 @@ export const audioEffectParts =
 /**
  * A sound file's tag reader and the one writer of Info into sound files (docs/format/
  * gladaudio.md, One save rule: `tags-file.ts`, `sound-write.ts`) as ONE chunk, `sound-tags`:
- * the Audio editor loads both together when a sound file opens, and the Music editor's audio
- * export the writer with its reader, so one request instead of two.
+ * the Audio editor imports both statically, since every sound file's open reads its tags, so
+ * the chunk is in Audio's first open and its budget (review r11); the Music editor's audio
+ * export loads the writer with its reader on use, one request instead of two.
  */
 export const soundTags = /\/packages\/audio-core\/src\/(?:tags-file|sound-write)\.ts$/
