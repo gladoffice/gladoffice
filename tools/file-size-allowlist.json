@@ -24,7 +24,7 @@
   "packages/artboard/src/export/gladoffice-file.ts": 1155,
   "packages/artboard/src/export/html/flow.ts": 1399,
   "packages/artboard/src/layout/convert.ts": 1241,
-  "packages/artboard/src/store/editorStore.svelte.ts": 1592,
+  "packages/artboard/src/store/editorStore.svelte.ts": 1575,
   "packages/artboard/src/template-rules/validate-rules.mjs": 1669,
   "packages/artboard/src/types.ts": 1727,
   "packages/artboard/src/utils/drawnReal.ts": 1604,

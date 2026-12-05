@@ -17,6 +17,10 @@ import { preview } from './responsive/preview.svelte'
 import { fitCanvas } from './actions'
 import { ui } from './uiState.svelte'
 import ResizeDialog from './dialogs/ResizeDialog.svelte'
+import type { Reply } from '@gladoffice/platform'
+import type { TemplateLibrary } from './config'
+import { createArtboardAgentSurface } from '../agent/surface'
+import { rolesTemplate } from '../agent/test-deck'
 
 vi.mock('./config', async (original) => ({
   ...(await original<object>()),
@@ -270,6 +274,96 @@ describe('the fit a document comes up with', () => {
     await fireEvent.click(document.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!)
     flushSync()
     expect([editor.doc.width, editor.doc.height]).toEqual([1123, 794])
+    expect(editor.zoom).toBeCloseTo(whole(1123, 794))
+    // undoing Resize comes up with the fit of the size it goes back to, and redoing it too
+    zoomByHand()
+    editor.undo()
+    flushSync()
+    expect(editor.zoom).toBeCloseTo(whole(794, 1123))
+    zoomByHand()
+    editor.redo()
+    flushSync()
+    expect(editor.zoom).toBeCloseTo(whole(1123, 794))
+    handle.dispose()
+  })
+
+  it('undoing and redoing a template that took the whole deck over come up with its fit', async () => {
+    const handle = await mount('deck', 1920, 1080)
+    await chooseAndApply(templateOf('presentation', 1920, 1080))
+    flushSync()
+    zoomByHand()
+    editor.undo()
+    flushSync()
+    expect(editor.zoom).toBeCloseTo(whole(1920, 1080))
+    zoomByHand()
+    editor.redo()
+    flushSync()
+    expect(editor.zoom).toBeCloseTo(whole(1920, 1080))
+    // an ordinary edit's undo keeps the zoom
+    editor.addPage()
+    flushSync()
+    zoomByHand()
+    editor.undo()
+    flushSync()
+    expect(editor.zoom).toBe(0.37)
+    handle.dispose()
+  })
+})
+
+describe('the fit after an AI change of the whole document or its size', () => {
+  const library: TemplateLibrary = {
+    index: [{ ...rolesTemplate('sunrise', 'Sunrise', '#ff7a00'), pages: undefined } as never],
+    loadCategory: async () => [],
+    load: async () => rolesTemplate('sunrise', 'Sunrise', '#ff7a00'),
+  }
+  async function agentRun() {
+    const agent = createArtboardAgentSurface({ templates: library })
+    const value = <T>(reply: Reply<T>): T => {
+      if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+      return reply.value
+    }
+    value(await agent.inspect({}))
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    let n = 0
+    return async (name: string, input: Record<string, unknown>) => {
+      const result = value(
+        await agent.execute({ runId: 'r', call: { id: `c${++n}`, name, input } }),
+      )
+      flushSync()
+      return JSON.parse(result.output) as Record<string, unknown>
+    }
+  }
+
+  it('apply_template keeping the content comes up with the fit', async () => {
+    const handle = await mount('deck', 1920, 1080)
+    editor.loadDoc(docOf('deck', 1920, 1080, 2))
+    flushSync()
+    const call = await agentRun()
+    zoomByHand()
+    expect(await call('apply_template', { id: 'sunrise' })).toMatchObject({ keptContent: true })
+    expect(editor.zoom).toBeCloseTo(whole(1920, 1080))
+    handle.dispose()
+  })
+
+  it('write_design comes up with the fit, at a preview width too', async () => {
+    const handle = await mount('site', 1440, 3000)
+    preview.set(390)
+    flushSync()
+    const call = await agentRun()
+    zoomByHand()
+    await call('write_design', {
+      document: { name: 'Bakery', pages: [{ elements: [{ type: 'text', text: 'Fresh bread' }] }] },
+    })
+    expect(preview.active).toBe(false)
+    expect(editor.zoom).toBeCloseTo(whole(1440, 900))
+    handle.dispose()
+  })
+
+  it('resizeDocument comes up with the fit of the new size', async () => {
+    const handle = await mount('design', 794, 1123)
+    const call = await agentRun()
+    zoomByHand()
+    await call('design_apply', { ops: [{ op: 'resizeDocument', width: 1123, height: 794 }] })
     expect(editor.zoom).toBeCloseTo(whole(1123, 794))
     handle.dispose()
   })

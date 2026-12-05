@@ -436,11 +436,21 @@ describe('artboard agent template tools', () => {
     const { begin } = open(deckWithContent())
     const run = await begin('opened')
     const before = editor.opened
-    await run.call('apply_template', { id: 'forest-pitch', sampleContent: true })
+    const taken = out(await run.call('apply_template', { id: 'forest-pitch', sampleContent: true }))
+    expect(taken).toMatchObject({ applied: true, keptContent: false })
     expect(editor.opened).toBe(before + 1)
-    // keeping the content in another template's design replaces the whole design too
-    await run.call('apply_template', { id: 'sunrise-pitch' })
+    // an edit makes it the user's content: keeping it in another template's design replaces
+    // the whole design too
+    const title = textsOf(editor.doc.pages[0]!)[0]!
+    await run.call('design_apply', { ops: [{ op: 'setText', id: title.id, text: 'Harbor' }] })
+    const kept = out(await run.call('apply_template', { id: 'sunrise-pitch' }))
+    expect(kept).toMatchObject({ applied: true, keptContent: true })
     expect(editor.opened).toBe(before + 2)
+    // undoing and redoing it comes up with the fit again
+    editor.undo()
+    expect(editor.opened).toBe(before + 3)
+    editor.redo()
+    expect(editor.opened).toBe(before + 4)
   })
 
   it("apply_template keeps a design's content", async () => {

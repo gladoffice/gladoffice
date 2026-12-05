@@ -6,6 +6,7 @@ import type { Attachment } from 'svelte/attachments'
 import { editor, FIT_MARGIN } from '../../store/editorStore.svelte'
 import { clamp } from '../../utils/geometry'
 import { pageHeight } from '../../utils/pages'
+import { preview } from '../responsive/preview.svelte'
 
 /** px per `deltaMode` unit: pixels, lines, pages */
 const UNIT = [1, 16, 800]
@@ -31,7 +32,9 @@ export const canvasWheel: Attachment<HTMLDivElement> = (el) => {
       })
       return
     }
-    const ph = pageHeight(editor.doc, editor.page) * editor.zoom
+    // the page as drawn: at a preview width, its laid-out height, not the stored desktop one
+    const drawn = (preview.active && preview.layout?.height) || pageHeight(editor.doc, editor.page)
+    const ph = drawn * editor.zoom
     const vh = el.clientHeight
     // a fitted page wholly in view: the wheel turns the page, as PowerPoint's
     if (!e.shiftKey && editor.isFitted() && ph <= vh) {

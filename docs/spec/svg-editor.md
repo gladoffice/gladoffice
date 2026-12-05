@@ -482,12 +482,17 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     artboard never sits under them, and keep a 24 px margin on every side of that area, the
     image editor's fit margin (owner request, 2026-12-05; it was 56 px across and 97 px
     down); a canvas smaller than 240 px along an axis keeps a tenth of its size instead,
-    so the drawing keeps most of a small canvas. A new file, an opened file and a mode
-    change come up with **Fit width & height** (owner request, 2026-12-05; it was the whole
-    artboard capped at 100 %). Tests (`CanvasStage.fit.test.ts`): `a fitted artboard keeps
-clear of the zoom controls`, `a small canvas shrinks the margin to a tenth of its size`, `a
-new or opened artboard comes up with fit width & height and a 24 px margin`, `a mode change
-fits the artboard into the view`.
+    so the drawing keeps most of a small canvas. A new file, an opened file, a new artboard
+    size, another drawing in the open canvas (**Open the markup instead**, a Lottie import)
+    and a mode change come up with **Fit width & height** (owner request, 2026-12-05; it was
+    the whole artboard capped at 100 %). A view still fitted (nothing zoomed or panned it
+    since) fits again in the same way as the canvas resizes, as in the design editor (the
+    inspector opening on a phone); a zoom by hand stays. Tests (`CanvasStage.fit.test.ts`):
+    `a fitted artboard fits again as the canvas resizes; a zoom by hand stays`, `Open the
+markup instead fits the drawing it opens`, `a fitted artboard keeps clear of the zoom
+controls`, `a small canvas shrinks the margin to a tenth of its size`, `a new or opened
+artboard comes up with fit width & height and a 24 px margin`, `a mode change fits the
+artboard into the view`.
   - **Scrollbars** (owner request, 2026-11-24): while the artboard is not wholly in view,
     a horizontal and a vertical scrollbar over the canvas show and pan it, the scrollable
     area the artboard with a 56 px margin (the shared `CanvasScrollbars`, editors.md,

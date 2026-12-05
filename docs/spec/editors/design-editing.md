@@ -832,16 +832,19 @@ Owner request, 2026-11-09 (the keyboard button and the order of the first two, 2
   **Fit width & height** (a long design page too: there is no long-page width fit any
   more), Website & App with **Fit viewport**.
   - **When.** One rule, no guess from the document's id or size: the fit runs when the
-    document's content is replaced or another page is shown. The store counts the whole
-    documents that come in (`editor.opened`): a new file, an opened file, a template taking
-    the whole design over in the Templates panel (with or without keeping the content,
-    a website replaced by an app template too) and the agent's `apply_template`. The canvas
-    (`comeUp` in `components/actions.ts`) fits when that count or the page shown changes:
-    another page of a design, a website or an app comes up with the kind's fit (at a
-    preview width too, where Fit viewport fits the preview's screen); another slide keeps
-    the deck's view (a fit, or the zoom). Resize asks for the kind's fit itself. A canvas
-    mounted again on the same document and page (Slide Sorter or Outline back to Normal)
-    keeps the view the user left.
+    document's content is replaced, its page size changes or another page is shown. A new
+    or opened file counts in `editor.opened`; a step that replaces the whole document or
+    changes its page size carries a refit mark (`editor.refit()`, kept with its history
+    entry), so applying it, undoing it and redoing it count too. Such steps: a template
+    taking the whole design over in the Templates panel (with or without keeping the
+    content, a website replaced by an app template too), the agent's `apply_template`,
+    `write_design` and `write_content`, Resize, the new-design size chooser and the agent's
+    `resizeDocument`. Other edits and their undo never move the view. The canvas (`comeUp`
+    in `components/actions.ts`) fits when that count or the page shown changes: another
+    page of a design, a website or an app comes up with the kind's fit (at a preview width
+    too, where Fit viewport fits the preview's screen); another slide keeps the deck's view
+    (a fit, or the zoom). A canvas mounted again on the same count and page (Slide Sorter or
+    Outline back to Normal) keeps the view the user left.
   - **Preview.** A whole document that comes in drops the preview size before its fit, so
     it never fits the old document's screen. A canvas still fitted, at a preview width too,
     fits again in the same way as it resizes; a zoom by hand stays.
@@ -855,9 +858,17 @@ up with <fit>` for each of Design, Slides, Video, Website and App, `a website th
 app template comes up with the app's screen, not the old preview's`, `another page at a
 preview width comes up with fit viewport at that width`, `a canvas fitted at a preview width
 fits again as it resizes; a zoom by hand stays`, `back from Slide Sorter the deck keeps the
-zoom the user chose`, `Resize comes up with the kind's fit at the new size`;
+zoom the user chose`, `Resize comes up with the kind's fit at the new size` (its undo and
+    redo too), `undoing and redoing a template that took the whole deck over come up with its
+fit`, `apply_template keeping the content comes up with the fit`, `write_design comes up with
+the fit, at a preview width too`, `resizeDocument comes up with the fit of the new size`;
     (`agent/surface-templates.test.ts`) `apply_template takes the whole document in, so it
 comes up with its kind's fit`.
+  - **The wheel at a preview width** measures the page as drawn, its laid-out height, not
+    the stored desktop one: a fitted phone page longer than its screen scrolls before the
+    wheel turns to the next page. Acceptance (`components/canvas/habits.test.ts`): `at a
+preview width the wheel measures the laid-out page: a phone page longer than its screen
+scrolls`.
 - Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
   Slide Master view and at a Website & App preview width (where they fit the preview's
   width and its laid-out page, not the stored design's). Fit width & height always fits the

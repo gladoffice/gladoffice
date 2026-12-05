@@ -183,19 +183,16 @@
     }
 
     editor.viewport.fitHandler = fit
-    let fittedOnce = false
-    const applyInitialFit = () => {
-      if (fittedOnce) return
-      const fitted = fit()
-      if (!fitted) return
-      fittedOnce = true
-      editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
+    // the first fit once the canvas has a size; then a still fitted view (nothing zoomed or
+    // panned it) fits again in the same way as the canvas resizes (the inspector opens)
+    let fitted = false
+    const refit = () => {
+      const mode = fitted ? editor.viewport.fittedAs() : 'page'
+      if (mode) fitted = editor.viewport.fit(mode) || fitted
     }
-    const frame = requestAnimationFrame(applyInitialFit)
+    const frame = requestAnimationFrame(refit)
     const observer =
-      typeof ResizeObserver === 'undefined' || !workspace
-        ? null
-        : new ResizeObserver(applyInitialFit)
+      typeof ResizeObserver === 'undefined' || !workspace ? null : new ResizeObserver(refit)
     if (workspace) observer?.observe(workspace)
 
     return () => {
@@ -212,10 +209,7 @@
     const mode = editor.mode.mode
     if (mode === fittedMode) return
     fittedMode = mode
-    const frame = requestAnimationFrame(() => {
-      const fitted = editor.viewport.fitHandler?.()
-      if (fitted) editor.viewport.setViewport(fitted.zoom, fitted.panX, fitted.panY)
-    })
+    const frame = requestAnimationFrame(() => editor.viewport.fit())
     return () => cancelAnimationFrame(frame)
   })
 

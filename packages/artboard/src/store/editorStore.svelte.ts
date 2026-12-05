@@ -89,6 +89,7 @@ import { provideCanvasHost } from '../components/canvas/host'
 import { designedCount, StandardPagesStore, withoutGenerated } from './standard-pages'
 import { sameTree } from './same-tree'
 import { relaidOut } from './relaid-out'
+import { FIT_MARGIN, fitView, type FitMode } from './fit-view'
 
 export { findElement, relaidOut }
 
@@ -100,24 +101,7 @@ interface TextStep {
   selection: { id: string; start: number; end: number } | null
 }
 
-export const FIT_MARGIN = 56
-/** a video's frame: the preview stage's margin, so the frame keeps its size on Play (video.md, 3) */
-export const VIDEO_FIT_MARGIN = 24
-/** the margin a whole-page fit keeps along the axis that limits it (a third of the other) */
-export const FIT_TIGHT_MARGIN = Math.round(FIT_MARGIN / 3)
-
-/**
- * The zoom that puts a whole `width` × `height` page in a `vw` × `vh` canvas: the axis that
- * limits it (the page's height in a wide canvas, its width in a tall one) keeps the tight
- * margin and the other the full one; of the two ways round, the larger page.
- */
-function fitAllZoom(vw: number, vh: number, width: number, height: number): number {
-  const z = (across: number, down: number) =>
-    Math.min((vw - across * 2) / width, (vh - down * 2) / height)
-  return Math.max(z(FIT_MARGIN, FIT_TIGHT_MARGIN), z(FIT_TIGHT_MARGIN, FIT_MARGIN))
-}
-/** how a fit fills the canvas (`editor.fit`; 'viewport' fits a site's screen as 'page') */
-export type FitMode = 'page' | 'width' | 'viewport'
+export { FIT_MARGIN, FIT_TIGHT_MARGIN, VIDEO_FIT_MARGIN, type FitMode } from './fit-view'
 export const MIN_ZOOM = 0.1
 export const MAX_ZOOM = 5
 
@@ -338,9 +322,19 @@ class EditorStore {
   /** the name a new document was made with (the shell's "Untitled …"): a document that
    * still has it reports a new name of its own as a real one */
   untitledName = UNTITLED_DESIGN
-  /** counts the whole documents that came in (new, open, a template taking it over): each
-   * comes up with its kind's fit (actions.ts, comeUp) */
+  /** counts the whole documents that came in (new, open) and the steps that replaced one or
+   * changed its page size, done, undone or redone: each comes up with its kind's fit
+   * (actions.ts, comeUp) */
   opened = $state(0)
+  /** the states such a step made, so that undoing and redoing it fit again */
+  #refits = new WeakSet<ArtboardDocument>()
+
+  /** the step just made replaced the whole document or changed its page size (a template,
+   * Resize, the AI's write_design): it comes up with its kind's fit */
+  refit() {
+    this.#refits.add(this.doc)
+    this.opened++
+  }
 
   loadDoc(doc: ArtboardDocument) {
     this.opened++
@@ -477,7 +471,11 @@ class EditorStore {
   amendFrom(base: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean {
     const at = this.doc === base ? this.past.length : this.past.indexOf(base)
     if (at < 0) return false
-    const amend = (doc: ArtboardDocument) => produce(doc, fn)
+    const amend = (doc: ArtboardDocument) => {
+      const next = produce(doc, fn)
+      if (this.#refits.has(doc)) this.#refits.add(next) // a refit step keeps its mark
+      return next
+    }
     this.past = [...this.past.slice(0, at), ...this.past.slice(at).map(amend)]
     this.future = this.future.map(amend)
     this.doc = amend(this.doc)
@@ -489,6 +487,7 @@ class EditorStore {
     if (this.#textHistory(false)) return
     const prev = this.past.at(-1)
     if (!prev) return
+    if (this.#refits.has(this.doc)) this.opened++
     this.future = [this.doc, ...this.future].slice(0, HISTORY_LIMIT)
     this.past = this.past.slice(0, -1)
     this.#restore(prev)
@@ -498,6 +497,7 @@ class EditorStore {
     if (this.#textHistory(true)) return
     const next = this.future[0]
     if (!next) return
+    if (this.#refits.has(next)) this.opened++
     this.past = [...this.past, this.doc].slice(-HISTORY_LIMIT)
     this.future = this.future.slice(1)
     this.#restore(next)
@@ -984,9 +984,7 @@ class EditorStore {
 
   // ───────────────────────── pages
 
-  /** `cameIn`: a whole document came in (a template took it over), counted in `opened` */
-  setPageIndex(i: number, cameIn = false) {
-    if (cameIn) this.opened++
+  setPageIndex(i: number) {
     this.pageIndex = clamp(i, 0, this.doc.pages.length - 1)
     this.pageRange = []
     this.select([])
@@ -1358,12 +1356,11 @@ class EditorStore {
   }
 
   /**
-   * Fit the page to the viewport. 'page' (Fit width & height): all of it; 'width': its
-   * width, from the top; 'viewport': `shown` whole (a website's screen; `fitCanvas` passes
-   * it). The fit a document comes up with is its kind's (`OPENING_FIT` in actions.ts).
-   * `shown` is the size drawn on the canvas when it is not the stored page's (a preview
-   * width). A canvas with no size yet (a restored tab mounting hidden) keeps the fit
-   * pending: it counts as fitted, so the first resize that gives it a size fits it.
+   * Fit the page to the viewport (`fitView`): 'page' (Fit width & height), 'width' or
+   * 'viewport' (`shown` whole, a website's screen; `fitCanvas` passes it). `shown` is the size
+   * drawn on the canvas when it is not the stored page's (a preview width). A canvas with no
+   * size yet (a restored tab mounting hidden) keeps the fit pending: it counts as fitted, so
+   * the first resize that gives it a size fits it.
    */
   fit(mode: FitMode, shown = { width: this.doc.width, height: pageHeight(this.doc, this.page) }) {
     const { width: vw, height: vh } = this.viewportSize
@@ -1372,24 +1369,10 @@ class EditorStore {
       return
     }
     this.#pendingFit = null
-    const { width, height } = shown
-    // a video's frame above its timeline always shows whole, as large as the preview
-    // stage draws it (docs/spec/video.md, 3)
-    const video = isVideo(this.doc)
-    const m = video ? VIDEO_FIT_MARGIN : FIT_MARGIN
-    const long = mode === 'width'
-    const z = clamp(
-      long
-        ? (vw - m * 2) / width
-        : video
-          ? Math.min((vw - m * 2) / width, (vh - m * 2) / height)
-          : fitAllZoom(vw, vh, width, height),
-      0.05,
-      2,
-    )
-    this.zoom = z
-    this.pan = { x: (vw - width * z) / 2, y: long ? m : (vh - height * z) / 2 }
-    this.#fitted = { zoom: z, ...this.pan, mode }
+    const { zoom, pan } = fitView(mode, this.viewportSize, shown, isVideo(this.doc))
+    this.zoom = zoom
+    this.pan = pan
+    this.#fitted = { zoom, ...pan, mode }
   }
 
   /** the zoom and pan the last fit gave */

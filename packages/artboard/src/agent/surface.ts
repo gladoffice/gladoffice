@@ -463,12 +463,13 @@ export function createArtboardAgentSurface(
     if (store.pageIndex >= store.doc.pages.length) store.setPageIndex(store.doc.pages.length - 1)
     return true
   }
-  /** Run one store change and count it in the run's history steps. */
-  const edit = (runId: string, change: () => boolean) => {
+  /** Run one store change and count it in the run's history steps (`refit`: store.refit) */
+  const edit = (runId: string, change: () => boolean, refit = false) => {
     const before = store.doc
     const past = store.past
     const previous = runs.get(runId)
     if (!change()) return false
+    if (refit) store.refit()
     // the AI's change landed: sent annotations are done (docs/spec/ai.md, Annotate for AI)
     marks.landed()
     // forget runs whose start left the history for good (a new document, the history limit)
@@ -1052,7 +1053,7 @@ export function createArtboardAgentSurface(
           const lowContrast = lowContrastTexts(next).filter((low) => !unreadable.has(low.id))
           // text the batch hid under a new card or shape ("look more modern" covered slides)
           const hidden = hiddenTexts(next, store.doc)
-          edit(run.id, () => install(next))
+          edit(run.id, () => install(next), names.split(', ').includes('resizeDocument'))
           return edited(
             {
               applied: true,
@@ -1102,7 +1103,7 @@ export function createArtboardAgentSurface(
             draft.height = built.doc.height
             draft.name = built.doc.name
           })
-          edit(run.id, () => install(next))
+          edit(run.id, () => install(next), true)
           store.setPageIndex(0)
           return edited(
             {
@@ -1246,13 +1247,12 @@ export function createArtboardAgentSurface(
             resolveKind(doc) === 'video' ||
             !doc.pages.some((p) => holdsContent(p.elements))
           if (sample) {
-            // a video's library music from the template joins once rendered, as with New
-            // from template (docs/spec/video.md, 1)
+            // a video's library music joins once rendered, as with New from template (video.md, 1)
             const music = templateMusicFor(doc, template)
             const next = produce(doc, (d) => takeTemplate(d as ArtboardDocument, template))
-            edit(run.id, () => install(next))
+            edit(run.id, () => install(next), true)
             videoTemplateTaken(music, { token: templateApplied(), base: store.doc })
-            store.setPageIndex(0, true) // a whole document came in: its kind's fit
+            store.setPageIndex(0)
             sampleDoc = store.doc
             const listed = sampleTextOf(store.doc, template)
             return edited(
@@ -1284,9 +1284,9 @@ export function createArtboardAgentSurface(
             keepInTemplate(d as ArtboardDocument, result.pages, template.id),
           )
           const own = wordsOf(store.doc.pages.map((p) => p.elements))
-          edit(run.id, () => install(next))
+          edit(run.id, () => install(next), true)
           store.checkTextFit(result.fit)
-          store.setPageIndex(0, true) // the whole design came in: its kind's fit
+          store.setPageIndex(0)
           return edited(
             {
               applied: true,
@@ -1400,7 +1400,7 @@ export function createArtboardAgentSurface(
                 'Content rejected',
               )
           }
-          edit(run.id, () => install(next))
+          edit(run.id, () => install(next), true)
           store.checkTextFit(fit)
           store.setPageIndex(0)
           const n = result.pages.length

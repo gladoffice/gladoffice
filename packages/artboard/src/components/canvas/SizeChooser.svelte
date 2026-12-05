@@ -20,7 +20,7 @@
   const choose = (width: number, height: number) => {
     if (editor.doc.width === width && editor.doc.height === height) return
     editor.resizeDoc(width, height, true)
-    editor.fit('page')
+    editor.refit() // whole, as a design or a video comes up, on undo and redo too
   }
 </script>
 

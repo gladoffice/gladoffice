@@ -421,8 +421,25 @@ class ViewportState {
   }
 
   zoomToFit(mode: FitMode = 'page'): void {
-    const fitted = this.fitHandler?.(mode) ?? { zoom: 0.8, panX: 0, panY: 0 }
+    if (!this.fit(mode)) this.setViewport(0.8, 0, 0)
+  }
+
+  /** the last fit; the view counts as fitted while it still shows it */
+  #fit: { zoom: number; panX: number; panY: number; mode: FitMode } | null = null
+
+  /** Fits the artboard when the canvas can measure it; false when it cannot. */
+  fit(mode: FitMode = 'page'): boolean {
+    const fitted = this.fitHandler?.(mode)
+    if (!fitted) return false
     this.setViewport(fitted.zoom, fitted.panX, fitted.panY)
+    this.#fit = { ...fitted, mode }
+    return true
+  }
+
+  /** whether nothing zoomed or panned the view since its last fit, and that fit's kind */
+  fittedAs(): FitMode | null {
+    const f = this.#fit
+    return f && f.zoom === this.zoom && f.panX === this.panX && f.panY === this.panY ? f.mode : null
   }
 }
 

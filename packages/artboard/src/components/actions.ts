@@ -226,20 +226,21 @@ const OPENING_FIT: Record<DocKind, FitMode> = {
   app: 'viewport',
 }
 
-/** the kind's fit (OPENING_FIT); Resize asks for it too */
+/** the kind's fit (OPENING_FIT) */
 export function fitOnOpen(): void {
   fitCanvas(OPENING_FIT[resolveKind(editor.doc)])
 }
 
-/** the document (`editor.opened`) and page the canvas last came up with */
+/** the count (`editor.opened`) and page the canvas last came up with */
 let shown = { opened: -1, page: '' }
 
 /**
- * The canvas shows `page` of the document `editor.opened` counts. A whole document that came
- * in (new, open, a template taking it over) drops the old preview size and comes up with its
- * kind's fit; another page of a design, a website or an app does too, at a preview width as
- * well; another slide keeps the deck's view (editor.showPage). The same document and page
- * again (the canvas mounted anew: Slide Sorter or Outline back to Normal) keeps the view.
+ * The canvas shows `page` after `editor.opened` whole documents and refit steps. A document
+ * that came in or a step that replaced it or changed its page size (a template, Resize; done,
+ * undone or redone: editor.refit) drops the old preview size and comes up with its kind's
+ * fit; another page of a design, a website or an app does too, at a preview width as well;
+ * another slide keeps the deck's view (editor.showPage). The same count and page again (the
+ * canvas mounted anew: Slide Sorter or Outline back to Normal) keeps the view.
  */
 export function comeUp(page: string): void {
   const sameDoc = shown.opened === editor.opened

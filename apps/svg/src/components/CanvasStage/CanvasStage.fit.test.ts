@@ -3,7 +3,9 @@
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createBlankProject } from '../../model/factories'
+import { createBlankProject, createRect } from '../../model/factories'
+import { serializeSvgFile } from '../../io/svg-file'
+import { openSvgText } from '../../utils/file-operations'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
 import CanvasStage from './CanvasStage.svelte'
@@ -46,6 +48,63 @@ function canvasOf(w: number, h: number) {
 }
 
 describe('canvas fit', () => {
+  it('a fitted artboard fits again as the canvas resizes; a zoom by hand stays', async () => {
+    let size = { w: 1200, h: 500 }
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => size.w)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => size.h)
+    let resize = () => {}
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: () => void) {
+          resize = cb
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    const editor = new Editor()
+    editor.document.replaceProject(createBlankProject(), true)
+    enterMode(editor, 'design')
+    render(CanvasStage, { context: editorContext(editor) })
+    await nextFrame()
+    expect(editor.viewport.zoom).toBeCloseTo((500 - 2 * MARGIN) / 600)
+    // the inspector opens: the canvas is lower, and the still fitted artboard fits it
+    size = { w: 1200, h: 300 }
+    resize()
+    expect(view(editor)).toEqual({ zoom: (300 - 2 * MARGIN) / 600, panX: 0, panY: 0 })
+    // zoomed by hand: a resize leaves the zoom
+    editor.viewport.setViewport(1.5, 0, 0)
+    size = { w: 1200, h: 500 }
+    resize()
+    expect(editor.viewport.zoom).toBe(1.5)
+    vi.unstubAllGlobals()
+  })
+
+  it('Open the markup instead fits the drawing it opens', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1200)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500)
+    const editor = new Editor()
+    editor.document.replaceProject(createBlankProject(), true)
+    enterMode(editor, 'design')
+    render(CanvasStage, { context: editorContext(editor) })
+    await nextFrame()
+    // a saved drawing of the same size whose markup was edited elsewhere
+    const rect = createRect({ id: 'r', name: 'Box', width: 20, height: 10 })
+    const project = { ...createBlankProject(), nodes: { r: rect }, rootIds: ['r'] }
+    const edited = serializeSvgFile(project).replace('width="20"', 'width="35"')
+    let action: { onClick: () => void } | undefined
+    vi.spyOn(editor, 'showToast').mockImplementation((_m, _k, a) => {
+      action = a as typeof action
+    })
+    openSvgText(editor, edited, 'box.svg', {})
+    editor.viewport.setViewport(3, 40, -60)
+    action!.onClick()
+    flushSync()
+    await nextFrame()
+    expect(view(editor)).toEqual({ zoom: (500 - 2 * MARGIN) / 600, panX: 0, panY: 0 })
+  })
+
   it('a fitted artboard keeps clear of the zoom controls', async () => {
     canvasOf(1200, 500)
     const editor = new Editor()
