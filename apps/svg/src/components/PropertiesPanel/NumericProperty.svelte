@@ -46,6 +46,8 @@
   function commit() {
     if (typed !== null && mergeKey) onCommit?.(mergeKey)
     typed = null
+    // the next edit, in a field still focused after Enter, is an undo step of its own
+    mergeKey = nextMergeKey(fieldKey)
   }
 </script>
 

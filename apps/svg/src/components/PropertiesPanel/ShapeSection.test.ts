@@ -99,6 +99,21 @@ describe('Properties › Rectangle and Ellipse', () => {
     expect(box.current<RectNode>()).toMatchObject({ rx: 30, ry: 3 })
   })
 
+  it('Enter ends an undo step: the next typing in the field is one of its own', () => {
+    const box = setup({ ...rect('box', { x: 10, y: 10 }), rx: 1 } as RectNode)
+    const input = box.view.getByRole('spinbutton', { name: 'Radius X' }) as HTMLInputElement
+    fireEvent.focus(input)
+    for (const value of ['5', '8']) {
+      input.value = value
+      fireEvent.input(input)
+      fireEvent.keyDown(input, { key: 'Enter' })
+      flushSync()
+    }
+    expect(box.current<RectNode>().rx).toBe(8)
+    box.editor.document.undo()
+    expect(box.current<RectNode>().rx).toBe(5)
+  })
+
   it('typing an angle digit by digit keeps the other angle and the arc type', () => {
     const oval = setup(
       createEllipse({ id: 'o', rx: 40, ry: 20, startAngle: 3, endAngle: 90, arcType: 'chord' }),
