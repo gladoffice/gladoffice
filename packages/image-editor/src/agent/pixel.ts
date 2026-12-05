@@ -84,7 +84,14 @@ export const PIXEL_OPS: OpDef[] = [
       pixels: {
         type: 'array',
         maxItems: 65536,
-        items: { type: 'object', fields: { x: req(int(0)), y: req(int(0)), color: req(RGBA) } },
+        items: {
+          type: 'object',
+          fields: {
+            x: req(int(0, undefined, 'picture px, ≥ 0')),
+            y: req(int(0, undefined, 'picture px, ≥ 0')),
+            color: req(RGBA),
+          },
+        },
         description: 'the pixels to set',
       },
       rows: {
@@ -113,8 +120,8 @@ export const PIXEL_OPS: OpDef[] = [
     name: 'bucket',
     note: 'the Paint bucket at the pixel (x, y): the pixels within tolerance of its colour, connected (contiguous) or everywhere, inside the selection',
     fields: {
-      x: req(COORD('inside the picture')),
-      y: req(COORD('inside the picture')),
+      x: req(COORD('≥ 0, inside the picture')),
+      y: req(COORD('≥ 0, inside the picture')),
       color: { type: 'color', named: true, description: 'default foreground' },
       tolerance: int(0, 100, 'percent; default 0 in pixel art mode, else 15'),
       contiguous: { type: 'boolean', description: 'default true' },
