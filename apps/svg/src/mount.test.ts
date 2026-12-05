@@ -207,6 +207,35 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('a recovery capture holds a committed edit and leaves out a pending one', async () => {
+    const tab = await open(svgFile(SOURCE))
+    const field = (name: string) =>
+      tab.host.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`)!
+    const type = (input: HTMLInputElement, value: string) => {
+      input.focus()
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      flushSync()
+    }
+    type(field('Height'), '70')
+    field('Height').blur()
+    flushSync()
+    type(field('Width'), '88')
+    const read = (file: OfficeFile) =>
+      readSvgFile(new TextDecoder().decode(file.bytes), 'drawing.svg').project
+    expect(read(await tab.handle.save({ background: true }))).toMatchObject({
+      width: 100,
+      height: 70,
+    })
+    // the typed width is still there to send
+    expect(document.activeElement).toBe(field('Width'))
+    expect(field('Width').value).toBe('88')
+    field('Width').blur()
+    flushSync()
+    expect(read(await tab.handle.save())).toMatchObject({ width: 88, height: 70 })
+    tab.handle.dispose()
+  })
+
   it('an animated svg round-trips through save and open', async () => {
     const base = createDefaultProject()
     const [backdrop, group] = base.rootIds

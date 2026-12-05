@@ -134,6 +134,32 @@ describe('editing several layers at once', () => {
     expect(artboard()).toMatchObject({ width: 800, height: 500 })
   })
 
+  it('a field left as a new selection removes it sends nothing', () => {
+    const { editor, view } = setup([createRect({ id: 'a' })])
+    editor.selection.clear()
+    flushSync()
+    const width = view.getByRole('spinbutton', { name: 'Width' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '77'
+    fireEvent.input(width)
+    // a layer row's click() selects without moving the focus; Chromium blurs the field as
+    // its panel goes, before any reset of it runs
+    const { remove } = Element.prototype
+    Element.prototype.remove = function (this: Element) {
+      if (this.contains(width)) fireEvent.blur(width)
+      remove.call(this)
+    }
+    try {
+      editor.selection.select(['a'])
+      flushSync()
+    } finally {
+      Element.prototype.remove = remove
+    }
+    expect(view.queryByRole('spinbutton', { name: 'Width' })).toBeNull()
+    expect(editor.document.project.width).toBe(800)
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
   it('typed text is dropped by an undo and redo, though they bring the document back', () => {
     const { editor, view, node } = setup([createRect({ id: 'a', width: 10, height: 10 })])
     const height = view.getByRole('spinbutton', { name: 'H' }) as HTMLInputElement

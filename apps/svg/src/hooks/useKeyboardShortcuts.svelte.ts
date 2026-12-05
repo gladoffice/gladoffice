@@ -280,7 +280,12 @@ function onZoomKey(editor: Editor, action: ZoomKey | undefined, event: KeyboardE
  */
 function saveFromField(editor: Editor, event: KeyboardEvent): void {
   if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's') return
-  if (event.isComposing || !isEditableTarget(event.target)) return
+  if (!isEditableTarget(event.target)) return
+  // nothing saves while an input method composes: the key is the composition's
+  if (event.isComposing) {
+    event.stopPropagation()
+    return
+  }
   if (event.target instanceof HTMLElement) event.target.blur()
   event.preventDefault()
   event.stopPropagation()

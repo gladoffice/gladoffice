@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
   import type { HTMLInputAttributes } from 'svelte/elements'
+  import type { BoneId, NodeId } from '../model/types'
   import { getEditor } from '../store/editor.svelte'
   import { nextMergeKey } from './PropertiesPanel/fields'
 
@@ -42,16 +43,20 @@
     typed = null
   })
   /**
-   * The document's revision when the typing started: a commit that runs before the reset
-   * above (Chromium blurs a field as a redo removes its panel) still sends nothing.
+   * The document's revision and the selection when the typing started: a commit that runs
+   * before the reset above (Chromium blurs a field as a redo or a new selection removes its
+   * panel) still sends nothing.
    */
-  let typedAt = -1
+  let typedAt: { revision: number; ids: NodeId[]; bone: BoneId | null } | null = null
 
   function commit() {
     const text = typed
     typed = null
     const number = Number(text)
-    const current = typedAt === editor.document.revision
+    const current =
+      typedAt?.revision === editor.document.revision &&
+      typedAt.ids === editor.selection.selectedIds &&
+      typedAt.bone === editor.selection.selectedBoneId
     if (current && text !== null && text.trim() !== '' && Number.isFinite(number)) {
       // one undo step per commit, also in a field still focused after Enter
       const key = nextMergeKey(fieldKey)
@@ -71,7 +76,12 @@
     if (event.key === 'Enter') commit()
   }}
   oninput={(event) => {
-    if (typed === null) typedAt = editor.document.revision
+    if (typed === null)
+      typedAt = {
+        revision: editor.document.revision,
+        ids: editor.selection.selectedIds,
+        bone: editor.selection.selectedBoneId,
+      }
     typed = event.currentTarget.value
   }}
 />
