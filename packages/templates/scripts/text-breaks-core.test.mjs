@@ -24,6 +24,10 @@ describe('breakKind: what a line break between two characters of one unspaced ru
     assert.equal(breakKind('カ', 'ナ'), undefined)
     assert.equal(breakKind('한', '1'), undefined)
     assert.equal(breakKind('ก', 'ข'), undefined)
+    // CJK punctuation joins a digit with no space either side: a sentence breaks there
+    assert.equal(breakKind('，', '1'), undefined)
+    assert.equal(breakKind('、', '3'), undefined)
+    assert.equal(breakKind('9', '％'), undefined)
   })
   test('punctuation with no digit or letter pair breaks nothing', () => {
     assert.equal(breakKind('d', '.'), undefined)

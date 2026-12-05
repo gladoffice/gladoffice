@@ -13,9 +13,12 @@
  * module decides what is a problem, so it is pure and unit-testable.
  */
 
-/** scripts whose lines may break between any two characters (no spaces between words) */
+/**
+ * scripts whose lines may break between any two characters (no spaces between words), and
+ * the CJK punctuation and fullwidth forms written with them
+ */
 const BREAKS_ANYWHERE =
-  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\u3000-\u303f\uff00-\uffef]/u
 /** after these a line may break, so a break there is no fault */
 const BREAK_AFTER = /[-‐‑–—/­]/
 
