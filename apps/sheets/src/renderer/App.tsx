@@ -62,7 +62,7 @@ import {
   type StatusBarFunc,
   type StatusBarStatsFilter,
 } from './status-bar-stats'
-import { type PageLayoutContext } from './page-layout-actions'
+import type { PageLayoutContext } from './header-footer-apply'
 import { type CsvExportContext } from './csv-export'
 import { handleSave as handleSaveImpl, type SaveContext } from './save-actions'
 import {

@@ -9,7 +9,6 @@ import {
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
-import { browserEntrySource } from './archive-source'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 import type { TextOpened, TextOpenOptions } from './engine-tasks'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
@@ -599,8 +598,13 @@ export async function createSheetsBridge(
     },
     readPivotDefinition: async (request: Parameters<DesktopApi['readPivotDefinition']>[0]) => {
       const s = sessionFor(request.sessionId)
+      // the archive reader and its part parsers load with the first pivot read, out of
+      // Sheets' first open (the save loads them in engine-tasks.ts)
+      const [{ browserEntrySource }, { parsePivotDefinition }] = await Promise.all([
+        import('./archive-source'),
+        import('@gladoffice/xlsx-gateway/gateway/xlsx-pivot'),
+      ])
       const source = await browserEntrySource(client, s.file.bytes)
-      const { parsePivotDefinition } = await import('@gladoffice/xlsx-gateway/gateway/xlsx-pivot')
       return parsePivotDefinition(
         await source.readText(request.path),
         await source.readText(request.cachePath),

@@ -10,30 +10,18 @@
 import { mediaDataUrl } from './media-data-url'
 import type { DesktopApi, WorkbookExportPdfRequest } from '../shared/desktop-api'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
   isSheetRemoved,
   journalSize,
   recordPageSetup,
-  recordThemeColors,
-  recordThemeFonts,
   type PageSetupJournalState,
 } from './edit-journal'
-import type { HeaderFooterResult } from './dialog-models'
 import { t } from './i18n/locale'
 import { paperName } from './paper-sizes'
 import { effectivePageBreaks } from './page-break-preview'
-import {
-  COLOR_SCHEMES,
-  FONT_SCHEMES,
-  rethemeStyles,
-  THEME_PRESETS,
-  type ThemeColorScheme,
-  type ThemeFontScheme,
-} from './themes'
-import { loadVisibleRange } from './univer-sync'
+import { COLOR_SCHEMES, FONT_SCHEMES, THEME_PRESETS } from './themes'
 // the print layout loads on the first print, PDF export or AI render (quality.md, Budgets)
 import type { HeaderFooterPictureImage, PrintWorksheet } from './print-html'
 import {
@@ -42,27 +30,15 @@ import {
   type HeaderFooterPictureSlot,
 } from './print-settings'
 import { installedVisualFrames, type InstalledVisualFrame } from './visual-state'
-import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
+import type { LazyWorkbookState, UniverWorksheet } from './univer-state'
 
-/** The App refs/state the page-layout actions need; built fresh per call. */
-export interface PageLayoutContext {
-  univerRef: { readonly current: UniverRuntime | null }
-  /// The App's live ref (not a snapshot): loadVisibleRange's staleness
-  /// guards compare against `.current` after awaits.
-  lazyWorkbookRef: { current: LazyWorkbookState | null }
-  setMessage: (message: string) => void
-  setPendingEdits: (count: number) => void
-  /// Re-renders the Page Break Preview overlay when page geometry changed.
-  refreshPageBreakPreview?: () => void
-  /// Re-queues the floating visuals' install so a print right after load finds
-  /// their frames; optional for callers without visuals.
-  requestVisualInstall?: () => void
-  /// Page-setup edits run as set_page_setup ops through the shared executor.
-  runOps: (
-    ops: readonly WorkbookOperation[],
-    successMessage?: string | null,
-  ) => Promise<ApplyOutcome>
-}
+import type { PageLayoutContext } from './header-footer-apply'
+import { applyWorkbookTheme } from './workbook-theme'
+// the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
+export type { PageLayoutContext } from './header-footer-apply'
+export { handleApplyHeaderFooter } from './header-footer-apply'
+// the theme pick, which the AI op runs at once (workbook-theme.ts)
+export { applyWorkbookTheme, restyleForTheme } from './workbook-theme'
 
 const PAGE_SETUP_OP_FIELDS = new Set([
   'orientation',
@@ -299,27 +275,6 @@ export function handlePageLayoutCommand(ctx: PageLayoutContext, rest: string): v
   }
 }
 
-/// Insert → Header & Footer OK: journals the printed header/footer of the
-/// active sheet; the save writes the worksheet's <headerFooter> element.
-export function handleApplyHeaderFooter(
-  ctx: PageLayoutContext,
-  result: HeaderFooterResult,
-): string | null {
-  const state = ctx.lazyWorkbookRef.current
-  if (!state) return t('appHfNeedsFile')
-  const sheetId = ctx.univerRef.current?.univerAPI
-    .getActiveWorkbook()
-    ?.getActiveSheet()
-    ?.getSheetId()
-  if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) {
-    return t('appActiveSheetUnavailable')
-  }
-  recordPageSetup(state.editJournal, sheetId, { header: result.header, footer: result.footer })
-  ctx.setPendingEdits(journalSize(state.editJournal))
-  ctx.setMessage(t('appHfUpdated'))
-  return null
-}
-
 /// The active sheet laid out as print HTML with its Page Layout settings, or
 /// null (after a status message) when the workbook is not ready for it.
 async function activeSheetPrintPayload(
@@ -518,60 +473,4 @@ async function loadHeaderFooterPictures(
     }),
   )
   return pictures
-}
-
-/**
- * Page Layout › Themes / Colors / Fonts, shared by the ribbon and the AI op: records the
- * scheme(s) for the save (which rewrites the theme part) and re-resolves the styles that
- * carry theme provenance, so cells recolor now; charts and conditional formats follow on
- * the save's reopen. A workbook without a theme part cannot take one; fonts apply only
- * where the theme has a rewritable font scheme.
- */
-export function applyWorkbookTheme(
-  runtime: UniverRuntime,
-  lazyWorkbookRef: { current: LazyWorkbookState | null },
-  state: LazyWorkbookState,
-  pick: { colors?: ThemeColorScheme | undefined; fonts?: ThemeFontScheme | undefined },
-): 'no-theme' | { name: string } {
-  if (!state.file.themeColors || (pick.colors === undefined && !state.file.themeFonts)) {
-    return 'no-theme'
-  }
-  const { colors } = pick
-  // A theme without a rewritable fontScheme keeps its fonts: journaling
-  // one would poison every subsequent save.
-  const fonts = state.file.themeFonts ? pick.fonts : undefined
-  if (colors !== undefined) {
-    recordThemeColors(state.editJournal, colors.name, colors.values)
-    state.file.themeColors = [...colors.values]
-  }
-  if (fonts !== undefined) {
-    recordThemeFonts(state.editJournal, fonts.name, fonts.major, fonts.minor)
-    state.file.themeFonts = { major: fonts.major, minor: fonts.minor }
-  }
-  restyleForTheme(runtime, lazyWorkbookRef, state)
-  return { name: (colors ?? fonts)?.name ?? '' }
-}
-
-/** Re-resolves theme-provenance styles against the current palette and repaints. */
-export function restyleForTheme(
-  runtime: UniverRuntime,
-  lazyWorkbookRef: { current: LazyWorkbookState | null },
-  state: LazyWorkbookState,
-): void {
-  state.file.styles = rethemeStyles(
-    state.file.styles,
-    state.file.themeColors ?? [],
-    state.file.themeFonts ?? null,
-  )
-  for (const loadedSheetId of [...state.loadedRanges.keys()]) {
-    state.loadedRanges.delete(loadedSheetId)
-    state.appliedRowKeys.delete(loadedSheetId)
-  }
-  const active = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
-  if (active) {
-    // Silent repaint: this reload only re-applies the re-themed styles;
-    // its async streaming progress would otherwise land after (and wipe)
-    // the theme confirmation.
-    void loadVisibleRange(runtime, lazyWorkbookRef, active, () => undefined)
-  }
 }
