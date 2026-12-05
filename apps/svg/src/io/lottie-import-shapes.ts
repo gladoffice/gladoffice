@@ -47,7 +47,7 @@ import {
   isStatic,
   outlineData,
 } from './lottie-import-outline'
-import { bakedTrack, sharedKeys } from './lottie-import-sample'
+import { bakedTrack } from './lottie-import-sample'
 import { readStyle, shiftStyle } from './lottie-import-style'
 
 function identityTransform(): Transform {
@@ -325,11 +325,7 @@ function readEntries(
   inherited: readonly Modifier[],
   context: ImportContext,
 ): Entry[] {
-  // the fill players paint with: the first visible one (readStyle), solid or gradient
-  const visibleFill = items.find(
-    (item) => item.hd !== true && (item.ty === 'fl' || item.ty === 'gf'),
-  )
-  const evenOddFill = visibleFill?.r === 2
+  const evenOddFill = items.some((item) => item.ty === 'fl' && item.r === 2)
   let entries: Entry[] = []
   items.forEach((item, itemIndex) => {
     const at = `${path}[${itemIndex}]`
@@ -368,30 +364,7 @@ function readEntries(
     }
   })
   inherited.forEach((modifier) => applyModifier(entries, modifier, context))
-  // one even-odd fill paints the list's shapes together: one compound path, so a hole stays
-  // (merge paths, when the list has them, decide alone)
-  const together = evenOddFill && !items.some((item) => item.ty === 'mm')
-  const shapes = entries.filter((entry): entry is ShapeEntry => entry.kind === 'shape')
-  if (together && entries.length > 1 && shapes.length === entries.length) {
-    if (joinable(shapes.map((shape) => shape.outline)))
-      return mergeEntries(entries, { mm: 1 }, path, true, context)
-    // joined, contours keyed at different times would need a key per frame
-    warn(
-      context,
-      `Merge paths at ${path} could not combine the shapes before them; they were kept separate.`,
-      'io.lottie.mergeSeparate',
-      { path },
-    )
-  }
   return entries
-}
-
-/** Outlines that join into one path track with their own keys: still, or keyed together. */
-function joinable(outlines: Outline[]): boolean {
-  if (outlines.every(isStatic)) return true
-  return (
-    outlines.every((outline) => outline.affine) && sharedKeys(outlines.flatMap((o) => o.sources))
-  )
 }
 
 /** A changed shape as a path in the list's coordinates, a trim as its dash where it can be. */
@@ -419,7 +392,6 @@ function outlineNode(
     (time) => outlineData(outline.at(time), true),
     context,
     outline.affine,
-    outline.independent,
   )
   if (pathTrack) tracks.push(pathTrack)
   const node = createPath({

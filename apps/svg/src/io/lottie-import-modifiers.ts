@@ -182,9 +182,7 @@ export function mergeOutlines(
       outline: {
         at: (time) => outlines.flatMap((outline) => outline.at(time)),
         sources: outlines.flatMap((outline) => outline.sources),
-        // joined contours move as each does: straight when every one does (bakedTrack)
-        affine: outlines.every((outline) => outline.affine),
-        independent: true,
+        affine: false,
       },
       evenOdd: false,
     }

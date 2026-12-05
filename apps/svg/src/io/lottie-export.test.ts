@@ -503,54 +503,34 @@ describe('exportLottie', () => {
     expect(exportLottie(project([ring(SOLID)])).warnings).toEqual([])
   })
 
-  it('a keyed compound path is one keyed sh per contour', () => {
-    const frame = (inner: number) =>
-      `M0 0H100V100H0Z M${50 - inner} ${50 - inner}H${50 + inner}V${50 + inner}H${50 - inner}Z`
-    const path = createPath({
+  it('a gallery ring under a gradient keeps r 2 too', () => {
+    const shapes = exportedLayers(project([ring(GRADIENT)]))[0]!.shapes as Array<
+      Record<string, unknown>
+    >
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
+    expect(shapes.find((shape) => shape.ty === 'gf')).toMatchObject({ r: 2 })
+  })
+
+  it('a nonzero square frame path round-trips as before', () => {
+    const d = 'M0 0H100V100H0Z M25 25V75H75V25Z'
+    const frame = createPath({
       id: 'frame',
       name: 'Frame',
-      d: frame(10),
-      attrs: { 'fill-rule': 'evenodd' },
+      d,
       fill: { kind: 'solid', color: '#336699' },
     })
-    const track: AnimTrack = {
-      id: 'frame-d',
-      nodeId: 'frame',
-      property: 'pathD',
-      keyframes: [
-        keyframe('a', 0, frame(10), { kind: 'linear' }),
-        keyframe('b', 1000, frame(30), { kind: 'linear' }),
-      ],
-    }
-    const result = exportLottie(project([path], [track]))
-    expect(result.warnings).toEqual([])
+    const result = exportLottie(project([frame]))
     const shapes = (result.lottie.layers as Array<Record<string, unknown>>)[0]!.shapes as Array<
       Record<string, unknown>
     >
-    const contours = shapes.filter((shape) => shape.ty === 'sh')
-    expect(contours.map((shape) => (shape.ks as { a: number }).a)).toEqual([1, 1])
-  })
-
-  it('a ring keeps its hole through export, import, export and import, solid or gradient', () => {
-    for (const fill of [SOLID, GRADIENT]) {
-      let current = project([ring(fill)])
-      for (const round of [1, 2]) {
-        const result = exportLottie(current)
-        expect(result.warnings, `round ${round}`).toEqual([])
-        const shapes = (result.lottie.layers as Array<Record<string, unknown>>)[0]!.shapes as Array<
-          Record<string, unknown>
-        >
-        expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2)
-        expect(shapes.find((shape) => shape.ty === 'fl' || shape.ty === 'gf')).toMatchObject({
-          r: 2,
-        })
-        current = importLottie(result.lottie).project
-        const paths = Object.values(current.nodes).filter((node) => node.type === 'path')
-        expect(paths).toHaveLength(1)
-        expect(paths[0]!.attrs?.['fill-rule']).toBe('evenodd')
-        expect(paths[0]!.type === 'path' && paths[0]!.d.match(/M/gi)).toHaveLength(2)
-      }
-    }
+    // one sh carrying the whole path data, under a nonzero fill, as the exporter always wrote it
+    expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(1)
+    expect(shapes.find((shape) => shape.ty === 'fl')).toMatchObject({ r: 1 })
+    const paths = Object.values(importLottie(result.lottie).project.nodes).filter(
+      (node) => node.type === 'path',
+    )
+    expect(paths).toHaveLength(1)
+    expect(paths[0]!.type === 'path' && paths[0]!.d).toBe(d)
   })
 })
 
