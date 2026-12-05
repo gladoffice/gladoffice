@@ -466,37 +466,36 @@ test` runs the vendored crate's whole Rust suite, so CI and `test:affected` do t
   `every_text_builder_counts_utf16_units_before_it_builds`,
   `textjoin_cycles_through_a_list_of_delimiters`,
   `isref_in_a_let_is_true_only_for_a_reference_this_call_resolved`,
-  `base_refuses_a_minimum_length_past_excels_255_before_it_pads`; (unit,
+  `base_refuses_a_minimum_length_past_excels_255_before_it_pads`,
+  `forecast_keeps_a_tiny_result_from_huge_known_xs`,
+  `substitute_with_two_arguments_is_an_argument_error_not_a_panic`,
+  `indirect_resolves_a_defined_name_to_its_reference`; (unit,
   `apps/sheets/tests/formula-excel-functions.test.ts`) `checking a pattern of many counted
 atoms takes linear time`; (unit, `apps/sheets/tests/future-functions.test.ts`) `reads TEXTJOIN
 as an array when its ignore_empty is one`;
   (CLI,
-  `packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply caches the values of the
-functions the headless engine adds`, `sheet read and CSV convert of a workbook with a
+  `packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply writes the functions the
+headless engine adds, and a read computes them`, `sheet read and CSV convert of a workbook with a
 dynamic-array formula show its stored values, with one warning`, `sheet read and CSV convert
 of a workbook with a legacy array formula show its stored values, with one warning`, `sheet
-apply on a workbook with a dynamic-array formula keeps every stored result, caches none and
-sets fullCalcOnLoad`, `sheet apply on a workbook with a legacy array formula keeps every
-stored result, caches none and sets fullCalcOnLoad`, `convertToValues refuses a workbook with
-an array formula rather than store engine results`, `a workbook without array formulas still
-recomputes on read and apply`, `a refused convertToValues in an array workbook leaves
+apply on a workbook with a dynamic-array formula leaves every formula without a value and
+sets fullCalcOnLoad` (and with a legacy array formula), `convertToValues refuses a workbook with
+an array formula rather than store engine results`, `a workbook without array formulas recomputes on
+read; an apply leaves its formulas without values`, `a refused convertToValues in an array workbook leaves
 best-effort mode to apply the other ops`, `reads and exports of an array workbook warn even
 when every formula in reach is cached`, `an empty stored logical of an array formula is no
-result in read and CSV`, `a metadata-only apply on an array workbook still sets
-fullCalcOnLoad`, `a formula index too large to check counts as holding array formulas, never
-as a failure`, `a metadata-only apply on an array workbook writes one fullCalcOnLoad into a
-single-quoted calcPr` (and an `x:`-prefixed one, also with a single-quoted `r:` binding), `a metadata-only apply on an array workbook
-keeps every part deflated`, `a metadata-only apply over a formula index too large to check
-still sets fullCalcOnLoad`, `a read of one sheet warns when any sheet holds an array
+result in read and CSV`, `a formula index too large to check counts as holding array formulas, never
+as a failure`, `a value-changing apply writes one fullCalcOnLoad into a
+single-quoted calcPr` (and an `x:`-prefixed one, also with a single-quoted `r:` binding), `a
+value-changing apply keeps every part deflated`, `a read of one sheet warns when any sheet holds an array
 formula, its cached values included`; (CLI, `packages/cli/tests/xlsx-no-engine.test.ts`) `a
-metadata-only apply without the engine still sets fullCalcOnLoad`; (unit,
-  `apps/sheets/tests/formula-cache-save.test.ts` and `apps/sheets/tests/bridge-engine.test.ts`)
+value-changing apply without the engine leaves formulas without values`; (unit,
+  `apps/sheets/tests/formula-results-save.test.ts` and `apps/sheets/tests/bridge-engine.test.ts`)
   the values rule's tests in Formula results in the saved file; (Rust,
   `apps/sheets/native/xlsx-engine/src/tests.rs`) `an_empty_logical_or_error_value_is_no_value`;
   (CLI, `packages/cli/tests/xlsx.test.ts`) `a workbook with a
 legacy array formula reads and converts, the array cell keeping its stored value`, `marks spill
-formulas as dynamic arrays and never caches #NAME?`, `types error results and keeps text that
-spells an error as text`; (CLI, `packages/cli/tests/licences.test.ts`) `the
+formulas as dynamic arrays and never caches #NAME?`; (CLI, `packages/cli/tests/licences.test.ts`) `the
 licence list carries both IronCalc licence texts the spreadsheet WebAssembly needs`, `the
 licence list carries every other Rust crate and the Rust standard library in the spreadsheet
 WebAssembly`; (unit,
@@ -1238,7 +1237,7 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     other spreadsheet applications compute every result on open. A save that changes
     only styles, formats, column widths, comments, data validation, conditional formats,
     page setup, protection, charts, pictures or document properties keeps every `<v>`
-    byte for byte. The function is the gateway's `withoutFormulaResults`
+    byte for byte. The function is the gateway's `formulaResultsRemoved`
     (`packages/xlsx-gateway/src/gateway/formula-results.ts`), used by the editor's save
     (`apps/sheets/src/web/bridge.ts`, after the last phase of a save, recovery
     captures included; a split save remembers whether its first phase changed values)
@@ -1260,8 +1259,9 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     saves it again. This is the accepted cost.
   - **Cell edits over arrays and shared formulas (Codex review 9):** a value or formula
     written over an array formula's anchor removes the cells of its former range (read
-    from the part before the edit), as Excel clears a spill when its anchor changes, so
-    no former result stays behind as a literal. A value or formula written over a shared
+    from the part before the edit; a cell with its own formatting keeps only that), as
+    Excel clears a spill when its anchor changes, so no former result stays behind as a
+    literal. A value or formula written over a shared
     formula's master gives each follower its own formula, translated from the master's,
     so no follower is left pointing at a master that is gone.
   - **XML edits (Codex reviews 8 and 9):** every attribute edit in worksheet and workbook
@@ -1282,21 +1282,25 @@ strips every formula's value and type, shared followers included`, `the cells of
 array or data-table range lose their values too`, `values in comments, CDATA and other
 namespaces are not cells`, `a strict-namespace worksheet loses its formula values the
 same way`, `a cell without an r attribute is placed by its position in the row`, `markup
-the reader cannot read is left unchanged and reported`, `calcPr is created in schema
-order, after externalReferences and definedNames`, `a strict-namespace workbook gets
-fullCalcOnLoad`, `a manual calculation mode is kept with fullCalcOnLoad set`;
+the reader cannot read is left unchanged and reported`;
     (`apps/sheets/tests/formula-results-save.test.ts`) `an edited save leaves every
 formula in every sheet without a value`, `a style-only save keeps every stored value
-byte for byte`, `a recovery capture follows the same rule`, `an unrelated edit never
-turns Excel's total into an engine value`, `a split save that changed values in its first
-phase strips them after its last`;
+byte for byte`, `an unrelated edit never turns Excel's total into an engine value`;
+    (`apps/sheets/tests/bridge-engine.test.ts`, through the bridge) `a save and a recovery
+capture through the bridge leave a typed formula without a value`, `a split save that
+changed values in its first phase strips them after its last; a style-only save keeps
+them`;
     (`apps/sheets/tests/office-fixtures.test.ts`) `a saved workbook with one value changed
 holds no formula value, and a style-only save keeps them all` (every corpus file, no
     allow-list);
     (`packages/xlsx-gateway/tests/xml-attribute-edits.test.ts`) `a recovery save of a cell
 with a single-quoted r writes one r`, `overwriting an array anchor removes its former
 spill cells`, `overwriting a shared-formula master gives each follower its own formula`,
-    `a refreshed cell keeps CT_Cell child order`, `a processing instruction before the root is
+    (`apps/sheets/tests/array-formula-master-save.test.ts`) `clears the former results of an
+edited master, keeping their formatting`,
+    `a refreshed cell keeps CT_Cell child order`, `calcPr is created in schema order, after
+externalReferences and definedNames`, `a strict-namespace workbook gets fullCalcOnLoad`,
+    `a manual calculation mode is kept with fullCalcOnLoad set`, `a processing instruction before the root is
 left alone`, `an unprefixed element of another namespace keeps the part unnormalized`,
     `sets the real calcPr, never one in a comment`, `sets a calcPr in a locally bound prefix,
 never adding a second one`, `adds a calcPr in the root element prefix when the workbook

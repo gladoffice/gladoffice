@@ -1661,6 +1661,12 @@ path goes into a deck with addPicture and into a design as an image src`).
   `formula_error`), and `sheet read` still computes results for display; neither is
   written into the file. A workbook calculated by hand (`calcMode="manual"`) gets a
   `manual_calculation` note.
+  `sheet check` reads stored results, and has the engine compute formulas the file
+  stores none for: an error result is `formula_error`, and only a formula the engine
+  cannot compute (a function it lacks, a formula it cannot parse, any formula of a
+  workbook with array formulas) is `formula_not_evaluated`. Acceptance
+  (`packages/cli/tests/mcp-workflows-office.test.ts`) `sheet_check over MCP names a
+broken formula and a missing sheet with their cells`.
 - **Sheet ops.** `sheet apply` refuses a field an op does not have, also inside
   objects such as `format`, with the closest field (`did_you_mean`), as `design apply`
   does; `cells` entries and their `style` too. A `cells` style takes the style
