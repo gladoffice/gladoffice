@@ -5342,8 +5342,8 @@
       "status": "covered"
     },
     {
-      "id": "panel.elements.SVG vector asset library",
-      "label": "SVG vector asset library",
+      "id": "panel.elements.SVG asset library",
+      "label": "SVG asset library",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
       "tests": [
@@ -5353,8 +5353,8 @@
       "status": "covered"
     },
     {
-      "id": "panel.elements.Sound effects library",
-      "label": "Sound effects library",
+      "id": "panel.elements.Sound library",
+      "label": "Sound library",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
       "tests": [

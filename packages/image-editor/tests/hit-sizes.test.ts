@@ -9,6 +9,7 @@ import editor from '../src/ImageEditor.svelte?raw'
 import rail from '../src/editor/ToolRail.svelte?raw'
 import featherRow from '../src/editor/FeatherRow.svelte?raw'
 import library from '../src/library/PictureBrowser.svelte?raw'
+import colourSelect from '@gladoffice/ui/svelte/GalleryColorSelect.svelte?raw'
 import batch from '../src/batch/BatchDialog.svelte?raw'
 import markers from '../src/adjust/Markers.svelte?raw'
 
@@ -44,7 +45,9 @@ describe('hit sizes', () => {
     expect(px(check, 'min-height')).toBe(28)
     expect(check).toMatch(/cursor: pointer/)
     expect(px(rule(markers, '.pe-markers {'), 'height')).toBe(20)
-    expect(px(rule(library, '.pe-library-swatch {'), 'height')).toBe(24)
+    // the library's Color filter is the shared dropdown: a 1rem line and 0.5rem above and below
+    expect(library).toMatch(/<GalleryColorSelect\b/)
+    expect(colourSelect).toMatch(/:global\(\.menu-select > button\) \{[^}]*padding-block: 0\.5rem;/)
     expect(px(rule(batch, '\n  select {'), 'height')).toBe(28)
   })
 
