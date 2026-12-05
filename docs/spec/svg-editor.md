@@ -331,8 +331,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     the two scales so the corners stay where the resize put them. The Properties panel's W
     and H do the same through the same function (a scaled layer's scale becomes its size
     first), keeping the top left corner. A width or height is 1 to `MAX_SHAPE_SIZE`
-    (10,000,000 px): a resize stops there before the pivot moves (the fixed edge stays),
-    and the agent and both file readers refuse more; the redraw scales the pivot by the
+    (10,000,000 px): a resize computes the final size first, within those limits (a
+    proportional one clamps one factor for both axes, so the aspect stays), and moves the
+    pivot from that size, so the fixed edge stays; the agent and both file readers refuse
+    more; the redraw scales the pivot by the
     ratio of the sizes, so a large size never overflows. Each axis is baked on its own: a
     zero scale stays, the other axis still becomes its size. Before the gallery has loaded (a file just opened), and in Animate
     mode, where the scale is keyed, a resize stretches the layer like any other.
@@ -342,13 +344,17 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     editor's own formulas, one undo step. None on a shape in a locked or hidden group. In
     Animate mode the drag changes the base shape (an outline is never keyed; a `pathD`
     track on a shape layer, which an early build wrote, is dropped when the file opens and
-    the outline is drawn again from `shapeId` and `adjust` once the gallery has loaded, in
-    the editor and the CLI, `freshOutlines`).
+    the outline is drawn again from `shapeId` and `adjust`: the open waits for the gallery
+    and redraws before the drawing can be edited or saved, so a stale `d` is never written;
+    when the gallery cannot load, the open fails as any unreadable file does and the file
+    stays as it was. The CLI redraws the same way, `freshOutlines`).
   - **Convert to Path** (and the agent's `toPath`, a boolean, the Node tool) turns the shape
     into a plain path with the same `d` and every other field of the layer (effects, blend,
     markers, its bone; a boolean's result keeps the bottom layer's, through the same
-    type-checked field list, and its presentation attributes such as `fill-opacity`, without
-    those of the old outline or its `id`): explicit, the only way the parameters are dropped.
+    type-checked field list, and of its unmodelled attributes only the paint ones that mean
+    the same at any position (`fill-opacity`, `stroke-opacity`, `opacity`, `mix-blend-mode`,
+    the stroke's caps, joins and dashes, `paint-order`…); a clip, mask or filter reference and
+    anything in coordinates are dropped): explicit, the only way the parameters are dropped.
     Shape layers animate like any layer (position, rotation, scale, opacity, colours, stroke)
     but not their outline (`pathD` is a path's).
   - **File**: in the model, the `shape` node with its fields; in the markup, a plain
@@ -362,15 +368,11 @@ origin only`, `Preview original animation plays the Lottie on the content origin
     model whose shape has no size is refused like any broken model. Optimized SVG leaves them
     out like every `data-gladoffice-*`. A file with a shape layer is model minor 1 (Model
     version): an older editor opens it read-only, its first Save a Save As. A gallery id is
-    only ever looked up among the gallery's own entries. One Lottie rule for a compound outline:
-    export writes every contour of a gallery shape or a path as its own `sh` in the layer's
-    group, under its fill (`fl` or `gf`) with `r: 2` when `fill-rule` is even-odd (keyed path
-    data is split the same way when every key has as many contours; otherwise the first
-    contour, with a warning); import makes a list's shapes one compound path, filled
-    even-odd, when its visible fill (the first `fl` or `gf` not hidden) has `r: 2`, it has no
-    merge paths, and its contours are still or keyed at the same times with the same easing
-    (their keys kept); otherwise they stay separate paths with the merge warning, never one
-    key per frame. A ring keeps its hole through export, import and export again.
+    only ever looked up among the gallery's own entries. Lottie export writes a gallery
+    shape with several contours (a ring) as one `sh` per contour under its fill (`fl` or
+    `gf`) with `r: 2` when `fill-rule` is even-odd, so players keep the hole; paths, keyed or
+    not, export as before, and Lottie import is unchanged (a ring read back from Lottie is
+    separate filled paths; TODO.md).
   - Acceptance: `hooks/shape-tool.test.ts`: `the flyout lists the gallery groups and
 shapes, and picking a shape chooses the shape tool`, `a drag draws the shape at the
 dragged size and shift keeps a dragged shape square`, `a click inserts the shape at the
@@ -381,7 +383,8 @@ Properties draws the outline again, as the handles do`, `W in Properties on a sc
 shape stores the size with scale 1, as the handles do`, `a resize looks shapes up by own
 id: a rectangle named constructor keeps its geometry`, `W in Properties with a zero scale
 on the other axis sets the shown width`, `a resize past MAX_SHAPE_SIZE stops there, its fixed
-edge in place`, `Escape on the button closes the
+edge in place`, `a proportional resize clamps one factor for both axes`, `a resize at the
+1 px floor keeps the fixed edge`, `Escape on the button closes the
 flyout it opened`, `convert to path keeps the outline and drops the parameters`;
     `shapes/shape-path.test.ts`: `a handle resize turns the scale into the size, the layer
 covering the same box`, `a skewed shape covers the same box once its scale is baked`,
@@ -393,16 +396,14 @@ the saved file`, `a shape path opens as the shape without the model`, `a path wh
 shape attributes are broken stays a plain path`, `a file with a shape layer is marked as
 the newer model it is`, `a model shape with no size or a size beyond the numbers does not
 open`, `a clean save of adjustments in any order matches its markup`, `a path morph track
-on a shape is dropped on open: the outline follows the shape's parameters`, `a tiny size is
+on a shape is dropped on open: the outline follows the shape's parameters`, `the open waits
+for the redraw: nothing is edited or saved before it`, `a stale outline whose gallery cannot
+load fails the open`, `a tiny size is
 written as a size the markup reader takes`;
     `store/path-commands.test.ts`: `keeps effects, blend, markers and the bone a gallery
 shape had`; `agent/boolean.test.ts`: `a boolean result keeps the bottom layer's effects,
-as Convert to Path does`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
-filled even-odd`, `a keyed compound path is one keyed sh per contour`, `a ring keeps its hole
-through export, import, export and import, solid or gradient`;
-    `io/lottie-import-shapes.test.ts`: `a still compound shape under a visible even-odd fill
-is one path with its hole`, `a hidden even-odd fill does not make a compound path`,
-    `contours keyed at the same times keep their keys; at other times they stay separate`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
+as Convert to Path does`, `a boolean result drops the bottom layer's clip, mask and filter`; `io/lottie-export.test.ts`: `a gallery ring keeps its hole: each subpath,
+filled even-odd`, `a nonzero square frame path round-trips as before`; `agent/shape-ops.test.ts`: `addShape adds a parametric shape`,
     `update changes a shape's size and adjustments`, `a shape size beyond MAX_SHAPE_SIZE is
 refused`; `agent/surface.test.ts`: `the gallery loads for a drawing or a batch with shapes, never
 for one without`, `a Stop while the shape gallery loads adds nothing`; `store/move.test.ts`: `a
