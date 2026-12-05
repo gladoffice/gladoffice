@@ -62,6 +62,7 @@
           <span class="caption">{t(`dialogs.crop.${k}`)}</span>
           <NumberInput
             min={0}
+            {unit}
             step={unit === 'pt' ? 1 : 0.5}
             data-testid={`crop-${k}`}
             bind:value={() => m[k], (n) => (m[k] = Math.max(0, n))}

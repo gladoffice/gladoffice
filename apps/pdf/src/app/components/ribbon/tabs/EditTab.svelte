@@ -45,6 +45,7 @@
   import RibbonButton from '../RibbonButton.svelte';
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
   import FontFamilySelect from '../FontFamilySelect.svelte';
+  import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte';
   import ColorButton from '../ColorButton.svelte';
   import { editorStore } from '@/app/editor/editorSession';
   import { deviceFonts, onDeviceFonts } from '@gladoffice/fonts/device';
@@ -99,22 +100,29 @@
         disabled={noRuns}
         onChange={c.onChangeFontFamily}
       />
-      <select
-        aria-label={t('edit.font.size')}
-        data-command="ribbon.edit.font.size"
-        data-testid="font-size"
-        class="font-size"
-        value={ts.mixed.fontSize || ts.fontSize === null
-          ? ''
-          : String(Math.round(ts.fontSize * 10) / 10)}
-        disabled={noRuns}
-        onchange={(e) => e.currentTarget.value && c.onChangeFontSize(Number(e.currentTarget.value))}
-      >
-        <option value="">{ts.mixed.fontSize ? t('edit.font.mixed') : ''} </option>
-        {#each ts.fontSize !== null && !FONT_SIZES.includes(ts.fontSize) ? [ts.fontSize, ...FONT_SIZES] : FONT_SIZES as s}
-          <option value={String(Math.round(s * 10) / 10)}>{Math.round(s * 10) / 10} </option>
-        {/each}
-      </select>
+      <!-- the unit sits before the select's chevron; a mixed size ("Mixed") shows none -->
+      <UnitBox unit={ts.mixed.fontSize ? '' : 'pt'} class="font-size-box">
+        {#snippet children(unitId)}
+          <select
+            aria-label={t('edit.font.size')}
+            aria-describedby={unitId}
+            data-command="ribbon.edit.font.size"
+            data-testid="font-size"
+            class="font-size"
+            value={ts.mixed.fontSize || ts.fontSize === null
+              ? ''
+              : String(Math.round(ts.fontSize * 10) / 10)}
+            disabled={noRuns}
+            onchange={(e) =>
+              e.currentTarget.value && c.onChangeFontSize(Number(e.currentTarget.value))}
+          >
+            <option value="">{ts.mixed.fontSize ? t('edit.font.mixed') : ''} </option>
+            {#each ts.fontSize !== null && !FONT_SIZES.includes(ts.fontSize) ? [ts.fontSize, ...FONT_SIZES] : FONT_SIZES as s}
+              <option value={String(Math.round(s * 10) / 10)}>{Math.round(s * 10) / 10} </option>
+            {/each}
+          </select>
+        {/snippet}
+      </UnitBox>
     </div>
     <div class="format-row">
       <RibbonButton
@@ -442,14 +450,25 @@
 
   .font-size {
     height: 1.5rem;
-    width: 62px;
+    width: 76px;
     border-radius: 0.25rem;
     border-style: solid;
     border-width: 1px;
     border-color: var(--border-strong);
     background-color: var(--surface);
     padding-inline-start: 0.25rem;
+    /* the size ends before the unit, the unit before the chevron (form-controls.css: 26px) */
+    padding-inline-end: calc(var(--unit-room, 0px) + 26px);
     font-size: 12px;
+  }
+
+  .font-row :global(.font-size-box) {
+    font-size: 12px;
+  }
+
+  /* the unit before the select's chevron, not over it (UnitBox draws it at the field's end) */
+  .font-row :global(.font-size-box .gladoffice-unit) {
+    inset-inline-end: 22px;
   }
 
   .format-row {

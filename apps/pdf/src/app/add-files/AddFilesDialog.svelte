@@ -451,6 +451,7 @@
               <NumberInput
                 min={0}
                 max={50}
+                unit="mm"
                 disabled={options.imagePage === 'fit'}
                 bind:value={
                   () => options.imageMargin,

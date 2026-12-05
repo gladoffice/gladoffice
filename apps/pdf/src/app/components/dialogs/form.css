@@ -17,6 +17,11 @@
   background-color: var(--surface-subtle);
 }
 
+/* a number field with its unit inside (NumberInput): the box takes the field's place */
+.pdf-unit-box {
+  width: 100%;
+}
+
 .pdf-field {
   display: block;
   min-width: 0;

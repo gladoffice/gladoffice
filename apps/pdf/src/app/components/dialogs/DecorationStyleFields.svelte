@@ -38,7 +38,7 @@
   </label>
   <label class={field}>
     <span class="pdf-label">{t('dialogs.text.size')}</span>
-    <NumberInput min={4} max={72} bind:value={size} />
+    <NumberInput min={4} max={72} unit="pt" bind:value={size} />
   </label>
   <label class={field}>
     <span class="pdf-label">{t('dialogs.text.color')}</span>
@@ -46,7 +46,7 @@
   </label>
   <label class={field}>
     <span class="pdf-label">{t('dialogs.headerFooter.margin')}</span>
-    <NumberInput min={0} max={200} bind:value={margin} />
+    <NumberInput min={0} max={200} unit="pt" bind:value={margin} />
   </label>
 </div>
 <div class="pdf-pair">

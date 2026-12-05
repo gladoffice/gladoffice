@@ -145,8 +145,8 @@
       </Button>
       {#if calibrating}
         <label class={field}>
-          <span class="pdf-label">{t('measure.knownLength')} ({unit})</span>
-          <NumberInput bind:value={known} min={0.000001} />
+          <span class="pdf-label">{t('measure.knownLength')}</span>
+          <NumberInput bind:value={known} min={0.000001} {unit} />
         </label>
         <Button disabled={points.length !== 2} onclick={calibrate}>{t('common.apply')}</Button>
       {/if}

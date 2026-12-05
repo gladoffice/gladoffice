@@ -10,6 +10,8 @@
     rgbToHex,
   } from '@/app/annotations/annotationActions';
   import { t } from '@/web-svelte/reactive';
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte';
+  import UnitField from '@gladoffice/ui/svelte/UnitField.svelte';
 
   const document = documentStore;
   const annotation = annotationStore;
@@ -79,50 +81,43 @@
     {#if [ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.LINE, ANNOT.POLYGON, ANNOT.POLYLINE, ANNOT.INK, ANNOT.FREETEXT].includes(info.subtype as 5)}
       <label class="prop">
         <span class="key">{t('review.width')}</span>
-        {#key `w${info.name}${info.strokeWidth}`}
-          <input
-            type="number"
-            min={0}
-            max={40}
-            step={0.5}
-            class="number-input"
-            data-command="annot-props.width"
-            defaultValue={info.strokeWidth}
-            onblur={(e) =>
-              Number(e.currentTarget.value) !== info.strokeWidth &&
-              update({ strokeWidth: Number(e.currentTarget.value) })}
-          />
-        {/key}
+        <UnitField
+          value={info.strokeWidth}
+          unit="pt"
+          min={0}
+          max={40}
+          step={0.5}
+          class="number-input"
+          attrs={{ 'data-command': 'annot-props.width' }}
+          onCommit={(n) => n !== null && n !== info.strokeWidth && update({ strokeWidth: n })}
+        />
       </label>
     {/if}
-    <label class="prop">
+    <div class="prop">
       <span class="key">{t('review.opacity')}</span>
-      <input
-        type="range"
+      <SliderField
         min={5}
         max={100}
+        unit="%"
+        label={t('review.opacity')}
+        hideLabel
         value={Math.round(info.opacity * 100)}
-        oninput={(e) => update({ opacity: Number(e.currentTarget.value) / 100 })}
-        class="range-input"
-        data-command="annot-props.opacity"
+        oninput={(n) => update({ opacity: n / 100 })}
+        fieldAttrs={{ 'data-command': 'annot-props.opacity' }}
       />
-    </label>
+    </div>
     {#if info.subtype === ANNOT.FREETEXT}
       <label class="prop">
         <span class="key">{t('dialogs.text.size')}</span>
-        {#key `f${info.name}${info.fontSize}`}
-          <input
-            type="number"
-            min={4}
-            max={120}
-            class="number-input"
-            data-command="annot-props.fontSize"
-            defaultValue={info.fontSize ?? 12}
-            onblur={(e) =>
-              Number(e.currentTarget.value) !== info.fontSize &&
-              update({ fontSize: Number(e.currentTarget.value) })}
-          />
-        {/key}
+        <UnitField
+          value={info.fontSize ?? 12}
+          unit="pt"
+          min={4}
+          max={120}
+          class="number-input"
+          attrs={{ 'data-command': 'annot-props.fontSize' }}
+          onCommit={(n) => n !== null && n !== info.fontSize && update({ fontSize: n })}
+        />
       </label>
     {/if}
     <div class="contents-label">
@@ -208,9 +203,10 @@
     }
   }
 
-  .number-input {
+  /* a UnitField's input (a child component's, so global inside a row) */
+  .prop :global(.number-input) {
     height: 1.5rem;
-    width: 4rem;
+    width: 5rem;
     border-radius: 0.25rem;
     border-style: solid;
     border-width: 1px;
@@ -218,10 +214,6 @@
     padding-inline: 0.25rem;
     text-align: right;
     font-size: 12px;
-  }
-
-  .range-input {
-    width: 6rem;
   }
 
   .contents-label {
