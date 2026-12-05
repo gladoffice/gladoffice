@@ -32,7 +32,7 @@ import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 import { assertWritable } from './write-guard'
 
-const MISSING: ErrorHints = { reason: 'missing_argument' }
+export const MISSING: ErrorHints = { reason: 'missing_argument' }
 
 /** What path resolution needs from the command context. */
 export interface PathContext {
@@ -77,29 +77,33 @@ function isInside(root: string, path: string): boolean {
 
 /** Whether a path is inside the allowed roots (always, with none set); nothing is probed. */
 export function isAllowed(abs: string, env: NodeJS.ProcessEnv): boolean {
-  const roots = allowedRoots(env)
-  if (!roots) return true
-  const real = realizedPath(abs)
-  return roots.some((root) => isInside(root, real))
+  return insideRoots(realizedPath(abs), env)
 }
+
+/** whether a path already made real is inside the allowed roots (always, with none set) */
+export function insideRoots(real: string, env: NodeJS.ProcessEnv): boolean {
+  const roots = allowedRoots(env)
+  return !roots || roots.some((root) => isInside(root, real))
+}
+
+/** the refusal of a path outside the allowed roots */
+export const outsideRoots = (abs: string, env: NodeJS.ProcessEnv, purpose: 'read' | 'write') =>
+  new CliError(
+    EXIT.file,
+    `refusing to ${purpose} outside GLADOFFICE_ALLOWED_ROOTS: ${abs}`,
+    { allowed_roots: allowedRoots(env) },
+    {
+      reason: 'outside_allowed_roots',
+      suggestion: 'use a path under one of detail.allowed_roots',
+    },
+  )
 
 export function assertAllowed(
   abs: string,
   env: NodeJS.ProcessEnv,
   purpose: 'read' | 'write',
 ): string {
-  if (!isAllowed(abs, env)) {
-    const roots = allowedRoots(env)
-    throw new CliError(
-      EXIT.file,
-      `refusing to ${purpose} outside GLADOFFICE_ALLOWED_ROOTS: ${abs}`,
-      { allowed_roots: roots },
-      {
-        reason: 'outside_allowed_roots',
-        suggestion: 'use a path under one of detail.allowed_roots',
-      },
-    )
-  }
+  if (!isAllowed(abs, env)) throw outsideRoots(abs, env, purpose)
   return abs
 }
 
@@ -168,10 +172,25 @@ export async function writeChecked(
   bytes: Uint8Array | string,
   options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
+  await preflightWrite(abs, options)
+  const repaired = await officeRepaired(abs, bytes)
+  // asked again right before the write: a tab may have opened the file, or a newer version
+  // been saved, while the repair ran; the write itself is synchronous from here
+  await preflightWrite(abs, options)
+  writeOutput(abs, repaired)
+}
+
+/**
+ * The checks a write runs before its bytes, for a caller that writes several files and checks
+ * them all first (render --labels): not open in the app, never over an audio project of a newer
+ * version, whatever is written (write-guard.ts)
+ */
+export async function preflightWrite(
+  abs: string,
+  options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
+): Promise<void> {
   await assertNotOpen(realizedPath(abs), options)
-  // never over an audio project of a newer version, whatever is written (write-guard.ts)
   await assertWritable(abs)
-  writeOutput(abs, await officeRepaired(abs, bytes))
 }
 
 /** A Word, Excel or PowerPoint package gets the Office compatibility repair as the last
@@ -236,7 +255,7 @@ export function writeOutput(abs: string, bytes: Uint8Array | string): void {
   }
 }
 
-interface OutputOptions {
+export interface OutputOptions {
   /** used when `spec` is absent (edit in place, derived name) */
   fallback?: string
   /** the user passed --force: overwrite an existing output, write a GUI-open file */

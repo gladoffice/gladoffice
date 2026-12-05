@@ -433,8 +433,11 @@ export async function saveTab(
       notices = [],
       saveAsFormat,
       firstTitle,
+      infoDropped,
       ...file
     } = (await serialize(tab, false, format?.id, options.agent, fonts)) as EditorCapture
+    // the Info fields this save left out, for a live caller (control-host.svelte.ts)
+    tab.infoDropped = infoDropped
     // A loss warning inside the editor can choose another advertised format.
     const target = saveAsFormat
       ? tab.saveFormats?.find((entry) => entry.id === saveAsFormat)

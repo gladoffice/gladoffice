@@ -137,7 +137,7 @@ class DocumentState {
   #redoStack = $state.raw<HistoryEntry[]>([])
   #revisionSequence = 0
   #reportedDirty = false
-  /** Told whenever the dirty flag flips. */
+  /** Told whenever the dirty flag flips, and on every change that leaves it unsaved. */
   onDirty: ((dirty: boolean) => void) | null = null
 
   constructor(editor: Editor, project?: Project) {
@@ -145,9 +145,13 @@ class DocumentState {
     if (project) this.project = project
   }
 
-  #notify(): void {
+  /**
+   * `changed`: a document change, told whenever it leaves the drawing unsaved, also when it
+   * already was, so the shell knows a Save already writing does not hold it (shell.md, Saving)
+   */
+  #notify(changed = true): void {
     const dirty = this.isDirty()
-    if (dirty === this.#reportedDirty) return
+    if (dirty === this.#reportedDirty && !(changed && dirty)) return
     this.#reportedDirty = dirty
     this.onDirty?.(dirty)
   }
@@ -237,7 +241,7 @@ class DocumentState {
   /** The given revision (by default the current one) is what is on disk now. */
   markSaved(revision = this.historyRevision): void {
     this.savedRevision = revision
-    this.#notify()
+    this.#notify(false)
   }
 
   replaceProject(project: Project, resetHistory: boolean): void {

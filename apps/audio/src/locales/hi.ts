@@ -160,4 +160,6 @@ export default {
   projectUnplayable:
     '{count, plural, one {यह संस्करण प्रोजेक्ट की # ध्वनि नहीं चला सकता। यहाँ उसकी क्लिप में आवाज़ नहीं आएगी।} other {यह संस्करण प्रोजेक्ट की # ध्वनियाँ नहीं चला सकता। यहाँ उनकी क्लिप में आवाज़ नहीं आएगी।}}',
   mixTooLong: 'प्रोजेक्ट इतना लंबा है कि उसे मेमोरी में मिक्स नहीं किया जा सकता।',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

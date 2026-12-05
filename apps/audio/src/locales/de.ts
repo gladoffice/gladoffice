@@ -161,4 +161,6 @@ export default {
   projectUnplayable:
     '{count, plural, one {Diese Version kann # Klang im Projekt nicht abspielen. Die zugehörigen Clips bleiben hier stumm.} other {Diese Version kann # Klänge im Projekt nicht abspielen. Die zugehörigen Clips bleiben hier stumm.}}',
   mixTooLong: 'Dieses Projekt ist zu lang, um es im Arbeitsspeicher abzumischen.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

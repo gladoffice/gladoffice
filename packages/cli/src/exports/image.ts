@@ -2,22 +2,37 @@
 // The image area's headless exports (exports/types.ts): loaded on first use. A picture
 // written in another format by the same code as `image apply --out` (formats/image-file.ts).
 import { pictureBrowser } from '../formats/image-browser'
-import { encodePicture, loadPicture, qualityStart, savedAs, saveFlags, WRITES } from '../formats/image-file'
+import {
+  encodePicture,
+  loadPicture,
+  qualityStart,
+  savedAs,
+  saveFlags,
+  WRITES,
+} from '../formats/image-file'
 import { CliError, EXIT } from '../result'
 import type { ExportCall, Produced } from './types'
 
 export async function produce(call: ExportCall): Promise<Produced> {
   const target = WRITES[call.to]
   if (!target)
-    throw new CliError(EXIT.usage, `cannot export .${call.from} to .${call.to}`, undefined, { reason: 'unsupported' })
+    throw new CliError(EXIT.usage, `cannot export .${call.from} to .${call.to}`, undefined, {
+      reason: 'unsupported',
+    })
   const flags = saveFlags(call.args, target)
   const browser = pictureBrowser(call.ctx.env)
   try {
-    const { doc, format } = await loadPicture(call.input, browser, call.ctx)
-    const bytes = await encodePicture(doc, target, flags, browser)
+    const { doc, format, bytes: source } = await loadPicture(call.input, browser, call.ctx)
+    const bytes = await encodePicture(doc, target, flags, browser, source)
     return {
       bytes,
-      detail: { from: format, width: doc.width, height: doc.height, layers: doc.layers.length, saved: savedAs(target, flags, await qualityStart()) },
+      detail: {
+        from: format,
+        width: doc.width,
+        height: doc.height,
+        layers: doc.layers.length,
+        saved: savedAs(target, flags, await qualityStart()),
+      },
     }
   } finally {
     await browser.close()

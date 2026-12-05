@@ -236,7 +236,7 @@ A worked example, two tracks, a label and the project's tags:
 | `channels`   | yes | the project's channel count, 1 to 8; the mix has this many |
 | `bits`       | no  | `16` (default) or `24`: the depth the mix is written at when the project is rendered to WAV or FLAC with no depth asked (the depth of the file the project was made from) |
 | `name`       | no  | a label for people, never taken from the file or folder name (renaming changes no byte); kept and written back |
-| `meta`       | no  | the common metadata ([README.md](README.md), Common metadata: `title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and two fields of a sound's own, `album` and `date` (the recording's date, content and not a save time), strings of at most 1 000 characters; in that order (The project's tags, below). Written into the tags of a rendered file where its format has tags. This version keeps and writes it; no dialog edits it yet |
+| `meta`       | no  | the common metadata ([README.md](README.md), Common metadata: `title`, `description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) and two fields of a sound's own, `album` and `date` (the recording's date, content and not a save time), strings of at most 1 000 UTF-16 units, as the common metadata counts; in that order (The project's tags, below). Written into the tags of a rendered file where its format has tags. This version keeps and writes it; no dialog edits it yet |
 | `sources`    | yes | every sound a clip plays, once each, sorted by `file` (Sources) |
 | `tracks`     | yes | the tracks in their order on screen, top first (Tracks); may be empty |
 | `labels`     | no  | the timeline's labels, in time order (Labels) |
@@ -266,8 +266,198 @@ A rendered file gets the tags of its own format, by the README's mapping (In oth
 | M4A | none in this version |
 
 A list in one tag is joined with `"; "`. A field the format has no tag for (`source`, and
-`keywords` outside WAV) is not written. No tag is read back: importing a sound into a project
-takes its samples only.
+`keywords` outside WAV) is not written.
+
+An Ogg's comment packet may span pages; the writer puts it on as many pages as it needs and
+numbers the pages after it on. A FLAC comment block past 16 MiB (its 24-bit length) is
+refused, never written with a wrong length.
+
+Opening a sound file reads these tags back into the document's `meta` by the same mapping
+(an ID3v2.3 tag too, its `TYER`, `TDAT` and `TIME` as one `date` such as
+`"1999-12-24T18:30"`; the comments of an Ogg Opus or Vorbis, the packet assembled across its
+pages), so a later save keeps them. A name list is split at `;`; each name takes its tag's
+role (`artist`, `composer`, `lyricist`; a name two tags give takes the first of composer,
+lyricist, artist) and the authors keep the order of their tags; a rights tag that is an SPDX
+expression is `license`, any other `licenseText`; a value a field cannot hold is left out.
+Importing or joining a sound into a project takes its samples only.
+
+The reader is strict. The tags are **unreadable** rather than empty when they cannot be read
+with certainty. A WAV is read only in one layout: `RIFF` (an RF64 or BW64 never), its RIFF
+size exactly the file's, top-level chunks only `fmt `, `fact`, `data`, `LIST` (`INFO`, or
+`adtl` with our labels), `cue ` (our labels), `JUNK` and `PAD `, exactly one `data` chunk,
+every `LIST` at least 4 bytes long, every chunk and `LIST INFO` item whole, one `LIST INFO`
+at most; anything else (an `id3 ` or `bext` chunk, a `LIST wavl`, a second `data`) may hold
+tags or sound this version does not know and is unreadable. A FLAC is read only when its
+metadata is consistent (STREAMINFO first and once, no block past the file or of type 127, one
+`VORBIS_COMMENT` at most, every comment, ours or another program's, with `=` and UTF-8, the
+vendor string UTF-8, no bytes after the last comment) and an audio frame follows it (unless
+STREAMINFO counts no samples). The other readers check: an Ogg page cut off or with a wrong checksum, a comment packet broken across pages
+or past 16 MiB, more than one logical stream (chained or multiplexed: a second page that
+begins a stream or another serial number anywhere in the file), a Vorbis comment header
+without its framing bit, a comment not UTF-8, another codec; an ID3 tag that is not v2.3 or
+v2.4, uses unsynchronisation, an extended header or an unknown flag, has a size that is not
+synchsafe, a frame past the tag, bytes after the frames that are not zeros, a footer its
+header names but the file lacks, anything but MPEG audio after it (a FLAC behind an ID3 tag),
+or one of our frames compressed, encrypted or otherwise encoded; an MP3 with only an ID3v1 or
+APE tag; an M4A with a `udta` or `meta` box; any other kind of file. An ID3 comment's
+description is decoded before it is judged empty (a UTF-16 one is its byte order mark alone).
+Only a WAV's and a FLAC's tags are read **with certainty**: the Ogg, ID3 and M4A readers do
+not check the whole file (an audio page after the comments, a truncated end), so what they
+read is shown as read and never taken as certain (below).
+
+**Which files take Info.** A document opened from a sound file edits its Info only when the
+file is a WAV or a FLAC whose tags read with certainty (one shared reader, `soundInfo`, in the
+editor, the CLI and MCP). Certainty is whole-file accounting: the tags read strictly, the
+chunk list of a WAV is whole, with exactly one `fmt ` and one `data` chunk, whatever their coding or
+length (an Info-only write is chunk-level: the samples are never decoded, so the CLI needs no
+browser for it); every FLAC frame decodes with its CRCs (checked when its tags are rewritten:
+the CLI's Info-only apply, like the editor's open, reads a FLAC shallow, so an unchanged Info
+decodes nothing), at least one complete frame,
+whatever STREAMINFO counts) and nothing trails the last chunk or frame (a WAV's RIFF
+size is its length; zero padding or an ID3v1 tag after a FLAC's frames locks it, as a
+rewrite would keep a title there the Info no longer shows). The editor checks a FLAC's frames
+only on its first Info edit or in-place save (`soundInfo` with `deep: false` on open), so
+opening never decodes the file twice on the main thread; the CLI checks on open. Tags read but
+not certain stay the document's `meta`: they are carried into every save and export (never
+replaced by none) and only locked for editing; the `meta` is empty only when the tags are
+unreadable (an Ogg's, MP3's or M4A's are "shown as read, not checked"), `infoLocked` says why, and
+`setDocumentInfo` is refused with it everywhere (the editor's agent, a live tab, the CLI and
+MCP), whatever the save's format; every other edit works. To give such a sound Info, export
+it as WAV or FLAC, or save it as a `.gladaudio` project, and edit the Info there.
+
+**One save rule** (audio-core's `sound-write`). **One encoding table**, `ENCODINGS`, closed:
+each encoding a file's bytes are (`soundEncoding` sniffs them; the name never decides) with the
+exact extensions a file of it takes and its writer, a writer only where it writes that
+encoding exactly: `wav-pcm8`, `wav-pcm16`, `wav-pcm24`, `wav-pcm32`, `wav-float32`,
+`wav-float64`, `wav-other` (any other coding), `flac16`, `flac24`, `flac-other` (any other
+depth), `mp3` (MPEG layer bits 01 only), `mp2` (layers I and II), `aac` (ADTS: layer bits
+00), `m4a` (an MP4 whose `mp4a` entry's `esds` objectTypeIndication is 0x40, AAC),
+`mp4-other` (ALAC, MP3 in MP4 at 0x69 or 0x6B, and any other codec), `opus` (`.opus`, `.ogg`) and `vorbis`. Only 16 and 24-bit PCM and 32-bit float
+WAV, 16 and 24-bit FLAC, MP3, AAC in M4A and Opus have a writer (the mix is 32-bit float, so
+no 64-bit float writer); a file of any other encoding is never encoded again (the editor's
+Save becomes Save As after a sound edit; the CLI refuses with the encoding's name). **No MP4
+is encoded in place** (`inPlaceWriterOf`): its bytes cannot establish the codec for certain
+(an inactive descriptor in a `free` box, an AudioSpecificConfig of Layer III or ALS under
+0x40), so an M4A after a sound edit is Save As in the editor and refused by the CLI, whatever
+its codec; the sniffed codec only names it in messages. The M4A writer writes only copies. The rule
+is one function, `planSave`, for the editor and the CLI. A save keeps the opened file's own
+bytes only when **no sound-changing op ran** since the file was opened or last written, **no
+encoding option** was given and the destination's encoding is exactly the file's. **An
+Info-only change never encodes**: it is the in-place writer on those bytes, for a WAV of any
+coding and depth (its chunks) and a FLAC of any depth (its metadata blocks, the other blocks
+kept); any other file's Info change is refused, and so is one the in-place writer refuses (a
+FLAC without room in its PADDING), never an encode instead. A sound edit is decided by **op kind** from one closed table,
+`NON_SOUND_OPS` (`setDocumentInfo`, `select`, `copy`): any other op that runs, even one that
+changes nothing (`setTrack` with `pan: 0`), sets the document's `soundEdited`, as does a new
+track list or labels; an undo or redo sets it unless it comes back to the saved tracks and
+labels. An encoding option is the CLI's `--bits`, a bitrate chosen in Save As or an export, and
+in the editor any chosen format (Save As, an export: that format's own encoding; a 24-bit WAV
+is a 24-bit WAV). The destination of a **plain Save** (the editor) or an apply without `--out`
+(the CLI) is always the source's sniffed encoding, whatever its name says (a float WAV named
+`.flac` stays a float WAV); an `--out` whose extension the source's encoding takes exactly is
+the source's encoding too, any other the extension's own. Everything not kept encodes, and the
+**encode is exact**: with the writer of the destination's encoding, a float WAV as 32-bit
+float with its `fact` chunk (every sample as it is, past ±1 too), a FLAC at its depth.
+**One CLI destination** (`resolveSoundOutput`, for apply, render, each label part and music
+render): the output made canonical once (a symlinked folder or file is followed, so a
+symlink's target is written and the link stays; a link to nothing is refused), the
+allowed-roots check and the source check run on that path, and the write goes to exactly that
+path. The allowed-roots check runs first on the path as given, its folder made real and its
+last name not followed (a link outside the roots into them is outside), so an output outside
+the roots is refused the same whether anything is there or not; it runs again on the
+canonical path. **An existing GladOffice project is replaced only by a project**: a
+destination that is a project (its folder, or a ZIP whose stored `mimetype` is ours) refuses
+any other write, `--force` or not; any other existing file is replaced with `--force` as
+usual. A folder where a file is written, or a file where a project folder is (`--folder`),
+is refused, and so is a project folder over a non-empty folder that is no project, `--force`
+or not; nothing is written inside a project's folder but by its own writer (any path under a
+folder with our `mimetype`). Every caller runs these checks before anything is written
+(apply, render, music render; `render --labels` runs every check of every part, the open-tab
+and newer-version checks too, before the first part). An encode in place needs the file's tags
+read: tags this version cannot read (an ID3 tag with an extended header, one past its limit)
+refuse it, never dropped silently (the editor's Save becomes Save As). The kind written is the output's name as
+given (`--out`, `--folder`, `--format`); the document's kind is its input's, sniffed. **Into the source
+only its own kind** (the source by file identity, or any path inside a folder project): a
+project saved as a project at its own depth (no `--bits`), or the sound file's Info-only
+retag or its sound in its own encoding; any other write into it is refused, never encoded:
+`--bits`, another format (a hard link's other name), a project's mix over the project or one
+of its members, any render or label part, and a sound file's other format family (Opus and
+Vorbis are one Ogg family). In the editor an explicit Save As to a file the user picks (the
+picker itself asks to replace it) is the user's choice, as in every app, and is written. The source is the same file by
+its real path (the editor: a plain Save of an opened sound file; a new tab, a recovery copy or
+a file renamed to WAV has no source to protect). A write into the source takes every field
+asked, **checked before anything is written**, whatever the options: a field its format cannot
+hold exactly refuses the write and the file stays as it was. Into another file of the same
+encoding an Info-only write is the in-place writer on a copy of the bytes.
+**One writer** (`writeSoundInfo`) takes every sound file with Info, in place or encoded: save,
+Save As, every export, each part of Export label ranges and `audio render --labels`, the CLI's
+apply and render, and the music editor's and `music render`'s audio. **Which fields each
+format holds** is one table, `SOUND_INFO_FIELDS`: a WAV holds title, authors, description,
+keywords, license or licenseText, album and date; a FLAC and an Ogg the same without keywords
+and with language; an MP3 the same without keywords or language; an M4A and an AAC nothing; no
+sound file holds `source`. Every format has one rights tag (a licence beside a licence text
+keeps the licence). **Which authors** a format holds is one mapping, `heldAuthors`, in the
+order given (a file's own order when read from one); the read-back compares each role's names
+in order, the ordering the tags and the in-place writer keep. A WAV has one name tag: the
+artists (an author without a role is one), else every author, all read back as artists; the
+others, or the roles lost, are named. An MP3, a FLAC and an Ogg have an artist, a composer and
+a lyricist tag; any other role (an arranger) is named. A credit the tags cannot hold exactly
+(a second entry of a name, a name with the list separator `;` or spaces around it) is named
+too. **Fields are filtered once, before writing** (`fitFields`): per target format, the
+fields it cannot hold and any the tag reader would read back otherwise (`readBackOf`: a
+keyword with a separator, spaces around a value, a title past what a tag takes) are left out;
+the writers only ever get the fields that fit, so a field never makes them refuse. Into
+another file (Save As, an export, another `--out`, a render, a new tab's Save) what is left
+out is **named**, and the file is written with the rest; the file written is read back, and
+what it holds is the Info a document records as saved (`held`), so a field left out is named
+again by the next save or export. The names are **returned to every caller**:
+in the editor's save notices (the shell shows them; Batch Convert lists them), the Music
+editor's status line (only once the file is written, never after a cancelled save), an
+`info_dropped` warning of the CLI and MCP, and `infoDropped` in a live save's, Save As's or
+export's result from an Audio or Music tab. Into the source file itself every field must fit
+and read back (the editor refuses an Info edit the opened file cannot take at once; the CLI
+refuses the write).
+
+**The in-place writer** (`retagSound`). It is the only way Info reaches an existing sound
+file (docs/spec/audio.md, Tags; CLI and MCP). Its contract:
+
+- The sample data never moves and is never rewritten: a WAV's `data` chunk and a FLAC's audio
+  frames keep their offset and every byte.
+- Only the tags of the fields whose values changed are replaced (a WAV's `LIST INFO` items, a
+  FLAC's comments): the first of an id takes the new values, the others of that id go, an id
+  the file lacks is added at the end. When the authors change, every name tag (artist,
+  composer, lyricist) is replaced together, so a role change keeps the author. Fields are
+  compared by value, an author without a role counting as `artist`.
+- Every other byte is identical: the other chunks and blocks, the tags of fields not changed
+  (even those the reader cut or left out), the items and comments of other programs with
+  their own pad bytes (an odd last item's pad byte after the `LIST` body included), the FLAC
+  vendor string.
+- WAV: a `LIST INFO` after the `data` chunk is rewritten where it is (it ends the file or is
+  followed by the chunks after it, moved by its change in size, never the samples). One
+  before the `data` chunk keeps its size: what it no longer needs becomes a `JUNK` chunk
+  after it; when the new list does not fit (or leaves less than the 8 bytes a `JUNK` header
+  takes), the old list becomes a `JUNK` chunk of its own size, zeros, and the new `LIST INFO`
+  ends the file. The RIFF size is set to the new length.
+- FLAC: all `PADDING` blocks together give or take the difference: each gives what it has
+  (an emptied one may go, its 4-byte header with it) and a shrink goes to the first that can
+  hold it (with none, to a new `PADDING` block after the others when it frees 4 bytes or
+  more); when they cannot take it exactly, the save is **refused** rather than shift the
+  audio. Every FLAC GladOffice writes, tagged or not, carries a `VORBIS_COMMENT` block and an
+  8 KiB `PADDING` block for this (`encodeAudio`, `withTags`). A comment block may not pass
+  16 MiB.
+- The result is read back before it is returned: it must read with certainty and every
+  changed field must read back as asked. A field the format has no tag for (`source`
+  anywhere, `keywords` in a FLAC, `language` in a WAV, an author role other than artist in a
+  WAV, an arranger, editor, translator or illustrator anywhere, a licence and a licence text
+  together) refuses the whole save, named in the reason: an apply writes everything asked or
+  nothing.
+- A WAV must be whole (its RIFF size the file's, every chunk with its pad byte) and a FLAC
+  consistent, as the reader asks; otherwise the save is refused with the reason. MP3, Ogg,
+  M4A and every other file are refused: their Info cannot be written without encoding the
+  sound again.
+
+Neither the reader nor a writer ever writes into the bytes it is given (a Node `Buffer`
+included, whose `slice` shares memory): each works on its own copy.
 
 ### Sources
 

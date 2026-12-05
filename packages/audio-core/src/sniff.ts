@@ -95,9 +95,47 @@ export function sniffCodec(b: Uint8Array): string | undefined {
   if (text(b, 4, 4) !== 'ftyp') return undefined
   for (let at = indexOf(b, 'stsd', 8); at > 0; at = indexOf(b, 'stsd', at + 4)) {
     const codec = MP4_CODECS[text(b, at + 16, 4)]
+    if (codec === 'AAC') return mp4aCodec(b, at + 12)
     if (codec) return codec
   }
   return undefined
+}
+
+/**
+ * An `mp4a` sample entry's codec by its `esds` (ISO 14496-1, ES_Descriptor and
+ * DecoderConfigDescriptor): objectTypeIndication 0x40 is AAC, 0x69 and 0x6B MP3; any other,
+ * or no readable `esds`, names the object type, never AAC (review r12: MP3 in MP4 is `mp4a`)
+ */
+function mp4aCodec(b: Uint8Array, entry: number): string {
+  const unknown = 'MPEG-4 audio of an unknown object type'
+  if (entry + 8 > b.length) return unknown
+  const end = Math.min(
+    b.length,
+    entry + new DataView(b.buffer, b.byteOffset, b.byteLength).getUint32(entry),
+  )
+  const esds = indexOf(b, 'esds', entry + 8)
+  if (esds < 0 || esds + 8 > end) return unknown
+  let at = esds + 8
+  // a descriptor's tag, then its length in one to four bytes, 7 bits each
+  const descriptor = (tag: number) => {
+    if (b[at] !== tag) return false
+    at++
+    for (let i = 0; i < 4 && at < end; i++) if (!(b[at++]! & 0x80)) break
+    return true
+  }
+  if (!descriptor(3)) return unknown
+  at += 2
+  const flags = b[at++] ?? 0
+  if (flags & 0x80) at += 2
+  if (flags & 0x40) at += 1 + (b[at] ?? 0)
+  if (flags & 0x20) at += 2
+  if (!descriptor(4) || at >= end) return unknown
+  const type = b[at]!
+  return type === 0x40
+    ? 'AAC'
+    : type === 0x69 || type === 0x6b
+      ? 'MP3'
+      : `MPEG-4 audio of object type 0x${type.toString(16)}`
 }
 
 interface MP3Gapless {

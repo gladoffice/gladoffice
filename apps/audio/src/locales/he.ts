@@ -159,4 +159,6 @@ export default {
   projectUnplayable:
     '{count, plural, one {בגרסה זו אי אפשר להשמיע # מקור שמע בפרויקט, ולכן הקליפים שלו שקטים כאן.} two {בגרסה זו אי אפשר להשמיע # מקורות שמע בפרויקט, ולכן הקליפים שלהם שקטים כאן.} other {בגרסה זו אי אפשר להשמיע # מקורות שמע בפרויקט, ולכן הקליפים שלהם שקטים כאן.}}',
   mixTooLong: 'הפרויקט ארוך מכדי לבצע את המיקס שלו בזיכרון.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

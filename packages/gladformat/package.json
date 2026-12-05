@@ -10,7 +10,8 @@
     "./version": "./src/version.ts",
     "./metadata": "./src/metadata.ts",
     "./metadata-dc": "./src/metadata-dc.ts",
-    "./metadata-op": "./src/metadata-op.ts"
+    "./metadata-op": "./src/metadata-op.ts",
+    "./metadata-op-check": "./src/metadata-op-check.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",

@@ -157,4 +157,6 @@ export default {
   projectUnplayable:
     '{count, plural, other {이 버전에서 재생할 수 없는 오디오가 #개 있습니다. 해당 오디오를 사용하는 클립은 여기에서 소리가 나지 않습니다.}}',
   mixTooLong: '프로젝트가 너무 길어서 메모리에서 믹싱할 수 없습니다.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

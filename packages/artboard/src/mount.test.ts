@@ -116,6 +116,21 @@ function pptxPayload(bytes: Uint8Array): string {
 }
 
 describe('mountEditor', () => {
+  it('an edit made while a save writes keeps the tab unsaved', async () => {
+    // the shell hears every edit, also one made while the design is already unsaved
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'one', text: 'One' })])
+    flushSync()
+    await handle.save()
+    flushSync()
+    vi.mocked(ctx.onDirty).mockClear()
+    editor.addElements([createText({ id: 'two', text: 'Two' })])
+    flushSync()
+    expect(ctx.onDirty).toHaveBeenCalledWith(true)
+    handle.dispose()
+  })
+
   it('mounts a blank design, edits it and saves it as .glad bytes', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)

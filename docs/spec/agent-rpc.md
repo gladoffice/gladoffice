@@ -378,7 +378,9 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   with the id of a Save As format replaces that conversion in the list (Docs' `html` is
   File › Export's standalone page; Save As HTML stays with `document_save_as`). The
   file goes through the shell's export path (picker or download, with the same prompt)
-  or, for a bridge, `deliver: "bytes"`.
+  or, for a bridge, `deliver: "bytes"`. A sound file written with Info (Audio, Music) adds `infoDropped`: the fields
+  its format could not hold, left out (docs/format/gladaudio.md, One save rule); a
+  `document_save_as` delivery carries it too.
 - **No editor dialog on an AI save** (owner decision, 2026-11-14, #20): `document_save`,
   `document_save_as` and `document_export` (and their `deliver: "bytes"` forms) tell the
   editor the save is an AI's (`EditorSaveOptions.agent`, carried by the shell's

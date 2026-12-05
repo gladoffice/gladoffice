@@ -630,6 +630,8 @@ export const en = {
     'This file uses sampled instruments, which this version cannot play yet; the track plays as {fallback}.',
   issueVoiceUnplayable:
     'The sound kept for this track needs a newer GladOffice; the track plays as {fallback}.',
+  // review r8 (docs/spec/music/interchange.md, Song metadata)
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
   sampledFile:
     'This song uses sampled instruments, which this version cannot play yet. It is read-only here; use Save As to keep a copy without the samples.',
   // a Save refused, as the score would not open again (docs/spec/music/format-ops.md, setBar)
@@ -643,6 +645,7 @@ type PendingKey =
   | 'issueVoiceSampled'
   | 'issueVoiceUnplayable'
   | 'sampledFile'
+  | 'infoDropped'
   | 'lyricsVersions'
   | 'lyricsNewVersion'
   | 'lyricsRenameVersion'

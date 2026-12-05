@@ -167,6 +167,31 @@ describe("Audio's effect chunk", () => {
   })
 })
 
+describe('the sound-tags chunk', () => {
+  it('the tag reader and the one Info writer are one chunk, and nothing else joins it', () => {
+    // review r10 P3: sound-write had no chunk of its own and loaded after tags-file
+    for (const file of ['tags-file.ts', 'sound-write.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/audio-core/src/${file}`)).toBe('sound-tags')
+    // the Audio editor's use of them joins it: no request of its own
+    expect(sharedLibraryChunk('/repo/apps/audio/src/sound-info.ts')).toBe('sound-tags')
+    expect(sharedLibraryChunk('/repo/packages/audio-core/src/tags.ts')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/apps/audio/src/sound-info.test.ts')).toBeUndefined()
+  })
+
+  it('the Audio editor loads it with an opened sound file, out of its first open, preloaded after it', () => {
+    const mount = readFileSync(resolve(repo, 'apps/audio/src/mount.svelte.ts'), 'utf8')
+    // no value import: only types come statically (Audio's first open budget)
+    expect(mount).not.toMatch(
+      /^import \{[^}]*\} from '(?:@gladoffice\/audio-core\/(?:tags-file|sound-write)|\.\/sound-info)'$/m,
+    )
+    expect(mount).toMatch(/import\(\s*'\.\/sound-info'\s*\)/)
+    const registry = readFileSync(resolve(repo, 'apps/web/src/shell-registry.ts'), 'utf8')
+    expect(registry).toContain(
+      String.raw`/\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/sound-info)\.ts$/`,
+    )
+  })
+})
+
 describe('the shapes chunk', () => {
   it('the shape gallery and its clip paths are one chunk, and nothing else joins it', () => {
     expect(uiShapes.test('/repo/packages/ui/src/shape-clip.ts')).toBe(true)

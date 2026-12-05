@@ -878,6 +878,11 @@ export const kindBuild = {
         module: /\/apps\/audio\/src\/(?:EffectDialog\.svelte|effect-run\.ts)$/,
         why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
       },
+      {
+        module:
+          /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write)|apps\/audio\/src\/sound-info)\.ts$/,
+        why: "a sound file's tag reader and the one Info writer (`sound-tags`): loaded beside an opened file's decoding and by every save or export of a sound (gladaudio.md, One save rule)",
+      },
     ],
     workersOnUse: [
       {

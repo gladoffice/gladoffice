@@ -184,7 +184,7 @@ export interface EditorControlPort {
   exportAs(
     request: { format: string; settings?: ExportSettings },
     options?: AgentCallOptions,
-  ): Promise<Reply<OfficeFile>>
+  ): Promise<Reply<OfficeFile & { infoDropped?: string[] }>>
 }
 
 export interface AgentLaunchRequest {

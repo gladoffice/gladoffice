@@ -159,4 +159,6 @@ export default {
   projectUnplayable:
     '{count, plural, other {Versi ini tidak dapat memutar # suara dalam proyek. Klip yang menggunakannya tidak berbunyi di sini.}}',
   mixTooLong: 'Proyek ini terlalu panjang untuk dicampur di memori.',
+  infoNotWritten: 'The Info could not be written into this file: {reason}',
+  infoDropped: 'This format cannot hold {fields}, so the file was written without them.',
 } satisfies Record<keyof typeof en, string>

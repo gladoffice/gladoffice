@@ -230,6 +230,7 @@ export async function saveToPath(
   const result: JsonObject = { tabId, path, ...fileFacts(file) }
   const notices = (delivered.notices as string[] | undefined) ?? []
   if (notices.length) result.notices = notices
+  if (Array.isArray(delivered.infoDropped)) result.infoDropped = delivered.infoDropped
   if (typeof delivered.revision !== 'string') {
     result.marked = false
     return result
@@ -267,5 +268,12 @@ export async function exportToPath(
     signal,
   )
   const file = delivered.file as unknown as DeliveredFile
-  return { path: await writeDelivered(file, input.path, ctx), ...fileFacts(file) }
+  const result: JsonObject = {
+    path: await writeDelivered(file, input.path, ctx),
+    ...fileFacts(file),
+  }
+  // the Info fields the sound file could not hold, named (docs/format/gladaudio.md, One save
+  // rule)
+  if (Array.isArray(delivered.infoDropped)) result.infoDropped = delivered.infoDropped
+  return result
 }
