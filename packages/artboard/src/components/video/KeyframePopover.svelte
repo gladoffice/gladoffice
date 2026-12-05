@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -138,18 +139,20 @@
     node?.querySelector<HTMLElement>('input')?.focus()
   })
   $effect(() => {
-    const outside = (e: PointerEvent) => {
-      if (node && !node.contains(e.target as Node)) onClose('outside')
-    }
+    const offPress = onPressOutside(
+      () => node,
+      () => {
+        if (node) onClose('outside')
+      },
+    )
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopPropagation()
       onClose('escape')
     }
-    window.addEventListener('pointerdown', outside, true)
     window.addEventListener('keydown', key, true)
     return () => {
-      window.removeEventListener('pointerdown', outside, true)
+      offPress()
       window.removeEventListener('keydown', key, true)
     }
   })

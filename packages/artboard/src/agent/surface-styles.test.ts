@@ -12,6 +12,7 @@ import { fakeDesignService, fontWidthMeasurer } from '../restyle/test-engine'
 import { testPickerService } from '../stylepicker/test-picker'
 import type { ArtboardDocument, Template, TemplateMeta, TextElement } from '../types'
 import { createDocument, createText } from '../utils/factory'
+import { describeDesign } from './design-ops'
 import { createArtboardAgentSurface } from './surface'
 import { H, W, rolesTemplate } from './test-deck'
 
@@ -196,11 +197,15 @@ describe('design items and the AI', () => {
     expect(context.manifest.tools.map((t) => t.name)).not.toContain('search_styles')
   })
 
-  it('design_read shows the recorded design items', async () => {
+  it("design_read shows the recorded design items and each page's texture and ornaments", async () => {
     const doc = deck()
     doc.design = { items: { colour: 'red' }, version: 1 }
+    doc.pages[0]!.decor = { texture: 'paper', ornaments: 'dotted-rule' }
     const read = out(await (await open(doc).begin('read')).call('design_read', {}))
     expect(read.design).toEqual({ colour: 'red' })
+    expect(read.pages[0].decor).toEqual({ texture: 'paper', ornaments: 'dotted-rule' })
+    // the CLI and MCP design_read share the summary
+    expect(describeDesign(doc).pages[0]!.decor).toEqual(doc.pages[0]!.decor)
   })
 
   it("write_content keeps the document's design items in one undo step", async () => {

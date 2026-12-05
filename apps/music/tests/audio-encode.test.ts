@@ -11,7 +11,8 @@ it('music audio exports only supported compressed formats', async () => {
   expect(MP3_EXPORT_ENABLED).toBe(true)
   vi.stubGlobal('Worker', class {})
   vi.stubGlobal('AudioEncoder', undefined)
-  expect(await audioExportFormats()).toEqual(['mp3', 'flac'])
+  // M4A without the browser's AAC encoder: the bundled one (docs/spec/music/interchange.md)
+  expect(await audioExportFormats()).toEqual(['mp3', 'm4a', 'flac'])
   const supported = vi.fn(async (_config: { codec: string }) => ({ supported: true }))
   vi.stubGlobal('AudioEncoder', { isConfigSupported: supported })
   vi.stubGlobal('AudioData', class {})
@@ -20,9 +21,9 @@ it('music audio exports only supported compressed formats', async () => {
     expect.objectContaining({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2 }),
   )
   supported.mockResolvedValue({ supported: false })
-  expect(await audioExportFormats()).toEqual(['mp3', 'flac'])
+  expect(await audioExportFormats()).toEqual(['mp3', 'm4a', 'flac'])
   supported.mockRejectedValue(new Error('unsupported'))
-  expect(await audioExportFormats()).toEqual(['mp3', 'flac'])
+  expect(await audioExportFormats()).toEqual(['mp3', 'm4a', 'flac'])
   vi.stubGlobal('WebAssembly', undefined)
   // FLAC is our own TypeScript encoder: it needs only the Worker
   expect(await audioExportFormats()).toEqual(['flac'])

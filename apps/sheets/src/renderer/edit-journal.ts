@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import {
+  renameSheetInFormula,
+  renameSheetInLinkTarget,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import type {
   WorkbookBulkConstantFill,
   WorkbookChartEdit,
@@ -555,6 +559,10 @@ export function recordSheetRename(
   originalName: string | undefined,
 ): void {
   const added = journal.sheets.added.get(sheetId)
+  const previous = added?.name ?? journal.sheets.renamed.get(sheetId) ?? originalName
+  // The grid rewrites the formulas it holds; the journal rewrites its own, so a formula
+  // evicted from the loaded window follows the rename too (the save receives final names).
+  if (previous !== undefined && previous !== name) renameSheetInJournal(journal, previous, name)
   if (added) {
     // Keep the duplicate provenance: dropping sourceSheetId here made a
     // renamed copy save as a BLANK added sheet (duplicate_sheet with a name
@@ -564,6 +572,33 @@ export function recordSheetRename(
   }
   if (name === originalName) journal.sheets.renamed.delete(sheetId)
   else journal.sheets.renamed.set(sheetId, name)
+}
+
+/// Every journaled formula, link target and sparkline source that names `before` names
+/// `after` instead (the gateway's one sheet-reference parser: quoted names, any letter
+/// case, other workbooks untouched).
+function renameSheetInJournal(journal: EditJournal, before: string, after: string): void {
+  for (const cells of journal.cells.values()) {
+    for (const [key, entry] of cells) {
+      if (entry.formula === undefined) continue
+      const formula = renameSheetInFormula(entry.formula, before, after)
+      if (formula !== entry.formula) cells.set(key, { ...entry, formula })
+    }
+  }
+  for (const links of journal.hyperlinks.values()) {
+    for (const [key, target] of links) {
+      if (target !== null) links.set(key, renameSheetInLinkTarget(target, before, after))
+    }
+  }
+  journal.sparklineAdds.forEach((entry, index) => {
+    journal.sparklineAdds[index] = {
+      ...entry,
+      cells: entry.cells.map((cell) => ({
+        ...cell,
+        sourceRef: renameSheetInFormula(cell.sourceRef, before, after),
+      })),
+    }
+  })
 }
 
 export function isSheetRemoved(journal: EditJournal, sheetId: string): boolean {

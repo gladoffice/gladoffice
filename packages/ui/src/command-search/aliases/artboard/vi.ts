@@ -6,7 +6,7 @@ export default {
     'tải xuống, lưu dưới dạng, xuất bản, xuất tệp, PNG, JPG, PDF, PPTX, MP4, GIF, HTML',
   'toolbar.top.Present': 'trình chiếu slide, chạy bài trình bày, chế độ trình chiếu, toàn màn hình',
   'toolbar.top.Play full screen': 'xem trước video, phát video, xem phim, toàn màn hình',
-  'toolbar.top.Presenter view': 'chế độ người thuyết trình, màn hình thứ hai, ghi chú thuyết trình',
+  'shortcut.Presenter view': 'chế độ người thuyết trình, màn hình thứ hai, ghi chú thuyết trình',
   'toolbar.top.Resize video':
     'đổi kích thước video, kích thước khung hình, tỷ lệ khung hình, đổi khổ video',
   'toolbar.page.Format background': 'đổi nền trang, ảnh nền, hình nền, chỉnh nền',

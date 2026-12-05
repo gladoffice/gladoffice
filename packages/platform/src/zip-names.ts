@@ -17,10 +17,10 @@ export const u16 = (bytes: Uint8Array, offset: number) => bytes[offset]! | (byte
 export const u32 = (bytes: Uint8Array, offset: number) =>
   (u16(bytes, offset) | (u16(bytes, offset + 2) << 16)) >>> 0
 
-/** the names of a ZIP's entries, from its central directory, else its local headers */
-export function zipNames(bytes: Uint8Array): string[] {
+/** the central directory's entries: each name with its declared uncompressed size */
+function centralEntries(bytes: Uint8Array): { name: string; size: number }[] {
   const decoder = new TextDecoder()
-  const names: string[] = []
+  const entries: { name: string; size: number }[] = []
   // the end of central directory record, in the last 64 KiB and 22 bytes
   for (let end = bytes.length - 22; end >= Math.max(0, bytes.length - 65_557); end--) {
     if (!at(bytes, end, [0x50, 0x4b, 0x05, 0x06])) continue
@@ -28,12 +28,28 @@ export function zipNames(bytes: Uint8Array): string[] {
     for (let index = u16(bytes, end + 10); index > 0; index--) {
       if (!at(bytes, offset, [0x50, 0x4b, 0x01, 0x02])) break
       const length = u16(bytes, offset + 28)
-      names.push(decoder.decode(bytes.subarray(offset + 46, offset + 46 + length)))
+      const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + length))
+      entries.push({ name, size: u32(bytes, offset + 24) })
       offset += 46 + length + u16(bytes, offset + 30) + u16(bytes, offset + 32)
     }
-    if (names.length) return names
     break
   }
+  return entries
+}
+
+/**
+ * Each entry's uncompressed size as its central directory declares it (0xFFFFFFFF for a
+ * ZIP64 entry); empty when the directory cannot be read.
+ */
+export function zipEntrySizes(bytes: Uint8Array): Map<string, number> {
+  return new Map(centralEntries(bytes).map(({ name, size }) => [name, size]))
+}
+
+/** the names of a ZIP's entries, from its central directory, else its local headers */
+export function zipNames(bytes: Uint8Array): string[] {
+  const names = centralEntries(bytes).map(({ name }) => name)
+  if (names.length) return names
+  const decoder = new TextDecoder()
   // a truncated or odd file: walk the local headers while their sizes are known
   let offset = 0
   while (names.length < 200 && at(bytes, offset, [0x50, 0x4b, 0x03, 0x04])) {

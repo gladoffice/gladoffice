@@ -278,22 +278,17 @@ export default {
   'Show notes': 'Hiện ghi chú',
   'Hide notes': 'Ẩn ghi chú',
   'Presenter view': 'Chế độ xem Người thuyết trình',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Chế độ xem Người thuyết trình: ghi chú và trang chiếu tiếp theo ở đây, trang chiếu ở cửa sổ thứ hai',
   'Slide {n} of {count}': 'Trang chiếu {n} trên {count}',
   'Elapsed time': 'Thời gian đã trôi qua',
   'Restart timer': 'Đặt lại bộ đếm giờ',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Kéo cửa sổ dành cho khán giả sang máy chiếu rồi nhấn F ở đó để chuyển sang toàn màn hình',
-  'Press F for full screen': 'Nhấn F để xem toàn màn hình',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Kết thúc trình chiếu',
   'Next slide': 'Trang chiếu tiếp theo',
   'End of slides': 'Hết trang chiếu',
   'Smaller text': 'Chữ nhỏ hơn',
   'Larger text': 'Chữ lớn hơn',
   'No notes for this slide': 'Trang chiếu này không có ghi chú',
-  'Allow pop-ups to show the slides to your audience':
-    'Hãy cho phép cửa sổ bật lên để hiển thị trang chiếu cho khán giả',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Trang chiếu có thể chỉnh sửa (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1185,6 +1180,8 @@ export default {
   Summary: 'Tóm tắt',
   'Return to zoom': 'Quay lại thu phóng',
   'Slide show options': 'Tùy chọn trình chiếu',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Từ đầu',
   'From current slide': 'Từ trang chiếu hiện tại',
   'Next placeholder': 'Chỗ dành sẵn tiếp theo',
@@ -2174,6 +2171,12 @@ export default {
   'An animated {format} has no sound.': '{format} động không có âm thanh.',
   'An animated picture from another app is shown still in the video.':
     'Hình ảnh động từ ứng dụng khác được hiển thị dưới dạng hình tĩnh trong video.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Một số âm thanh không đọc được và đã bị bỏ qua: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2977,11 +2980,9 @@ export default {
   'Used characters': 'Chỉ ký tự đã dùng',
   'Info|document properties': 'Thông tin',
   'Title|document properties': 'Tiêu đề',
-  'Author|document properties': 'Tác giả',
   'Subject|document properties': 'Chủ đề',
   'Keywords|document properties': 'Từ khóa',
   'Category|document properties': 'Thể loại',
-  'Comments|document properties': 'Chú thích',
   'Company|document properties': 'Công ty',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Cần phiên bản GladOffice mới hơn',

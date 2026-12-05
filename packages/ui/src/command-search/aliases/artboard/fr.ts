@@ -6,7 +6,7 @@ export default {
     'exporter, télécharger, enregistrer sous, publier, png, jpg, pdf, pptx, mp4, gif, html',
   'toolbar.top.Present': 'diaporama, lancer la présentation, mode présentation, plein écran',
   'toolbar.top.Play full screen': 'aperçu vidéo, lire la vidéo, voir le résultat, plein écran',
-  'toolbar.top.Presenter view':
+  'shortcut.Presenter view':
     'mode présentateur, vue du présentateur, notes du présentateur, deuxième écran',
   'toolbar.top.Resize video':
     'dimensions vidéo, format vidéo, changer le ratio, taille de la vidéo',

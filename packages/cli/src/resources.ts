@@ -141,6 +141,13 @@ export function subsetWasmPath(): string | null {
   ])
 }
 
+/**
+ * The GladOffice families the bundle carries in pdf-fonts/ (build.mjs), read there when no
+ * hosted fonts are installed: the CJK fallback, and the Hebrew, Arabic and text (Source
+ * Serif 4) faces the music score PDF shapes its right-to-left and CJK words in.
+ */
+const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic', 'sourceserif4']
+
 let localFiles = false
 /**
  * The font core, reading the GladOffice fonts and the subsetter from disk: it fetches
@@ -166,8 +173,8 @@ export function configureLocalFontFiles(): void {
       try {
         return new Response(await readFile(local ?? path))
       } catch {
-        if (hosted?.[1] === 'notosanssc') {
-          const bytes = await readFile(join(pdfFallbackFontsDir(), 'notosanssc', hosted[2]!)).catch(
+        if (hosted && PDF_FALLBACK_FAMILIES.includes(hosted[1]!)) {
+          const bytes = await readFile(join(pdfFallbackFontsDir(), hosted[1]!, hosted[2]!)).catch(
             () => null,
           )
           if (bytes) return new Response(bytes)
@@ -327,6 +334,15 @@ export function mp3WasmPath(): string | null {
   return firstExisting([
     join(scriptDir(), 'rusty_mp3.wasm'),
     root ? join(root, 'packages', 'audio-core', 'src', 'encoders', 'rusty_mp3.wasm') : null,
+  ])
+}
+
+/** The bundled AAC-LC encoder (fdk-aac-free WASM) the design page's MP4 export may load, beside the bundle or in the checkout. */
+export function aacWasmPath(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([
+    join(scriptDir(), 'fdk_aac.wasm'),
+    root ? join(root, 'packages', 'audio-core', 'src', 'encoders', 'fdk_aac.wasm') : null,
   ])
 }
 

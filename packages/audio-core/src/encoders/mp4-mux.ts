@@ -21,6 +21,11 @@ interface Mp4Audio {
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
 
 function bytes(...parts: (Uint8Array | number[])[]): Uint8Array {
+  return concat(parts)
+}
+
+/** `parts` one after another; an array, not arguments, so an hour of packets fits */
+function concat(parts: readonly (Uint8Array | number[])[]): Uint8Array {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
   let at = 0
   for (const p of parts) {
@@ -86,13 +91,17 @@ export function muxM4a(audio: Mp4Audio): Uint8Array {
     u32(sampleRate << 16),
     esds,
   )
+  // each packet's size, big-endian 32-bit
+  const sizes = new Uint8Array(packets.length * 4)
+  const sizeView = new DataView(sizes.buffer)
+  packets.forEach((p, i) => sizeView.setUint32(i * 4, p.length))
   const stbl = (offset: number) =>
     box(
       'stbl',
       full('stsd', 0, u32(1), mp4a),
       full('stts', 0, u32(1), u32(packets.length), u32(packetFrames)),
       full('stsc', 0, u32(1), u32(1), u32(packets.length), u32(1)),
-      full('stsz', 0, u32(0), u32(packets.length), ...packets.map((p) => u32(p.length))),
+      full('stsz', 0, u32(0), u32(packets.length), sizes),
       full('stco', 0, u32(1), u32(offset)),
     )
   const moov = (offset: number) =>
@@ -144,6 +153,6 @@ export function muxM4a(audio: Mp4Audio): Uint8Array {
       ),
     )
   const size = moov(0).length
-  const data = bytes(...packets)
+  const data = concat(packets)
   return bytes(ftyp, moov(ftyp.length + size + 8), u32(8 + data.length), ascii('mdat'), data)
 }

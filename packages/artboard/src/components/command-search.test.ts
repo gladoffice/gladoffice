@@ -275,7 +275,6 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
     'toolbar.page.Add page',
     'toolbar.page.Duplicate page',
     'toolbar.top.Present',
-    'toolbar.top.Presenter view',
     'toolbar.top.Resize design',
   ],
   site: [

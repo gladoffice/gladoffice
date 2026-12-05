@@ -32,4 +32,11 @@ export default {
   humNothing:
     'Non è stata rilevata alcuna melodia. Canta o canticchia un po’ più forte, una nota alla volta.',
   humFailed: 'Impossibile registrare la melodia: {reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

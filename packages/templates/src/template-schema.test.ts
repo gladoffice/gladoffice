@@ -177,10 +177,12 @@ const typesMatch: [
   Same<(typeof I18N_KEYS)[number], keyof I18nEntry | 'source'>,
   // a template carries no other tool's data: `extensions` is a .glad file's (design.md);
   // `generated` marks a generated standard page in memory, never stored (site/standard.ts);
-  // `unknownFlyThrough` holds a fly-through of a kind this version does not know, written back as `flyThrough`
+  // `unknownFlyThrough` holds a fly-through of a kind this version does not know, written back as `flyThrough`;
+  // `decor` records what the user's last whole style wrote (agent-editors.md, Design critic) and
+  // `show` is a deck's own Set Up Slide Show settings: a document's, not a template's
   Same<
     (typeof PAGE_KEYS)[number],
-    Exclude<keyof Page, 'extensions' | 'generated' | 'unknownFlyThrough'>
+    Exclude<keyof Page, 'extensions' | 'generated' | 'unknownFlyThrough' | 'decor' | 'show'>
   >,
   Same<(typeof ELEMENT_KEYS)[number], Exclude<keyof CanvasElement, 'extensions'>>,
   Same<(typeof MOTION_KEYS)[number], keyof DocMotion>,

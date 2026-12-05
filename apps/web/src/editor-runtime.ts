@@ -35,6 +35,7 @@ import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError, watchFailedChunks } from './stale-build'
+import { createFront } from '@gladoffice/platform/front'
 import {
   copyText,
   errorDetails,
@@ -180,6 +181,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   let readOnly = false
   /** library items prepared and waiting for the shell's `library-commit`, by id */
   const prepared = new Map<string, LibraryApply>()
+  // whether the tab is in front (docs/spec/shell.md, Background tabs rest)
+  const front = createFront(message.front !== false)
   applyDocumentLanguage(currentLang)
   setTheme(currentTheme)
   const agentEndpoint = createEditorAgentEndpoint({
@@ -333,6 +336,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
+    } else if (data.type === 'front') {
+      front.set(data.front)
     } else if (data.type === 'read-only') {
       readOnly = data.readOnly
       // an editor with no read-only state of its own takes no input at all (shell.md)
@@ -366,6 +371,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       }
     } else if (data.type === 'print') requestPrint()
     else if (data.type === 'document-properties') handle?.documentProperties?.()
+    // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
+    else if (data.type === 'playback') handle?.playback?.(data.command)
     else if (data.type === 'focus') {
       // asked while the editor loads, it takes the focus as it mounts: a hand-over after
       // 'mounted' would come a round trip and the editor's first tasks late, and the first
@@ -399,6 +406,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       file: message.file,
       platform,
       lang: currentLang,
+      front: front.signal,
       ...(message.template ? { template: message.template } : {}),
       ...(message.template && message.templateLang ? { templateLang: message.templateLang } : {}),
       ...(blank ? { blank } : {}),
@@ -417,7 +425,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onTitle: (title: string, named?: boolean) =>
         send({ type: 'title', title, ...(named ? { named: true as const } : {}) }),
       onDocKind: (kind) => send({ type: 'doc-kind', kind }),
-      onPlaying: (playing: boolean) => send({ type: 'playing', playing }),
+      onPlaying: (playing, detail) =>
+        send({ type: 'playing', playing, ...(detail ? { detail } : {}) }),
       onBusy: (message: string | null) => send({ type: 'busy', message }),
       onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
       onOpenFailed: (message: string, limit?: boolean) =>
@@ -503,6 +512,8 @@ window.addEventListener(
       send({ type: 'command', command: 'leave-editor' })
       return
     }
+    // the shell's open popover closes too (shell.md, Playback control on the tab)
+    if (event.key === 'Escape') send({ type: 'escape' })
     if (!(event.metaKey || event.ctrlKey) || event.altKey) return
     const key = event.key.toLowerCase()
     const command =

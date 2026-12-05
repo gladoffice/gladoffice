@@ -15,10 +15,26 @@ Part of [editors.md](../editors.md).
   larger worksheet parts are read and patched through bounded streams.
   A shared string longer than Excel's cell limit (32,767 characters, counted in UTF-16
   units) is cut to that limit when it is read, with its rich runs cut to the same total,
-  as Excel keeps no more in a cell: every cell that names the string gets its own copy,
-  so one oversized string named by thousands of cells used to exhaust the worker's memory
-  and trap the engine. A run that the cut leaves empty is dropped, so the runs always
-  spell the cell's text. An edited cell saves the cut text it shows. Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`.
+  as Excel keeps no more in a cell. The cells that name one shared string share its text
+  and runs (one copy, not one per cell), so 150,000 cells naming one 32,767-character
+  string no longer exhaust the worker's memory. A range read hands those cells one JS
+  string and one runs array, and the worker sends a text of 256 or more characters in one
+  box all its cells name (a message's structured clone writes an object once but a string
+  once per mention), so the text reaches the page once. Text before a string's first run
+  counts as an unformatted run, each run's escapes decode in that run, and a run without text
+  (empty, or emptied by the cut) is dropped, so the runs always spell the cell's value.
+  A CSV field is kept whole, never cut: a CSV saved in place writes every cell back, and
+  an untouched cell must not lose text (a workbook saved from it holds the whole text,
+  which Excel and the reader cut on open). An edited cell saves the cut text it shows.
+  Acceptance (Rust): `oversized_shared_strings_are_cut_to_excels_cell_limit`,
+  `cells_naming_one_shared_string_share_its_text_and_runs`,
+  `shared_string_runs_spell_the_cell_value`,
+  `a_csv_field_past_excels_cell_limit_is_kept_whole`; (unit)
+  `a cell with more runs than a call takes arguments still sizes its row`,
+  `a long text many cells share crosses to the page once`
+  (`packages/xlsx-wasm/tests/host.test.ts`),
+  `a large range of one long shared string reads within a memory and time bound`
+  (`apps/sheets/tests/shared-string-range.test.ts`).
   The decompression-bomb check (every part's real decoded length) runs once, when the
   workbook is opened; the save path's archive commands then read only the central
   directory and the parts they ask for, and the first part read brings along the small
@@ -653,6 +669,16 @@ sheet prints its chart on one page, scaled to the printable area`
       (`print-pages.test.ts`), `a chart sheet's cells cannot be edited`
       (`sheet-edit-guard.test.ts`); Rust:
       `chartsheet_keeps_its_tab_and_renders_its_chart`.
+    - An Excel 5 dialog sheet (`xl/dialogsheets/`) has no cells either: it opens as a
+      tab marked like a chart sheet, cell edits there are refused (the save plan names it
+      a dialog sheet), and every save keeps its parts as they were. Acceptance: `saves a
+cell edit next to a dialog sheet and keeps the dialog sheet as it was`, `refuses a
+cell edit on a dialog sheet by name` (`xlsx-producer-compat.test.ts`); Rust:
+      `dialog_sheet_keeps_its_tab_without_cells`.
+    - A workbook in the main namespace of the Excel 2007 beta
+      (`http://schemas.microsoft.com/office/excel/2006/2`) is read and saved like one in
+      the SpreadsheetML namespace. Acceptance: `saves a workbook in the main namespace of
+the Excel 2007 beta`.
     - A chart's data table (`c:plotArea/c:dTable`) is drawn under the plot of a column
       chart, on a sheet or a chart sheet, as Excel draws it (2026-11-07, checked against
       Excel 2024's PDF of `fixtures/sheets/21`): a header row of the categories, which
@@ -950,9 +976,148 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     workbook with 50,000 formulas, and its model takes gigabytes in the worker). The pass never
     fails a save: the file is complete without it.
   - **Excel still recalculates:** every edited save already sets
-    `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
-    and internal relationship, whether its target is relative or package-absolute, in
-    any letter case). An external link with the same target text survives. Excel
+    `<calcPr fullCalcOnLoad="1">` and drops the calculation chain: the part the
+    workbook's calcChain relationship names (relative or package-absolute, any path,
+    any letter case, its attributes in either quote), with its content type and
+    relationship. Only a live relationship of the OOXML calcChain type (transitional or
+    strict) names the chain: never a file name, a commented-out element, a processing
+    instruction or another type ending in `calcChain`; a part another workbook
+    relationship names (a worksheet stored as `xl/CalcChain.xml`) is never taken for it,
+    and an external link with the same target text survives. A workbook without a chain
+    relationship, and a save that only renames sheets, never reads `[Content_Types].xml`.
+    The package's own XML (relationships, content-type overrides, the workbook's sheet
+    list) is read as XML by one reader, `@gladoffice/ooxml-repair/opc` on the repair's
+    tokenizer: comments, processing instructions and CDATA name nothing, attributes read
+    in either quote with their escapes decoded, elements may close with an end tag and
+    carry any prefix, and an element is removed as the span it covers, never by a
+    pattern that could match a commented copy. Elements are matched by namespace and
+    path from the root (a sheet is `workbook/sheets/sheet` in the SpreadsheetML
+    namespace, transitional or strict; a relationship `Relationships/Relationship`, an
+    override `Types/Override` in the package namespaces; a part that declares no
+    namespace reads as if it did), so a sheet list in workbook extension data names no
+    sheet. Every write to `xl/workbook.xml`'s sheet list, a relationships part or
+    `[Content_Types].xml` goes through those spans: an element is added inside its parent
+    with the parent's prefix, removed by its span, and a relationships part is empty only
+    when the reader finds no relationship in it. The same holds for every other
+    `xl/workbook.xml` writer: defined names (the Name Manager, print areas and titles,
+    sheet-scoped names renumbered or cloned by a sheet plan, references renamed or
+    shifted), workbook protection, the active tab, `calcPr` and pivot caches are found by
+    path (`workbook/definedNames/definedName`, …) and written by span; a new workbook
+    child goes right after the child it follows in CT_Workbook's order (just before the
+    next one when another element, such as `mc:AlternateContent`, stands between them),
+    else at the end, with the workbook's prefix, so a prefixed workbook with a comment (which the
+    read-time prefix pass leaves as it is) never silently loses one of those writes. A
+    guard test refuses a literal workbook, relationships or content-types tag (such as
+    `</sheets>` or `</Relationships>`) anywhere in the gateway's code, a new-package
+    template (CSV import) aside. Pivot cache definitions, like worksheets and charts, are
+    the parts their Office relationship names, never a folder pattern. Each relationships
+    part has one id allocator per save: an id handed out early (a new sheet's, written to
+    the workbook before its relationship) is reserved, so a later relationship in the same
+    save (dynamic-array metadata, styles) never takes it, and the repair pass never
+    renumbers a duplicate id that its source part references. A target resolves once by
+    the OPC rule (relative to the source part's folder, a leading `/` from the package
+    root, never with `xl/` stripped) to a stored entry, and every lookup and deletion uses
+    that entry: dropping the chain or deleting a sheet removes exactly the entries resolved,
+    a content-type override is matched to the entry its part name resolves to (`%24` and
+    `%2524` name different parts), and a relationships part in other capitals (`.RELS`)
+    has its owner found as any other. Attributes are read through the parsed element and
+    namespace URIs: a sheet's relationship id is the attribute in the Office relationships
+    namespace (never a vendor's `v:id`), namespace declarations are compared after their
+    character references are decoded, an attribute is rewritten as a whole attribute
+    (never as text inside another one's value), a defined name's formula is read as text
+    (CDATA included) and written escaped, and a namespace declaration is added on the
+    root's own start tag, never on markup inside a comment before it. A container is
+    removed as empty only when it holds no element at all (names inside
+    `mc:AlternateContent` count). The pivot source guard reads the cache by namespace and
+    path, and covers every local source form: `worksheetSource@sheet`, a
+    `worksheetSource@name` naming a table (its sheet is the table's) and each consolidation
+    `rangeSet@sheet`. A rename rewrites the sheet forms, and deleting a sheet any of them
+    reads from is refused, as is a row or column change inside a table a pivot reads by
+    name. A source with an `r:id` lives in another workbook: local renames and deletions
+    never touch or block it. A save that renames sheets runs in two phases. Phase 1
+    applies only the renames to the file as it was opened, through temporary names that
+    are never legal sheet names (every old name to its own temporary name, then every
+    temporary name to its final name), so chains and swaps come out exact; a part that
+    would still hold a temporary name fails the save. It rewrites every existing reference
+    once, in one table of formula locations: worksheet formulas, every element named `f`
+    in any prefix (`xm:f` of x14 validation, formatting and sparklines, chart series in
+    the chart namespace whatever its prefix), `formula`, `formula1` and `formula2`,
+    `cfvo@val`, a table's `calculatedColumnFormula` and `totalsRowFormula` (read with the
+    package's XML reader: named and numeric character references and CDATA decoded,
+    attributes in either quote, written back escaped), defined names with print areas, the location of a hyperlink without an `r:id` (one with an
+    `r:id` opens another file and keeps its location), pivot sources and the sheet list.
+    Sheet names are unique without regard to letter case, as in Excel: a rename or a new
+    tab that would repeat a name in other capitals is refused. Phase 2 applies every other change to that result, and
+    every payload names sheets by their final names: no rename pass runs in phase 2, so a
+    formula, link, print area or row change written in this save is never rewritten
+    again. The callers therefore hand over final names: a formula follows the renames
+    made after it was entered, as in Excel. The browser grid rewrites resident formulas
+    on a rename and the edit journal rewrites the formulas it holds (cells evicted from
+    the loaded window included) with its pending link targets and sparkline sources; the
+    CLI batch rewrites, at each rename in batch order, its formulas, chart series and the
+    rule and threshold formulas and validation formulas it carries for the save. A CLI
+    link into the workbook is bound to its tab by identity when the op is read: it follows
+    renames and the row and column ops after it on that tab, and is refused when the batch
+    deletes its tab or cell. A link to a tab the batch has not made yet binds when a tab
+    of that name first appears. Its destination is read as formulas read an address (a
+    cell, range, whole columns or rows) and moves or is refused as a formula's would; a
+    name never moves. Duplicating a tab the batch adds is refused (the writer copies
+    from the file). A CLI batch never gives a deleted tab's identity to a new one, so a tab deleted
+    and recreated under its name is always a removal and an addition. Renames and row and
+    column shifts read formulas with one sheet-reference reader (`sheet-references.ts`
+    in the gateway): it steps over string literals, structured references and references
+    into another workbook (`[1]Data!A1`, `'[Book.xlsx]Data'!A1`), matches sheet names
+    without regard to case, reads lowercase cell addresses, renames either end of a 3-D
+    span (`Jan:Mar!B8`, which never shifts) and the sheet of a sheet-scoped name
+    (`Data!TaxRate`), and reads the second qualified end of a range as a reference of its
+    own (`Data!A1:Data!A10`, `INDEX(…):Data!A10`); an address followed by a name character
+    or a period is a name (`q1.sales`); an address never reaches past Excel's last column,
+    XFD, or into text before a `!` (`YTD2025!A10` is a qualified end). The CLI's own row
+    and column shifts read formulas with the same reader and shrink a range whose two ends
+    both name the sheet as one range. A hyperlink location is read as a location: its
+    sheet is everything before the last `!`, quoted or not (`Sales Data!A2`). Row and
+    column shifts run over the same table of formula locations with the same XML read and
+    escaped write, on the edited sheet too (CDATA stays text, thresholds move); its
+    tables' formulas move unqualified, other parts' only where they name it; anchors
+    (`ref`, `sqref`) are read in either quote. A carriage return, tab or line feed written
+    into formula text or an attribute stays a character reference. A formula location
+    whose attributes cannot be read fails the save. On the edited sheet, anchored items in
+    deleted rows or columns are removed before destinations move, and a link whose
+    destination is deleted keeps its text (a row move that would split it is still refused).
+    A range written as two qualified ends
+    (spaces around the `:` allowed) moves as one range. One grid-edge rule serves the save writer and the
+    CLI (`clampToGrid`): a range's far end pushed past the last row or column stops there,
+    as Excel keeps `$B$2:$B$1048576` as `$B$3:$B$1048576` when a row goes in above it;
+    only a single cell or a range's near end pushed off the grid becomes `#REF!` (in the
+    save writer, a deleted reference that fails the save). A range written high to low is read low to high. Anchors are read
+    with the attribute reader (a `>` inside a quoted value never ends a tag), range lists
+    split on any whitespace, and `xm:sqref` (sparklines, x14 rules) moves like `sqref`
+    under the same grid-edge rule; a sparkline or x14 rule whose cells are all deleted goes
+    with them before the others move; its list keeps a count equal to its children (an
+    emptied list goes, an emptied sparkline list with its group). A range written high to low is ordered only to decide
+    what a shift does: one the shift leaves in place keeps its text. The validation writer
+    reads existing anchors with the attribute reader and never drops a rule it cannot read.
+    A CLI link bound when its tab appears moves only with the shifts after that. A part too large to rewrite is scanned for the name in
+    any letter case, in text, CDATA and attribute values; when it may name the sheet the save is refused. Repair indexes the relationship ids its source references once per
+    part. A package-root part's relationships part is `_rels/<name>.rels`, and its targets
+    resolve from the package root. A new sheet's `r:id` is written with the prefix bound
+    to the Office relationships namespace on the workbook root, and one is declared when
+    none is. A duplicated sheet's relationships are those of its own part's `_rels` part,
+    wherever the part is stored. One part-name lookup serves every caller (worksheet and chart
+    lookups, the parts a deleted sheet takes with it and those another part keeps): a
+    target resolves to the stored entry of that name, an exact spelling before one in
+    another letter case, its percent escapes decoded, else as written. The workbook's
+    relationships are parsed once per save; a sheet deletion removes the overrides of
+    every part it takes with it in one pass over the content types, and a note edit
+    that adds or removes no part never reads them. Worksheets and charts are the parts relationships of those
+    Office types name, under any name, extension and letter case, never a file name: a
+    row or column change shifts references in a sheet stored as `xl/WorkSheets/…`,
+    `xl/charts/…` or `xl/custom/data.part`, a vendor part in a worksheets folder is left
+    alone, and deleting a sheet such a worksheet references is refused. A save never
+    adds a part whose name differs from an existing part's only in letter case (it is
+    refused), and a new sheet's part name skips names taken in any case. A sheet rename
+    rewrites the name attribute in either quote; single-quoted sheet ids count when a
+    new sheet takes the next one. Excel
     rebuilds the chain and recalculates every formula on open, so a cached value the
     engine could not refresh is never what Excel shows. An
     unedited save keeps each part byte-identical, including its namespace declarations,
@@ -963,18 +1128,202 @@ si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts
     Packaging Conventions), and Excel opens a workbook whose ZIP entries are spelled
     `xl/WorkBook.xml` or `xl/worksheets/Sheet1.xml` while its relationships say
     `workbook.xml` and `worksheets/sheet1.xml`. Before such a workbook opens, Sheets'
-    engine worker renames each entry to the spelling its relationship gives it (else
-    its `[Content_Types].xml` override), in the ZIP headers only (same length, nothing
-    recompressed), so the reader and the save planner see the same names. The open
-    session, its saves and an unedited export carry the corrected names; nothing is
-    refused. Where (`apps/sheets/src/web/part-case.ts`, task `partCase` in
-    `part-case-task.ts`, served by `engine-tasks.ts` and by the CLI's office page,
-    called by `bridge.ts` before the open).
+    engine worker renames entries in the ZIP headers only (same length, nothing
+    recompressed), so the reader and the save planner see the same names: the parts
+    they open by a fixed name (`[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`,
+    its relationships, `xl/styles.xml`, `xl/sharedStrings.xml`, `xl/theme/theme1.xml`;
+    `fixed-parts.ts`) take that name when Office's relationship of their own type (styles
+    for `xl/styles.xml`, …; never another producer's type ending the same way) or none
+    names them; every other entry, a worksheet stored as `xl/Styles.xml` included, takes
+    the spelling its relationship gives it, resolved from the name its source part
+    keeps, else its `[Content_Types].xml` override. An entry keeps the first name that
+    finds it: an override never renames a part a relationship already found, and a
+    relationship inside a comment or processing instruction names nothing. The check
+    reads a well-spelled workbook's relationship parts once: only a package without the
+    exact content-types name, with an entry differing from a fixed name only in case
+    (`xl/sharedstrings.xml`), or with a relationship target (in any relationship part)
+    that names an entry only in another letter case, `calcChain.xml` for
+    `xl/calcchain.xml` included, or a relationship part spelled otherwise than its part
+    (`xl/worksheets/_rels/Sheet1.xml.rels` for `xl/worksheets/sheet1.xml`), loads the exact
+    pass; no file-name spelling decides it. A relationship part over 4 MiB is never read
+    by the check or the pass (Office's own are far smaller; the open validates it as a
+    stream), so it cannot stop an open the engine accepts.
+    Case variants of one name are grouped in one pass. The Office compatibility
+    repair compares part names without letter case too (and finds the text of a
+    mis-cased source part, a target stored with its percent escapes as written, keyed
+    under that stored spelling for its override, and a target written with XML escapes
+    such as `R&amp;D.png`), and a source that names the id in either quote keeps its
+    relationship, so it never drops a live relationship or an override whose part
+    differs only in case. It decodes both sides of a reference with one decoder
+    (`Id="rId&#49;"` is `rId1` wherever it is written), XML-escapes every name it writes
+    back, and gives an override only for Office's own relationship types, never another
+    producer's type that ends the same way.
+    The open session, its saves and an
+    unedited export carry the corrected names; nothing is refused. Where
+    (`apps/sheets/src/web/part-case.ts`, `partCaseFixed` and task `partCase` in
+    `part-case-task.ts`, served by `engine-tasks.ts` and by the CLI's office page, called
+    by `bridge.ts` before the open; the corpus runner uses the
+    same function through the engine, whose size limits apply).
   - Acceptance: the bridge test
     `a workbook with mis-cased part names opens, saves an edit and reopens`, the unit
-    tests `a mis-cased worksheet part alone is renamed to its relationship's spelling`
-    and `the corpus file with mis-cased parts opens, saves an edit and reopens` (run
-    when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway tests
+    tests `a mis-cased worksheet part alone is renamed to its relationship's spelling`,
+    `an override never renames a part a relationship already found by its exact name`,
+    `the parts the readers name directly keep their standard spelling`,
+    `a mis-cased standard part is renamed to its standard spelling`,
+    `targets resolve from the stored name of the part that holds the relationship`,
+    `many case variants of one name are grouped in linear time and none is renamed`,
+    `a well-spelled workbook reads only its relationship parts`,
+    `lowercase entries a relationship names with capitals are renamed`,
+    `a worksheet stored under a fixed part name keeps the name its relationship gives it`,
+    `a lowercase standard part is renamed to the standard spelling its readers open`,
+    `an entry its relationship names with standard capitals is renamed to them`,
+    `an entry a deeper relationship names with other capitals is renamed`,
+    `a vendor relationship type never claims a fixed part name`,
+    `a relationship in a processing instruction or a comment names no part`,
+    `keeps a relationship and an override whose part differs only in letter case`,
+    `keeps a mis-cased part's referenced relationship and a literally escaped target`,
+    `a target spelled with an XML escape names the part stored with that character`,
+    `a reference in single quotes keeps its relationship`,
+    `a part stored with a literal percent escape gets the override its relationship needs`,
+    `an override for a part stored with an ampersand stays well-formed`,
+    `a vendor relationship type never gets an Office content type` and
+    `an id written with a character reference keeps its relationship`
+    (ooxml-repair), `a relationship part spelled in other capitals than its part loads the exact pass`,
+    `an oversized relationship part never stops the open` (part-case) and `the corpus file with mis-cased parts opens, saves an edit and
+reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway
+    tests (`apps/sheets/tests/xlsx-package-parts.test.ts`)
+    `a processing instruction names no relationship`,
+    `a chain relationship and override written with end tags go with the chain`,
+    `the live chain relationship and override go, not commented copies before them`,
+    `a rename alone never reads the content types`,
+    `a worksheet stored under any name and extension is shifted`,
+    `a part in the worksheets folder no relationship names is left alone`,
+    `deleting a sheet a worksheet its relationship names in another letter case references is refused`,
+    `a save parses the workbook relationships once`,
+    `deleting a sheet parses the content types once`,
+    `deleting a sheet from a prefixed workbook with a comment removes its sheet element`,
+    `deleting the last chart keeps a prefixed relationships part that still holds a hyperlink`,
+    `a duplicated sheet takes the renames made in the same save`,
+    `a sheet list inside workbook extension data never redirects an edit`,
+    `deleting a sheet keeps a picture another sheet names in other capitals`,
+    `an exact part name wins over a case variant stored after it`,
+    `a chart stored with a literal percent escape follows a sheet rename`,
+    `editing a note's text never reads the content types`,
+    `no gateway writer anchors on a literal workbook, relationships or content-types tag`,
+    `defined names are saved into a prefixed workbook with a comment`,
+    `a print area is saved into a prefixed workbook with a comment`,
+    `workbook protection is set and cleared in a prefixed workbook with a comment`,
+    `a pivot cache entry is added to a prefixed workbook with a comment`,
+    `an edited save sets fullCalcOnLoad in a prefixed workbook with a comment`,
+    `a sheet rename and removal re-point names and the active tab in a prefixed workbook with a comment`,
+    `a row deletion shifts defined names in a prefixed workbook with a comment`,
+    `a hyperlink is added to a prefixed relationships part with a comment`,
+    `a pivot cache stored under another name still guards its source sheet`,
+    `a new sheet and the workbook's first dynamic-array formula keep their own relationships`,
+    `deleting a sheet never removes the part another sheet resolves to`,
+    `dropping the calculation chain keeps a part stored under the same name in other capitals`,
+    `deleting a part keeps the override of a part whose name differs only by a percent escape`,
+    `deleting a sheet keeps a picture a relationship part in other capitals names`,
+    `deleting a sheet keeps a picture named under a namespace spelled with a character reference`,
+    `duplicating a sheet stored at a custom path reads its own relationships part`,
+    `a sheet's relationship id is the attribute in the Office relationships namespace`,
+    `a new sheet's relationships prefix is declared on the workbook root, never in a comment`,
+    `a prefixed pivot cache with a comment still guards and follows its source sheet`,
+    `renumbering a sheet-scoped name changes its scope, never text inside another attribute`,
+    `a sheet rename rewrites a defined name stored as CDATA as text`,
+    `a tab reorder keeps defined names held in alternate content`,
+    `a formula typed on a new sheet named like the renamed one keeps its text`,
+    `a formula entered before a rename follows the renamed sheet` (CLI),
+    `a renamed tab and a new tab given its old name keep their own edits` (Sheets),
+    `a hidden change on a new tab named like a renamed one hides the new tab`,
+    `a chain of renames rewrites each reference once` (CLI and gateway),
+    `swapped tab names rewrite each reference to its own tab`,
+    `a formula evicted from the grid follows a later rename` (Sheets journal),
+    `a row inserted on a new tab named like a renamed one shifts only its own references`,
+    `the rename parser reads lowercase addresses and leaves other workbooks alone`,
+    `a print area set before a rename stays on its tab`,
+    `a hyperlink written in the save keeps the target it was given`,
+    `renames either end of a 3-D span and the sheet of a sheet-scoped name`,
+    `leaves string literals, structured references and other workbooks alone`,
+    `names with a double quote or an apostrophe never leave a temporary name behind`,
+    `a row inserted after a rename shifts the local reference and not the other workbook`,
+    `validation, formatting thresholds and sparklines in either schema follow a rename`,
+    `a hyperlink into another file keeps its location`,
+    `a chart in the default namespace follows a rename`,
+    `a table's calculated column follows a rename`,
+    `two tabs whose names differ only in letter case are refused` (gateway and CLI),
+    `a last tab deleted and recreated under its name starts empty` (CLI),
+    `links, rules, validation and charts made before a rename read the renamed tab` (CLI),
+    `a pending link target and sparkline source follow a later rename` (Sheets journal),
+    `scans_text_and_attributes_in_any_letter_case` (xlsx-engine),
+    `character references in a formula are read and written back as text`,
+    `a sheet name spelled with a character reference follows a rename`,
+    `a CDATA sparkline source and single-quoted attributes follow a rename`,
+    `a rename rewrites the second qualified end of a range`,
+    `a hyperlink location names the whole tab before its last !`,
+    `a row insert leaves a sheet-scoped name with a period alone`,
+    `a sheet's own hyperlink location moves with its rows after a rename`,
+    `a table's calculated column on another tab moves with the rows it reads`,
+    `duplicating a tab recreated in the batch is refused` (CLI),
+    `a row insert leaves a reference into another workbook alone` (CLI),
+    `a pending link follows its tab through a rename and a row insert` (CLI),
+    `a CDATA formula and a threshold on the edited sheet move with its rows`,
+    `a table's calculated column on its own sheet moves with that sheet's rows`,
+    `a single-quoted hyperlink anchor moves with its row`,
+    `a second qualified end is never read as part of the first address`,
+    `a carriage return in a formula string stays a character reference`,
+    `a hyperlink whose attributes cannot be read fails the rename`,
+    `a range whose two ends name the sheet shrinks as one range` (CLI),
+    `a link to a tab made later in the batch binds to that tab` (CLI),
+    `a link to whole columns follows a delete like a formula; a name never moves` (CLI),
+    `deleting a row that holds a link and its destination removes the link`,
+    `a range whose second end is a name keeps its first end`,
+    `a range written as two qualified ends shrinks as one range when its first row goes`,
+    `a range ending at the last row stays inside the grid`,
+    `keeps a range ending at the last row or column clamped there, as Excel does` (CLI),
+    `turns a cell or near end pushed past the last row or column into #REF!` (CLI),
+    `an x14 range ending at the last row stays inside the grid`,
+    `a deleted row takes its sparklines with it before the others move`,
+    `a range written high to low survives a deletion elsewhere as written`,
+    `a row move that would split a link destination is still refused`,
+    `appending a validation keeps a rule whose anchor is single-quoted`,
+    `an x14 rule list keeps its count equal to its rules when one goes with a row`,
+    `a sparkline moves with its row`,
+    `anchors are read quote by quote and their range lists split on any whitespace`,
+    `a defined name written by a rename keeps a carriage return as a reference`,
+    `a row insert on a sheet of thousands of formulas stays fast`,
+    `a range with spaces around its colon shrinks as one range` (CLI),
+    `a link bound when its tab appears moves only with the shifts after that` (CLI),
+    `a link to a range written high to low keeps only the cells it covered` (CLI),
+    `a column change inside a table a pivot reads is refused`,
+    `a note on a package-root worksheet links its parts from the package root`,
+    `a table stored in other capitals still guards its pivot`,
+    `deleting the sheet of a table a pivot reads from is refused`,
+    `a rename rewrites consolidation range sets and deleting their sheet is refused`,
+    `a pivot reading from another workbook ignores a local tab of the same name`,
+    `a package-root worksheet's relationships part is _rels/<name>.rels`,
+    `a new sheet's relationship id uses the prefix bound to the Office namespace`,
+    `repair reads each referenced relationship id once` (ooxml-repair),
+    `keeps media another drawing names in other capitals` (drawing edits),
+    `an added override takes the content-types namespace under the Types element's own prefix`,
+    `a duplicate relationship id the source references is never renumbered` (ooxml-repair),
+    `a save never adds a part whose name differs from an existing one only in letter case`,
+    `a new sheet is never given the name of a part spelled with other capitals`,
+    `a sheet added next to single-quoted sheet ids gets an id of its own`,
+    `the basic reader reads single-quoted sheet names`,
+    `an edit saves when the prefixed workbook relationships declare their prefix in single quotes`,
+    `a cell edit keeps a worksheet stored under the calculation chain name`,
+    `a cell edit drops a calculation chain stored at another path`,
+    `a cell edit drops a calculation chain whose relationship uses single quotes`,
+    `a row deletion shifts references in a worksheet stored under a mis-cased folder`,
+    `an edit only on a worksheet in a mis-cased folder still drops the calculation chain`,
+    `only the calcChain relationship type names the chain, and never a commented one`,
+    `a part named xl/calcChain.xml that is not the chain survives`,
+    `an edit saves when every workbook relationship and the chain override use single quotes`,
+    `an edit without a calculation chain never reads the content types`,
+    `a single-quoted sheet name is renamed along with the formulas that name it`,
+    `deleting a sheet a worksheet in a mis-cased folder references is refused`,
+    `a worksheet stored under xl/charts/ is shifted as a worksheet`,
     `a cell edit drops the calculation chain with an absolute relationship target`,
     `a cell edit drops a mis-cased calculation chain`,
     `an unedited save preserves the original workbook bytes` and

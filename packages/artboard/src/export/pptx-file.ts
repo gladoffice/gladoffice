@@ -54,16 +54,19 @@ const stillPngs = new Map<string, Promise<string | null>>()
  * Still media).
  */
 export async function withStills(doc: ArtboardDocument): Promise<ArtboardDocument> {
-  const [{ withArtworkStills }, { withBakedFilters, bakeFilterInBrowser }] = await Promise.all([
+  const [{ withArtworkStills }, bake] = await Promise.all([
     import('../media/artwork'),
     import('./filter-bake'),
   ])
+  // PowerPoint smooths every picture: pixel art goes pre-scaled by a whole factor, before
+  // its filters are drawn in (docs/spec/editors/design-styles.md, Pixel-art pictures)
+  const sharp = await bake.withPixelScaled(
+    drawableDocument(doc, t('Needs a newer GladOffice')),
+    bake.pixelCodecInBrowser,
+  )
   // PowerPoint has no picture filters: a filtered picture goes with them drawn in
   // (docs/spec/pptx-mapping.md, Export)
-  const filtered = await withBakedFilters(
-    drawableDocument(doc, t('Needs a newer GladOffice')),
-    bakeFilterInBrowser,
-  )
+  const filtered = await bake.withBakedFilters(sharp, bake.bakeFilterInBrowser)
   return withArtworkStills(filtered, (still) => {
     let png = stillPngs.get(still)
     if (!png) {

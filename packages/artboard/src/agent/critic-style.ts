@@ -146,8 +146,13 @@ export function checkStyle(c: Ctx, rules: StyleRules): void {
   const plates = new Set(
     c.items.flatMap((it) => (it.el.type === 'group' ? platesOf(it.el) : [])).map((p) => p.id),
   )
-  // the record: the design items, and texture, ornaments or layout where a whole style left them
-  const recorded: Record<string, string | undefined> = c.doc.design?.items ?? {}
+  // the record: the design items, and the texture and ornaments the last whole style wrote on
+  // this page (`page.decor`), which an item change keeps, so a set kept from an earlier style
+  // is found
+  const recorded: Record<string, string | undefined> = {
+    ...c.doc.design?.items,
+    ...c.page.decor,
+  }
   const banned = Object.keys(recorded).filter((item) =>
     never[item as NeverItem]?.includes(recorded[item]!),
   )

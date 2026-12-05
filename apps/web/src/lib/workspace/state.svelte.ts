@@ -11,6 +11,7 @@ import {
   type ImportSummary,
   type LibraryInsertItem,
   type OfficeFile,
+  type PlaybackDetail,
   type SaveFormat,
   platform,
 } from '@gladoffice/platform'
@@ -192,6 +193,11 @@ export class Tab {
   /** the document makes sound in the page: the tab shows a speaker (docs/spec/shell.md, Playing) */
   playing = $state(false)
   /**
+   * what the editor plays, when it lets the tab control it: paused, position, length
+   * (docs/spec/shell.md, Playback control on the tab); undefined while silent
+   */
+  playback = $state.raw<PlaybackDetail>()
+  /**
    * what closing would stop: a long action the editor reports (`EditorContext.onBusy`);
    * closing asks first (docs/spec/shell.md, Long actions)
    */
@@ -357,6 +363,9 @@ export function activate(id: string, updateRoute = true): void {
     const previous = activeTab()
     if (previous) dropAgentLaunch(previous)
     void previous?.agentMount?.deactivate()
+    // behind, an editor rests (docs/spec/shell.md, Background tabs rest)
+    previous?.send({ type: 'front', front: false })
+    findTab(id)?.send({ type: 'front', front: true })
   }
   workspace.active = id
   const tab = findTab(id)

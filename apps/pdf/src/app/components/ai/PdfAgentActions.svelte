@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { AgentPanelLaunchPreset } from '@gladoffice/ai-web/agent-panel-launch';
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load';
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss';
   let {
     mode,
     lang,
@@ -50,10 +51,15 @@
       trigger.focus();
     }
   }
-  function outside(event: PointerEvent) {
-    if (menu && root && event.target instanceof Node && !root.contains(event.target))
-      menu.open = false;
-  }
+  $effect(() =>
+    onPressOutside(
+      () => root,
+      () => {
+        if (menu && root) menu.open = false;
+      },
+      { capture: false },
+    ),
+  );
 </script>
 
 <!-- the decorative AI mark, loaded apart from the controls: its width is held while it loads,
@@ -63,7 +69,6 @@
       aria-hidden="true"
     ></span>{:then { default: AiMark }}<AiMark {lang} />{:catch}{/await}{/snippet}
 
-<svelte:window onpointerdown={outside} />
 <div
   bind:this={root}
   class="pdf-ai-actions"

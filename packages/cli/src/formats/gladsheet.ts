@@ -12,19 +12,23 @@ import {
   checkGladsheet,
   gladsheetToXlsx,
   GladsheetError,
-  gladsheetListedEntries,
+  gladsheetFolderFormat,
   hasNewerMinor,
   packGladsheet,
+  readGladsheetInfo,
   unpackGladsheet,
   xlsxToGladsheet,
   type GladsheetFiles,
   type GladsheetIssue,
 } from '@gladoffice/gladsheet'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { writeOutput } from '../fs'
 import {
   isPackagePath,
   packageError,
   readOnlyPackage,
+  readFolderInput,
+  readOwnedFolder,
   readPackage,
   writePackage,
 } from '../package-folder'
@@ -42,12 +46,33 @@ function codecError(err: unknown, path: string): never {
   throw packageError(err, path, '.gladsheet', 'gladsheet check')
 }
 
-/** The entries of a `.gladsheet` at `abs`, or undefined when it is not one. */
-export function readGladsheet(abs: string): GladsheetSource | undefined {
+/**
+ * The entries of a `.gladsheet` at `abs`, or undefined when it is not one: a folder's as far
+ * as its workbook owns them (a note beside it, readable or not, is never read), a ZIP's whole.
+ */
+export async function readGladsheet(abs: string): Promise<GladsheetSource | undefined> {
   const form = packageForm(abs, 'gladsheet')
   if (!form) return undefined
   try {
-    return { form, files: readPackage(abs, form, unpackGladsheet) }
+    const files =
+      form === 'folder'
+        ? await readFolderInput(abs, gladsheetFolderFormat)
+        : readPackage(abs, form, unpackGladsheet)
+    return { form, files }
+  } catch (err) {
+    return codecError(err, abs)
+  }
+}
+
+/**
+ * The entries a `.gladsheet` at an output already holds, for its sheet and row ids
+ * (`previous`): a folder's only as far as its workbook owns them, read lazily (a note beside
+ * it, readable or not, is never read; a medium is there by name, unread); a ZIP's whole.
+ */
+export async function previousGladsheet(abs: string): Promise<GladsheetFiles | undefined> {
+  if (packageForm(abs, 'gladsheet') !== 'folder') return (await readGladsheet(abs))?.files
+  try {
+    return await readOwnedFolder(abs, gladsheetFolderFormat, undefined, { unreadMedia: true })
   } catch (err) {
     return codecError(err, abs)
   }
@@ -57,6 +82,15 @@ export function readGladsheet(abs: string): GladsheetSource | undefined {
 export function gladsheetXlsx(source: GladsheetSource, abs: string): Uint8Array {
   try {
     return gladsheetToXlsx(source.files)
+  } catch (err) {
+    return codecError(err, abs)
+  }
+}
+
+/** The Info a `.gladsheet` holds: roles, license, every language (docs/spec/gladsheet.md, Info). */
+export function gladsheetInfo(source: GladsheetSource, abs: string): DocInfo {
+  try {
+    return readGladsheetInfo(source.files)
   } catch (err) {
     return codecError(err, abs)
   }
@@ -97,7 +131,7 @@ export async function withSheetFile<T>(
   fn: (xlsx: string, gladsheet?: GladsheetSource) => Promise<T>,
   options: { computed?: boolean } = {},
 ): Promise<T> {
-  const gladsheet = readGladsheet(abs)
+  const gladsheet = await readGladsheet(abs)
   if (!gladsheet) return fn(abs)
   return withTempDir(async (dir) => {
     const copy = join(dir, `${workbookName(abs)}.xlsx`)
@@ -115,33 +149,30 @@ const reviewIssues = (files: GladsheetFiles): GladsheetIssue[] =>
 /**
  * Write `xlsx` as a `.gladsheet` at `abs` in `form`; `previous` is what the file held before,
  * so sheets and rows that survive keep their ids and the save writes its layout marks;
- * `reviewed` collapses the marks a check flagged. A folder gets only its changed files. The
- * result names the review issues the written files still have.
+ * `reviewed` collapses the marks a check flagged; `info` is the Info a setDocumentInfo set,
+ * kept with what Excel cannot hold. A folder gets only its changed files. The result names
+ * the review issues the written files still have.
  */
 export async function writeGladsheet(
   abs: string,
   xlsx: Uint8Array,
-  options: { form: PackageForm; previous?: GladsheetFiles; reviewed?: boolean },
+  options: { form: PackageForm; previous?: GladsheetFiles; reviewed?: boolean; info?: DocInfo },
 ): Promise<Record<string, unknown>> {
   // a file of a newer minor is read-only: a copy goes to another path
-  const existing = readGladsheet(abs)
-  if (existing && hasNewerMinor(existing.files)) throw readOnlyPackage(abs)
+  // (the output's own entries, its folder's read lazily: `previous` may be another file's)
+  const existing = await previousGladsheet(abs)
+  if (existing && hasNewerMinor(existing)) throw readOnlyPackage(abs)
   let files: GladsheetFiles
   try {
     files = xlsxToGladsheet(xlsx, {
       previous: options.previous,
       ...(options.reviewed ? { reviewed: true } : {}),
+      ...(options.info ? { info: options.info } : {}),
     })
   } catch (err) {
     return codecError(err, abs)
   }
-  const written = await writePackage(
-    abs,
-    files,
-    options.form,
-    packGladsheet,
-    gladsheetListedEntries,
-  )
+  const written = await writePackage(abs, files, options.form, packGladsheet, gladsheetFolderFormat)
   const review = reviewIssues(files)
   return review.length ? { ...written, review } : written
 }

@@ -18,10 +18,15 @@ function setup() {
   const doc = new PictureDoc(4, 4, solid(4, 4, [0, 0, 0, 255]))
   const mounted = mountEditor({ doc, packs: [adjust] })
   const paint = (label: 'brush' | 'stepFill' | 'curves', value: number) =>
-    doc.edit(label, (p) => p.data.fill(value))
-  const rows = () => [...mounted.$('[data-pe-panel="history"]')!.querySelectorAll<HTMLButtonElement>('button')]
+    mounted.edit(() => doc.edit(label, (p) => p.data.fill(value)))
+  const rows = () => [
+    ...mounted.$('[data-pe-panel="history"]')!.querySelectorAll<HTMLButtonElement>('button'),
+  ]
   const state = () =>
-    rows().map((row) => `${row.textContent!.trim()}${row.getAttribute('aria-current') ? '*' : ''}${row.classList.contains('pe-undone') ? '-' : ''}`)
+    rows().map(
+      (row) =>
+        `${row.textContent!.trim()}${row.getAttribute('aria-current') ? '*' : ''}${row.classList.contains('pe-undone') ? '-' : ''}`,
+    )
   return { paint, rows, state, ...mounted }
 }
 
@@ -65,7 +70,7 @@ describe('history panel', () => {
 })
 
 describe('history rows', () => {
-  it('history rows are left-aligned, above the editor\'s centred buttons', () => {
+  it("history rows are left-aligned, above the editor's centred buttons", () => {
     // the editor centres its buttons with `.pe-root :where(…) button`; the row rule must be
     // more specific than that (an attribute on top of the scoped class)
     const rule = /\.pe-history button\[data-pe-history-step\] \{([^}]*)\}/.exec(panel)

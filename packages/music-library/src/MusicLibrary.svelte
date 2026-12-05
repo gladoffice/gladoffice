@@ -524,7 +524,8 @@
     opening = piece.id
     message = null
     try {
-      const text = await files.piece(piece.id)
+      // with the interface language's words when the library has them (Lyrics)
+      const text = await files.piece(piece.id, lang)
       await onOpen({ id: piece.id, name: piece.name, text })
     } catch (error) {
       message = t('openFailed', {

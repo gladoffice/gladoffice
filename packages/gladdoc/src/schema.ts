@@ -3,6 +3,8 @@
 // from the tables of `fields.ts`. It describes the fields of this reader's minor: a file of a
 // newer minor may have more and still open (read-only), so the schema never rejects a file this
 // reader opens, and what it rejects the reader refuses, except a field a newer minor added.
+// `info` is the common metadata's schema (a module without imports: Node loads it as it is).
+import { METADATA_JSON_SCHEMA } from '@gladoffice/gladformat/metadata'
 import {
   DOCUMENT_FIELDS,
   GLADDOC_MINOR,
@@ -35,6 +37,7 @@ const DOCUMENT: Record<(typeof DOCUMENT_FIELDS)[number], object> = {
   schema: { const: GLADDOC_SCHEMA },
   minor: { type: 'integer', minimum: 0 },
   name: STRING,
+  info: { ...METADATA_JSON_SCHEMA, additionalProperties: false },
   wrap: { type: 'boolean' },
   parts: { type: 'array', items: { $ref: '#/$defs/part' } },
   relTypes: { type: 'object', additionalProperties: STRING },

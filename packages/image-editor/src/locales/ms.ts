@@ -10,6 +10,9 @@ export default {
   redo: 'Buat semula',
   tools: 'Alat',
   brush: 'Berus',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Pemadam',
   smudge: 'Calit',
   text: 'Teks',
@@ -447,4 +450,5 @@ export default {
   rasterizeLayer: 'Rasterkan lapisan',
   editShape: 'Sunting bentuk',
   makeShape: 'Cipta bentuk',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

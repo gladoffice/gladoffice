@@ -235,7 +235,7 @@ change to a few lines, and two people's changes to different parts of it merge w
 - Keys in one fixed order at every level: `schema`, `id`, `type`, `kind`, `name`, `x`, `y`,
   `width`, `height` first, the other keys in code-point order, then `app`, `extensions`,
   `masters`, `page`, `pages`, `elements`, `children` (the long lists last). The contents of
-  `extensions` keep their own order.
+  `extensions` keep their own order, and `info` has its fields in the order of Info (below).
 - An object or a list is written on one line (`{"duration": 500, "effect": "fade"}`, with
   `", "` and `": "` between its parts) when that line, indent included, is at most 120
   characters and holds no list of pages or elements; otherwise one field or one item per
@@ -272,13 +272,14 @@ times its minified size).
 | `flyThrough`  | no | a deck's or video's fly-through: its `kind` (`strip`, `model`, `road`, `space`, `canvas` or `fixed`), its `stops` keyed by page id, its items and settings; an unknown kind is kept verbatim and not drawn ([docs/spec/fly-through.md](../spec/fly-through.md), 1) |
 | `theme`       | no | a deck's theme: `colors` (the twelve PowerPoint slots `dk1` … `folHlink` as `#rrggbb`) and `fonts` (`major`, `minor`) |
 | `customShows` | no | named runs of slides: `{id, name, pages}` (page ids) |
+| `show`        | no | a deck's Set Up Slide Show settings: `{loop?: true}` (Loop until Esc: after the last slide the show starts again at the first) |
 | `audio`       | no | a video's sound clips, any number (Animation and time, below) |
 | `captions`    | no | a video's captions, at most 2000 cues (below) |
 | `film`        | no | a video's motion blur, grade and grain ([docs/spec/motion/film-post.md](../spec/motion/film-post.md)) |
 | `colorScheme` | no | the light and dark colour schemes by role ([docs/spec/editors/design-styles.md](../spec/editors/design-styles.md), Light and dark colours) |
 | `site`        | no | a website's settings: `title`, `description`, `shareImage`, `favicon`, `lang`, `url`, `form`, `standardPages` (`{article?: true, lists?: true}`: the standard pages that are on; absent: both off) |
 | `fonts`       | no | embedded fonts: `embed`, `scope`, `families` and `files` (Embedded fonts, below) |
-| `info`        | no | Document properties › Info: `title`, `author`, `subject`, `keywords`, `category`, `comments`, `company`, each a non-empty string ([docs/spec/document-info.md](../spec/document-info.md)) |
+| `info`        | no | Document properties › Info: the common metadata and `subject`, `category`, `company` (Info, below) |
 | `app`         | no | GladOffice's own fields (App fields, below) |
 | `extensions`  | no | data of other programs, kept verbatim and never interpreted (Versions and extensions, below) |
 
@@ -300,6 +301,31 @@ with a higher minor (Versions and extensions), so a file that has them opens rea
 this version; a writer must not use the names for anything else. This version keeps only
 the four styles above: a face with another key is dropped as malformed when the file opens,
 and `gladoffice design check` names it (`value_reset`).
+
+### Info
+
+`info` is the document's Document properties › Info
+([docs/spec/document-info.md](../spec/document-info.md)): the common metadata
+([README.md](README.md), Common metadata: `title`, `description`, `keywords`, `authors`,
+`license`, `licenseText`, `source`, `language`) and three strings of Office's own,
+`subject`, `category` and `company` (at most 4,096 characters each), in that order. A writer
+writes `info` only when one of its fields is not empty, and leaves empty fields out.
+
+```json
+"info": {
+  "title": "Spring menu",
+  "keywords": ["menu", "spring"],
+  "authors": [{ "name": "Ann Lee" }, { "name": "Bo Chen", "role": "illustrator" }],
+  "license": "CC-BY-4.0",
+  "language": ["en"],
+  "company": "Lee & Chen"
+}
+```
+
+`info` is read tolerantly, as an object nested in a field (Unknown keys inside a field): a
+value of the wrong shape is dropped, a string over its limit is cut, and `gladoffice design
+check` names each (`value_reset`), a key that is not one of the fields above included; an
+`info` that is not an object is dropped.
 
 ### Pages
 
@@ -373,7 +399,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | Type         | Required besides the common fields | Main other fields |
 | ------------ | ---------------------------------- | ----------------- |
 | `text`       | (none) | `text` (`\n` between paragraphs), `paragraphs` (rich text runs; runs that do not join to `text` are dropped. `text` is written even when `paragraphs` holds the same words, on purpose: a tool that knows only plain text reads, searches and diffs the words, and the reader checks the runs against it), `fontFamily`, `fontSize`, `fontWeight`, `color`, `align`, `lineHeight`, `letterSpacing`, `italic`, `underline`, `strike`, `verticalAlign`, `autoHeight` |
-| `image`      | (none) | `src`, `alt` (the picture's text alternative, at most 250 characters; `""` marks a decorative picture), `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo) |
+| `image`      | (none) | `src`, `alt` (the picture's text alternative, at most 250 characters; `""` marks a decorative picture), `cropX`, `cropY`, `cropScale`, `radius` (px or `"circle"`), `flipH`, `flipV`, `filters`, `mask`, `living` (a Living Photo), `pixelated` (`true`: drawn with nearest-neighbour pixels at any size, for pixel art; absent: smooth) |
 | `shape`      | (none) | `shapeId`, `fill` (a colour, `"transparent"` or a gradient), `stroke`, `strokeWidth`, `path` |
 | `line`       | (none) | `stroke`, `strokeWidth`, `strokeStyle`, `startCap`, `endCap` |
 | `group`      | `children` (a list of elements, at most 64 groups deep) | `autoLayout` |
@@ -474,6 +500,7 @@ it, is refused. The list is `APP_FIELDS` (`packages/artboard/src/export/glad-sch
 | document | `defaultShape` | the look new shapes take: `fill`, `stroke`, `strokeWidth`, `strokeStyle`, `shadow` |
 | page | `role` | what the page is for ([docs/spec/template-semantics.md](../spec/template-semantics.md), Roles; a website's roles are `home`, `about`, `services`, `work`, `contact`, `events`, `article`, `archive`, `not-found`, `other`) |
 | page | `custom` | what the user set by hand, which a visual style leaves |
+| page | `decor` | `{texture?, ornaments?}`: the option ids of the texture and ornaments the last whole visual style wrote on the page (no `texture` when the user set the page's own); a change of one design item keeps it; a malformed one is dropped |
 | element | `role`, `section` | what the element is for, which keeps content when a template or a style is applied; `section` names a web page's band ([docs/spec/template-semantics.md](../spec/template-semantics.md)). The website text roles include `tag`, `author`, `lead` and `legal`; the band kinds include `intro`, `posts`, `article` and `newsletter` |
 | element | `deco`, `ornamentKind` | what a decoration is for a visual style |
 | element | `plateCorners` | a button's or badge's plate as its template drew it: `{shapeId, adj?}` with `shapeId` `rect`, `rounded-rect` or `pill` and `adj` 0–50000, which a visual style without its own corners gives back ([docs/spec/stylepick.md](../spec/stylepick.md), 5.8.5) |

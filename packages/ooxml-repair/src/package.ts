@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Package rules: every part has a content type, every internal relationship points at a
 // part that exists (an unreferenced dangling one is dropped), relationship ids are unique.
-import { append, attr, children, make, parse, serialize, setAttr, touch, type El } from './xml'
+import { append, attr, children, decode, parse, serialize, setAttr, touch, type El } from './xml'
+import { escapeAttribute, officeRelationshipKind } from './opc'
 
 const O = 'application/vnd.openxmlformats-officedocument.'
 const KIND_MAIN = {
@@ -10,11 +11,20 @@ const KIND_MAIN = {
   pptx: 'presentationml.presentation.main+xml',
 }
 const ML = { docx: 'wordprocessingml.', xlsx: 'spreadsheetml.', pptx: 'presentationml.' }
-/** relationship type (its last segment) -> content type, for parts that need an Override */
+/** the core-properties relationship type, and the spelling early producers wrote */
+const CORE_PROPERTIES = new Set([
+  'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
+  'http://schemas.openxmlformats.org/officedocument/2006/relationships/metadata/core-properties',
+])
+/**
+ * Office's relationship type -> content type, for parts that need an Override; another
+ * producer's type that ends the same way (`https://vendor.example/…/styles`) gets none.
+ */
 function typeFor(rel: string, kind: Kind): string | undefined {
-  const t = rel.slice(rel.lastIndexOf('/') + 1)
+  if (CORE_PROPERTIES.has(rel)) return 'application/vnd.openxmlformats-package.core-properties+xml'
+  const t = officeRelationshipKind(rel)
+  if (t === undefined) return undefined
   if (t === 'officeDocument') return O + KIND_MAIN[kind]
-  if (t === 'core-properties') return 'application/vnd.openxmlformats-package.core-properties+xml'
   if (t === 'extended-properties') return O + 'extended-properties+xml'
   if (t === 'theme') return O + 'theme+xml'
   if (t === 'chart') return O + 'drawingml.chart+xml'
@@ -75,6 +85,17 @@ export function resolveTarget(relsPart: string, target: string): string {
 const sourceOf = (relsPart: string) => relsPart.replace(/_rels\/([^/]*)\.rels$/, '$1')
 
 /**
+ * `markup` as a child of `parent`, its prefix kept as written: the content-types root's own
+ * prefix names the content-types namespace, whatever another part binds it to.
+ */
+function literal(parent: El, markup: string): El {
+  const el = parse(markup)!.root
+  el.scope = parent.scope
+  el.parent = parent
+  return el
+}
+
+/**
  * Fix the package in place: `text` maps XML parts to their (possibly already repaired)
  * text; `names` are all part names. Returns the names of the parts it changed.
  */
@@ -84,37 +105,55 @@ export function repairPackageParts(
   text: Map<string, string>,
 ): string[] {
   const changed: string[] = []
-  const types = new Map<string, string>() // part -> required override
+  // part names compare without letter case (Open Packaging Conventions), as Office opens them
+  const folded = new Map([...names].map((name) => [name.toLowerCase(), name]))
+  const exists = (part: string) => names.has(part) || folded.has(part.toLowerCase())
+  /** the text of `part` under its stored spelling */
+  const textOf = (part: string) => text.get(part) ?? text.get(folded.get(part.toLowerCase()) ?? '')
+  const types = new Map<string, string>() // lowercase part -> required override
   for (const rels of [...text.keys()].filter((n) => n.endsWith('.rels'))) {
     const source = sourceOf(rels)
-    if (source && !names.has(source) && rels !== '_rels/.rels') continue
+    if (source && !exists(source) && rels !== '_rels/.rels') continue
     const doc = parse(text.get(rels)!)
     if (!doc) continue
     const all = children(doc.root).filter((r) => r.name.endsWith('Relationship'))
-    const used = new Set(all.map((r) => attr(r, 'Id')))
+    // every id decoded with one decoder, on both sides of a reference
+    const idOf = (r: El) => decode(attr(r, 'Id') ?? '')
+    const used = new Set(all.map(idOf))
     const seen = new Set<string>()
-    const sourceText = text.get(source) ?? ''
+    // the source's references decoded too: r:embed="rId&#49;" names rId1
+    const referencedIds = quotedAmong(decode(textOf(source) ?? ''), used)
     let n = 1
     let dirty = false
     for (const r of all) {
-      const id = attr(r, 'Id') ?? ''
-      const target = attr(r, 'Target') ?? ''
+      const id = idOf(r)
+      // the attribute's XML escapes decoded: `R&amp;D.png` names `R&D.png`
+      const target = decode(attr(r, 'Target') ?? '')
       const external = attr(r, 'TargetMode') === 'External'
-      const part = external ? '' : resolveTarget(rels, target)
-      if (!external && !names.has(part) && !sourceText.includes(`"${id}"`)) {
+      // a producer may store the target's percent escapes literally (`notes%20page.xml`)
+      const literal = external ? '' : resolveTarget(rels, target.replace(/%/g, '%25'))
+      const decoded = external ? '' : resolveTarget(rels, target)
+      const part = exists(decoded) || !exists(literal) ? decoded : literal
+      const stored = external || exists(part)
+      // the source names the id in either quote
+      const referenced = referencedIds.has(id)
+      if (!stored && !referenced) {
         doc.root.kids.splice(doc.root.kids.indexOf(r), 1)
         dirty = true
         continue
       }
-      if (seen.has(id)) {
+      // a duplicate the source references stays: which of the two it means cannot be
+      // known, and a new id would point every reference at the other one
+      if (seen.has(id) && !referenced) {
         while (used.has(`rId${n}`)) n++
         used.add(`rId${n}`)
         setAttr(r, 'Id', `rId${n}`)
         dirty = true
       }
-      seen.add(attr(r, 'Id')!)
-      const type = !external && typeFor(attr(r, 'Type') ?? '', kind)
-      if (type) types.set(part, type)
+      seen.add(idOf(r))
+      const type = !external && typeFor(decode(attr(r, 'Type') ?? ''), kind)
+      // keyed by the stored spelling, which the override below is written for
+      if (type) types.set((folded.get(part.toLowerCase()) ?? part).toLowerCase(), type)
     }
     if (dirty) {
       touch(doc.root)
@@ -131,28 +170,40 @@ export function repairPackageParts(
   let dirty = false
   for (const el of children(root)) {
     if (el.name.endsWith('Override')) {
-      const part = (attr(el, 'PartName') ?? '').replace(/^\//, '')
-      if (!names.has(part) && !names.has(decodeURIComponentSafe(part))) {
+      // decoded like every name it is compared with: `/word/R&amp;D.xml` names word/R&D.xml
+      const part = decode(attr(el, 'PartName') ?? '').replace(/^\//, '')
+      const unescaped = decodeURIComponentSafe(part)
+      if (!exists(part) && !exists(unescaped)) {
         root.kids.splice(root.kids.indexOf(el), 1)
         dirty = true
-      } else overrides.set(part.toLowerCase(), el)
+      } else {
+        overrides.set(part.toLowerCase(), el)
+        overrides.set(unescaped.toLowerCase(), el)
+      }
     } else if (el.name.endsWith('Default'))
-      defaults.add((attr(el, 'Extension') ?? '').toLowerCase())
+      defaults.add(decode(attr(el, 'Extension') ?? '').toLowerCase())
   }
   const tag = root.open.match(/^<([^\s/>]+)/)![1]!.replace(/Types$/, '')
   for (const part of names) {
     if (part === ctName || part.endsWith('/')) continue
     const ext = part.slice(part.lastIndexOf('.') + 1).toLowerCase()
-    const need = types.get(part)
+    const need = types.get(part.toLowerCase())
+    // every name written back is XML-escaped
     if (need && !overrides.has(part.toLowerCase())) {
-      append(root, make(root, `<${tag}Override PartName="/${part}" ContentType="${need}"/>`))
+      append(
+        root,
+        literal(
+          root,
+          `<${tag}Override PartName="${escapeAttribute(`/${part}`)}" ContentType="${escapeAttribute(need)}"/>`,
+        ),
+      )
       dirty = true
     } else if (!overrides.has(part.toLowerCase()) && !defaults.has(ext)) {
       append(
         root,
-        make(
+        literal(
           root,
-          `<${tag}Default Extension="${ext}" ContentType="${DEFAULTS[ext] ?? 'application/octet-stream'}"/>`,
+          `<${tag}Default Extension="${escapeAttribute(ext)}" ContentType="${escapeAttribute(DEFAULTS[ext] ?? 'application/octet-stream')}"/>`,
         ),
       )
       defaults.add(ext)
@@ -166,6 +217,25 @@ export function repairPackageParts(
   }
   return changed
 }
+
+/**
+ * The ids that `text` names in quotes (`"rId1"` or `'rId1'`), read in one pass: an id
+ * holds no quote, so a quoted id is exactly the run between two neighbouring quotes.
+ */
+function quotedAmong(text: string, ids: ReadonlySet<string>): Set<string> {
+  const found = new Set<string>()
+  for (const quote of ['"', "'"]) {
+    for (let at = text.indexOf(quote); at >= 0;) {
+      const next = text.indexOf(quote, at + 1)
+      if (next < 0) break
+      const run = text.slice(at + 1, next)
+      if (ids.has(run)) found.add(run)
+      at = next
+    }
+  }
+  return found
+}
+
 function decodeURIComponentSafe(s: string) {
   try {
     return decodeURIComponent(s)

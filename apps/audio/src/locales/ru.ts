@@ -95,6 +95,8 @@ export default {
   emptyTrack: 'Откройте звуковой файл, импортируйте аудио на дорожку или запишите звук.',
   totalLength: 'Длина {time}',
   selectionRange: 'Выделение {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Вписать по ширине',
   crossfade: 'Кроссфейд',
   crossfadeLength: 'Длина (с)',

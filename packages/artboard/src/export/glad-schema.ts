@@ -61,7 +61,7 @@ const element = { $ref: '#/$defs/element' }
  */
 export const APP_FIELDS = {
   doc: ['defaultShape', 'design', 'guides', 'motion', 'ramps', 'template'],
-  page: ['custom', 'role'],
+  page: ['custom', 'decor', 'role'],
   element: [
     'assetId',
     'assetIds',

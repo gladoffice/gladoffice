@@ -4,7 +4,8 @@
 // same schema opens with the fields it does not know ignored (`@gladoffice/gladformat`'s
 // version rule); `extensions` is kept verbatim. It holds nothing a save changes, so concurrent
 // saves never conflict on it.
-import { isObj, readVersion, safePath, stableJson } from '@gladoffice/gladformat'
+import { isObj, readInfoBlock, readVersion, safePath, stableJson } from '@gladoffice/gladformat'
+import type { Metadata } from '@gladoffice/gladformat/metadata'
 import { GladsheetError } from './errors'
 import { GLADSHEET_MINOR, GLADSHEET_SCHEMA, WORKBOOK_FIELDS } from './fields'
 import { ID } from './ids'
@@ -18,6 +19,8 @@ interface WorkbookJson {
   minor?: number
   /** the workbook's name */
   name?: string
+  /** the common metadata (docs/format/gladsheet.md, Info) */
+  info?: Metadata
   /** where the main part lives in the xlsx (`xl/workbook.xml`) */
   workbookPart: string
   /** the style name of the default cell format (cellXfs 0) */
@@ -60,6 +63,8 @@ export function readWorkbookJson(text: string): WorkbookJson {
       delete v[k]
     }
   if (v.name !== undefined && typeof v.name !== 'string') fail('field', 'name is not a string')
+  const info = readInfoBlock(v.info, newer, (message) => fail('field', message))
+  if (info) v.info = info
   if (typeof v.workbookPart !== 'string' || !safePath(v.workbookPart))
     fail('field', 'workbookPart is not a part name')
   if (

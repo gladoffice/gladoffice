@@ -34,7 +34,6 @@ export default {
   'svg.tool.rect': '四角形ツール, 長方形, 矩形, 正方形',
   'svg.tool.ellipse': '楕円ツール, 円, 丸, オーバル',
   'svg.tool.line': '直線ツール, 線分, 線を引く',
-  'svg.tool.polygon': '多角形ツール, ポリゴン, 三角形, 六角形, 星形',
   'svg.tool.pen': 'ペンツール, ベジェ曲線, ベジェ, パスを描く',
   'svg.tool.text': 'テキストツール, 文字を入力, テキストを追加',
   'svg.tool.bone': 'ボーンツール, ボーンを作る, 骨格を作る, リグを組む',

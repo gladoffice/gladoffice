@@ -40,6 +40,12 @@ editor yet" state disappears for these editors because the handle now has a surf
   geometry, including rounded rectangles, polygons, stars, lines and arrows. For
   `editText`, the file-based CLI and MCP guide direct the agent to an open Image
   tab. See [Image editor AI](image-editor.md#ai-owner-delegated-decision-2026-11-12).
+- The document's Info (title, authors, description, keywords, license, source, language and
+  a domain's own fields) is one op in every domain's catalog, the app's and the CLI's alike:
+  `setDocumentInfo` (`pdf_metadata_set` in PDF), defined once in
+  `@gladoffice/gladformat/metadata-op` and run through the path of the editor's Document
+  properties OK ([document-info.md](document-info.md), Agents). Each domain's read gives
+  the Info.
 - Generic catalog helpers (`signatureOf`, `didYouMean`, `compactSchema`,
   `opsSchemaFromCatalog` for schema catalogs, the op failure shape) live in
   `packages/platform/src/op-catalog.ts`, a subpath export that the shell index does
@@ -502,7 +508,7 @@ with its index`).
   `spnew_1_…`) that no read lists (`created ids are the durable ids slides read shows,
 and later batches target them`, `packages/cli/tests/slides-apply-batch.test.ts`).
 - **Render outputs**: `render` (PDF; `.pptx` and its `.pptm`, `.ppsx` and `.potx` forms, `.glad`, `.docx` and `.xlsx` when a local browser is found) and
-  `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
+  `music_render` (WAV, MP3, M4A, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
   image count, pixel size, and audio length from the WAV and FLAC headers.
 
 Acceptance (`packages/cli/tests/mcp-coverage.test.ts`):
@@ -944,7 +950,14 @@ keeps the flow order`).
     sized to the cell; anything else keeps its size, centred in its cell; every cell loses
     its rotation. Nothing moves, and the op is refused, when the group could not be made
     (an element already as deep as groups nest) or the gaps leave no room in the box for
-    cells of at least 1 px. The Position button (two or more selected elements, like the
+    cells of at least 1 px. A refused op is a rejection whose reason names the rules ("a
+    honeycomb takes two or more top-level elements, no element already nested as deep as
+    groups go, and a box with room for cells of at least 1 px after the gaps"), so the agent
+    can change its input (`arrange-ops.test.ts`: `a refused honeycomb names the rule an
+element as deep as groups nest breaks`). From the Position button
+    a refused arrangement is silent: nothing changes, no undo step is added and the selection
+    stays as it was; there is no message (owner decision, 2026-12-04: no new UI). The
+    Position button (two or more selected elements, like the
     op) takes the selection in reading order (rows
     within half the smallest height of each other count as one row). The elements
     become one group, in the given order, that carries `honeycomb: {columns, gap}`
@@ -1118,7 +1131,10 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     overrides; the app has no Themes button since 2026-11-21), `findReplace` (Replace All, optionally one page; case
     counts unless `matchCase: false`),
     `applyHeaderFooter` (the dialog; unset fields keep what the slide shows),
-    `addSection`, `renameSection`, `removeSection`, `moveSection`.
+    `addSection`, `renameSection`, `removeSection`, `moveSection`, `setShowSettings`
+    (a deck's Set Up Slide Show: `loop`, Loop until Esc; unset fields keep the setting;
+    a design, website or video is refused; owner request, 2026-12-03,
+    editors/design-slide-tools.md, Present button and its menu).
   - `design_read` shows what these change: each page's transition, advance timing,
     background picture and animation play order (`animationSteps`, the steps
     `reorderAnimation` counts), each element's animations, effects, picture fill,
@@ -1605,8 +1621,9 @@ every tool below is hidden with the rest of the AI until a provider is configure
 every edit is the same undoable operation the Design panel runs.
 
 - **`restyle_design {items}`** takes design items (`colour`, `fonts`, `lines`, `shapes`,
-  `icons`, `charts`, `photos`, `motion`) → option ids. `design_read` shows the document's
-  recorded items (`design`). An unknown item is rejected with the list of items; an
+  `icons`, `charts`, `photos`, `motion`) → option ids. `design_read` (in the app, the CLI's
+  `--json` and MCP) shows the document's recorded items (`design`) and on each page the
+  texture and ornaments of the last whole style applied to it (`pages[].decor`). An unknown item is rejected with the list of items; an
   unknown option is rejected with the engine's message and, when the host has the picker
   data, up to 16 of that item's options (`optionsFor`, `{id, name}`), so the model can
   pick one. There is no style search and no style brief in the system prompt any more.
@@ -2080,9 +2097,14 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     the host cannot read (offline before they were cached) leave the check out with
     `styleCheck: "not run: …"` in the output, never a clean result; when only the style's own
     options cannot be read, every finding's fix says they could not be loaded, so the style's
-    alternative is not named (the page background's gradient finding included). The record holds no texture or ornaments option (`design.items` is the
-    eight design items), so a texture or ornament set kept from an earlier style is not found
-    yet (owner decision pending, 2026-12-02 retro review). The fix
+    alternative is not named (the page background's gradient finding included). Besides the
+    eight design items (`design.items`) each page records `decor {texture?, ornaments?}`, the
+    option ids of the texture and ornaments the last whole style wrote on that page
+    (`applyStyle`, Start blank; no `texture` when the user set the page's own); a change of one
+    design item keeps it, and a style applied to some pages rewrites only theirs, so each
+    page's texture or ornament set kept from an earlier style that the current style never uses
+    is found on that page (owner decision, 2026-12-04; docs/format/glad.md, App fields).
+    `design_read` shows it on each page (`pages[].decor`). The fix
     names the style's allowed alternative: its own option of that item as a `restyle_design`
     call, or for a flag the plain edit (a solid fill, no shadow, a hard offset shadow, the
     radius in px, a colour of the style's palette). The in-app agent fixes them in its usual

@@ -7,7 +7,7 @@ export default {
   'toolbar.top.Present': 'tayangan slaid, bentang slaid, mod persembahan, skrin penuh',
   'toolbar.top.Play full screen':
     'main video skrin penuh, tonton video, pratonton skrin penuh, main dalam skrin penuh',
-  'toolbar.top.Presenter view':
+  'shortcut.Presenter view':
     'paparan pembentang, mod pembentang, skrin kedua, paparan nota pembentang',
   'toolbar.top.Resize video':
     'ubah saiz video, dimensi video, nisbah bidang, nisbah aspek, format video',

@@ -153,6 +153,8 @@
   let filePercent = $state<number>()
   let progress = $state<{ current: number; total: number; name: string }>()
   let skipped = $state.raw<{ name: string; reason: string }[]>([])
+  /** what the editors said about the converted files, each text once (runner.ts noteList) */
+  let notes = $state.raw<{ text: string; count: number }[]>([])
   let status = $state('')
   let controller: AbortController | undefined
   let input = $state<HTMLInputElement>()
@@ -255,6 +257,7 @@
     const signal = (controller = new AbortController()).signal
     running = true
     skipped = []
+    notes = []
     status = ''
     // visible at once (shell.md, Long actions), before the runner loads
     progress = { current: todo.length ? 1 : 0, total: todo.length, name: todo[0]?.file.name ?? '' }
@@ -277,7 +280,13 @@
         return
       }
       const out = await runner.convertedOutput(result.files)
-      if (out && !signal.aborted) await exportFile(out)
+      // a Cancel while the output was prepared (the zip module loading) exports nothing either
+      if (signal.aborted) {
+        status = t('convertCanceled')
+        return
+      }
+      notes = result.notes
+      if (out) await exportFile(out)
     } catch (error) {
       status = t('convertFailed', { error: error instanceof Error ? error.message : String(error) })
     } finally {
@@ -625,6 +634,19 @@
         </ul>
       </div>
     {/if}
+    {#if notes.length}
+      <div class="convert-skipped" data-convert-notes>
+        <h2>{t('convertNotes')}</h2>
+        <ul class="convert-files">
+          {#each notes as note (note.text)}
+            <li>
+              <span class="convert-note">{note.text}</span>
+              {#if note.count > 1}<span class="convert-count">×{note.count}</span>{/if}
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
 
     <div class="convert-buttons">
       {#if running}
@@ -728,12 +750,23 @@
   }
   .convert-kind,
   .convert-target,
-  .convert-reason {
+  .convert-reason,
+  .convert-count {
     color: var(--text-secondary);
     font-size: 12px;
   }
   .convert-reason {
     flex-basis: 100%;
+  }
+  /* a note is a sentence: it wraps instead of being cut */
+  .convert-note {
+    flex: 1 1 160px;
+    min-width: 0;
+    padding-block: 4px;
+  }
+  .convert-count {
+    padding-inline-end: 8px;
+    font-variant-numeric: tabular-nums;
   }
   .cannot .convert-target {
     color: var(--text-secondary);

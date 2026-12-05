@@ -4,8 +4,12 @@
 
 The SVG asset library's tools (spec: `docs/spec/svg-asset-library.md`): `check.mjs` (the checker,
 section 9), `import.mjs` (the import into `apps/svg/library/`, section 14), `usage.mjs` (where an
-asset is used; `assetUses`, the browse order's counts, docs/spec/libraries.md, 8), `pixel/` (pixel assets, section 15, its own README). The rules live in `lib/`;
-`lib/styles.mjs` lists the four set styles (section 4, Set styles). Tests: `node --test
+asset is used; `assetUses`, the browse order's counts, docs/spec/libraries.md, 8), `natural-earth.mjs`
+(the world, continent and region map outlines from a local Natural Earth download, section 14,
+Map outlines; `lib/shapefile.mjs` reads the download, `lib/outline.mjs` fills and traces the land),
+`pixel/` (pixel assets, section 15, its own README). The rules live in `lib/`;
+`lib/styles.mjs` lists the four set styles (section 4, Set styles) and holds the style rules,
+the isometric and hand-drawn ones included. Tests: `node --test
 tools/svg-assets/tests/*.test.mjs`.
 
 ## Importing a batch of a set style (Humaaans, Open Peeps, Kenney Toon, Kenney Shape)

@@ -2,12 +2,19 @@
 // Package part names are case-insensitive (Open Packaging Conventions), and Excel opens a
 // workbook whose ZIP entry is `xl/worksheets/Sheet1.xml` while its relationship says
 // `worksheets/sheet1.xml`. The reader and the save planner look parts up by exact name, so
-// before such a workbook opens each entry is renamed to the spelling its relationship (else
-// its content-type override) gives it (docs/spec/editors/spreadsheet.md, Part names in any
-// letter case). Only the names in the ZIP headers change: same length, nothing recompressed.
+// before such a workbook opens each entry is renamed to the fixed name they open it by
+// (`xl/workbook.xml`, `xl/styles.xml`, …, fixed-parts.ts) when a relationship of that
+// part's type or none names it, else the spelling its relationship (else its content-type
+// override) gives it; an entry keeps the first name that finds it
+// (docs/spec/editors/spreadsheet.md, Part names in any letter case). Only the names in the
+// ZIP headers change: same length, nothing recompressed.
 import { partPath } from '@gladoffice/platform/part-path'
-import { normalizeOoxmlPartPrefix } from '@gladoffice/xlsx-gateway/gateway/xlsx-namespace'
-import { parseRelationships } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import {
+  officeRelationshipKind,
+  readOverrides,
+  readRelationships,
+} from '@gladoffice/ooxml-repair/opc'
+import { FIXED_PARTS } from './fixed-parts'
 
 const CONTENT_TYPES = '[Content_Types].xml'
 const encoder = new TextEncoder()
@@ -32,41 +39,66 @@ export async function partCaseRenames(
   const folded = new Map<string, string[]>()
   for (const name of files) {
     const key = name.toLowerCase()
-    folded.set(key, [...(folded.get(key) ?? []), name])
+    const group = folded.get(key)
+    if (group) group.push(name)
+    else folded.set(key, [name])
   }
-  const renames = new Map<string, string>()
-  /** the entry that holds `wanted`, renamed to it when only its letter case differs */
+  /** entry → the name it keeps; an entry is spelled once, by the first name that finds it */
+  const spelled = new Map<string, string>()
+  /** the entry that holds `wanted`, spelled `wanted` when it is found first by that name */
   const find = (wanted: string): string | undefined => {
-    if (exact.has(wanted)) return wanted
-    const matches = folded.get(wanted.toLowerCase()) ?? []
+    const matches = exact.has(wanted) ? [wanted] : (folded.get(wanted.toLowerCase()) ?? [])
     const [only] = matches
     if (matches.length !== 1 || !only) return undefined
-    if (!renames.has(only) && encoder.encode(only).length === encoder.encode(wanted).length)
-      renames.set(only, wanted)
+    if (!spelled.has(only))
+      spelled.set(
+        only,
+        encoder.encode(only).length === encoder.encode(wanted).length ? wanted : only,
+      )
     return only
   }
+  // the parts no relationship names, opened by fixed name, come first
+  for (const [name, type] of FIXED_PARTS) if (type === null) find(name)
   const relsEntries = files.filter((name) => /\.rels$/i.test(name))
   const contentTypes = find(CONTENT_TYPES)
   const texts = await read(contentTypes ? [...relsEntries, contentTypes] : relsEntries)
-  // every part the relationships reach, from the package root
+  /** the fixed name Office's relationship of `type` to `target` gives its part, else `target` */
+  const wantedFor = (target: string, type: string) => {
+    const kind = officeRelationshipKind(type)
+    for (const [name, fixedType] of FIXED_PARTS) {
+      if (fixedType && kind === fixedType && name.toLowerCase() === target.toLowerCase())
+        return name
+    }
+    return target
+  }
+  // every part the relationships reach, from the package root; a target resolves from
+  // the name its source part keeps
   const queue = ['']
   const seen = new Set(queue)
   for (let source = queue.shift(); source !== undefined; source = queue.shift()) {
     const rels = find(relsOf(source))
     const text = rels && texts.get(rels)
     if (!text) continue
-    for (const rel of parseRelationships(normalizeOoxmlPartPrefix(text))) {
+    for (const rel of readRelationships(text)) {
       if (rel.external) continue
       const target = partPath(source, rel.target.split('#', 1)[0] ?? '')
       if (!target || seen.has(target)) continue
       seen.add(target)
-      if (find(target)) queue.push(target)
+      const entry = find(wantedFor(target, rel.type))
+      const kept = entry && spelled.get(entry)
+      if (!kept) continue
+      if (kept !== target) {
+        if (seen.has(kept)) continue
+        seen.add(kept)
+      }
+      queue.push(kept)
     }
   }
+  // a fixed-name part no relationship reached (a workbook without a styles relationship)
+  for (const [name, type] of FIXED_PARTS) if (type !== null) find(name)
   const types = contentTypes && texts.get(contentTypes)
-  for (const [, name] of types?.matchAll(/<(?:\w+:)?Override\b[^>]*\bPartName="\/([^"]+)"/g) ?? [])
-    if (name) find(name)
-  return renames
+  for (const { partName } of types ? readOverrides(types) : []) if (partName) find(partName)
+  return new Map([...spelled].filter(([entry, name]) => entry !== name))
 }
 
 const u16 = (b: Uint8Array, at: number) => (b[at] ?? 0) | ((b[at + 1] ?? 0) << 8)

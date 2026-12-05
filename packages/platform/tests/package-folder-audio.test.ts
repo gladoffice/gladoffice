@@ -377,7 +377,7 @@ describe('one check before every write', () => {
       fsa,
       files({ mimetype: AUDIO, 'project.json': project(0, [A]), [A]: 'a' }),
     )
-    await fsa.remove('project.json')
+    await fsa.remove('project.json', 'file')
     await expect(writeFolderHandle(handle, ours)).rejects.toMatchObject({
       code: 'unchecked-target',
     })

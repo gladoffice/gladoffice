@@ -23,6 +23,7 @@ import type {
   Vec2,
 } from '../model/types'
 import type { TranslationMessage } from '../i18n'
+import { modelInfo, readModelInfo } from './svg-info'
 import { isSafeImageHref, isUnsafeAttribute, sanitizeMarkup } from './svg-preserve'
 
 type JsonObject = Record<string, unknown>
@@ -733,12 +734,14 @@ function validateBones(project: Project): Project {
 }
 
 export function serializeProject(project: Project, layout?: JsonLinesLayout): string {
-  const { schema, ...fields } = project
+  const { schema, info: rawInfo, ...fields } = project
+  const info = modelInfo(rawInfo)
   const model = {
     format: SVG_FORMAT,
     schema,
     ...(SVG_VERSION.minor > 0 ? { minor: SVG_VERSION.minor } : {}),
     ...fields,
+    ...(info ? { info } : {}),
   }
   return layout ? formatJsonLines(model, layout) : JSON.stringify(model)
 }
@@ -790,9 +793,15 @@ export function deserializeProject(
       'ik',
       'swatches',
       'asset',
+      'info',
     ],
     'project',
     warnings,
+  )
+  const info = readModelInfo(
+    object.info,
+    (path) => warnUnknown({ [path]: true }, [], 'project.info', warnings),
+    (path) => fail(`project.info${path ? `.${path}` : ''} is not valid`),
   )
   const nodesValue = objectAt(object.nodes, 'project.nodes')
   const nodes = Object.create(null) as Record<string, SceneNode>
@@ -830,6 +839,7 @@ export function deserializeProject(
     ...(object.ik === undefined ? {} : { ik: readIk(object.ik, warnings) }),
     ...(object.swatches === undefined ? {} : { swatches: readSwatches(object.swatches) }),
     ...(readAsset(object.asset) ? { asset: readAsset(object.asset) } : {}),
+    ...(info ? { info } : {}),
   }
   const project = validateBones(parsed)
   if (project.width <= 0 || project.height <= 0) fail('width and height must be greater than zero')

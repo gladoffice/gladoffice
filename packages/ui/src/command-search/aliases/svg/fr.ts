@@ -39,7 +39,6 @@ export default {
   'svg.tool.rect': 'rectangle, carré, boîte rectangulaire',
   'svg.tool.ellipse': 'ellipse, cercle, ovale, rond',
   'svg.tool.line': 'ligne droite, trait, segment',
-  'svg.tool.polygon': 'polygone, triangle, pentagone, hexagone, étoile',
   'svg.tool.pen': 'plume, tracé, bézier, courbe vectorielle',
   'svg.tool.text': 'insérer du texte, ajouter un titre, zone de texte',
   'svg.tool.bone': 'os, articulation, squelette, armature, rig',

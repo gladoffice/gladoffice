@@ -1,12 +1,41 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { FORMULA_REFERENCE_PATTERN, qualifierMatches } from './xlsx-structure'
+import {
+  editFormulaLocations,
+  formulaReferencesSheet,
+  renameSheetInFormula,
+  renameSheetInLocation,
+  someFormulaLocation,
+  splitSheetLocation,
+} from './xlsx-structure'
 import { ensureRelationshipNamespace } from './xlsx-namespace'
 import { isUnmodeledDefinedName } from './xlsx-defined-names'
-
-/// '>' is legal inside XML attribute values (sheet names can carry it), so
-/// element scans consume quoted runs atomically instead of using [^>]*.
-const TAG_ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^>"'])*?`
+import {
+  definedNameSpans,
+  editDefinedNameBodies,
+  editOpenTag,
+  withoutEmptyWorkbookChild,
+  workbookElements,
+} from './xlsx-workbook-xml'
+import {
+  addOverride,
+  addRelationship,
+  attributeIn,
+  elementMarkup,
+  holdsRelationships,
+  OFFICE_RELATIONSHIPS_NAMESPACES,
+  readOverrides,
+  readRelationships,
+  rootStartTag,
+  setAttribute,
+  SPREADSHEETML_NAMESPACES,
+  spliceSpans,
+  tagAttributes,
+  withoutSpans,
+  xmlElements,
+  type XmlElementSpan,
+} from '@gladoffice/ooxml-repair/opc'
+import { PartNames } from './xlsx-part-names'
 
 /// Sheet-level workbook surgery: rename, add, and remove worksheets. Renames
 /// rewrite every qualified reference (other sheets' formulas, defined names,
@@ -16,20 +45,23 @@ const TAG_ATTRIBUTES = `(?:"[^"]*"|'[^']*'|[^>"'])*?`
 
 export class SheetEditError extends Error {}
 
+/// A save's sheet changes. A save with renames runs them first, alone (phase 1); every
+/// other field and every payload of the save names sheets by their final names.
 export interface SheetEditPlan {
   /// original file name → new name, for sheets already in the package
   readonly renames: readonly { readonly sheetName: string; readonly newName: string }[]
-  /// final names of new sheets; a sourceSheetName means the part is seeded by
-  /// cloning that sheet's part instead of a blank template
+  /// final names of new sheets; a sourceSheetName (its final name, or the file name of a
+  /// sheet this save deletes) means the part is seeded by cloning that sheet's part
+  /// instead of a blank template
   readonly additions: readonly {
     readonly name: string
     readonly sourceSheetName?: string | undefined
   }[]
-  /// original file names of sheets to delete
+  /// file names of sheets to delete (a deleted sheet is never renamed)
   readonly removals: readonly string[]
   /// the complete final tab order, as final names
   readonly order: readonly string[]
-  /// visibility toggles, keyed by original (pre-rename) or added name
+  /// visibility toggles, by final name
   readonly hiddenChanges?: readonly { readonly sheetName: string; readonly hidden: boolean }[]
   /// True when the tab order differs from the file — calcChain sheet indexes
   /// go stale, so the save drops it for Excel to rebuild.
@@ -59,104 +91,31 @@ export function validateSheetName(name: string): void {
   }
 }
 
-/// Quotes a sheet name for use as a formula qualifier when Excel requires it
-/// (non-identifier characters, or a name that parses as a cell reference).
-export function formatSheetQualifier(name: string): string {
-  const needsQuoting =
-    !/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ||
-    /^[A-Za-z]{1,3}[0-9]+$/.test(name) ||
-    /^(?:TRUE|FALSE)$/i.test(name) ||
-    /^R[0-9]*C[0-9]*$/i.test(name)
-  return needsQuoting ? `'${name.replaceAll("'", "''")}'` : name
-}
+// the sheet-reference parser lives with the other formula readers (one for the gateway,
+// the CLI and the renderer's journal)
+export {
+  formatSheetQualifier,
+  formulaReferencesSheet,
+  renameSheetInFormula,
+  renameSheetInLinkTarget,
+} from './xlsx-structure'
 
-/// Rewrites references qualified with oldName to newName inside one formula.
-/// String literals ("" escaping) are left untouched.
-export function renameSheetInFormula(formula: string, oldName: string, newName: string): string {
-  return formula
-    .split('"')
-    .map((segment, index) =>
-      index % 2 === 1
-        ? segment
-        : segment.replace(
-            FORMULA_REFERENCE_PATTERN,
-            (full, lead: string, qualifier: string | undefined, token: string) => {
-              if (qualifier === undefined || !qualifierMatches(qualifier, oldName)) return full
-              return `${lead}${formatSheetQualifier(newName)}!${token}`
-            },
-          ),
-    )
-    .join('"')
-}
-
-/// True when the formula contains a reference qualified with sheetName.
-export function formulaReferencesSheet(formula: string, sheetName: string): boolean {
-  let found = false
-  formula.split('"').forEach((segment, index) => {
-    if (index % 2 === 1 || found) return
-    segment.replace(
-      FORMULA_REFERENCE_PATTERN,
-      (full, _lead: string, qualifier: string | undefined) => {
-        if (qualifier !== undefined && qualifierMatches(qualifier, sheetName)) found = true
-        return full
-      },
-    )
-  })
-  return found
-}
-
-/// Rewrites qualified references in a worksheet part: formula bodies, CF/DV
-/// rule formulas, and internal hyperlink anchors.
+/// Rewrites qualified references in a worksheet, table or chart part: every formula
+/// location of editFormulaLocations (formulas, rule and validation formulas in either
+/// schema, thresholds, sparkline sources, table column formulas, series, internal links).
 export function renameSheetReferencesInWorksheet(
-  worksheetXml: string,
+  partXml: string,
   oldName: string,
   newName: string,
 ): string {
-  // Self-closing `<f .../>` (shared-formula followers) must not match, or
-  // the XML up to the next `</f>` would be swallowed as a formula body.
-  let xml = worksheetXml.replace(
-    /<f\b([^>]*[^/>])?>([\s\S]*?)<\/f>/g,
-    (_full, attributes: string | undefined, body: string) =>
-      `<f${attributes ?? ''}>${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}</f>`,
-  )
-  xml = xml.replace(
-    /<(formula[12]?)>([\s\S]*?)<\/\1>/g,
-    (_full, tag: string, body: string) =>
-      `<${tag}>${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}</${tag}>`,
-  )
-  return xml.replace(
-    new RegExp(`(<hyperlink\\b${TAG_ATTRIBUTES}\\blocation=")([^"]+)(")`, 'g'),
-    (full, prefix: string, location: string, suffix: string) => {
-      const renamed = renameHyperlinkLocation(decodeAttribute(location), oldName, newName)
-      if (renamed === null) return full
-      return `${prefix}${escapeXmlAttribute(renamed)}${suffix}`
-    },
+  return editFormulaLocations(partXml, (text, kind) =>
+    kind === 'location'
+      ? renameSheetInLocation(text, oldName, newName)
+      : renameSheetInFormula(text, oldName, newName),
   )
 }
 
-function renameHyperlinkLocation(
-  location: string,
-  oldName: string,
-  newName: string,
-): string | null {
-  const match = /^('(?:[^']|'')+'|[^'!]+)!([\s\S]*)$/.exec(location)
-  if (!match?.[1] || match[2] === undefined) return null
-  if (!qualifierMatches(match[1], oldName)) return null
-  return `${formatSheetQualifier(newName)}!${match[2]}`
-}
-
-/// Rewrites qualified references in chart series (`<c:f>` bodies).
-export function renameSheetReferencesInChart(
-  chartXml: string,
-  oldName: string,
-  newName: string,
-): string {
-  return chartXml.replace(
-    /(<c:f>)([\s\S]*?)(<\/c:f>)/g,
-    (_full, open: string, body: string, close: string) =>
-      `${open}${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}${close}`,
-  )
-}
+export const renameSheetReferencesInChart = renameSheetReferencesInWorksheet
 
 /// Rewrites qualified references in workbook definedName bodies.
 export function renameSheetReferencesInDefinedNames(
@@ -164,31 +123,20 @@ export function renameSheetReferencesInDefinedNames(
   oldName: string,
   newName: string,
 ): string {
-  return workbookXml.replace(
-    /(<definedName\b[^>]*>)([\s\S]*?)(<\/definedName>)/g,
-    (_full, open: string, body: string, close: string) =>
-      `${open}${escapeXmlText(renameSheetInFormula(decodeEntities(body), oldName, newName))}${close}`,
+  return editDefinedNameBodies(workbookXml, (formula) =>
+    renameSheetInFormula(formula, oldName, newName),
   )
 }
 
-export function worksheetReferencesSheet(worksheetXml: string, sheetName: string): boolean {
-  for (const pattern of [
-    /<f\b(?:[^>]*[^/>])?>([\s\S]*?)<\/f>/g,
-    /<(?:formula[12]?)>([\s\S]*?)<\/(?:formula[12]?)>/g,
-  ]) {
-    for (const match of worksheetXml.matchAll(pattern)) {
-      if (formulaReferencesSheet(decodeEntities(match[1] ?? ''), sheetName)) return true
-    }
-  }
-  return false
+export function worksheetReferencesSheet(partXml: string, sheetName: string): boolean {
+  return someFormulaLocation(partXml, (text, kind) => {
+    if (kind === 'formula') return formulaReferencesSheet(text, sheetName)
+    const split = splitSheetLocation(text)
+    return split !== undefined && split.sheet.toLowerCase() === sheetName.toLowerCase()
+  })
 }
 
-export function chartReferencesSheet(chartXml: string, sheetName: string): boolean {
-  for (const match of chartXml.matchAll(/<c:f>([\s\S]*?)<\/c:f>/g)) {
-    if (formulaReferencesSheet(decodeEntities(match[1] ?? ''), sheetName)) return true
-  }
-  return false
-}
+export const chartReferencesSheet = worksheetReferencesSheet
 
 /// Prepares a source sheet's relationships part for its duplicate. Hyperlink
 /// relationships clone verbatim (ids are part-scoped, targets are external or
@@ -200,13 +148,11 @@ export function prepareClonedSheetRels(
   relsXml: string,
   sourceName: string,
 ): { relsXml: string | null; droppedPrinterSettings: boolean } {
-  let droppedPrinterSettings = false
-  let result = relsXml
-  for (const match of relsXml.matchAll(/<Relationship\b[^>]*?\bType="([^"]+)"[^>]*?\/>\s*/g)) {
-    if (/\/hyperlink$/.test(match[1] ?? '')) continue
-    if (/\/printerSettings$/.test(match[1] ?? '')) {
-      droppedPrinterSettings = true
-      result = result.replace(match[0], '')
+  const dropped = []
+  for (const relationship of readRelationships(relsXml)) {
+    if (/\/hyperlink$/.test(relationship.type)) continue
+    if (/\/printerSettings$/.test(relationship.type)) {
+      dropped.push(relationship)
       continue
     }
     throw new SheetEditError(
@@ -214,9 +160,11 @@ export function prepareClonedSheetRels(
         'duplicating it is not supported yet.',
     )
   }
+  // removed by span; the part is empty only when the reader finds no relationship left
+  const result = withoutSpans(relsXml, dropped)
   return {
-    relsXml: /<Relationship\b/.test(result) ? result : null,
-    droppedPrinterSettings,
+    relsXml: holdsRelationships(result) ? result : null,
+    droppedPrinterSettings: dropped.length > 0,
   }
 }
 
@@ -251,13 +199,8 @@ export function assertCloneableSheetScopedDefinedNames(
 ): void {
   const index = parseSheetElements(workbookXml).findIndex((sheet) => sheet.name === sourceName)
   if (index < 0) throw new SheetEditError(`Sheet "${sourceName}" was not found in the workbook.`)
-  for (const match of workbookXml.matchAll(
-    new RegExp(
-      `<definedName\\b${TAG_ATTRIBUTES}\\blocalSheetId="${index}"${TAG_ATTRIBUTES}/?>`,
-      'g',
-    ),
-  )) {
-    if (isUnmodeledDefinedName(match[0])) continue
+  for (const defined of definedNameSpans(workbookXml)) {
+    if (defined.localSheetId !== index || isUnmodeledDefinedName(defined)) continue
     throw new SheetEditError(
       `Sheet "${sourceName}" has sheet-scoped defined names — duplicating it is ` +
         'not supported yet.',
@@ -278,58 +221,69 @@ export function buildWorksheetPartXml(): string {
 
 export interface SheetElement {
   readonly xml: string
+  /// the element's span in workbook.xml
+  readonly start: number
+  readonly end: number
   readonly name: string
+  readonly sheetId: string | undefined
   readonly hidden: boolean
   readonly relationshipId: string | undefined
 }
 
+/// The workbook's <sheet> elements, read as XML (@gladoffice/ooxml-repair/opc): only
+/// workbook/sheets/sheet in the SpreadsheetML namespace (a list in extension data names no
+/// sheet), either quote, entities decoded, nothing inside a comment or processing instruction.
 export function parseSheetElements(workbookXml: string): SheetElement[] {
-  const elements: SheetElement[] = []
-  for (const match of workbookXml.matchAll(
-    new RegExp(`<sheet\\b${TAG_ATTRIBUTES}(?:/>|>[\\s\\S]*?</sheet>)`, 'g'),
-  )) {
-    const xml = match[0]
-    const name = readAttribute(xml, 'name')
-    if (name === undefined) continue
-    const state = readAttribute(xml, 'state')
-    elements.push({
-      xml,
-      name: decodeAttribute(name),
-      hidden: state === 'hidden' || state === 'veryHidden',
-      // The relationships namespace is conventionally bound to "r", but any
-      // prefix is legal — fall back to whatever prefix the producer chose.
-      relationshipId:
-        readAttribute(xml, 'r:id') ?? /(?:^|\s)[A-Za-z_][\w.-]*:id="([^"]*)"/.exec(xml)?.[1],
-    })
-  }
-  return elements
+  return xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, [
+    'workbook',
+    'sheets',
+    'sheet',
+  ]).flatMap((element) => {
+    const { attributes, start, end } = element
+    const name = attributes.get('name')
+    if (name === undefined) return []
+    const state = attributes.get('state')
+    // the id in the Office relationships namespace under whatever prefix binds it (never a
+    // vendor's `v:id`); `r:id` with `r` bound nowhere reads as Office's, as before
+    const relationshipId =
+      attributeIn(element, OFFICE_RELATIONSHIPS_NAMESPACES, 'id') ??
+      (element.scope.has('r') ? undefined : attributes.get('r:id'))
+    return [
+      {
+        xml: workbookXml.slice(start, end),
+        start,
+        end,
+        name,
+        sheetId: attributes.get('sheetId'),
+        hidden: state === 'hidden' || state === 'veryHidden',
+        relationshipId,
+      },
+    ]
+  })
 }
 
 export function maxSheetIdInWorkbook(workbookXml: string): number {
   let max = 0
-  for (const match of workbookXml.matchAll(
-    new RegExp(`<sheet\\b${TAG_ATTRIBUTES}\\bsheetId="([0-9]+)"`, 'g'),
-  )) {
-    max = Math.max(max, Number(match[1]))
+  for (const { sheetId } of parseSheetElements(workbookXml)) {
+    if (sheetId !== undefined && /^[0-9]+$/.test(sheetId)) max = Math.max(max, Number(sheetId))
   }
   return max
 }
 
 export function maxRelationshipId(relationshipsXml: string): number {
   let max = 0
-  for (const match of relationshipsXml.matchAll(/\bId="rId([0-9]+)"/g)) {
-    max = Math.max(max, Number(match[1]))
-  }
+  for (const id of relationshipIds(relationshipsXml)) max = Math.max(max, Number(id.slice(3)))
   return max
 }
 
-/// Relationship ids are read quote-agnostically, for the same reason as
-/// pptx-engine's maxRelationshipIdNumber: a .rels part that spells its ids
-/// with single quotes still holds them, so no id may be handed out twice.
-const RELATIONSHIP_ID = /\bId\s*=\s*(["'])rId(\d+)\1/g
-
+/// The rIdN ids of a relationships part, in either quote (pptx-engine's
+/// maxRelationshipIdNumber reads them the same way), so no id is handed out twice.
 function relationshipIds(relationshipsXml: string): Set<string> {
-  return new Set([...relationshipsXml.matchAll(RELATIONSHIP_ID)].map((match) => `rId${match[2]}`))
+  return new Set(
+    readRelationships(relationshipsXml).flatMap(({ id }) =>
+      id !== undefined && /^rId[0-9]+$/.test(id) ? [id] : [],
+    ),
+  )
 }
 
 function firstFreeRelationshipId(used: ReadonlySet<string>): string {
@@ -338,12 +292,21 @@ function firstFreeRelationshipId(used: ReadonlySet<string>): string {
   return `rId${index}`
 }
 
-export function nextFreeRelationshipId(relationshipsXml: string): string {
-  return firstFreeRelationshipId(relationshipIds(relationshipsXml))
+/// The first id neither the part holds nor the save has reserved for a relationship it
+/// writes later (one allocator per relationships part per save).
+export function nextFreeRelationshipId(
+  relationshipsXml: string,
+  reserved: ReadonlySet<string> = new Set(),
+): string {
+  return firstFreeRelationshipId(new Set([...relationshipIds(relationshipsXml), ...reserved]))
 }
 
-export function nextFreeRelationshipIds(relationshipsXml: string, count: number): string[] {
-  const used = relationshipIds(relationshipsXml)
+export function nextFreeRelationshipIds(
+  relationshipsXml: string,
+  count: number,
+  reserved: ReadonlySet<string> = new Set(),
+): string[] {
+  const used = new Set([...relationshipIds(relationshipsXml), ...reserved])
   const ids: string[] = []
   for (let index = 0; index < count; index += 1) {
     const id = firstFreeRelationshipId(used)
@@ -367,6 +330,10 @@ export function applySheetPlanToWorkbookXml(
   const renameByOriginal = new Map(plan.renames.map((rename) => [rename.sheetName, rename.newName]))
   const removedSet = new Set(plan.removals)
 
+  const container = xmlElements(workbookXml, SPREADSHEETML_NAMESPACES, ['workbook', 'sheets'])[0]
+  if (!container || container.selfClosing) {
+    throw new SheetEditError('The workbook has no sheet list.')
+  }
   const finalElements = new Map<string, { xml: string; hidden: boolean }>()
   for (const element of elements) {
     if (removedSet.has(element.name)) continue
@@ -374,18 +341,30 @@ export function applySheetPlanToWorkbookXml(
     const xml =
       newName === undefined
         ? element.xml
-        : element.xml.replace(/\bname="[^"]*"/, () => `name="${escapeXmlAttribute(newName)}"`)
+        : // the name in either quote, as the reader accepts it
+          element.xml.replace(
+            /(?:^|(?<=\s))name\s*=\s*(?:"[^"]*"|'[^']*')/,
+            () => `name="${escapeXmlAttribute(newName)}"`,
+          )
     finalElements.set(newName ?? element.name, { xml, hidden: element.hidden })
   }
+  // the new r:id under the prefix the sheet list binds to the Office namespace, declared
+  // on the root when it binds none
+  const relationships =
+    additions.length > 0 ? officeRelationshipPrefix(workbookXml, container.scope) : undefined
   for (const addition of additions) {
+    // written with the sheet list's own prefix
     finalElements.set(addition.name, {
-      xml: `<sheet name="${escapeXmlAttribute(addition.name)}" sheetId="${addition.sheetId}" r:id="${addition.relationshipId}"/>`,
+      xml: elementMarkup(container.prefix, 'sheet', [
+        ['name', addition.name],
+        ['sheetId', String(addition.sheetId)],
+        [`${relationships!.prefix}:id`, addition.relationshipId],
+      ]),
       hidden: false,
     })
   }
   for (const change of plan.hiddenChanges ?? []) {
-    const finalName = renameByOriginal.get(change.sheetName) ?? change.sheetName
-    const element = finalElements.get(finalName)
+    const element = finalElements.get(change.sheetName)
     if (!element) {
       throw new SheetEditError(`Sheet "${change.sheetName}" was not found for a visibility change.`)
     }
@@ -403,11 +382,11 @@ export function applySheetPlanToWorkbookXml(
     throw new SheetEditError('A workbook needs at least one visible sheet.')
   }
 
+  // the list's content is replaced by span: any prefix, comments and end tags elsewhere stay
   const sheetsInner = plan.order.map((name) => finalElements.get(name)?.xml ?? '').join('')
-  let result = workbookXml.replace(
-    /<sheets>[\s\S]*?<\/sheets>/,
-    () => `<sheets>${sheetsInner}</sheets>`,
-  )
+  let result = spliceSpans(workbookXml, [
+    { start: container.contentStart, end: container.contentEnd, text: sheetsInner },
+  ])
 
   // Defined-name scopes are positional (localSheetId = tab index).
   const oldIndexToNew = (oldIndex: number): number | null => {
@@ -426,72 +405,110 @@ export function applySheetPlanToWorkbookXml(
     copies.push(addition.name)
     copiesBySource.set(addition.sourceSheetName, copies)
   }
-  result = result.replace(
-    new RegExp(
-      `<definedName\\b(${TAG_ATTRIBUTES})\\blocalSheetId="([0-9]+)"(${TAG_ATTRIBUTES})` +
-        '(?:/>|>([\\s\\S]*?)</definedName>)',
-      'g',
-    ),
-    (_full, before: string, localId: string, after: string, body: string | undefined) => {
-      const element = (index: number, text: string | undefined): string =>
-        `<definedName${before}localSheetId="${index}"${after}` +
-        (text === undefined ? '/>' : `>${text}</definedName>`)
-      const mapped = oldIndexToNew(Number(localId))
-      const kept = mapped === null ? '' : element(mapped, body)
-      const sourceName = originalNames[Number(localId)]
-      if (sourceName === undefined) return kept
-      const finalSourceName = renameByOriginal.get(sourceName) ?? sourceName
-      const clones = (copiesBySource.get(sourceName) ?? []).map((copyName) =>
-        element(
-          plan.order.indexOf(copyName),
-          body === undefined
-            ? undefined
-            : escapeXmlText(renameSheetInFormula(decodeEntities(body), finalSourceName, copyName)),
-        ),
+  // each scoped name re-pointed by span (any prefix; names in extension data untouched)
+  result = spliceSpans(
+    result,
+    definedNameSpans(result).flatMap((defined) => {
+      const localId = defined.localSheetId
+      if (localId === undefined) return []
+      const open = result.slice(defined.start, defined.contentStart)
+      const close = result.slice(defined.contentEnd, defined.end)
+      // the scope rewritten as an attribute, never as text inside another one's value
+      const element = (index: number, body: string): string =>
+        setAttribute(open, 'localSheetId', String(index)) +
+        (defined.selfClosing ? '' : body + close)
+      const mapped = oldIndexToNew(localId)
+      const kept = mapped === null ? '' : element(mapped, defined.raw)
+      const sourceName = originalNames[localId]
+      const finalSourceName =
+        sourceName === undefined ? undefined : (renameByOriginal.get(sourceName) ?? sourceName)
+      const clones = (sourceName === undefined ? [] : (copiesBySource.get(sourceName) ?? [])).map(
+        (copyName) =>
+          element(
+            plan.order.indexOf(copyName),
+            escapeXmlText(renameSheetInFormula(defined.text, finalSourceName!, copyName)),
+          ),
       )
-      return kept + clones.join('')
-    },
+      return [{ start: defined.start, end: defined.end, text: kept + clones.join('') }]
+    }),
   )
-  result = result.replace(/<definedNames>\s*<\/definedNames>/, '')
+  result = withoutEmptyWorkbookChild(result, 'definedNames')
 
-  result = result.replace(
-    /(<workbookView\b[^>]*?\bactiveTab=")([0-9]+)(")/,
-    (_full, prefix: string, activeTab: string, suffix: string) => {
-      const mapped = oldIndexToNew(Number(activeTab))
-      const fallback = plan.order.findIndex((name) => !finalElements.get(name)?.hidden)
-      return `${prefix}${mapped ?? Math.max(fallback, 0)}${suffix}`
-    },
-  )
+  const view = workbookElements(result, ['bookViews', 'workbookView'])[0]
+  const activeTab = view?.attributes.get('activeTab')
+  if (view && activeTab !== undefined && /^\d+$/.test(activeTab)) {
+    const mapped = oldIndexToNew(Number(activeTab))
+    const fallback = plan.order.findIndex((name) => !finalElements.get(name)?.hidden)
+    result = editOpenTag(result, view, (tag) =>
+      setAttribute(tag, 'activeTab', String(mapped ?? Math.max(fallback, 0))),
+    )
+  }
 
-  // Added <sheet> elements carry r:id; hosts that bind r per element only
-  // would leave the new element's prefix undeclared.
-  return additions.length > 0 ? ensureRelationshipNamespace(result) : result
+  // Added <sheet> elements carry the relationship id; a prefix the root does not bind
+  // yet is declared there.
+  return relationships?.declare ? relationships.declare(result) : result
+}
+
+/// The prefix bound to the Office relationships namespace where `scope` holds, or a
+/// free one (`r` unless something else holds it) with the root declaration to add.
+function officeRelationshipPrefix(
+  xml: string,
+  scope: ReadonlyMap<string, string>,
+): { prefix: string; declare?: (xml: string) => string } {
+  for (const [prefix, uri] of scope) {
+    if (prefix !== '' && (OFFICE_RELATIONSHIPS_NAMESPACES as readonly string[]).includes(uri))
+      return { prefix }
+  }
+  const root = rootStartTag(xml)
+  const declared = root ? tagAttributes(xml.slice(root.start, root.end)) : new Map()
+  const taken = (prefix: string) => scope.has(prefix) || declared.has(`xmlns:${prefix}`)
+  let prefix = 'r'
+  for (let n = 2; taken(prefix); n++) prefix = `r${n}`
+  return { prefix, declare: (text) => ensureRelationshipNamespace(text, prefix) }
 }
 
 /// Toggles a `<sheet>` element's state attribute. Unhiding also clears
 /// veryHidden — the only way a user reaches such a sheet is on purpose.
 function setSheetStateAttribute(sheetXml: string, hidden: boolean): string {
-  const withoutState = sheetXml.replace(/\s+state="[^"]*"/, '')
+  const withoutState = sheetXml.replace(/\s+state\s*=\s*(?:"[^"]*"|'[^']*')/, '')
   if (!hidden) return withoutState
-  return withoutState.replace(/^<sheet\b/, '<sheet state="hidden"')
+  // any prefix: <x:sheet …> takes the attribute as <sheet …> does
+  return withoutState.replace(/^<([^\s/>]+)/, '<$1 state="hidden"')
 }
 
 export function addWorksheetOverride(contentTypesXml: string, partPath: string): string {
-  const override = `<Override PartName="/${partPath}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
-  if (!contentTypesXml.includes('</Types>')) {
+  try {
+    return addOverride(
+      contentTypesXml,
+      partPath,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml',
+    )
+  } catch {
     throw new SheetEditError('The workbook has no [Content_Types].xml Types element.')
   }
-  return contentTypesXml.replace('</Types>', () => `${override}</Types>`)
 }
 
-/// Removes the [Content_Types].xml Override for any part path (worksheets,
-/// drawings, charts, comments, tables). Parts covered by a Default extension
-/// mapping have no Override; the call is a no-op for them.
-export function removePartOverride(contentTypesXml: string, partPath: string): string {
-  return contentTypesXml.replace(
-    // part names compare case-insensitively (OPC)
-    new RegExp(`<Override\\b[^>]*PartName="/${escapeRegExp(partPath)}"[^>]*/>\\s*`, 'i'),
-    '',
+/// Removes the [Content_Types].xml Overrides of the given part paths (worksheets,
+/// drawings, charts, comments, tables) in one pass. Parts covered by a Default extension
+/// mapping have no Override; nothing changes for them.
+/// `partPaths` are stored entry names; `packagePaths` every entry of the package. Each
+/// override's part name resolves to the entry it names by the one lookup (its escapes
+/// decoded first, an exact spelling first), so `/xl/Report%241.xml` (`Report$1.xml`) and
+/// `/xl/Report%25241.xml` (`Report%241.xml`) never stand for each other.
+export function removePartOverrides(
+  contentTypesXml: string,
+  partPaths: Iterable<string>,
+  packagePaths: readonly string[],
+): string {
+  const wanted = new Set(partPaths)
+  if (wanted.size === 0) return contentTypesXml
+  const names = new PartNames([...packagePaths, ...wanted])
+  return withoutSpans(
+    contentTypesXml,
+    readOverrides(contentTypesXml).filter((override) => {
+      const stored = names.override(override.partName)
+      return stored !== undefined && wanted.has(stored)
+    }),
   )
 }
 
@@ -500,17 +517,21 @@ export function addWorksheetRelationship(
   relationshipId: string,
   target: string,
 ): string {
-  const relationship = `<Relationship Id="${relationshipId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="${target}"/>`
-  if (!relationshipsXml.includes('</Relationships>')) {
+  try {
+    return addRelationship(relationshipsXml, {
+      id: relationshipId,
+      type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet',
+      target,
+    })
+  } catch {
     throw new SheetEditError('The workbook has no relationships part.')
   }
-  return relationshipsXml.replace('</Relationships>', () => `${relationship}</Relationships>`)
 }
 
 export function removeRelationshipById(relationshipsXml: string, relationshipId: string): string {
-  return relationshipsXml.replace(
-    new RegExp(`<Relationship\\b[^>]*\\bId="${escapeRegExp(relationshipId)}"[^>]*/>\\s*`),
-    '',
+  return withoutSpans(
+    relationshipsXml,
+    readRelationships(relationshipsXml).filter((rel) => rel.id === relationshipId),
   )
 }
 
@@ -531,29 +552,22 @@ export interface ParsedRelationship {
   readonly type: string
   readonly target: string
   readonly external: boolean
+  /// the element's span in the part, for removal
+  readonly start: number
+  readonly end: number
 }
 
+/// A relationships part read as XML (@gladoffice/ooxml-repair/opc): any prefix, either
+/// quote, end tags, entities; nothing inside a comment, processing instruction or CDATA.
 export function parseRelationships(relsXml: string): ParsedRelationship[] {
-  const entries: ParsedRelationship[] = []
-  for (const match of relsXml.matchAll(/<Relationship\b[^>]*?\/>/g)) {
-    const element = match[0]
-    const type = readAttribute(element, 'Type')
-    const target = readAttribute(element, 'Target')
-    if (type === undefined || target === undefined) continue
-    entries.push({
-      id: readAttribute(element, 'Id'),
-      type: decodeAttribute(type),
-      target: decodeAttribute(target),
-      external: readAttribute(element, 'TargetMode') === 'External',
-    })
-  }
-  return entries
+  return readRelationships(relsXml)
 }
 
 /// Inverse of xlsx-drawing-add's relsPathFor; the package-level "_rels/.rels"
 /// maps to "".
 export function partPathForRels(relsPath: string): string {
-  return relsPath.replace(/(^|\/)_rels\/([^/]*)\.rels$/, '$1$2')
+  // in any capitals: `_RELS/drawing2.xml.RELS` belongs to drawing2.xml as well
+  return relsPath.replace(/(^|\/)_rels\/([^/]*)\.rels$/i, '$1$2')
 }
 
 /// Returns the (unresolved) targets of a removed sheet's owned satellite
@@ -597,47 +611,80 @@ export function definedNamesUseToken(
   removedLocalIds: ReadonlySet<number>,
 ): boolean {
   const needle = token.toLowerCase()
-  for (const match of workbookXml.matchAll(/<definedName\b([^>]*)>([\s\S]*?)<\/definedName>/g)) {
-    const localId = readAttribute(`<definedName${match[1] ?? ''}/>`, 'localSheetId')
-    if (localId !== undefined && removedLocalIds.has(Number(localId))) continue
-    if (
-      decodeEntities(match[2] ?? '')
-        .toLowerCase()
-        .includes(needle)
-    )
-      return true
-  }
-  return false
+  return survivingDefinedNameBodies(workbookXml, removedLocalIds).some((body) =>
+    body.toLowerCase().includes(needle),
+  )
 }
 
-/// True when a pivotCacheDefinition part reads its source rows from the
-/// sheet (cacheSource/worksheetSource@sheet). Sheet names compare
-/// case-insensitively, matching Excel.
-export function pivotCacheReadsFromSheet(cacheXml: string, sheetName: string): boolean {
+/// The decoded bodies of the defined names that survive the removal, read by path.
+function survivingDefinedNameBodies(
+  workbookXml: string,
+  removedLocalIds: ReadonlySet<number>,
+): string[] {
+  return definedNameSpans(workbookXml).flatMap(({ localSheetId, text }) =>
+    localSheetId !== undefined && removedLocalIds.has(localSheetId) ? [] : [text],
+  )
+}
+
+/// A pivot cache's sources in this workbook, read by namespace and path (any prefix; a
+/// comment or extension data names none): its worksheetSource and each consolidation
+/// rangeSet. One with an r:id lives in another workbook, so local sheets never meet it.
+function localPivotSources(cacheXml: string): XmlElementSpan[] {
+  const source = ['pivotCacheDefinition', 'cacheSource']
+  return [
+    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [...source, 'worksheetSource']),
+    ...xmlElements(cacheXml, SPREADSHEETML_NAMESPACES, [
+      ...source,
+      'consolidation',
+      'rangeSets',
+      'rangeSet',
+    ]),
+  ].filter((element) => attributeIn(element, OFFICE_RELATIONSHIPS_NAMESPACES, 'id') === undefined)
+}
+
+/// The local sources that name the sheet (worksheetSource@sheet, rangeSet@sheet). Sheet
+/// names compare case-insensitively, matching Excel.
+function sourcesOnSheet(cacheXml: string, sheetName: string): XmlElementSpan[] {
   const target = sheetName.toLowerCase()
-  for (const match of cacheXml.matchAll(
-    new RegExp(`<worksheetSource\\b${TAG_ATTRIBUTES}/?>`, 'g'),
-  )) {
-    const sheet = readAttribute(match[0], 'sheet')
-    if (sheet !== undefined && decodeAttribute(sheet).toLowerCase() === target) return true
-  }
-  return false
+  return localPivotSources(cacheXml).filter(
+    (source) => source.attributes.get('sheet')?.toLowerCase() === target,
+  )
 }
 
-/// Rewrites worksheetSource@sheet in a pivotCacheDefinition part when the
-/// pivot's source sheet is renamed — the attribute holds the plain sheet
-/// name, so the formula-oriented rename helpers never see it.
+/// True when a pivotCacheDefinition part reads its source rows from the sheet: a
+/// worksheetSource or consolidation rangeSet that names it.
+export function pivotCacheReadsFromSheet(cacheXml: string, sheetName: string): boolean {
+  return sourcesOnSheet(cacheXml, sheetName).length > 0
+}
+
+/// True when a pivotCacheDefinition part reads from one of the tables (worksheetSource@name;
+/// table names compare case-insensitively, matching Excel).
+export function pivotCacheReadsFromTable(
+  cacheXml: string,
+  tableNames: ReadonlySet<string>,
+): boolean {
+  return localPivotSources(cacheXml).some((source) => {
+    const name = source.attributes.get('name')
+    return name !== undefined && tableNames.has(name.toLowerCase())
+  })
+}
+
+/// Rewrites worksheetSource@sheet and rangeSet@sheet in a pivotCacheDefinition part when
+/// the pivot's source sheet is renamed — the attribute holds the plain sheet name, so the
+/// formula-oriented rename helpers never see it.
 export function renameSheetInPivotCacheSource(
   cacheXml: string,
   oldName: string,
   newName: string,
 ): string {
-  const target = oldName.toLowerCase()
-  return cacheXml.replace(new RegExp(`<worksheetSource\\b${TAG_ATTRIBUTES}/?>`, 'g'), (element) => {
-    const sheet = readAttribute(element, 'sheet')
-    if (sheet === undefined || decodeAttribute(sheet).toLowerCase() !== target) return element
-    return element.replace(/\ssheet="[^"]*"/, () => ` sheet="${escapeXmlAttribute(newName)}"`)
-  })
+  return spliceSpans(
+    cacheXml,
+    sourcesOnSheet(cacheXml, oldName).map((source) => ({
+      start: source.start,
+      end: source.contentStart,
+      text: setAttribute(cacheXml.slice(source.start, source.contentStart), 'sheet', newName),
+    })),
+  )
 }
 
 /// DefinedNames scoped to a removed sheet are dropped with it, so their
@@ -647,16 +694,17 @@ export function definedNamesReferenceSheet(
   sheetName: string,
   removedLocalIds: ReadonlySet<number>,
 ): boolean {
-  for (const match of workbookXml.matchAll(/<definedName\b([^>]*)>([\s\S]*?)<\/definedName>/g)) {
-    const localId = readAttribute(`<definedName${match[1] ?? ''}/>`, 'localSheetId')
-    if (localId !== undefined && removedLocalIds.has(Number(localId))) continue
-    if (formulaReferencesSheet(decodeEntities(match[2] ?? ''), sheetName)) return true
-  }
-  return false
+  return survivingDefinedNameBodies(workbookXml, removedLocalIds).some((body) =>
+    formulaReferencesSheet(body, sheetName),
+  )
 }
 
 function readAttribute(elementXml: string, name: string): string | undefined {
-  return new RegExp(`(?:^|\\s)${escapeRegExp(name)}="([^"]*)"`).exec(elementXml)?.[1]
+  // either quote: XML allows name='value' as well as name="value"
+  const match = new RegExp(`(?:^|\\s)${escapeRegExp(name)}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(
+    elementXml,
+  )
+  return match?.[1] ?? match?.[2]
 }
 
 export function escapeRegExp(input: string): string {

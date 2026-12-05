@@ -279,22 +279,17 @@ export default {
   'Show notes': 'Mostra note',
   'Hide notes': 'Nascondi note',
   'Presenter view': 'Visualizzazione relatore',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Visualizzazione relatore: note e diapositiva successiva qui, diapositive in una seconda finestra',
   'Slide {n} of {count}': 'Diapositiva {n} di {count}',
   'Elapsed time': 'Tempo trascorso',
   'Restart timer': 'Riavvia timer',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Trascina la finestra del pubblico sul proiettore e premi F lì per passare a schermo intero',
-  'Press F for full screen': 'Premi F per lo schermo intero',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Termina presentazione',
   'Next slide': 'Diapositiva successiva',
   'End of slides': 'Fine delle diapositive',
   'Smaller text': 'Testo più piccolo',
   'Larger text': 'Testo più grande',
   'No notes for this slide': 'Nessuna nota per questa diapositiva',
-  'Allow pop-ups to show the slides to your audience':
-    'Consenti i popup per mostrare le diapositive al pubblico',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Diapositive modificabili (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1192,6 +1187,8 @@ export default {
   Summary: 'Riepilogo',
   'Return to zoom': 'Torna allo zoom',
   'Slide show options': 'Opzioni presentazione',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Dall’inizio',
   'From current slide': 'Dalla diapositiva corrente',
   'Next placeholder': 'Segnaposto successivo',
@@ -2211,6 +2208,12 @@ export default {
   'An animated {format} has no sound.': 'Un’immagine {format} animata non ha audio.',
   'An animated picture from another app is shown still in the video.':
     'Un’immagine animata di un’altra applicazione viene mostrata ferma nel video.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Alcuni suoni non sono stati letti e sono stati omessi: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3031,11 +3034,9 @@ export default {
   'Used characters': 'Caratteri usati',
   'Info|document properties': 'Info',
   'Title|document properties': 'Titolo',
-  'Author|document properties': 'Autore',
   'Subject|document properties': 'Oggetto',
   'Keywords|document properties': 'Parole chiave',
   'Category|document properties': 'Categoria',
-  'Comments|document properties': 'Commenti',
   'Company|document properties': 'Azienda',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Serve una versione più recente di GladOffice',

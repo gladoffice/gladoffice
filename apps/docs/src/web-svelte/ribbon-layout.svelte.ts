@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { onMount, tick, untrack } from 'svelte'
+import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 import type { RibbonDensity } from '../renderer/ribbon-density'
 
 interface Group {
@@ -207,10 +208,6 @@ export function createRibbonLayout(context: LayoutContext) {
     const onResize = () => {
       void fit()
     }
-    const onPointer = (event: PointerEvent) => {
-      const target = event.target as Node
-      if (open && !open.node.contains(target) && !launcher?.contains(target)) close()
-    }
     const onKey = (event: KeyboardEvent) => {
       if (!open || event.isComposing || event.defaultPrevented) return
       if (event.key === 'Escape') {
@@ -234,7 +231,13 @@ export function createRibbonLayout(context: LayoutContext) {
       }
     }
     const onBlur = () => close()
-    document.addEventListener('pointerdown', onPointer, true)
+    const offPress = onPressOutside(
+      () => [open?.node, launcher],
+      () => {
+        if (open) close()
+      },
+      { doc: document },
+    )
     window.addEventListener('keydown', onKey)
     window.addEventListener('blur', onBlur)
     window.addEventListener('resize', onResize)
@@ -250,7 +253,7 @@ export function createRibbonLayout(context: LayoutContext) {
       groups.forEach(clearGroup)
       resize.disconnect()
       mutations.disconnect()
-      document.removeEventListener('pointerdown', onPointer, true)
+      offPress()
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('resize', onResize)

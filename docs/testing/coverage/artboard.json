@@ -4713,7 +4713,8 @@
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
         "e2e/web/slides-show.spec.ts › the pen draws in the show and B blanks the screen",
-        "e2e/web/slides-show.spec.ts › a slide number and Enter jump"
+        "e2e/web/slides-show.spec.ts › a slide number and Enter jump",
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › the Present split button starts the show from the current slide"
       ],
       "status": "covered"
     },
@@ -4736,16 +4737,28 @@
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [],
       "status": "exempt",
-      "note": "menu trigger; its entries are From beginning, From current slide and Custom slide show…"
+      "note": "the Present split button's arrow; its entries are Normal, Presenter view, the custom shows and Custom slide show…"
     },
     {
-      "id": "toolbar.top.Presenter view: notes and the next slide here, slides in a second window",
-      "label": "Presenter view: notes and the next slide here, slides in a second window",
+      "id": "toolbar.top.Normal|slide show",
+      "label": "Normal",
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
-      "tests": [],
-      "status": "exempt",
-      "note": "tooltip of toolbar.top.Presenter view"
+      "tests": [
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › Normal presents from the current slide and Presenter view opens the presenter view"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.top.Loop until Esc",
+      "label": "Loop until Esc",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › Loop until Esc is a checkable row that toggles the deck's loop and undoes",
+        "packages/artboard/src/components/dialogs/PresentMode.controls.test.ts › a looping show goes from the last slide to the first"
+      ],
+      "status": "covered"
     },
     {
       "id": "toolbar.top.Presenter view",
@@ -4753,7 +4766,8 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
-        "e2e/web/design.spec.ts › a deck shows a slide rail and speaker notes, and notes survive save"
+        "e2e/web/design.spec.ts › a deck shows a slide rail and speaker notes, and notes survive save",
+        "packages/artboard/src/components/toolbar/top-bar.test.ts › Normal presents from the current slide and Presenter view opens the presenter view"
       ],
       "status": "covered"
     },
@@ -4774,26 +4788,6 @@
       "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
       "tests": [
         "e2e/web/design.spec.ts › resized copies open as new unsaved designs"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "toolbar.top.From beginning",
-      "label": "From beginning",
-      "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
-      "tests": [
-        "packages/artboard/src/components/toolbar/top-bar.test.ts › From beginning presents from the first slide"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "toolbar.top.From current slide",
-      "label": "From current slide",
-      "surface": "toolbar",
-      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
-      "tests": [
-        "packages/artboard/src/components/toolbar/top-bar.test.ts › From current slide presents"
       ],
       "status": "covered"
     },

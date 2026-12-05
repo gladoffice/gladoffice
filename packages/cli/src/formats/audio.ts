@@ -13,7 +13,8 @@ import {
 import { keepImported } from '@gladoffice/audio-core/source-keep'
 import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
 import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
-import { readFlac, type FlacLimits } from '@gladoffice/audio-core/flac-decode'
+import { readFlac } from '@gladoffice/audio-core/flac-decode'
+import { isFlac } from '@gladoffice/audio-core/hum-audio'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
@@ -33,7 +34,7 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
-import { mp3WasmPath } from '../resources'
+import { aacWasmPath, mp3WasmPath } from '../resources'
 import { findBrowser } from './diagrams'
 import { CliError, EXIT } from '../result'
 
@@ -75,45 +76,6 @@ function noted(
     frames: decoded.channels[0]?.length ?? 0,
     name: basename(file),
   })
-}
-
-const isFlac = (bytes: Uint8Array) =>
-  bytes[0] === 0x66 && bytes[1] === 0x4c && bytes[2] === 0x61 && bytes[3] === 0x43
-
-/** a WAV or FLAC by its first bytes (12 are enough): what `readHumAudio` reads */
-export const isLosslessAudio = (head: Uint8Array): boolean => isWav(head) || isFlac(head)
-
-/** the refusal of a file transcribeAudio does not read: compressed audio and the rest */
-export const notHumAudio = (file: string): Error =>
-  new Error(
-    `${basename(file)} is not a WAV or FLAC file; convert it to WAV or FLAC first (Record melody in the Music editor records directly).`,
-  )
-
-/**
- * A hummed take for transcribeAudio, as mono samples (docs/spec/music/hum.md, Agent and
- * command line): WAV and FLAC only, read here, never in a browser. A FLAC is held to
- * `limits` from its frames and mixed block by block as it decodes; a WAV to `maxSamples`
- * once read (its size bounds it; the caller checks its length). Anything else throws
- * before it is decoded.
- */
-export function readHumAudio(
-  bytes: Uint8Array,
-  file: string,
-  { maxSeconds = Infinity, maxSamples = Infinity }: FlacLimits,
-): { samples: Float32Array; sampleRate: number } {
-  if (isFlac(bytes)) {
-    const { channels, sampleRate } = readFlac(bytes, { maxSeconds, maxSamples, mono: true })
-    return { samples: channels[0] ?? new Float32Array(0), sampleRate }
-  }
-  if (!isWav(bytes)) throw notHumAudio(file)
-  const { channels, sampleRate } = readWav(bytes)
-  const length = channels[0]?.length ?? 0
-  if (length * channels.length > maxSamples)
-    throw new RangeError(`${basename(file)} holds more than ${maxSamples} samples`)
-  const samples = new Float32Array(length)
-  for (const c of channels)
-    for (let i = 0; i < length; i++) samples[i] = samples[i]! + c[i]! / channels.length
-  return { samples, sampleRate }
 }
 
 /** The samples of a sound file: WAV and FLAC here, the rest in the local browser. */
@@ -256,7 +218,7 @@ export function audioIssueDrafts(doc: AudioDoc, target?: number): IssueDraft[] {
 
 // ── writing ────────────────────────────────────────────────────────────
 
-export const RENDER_FORMATS = ['wav', 'flac', 'mp3'] as const
+export const RENDER_FORMATS = ['wav', 'flac', 'mp3', 'm4a'] as const
 export type AudioRenderFormat = (typeof RENDER_FORMATS)[number]
 
 /** the MPEG-1 layer III bitrates, kbit/s */
@@ -264,7 +226,8 @@ export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224
 
 /**
  * The mix in a format: WAV and FLAC at 16 or 24 bits, MP3 at `kbps` (default 192 kbit/s)
- * with the editor's encoder. A WAV keeps the labels as cue points.
+ * with the editor's encoder, M4A (AAC-LC at 192 kbit/s) with the bundled AAC encoder the app
+ * uses where the browser has none. A WAV keeps the labels as cue points.
  */
 export async function encodeMix(
   doc: AudioDoc,
@@ -304,8 +267,8 @@ export async function encodeLabelParts(
 }
 
 /**
- * audio-core's encodeAudio with the MP3 encoder read from disk (the editor fetches the same
- * file); an MP3 encoder failure is a conversion error
+ * audio-core's encodeAudio with the MP3 or AAC encoder read from disk (the editors fetch
+ * the same files); an encoder failure is a conversion error
  */
 export async function encodeSound(
   channels: Channels,
@@ -313,8 +276,8 @@ export async function encodeSound(
   format: AudioRenderFormat,
   options: { bits?: 16 | 24; kbps?: number; wasm?: BufferSource },
 ): Promise<Uint8Array> {
-  if (format !== 'mp3') return encodeAudio(channels, rate, format, options)
-  const wasm = options.wasm ?? mp3Wasm()
+  if (format !== 'mp3' && format !== 'm4a') return encodeAudio(channels, rate, format, options)
+  const wasm = options.wasm ?? encoderWasm(format)
   try {
     return await encodeAudio(channels, rate, format, { ...options, wasm })
   } catch (error) {
@@ -322,10 +285,13 @@ export async function encodeSound(
   }
 }
 
-function mp3Wasm(): BufferSource {
-  const path = mp3WasmPath()
+function encoderWasm(format: 'mp3' | 'm4a'): BufferSource {
+  const [path, name] =
+    format === 'mp3'
+      ? [mp3WasmPath(), 'MP3 encoder (rusty_mp3.wasm)']
+      : [aacWasmPath(), 'AAC encoder (fdk_aac.wasm)']
   if (!path)
-    throw new CliError(EXIT.file, 'the MP3 encoder (rusty_mp3.wasm) was not found', undefined, {
+    throw new CliError(EXIT.file, `the ${name} was not found`, undefined, {
       reason: 'file_not_found',
       suggestion: 'render WAV or FLAC, or reinstall gladoffice',
     })

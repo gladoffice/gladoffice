@@ -4,8 +4,17 @@
  * the score `readMusicText` reads, and `serialize`, which writes with `writeMusicText`.
  */
 import { z } from 'zod'
+import type { VoiceData } from './synth/voice-data'
+import {
+  LYRIC_VERSION_ID,
+  MAX_LYRIC_VERSIONS,
+  knownLyricFields,
+  lyricVersionsProblem,
+  type LyricVersions,
+} from './lyric-versions'
 import { BAR_KEY, MusicFileError, readMusicFileText, writeMusicText } from './file-text'
-import { FILE_MINOR, FILE_SCHEMA } from './file-version'
+import { FILE_MINOR, FILE_SCHEMA, VOICE_MINOR } from './file-version'
+import { readMusicMeta } from './file-meta'
 import { sectionMixFields } from './section-mix'
 import { CATALOG_NAME } from '@gladoffice/platform/catalog-name'
 import {
@@ -18,16 +27,17 @@ import {
   ornamentNeeds,
   TRACK_CLEFS,
   VOICE_NUMBERS,
-  barTicks,
   durationTicks,
   eventPitches,
   sectionContexts,
   tupletWritten,
   validDuration,
   voiceEvents,
+  type Bar,
   type Extensions,
   type InstrumentPreset,
   type MusicDoc,
+  type MusicMeta,
   type NoteEvent,
   type Tuplet,
 } from './model'
@@ -36,6 +46,27 @@ export const MAX_BARS = 4096
 export const MAX_SECTIONS = 64
 export const MAX_FORM = 256
 export const MAX_TRACKS = 64
+/** Mid-bar tempo changes (`tempoAt`) one bar keeps. */
+export const MAX_TEMPO_AT = 64
+
+/**
+ * What a bar's length and beats cannot hold, as the reader refuses it: a mid-bar tempo out
+ * of order or at or past the bar's end, or a chord past its beats. The ops check every bar
+ * with it after each op (format-ops.md, File format).
+ */
+export function barMisfit(
+  bar: Bar,
+  ticks: number,
+  beats: number,
+): { tempoAt: number; late: boolean } | { chord: number } | null {
+  const tempos = bar.tempoAt ?? []
+  for (let i = 0; i < tempos.length; i++) {
+    const late = tempos[i]!.at >= ticks
+    if (late || (i > 0 && tempos[i]!.at <= tempos[i - 1]!.at)) return { tempoAt: i, late }
+  }
+  const chord = bar.chords?.find((c) => c.beat > beats)
+  return chord ? { chord: chord.beat } : null
+}
 
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 const midi = z.number().int().min(0).max(127).describe('MIDI pitch, 0 to 127')
@@ -104,8 +135,9 @@ export const ottavaSchema = z.enum(OTTAVAS)
 export const wordsSchema = z.array(z.string().min(1).max(120)).min(1).max(8)
 export const rehearsalSchema = z.string().min(1).max(20)
 const arpSchema = z.enum(['up', 'down'])
-const lyricSchema = z.strictObject({
+export const lyricSchema = z.strictObject({
   text: z.string().min(1).max(40),
+  version: z.string().regex(LYRIC_VERSION_ID).describe('the lyric version'),
   verse: z.number().int().min(1).max(LYRIC_VERSES).optional().describe('1-based verse'),
   syllabic: z.enum(['begin', 'middle', 'end']).optional(),
   extend: z.literal(true).optional(),
@@ -148,7 +180,11 @@ export const noteEventSchema = z.strictObject({
     .min(1)
     .max(16)
     .optional(),
-  lyric: z.array(lyricSchema).min(1).max(LYRIC_VERSES).optional(),
+  lyric: z
+    .array(lyricSchema)
+    .min(1)
+    .max(LYRIC_VERSES * MAX_LYRIC_VERSIONS)
+    .optional(),
   blend: z.literal(true).optional(),
 })
 
@@ -216,7 +252,7 @@ const barSchema = z.strictObject({
       }),
     )
     .min(1)
-    .max(64)
+    .max(MAX_TEMPO_AT)
     .optional(),
   repeatStart: z.literal(true).optional(),
   repeatEnd: z.number().int().min(2).max(16).optional(),
@@ -260,6 +296,9 @@ const trackSchema = z.strictObject({
     // a preset this version does not know is kept (docs/format/README.md, Names from a growing list)
     preset: z.string().regex(CATALOG_NAME) as unknown as z.ZodType<InstrumentPreset>,
     params: z.record(z.string(), finite),
+    // a kept sound (format-ops.md, Kept instrument sounds): checked by validateVoice below
+    engine: z.number().int().min(1).max(1000).optional(),
+    voice: (z.unknown() as unknown as z.ZodType<VoiceData>).optional(),
   }),
   mix: z.strictObject({
     gainDb: finite,
@@ -276,45 +315,16 @@ export const musicDocSchema = z.strictObject({
   format: z.literal('gladmusic'),
   schema: z.literal(FILE_SCHEMA),
   synth: z.number().int().min(1).optional(),
-  meta: z.strictObject({
-    title: z.string().max(200),
-    composer: z.string().max(200).optional(),
-    source: z
-      .strictObject({
-        url: z.string().min(1).max(2000),
-        edition: z.string().max(400).optional(),
-        license: z.enum(['CC0', 'public-domain']),
-        deviations: z
-          .array(
-            z.strictObject({
-              kind: z.enum(['dropped', 'approximated', 'repaired', 'differs', 'corrected']),
-              part: z.string().max(200).optional(),
-              measure: z.number().int().min(0).optional(),
-              what: z.string().max(400),
-              explained: z.string().max(1000).optional(),
-            }),
-          )
-          .max(100_000),
-        others: z
-          .array(
-            z.strictObject({
-              url: z.string().min(1).max(2000),
-              edition: z.string().max(400).optional(),
-              license: z.enum(['CC0', 'public-domain']),
-            }),
-          )
-          .max(16)
-          .optional(),
-        record: z.string().min(1).max(2000).optional(),
-      })
-      .optional(),
-  }),
+  // read and checked before this schema by readMusicMeta (file-meta.ts)
+  meta: z.record(z.string(), z.unknown()) as unknown as z.ZodType<MusicMeta>,
   global: z.strictObject({
     bpm: finite,
     key: z.string().max(20),
     timeSig: timeSigSchema,
   }),
   seed: z.number().int().min(0).max(0xffffffff),
+  // 2.1: checked by lyricVersionsProblem in validateReferences (lyric-versions.ts)
+  lyrics: (z.record(z.string(), z.unknown()) as unknown as z.ZodType<LyricVersions>).optional(),
   sections: z.array(sectionSchema).min(1).max(MAX_SECTIONS),
   form: z.array(z.string()).min(1).max(MAX_FORM),
   tracks: z.array(trackSchema).min(1).max(MAX_TRACKS),
@@ -344,23 +354,92 @@ export interface NewerFile {
 }
 
 /**
+ * Whether the bytes are a `.gladmusic` package (the ZIP local header; docs/format/gladmusic.md,
+ * Sampled instruments): `readMusicPackage` (`@gladoffice/music-core/package`, loaded on use)
+ * reads it.
+ */
+export const isMusicPackage = (bytes: Uint8Array) =>
+  bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 3 && bytes[3] === 4
+
+/**
+ * The strict check of kept voices (synth/voice-check.ts), loaded on use: a score without one,
+ * every 2.0 file, never loads it (format-ops.md, File format › Kept instrument sounds).
+ */
+let voiceCheck: ((doc: MusicDoc) => void) | undefined
+/** voice-check.ts registers itself when it is imported. */
+export const registerVoiceCheck = (check: (doc: MusicDoc) => void) => void (voiceCheck = check)
+/** Loads the check of kept voices; `readMusicFile` needs it for a score that keeps one. */
+export const loadVoiceCheck = async (): Promise<void> => void (await import('./synth/voice-check'))
+
+/** Thrown by `readMusicFile` for a score that keeps a voice before `loadVoiceCheck`. */
+export class VoiceCheckNotLoaded extends MusicFileError {
+  constructor() {
+    super('this song keeps its instrument sounds: await loadVoiceCheck() first', '')
+  }
+}
+
+const keepsVoices = (doc: MusicDoc) =>
+  doc.tracks.some((t) => t.instrument.voice !== undefined || t.instrument.engine !== undefined)
+
+/**
+ * `readMusicFile`, loading the check of kept voices first when the score has one: what an
+ * editor that opens any file calls.
+ */
+export async function openMusicFile(
+  input: Uint8Array | string,
+): Promise<ReturnType<typeof readMusicFile>> {
+  try {
+    return readMusicFile(input)
+  } catch (error) {
+    if (!(error instanceof VoiceCheckNotLoaded)) throw error
+    await loadVoiceCheck()
+    return readMusicFile(input)
+  }
+}
+
+/**
  * The strict gate: a valid score, or `MusicFileError` with the path in the score model.
  * `newer` is set for a file of a newer minor version, read with what this version does not
  * know ignored: the editor opens it read-only (format-ops.md, File format › Versions).
+ * A package is refused here: `readMusicPackage` reads it (format-ops.md, Kept instrument sounds).
  */
 export function readMusicFile(input: Uint8Array | string): {
   doc: MusicDoc
   newer: NewerFile | null
 } {
+  if (typeof input !== 'string' && isMusicPackage(input))
+    throw new MusicFileError('a .gladmusic package: read it with readMusicPackage', '')
   const text =
     typeof input === 'string' ? input : new TextDecoder('utf-8', { fatal: true }).decode(input)
   const { doc: raw, minor } = readMusicFileText(text)
   const lenient = minor > FILE_MINOR
+  // the common metadata and the transcription record (format-ops.md, Song metadata)
+  const meta = readMusicMeta(raw.meta, lenient)
+  if ('message' in meta) throw new MusicFileError(meta.message, meta.at)
+  raw.meta = meta.meta
   for (;;) {
     const parsed = musicDocSchema.safeParse(raw)
     if (parsed.success) {
       const doc = parsed.data as MusicDoc
+      // a newer minor's fields inside lyrics are ignored, as everywhere else (Versions)
+      if (lenient && doc.lyrics) doc.lyrics = knownLyricFields(doc.lyrics)
       validateReferences(doc)
+      // lyric versions are 2.1 (validateReferences checked them)
+      if (doc.lyrics !== undefined && minor < VOICE_MINOR)
+        throw new MusicFileError(
+          `lyrics needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+          'lyrics',
+        )
+      if (keepsVoices(doc)) {
+        // kept sounds are 2.1: a 2.0 file with them is not one a 2.0 reader would open
+        if (minor < VOICE_MINOR)
+          throw new MusicFileError(
+            `a kept instrument sound needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+            `tracks[${doc.tracks.findIndex((t) => t.instrument.voice !== undefined || t.instrument.engine !== undefined)}].instrument`,
+          )
+        if (!voiceCheck) throw new VoiceCheckNotLoaded()
+        voiceCheck(doc)
+      }
       return { doc, newer: lenient ? { schema: FILE_SCHEMA, minor } : null }
     }
     const issues = parsed.error.issues
@@ -430,7 +509,13 @@ function validateVoice(events: NoteEvent[], at: (index: number) => string): void
  * durations, ties, chords, marks and each voice's tuplet groups. `setBarNotes` checks the
  * bars it writes with it.
  */
-export function validateBarEvents(events: NoteEvent[], at: string): void {
+export function validateBarEvents(
+  events: NoteEvent[],
+  at: string,
+  /** the song's lyric version ids in order (`lyrics.versions`; Lyric versions) */
+  versions: readonly string[] = [],
+): void {
+  const rank = new Map(versions.map((id, i) => [id, i]))
   events.forEach((event, e) => {
     if (!validDuration(event.dur))
       throw new MusicFileError(
@@ -482,10 +567,17 @@ export function validateBarEvents(events: NoteEvent[], at: string): void {
       throw new MusicFileError('a tremolo needs a note that takes time', `${here}.trem`)
     if (event.lyric) {
       if (event.pitch === null) throw new MusicFileError('a rest has no lyric', `${here}.lyric`)
-      const verses = event.lyric.map((l) => l.verse ?? 1)
-      if (verses.some((v, i) => i > 0 && v <= verses[i - 1]!))
+      const unknown = event.lyric.find((l) => !rank.has(l.version))
+      if (unknown)
         throw new MusicFileError(
-          'a note has one syllable per verse, verses in increasing order',
+          `lyric version ${JSON.stringify(unknown.version)} is not in lyrics`,
+          `${here}.lyric`,
+        )
+      // one syllable per version and verse: versions in the order of lyrics.versions, verses increasing
+      const keys = event.lyric.map((l) => rank.get(l.version)! * 16 + (l.verse ?? 1))
+      if (keys.some((k, i) => i > 0 && k <= keys[i - 1]!))
+        throw new MusicFileError(
+          'a note has one syllable per version and verse, versions in order, verses increasing',
           `${here}.lyric`,
         )
     }
@@ -513,6 +605,11 @@ export function validateBarEvents(events: NoteEvent[], at: string): void {
 
 /** What the schema cannot say: ids, references, roles, durations. */
 export function validateReferences(doc: MusicDoc): void {
+  if (doc.lyrics !== undefined) {
+    const problem = lyricVersionsProblem(doc.lyrics)
+    if (problem) throw new MusicFileError(problem.message, `lyrics${problem.at}`)
+  }
+  const versions = Object.keys(doc.lyrics?.versions ?? {})
   const tracks = new Map<string, MusicDoc['tracks'][number]>()
   doc.tracks.forEach((track, t) => {
     const at = `tracks[${t}]`
@@ -562,25 +659,22 @@ export function validateReferences(doc: MusicDoc): void {
       const barAt = `${at}.bars[${b}]`
       const beats = contexts[b]!.timeSig[0]
       checkOverrides(bar.patterns, barAt)
-      const length = bar.partial ?? barTicks(contexts[b]!.timeSig)
-      bar.tempoAt?.forEach((change, i) => {
-        if (change.at >= length || (i > 0 && change.at <= bar.tempoAt![i - 1]!.at))
-          throw new MusicFileError(
-            "tempoAt positions increase and lie inside the bar's ticks",
-            `${barAt}.tempoAt[${i}]`,
-          )
-      })
-      for (const chord of bar.chords ?? [])
-        if (chord.beat > beats)
-          throw new MusicFileError(
-            `beat ${chord.beat} is past the bar's ${beats} beats`,
-            `${barAt}.chords`,
-          )
+      const misfit = barMisfit(bar, contexts[b]!.ticks, beats)
+      if (misfit && 'tempoAt' in misfit)
+        throw new MusicFileError(
+          "tempoAt positions increase and lie inside the bar's ticks",
+          `${barAt}.tempoAt[${misfit.tempoAt}]`,
+        )
+      if (misfit)
+        throw new MusicFileError(
+          `beat ${misfit.chord} is past the bar's ${beats} beats`,
+          `${barAt}.chords`,
+        )
       for (const [trackId, events] of Object.entries(bar.notes)) {
         const track = tracks.get(trackId)
         if (!track || track.kind !== 'notes')
           throw new MusicFileError(`"${trackId}" is not a notes track`, `${barAt}.notes.${trackId}`)
-        validateBarEvents(events, `${barAt}.notes.${trackId}`)
+        validateBarEvents(events, `${barAt}.notes.${trackId}`, versions)
       }
     })
   })
@@ -595,4 +689,15 @@ export const serializeText = writeMusicText
 
 export function serialize(doc: MusicDoc): Uint8Array {
   return new TextEncoder().encode(writeMusicText(doc))
+}
+
+/**
+ * The file's bytes, read back once before they are written anywhere: a score that would
+ * not open again throws its `MusicFileError` instead (the editor's Save and the command
+ * line's writes; format-ops.md, File format).
+ */
+export function serializeReadable(doc: MusicDoc): Uint8Array {
+  const bytes = serialize(doc)
+  readMusicFile(bytes)
+  return bytes
 }

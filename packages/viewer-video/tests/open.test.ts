@@ -2,7 +2,7 @@
 // Why a video does not open, and a picture the browser cannot decode (docs/spec/viewers.md,
 // Video): the container reader (Mediabunny, mocked here) tells a damaged file from a browser
 // limit; the browser's <video> is a stand-in that loads or fails as told (jsdom plays nothing).
-import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, OfficeFile, Platform } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { mountEditor } from '../src/index'
@@ -28,6 +28,18 @@ vi.mock('../src/media', () => ({
       }))
     }
     dispose() {}
+  },
+}))
+
+/** the stop signals Save As conversions were given, each answered only when stopped */
+const conversions: AbortSignal[] = []
+vi.mock('../src/encode', () => ({
+  encodeRange: (...args: unknown[]) => {
+    const signal = args.at(-1) as AbortSignal
+    conversions.push(signal)
+    return new Promise((_, reject) =>
+      signal.addEventListener('abort', () => reject(new Error('cancelled'))),
+    )
   },
 }))
 
@@ -86,13 +98,28 @@ async function open() {
   }
   container = document.createElement('div')
   document.body.append(container)
+  let handle: EditorHandle | null = null
   const opened = await mountEditor(container, context).then(
-    () => true,
+    (h) => ((handle = h), true),
     () => false,
   )
   flushSync()
-  return { context, opened }
+  return { context, opened, handle: handle as EditorHandle | null }
 }
+
+test('closing the viewer cancels a Save As in progress', async () => {
+  reader.tracks = [{ type: 'video' }, { type: 'audio' }]
+  video = stubVideo('load', 64)
+  const { handle } = await open()
+  // jsdom encodes nothing, so GIF is the format offered; Save As hears the viewer's stop,
+  // which cancels a WebM or MP4 conversion (encode.ts)
+  const saving = handle!.save({ format: 'gif' }).catch(() => 'stopped')
+  await vi.waitFor(() => expect(conversions).toHaveLength(1))
+  expect(conversions[0]!.aborted).toBe(false)
+  handle!.dispose()
+  expect(conversions[0]!.aborted).toBe(true)
+  expect(await saving).toBe('stopped')
+})
 
 test('a file the reader cannot read or that has no track fails as damaged, not as a browser limit', async () => {
   for (const tracks of ['unreadable', []] as (typeof reader)['tracks'][]) {
@@ -168,3 +195,76 @@ test('a video whose picture the browser cannot decode opens with a note on the s
     container.remove()
   }
 })
+
+test("the video reports its playback to the tab and takes the tab's commands", async () => {
+  reader.tracks = [{ type: 'video' }, { type: 'audio' }]
+  video = stubVideo('load', 64)
+  // jsdom plays nothing: play and pause change the state and send their events
+  let paused = true
+  let time = 0
+  Object.defineProperty(video, 'paused', { configurable: true, get: () => paused })
+  Object.defineProperty(video, 'currentTime', {
+    configurable: true,
+    get: () => time,
+    set: (value: number) => {
+      time = value
+      video.dispatchEvent(new Event('seeked'))
+    },
+  })
+  video.play = async () => {
+    paused = false
+    video.dispatchEvent(new Event('play'))
+  }
+  video.pause = () => {
+    paused = true
+    video.dispatchEvent(new Event('pause'))
+  }
+  const { context, handle } = await openHandle()
+  await video.play()
+  expect(context.onPlaying).toHaveBeenLastCalledWith(true, {
+    paused: false,
+    position: 0,
+    length: 4,
+    seekable: true,
+  })
+  handle.playback!({ action: 'pause' })
+  expect(context.onPlaying).toHaveBeenLastCalledWith(
+    false,
+    expect.objectContaining({ paused: true }),
+  )
+  handle.playback!({ action: 'seek', position: 3 })
+  expect(time).toBe(3)
+  handle.playback!({ action: 'play' })
+  await Promise.resolve()
+  expect(paused).toBe(false)
+  handle.playback!({ action: 'stop' })
+  expect(paused).toBe(true)
+  expect(time).toBe(0)
+  expect(context.onPlaying).toHaveBeenLastCalledWith(false)
+  handle.dispose()
+})
+
+async function openHandle() {
+  const context: EditorContext = {
+    file: {
+      id: 'v',
+      name: 'clip.mp4',
+      bytes: new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70]),
+      mimeType: 'video/mp4',
+      lastModified: 1,
+    } as OfficeFile,
+    platform: {} as Platform,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    onPlaying: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    openNew: vi.fn(),
+  }
+  container = document.createElement('div')
+  document.body.append(container)
+  const handle = await mountEditor(container, context)
+  flushSync()
+  return { context, handle }
+}

@@ -23,3 +23,42 @@ export async function hearTake(
   )
   return answer.notes
 }
+
+/**
+ * The notes of an attached WAV or FLAC file, read and heard in the same Worker; `progress`
+ * hears the share done. Aborting `signal` stops both. With no Worker it runs here.
+ */
+export async function hearFile(
+  file: Uint8Array,
+  name: string,
+  { signal, progress }: { signal?: AbortSignal; progress?: (share: number) => void } = {},
+): Promise<HumNote[]> {
+  if (typeof Worker === 'undefined') {
+    const [{ hearHum, MAX_HUM_SAMPLES, MAX_HUM_SECONDS }, { readHumAudio, tooLong }] =
+      await Promise.all([
+        import('@gladoffice/music-core/hum-hear'),
+        import('@gladoffice/audio-core/hum-audio'),
+      ])
+    const work = async () => {
+      const { samples, sampleRate } = readHumAudio(file, name, {
+        maxSeconds: MAX_HUM_SECONDS,
+        maxSamples: MAX_HUM_SAMPLES,
+      })
+      if (samples.length > MAX_HUM_SECONDS * sampleRate) throw tooLong(name, MAX_HUM_SECONDS)
+      return hearHum(samples, sampleRate, progress).notes
+    }
+    return untilAborted(work(), signal)
+  }
+  const worker = new Worker(new URL('./hum-worker.ts', import.meta.url), { type: 'module' })
+  const answer = await runWorkerTask<{ notes: HumNote[] }>(
+    worker,
+    { file, name },
+    {
+      signal,
+      ...(progress ? { progress } : {}),
+      // copied, not transferred: the attachment's bytes may be a view others still hold
+      failure: 'The melody analysis failed.',
+    },
+  )
+  return answer.notes
+}

@@ -33,7 +33,14 @@ export function cloneBrush(ctx: ToolContext, kind: 'stamp' | 'heal'): CloneHandl
   let offset: [number, number] | null = null
   let pointer: [number, number] = [0, 0]
   let hinted = false
-  let run: { dabs: Dabs; edit: TileEdit; layer: Pixels; src: Pixels | null; dx: number; dy: number } | null = null
+  let run: {
+    dabs: Dabs
+    edit: TileEdit
+    layer: Pixels
+    src: Pixels | null
+    dx: number
+    dy: number
+  } | null = null
 
   return {
     kind,
@@ -63,6 +70,7 @@ export function cloneBrush(ctx: ToolContext, kind: 'stamp' | 'heal'): CloneHandl
       const { doc } = ctx
       const layer = doc.layer.pixels
       const edit = doc.begin(kind)
+      if (!edit) return
       const src = state.sampleAll ? ctx.snapshot() : null
       const dx = Math.round(offset[0])
       const dy = Math.round(offset[1])

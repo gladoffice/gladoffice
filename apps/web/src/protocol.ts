@@ -12,6 +12,8 @@ import type {
   FontSubstitution,
   ImportSummary,
   OfficeFile,
+  PlaybackCommand,
+  PlaybackDetail,
   SaveFormat,
 } from '@gladoffice/platform'
 import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
@@ -59,7 +61,11 @@ export type ShellToEditor =
       outsideAi?: string[]
       /** Shell-minted per mount; never supplied by a tool or document. */
       agentSessionId: string
+      /** the tab is in front (docs/spec/shell.md, Background tabs rest); true when absent */
+      front?: boolean
     }
+  /** the tab came to the front or went behind (`EditorContext.front`) */
+  | { type: 'front'; front: boolean }
   /** `format`: the type a user Save As chose (docs/spec/shell.md, Save as type) */
   | {
       type: 'serialize'
@@ -72,6 +78,8 @@ export type ShellToEditor =
       settings?: EditorSaveOptions['settings']
       /** the font embedding Save As chose (docs/spec/font-embedding.md, 2) */
       fonts?: FontEmbedSetting
+      /** bytes for elsewhere (an agent's delivery, Duplicate, Hidden data), not the tab's file */
+      copy?: boolean
     }
   /** Save As asks for the document's fonts and their embedding (`EditorHandle.fontEmbedding`) */
   | { type: 'font-embedding'; requestId: string }
@@ -106,6 +114,8 @@ export type ShellToEditor =
   | { type: 'print' }
   /** open File › Document properties (Inspect document's Edit…; docs/spec/document-info.md) */
   | { type: 'document-properties' }
+  /** the tab's playback control (`EditorHandle.playback`; shell.md, Playback control on the tab) */
+  | { type: 'playback'; command: PlaybackCommand }
   | { type: 'theme'; theme: 'light' | 'dark' }
   /** the file is edited in another window, or no longer (shell.md, Same file in several windows) */
   | { type: 'read-only'; readOnly: boolean }
@@ -174,8 +184,16 @@ export type EditorToShell =
   | { type: 'title'; title: string; named?: true }
   /** a design editor's kind of document (`EditorContext.onDocKind`), for the tab's tile */
   | { type: 'doc-kind'; kind: NonNullable<DesignBlank['kind']> }
-  /** the document makes sound in the page, or stopped (`EditorContext.onPlaying`) */
-  | { type: 'playing'; playing: boolean }
+  /**
+   * the document makes sound in the page, or stopped; with `detail`, the tab controls its
+   * playback (`EditorContext.onPlaying`)
+   */
+  | { type: 'playing'; playing: boolean; detail?: PlaybackDetail }
+  /**
+   * Escape pressed in the editor: an open popover of the shell closes too (the tab's
+   * playback popover; shell.md, Playback control on the tab). The editor still has the key.
+   */
+  | { type: 'escape' }
   /** a long action closing would stop runs, or ended (`EditorContext.onBusy`) */
   | { type: 'busy'; message: string | null }
   | { type: 'serialized'; requestId: string; file: OfficeFile }

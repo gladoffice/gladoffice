@@ -70,7 +70,17 @@ export const quickSelect: ToolFactory = (ctx) => {
       // the moves are gathered and painted once a frame (Off the page)
       for (const point of p.points.length ? p.points : [p])
         run.pending.push({ x: point.x, y: point.y })
-      if (!run.frame) run.frame = requestAnimationFrame(paint)
+      if (!run.frame) {
+        const stroke = run
+        run.frame = requestAnimationFrame(() => {
+          void ctx.enqueue(
+            () => {
+              if (run === stroke) paint()
+            },
+            { press: false, finish: false },
+          )
+        })
+      }
     },
     up() {
       // what is left paints before the stroke ends

@@ -31,4 +31,11 @@ export default {
   humUnsupported: 'Ce navigateur ne permet pas d’enregistrer le son du microphone.',
   humNothing: 'Aucune mélodie détectée. Chantez ou fredonnez un peu plus fort, une note à la fois.',
   humFailed: 'Impossible d’enregistrer la mélodie : {reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

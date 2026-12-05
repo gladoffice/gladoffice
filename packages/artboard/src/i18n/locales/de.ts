@@ -277,22 +277,17 @@ export default {
   'Show notes': 'Notizen anzeigen',
   'Hide notes': 'Notizen ausblenden',
   'Presenter view': 'Referentenansicht',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Referentenansicht: Notizen und nächste Folie hier, Folien in einem zweiten Fenster',
   'Slide {n} of {count}': 'Folie {n} von {count}',
   'Elapsed time': 'Verstrichene Zeit',
   'Restart timer': 'Timer neu starten',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Ziehen Sie das Publikumsfenster auf den Projektor und drücken Sie dort F für Vollbild',
-  'Press F for full screen': 'Drücken Sie F für Vollbild',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Bildschirmpräsentation beenden',
   'Next slide': 'Nächste Folie',
   'End of slides': 'Ende der Folien',
   'Smaller text': 'Text verkleinern',
   'Larger text': 'Text vergrößern',
   'No notes for this slide': 'Keine Notizen für diese Folie',
-  'Allow pop-ups to show the slides to your audience':
-    'Pop-ups zulassen, um dem Publikum die Folien zu zeigen',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Bearbeitbare Folien (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1191,6 +1186,8 @@ export default {
   Summary: 'Zusammenfassung',
   'Return to zoom': 'Zurück zum Zoom',
   'Slide show options': 'Optionen für Bildschirmpräsentation',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Von Anfang an',
   'From current slide': 'Ab aktueller Folie',
   'Next placeholder': 'Nächster Platzhalter',
@@ -2208,6 +2205,12 @@ export default {
   'An animated {format} has no sound.': 'Ein animiertes {format} hat keinen Ton.',
   'An animated picture from another app is shown still in the video.':
     'Ein animiertes Bild aus einer anderen App wird im Video als Standbild angezeigt.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Einige Sounds konnten nicht gelesen werden und fehlen: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3028,11 +3031,9 @@ export default {
   'Used characters': 'Verwendete Zeichen',
   'Info|document properties': 'Info',
   'Title|document properties': 'Titel',
-  'Author|document properties': 'Autor',
   'Subject|document properties': 'Thema',
   'Keywords|document properties': 'Stichwörter',
   'Category|document properties': 'Kategorie',
-  'Comments|document properties': 'Kommentare',
   'Company|document properties': 'Firma',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Neuere GladOffice-Version erforderlich',

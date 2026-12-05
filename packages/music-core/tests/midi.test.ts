@@ -629,7 +629,8 @@ describe('Standard MIDI File interchange', () => {
     expect(report.some((r) => /chord symbols/.test(r.what))).toBe(true)
     expect(report.some((r) => /mix/.test(r.what))).toBe(true)
     expect(report.some((r) => /lyrics/.test(r.what))).toBe(false)
-    doc.sections[0]!.bars[0]!.notes.p![0]!.lyric = [{ text: 'la' }]
+    doc.lyrics = { default: 'en', versions: { en: { lang: 'en' } } }
+    doc.sections[0]!.bars[0]!.notes.p![0]!.lyric = [{ text: 'la', version: 'en' }]
     expect(exportMidi(doc).report).toContainEqual(
       expect.objectContaining({
         kind: 'dropped',

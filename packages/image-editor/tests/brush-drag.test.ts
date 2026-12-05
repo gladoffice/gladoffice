@@ -34,7 +34,7 @@ function touched(doc: PictureDoc) {
   const seen = { right: -Infinity }
   const begin = doc.begin.bind(doc)
   vi.spyOn(doc, 'begin').mockImplementation((...args) => {
-    const edit = begin(...args)
+    const edit = begin(...args)!
     const touch = edit.touch.bind(edit)
     edit.touch = (x0, y0, x1, y1) => {
       seen.right = Math.max(seen.right, x1)

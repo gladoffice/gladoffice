@@ -160,6 +160,27 @@ describe('applyVisualEdits', () => {
     expect(entries.has('xl/media/image1.png')).toBe(true)
   })
 
+  it('keeps media another drawing names in other capitals', async () => {
+    const entries = packageWithDrawing()
+    entries.set(
+      'xl/drawings/drawing2.xml',
+      '<xdr:wsDr><xdr:twoCellAnchor><xdr:pic><a:blip r:embed="rId1"/></xdr:pic>' +
+        '<xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>',
+    )
+    entries.set(
+      'xl/drawings/_rels/drawing2.xml.rels',
+      '<Relationships><Relationship Id="rId1" ' +
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" ' +
+        'Target="../media/Image1.png"/></Relationships>',
+    )
+    await applyVisualEdits(
+      fakePackage(entries),
+      [{ drawingPath: PATH, drawingIndex: 1, remove: true }],
+      new Set(),
+    )
+    expect(entries.has('xl/media/image1.png')).toBe(true)
+  })
+
   it('moves a two-cell anchor by rewriting both markers', async () => {
     const entries = packageWithDrawing()
     await applyVisualEdits(

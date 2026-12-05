@@ -63,4 +63,15 @@ export default {
   upscaleAsNewLayer:
     'Lớp đã bị thay đổi, khóa hoặc xóa trong khi chạy Phóng to và cải thiện ảnh thông minh. Kết quả được đặt trên một lớp mới.',
   upscaling: 'Đang phóng to…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
+  contentFillToolHint: 'Draw around the object to remove it',
+  contentAwareFillTip: 'Fill the selection from the area around it',
+  selectAreaFirst: 'Select an area first',
 } satisfies Record<keyof typeof en, string>

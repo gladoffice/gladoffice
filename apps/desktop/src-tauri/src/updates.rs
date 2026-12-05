@@ -370,7 +370,11 @@ mod run {
 
     /// Opens the new package's download, or the release, in the system's browser.
     pub fn open_download() -> Result<(), String> {
-        let url = if package() == Package::Deb { DEB_DOWNLOAD } else { RELEASE_PAGE };
+        open_in_browser(if package() == Package::Deb { DEB_DOWNLOAD } else { RELEASE_PAGE })
+    }
+
+    /// Opens an address of ours in the system's browser (the webview opens no window).
+    pub fn open_in_browser(url: &str) -> Result<(), String> {
         #[cfg(target_os = "linux")]
         let opener = std::process::Command::new("xdg-open").arg(url).spawn();
         #[cfg(target_os = "macos")]
@@ -382,7 +386,7 @@ mod run {
 }
 
 #[cfg(desktop)]
-pub use run::{check, install, install_pending, open_download, schedule};
+pub use run::{check, install, install_pending, open_download, open_in_browser, schedule};
 
 #[cfg(test)]
 mod tests {

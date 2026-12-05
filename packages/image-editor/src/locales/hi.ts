@@ -10,6 +10,9 @@ export default {
   redo: 'फिर से करें',
   tools: 'टूल',
   brush: 'ब्रश',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'इरेज़र',
   smudge: 'स्मज',
   text: 'टेक्स्ट',
@@ -449,4 +452,5 @@ export default {
   rasterizeLayer: 'लेयर को रास्टराइज़ करें',
   editShape: 'आकृति संपादित करें',
   makeShape: 'आकृति बनाएँ',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

@@ -116,7 +116,7 @@ export function setBarNotes(doc: MusicDoc, op: SetBarNotes): string {
     if (op.voice) voiceList(doc, section, b, track, op.voice).save(filled.get(1)!)
     else bar.notes[track.id] = VOICE_NUMBERS.flatMap((v) => filled.get(v) ?? [])
     try {
-      validateBarEvents(bar.notes[track.id]!, 'notes')
+      validateBarEvents(bar.notes[track.id]!, 'notes', Object.keys(doc.lyrics?.versions ?? {}))
     } catch (err) {
       if (!(err instanceof MusicFileError)) throw err
       const at = /^notes\[(\d+)\]/.exec(err.path)

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { parseMusicFile } from '@gladoffice/music-core'
+import { composersText, freeLicenseOf, parseMusicFile } from '@gladoffice/music-core'
 import MusicLibrary from '../src/MusicLibrary.svelte'
 import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
@@ -382,8 +382,8 @@ describe('library view', () => {
       const file = onOpen.mock.calls.at(-1)![0] as { text: string }
       const doc = parseMusicFile(file.text)
       expect(doc.meta.title).toBe(first.name)
-      expect(doc.meta.composer).toBe(catalog.authors[first.author])
-      expect(doc.meta.source!.license).toMatch(/^(CC0|public-domain)$/)
+      expect(composersText(doc.meta)).toBe(catalog.authors[first.author])
+      expect(freeLicenseOf(doc.meta)).toMatch(/^(CC0|public-domain)$/)
     }
   })
 
@@ -463,7 +463,7 @@ describe('library view', () => {
     const given = onOpen.mock.calls[0]![0] as { id: string; name: string; text: string }
     expect(given.id).toBe(piece.id)
     expect(given.name).toBe(piece.name)
-    expect(parseMusicFile(given.text).meta.composer).toBe(catalog.authors[piece.author])
+    expect(composersText(parseMusicFile(given.text).meta)).toBe(catalog.authors[piece.author])
   })
 
   it('a library that could not load says so, and Try again loads it', async () => {

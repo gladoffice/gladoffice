@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">{"format":"glad-svg-asset","schema":1,"id":"objects-mug-square-caps-hand-drawn","name":"Mug with square caps","tags":["mug","tea","coffee","hot","drink"],"category":"objects","style":"hand-drawn","view":"side","rig":"none","ground":null,"size":{"class":"mug","height":100},"swatches":[{"id":"outline","color":"#2B2A33"},{"id":"primary","color":"#E9B44C"}],"bones":{},"poses":{},"author":"Claude Opus 5.5 medium"}</gladoffice:asset></metadata>
+<path d="M280 360 C380 380 600 380 690 350 C688 500 680 700 660 820 C600 880 380 888 320 840 C296 700 286 520 280 360 Z" fill="#E9B44C" data-gladoffice-swatch="primary"/>
+<path d="M262 318 C258 420 270 640 288 790 C300 880 340 905 470 908 C600 910 668 890 682 800 C700 660 708 430 702 318" fill="none" stroke="#2B2A33" stroke-width="10" stroke-linecap="butt" stroke-linejoin="miter" data-gladoffice-swatch="outline"/>
+<path d="M704 420 C800 400 850 470 830 560 C812 650 760 690 690 680" fill="none" stroke="#2B2A33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+<path d="M420 240 C396 196 452 160 428 110 M520 230 C496 180 552 140 530 80" fill="none" stroke="#2B2A33" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>
+</svg>

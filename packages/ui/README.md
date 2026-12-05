@@ -28,8 +28,10 @@ Many subpath exports (see `package.json`); the ones that matter:
   `AI_MARK_PATH`, `AI_MARK_SVG` and `AI_MARK_STYLE`) for React
   controls: the small star, tooltip "Uses your AI provider", on every control that sends content
   to the user's AI provider and on no on-device feature.
-- Helpers: `./plain-click`, `./popover-dismiss`, `./menu-position`, `./screentip`,
-  `./safe-external-url`, `./wheel-zoom`, `./font-list`, `./shape-library`, `./color-palette`.
+- Helpers: `./plain-click`, `./popover-dismiss` (`onPressOutside`, the one "a press outside
+  closes it" listener), `./show-modal` (`showModalWhen`, a `<dialog>` open while wanted),
+  `./menu-position`, `./screentip`, `./safe-external-url`, `./wheel-zoom`, `./font-list`,
+  `./shape-library`, `./color-palette`.
 - `./region-keys`: F6, the key between the top bar and the open editor: `isRegionKey` for the
   shell's binding, `REGION_KEYS` for every editor's Keyboard shortcuts list
   (docs/spec/accessibility.md, No trap).

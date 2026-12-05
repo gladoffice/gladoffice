@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shared helpers of the music ops (../ops.ts): finding targets, voice lists, durations, chords, paste.
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
-import { MAX_BARS } from '../file'
+import { barMisfit, MAX_BARS, MAX_TEMPO_AT } from '../file'
 import {
   TICKS_PER_WHOLE,
   VOICE_NUMBERS,
@@ -29,6 +29,7 @@ import {
 } from '../model'
 import { units, cutToBar, overwrite, takeTicks, startOf } from '../voice-edit'
 import type { BarsClip, NotesClip } from '../clipboard'
+import { fitPastedLyrics } from '../lyric-versions'
 import { diatonicStep, parseKey, parsePitchName, type KeyInfo } from '../theory'
 import type { MusicOpName, MusicOp } from './schemas'
 import { usageOf, rejected } from './catalog'
@@ -360,6 +361,7 @@ export function paste(doc: MusicDoc, op: Extract<MusicOp, { op: 'paste' }>): str
     const track = findTrack(doc, op.track, 'notes')
     const note = op.note ?? 1
     const events = clone(clip.events)
+    fitPastedLyrics(events, doc)
     const target = voiceList(doc, section, op.bar, track, op.voice)
     checkNote(target.events, note)
     const group = tupletGroupAt(target.events, note - 1)
@@ -410,6 +412,7 @@ export function paste(doc: MusicDoc, op: Extract<MusicOp, { op: 'paste' }>): str
           return e
         }),
       )
+      fitPastedLyrics(filled, doc)
       // a bar of plain rests is an empty bar
       const empty = filled.every((e) => e.pitch === null && Object.keys(e).length === 2)
       if (empty) delete bar.notes[t.id]
@@ -451,24 +454,72 @@ export function barSigs(doc: MusicDoc): Map<Bar, BarContext> {
   return out
 }
 
+const beatTicks = (timeSig: BarContext['timeSig']) => TICKS_PER_WHOLE / timeSig[1]
+const round = (n: number) => Math.round(n * 100) / 100
+/** A tick of a bar as a person reads it: "beat 4", "beat 3.5" (in the bar's time signature). */
+const beatName = (at: number, timeSig: BarContext['timeSig']) =>
+  `beat ${round(at / beatTicks(timeSig) + 1)}`
+/** A length in beats: "2 beats", "1 beat". */
+const beatCount = (ticks: number, timeSig: BarContext['timeSig']) => {
+  const n = round(ticks / beatTicks(timeSig))
+  return `${n} beat${n === 1 ? '' : 's'}`
+}
+
 /**
  * Bars whose length an op changed are re-filled to their new length, voice by voice,
- * and lose chords past their beats (docs/spec/music.md, Bar integrity).
+ * and lose chords past their beats (docs/spec/music.md, Bar integrity). A mid-bar tempo
+ * the new length leaves at or past the bar's end refuses the op: moving it would change
+ * where the music speeds up or slows down, and the file cannot hold it (format-ops.md).
+ * Then every bar is checked as the reader checks it (`barMisfit`): an op never leaves a
+ * score that does not open again.
  */
 export function refillChanged(doc: MusicDoc, before: Map<Bar, BarContext>): void {
-  for (const [bar, context] of barSigs(doc)) {
-    const old = before.get(bar)
-    if (!old || (old.ticks === context.ticks && old.timeSig[0] === context.timeSig[0])) continue
-    for (const [trackId, events] of Object.entries(bar.notes))
-      bar.notes[trackId] = voicesIn(events).flatMap((v) =>
-        cutToBar(voiceEvents(events, v), context.ticks).map((e) => {
-          if (v !== 1) e.voice = v
-          return e
-        }),
+  for (const section of doc.sections)
+    sectionContexts(doc, section).forEach((context, b) => {
+      const bar = section.bars[b]!
+      const old = before.get(bar)
+      const where = `${section.name} bar ${b + 1}`
+      if (old && (old.ticks !== context.ticks || old.timeSig[0] !== context.timeSig[0]))
+        refill(where, bar, context)
+      if ((bar.tempoAt?.length ?? 0) > MAX_TEMPO_AT)
+        throw new OpError(
+          `${where}: a bar keeps at most ${MAX_TEMPO_AT} tempo changes`,
+          'op_rejected',
+        )
+      const misfit = barMisfit(bar, context.ticks, context.timeSig[0])
+      if (!misfit) return
+      if ('chord' in misfit)
+        throw new OpError(
+          `${where}: the chord on beat ${misfit.chord} lies past the bar's ${context.timeSig[0]} beats`,
+          'op_rejected',
+        )
+      const at = bar.tempoAt![misfit.tempoAt]!.at
+      throw new OpError(
+        misfit.late
+          ? `${where}: a tempo change on ${beatName(at, context.timeSig)} lies past the bar's end (${beatCount(context.ticks, context.timeSig)})`
+          : `${where}: the tempo changes are not in order`,
+        'op_rejected',
       )
-    if (bar.chords) {
-      bar.chords = bar.chords.filter((c) => c.beat <= context.timeSig[0])
-      if (!bar.chords.length) delete bar.chords
-    }
+    })
+}
+
+/** A bar whose length changed, re-filled to its new length (`refillChanged`). */
+function refill(where: string, bar: Bar, context: BarContext): void {
+  const late = bar.tempoAt?.find((t) => t.at >= context.ticks)
+  if (late)
+    throw new OpError(
+      `${where}: the tempo change on ${beatName(late.at, context.timeSig)} would lie past the bar's new length of ${beatCount(context.ticks, context.timeSig)}; move or remove it first`,
+      'op_rejected',
+    )
+  for (const [trackId, events] of Object.entries(bar.notes))
+    bar.notes[trackId] = voicesIn(events).flatMap((v) =>
+      cutToBar(voiceEvents(events, v), context.ticks).map((e) => {
+        if (v !== 1) e.voice = v
+        return e
+      }),
+    )
+  if (bar.chords) {
+    bar.chords = bar.chords.filter((c) => c.beat <= context.timeSig[0])
+    if (!bar.chords.length) delete bar.chords
   }
 }

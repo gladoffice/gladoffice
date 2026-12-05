@@ -83,9 +83,21 @@ describe('assertZipInflatesWithinLimits', () => {
     await expect(assertZipInflatesWithinLimits(big, LIMITS)).rejects.toThrow(/limit 2097152/)
   })
 
-  it('rejects excess totals from verified lengths, not claims', async () => {
-    // Two stored 3 MB parts honestly declaring 3 MB each: the verified total
-    // busts the 4 MB budget even though no single part is over maxPartBytes.
+  it('charges short deflated entries their full declarations against the total', async () => {
+    const zip = new JSZip()
+    const names = ['one.txt', 'two.txt', 'three.txt']
+    for (const name of names) zip.file(name, 'x')
+    const bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+    for (const name of names) bytes.writeUInt32LE(64, bytes.lastIndexOf(name) - 46 + 24)
+    const limits = { maxParts: 3, maxPartBytes: 64, maxTotalBytes: 192 }
+    await expect(assertZipInflatesWithinLimits(bytes, limits)).resolves.toBeUndefined()
+    await expect(
+      assertZipInflatesWithinLimits(bytes, { ...limits, maxTotalBytes: 191 }),
+    ).rejects.toThrow(/total uncompressed size 192 exceeds the 191 limit/)
+  })
+
+  it('rejects excess totals for honest stored parts', async () => {
+    // Each stored part fits the part limit. Together they exceed the 5 MiB total.
     const zip = new JSZip()
     zip.file('a.bin', Buffer.alloc(3 * MB), { compression: 'STORE' })
     zip.file('b.bin', Buffer.alloc(3 * MB), { compression: 'STORE' })
@@ -227,6 +239,26 @@ describe('directory entries', () => {
     zip.file('word/document.xml', '<w:document/>')
     const bytes = await zip.generateAsync({ type: 'uint8array' })
     await expect(assertZipInflatesWithinLimits(bytes, LIMITS)).resolves.toBeUndefined()
+  })
+})
+
+describe('empty entries', () => {
+  it('accepts a payload-free DEFLATE file entry as empty', async () => {
+    const zip = new JSZip()
+    zip.file('word/document.xml', '<w:document/>')
+    zip.file('word/empty.bin', new Uint8Array(0))
+    const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' })
+    // both headers of the empty part say DEFLATE, with no compressed bytes (Word writes this)
+    const view = Buffer.from(bytes)
+    const name = Buffer.from('word/empty.bin')
+    for (const [signature, method, nameAt] of [
+      [0x04034b50, 8, 30],
+      [0x02014b50, 10, 46],
+    ] as const)
+      for (let at = 0; at < view.length - 4; at++)
+        if (view.readUInt32LE(at) === signature && view.subarray(at + nameAt).indexOf(name) === 0)
+          view.writeUInt16LE(8, at + method)
+    await expect(assertZipInflatesWithinLimits(view, LIMITS)).resolves.toBeUndefined()
   })
 })
 

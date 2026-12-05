@@ -16,7 +16,16 @@ import { PictureDoc } from '../src/doc'
 import { adjust } from '../src/packs/adjust'
 import { blank, type Pixels } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
-import { at, boxMask, clickMenu, openSubmenu, mountEditor, press, solid, stubBrowser } from './harness'
+import {
+  at,
+  boxMask,
+  clickMenu,
+  openSubmenu,
+  mountEditor,
+  press,
+  solid,
+  stubBrowser,
+} from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -52,7 +61,9 @@ describe('adjustment maths', () => {
 
   it('hue, saturation and lightness shift the colours', () => {
     const red = [255, 0, 0, 255]
-    expect(run((s, d) => hueSaturation(s, d, 0, 0, 0), [12, 200, 99, 255])).toEqual([12, 200, 99, 255])
+    expect(run((s, d) => hueSaturation(s, d, 0, 0, 0), [12, 200, 99, 255])).toEqual([
+      12, 200, 99, 255,
+    ])
     expect(run((s, d) => hueSaturation(s, d, 120, 0, 0), red)).toEqual([0, 255, 0, 255])
     expect(run((s, d) => hueSaturation(s, d, -120, 0, 0), red)).toEqual([0, 0, 255, 255])
     const grey = run((s, d) => hueSaturation(s, d, 0, -100, 0), [200, 100, 50, 255])
@@ -60,25 +71,48 @@ describe('adjustment maths', () => {
     expect(grey[1]).toBe(grey[2])
     const vivid = run((s, d) => hueSaturation(s, d, 0, 50, 0), [160, 100, 100, 255])
     expect(vivid[0]! - vivid[1]!).toBeGreaterThan(60)
-    expect(run((s, d) => hueSaturation(s, d, 0, 0, 100), [10, 20, 30, 40])).toEqual([255, 255, 255, 40])
+    expect(run((s, d) => hueSaturation(s, d, 0, 0, 100), [10, 20, 30, 40])).toEqual([
+      255, 255, 255, 40,
+    ])
     expect(run((s, d) => hueSaturation(s, d, 0, 0, -100), [10, 20, 30, 40])).toEqual([0, 0, 0, 40])
   })
 
   it('curves interpolate the points monotonically, per channel', () => {
-    expect([...curveTable([[0, 0], [255, 255]])]).toEqual([...Array(256).keys()])
-    const points: [number, number][] = [[0, 0], [64, 128], [128, 140], [255, 255]]
+    expect([
+      ...curveTable([
+        [0, 0],
+        [255, 255],
+      ]),
+    ]).toEqual([...Array(256).keys()])
+    const points: [number, number][] = [
+      [0, 0],
+      [64, 128],
+      [128, 140],
+      [255, 255],
+    ]
     const table = curveTable(points)
     for (const [x, y] of points) expect(table[x]).toBe(y)
     for (let i = 1; i < 256; i++) expect(table[i]).toBeGreaterThanOrEqual(table[i - 1]!)
     // a flat run stays flat: no overshoot between equal points
-    const flat = curveTable([[0, 0], [100, 120], [150, 120], [255, 255]])
+    const flat = curveTable([
+      [0, 0],
+      [100, 120],
+      [150, 120],
+      [255, 255],
+    ])
     for (let i = 100; i <= 150; i++) expect(flat[i]).toBe(120)
     // outside the end points the curve is level
-    const ends = curveTable([[30, 20], [200, 240]])
+    const ends = curveTable([
+      [30, 20],
+      [200, 240],
+    ])
     expect(ends[0]).toBe(20)
     expect(ends[255]).toBe(240)
     // per channel: a red curve leaves green and blue alone
-    const id = curveTable([[0, 0], [255, 255]])
+    const id = curveTable([
+      [0, 0],
+      [255, 255],
+    ])
     const out = run((s, d) => mapTables(s, d, table, id, id), [64, 64, 64, 255])
     expect(out).toEqual([128, 64, 64, 255])
   })
@@ -104,6 +138,7 @@ describe('adjustment dialogs', () => {
     const ctx = {
       doc,
       version: 0,
+      enqueue: (command: () => void) => command(),
       recomposite: () => seen.push(at(doc.layer.pixels, 1, 0).concat(at(doc.layer.pixels, 3, 0))),
     } as unknown as ToolContext
     vi.stubGlobal('requestAnimationFrame', (f: () => void) => (f(), 1))
@@ -117,10 +152,13 @@ describe('adjustment dialogs', () => {
     expect(seen.at(-1)).toEqual([100, 100, 100, 255, 100, 100, 100, 255])
 
     // the editor: the Image menu opens the dialog, Escape cancels, Enter applies as one step
-    const mounted = mountEditor({ doc: new PictureDoc(40, 30, solid(40, 30, [100, 100, 100, 255])), packs: [adjust] })
+    const mounted = mountEditor({
+      doc: new PictureDoc(40, 30, solid(40, 30, [100, 100, 100, 255])),
+      packs: [adjust],
+    })
     const { $ } = mounted
     const edited = mounted.doc
-    edited.selection = boxMask(40, 30, [0, 0, 10, 10])
+    await mounted.edit(() => (edited.selection = boxMask(40, 30, [0, 0, 10, 10])))
     await clickMenu($, 'image')
     await openSubmenu($, 'adjustments')
     expect($('[data-pe-command-curves]')!.textContent!.trim()).toBe('Curves… Ctrl+M')
@@ -142,11 +180,11 @@ describe('adjustment dialogs', () => {
     expect(edited.history.steps.map((s) => s.label)).toEqual(['hueSaturation'])
     expect(at(edited.layer.pixels, 5, 5)[0]).toBeGreaterThan(150)
     expect(at(edited.layer.pixels, 20, 20)).toEqual([100, 100, 100, 255])
-    edited.undo()
+    await mounted.edit(() => edited.undo())
     expect(at(edited.layer.pixels, 5, 5)).toEqual([100, 100, 100, 255])
 
     // invert colours and desaturate act at once, one named step each
-    edited.selection = null
+    await mounted.edit(() => (edited.selection = null))
     await press('i', { ctrlKey: true })
     await waitFor(() => expect(edited.history.steps.at(-1)?.label).toBe('invertColors'))
     expect(at(edited.layer.pixels, 20, 20)).toEqual([155, 155, 155, 255])

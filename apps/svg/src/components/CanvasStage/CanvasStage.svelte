@@ -70,8 +70,9 @@
     return ids.map((part) => ({ id: part, box: getNodeWorldBBox(displayProject, part) }))
   })
   let workspace = $state<HTMLDivElement>()
-  // A press focuses the canvas for its keys without a focus ring; a key shows it again
-  // (docs/spec/svg-editor.md, Canvas focus), as on the timeline.
+  // A press focuses the canvas for its keys without a focus ring, and keys (Escape, tool
+  // letters) leave it off until focus leaves or Tab moves it; Tab into the canvas shows it
+  // (docs/spec/svg-editor.md, Canvas focus).
   let pointerFocused = $state(false)
   let svg = $state<SVGSVGElement>()
   const interaction = new CanvasInteraction(
@@ -84,9 +85,11 @@
   const cursorClass = $derived(
     interaction.isPanning
       ? 'is-panning'
-      : interaction.spacePressed || activeTool === 'hand'
-        ? 'is-pan-ready'
-        : [`is-tool-${interaction.cursorTool}`, editor.tool.zoomOut && 'is-zoom-out'],
+      : interaction.isRotating
+        ? 'is-rotating'
+        : interaction.spacePressed || activeTool === 'hand'
+          ? 'is-pan-ready'
+          : [`is-tool-${interaction.cursorTool}`, editor.tool.zoomOut && 'is-zoom-out'],
   )
   const draftBox = $derived(
     interaction.shapeDraft && {
@@ -114,27 +117,10 @@
     rect: 'canvas.hint.shape',
     ellipse: 'canvas.hint.shape',
     line: 'canvas.hint.line',
-    polygon: 'canvas.hint.polygon',
     pen: 'canvas.hint.pen',
     text: 'canvas.hint.text',
   }
   const toolHint = $derived(TOOL_HINTS[activeTool])
-  // The empty-canvas card steps aside as soon as a tool or a draft is in use, so it never
-  // covers what is being drawn (docs/spec/svg-editor.md, Empty canvas).
-  const showEmptyCard = $derived(
-    Object.keys(project.nodes).length === 0 &&
-      activeTool === 'select' &&
-      !interaction.shapeDraft &&
-      !interaction.textDraft &&
-      !interaction.boneDraft &&
-      interaction.polygonPoints.length === 0 &&
-      interaction.penAnchors.length === 0,
-  )
-  const polygonPreview = $derived(
-    interaction.polygonPointer
-      ? [...interaction.polygonPoints, interaction.polygonPointer]
-      : interaction.polygonPoints,
-  )
 
   // The GladOffice fonts the text names load for the canvas, once per change of faces
   // (docs/spec/svg-editor.md, Text).
@@ -239,8 +225,9 @@
       pointerFocused = true
       event.currentTarget.focus({ preventScroll: true })
     }}
-    onkeydown={() => {
-      pointerFocused = false
+    onkeydown={(event) => {
+      // Tab moves focus by keyboard, also within the canvas: the ring shows where it lands
+      if (event.key === 'Tab') pointerFocused = false
     }}
     onfocusout={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) pointerFocused = false
@@ -316,19 +303,6 @@
               y2={interaction.shapeDraft.end.y}
             />
           {/if}
-        </g>
-      {/if}
-      {#if interaction.polygonPoints.length > 0}
-        <g class="path-draft" pointer-events="none">
-          <polyline points={polygonPreview.map((point) => `${point.x},${point.y}`).join(' ')} />
-          {#each interaction.polygonPoints as point, index (`${point.x}-${point.y}-${index}`)}
-            <circle
-              class={index === 0 ? 'is-first' : ''}
-              cx={point.x}
-              cy={point.y}
-              r={index === 0 ? 5 / zoom : 3.5 / zoom}
-            />
-          {/each}
         </g>
       {/if}
       {#if penPreviewAnchors.length > 0}
@@ -452,13 +426,6 @@
         }}
         {@attach (input) => input.focus()}
       />
-    {/if}
-
-    {#if showEmptyCard}
-      <div class="canvas-empty-state">
-        <strong>{t('canvas.emptyTitle')}</strong>
-        <span>{t('canvas.emptyHint')}</span>
-      </div>
     {/if}
 
     {#if editor.timeline.autoKey}<div class="auto-key-canvas-status">

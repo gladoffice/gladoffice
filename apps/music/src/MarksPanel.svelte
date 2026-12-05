@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ACCENT_DYNAMICS, LEVEL_DYNAMICS } from '@gladoffice/music-core'
+  import { ACCENT_DYNAMICS, LEVEL_DYNAMICS, type MusicDoc } from '@gladoffice/music-core'
+  import LyricVersions from './LyricVersions.svelte'
   import type { Params } from '@gladoffice/i18n'
   import {
     EXPRESSION_PRESETS,
@@ -27,8 +28,17 @@
     target,
     run,
     onLyrics,
+    doc,
+    lang,
+    apply,
   }: {
     strings: MusicStrings
+    /** the score: its lyric versions (the Lyrics menu) */
+    doc: MusicDoc
+    /** the interface language */
+    lang: string
+    /** run ops as one undoable step; false when they were refused */
+    apply: (ops: unknown[]) => boolean
     /** the shown track and the selected events; null without a selection */
     target: MarkTarget | null
     /** apply the ops as one undoable step, or explain why there are none */
@@ -199,6 +209,7 @@
       data-command="music.lyrics">{t('lyrics')}</button
     >
   </div>
+  <LyricVersions {doc} {lang} {t} {apply} />
   <form
     class="music-marks-text"
     onsubmit={(event) => {

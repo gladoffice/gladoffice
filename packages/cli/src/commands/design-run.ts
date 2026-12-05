@@ -66,7 +66,7 @@ import { designMdDesign, designMdError, readDesignMd } from '../formats/design-m
 import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
 import { fillMediaLengths } from '@gladoffice/artboard/media/probe'
-import { docInfoPatch, patchedInfo, withoutDocInfo } from '../formats/doc-info'
+import { isDocInfoOp } from '../formats/doc-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 
 const VERBS = [
@@ -242,15 +242,9 @@ async function apply(
     outcome: result,
     applied,
     done,
-  } = await runApplyBatch(
-    args,
-    ops,
-    // setDocumentInfo is the file's, set below (doc-info.ts)
-    (some) => withoutDocInfo(some, (rest) => attemptDesignOps(doc, rest, ctx)),
-    designSuggestion,
-  )
-  const info = docInfoPatch(ops)
-  if (info) result.doc = { ...result.doc, info: patchedInfo(doc.info, info) }
+  } = await runApplyBatch(args, ops, (some) => attemptDesignOps(doc, some, ctx), designSuggestion)
+  // setDocumentInfo is an op of the design catalog (docs/spec/document-info.md, Agents)
+  const info = ops.some(isDocInfoOp)
   const issues = checkDesign(result.doc)
   const errors = issues.filter((i) => i.level === 'error')
   const check = {
@@ -263,7 +257,7 @@ async function apply(
     ...aliasedDetail(aliased),
     records: result.records,
     check,
-    ...(info ? { info: result.doc.info } : {}),
+    ...(info ? { info: cleanDocInfo(result.doc.info ?? {}) } : {}),
   }
   if (flagBool(args, 'dry-run')) {
     return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })

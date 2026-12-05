@@ -18,9 +18,12 @@ export const layers: Pack = {
       name: 'groupLayers',
       menu: 'layer',
       shortcut: ['Mod+G'],
-      run: async (ctx) => {
+      run: async (ctx, surface = ctx.doc.captureSurface()) => {
+        const m = await model(ctx)
+        const index = ctx.doc.layers.indexOf(surface.stackLayer)
+        if (index < 0) return
         const n = ctx.doc.layers.filter((l) => l.kind === 'group').length + 1
-        ;(await model(ctx)).groupLayer(ctx.doc, ctx.t('groupName', { n }))
+        m.groupLayer(ctx.doc, ctx.t('groupName', { n }), index)
       },
     },
     {
@@ -28,7 +31,10 @@ export const layers: Pack = {
       name: 'ungroupLayers',
       menu: 'layer',
       shortcut: ['Mod+Shift+G'],
-      run: async (ctx) => (await model(ctx)).ungroup(ctx.doc),
+      run: async (ctx, surface = ctx.doc.captureSurface()) => {
+        const m = await model(ctx)
+        if (ctx.doc.layers.includes(surface.stackLayer)) m.ungroup(ctx.doc, surface.stackLayer)
+      },
     },
   ],
   panels: [],

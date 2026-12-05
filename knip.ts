@@ -91,6 +91,8 @@ const config: KnipConfig = {
         'tools/hyperframes-fidelity/{page,vite.config}.ts',
         // the Dot template import's Bun children (tools/dot-templates/lib/gates.mjs runs them by path)
         'tools/dot-templates/lib/{critic,pictures}.ts',
+        // the round-trip harness's workers: run.mjs names them to Vitest (tools/roundtrip/README.md)
+        'tools/roundtrip/workers/{tests/*.worker.test.ts,vitest.config.mjs}',
         // the hum to score script, run by hand (docs/spec/music/hum.md, Script)
         'tools/hum-transcribe.ts',
         // fixture generators, run by hand (e2e/fixtures/conversion-matrix/README.md)

@@ -30,4 +30,11 @@ export default {
   humUnsupported: '此瀏覽器不支援麥克風錄音。',
   humNothing: '未識別到旋律。請稍微唱響一些，一次只唱或哼一個音。',
   humFailed: '無法錄製旋律：{reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

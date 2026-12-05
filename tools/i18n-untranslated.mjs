@@ -188,9 +188,10 @@ export const SETS = [
     },
   },
   // Beta viewers: no language has a file yet (`--apply` starts each from English)
-  ...['viewer-paged', 'viewer-cad'].map((name) => ({
-    en: `packages/${name}/src/locales/en.ts`,
-    dir: `packages/${name}/src/locales`,
+  // and Document properties › Info's shared words (document-info.md, Editors)
+  ...['viewer-paged/src', 'viewer-cad/src', 'ui/src/doc-info-strings'].map((name) => ({
+    en: `packages/${name}/locales/en.ts`,
+    dir: `packages/${name}/locales`,
     newFile: {
       head: "// SPDX-License-Identifier: Apache-2.0\nimport type { en } from './en'\n\nexport default ",
       tail: ' satisfies Record<keyof typeof en, string>\n',

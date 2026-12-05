@@ -31,4 +31,11 @@ export default {
   humNothing:
     'कोई धुन सुनाई नहीं दी। थोड़ी ऊँची आवाज़ में गाएँ या गुनगुनाएँ, एक बार में एक ही स्वर।',
   humFailed: 'धुन रिकॉर्ड नहीं हो सकी: {reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

@@ -481,22 +481,17 @@ export const en = {
   'Show notes': 'Show notes',
   'Hide notes': 'Hide notes',
   'Presenter view': 'Presenter view',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Presenter view: notes and the next slide here, slides in a second window',
   'Slide {n} of {count}': 'Slide {n} of {count}',
   'Elapsed time': 'Elapsed time',
   'Restart timer': 'Restart timer',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Drag the audience window to the projector and press F there for full screen',
-  'Press F for full screen': 'Press F for full screen',
+  'Click or press F for full screen': 'Click or press F for full screen',
+  'Open presenter view': 'Open presenter view',
   'End show': 'End show',
   'Next slide': 'Next slide',
   'End of slides': 'End of slides',
   'Smaller text': 'Smaller text',
   'Larger text': 'Larger text',
   'No notes for this slide': 'No notes for this slide',
-  'Allow pop-ups to show the slides to your audience':
-    'Allow pop-ups to show the slides to your audience',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Editable slides (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -688,6 +683,10 @@ export const en = {
   Summary: 'Summary',
   'Return to zoom': 'Return to zoom',
   'Slide show options': 'Slide show options',
+  // the present menu's normal full-screen show (not the Normal view)
+  'Normal|slide show': 'Normal|slide show',
+  // PowerPoint's Set Up Slide Show › Loop continuously until 'Esc'
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'From beginning',
   'From current slide': 'From current slide',
   'Next placeholder': 'Next placeholder',
@@ -2261,6 +2260,12 @@ export const en = {
   'An animated {format} has no sound.': 'An animated {format} has no sound.',
   'An animated picture from another app is shown still in the video.':
     'An animated picture from another app is shown still in the video.',
+  // OpenH264 from Cisco in the Linux desktop app ({credit} is Cisco's text, never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Living photos are shown still: this browser cannot draw them (no WebGL).',
   'Some sounds could not be read and are left out: {names}':
@@ -3078,11 +3083,9 @@ export const en = {
   'Used characters': 'Used characters',
   'Info|document properties': 'Info|document properties',
   'Title|document properties': 'Title|document properties',
-  'Author|document properties': 'Author|document properties',
   'Subject|document properties': 'Subject|document properties',
   'Keywords|document properties': 'Keywords|document properties',
   'Category|document properties': 'Category|document properties',
-  'Comments|document properties': 'Comments|document properties',
   'Company|document properties': 'Company|document properties',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Needs a newer GladOffice',

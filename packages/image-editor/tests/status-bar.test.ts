@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import ImageEditor from '../src/ImageEditor.svelte'
 import { fit } from '../src/view'
-import { boxMask, solid, stubBrowser } from './harness'
+import { press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -48,12 +48,11 @@ describe('zoom on open', () => {
   })
 })
 
-function open(selection?: Uint8Array) {
+function open() {
   const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
-  if (selection) doc.selection = selection
   const result = render(ImageEditor, { props: { doc, lang: () => 'en', packs: [] } })
   const root = result.container.querySelector<HTMLElement>('[data-image-editor]')!
-  return { doc, root }
+  return { root }
 }
 
 describe('status bar', () => {
@@ -109,14 +108,17 @@ describe('status bar', () => {
   })
 
   it("the status bar shows the selection's size while there is one", async () => {
-    const { root, doc } = open()
+    const { root } = open()
     const readout = () => root.querySelector('[data-pe-selection-size]')?.textContent ?? null
     expect(readout()).toBeNull()
-    doc.selection = boxMask(40, 30, [2, 3, 14, 11])
-    doc.onChange?.()
+    await fireEvent.click(root.querySelector('[data-pe-tool="selectRect"]')!)
+    const canvas = root.querySelector('[data-pe-canvas]')!
+    const pointer = { pointerId: 1, button: 0, buttons: 1 }
+    await fireEvent.pointerDown(canvas, { ...pointer, clientX: 56, clientY: 54 })
+    await fireEvent.pointerMove(canvas, { ...pointer, clientX: 152, clientY: 118 })
+    await fireEvent.pointerUp(canvas, { ...pointer, buttons: 0, clientX: 152, clientY: 118 })
     await vi.waitFor(() => expect(readout()).toBe('Selection 12 × 8 px'))
-    doc.selection = null
-    doc.onChange?.()
+    await press('d', { ctrlKey: true }, root)
     await vi.waitFor(() => expect(readout()).toBeNull())
   })
 })

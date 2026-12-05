@@ -12,10 +12,6 @@ import type { FilterDef } from '../filters/def'
 import type { Key } from '../i18n'
 import { BLEND_MODES } from '../pixels'
 import {
-  didYouMean,
-  OpError,
-  rejectedOp,
-  unknownFieldMessage,
   signatureOf,
   type JsonSchema,
   type OpCatalogBody,
@@ -25,6 +21,8 @@ import { RETOUCH_OPS } from './retouch'
 import { STROKE_OPS } from './strokes'
 import { LAYER_EXTRA_OPS } from './layer-extras'
 import { LAYER_STYLE_OP } from './layer-style'
+import { INFO_OP_DEF } from './info'
+import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { COORD, int, LAYER, num, POINT, req } from './fields'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
@@ -37,6 +35,8 @@ type FieldType =
   | { type: 'color'; named?: boolean }
   | { type: 'array'; items: FieldType; minItems?: number; maxItems?: number }
   | { type: 'object'; fields: Record<string, Field> }
+  /** an object of any keys, each value of `values`'s type; `keyLength`: each key that many characters */
+  | { type: 'map'; values: FieldType; keyLength?: number }
 export type Field = FieldType & { required?: boolean; description?: string }
 
 const GROUPS = [
@@ -46,9 +46,11 @@ const GROUPS = [
   'select',
   'layer',
   'paint',
+  'pixel',
   'retouch',
   'picture',
   'frames',
+  'document',
 ] as const
 export type Group = (typeof GROUPS)[number]
 
@@ -69,6 +71,9 @@ export interface OpDef {
   examples?: string[]
   /** alias field → the field it stands for (docs/spec/agent-editors.md, Op aliases) */
   fieldAliases?: Record<string, string>
+  /** a shared op's own schema and check, in place of `fields` (setDocumentInfo, agent/info.ts) */
+  schema?: JsonSchema
+  check?(raw: Record<string, unknown>): string | null
 }
 
 const GROUP_SUMMARY: Record<Group, string> = {
@@ -81,11 +86,14 @@ const GROUP_SUMMARY: Record<Group, string> = {
     'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels; layer via copy, delete selected',
   paint:
     "fill, gradient, shape, text; brush, eraser and smudge strokes along points; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer",
+  pixel:
+    'pixel art, exact pixels without anti-aliasing: the Pixel art mode, pencil strokes, set pixels from a list or from rows with a palette, the paint bucket',
   retouch:
     'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes; content-aware fill of the selection (remove an object)',
   picture: 'remove background, upscale or enhance, insert a library picture',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
+  document: "the picture's Info (title, authors, description, license, source), saved into a PNG",
 }
 
 // ── fields ──────────────────────────────────────────────────────────
@@ -373,6 +381,7 @@ const OTHER: OpDef[] = [
       width: int(1, 4096, 'px; default: from height, keeping the proportions'),
       height: int(1, 4096, 'px; default: from width, keeping the proportions'),
       percent: num(1, 1000, 'percent of the current size, both sides'),
+      resample: RESAMPLE,
     },
     examples: ['{"op":"imageSize","width":800}'],
   },
@@ -775,10 +784,11 @@ export function imageOps(): OpDef[] {
     ...RETOUCH_OPS,
     ...STROKE_OPS,
     ...LAYER_EXTRA_OPS,
+    INFO_OP_DEF,
+    ...PIXEL_OPS,
   ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }
-const opDef = (name: string): OpDef | undefined => imageOps().find((d) => d.op === name)
 
 // ── schemas ─────────────────────────────────────────────────────────
 
@@ -814,6 +824,10 @@ function fieldSchema(field: Field): JsonSchema {
       break
     case 'object':
       Object.assign(out, objectSchema(field.fields))
+      break
+    case 'map':
+      out.type = 'object'
+      out.additionalProperties = fieldSchema(field.values)
   }
   // the guide keeps descriptions but not the limits: the range is said in words too
   const range =
@@ -840,6 +854,7 @@ function objectSchema(fields: Record<string, Field>): JsonSchema {
 
 /** an op's input schema, with its `op` */
 function opSchema(def: OpDef): JsonSchema {
+  if (def.schema) return def.schema
   const schema = objectSchema(def.fields)
   return {
     ...schema,
@@ -887,93 +902,3 @@ export function imageOpCatalogBody(): OpCatalogBody {
 
 export const usageOf = (def: OpDef): string =>
   `Usage: ${def.op} ${signatureOf(opSchema(def))} (fields: guide image ${def.group})`
-
-// ── validation ──────────────────────────────────────────────────────
-
-/** why `value` does not fit `field` at `path`, or null */
-function check(field: Field, value: unknown, path: string): string | null {
-  switch (field.type) {
-    case 'number': {
-      if (typeof value !== 'number' || !Number.isFinite(value)) return `${path}: expected a number`
-      if (field.integer && !Number.isInteger(value)) return `${path}: expected a whole number`
-      if (
-        (field.min !== undefined && value < field.min) ||
-        (field.max !== undefined && value > field.max)
-      )
-        return `${path}: ${value} is out of range (${field.min ?? '-∞'} to ${field.max ?? '∞'})`
-      if (field.values && !field.values.includes(value))
-        return `${path}: expected one of ${field.values.join(', ')}`
-      return null
-    }
-    case 'boolean':
-      return typeof value === 'boolean' ? null : `${path}: expected true or false`
-    case 'string':
-      if (typeof value !== 'string') return `${path}: expected text`
-      return field.maxLength && value.length > field.maxLength
-        ? `${path}: at most ${field.maxLength} characters`
-        : null
-    case 'enum':
-      return field.values.includes(value as string)
-        ? null
-        : `${path}: expected one of ${field.values.join(', ')}${typeof value === 'string' && didYouMean(value, field.values) ? ` (did you mean "${didYouMean(value, field.values)}"?)` : ''}`
-    case 'color':
-      return typeof value === 'string' &&
-        (/^#[0-9a-f]{6}$/i.test(value) ||
-          (field.named && (value === 'foreground' || value === 'background')))
-        ? null
-        : `${path}: expected a colour as #rrggbb${field.named ? ', foreground or background' : ''}`
-    case 'array': {
-      if (!Array.isArray(value)) return `${path}: expected a list`
-      if (field.minItems !== undefined && value.length < field.minItems)
-        return `${path}: at least ${field.minItems} items`
-      if (field.maxItems !== undefined && value.length > field.maxItems)
-        return `${path}: at most ${field.maxItems} items`
-      for (let i = 0; i < value.length; i++) {
-        const why = check(field.items, value[i], `${path}[${i}]`)
-        if (why) return why
-      }
-      return null
-    }
-    case 'object':
-      if (!value || typeof value !== 'object' || Array.isArray(value))
-        return `${path}: expected an object`
-      return checkFields(field.fields, value as Record<string, unknown>, `${path}.`)
-  }
-}
-
-function checkFields(
-  fields: Record<string, Field>,
-  value: Record<string, unknown>,
-  prefix: string,
-): string | null {
-  for (const key of Object.keys(value)) {
-    if (prefix === '' && key === 'op') continue
-    const field = fields[key]
-    if (!field) return unknownFieldMessage(key, Object.keys(fields), prefix.replace(/\.$/, ''))
-    if (value[key] === undefined) continue
-    const why = check(field, value[key], `${prefix}${key}`)
-    if (why) return why
-  }
-  for (const [key, field] of Object.entries(fields))
-    if (field.required && value[key] === undefined) return `${prefix}${key}: required`
-  return null
-}
-
-/** the op's definition when `raw` is a valid op; an OpError naming what is wrong otherwise */
-export function validateOp(raw: unknown): OpDef {
-  const name = (raw as { op?: unknown } | null)?.op
-  const def = typeof name === 'string' ? opDef(name) : undefined
-  if (!def) {
-    const names = imageOps().map((d) => d.op)
-    const guess = typeof name === 'string' ? didYouMean(name, names) : undefined
-    throw new OpError(`unknown op "${String(name)}"`, 'unknown_op', {
-      supported: names,
-      ...(guess ? { did_you_mean: guess } : {}),
-    })
-  }
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw))
-    throw new OpError('an op is an object', 'op_rejected', { usage: usageOf(def) })
-  const why = checkFields(def.fields, raw as Record<string, unknown>, '')
-  if (why) throw rejectedOp(why, { usage: usageOf(def) })
-  return def
-}

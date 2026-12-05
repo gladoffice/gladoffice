@@ -62,4 +62,15 @@ export default {
   upscaleAsNewLayer:
     'スマート拡大・補正の実行中にレイヤーが変更、ロック、または削除されたため、結果を新しいレイヤーに配置しました。',
   upscaling: '拡大中…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
+  contentFillToolHint: 'Draw around the object to remove it',
+  contentAwareFillTip: 'Fill the selection from the area around it',
+  selectAreaFirst: 'Select an area first',
 } satisfies Record<keyof typeof en, string>

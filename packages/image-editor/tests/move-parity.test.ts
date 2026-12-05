@@ -32,8 +32,19 @@ function picture() {
 }
 /** the 40 × 30 picture sits at (180, 135) at 100 % */
 const pt = (x: number, y: number) => ({ clientX: 180 + x, clientY: 135 + y })
-async function drag(canvas: HTMLElement, from: [number, number], to: [number, number], init: Record<string, unknown> = {}) {
-  await fireEvent.pointerDown(canvas, { ...pt(...from), button: 0, buttons: 1, pointerId: 1, ...init })
+async function drag(
+  canvas: HTMLElement,
+  from: [number, number],
+  to: [number, number],
+  init: Record<string, unknown> = {},
+) {
+  await fireEvent.pointerDown(canvas, {
+    ...pt(...from),
+    button: 0,
+    buttons: 1,
+    pointerId: 1,
+    ...init,
+  })
   await fireEvent.pointerMove(canvas, { ...pt(...to), buttons: 1, pointerId: 1, ...init })
   await fireEvent.pointerUp(canvas, { ...pt(...to), button: 0, pointerId: 1, ...init })
 }
@@ -106,7 +117,7 @@ describe('Move: drags', () => {
 
   it('Alt-drag moves a duplicate of the layer in one undo step', async () => {
     const doc = picture()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await press('v')
     const steps = labels(doc).length
     // an Alt-click without a drag changes nothing
@@ -119,7 +130,7 @@ describe('Move: drags', () => {
     expect(at(doc.layers[2]!.pixels, 26, 6)).toEqual(RED)
     expect(at(doc.layers[2]!.pixels, 6, 6)[3]).toBe(0)
     expect(labels(doc)).toHaveLength(steps + 1)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(2)
     expect(at(doc.layers[1]!.pixels, 6, 6)).toEqual(RED)
   })
@@ -139,13 +150,23 @@ describe('Move: drags', () => {
 
 describe('Move: double-click on a text', () => {
   it('a double-click on a text with the Move tool opens its text box and Move comes back when it closes', async () => {
-    const { doc, $ } = mountEditor()
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const layer = doc.addLayer(solid(40, 30, CLEAR), 'Hello', 'text')
     layer.text = {
-      spec: { x: 10, y: 10, value: 'Hello', font: 'Georgia', size: 8, bold: false, color: '#00ff00', box: { extra: {}, css: '' } },
+      spec: {
+        x: 10,
+        y: 10,
+        value: 'Hello',
+        font: 'Georgia',
+        size: 8,
+        bold: false,
+        color: '#00ff00',
+        box: { extra: {}, css: '' },
+      },
       box: [10, 10, 30, 20],
     }
     doc.active = 0
+    const { $ } = mountEditor({ doc })
     await press('v')
     const canvas = $('[data-pe-canvas]')!
     for (let i = 0; i < 2; i++) {
@@ -155,11 +176,15 @@ describe('Move: double-click on a text', () => {
     const box = await found($, '[data-pe-text]', 3000)
     expect((box.textContent ?? '').replaceAll('​', '')).toBe('Hello')
     expect(doc.active).toBe(1)
-    expect($('[data-pe-tool="text"][aria-pressed="true"], [data-tool="text"][aria-pressed="true"]')).not.toBeNull()
+    expect(
+      $('[data-pe-tool="text"][aria-pressed="true"], [data-tool="text"][aria-pressed="true"]'),
+    ).not.toBeNull()
     await fireEvent.keyDown(box, { key: 'Escape' })
     await waitFor(() => expect($('[data-pe-text]')).toBeNull())
     expect(layer.text!.spec.value).toBe('Hello')
-    expect($('[data-pe-tool="move"][aria-pressed="true"], [data-tool="move"][aria-pressed="true"]')).not.toBeNull()
+    expect(
+      $('[data-pe-tool="move"][aria-pressed="true"], [data-tool="move"][aria-pressed="true"]'),
+    ).not.toBeNull()
     // a double-click right after the box closed opens it again: its clicks count anew
     for (let i = 0; i < 2; i++) {
       await fireEvent.pointerDown(canvas, { ...pt(15, 15), button: 0, buttons: 1, pointerId: 1 })

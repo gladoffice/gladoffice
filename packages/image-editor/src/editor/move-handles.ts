@@ -16,33 +16,14 @@ import {
   type Quad,
 } from '../transform'
 import { handleReach } from '../frame-reach'
-import type { PictureDoc } from '../doc'
 import { draw } from './canvas'
 import type { EditorState } from './state.svelte'
 import { layerAt } from './transform'
+import { activeBounds } from './align'
+import { showMove } from './move-live'
 
-/**
- * The active layer's bounds the Move tool outlines (Tools › Move, Layer bounds): its content
- * box; null for an empty or hidden layer, a group or an adjustment layer.
- */
-export function layerBounds(doc: PictureDoc): Box | null {
-  const layer = doc.layer
-  return layer.kind || !layer.visible ? null : contentBox(layer.pixels)
-}
-/** `layerBounds`, found again only when the picture or the active layer changed */
-export function activeBounds(ed: EditorState): Box | null {
-  const { doc, version } = ed
-  const layer = doc.layer
-  const known = ed.boundsOf
-  if (
-    known &&
-    known.version === version &&
-    known.layer === layer &&
-    known.visible === layer.visible
-  )
-    return known.box
-  return (ed.boundsOf = { version, layer, visible: layer.visible, box: layerBounds(doc) }).box
-}
+// the bounds moved to ./align, which the Move tool's options load without this module
+export { layerBounds } from './align'
 
 /** a handle of a frame: a corner (`rotate`: just outside it) or the middle of a side */
 interface Handle {
@@ -270,4 +251,4 @@ function overlay(ed: EditorState, ctx: CanvasRenderingContext2D): void {
 }
 
 /** what the first-open code calls (src/editor/canvas.ts `mover`) */
-export const api = { hit, cursor, hover, overlay, dragHandle }
+export const api = { hit, cursor, hover, overlay, dragHandle, showMove }

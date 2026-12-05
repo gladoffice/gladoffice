@@ -10,6 +10,7 @@ import {
 } from '@gladoffice/music-core'
 import { fullScore, layoutScore } from '../src/full-score'
 import { drawSystem } from '../src/notation'
+import { SYLLABLE_GAP } from '../src/lyric-text'
 import { drumPitch, staffVoices, fromNote } from '../src/staff-events'
 
 beforeAll(() => {
@@ -40,6 +41,8 @@ function score(bars: Bar[], preset?: InstrumentPreset) {
   const doc = newScore()
   doc.global.bpm = 120
   doc.sections = [{ id: 'a', name: 'A', bars }]
+  // the syllables of these scores are in one version, `en`, the one the score shows
+  doc.lyrics = { default: 'en', versions: { en: { lang: 'en' } } }
   if (preset) doc.tracks.find((t) => t.id === 'melody')!.instrument.preset = preset
   return doc
 }
@@ -215,21 +218,22 @@ describe('a click on a drum staff', () => {
       bar([
         n(72, 4, {
           lyric: [
-            { text: 'Hap', syllabic: 'begin' },
-            { text: 'Some', verse: 2 },
+            { text: 'Hap', version: 'en', syllabic: 'begin' },
+            { text: 'Some', version: 'en', verse: 2 },
           ],
         }),
         n(74, 4, {
           lyric: [
-            { text: 'py', syllabic: 'end' },
-            { text: 'one', verse: 2 },
+            { text: 'py', version: 'en', syllabic: 'end' },
+            { text: 'one', version: 'en', verse: 2 },
           ],
         }),
-        n(76, 4, { lyric: [{ text: 'day', extend: true }] }),
+        n(76, 4, { lyric: [{ text: 'day', version: 'en', extend: true }] }),
         n(77, 4),
       ]),
       bar([n(null, 1)]),
     ])
+    doc.lyrics = { default: 'en', versions: { en: { lang: 'en' } } }
     views(doc, (r) => {
       const group = r.target.querySelector('.vf-music-lyrics')!
       expect(group).not.toBeNull()
@@ -251,6 +255,253 @@ describe('a click on a drum staff', () => {
       expect(dash!.x).toBeLessThan(py!.x)
       expect(day!.x).toBeGreaterThan(py!.x)
       // the extended syllable draws its line under the next (unsung) note
+      expect(all(group, 'path').length).toBe(1)
+    })
+  })
+
+  it('music notation spaces short notes so no two syllables of a verse touch, in any script', () => {
+    const verse = (words: [string, ('begin' | 'end')?][]) => {
+      const pickup = bar(
+        words
+          .slice(0, 2)
+          .map(([text, syllabic]) =>
+            n(67, 8, { lyric: [{ text, version: 'en', ...(syllabic ? { syllabic } : {}) }] }),
+          ),
+        { partial: TICKS_PER_QUARTER },
+      )
+      const rest = words
+        .slice(2)
+        .map(([text, syllabic]) =>
+          n(69, 8, { lyric: [{ text, version: 'en', ...(syllabic ? { syllabic } : {}) }] }),
+        )
+      return score([pickup, bar([...rest, n(71, 4)])])
+    }
+    const docs = [
+      verse([['Hap', 'begin'], ['piness', 'end'], ['wonderful'], ['birthday'], ['to'], ['you']]),
+      verse([['יום'], ['הו', 'begin'], ['לדתכם', 'end'], ['שמח'], ['מאוד'], ['חבר']]),
+      verse([['س', 'begin'], ['نتكم', 'end'], ['حلوة'], ['جميلة'], ['يا'], ['صديقي']]),
+    ]
+    for (const doc of docs) {
+      doc.global.timeSig = [3, 4]
+      views(doc, (r) => {
+        const group = r.target.querySelector('.vf-music-lyrics')!
+        const boxes = all(group, 'text')
+          .map((t) => {
+            const x = Number(t.getAttribute('x'))
+            const width = 8 * (t.textContent ?? '').length
+            const left = t.getAttribute('text-anchor') === 'middle' ? x - width / 2 : x
+            return { text: t.textContent, left, right: left + width }
+          })
+          .sort((a, b) => a.left - b.left)
+        expect(boxes.length).toBeGreaterThanOrEqual(6)
+        for (let i = 1; i < boxes.length; i++)
+          expect(
+            boxes[i]!.left,
+            `${boxes[i - 1]!.text} | ${boxes[i]!.text}`,
+          ).toBeGreaterThanOrEqual(boxes[i - 1]!.right + 2)
+      })
+    }
+  })
+
+  it('music notation joins a voice’s syllables among themselves and across a system break', () => {
+    const doc = score([
+      bar([
+        n(72, 2, { lyric: [{ text: 'حل', version: 'en', syllabic: 'begin' }] }),
+        n(74, 2, { lyric: [{ text: 'وة', version: 'en', syllabic: 'end' }] }),
+        n(55, 2, { voice: 2, lyric: [{ text: 'سا', version: 'en', syllabic: 'begin' }] }),
+        n(57, 2, { voice: 2, lyric: [{ text: 'مي', version: 'en', syllabic: 'end' }] }),
+      ]),
+    ])
+    views(doc, (r) => {
+      const words = all(r.target.querySelector('.vf-music-lyrics')!, 'text').map(
+        (t) => t.textContent,
+      )
+      expect(words).toEqual(expect.arrayContaining(['حل\u{640}', '\u{640}وة', 'سا', 'مي']))
+    })
+    // one bar a system: the second line starts with the end of a word from the first
+    const split = score([
+      bar([n(72, 1, { lyric: [{ text: 'سا', version: 'en', syllabic: 'begin' }] })]),
+      bar([n(74, 1, { lyric: [{ text: 'مي', version: 'en', syllabic: 'end' }] })]),
+      bar([n(72, 1, { lyric: [{ text: 'حل', version: 'en', syllabic: 'begin' }] })]),
+      bar([n(74, 1, { lyric: [{ text: 'وة', version: 'en', syllabic: 'end' }] })]),
+    ])
+    const r = render(split, false, 200)
+    expect(r.results.length).toBe(4)
+    const lines = r.results.map((s) =>
+      all(s.target.querySelector('.vf-music-lyrics')!, 'text').map((t) => t.textContent),
+    )
+    expect(lines).toEqual([['سا'], ['مي'], ['حل\u{640}'], ['\u{640}وة']])
+  })
+
+  it('music notation keeps a voice’s syllables apart when another voice or staff sings the same rhythm', () => {
+    const line = (voice?: 2) =>
+      ['wonderful', 'marvellous', 'glorious', 'luminous'].map((text) =>
+        n(72, 8, { ...(voice ? { voice } : {}), lyric: [{ text, version: 'en' }] }),
+      )
+    const bars = (alto: 'voice' | 'staff') =>
+      Array.from({ length: 8 }, () =>
+        alto === 'voice'
+          ? bar([...line(), n(67, 2), ...line(2), n(55, 2, { voice: 2 })])
+          : { notes: { melody: [...line(), n(67, 2)], alto: [...line(), n(67, 2)] } },
+      )
+    for (const alto of ['voice', 'staff'] as const) {
+      const doc = score(bars(alto))
+      if (alto === 'staff') {
+        const melody = doc.tracks.find((t) => t.id === 'melody')!
+        doc.tracks.push({ ...structuredClone(melody), id: 'alto', name: 'Alto' })
+      }
+      for (const width of [700, 1000]) {
+        const r = render(doc, false, width)
+        for (const { target } of r.results) {
+          for (const group of all(target, '.vf-music-lyrics')) {
+            // the same words at the same places in both parts: each place once
+            const boxes = [
+              ...new Map(
+                all(group, 'text').map((t) => {
+                  const x = Number(t.getAttribute('x'))
+                  const y = Number(t.getAttribute('y'))
+                  const w = 8 * (t.textContent ?? '').length
+                  return [`${x}|${y}`, { y, left: x, right: x + w }]
+                }),
+              ).values(),
+            ].sort((a, b) => a.y - b.y || a.left - b.left)
+            for (let i = 1; i < boxes.length; i++)
+              if (boxes[i]!.y === boxes[i - 1]!.y)
+                expect(boxes[i]!.left - boxes[i - 1]!.right).toBeGreaterThanOrEqual(
+                  SYLLABLE_GAP - 1,
+                )
+          }
+        }
+      }
+    }
+  })
+
+  it('music notation keeps each staff’s syllables apart when the staves sing different words on the same beats', () => {
+    const words = (texts: string[]) =>
+      texts.map((text) => n(72, 4, { lyric: [{ text, version: 'en' }] }))
+    const doc = score([
+      {
+        notes: {
+          melody: words(['wonderful', 'wonderful', 'a', 'a']),
+          alto: words(['a', 'a', 'wonderful', 'wonderful']),
+        },
+      },
+    ])
+    const melody = doc.tracks.find((t) => t.id === 'melody')!
+    doc.tracks.push({ ...structuredClone(melody), id: 'alto', name: 'Alto' })
+    for (const width of [660, 900]) {
+      const r = render(doc, false, width)
+      for (const group of all(r.target, '.vf-music-lyrics')) {
+        const boxes = all(group, 'text')
+          .map((t) => {
+            const x = Number(t.getAttribute('x'))
+            const w = 8 * (t.textContent ?? '').length
+            const left = t.getAttribute('text-anchor') === 'middle' ? x - w / 2 : x
+            return { left, right: left + w }
+          })
+          .sort((a, b) => a.left - b.left)
+        expect(boxes.length).toBe(4)
+        for (let i = 1; i < boxes.length; i++)
+          expect(boxes[i]!.left - boxes[i - 1]!.right).toBeGreaterThanOrEqual(SYLLABLE_GAP - 1)
+      }
+    }
+  })
+
+  it('music notation keeps every note inside its bar when a bar of long syllables cannot fit the system', () => {
+    const doc = score([
+      bar(
+        Array.from({ length: 16 }, () =>
+          n(72, 16, { lyric: [{ text: 'wonderful', version: 'en' }] }),
+        ),
+      ),
+      bar([n(72, 1, { lyric: [{ text: 'yes', version: 'en' }] })]),
+    ])
+    // two voices sharing the beats, the words on alternating notes of each
+    const voices = score([
+      bar([
+        ...Array.from({ length: 16 }, (_, i) =>
+          n(72, 16, i % 2 ? {} : { lyric: [{ text: 'wonderful', version: 'en' }] }),
+        ),
+        ...Array.from({ length: 16 }, (_, i) =>
+          n(55, 16, {
+            voice: 2,
+            ...(i % 2 ? { lyric: [{ text: 'wonderful', version: 'en' }] } : {}),
+          }),
+        ),
+      ]),
+    ])
+    // a faster voice without words: its notes need their room too
+    const instrumental = score([
+      bar([
+        ...Array.from({ length: 4 }, () =>
+          n(72, 4, { lyric: [{ text: 'wonderful', version: 'en' }] }),
+        ),
+        ...Array.from({ length: 16 }, () => n(55, 16, { voice: 2 })),
+      ]),
+    ])
+    // two staves, every beat sung: each beat's column has VexFlow's padding as well
+    const sung = () =>
+      Array.from({ length: 32 }, () => n(72, 32, { lyric: [{ text: 'wonderful', version: 'en' }] }))
+    const staves = score([{ notes: { melody: sung(), alto: sung() } }])
+    const melody = staves.tracks.find((t) => t.id === 'melody')!
+    staves.tracks.push({ ...structuredClone(melody), id: 'alto', name: 'Alto' })
+    const docs = [doc, voices, instrumental, staves]
+    for (const [one, full, width] of docs.flatMap((d) =>
+      [false, true].flatMap((f) => [420, 460, 520, 800].map((w) => [d, f, w] as const)),
+    )) {
+      const r = render(one, full, width)
+      for (const drawn of r.bars) {
+        const barline = drawn.x + drawn.width
+        for (const staff of drawn.staves)
+          for (const e of staff.events)
+            expect(
+              e.box.x + e.box.w,
+              `score ${docs.indexOf(one)}, ${width} px, bar ${drawn.bar} note ${e.note}`,
+            ).toBeLessThan(barline)
+      }
+    }
+  })
+
+  it('music notation draws right-to-left lyrics in time order, each right to left, joined without hyphens', () => {
+    const doc = score([
+      bar([
+        n(72, 4, {
+          lyric: [
+            { text: 'س', version: 'en', syllabic: 'begin' },
+            { text: 'הו', version: 'en', syllabic: 'begin', verse: 2 },
+          ],
+        }),
+        n(74, 4, {
+          lyric: [
+            { text: 'نة', version: 'en', syllabic: 'end' },
+            { text: 'לדת', version: 'en', syllabic: 'end', verse: 2 },
+          ],
+        }),
+        n(76, 4, { lyric: [{ text: 'يا', version: 'en', extend: true }] }),
+        n(77, 4),
+      ]),
+      bar([n(null, 1)]),
+    ])
+    views(doc, (r) => {
+      const group = r.target.querySelector('.vf-music-lyrics')!
+      const words = all(group, 'text').map((t) => ({
+        text: t.textContent,
+        x: Number(t.getAttribute('x')),
+        dir: t.getAttribute('direction'),
+        anchor: t.getAttribute('text-anchor'),
+      }))
+      // no hyphens; Arabic letters keep their joining forms through tatweels
+      expect(words.map((w) => w.text)).toEqual(['سـ', 'ـنة', 'يا', 'הו', 'לדת'])
+      for (const w of words) {
+        expect(w.dir).toBe('rtl')
+        expect(w.anchor).toBe('middle')
+      }
+      // time runs left to right: each syllable centred on its own notehead
+      const events = melody(r).events
+      words.slice(0, 3).forEach((w, i) => expect(w.x).toBeCloseTo(events[i]!.mid, 0))
+      expect(words[3]!.x).toBeCloseTo(events[0]!.mid, 0)
+      expect(words[4]!.x).toBeCloseTo(events[1]!.mid, 0)
+      // the held syllable still draws its extender line to the right
       expect(all(group, 'path').length).toBe(1)
     })
   })

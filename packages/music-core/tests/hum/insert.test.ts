@@ -36,6 +36,47 @@ describe('hum insert', () => {
     expect(pitches(r.doc, 6)[0]).toBe(72)
   })
 
+  it('hum insert leaves the bars before the first note as they are', () => {
+    const doc = applyMusicOps(newScore('t'), [
+      { op: 'setBarNotes', section: 'a', bar: 1, notes: 'C4/1 | D4/1 | E4/1 | F4/1' },
+    ])
+    if ('failure' in doc) throw new Error(doc.failure.error)
+    // two bars and a beat of silence, then the melody
+    const ops = humInsertOps(
+      doc.doc,
+      [bar(null, null, null, null), bar(null, null, null, null), bar(null, 67, 69, 71)],
+      { section: 'a', bar: 1, track: 'melody' },
+    )
+    const paste = ops.find((o) => (o as { op: string }).op === 'paste') as { bar: number }
+    expect(paste.bar).toBe(3)
+    const r = applyMusicOps(doc.doc, ops)
+    if ('failure' in r) throw new Error(r.failure.error)
+    expect(pitches(r.doc, 1)).toEqual([60])
+    expect(pitches(r.doc, 2)).toEqual([62])
+    expect(pitches(r.doc, 3)).toEqual([null, 67, 69, 71])
+    expect(pitches(r.doc, 4)).toEqual([65])
+    // from the last bar, a whole bar of silence leaves it too: the note goes to an added bar
+    const late = humInsertOps(doc.doc, [bar(null, null, null, null), bar(60, null, null, null)], {
+      section: 'a',
+      bar: 4,
+      track: 'melody',
+    })
+    const lateResult = applyMusicOps(doc.doc, late)
+    if ('failure' in lateResult) throw new Error(lateResult.failure.error)
+    expect(lateResult.doc.sections[0]!.bars).toHaveLength(5)
+    expect(pitches(lateResult.doc, 4)).toEqual([65])
+    // (a quarter, then the rest of the bar as one dotted half rest)
+    expect(pitches(lateResult.doc, 5)).toEqual([60, null])
+    // nothing but silence writes nothing
+    expect(
+      humInsertOps(doc.doc, [bar(null, null, null, null)], {
+        section: 'a',
+        bar: 1,
+        track: 'melody',
+      }),
+    ).toEqual([])
+  })
+
   it('hum insert keeps a note tied across the bar line', () => {
     const doc = newScore('t')
     const tied: NoteEvent[][] = [

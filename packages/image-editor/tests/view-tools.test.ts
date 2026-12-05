@@ -234,8 +234,8 @@ describe('pan and zoom by pointer', () => {
 
 describe('history and selection keys', () => {
   it('Ctrl+Alt+Z steps back one step at a time, like Undo', async () => {
-    const { doc } = mountEditor()
-    doc.selection = boxMask(40, 30, [0, 0, 10, 10])
+    const { edit, doc } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [0, 0, 10, 10])))
     await press('Backspace', { altKey: true })
     await press('Delete')
     expect(doc.history.steps.map((s) => s.label)).toEqual(['stepFill', 'stepDelete'])
@@ -248,21 +248,21 @@ describe('history and selection keys', () => {
   })
 
   it('Delete clears the selected pixels to transparent in one undo step, and the whole layer without a selection', async () => {
-    const { doc } = mountEditor()
-    doc.selection = boxMask(40, 30, [2, 3, 6, 8])
+    const { edit, doc } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [2, 3, 6, 8])))
     await press('Delete')
     expect(at(doc.layers[0]!.pixels, 3, 4)[3]).toBe(0)
     expect(at(doc.layers[0]!.pixels, 10, 10)).toEqual([255, 255, 255, 255])
     expect(doc.history.steps.at(-1)!.label).toBe('stepDelete')
-    doc.undo()
+    await edit(() => doc.undo())
     expect(at(doc.layers[0]!.pixels, 3, 4)).toEqual([255, 255, 255, 255])
-    doc.selection = null
+    await edit(() => (doc.selection = null))
     await press('Backspace')
     expect(at(doc.layers[0]!.pixels, 39, 29)[3]).toBe(0)
   })
 
   it('Ctrl+Shift+N and the New layer button add an empty layer above the active one, which becomes active', async () => {
-    const { doc, $ } = mountEditor()
+    const { edit, doc, $ } = mountEditor()
     await press('n', { ctrlKey: true, shiftKey: true })
     expect(doc.layers).toHaveLength(2)
     expect(doc.active).toBe(1)
@@ -270,13 +270,13 @@ describe('history and selection keys', () => {
     await press('n', { ctrlKey: true, altKey: true, shiftKey: true })
     expect(doc.layers).toHaveLength(3)
     // the button, with the bottom layer active: the new one goes right above it
-    doc.active = 0
+    await edit(() => (doc.active = 0))
     await fireEvent.click($('[data-pe-new-layer]')!)
     expect(doc.layers).toHaveLength(4)
     expect(doc.active).toBe(1)
     expect(doc.layers[1]!.pixels.data.every((v) => v === 0)).toBe(true)
     expect(doc.history.steps.map((s) => s.label)).toEqual(['newLayer', 'newLayer', 'newLayer'])
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(3)
   })
 
@@ -290,8 +290,8 @@ describe('history and selection keys', () => {
   })
 
   it("Select › Feather softens the selection's edge by the radius in its field", async () => {
-    const { doc, root, $ } = mountEditor()
-    doc.selection = boxMask(40, 30, [10, 0, 40, 30])
+    const { edit, doc, root, $ } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [10, 0, 40, 30])))
     doc.onChange?.()
     await clickMenu($, 'select')
     const radius = root.querySelector<HTMLInputElement>('.pe-menu-feather input')!

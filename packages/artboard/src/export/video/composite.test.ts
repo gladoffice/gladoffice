@@ -4,11 +4,11 @@
 // replaces the static one, a blended element is a layer of its own drawn with its blend.
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
-import { createDocument, createPage, createShape } from '../../utils/factory'
+import { createDocument, createImage, createPage, createShape } from '../../utils/factory'
 import { keyframesParam, type Keyframe } from '../../animation/effects/keyframes'
 import { drawFrame, type Ctx2D, type DrawnPage } from './draw'
 import { planVideo } from './plan'
-import { clipOf, type DrawOp, type PageMeta } from './scene'
+import { clipOf, type DrawOp, type Mat, type PageMeta } from './scene'
 import { NATIVE_FIELDS, splitLayers } from './split'
 import { sampleAt } from './scene'
 
@@ -457,9 +457,10 @@ describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
     ])
     expect(wipe.meta.targets.w!.outset).toBe(12)
     const shapeOf = (id: string, t: number) =>
-      wipe.at(t).ops.find((o) => wipe.meta.layers[o.layer]!.chain.includes(id))!.clips.map(
-        (c) => c.shape,
-      )
+      wipe
+        .at(t)
+        .ops.find((o) => wipe.meta.layers[o.layer]!.chain.includes(id))!
+        .clips.map((c) => c.shape)
     expect(shapeOf('w', 1000)).toEqual([{ rect: [-12, -12, 424, 44] }])
     expect(shapeOf('s', 0)).toEqual([{ rect: [-12, -12, 424, 44] }])
     // a group's outset is 0: a window still clips to its box
@@ -502,3 +503,98 @@ describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
     ])
   })
 })
+
+describe('pixel-art pictures in the video export', () => {
+  it('a pixelated picture is a layer of its own, drawn without smoothing', () => {
+    const sprite = createImage({ id: 'sprite', src: 'data:image/png;base64,AA==', pixelated: true })
+    const { meta, at } = planned([
+      createShape({ id: 'a' }),
+      sprite,
+      createImage({ id: 'photo', src: 'data:image/png;base64,AA==' }),
+    ])
+    expect(meta.layers.map((l) => !!l.pixelated)).toEqual([false, true, false])
+    const { drawn, state } = smoothing(meta, at(0).ops)
+    expect(drawn).toEqual([true, false, true])
+    // the context's smoothing is back for whatever draws next
+    expect(state.imageSmoothingEnabled).toBe(true)
+  })
+
+  it("a pixelated picture's trail copies are drawn without smoothing too", () => {
+    const sprite = createImage({ id: 'sprite', src: 'data:image/png;base64,AA==', pixelated: true })
+    const { meta, at } = planned([createShape({ id: 'a' }), sprite])
+    const ops = at(0).ops
+    const own = ops.findIndex((o) => meta.layers[o.layer]!.pixelated)
+    const shape = ops.findIndex((o) => !meta.layers[o.layer]!.pixelated)
+    // a trail copy (Window Drag) of each layer, drawn beside it
+    const ghost = (layer: number) => ({
+      look: 'dot' as const,
+      matrix: [1, 0, 0, 1, 0.5, 0] as Mat,
+      w: 10,
+      h: 10,
+      alpha: 0.5,
+      color: '#000',
+      ghost: { layer, matrix: [1, 0, 0, 1, 0.5, 0] as Mat },
+    })
+    ops[own] = { ...ops[own]!, pieces: [ghost(ops[own]!.layer)] }
+    ops[shape] = { ...ops[shape]!, pieces: [ghost(ops[shape]!.layer)] }
+    expect(smoothing(meta, ops).drawn).toEqual([true, true, false, false])
+  })
+
+  it('a pixelated picture in a group that fades stays in its group, which fades as one', () => {
+    // red behind a blue sprite in a 50 % group: split apart, each would carry the group's
+    // opacity and the red would show through the blue
+    const { meta } = planned([
+      group(
+        [
+          createShape({ id: 'red', fill: '#ff0000' }),
+          createImage({ id: 'blue', src: 'data:image/png;base64,AA==', pixelated: true }),
+        ],
+        { opacity: 0.5 },
+      ),
+    ])
+    expect(meta.layers).toHaveLength(1)
+    expect(meta.layers[0]!.pixelated).toBeUndefined()
+    // an opaque group keeps the split
+    const open = planned([
+      group([
+        createShape({ id: 'red', fill: '#ff0000' }),
+        createImage({ id: 'blue', src: 'data:image/png;base64,AA==', pixelated: true }),
+      ]),
+    ])
+    expect(open.meta.layers.map((l) => !!l.pixelated)).toEqual([false, true])
+  })
+})
+
+/** drawFrame on a context that records its image smoothing at each drawImage */
+function smoothing(meta: PageMeta, ops: DrawOp[]) {
+  const drawn: (boolean | undefined)[] = []
+  const state: Record<string, unknown> = { imageSmoothingEnabled: true }
+  const stack: Record<string, unknown>[] = []
+  const ctx = new Proxy(state, {
+    get(target, key) {
+      if (key === 'canvas') return { width: 1000, height: 500 }
+      if (key === 'save') return () => stack.push({ ...state })
+      if (key === 'restore') return () => Object.assign(state, stack.pop())
+      if (key === 'drawImage')
+        return () => drawn.push(state.imageSmoothingEnabled as boolean | undefined)
+      if (key in target) return target[key as string]
+      return () => {}
+    },
+    set(target, key, v) {
+      target[key as string] = v
+      return true
+    },
+  }) as unknown as Ctx2D
+  const page: DrawnPage = {
+    meta,
+    layers: meta.layers.map(() => ({ picture })),
+    placement: { scale: 1.37, x: 0, y: 0 },
+  }
+  drawFrame(
+    ctx,
+    [{ page: 0, ops }],
+    () => page,
+    () => ({ canvas: {} as never, ctx }),
+  )
+  return { drawn, state }
+}

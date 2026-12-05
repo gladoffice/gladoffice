@@ -7,6 +7,7 @@ import { flushSync, mount, tick, unmount } from 'svelte'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { FoliateBook } from '../src/foliate'
 import { loadAppearance, loadBook } from '../src/reader-state'
+import { createFront } from '@gladoffice/platform/front'
 
 const seen = vi.hoisted(() => ({ calls: [] as unknown[][], view: null as HTMLElement | null }))
 vi.mock('../src/vendor/foliate-js/overlayer.js', () => ({ Overlayer: { highlight: () => {} } }))
@@ -366,4 +367,26 @@ test('a book opens again at its place with its highlights drawn', async () => {
   expect(seen.calls.filter((c) => c[0] === 'addAnnotation')).toEqual([
     ['addAnnotation', { value: 'epubcfi(/6/2!/4/2,/1:0,/1:16)' }],
   ])
+})
+
+// docs/spec/shell.md, Background tabs rest
+test('the reader rests behind: its page poll stops and comes back in front', async () => {
+  const started = vi.spyOn(window, 'setInterval')
+  const stopped = vi.spyOn(window, 'clearInterval')
+  const polls = () => started.mock.calls.filter(([, ms]) => ms === 300).length
+  const front = createFront(true)
+  target = document.body.appendChild(document.createElement('div'))
+  app = mount(EbookViewer, {
+    target,
+    props: { book, stateKey: 'book-front', lang: 'en', front: front.signal },
+  })
+  await settle()
+  expect(polls()).toBe(1)
+  const poll = started.mock.results[started.mock.calls.findIndex(([, ms]) => ms === 300)]!.value
+  front.set(false)
+  expect(stopped).toHaveBeenCalledWith(poll)
+  front.set(true)
+  expect(polls()).toBe(2)
+  started.mockRestore()
+  stopped.mockRestore()
 })

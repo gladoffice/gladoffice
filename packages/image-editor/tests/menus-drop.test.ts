@@ -31,26 +31,36 @@ afterEach(() => {
 /** a drop of `files` on `target`, as the browser sends it */
 function drop(target: Element, files: File[]) {
   const event = new Event('drop', { bubbles: true, cancelable: true })
-  Object.defineProperty(event, 'dataTransfer', { value: { files, types: ['Files'], items: files.map((f) => ({ kind: 'file', type: f.type })) } })
+  Object.defineProperty(event, 'dataTransfer', {
+    value: { files, types: ['Files'], items: files.map((f) => ({ kind: 'file', type: f.type })) },
+  })
   target.dispatchEvent(event)
   return event
 }
 
 describe('menus beside File', () => {
-  it("a menu opened before its rows arrive shows them when they do (image-editor.md, Budgets)", async () => {
+  it('a menu opened before its rows arrive shows them when they do (image-editor.md, Budgets)', async () => {
     const { $ } = mountEditor({ packs: PACKS })
     // the four buttons are in the first paint; their rows load on first use
-    for (const id of ['edit', 'select', 'image', 'filter']) expect($(`[data-pe-${id}-menu]`)).not.toBeNull()
+    for (const id of ['edit', 'select', 'image', 'filter'])
+      expect($(`[data-pe-${id}-menu]`)).not.toBeNull()
     await fireEvent.click($('[data-pe-select-menu]')!)
     expect($('[data-pe-menu="select"]')).not.toBeNull()
-    await waitFor(() => expect($('[data-pe-menu="select"] [data-command="image.select.select-all"]')).not.toBeNull())
+    await waitFor(() =>
+      expect($('[data-pe-menu="select"] [data-command="image.select.select-all"]')).not.toBeNull(),
+    )
     expect($('[data-pe-menu="select"] [data-command="image.select.feather"]')).not.toBeNull()
   })
 
   it('the Edit, Select, Image and Filter menus sit in the head row after File', async () => {
     const container = document.createElement('div')
     document.body.append(container)
-    const context = { platform: {} as Platform, lang: 'en', onDirty() {}, onTitle() {} } as unknown as EditorContext
+    const context = {
+      platform: {} as Platform,
+      lang: 'en',
+      onDirty() {},
+      onTitle() {},
+    } as unknown as EditorContext
     const handle = await mountTab(container, context)
     const row = await vi.waitFor(() => {
       const found = container.querySelector<HTMLElement>('.pe-file-row')
@@ -65,7 +75,9 @@ describe('menus beside File', () => {
       '[data-pe-filter-menu]',
     ].map((selector) => row.querySelector(selector)!)
     for (let i = 1; i < order.length; i++)
-      expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(
+        order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
     // no menu is left in the options bar
     expect(container.querySelector('[data-pe-options] [data-pe-image-menu]')).toBeNull()
     handle.dispose()
@@ -79,8 +91,12 @@ describe('menus beside File', () => {
   it('the menus are the shared menu bar: plain buttons, panels under them, separators between groups', async () => {
     const { $, root } = mountEditor({ packs: PACKS })
     const bar = $('.gladoffice-menubar')!
-    const buttons = [...bar.querySelectorAll<HTMLButtonElement>(':scope > .gladoffice-menubar-item > button')]
-    expect(buttons.map((b) => b.className)).toEqual(buttons.map(() => expect.stringContaining('gladoffice-menubar-button')))
+    const buttons = [
+      ...bar.querySelectorAll<HTMLButtonElement>(':scope > .gladoffice-menubar-item > button'),
+    ]
+    expect(buttons.map((b) => b.className)).toEqual(
+      buttons.map(() => expect.stringContaining('gladoffice-menubar-button')),
+    )
     // no chevron, no border box of its own
     for (const button of buttons) {
       expect(button.querySelector('svg')).toBeNull()
@@ -105,7 +121,9 @@ describe('menus beside File', () => {
     await fireEvent.pointerEnter($('[data-pe-edit-menu]')!)
     await waitFor(() => expect($('[data-pe-menu="edit"]')).not.toBeNull())
     expect($('[data-pe-menu="image"]')).toBeNull()
-    expect($('[data-pe-menu="edit"]')!.querySelectorAll(':scope > [role="separator"]')).toHaveLength(1)
+    expect(
+      $('[data-pe-menu="edit"]')!.querySelectorAll(':scope > [role="separator"]'),
+    ).toHaveLength(2)
     // Escape closes it and gives its button the focus back
     await fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() => expect($('[data-pe-menu="edit"]')).toBeNull())
@@ -122,7 +140,8 @@ describe('menus beside File', () => {
     // every row names its command for tests, as image.<menu>.<id> (shell.md, Editor families)
     expect(select.querySelector('[data-command="image.select.feather"]')).not.toBeNull()
     expect(select.querySelector('[data-command="image.select.select-all"]')).not.toBeNull()
-    for (const row of select.querySelectorAll('[role="menuitem"]')) expect(row.getAttribute('data-command')).toMatch(/^image\.select\./)
+    for (const row of select.querySelectorAll('[role="menuitem"]'))
+      expect(row.getAttribute('data-command')).toMatch(/^image\.select\./)
     expect(root.querySelector('.pe-popup[data-pe-menu]')).toBeNull()
   })
 
@@ -147,17 +166,21 @@ describe('menus beside File', () => {
       return found!
     })
     expect(flyout.classList.contains('gladoffice-menu')).toBe(true)
-    expect(flyout.querySelectorAll('.gladoffice-menu-check')).toHaveLength(flyout.querySelectorAll('[role="menuitemradio"]').length)
+    expect(flyout.querySelectorAll('.gladoffice-menu-check')).toHaveLength(
+      flyout.querySelectorAll('[role="menuitemradio"]').length,
+    )
   })
 })
 
 describe('drop', () => {
   it('a picture dropped on the canvas becomes a new layer in one undo step', async () => {
-    const { doc, $ } = mountEditor()
+    const { edit, doc, $ } = mountEditor()
     const zone = $('[data-file-drop]')!
     expect(zone.contains($('[data-pe-canvas]'))).toBe(true)
     const steps = doc.history.steps.length
-    const event = drop($('[data-pe-canvas]')!, [new File(['10x6'], 'red.png', { type: 'image/png' })])
+    const event = drop($('[data-pe-canvas]')!, [
+      new File(['10x6'], 'red.png', { type: 'image/png' }),
+    ])
     expect(event.defaultPrevented).toBe(true)
     await waitFor(() => expect(doc.layers).toHaveLength(2))
     expect(doc.active).toBe(1)
@@ -169,16 +192,20 @@ describe('drop', () => {
     expect(p.data[(15 * 40 + 5) * 4 + 3]).toBe(0)
     // the composite shows it, and Undo takes it away again
     expect(at(doc.flatten(), 20, 15)).not.toEqual([255, 255, 255, 255])
-    doc.undo()
+    await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(1)
     expect(at(doc.flatten(), 20, 15)).toEqual([255, 255, 255, 255])
-    doc.redo()
+    await edit(() => doc.redo())
     expect(doc.layers).toHaveLength(2)
   })
 
   it('a drop of another file is left to the shell', async () => {
     const { doc, $ } = mountEditor()
-    const other = drop($('[data-pe-canvas]')!, [new File(['x'], 'report.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })])
+    const other = drop($('[data-pe-canvas]')!, [
+      new File(['x'], 'report.docx', {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      }),
+    ])
     expect(other.defaultPrevented).toBe(false)
     const two = drop($('[data-pe-canvas]')!, [
       new File(['4x4'], 'a.png', { type: 'image/png' }),

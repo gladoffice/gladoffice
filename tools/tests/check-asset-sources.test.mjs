@@ -71,9 +71,19 @@ test('a music record from a source not on the list fails', () => {
   assert.match(problems[0], /p: .*example\.org.*not on the approved list/)
   const noUrl = checkScoreSource({ license: 'CC0', edition: 'x' }, sources, 'p')
   assert.equal(noUrl.length, 1)
+  // a piece's meta: the URL in source, the licence beside it, the others in transcription;
   // a second source of a piece restored from several is checked like the first
-  const piece = { ...ok, others: [bad] }
-  assert.equal(checkPiece('classical-x', { source: piece }, sources).length, 1)
+  const meta = { source: ok.url, licenseText: 'Public domain', transcription: { deviations: [] } }
+  assert.deepEqual(checkPiece('classical-x', meta, sources), [])
+  assert.equal(
+    checkPiece(
+      'classical-x',
+      { ...meta, transcription: { deviations: [], others: [bad] } },
+      sources,
+    ).length,
+    1,
+  )
+  assert.equal(checkPiece('classical-x', { ...meta, licenseText: 'CC-BY-4.0' }, sources).length, 2)
 })
 
 test('a music record with a licence its source does not allow fails', () => {
@@ -91,6 +101,26 @@ test('a music record with a licence its source does not allow fails', () => {
     true,
   )
   assert.equal(checkScoreSource({ ...openscore, license: undefined }, sources, 'p').length, 1)
+})
+
+test('a one-item source admits only its exact item and its one piece', () => {
+  const url = 'https://archive.org/details/SongStoriesForTheKindergarten'
+  const item = {
+    source: url,
+    licenseText: 'Public domain',
+    transcription: { edition: 'Song Stories for the Kindergarten, 1896', deviations: [] },
+  }
+  assert.deepEqual(checkPiece('classical-hill-happy-birthday', item, sources), [])
+  const other = checkPiece('classical-hill-other-song', item, sources)
+  assert.equal(other.length, 1)
+  assert.match(other[0], /only for classical-hill-happy-birthday/)
+  for (const source of [`${url}-volume-2`, `${url}#imslp.org`, `${url}?x=imslp.org`])
+    for (const piece of ['classical-hill-happy-birthday', 'classical-hill-other-song'])
+      assert.match(
+        checkPiece(piece, { ...item, source }, sources)[0] ?? '',
+        /not on the approved list/,
+        `${piece} ${source}`,
+      )
 })
 
 test('a PDMX score without its MuseScore id fails', () => {
@@ -194,13 +224,10 @@ test('a picture record without CC0-1.0, a generator or a local source fails', ()
 test('a classical piece without meta.source fails', () => {
   assert.match(checkPiece('classical-x', {}, sources)[0], /classical-x: .*no meta\.source/)
   // an original piece written by a model has no source, and needs none
-  assert.deepEqual(checkPiece('caribbean-09', { source: null }, sources), [])
+  assert.deepEqual(checkPiece('caribbean-09', {}, sources), [])
   assert.equal(
-    checkPiece(
-      'caribbean-09',
-      { source: { url: 'https://example.org/x', license: 'CC0' } },
-      sources,
-    ).length,
+    checkPiece('caribbean-09', { source: 'https://example.org/x', license: 'CC0-1.0' }, sources)
+      .length,
     1,
   )
 })

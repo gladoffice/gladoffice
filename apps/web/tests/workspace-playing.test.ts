@@ -98,3 +98,39 @@ it("an editor's playing report shows and hides the tab's speaker", async () => {
   contexts[1]!.onPlaying!(true)
   expect(tab.playing).toBe(true)
 })
+
+it('a playback report keeps its detail and a command reaches the editor', async () => {
+  const tab = workspace.createTab('music', file)
+  let ctx: EditorContext | undefined
+  const playback = vi.fn()
+  const load = async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      ctx = context
+      return { save: vi.fn(), dispose: vi.fn(), playback }
+    },
+  })
+  await workspace.mountInPage(tab, document.createElement('div'), load)
+  // a plain report (an effect sound): no control, no command goes out
+  ctx!.onPlaying!(true)
+  expect(tab.playback).toBeUndefined()
+  workspace.controlPlayback(tab, { action: 'pause' })
+  expect(playback).not.toHaveBeenCalled()
+
+  ctx!.onPlaying!(true, { paused: false, position: 3, length: 12, seekable: true })
+  expect(tab.playing).toBe(true)
+  expect(tab.playback).toEqual({ paused: false, position: 3, length: 12, seekable: true })
+  workspace.controlPlayback(tab, { action: 'pause' })
+  expect(playback).toHaveBeenLastCalledWith({ action: 'pause' })
+  ctx!.onPlaying!(false, { paused: true, position: 3.2, length: 12, seekable: true })
+  expect(tab.playing).toBe(false)
+  expect(tab.playback?.paused).toBe(true)
+  workspace.controlPlayback(tab, { action: 'seek', position: 6 })
+  expect(playback).toHaveBeenLastCalledWith({ action: 'seek', position: 6 })
+
+  // stopped: silent again, and a remounted editor starts with no playback
+  ctx!.onPlaying!(false)
+  expect(tab.playback).toBeUndefined()
+  ctx!.onPlaying!(true, { paused: false, position: 0, length: 12 })
+  await workspace.mountInPage(tab, document.createElement('div'), load)
+  expect(tab.playback).toBeUndefined()
+})

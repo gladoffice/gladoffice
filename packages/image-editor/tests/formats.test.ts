@@ -2,6 +2,8 @@
 // docs/spec/image-editor.md, Formats: the formats loaded on use, round trip
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { zlibSync } from 'fflate'
+import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { decode, encodeLayers, readSource, sniff, typeFor, type LayerData } from '../src/codec'
 import { en } from '../src/i18n'
 import { blank, type Pixels } from '../src/pixels'
@@ -63,7 +65,18 @@ describe('formats', () => {
     expect(typeof (globalThis as { window?: unknown }).window).toBe('undefined')
     // 2 × 1: pure cyan (C 255) and 50 % black (K 128), uncompressed, 4 samples
     const cmyk = new Uint8Array([255, 0, 0, 0, 0, 0, 0, 128])
-    const ifd = { t256: [2], t257: [1], t258: [8, 8, 8, 8], t259: [1], t262: [5], t273: [1000], t277: [4], t278: [1], t279: [8], t284: [1] }
+    const ifd = {
+      t256: [2],
+      t257: [1],
+      t258: [8, 8, 8, 8],
+      t259: [1],
+      t262: [5],
+      t273: [1000],
+      t277: [4],
+      t278: [1],
+      t279: [8],
+      t284: [1],
+    }
     const head = new Uint8Array(UTIF.encode([ifd as never]))
     const file = new Uint8Array(1008)
     file.set(head)
@@ -142,19 +155,38 @@ describe('formats', () => {
   })
 
   it('PSD keeps the active layer, inside a group too', async () => {
-    const [{ decodePsd, encodePsd }, { docFrom }] = await Promise.all([import('../src/formats/psd'), import('../src/doc')])
+    const [{ decodePsd, encodePsd }, { docFrom }] = await Promise.all([
+      import('../src/formats/psd'),
+      import('../src/doc'),
+    ])
     const layers: LayerData[] = [
       { name: 'Back', visible: true, opacity: 1, pixels: pattern(8, 4) },
       { name: 'Group', visible: true, opacity: 1, pixels: blank(0, 0), kind: 'group', id: 1 },
-      { name: 'Inside', visible: true, opacity: 1, pixels: square(8, 4, 2, [255, 0, 0, 255]), parent: 1, active: true },
+      {
+        name: 'Inside',
+        visible: true,
+        opacity: 1,
+        pixels: square(8, 4, 2, [255, 0, 0, 255]),
+        parent: 1,
+        active: true,
+      },
       { name: 'Top', visible: true, opacity: 1, pixels: square(8, 4, 5, [0, 0, 255, 255]) },
     ]
     const back = decodePsd(encodePsd(layers, 8, 4, pattern(8, 4)))
     const doc = docFrom({ pixels: blank(8, 4), type: 'psd', layers: back.layers }, 'Background')
     expect(doc.layers[doc.active]!.name).toBe('Inside')
     // a PSD without a selected layer opens on the bottom one
-    const plain = decodePsd(encodePsd(layers.map(({ active: _, ...l }) => l), 8, 4, pattern(8, 4)))
-    expect(docFrom({ pixels: blank(8, 4), type: 'psd', layers: plain.layers }, 'Background').active).toBe(0)
+    const plain = decodePsd(
+      encodePsd(
+        layers.map(({ active: _, ...l }) => l),
+        8,
+        4,
+        pattern(8, 4),
+      ),
+    )
+    expect(
+      docFrom({ pixels: blank(8, 4), type: 'psd', layers: plain.layers }, 'Background').active,
+    ).toBe(0)
   })
 
   it('animated GIF has one frame per visible layer', async () => {
@@ -383,6 +415,23 @@ function dng(orientation: number, preview: boolean): Uint8Array {
 describe('formats of the full editor', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+  it('a PNG whose Info is only in zTXt chunks opens with it', async () => {
+    fakeBrowser(2, 2)
+    const png = encodePng(2, 2, new Uint8Array(16).fill(255))
+    const utf8 = (s: string) => new TextEncoder().encode(s)
+    // keyword, NUL, method 0, zlib Latin-1 text
+    const ztxt = (key: string, value: string) =>
+      pngChunk('zTXt', concat([utf8(key), [0, 0], zlibSync(utf8(value))]))
+    const file = concat([
+      png.subarray(0, 33),
+      ztxt('Copyright', 'MIT'),
+      ztxt('Author', 'Ada'),
+      png.subarray(33),
+    ])
+    const decoded = await decode(new Blob([file.slice()], { type: 'image/png' }))
+    expect(decoded.info).toEqual({ license: 'MIT', authors: [{ name: 'Ada' }] })
+  })
+
   it('a camera RAW opens as its largest embedded JPEG, turned as the file says', async () => {
     const seen: Blob[] = []
     fakeBrowser(4, 2, seen)
@@ -416,7 +465,8 @@ describe('formats of the full editor', () => {
       throw new DOMException('cannot decode', 'InvalidStateError')
     })
     await expect(decode(new Blob([jxl]))).rejects.toMatchObject({ name: 'JxlUnsupported' })
-    for (const browser of ['Safari', 'Chrome', 'Firefox']) expect(en.jxlUnsupported).toContain(browser)
+    for (const browser of ['Safari', 'Chrome', 'Firefox'])
+      expect(en.jxlUnsupported).toContain(browser)
   })
 
   it('TGA, BMP and ICO save in their own format', async () => {

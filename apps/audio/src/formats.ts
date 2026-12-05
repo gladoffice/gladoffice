@@ -2,8 +2,9 @@
 /**
  * What the Audio editor saves (docs/spec/audio.md, Formats): WAV and FLAC with our own
  * writers, MP3 and Ogg Opus with the encoders the music editor shares
- * (`@gladoffice/audio-core/encoders/*`), M4A with our own MP4 writer; M4A and Ogg only
- * where the browser's WebCodecs encoder makes them. Every encoder loads on its Save As.
+ * (`@gladoffice/audio-core/encoders/*`), M4A with our own MP4 writer (AAC from the browser's
+ * WebCodecs encoder, else the bundled one); Ogg only where the browser's WebCodecs encoder
+ * makes it. Every encoder loads on its Save As.
  */
 import type { SaveFormat } from '@gladoffice/platform'
 import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audio-core'
@@ -54,7 +55,8 @@ export const ACCEPT = '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.gladaudio,.mp4,.web
 /** the AAC encoder takes these rates; others are resampled to 48 kHz */
 const aacRate = (rate: number) => (rate === 44100 || rate === 48000 ? rate : 48000)
 
-export const AAC_BITRATE = 192000
+/** `AAC_BITRATE` of `@gladoffice/audio-core/encoders/aac-choice`, kept out of the first open */
+const AAC_BITRATE = 192000
 
 export function aacConfig(rate: number, channels: number): AudioEncoderConfig {
   return {
@@ -65,7 +67,8 @@ export function aacConfig(rate: number, channels: number): AudioEncoderConfig {
   }
 }
 
-async function encodes(config: AudioEncoderConfig): Promise<boolean> {
+/** whether the browser's own WebCodecs encoder takes `config` */
+export async function encodes(config: AudioEncoderConfig): Promise<boolean> {
   if (typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return false
   try {
     return !!(await AudioEncoder.isConfigSupported(config)).supported
@@ -84,7 +87,8 @@ export async function availableFormats(
   bits: 16 | 24 = 16,
 ): Promise<SaveFormat[]> {
   const [aac, opus] = await Promise.all([
-    encodes(aacConfig(rate, channels)),
+    // the browser's AAC encoder, else the bundled one, which needs only WebAssembly
+    typeof WebAssembly !== 'undefined' || encodes(aacConfig(rate, channels)),
     // the encoder's own check, so a format offered here is one Save As can write; loaded
     // with the probe, never in the first open. Offline it may be out of reach: no Ogg then
     // (docs/spec/quality.md, Data safety)
@@ -155,7 +159,17 @@ export async function encode(
     progress?.(share)
   }
   if (id === 'm4a') {
-    const { numberOfChannels, sampleRate } = aacConfig(rate, channels.length)
+    const config = aacConfig(rate, channels.length)
+    // the bundled encoder where the browser has none: mix, resample, encode and write in the
+    // encode Worker (docs/spec/audio.md, Formats)
+    if (typeof Worker !== 'undefined' && !(await encodes(config))) {
+      const { bytes } = await inWorker<{ bytes: Uint8Array }>(
+        { id, channels, rate },
+        { ...(signal ? { signal } : {}), ...(progress ? { progress } : {}) },
+      )
+      return bytes
+    }
+    const { numberOfChannels, sampleRate } = config
     const pcm = await prepare(channels, rate, numberOfChannels, sampleRate, signal)
     return (await import('./encode/m4a')).encodeM4a(pcm, sampleRate, chunk)
   }

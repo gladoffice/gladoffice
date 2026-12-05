@@ -18,10 +18,12 @@ import {
 import {
   parseRelationships,
   partPathForRels,
-  removePartOverride,
+  removePartOverrides,
   removeRelationshipById,
   type ParsedRelationship,
 } from './xlsx-sheets'
+import { holdsRelationships } from '@gladoffice/ooxml-repair/opc'
+import { PartNames } from './xlsx-part-names'
 
 export class VisualEditError extends Error {}
 
@@ -133,6 +135,7 @@ async function cleanupRemovedAnchorRelationships(
     throw new VisualEditError('The drawing is missing its relationships part.')
   }
   let relsXml = await pkg.readText(relsPath)
+  const names = new PartNames(await pkg.paths())
   const roots: OwnedPartRoot[] = []
   const kindsById = new Map<string, RemovedAnchorRelationship['kind']>()
   for (const removed of removedRelationships) {
@@ -162,7 +165,7 @@ async function cleanupRemovedAnchorRelationships(
     }
     relsXml = withoutRelationship
     if (relationship.external) continue
-    const targetPath = resolveRelTarget(drawingPath, relationship.target)
+    const targetPath = storedTarget(names, drawingPath, relationship.target)
     if (kind === 'chart') {
       if (!/^xl\/charts\/[^/]+\.xml$/.test(targetPath) || !(await pkg.has(targetPath))) {
         throw new VisualEditError('The deleted chart relationship has an invalid package target.')
@@ -178,9 +181,8 @@ async function cleanupRemovedAnchorRelationships(
     new Map([[relsPath, relsXml]]),
   )
   const contentTypesPath = '[Content_Types].xml'
-  let contentTypes = removedParts.size === 0 ? '' : await pkg.readText(contentTypesPath)
-  const originalContentTypes = contentTypes
-  for (const path of removedParts) contentTypes = removePartOverride(contentTypes, path)
+  const originalContentTypes = removedParts.size === 0 ? '' : await pkg.readText(contentTypesPath)
+  const contentTypes = removePartOverrides(originalContentTypes, removedParts, await pkg.paths())
 
   // All validation and relationship-graph reads above complete before the
   // package overlay is mutated, so unsupported chart dependencies fail closed.
@@ -202,21 +204,25 @@ async function collectUnreferencedOwnedParts(
   roots: readonly OwnedPartRoot[],
   relationshipOverrides: ReadonlyMap<string, string> = new Map(),
 ): Promise<Set<string>> {
+  // every path below is a stored entry, from the one lookup (`../media/Image1.png` names
+  // the entry stored as xl/media/image1.png; a `.RELS` part belongs to its part too)
+  const packagePaths = await pkg.paths()
+  const names = new PartNames(packagePaths)
   const closure = new Set<string>()
   const queue = [...roots]
   while (queue.length > 0) {
     const current = queue.pop() as OwnedPartRoot
     if (closure.has(current.path) || !(await pkg.has(current.path))) continue
     closure.add(current.path)
-    const childRelsPath = relsPathFor(current.path)
-    if (!(await pkg.has(childRelsPath))) continue
+    const childRelsPath = names.find(relsPathFor(current.path))
+    if (childRelsPath === undefined) continue
     closure.add(childRelsPath)
     if (!current.recursive) continue
     const childRelationships =
       relationshipOverrides.get(childRelsPath) ?? (await pkg.readText(childRelsPath))
     for (const relationship of parseRelationships(childRelationships)) {
       if (relationship.external) continue
-      const targetPath = resolveRelTarget(current.path, relationship.target)
+      const targetPath = storedTarget(names, current.path, relationship.target)
       if (
         !CHART_OWNED_RELATIONSHIP_TYPES.test(relationship.type) ||
         !CHART_OWNED_PATHS.test(targetPath)
@@ -230,28 +236,28 @@ async function collectUnreferencedOwnedParts(
   }
 
   const retained = new Set<string>()
-  const packagePaths = await pkg.paths()
   for (const relsPath of packagePaths) {
-    if (!relsPath.endsWith('.rels') || closure.has(relsPath)) continue
-    const owner = partPathForRels(relsPath)
+    if (!/\.rels$/i.test(relsPath) || closure.has(relsPath)) continue
+    const owner = names.find(partPathForRels(relsPath)) ?? partPathForRels(relsPath)
     const relationships = relationshipOverrides.get(relsPath) ?? (await pkg.readText(relsPath))
     for (const relationship of parseRelationships(relationships)) {
       if (relationship.external) continue
-      const target = resolveRelTarget(owner, relationship.target)
+      const target = storedTarget(names, owner, relationship.target)
       if (closure.has(target)) retained.add(target)
     }
   }
   const propagate = [...retained]
   while (propagate.length > 0) {
     const source = propagate.pop() as string
-    const childRelsPath = relsPathFor(source)
-    if (!closure.has(childRelsPath) || retained.has(childRelsPath)) continue
+    const childRelsPath = names.find(relsPathFor(source))
+    if (childRelsPath === undefined || !closure.has(childRelsPath) || retained.has(childRelsPath))
+      continue
     retained.add(childRelsPath)
     const childRelationships =
       relationshipOverrides.get(childRelsPath) ?? (await pkg.readText(childRelsPath))
     for (const relationship of parseRelationships(childRelationships)) {
       if (relationship.external) continue
-      const target = resolveRelTarget(source, relationship.target)
+      const target = storedTarget(names, source, relationship.target)
       if (closure.has(target) && !retained.has(target)) {
         retained.add(target)
         propagate.push(target)
@@ -259,6 +265,11 @@ async function collectUnreferencedOwnedParts(
     }
   }
   return new Set([...closure].filter((path) => !retained.has(path)))
+}
+
+/// The stored entry a relationship target names, else the name the OPC rule resolves.
+function storedTarget(names: PartNames, owner: string, target: string): string {
+  return names.target(owner, target) ?? resolveRelTarget(owner, target)
 }
 
 /**
@@ -277,10 +288,7 @@ async function cleanupEmptyDrawingHookup(
   )?.[1]
   if (inner === undefined || inner.trim() !== '') return
   const drawingRelsPath = relsPathFor(drawingPath)
-  if (
-    (await pkg.has(drawingRelsPath)) &&
-    /<Relationship\b/.test(await pkg.readText(drawingRelsPath))
-  ) {
+  if ((await pkg.has(drawingRelsPath)) && holdsRelationships(await pkg.readText(drawingRelsPath))) {
     return
   }
 
@@ -324,11 +332,12 @@ async function cleanupEmptyDrawingHookup(
   if (withoutRelationship === worksheetRels) return
   const contentTypesPath = '[Content_Types].xml'
   const contentTypes = await pkg.readText(contentTypesPath)
-  const stripped = removePartOverride(contentTypes, drawingPath)
+  const stripped = removePartOverrides(contentTypes, [drawingPath], await pkg.paths())
 
   pkg.write(owner, withoutHookup)
   touchedEntries.add(owner)
-  if (/<Relationship\b/.test(withoutRelationship)) {
+  // empty only when the reader finds no relationship left (any prefix, comments ignored)
+  if (holdsRelationships(withoutRelationship)) {
     pkg.write(relsPath, withoutRelationship)
     touchedEntries.add(relsPath)
   } else {

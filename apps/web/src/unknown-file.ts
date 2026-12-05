@@ -47,12 +47,10 @@ export async function routeUnknown(file: Pick<OfficeFile, 'bytes'>): Promise<Rou
  */
 export async function documentKind(bytes: Uint8Array): Promise<string | undefined> {
   try {
-    const { unzipSync } = await import('fflate')
-    const files = unzipSync(bytes, {
-      filter: (file) => file.name === 'document.json' && file.originalSize < 2 ** 28,
-    })
+    const { unpackPackage } = await import('@gladoffice/platform/package-folder')
+    const files = unpackPackage(bytes, (name, size) => name === 'document.json' && size < 2 ** 28)
     const kind = (
-      JSON.parse(new TextDecoder().decode(files['document.json'])) as { kind?: unknown }
+      JSON.parse(new TextDecoder().decode(files.get('document.json'))) as { kind?: unknown }
     ).kind
     return typeof kind === 'string' ? kind : undefined
   } catch {

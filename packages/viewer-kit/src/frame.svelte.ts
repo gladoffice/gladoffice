@@ -167,6 +167,8 @@ export async function mountViewer(
         ...(notice ? { notice } : {}),
       })),
     focus: () => viewer.focus?.(),
+    // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
+    ...(viewer.playback ? { playback: (command) => viewer.playback?.(command) } : {}),
     // a viewer has no AI controls of its own: the shell's dock is the only one
     setAi() {},
     setLang(lang) {

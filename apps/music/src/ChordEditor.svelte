@@ -2,7 +2,7 @@
 <script lang="ts">
   import { diatonicChords, parseKey } from '@gladoffice/music-core'
   import { translate, type MusicKey, type MusicMessage, type MusicStrings } from './strings'
-  import { fitOverlay, showPopover } from './overlay'
+  import { closeInEditor, fitOverlay, showPopover } from './overlay'
   import type { Params } from '@gladoffice/i18n'
 
   let {
@@ -46,16 +46,18 @@
   }
 </script>
 
-<!-- an auto popover: Escape and a press outside close it (docs/spec/quality.md, Web
-     platform); the score's shortcuts never see the keys typed here -->
+<!-- a manual popover: Escape and a press elsewhere in the editor close it (docs/spec/quality.md,
+     Web platform); leaving the tab never does, so a chord being typed stays (shell.md,
+     Background tabs rest); the score's shortcuts never see the keys typed here -->
 <div
   class="music-popover gladoffice-dialog"
-  popover="auto"
+  popover="manual"
   role="dialog"
   tabindex="-1"
   aria-label={t('chordAt', { bar, beat })}
   use:showPopover
   use:fitOverlay={{ ...at, gap: 12 }}
+  use:closeInEditor={{ close: onClose }}
   ontoggle={(event) => event.newState === 'closed' && onClose()}
   onkeydown={(event) => event.stopPropagation()}
 >

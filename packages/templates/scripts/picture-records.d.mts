@@ -28,8 +28,10 @@ export interface LibraryRecord {
   subject?: string
   flags?: string[]
   thumb?: true
+  /** drawn nearest-neighbour at any size: a pixel picture (IMAGES.md §11c) */
+  pixelated?: true
   library?: false
-  reason?: 'role' | 'decoration' | 'kind' | 'listed' | 'unused'
+  reason?: 'role' | 'decoration' | 'kind' | 'listed' | 'unused' | 'pixel'
   kind?: PictureKind
   orientation?: 'landscape' | 'portrait' | 'square'
   /** the palette's colour names, most area first */
@@ -135,6 +137,7 @@ export interface IndexNames {
 
 export const LIBRARY_VERSION: number
 export const LIBRARY_REASONS: readonly string[]
+export const PIXEL_ORIGIN: 'pixel'
 export const NON_LIBRARY_KINDS: readonly string[]
 export const NON_LIBRARY_ROLES: readonly string[]
 export const INDEX_VERSION: number
@@ -147,6 +150,7 @@ export const INDEX_FLAGS: Readonly<{
   photo: number
   illustration: number
   texture: number
+  pixelated: number
 }>
 export const PICTURE_KINDS: readonly PictureKind[]
 export const COLOUR_NAMES: readonly ColourName[]

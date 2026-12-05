@@ -36,7 +36,7 @@ export const ZOOM_STEP = 1.25
 function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'z') {
     event.preventDefault()
-    // A pen or polygon draft gives back its last point before the document is undone.
+    // A pen draft gives back its last point before the document is undone.
     if (event.shiftKey) editor.document.redo()
     else if (!editor.tool.removeDraftPoint()) editor.document.undo()
     return
@@ -235,7 +235,6 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
     r: 'rect',
     e: 'ellipse',
     l: 'line',
-    g: 'polygon',
     p: 'pen',
     t: 'text',
     h: 'hand',

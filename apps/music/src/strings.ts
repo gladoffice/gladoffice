@@ -192,6 +192,13 @@ export const en = {
   // the lyrics field's accessible name and the status line while it is open
   lyricField: 'Lyrics, verse {verse}, bar {bar}, note {note}',
   lyricsNoNotes: 'No notes to put words under.',
+  // owner decision, 2026-12-03 (docs/spec/music/editor.md, Lyric versions)
+  lyricsVersions: 'Lyrics version',
+  lyricsNewVersion: 'New version…',
+  lyricsRenameVersion: 'Rename…',
+  lyricsDeleteVersion: 'Delete version',
+  lyricsVersionLanguage: 'Language',
+  lyricsVersionName: 'Name (optional)',
   marksNeedNote: 'Select a note, not a rest, for this mark.',
   marksNeedText: 'Type the words to add.',
   dynamic: 'Dynamic',
@@ -617,9 +624,33 @@ export const en = {
   // owner decision, 2026-11-30 (docs/spec/music/format-ops.md, Renamed and removed instruments)
   issueUnknownPreset: 'This version has no instrument “{preset}”; the track plays as {fallback}.',
   issueUnusedParam: 'The setting “{parameter}” of {preset} is no longer used.',
+  // owner decision, 2026-11-30 (docs/spec/music.md, Instrument sounds as data)
+  keepSounds: 'Keep the instrument sounds in the file',
+  issueVoiceSampled:
+    'This file uses sampled instruments, which this version cannot play yet; the track plays as {fallback}.',
+  issueVoiceUnplayable:
+    'The sound kept for this track needs a newer GladOffice; the track plays as {fallback}.',
+  sampledFile:
+    'This song uses sampled instruments, which this version cannot play yet. It is read-only here; use Save As to keep a copy without the samples.',
+  // a Save refused, as the score would not open again (docs/spec/music/format-ops.md, setBar)
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 }
 export type MusicKey = keyof typeof en
-export type MusicStrings = Record<MusicKey, string>
+/** English keys still waiting for their translations: until then they show in English. */
+type PendingKey =
+  | 'keepSounds'
+  | 'issueVoiceSampled'
+  | 'issueVoiceUnplayable'
+  | 'sampledFile'
+  | 'lyricsVersions'
+  | 'lyricsNewVersion'
+  | 'lyricsRenameVersion'
+  | 'lyricsDeleteVersion'
+  | 'lyricsVersionLanguage'
+  | 'lyricsVersionName'
+export type MusicStrings = Record<Exclude<MusicKey, PendingKey>, string> &
+  Partial<Record<PendingKey, string>>
 export interface MusicMessage {
   key: MusicKey
   params?: Params

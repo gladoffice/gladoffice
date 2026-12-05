@@ -13,7 +13,12 @@ vi.mock('../src/lib/workspace/tabs', () => ({ replaceTab: vi.fn() }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
 vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key }))
 
-import { chooseLibraryItem, type ChooseHost, type LibraryChoice } from '../src/lib/library-choose'
+import {
+  chooseLibraryItem,
+  pictureInsert,
+  type ChooseHost,
+  type LibraryChoice,
+} from '../src/lib/library-choose'
 import type { Tab } from '../src/lib/workspace.svelte'
 import { tileKind } from '../src/file-kind'
 import { templateEditor } from '../src/template-counts'
@@ -317,4 +322,33 @@ it("the Templates panel's library sends a template to its own editor only", asyn
   expect(await chooseLibraryItem(template('web'), { insert: 'deck' }, close, host)).toBe('new')
   expect(sent).toHaveLength(1)
   expect(ids()).toEqual(['deck', 'new-1'])
+})
+
+it('a pixelated pick goes into the insert payload', () => {
+  const file = {
+    id: 'f',
+    name: 'knight.png',
+    bytes: new Uint8Array(),
+    mimeType: 'image/png',
+    lastModified: 0,
+  }
+  expect(pictureInsert(file, { pixelated: true })).toEqual({
+    library: 'pictures',
+    file,
+    pixelated: true,
+  })
+  expect(pictureInsert(file, { pixelated: true }, 'background')).toEqual({
+    library: 'pictures',
+    file,
+    into: 'background',
+    pixelated: true,
+  })
+  // only when set; the title becomes the layer name
+  expect(pictureInsert(file, {})).toEqual({ library: 'pictures', file })
+  expect(pictureInsert(file, { pixelated: false })).toEqual({ library: 'pictures', file })
+  expect(pictureInsert(file, { title: 'Knight' })).toEqual({
+    library: 'pictures',
+    file,
+    name: 'Knight',
+  })
 })

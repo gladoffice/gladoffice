@@ -4,7 +4,9 @@
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync } from 'fflate'
 import {
+  crlfEntries,
   fsaDirectory,
+  openPackageFolder,
   packageMimetype,
   packPackage,
   prepareSaveFolder,
@@ -14,46 +16,94 @@ import {
   type PackageDirectory,
 } from '../src/package-folder'
 import { fsaHandle } from './fsa-memory'
+import { refusing } from './doc-format'
 
 const DOC = 'application/vnd.gladoffice.document+zip'
 
 /** A folder in memory that counts what is written and removed. */
 class MemoryDirectory implements PackageDirectory {
   readonly entries = new Map<string, Uint8Array | MemoryDirectory>()
+  /** names listed as `other`: a link, or a name the desktop app cannot read as UTF-8 */
+  readonly others = new Set<string>()
   writes: string[] = []
   removes: string[] = []
+  /** a write that fails, by its name in this folder */
+  failing?: (name: string) => boolean
   readonly name: string
-  constructor(name = 'root') {
+  /** every write and remove of the whole tree, in the order they happened */
+  readonly ops: string[]
+  /** a case- and normalisation-insensitive volume (APFS, NTFS): a name is found in any letter
+   * case or Unicode form and keeps its spelling */
+  readonly folds: boolean
+  readonly prefix: string
+  constructor(name = 'root', ops: string[] = [], folds = false, prefix = '') {
     this.name = name
+    this.ops = ops
+    this.folds = folds
+    this.prefix = prefix
   }
-  async list() {
-    return [...this.entries].map(([name, value]) => ({
+  /** the name as this folder holds it */
+  private key(name: string) {
+    if (!this.folds) return name
+    const fold = (text: string) => text.normalize('NFKC').toUpperCase().toLowerCase()
+    for (const held of this.entries.keys()) if (fold(held) === fold(name)) return held
+    return name
+  }
+  async list(limit?: number) {
+    const listed = [...this.entries].map(([name, value]) => ({
       name,
-      kind: value instanceof MemoryDirectory ? ('directory' as const) : ('file' as const),
+      kind: this.others.has(name)
+        ? ('other' as const)
+        : value instanceof MemoryDirectory
+          ? ('directory' as const)
+          : ('file' as const),
     }))
+    if (limit !== undefined && listed.length > limit) throw new Error(`${this.name}: too many`)
+    return listed
   }
-  async read(name: string) {
-    const value = this.entries.get(name)
+  /** every file read, by its path */
+  readonly reads: string[] = []
+  /** a file's size, as a browser's `File` gives it without reading it */
+  async size(name: string) {
+    const value = this.entries.get(this.key(name))
     if (!(value instanceof Uint8Array)) throw new Error(`no file ${name}`)
+    return value.length
+  }
+  async read(name: string, max?: number) {
+    this.reads.push(`${this.prefix}${name}`)
+    const value = this.entries.get(this.key(name))
+    if (!(value instanceof Uint8Array)) throw new Error(`no file ${name}`)
+    if (max !== undefined && value.length > max) throw new Error(`${name} is too large`)
     return value.slice()
   }
-  async size(name: string) {
-    return (await this.read(name)).length
-  }
   async write(name: string, bytes: Uint8Array) {
-    this.writes.push(name)
-    this.entries.set(name, bytes.slice())
+    if (this.failing?.(name)) throw new Error(`cannot write ${name}`)
+    const key = this.key(name)
+    if (this.entries.get(key) instanceof MemoryDirectory) throw new Error(`${name} is a folder`)
+    this.writes.push(key)
+    this.ops.push(`write ${this.prefix}${name}`)
+    this.entries.set(key, bytes.slice())
   }
-  async remove(name: string) {
-    this.removes.push(name)
-    this.entries.delete(name)
+  /** only when still of `kind`, never recursive: anything else is left */
+  async remove(name: string, kind: 'file' | 'directory') {
+    const key = this.key(name)
+    const value = this.entries.get(key)
+    if (value === undefined || this.others.has(key)) return
+    if (value instanceof MemoryDirectory !== (kind === 'directory')) return
+    if (value instanceof MemoryDirectory && value.entries.size) return
+    this.removes.push(key)
+    this.ops.push(`remove ${this.prefix}${name}`)
+    this.entries.delete(key)
   }
   async directory(name: string, create = false) {
-    const value = this.entries.get(name)
+    const key = this.key(name)
+    const value = this.entries.get(key)
     if (value instanceof MemoryDirectory) return value
-    if (!create || value) throw new Error(`no folder ${name}`)
-    const made = new MemoryDirectory(name)
-    this.entries.set(name, made)
+    // what a browser's handle says: a file there, or nothing
+    if (!create || value)
+      throw new DOMException(`no folder ${name}`, value ? 'TypeMismatchError' : 'NotFoundError')
+    const made = new MemoryDirectory(name, this.ops, this.folds, `${this.prefix}${name}/`)
+    this.entries.set(key, made)
     return made
   }
   /** every write and remove below this folder, by path */
@@ -71,23 +121,44 @@ class MemoryDirectory implements PackageDirectory {
   reset() {
     this.writes = []
     this.removes = []
+    this.ops.length = 0
     for (const value of this.entries.values()) if (value instanceof MemoryDirectory) value.reset()
   }
+}
+
+const MIB = 1024 ** 2
+const GLAD = 'application/vnd.gladoffice.design+zip'
+/** a medium's name part: 16 hex digits */
+const HASH = '0123456789abcdef'
+
+/** `dir`'s listing gives these sizes for its files, as a large file's would, unread */
+function sized(dir: MemoryDirectory, sizes: Record<string, number>) {
+  const list = dir.list.bind(dir)
+  dir.list = async (limit?: number) =>
+    (await list(limit)).map((entry) =>
+      entry.name in sizes ? { ...entry, size: sizes[entry.name]! } : entry,
+    )
 }
 
 const files = (entries: Record<string, string>) =>
   new Map(Object.entries(entries).map(([name, text]) => [name, strToU8(text)]))
 
+/** a .gladdoc's entries: its `mimetype`, a manifest naming `parts`, and `entries` */
+const doc = (entries: Record<string, string>, parts: object[] = []) =>
+  files({ mimetype: DOC, 'document.json': JSON.stringify({ parts }), ...entries })
+
 describe('package folders', () => {
   it('a .gladdoc folder opens and saves only changed files', async () => {
     const dir = new MemoryDirectory()
-    const first = files({
-      mimetype: DOC,
-      'document.json': '{"format":"gladdoc","schema":1}',
-      'body.gdt': 'a1b2c3d4 Hello\n',
-      'comments/0001.json': '{}',
-      'media/0123456789abcdef.png': 'png',
-    })
+    const parts = [{ file: 'body.gdt' }, { dir: 'comments' }, { entities: 'styles' }]
+    const first = doc(
+      {
+        'body.gdt': 'a1b2c3d4 Hello\n',
+        'comments/0001.gdt': 'c',
+        'media/0123456789abcdef.png': 'png',
+      },
+      parts,
+    )
     await writePackageFolder(dir, first)
     const git = await dir.directory('.git', true)
     await git.write('HEAD', strToU8('ref'))
@@ -100,13 +171,12 @@ describe('package folders', () => {
 
     const second = new Map(opened)
     second.set('body.gdt', strToU8('a1b2c3d4 Hello there\n'))
-    second.delete('comments/0001.json')
-    second.set('styles/Heading1.json', strToU8('{}'))
+    second.delete('comments/0001.gdt')
+    second.set('styles/Heading1.xml', strToU8('<s/>'))
     const result = await writePackageFolder(dir, second)
     expect(result).toMatchObject({
-      // the subfolders' files before the top-level ones (a manifest is written last)
-      written: ['styles/Heading1.json', 'body.gdt'],
-      removed: ['comments/0001.json', 'comments'],
+      written: ['body.gdt', 'styles/Heading1.xml'],
+      removed: ['comments/0001.gdt', 'comments'],
     })
     // the dot-files and the dot-folder are never touched or read
     expect(dir.entries.has('.git')).toBe(true)
@@ -116,15 +186,20 @@ describe('package folders', () => {
 
   it('a system file in a folder (Thumbs.db, desktop.ini) is not an entry, and a save never removes it', async () => {
     const dir = new MemoryDirectory()
-    await writePackageFolder(dir, files({ mimetype: DOC, 'body.gdt': 'x\n' }))
+    const parts = [{ file: 'body.gdt' }]
+    await writePackageFolder(dir, doc({ 'body.gdt': 'x\n' }, parts))
     await dir.write('Thumbs.db', strToU8('thumbs'))
     await dir.write('desktop.ini', strToU8('[x]'))
     await dir.write('.DS_Store', strToU8('ds'))
-    expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual(['body.gdt', 'mimetype'])
-    const result = await writePackageFolder(dir, files({ mimetype: DOC, 'body.gdt': 'y\n' }))
+    expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual([
+      'body.gdt',
+      'document.json',
+      'mimetype',
+    ])
+    const result = await writePackageFolder(dir, doc({ 'body.gdt': 'y\n' }, parts))
     expect(result.removed).toEqual([])
     expect([...dir.entries.keys()].sort()).toEqual(
-      ['.DS_Store', 'Thumbs.db', 'body.gdt', 'desktop.ini', 'mimetype'].sort(),
+      ['.DS_Store', 'Thumbs.db', 'body.gdt', 'desktop.ini', 'document.json', 'mimetype'].sort(),
     )
   })
 
@@ -163,44 +238,43 @@ describe('package folders', () => {
     const png = strToU8('a\r\nb')
     const first = files({
       mimetype: DOC,
-      'document.json': '{\n  "a": 1\n}\n',
-      'text/body.gdt': 'one\ntwo\n',
+      'document.json': '{\n  "parts": []\n}\n',
+      'parts/body.gdt': 'one\ntwo\n',
     })
-    first.set('media/0123456789abcdef.png', png)
+    // a binary part (a medium, named by its hash, is never compared at all)
+    first.set('parts/picture.png', png)
     await writePackageFolder(dir, first)
     // git on Windows (core.autocrlf, or text eol=crlf) wrote the text files with CRLF
     const crlf = (text: string) => strToU8(text.replace(/\n/g, '\r\n'))
-    await dir.write('document.json', crlf('{\n  "a": 1\n}\n'))
-    await (await dir.directory('text')).write('body.gdt', crlf('one\ntwo\n'))
+    await dir.write('document.json', crlf('{\n  "parts": []\n}\n'))
+    await (await dir.directory('parts')).write('body.gdt', crlf('one\ntwo\n'))
     dir.reset()
     // the same package: nothing is written, though the bytes differ in their line ends
     const same = await writePackageFolder(dir, first)
     expect(same).toMatchObject({ written: [], removed: [] })
     expect(dir.log()).toEqual({ writes: [], removes: [] })
     // its entries come back as the folder holds them: the checkout's CRLF
-    expect(strFromU8(same.entries.get('text/body.gdt')!)).toBe('one\r\ntwo\r\n')
+    expect(strFromU8(same.entries.get('parts/body.gdt')!)).toBe('one\r\ntwo\r\n')
     // one line changed: that file is written, still CRLF, and nothing else
     const next = new Map(first)
-    next.set('text/body.gdt', strToU8('one\ntwo changed\n'))
+    next.set('parts/body.gdt', strToU8('one\ntwo changed\n'))
     expect(await writePackageFolder(dir, next)).toMatchObject({
-      written: ['text/body.gdt'],
+      written: ['parts/body.gdt'],
       removed: [],
     })
-    expect(strFromU8(await (await dir.directory('text')).read('body.gdt'))).toBe(
+    expect(strFromU8(await (await dir.directory('parts')).read('body.gdt'))).toBe(
       'one\r\ntwo changed\r\n',
     )
-    expect(strFromU8(await dir.read('document.json'))).toBe('{\r\n  "a": 1\r\n}\r\n')
+    expect(strFromU8(await dir.read('document.json'))).toBe('{\r\n  "parts": []\r\n}\r\n')
     // an LF file stays LF, and a binary entry is written exactly as given
     const mixed = new Map(next)
-    mixed.set('media/0123456789abcdef.png', strToU8('a\nb'))
+    mixed.set('parts/picture.png', strToU8('a\nb'))
     await writePackageFolder(dir, mixed)
-    expect(strFromU8(await (await dir.directory('media')).read('0123456789abcdef.png'))).toBe(
-      'a\nb',
-    )
+    expect(strFromU8(await (await dir.directory('parts')).read('picture.png'))).toBe('a\nb')
     const lf = new MemoryDirectory()
     await writePackageFolder(lf, first)
     await writePackageFolder(lf, next)
-    expect(strFromU8(await (await lf.directory('text')).read('body.gdt'))).toBe(
+    expect(strFromU8(await (await lf.directory('parts')).read('body.gdt'))).toBe(
       'one\ntwo changed\n',
     )
   })
@@ -273,13 +347,718 @@ describe('package folders', () => {
     )
   })
 
+  it('a folder the document no longer uses keeps a subfolder that holds only dot-files', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(
+      dir,
+      doc({ 'media/a.png': 'a', 'media/archive/x.txt': 'x', 'media/archive/y.txt': 'y' }),
+    )
+    const archive = await (await dir.directory('media')).directory('archive')
+    await archive.write('.keep', strToU8(''))
+    await writePackageFolder(dir, doc({}))
+    expect([...(await (await dir.directory('media')).directory('archive')).entries.keys()]).toEqual(
+      ['.keep'],
+    )
+    expect([...(await dir.directory('media')).entries.keys()]).toEqual(['archive'])
+  })
+
+  it('a folder over the package limits is refused before its files are read', async () => {
+    const dir = new MemoryDirectory()
+    await dir.write('mimetype', strToU8(DOC))
+    await dir.write('big.bin', new Uint8Array(1))
+    const read = dir.read.bind(dir)
+    const reads: string[] = []
+    dir.read = async (name: string) => {
+      reads.push(name)
+      return read(name)
+    }
+    const list = dir.list.bind(dir)
+    dir.list = async () =>
+      (await list()).map((entry) =>
+        entry.name === 'big.bin' ? { ...entry, size: 3 * 1024 ** 3 } : entry,
+      )
+    await expect(readPackageFolder(dir)).rejects.toMatchObject({ code: 'io-error' })
+    expect(reads).not.toContain('big.bin')
+
+    const many = new MemoryDirectory()
+    await many.write('mimetype', strToU8(DOC))
+    for (let at = 0; at < 20_000; at++) many.entries.set(`f${at}`, new Uint8Array())
+    await expect(readPackageFolder(many)).rejects.toMatchObject({ code: 'io-error' })
+
+    // empty folders count too: they cost a listing each
+    const folders = new MemoryDirectory()
+    await folders.write('mimetype', strToU8(DOC))
+    for (let at = 0; at < 20_000; at++) folders.entries.set(`d${at}`, new MemoryDirectory())
+    await expect(readPackageFolder(folders)).rejects.toMatchObject({ code: 'io-error' })
+  })
+
+  it('a folder whose mimetype file is huge is not a package and is never read', async () => {
+    const dir = new MemoryDirectory()
+    await dir.write('mimetype', strToU8(DOC))
+    const reads: string[] = []
+    const read = dir.read.bind(dir)
+    dir.read = async (name: string) => {
+      reads.push(name)
+      return read(name)
+    }
+    const list = dir.list.bind(dir)
+    dir.list = async () =>
+      (await list()).map((entry) =>
+        entry.name === 'mimetype' ? { ...entry, size: 2 * 1024 ** 3 } : entry,
+      )
+    await expect(openPackageFolder(dir, [DOC])).rejects.toMatchObject({ code: 'not-a-package' })
+    await expect(prepareSaveFolder(dir, 'report.gladdoc', DOC)).resolves.toBeDefined()
+    expect(reads).toEqual([])
+  })
+
+  it('an entry name that leaves the folder or names a dot-file is refused before anything is written', async () => {
+    for (const name of [
+      '../sibling.txt',
+      'media/../../x',
+      '/abs',
+      'a//b',
+      './x',
+      '.git/config',
+      'media/.keep',
+      'a\\b',
+      'C:x.png',
+      'media/a.png:stream',
+      '',
+    ]) {
+      const dir = new MemoryDirectory()
+      await expect(
+        writePackageFolder(dir, files({ mimetype: DOC, 'document.gdt': 'x', [name]: 'bad' })),
+      ).rejects.toMatchObject({ code: 'io-error' })
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+    }
+  })
+
+  it('a file that replaces a folder holding dot-files is refused, nothing written', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(
+      dir,
+      files({ mimetype: DOC, 'document.json': '{}', 'media/cover.png/a.png': 'a' }),
+    )
+    const cover = await (await dir.directory('media')).directory('cover.png')
+    await cover.write('.keep', strToU8('mine'))
+    dir.reset()
+    await expect(
+      writePackageFolder(
+        dir,
+        files({ mimetype: DOC, 'document.json': '{"new":1}', 'media/cover.png': 'png' }),
+      ),
+    ).rejects.toMatchObject({ code: 'io-error' })
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    expect([
+      ...(await (await dir.directory('media')).directory('cover.png')).entries.keys(),
+    ]).toContain('.keep')
+  })
+
+  it('a folder holding a link or an unreadable name is never removed', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(
+      dir,
+      doc({ 'media/old/x.png': 'x', 'media/old/link': 'l', 'media/a.png': 'a' }),
+    )
+    const old = await (await dir.directory('media')).directory('old')
+    old.others.add('link')
+    dir.reset()
+    // a link in the folder refuses the save (r15, Folder contents): nothing goes, the link
+    // and its folder stay; a file in its place, or over the link itself, the same
+    for (const name of [undefined, 'media/old', 'media/old/link']) {
+      await expect(
+        writePackageFolder(
+          dir,
+          name
+            ? files({ mimetype: DOC, 'media/a.png': 'b', [name]: 'f' })
+            : doc({ 'media/a.png': 'a' }),
+        ),
+      ).rejects.toMatchObject({ code: 'io-error' })
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+    }
+    expect([...old.entries.keys()].sort()).toEqual(['link', 'x.png'])
+  })
+
+  it('entries where one is a file and a folder at once are refused', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, files({ mimetype: DOC, assets: 'old' }))
+    dir.reset()
+    await expect(
+      writePackageFolder(dir, files({ mimetype: DOC, assets: 'new', 'assets/cover.png': 'png' })),
+    ).rejects.toMatchObject({ code: 'io-error' })
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    expect(strFromU8(await dir.read('assets'))).toBe('old')
+  })
+
+  it('a save the reader could not open again is refused before anything is written', async () => {
+    const dir = new MemoryDirectory()
+    // 7,000 entries in 14,000 folders: 21,000 entries on disk, over the reader's 20,000
+    const many = new Map([['mimetype', strToU8(DOC)]])
+    for (let at = 0; at < 7_000; at++) many.set(`d${at}/sub/x`, new Uint8Array())
+    await expect(writePackageFolder(dir, many)).rejects.toMatchObject({ code: 'io-error' })
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    // a full root with its dot-entries: one more file and its listing is over the limit
+    const full = new MemoryDirectory()
+    const entries = new Map([['mimetype', strToU8(DOC)]])
+    for (let at = 0; at < 19_998; at++) entries.set(`f${at}`, new Uint8Array())
+    for (const [name, bytes] of entries) full.entries.set(name, bytes)
+    for (let at = 0; at < 65; at++) full.entries.set(`.dot${at}`, new Uint8Array())
+    entries.set('one-more', new Uint8Array())
+    await expect(writePackageFolder(full, entries)).rejects.toMatchObject({ code: 'io-error' })
+    expect(full.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('a huge file the save replaces is never read', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'media/a.png': 'old' }))
+    const media = await dir.directory('media')
+    // within the package's 256 MiB a file, so the folder is still its package
+    sized(media, { 'a.png': 200 * MIB })
+    media.reads.length = 0
+    const saved = await writePackageFolder(dir, doc({ 'media/a.png': 'new' }))
+    expect(media.reads).toEqual([])
+    expect(saved.written).toEqual(['media/a.png'])
+    expect(strFromU8(await media.read('a.png'))).toBe('new')
+  })
+
+  it('a save reads no medium, kept or replaced: only the text its format asks for', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'media/a.png': 'aaa', 'media/b.png': 'bbb' }))
+    await (await dir.directory('media')).write('theirs.png', strToU8('mine'))
+    const media = await dir.directory('media')
+    media.reads.length = 0
+    dir.reads.length = 0
+    await writePackageFolder(dir, doc({ 'media/a.png': 'AAAA' }))
+    expect(media.reads).toEqual([])
+    // the format's manifest, and the text files of the same size compared
+    expect(new Set(dir.reads)).toEqual(new Set(['mimetype', 'document.json']))
+  })
+
+  it('the media a save keeps are held to the limits the package is read again within', async () => {
+    // a .gladdoc opens as its ZIP form: 256 MiB a file; a .glad's folder reader: 1 GiB a file
+    for (const [entries, size] of [
+      [doc({}), 300 * MIB],
+      [files({ mimetype: GLAD, kind: 'design' }), 1.1 * 1024 * MIB],
+    ] as const) {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, entries)
+      // a medium of the package, kept: counted by its listed size, never read; over the
+      // limit, the folder is no package its reader opens, and owns nothing
+      const media = (await dir.directory('media', true)) as MemoryDirectory
+      media.entries.set('0123456789abcdef.bin', strToU8('x'))
+      sized(media, { '0123456789abcdef.bin': size })
+      dir.reset()
+      media.reads.length = 0
+      await expect(writePackageFolder(dir, entries)).rejects.toThrow(/Save it under another name/)
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+      expect(media.reads).toEqual([])
+    }
+  })
+
+  it('a kept file the reader would refuse, such as pages/notes.txt, refuses the save', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    // a note the document does not list (one below parts/ is the package's, by decision)
+    await dir.write('notes.txt', strToU8('mine'))
+    dir.reset()
+    refusing.add('notes.txt')
+    try {
+      await expect(writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))).rejects.toThrow(
+        /Save it under another name/,
+      )
+    } finally {
+      refusing.clear()
+    }
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    expect(strFromU8(await dir.read('notes.txt'))).toBe('mine')
+  })
+
+  it('without its format in the table a save writes over nothing and removes nothing', async () => {
+    const glad = (pages: Record<string, string>) =>
+      files({ mimetype: GLAD, 'document.json': '{}', ...pages })
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, glad({ 'pages/a.json': '{}' }))
+    dir.reset()
+    await expect(writePackageFolder(dir, glad({ 'pages/b.json': '{}' }))).rejects.toThrow(
+      /Save it under another name/,
+    )
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('a file the previous package does not list is never adopted, even with the same bytes', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({}))
+    // the user's own file, which the document does not list
+    await dir.write('notes.txt', strToU8('mine'))
+    dir.reset()
+    // the same bytes saved there: refused, so a later save cannot remove the user's copy
+    await expect(writePackageFolder(dir, doc({ 'notes.txt': 'mine' }))).rejects.toThrow(
+      /Save it under another name/,
+    )
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('an unchanged medium is never read, at the same length either: its name is its hash', async () => {
+    const dir = new MemoryDirectory()
+    const video = `media/${HASH}.mp4`
+    await writePackageFolder(dir, doc({ [video]: 'frames', 'parts/a.gdt': 'a' }))
+    const media = await dir.directory('media')
+    media.reads.length = 0
+    dir.reset()
+    const saved = await writePackageFolder(dir, doc({ [video]: 'frames', 'parts/a.gdt': 'b' }))
+    expect(media.reads).toEqual([])
+    expect(saved.written).toEqual(['parts/a.gdt'])
+  })
+
+  it('a medium of another size under its name is written again, unread: a damaged one repaired', async () => {
+    const dir = new MemoryDirectory()
+    const picture = `media/${HASH}.png`
+    await writePackageFolder(dir, doc({ [picture]: 'pixels' }))
+    const media = await dir.directory('media')
+    // the file was cut to nothing
+    media.entries.set(`${HASH}.png`, new Uint8Array())
+    media.reads.length = 0
+    const saved = await writePackageFolder(dir, doc({ [picture]: 'pixels' }))
+    expect(saved.written).toEqual([picture])
+    expect(media.reads).toEqual([])
+    expect(strFromU8(await media.read(`${HASH}.png`))).toBe('pixels')
+  })
+
+  it('an unreadable or oversized file beside the package never fails its open, and is not read', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    dir.entries.set('backup.bin', strToU8('x'))
+    dir.entries.set('locked.bin', strToU8('x'))
+    // 3 GiB by its listing: over every package limit
+    sized(dir, { 'backup.bin': 3 * 1024 * MIB })
+    const read = dir.read.bind(dir)
+    dir.read = async (name: string, max?: number) => {
+      if (name === 'locked.bin') throw new DOMException('locked', 'NotReadableError')
+      return read(name, max)
+    }
+    dir.reads.length = 0
+    const opened = await openPackageFolder(dir, [DOC])
+    expect([...opened.keys()].sort()).toEqual(['document.json', 'mimetype', 'parts/a.gdt'])
+    expect(dir.reads).not.toContain('backup.bin')
+    expect(dir.reads).not.toContain('locked.bin')
+    // and a save over it changes the package's own file, leaving both where they are
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))
+    expect(strFromU8(await (await dir.directory('parts')).read('a.gdt'))).toBe('b')
+    expect(dir.entries.has('backup.bin') && dir.entries.has('locked.bin')).toBe(true)
+    expect(dir.reads).not.toContain('backup.bin')
+    expect(dir.reads).not.toContain('locked.bin')
+  })
+
+  it('a save never leaves the folder over what its open lists', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    const lower = (await dir.directory('notes', true)) as MemoryDirectory
+    const visible = (folder: MemoryDirectory): number =>
+      [...folder.entries.values()].reduce<number>(
+        (n, value) => n + 1 + (value instanceof MemoryDirectory ? visible(value) : 0),
+        0,
+      )
+    // the folder at 20,064 entries: the most an open lists
+    const fill = 20_064 - visible(dir)
+    for (let i = 0; i < fill; i++) lower.entries.set(`${i}.txt`, strToU8('n'))
+    expect(visible(dir)).toBe(20_064)
+    await openPackageFolder(dir, [DOC])
+    // one more part would leave 20,065: refused, nothing written, and it still opens
+    dir.reset()
+    await expect(
+      writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/b.gdt': 'b' })),
+    ).rejects.toMatchObject({ code: 'io-error' })
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    await openPackageFolder(dir, [DOC])
+  })
+
+  it('a name that reads as a path separator refuses open and save, nothing removed', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/word/extra.gdt': 'a' }))
+    // U+FF0F reads as `/`: `parts/word／extra.gdt` folds to the same path as the part
+    ;((await dir.directory('parts')) as MemoryDirectory).entries.set(
+      'word／extra.gdt',
+      strToU8('b'),
+    )
+    dir.reset()
+    await expect(openPackageFolder(dir, [DOC])).rejects.toThrow(/reads as a path separator/)
+    await expect(writePackageFolder(dir, doc({}))).rejects.toThrow(/reads as a path separator/)
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('a name that starts with U+FEFF refuses open and save: a ZIP reader drops the mark', async () => {
+    const dir = new MemoryDirectory()
+    const marked = `${String.fromCharCode(0xfeff)}body.gdt`
+    await expect(writePackageFolder(dir, doc({ [`parts/${marked}`]: 'x' }))).rejects.toThrow(
+      /starts with an invisible mark/,
+    )
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+    await writePackageFolder(dir, doc({ 'parts/body.gdt': 'a' }))
+    ;((await dir.directory('parts')) as MemoryDirectory).entries.set(marked, strToU8('b'))
+    await expect(openPackageFolder(dir, [DOC])).rejects.toThrow(/starts with an invisible mark/)
+  })
+
+  it('a save whose own name reads as a path separator is refused, nothing written', async () => {
+    const dir = new MemoryDirectory()
+    await expect(
+      writePackageFolder(dir, doc({ 'parts/customXml/invoice／2026.bin': 'x' })),
+    ).rejects.toThrow(/reads as a path separator/)
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('a link, a special file or an unreadable name anywhere in the folder refuses open and save', async () => {
+    // a link beside the package, one where a save writes, and one in a folder a save empties
+    for (const [at, name] of [
+      ['', 'notes／old'],
+      ['parts', 'COVER.gdt'],
+      ['parts/old', 'A.GDT'],
+    ] as const) {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/old/a.gdt': 'o' }))
+      let folder = dir
+      for (const part of at ? at.split('/') : [])
+        folder = (await folder.directory(part)) as MemoryDirectory
+      folder.others.add(name)
+      folder.entries.set(name, strToU8('link'))
+      dir.reset()
+      await expect(openPackageFolder(dir, [DOC])).rejects.toThrow(
+        /is a link, a special file or has a name GladOffice can't read\. Move it out/,
+      )
+      await expect(
+        writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/cover.gdt': 'c' })),
+      ).rejects.toThrow(/Move it out of the folder/)
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+    }
+  })
+
+  it('case twins anywhere in the folder refuse its open and save, before anything is read', async () => {
+    for (const nested of [false, true]) {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+      const notes = (await dir.directory('notes', true)) as MemoryDirectory
+      if (nested) {
+        // Notes/ and notes/ themselves fold alike, wherever their files are
+        ;((await dir.directory('Notes', true)) as MemoryDirectory).entries.set(
+          'one.txt',
+          strToU8('1'),
+        )
+      } else {
+        notes.entries.set('README.md', strToU8('one'))
+        notes.entries.set('readme.md', strToU8('two'))
+      }
+      dir.reset()
+      dir.reads.length = 0
+      await expect(openPackageFolder(dir, [DOC])).rejects.toThrow(
+        /differ only in letter case: .+ and .+\. Rename one/,
+      )
+      expect(dir.reads.filter((name) => name !== 'mimetype')).toEqual([])
+      await expect(writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))).rejects.toThrow(
+        /differ only in letter case/,
+      )
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+    }
+  })
+
+  it('a folder opens as the entries its package owns: a note beside it is left out, and kept', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a' }))
+    await dir.write('notes.txt', strToU8('Summary\n=======\n'))
+    const opened = await openPackageFolder(dir, [DOC])
+    expect(opened.has('notes.txt')).toBe(false)
+    expect(opened.has('parts/a.gdt')).toBe(true)
+    // the unchanged save of what opened: nothing in the way, the note stays
+    dir.reset()
+    expect(await writePackageFolder(dir, opened)).toMatchObject({ written: [], removed: [] })
+    expect(strFromU8(await dir.read('notes.txt'))).toBe('Summary\n=======\n')
+    expect((await openPackageFolder(dir, [DOC])).has('notes.txt')).toBe(false)
+  })
+
+  it('a package over its reader limits by the listed sizes owns nothing, its media unread', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({}))
+    // three media of 200 MiB by their sizes: over a .gladdoc's 512 MiB in all
+    const media = (await dir.directory('media', true)) as MemoryDirectory
+    for (const name of ['a.jpg', 'b.jpg', 'c.jpg']) media.entries.set(name, strToU8('x'))
+    sized(media, { 'a.jpg': 200 * MIB, 'b.jpg': 200 * MIB, 'c.jpg': 200 * MIB })
+    dir.reset()
+    dir.reads.length = 0
+    media.reads.length = 0
+    await expect(writePackageFolder(dir, doc({}))).rejects.toThrow(/Save it under another name/)
+    expect(media.reads).toEqual([])
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('a manifest its reader refuses owns nothing', async () => {
+    for (const manifest of ['[]', '{}', '{"parts":{}}']) {
+      const dir = new MemoryDirectory()
+      await dir.write('mimetype', strToU8(DOC))
+      await dir.write('document.json', strToU8(manifest))
+      await (await dir.directory('media', true)).write('family.jpg', strToU8('photo'))
+      dir.reset()
+      // the old manifest is no package's: nothing is owned, writing over it is refused
+      await expect(writePackageFolder(dir, doc({}))).rejects.toThrow(/Save it under another name/)
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+      expect(strFromU8(await (await dir.directory('media')).read('family.jpg'))).toBe('photo')
+    }
+  })
+
+  it('names a case-folding volume takes for one are one', async () => {
+    for (const [before, after] of [
+      ['ſtyles/normal.xml', 'styles/normal.xml'],
+      ['media/Key.png', 'media/key.png'],
+    ]) {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, doc({}))
+      const [folder, name] = before!.split('/')
+      await (await dir.directory(folder!, true)).write(name!, strToU8('mine'))
+      dir.reset()
+      await expect(writePackageFolder(dir, doc({ [after!]: 'x' }))).rejects.toThrow(
+        /Save it under another name/,
+      )
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+    }
+  })
+
+  it('a removal the browser refuses fails the save', async () => {
+    const root = fsaHandle('Report.gladdoc')
+    const dir = fsaDirectory(root)
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/old.gdt': 'o' }))
+    const parts = await root.getDirectoryHandle('parts')
+    const open = parts.getFileHandle.bind(parts)
+    // permission withdrawn after the writes: the old part cannot be looked at
+    let written = false
+    parts.getFileHandle = async (name, options) => {
+      written ||= !!options?.create
+      if (written && name === 'old.gdt' && !options?.create)
+        throw new DOMException('withdrawn', 'NotAllowedError')
+      return open(name, options)
+    }
+    await expect(writePackageFolder(dir, doc({ 'parts/a.gdt': 'b' }))).rejects.toThrow(/withdrawn/)
+  })
+
+  it('a folder that gained an entry after the listing is left, not removed', async () => {
+    const dir = new MemoryDirectory()
+    const parts = [{ file: 'a.gdt' }]
+    await writePackageFolder(dir, doc({ 'a.gdt': 'a', 'media/old/x.png': 'x' }, parts))
+    const old = await (await dir.directory('media')).directory('old')
+    // a sync client adds a file while the save writes
+    dir.failing = () => {
+      old.entries.set('.keep', strToU8('theirs'))
+      return false
+    }
+    await writePackageFolder(dir, doc({ 'a.gdt': 'b' }, parts))
+    expect([...old.entries.keys()]).toEqual(['.keep'])
+    expect((await dir.directory('media')).entries.has('old')).toBe(true)
+  })
+
+  it('a folder without a manifest of this package keeps every file', async () => {
+    for (const before of [
+      files({ mimetype: DOC, 'media/a.png': 'a' }),
+      files({
+        mimetype: 'application/vnd.gladoffice.design+zip',
+        'document.json': '{}',
+        'media/a.png': 'a',
+      }),
+      files({ mimetype: DOC, 'document.json': 'not json', 'media/a.png': 'a' }),
+    ]) {
+      const dir = new MemoryDirectory()
+      for (const [path, bytes] of before)
+        if (path.includes('/')) await (await dir.directory('media', true)).write('a.png', bytes)
+        else await dir.write(path, bytes)
+      const old = new Map([...before].filter(([path]) => !path.includes('/')))
+      dir.reset()
+      // without a manifest the new document.json is new: saved; over another's, refused
+      await writePackageFolder(dir, doc({ 'media/b.png': 'b' })).catch(() => undefined)
+      // nothing is owned: nothing is removed, and no file is written over
+      expect(dir.log().removes).toEqual([])
+      expect(strFromU8(await (await dir.directory('media')).read('a.png'))).toBe('a')
+      for (const [path, bytes] of old) expect(await dir.read(path)).toEqual(bytes)
+    }
+  })
+
+  it('a file the previous manifest does not list is kept, and never written over', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'body.gdt': 'a' }, [{ file: 'body.gdt' }]))
+    await dir.write('notes.txt', strToU8('mine'))
+    dir.reset()
+    // the next document has no body.gdt: the listed file goes, the note stays
+    await writePackageFolder(dir, doc({ 'parts/x.gdt': 'x' }))
+    expect(dir.log().removes).toEqual(['body.gdt'])
+    expect(strFromU8(await dir.read('notes.txt'))).toBe('mine')
+    // an entry over the note: refused before anything is written
+    dir.reset()
+    await expect(writePackageFolder(dir, doc({ 'notes.txt': 'theirs' }))).rejects.toThrow(
+      /Save it under another name/,
+    )
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('entries that differ only in letter case are refused', async () => {
+    for (const set of [
+      { 'media/a.png': 'a', 'media/A.png': 'b' },
+      { 'media/a.png': 'a', 'Media/b.png': 'b' },
+    ]) {
+      const dir = new MemoryDirectory()
+      await expect(writePackageFolder(dir, files({ mimetype: DOC, ...set }))).rejects.toMatchObject(
+        { code: 'io-error' },
+      )
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+    }
+  })
+
+  it('a change of letter case or Unicode form of an existing name is refused', async () => {
+    const composed = 'media/é.png'
+    const decomposed = 'media/é.png'
+    for (const folds of [true, false])
+      for (const [before, after] of [
+        ['media/Cover.png', 'media/cover.png'],
+        [composed, decomposed],
+        ['parts/Text/a.gdt', 'parts/text/a.gdt'],
+      ] as const) {
+        const dir = new MemoryDirectory('root', [], folds)
+        await writePackageFolder(dir, doc({ [before]: 'x' }))
+        dir.reset()
+        await expect(writePackageFolder(dir, doc({ [after]: 'x' }))).rejects.toThrow(
+          /Save it under another name/,
+        )
+        expect(dir.log()).toEqual({ writes: [], removes: [] })
+        expect(strFromU8((await readPackageFolder(dir)).get(before)!)).toBe('x')
+      }
+  })
+
+  it('a file that becomes a folder, or a folder that becomes a file, is refused', async () => {
+    const turns: [Record<string, string>, Record<string, string>][] = [
+      [{ 'media/assets': 'old' }, { 'media/assets/a.png': 'a' }],
+      [{ 'media/assets/a.png': 'a' }, { 'media/assets': 'new' }],
+    ]
+    for (const [before, after] of turns) {
+      const dir = new MemoryDirectory()
+      await writePackageFolder(dir, doc(before))
+      dir.reset()
+      await expect(writePackageFolder(dir, doc(after))).rejects.toThrow(
+        /Save it under another name/,
+      )
+      expect(dir.log()).toEqual({ writes: [], removes: [] })
+      expect([...(await readPackageFolder(dir)).keys()]).toContain(Object.keys(before)[0])
+    }
+  })
+
+  it('a CRLF entry over the limit is refused before it is made', async () => {
+    const dir = new MemoryDirectory()
+    // a 1 GiB text whose 64 LFs would make it 64 bytes over the limit once CRLF
+    const big = new Uint8Array(1024 ** 3 - 32)
+    for (let at = 0; at < 64; at++) big[at * 1000] = 10
+    const entries = doc({})
+    entries.set('parts/big.gdt', big)
+    await expect(
+      writePackageFolder(dir, entries, new Set(['parts/big.gdt'])),
+    ).rejects.toMatchObject({ code: 'io-error' })
+    expect(dir.log()).toEqual({ writes: [], removes: [] })
+  })
+
+  it('save as never writes into a folder that differs only in letter case', async () => {
+    const projects = new MemoryDirectory('Projects', [], true)
+    const theirs = await projects.directory('report.gladdoc', true)
+    await theirs.write('notes.txt', strToU8('mine'))
+    await expect(prepareSaveFolder(projects, 'Report.gladdoc', DOC)).rejects.toThrow(
+      /not a GladOffice document folder/,
+    )
+    expect([...theirs.entries.keys()]).toEqual(['notes.txt'])
+  })
+
+  it('save as picks the folder spelled exactly', async () => {
+    // a case-sensitive volume holding two packages that differ only in letter case
+    const projects = new MemoryDirectory('Projects')
+    const lower = await projects.directory('report.gladdoc', true)
+    await writePackageFolder(lower, doc({ 'parts/a.gdt': 'lower' }))
+    const upper = await projects.directory('Report.gladdoc', true)
+    await writePackageFolder(upper, doc({ 'parts/a.gdt': 'upper' }))
+    expect(await prepareSaveFolder(projects, 'Report.gladdoc', DOC)).toBe(upper)
+    expect(await prepareSaveFolder(projects, 'report.gladdoc', DOC)).toBe(lower)
+    // several folded matches and none exact: refused
+    await expect(prepareSaveFolder(projects, 'REPORT.gladdoc', DOC)).rejects.toThrow(
+      /not a GladOffice document folder/,
+    )
+    // a folder a sync client filled while it was made is listed again and refused
+    const synced = new MemoryDirectory('Synced')
+    const directory = synced.directory.bind(synced)
+    synced.directory = async (name: string, create?: boolean) => {
+      const made = await directory(name, create)
+      await made.write('notes.txt', strToU8('theirs'))
+      return made
+    }
+    await expect(prepareSaveFolder(synced, 'Report.gladdoc', DOC)).rejects.toThrow(
+      /not a GladOffice document folder/,
+    )
+  })
+
+  it('the manifest is written after every file and before any removal', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'old.gdt': 'o' }, [{ file: 'old.gdt' }]))
+    dir.reset()
+    await writePackageFolder(
+      dir,
+      doc({ 'media/z/deep.png': 'p', 'a.gdt': 'a' }, [{ file: 'a.gdt' }]),
+    )
+    expect(dir.ops).toEqual([
+      'write a.gdt',
+      'write media/z/deep.png',
+      'write document.json',
+      'remove old.gdt',
+    ])
+  })
+
+  it('a failed write removes nothing', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/old.gdt': 'o' }))
+    ;(await dir.directory('parts')).failing = (name) => name === 'b.gdt'
+    dir.reset()
+    await expect(
+      writePackageFolder(dir, doc({ 'parts/a.gdt': 'a', 'parts/b.gdt': 'b' })),
+    ).rejects.toThrow(/cannot write b.gdt/)
+    expect(dir.log().removes).toEqual([])
+    expect(strFromU8(await (await dir.directory('parts')).read('old.gdt'))).toBe('o')
+  })
+
+  it('an entry that changed kind after the listing is left', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'media/old/x.png': 'x', 'media/y.png': 'y' }))
+    const media = await dir.directory('media')
+    // a sync client swaps them while the save writes: y.png becomes a folder, old a file
+    media.failing = () => {
+      media.entries.set('y.png', new MemoryDirectory('y.png'))
+      media.entries.set('old', strToU8('theirs'))
+      return false
+    }
+    await writePackageFolder(dir, doc({ 'media/z.png': 'z' }))
+    expect(media.entries.get('y.png')).toBeInstanceOf(MemoryDirectory)
+    expect(strFromU8(media.entries.get('old') as Uint8Array)).toBe('theirs')
+  })
+
+  it('a shorter text file keeps the CRLF line ends it was opened with', async () => {
+    const dir = new MemoryDirectory()
+    await writePackageFolder(dir, doc({ 'parts/body.gdt': 'one\r\ntwo\r\n' }))
+    const read = await readPackageFolder(dir)
+    const saved = await writePackageFolder(dir, doc({ 'parts/body.gdt': 'x\n' }), crlfEntries(read))
+    expect(strFromU8(saved.entries.get('parts/body.gdt')!)).toBe('x\r\n')
+    expect(strFromU8(await (await dir.directory('parts')).read('body.gdt'))).toBe('x\r\n')
+  })
+
+  it('a save as into a folder of many files lists it without the package limit', async () => {
+    const projects = new MemoryDirectory('Projects')
+    for (let at = 0; at < 20_100; at++) projects.entries.set(`f${at}.txt`, new Uint8Array())
+    const made = await prepareSaveFolder(projects, 'Report.gladdoc', DOC)
+    expect(made.name).toBe('Report.gladdoc')
+  })
+
   it('reads and writes through a File System Access directory handle', async () => {
     const root = fsaHandle('Report.gladdoc')
     const dir = fsaDirectory(root)
-    await writePackageFolder(dir, files({ mimetype: DOC, 'raw/0001.xml': '<x/>' }))
-    expect([...(await readPackageFolder(dir)).keys()].sort()).toEqual(['mimetype', 'raw/0001.xml'])
-    await writePackageFolder(dir, files({ mimetype: DOC }))
-    expect([...(await readPackageFolder(dir)).keys()]).toEqual(['mimetype'])
+    const raw = 'raw/0123456789abcdef.xml'
+    await writePackageFolder(dir, doc({ [raw]: '<x/>' }))
+    expect([...(await readPackageFolder(dir)).keys()]).toEqual(['mimetype', 'document.json', raw])
+    await writePackageFolder(dir, doc({}))
+    expect([...(await readPackageFolder(dir)).keys()]).toEqual(['mimetype', 'document.json'])
   })
 })
 
@@ -316,6 +1095,13 @@ describe('the .glad folder form (docs/spec/editors/design.md, The folder form)',
     const dir = new MemoryDirectory('deck.glad')
     await writePackageFolder(dir, unpackPackage(zip))
     expect(packPackage(await readPackageFolder(dir))).toEqual(zip)
+  })
+
+  it('the ZIP form of entries read from git keeps no final newline in mimetype', () => {
+    // a version's files as git holds them: a checkout's `mimetype` with its newline
+    const entries = files()
+    entries.set('mimetype', strToU8(`${GLAD}\n`))
+    expect(strFromU8(unpackPackage(packPackage(entries)).get('mimetype')!)).toBe(GLAD)
   })
 
   it('a final newline in a folder mimetype file is not part of the entry', async () => {

@@ -336,7 +336,10 @@ The design editors (Design, Slides, Website & App, Video):
 
 - a **picture**: a picture element centred on the page, scaled down to fit as Insert image
   does, selected; with `into=background`, the page's background picture (Format Background's
-  Insert image: the current mode and transparency kept);
+  Insert image: the current mode and transparency kept); a pixel-art picture (the pick's
+  `pixelated`, carried as the item's `pixelated: true`) is placed with `pixelated: true` at
+  a whole multiple of its pixel size, 4×, or the largest that fits the selected empty frame
+  (editors/design-styles.md, Pixel-art pictures);
 - an **SVG asset**: native elements, as the Uploads panel's SVG assets did
   (svg-asset-library.md, 13);
 - a **sound**: in Design, Slides and Website & App an audio element (as Insert audio, the
@@ -396,7 +399,7 @@ type LibraryId = 'templates' | 'pictures' | 'svg-assets' | 'sounds' | 'music'
 type LibraryInsertId = 'pictures' | 'svg-assets' | 'sounds'
 interface LibraryOpenOptions { insert?: boolean; into?: 'background' }
 type LibraryInsertItem =
-  | { library: 'pictures'; file: OfficeFile; name?: string; into?: 'background' } // the picture's bytes and title
+  | { library: 'pictures'; file: OfficeFile; name?: string; into?: 'background'; pixelated?: true } // the picture's bytes and title; pixel art
   | { library: 'svg-assets'; file: OfficeFile; pack?: string } // the asset's SVG file and pack
   | { library: 'sounds'; sound: string; name: string } // an SfxId and its name in the UI language
   | { library: 'templates'; id: string; lang: string } // a template and its preview's language
@@ -640,7 +643,8 @@ Home opens as a new document`, `an item from another editor opens as a new docum
 item from its own editor applies to an empty document in its tab`, `an item opens beside a
 document with content without asking`, `insert mode sends the item to its tab and closes the
 library`, `a template's editor is the editor it opens in`, `the Templates panel's library
-sends a template to its own editor only`; (`apps/web/tests/components/library-dialog.test.ts`)
+sends a template to its own editor only`, `a pixelated pick goes into the insert payload`;
+(`apps/web/tests/components/library-dialog.test.ts`)
 `the mode dropdown lists New file and the tabs that can insert`, `changing the mode replaces
 the address and the item goes to the chosen tab`, `the Pictures | SVG switch keeps the
 search words and the mode`;

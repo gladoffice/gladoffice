@@ -2,6 +2,7 @@
 <script lang="ts">
   import { on } from 'svelte/events'
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { ApplyMotionCommand, type MotionEntry } from '../../library/motion'
   import { getEditor } from '../../store/editor.svelte'
   import { enterMode } from '../../store/mode'
@@ -21,10 +22,13 @@
 
   $effect(() => {
     if (!open) return
-    const offPointer = on(window, 'pointerdown', (event) => {
-      const target = event.target as Node
-      if (!menu?.contains(target) && !trigger?.contains(target)) open = null
-    })
+    const offPointer = onPressOutside(
+      () => [menu, trigger],
+      () => (open = null),
+      {
+        capture: false,
+      },
+    )
     const offKey = on(window, 'keydown', (event) => {
       if (event.key !== 'Escape') return
       open = null

@@ -67,6 +67,8 @@ export class Player {
   playing = $state(false)
   /** Play is on but there is no audio at the play position yet: preparing sound */
   waiting = $state(false)
+  /** Pause stopped it part-way: Play goes on from `at` (docs/spec/shell.md, Playback control on the tab) */
+  paused = $state(false)
   rendering = $state(false)
   error = $state<MusicMessage | null>(null)
   /** seconds of the latest render */
@@ -78,6 +80,11 @@ export class Player {
   at = $state(0)
   /** A transport position has been established; the score keeps its cursor visible. */
   cursorVisible = $state(false)
+  /**
+   * The tab is in front. Behind, the song sounds on, but the score draws no systems and its
+   * cursor and the transport clock wait (docs/spec/shell.md, Background tabs rest).
+   */
+  front = $state(true)
   private worker: Worker | null = null
   private fallback: MusicRenderer | null = null
   private context: AudioContext | null = null
@@ -405,6 +412,9 @@ export class Player {
     const request = ++this.playRequest
     this.cursorVisible = true
     this.playing = true
+    // nothing sounds until a start: the context may still resume (shell.md, Playing)
+    this.waiting = true
+    this.paused = false
     try {
       this.context ??= createContext()
       if (this.context.state === 'suspended') await this.context.resume()
@@ -579,6 +589,8 @@ export class Player {
   /** Silence playback and any pending start, keeping the exact cursor position. */
   pause(): void {
     this.cursorVisible = true
+    // a pause while paused stays paused (shell.md, Playback control on the tab)
+    this.paused = this.playing || this.paused
     this.at = this.position()
     this.playRequest++
     this.playing = false
@@ -592,6 +604,7 @@ export class Player {
 
   stop(): void {
     this.pause()
+    this.paused = false
     this.at = this.loop ? this.loop.start : 0
   }
 

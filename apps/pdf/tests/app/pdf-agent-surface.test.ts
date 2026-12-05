@@ -121,7 +121,7 @@ it('PDF agent refuses invalid input and tools outside the catalog without a chan
     call('pdf_pages_rotate', { pages: [1], quarterTurns: 1, extra: true }),
     call('pdf_pages_reorder', { order: [1] }),
     call('pdf_pages_delete', { pages: [1, 2] }),
-    call('pdf_metadata_set', { values: { title: 7 } }),
+    call('pdf_metadata_set', { title: 7 }),
     call('pdf_save', {}),
   ]);
   expect(replies.slice(0, 5).map((reply) => !reply.ok && reply.code)).toEqual([

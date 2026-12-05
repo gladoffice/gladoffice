@@ -12,13 +12,39 @@ import {
 } from '@gladoffice/platform/op-catalog'
 import type { ImportResult } from './interchange/report'
 import { clone, type MusicDoc } from './model'
+import { keepSounds, keepsSounds } from './played-track'
 import type { MusicOp } from './ops/schemas'
 import { musicOpCatalogBody, parseOp } from './ops/catalog'
 import { barSigs, refillChanged } from './ops/helpers'
 import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
 import { applyEditOp } from './ops/apply-edits'
+import { applyLyricsOp } from './ops/apply-lyrics'
 import { setBarNotes } from './ops/apply-bar-notes'
+import { MusicFileError, serializeReadable } from './file'
+
+/**
+ * The stretchRhythm engine, not in Music's first open (editor.md, Transpose): loaded on use,
+ * in the Transpose dialog's chunk. The dialog, the AI panel and the command line load it
+ * before they send the op; an op sent before is refused, to be sent again.
+ */
+let stretchRhythm: (typeof import('./ops/stretch'))['stretchRhythm'] | undefined
+export async function loadStretchRhythm(): Promise<void> {
+  stretchRhythm ??= (await import('./ops/stretch')).stretchRhythm
+}
+
+/** The score must still open as a file (format-ops.md, Song ops › stretchRhythm). */
+function scoreOpens(doc: MusicDoc): void {
+  try {
+    serializeReadable(doc)
+  } catch (err) {
+    if (!(err instanceof MusicFileError)) throw err
+    throw new OpError(
+      `the result would not open as a score (${err.message}); nothing was changed`,
+      'op_rejected',
+    )
+  }
+}
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
 export { audioTranscribeOp, musicOpCatalogBody, scoreImportFile, usageOf } from './ops/catalog'
@@ -72,11 +98,20 @@ function applyOne(
     case 'deleteNotes':
     case 'clearBars':
     case 'paste':
-    case 'setLyric':
-    case 'setLyrics':
     case 'harmonize':
     case 'transposePiece':
       return applyEditOp(doc, op)
+    case 'setLyric':
+    case 'setLyrics':
+    case 'addLyricVersion':
+    case 'renameLyricVersion':
+    case 'deleteLyricVersion':
+    case 'selectLyricVersion':
+      return applyLyricsOp(doc, op)
+    case 'stretchRhythm':
+      if (!stretchRhythm)
+        throw new OpError('stretchRhythm is still loading; send it again.', 'op_rejected')
+      return stretchRhythm(doc, op)
   }
 }
 
@@ -97,15 +132,57 @@ export function applyMusicOps(
 ): MusicOpsResult {
   // another casing or an alias is read as the canonical op (docs/spec/agent-editors.md, Op aliases)
   const rawOps = normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops)
+  const result = runOps(doc, rawOps, ops.length, imported)
+  if ('failure' in result) return result
+  const done = { doc: result.doc, summary: result.summary, retired: result.retired }
+  if (!result.stretches.length) return done
+  // a batch with stretchRhythm must leave a score that opens, read once at its end
+  // (format-ops.md, Song ops › stretchRhythm); else the stretch after which it no longer
+  // opens is refused (only on that rare path is each stretch's result read)
+  const opens = (score: MusicDoc) => {
+    try {
+      scoreOpens(score)
+      return null
+    } catch (err) {
+      if (!(err instanceof OpError)) throw err
+      return err
+    }
+  }
+  const error = opens(result.doc)
+  if (!error) return done
+  // the blamed stretch's own error, which names the bar it broke
+  let said = error
+  const blamed =
+    result.stretches.find((at) => {
+      const prefix = runOps(doc, rawOps.slice(0, at + 1), ops.length, imported)
+      const broken = 'doc' in prefix ? opens(prefix.doc) : null
+      if (broken) said = broken
+      return broken !== null
+    }) ?? result.stretches.at(-1)!
+  return {
+    failure: { index: blamed, op: 'stretchRhythm', error: said.message, reason: said.reason },
+  }
+}
+
+/** The batch's ops one by one on a copy; where each stretchRhythm was, for the file check. */
+function runOps(
+  doc: MusicDoc,
+  rawOps: unknown[],
+  sent: number,
+  imported?: ImportResult,
+): (MusicOpsResult & { stretches: number[] }) | { failure: OpFailure } {
   const copy = clone(doc)
   const summary: string[] = []
+  // whether the song keeps its sounds: as before the batch, unless setMaster says otherwise
+  let keep = keepsSounds(copy)
   const retired: string[] = []
+  const stretches: number[] = []
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')
     try {
       const op = parseOp(rawOps[index])
       if (op.op === 'importScore') {
-        if (ops.length !== 1 || !imported)
+        if (sent !== 1 || !imported)
           throw new OpError('Send importScore alone with a score file.', 'op_rejected')
         return {
           doc: imported.doc,
@@ -113,6 +190,7 @@ export function applyMusicOps(
             `Imported ${imported.doc.tracks.length} track(s), ${imported.report.length} import note(s).`,
           ],
           retired: doc.tracks.map((t) => t.id),
+          stretches,
         }
       }
       if (op.op === 'transcribeAudio')
@@ -120,12 +198,16 @@ export function applyMusicOps(
       const sigs = barSigs(copy)
       const tracks = copy.tracks.map((t) => t.id)
       summary.push(applyOne(copy, op))
+      if (op.op === 'setMaster' && op.keepSounds !== undefined) keep = op.keepSounds
       for (const id of tracks) if (!copy.tracks.some((t) => t.id === id)) retired.push(id)
       refillChanged(copy, sigs)
+      if (op.op === 'stretchRhythm') stretches.push(index)
     } catch (err) {
       if (!(err instanceof OpError)) throw err
       return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }
     }
   }
-  return { doc: copy, summary, retired }
+  // a song that keeps its sounds keeps every track's: a new track's, a new preset's (format-ops.md, Op catalog)
+  if (keep) keepSounds(copy, true)
+  return { doc: copy, summary, retired, stretches }
 }

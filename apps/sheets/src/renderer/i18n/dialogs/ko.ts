@@ -445,10 +445,8 @@ export const ko = {
   dlgDocPropsTitle: '문서 속성',
   dlgDocInfo: '정보',
   dlgDocInfoTitle: '제목',
-  dlgDocInfoAuthor: '만든 이',
   dlgDocInfoSubject: '주제',
   dlgDocInfoKeywords: '키워드',
   dlgDocInfoCategory: '범주',
-  dlgDocInfoComments: '메모',
   dlgDocInfoCompany: '회사',
 } satisfies Record<keyof typeof zh, string>

@@ -217,10 +217,10 @@ function light(xml: string): Model3dLight {
   }
 }
 
-/** Relationship id → package path, from a part's .rels XML. */
+/** Relationship id → package path, from a part's .rels XML (elements with or without a prefix). */
 export function readRelationships(relsXml: string, fromPart: string): Map<string, string> {
   const out = new Map<string, string>()
-  for (const m of relsXml.matchAll(/<Relationship\b[^>]*>/g)) {
+  for (const m of relsXml.matchAll(/<(?:[\w.-]+:)?Relationship\b[^>]*>/g)) {
     const attrs = Object.fromEntries(
       // attributes in double or single quotes (XML allows either)
       [...m[0].matchAll(/([\w:]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((a) => [

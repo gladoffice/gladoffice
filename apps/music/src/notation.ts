@@ -38,6 +38,7 @@ import {
   timeStaff,
   type OttavaLine,
 } from './staff-events'
+import { lyricRoom, lyricWidth, shownSyllables } from './lyric-text'
 import type { SystemSpec, DrawnBar, Rect } from './notation-types'
 import {
   LIGHT_INK,
@@ -53,6 +54,7 @@ import {
   staveNotes,
   type Placed,
   near,
+  reserveLyricRooms,
   timeX,
 } from './notation-notes'
 export type {
@@ -90,10 +92,14 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
   const context = renderer.getContext()
   const lines: Placed[][] = spec.staves.map(() => [])
   const drawn: DrawnBar[] = []
-  const group = (name: string, draw: () => void, data: Record<string, string> = {}) => {
+  const group = (
+    name: string,
+    draw: (g: SVGGElement | undefined) => void,
+    data: Record<string, string> = {},
+  ) => {
     const g = context.openGroup(name) as SVGGElement | undefined
     for (const [k, v] of Object.entries(data)) g?.setAttribute(`data-${k}`, v)
-    draw()
+    draw(g)
     context.closeGroup()
   }
   /** Marks above each staff, so later ones stack over earlier ones instead of colliding. */
@@ -219,6 +225,8 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         .setContext(context)
         .draw()
     }
+    /** every voice's notes in the bar with their syllables' room (`reserveLyricRooms`) */
+    const lyricVoices: Parameters<typeof reserveLyricRooms>[0] = []
     const parts = spec.staves.map((staff, s) => {
       const lines8 = ottavaBar(bar.events[s]!, ottava[s])
       ottava[s] = lines8.out
@@ -250,6 +258,11 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           multi,
         }))
         const main = placed.filter((p) => !p.event.grace)
+        lyricVoices.push({
+          notes: main.map((p) => p.note),
+          rooms: lyricRoom(main.map((p) => (isRest(p.event) ? {} : p.event))),
+          starts: main.map((p) => p.start),
+        })
         let grace: StaveNote[] = []
         for (const p of placed) {
           p.note.setStave(staves[s]!)
@@ -304,6 +317,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         )
       return { voices }
     })
+    reserveLyricRooms(lyricVoices, staves[0]!.getNoteEndX() - notesX - 10)
     const formatter = new Formatter()
     for (const part of parts)
       if (part.voices.length) formatter.joinVoices(part.voices.map((v) => v.voice))
@@ -760,7 +774,9 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
    * verse, below the staff's lowest note and, when the staff has them, below its
    * dynamics, hairpins and pedal marks. Each syllable is centred on its notehead; a
    * hyphen joins a word's syllables, and an extended syllable draws its melisma line to
-   * the last note before the verse's next syllable.
+   * the last note before the verse's next syllable. A right-to-left syllable reads right
+   * to left in its place, with no hyphen; Arabic script joins through tatweels
+   * (`shownSyllables`, settled over the whole verse by the layout; Right-to-left lyrics).
    */
   const drawLyrics = (s: number, ordered: Placed[]) => {
     const sung = ordered.filter((p) => p.event.lyric?.length && !isRest(p.event) && !p.event.grace)
@@ -780,45 +796,66 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
     for (const bar of drawn)
       if (bar.staves[s]) bar.staves[s].lyrics = { base, line: LYRIC_LINE, size: LYRIC_SIZE, verses }
     if (!sung.length) return
-    const notes = ordered.filter((p) => !isRest(p.event) && !p.event.grace)
+    const all = ordered.filter((p) => !isRest(p.event) && !p.event.grace)
     const headEnd = (p: Placed) => p.note.getNoteHeadEndX()
-    group('music-lyrics', () => {
+    group('music-lyrics', (g) => {
       context.save().setFont('serif', LYRIC_SIZE)
       verses.forEach((verse, row) => {
         const y = base + row * LYRIC_LINE
-        const syllables = sung.flatMap((p) =>
-          p.event.lyric!.filter((l) => (l.verse ?? 1) === verse).map((lyric) => ({ p, lyric })),
-        )
-        syllables.forEach(({ p, lyric }, i) => {
-          const next = syllables[i + 1]
-          const width = context.measureText(lyric.text).width
-          const centre = (p.note.getNoteHeadBeginX() + headEnd(p)) / 2
-          const x0 = centre - width / 2
-          context.fillText(lyric.text, x0, y)
-          const end = x0 + width
-          if (lyric.syllabic === 'begin' || lyric.syllabic === 'middle') {
-            const nextStart = next
-              ? (next.p.note.getNoteHeadBeginX() + headEnd(next.p)) / 2 -
-                context.measureText(next.lyric.text).width / 2
-              : end + 12
-            const dash = context.measureText('-').width
-            context.fillText('-', (end + nextStart - dash) / 2, y)
-          } else if (lyric.extend) {
-            const at = notes.indexOf(p)
-            const stop = next ? notes.indexOf(next.p) : notes.length
-            const last = notes.slice(at, stop).at(-1) ?? p
-            const x1 = headEnd(last)
-            if (x1 > end + 2)
-              context
-                .beginPath()
-                .moveTo(end + 2, y)
-                .lineTo(x1, y)
-                .lineTo(x1, y + 1)
-                .lineTo(end + 2, y + 1)
-                .closePath()
-                .fill()
-          }
-        })
+        // a voice's syllables join, hyphenate and extend among themselves
+        for (const voice of new Set(sung.map((p) => p.voice))) {
+          const notes = all.filter((p) => p.voice === voice)
+          const syllables = sung.flatMap((p) =>
+            p.voice !== voice
+              ? []
+              : p.event
+                  .lyric!.filter((l) => (l.verse ?? 1) === verse)
+                  .map((lyric) => ({ p, lyric })),
+          )
+          const shown = shownSyllables(
+            syllables.map((s) => ({ lyric: s.lyric, settled: s.p.event.lyricShown?.[verse] })),
+          )
+          syllables.forEach(({ p, lyric }, i) => {
+            const next = syllables[i + 1]
+            const { text, rtl, hyphen } = shown[i]!
+            // the layout's measure, cached per text: the same width the spacing used
+            const width = lyricWidth(text)
+            const centre = (p.note.getNoteHeadBeginX() + headEnd(p)) / 2
+            const x0 = centre - width / 2
+            if (rtl) {
+              // anchored at its centre: the same place whichever way the text runs
+              context.fillText(text, centre, y)
+              const node = g?.lastElementChild
+              node?.setAttribute('direction', 'rtl')
+              node?.setAttribute('unicode-bidi', 'embed')
+              node?.setAttribute('text-anchor', 'middle')
+            } else context.fillText(text, x0, y)
+            const end = x0 + width
+            if (lyric.syllabic === 'begin' || lyric.syllabic === 'middle') {
+              if (!hyphen) return
+              const nextStart = next
+                ? (next.p.note.getNoteHeadBeginX() + headEnd(next.p)) / 2 -
+                  lyricWidth(shown[i + 1]!.text) / 2
+                : end + 12
+              const dash = lyricWidth('-')
+              context.fillText('-', (end + nextStart - dash) / 2, y)
+            } else if (lyric.extend) {
+              const at = notes.indexOf(p)
+              const stop = next ? notes.indexOf(next.p) : notes.length
+              const last = notes.slice(at, stop).at(-1) ?? p
+              const x1 = headEnd(last)
+              if (x1 > end + 2)
+                context
+                  .beginPath()
+                  .moveTo(end + 2, y)
+                  .lineTo(x1, y)
+                  .lineTo(x1, y + 1)
+                  .lineTo(end + 2, y + 1)
+                  .closePath()
+                  .fill()
+            }
+          })
+        }
       })
       context.restore()
     })

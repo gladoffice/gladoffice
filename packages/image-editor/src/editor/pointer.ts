@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // The image editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
 // Code layout).
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import { Smoother, Stroke } from '../paint'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
 import type { ToolPointer } from '../tools/context'
 import { insideQuad, type Quad } from '../transform'
 import { pinch, step, toPicture, zoomAbout, type Fingers } from '../view'
-import { contentAwareFill, finishPatch } from './actions'
-import { draw, marqueeQuad, mover, recomposite } from './canvas'
-import { refusesLocked } from './lock'
+import { contentAwareFill } from './actions'
+import { draw, marqueeQuad, mover, pixelArt, recomposite } from './canvas'
+import { capturePaintTarget, refusesLocked } from './lock'
 import { closePopups } from './popups'
-import { deselect, endPress, insideSelection, select } from './select'
+import { endPress, insideSelection, select, setSelection } from './select'
 import type { EditorState } from './state.svelte'
 import { commitText, textClick } from './text.svelte'
-import { selectLayer } from './commands'
+import { editing, finishPending, selectLayer } from './commands'
 import {
   cancelTransform,
   commitTransform,
@@ -54,22 +55,37 @@ export const held = (ed: EditorState) =>
   ed.pressing ||
   !!(ed.stroke || ed.pointerTool || ed.grab || ed.marquee || ed.lasso || ed.patchDrag)
 
-/**
- * What is under way ends and lands, and a long action's start (docs/spec/image-editor.md,
- * Busy): their code loads with the long actions (`./long-actions`), fetched while idle after
- * the first open and never in it (Budgets). Apply, Save, an agent's batch and a filter await
- * them; a failed load rejects as their own failure does.
- */
-export const landed = (
+export interface CommandOptions {
+  ready?: Promise<unknown>
+  check?: () => void
+  press?: boolean
+  finish?: boolean
+  signal?: AbortSignal | undefined
+}
+
+/** Release through the tool so a Move drag renders before anyone reads its selection or pixels. */
+export function releaseHeld(ed: EditorState) {
+  if (ed.lastPointer && held(ed)) return onPointerUp(ed, ed.lastPointer)
+  return releasing.get(ed)
+}
+
+/** Called at the head of the queue, and again if a gesture or external hold took time. */
+export function prepareCommand<T>(
   ed: EditorState,
-  options?: { press?: boolean; holders?: boolean; signal?: AbortSignal },
-): Promise<void> => import('./long-actions').then((m) => m.landed(ed, options))
-export const quiesce = (
-  ed: EditorState,
-  owner: string,
-  signal?: AbortSignal,
-  press = true,
-): Promise<void> => import('./long-actions').then((m) => m.quiesce(ed, owner, signal, press))
+  command: () => T | Promise<T>,
+  options: CommandOptions = {},
+): T | Promise<T> {
+  options.signal?.throwIfAborted()
+  options.check?.()
+  const wait = ed.free ?? (options.press !== false && releaseHeld(ed))
+  if (wait)
+    return untilAborted(wait, options.signal).then(() => prepareCommand(ed, command, options))
+  if (options.finish ?? editing(ed)) {
+    const text = finishPending(ed)
+    if (text) return text.then(() => prepareCommand(ed, command, options))
+  }
+  return command()
+}
 
 function local(ed: EditorState, e: PointerEvent | WheelEvent | MouseEvent): [number, number] {
   const r = ed.canvas!.getBoundingClientRect()
@@ -137,7 +153,8 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { doc, canvas, brush } = ed
   // a tool's code loading takes no press either: it would go to the tool before it
   // nor while a release still runs (Patch's work loading): its press would be half taken
-  if (ed.busy || ed.loadingTool || ed.dialog || !canvas || releasing.has(ed)) return
+  if (ed.busy || ed.loadingTool || ed.dialog || !canvas || releasing.has(ed) || ed.releaseCommand)
+    return
   ed.lastPointer = e
   // a press on the canvas starts the picture as it is: the start card goes
   ed.starting = false
@@ -174,7 +191,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     refreshCursor(ed)
     return
   }
-  if (e.button !== 0) return
+  if (e.button !== 0 && !(e.button === 2 && ed.handler?.rightButton)) return
   if (ed.text) commitText(ed)
   if (using === 'zoom' || using === 'zoomTool') {
     // the Zoom tool's Zoom out mode swaps a click and Alt-click; Ctrl+Space held zooms in
@@ -190,13 +207,23 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     const hit = layerAt(doc, px, py)
     if (hit >= 0 && doc.layers[hit]!.text) {
       e.preventDefault()
-      return void import('./long-actions').then((m) => m.editTextFromMove(ed, hit, px, py))
+      return void ed.enqueue(() =>
+        import('./long-actions').then((m) => m.editTextFromMove(ed, hit, px, py)),
+      )
     }
   }
   // Move without a selection: the layer under the pointer becomes the active one and the
   // same drag moves it (Auto-select); Ctrl/⌘ moves the active layer instead;
   // a locked layer picked so is refused below
-  if (ed.tool === 'move' && !h && !ed.moving && !doc.selection && !(e.ctrlKey || e.metaKey)) {
+  // (not inside a mode: Mesh Warp keeps the layer it opened on)
+  if (
+    ed.tool === 'move' &&
+    !h &&
+    !ed.mode &&
+    !ed.moving &&
+    !doc.selection &&
+    !(e.ctrlKey || e.metaKey)
+  ) {
     const hit = layerAt(doc, px, py)
     if (hit >= 0 && (hit !== doc.active || doc.target !== 'pixels')) selectLayer(ed, hit)
   }
@@ -215,16 +242,25 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   }
   if (tool === 'brush' || tool === 'eraser' || tool === 'smudge') {
     const edit = doc.begin(tool)
-    const s = new Stroke(doc.layer.pixels, edit, {
-      mode: tool,
-      size: brush.size,
-      opacity: brush.opacity / 100,
-      hardness: brush.hardness / 100,
-      color: ed.ctx.rgb('foreground'),
-      strength: brush.strength / 100,
-      mask: doc.selection,
-    })
-    ed.stroke = { stroke: s, edit, smoother: new Smoother(brush.smoothing / 100, ed.view.zoom) }
+    if (!edit) return
+    // Eraser › Pixel (Pixel art): whole pixels under a square tip, no smoothing
+    const exact = tool === 'eraser' && ed.pixel.eraser && pixelArt.code
+    const s = exact
+      ? new exact.PixelStroke(doc.layer.pixels, edit, brush.size, [0, 0, 0, 0], doc.selection)
+      : new Stroke(doc.layer.pixels, edit, {
+          mode: tool,
+          size: brush.size,
+          opacity: brush.opacity / 100,
+          hardness: brush.hardness / 100,
+          color: ed.ctx.rgb('foreground'),
+          strength: brush.strength / 100,
+          mask: doc.selection,
+        })
+    ed.stroke = {
+      stroke: s,
+      edit,
+      smoother: new Smoother(exact ? 0 : brush.smoothing / 100, ed.view.zoom),
+    }
     const [x, y] = ed.stroke.smoother.push(px, py)
     s.to(x, y, pressureOf(e))
     recomposite(ed, s.box)
@@ -236,7 +272,11 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     return
   }
   if (tool === 'lasso' || tool === 'patch' || tool === 'contentAwareFill') {
-    ed.lasso = { mode, points: [[px, py]] }
+    ed.lasso = {
+      mode,
+      points: [[px, py]],
+      target: tool === 'contentAwareFill' ? capturePaintTarget(ed.ctx) : undefined,
+    }
     return
   }
   if (tool === 'selectRect') {
@@ -248,9 +288,9 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     return select(ed, selectByColor(doc.layer.pixels, px, py, ed.tolerance, ed.contiguous), mode)
   if (tool === 'text') {
     // keep the focus from moving to the canvas, which would close the new text box; the box
-    // is under way until it is open (`pending`), so what waits for edits finds and applies it
+    // opens in its turn, so following commands can find and apply it
     e.preventDefault()
-    return void ed.track(textClick(ed, px, py))
+    return void ed.enqueue(() => textClick(ed, px, py), { press: false, finish: false })
   }
   if (tool === 'move') {
     if (ed.moving?.framed) {
@@ -360,7 +400,9 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
       ;[dx, dy] = dragOffset(dx, dy, e.shiftKey)
       moving.quad = grab.quad.map(([x, y]) => [x + dx, y + dy]) as Quad
     }
-    draw(ed)
+    // the moved pixels follow the pointer (Move › Live pixels)
+    if (mover.code) mover.code.showMove(ed)
+    else draw(ed)
     return
   }
   draw(ed)
@@ -368,22 +410,20 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
 
 /** the release under way, if any: a second one (the button's own after a forced one) joins it */
 const releasing = new WeakMap<EditorState, Promise<void>>()
-/** the release, under way until it has landed (`pending`: Patch's work loads, a fill runs) */
+/** The tool ends its gesture once, even when the physical release arrives afterward. */
 export function onPointerUp(ed: EditorState, e: PointerEvent): Promise<void> {
   const running = releasing.get(ed)
   if (running) return running
-  const work = ed.track(
-    (async () => {
-      try {
-        await release(ed, e)
-      } finally {
-        // a selection the press made (Quick selection, a closed outline) is one step
-        endPress(ed)
-        releasing.delete(ed)
-      }
-    })(),
-  )
+  if (!held(ed) && !ed.pan && !ed.touches.has(e.pointerId)) return Promise.resolve()
+  let start!: () => void
+  const work = new Promise<void>((resolve, reject) => {
+    start = () => void release(ed, e).then(resolve, reject)
+  }).finally(() => {
+    ed.queue.input(() => endPress(ed))
+    releasing.delete(ed)
+  })
   releasing.set(ed, work)
+  ed.queue.input(start)
   return work
 }
 
@@ -397,10 +437,17 @@ async function release(ed: EditorState, e: PointerEvent) {
     ed.pan = null
     refreshCursor(ed)
   }
+  // The press ends now. Its submitted worker is a separate document command.
+  const submit = (command: () => Promise<void>) => {
+    ed.releaseCommand = true
+    void ed.enqueue(command).finally(() => {
+      ed.releaseCommand = false
+    })
+  }
   if (ed.pointerTool) {
     const target = ed.pointerTool
     ed.pointerTool = null
-    await target.up(pointerOf(ed, e, ed.lastDown.clicks))
+    await target.up(pointerOf(ed, e, ed.lastDown.clicks), submit)
     return draw(ed)
   }
   if (ed.stroke) {
@@ -435,23 +482,39 @@ async function release(ed: EditorState, e: PointerEvent) {
     ed.marquee = null
     // a click without a drag deselects
     if (Math.hypot(bx! - ax!, by! - ay!) * ed.view.zoom < 3) {
-      if (m.mode === 'replace') deselect(ed)
+      if (m.mode === 'replace') setSelection(ed, null, true, 'deselect')
       else draw(ed)
     } else select(ed, rectMask(doc.width, doc.height, ax!, ay!, bx!, by!), m.mode)
   }
   if (ed.lasso) {
-    const { mode, points } = ed.lasso
+    const { mode, points, target } = ed.lasso
     ed.lasso = null
     if (ed.tool === 'contentAwareFill') {
-      // the outline's inside is filled at once; the selection stays as it was
+      // the outline's inside is filled at once; the selection stays as it was. An outline
+      // round no pixel (a straight drag, a click) says how the tool is used.
       draw(ed)
-      if (points.length >= 3) await contentAwareFill(ed, lassoMask(doc.width, doc.height, points))
+      void contentAwareFill(
+        ed,
+        points.length >= 3 ? lassoMask(doc.width, doc.height, points) : null,
+        target,
+      )
     } else if (points.length < 3) {
-      if (mode === 'replace') deselect(ed)
+      if (mode === 'replace') setSelection(ed, null, true, 'deselect')
       else draw(ed)
     } else select(ed, lassoMask(doc.width, doc.height, points), mode)
   }
-  if (ed.patchDrag) await finishPatch(ed)
+  if (ed.patchDrag) {
+    const drag = ed.patchDrag
+    ed.patchDrag = null
+    const mask = doc.selection
+    if (!mask || Math.hypot(...drag.d) < 1) return draw(ed)
+    const target = doc.captureTarget()
+    submit(async () => {
+      const layer = target()
+      if (layer && !doc.lockedLayer(layer))
+        await (await import('./long-actions')).finishPatch(ed, layer, mask, drag.d)
+    })
+  }
 }
 
 export function onWheel(ed: EditorState, e: WheelEvent) {

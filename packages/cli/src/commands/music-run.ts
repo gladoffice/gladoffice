@@ -23,11 +23,13 @@ import {
 import {
   arrange,
   audioTranscribeOp,
+  byline,
   importAbc,
+  loadStretchRhythm,
   secondsAt,
   scoreText,
   scoreImportFile,
-  serialize,
+  serializeReadable,
   suggestChords,
   type MusicDoc,
   type VoiceNo,
@@ -155,7 +157,8 @@ async function read(
   const { path, doc } = load(file, ctx)
   const section = sectionFlag(args, doc)
   const s = musicSummary(doc)
-  const head = `${basename(path)}: "${s.title}"${s.composer ? ` by ${s.composer}` : ''}, ${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.sections} section(s), ${s.bars} bar(s), ${s.tracks} track(s), ${scoreSeconds(doc)} s, ${s.issues} issue(s)`
+  const by = byline(doc.meta)
+  const head = `${basename(path)}: "${s.title}"${by ? ` by ${by}` : ''}, ${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.sections} section(s), ${s.bars} bar(s), ${s.tracks} track(s), ${scoreSeconds(doc)} s, ${s.issues} issue(s)`
   const score = scoreText(doc, section)
   const film = flagBool(args, 'timeline')
     ? (await import('./music-film')).timelineText(doc)
@@ -190,6 +193,8 @@ async function apply(
       suggest,
     )
   const importFile = scoreImportFile(ops)
+  // the stretchRhythm engine loads on use (music-core keeps it out of the editor's first open)
+  await loadStretchRhythm()
   const { path, doc } = load(file, ctx)
   // a transcribeAudio op stands for the ops of the melody it hears (music/hum.md)
   // the caller's one op stays the batch: the ops it stands for land together or not at all
@@ -267,7 +272,17 @@ async function apply(
     fresh: newFile ? 'required' : out !== undefined,
   })
   refuseNewerInPlace(doc, path, output)
-  await writeChecked(output, serialize(result.doc))
+  // never a file that does not open again, whatever ops made it (a best-effort retry too)
+  let bytes: Uint8Array
+  try {
+    bytes = serializeReadable(result.doc)
+  } catch (error) {
+    throw new CliError(
+      EXIT.usage,
+      `the result would not open as a score (${error instanceof Error ? error.message : String(error)}); nothing was written`,
+    )
+  }
+  await writeChecked(output, bytes)
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
     outputPath: output,
@@ -318,7 +333,8 @@ async function transcribe(
   // the destination first: a mistyped section or track is said before any audio is read
   const target = hum.humTargetError(doc, hum.transcribeTarget(doc, op))
   if (target) throw refuse(target)
-  const { isLosslessAudio, notHumAudio, readHumAudio } = await import('../formats/audio')
+  const { MAX_HUM_BYTES, isLosslessAudio, notHumAudio, readHumAudio } =
+    await import('@gladoffice/audio-core/hum-audio')
   // the file read once from one open handle: its first bytes tell its format (WAV and FLAC
   // only: anything else is refused before more is read, and compressed audio is never
   // decoded here), then its size, then at most a byte past the limit, decoded within the
@@ -329,11 +345,11 @@ async function transcribe(
     const input = resolveInput(op.file, ctx)
     const too = () => new Error(`${basename(input)} is larger than ${MAX_HUM_BYTES / 2 ** 20} MiB.`)
     const bytes = readBounded(input, MAX_HUM_BYTES, (head, size) => {
-      if (!isLosslessAudio(head)) throw notHumAudio(input)
+      if (!isLosslessAudio(head)) throw notHumAudio(basename(input))
       if (size > MAX_HUM_BYTES) throw too()
     })
     if (bytes.length > MAX_HUM_BYTES) throw too()
-    const { samples, sampleRate } = readHumAudio(bytes, input, {
+    const { samples, sampleRate } = readHumAudio(bytes, basename(input), {
       maxSeconds: hum.MAX_HUM_SECONDS,
       maxSamples: hum.MAX_HUM_SAMPLES,
     })
@@ -380,9 +396,6 @@ function readBounded(
   }
 }
 
-/** the largest audio file transcribeAudio reads (WAV and FLAC) */
-const MAX_HUM_BYTES = 16 * 2 ** 20
-
 function check(file: string | undefined, ctx: CommandContext): CommandResult {
   const path = resolveInput(file, ctx)
   let doc: MusicDoc
@@ -418,7 +431,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  await writeChecked(output, serialize(doc))
+  await writeChecked(output, serializeReadable(doc))
   const s = musicSummary(doc)
   return {
     summary: `created ${basename(output)} (${s.bpm} BPM, ${s.key}, ${s.meter}, ${s.bars} bar(s), ${s.tracks} track(s))`,
@@ -463,7 +476,7 @@ async function createFromAbc(
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  await writeChecked(output, serialize(doc))
+  await writeChecked(output, serializeReadable(doc))
   if (report.length)
     ctx.warn({
       code: 'music_deviations',
@@ -509,13 +522,14 @@ async function render(
       { supported: SUPPORTED },
       {
         reason: 'unsupported',
-        suggestion: 'use --format mp3, flac or wav',
+        suggestion: 'use --format mp3, m4a, flac or wav',
       },
     )
   if (format === 'pdf' || format === 'svg' || format === 'png') {
     const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
     const result = await renderScoreFile(doc, format, {
       accompaniment: !flagBool(args, 'no-accompaniment'),
+      allowMissingFonts: flagBool(args, 'allow-missing-fonts'),
     })
     await writeChecked(output, result.bytes)
     return {
@@ -536,7 +550,7 @@ async function render(
       reason: 'invalid_argument',
     })
   const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
-  const result = await renderMusic(doc, format as 'wav' | 'mp3' | 'flac', {
+  const result = await renderMusic(doc, format as 'wav' | 'mp3' | 'm4a' | 'flac', {
     ...(bitsRaw ? { bits: bitsRaw as 16 | 24 } : {}),
     ...(start !== undefined ? { start } : {}),
     ...(end !== undefined ? { end } : {}),
@@ -704,7 +718,7 @@ async function open(
     force: flagBool(args, 'force'),
     fresh: true,
   })
-  const { text, doc } = await libraryPiece(ctx.env, id)
+  const { text, doc } = await libraryPiece(ctx.env, id, flagString(args, 'lang'))
   await writeChecked(output, text)
   const s = musicSummary(doc)
   return {

@@ -65,9 +65,11 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   Audio, 24-bit (.flac)", as it does for WAV: owner decision #39, 2026-11-14; test
   `Audio's 24-bit FLAC has its own label beside the 24-bit WAV`,
   `apps/web/tests/components/save-format-labels.test.ts`), MP3 (`mp3`: the rusty_mp3 WASM, Apache-2.0, loaded on Save
-  As MP3; never an LGPL one), M4A/AAC (`m4a`) and OGG/Opus (`ogg`) where the browser
-  encodes them (WebCodecs `AudioEncoder` with our own small MP4 writer and the Ogg
-  muxer; a format the browser cannot encode is not listed; the Opus encoder takes the
+  As MP3; never an LGPL one), M4A/AAC (`m4a`: the browser's WebCodecs `AudioEncoder`, else
+  the bundled AAC-LC encoder, video.md 4 › The bundled AAC encoder, so it is listed wherever
+  WebAssembly runs; our own small MP4 writer either way, its edit list hiding the encoder's
+  priming) and OGG/Opus (`ogg`) where the browser encodes it (WebCodecs with the Ogg
+  muxer; a format that cannot be encoded is not listed; the Opus encoder takes the
   `ogg` bitstream format where the browser has it and the plain `opus` one otherwise, as
   Chromium does; Save As offers OGG only when that same check of the encoder's own settings,
   `@gladoffice/audio-core/encoders/opus-config`, passes).
@@ -92,8 +94,13 @@ kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bit
   encode in a Worker. M4A and Ogg Opus mix down and resample (Opus always to 48 kHz, AAC
   from a rate other than 44.1 or 48 kHz) in the same encode Worker, the mix's channel
   buffers moved there and back in a transfer list, never copied; the browser's WebCodecs
-  encoder then runs on the page, where every browser that lists the format has it. Without
-  a Worker (tests) the resample runs on the page. Acceptance
+  encoder then runs on the page. Where the browser has no AAC encoder, M4A is one job in
+  the encode Worker: mix, resample, the bundled encoder (with progress; Cancel terminates
+  the Worker) and the MP4 writer. Without a Worker (tests) all of it runs on the page.
+  Acceptance (`apps/audio/tests/m4a-fallback.test.ts`): `Save As offers M4A with the bundled
+AAC encoder where the browser has none`, `Save As M4A without the browser AAC encoder
+encodes in the encode Worker with the bundled one`, `Save As M4A uses the browser AAC
+encoder first`. Acceptance
   (`apps/audio/tests/encode-resample.test.ts`): `Save As Ogg Opus resamples in the encode
 Worker and moves the channel buffers there`, `Save As M4A at a rate AAC does not take
 resamples in the encode Worker`, `Cancel during the resample terminates the encode Worker`.
@@ -154,9 +161,13 @@ label and sound of the document, the sounds kept as the bytes they were imported
   an imported file's own bytes (`keepSourceMedia`, noted where Import, Join, a recording or
   the opening decodes a file), and an effect's result as a 24-bit FLAC (a float WAV past ±1),
   encoded at its first save and kept.
-- **Tags.** The project's `meta` (title, artist, album, date, comment) is written into a
-  rendered WAV (`LIST INFO`), FLAC (Vorbis comment), Ogg Opus (`OpusTags`) and MP3 (ID3v2.4)
-  by `@gladoffice/audio-core/tags`; this version keeps `meta` and has no dialog for it.
+- **Tags.** The project's `meta` (the common metadata of docs/format/README.md, plus album and
+  date; docs/format/gladaudio.md, The project's tags) is written into a rendered WAV
+  (`LIST INFO`), FLAC (Vorbis comment), Ogg Opus (`OpusTags`) and MP3 (ID3v2.4) by
+  `@gladoffice/audio-core/tags`; M4A gets none. This version keeps `meta` and has no dialog
+  for it; the in-app AI, a live tab, the CLI and MCP set it with the catalogue's
+  `setDocumentInfo` (AI, below). A sound file saved or rendered from a document with tags
+  carries them too.
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
 - **Recovery** copies of a project tab are projects.
@@ -211,25 +222,40 @@ on import.
   trailing groups fold into the **More** (…) menu at the toolbar's end
   (`ToolbarOverflow`), which lists their commands as rows, in order and parted by
   dividers (the menus group, last to fold, lists Edit's and Effects' rows); the row
-  never wraps. Then the tracks with their waveforms (peaks drawn on a canvas, zoom and
-  scroll, a time ruler), and a transport (play, pause, stop, loop the selection, the
-  time). A file opens with the whole sound fitting the width; an empty document shows
-  ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
+  never wraps. Under it the **transport** is a row of its own, full width, directly above
+  the tracks (owner decision, 2026-12-03); it never folds into More. From the left: Play
+  (Pause while playing), Stop and Loop the selection, in the shared toolbar look of
+  Music's transport (`gladoffice-tool-button`: no border at rest, `--hover` on hover, the
+  kind colour on its 14 % fill when pressed); then the time as "position / length",
+  "0:01.250 / 0:08.600"; at the row's end, only while there is a selection, the selection
+  (Where am I). The row stays one line at every width: the selection is cut short with an
+  ellipsis; below 400 px of row " / length" gives way (a container query) and the position
+  stays; the buttons (44 px on touch) never hide. The time reads left to right in every
+  language (`dir="ltr"`, as Music's clock). Then the tracks with their waveforms
+  (peaks drawn on a canvas, zoom and scroll, a time ruler). A file opens with the whole
+  sound fitting the width; an empty document shows ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
   hour on; the ruler writes "0:00.5", "0:02", "1:00:00".
 
 - **Where am I** (owner decision #16, A-N1, A-N3, A-N8, 2026-11-14). An empty track
   shows one line in its waveform area: "Open a sound file, import one into a track, or
   record." (`emptyTrack`; it takes no clicks, the track still selects), centred, with no
   zero line through it: a track without clips draws no waveform, while a track with clips
-  keeps its zero line, also over its silent stretches (owner, 2026-11-17). Beside the
-  time, the transport shows the sound's length, "Length 0:08.000" (`totalLength`), and with a
-  selection its start, end and length, "Selection 0:02.000 – 0:04.000 (0:02.000)"
-  (`selectionRange`), in the time's format. With a selection and Loop off, Play plays
+  keeps its zero line, also over its silent stretches (owner, 2026-11-17). The transport
+  shows the position and the sound's length as "0:01.250 / 0:08.600"; the position's
+  tooltip and accessible name are "Position" (`time`), the length's "Length 0:08.600"
+  (`totalLength`). With a selection the row's end shows its start, end and length,
+  "Selection 0:02.000 – 0:04.000 (2.000 s)" (`selectionRange`), which is also what a
+  screen reader reads, with "Selection start 0:02.000, end 0:04.000, length 2.000 s"
+  (`selectionTip`) as its tooltip; without a selection nothing shows there (owner
+  decision, 2026-12-03). The length is the end less the start as they show, both rounded
+  to the millisecond, in the UI language's number format ("2,000 s" in German; `seconds`).
+  Acceptance also: `the selection length takes the UI language number format`. With a selection and Loop off, Play plays
   the selection and stops at its end (from the playhead when it is inside the selection,
   else from its start); with Loop on it goes round it as before; with only the cursor it
   plays to the end. Acceptance: `an empty track says how sound comes in`, `an empty track
-draws no zero line under its hint`, `the transport shows the length and the selection's
-range`, `with a selection Play stops at its end`.
+draws no zero line under its hint`, `the transport row sits above the tracks with
+position / length and the selection's range`, `the transport row stays one line: the
+selection cuts short, the buttons and time never`, `with a selection Play stops at its end`.
 - **Selection**: drag on a track to select a time range; click to place the cursor (while
   playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
   on or off while playing is heard at once.
@@ -601,7 +627,12 @@ user's.
   `mode`, insertSound inserting and insertSynth overlaying by default:
   sound-effects.md, Placed and synthesized sounds),
   `tts` (text spoken offline and inserted as `insertSound` inserts a sound, made before the
-  batch by the host's `speak`; [tts.md](tts.md), 9).
+  batch by the host's `speak`; [tts.md](tts.md), 9), `setDocumentInfo` (group `info`, the
+  project's tags: the fields and checks of every domain's setDocumentInfo, the common metadata
+  with `album` and `date` in place of Office's three; `""` or `[]` removes one; Tags, above).
+  The tags are part of the document (`AudioDoc.meta`, one undo step with the rest of the
+  batch, a change marks the document unsaved), and the agent's view of the document
+  (`describeAudio`, `audio_read`) gives them as `meta`.
   `insertSound` loads the synthesizer with the batch that needs it and renders the sound at
   the document's rate, a mono clip heard on every channel. The op module imports no list of
   sounds, so the Audio editor's first open carries none (the ids chunk is shared with the
@@ -696,10 +727,23 @@ wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the
   the CLI hands the MP3 WASM's bytes in as `wasm` (`encodeSound`, `formats/audio.ts`, for
   `audio render` and `music render` alike), and an MP3 encoder failure there is
   `conversion_failed` (exit 3; `packages/cli/tests/audio.test.ts`: `an MP3 encoder failure
-exits with the conversion code`). Ogg Opus and M4A stay in the browser
-  (WebCodecs). The bytes are those of the earlier separate paths. Acceptance:
-  `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV, FLAC and
-MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`.
+exits with the conversion code`). M4A there is the bundled AAC encoder's (video.md, 4 › The
+  bundled AAC encoder; AI parity, 2026-12-03): `encodeAudio(…, 'm4a', { wasm })` mixes down
+  to at most two channels, resamples a rate other than 44.1 or 48 kHz to 48 kHz and writes
+  AAC-LC at 192 kbit/s with our own MP4 writer (`encoders/m4a.ts` with `mp4-mux.ts`, which
+  the editor's M4A uses too), no browser needed; the CLI hands in `fdk_aac.wasm` (`audio
+render` and `music render` write `.m4a`, also through `convert`; `--bitrate` stays MP3's).
+  The editor's own Save As M4A asks the browser's AAC encoder first. Ogg Opus stays in the
+  browser (WebCodecs). The WAV, FLAC and MP3 bytes are those of the earlier separate paths.
+  Acceptance: `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV,
+FLAC and MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`,
+  `encodeAudio writes M4A with the bundled AAC encoder, no browser needed`;
+  `packages/cli/tests/audio.test.ts`: `audio_render writes M4A (AAC-LC) with the bundled
+encoder, without a browser` (its `sampleRate` is the file's: an 8 kHz source is written at
+  48 kHz); `apps/audio/tests/muxers.test.ts`: `the M4A writer takes an hour of packets` (no
+  argument list per packet). An M4A carries no project meta as tags (only WAV, FLAC, MP3 and
+  Ogg do). The live tab's `document_export` lists the Audio and Music
+  editors' own formats, so it offers M4A wherever the app writes it.
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;

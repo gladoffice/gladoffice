@@ -32,7 +32,10 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   `tmpl0.gladoffice.com`, `docs/spec/architecture.md` → Templates). The only outgoing requests are the user's
   own AI provider, and only after they configure a key and press Send, and embedded content
   the user added themselves, only after they press Preview in the editor; an exported site
-  loads its embeds as usual (owner decision, 2026-11-03).
+  loads its embeds as usual (owner decision, 2026-11-03), and, in the Linux desktop app only,
+  Cisco's OpenH264 binary from ciscobinary.openh264.org after the user turns it on in
+  Settings › Video export and confirms the download (owner decisions, 2026-12-02 and
+  2026-12-03).
 - **Outside content never runs on the app's origin.** Never insert outside HTML or SVG
   markup into an app page: parse it into our own model and render from data, or sanitise it
   with an allowlist and show it in a sandboxed frame without `allow-same-origin`

@@ -35,7 +35,6 @@ export default {
   'svg.tool.rect': 'cuadrado, caja, insertar rectángulo, figura rectangular',
   'svg.tool.ellipse': 'elipse, óvalo, forma redonda, insertar círculo',
   'svg.tool.line': 'línea recta, trazo, dibujar línea',
-  'svg.tool.polygon': 'polígono, triángulo, pentágono, hexágono, estrella',
   'svg.tool.pen': 'trazado, curva bézier, pluma, dibujar vectores',
   'svg.tool.text': 'escribir, insertar texto, palabras, rótulo, fuente',
   'svg.tool.bone': 'rig, esqueleto, articulación, insertar hueso',

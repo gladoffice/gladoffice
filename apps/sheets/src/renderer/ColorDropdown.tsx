@@ -15,6 +15,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { mount, unmount } from 'svelte'
 import ColorPicker from '@gladoffice/ui/svelte/ColorPicker.svelte'
+import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 // module-level t (not useI18n): this dropdown also renders inside Univer's
 // float-DOM React root, which lives outside our LocaleProvider; the module
 // translator is kept in sync on every language switch and re-renders arrive
@@ -119,18 +120,17 @@ export function ColorDropdown({
   const popRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const onDown = (event: MouseEvent): void => {
-      const target = event.target as Node
-      if (!wrapRef.current?.contains(target) && !popRef.current?.contains(target)) setOpen(false)
-    }
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') setOpen(false)
     }
-    // capture phase: the grid canvas stops mousedown propagation, so bubble-phase listeners never fire
-    window.addEventListener('pointerdown', onDown, true)
+    // capture phase (the default): the grid canvas stops mousedown propagation
+    const offPress = onPressOutside(
+      () => [wrapRef.current, popRef.current],
+      () => setOpen(false),
+    )
     window.addEventListener('keydown', onKey)
     return () => {
-      window.removeEventListener('pointerdown', onDown, true)
+      offPress()
       window.removeEventListener('keydown', onKey)
     }
   }, [open])

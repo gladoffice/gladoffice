@@ -3,6 +3,7 @@
 // line, and the review issues of its layout marks: rows of one sheet moved on two branches, and
 // references written against an older row layout. It reads only the files, never git.
 import { badMedia, conflictLines, dec, lfEntries, safePath } from '@gladoffice/gladformat'
+import { checkedFormat, PACKAGE_ENTRY } from '@gladoffice/platform/package-entries'
 import { rowRanges } from './a1'
 import { GladsheetError, type GladsheetIssue } from './errors'
 import { filesToWorkbook, isTextEntry } from './files'
@@ -35,8 +36,9 @@ export function checkGladsheet(entries: GladsheetFiles): GladsheetIssue[] {
     error('not-gladsheet', 'mimetype', `the mimetype entry is not ${GLADSHEET_MIMETYPE}`)
   for (const name of files.keys())
     if (!safePath(name)) error('zip', name, 'an entry name that leaves the workbook')
-  // conflict markers first: they explain every other error in a merged file
-  for (const [name, line] of conflictLines(files, isTextEntry))
+  // conflict markers first: they explain every other error in a merged file; only in the files
+  // the reader reads, never in a note beside the workbook
+  for (const [name, line] of conflictLines(files, (n) => isTextEntry(n) && OWN_ENTRY.test(n)))
     error('conflict', name, 'a git conflict marker: resolve the conflict, then check again', line)
   if (issues.some((i) => i.code === 'conflict')) return issues
   for (const name of badMedia(files)) error('media', name, `${name} does not match its contents`)
@@ -111,9 +113,9 @@ export function checkGladsheet(entries: GladsheetFiles): GladsheetIssue[] {
   return issues
 }
 
-/** the entries of a package (docs/format/gladsheet.md, The package); `marks/` is checked apart */
-const OWN_ENTRY =
-  /^(?:mimetype|workbook\.json|names\.txt|media\.txt|sheets\/[a-km-z2-9]{6}\.gst|styles\/[0-9a-f]{6,64}\.txt|cache\/[a-km-z2-9]{6}\.tsv)$|^(?:marks|parts|media)\//
+/** the entries of a package (docs/format/gladsheet.md, The package; the platform's one copy);
+ * `marks/` is checked apart */
+const OWN_ENTRY = PACKAGE_ENTRY[GLADSHEET_MIMETYPE]!
 
 /**
  * The paths of a package's entries its `workbook.json` makes its own (docs/spec/gladdoc.md,
@@ -148,7 +150,8 @@ export function gladsheetListedEntries(entries: GladsheetFiles): Set<string> | n
 
 /**
  * The entries the decoder never reads (a note someone put in the folder), as `unknown-entry`
- * warnings: a save leaves them out (docs/format/gladsheet.md, Validation). Dot-files of the
+ * warnings: a folder save keeps them in place, a ZIP save leaves them out
+ * (docs/format/gladsheet.md, Validation). Dot-files of the
  * folder form are never entries.
  */
 function unknownEntries(entries: GladsheetFiles): GladsheetIssue[] {
@@ -158,6 +161,22 @@ function unknownEntries(entries: GladsheetFiles): GladsheetIssue[] {
       code: 'unknown-entry' as const,
       severity: 'warning' as const,
       path: name,
-      message: `${name} is not part of the workbook: GladOffice leaves it out when it saves`,
+      message: `${name} is not part of the workbook: GladOffice never reads it; a folder save keeps it in place, a ZIP save leaves it out`,
     }))
 }
+
+/** What a folder save asks the `.gladsheet` format (the shell's table, `setPackageFormats`):
+ * what the previous package lists, and the first error the checker finds in the folder as the
+ * save leaves it; both from the text entries its reader reads, never a medium. */
+export const gladsheetFolderFormat = checkedFormat({
+  mimetype: GLADSHEET_MIMETYPE,
+  manifest: 'workbook.json',
+  listedEntries: gladsheetListedEntries,
+  check: checkGladsheet,
+  isText: isTextEntry,
+  // a sheet's cache is read only for a sheet that is there: a stale one is never read nor scanned
+  later: {
+    test: /^cache\//,
+    named: (entries) => filesToWorkbook(entries).wb.sheets.map((s) => `cache/${s.id}.tsv`),
+  },
+})

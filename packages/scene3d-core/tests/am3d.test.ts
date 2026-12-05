@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { AM3D_NS, model3dXml, readModel3d, type Model3d } from '../src/am3d'
+import { AM3D_NS, model3dXml, readModel3d, readRelationships, type Model3d } from '../src/am3d'
 
 const model: Model3d = {
   id: 7,
@@ -26,6 +26,17 @@ const drawing = (graphic: string, uri: string) =>
   `${graphic}</a:graphicData></a:graphic></wp:inline></w:drawing>`
 
 describe('am3d', () => {
+  it('a relationship written with a namespace prefix is read', () => {
+    const rels =
+      '<pkg:Relationships xmlns:pkg="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<pkg:Relationship Id="rId1" Type="t" Target="media/model3d1.glb"/>' +
+      "<Relationship Id='rId2' Type='t' Target='media/image1.png'/></pkg:Relationships>"
+    expect([...readRelationships(rels, 'word/header1.xml')]).toEqual([
+      ['rId1', 'word/media/model3d1.glb'],
+      ['rId2', 'word/media/image1.png'],
+    ])
+  })
+
   it('a Word graphic frame reads as a 3D model', () => {
     const xml =
       `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">` +

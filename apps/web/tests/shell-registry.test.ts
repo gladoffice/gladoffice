@@ -128,11 +128,16 @@ it('the page cards are registry entries', async () => {
 })
 
 // docs/spec/architecture.md, Chunk grouping rules (rule 1: a part an offline copy needs is in a list)
-it('editor-preload.json keeps Record melody for a first offline use of Music', () => {
+it('editor-preload.json keeps Record melody and Transpose for a first offline use of Music', () => {
   const rules = kindBuild.music.onUseAfterOpen ?? []
-  expect(rules.some(({ module }) => module.test('/repo/apps/music/src/hum/HumRecord.svelte'))).toBe(
-    true,
-  )
+  for (const id of [
+    '/repo/apps/music/src/hum/HumRecord.svelte',
+    '/repo/apps/music/src/Transpose.svelte',
+  ])
+    expect(
+      rules.some(({ module }) => module.test(id)),
+      id,
+    ).toBe(true)
 })
 
 it("editor-preload.json lists the website parts for design and not for slides, and Docs' text parts as likely", () => {
@@ -167,4 +172,11 @@ it("editor-preload.json lists the website parts for design and not for slides, a
   )
   // and so does the Bones panel with the motion library (svg-asset-library.md, 10)
   expect(matches(kindBuild.svg.onUseAfterOpen, '/repo/apps/svg/src/library/motion.ts')).toBe(true)
+})
+
+it('Docs runs as an island: its editor-wide state is one per tab', () => {
+  // the opened .gladdoc Info, the font embedding host and Document properties are module
+  // values of apps/docs: one per iframe, never shared between tabs (docs/spec/gladdoc.md, Info)
+  expect(kindBuild.docs.mount).toBe('island')
+  expect(pageEditors).not.toHaveProperty('docs')
 })

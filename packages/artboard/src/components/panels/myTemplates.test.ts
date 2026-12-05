@@ -11,6 +11,7 @@ import { createDocument, createImage, createPage, createText } from '../../utils
 import { docFromTemplate } from '../../utils/factory'
 import { readGlad, writeGlad } from '../../export/glad-package'
 import { finishDialog } from '../overlays.svelte'
+import { TILE_PICTURE_WIDTH } from './TemplateTile.svelte'
 import {
   deleteMyTemplate,
   loadMyTemplates,
@@ -312,5 +313,31 @@ describe('my templates', () => {
     await vi.waitFor(() => expect(editor.doc.pages.length).toBe(pages + 2))
     button('Delete template')!.click()
     await vi.waitFor(() => expect(storedFiles()).toEqual([]))
+  })
+
+  it('the delete button sits at the corner of the preview picture', async () => {
+    const { host, button } = await panel()
+    button('Save as template')!.click()
+    await vi.waitFor(() => expect(storedFiles()).toHaveLength(1))
+    flushSync()
+    await tick()
+    const remove = button('Delete template')!
+    // its box is the picture's: as wide as the tile's thumbnail, centred in a box shaped
+    // like the tile's frame (jsdom lays nothing out, so the boxes' styles are compared)
+    const style = (element: HTMLElement, property: string) =>
+      element.style.getPropertyValue(property) || undefined
+    const picture = remove.parentElement!
+    expect(picture.hasAttribute('data-tile-picture')).toBe(true)
+    // its width is min(this, 100%) in the stylesheet
+    expect(style(picture, '--picture-width')).toBe(`${TILE_PICTURE_WIDTH}px`)
+    const frame = host.querySelector<HTMLElement>('[data-my-template] .frame')!
+    const ratio = style(frame, 'aspect-ratio')
+    expect(ratio).toMatch(/^\d+ \/ \d+$/)
+    const box = picture.parentElement!
+    expect(style(box, 'aspect-ratio')).toBe(ratio)
+    expect(style(box, 'max-height')).toBe(style(frame, 'max-height'))
+    expect(style(picture, 'aspect-ratio')).toBe(ratio)
+    // and not inside the tile's own button (a button in a button is not allowed)
+    expect(remove.closest('[data-my-template] > button')).toBeNull()
   })
 })

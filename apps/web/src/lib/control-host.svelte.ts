@@ -8,6 +8,7 @@ import {
   createControlSkill,
   createWorkspaceControl,
   type ControlCaller,
+  type ControlPlayback,
   type ControlTabInfo,
   type Json,
   type WorkspaceControl,
@@ -23,6 +24,7 @@ import {
   activate,
   captureTab,
   closeTab,
+  controlPlayback,
   createTab,
   createTemplateTab,
   currentTabFormat,
@@ -46,6 +48,19 @@ function tabOf(tabId: string): Tab {
   const tab = findTab(tabId)
   if (!tab || tab.closed) throw new ControlError('stale', 'The tab was closed.')
   return tab
+}
+
+/** What a tab plays, as `tabs_list` shows it (docs/spec/shell.md, Playback control on the tab). */
+function playbackOf(tab: Pick<Tab, 'playing' | 'playback'>): ControlPlayback {
+  const detail = tab.playback
+  return {
+    playing: tab.playing,
+    paused: !tab.playing && !!detail?.paused,
+    ...(detail?.position !== undefined ? { position: detail.position } : {}),
+    ...(detail?.length !== undefined ? { length: detail.length } : {}),
+    seekable: !!detail?.seekable,
+    controls: !!detail,
+  }
 }
 
 /** Wait until `done` answers something other than undefined; it may throw to stop. */
@@ -95,7 +110,9 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         ai: tab.agentMount?.available === true,
         saveFormats: tab.saveFormats?.map((format) => format.id) ?? [],
         ...(tab.saveFormats ? { format: currentTabFormat(tab)?.id } : {}),
+        ...(tab.playing || tab.playback ? { playback: playbackOf(tab) } : {}),
       })),
+    playback: (tabId, command) => controlPlayback(tabOf(tabId), command),
     activeTab: () => (workspace.active === 'home' ? undefined : workspace.active),
     activate,
     async close(tabId, discard) {
@@ -178,7 +195,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       const found = await queryLibrary(files, currentLang(), request)
       return { total: found.total, pieces: found.pieces as unknown as Json[] }
     },
-    async openMusicPiece(id, show) {
+    async openMusicPiece(id, show, lang = currentLang()) {
       const files = await musicLibraryFiles()
       const piece = (await files.find(id))?.piece
       if (!piece)
@@ -188,7 +205,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
         )
       const tab = createTab(
         'music',
-        libraryPieceFile(piece.name, await files.piece(id)),
+        libraryPieceFile(piece.name, await files.piece(id, lang)),
         undefined,
         show,
       )
@@ -281,14 +298,24 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     capture: (tabId, format) => captureTab(tabOf(tabId), format, true),
     revision: (tabId) => tabOf(tabId).generation,
-    async markSaved(tabId, file, revision, path) {
+    async outsideEditsSeen() {
+      if (!platform.gitFolder) return undefined
+      return (await import('../git-folder/shell')).outsideEditsSeen()
+    },
+    async markSaved(tabId, file, revision, path, seen) {
       const tab = tabOf(tabId)
       if (tab.saveRunning) throw new ControlError('busy', 'This tab is saving already.')
-      await markTabSaved(tab, file, revision)
-      if (path !== undefined) tab.agentPath = path
-      // the agent wrote the file itself: a git folder there keeps it as a version (git-folder.md)
+      const mark = async () => {
+        await markTabSaved(tab, file, revision)
+        if (path !== undefined) tab.agentPath = path
+      }
+      // the agent wrote the file itself: a git folder there keeps it as a version, and a close
+      // after the tab shows Saved waits for it (git-folder.md)
       if (path !== undefined && platform.gitFolder)
-        await import('../git-folder/shell').then((git) => git.commitOutsideSave(tab, path, file))
+        await import('../git-folder/shell').then((git) =>
+          git.commitOutsideSave(tab, path, file, mark, seen),
+        )
+      else await mark()
       return { dirty: tab.dirty }
     },
     async openBytes({ name, bytes, path }, show) {

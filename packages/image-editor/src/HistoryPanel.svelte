@@ -16,27 +16,39 @@
     void ctx.version
     const { steps, position } = ctx.doc.history
     return {
-      steps: steps.map((s) => ({ label: (s.prefix ? `${s.prefix}: ` : '') + ctx.t(s.label), icon: toolIcon(s.label) })),
+      base: ctx.doc.history.baseRevision,
+      steps: steps.map((s) => ({
+        step: ctx.doc.history.revisionOf(s),
+        label: (s.prefix ? `${s.prefix}: ` : '') + ctx.t(s.label),
+        icon: toolIcon(s.label),
+      })),
       position,
     }
   })
   let list = $state<HTMLElement>()
   $effect(() => {
     void rows
-    void tick().then(() => list?.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest' }))
+    void tick().then(() =>
+      list?.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest' }),
+    )
   })
 </script>
 
 <div class="pe-history" bind:this={list}>
-  {#each [{ label: ctx.t('stepOpen'), icon: undefined }, ...rows.steps] as { label, icon }, i (i)}
+  {#each [{ label: ctx.t('stepOpen'), icon: undefined, step: rows.base }, ...rows.steps] as { label, icon, step }, i (i)}
     <button
       type="button"
       class:pe-undone={i > rows.position}
       aria-current={i === rows.position ? 'step' : undefined}
       disabled={ctx.pending}
-      onclick={() => jump(ctx.doc.history, i, ctx.undo, ctx.redo)}
+      onclick={() => {
+        const clicked = step
+        void ctx.enqueue(() => jump(ctx.doc, clicked))
+      }}
       data-pe-history-step={i}
-      ><span class="pe-history-icon" aria-hidden="true">{#if icon}<Icon {icon} size={14} />{/if}</span>{label}</button
+      ><span class="pe-history-icon" aria-hidden="true"
+        >{#if icon}<Icon {icon} size={14} />{/if}</span
+      >{label}</button
     >
   {/each}
 </div>

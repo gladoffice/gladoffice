@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import {
-  clearMetadata,
-  fromPdfDate,
-  readMetadata,
-  toPdfDate,
-  writeMetadata,
-} from '@/engine/pdfium/metadata';
+import { clearMetadata, fromPdfDate, readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
 import { makeFixture } from './helpers/fixtures';
 
 describe('metadata', () => {
@@ -39,12 +33,9 @@ describe('metadata', () => {
     re.dispose();
   });
 
-  it('formats and parses PDF dates', () => {
+  it('parses PDF dates', () => {
     const d = fromPdfDate("D:20260905153000+02'00'");
     expect(d?.toISOString()).toBe('2026-09-05T13:30:00.000Z');
     expect(fromPdfDate('garbage')).toBeNull();
-    const round = fromPdfDate(toPdfDate(new Date(2026, 0, 2, 3, 4, 5)));
-    expect(round?.getFullYear()).toBe(2026);
-    expect(round?.getHours()).toBe(3);
   });
 });

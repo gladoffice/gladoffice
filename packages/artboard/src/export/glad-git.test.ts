@@ -13,7 +13,8 @@ import {
   writePackageFolder,
   type PackageDirectory,
 } from '@gladoffice/platform/package-folder'
-import { gladEntries, readGladEntries } from './glad-package'
+// the format the shell's table gives a `.glad` folder save
+import { gladEntries, gladFolderFormat, readGladEntries } from './glad-package'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument } from '../types'
 
@@ -86,19 +87,23 @@ async function merge(
     // each branch edits the document as read back from the folder, as the app would
     const current = await readGladEntries(await readPackageFolder(folder))
     edit(current)
-    await writePackageFolder(folder, await gladEntries(current))
+    await writePackageFolder(folder, await gladEntries(current), undefined, gladFolderFormat)
     git('add', '-A')
     git('commit', '-q', '-m', branch)
   }
-  await writePackageFolder(folder, await gladEntries(doc))
+  await writePackageFolder(folder, await gladEntries(doc), undefined, gladFolderFormat)
   git('add', '-A')
   git('commit', '-q', '-m', 'base')
   await commit(a, 'a')
   await commit(b, 'b')
   git('checkout', '-q', 'a')
-  const merged = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'merge', '-q', '--no-edit', 'b'], {
-    cwd: repo,
-  })
+  const merged = spawnSync(
+    'git',
+    ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'merge', '-q', '--no-edit', 'b'],
+    {
+      cwd: repo,
+    },
+  )
   if (merged.status !== 0) return null
   return readGladEntries(await readPackageFolder(folder))
 }
@@ -137,7 +142,9 @@ describe.skipIf(!hasGit)('.glad folder in git', () => {
       (d) => void d.pages[1]!.elements.push(createImage({ src: svg('#00aa00') })),
     )
     expect(doc).not.toBeNull()
-    const srcs = doc!.pages.flatMap((p) => p.elements.flatMap((el) => (el.type === 'image' ? [el.src] : [])))
+    const srcs = doc!.pages.flatMap((p) =>
+      p.elements.flatMap((el) => (el.type === 'image' ? [el.src] : [])),
+    )
     expect(srcs).toEqual([svg('#aa0000'), svg('#00aa00')])
   })
 

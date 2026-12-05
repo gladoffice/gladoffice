@@ -39,8 +39,15 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   },
   {
     name: 'lyrics',
-    summary: 'sung syllables per note and verse',
-    ops: ['setLyric', 'setLyrics'],
+    summary: 'sung syllables per note and verse, and lyric versions (languages)',
+    ops: [
+      'setLyric',
+      'setLyrics',
+      'addLyricVersion',
+      'renameLyricVersion',
+      'deleteLyricVersion',
+      'selectLyricVersion',
+    ],
   },
   {
     name: 'clipboard',
@@ -88,8 +95,9 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   },
   {
     name: 'song',
-    summary: 'tempo, key, time signature, title, transposing the whole piece',
-    ops: ['setGlobal', 'setMeta', 'transposePiece', 'importScore'],
+    summary:
+      'tempo (written tempos follow), key, time signature, title, transposing the whole piece, doubling or halving note values',
+    ops: ['setGlobal', 'setMeta', 'transposePiece', 'stretchRhythm', 'importScore'],
   },
 ]
 
@@ -135,8 +143,14 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
     '{"op":"paste","section":"a","bar":5,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":"D5","dur":"4"},{"pitch":"E5","dur":"2"}]}}',
   ],
   setLyrics: ['{"op":"setLyrics","section":"a","bar":1,"text":"Hel-lo my friend"}'],
+  addLyricVersion: ['{"op":"addLyricVersion","lang":"de","copyFrom":"en"}'],
+  selectLyricVersion: ['{"op":"selectLyricVersion","version":"de"}'],
   harmonize: ['{"op":"harmonize","section":"a"}'],
   transposePiece: ['{"op":"transposePiece","semitones":-2}'],
+  stretchRhythm: [
+    '{"op":"stretchRhythm","factor":2}',
+    '{"op":"stretchRhythm","factor":0.5,"section":"a","bar":1,"toBar":2}',
+  ],
 }
 
 const opSchemaJson = (name: MusicOpName) =>

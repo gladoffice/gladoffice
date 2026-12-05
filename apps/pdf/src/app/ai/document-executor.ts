@@ -5,7 +5,9 @@ import { formActions } from '@/app/forms/formActions';
 import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { decorationActions } from '@/app/document/decoration-actions';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
-import { readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
+import { readMetadata } from '@/engine/pdfium/metadata';
+import { readPdfInfo, writePdfInfo, type PdfInfo } from '@/engine/pdfium/info';
+import { PDF_INFO_OP, PDF_INFO_TOOL, pdfInfoPatch } from './info-op';
 import { searchPage } from '@/engine/pdfium/textsel';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
@@ -16,8 +18,6 @@ import { preparePdfPageOperation } from './page-operation-catalog';
 import { fieldFillProblem, PDF_FIELDS_SET_TOOL } from './form-fill';
 import { PDF_WATERMARK_TOOL } from './op-schema';
 import { PdfAgentFailure, type PdfAgentPermissions } from './page-executor';
-
-type PdfMetadataKey = 'title' | 'author' | 'subject' | 'keywords' | 'creator';
 
 interface Definition {
   tool: AgentToolDef;
@@ -50,12 +50,6 @@ function tool(
     effect,
   };
 }
-const metadataProperties = Object.fromEntries(
-  ['title', 'author', 'subject', 'keywords', 'creator'].map((key) => [
-    key,
-    { type: 'string', maxLength: 4096 },
-  ]),
-);
 export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
   tool(
     'pdf_text_search',
@@ -79,20 +73,7 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'read',
     {},
   ),
-  tool(
-    'pdf_metadata_set',
-    'Set explicit title, author, subject, keywords or creator metadata. Unspecified properties are retained.',
-    'modify',
-    'source-edit',
-    {
-      values: {
-        type: 'object',
-        properties: metadataProperties,
-        minProperties: 1,
-        additionalProperties: false,
-      },
-    },
-  ),
+  { tool: PDF_INFO_TOOL, permission: 'modify', effect: 'source-edit' },
   tool(
     'pdf_decorations_list',
     'List saved watermark and header/footer group identities.',
@@ -171,7 +152,7 @@ type PdfDocumentOperation =
   | { kind: 'navigate'; index: number }
   | { kind: 'metadataRead' }
   | { kind: 'decorations' }
-  | { kind: 'metadata'; values: Partial<Record<PdfMetadataKey, string>> }
+  | { kind: 'metadata'; values: PdfInfo }
   | { kind: 'watermark'; indices: number[]; text: string; opacity: number; rotation: number }
   | {
       kind: 'headerFooter';
@@ -201,6 +182,12 @@ export function preparePdfDocumentOperation(
 ): PdfDocumentOperation {
   const definition = PDF_DOCUMENT_TOOLS.find((entry) => entry.tool.name === toolName);
   if (!definition) throw new PdfAgentFailure('unsupported', 'Unknown PDF document tool');
+  // the Info: every field optional, checked as on the command line (info-op.ts)
+  if (toolName === PDF_INFO_OP) {
+    const values = pdfInfoPatch(input);
+    if (typeof values === 'string') throw new PdfAgentFailure('invalid', values);
+    return { kind: 'metadata', values };
+  }
   const properties = definition.tool.inputSchema.properties as Record<string, unknown>;
   if (
     Object.keys(input).length !== Object.keys(properties).length ||
@@ -213,23 +200,6 @@ export function preparePdfDocumentOperation(
     if (typeof input.groupId !== 'string' || !/^[0-9a-f-]{36}$/.test(input.groupId))
       throw new PdfAgentFailure('invalid', 'Supply a saved decoration identity');
     return { kind: 'decorationRemove', groupId: input.groupId };
-  }
-  if (toolName === 'pdf_metadata_set') {
-    const values = input.values;
-    if (
-      !values ||
-      typeof values !== 'object' ||
-      Array.isArray(values) ||
-      !Object.keys(values).length ||
-      Object.entries(values).some(
-        ([key, value]) =>
-          !Object.hasOwn(metadataProperties, key) ||
-          typeof value !== 'string' ||
-          value.length > 4096,
-      )
-    )
-      throw new PdfAgentFailure('invalid', 'Supply explicit bounded editable metadata values');
-    return { kind: 'metadata', values: { ...values } };
   }
   if (['pdf_text_search', 'pdf_watermark_add', 'pdf_header_footer_add'].includes(toolName)) {
     const prepared = preparePdfPageOperation('pdf_pages_list', { pages: input.pages }, pageCount);
@@ -376,16 +346,14 @@ export async function executePdfDocumentOperation(
     case 'navigate':
       viewStore.getState().goToPage(operation.index);
       return { output: `Navigated to page ${operation.index + 1}.` };
-    case 'metadataRead':
-      return {
-        output: JSON.stringify(
-          Object.fromEntries(
-            Object.entries(readMetadata(doc))
-              .filter(([key]) => key !== 'custom')
-              .map(([key, value]) => [key, String(value).slice(0, 4096)]),
-          ),
-        ),
-      };
+    case 'metadataRead': {
+      // the Info, then what the file says of itself (read-only)
+      const { producer, creationDate, modDate } = readMetadata(doc);
+      const facts = Object.entries({ producer, creationDate, modDate })
+        .filter(([, value]) => value)
+        .map(([key, value]) => [key, value.slice(0, 4096)]);
+      return { output: JSON.stringify({ ...readPdfInfo(doc), ...Object.fromEntries(facts) }) };
+    }
     case 'decorations':
       return {
         output: JSON.stringify(
@@ -443,7 +411,8 @@ export async function executePdfDocumentOperation(
       return edited(
         await runDocumentOp(
           'properties',
-          (target) => writeMetadata(target, operation.values),
+          // as Properties' OK: the Info; the dates stay (docs/format/README.md, Common metadata)
+          (target) => writePdfInfo(target, operation.values),
           guard,
         ),
       );

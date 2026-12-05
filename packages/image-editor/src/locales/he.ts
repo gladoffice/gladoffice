@@ -10,6 +10,9 @@ export default {
   redo: 'ביצוע חוזר',
   tools: 'כלים',
   brush: 'מכחול',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'מחק',
   smudge: 'מריחה',
   text: 'טקסט',
@@ -446,4 +449,5 @@ export default {
   rasterizeLayer: 'המרת שכבה לפיקסלים',
   editShape: 'עריכת צורה',
   makeShape: 'יצירת צורה',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

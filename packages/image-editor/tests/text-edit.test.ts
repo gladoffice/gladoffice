@@ -6,7 +6,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { commitTransform, layerAt } from '../src/editor/transform'
+import { commitTransform, layerAt, startTransform } from '../src/editor/transform'
 import type { EditorState } from '../src/editor/state.svelte'
 import {
   commitText,
@@ -16,15 +16,7 @@ import {
   textBoxOf,
   type TextSpec,
 } from '../src/text/commit'
-import {
-  boxQuad,
-  contentBox,
-  flipH,
-  rotate,
-  scale,
-  transformPixels,
-  type Quad,
-} from '../src/transform'
+import { flipH, rotate, scale, transformPixels, type Quad } from '../src/transform'
 import type { ToolContext } from '../src/tools/context'
 import { boxes, found, mountEditor, press, solid, stubBrowser } from './harness'
 
@@ -105,7 +97,7 @@ describe('text layers', () => {
     await commitText(context(doc), spec('Hi'))
     const layer = doc.layers[1]!
     // moved 5 px right and 3 px down (as Move does: the pixels only, the text kept)
-    const edit = doc.begin('move', layer, true)
+    const edit = doc.begin('move', layer, true)!
     edit.touchAll()
     const p = layer.pixels
     const copy = new Uint8ClampedArray(p.data)
@@ -149,12 +141,11 @@ describe('a text keeps a transform', () => {
   }
   /** the Move tool's free transform of the active layer's content box onto `change(box)`, applied */
   async function transform(doc: PictureDoc, change: (q: Quad) => Quad) {
-    const box = contentBox(doc.layer.pixels)!
-    const quad = change(boxQuad(box))
-    const edit = doc.begin('freeTransform', undefined, true)
-    edit.touchAll()
-    transformPixels(doc.layer.pixels, null, box, quad)
-    commitTransform({ doc, moving: { edit, box, quad, join: null } } as unknown as EditorState)
+    const ed = { doc, pixel: { snap: false } } as unknown as EditorState
+    const frame = startTransform(ed)!
+    frame.quad = change(frame.quad)
+    transformPixels(frame.layer.pixels, frame.mask, frame.box, frame.quad)
+    commitTransform(ed)
     // the text drawn again from its source, crisp
     await new Promise((resolve) => setTimeout(resolve, 0))
   }
@@ -252,14 +243,15 @@ describe('the Text tool on a text layer', () => {
   })
 
   /** a text layer whose lettering covers [10, 10, 30, 20) of the 40 × 30 picture */
-  function withText() {
-    const { doc, $ } = mountEditor()
+  function withText(transformed = false) {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     const layer = doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Hello', 'text')
     layer.text = {
       spec: { ...spec('Hello', 10, 10), size: 16, font: 'Georgia', color: '#00ff00' },
       box: [10, 10, 30, 20],
     }
-    return { doc, $, layer }
+    if (transformed) layer.text.transform = [-1, 0, 0, 1, 40, 0]
+    return { doc, $: mountEditor({ doc }).$, layer }
   }
   /** a click on the 40 × 30 picture at 100 % (its top-left corner at (180, 135)) */
   const click = (canvas: Element, x: number, y: number) =>
@@ -275,11 +267,7 @@ describe('the Text tool on a text layer', () => {
     const { $, layer } = withText()
     await press('t')
     await click($('[data-pe-canvas]')!, 15, 15)
-    const box = await waitFor(() => {
-      const found = $<HTMLElement>('[data-pe-text]')
-      expect(found).not.toBeNull()
-      return found!
-    })
+    const box = await found($, '[data-pe-text]', 10_000)
     expect(textOf(box)).toBe('Hello')
     expect(box.innerHTML).toContain('Georgia')
     expect($<HTMLInputElement>('[data-pe-foreground]')!.value).toBe('#00ff00')
@@ -314,9 +302,8 @@ describe('the Text tool on a text layer', () => {
   })
 
   it('the box of a transformed text opens transformed', async () => {
-    const { $, layer } = withText()
     // flipped about x = 20: its lettering still covers [10, 10, 30, 20]
-    layer.text!.transform = [-1, 0, 0, 1, 40, 0]
+    const { $ } = withText(true)
     await press('t')
     await click($('[data-pe-canvas]')!, 15, 15)
     const box = await waitFor(() => {
@@ -363,7 +350,7 @@ describe('a text layer holds only its text', () => {
 
   it('a pixel tool on a text layer asks to rasterize it', async () => {
     const { doc, layer } = withText()
-    const { $ } = mountEditor({ doc })
+    const { edit, $ } = mountEditor({ doc })
     await press('b')
     const steps = doc.history.steps.length
     await drag($('[data-pe-canvas]')!, [12, 12], [14, 12])
@@ -376,14 +363,14 @@ describe('a text layer holds only its text', () => {
     await waitFor(() => expect($('[data-pe-rasterize-question]')).toBeNull())
     expect(doc.history.steps.at(-1)!.label).toBe('rasterizeLayer')
     expect(layer.text).toBeUndefined()
-    doc.undo()
+    await edit(() => doc.undo())
     expect(layer.text!.spec.value).toBe('Hello')
   })
 
-  it("a filter or the Pen's Fill path on a text layer rasterizes it in the same step", () => {
+  it('a filter on a text layer rasterizes it in the same step', () => {
     const { doc, layer } = withText()
     const steps = doc.history.steps.length
-    doc.edit('fillPath', (p) => p.data.set([0, 0, 255, 255], 0), undefined, [0, 0, 1, 1])
+    doc.edit('blur', (p) => p.data.set([0, 0, 255, 255], 0), undefined, [0, 0, 1, 1])
     expect(doc.history.steps.length).toBe(steps + 1)
     expect(layer.text).toBeUndefined()
     doc.undo()

@@ -11,7 +11,9 @@ import {
 } from '../selection'
 import { draw, rebuildAnts } from './canvas'
 import type { Key } from '../i18n'
-import { settle } from './commands'
+import { capturePaintTarget } from './lock'
+import { releaseHeld } from './pointer'
+import { captureSelection, settle } from './commands'
 import type { EditorState } from './state.svelte'
 
 /**
@@ -22,7 +24,8 @@ import type { EditorState } from './state.svelte'
  */
 export function setSelection(ed: EditorState, mask: Uint8Array | null, drop = false, label?: Key) {
   const { doc } = ed
-  if (drop && doc.selection && doc.selection !== mask) ed.dropped = doc.selection
+  if (drop && doc.selection && doc.selection !== mask)
+    ed.dropped = { mask: doc.selection, geometry: doc.geometry }
   doc.selection = mask
   rebuildAnts(ed)
   draw(ed)
@@ -38,54 +41,100 @@ export function endPress(ed: EditorState) {
   if (label) ed.doc.selectionStep(label)
 }
 /** a new selection from a selection tool (the step named after it, or `label`), met with the current one */
-export function select(ed: EditorState, mask: Uint8Array, mode: SelectMode, label: Key = ed.tool) {
+export function select(
+  ed: EditorState,
+  mask: Uint8Array,
+  mode: SelectMode,
+  label: Key = ed.tool,
+  previous = ed.doc.selection,
+) {
   const { doc } = ed
-  const next = combine(doc.selection, mask, mode)
+  // without Anti-alias (Pixel art) a new selection of the five outline tools is hard, on whole pixels
+  if (
+    !ed.pixel.antiAlias &&
+    /^(selectRect|selectEllipse|lasso|lassoPolygon|lassoMagnetic)$/.test(label)
+  )
+    mask = mask.map((v) => (v < 128 ? 0 : 255))
+  const next = combine(previous, mask, mode)
   setSelection(ed, bounds(next, doc.width, doc.height) ? next : null, mode === 'replace', label)
 }
-// the selection commands apply what is pending first, as any other action does
-export const selectAll = (ed: EditorState) => {
-  settle(ed)
-  setSelection(ed, new Uint8Array(ed.doc.width * ed.doc.height).fill(255), true, 'selectAll')
+// Menu and keyboard selection changes are commands. A click ending a marquee uses
+// setSelection directly because it is the tool's release.
+export const selectAll = (ed: EditorState) =>
+  ed.enqueue(() => {
+    setSelection(ed, new Uint8Array(ed.doc.width * ed.doc.height).fill(255), true, 'selectAll')
+  })
+export const deselect = (ed: EditorState) =>
+  ed.enqueue(() => {
+    setSelection(ed, null, true, 'deselect')
+  })
+export function reselect(ed: EditorState) {
+  const dropped = ed.dropped
+  return ed.enqueue(() => {
+    if (dropped?.geometry === ed.doc.geometry) setSelection(ed, dropped.mask, true, 'reselect')
+  })
 }
-export const deselect = (ed: EditorState) => {
-  settle(ed)
-  setSelection(ed, null, true, 'deselect')
+export function invert(ed: EditorState) {
+  captureSelection(ed)
+  const { selection, geometry } = ed.doc
+  return ed.enqueue(() => {
+    if (ed.doc.geometry === geometry)
+      setSelection(ed, invertMask(selection, ed.doc.width * ed.doc.height), false, 'invert')
+  })
 }
-export const reselect = (ed: EditorState) => {
-  settle(ed)
-  if (ed.dropped && ed.dropped.length === ed.doc.width * ed.doc.height)
-    setSelection(ed, ed.dropped, true, 'reselect')
+export function deleteSelected(ed: EditorState) {
+  releaseHeld(ed)
+  const target = ed.doc.captureTarget()
+  const mask = captureSelection(ed)
+  return ed.enqueue(() => {
+    const layer = target()
+    if (layer) ed.doc.edit('stepDelete', (p) => clearSelected(p, mask), layer)
+  })
 }
-export const invert = (ed: EditorState) => {
-  settle(ed)
-  setSelection(ed, invertMask(ed.doc.selection, ed.doc.width * ed.doc.height), false, 'invert')
-}
-export const deleteSelected = (ed: EditorState) =>
-  ed.doc.edit('stepDelete', (p) => clearSelected(p, ed.doc.selection))
 export const hexRgb = (hex: string): [number, number, number] => [
   parseInt(hex.slice(1, 3), 16),
   parseInt(hex.slice(3, 5), 16),
   parseInt(hex.slice(5, 7), 16),
 ]
 /** Alt+Backspace and Ctrl+Backspace: the selection (or the layer) filled with a colour */
-export const fillWith = (ed: EditorState, which: 'foreground' | 'background') =>
-  ed.doc.edit('stepFill', (p) => fillSelected(p, ed.doc.selection, ed.ctx.rgb(which)))
-export const layerViaCopy = (ed: EditorState) =>
-  ed.doc.addLayer(
-    copySelected(ed.doc.layer.pixels, ed.doc.selection),
-    ed.t('layerName', { n: ed.doc.layers.length + 1 }),
-    'layerViaCopy',
-  )
+export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
+  releaseHeld(ed)
+  captureSelection(ed)
+  const target = capturePaintTarget(ed.ctx)
+  const selection = ed.doc.selection
+  const color = ed.ctx.rgb(which)
+  return ed.enqueue(() => {
+    const layer = target()
+    if (layer) ed.doc.edit('stepFill', (p) => fillSelected(p, selection, color), layer)
+  })
+}
+/** the pending transform (a Move drag held included) is applied before its pixels are copied */
+export function layerViaCopy(ed: EditorState) {
+  const target = ed.doc.captureTarget()
+  const mask = captureSelection(ed)
+  return ed.enqueue(() => {
+    settle(ed)
+    const layer = target()
+    if (layer)
+      ed.doc.addLayer(
+        copySelected(layer.pixels, mask),
+        ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+        'layerViaCopy',
+      )
+  })
+}
 
 /** Ctrl/⌘-click on a layer in the simple list: its alpha as the selection */
 export function layerSelection(ed: EditorState, index: number) {
   const { doc } = ed
   const layer = doc.layers[index]
   if (!layer || layer.kind) return
-  const mask = new Uint8Array(doc.width * doc.height)
-  for (let p = 0; p < mask.length; p++) mask[p] = layer.pixels.data[p * 4 + 3]!
-  setSelection(ed, mask, true, 'loadSelection')
+  return ed.enqueue(() => {
+    if (!doc.layers.includes(layer)) return
+    const mask = new Uint8Array(doc.width * doc.height)
+    for (let p = 0; p < mask.length; p++) mask[p] = layer.pixels.data[p * 4 + 3]!
+    setSelection(ed, mask, true, 'loadSelection')
+  })
 }
 
 export function insideSelection(ed: EditorState, px: number, py: number) {

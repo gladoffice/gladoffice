@@ -57,6 +57,7 @@ const paths: Record<
   | 'arrowLeft'
   | 'arrowRight'
   | 'playing'
+  | 'paused'
   | 'list'
   | 'check'
   | 'cloudCheck'
@@ -102,6 +103,8 @@ const paths: Record<
   arrowLeft: '<path d="M19 12H5m7-7-7 7 7 7"/>',
   arrowRight: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
   playing: stroked(Volume2),
+  // a paused tab's speaker: Lucide `volume`, which is volume-2 without its waves
+  paused: stroked(Volume2.slice(0, 1)),
   list: stroked(List),
   check: stroked(Check),
   cloudCheck: stroked(CloudCheck),

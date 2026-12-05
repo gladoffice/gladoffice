@@ -98,13 +98,17 @@ const FIXTURES: Fixture[] = [
  * Source ids the saved file does not keep yet: the Inkscape `<defs>` and `<style>`
  * containers (rewritten by the editor) and a gradient the model took over
  * (written under a new id), and a filter and a clip the model took over (svg-effects.md).
- * See the todos below.
+ * See the todos below. The Inkscape Dublin Core `<metadata>` became the drawing's info and
+ * is written anew from it (svg-editor.md, File format, Info).
  */
-const UNKEPT_IDS = new Set(['defs1', 'style1', 'gradA', 'blurA', 'clip0_12_7'])
+const UNKEPT_IDS = new Set(['defs1', 'style1', 'gradA', 'blurA', 'clip0_12_7', 'metadata1'])
 
 /** The saved file without the editor's metadata: what other apps see. */
 function artwork(project: Project): string {
-  return serializeSvgFile(project).replace(/\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/, '')
+  return serializeSvgFile(project).replace(
+    /\n *<metadata>\s*<gladoffice:svg [\s\S]*?<\/gladoffice:svg>\s*<\/metadata>/,
+    '',
+  )
 }
 
 function moved(project: Project, elementId: string, dx: number): Project {

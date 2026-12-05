@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { assertPackageWithinLimits } from '../limits'
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { flagBool, flagString } from '../args'
@@ -21,10 +22,13 @@ import {
   docInfoPatch,
   isDocInfoOp,
   patchedInfo,
+  warnInfoNotKept,
   withInfoPatch,
 } from '../formats/doc-info'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
+  gladsheetInfo,
   isGladsheetPath,
   readGladsheet,
   withSheetFile,
@@ -97,7 +101,7 @@ async function check(file: string | undefined, ctx: CommandContext): Promise<Com
   // a .gladsheet is checked as a package first (a merge left a conflict marker or moved rows
   // on both branches): its errors come alone, as its workbook cannot be decoded until they
   // are fixed; its other issues come before the workbook's
-  const gladsheet = readGladsheet(path)
+  const gladsheet = await readGladsheet(path)
   const own = gladsheet ? checkGladsheet(gladsheet.files).map(packageIssue) : []
   if (own.some((i) => i.level === 'error')) return checkResult(path, own, SHEET_CHECKS)
   const { issues } = await withSheetFile(path, (xlsx) => checkWorkbook(readInput(xlsx)), {
@@ -131,10 +135,11 @@ async function read(
   // a .gladsheet stores no cached values: the engine calculates them for the read
   const { rows, formulas, info, ...data } = await withSheetFile(
     path,
-    async (xlsx) => ({
+    async (xlsx, gladsheet) => ({
       ...(await readSheet(xlsx, options)),
-      // the file's Info (docs/spec/document-info.md, CLI and MCP)
-      info: readDocInfo(readInput(xlsx)),
+      // the file's Info (docs/spec/document-info.md, CLI and MCP), an xlsx's within the
+      // package limits; a .gladsheet's in full
+      info: sheetInfo({ path, xlsx, gladsheet }),
     }),
     { computed: true },
   )
@@ -219,15 +224,29 @@ interface SheetInput {
 }
 
 /**
+ * The Info of an input (docs/spec/document-info.md): a `.gladsheet`'s with the roles, license
+ * and every language it keeps (docs/spec/gladsheet.md, Info), else the xlsx's.
+ */
+function sheetInfo(input: SheetInput): DocInfo {
+  if (input.gladsheet) return gladsheetInfo(input.gladsheet, input.path)
+  // the xlsx's parts are read only within the package limits
+  const bytes = readInput(input.xlsx)
+  assertPackageWithinLimits(bytes, 'xlsx')
+  return readDocInfo(bytes)
+}
+
+/**
  * Write the edited workbook at `output` with `write` (writeWorkbook): an .xlsx as it is; a
  * `.gladsheet` (the input written back in its form, or an --out that names one) through a
- * temporary xlsx, carrying the ids of the files the input held and writing layout marks.
+ * temporary xlsx, carrying the ids of the files the input held and writing layout marks, and
+ * `info` (a setDocumentInfo's) with what Excel cannot hold.
  */
 async function writeSheet<W>(
   input: SheetInput,
   output: string,
   out: string | undefined,
   write: (xlsx: string) => Promise<W>,
+  info?: DocInfo,
 ): Promise<{ written: W; gladsheet?: Record<string, unknown> }> {
   const form =
     out === undefined
@@ -242,6 +261,7 @@ async function writeSheet<W>(
     const gladsheet = await writeGladsheet(output, readInput(xlsx), {
       form,
       previous: input.gladsheet?.files,
+      info,
     })
     return { written, gladsheet }
   })
@@ -285,6 +305,8 @@ async function applyOps(
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, input.xlsx)
   const info = docInfoPatch(ops)
+  if (info) assertPackageWithinLimits(source, 'xlsx')
+  const rich = info && patchedInfo(sheetInfo(input), info)
   const counts = batchCounts(ops.length, applied, failures.length)
   const detail: Record<string, unknown> = {
     ...aliasedDetail(aliased),
@@ -319,14 +341,17 @@ async function applyOps(
       const written = await writeWorkbook(source, r.edits, target, {
         plan: r.sheetPlan,
         structuralOps: r.structuralOps,
-        renames: r.renames,
         gateway: r.gateway,
       })
       // setDocumentInfo: its fields over the Info the file had (doc-info.ts)
       if (info) writeOutput(target, await withInfoPatch(readInput(target), 'xlsx', info, source))
       return written
     },
+    rich,
   )
+  // an xlsx reports the Info it holds, and what of the op it does not keep
+  const held = info && !gladsheet ? readDocInfo(readInput(output)) : rich
+  if (info && rich && held && !gladsheet) warnInfoNotKept(ctx.warn, 'xlsx', info, rich, held)
   return batchResult(
     {
       summary: `applied ${applied} of ${ops.length} ops to ${basename(output)}`,
@@ -336,7 +361,7 @@ async function applyOps(
         formulas: w.formulas,
         cached_values: w.cachedValues,
         ...(gladsheet ? { gladsheet } : {}),
-        ...(info ? { info: patchedInfo(readDocInfo(source), info) } : {}),
+        ...(held ? { info: held } : {}),
       },
       ...writeWarnings(w),
     },

@@ -5,7 +5,6 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import type { PictureDoc } from './doc'
-  import type { Pixels } from './pixels'
   import ImageEditor from './ImageEditor.svelte'
   import { PACKS } from './packs'
   import { libraryPack } from './packs/library'
@@ -43,7 +42,7 @@
     onChange: () => void
     /** whether Undo and Redo can run (they follow a pending operation) */
     onHistory: (can: { undo: boolean; redo: boolean }) => void
-    openPicture: () => Promise<Pixels | null>
+    openPicture: () => Promise<File | null>
     /** the File menu's own rows (Open from image library) */
     fileItems?: FileMenuItem[]
     /** the library button's label and tooltip (Insert from image library) */
@@ -61,11 +60,13 @@
       | {
           undo(): void
           redo(): void
-          finishPending(): void
           editing(): boolean
           held(): boolean
-          landed(options?: { press?: boolean; holders?: boolean }): Promise<void>
-          quiesce(owner: string, signal?: AbortSignal, press?: boolean): Promise<void>
+          enqueue<T>(
+            command: () => T | Promise<T>,
+            press?: boolean,
+            signal?: AbortSignal,
+          ): Promise<T>
           command(id: string): void
           openDialog: ToolContext['dialog']
           /** the command search's adapter (docs/spec/command-search.md) */

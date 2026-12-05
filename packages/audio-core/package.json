@@ -16,6 +16,7 @@
     "./ops-sound-guide": "./src/ops-sound-guide.ts",
     "./inspect": "./src/inspect.ts",
     "./flac-decode": "./src/flac-decode.ts",
+    "./hum-audio": "./src/hum-audio.ts",
     "./effects": "./src/effects.ts",
     "./true-peak": "./src/true-peak.ts",
     "./wav": "./src/wav.ts",
@@ -25,6 +26,7 @@
     "./sound-clip": "./src/sound-clip.ts",
     "./synth-clip": "./src/synth-clip.ts",
     "./project": "./src/project.ts",
+    "./project-fields": "./src/project-fields.ts",
     "./project-check": "./src/project-check.ts",
     "./source-keep": "./src/source-keep.ts",
     "./tags": "./src/tags.ts"
@@ -34,9 +36,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/gladformat": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/platform": "*",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.3",
+    "mediabunny": "1.61.6"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",

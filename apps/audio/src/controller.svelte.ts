@@ -25,7 +25,6 @@ import {
   type AudioOpEnv,
   type AudioOpModules,
   type AudioOpsResult,
-  type Spoken,
 } from '@gladoffice/audio-core/ops'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EditorContext, LibraryApply } from '@gladoffice/platform'
@@ -37,40 +36,10 @@ import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
 import type { Recording } from './recorder'
 
+import { cancelled, PREVIEW, type Selection, type SpeechMade, type Task } from './controller-parts'
+
 // the effect runner and its Worker load with the first effect, not at Audio's opening
 const effectRun = () => import('./effect-run')
-
-/** what the speech dialog hands back (`@gladoffice/tts-ui`'s SpeechDialogResult) */
-interface SpeechMade {
-  speech: Spoken
-  text: string
-  voice: string
-  speed: number
-  speechLang: 'zh' | 'en'
-}
-
-interface Selection {
-  track: string
-  /** frames; start === end is the cursor */
-  start: number
-  end: number
-}
-
-/** seconds of a preview */
-const PREVIEW = 10
-
-/** a long action under way (docs/spec/audio.md, Long actions) */
-interface Task {
-  /** its step, in the UI language */
-  label: () => string
-  /** the share done, where the work counts it */
-  progress?: number
-  /** stops it; none for work that must not be lost (a recording's decoding) */
-  cancel?: () => void
-}
-
-/** the user's own Cancel */
-const cancelled = (error: unknown) => (error as { name?: unknown } | null)?.name === 'AbortError'
 
 export class AudioController {
   /** the document; `version` changes whenever it does */
@@ -84,6 +53,10 @@ export class AudioController {
   /** the frame at the left edge */
   scroll = $state(0)
   playing = $state(false)
+  /** Pause stopped it part-way: Play goes on from the playhead (docs/spec/shell.md, Playback control on the tab) */
+  paused = $state(false)
+  /** an effect's preview plays: nothing the tab's control can pause and resume */
+  previewing = $state(false)
   playhead = $state(0)
   loop = $state(false)
   /** the UI theme: the waveforms redraw in its colours */
@@ -119,6 +92,17 @@ export class AudioController {
   #mixed: { tracks: unknown; channels: Channels } | undefined
   /** counts Play and Stop: a Play still mixing gives way to a later one */
   #request = 0
+  /** the sound last played, for a seek or a resume that goes on with it */
+  #heard:
+    | {
+        channels: Channels
+        tracks: unknown
+        loop?: [number, number]
+        /** the range being played, taken when it started: a seek stays inside it */
+        start: number
+        until?: number
+      }
+    | undefined
 
   constructor(
     doc: AudioDoc,
@@ -129,7 +113,8 @@ export class AudioController {
   ) {
     this.doc = doc
     this.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
-    this.player.onEnded = () => this.#stopped()
+    // the sound ended where it was to stop, in front or behind (the playhead may rest there)
+    this.player.onEnded = () => this.#ended(this.#playEnd)
   }
 
   /** the running task's step and its share done, as the toolbar and a dialog show it */
@@ -667,7 +652,7 @@ export class AudioController {
         op: crossfade ? this.#crossfadeOp(values[0]!, cursor - a) : effectOp(effect, values),
         ...(this.noiseProfile ? { noiseProfile: this.noiseProfile } : {}),
       })
-      this.#play(out, 0)
+      this.#play(out, 0, undefined, undefined, true)
     } catch (error) {
       this.message = error instanceof Error ? error.message : String(error)
     } finally {
@@ -725,16 +710,51 @@ export class AudioController {
     return this.#mixed.channels
   }
 
-  #play(channels: Channels, from: number, loop?: [number, number], until?: number): void {
+  /** the frame a playing sound stops at by itself: the selection's end, else the sound's */
+  #playEnd = 0
+  #play(
+    channels: Channels,
+    from: number,
+    loop?: [number, number],
+    until?: number,
+    preview = false,
+    /** where the played range starts (a selection played once), for the tab's seeks */
+    start = 0,
+  ): void {
+    // one animation loop at a time, whatever starts the next playback
+    cancelAnimationFrame(this.#frame)
+    this.#playEnd = until !== undefined && until > from ? until : (channels[0]?.length ?? 0)
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
+    this.#heard = { channels, tracks: this.doc.tracks, loop, start, until }
+    this.previewing = preview
     this.playing = true
+    this.paused = false
     this.onPlaying(true)
+    this.#follow()
+  }
+
+  /** the playhead follows the sound, while the tab is in front */
+  #follow(): void {
+    cancelAnimationFrame(this.#frame)
+    if (!this.#front || !this.playing) return
     const tick = () => {
       this.playhead = this.player.position()
       this.#frame = requestAnimationFrame(tick)
     }
     tick()
+  }
+
+  #front = true
+  /**
+   * Behind another tab the sound and a recording go on, but the playhead, the meter and the
+   * clock stop; in front they catch up (docs/spec/shell.md, Background tabs rest).
+   */
+  setFront(front: boolean): void {
+    this.#front = front
+    this.#follow()
+    this.#recording?.meter(front)
+    this.#tickClock()
   }
 
   /**
@@ -748,8 +768,24 @@ export class AudioController {
     let from = at ?? (this.playing ? this.player.position() : this.playhead)
     // a selection plays from its start unless the playhead is inside it
     if (range && !loop && (from < range[0] || from >= range[1])) from = range[0]
+    // a paused playback goes on where it paused, in its loop too, with the same sound
+    // (docs/spec/shell.md, Playback control on the tab)
+    const resume = this.paused && at === undefined
+    const heard = this.#heard
+    const same = resume && heard?.tracks === this.doc.tracks ? heard.channels : undefined
     this.player.stop()
     const request = ++this.#request
+    if (same) {
+      this.#play(
+        same,
+        from >= this.doc.length ? 0 : from,
+        loop,
+        loop ? undefined : range?.[1],
+        false,
+        range?.[0] ?? 0,
+      )
+      return
+    }
     try {
       if (!this.#ready()) {
         this.busy = true
@@ -770,9 +806,11 @@ export class AudioController {
     }
     this.#play(
       this.#mix(),
-      loop ? loop[0] : from >= this.doc.length ? 0 : from,
+      loop && !resume ? loop[0] : from >= this.doc.length ? 0 : from,
       loop,
       loop ? undefined : range?.[1],
+      false,
+      range?.[0] ?? 0,
     )
   }
 
@@ -781,7 +819,47 @@ export class AudioController {
     if (!this.playing) return
     this.playhead = this.player.position()
     this.player.stop()
+    // an effect's preview does not resume: Play plays the document
+    this.paused = !this.previewing
     this.#stopped()
+  }
+
+  /**
+   * The tab's seek (docs/spec/shell.md, Playback control on the tab): playing, on from
+   * `frame` with the same sound, loop and end, no new mix or copy; paused, Play goes on from
+   * there. The selection stays.
+   */
+  seekTo(frame: number): void {
+    let at = Math.max(0, Math.min(Math.round(frame), this.doc.length))
+    const heard = this.#heard
+    if (!heard || this.previewing || (!this.playing && !this.paused)) {
+      this.playhead = at
+      return
+    }
+    if (!heard.loop && heard.until !== undefined) {
+      // a selection played once: the seek stays inside the range that started playing,
+      // whatever is selected since, and past its end it ends there, as at its natural end
+      if (at >= heard.until) return this.#ended(heard.until)
+      at = Math.max(at, heard.start)
+    }
+    // paused: Play goes on from there
+    if (!this.playing) {
+      this.playhead = at
+      return
+    }
+    this.#request++
+    this.#play(heard.channels, at, heard.loop, heard.until, false, heard.start)
+  }
+
+  /** Playback is over (its end, or a seek past it): nothing resumes, its buffer goes. */
+  #ended(at?: number): void {
+    this.#request++
+    this.player.stop()
+    this.player.release()
+    this.#heard = undefined
+    this.paused = false
+    this.#stopped()
+    if (at !== undefined) this.playhead = at
   }
 
   /** Loop on or off, heard at once while playing */
@@ -799,6 +877,10 @@ export class AudioController {
   stop(): void {
     this.#request++
     this.player.stop()
+    // a stopped sound is not resumed: its buffer goes, and so does the kept sound
+    this.player.release()
+    this.#heard = undefined
+    this.paused = false
     this.#stopped()
     this.playhead = this.selection.start
   }
@@ -837,6 +919,17 @@ export class AudioController {
     )
   }
 
+  #recordStart = 0
+  /** the recording's clock runs while recording in front; it reads the time, so it catches up */
+  #tickClock(): void {
+    clearInterval(this.#clock)
+    this.#clock = undefined
+    if (!this.#recording) return
+    const read = () => (this.elapsed = (performance.now() - this.#recordStart) / 1000)
+    read()
+    if (this.#front) this.#clock = setInterval(read, 100)
+  }
+
   async toggleRecord(): Promise<void> {
     if (this.#recording) {
       const recording = this.#recording
@@ -858,9 +951,10 @@ export class AudioController {
       this.#recording = await startRecording((level) => (this.level = level), this.#closed.signal)
       this.#starting = false
       this.recording = true
-      const started = performance.now()
+      this.#recordStart = performance.now()
       this.elapsed = 0
-      this.#clock = setInterval(() => (this.elapsed = (performance.now() - started) / 1000), 100)
+      this.#recording.meter(this.#front)
+      this.#tickClock()
     } catch (error) {
       this.#starting = false
       if (this.#closed.signal.aborted) return

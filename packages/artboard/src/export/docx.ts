@@ -14,7 +14,14 @@ import type {
   RawPath,
 } from '@gladoffice/pdf2docx/convert-pages'
 import type { Options } from 'modern-screenshot'
-import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  Effects,
+  ImageElement,
+  Page,
+  TextElement,
+} from '../types'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { pageHeight } from '../utils/pages'
 import { isGradient } from '../utils/fills'
@@ -43,6 +50,7 @@ import {
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 type Capture = (node: Node, options?: Options) => Promise<HTMLCanvasElement>
+type PixelPicture = typeof import('./pixel-scale').docxPixelPicture
 
 export interface DocxExportOptions {
   /** page indexes to include, default all */
@@ -94,14 +102,20 @@ export async function exportDocx(
  * with each page's whole picture for a page the analysis would rather ship as one.
  */
 export async function readDocxPages(
-  doc: ArtboardDocument,
+  original: ArtboardDocument,
   opts: Pick<DocxExportOptions, 'pageIndexes' | 'scale' | 'onProgress'> = {},
 ): Promise<{ pages: ExtractedPage[]; renders: (PageRender | null)[] }> {
-  const { domToCanvas } = await import('modern-screenshot')
+  const [{ domToCanvas }, bake] = await Promise.all([
+    import('modern-screenshot'),
+    import('./filter-bake'),
+  ])
   const scale = opts.scale ?? 2
-  const indexes = (opts.pageIndexes ?? doc.pages.map((_, i) => i)).filter(
-    (i) => i >= 0 && i < doc.pages.length,
+  const indexes = (opts.pageIndexes ?? original.pages.map((_, i) => i)).filter(
+    (i) => i >= 0 && i < original.pages.length,
   )
+  // Word smooths every picture: pixel art on the exported pages goes pre-scaled by a whole
+  // factor (docs/spec/editors/design-styles.md, Pixel-art pictures)
+  const doc = await bake.withPixelScaled(original, bake.pixelCodecInBrowser, indexes)
   // the font slices each picture draws, each file fetched once (docs/spec/fonts.md, Exports)
   const pictureFont = pictureFonts()
   const pages: ExtractedPage[] = []
@@ -117,7 +131,8 @@ export async function readDocxPages(
       async (node) => {
         const font = await pictureFont(node)
         const capture: Capture = (n, o) => domToCanvas(n, { ...o, font })
-        return readPage(node, page, pages.length, w, h, scale, capture)
+        const reader = { capture, pixelPicture: bake.docxPixelPicture }
+        return readPage(node, page, pages.length, w, h, scale, reader)
       },
       i + 1,
     )
@@ -140,9 +155,9 @@ async function readPage(
   width: number,
   height: number,
   scale: number,
-  capture: Capture,
+  { capture, pixelPicture }: { capture: Capture; pixelPicture: PixelPicture },
 ): Promise<{ page: ExtractedPage; render: PageRender | null }> {
-  const reader = new PageReader(node, height, scale, capture, pageColor(page))
+  const reader = new PageReader(node, height, scale, capture, pageColor(page), pixelPicture)
   const out: ExtractedPage = {
     index,
     widthPt: width * PX_TO_PT,
@@ -173,6 +188,12 @@ async function readPage(
   await reader.visit(page.elements)
   const render = await reader.capturePng(undefined)
   return { page: out, render }
+}
+
+/** a group that draws its children as they are: no clip, blend or effect of its own */
+const openGroup = (g: CanvasElement) => {
+  const fx = g as Partial<Effects & { shadow: unknown }>
+  return !g.clipShape && !g.blend && !fx.shadow && !fx.glow && !fx.softEdge && !fx.reflection
 }
 
 /** The page colour panels and rules blend their opacity into. */
@@ -213,20 +234,29 @@ class PageReader {
     private readonly scale: number,
     private readonly capture: Capture,
     private readonly under: string,
+    private readonly pixelPicture: PixelPicture,
   ) {
     this.origin = page.getBoundingClientRect()
     this.view = page.ownerDocument.defaultView!
   }
 
-  /** `scope`: the group the elements belong to (ids repeat across copied groups) */
-  async visit(elements: CanvasElement[], scope: HTMLElement = this.page): Promise<void> {
+  /**
+   * `scope`: the group the elements belong to (ids repeat across copied groups); `open`: no
+   * group around them clips, masks, blends or adds effects (a pixel sprite's own bytes would
+   * show what it hides)
+   */
+  async visit(
+    elements: CanvasElement[],
+    scope: HTMLElement = this.page,
+    open = true,
+  ): Promise<void> {
     for (const el of elements) {
       if (el.hidden) continue
       const node = this.nodeOf(el.id, scope)
       if (!node) continue
       if (el.type === 'group') {
         // a turned group turns its text too: one picture
-        if (el.rotation % 360 === 0) await this.visit(el.children, node)
+        if (el.rotation % 360 === 0) await this.visit(el.children, node, open && openGroup(el))
         else await this.picture(node, true)
         continue
       }
@@ -256,8 +286,12 @@ class PageReader {
         await this.picture(node, false, true)
         continue
       }
-      // pictures, other shapes, icons, charts, media: the rendered element
-      await this.picture(node, el.type !== 'image')
+      // a plain pixel-art picture: its pre-scaled bytes at its box
+      if (el.type === 'image' && open && this.pixelImage(node, el)) continue
+      // pictures, other shapes, icons, charts, media: the rendered element; pixel art as a
+      // PNG, whose colours stay exact (JPEG would blur its edges)
+      const pixelArt = el.type === 'image' && !!el.pixelated
+      await this.picture(node, el.type !== 'image', false, pixelArt)
     }
   }
 
@@ -349,12 +383,52 @@ class PageReader {
 
   // ───────────────────────────── pictures
 
+  /** whether a node around `node` (below the page) clips, masks or filters what it draws */
+  private clippedAbove(node: Element): boolean {
+    for (let e = node.parentElement; e && e !== this.page; e = e.parentElement) {
+      const s = this.view.getComputedStyle(e)
+      const set = (v: string | undefined, plain = 'none') => !!v && v !== plain
+      if (set(s.clipPath) || set(s.maskImage) || set(s.filter) || set(s.mixBlendMode, 'normal'))
+        return true
+    }
+    return false
+  }
+
+  /** a pixel-art picture with nothing drawn over it, as its own pre-scaled PNG; false: not one */
+  private pixelImage(node: HTMLElement, el: ImageElement): boolean {
+    // wholly on the page: the page hides what lies past its edges
+    const b = this.box(node)
+    const inside =
+      b.left > -0.5 &&
+      b.top > -0.5 &&
+      b.right < this.origin.width + 0.5 &&
+      b.bottom < this.origin.height + 0.5
+    const shown = inside && this.opacity(node) === 1 && !this.clippedAbove(node)
+    const picture = shown ? this.pixelPicture(el) : null
+    if (!picture) return false
+    this.images.push({
+      box: boxToPt(b, this.heightPx),
+      data: picture.data,
+      mime: 'image/png',
+      pixelWidth: picture.width,
+      pixelHeight: picture.height,
+      z: this.z++,
+    })
+    return true
+  }
+
   /**
    * The rendered element as a picture: the page captured with only this element (and
    * the nodes around it) kept, cut to the element's painted pixels. `decor`: drawn
-   * shapes and art (floated behind the text), not a photo the author placed.
+   * shapes and art (floated behind the text), not a photo the author placed. `png`: never a
+   * JPEG, even when every pixel is opaque.
    */
-  private async picture(node: HTMLElement, decor: boolean, hideText = false): Promise<void> {
+  private async picture(
+    node: HTMLElement,
+    decor: boolean,
+    hideText = false,
+    png = false,
+  ): Promise<void> {
     const canvas = await this.captureCanvas(node, hideText)
     if (!canvas) return
     const pad = 64
@@ -367,7 +441,8 @@ class PageReader {
     }
     const cut = cropToInk(canvas, region, this.scale)
     if (!cut) return
-    const { image, box, opaque } = cut
+    const { image, box } = cut
+    const opaque = cut.opaque && !png
     const mime = opaque ? 'image/jpeg' : 'image/png'
     const blob = await new Promise<Blob | null>((resolve) =>
       image.toBlob(resolve, mime, opaque ? 0.9 : undefined),

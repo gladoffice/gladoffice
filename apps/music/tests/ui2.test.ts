@@ -6,12 +6,14 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
-import { parseMusicFile, serializeText, type MusicDoc } from '@gladoffice/music-core'
+import { parseMusicFile, rests, serializeText, type MusicDoc } from '@gladoffice/music-core'
 import { mountEditor } from '../src/index'
+import { MusicController } from '../src/controller.svelte'
 import { layoutScore } from '../src/full-score'
 import { starterScore } from '../src/starter'
 import { previewChords, suggestOps } from '../src/suggest'
 import { en } from '../src/strings'
+import { en as lateEn } from '../src/late/locales/en'
 import canon from '../../../packages/music-library/library/pieces/classical-pachelbel-canon.gladmusic?raw'
 
 vi.mock('../src/notation', async (original) => ({
@@ -117,6 +119,18 @@ async function open(doc: MusicDoc, extra: Partial<EditorContext> = {}) {
         .click(),
     )
   return { host, handle, saved, button, click, choose, tab, barNumbers }
+}
+
+/** Opens the Transpose dialog, which loads on its first use. */
+async function transposeDialog(ui: Awaited<ReturnType<typeof open>>): Promise<HTMLElement> {
+  ui.click(en.transpose)
+  return vi.waitFor(() => {
+    const dialog = ui.host.querySelector<HTMLElement>('.music-transpose')
+    // open, and its note values ready (the stretch engine loads with the dialog)
+    if (!dialog?.querySelector('[data-stretch]:not([disabled])'))
+      throw new Error('the Transpose dialog is not ready yet')
+    return dialog
+  }, 15_000) // the first open loads (here: transforms) the dialog's module cold
 }
 
 /** Opens a track row's Track settings (Tracks in the panel › Mixer rows). */
@@ -471,8 +485,7 @@ describe('music chords suggested from the melody', () => {
 describe('music transpose, piano and song settings', () => {
   it('music transpose: the whole song by an interval, or the selection', async () => {
     const ui = await open(twinkle())
-    ui.click(en.transpose)
-    const dialog = ui.host.querySelector('.music-transpose')!
+    const dialog = await transposeDialog(ui)
     ui.choose(dialog.querySelector('select')!, '-3')
     flushSync(() => dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click())
     const doc = await ui.saved()
@@ -482,8 +495,7 @@ describe('music transpose, piano and song settings', () => {
     // the selection: bar 1 picked on the bar strip, a major second up
     const strip = await ui.barNumbers()
     flushSync(() => strip[0]!.click())
-    ui.click(en.transpose)
-    const again = ui.host.querySelector('.music-transpose')!
+    const again = await transposeDialog(ui)
     expect(again.querySelector<HTMLInputElement>('input[value="selection"]')!.checked).toBe(true)
     flushSync(() => again.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click())
     const after = await ui.saved()
@@ -493,10 +505,96 @@ describe('music transpose, piano and song settings', () => {
     ui.handle.dispose()
   })
 
+  it('music transpose dialog doubles or halves note values for the whole song or the selection', async () => {
+    const ui = await open(twinkle())
+    const bars = twinkle().sections[0]!.bars.length
+    const dialog = await transposeDialog(ui)
+    expect(dialog.querySelector('.music-note-values')!.textContent).toContain(lateEn.noteValues)
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('[data-stretch="2"]')!.click())
+    const doubled = await ui.saved()
+    expect(doubled.sections[0]!.bars).toHaveLength(bars * 2)
+    // quarters became halves; the time signature and tempo stay
+    expect(doubled.sections[0]!.bars[0]!.notes.melody!.map((e) => e.dur.base)).toEqual([2, 2])
+    expect(doubled.global.timeSig).toEqual(twinkle().global.timeSig)
+    expect(doubled.global.bpm).toBe(twinkle().global.bpm)
+    expect(ui.host.querySelector('.music-transpose')).toBeNull()
+    // the selection: bars 1 and 2 picked on the bar strip, halved into one bar
+    const strip = await ui.barNumbers()
+    flushSync(() => strip[0]!.click())
+    flushSync(() =>
+      strip[1]!.dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true })),
+    )
+    const again = await transposeDialog(ui)
+    expect(again.querySelector<HTMLInputElement>('input[value="selection"]')!.checked).toBe(true)
+    flushSync(() => again.querySelector<HTMLButtonElement>('[data-stretch="0.5"]')!.click())
+    const halved = await ui.saved()
+    expect(halved.sections[0]!.bars).toHaveLength(bars * 2 - 1)
+    expect(halved.sections[0]!.bars[0]!.notes.melody!.map((e) => e.dur.base)).toEqual([4, 4, 4, 4])
+    // the selection follows the bars: the merged bar 1 alone, not the old bars 1 and 2
+    const pressed = (await ui.barNumbers()).map((b) => b.getAttribute('aria-pressed'))
+    expect(pressed.slice(0, 3)).toEqual(['true', 'false', 'false'])
+    // and the bar commands work on it
+    expect(
+      ui.host.querySelector<HTMLButtonElement>('[data-command="music.deleteBar"]')!.disabled,
+    ).toBe(false)
+    // one undo step, with the dialog open on Selection, brings the two bars back; the
+    // selection that meant them goes, and no button applies to the whole song instead
+    const shown = await transposeDialog(ui)
+    expect(shown.querySelector<HTMLInputElement>('input[value="selection"]')!.checked).toBe(true)
+    await ui.handle.undo!()
+    flushSync()
+    expect((await ui.saved()).sections[0]!.bars).toHaveLength(bars * 2)
+    for (const button of shown.querySelectorAll<HTMLButtonElement>(
+      '[data-stretch], .gladoffice-dialog-primary',
+    ))
+      expect(button.disabled).toBe(true)
+    const after = (await ui.barNumbers()).map((b) => b.getAttribute('aria-pressed'))
+    expect(after.filter((p) => p === 'true')).toEqual([])
+    ui.handle.dispose()
+  })
+
+  it('music editor refuses to save a score that would not open', async () => {
+    const apply = vi.spyOn(MusicController.prototype, 'apply')
+    const ui = await open(twinkle())
+    try {
+      // an edit, to reach the controller and make the score unsaved
+      const dialog = await transposeDialog(ui)
+      flushSync(() => dialog.querySelector<HTMLButtonElement>('[data-stretch="2"]')!.click())
+      const controller = apply.mock.contexts[0] as MusicController
+      const good = await ui.handle.save()
+      expect(parseMusicFile(good.bytes).sections[0]!.bars).toHaveLength(16)
+      // a score no op makes, as a bug could, in a new step (a score read back once is not
+      // read again): the save is refused, nothing is written
+      controller.apply([{ op: 'setMeta', title: 'Next step' }])
+      controller.doc.sections[0]!.bars[0]!.tempoAt = [{ at: 9999, bpm: 90 }]
+      await expect(ui.handle.save()).rejects.toThrow(en.scoreNotSaved)
+      // nor is a background recovery copy made of it: the shell keeps the last readable one
+      await expect(ui.handle.save({ background: true })).rejects.toThrow(en.scoreNotSaved)
+      // undone, the score is the one already read back: both are made again
+      controller.undo()
+      await expect(ui.handle.save({ background: true })).resolves.toHaveProperty('bytes')
+      await expect(ui.handle.save()).resolves.toHaveProperty('bytes')
+    } finally {
+      apply.mockRestore()
+      ui.handle.dispose()
+    }
+  })
+
+  it('music transpose dialog says why note values cannot be halved', async () => {
+    const doc = twinkle()
+    doc.sections[0]!.bars[0]!.notes.melody = [{ pitch: 60, dur: { base: 64 } }, ...rests(189)]
+    const ui = await open(doc)
+    const dialog = await transposeDialog(ui)
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('[data-stretch="0.5"]')!.click())
+    expect(dialog.querySelector('[role="alert"]')!.textContent).toBe(lateEn.noteValuesTooShort)
+    expect(ui.host.querySelector('.music-transpose')).not.toBeNull()
+    expect((await ui.saved()).sections[0]!.bars).toHaveLength(doc.sections[0]!.bars.length)
+    ui.handle.dispose()
+  })
+
   it('the Transpose and Chord dialogs take the dialog frame: a title bar with a close button, the primary last', async () => {
     const ui = await open(twinkle())
-    ui.click(en.transpose)
-    const dialog = ui.host.querySelector<HTMLElement>('.music-transpose')!
+    const dialog = await transposeDialog(ui)
     expect(dialog.classList.contains('gladoffice-dialog')).toBe(true)
     expect(dialog.querySelector('.gladoffice-dialog-title')!.textContent).toBe(en.transpose)
     const actions = [...dialog.querySelectorAll('.gladoffice-dialog-actions button')]
@@ -512,8 +610,7 @@ describe('music transpose, piano and song settings', () => {
   it('music popovers are auto popovers that close through their toggle event', async () => {
     const ui = await open(twinkle())
     const show = vi.spyOn(HTMLElement.prototype, 'showPopover')
-    ui.click(en.transpose)
-    const pop = ui.host.querySelector<HTMLElement>('.music-transpose')!
+    const pop = await transposeDialog(ui)
     expect(pop.getAttribute('popover')).toBe('auto')
     expect(show).toHaveBeenCalledOnce()
     expect(pop.style.left).not.toBe('')

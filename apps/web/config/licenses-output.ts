@@ -21,6 +21,12 @@ export async function writeLicenses(moduleGraph: Record<string, string[]>): Prom
     const source = resolve(repoRoot, filename)
     if (existsSync(source)) cpSync(source, resolve(licenses, filename))
   }
+  // Cisco's OpenH264 binary licence, verbatim: the Linux desktop app downloads that binary
+  // from Cisco when the user turns it on, and must show this text (docs/spec/desktop.md)
+  cpSync(
+    resolve(repoRoot, 'apps/desktop/openh264/BINARY_LICENSE.txt'),
+    resolve(licenses, 'OPENH264-BINARY-LICENSE.txt'),
+  )
   // notices of shipped data and assets that the root NOTICE names by repository path
   for (const filename of [
     'packages/music-library/library/LICENSE-CONTENT',

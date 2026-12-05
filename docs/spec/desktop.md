@@ -144,7 +144,8 @@ What the app does:
   terminal, then restart GladOffice." with a **Copy command** button on the toast. The same
   notice, without the button, goes with the file that Batch convert writes (the workspace
   control's `exportAs` returns it in `notices`, the runner's result keeps it in the file's
-  `notes`; the Convert page does not show notes yet, an open owner decision), and a video
+  `notes`, and the Convert page lists each note once under Notes, conversions.md 10.3;
+  owner decision, 2026-12-04), and a video
   that fell back to WebM is named `.webm` there. The Video viewer's Save As MP4 says its
   Opus sound without the install advice (an open owner decision). A video
   without sound, a clip shown as its poster and a sound left out can have other causes and
@@ -248,7 +249,8 @@ All of this already exists and is unchanged by the Alpha work:
 
 - **Open and save** through the native dialogs, saving in place with atomic writes, and
   only on paths the user granted ([desktop-file-access.md](desktop-file-access.md),
-  [desktop-atomic-save.md](desktop-atomic-save.md)).
+  [desktop-atomic-save.md](desktop-atomic-save.md)); the dialogs start in a sensible
+  folder ([Dialog start folder](#dialog-start-folder)).
 - **Git folders** (Alpha, owner decision, 2026-12-01; [git-folder.md](git-folder.md)): a
   folder the user turns history on for is one git repository (gitoxide, in the app); saves
   there are versions (a package folder's as its files), and Version history reads the
@@ -288,15 +290,20 @@ All of this already exists and is unchanged by the Alpha work:
     `bundle.windows.nsis.installerHooks`) puts back the extension's earlier default class
     that Tauri's `APP_ASSOCIATE` replaced (or removes the default it wrote when there was
     none, so the machine-wide default, such as Office's, applies again) and lists
-    GladOffice's class under the extension's `OpenWithProgids`. Before `APP_ASSOCIATE`, an
-    earlier install that left GladOffice's class as the default gets the default it kept
-    put back first, so the original default is the one kept again. Before
-    `APP_UNASSOCIATE`, a default another program set after the install is kept as the one
-    to put back (it never rolls back to the default at install time); a default the user
-    set to GladOffice gives way to the one kept at install. Uninstalling removes
-    GladOffice's `OpenWithProgids` entry, the kept `<class>_backup` value, an empty
-    default the uninstall left and an `OpenWithProgids` key or extension key left empty,
-    for the other formats and for GladOffice's own. Linux has no rank: the desktop file
+    GladOffice's class under the extension's `OpenWithProgids`. The class (ProgID) is the
+    association's `name`, and every name says GladOffice (`Word document (GladOffice)`,
+    `GladOffice text document`): Tauri writes and on uninstall deletes the class key of that
+    name, so a plain name such as `Markdown` could be another editor's class (retro review,
+    2026-12-02). Before `APP_ASSOCIATE`, for every format GladOffice's own included, an
+    earlier install (an update in place) that left GladOffice's class as the default gets
+    the default it kept put back first, never GladOffice's own class, so the original
+    default is the one kept again. Before `APP_UNASSOCIATE`, for every format GladOffice's
+    own included, a default another program set after the install is kept as the one to put
+    back (it never rolls back to the default at install time); a default the user set to
+    GladOffice gives way to the one kept at install. Uninstalling removes GladOffice's
+    `OpenWithProgids` entry, the kept `<class>_backup` value, an empty default or one naming
+    GladOffice's removed class, and an `OpenWithProgids` key or extension key left empty, for
+    the other formats and for GladOffice's own. Linux has no rank: the desktop file
     lists every MIME type and the desktop environment keeps the user's defaults. The
     Store package declares every type (MSIX, below); Windows asks the user before it
     changes a default for a packaged app.
@@ -306,6 +313,78 @@ All of this already exists and is unchanged by the Alpha work:
   administrator rights). An AppImage registers nothing by itself: the system's AppImage
   integration tool, if any, does that. Windows and Linux have no bundles: a document
   folder opens from the app, or when its path is given on the command line.
+
+## Dialog start folder
+
+Owner decision, 2026-12-03 (Alpha). The open and save dialogs (`pick_open_files`,
+`pick_save_file`; [desktop-file-access.md](desktop-file-access.md)) start in a folder the
+app chooses, not in whatever the system falls back to (on Linux GTK often the process's
+working folder, which for an AppImage is a mount point). The first of these that exists:
+
+1. **Save As of a document that already has a file**: that file's folder. The platform
+   passes the file's path as `currentPath` (`files.path`; the desktop handle's path, known
+   for a file picked or launched in this session and for a tab restored from the last one;
+   a file reopened from Recent after a restart has none, so its Save As starts in the last
+   folder: recalling its handle there would let other path checks reach a network share
+   on opening). A Save As that writes a copy
+   under an id of its own (another format of a picture, a sound or a song; an export
+   format) names the tab's file with `startFrom`, so it starts beside it too. A document
+   with no file, a plain Save that has to ask, an export and the open dialog pass none.
+   The app looks at the page's path only when its text alone shows a local absolute path
+   (Windows: `X:\…`; never a UNC path such as `\\server\share` or `//server`, a `\\?\` or
+   `\\.\` device path or a drive-relative one; elsewhere `/…` but not `//…`) and it is a
+   path the user already opened or saved with the app, granted exactly as written
+   ([desktop-file-access.md](desktop-file-access.md)): asking whether a network path
+   exists can contact its server before the dialog shows. Any other hint is skipped, with
+   no file system call. A package folder the user opened counts as granted itself; a file
+   inside it is no exact grant, so its Save As starts in the last folder. A drive letter
+   mapped to a network share cannot be told from a local one by its text: such a path
+   passes when the user opened or saved it there, and that is accepted (owner decision,
+   2026-12-03): the hint is only used for a path the user already opened or saved, so the
+   share was already contacted by the user's own action. The suggested file name reaches the
+   dialog only as a plain name (no folder separator, not `.` or `..`); any other is
+   dropped, since the dialogs look the name up beside the start folder.
+2. **The last folder** the user saved into or opened from in this app. The app keeps it as
+   `last-folder.json` (`{ "folder": "<path>" }`) in its config folder and replaces it after
+   every dialog that picked something (the folder of the first file picked). A folder that
+   no longer exists is skipped, and so is a missing or unreadable `last-folder.json`.
+3. **The system's Documents folder**; the home folder where the system has none. Each is
+   looked up only when every folder before it failed (a Documents folder redirected to a
+   network share can take long to resolve).
+
+A folder whose name is not Unicode is skipped (the Linux dialog cannot start in it). On
+macOS, whose save panel adds the suggested name to the start folder when the folder holds a
+folder of that name, such a start is left to the system rather than one level too deep.
+`last-folder.json` is readable by its user only (Unix mode 0600 from its creation).
+When none of them exists the dialog is left to the system. A dialog that is cancelled
+changes nothing, the app creates no folder for this (no `GladOffice` folder in Documents),
+and the folder picker (`pick_folder`) is unchanged. The page's path is only a hint for
+where the dialog starts: it grants nothing, and a relative one is ignored. The web app
+and the mobile app are unchanged (a browser chooses its own start folder and takes no
+`currentPath`; the mobile app has no native dialog). **Clear all data** deletes
+`last-folder.json`, and reports an error when it cannot (one already gone counts as
+deleted).
+
+Acceptance. Native (`cargo test`, `src-tauri/src/start_folder.rs`):
+`the_current_files_folder_comes_first`, `the_last_folder_comes_next`,
+`a_folder_that_is_gone_is_skipped`, `a_relative_current_path_is_ignored`,
+`documents_then_home_come_last`, `nothing_found_leaves_the_choice_to_the_system`,
+`the_last_folder_is_kept_and_read_back`,
+`a_missing_or_broken_last_folder_file_reads_as_none`,
+`only_a_local_absolute_hint_is_looked_at`,
+`documents_and_home_are_looked_up_only_when_needed`,
+`a_folder_whose_name_is_not_unicode_is_skipped`,
+`a_save_panel_that_appends_the_name_never_starts_inside_a_folder_of_that_name`,
+`the_last_folder_record_is_readable_by_this_user_only`,
+`clearing_the_last_folder_reports_a_record_it_cannot_delete`. Platform
+(`packages/platform/tests/tauri.test.ts`): `Save As of a document with a file asks the
+native dialog to start in that file's folder`, `a copy's Save As starts in its source
+file's folder`, `a new document's Save As and an export send no current path`, `the open
+dialog sends no current path`. Shell: `a copy’s Save As asks the dialog to start beside the
+tab’s own file` (`apps/web/tests/workspace-save-as.test.ts`). Native, also:
+`only_a_plain_suggested_name_reaches_the_dialog`
+(`start_folder.rs`), `holds_matches_an_exact_grant_or_a_granted_folder_itself`
+(`granted_paths.rs`).
 
 ## Window frame
 
@@ -318,7 +397,8 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
   or restores on a double-click (`internal_toggle_maximize`); its own Minimize,
   Maximize/Restore and Close window buttons call the window plugin's `minimize`,
   `toggle_maximize` and `close` (which asks to close exactly as the system's button
-  does), and the buttons follow `is_maximized` after every resize. The capability grants
+  does; a close may wait for a git version still being made, git-folder.md, Saving), and
+  the buttons follow `is_maximized` after every resize. The capability grants
   only these (`core:window:allow-minimize`, `allow-toggle-maximize`, `allow-close`,
   `allow-start-dragging`, `allow-internal-toggle-maximize`; the getters are in
   `core:default`).
@@ -329,7 +409,7 @@ The shell's top bar, the tab row, is the window's title bar (owner decision,
   in `tauri-runtime-wry`). No resize handles of our own.
 - **macOS** (Beta) keeps its traffic lights: `tauri.macos.conf.json` gives the same
   window `decorations: true`, `titleBarStyle: "Overlay"`, `hiddenTitle: true` and
-  `trafficLightPosition` centred on the 64 px bar; the page leaves them room.
+  `trafficLightPosition` centred on the 45 px bar (shell.md, Header › Height); the page leaves them room.
 - **Restored state** never brings the native title bar back: the window-state plugin
   saves and restores size, position, maximised, visible and full screen, not decorations
   (`window_state_flags`).
@@ -376,7 +456,8 @@ comparison table:
   **Clear all data…** asks the same confirmation, then the page clears its storage and the
   app turns local agents off and stops them (their settings back to the defaults,
   docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
-  the granted paths and every bit of the webview's data (`clear_app_data`), and Home
+  the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder))
+  and every bit of the webview's data (`clear_app_data`), and Home
   reloads.
 - **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
   › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; AppImage, delete the
@@ -694,6 +775,264 @@ Speech (`tts/`, about 49 MB gzipped as served) and the AI fill model (14 MB) cam
 measurement and add about 63 MB to the embedded build when their packs are present; not
 measured in a package yet. Smart Upscale & Enhance's model (2.4 MB, in git) came after it too.
 
+## OpenH264 from Cisco
+
+Owner decision, 2026-12-02 (Alpha). On Linux the webview writes H.264 only when the
+system's GStreamer has an H.264 encoder (`gstreamer1.0-plugins-bad` or `-ugly`); without
+one an MP4 export becomes WebM (design-animation.md, Encoding; the 2026-12-02 WebKitGTK
+probe, `../tmp/webkitgtk-probe/RESULTS.md`). The .deb recommends plugins-bad, but an
+AppImage, a minimal system or a user who declined the Recommends still lacks it. An
+opt-in switch lets the app download **Cisco's OpenH264 binary from Cisco** at run time and
+encode H.264 with it in the app's own Rust code, with no system package and no root.
+
+**The licence** (`BINARY_LICENSE.txt` v1.0, kept verbatim as
+`apps/desktop/openh264/BINARY_LICENSE.txt`). Cisco's AVC patent licence covers the binary
+only under four conditions; how the app meets each:
+
+| Condition                                                                                      | How                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Cisco's binary, downloaded separately to the user's device, never combined first            | The app downloads Cisco's own file from `ciscobinary.openh264.org` to the user's app data. No installer, package, pack, release asset, CI cache or repository ever holds it; the app never builds or patches it. |
+| 2. The user can enable, disable and re-enable it                                               | The Settings switch (below), off by default. Off deletes the file; on again downloads it again.                                                                                                                  |
+| 3. Where the user controls it, the text "OpenH264 Video Codec provided by Cisco Systems, Inc." | The switch's label is exactly that text, never translated (`OPENH264_CREDIT` in `@gladoffice/platform/desktop-openh264`).                                                                                        |
+| 4. The licence text and this condition where licensing information is shown                    | The Licences page has an OpenH264 section linking the full text, served as `licenses/OPENH264-BINARY-LICENSE.txt` (`apps/web/config/licenses-output.ts`); the Settings section links it.                         |
+
+The patent notice limits the licence to personal use and uses that earn no money; the
+Settings hint says so in one sentence, and an export the user makes for pay needs the
+WebView's H.264 (the system's GStreamer) or their own licence. The app tells no one that
+the codec was turned on.
+
+**Platforms.** Linux only, x86_64 and aarch64 (`linux64` and `linux-arm64` binaries).
+Windows' WebView2 encodes H.264 with Media Foundation and macOS's WKWebView (Beta) with
+VideoToolbox, so their MP4 never needs it, and the switch is not shown there (an N edition
+of Windows without the Media Feature Pack lacks H.264 and gets WebM with the notice;
+revisited if users report it). The mobile apps do not offer it.
+
+**The switch.** Settings → **Video export**, a section of its own in the desktop app on
+Linux, after Motion and before Back up (`SettingsOpenH264.svelte` in `apps/web`):
+
+- a checkbox labelled "OpenH264 Video Codec provided by Cisco Systems, Inc.", off by default;
+- under it the hint "Lets GladOffice export MP4 (H.264) on this computer when the system has
+  no H.264 encoder. Turning it on downloads the codec from Cisco (about 0.6 MB); turning it
+  off deletes it. Cisco's licence covers personal use and uses that earn no money." with a
+  **Licence** link to the Licences page's OpenH264 section (in the desktop app a page opens
+  no window of its own, so a plain click asks the app, `openh264_licence`, to open
+  `https://gladoffice.com/<lang>/licenses#openh264` in the system's browser; nothing else
+  can be opened that way);
+- turning it on first asks, in the shell's confirmation dialog (`askConfirm`, the shared
+  dialog frame; owner decision, 2026-12-03): title "Download OpenH264 from Cisco?", text
+  "GladOffice will connect to ciscobinary.openh264.org and download Cisco's H.264 encoder
+  (about 0.6 MB) to export MP4. Nothing is sent except the app's name and version.", buttons
+  **Download** (primary) and **Cancel**. Cancel (or closing the dialog) leaves the switch
+  off and makes no request. There is no system-wide install and no detection of a system
+  OpenH264 (owner, 2026-12-03). Try again and the download after an update that pins a new
+  version do not ask again: the switch is still on;
+- a status line (`aria-live`): "Downloading from Cisco…", "Ready · version 2.7.0", or "Could
+  not download or load it: {reason}" with **Try again**. While it downloads the checkbox is
+  disabled.
+
+**Turning it on** (`openh264_enable`): the app writes its consent mark (`on`) in
+`<app local data>/openh264/`, downloads the pinned file for its architecture over HTTPS
+(`https://ciscobinary.openh264.org/libopenh264-2.7.0-linux64.8.so.bz2`; reqwest with
+rustls, HTTPS only, no redirect, 60 s, at most 4 MiB, User-Agent `GladOffice/<version>`, no
+other data), checks the SHA-256 (the `sha2` crate, 0.10.9, already in the Linux graph
+through keyring; owner decision, 2026-12-02) of the `.bz2` against the pin before anything reads it,
+unpacks it with the system's libbz2 (loaded at run time like the codec; every Linux desktop
+has `libbz2.so.1.0` or `libbz2.so.1`), checks the unpacked library's size and SHA-256
+against the pin (Cisco's own published `.signed.sha256.txt` value), writes it through a
+`.part` file and a rename, then loads it (`dlopen`, `RTLD_NOW | RTLD_LOCAL`) and checks that
+`WelsGetCodecVersionEx` reports the pinned version. A file that fails any check is deleted
+and never loaded. The library is loaded from the very bytes that passed the check: they go
+into a sealed in-memory file (`memfd_create`, sealed against writes, `dlopen` of
+`/proc/self/fd/N`), never from the path, which another program could replace in between.
+The folder is opened once as a directory handle (`O_DIRECTORY | O_NOFOLLOW`), and every
+file is created, read and deleted relative to it (`openat`, `fstatat`, `renameat`,
+`unlinkat`, never following a link). A file counts only when it is a regular file with one
+name (not a link, not a hard link to someone's document, not a pipe) of the app's own names
+(`on`, `failed`, `libopenh264-*.so`, and `<name>.part` while one is written); the library is
+read only when it has the pinned size (a larger file or a pipe is never opened for reading,
+and reads are non-blocking). A file is always written as a new, uniquely named
+`<name>~<pid>-<n>.part` (`O_EXCL`, so nothing of that name can be in the way) and renamed
+over the old one, so an existing file, the consent mark included, is never opened for
+writing; the partial file is deleted whenever the write or the rename fails, and a
+successful install forgets the failure note through the same folder handle. An empty answer from Cisco (a 204, an empty 200) is a failure. Installs run one
+at a time; a download that finishes after the switch was turned off installs nothing; a
+success forgets any failure, and a failure is kept only while no good file is installed, so
+an older failure never undoes a newer success. **Turning it off** (`openh264_disable`) ends
+an encoding session, unloads the library and deletes the app's own files and the folder;
+Updates and storage → Clear app data does the same (consent and file deleted) and reports a
+file it could not delete instead of claiming success; the switch then shows off. The
+status (`openh264_status`, and `openH264On` built on it) is a pure read: it loads, deletes and
+writes nothing; checking and loading the file is a refresh's work, under the one lock with
+every other change (on, refresh, off, Clear app data, install), and an install checks the
+consent in the very folder handle it writes through. A name of the app's on a folder was
+never the app's (it makes no folders): an install leaves it and goes on; turning off leaves
+it and reports it. A file being written is deleted when the write fails (a full disk), and
+when the failure note itself cannot be written the failure is kept in memory, so that run
+retries nothing by itself. Clear all data shows what it could not clear ("Some data could
+not be cleared: {reason}", `installClearAllFailed`). **Try again** repeats the action that
+failed: after a failed turning off it turns off again, never on. Only the
+user's own action (turning it on, Try again: `openh264_enable`) writes the consent mark: the
+download an export or Settings starts by itself after an update (`openh264_refresh`) runs
+only where the mark is on disk and no failure stands, and never makes it, so it cannot undo
+a turning off or Clear app data.
+
+**Pins and updates.** The pins live in `apps/desktop/src-tauri/src/openh264/mod.rs`
+(`PINS`): per architecture the file name, the `.bz2`'s SHA-256 (measured when pinned), the
+library's SHA-256 (Cisco's published value, which matched) and its size. Pinned 2026-12-02:
+
+| Architecture | File                                     | `.bz2` SHA-256                                                     | Library SHA-256 (Cisco)                                            | Size      |
+| ------------ | ---------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | --------- |
+| x86_64       | `libopenh264-2.7.0-linux64.8.so.bz2`     | `44ad0dd2c5af2bac84d26f89f2eb4e268708b8739323d15d33837f7221ce4980` | `1522f873a482923c5ec018a4415e1866898197528828c50f90fd300c94620df3` | 1,701,040 |
+| aarch64      | `libopenh264-2.7.0-linux-arm64.8.so.bz2` | `74c7a1d02003d80daf2b4bc7bbb02f73e5548debd4c158b495e1f83d80ebd136` | `9ac664b0154fd0868491c2a904397b8a05779874c0603b8b1f16ad15de1ffd82` | 1,505,912 |
+
+Cisco's "signed" checksum files are plain text (no signature to verify), so the pin is the
+trust anchor: a new version is pinned by hand in a release (download, compare with Cisco's
+published SHA-256, record both hashes here and in `PINS`), never fetched as "latest". Each
+start of an encoding session checks the file on disk against the pin before loading it.
+When an app update pins a newer version, the file on disk no longer matches: the switch
+stays on (the user's consent stands), the status reads as not ready, and the next MP4
+export that needs it or the next opening of Settings downloads the pinned version, as on
+turning it on. The ABI of soname 8 is what the FFI declares; a pin with another soname needs
+the FFI checked against that version's headers.
+
+**Failures.** Offline, a refused or timed-out request, a hash mismatch, a missing libbz2 or
+a library that does not load leave the switch on with the status line naming the reason
+and **Try again**; nothing is retried by itself, also after a restart (the reason of a failed
+download or load is kept as `failed` in the folder until Try again or turning it off). An export then writes WebM as before and
+its notice adds "OpenH264 from Cisco could not be downloaded or loaded, so it was not
+used; see Settings › Video export." When the switch is off and MP4 fell back to WebM, the
+Linux desktop app's notice adds "Or turn on “OpenH264 Video Codec provided by Cisco
+Systems, Inc.” in Settings › Video export to write MP4."
+
+**The encode path.** WebKitGTK's WebCodecs cannot use a library the app downloads, so the
+frames go to native code:
+
+- **Order** (`chooseEncoder`, `packages/artboard/src/export/video/encoder.ts`): for MP4,
+  WebCodecs H.264 → OpenH264 (switch on and loaded; `openh264` in `EncoderEnv`) → WebM
+  (VP9, AV1, VP8) with the fallback notice → MediaRecorder. WebM and GIF never use it.
+  It needs no `VideoEncoder` (the frames reach it as I420 bytes), so it is offered also
+  where the webview has none (also in Batch conversion, the AI's export and the SVG editor's
+  headless export, which ask `openH264On` from `@gladoffice/platform/desktop-openh264`;
+  Batch only for an editor's MP4 export, never a video file's Save As, whose viewer uses the
+  webview's encoders); it
+  is offered only for a size OpenH264 2.7.0 encodes (even sides from 16 to 4096 px, at most
+  36,864 macroblocks: `openH264Fits`), else the export writes WebM as without it. The SVG
+  editor's MP4 export takes it the same way (`nativeH264`, `useOpenH264` from
+  `@gladoffice/artboard/video-encoder`) and says "Encoded with {credit}" in its notice
+  (`export.video.openh264`).
+- **Mediabunny's custom encoder.** The export keeps its pipeline: frames are drawn, turned
+  into limited-range BT.709 I420 (`i420.ts`) and handed to Mediabunny's `VideoSampleSource`
+  for codec `avc`. For an OpenH264 export the page registers a `CustomVideoEncoder`
+  (`openh264.ts`, Mediabunny's `registerEncoder`; it answers `supports` only while that
+  export runs, and only for Mediabunny's bitrate candidate, so the export's quality setting
+  is the encoder's bitrate, and only for a config carrying the export's content hint
+  `gladoffice-openh264`, so another export's capability probe, which Mediabunny caches, is
+  never answered by it), which sends each sample's I420 bytes to the app and hands Mediabunny the
+  Annex B access unit it gets back; Mediabunny takes SPS and PPS from the first key frame
+  for the `avcC` box and writes length-prefixed samples, the `colr` box from the
+  sample's colour space, and the sound track as for every MP4.
+- **The wire** (`@gladoffice/platform/desktop-openh264`): `openh264_start` with the size,
+  frame rate and bitrate answers a session id; `openh264_encode` takes the frame as the raw
+  invoke body (no JSON: about 1.4 MB at 720p, 3.1 MB at 1080p) with `session`, `key` and
+  `timestamp` headers and answers raw bytes, a flag byte (1 = key frame) and the access unit
+  (empty when the encoder skipped the frame); `openh264_finish` ends the session. Tauri's
+  raw IPC needs no shared memory; one frame is in flight at a time, so memory stays at two
+  frames.
+- **The encoder** (`src-tauri/src/openh264/ffi.rs`): `WelsCreateSVCEncoder`, `Initialize`
+  with `SEncParamBase` (camera video, real time: OpenH264 2.7.0 refuses the non-real-time
+  usage, found in the 2026-12-03 real run; with frame skipping off no frame is dropped; bitrate mode at the export quality's
+  bitrate; the frame rate), frame skipping off, trace level quiet, I420 input; Mediabunny's
+  key frame requests (one a second) become `ForceIntraFrame(true, -1)` (2.x's
+  `bIDR, iLayerId`; -1 is every layer). OpenH264 writes
+  Constrained Baseline with CAVLC: larger files than WebCodecs' High profile at the same
+  quality. The commands run on Tauri's async runtime, never the main thread; a session
+  holds one encoder, and every pointer the library returns is read within its call.
+- **Where it runs.** On the page (the editor's frame), not in the export worker: a worker
+  has no IPC. The page draws and converts each frame and yields to the editor every 30
+  frames, as the WebKit fallback on the page already does.
+- **Cancel.** Cancelling the export cancels Mediabunny's output, which closes the custom
+  encoder (`openh264_finish`). A Cancel while the export waits for a download from Cisco
+  ends the wait at once. One export encodes at a time: a second one is refused with
+  "Another video export is using OpenH264. Try again when it has finished." while the
+  first one's session has encoded in the last 30 s; a session idle longer (a page that
+  went away) gives way to the next.
+- **Sound.** As for any MP4 (video.md, 4): AAC where the WebView encodes it, else Opus;
+  the AAC-LC encoder in WebAssembly being built (`../tmp/aac-wasm/`) will plug in the same
+  way, as a Mediabunny custom audio encoder.
+- **Notice.** An export written by OpenH264 says "Encoded with OpenH264 Video Codec
+  provided by Cisco Systems, Inc." in its notice.
+- **Speed** (the real run, 2026-12-03, x86_64 build machine at load about 50-65): the
+  download from Cisco (628,667 bytes) took 0.9-2.5 s; OpenH264 encoded 1280 × 720 frames
+  at 22-28 fps (150 frames in 5.3 s), well ahead of the page drawing them (about 4 fps at
+  720p in the WebKitGTK probe), so the encoder adds little to an export's time.
+- **The real run** (2026-12-03, headless): the Rust path of `openh264_enable` downloaded
+  the pinned x86_64 file from Cisco, both hashes and the size matched, the library loaded
+  and reported 2.7.0; 150 frames went through `H264::encode`; the app's own custom encoder
+  (`encoderClass`) and Mediabunny wrote the MP4, which `tools/verify-mp4.mjs` passed (H.264
+  Constrained Baseline yuv420p, 1280 × 720, 30 fps, 5.000 s, full decode, seeks, no black or
+  frozen stretch); turning it off deleted the folder. The Settings switch, the confirmation
+  dialog (Cancel makes no request) and Download → "Ready · version 2.7.0" were seen in the
+  debug app; a full export through the app's window was not run (no headless display on the
+  build machine).
+
+**Network.** This is the one request to a site that is not ours or the user's AI provider
+(architecture.md, No third-party requests at runtime: owner-approved exception), made only
+after the user turns the switch on, and only for the pinned file (desktop-network.md).
+
+Acceptance (test names). Rust (`cargo test`, `src/openh264/`; the hash and libbz2 checks on Linux):
+`unpacks_with_the_system_libbz2_to_exactly_the_pinned_size`, `a_download_is_installed_only_when_both_hashes_and_the_size_match`,
+`a_file_that_fails_a_check_is_deleted_and_never_loaded`,
+`turning_it_off_deletes_the_folder_and_turning_it_on_again_downloads_again`,
+`only_linux_x86_64_and_aarch64_are_offered`,
+`the_pinned_urls_are_cisco_https_and_name_the_pinned_version`,
+`the_encoder_is_set_up_for_i420_without_frame_skipping_or_logging`,
+`a_key_frame_request_forces_an_idr`, `the_access_unit_joins_every_layer_s_nal_units`,
+`a_skipped_frame_answers_no_bytes`, `a_frame_of_the_wrong_size_is_refused`,
+`finishing_destroys_the_encoder`, `a_library_is_loaded_from_sealed_memory_not_from_its_path`,
+`the_library_is_loaded_from_the_bytes_that_passed_the_check`,
+`a_linked_folder_or_mark_is_refused_and_nothing_else_is_touched`,
+`a_file_far_larger_than_the_pin_is_refused_without_reading_it`,
+`turning_it_off_during_a_download_wins`, `clear_app_data_turns_it_off_and_deletes_the_codec`,
+`a_second_export_is_refused_while_the_first_one_encodes`,
+`a_failed_download_is_remembered_and_not_retried_by_itself_after_a_restart`,
+`the_licence_link_opens_only_the_sites_licences_page`,
+`the_bytes_to_load_are_sealed_against_any_change`, `an_older_failure_never_overrides_a_newer_success`,
+`an_empty_answer_from_cisco_is_a_failure`, `the_exports_refresh_never_gives_consent`,
+`a_hard_linked_mark_is_not_consent_and_its_target_is_never_written`,
+`turning_off_through_a_linked_folder_deletes_nothing_it_points_to`,
+`a_named_pipe_in_place_of_the_library_does_not_hang`,
+`clear_app_data_reports_files_it_could_not_delete`,
+`a_library_that_fails_to_load_is_remembered_across_a_restart`, `the_status_read_changes_nothing`,
+`an_install_writes_only_where_the_consent_is`,
+`a_folder_with_a_codec_name_is_left_and_reported_but_never_blocks_an_install`,
+`a_folder_named_like_the_file_being_written_never_blocks_an_install`,
+`a_failed_rename_leaves_no_partial_file`,
+`a_failure_the_note_cannot_keep_still_stops_automatic_retries_in_this_run`.
+Platform (`packages/platform/tests/desktop-openh264.test.ts`): `offers OpenH264 only in the
+desktop app`, `sends a frame as the raw body and reads the key flag and the access unit`,
+`opens the Licences page's OpenH264 section through the app (the webview opens no window)`,
+`an export's refresh is its own command, which never gives consent`, `tells whether the
+switch is on (and not failed) without downloading anything`, `the credit is Cisco's exact text`.
+Artboard (`packages/artboard`): `MP4 uses OpenH264 only when WebCodecs cannot write H.264`,
+`WebM never uses OpenH264`, `an OpenH264 export runs on the page and names Cisco in the
+notice`, `the custom encoder hands Mediabunny Annex B packets with the decoder config
+first`, `the notice offers the switch when MP4 fell back and OpenH264 is off`, `the notice
+says OpenH264 could not be used when it is on but failed`, `takes the bitrate candidate, so
+the quality setting reaches the encoder`, `MP4 uses a ready OpenH264 where the browser has
+no VideoEncoder`, `a size OpenH264 cannot encode is left to WebM`, `Cancel does not wait for
+a download from Cisco`, `another export's capability probe never sees the encoder, so no
+answer is cached wrong`.
+SVG editor (`apps/svg/src/io/video-export.test.ts`): `an MP4 takes the desktop app's
+OpenH264 as the slides' export does, and gives it back`.
+Shell (`apps/web`): `Settings shows the OpenH264 switch only in the Linux desktop app`,
+`turning the switch on first asks to download from Cisco; Cancel makes no request`,
+`turning the switch on downloads and shows the version; off deletes`, `the Licence link
+opens the Licences page through the app`, `a first turning on that fails shows the reason
+and Try again`, `the Licences page links Cisco's licence text`, `an MP4 target is converted
+without a VideoEncoder where the desktop app's OpenH264 is on` (`tests/convert-runner.test.ts`),
+`Try again after a turning off that failed turns it off again, never on`, `Clear all data
+says what it could not clear instead of failing silently` (`tests/components/storage-section.test.ts`).
+
 ## Agent connector
 
 The sidecar, `--connector`/`--mcp` forwarding and Connect AI agents
@@ -733,10 +1072,12 @@ nothing more`.
 
 File associations (format audit A7; `node --test
 apps/desktop/scripts/file-associations.test.mjs`): `GladOffice owns its own formats and
-names the package types macOS declares`, `every other format registers GladOffice only as
-an alternate handler`, `GladOffice owns .gladaudio, both forms`, `the Windows installer hook keeps the earlier default for every
-format GladOffice did not invent`, `the Linux MIME definitions cover every GladOffice
-format the desktop file names`.
+names both forms macOS declares`, `every other format registers GladOffice only as
+an alternate handler`, `GladOffice owns .gladaudio, both forms`, `the Windows installer hook
+keeps the earlier default for every format GladOffice did not invent`, `another program whose
+class has a plain name keeps its default and its class`, `updating and then uninstalling
+leaves no own format pointing at a removed class`, `the Linux MIME definitions cover every
+GladOffice format the desktop file names`.
 
 Native (`cargo test`): `the_linux_webview_gets_shared_memory_for_the_converter`,
 `the_restored_window_state_never_brings_the_title_bar_back`;

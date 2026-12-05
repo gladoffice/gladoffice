@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The encode Worker (docs/spec/audio.md, Formats): WAV, FLAC and MP3 encoded here, and
- * M4A's and Ogg Opus's mix-down and resample (`prepare`) before WebCodecs on the page.
+ * The encode Worker (docs/spec/audio.md, Formats): WAV, FLAC and MP3 encoded here, M4A
+ * too where the browser has no AAC encoder (the bundled one), and M4A's and Ogg Opus's
+ * mix-down and resample (`prepare`) before WebCodecs on the page.
  * Channel buffers come and go in transfer lists.
  */
 import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audio-core'
@@ -25,7 +26,11 @@ export async function handle(
   const { id, channels, rate, kbps } = job
   // the share encoded, as whole percents
   const progress = wholePercents((share) => postMessage({ progress: share }))
-  const bytes = await encodePcm(id, channels, rate, progress, kbps)
+  // M4A comes here only where the browser has no AAC encoder: the bundled one writes it
+  const bytes =
+    id === 'm4a'
+      ? await (await import('./m4a')).encodeM4a(channels, rate, progress)
+      : await encodePcm(id, channels, rate, progress, kbps)
   return { answer: { bytes }, transfer: [bytes.buffer] }
 }
 

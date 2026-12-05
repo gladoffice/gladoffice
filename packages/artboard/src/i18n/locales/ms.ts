@@ -278,22 +278,17 @@ export default {
   'Show notes': 'Tunjukkan nota',
   'Hide notes': 'Sembunyikan nota',
   'Presenter view': 'Paparan Penyampai',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Paparan Penyampai: nota dan slaid seterusnya di sini, slaid dalam tetingkap kedua',
   'Slide {n} of {count}': 'Slaid {n} daripada {count}',
   'Elapsed time': 'Masa berlalu',
   'Restart timer': 'Mulakan semula pemasa',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Seret tetingkap khalayak ke projektor dan tekan F di sana untuk skrin penuh',
-  'Press F for full screen': 'Tekan F untuk skrin penuh',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Tamatkan tayangan slaid',
   'Next slide': 'Slaid seterusnya',
   'End of slides': 'Hujung slaid',
   'Smaller text': 'Teks lebih kecil',
   'Larger text': 'Teks lebih besar',
   'No notes for this slide': 'Tiada nota untuk slaid ini',
-  'Allow pop-ups to show the slides to your audience':
-    'Benarkan pop timbul untuk menunjukkan slaid kepada khalayak',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Slaid boleh diedit (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1191,6 +1186,8 @@ export default {
   Summary: 'Ringkasan',
   'Return to zoom': 'Kembali ke zum',
   'Slide show options': 'Pilihan tayangan slaid',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Dari awal',
   'From current slide': 'Dari slaid semasa',
   'Next placeholder': 'Ruang letak seterusnya',
@@ -2204,6 +2201,12 @@ export default {
   'An animated {format} has no sound.': '{format} animasi tidak mempunyai bunyi.',
   'An animated picture from another app is shown still in the video.':
     'Imej beranimasi daripada aplikasi lain dipaparkan pegun dalam video.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Sesetengah bunyi tidak dapat dibaca dan ditinggalkan: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3022,11 +3025,9 @@ export default {
   'Used characters': 'Aksara yang digunakan sahaja',
   'Info|document properties': 'Maklumat',
   'Title|document properties': 'Tajuk',
-  'Author|document properties': 'Pengarang',
   'Subject|document properties': 'Subjek',
   'Keywords|document properties': 'Kata kunci',
   'Category|document properties': 'Kategori',
-  'Comments|document properties': 'Komen',
   'Company|document properties': 'Syarikat',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Perlu versi GladOffice yang lebih baharu',

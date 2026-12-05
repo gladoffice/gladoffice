@@ -63,7 +63,10 @@ function roundTrips(doc: MusicDoc) {
 }
 
 const write = (notes: string, bar = 1) =>
-  undoable(newScore(), [{ op: 'setBarNotes', section: 'a', bar, notes }])
+  undoable(newScore(), [
+    { op: 'addLyricVersion', lang: 'en' },
+    { op: 'setBarNotes', section: 'a', bar, notes },
+  ])
 
 describe('music ops setBarNotes', () => {
   it("music_read prints each bar's events as the file writes them", () => {
@@ -101,7 +104,7 @@ describe('music ops setBarNotes', () => {
       'D5/16;acciaccatura C5/4 r/2.',
       'C4+E4+G4/2;arp=up r/4 G3/4~',
       'C4+E4/2~E4@0.8;chordVel=0.5 E4/2@0.55;pedalAt=48:up',
-      'A4/2;lyric=Hal-;lyric2=Glo- A4/2;lyric=-le-;lyric2=-ry',
+      'A4/2;lyric[en]=Hal-;lyric[en]2=Glo- A4/2;lyric[en]=-le-;lyric[en]2=-ry',
       'r/1;words={Allegro, ma non troppo}',
       'C5/4;staccato;accent;p;hairpin=cresc D5/4;orn=trill,upper=E5,line r/2;rehearsal=A',
     ])

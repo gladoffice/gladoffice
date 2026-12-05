@@ -72,16 +72,6 @@ export function clearMetadata(doc: PdfDocument): void {
   for (const key of Object.keys(meta.custom)) writeMetaText(doc, key, null);
 }
 
-/** Format a Date as a PDF date string. */
-export function toPdfDate(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  const off = -d.getTimezoneOffset();
-  const sign = off >= 0 ? '+' : '-';
-  const oh = p(Math.floor(Math.abs(off) / 60));
-  const om = p(Math.abs(off) % 60);
-  return `D:${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}${sign}${oh}'${om}'`;
-}
-
 /** Parse a PDF date string; null when unparseable. */
 export function fromPdfDate(s: string): Date | null {
   const m = /^D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?([Zz+-])?(\d{2})?'?(\d{2})?/.exec(

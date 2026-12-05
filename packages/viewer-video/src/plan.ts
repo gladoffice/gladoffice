@@ -7,6 +7,7 @@
  * other is re-encoded. A video larger than the encoder takes is scaled down to fit
  * 1920 × 1080; sound the browser cannot encode is dropped. Both are said after saving.
  */
+import { aacWritable } from '@gladoffice/audio-core/encoders/aac-choice'
 
 export type Container = 'mp4' | 'webm'
 type TargetVideo = 'avc' | 'vp9' | 'vp8'
@@ -29,6 +30,68 @@ export interface PlanEnv {
   audio(codec: TargetAudio, sampleRate: number, channels: number): Promise<boolean>
 }
 
+/**
+ * An MP4's sound probe (docs/spec/video.md, 4 › MP4 sound is AAC): `base` is the browser's
+ * answer; AAC it refuses is the bundled encoder's, whose code `load` imports only then, and
+ * offline before it was ever fetched the answer is no, so the plan keeps or writes Opus.
+ */
+export function mp4Audio(
+  base: PlanEnv['audio'],
+  load: Parameters<typeof aacWritable>[1],
+): PlanEnv['audio'] {
+  return (codec, sampleRate, channels) =>
+    codec === 'aac'
+      ? aacWritable(() => base(codec, sampleRate, channels), load, { sampleRate, channels })
+      : base(codec, sampleRate, channels)
+}
+
+/**
+ * The writer's copy rule: a track is copied from a packet at most this far (s) before the
+ * part's start. Sound copies start a packet or two early, the decoder's warm-up (an AAC
+ * priming packet before zero, the Opus packet before a cut; two 1,024-sample AAC packets at
+ * 8 kHz are 0.256 s), which a copy must allow, or the sound is re-encoded, and sound the
+ * browser cannot decode is lost. The picture of a cut is always re-encoded
+ * (`videoTrackOptions`), so this never copies frames from before the cut.
+ */
+export const COPY = { boundaryTolerance: 0.3 }
+
+/**
+ * The writer's copy rule for one Save As: `COPY`, except that a WebM cut whose sound the
+ * browser cannot decode copies it from the first packet in the part (a WebM takes no packet
+ * before it, and such sound cannot be re-encoded; its first few ms may sound rough, where it
+ * would otherwise be dropped). Sound with a gap longer than `COPY` at the cut is still
+ * dropped and said.
+ */
+export function copyOptions(
+  container: Container,
+  fromStart: boolean,
+  soundDecodable: boolean,
+): { boundaryTolerance: number; boundaryPolicy?: 'shrink' } {
+  return container === 'webm' && !fromStart && !soundDecodable
+    ? { ...COPY, boundaryPolicy: 'shrink' }
+    : COPY
+}
+
+/** the writer's options for the video track planned as `plan`; a cut is re-encoded */
+export function videoTrackOptions(
+  plan: VideoPlan,
+  fromStart: boolean,
+): {
+  codec: TargetVideo
+  width?: number
+  height?: number
+  fit?: 'contain'
+  forceTranscode?: true
+} {
+  return {
+    codec: plan.codec,
+    ...(plan.width !== undefined && plan.height !== undefined
+      ? { width: plan.width, height: plan.height, fit: 'contain' as const }
+      : {}),
+    ...(fromStart ? {} : { forceTranscode: true as const }),
+  }
+}
+
 interface VideoSource {
   /** Mediabunny's codec name; null when unknown */
   codec: string | null
@@ -37,6 +100,11 @@ interface VideoSource {
 }
 interface AudioSource {
   codec: string | null
+  /**
+   * whether this browser decodes the track (Mediabunny's `canDecode`): a track it cannot
+   * decode is never re-encoded, only copied; unknown counts as yes
+   */
+  decodable?: boolean
   sampleRate: number
   channels: number
 }
@@ -88,7 +156,8 @@ export async function planVideo(
  * the sound track's codec: its own when the container holds it (copied, or re-encoded in
  * it), else the first codec of the container this browser encodes; null drops the sound.
  * MP4 sound is AAC wherever the browser encodes it (owner decision, 2026-11-18): Opus
- * sound becomes AAC there, and stays Opus only where AAC is not encoded.
+ * sound becomes AAC there, and stays Opus only where AAC is not encoded, or where the browser
+ * cannot decode the Opus (re-encoding would drop the sound it can copy).
  */
 export async function planAudio(
   container: Container,
@@ -97,7 +166,13 @@ export async function planAudio(
 ): Promise<{ codec: TargetAudio } | null> {
   const targets = TARGETS[container].audio
   const own = targets.find((c) => c === source.codec)
-  if (own && (container !== 'mp4' || own === 'aac')) return { codec: own }
+  if (own === 'aac' && container === 'mp4') {
+    // kept, but the writer re-encodes what it cannot copy: ready the AAC encoder for it (the
+    // bundled one where the browser has none), or such a track would be lost
+    await yes(env.audio(own, source.sampleRate, source.channels))
+    return { codec: own }
+  }
+  if (own && (container !== 'mp4' || source.decodable === false)) return { codec: own }
   for (const codec of targets)
     if (await yes(env.audio(codec, source.sampleRate, source.channels))) return { codec }
   return own ? { codec: own } : null

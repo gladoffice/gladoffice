@@ -24208,8 +24208,8 @@
         "why": "Soft daylight with lifted blacks."
       },
       "shapes": {
-        "to": "crisp",
-        "why": "Small radii with gently rounded controls and no shadow: the definition keeps radii small and avoids drop shadows (soft carries a shadow; owner decision, 2026-12-02)."
+        "to": "square",
+        "why": "Square corners on cards, pictures and controls, and no shadow: the definition keeps radii small and avoids drop shadows, and it wins over crisp's rounded controls (owner decisions, 2026-12-02 and 2026-12-04)."
       },
       "texture": {
         "to": "paper",

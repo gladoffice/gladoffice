@@ -162,13 +162,23 @@ function setup(tabs: ControlTabInfo[] = [info('a'), info('b')]) {
       return 'bytes'
     }),
     revision: vi.fn(() => revisions),
-    markSaved: vi.fn(async (_id: string, _file: OfficeFile, _revision: number, _path?: string) => ({
-      dirty: revisions !== 7,
-    })),
+    markSaved: vi.fn(
+      async (
+        _id: string,
+        _file: OfficeFile,
+        _revision: number,
+        _path?: string,
+        _seen?: number,
+      ) => ({
+        dirty: revisions !== 7,
+      }),
+    ),
+    outsideEditsSeen: vi.fn(async (): Promise<number | undefined> => undefined),
     exportFile: vi.fn(async () => true),
     editor: vi.fn((id: string) => editors.get(id)),
     surface: vi.fn(async (id: string) => surfaces.get(id)),
     conversing: vi.fn((id: string) => conversing.has(id)),
+    playback: vi.fn(),
   } satisfies WorkspaceControlHost
   return { host, tabs, surfaces, editors, conversing, edit }
 }
@@ -285,6 +295,7 @@ describe('workspace control', () => {
     expect(names).toEqual(
       expect.arrayContaining([
         'tabs_list',
+        'tab_playback',
         'tab_activate',
         'tab_close',
         'document_new',
@@ -525,6 +536,28 @@ describe('workspace control', () => {
     expect(result).not.toHaveProperty('revision')
   })
 
+  it('control marks a tab saved with the outside edits its bytes covered', async () => {
+    const { host } = setup()
+    // the count is read before the capture: an edit noted during the capture is not covered
+    let count = 3
+    host.outsideEditsSeen.mockImplementation(async () => count)
+    const capture = host.capture.getMockImplementation()!
+    host.capture.mockImplementationOnce(async (id: string, format?: string) => {
+      count = 4
+      return capture(id, format)
+    })
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const saved = value(await bridge.call('document_save', { tabId: 'b', deliver: 'bytes' })) as {
+      revision: string
+    }
+    await bridge.call('document_mark_saved', {
+      tabId: 'b',
+      name: 'a.docx',
+      revision: saved.revision,
+    })
+    expect(host.markSaved.mock.calls[0]![4]).toBe(3)
+  })
+
   it('control marks a tab saved with the revision of the bytes it delivered', async () => {
     const { host } = setup()
     const bridge = createWorkspaceControl(host, { caller: 'bridge' })
@@ -548,6 +581,7 @@ describe('workspace control', () => {
       'b',
       expect.objectContaining({ name: 'Final.docx', mimeType: 'application/octet-stream' }),
       7,
+      undefined,
       undefined,
     )
     const stored = host.markSaved.mock.calls[0]![1]
@@ -737,6 +771,65 @@ describe('workspace control', () => {
     })
     conversing.add('b')
     expect(await dock.call('redo', { tabId: 'b' })).toMatchObject({ ok: false, code: 'busy' })
+  })
+
+  it("tab_playback controls a tab's playback as its speaker does, and tabs_list shows it", async () => {
+    // docs/spec/shell.md, Playback control on the tab: what the user can do, the AI can do
+    const playback = {
+      playing: true,
+      paused: false,
+      position: 3,
+      length: 12,
+      seekable: true,
+      controls: true,
+    }
+    const { host, tabs } = setup([info('a', { kind: 'music', playback }), info('b')])
+    const playbackCalls = vi.fn()
+    const control = createWorkspaceControl(
+      { ...host, playback: playbackCalls },
+      { caller: 'bridge' },
+    )
+    const listed = value(await control.call('tabs_list', {})) as {
+      tabs: { id: string; playback?: unknown }[]
+    }
+    expect(listed.tabs[0]!.playback).toEqual(playback)
+    expect(listed.tabs[1]!.playback).toBeUndefined()
+
+    expect(value(await control.call('tab_playback', { tabId: 'a', action: 'pause' }))).toEqual({
+      action: 'pause',
+    })
+    expect(playbackCalls).toHaveBeenLastCalledWith('a', { action: 'pause' })
+    value(await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 7.5 }))
+    expect(playbackCalls).toHaveBeenLastCalledWith('a', { action: 'seek', position: 7.5 })
+    // what is already so is not sent again: play while playing, pause while paused
+    value(await control.call('tab_playback', { tabId: 'a', action: 'play' }))
+    tabs[0]!.playback = { ...playback, playing: false, paused: true }
+    value(await control.call('tab_playback', { tabId: 'a', action: 'pause' }))
+    expect(playbackCalls).toHaveBeenCalledTimes(2)
+    tabs[0]!.playback = playback
+    // a seek needs a position within the length, and an editor that can seek
+    expect(await control.call('tab_playback', { tabId: 'a', action: 'seek' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    })
+    expect(
+      await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 'x' }),
+    ).toMatchObject({ ok: false, code: 'invalid' })
+    tabs[0]!.playback = { ...playback, seekable: false }
+    expect(
+      await control.call('tab_playback', { tabId: 'a', action: 'seek', position: 1 }),
+    ).toMatchObject({ ok: false, code: 'unsupported' })
+    // a tab that plays nothing, or only a sound the tab cannot control, is refused
+    expect(await control.call('tab_playback', { tabId: 'b', action: 'play' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+    tabs[0]!.playback = { playing: true, paused: false, seekable: false, controls: false }
+    expect(await control.call('tab_playback', { tabId: 'a', action: 'stop' })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+    expect(playbackCalls).toHaveBeenCalledTimes(2)
   })
 
   it('control routes navigation to the editor hook or its citation link', async () => {
@@ -1064,6 +1157,31 @@ describe('workspace control', () => {
       { kind: 'use-other-tab', name: 'b.docx' },
       { kind: 'use-other-tab', name: 'b.docx' },
     ])
+  })
+
+  it("the dock asks before controlling another tab's playback, and a no leaves it playing", async () => {
+    const playing = {
+      playing: true,
+      paused: false,
+      position: 1,
+      length: 9,
+      seekable: true,
+      controls: true,
+    }
+    const { host } = setup([info('a'), info('b', { kind: 'music', playback: playing })])
+    const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const asked: unknown[] = []
+    let answer = false
+    const confirm = async (_call: unknown, notice: unknown) => (asked.push(notice), answer)
+    const skill = createControlSkill(control, () => true, [], undefined, confirm, 'a')
+    const stop = () =>
+      skill.executeTool({ id: 's', name: 'tab_playback', input: { tabId: 'b', action: 'stop' } })
+    expect(await stop()).toMatchObject({ isError: true, output: DECLINED })
+    expect(asked).toEqual([{ kind: 'use-other-tab', name: 'b.docx' }])
+    expect(host.playback).not.toHaveBeenCalled()
+    answer = true
+    await stop()
+    expect(host.playback).toHaveBeenCalledWith('b', { action: 'stop' })
   })
 
   it('the dock skill says other tabs hold untrusted data', () => {

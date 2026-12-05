@@ -70,13 +70,31 @@ export interface DialogProps {
  * and Enter is left to its focused control
  */
 export interface DialogOptions {
+  signal?: AbortSignal | undefined
   centred?: boolean
   modal?: boolean
   /**
-   * called when another dialog takes this one's place, shown yet or not: a request that waits
-   * for an answer (a PDF page chooser) is answered as cancelled then
+   * called when the editor closes or replaces this request, mounted or not, so an
+   * unanswered dialog can resolve as cancelled
    */
   replaced?: () => void
+}
+
+/** Replacing an unanswered request frees its turn, including while its component is loading. */
+export function dialogRequests() {
+  let previous: AbortController | undefined
+  return () => {
+    previous?.abort()
+    previous = new AbortController()
+    return previous.signal
+  }
+}
+
+/** A command waiting on a dialog gets Cancel whenever the editor dismisses the request. */
+export function dialogAnswer<T>(
+  show: (done: (answer: T | null) => void, replaced: () => void) => void,
+) {
+  return new Promise<T | null>((done) => show(done, () => done(null)))
 }
 
 /** opens a dialog from outside the editor (the Image tab) */
@@ -109,13 +127,11 @@ export interface ToolContext {
   hold(owner: string): void
   /** ends `owner`'s hold only: another owner's hold goes on */
   release(owner: string): void
-  /**
-   * a long action's start: what is under way ends and lands (a held press, a text waiting for
-   * its font), no other long action runs, then `owner` holds the editor (Busy)
-   */
-  quiesce(owner: string): Promise<void>
-  /** an edit that awaits (a module loading, a decode) is under way until it lands (Busy) */
-  track<T>(work: Promise<T>): Promise<T>
+  /** Run a command after all earlier commands have finished. */
+  enqueue<T>(
+    command: () => T | Promise<T>,
+    options?: { ready?: Promise<unknown>; finish?: boolean; press?: boolean; check?: () => void },
+  ): Promise<T>
   /**
    * makes the long job just started (`hold`) one that the notice's Cancel and Escape stop:
    * the signal aborts then; it ends with the last release
@@ -127,7 +143,7 @@ export interface ToolContext {
    * a new selection met with the current one: replaced, added (Shift) or taken away (Alt); a
    * history step named after the tool, or `label`
    */
-  select(mask: Uint8Array, mode: SelectMode, label?: Key): void
+  select(mask: Uint8Array, mode: SelectMode, label?: Key, previous?: Uint8Array | null): void
   /**
    * sets the selection (null: none) and redraws its marching ants; with `label` a history
    * step of its own, else part of the step under way (a warp's)
@@ -147,8 +163,8 @@ export interface ToolContext {
   /** opens a dialog beside the canvas (one at a time); it gets `ctx`, `close` and `props` */
   dialog<P extends Record<string, unknown>>(
     component: Component<DialogProps & P, DialogExports>,
-    props: P,
-    options?: Pick<DialogOptions, 'modal' | 'replaced'>,
+    props: P | (() => P),
+    options?: DialogOptions,
   ): void
   /** the editor's undo and redo: inside a pending operation they step through its adjustments */
   undo(): void
@@ -157,6 +173,8 @@ export interface ToolContext {
   readonly pending?: boolean
   /** the interface language (an `@gladoffice/i18n` code); the editor always gives it */
   readonly lang?: string
+  /** Pixel art's state and the tools' pixel options (docs/spec/image-editor.md, Pixel art); the editor always gives it */
+  readonly pixel?: PixelOptions
   /** chooses a tool, as its rail button does (Insert from image library chooses Move); the editor always gives it */
   chooseTool?(id: ToolId): void
   /**
@@ -171,6 +189,20 @@ export interface ToolContext {
   setLastFilter?(run: (ctx: ToolContext) => void | Promise<void>): void
 }
 
+/** Pixel art's state in an editor (reactive): the mode as shown, its grid, and the tools' pixel options */
+export interface PixelOptions {
+  /** the picture's Pixel art mode, as the editor shows it */
+  on: boolean
+  /** the pixel grid shows (from 800 %) */
+  grid: boolean
+  /** the selections are anti-aliased (off: hard, on whole pixels) */
+  antiAlias: boolean
+  /** Move and the free transform keep to whole pixels, sampled nearest */
+  snap: boolean
+  /** Eraser › Pixel: whole pixels, a square tip */
+  eraser: boolean
+}
+
 /**
  * The active tool. The editor calls `down`, then `move` for every pointer move (also while
  * no button is held, `p.buttons === 0`), then `up`; the canvas has the pointer captured from
@@ -179,7 +211,10 @@ export interface ToolContext {
 export interface ToolHandler {
   down(p: ToolPointer): void
   move(p: ToolPointer): void
-  up(p: ToolPointer): void | Promise<void>
+  up(
+    p: ToolPointer,
+    submit?: (command: () => Promise<void>) => void | Promise<void>,
+  ): void | Promise<void>
   /** a key while the tool is active, before the editor's own keys; true when the tool used it */
   key?(e: KeyboardEvent): boolean
   /** Escape: drops what the tool has under way; true when there was something */
@@ -203,6 +238,10 @@ export interface ToolHandler {
   cursor?: string | (() => string)
   /** the editor draws the brush outline (ctx.brush.size) round the pointer */
   brushOutline?: boolean
+  /** the right button's press goes to the tool too (the Pencil erases with it) */
+  rightButton?: boolean
+  /** Pixel art mode turned on or off: the tool sets its options as the mode wants them */
+  pixelArt?(on: boolean): void
   /** the digit keys (10–100 %): sets the tool's opacity, strength or exposure; false leaves it to the layer's opacity */
   amount?(percent: number): boolean
 }
@@ -221,6 +260,8 @@ export type ToolFactory = (ctx: ToolContext) => ToolHandler
  * shortcut in the key table; a 'layer' command has no menu row, only its keys (in the Layers
  * section of the shortcuts list).
  */
+export type CommandSurface = ReturnType<PictureDoc['captureSurface']>
+
 export interface CommandDef {
   id: string
   name: Key
@@ -231,7 +272,7 @@ export interface CommandDef {
   shortcut?: readonly string[]
   /** false greys the row out (and the keys do nothing) */
   enabled?(ctx: ToolContext): boolean
-  run(ctx: ToolContext): void | Promise<void>
+  run(ctx: ToolContext, surface?: CommandSurface): void | Promise<void>
 }
 
 /** a panel under Layers, in the inline-end column, under a heading with its name */

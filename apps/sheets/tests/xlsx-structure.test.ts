@@ -850,6 +850,15 @@ describe('structural save integration', () => {
       { createFolders: false },
     )
     zip.file('xl/drawings/drawing1.xml', DRAWING_XML, { createFolders: false })
+    // the drawing's chart: a chart is the part a chart relationship names
+    zip.file(
+      'xl/drawings/_rels/drawing1.xml.rels',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rIdC" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart1.xml"/>' +
+        '</Relationships>',
+      { createFolders: false },
+    )
     zip.file('xl/tables/table1.xml', anchoredTable, { createFolders: false })
     zip.file('xl/charts/chart1.xml', anchoredChart, { createFolders: false })
     return zip.generateAsync({ type: 'nodebuffer' })

@@ -220,3 +220,42 @@ describe('every animation the editor writes or reads still plays after import', 
     },
   )
 })
+
+describe('the copy measured on import carries no kept metadata', () => {
+  it('an import with RDF metadata and a switch attaches no metadata or foreign element to the page', () => {
+    const svg =
+      `<svg ${SVG} xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:i="http://ns.adobe.com/AdobeIllustrator/10.0/" width="100" height="100">` +
+      `<metadata><rdf:RDF><cc:Work rdf:about=""><dc:title>Drawing</dc:title><dc:format>image/svg+xml</dc:format></cc:Work>` +
+      `<cc:License rdf:about="https://example.org/l"><cc:permits rdf:resource="https://example.org/p"/></cc:License></rdf:RDF></metadata>` +
+      `<switch><foreignObject requiredExtensions="http://ns.adobe.com/AdobeIllustrator/10.0/" width="1" height="1"><i:pgf>data</i:pgf></foreignObject>` +
+      `<g><metadata><rdf:RDF><rdf:Description rdf:about="#x"/></rdf:RDF></metadata><text x="10" y="20">Fallback</text></g></switch></svg>`
+    const observer = new MutationObserver(() => {})
+    observer.observe(document, { childList: true, subtree: true })
+    const opened = readSvgFile(svg, 'switch.svg')
+    const records = observer.takeRecords()
+    observer.disconnect()
+    const attached = records
+      .flatMap((record) => Array.from(record.addedNodes))
+      .filter((node): node is Element => node.nodeType === 1)
+      .flatMap((node) => [node, ...Array.from(node.querySelectorAll('*'))])
+    // the measurer ran (it attaches its copy), yet nothing of the metadata came with it
+    expect(attached.length).toBeGreaterThan(0)
+    for (const element of attached) {
+      expect(element.localName).not.toBe('metadata')
+      expect(element.prefix, element.localName).toBeNull()
+      // HTML only as a foreign label's (inside a <foreignObject>)
+      if (element.namespaceURI !== 'http://www.w3.org/2000/svg') {
+        expect(element.namespaceURI, element.localName).toBe('http://www.w3.org/1999/xhtml')
+        let label = element.parentElement
+        while (label && label.localName !== 'foreignObject') label = label.parentElement
+        expect(label, element.localName).not.toBeNull()
+      }
+    }
+    expect(attached.map((element) => element.localName)).not.toContain('pgf')
+    expect(attached.map((element) => element.localName)).not.toContain('RDF')
+    // the file still keeps that markup
+    const saved = serializeSvgFile(opened.project)
+    expect(saved).toContain('cc:License')
+    expect(saved).toContain('i:pgf')
+  })
+})

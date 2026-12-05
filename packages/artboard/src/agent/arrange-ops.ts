@@ -312,7 +312,7 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         )
         if (!hive)
           throw new OpError(
-            'a honeycomb takes two or more top-level elements, and a box with room for cells of at least 1 px after the gaps',
+            'a honeycomb takes two or more top-level elements, no element already nested as deep as groups go, and a box with room for cells of at least 1 px after the gaps',
           )
         return { op: op.op, page: page.id, created: hive.id }
       }

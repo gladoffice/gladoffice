@@ -127,7 +127,7 @@ fn shared_and_inline_strings_decode_escapes() {
             .find(|cell| cell.column == column)
             .unwrap();
         match &cell.value {
-            Some(CellValue::String(text)) => text.clone(),
+            Some(CellValue::String(text)) => text.to_string(),
             other => panic!("unexpected {other:?}"),
         }
     };
@@ -180,7 +180,7 @@ fn text_nodes_without_preserve_drop_edge_whitespace() {
             .find(|cell| cell.column == column)
             .unwrap();
         match &cell.value {
-            Some(CellValue::String(text)) => text.clone(),
+            Some(CellValue::String(text)) => text.to_string(),
             other => panic!("unexpected {other:?}"),
         }
     };
@@ -679,7 +679,7 @@ fn resolves_in_cell_rich_value_pictures() {
     assert!(result.cells.iter().any(|cell| {
         cell.row == 1
             && cell.column == 2
-            && matches!(&cell.value, Some(CellValue::String(text)) if text == "#DIV/0!")
+            && matches!(&cell.value, Some(CellValue::String(text)) if &**text == "#DIV/0!")
     }));
 
     // The wire payload carries only the lookup fields.
@@ -758,10 +758,10 @@ fn resolves_wps_cell_images_per_formula_cell_and_suppresses_cached_text() {
     }
     assert!(result.cells.iter().any(|cell| {
         cell.column == 3
-            && matches!(&cell.value, Some(CellValue::String(text)) if text == "missing image")
+            && matches!(&cell.value, Some(CellValue::String(text)) if &**text == "missing image")
     }));
     assert!(result.cells.iter().any(|cell| {
-        cell.column == 4 && matches!(&cell.value, Some(CellValue::String(text)) if text == "DISPIMG(\"ID_photo\",1)")
+        cell.column == 4 && matches!(&cell.value, Some(CellValue::String(text)) if &**text == "DISPIMG(\"ID_photo\",1)")
     }));
     assert_eq!(fs::read(&path).unwrap(), original);
 }
@@ -789,7 +789,7 @@ fn missing_wps_media_keeps_cached_cell_values() {
         )
         .unwrap();
     let cell = &result.cells[0];
-    assert!(matches!(&cell.value, Some(CellValue::String(text)) if text == "cached image text"));
+    assert!(matches!(&cell.value, Some(CellValue::String(text)) if &**text == "cached image text"));
     assert_eq!(cell.formula.as_deref(), Some("=DISPIMG(\"ID_photo\",1)"));
 }
 
@@ -831,7 +831,7 @@ fn caps_wps_pictures_without_hiding_unrendered_cells() {
         )
         .unwrap();
     assert!(
-        matches!(&result.cells[0].value, Some(CellValue::String(text)) if text == "image placeholder")
+        matches!(&result.cells[0].value, Some(CellValue::String(text)) if &**text == "image placeholder")
     );
     assert!(result.cells[0].formula.is_some());
 }
@@ -909,7 +909,7 @@ fn over_cap_picture_cells_keep_the_cached_error() {
     );
     assert!(result.cells.iter().any(|cell| {
         cell.column == MAX_CELL_IMAGES
-            && matches!(&cell.value, Some(CellValue::String(text)) if text == "#VALUE!")
+            && matches!(&cell.value, Some(CellValue::String(text)) if &**text == "#VALUE!")
     }));
 }
 
@@ -947,7 +947,7 @@ fn vm_without_rich_data_parts_keeps_the_cached_error() {
     assert!(result.cells.iter().any(|cell| {
         cell.row == 1
             && cell.column == 1
-            && matches!(&cell.value, Some(CellValue::String(text)) if text == "#VALUE!")
+            && matches!(&cell.value, Some(CellValue::String(text)) if &**text == "#VALUE!")
     }));
 }
 
@@ -1283,7 +1283,7 @@ fn empty_shared_string_value_keeps_sheet_readable() {
     };
     assert_eq!(result.cells.len(), 1);
     assert!(
-        matches!(&result.cells[0].value, Some(CellValue::String(text)) if text == "Partner ID")
+        matches!(&result.cells[0].value, Some(CellValue::String(text)) if &**text == "Partner ID")
     );
 }
 
@@ -1801,7 +1801,7 @@ fn iso_date_cells_read_as_serials_in_the_workbook_date_system() {
     let values = read("");
     assert!(matches!(values[0], Some(CellValue::Number(n)) if n == 39979.0));
     assert!(matches!(values[1], Some(CellValue::Number(n)) if n == 41383.5));
-    assert!(matches!(&values[2], Some(CellValue::String(text)) if text == "not a date"));
+    assert!(matches!(&values[2], Some(CellValue::String(text)) if &**text == "not a date"));
     let values = read(r#"<workbookPr date1904="1"/>"#);
     assert!(matches!(values[0], Some(CellValue::Number(n)) if n == 39979.0 - 1462.0));
 }
@@ -2371,7 +2371,7 @@ fn phonetic_runs_stay_out_of_shared_strings() {
         std::thread::sleep(std::time::Duration::from_millis(5));
     };
     assert!(
-        matches!(&result.cells[0].value, Some(CellValue::String(text)) if text == "\u{8c4a}\u{7530}")
+        matches!(&result.cells[0].value, Some(CellValue::String(text)) if &**text == "\u{8c4a}\u{7530}")
     );
 }
 
@@ -2425,7 +2425,7 @@ fn oversized_shared_strings_are_cut_to_excels_cell_limit() {
         std::thread::sleep(std::time::Duration::from_millis(5));
     };
     let text = |column: usize| match &result.cells[column].value {
-        Some(CellValue::String(text)) => text.clone(),
+        Some(CellValue::String(text)) => text.to_string(),
         other => panic!("column {column}: {other:?}"),
     };
     assert_eq!(text(0), "a".repeat(32_766));
@@ -2441,6 +2441,105 @@ fn oversized_shared_strings_are_cut_to_excels_cell_limit() {
     assert_eq!(edge_runs.len(), 1);
     assert!(edge_runs[0].bold);
     assert_eq!(edge_runs[0].text, edge_run);
+}
+
+/// Cells of one sheet, read once its index is complete.
+fn indexed_cells(shared: &str, sheet_data: &str, end_column: usize) -> Vec<CellRecord> {
+    let sheet = format!(
+        r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>{sheet_data}</sheetData></worksheet>"#
+    );
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        ("xl/sharedStrings.xml", shared),
+        ("xl/worksheets/sheet1.xml", &sheet),
+    ]);
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    let sheet_id = metadata.sheets[0].id.clone();
+    let range = CellRange {
+        start_row: 0,
+        end_row: metadata.sheets[0].row_count.saturating_sub(1),
+        start_column: 0,
+        end_column,
+    };
+    loop {
+        let result = sessions
+            .read_range(&metadata.session_id, &sheet_id, &range)
+            .unwrap();
+        if result.indexing_complete {
+            break result.cells;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
+fn cell_text(cell: &CellRecord) -> String {
+    match &cell.value {
+        Some(CellValue::String(text)) => text.to_string(),
+        other => panic!("{other:?}"),
+    }
+}
+
+/// Each cell naming a shared string used to get its own copy: 150,000 cells naming one
+/// 32,767-character string took gigabytes and trapped the worker. They share it now.
+#[test]
+fn cells_naming_one_shared_string_share_its_text_and_runs() {
+    let shared = r#"<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="2" uniqueCount="1"><si><r><rPr><b/></rPr><t>bold</t></r><r><t xml:space="preserve"> plain</t></r></si></sst>"#;
+    let cells = indexed_cells(
+        shared,
+        r#"<row r="1"><c r="A1" t="s"><v>0</v></c></row><row r="2"><c r="A2" t="s"><v>0</v></c></row>"#,
+        0,
+    );
+    let (Some(CellValue::String(first)), Some(CellValue::String(second))) =
+        (&cells[0].value, &cells[1].value)
+    else {
+        panic!("{cells:?}");
+    };
+    assert_eq!(&**first, "bold plain");
+    assert!(std::sync::Arc::ptr_eq(first, second));
+    let (Some(first_runs), Some(second_runs)) = (&cells[0].rich, &cells[1].rich) else {
+        panic!("{cells:?}");
+    };
+    assert!(std::sync::Arc::ptr_eq(first_runs, second_runs));
+}
+
+/// A shared string's runs always spell its value: text before the first run counts as an
+/// unformatted run, escapes decode run by run, and a run without text is dropped.
+#[test]
+fn shared_string_runs_spell_the_cell_value() {
+    let long = "a".repeat(32_767);
+    let empty_runs = r#"<r><rPr><b/></rPr><t></t></r>"#.repeat(1_000);
+    let shared = format!(
+        r#"<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="4" uniqueCount="4"><si><t>{long}</t><r><rPr><b/></rPr><t>Z</t></r></si><si><r><t>x_x00</t></r><r><rPr><b/></rPr><t>41_y</t></r></si><si><t>a</t>{empty_runs}</si><si><t xml:space="preserve">lead </t><r><rPr><i/></rPr><t>tail</t></r></si></sst>"#
+    );
+    let cells = indexed_cells(
+        &shared,
+        r#"<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c></row>"#,
+        3,
+    );
+    for cell in &cells {
+        if let Some(runs) = &cell.rich {
+            let spelled: String = runs.iter().map(|run| run.text.as_str()).collect();
+            assert_eq!(spelled, cell_text(cell), "column {}", cell.column);
+            assert!(runs.iter().all(|run| !run.text.is_empty()));
+        }
+    }
+    // the cut keeps only the plain text: nothing bold is left
+    assert_eq!(cell_text(&cells[0]), long);
+    assert!(cells[0].rich.is_none());
+    assert_eq!(cell_text(&cells[2]), "a");
+    assert!(cells[2].rich.is_none());
+    let runs = cells[3].rich.as_ref().unwrap();
+    assert_eq!(cell_text(&cells[3]), "lead tail");
+    assert_eq!(runs.len(), 2);
+    assert!(!runs[0].italic && runs[1].italic);
 }
 
 /// A tableStyleInfo without a name is Excel's style "None": no palette.
@@ -3944,8 +4043,14 @@ fn parses_distributed_alignment_with_justify_last_line() {
     assert!(!metadata.styles[0].justify_last_line);
     let distributed = &metadata.styles[1];
     assert!(distributed.justify_last_line);
-    assert_eq!(distributed.horizontal_alignment.as_deref(), Some("distributed"));
-    assert_eq!(distributed.vertical_alignment.as_deref(), Some("distributed"));
+    assert_eq!(
+        distributed.horizontal_alignment.as_deref(),
+        Some("distributed")
+    );
+    assert_eq!(
+        distributed.vertical_alignment.as_deref(),
+        Some("distributed")
+    );
     assert_eq!(distributed.indent, Some(2));
     assert!(!metadata.styles[2].justify_last_line);
 }
@@ -4444,4 +4549,38 @@ fn linked_pictures_with_embedded_copies_use_package_media() {
         r#"r:link="remote" r:embed="local""#,
         Some("xl/media/image1.png"),
     );
+}
+
+/// An Excel 5 dialog sheet has no cells: it keeps its tab and is marked like a chart
+/// sheet, so the grid refuses cell edits there and the save keeps the part as it was.
+#[test]
+fn dialog_sheet_keeps_its_tab_without_cells() {
+    let (_dir, path) = open_fixture(&[
+        (
+            "xl/workbook.xml",
+            r#"<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Dialog1" sheetId="4" r:id="rId1"/><sheet name="Sheet1" sheetId="1" r:id="rId2"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/dialogsheet" Target="dialogsheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/dialogsheets/sheet1.xml",
+            r#"<dialogsheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetFormatPr defaultRowHeight="5.25"/><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></dialogsheet>"#,
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>8</v></c></row></sheetData></worksheet>"#,
+        ),
+    ]);
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    let names: Vec<&str> = metadata
+        .sheets
+        .iter()
+        .map(|sheet| sheet.name.as_str())
+        .collect();
+    assert_eq!(names, ["Dialog1", "Sheet1"]);
+    assert!(metadata.sheets[0].chart_sheet);
+    assert!(!metadata.sheets[1].chart_sheet);
 }

@@ -10,6 +10,9 @@ export default {
   redo: 'ทำซ้ำ',
   tools: 'เครื่องมือ',
   brush: 'แปรง',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'ยางลบ',
   smudge: 'เกลี่ย',
   text: 'ข้อความ',
@@ -446,4 +449,5 @@ export default {
   rasterizeLayer: 'แปลงเลเยอร์เป็นพิกเซล',
   editShape: 'แก้ไขรูปร่าง',
   makeShape: 'สร้างรูปร่าง',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

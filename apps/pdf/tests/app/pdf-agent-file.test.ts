@@ -57,7 +57,7 @@ it('PDF agent removes metadata and compresses through the Protect and Compress c
   agent = await openAgent(await textPdf());
   const remove = vi.spyOn(protectActions, 'removeMetadata');
   await send(agent, 'title', [
-    call('pdf_metadata_set', { values: { title: 'Secret', author: 'Ada' } }),
+    call('pdf_metadata_set', { title: 'Secret', authors: [{ name: 'Ada' }] }),
   ]);
   const [removed] = await send(agent, 'remove', [call('pdf_metadata_remove')]);
   expect(removed).toMatchObject({ ok: true, value: { mutated: true } });

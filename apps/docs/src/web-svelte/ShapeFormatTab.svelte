@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { onDestroy, onMount, tick } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
@@ -57,13 +58,13 @@
     void ribbonState.revision
     if (menu && !menu.target.valid()) menu = null
   })
-  onMount(() => {
-    const outside = (event: MouseEvent) => {
-      if (!root.contains(event.target as Node)) menu = null
-    }
-    root.ownerDocument.addEventListener('mousedown', outside, true)
-    return () => root.ownerDocument.removeEventListener('mousedown', outside, true)
-  })
+  onMount(() =>
+    onPressOutside(
+      () => root,
+      () => (menu = null),
+      { event: 'mousedown', doc: root.ownerDocument },
+    ),
+  )
   onDestroy(() => {
     alive = false
     menu = null

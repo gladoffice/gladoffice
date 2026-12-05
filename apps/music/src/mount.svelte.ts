@@ -8,12 +8,15 @@ import {
   exportMusicXml,
   exportMidi,
   exportAbc,
+  isMusicPackage,
   type InterchangeNote,
   type MixNote,
   MusicFileError,
   parseMusicFile,
-  readMusicFile,
+  openMusicFile,
   serialize,
+  serializeReadable,
+  soundTags,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import {
@@ -24,6 +27,7 @@ import {
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { playbackReporter } from '@gladoffice/platform/playback'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
 import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
@@ -85,6 +89,8 @@ export async function mountEditor(
    * file (docs/spec/music/editor.md, Files of a newer version)
    */
   let readOnly = false
+  /** a package with sampled instruments: read-only for that reason (music.md, Instrument sounds as data) */
+  let packaged = false
   if (original) {
     try {
       if (/\.(musicxml|mxl|midi?|abc)$/i.test(original.name)) {
@@ -97,9 +103,14 @@ export async function mountEditor(
         importedName = `${sourceBase(original.name)}.${MUSIC_EXTENSION}`
         original = undefined
       } else {
-        const opened = readMusicFile(original.bytes)
+        // a package with samples, and the check of kept sounds, load on use (format-ops.md,
+        // Kept instrument sounds)
+        packaged = isMusicPackage(original.bytes)
+        const opened = packaged
+          ? (await import('@gladoffice/music-core/package')).readMusicPackage(original.bytes)
+          : await openMusicFile(original.bytes)
         doc = opened.doc
-        readOnly = !!opened.newer
+        readOnly = !!opened.newer || packaged
       }
     } catch (error) {
       throw new Error(
@@ -136,7 +147,10 @@ export async function mountEditor(
   /** the running export's or import's Cancel (docs/spec/music.md, Interchange) */
   let running: AbortController | null = null
   const controller = new MusicController(doc)
+  /** the scores Save has read back and found to open (by identity: each step is a new one) */
+  const readBack = new WeakSet<MusicDoc>()
   controller.readOnly = readOnly
+  if (packaged) controller.notice = 'sampledFile'
   const player = new Player()
   let agent: ReturnType<typeof createMusicAgentSurface> | undefined
 
@@ -220,6 +234,8 @@ export async function mountEditor(
       await showReport(result.report)
     } else if (SCORE_EXPORTS.has(format)) {
       const { exportScore } = await import('./score-export')
+      // characters no font could draw are never left out silently: the report lists them
+      let missing = ''
       bytes = await untilAborted(
         exportScore($state.snapshot(controller.doc), format as 'pdf', {
           lang: props.lang,
@@ -229,10 +245,12 @@ export async function mountEditor(
           tempo: props.showTempo,
           // the share of the systems drawn, a new whole percent only
           progress: wholePercents((share) => step?.({ progress: share })),
+          missing: (chars) => (missing = chars),
           ...(signal ? { signal } : {}),
         }),
         signal,
       )
+      if (missing) await showReport([{ kind: 'dropped', what: [...missing].join(' ') }])
     } else {
       // a new whole percent only
       const buffer = await player.current(
@@ -248,6 +266,9 @@ export async function mountEditor(
           progress: (share) => step?.({ encoded: share }),
         })
       }
+      // the song's metadata in the file's own tags (interchange.md, Song metadata)
+      const { withTags } = await import('@gladoffice/audio-core/tags')
+      bytes = withTags(bytes, soundTags(controller.doc.meta))
     }
     signal?.throwIfAborted()
     return {
@@ -273,7 +294,7 @@ export async function mountEditor(
      */
     unsaved: edited || !original || !!context.unsaved,
     /** a failed import, export or example: the status line shows it (docs/spec/quality.md) */
-    failure: (readOnly ? { key: 'newerFile' } : null) as MusicMessage | null,
+    failure: (readOnly ? { key: controller.notice } : null) as MusicMessage | null,
     /** an export or import in progress: the status line shows it (docs/spec/music.md, Interchange) */
     busy: null as MusicMessage | null,
     accompaniment: storedAccompaniment,
@@ -437,14 +458,32 @@ export async function mountEditor(
     },
   })
   const app = mount(MusicEditor, { target: container, props })
-  // the shell's tab shows a speaker while the song sounds (docs/spec/shell.md, Tabs › Playing)
-  let sounding = false
+  // behind another tab the score rests (docs/spec/shell.md, Background tabs rest)
+  player.front = context.front?.front ?? true
+  const unwatchFront = context.front?.watch((front) => (player.front = front))
+  // the shell's tab shows a speaker while the song sounds, and controls it (docs/spec/shell.md,
+  // Tabs › Playing, Playback control on the tab); the position is polled while it sounds
+  // A first Play that still prepares its audio is silent; once the tab shows the song
+  // (sounding or paused), a wait for audio (a resume, a seek, a render running behind) keeps
+  // it as playing, so the tab's control and its focus stay.
+  let shown = false
+  const sound = playbackReporter(context.onPlaying, () => {
+    const playing = player.playing && (!player.waiting || shown)
+    shown = playing || player.paused
+    return {
+      playing,
+      paused: player.paused,
+      position: player.position(),
+      length: player.duration,
+      seekable: player.duration > 0,
+    }
+  })
   // an export stops with the tab: closing it asks first (shell.md, Long actions)
   let exporting = false
   const stopSounding = $effect.root(() => {
     $effect(() => {
-      const now = player.playing && !player.waiting
-      if (now !== sounding) context.onPlaying?.((sounding = now))
+      void [player.playing, player.waiting, player.paused, player.at, player.duration]
+      sound.update()
     })
     $effect(() => {
       const format = props.busy?.params?.format
@@ -479,20 +518,47 @@ export async function mountEditor(
       // a recovery copy of a read-only file is the file itself; a user's save is a Save As
       // (onSaveAsFirst) and writes this version's file
       if (original && (readOnly ? options?.background : !edited)) return original
+      // never a file that does not open again: a save, and a background recovery copy, read
+      // it back once per state (a step's score is a new object); a refused recovery copy
+      // leaves the shell's last one in place (format-ops.md, setBar)
+      const doc = controller.doc
+      let bytes: Uint8Array
+      if (readBack.has(doc)) bytes = serialize(doc)
+      else
+        try {
+          bytes = serializeReadable(doc)
+          readBack.add(doc)
+        } catch (error) {
+          throw new Error(translate(props.strings, 'scoreNotSaved'), { cause: error })
+        }
       return {
         id: original?.id ?? untitledId,
         name,
-        bytes: serialize(controller.doc),
+        bytes,
         mimeType: MUSIC_MIME,
         lastModified: Date.now(),
       }
     },
     saveFormats: () => SAVE_FORMATS,
+    // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
+    playback(command) {
+      if (command.action === 'pause') player.pause()
+      else if (command.action === 'stop') player.stop()
+      else if (command.action === 'seek') player.seek(command.position)
+      else if (!player.playing)
+        void player.play().catch((error: unknown) => {
+          player.error ??= {
+            key: 'renderFailed',
+            params: { reason: error instanceof Error ? error.message : String(error) },
+            error,
+          }
+        })
+    },
     saved(file: OfficeFile) {
       if (readOnly) {
         // saved as this version's file: editable from now on
         readOnly = controller.readOnly = false
-        if (props.failure?.key === 'newerFile') props.failure = null
+        if (props.failure?.key === controller.notice) props.failure = null
       }
       original = file
       name = file.name
@@ -527,8 +593,9 @@ export async function mountEditor(
     showAccompaniment: () => props.accompaniment,
     dispose() {
       agent?.dispose()
+      unwatchFront?.()
       stopSounding()
-      if (sounding) context.onPlaying?.((sounding = false))
+      sound.dispose()
       if (exporting) {
         exporting = false
         context.onBusy?.(null)

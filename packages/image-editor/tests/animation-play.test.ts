@@ -69,13 +69,13 @@ describe('animation playback', () => {
   it('playback shows each frame for its delay over the speed and stops at the first edit', async () => {
     reducedMotion(true)
     const doc = threeLayers()
-    const { root } = mountEditor({ doc })
+    const { edit, root } = mountEditor({ doc })
     await fireEvent.click(animationButton(root))
     await strip(root)
     const [one, two, three] = framesOf(doc.layers)
-    setFrameDelay(doc, [one!], 100)
-    setFrameDelay(doc, [two!], 200)
-    setFrameDelay(doc, [three!], 400)
+    await edit(() => setFrameDelay(doc, [one!], 100))
+    await edit(() => setFrameDelay(doc, [two!], 200))
+    await edit(() => setFrameDelay(doc, [three!], 400))
     await fireEvent.change(command(root, 'speed')!, { target: { value: '2' } })
 
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
@@ -99,7 +99,7 @@ describe('animation playback', () => {
     expect(shown(root)).toBe(1)
 
     // the first edit stops it: a change of the picture
-    doc.setLayer(0, { name: 'renamed' })
+    await edit(() => doc.setLayer(0, { name: 'renamed' }))
     flushSync()
     expect(shown(root)).toBe(0)
     expect(command(root, 'play')).not.toBeNull()
@@ -192,7 +192,7 @@ describe('the frame strip', () => {
   it('a click selects the frame and its layer, Ctrl-click adds one, and Set delay sets them in one step', async () => {
     reducedMotion(true)
     const doc = opened()
-    const { root } = mountEditor({ doc })
+    const { edit, root } = mountEditor({ doc })
     await strip(root)
     const [one, two, three] = framesOf(doc.layers)
     await fireEvent.click(thumbs(root)[1]!)
@@ -208,14 +208,14 @@ describe('the frame strip', () => {
     await fireEvent.click(command(root, 'set-delay')!)
     expect([one, two, three].map((f) => delayOf(f!))).toEqual([100, 250, 250])
     expect(doc.history.steps.length).toBe(1)
-    doc.undo()
+    await edit(() => doc.undo())
     expect([two, three].map((f) => delayOf(f!))).toEqual([100, 100])
   })
 
   it("a frame's delay field sets its delay on Enter, its eye skips it, Alt+→ moves it", async () => {
     reducedMotion(true)
     const doc = opened()
-    const { root } = mountEditor({ doc })
+    const { edit, root } = mountEditor({ doc })
     await strip(root)
     const [one, two] = framesOf(doc.layers)
     const delay = root.querySelectorAll<HTMLInputElement>('[data-command="image.frames.delay"]')[0]!
@@ -232,14 +232,14 @@ describe('the frame strip', () => {
     await fireEvent.keyDown(thumbs(root)[0]!, { key: 'ArrowRight', altKey: true })
     expect(framesOf(doc.layers).map((l) => l.name)).toEqual(['2', '1', '3'])
     expect(doc.history.steps.length).toBe(3)
-    doc.undo()
+    await edit(() => doc.undo())
     expect(framesOf(doc.layers).map((l) => l.name)).toEqual(['1', '2', '3'])
   })
 
   it('Add frame, Delete frame, Times and Flatten frames to layers are one step each', async () => {
     reducedMotion(true)
     const doc = opened()
-    const { root } = mountEditor({ doc })
+    const { edit, root } = mountEditor({ doc })
     await strip(root)
     await fireEvent.click(thumbs(root)[0]!)
     await fireEvent.click(command(root, 'add')!)
@@ -253,7 +253,7 @@ describe('the frame strip', () => {
     expect(framesGroup(doc.layers)).toBeUndefined()
     expect(root.querySelector('[data-pe-frames]')).toBeNull()
     expect(doc.history.steps.length).toBe(4)
-    doc.undo()
+    await edit(() => doc.undo())
     flushSync()
     expect(root.querySelector('[data-pe-frames]')).not.toBeNull()
   })
@@ -268,7 +268,9 @@ describe('the frame strip', () => {
     expect(compose(doc).map((shot) => shot.delay)).toEqual([100, 100, 20])
     // the frames keep their own delays: the strip and every export use them
     expect(framesOf(doc.layers).map(delayOf)).toEqual([10, 19, 20])
-    expect(framePictures(doc.layers, (l) => composite(l, 40, 30)).map((f) => f.delay)).toEqual([10, 19, 20])
+    expect(framePictures(doc.layers, (l) => composite(l, 40, 30)).map((f) => f.delay)).toEqual([
+      10, 19, 20,
+    ])
   })
 
   it('onion skin is never in the output', async () => {

@@ -8,6 +8,7 @@ import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { en } from '../src/strings'
 import { Player } from '../src/player.svelte'
 import { MusicController, READ_ONLY } from '../src/controller.svelte'
+import { createFront } from '@gladoffice/platform/front'
 
 // Keep the real notation; jsdom supplies neither fonts nor canvas text metrics.
 vi.mock('../src/notation', async (original) => ({
@@ -255,7 +256,8 @@ describe('music editor', () => {
 
   it('a file of a newer minor version opens read-only until Save As', async () => {
     const newer = JSON.parse(sample)
-    newer.minor = 1
+    // 2.1 is this version's (kept instrument sounds), so a newer file is 2.2
+    newer.minor = 2
     newer.sections[1].bars[0].glow = 'C4/4'
     const original = musicFile(new TextEncoder().encode(JSON.stringify(newer, null, 2)))
     const onSaveAsFirst = vi.fn()
@@ -396,7 +398,11 @@ describe('music editor', () => {
       expect(ctx.onPlaying).not.toHaveBeenCalled()
       player.waiting = false
       flushSync()
-      expect(ctx.onPlaying).toHaveBeenLastCalledWith(true)
+      // with what the tab's control shows (docs/spec/shell.md, Playback control on the tab)
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false, length: player.duration }),
+      )
       player.playing = false
       flushSync()
       expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
@@ -408,6 +414,130 @@ describe('music editor', () => {
     // disposed while it sounds: the tab hears it stop
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
     expect(ctx.onPlaying).toHaveBeenCalledTimes(4)
+  })
+
+  it("music takes the tab's playback commands", async () => {
+    const players: Player[] = []
+    const render = Player.prototype.render
+    const spy = vi.spyOn(Player.prototype, 'render').mockImplementation(function (
+      this: Player,
+      ...args: Parameters<Player['render']>
+    ) {
+      players.push(this)
+      return render.apply(this, args)
+    })
+    const ctx = context()
+    const handle = await mountEditor(document.body.appendChild(document.createElement('div')), ctx)
+    spy.mockRestore()
+    const player = players[0]!
+    // jsdom has no audio: the real transport runs, and what sounds is set by hand as above
+    const play = vi.spyOn(player, 'play')
+    try {
+      player.duration = 20
+      player.playing = true
+      flushSync()
+      handle.playback!({ action: 'pause' })
+      flushSync()
+      expect(player.playing).toBe(false)
+      expect(player.paused).toBe(true)
+      // a paused song keeps the tab's paused speaker, with its place
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        false,
+        expect.objectContaining({ paused: true, length: 20, seekable: true }),
+      )
+      // a second pause changes nothing: still paused, at the same place
+      const at = player.at
+      handle.playback!({ action: 'pause' })
+      flushSync()
+      expect(player.paused).toBe(true)
+      expect(player.at).toBe(at)
+      handle.playback!({ action: 'seek', position: 7 })
+      expect(player.at).toBe(7)
+      expect(player.paused).toBe(true)
+      handle.playback!({ action: 'play' })
+      expect(play).toHaveBeenCalledTimes(1)
+      // a Play from where it paused (jsdom cannot start Web Audio: the sound is set by hand)
+      expect(play.mock.calls[0]).toEqual([])
+      // the resumed song waits for its audio: the tab keeps its control, as playing
+      player.playing = true
+      player.waiting = true
+      player.paused = false
+      flushSync()
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false }),
+      )
+      player.waiting = false
+      flushSync()
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false }),
+      )
+      handle.playback!({ action: 'stop' })
+      flushSync()
+      expect(player.paused).toBe(false)
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
+    } finally {
+      handle.dispose()
+    }
+  })
+
+  it('music rests behind: the score cursor stops while the song keeps sounding', async () => {
+    // animation frames are run by hand (docs/spec/shell.md, Background tabs rest)
+    const frames = new Map<number, FrameRequestCallback>()
+    let next = 0
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.set(++next, callback)
+      return next
+    })
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => void frames.delete(id))
+    const runFrames = () => {
+      const due = [...frames.values()]
+      frames.clear()
+      for (const callback of due) callback(0)
+      flushSync()
+    }
+    const players: Player[] = []
+    const render = Player.prototype.render
+    const spy = vi.spyOn(Player.prototype, 'render').mockImplementation(function (
+      this: Player,
+      ...args: Parameters<Player['render']>
+    ) {
+      players.push(this)
+      return render.apply(this, args)
+    })
+    const front = createFront(true)
+    const ctx = { ...context(musicFile(sampleBytes)), front: front.signal }
+    const handle = await mountEditor(document.body.appendChild(document.createElement('div')), ctx)
+    spy.mockRestore()
+    const player = players[0]!
+    try {
+      flushSync()
+      for (let i = 0; i < 100 && frames.size; i++) runFrames()
+      vi.spyOn(player, 'position').mockReturnValue(1)
+      player.playing = true
+      player.waiting = false
+      flushSync()
+      runFrames()
+      expect(frames.size).toBeGreaterThan(0)
+      // behind: no frame is asked for, the song still sounds
+      front.set(false)
+      flushSync()
+      runFrames()
+      expect(frames.size).toBe(0)
+      expect(player.playing).toBe(true)
+      expect(ctx.onPlaying).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ paused: false }),
+      )
+      // in front again, the cursor follows the song once more
+      front.set(true)
+      flushSync()
+      expect(frames.size).toBeGreaterThan(0)
+    } finally {
+      handle.dispose()
+      vi.restoreAllMocks()
+    }
   })
 })
 

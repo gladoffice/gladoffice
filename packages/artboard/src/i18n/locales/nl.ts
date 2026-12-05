@@ -280,22 +280,17 @@ export default {
   'Show notes': 'Notities tonen',
   'Hide notes': 'Notities verbergen',
   'Presenter view': 'Presentatorweergave',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Presentatorweergave: notities en volgende dia hier, dia’s in een tweede venster',
   'Slide {n} of {count}': 'Dia {n} van {count}',
   'Elapsed time': 'Verstreken tijd',
   'Restart timer': 'Timer opnieuw starten',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Sleep het venster voor het publiek naar de beamer en druk daar op F voor volledig scherm',
-  'Press F for full screen': 'Druk op F voor volledig scherm',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Diavoorstelling beëindigen',
   'Next slide': 'Volgende dia',
   'End of slides': 'Einde van de dia’s',
   'Smaller text': 'Kleinere tekst',
   'Larger text': 'Grotere tekst',
   'No notes for this slide': 'Geen notities voor deze dia',
-  'Allow pop-ups to show the slides to your audience':
-    'Sta pop-ups toe om de dia’s aan je publiek te tonen',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Bewerkbare dia’s (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1193,6 +1188,8 @@ export default {
   Summary: 'Overzicht',
   'Return to zoom': 'Terug naar zoom',
   'Slide show options': 'Opties voor diavoorstelling',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Vanaf begin',
   'From current slide': 'Vanaf huidige dia',
   'Next placeholder': 'Volgende tijdelijke aanduiding',
@@ -2201,6 +2198,12 @@ export default {
   'An animated {format} has no sound.': 'Een geanimeerde {format} heeft geen geluid.',
   'An animated picture from another app is shown still in the video.':
     'Een geanimeerde afbeelding uit een andere toepassing wordt in de video stilstaand weergegeven.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Sommige geluiden konden niet worden gelezen en zijn weggelaten: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3015,11 +3018,9 @@ export default {
   'Used characters': 'Gebruikte tekens',
   'Info|document properties': 'Info',
   'Title|document properties': 'Titel',
-  'Author|document properties': 'Auteur',
   'Subject|document properties': 'Onderwerp',
   'Keywords|document properties': 'Trefwoorden',
   'Category|document properties': 'Categorie',
-  'Comments|document properties': 'Opmerkingen',
   'Company|document properties': 'Bedrijf',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Nieuwere GladOffice-versie vereist',

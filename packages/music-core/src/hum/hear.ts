@@ -26,11 +26,16 @@ export const MAX_HUM_SECONDS = 180
 export const MAX_HUM_SAMPLES = MAX_HUM_SECONDS * 48000 * 2
 
 /** Hear a take: pitch tracking and notes. Throws a RangeError past `MAX_HUM_SECONDS`. */
-export function hearHum(samples: Float32Array, sampleRate: number): Heard {
+export function hearHum(
+  samples: Float32Array,
+  sampleRate: number,
+  /** hears the share done, 0 to 1, about ten times */
+  progress?: (share: number) => void,
+): Heard {
   if (samples.length > MAX_HUM_SECONDS * sampleRate)
     throw new RangeError(
       `The audio is longer than ${MAX_HUM_SECONDS / 60} minutes; hum to score hears one melody line at a time.`,
     )
-  const track = trackPitch(samples, sampleRate)
+  const track = trackPitch(samples, sampleRate, progress)
   return { notes: segmentNotes(track), track }
 }

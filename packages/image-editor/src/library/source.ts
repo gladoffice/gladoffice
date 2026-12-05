@@ -21,6 +21,8 @@ export interface LibraryPick {
   name: string
   url: string
   title: string
+  /** a native pixel-art picture: drawn with nearest-neighbour pixels at any size (IMAGES.md §12) */
+  pixelated?: boolean
 }
 
 /** the Kind filter's choices, in the spec's order */

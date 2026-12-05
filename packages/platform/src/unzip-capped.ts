@@ -13,7 +13,13 @@
  * (`centralDirectoryOf`, `centralRecords`) read the directory here too.
  */
 import { Inflate, strFromU8 } from 'fflate'
-import { readCentralDirectory, type CentralEntry } from '@gladoffice/zip-gate'
+import {
+  DEFAULT_ZIP_LIMITS,
+  readCentralDirectory,
+  ZipPayloadReader,
+  ZipLimitError,
+  type CentralEntry,
+} from '@gladoffice/zip-gate'
 
 export interface UnzipCaps {
   /** bytes an entry may declare */
@@ -74,12 +80,60 @@ export function inflateWithin(data: Uint8Array, size: number, name: string): Uin
       }
     }
   } catch (error) {
-    refuse(`${name} does not inflate (${error instanceof Error ? error.message : error})`)
+    refuse(`${name} cannot be inflated (${error instanceof Error ? error.message : error})`)
   }
   if (over) refuse(`${name} inflates past its declared size`)
   if (left > 0) refuse(`${name} has data after its end (${left} compressed bytes)`)
   if (!ended || filled !== size) refuse(`${name} does not inflate to the size it declares`)
   return out
+}
+
+/**
+ * A checked entry read in 4 KiB slices by `read` (a file's bytes, not held whole), its output
+ * forwarded only when the caller needs it; the bytes it inflates to. Refused past the size it
+ * declares (`ZipPayloadReader`), with data after the end of its DEFLATE stream, or when the
+ * stream never ends (a deflated file entry with no data at all included; a directory entry
+ * declares no data whatever its method, so one without any is empty).
+ */
+export function readZipPayload(
+  read: (offset: number, length: number) => Uint8Array,
+  entry: Pick<CentralEntry, 'name' | 'method' | 'usize' | 'csize' | 'dataStart'>,
+  output?: (chunk: Uint8Array) => void,
+): number {
+  const meter = new ZipPayloadReader(entry)
+  if ((entry.method === 0 || entry.name.endsWith('/')) && !entry.csize && !entry.usize) return 0
+  const accept = (chunk: Uint8Array) => {
+    meter.accept(chunk)
+    if (chunk.length) output?.(chunk)
+  }
+  const inflater = entry.method === 8 ? new Inflate(accept) : undefined
+  const state = inflater as unknown as InflateState
+  let at = 0
+  let ended = false
+  if (inflater && !entry.csize) refuse(`${entry.name} has an empty DEFLATE stream`)
+  for (const chunk of meter.chunks(read, entry.dataStart)) {
+    at += chunk.length
+    if (!inflater) accept(chunk)
+    else {
+      try {
+        inflater.push(chunk, at === entry.csize)
+      } catch (error) {
+        if (error instanceof ZipLimitError) throw error
+        refuse(
+          `${entry.name} cannot be inflated (${error instanceof Error ? error.message : error})`,
+        )
+      }
+      if (state.s.f && !state.s.l) {
+        ended = true
+        const left = state.p.length - (state.s.p & 7 ? 1 : 0) + entry.csize - at
+        if (left > 0) refuse(`${entry.name} keeps ${left} compressed bytes after its end`)
+        break
+      }
+    }
+  }
+  if (!inflater && at !== entry.csize) refuse(`${entry.name} ends before its compressed size`)
+  if (inflater && !ended) refuse(`${entry.name} does not inflate to the end of its stream`)
+  return meter.size
 }
 
 /** The central directory of `bytes` as the zip gate reads it, at most `count` entries. */
@@ -95,13 +149,22 @@ function centralEntries(bytes: Uint8Array, count: number): CentralEntry[] {
 /** An entry's name: UTF-8 when its flag says so, else byte for byte, as fflate names it. */
 const nameOf = (entry: CentralEntry) => strFromU8(entry.rawName, !(entry.flags & 0x800))
 
+const DEFAULT_CAPS = {
+  entry: DEFAULT_ZIP_LIMITS.maxPartBytes,
+  total: DEFAULT_ZIP_LIMITS.maxTotalBytes,
+  count: DEFAULT_ZIP_LIMITS.maxParts,
+}
+
 /**
- * The entries within the caps. A stored entry `view` picks is a view into `bytes`, not a
- * copy (a project's sounds: no second copy of a large file).
+ * The entries within the caps. `select`: only the entries it picks (by name and declared
+ * size) are read and kept; every declaration is still capped and every name checked. A stored
+ * entry `view` picks is a view into `bytes`, not a copy (a project's sounds: no second copy of
+ * a large file).
  */
 export function unzipCapped(
   bytes: Uint8Array,
-  caps: UnzipCaps,
+  caps: UnzipCaps = DEFAULT_CAPS,
+  select?: (name: string, size: number) => boolean,
   view?: (name: string) => boolean,
 ): Record<string, Uint8Array> {
   const entries = centralEntries(bytes, caps.count)
@@ -109,15 +172,26 @@ export function unzipCapped(
   for (const entry of entries) {
     // a stored entry is its compressed bytes, whatever it declares uncompressed
     const size = Math.max(entry.usize, entry.method === 0 ? entry.csize : 0)
+    if (entry.directory && size) refuse(`directory entry ${entry.name} carries data`)
     total += size
     if (size > caps.entry || total > caps.total)
       refuse(
         `${entry.name} declares ${size} bytes (limits ${caps.entry} an entry, ${caps.total} in all)`,
       )
   }
-  const files: Record<string, Uint8Array> = {}
+  // no prototype: an entry named `__proto__` is an entry like any other
+  const files: Record<string, Uint8Array> = Object.create(null)
+  // every name, kept or not: one entry never stands in for another of the same decoded name
+  const seen = new Set<string>()
   for (const entry of entries) {
     const name = nameOf(entry)
+    // two entries that decode to one name (a leading U+FEFF is dropped in decoding): never
+    // one kept silently in the other's place
+    if (seen.has(name)) refuse(`two entries decode to the same name: ${name}`)
+    seen.add(name)
+    if (select && !entry.directory && !select(name, entry.usize)) continue
+    if (entry.method === 0 && entry.csize !== entry.usize)
+      refuse(`${name} holds ${entry.csize > entry.usize ? 'more' : 'fewer'} bytes than it declares`)
     const data = bytes.subarray(entry.dataStart, entry.dataStart + entry.csize)
     let out: Uint8Array
     if (entry.method === 0) out = view?.(name) ? data : data.slice()

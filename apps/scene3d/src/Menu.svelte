@@ -13,6 +13,7 @@
   import type { Snippet } from 'svelte'
   import { tick } from 'svelte'
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 
   /**
    * A button with a menu under it (or at a point, for a context menu): arrows, Home and End
@@ -75,15 +76,14 @@
   $effect(() => {
     if (!shown) return
     if (at) void tick().then(() => items()[0]?.focus())
-    const away = (event: PointerEvent) => {
-      if (!panel?.contains(event.target as Node) && !trigger?.contains(event.target as Node))
-        close(false)
-    }
-    const timer = setTimeout(() => window.addEventListener('pointerdown', away))
-    return () => {
-      clearTimeout(timer)
-      window.removeEventListener('pointerdown', away)
-    }
+    return onPressOutside(
+      () => [panel, trigger],
+      () => close(false),
+      {
+        defer: true,
+        capture: false,
+      },
+    )
   })
 
   function keydown(event: KeyboardEvent) {

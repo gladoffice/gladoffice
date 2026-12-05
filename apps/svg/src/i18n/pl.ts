@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Prostokąt',
   'tool.ellipse': 'Elipsa',
   'tool.line': 'Linia',
-  'tool.polygon': 'Wielokąt',
   'tool.pen': 'Pióro',
   'tool.text': 'Tekst',
   'tool.pan': 'Przesuwanie',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Powiększenie',
   'canvas.fitWidth': 'Dopasuj do szerokości',
   'canvas.fitPage': 'Dopasuj do szerokości i wysokości',
-  'canvas.emptyTitle': 'Puste płótno',
-  'canvas.emptyHint': 'Wybierz narzędzie kształtu, aby narysować pierwszą warstwę.',
   'canvas.hint.shape': 'Przeciągnij, aby narysować. Klawisz Shift zachowuje proporcje.',
   'canvas.hint.line': 'Przeciągnij, aby narysować linię. Klawisz Shift przyciąga kąt do 45°.',
-  'canvas.hint.polygon':
-    'Kliknij, aby dodać punkty. Kliknij pierwszy punkt, kliknij dwukrotnie lub naciśnij Enter, aby zakończyć. Backspace usuwa ostatni punkt, Esc anuluje.',
   'canvas.hint.pen':
     'Kliknij, aby dodać punkt narożny, przeciągnij, aby utworzyć krzywą. Kliknij pierwszy punkt, aby zamknąć; naciśnij Enter lub Esc, aby zakończyć. Backspace usuwa ostatni punkt.',
   'canvas.hint.text':
@@ -365,6 +360,7 @@ export default {
     'Ta przeglądarka nie może zapisać MP4, więc wideo zapisano jako WebM.',
   'export.video.fallbackMp4':
     'Ta przeglądarka nie może zapisać WebM, więc wideo zapisano jako MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Tekst',
   'export.text.embed': 'Osadź czcionki',
   'export.text.embedHint': 'Tekst pozostaje tekstem i wszędzie wygląda poprawnie.',
@@ -441,7 +437,6 @@ export default {
   'shortcuts.rectangleTool': 'Narzędzie Prostokąt',
   'shortcuts.ellipseTool': 'Narzędzie Elipsa',
   'shortcuts.lineTool': 'Narzędzie Linia',
-  'shortcuts.polygonTool': 'Narzędzie Wielokąt',
   'shortcuts.penTool': 'Narzędzie Pióro',
   'shortcuts.textTool': 'Narzędzie Tekst',
   'shortcuts.handTool': 'Narzędzie Rączka',
@@ -495,7 +490,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

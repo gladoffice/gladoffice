@@ -277,21 +277,17 @@ export default {
   'Show notes': '显示备注',
   'Hide notes': '隐藏备注',
   'Presenter view': '演示者视图',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    '演示者视图：备注和下一张幻灯片显示在此处，幻灯片显示在第二个窗口',
   'Slide {n} of {count}': '第{n} / {count}张幻灯片',
   'Elapsed time': '已用时间',
   'Restart timer': '重新计时',
-  'Drag the audience window to the projector and press F there for full screen':
-    '把观众窗口拖到投影仪上，在该窗口按F键即可全屏显示',
-  'Press F for full screen': '按F键全屏显示',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': '结束放映',
   'Next slide': '下一张幻灯片',
   'End of slides': '幻灯片放映结束',
   'Smaller text': '缩小文字',
   'Larger text': '放大文字',
   'No notes for this slide': '此幻灯片没有备注',
-  'Allow pop-ups to show the slides to your audience': '请允许弹出窗口，以便向观众展示幻灯片',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '可编辑的演示文稿(.pptx)',
   '{count} elements could not be exported to PowerPoint': '有{count}个元素无法导出到PowerPoint',
@@ -1177,6 +1173,8 @@ export default {
   Summary: '摘要',
   'Return to zoom': '返回缩放定位',
   'Slide show options': '幻灯片放映选项',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': '从头开始',
   'From current slide': '从当前幻灯片开始',
   'Next placeholder': '下一个占位符',
@@ -2119,6 +2117,12 @@ export default {
   'An animated {format} has no sound.': '动画{format}没有声音。',
   'An animated picture from another app is shown still in the video.':
     '来自其他应用的动画图片在视频中以静态形式显示。',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}': '部分声音无法读取，已略过：{names}',
   'Some motion is simplified in video: {effects}': '视频中部分动效已简化：{effects}',
   'Exported. {notes}': '已导出。{notes}',
@@ -2876,11 +2880,9 @@ export default {
   'Used characters': '仅嵌入所用字符',
   'Info|document properties': '信息',
   'Title|document properties': '标题',
-  'Author|document properties': '作者',
   'Subject|document properties': '主题',
   'Keywords|document properties': '关键字',
   'Category|document properties': '类别',
-  'Comments|document properties': '备注',
   'Company|document properties': '公司',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '需要更高版本的GladOffice',

@@ -162,3 +162,19 @@ export function playbackAt(arrangement: Arrangement, seconds: number) {
   const bar = arrangement.bars[index]!
   return { index, bar, tick: (beat - bar.start) * TICKS_PER_QUARTER }
 }
+
+/** Seconds a scrub key moves the playhead by */
+const SCRUB_KEYS: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowDown: -1,
+  ArrowRight: 1,
+  ArrowUp: 1,
+  PageDown: -10,
+  PageUp: 10,
+}
+
+/** Where a key on the time slider moves the playhead, in seconds; null for another key. */
+export function scrubTarget(key: string, position: number, duration: number): number | null {
+  const step = SCRUB_KEYS[key]
+  return key === 'Home' ? 0 : key === 'End' ? duration : step === undefined ? null : position + step
+}

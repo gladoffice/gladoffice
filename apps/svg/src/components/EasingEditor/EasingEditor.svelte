@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
-  import { on } from 'svelte/events'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { EASING_PRESETS } from '../../engine/easing'
 
   import type { Easing, EasingPresetName, Project, Vec2 } from '../../model/types'
@@ -71,9 +71,11 @@
   const safeTop = $derived(Math.max(48, Math.min(position.y, window.innerHeight - 530)))
 
   $effect(() =>
-    on(window, 'pointerdown', (event) => {
-      if (!panel?.contains(event.target as Node)) onClose()
-    }),
+    onPressOutside(
+      () => panel,
+      () => onClose(),
+      { capture: false },
+    ),
   )
 
   function beginEdit() {
@@ -135,7 +137,8 @@
         })}</span
       >
     </div>
-    <button data-close
+    <button
+      data-close
       type="button"
       class="gladoffice-dialog-close"
       aria-label={t('easing.close')}

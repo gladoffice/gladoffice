@@ -4,6 +4,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import { DEFAULT_LOUDNESS_TARGET, describeAudio } from '@gladoffice/audio-core/inspect'
 import { applyAudioOps } from '@gladoffice/audio-core/ops'
+import { AAC_RATES } from '@gladoffice/audio-core/encoders/aac-choice'
 import {
   AUDIO_CHECKS,
   audioIssueDrafts,
@@ -16,6 +17,7 @@ import {
   type AudioRenderFormat,
   type OpenedAudio,
 } from '../formats/audio'
+import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
@@ -113,7 +115,7 @@ function bitrateFlag(args: ParsedArgs, format: string): number | undefined {
   if (format !== 'mp3')
     throw new CliError(EXIT.usage, '--bitrate is for MP3 only', undefined, {
       reason: 'invalid_argument',
-      suggestion: 'use --bits for WAV or FLAC',
+      suggestion: 'use --bits for WAV or FLAC; M4A is AAC-LC at 192 kbit/s, as the app writes it',
     })
   const kbps = Number(raw)
   if (!(MP3_BITRATES as readonly number[]).includes(kbps))
@@ -150,7 +152,6 @@ async function read(file: string | undefined, ctx: CommandContext): Promise<Comm
       form: project.form,
       bits: project.info.bits,
       ...(project.info.name !== undefined ? { name: project.info.name } : {}),
-      ...(project.info.meta ? { meta: project.info.meta } : {}),
       ...(project.info.newer ? { newer: project.info.newer, readOnly: true } : {}),
       ...(project.warnings.length
         ? { warnings: project.warnings.map((w) => `${w.code}: ${w.message}`) }
@@ -330,7 +331,7 @@ async function apply(
     )
   await writeChecked(
     output,
-    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, project?.info.meta),
+    await encodeMix(doc, target, bitsFlag(args) ?? bits, undefined, doc.meta),
   )
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${summaryTail}`,
@@ -367,8 +368,8 @@ async function render(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, bits, project } = await load(file, ctx)
-  const tags = project?.info.meta
+  const { path, doc, bits } = await load(file, ctx)
+  const tags = doc.meta
   const out = flagString(args, 'out')
   if (!out)
     throw new CliError(EXIT.usage, 'missing --out <path>', undefined, {
@@ -397,9 +398,11 @@ async function render(
     outputPath: output,
     detail: {
       format,
-      ...(format === 'mp3' ? { bitrate: kbps ?? 192 } : { bits: depth }),
+      // M4A: AAC-LC at 192 kbit/s, as the app writes it
+      ...(format === 'mp3' || format === 'm4a' ? { bitrate: kbps ?? 192 } : { bits: depth }),
       seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
-      sampleRate: doc.sampleRate,
+      // the file's rate: M4A takes 44.1 or 48 kHz and resamples others to 48 kHz
+      sampleRate: format === 'm4a' && !AAC_RATES.includes(doc.sampleRate) ? 48000 : doc.sampleRate,
     },
   }
 }
@@ -424,7 +427,7 @@ async function renderLabels(
     format: string
     depth: 16 | 24
     kbps?: number
-    tags?: Record<string, string>
+    tags?: SoundTags
   },
 ): Promise<CommandResult> {
   const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps, tags)

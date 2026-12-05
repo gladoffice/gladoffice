@@ -10,6 +10,9 @@ export default {
   redo: '다시 실행',
   tools: '도구',
   brush: '브러시',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: '지우개',
   smudge: '문지르기',
   text: '텍스트',
@@ -446,4 +449,5 @@ export default {
   rasterizeLayer: '레이어 래스터화',
   editShape: '도형 편집',
   makeShape: '도형 만들기',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

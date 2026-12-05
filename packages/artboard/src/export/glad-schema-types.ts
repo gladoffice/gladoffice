@@ -282,6 +282,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
     borderWidth: finite,
     recolor: object,
     living: object,
+    pixelated: bool,
   },
   shape: {
     shapeId: str,

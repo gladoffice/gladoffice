@@ -46,6 +46,7 @@
     "./plain-click": "./src/plain-click.ts",
     "./region-keys": "./src/region-keys.ts",
     "./shortcut-types": "./src/shortcut-types.ts",
+    "./show-modal": "./src/show-modal.ts",
     "./user-name": "./src/user-name.ts",
     "./in-app-clicks": "./src/in-app-clicks.ts",
     "./popover-dismiss": "./src/popover-dismiss.ts",
@@ -135,7 +136,9 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@gladoffice/gladformat": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
     "lucide": "^1.48.0"

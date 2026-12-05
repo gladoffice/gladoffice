@@ -86,17 +86,21 @@
     <div class="templates">
       {#each myTemplates.list as template (template.id)}
         <div class="template" data-my-template={template.id}>
-          <TemplateTile meta={template} {template} {withContent} />
-          <button
-            type="button"
-            aria-label={t('Delete template')}
-            data-command="panel.templates.Delete template"
-            title={t('Delete template')}
-            onclick={() => void deleteMyTemplate(storage, template.id)}
-            class="delete"
-          >
-            <Icon icon={X} size={12} />
-          </button>
+          <!-- the × at the preview picture's top-right corner (design-slides-more.md) -->
+          <TemplateTile meta={template} {template} {withContent}>
+            {#snippet corner()}
+              <button
+                type="button"
+                aria-label={t('Delete template')}
+                data-command="panel.templates.Delete template"
+                title={t('Delete template')}
+                onclick={() => void deleteMyTemplate(storage, template.id)}
+                class="delete"
+              >
+                <Icon icon={X} size={12} />
+              </button>
+            {/snippet}
+          </TemplateTile>
         </div>
       {/each}
     </div>

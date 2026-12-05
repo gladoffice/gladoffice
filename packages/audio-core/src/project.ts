@@ -38,7 +38,6 @@ import {
   type ProjectClip,
   type ProjectExtensions,
   type ProjectJson,
-  type ProjectMeta,
   type ProjectSource,
   type ProjectTrack,
 } from './project-json'
@@ -89,7 +88,6 @@ export interface ProjectInfo {
   /** the depth a render of the mix takes by default */
   bits: 16 | 24
   name?: string
-  meta?: ProjectMeta
   extensions?: ProjectExtensions
   /** the file's minor when it is newer than this version's: read-only until Save As */
   newer?: { schema: number; minor: number }
@@ -425,11 +423,10 @@ export async function decodeProject(
     text: l.text,
     ...(l.extensions ? { extensions: l.extensions } : {}),
   }))
-  const doc = new AudioDoc(rate, count, tracks, labels)
+  const doc = new AudioDoc(rate, count, tracks, labels, project.meta ?? {})
   const info: ProjectInfo = {
     bits: project.bits ?? 16,
     ...(project.name !== undefined ? { name: project.name } : {}),
-    ...(project.meta ? { meta: project.meta } : {}),
     ...(project.extensions ? { extensions: project.extensions } : {}),
     ...(pkg.newer ? { newer: { schema: GLADAUDIO_SCHEMA, minor: project.minor ?? 0 } } : {}),
   }
@@ -574,7 +571,7 @@ export async function writeProject(
     channels: doc.channelCount,
     ...(info.bits === 24 ? { bits: 24 as const } : {}),
     ...(info.name !== undefined ? { name: info.name } : {}),
-    ...(info.meta && Object.keys(info.meta).length ? { meta: info.meta } : {}),
+    ...(Object.keys(doc.meta).length ? { meta: doc.meta } : {}),
     sources: [...sources.values()].sort((a, b) => (a.file < b.file ? -1 : 1)),
     tracks,
     ...(doc.labels.length
@@ -666,6 +663,7 @@ export async function projectBytes(doc: AudioDoc, info: ProjectInfo): Promise<Ui
       total: AUDIO_PACKAGE_LIMITS.totalBytes,
       count: AUDIO_PACKAGE_LIMITS.entries,
     },
+    undefined,
     (name) => notes.has(name),
   )
   for (const [file, note] of notes) if (views[file]) note.bytes = views[file]

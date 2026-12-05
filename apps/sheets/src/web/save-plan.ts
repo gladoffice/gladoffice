@@ -19,14 +19,15 @@ export async function planWorkbookChanges(
   session: { sheetNames: Map<string, string> },
   request: WorkbookSaveRequest,
 ): Promise<BrowserMutationPlan> {
-  // Sheet ops resolve first: added sheets have Univer ids the session map
-  // doesn't know, so cell edits into them resolve through the op's name.
+  // Sheet ops resolve first: added sheets have Univer ids the session map doesn't know.
+  // The save renames first (phase 1), so every payload names a sheet by its final name.
   const addedSheetNames = new Map<string, string>()
-  // Added sheet id → file name of the sheet whose part seeds the new part.
+  // Added sheet id → id of the file sheet whose part seeds the new part.
   const duplicateSources = new Map<string, string>()
-  const renames: { sheetName: string; newName: string }[] = []
+  // File sheet id → its new name.
+  const renamedTo = new Map<string, string>()
   const removals: string[] = []
-  const hiddenChanges: { sheetName: string; hidden: boolean }[] = []
+  const hiddenChanges: { sheetId: string; hidden: boolean }[] = []
   let orderChanged = false
   for (const op of request.sheetOps) {
     if (op.kind === 'add-sheet') {
@@ -36,46 +37,59 @@ export async function planWorkbookChanges(
     if (op.kind === 'duplicate-sheet') {
       // The renderer resolves duplicate chains to a sheet the file knows,
       // so the source must be in the session map.
-      const sourceName = session.sheetNames.get(op.sourceSheetId)
-      if (!sourceName) throw new Error(`Unknown duplicate source ${op.sourceSheetId}.`)
+      if (!session.sheetNames.has(op.sourceSheetId)) {
+        throw new Error(`Unknown duplicate source ${op.sourceSheetId}.`)
+      }
       addedSheetNames.set(op.sheetId, op.name)
-      duplicateSources.set(op.sheetId, sourceName)
+      duplicateSources.set(op.sheetId, op.sourceSheetId)
       continue
     }
     if (op.kind === 'reorder-sheets') {
       orderChanged = true
       continue
     }
-    const sheetName = addedSheetNames.get(op.sheetId) ?? session.sheetNames.get(op.sheetId)
-    if (!sheetName) throw new Error(`Unknown worksheet ${op.sheetId}.`)
-    if (op.kind === 'rename-sheet') renames.push({ sheetName, newName: op.newName })
-    else if (op.kind === 'set-sheet-hidden') {
-      hiddenChanges.push({ sheetName, hidden: op.hidden })
-    } else removals.push(sheetName)
+    if (op.kind === 'set-sheet-hidden') {
+      hiddenChanges.push({ sheetId: op.sheetId, hidden: op.hidden })
+      continue
+    }
+    const fileName = session.sheetNames.get(op.sheetId)
+    if (op.kind === 'rename-sheet' && addedSheetNames.has(op.sheetId)) {
+      addedSheetNames.set(op.sheetId, op.newName)
+      continue
+    }
+    if (!fileName) throw new Error(`Unknown worksheet ${op.sheetId}.`)
+    if (op.kind === 'rename-sheet') renamedTo.set(op.sheetId, op.newName)
+    else removals.push(fileName)
   }
-  const renameByOriginal = new Map(renames.map((rename) => [rename.sheetName, rename.newName]))
+  /// the sheet's final name: an added sheet's, a renamed one's new name, else its file name
   const resolveSheetName = (sheetId: string): string => {
-    const sheetName = addedSheetNames.get(sheetId) ?? session.sheetNames.get(sheetId)
+    const sheetName =
+      addedSheetNames.get(sheetId) ?? renamedTo.get(sheetId) ?? session.sheetNames.get(sheetId)
     if (!sheetName) throw new Error(`Unknown worksheet ${sheetId}.`)
     return sheetName
   }
   let sheetPlan: SheetEditPlan | undefined
   if (request.sheetOps.length > 0) {
     sheetPlan = {
-      renames,
-      additions: [...addedSheetNames].map(([sheetId, name]) => ({
-        name,
-        sourceSheetName: duplicateSources.get(sheetId),
+      renames: [...renamedTo].map(([sheetId, newName]) => ({
+        sheetName: session.sheetNames.get(sheetId)!,
+        newName,
       })),
-      removals,
-      hiddenChanges,
-      orderChanged,
-      order: request.sheetOrder.map((sheetId) => {
-        const original = resolveSheetName(sheetId)
-        return addedSheetNames.has(sheetId)
-          ? original
-          : (renameByOriginal.get(original) ?? original)
+      additions: [...addedSheetNames].map(([sheetId, name]) => {
+        const source = duplicateSources.get(sheetId)
+        // a source this save deletes keeps its file name
+        return {
+          name,
+          sourceSheetName: source === undefined ? undefined : resolveSheetName(source),
+        }
       }),
+      removals,
+      hiddenChanges: hiddenChanges.map(({ sheetId, hidden }) => ({
+        sheetName: resolveSheetName(sheetId),
+        hidden,
+      })),
+      orderChanged,
+      order: request.sheetOrder.map(resolveSheetName),
     }
   }
 
@@ -207,7 +221,7 @@ export async function planWorkbookChanges(
     sheetName: resolveSheetName(sheetId),
     ...group,
   }))
-  // Recalculated formula values: sheetId → file sheet name, the same
+  // Recalculated formula values: sheetId → final sheet name, the same
   // resolution the cell edits use.
   const formulaValuesBySheet = new Map<
     string,

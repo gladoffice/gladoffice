@@ -96,6 +96,8 @@ export default {
   emptyTrack: 'Open een geluidsbestand, importeer audio in een spoor of neem op.',
   totalLength: 'Lengte {time}',
   selectionRange: 'Selectie {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'Aanpassen aan breedte',
   crossfade: 'Overvloeien',
   crossfadeLength: 'Lengte (s)',

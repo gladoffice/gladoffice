@@ -14,6 +14,7 @@ import {
 } from '../app/ai/form-fill';
 import { MAX_PAGE_ARGUMENTS, PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
 import { PDF_WATERMARK_TOOL } from '../app/ai/op-schema';
+import { PDF_INFO_TOOL } from '../app/ai/info-op';
 import {
   MAX_OUTPUTS,
   PDF_PAGES_EXTRACT_TOOL,
@@ -21,7 +22,7 @@ import {
   PDF_PAGES_SPLIT_TOOL,
 } from '../app/ai/page-file-tools';
 
-export type PdfOpGroup = 'forms' | 'pages' | 'page-files';
+export type PdfOpGroup = 'forms' | 'pages' | 'page-files' | 'document';
 
 export interface PdfHeadlessOp {
   tool: AgentToolDef;
@@ -33,6 +34,7 @@ const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
   forms: 'fill, reset and flatten form fields',
   pages: 'rotate, delete, reorder, number and watermark pages',
   'page-files': 'insert pages of another PDF (merge), extract pages and split into files',
+  document: "the document's Info: title, authors, description, keywords, language, creator",
 };
 
 export const ADD_NUMBERS = 'pdf_pages_add_numbers';
@@ -210,6 +212,14 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
       examples: [
         '{"op":"pdf_pages_split","ranges":[{"first":1,"last":2},{"first":3,"last":8}]}',
         '{"op":"pdf_pages_split","every":1}',
+      ],
+    },
+    {
+      tool: PDF_INFO_TOOL,
+      group: 'document',
+      examples: [
+        '{"op":"pdf_metadata_set","title":"Annual report","authors":[{"name":"Ada Lovelace"}],"language":["en"]}',
+        '{"op":"pdf_metadata_set","keywords":[],"description":""}',
       ],
     },
   ];

@@ -228,7 +228,10 @@ until a provider is configured`.
 - **Using one:** "My templates" heads the Slides Templates panel; a tile applies its
   template through the same choices as a library template (Apply to every slide or this
   slide keeping the content, add its pages, or use its sample content), and its × button
-  deletes the browser copy (never the file). The File menu's Save as template saves under
+  deletes the browser copy (never the file). The × sits at the top-right corner of the
+  preview picture itself, not of the tile's frame, which is wider than the picture in a
+  wide panel (owner request, 2026-12-03); it shows while the tile is hovered or the button
+  has the focus, and always on a phone. The File menu's Save as template saves under
   the deck's name.
 - **Open template file…** (a button under the save row): picks a `.glad` deck (Slides
   has no other "apply a design from a file" path, so `.pptx` and `.potx` are not offered)
@@ -252,7 +255,7 @@ until a provider is configured`.
 Templates panel and apply like library templates`, `save as template writes a template
 file and keeps a cached copy`, `open template file applies it like a library template and
 adds it to My templates`, `a file that is not a deck is refused`, `the browser note is
-hidden in the desktop app`; `the web app asks for persistent storage`
+hidden in the desktop app`, `the delete button sits at the corner of the preview picture`; `the web app asks for persistent storage`
   (`packages/platform/tests/mobile.test.ts`); E2E `save as template, clear the browser
 copy, open the template file and apply it` (`e2e/web/my-templates-file.spec.ts`).
 

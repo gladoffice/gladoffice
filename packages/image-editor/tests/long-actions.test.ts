@@ -90,9 +90,10 @@ async function dragOn(canvas: HTMLElement, from: [number, number], to: [number, 
 /** the Patch tool with a selection, dragged to a source 10 px below it */
 async function startPatch(
   $: (selector: string) => HTMLElement | null,
-  doc: { selection: Uint8Array | null },
+  doc: ReturnType<typeof mountEditor>['doc'],
+  edit: ReturnType<typeof mountEditor>['edit'],
 ) {
-  doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+  await edit(() => (doc.selection = boxMask(40, 30, [5, 5, 15, 15])))
   await press('j')
   expect($('[data-pe-group][aria-pressed="true"]')!.dataset.peTool).toBe('patch')
   await dragOn($('[data-pe-canvas]')!, [10, 10], [10, 20])
@@ -178,8 +179,8 @@ describe('long actions', () => {
   })
 
   it('content-aware fill shows its share done', async () => {
-    const { doc, $ } = mountEditor()
-    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    const { edit, doc, $ } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [5, 5, 15, 15])))
     await clickMenu($, 'select')
     await fireEvent.click($('[data-pe-menu-fill]')!)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
@@ -190,10 +191,10 @@ describe('long actions', () => {
   })
 
   it('Cancel stops a content-aware fill and leaves the layer and history unchanged', async () => {
-    const { doc, $ } = mountEditor()
-    doc.edit('brush', (p) => p.data.fill(9, 0, 4))
+    const { edit, doc, $ } = mountEditor()
+    await edit(() => doc.edit('brush', (p) => p.data.fill(9, 0, 4)))
     const before = new Uint8ClampedArray(doc.layer.pixels.data)
-    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    await edit(() => (doc.selection = boxMask(40, 30, [5, 5, 15, 15])))
     await clickMenu($, 'select')
     await fireEvent.click($('[data-pe-menu-fill]')!)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
@@ -211,8 +212,8 @@ describe('long actions', () => {
   })
 
   it('Escape stops a content-aware fill and records no step', async () => {
-    const { doc, $ } = mountEditor()
-    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    const { edit, doc, $ } = mountEditor()
+    await edit(() => (doc.selection = boxMask(40, 30, [5, 5, 15, 15])))
     await clickMenu($, 'select')
     await fireEvent.click($('[data-pe-menu-fill]')!)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
@@ -224,8 +225,8 @@ describe('long actions', () => {
   })
 
   it('the Patch tool shows its share done', async () => {
-    const { doc, $ } = mountEditor()
-    await startPatch($, doc)
+    const { edit, doc, $ } = mountEditor()
+    await startPatch($, doc, edit)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
     expect($('[data-pe-long-cancel]')).not.toBeNull()
     release()
@@ -274,10 +275,10 @@ describe('long actions', () => {
   })
 
   it('Cancel stops a patch and leaves the layer and history unchanged', async () => {
-    const { doc, $ } = mountEditor()
-    doc.edit('brush', (p) => p.data.fill(9, 0, 4))
+    const { edit, doc, $ } = mountEditor()
+    await edit(() => doc.edit('brush', (p) => p.data.fill(9, 0, 4)))
     const before = new Uint8ClampedArray(doc.layer.pixels.data)
-    await startPatch($, doc)
+    await startPatch($, doc, edit)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
     await fireEvent.click($('[data-pe-long-cancel]')!)
     await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
@@ -288,8 +289,8 @@ describe('long actions', () => {
   })
 
   it('Escape stops a patch and records no step', async () => {
-    const { doc, $ } = mountEditor()
-    await startPatch($, doc)
+    const { edit, doc, $ } = mountEditor()
+    await startPatch($, doc, edit)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
     await fireEvent.keyDown(document.body, { key: 'Escape', bubbles: true })
     await waitFor(() => expect($('.pe-notice')!.hidden).toBe(true))
@@ -328,9 +329,9 @@ describe('long actions', () => {
   })
 
   it('Undo does nothing while a content-aware fill runs', async () => {
-    const { doc, $ } = mountEditor()
-    doc.edit('brush', (p) => p.data.fill(9, 0, 4))
-    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    const { edit, doc, $ } = mountEditor()
+    await edit(() => doc.edit('brush', (p) => p.data.fill(9, 0, 4)))
+    await edit(() => (doc.selection = boxMask(40, 30, [5, 5, 15, 15])))
     await clickMenu($, 'select')
     await fireEvent.click($('[data-pe-menu-fill]')!)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
@@ -350,10 +351,10 @@ describe('long actions', () => {
   })
 
   it('Enter while a content-aware fill runs starts no second fill', async () => {
-    const { doc, $ } = mountEditor({ packs: [] })
-    doc.edit('brush', (p) => p.data.fill(9, 0, 4))
+    const { edit, doc, $ } = mountEditor({ packs: [] })
+    await edit(() => doc.edit('brush', (p) => p.data.fill(9, 0, 4)))
     await press('J', { shiftKey: true })
-    doc.selection = boxMask(40, 30, [5, 5, 15, 15])
+    await edit(() => (doc.selection = boxMask(40, 30, [5, 5, 15, 15])))
     fills = 0
     await press('Enter')
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))

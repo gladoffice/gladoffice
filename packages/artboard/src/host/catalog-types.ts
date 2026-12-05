@@ -116,6 +116,11 @@ export interface PictureChoice {
   textSide: string
   /** it has a thumbnail */
   thumb: boolean
+  /**
+   * a pixel picture: drawn nearest-neighbour (`image-rendering: pixelated`) at any size
+   * (packages/templates/IMAGES.md §11c); absent for every other picture
+   */
+  pixelated?: boolean
   /** every candidate was taken: shown a second time, cropped differently */
   reused?: boolean
 }

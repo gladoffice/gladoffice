@@ -583,10 +583,8 @@ export const pt = {
   appFontEmbedScopeCharacters: 'Caracteres usados',
   appDocInfo: 'Informações',
   appDocInfoTitle: 'Título',
-  appDocInfoAuthor: 'Autor',
   appDocInfoSubject: 'Assunto',
   appDocInfoKeywords: 'Palavras-chave',
   appDocInfoCategory: 'Categoria',
-  appDocInfoComments: 'Comentários',
   appDocInfoCompany: 'Empresa',
 } satisfies Record<keyof typeof zh, string>

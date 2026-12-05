@@ -7,7 +7,7 @@ use std::sync::Mutex;
 
 use serde::Serialize;
 use tauri::ipc::Response;
-use tauri::State;
+use tauri::{Manager, State};
 
 use crate::{granted_paths, write_atomically, Grants};
 
@@ -99,12 +99,16 @@ impl GitStore for Unavailable {
 
 /// The versions the dialog lists at most (docs/spec/git-folder.md, Version history).
 pub const LOG_LIMIT: usize = 200;
+/// The files a package holds at most (docs/spec/quality.md, Malformed files).
+pub const MAX_ENTRIES: usize = 20_000;
 
 /// The folders turned on, kept in the app's config folder.
 pub struct GitFolders {
     folders: Mutex<Vec<String>>,
     file: Option<PathBuf>,
     store: Box<dyn GitStore>,
+    /// one history command at a time, in the order they came (`in_turn`)
+    serial: tokio::sync::Mutex<()>,
 }
 
 impl GitFolders {
@@ -114,20 +118,21 @@ impl GitFolders {
             .and_then(|file| std::fs::read(file).ok())
             .and_then(|bytes| serde_json::from_slice::<Vec<String>>(&bytes).ok())
             .unwrap_or_default();
-        Self { folders: Mutex::new(folders), file, store }
+        Self { folders: Mutex::new(folders), file, store, serial: tokio::sync::Mutex::new(()) }
     }
 
     pub fn folders(&self) -> Vec<String> {
         self.folders.lock().unwrap().clone()
     }
 
-    /// The folder turned on that holds `path`, if any.
+    /// The folder turned on that holds `path`, if any, both compared resolved: a document
+    /// reached through a folder link belongs to the folder it is really in.
     pub fn folder_of(&self, path: &str) -> Option<String> {
         self.folders
             .lock()
             .unwrap()
             .iter()
-            .find(|folder| granted_paths::inside(path, &[PathBuf::from(folder.as_str())]))
+            .find(|folder| granted_paths::inside_resolved(path, Path::new(folder.as_str())))
             .cloned()
     }
 
@@ -135,7 +140,7 @@ impl GitFolders {
     pub fn enable(&self, folder: &str, document: &str) -> Result<String, String> {
         // the folder holds the document, and is never the document folder itself (or in it),
         // which cannot be its own history: refused before anything is made
-        if !granted_paths::inside(document, &[PathBuf::from(folder)])
+        if !granted_paths::inside_resolved(document, Path::new(folder))
             || granted_paths::inside(folder, &[PathBuf::from(document)])
         {
             return Err("The folder does not hold the document.".into());
@@ -188,9 +193,18 @@ impl GitFolders {
     }
 }
 
-/// A document the user opened or saved with the app: a granted file or a path in a granted folder.
-fn granted(grants: &Grants, path: &str) -> Result<(), String> {
-    grants.check(path).or_else(|_| grants.check_folder(path))
+/// A document the user opened or saved with the app: a granted file or a path in a granted
+/// folder; a folder only when it is a document folder, and never one that holds the app's
+/// own folders, which a commit would copy into git.
+fn document_granted(grants: &Grants, path: &str) -> Result<(), String> {
+    grants.check(path).or_else(|_| grants.check_folder(path))?;
+    if Path::new(path).is_dir() && !crate::launch_files::is_document_folder(Path::new(path)) {
+        return Err("Only a document keeps history here, not another folder.".into());
+    }
+    if grants.holds_private(path) {
+        return Err("GladOffice keeps no history of its own settings.".into());
+    }
+    Ok(())
 }
 
 #[tauri::command]
@@ -200,15 +214,15 @@ pub fn git_folders(git: State<'_, GitFolders>) -> Vec<String> {
 
 /// Turn history on for `folder`, picked with the folder dialog, which must hold `document`.
 #[tauri::command]
-pub fn git_folder_enable(
+pub async fn git_folder_enable(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     folder: String,
     document: String,
 ) -> Result<String, String> {
     grants.check_folder(&folder)?;
-    granted(&grants, &document)?;
-    git.enable(&folder, &document)
+    document_granted(&grants, &document)?;
+    with_git(&app, move |git| git.enable(&folder, &document)).await
 }
 
 /// Stop keeping history for the folder that holds `path` (the repository stays).
@@ -218,7 +232,7 @@ pub fn git_folder_disable(
     git: State<'_, GitFolders>,
     path: String,
 ) -> Result<Option<String>, String> {
-    granted(&grants, &path)?;
+    document_granted(&grants, &path)?;
     git.disable(&path)
 }
 
@@ -244,6 +258,10 @@ fn unframe(mut bytes: &[u8]) -> Result<Files, String> {
     }
     let mut files = Files::new();
     while !bytes.is_empty() {
+        // refused while it is read: a body of tiny entries never fills memory first
+        if files.len() >= MAX_ENTRIES {
+            return Err("The document is too large to keep its history.".into());
+        }
         let length = size(&mut bytes)?;
         let name = String::from_utf8(take(&mut bytes, length)?.to_vec()).map_err(|e| e.to_string())?;
         let length = size(&mut bytes)?;
@@ -258,7 +276,8 @@ fn header(request: &tauri::ipc::Request<'_>, name: &str) -> Result<String, Strin
     crate::percent_decode(value)
 }
 
-/// A save's files, the request's framed body; None when the body is empty.
+/// A save's files, decoded from the request's framed body as it is (one copy of the files,
+/// moved to the blocking pool after); None when the body is empty.
 fn files_of(request: &tauri::ipc::Request<'_>) -> Result<Option<Files>, String> {
     let body = crate::body_bytes(request.body()).unwrap_or_default();
     if body.is_empty() {
@@ -268,75 +287,207 @@ fn files_of(request: &tauri::ipc::Request<'_>) -> Result<Option<Files>, String> 
     }
 }
 
+// The commands that read or write history are async: they wait for their turn without holding
+// a thread (a FIFO lock, so in the order they came), then run on the blocking pool. A long
+// walk (Version history in a busy repository) never freezes the window, and never holds up
+// the app's other async work (the AI requests and their cancelling).
+
+/// Run `work` on the history folders, one command at a time in arrival order, off the async
+/// workers. `take` runs once the turn is taken (a save decodes its request body there, and
+/// the files are moved, not copied, to the blocking pool), so a
+/// command's place in the queue is where it arrived, never after its body was read.
+pub(crate) async fn in_turn<P: Send + 'static, T: Send + 'static>(
+    serial: &tokio::sync::Mutex<()>,
+    take: impl FnOnce() -> P,
+    work: impl FnOnce(P) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let _turn = serial.lock().await;
+    let input = take();
+    tauri::async_runtime::spawn_blocking(move || work(input))
+        .await
+        .map_err(|_| "The history folder could not be used.".to_string())?
+}
+
+/// `work` given the app's history folders and what `take` copied, in turn (`in_turn`).
+async fn with_git_taking<P: Send + 'static, T: Send + 'static>(
+    app: &tauri::AppHandle,
+    take: impl FnOnce() -> P,
+    work: impl FnOnce(&GitFolders, P) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let git = app.state::<GitFolders>();
+    let app = app.clone();
+    in_turn(&git.serial, take, move |input| work(&app.state::<GitFolders>(), input)).await
+}
+
+/// `work` given the app's history folders, in turn (`in_turn`).
+async fn with_git<T: Send + 'static>(
+    app: &tauri::AppHandle,
+    work: impl FnOnce(&GitFolders) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    with_git_taking(app, || (), move |git, ()| work(git)).await
+}
+
 /// What a save's files (the body) change against the last version; the path is a header.
 #[tauri::command]
-pub fn git_changes(
+pub async fn git_changes(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     request: tauri::ipc::Request<'_>,
 ) -> Result<Vec<String>, String> {
     let path = header(&request, "path")?;
-    granted(&grants, &path)?;
-    git.store().changes(&git.document(&path)?, &files_of(&request)?.unwrap_or_default())
+    document_granted(&grants, &path)?;
+    with_git_taking(
+        &app,
+        || files_of(&request),
+        move |git, files| git.store().changes(&git.document(&path)?, &files?.unwrap_or_default()),
+    )
+    .await
 }
 
 /// Commit the document: the bytes its save produced (the body, framed), or what is on disk
 /// (an empty body: turning on); the path and message are percent-encoded headers.
 #[tauri::command]
-pub fn git_commit(
+pub async fn git_commit(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     request: tauri::ipc::Request<'_>,
 ) -> Result<Option<String>, String> {
     let (path, message) = (header(&request, "path")?, header(&request, "message")?);
-    granted(&grants, &path)?;
-    git.store().commit(&git.document(&path)?, &message, files_of(&request)?.as_ref())
+    document_granted(&grants, &path)?;
+    with_git_taking(
+        &app,
+        || files_of(&request),
+        move |git, files| git.store().commit(&git.document(&path)?, &message, files?.as_ref()),
+    )
+    .await
 }
 
 #[tauri::command]
-pub fn git_log(grants: State<'_, Grants>, git: State<'_, GitFolders>, path: String) -> Result<Vec<Version>, String> {
-    granted(&grants, &path)?;
-    git.store().log(&git.document(&path)?, LOG_LIMIT)
+pub async fn git_log(app: tauri::AppHandle, grants: State<'_, Grants>, path: String) -> Result<Vec<Version>, String> {
+    document_granted(&grants, &path)?;
+    with_git(&app, move |git| git.store().log(&git.document(&path)?, LOG_LIMIT)).await
 }
 
 #[tauri::command]
-pub fn git_read(
+pub async fn git_read(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     path: String,
     version: String,
     entries: Option<Vec<String>>,
 ) -> Result<Response, String> {
-    granted(&grants, &path)?;
-    Ok(Response::new(git.store().read(&git.document(&path)?, &version, entries.as_deref())?))
+    document_granted(&grants, &path)?;
+    let bytes =
+        with_git(&app, move |git| git.store().read(&git.document(&path)?, &version, entries.as_deref())).await?;
+    Ok(Response::new(bytes))
 }
 
 #[tauri::command]
-pub fn git_compare(
+pub async fn git_compare(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     path: String,
     version: String,
 ) -> Result<Comparison, String> {
-    granted(&grants, &path)?;
-    git.store().compare(&git.document(&path)?, &version)
+    document_granted(&grants, &path)?;
+    with_git(&app, move |git| git.store().compare(&git.document(&path)?, &version)).await
 }
 
 #[tauri::command]
-pub fn git_set_note(
+pub async fn git_set_note(
+    app: tauri::AppHandle,
     grants: State<'_, Grants>,
-    git: State<'_, GitFolders>,
     path: String,
     version: String,
     note: String,
 ) -> Result<(), String> {
-    granted(&grants, &path)?;
-    git.store().set_note(&git.document(&path)?, &version, note.trim())
+    document_granted(&grants, &path)?;
+    with_git(&app, move |git| git.store().set_note(&git.document(&path)?, &version, note.trim())).await
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn history_commands_run_in_arrival_order_without_holding_up_other_requests() {
+        use std::sync::Arc;
+        use std::time::Duration;
+        let serial = Arc::new(tokio::sync::Mutex::new(()));
+        let order = Arc::new(Mutex::new(Vec::new()));
+        let mut runs = Vec::new();
+        for turn in 0..3 {
+            let (serial, order) = (serial.clone(), order.clone());
+            runs.push(tokio::spawn(async move {
+                in_turn(&serial, || (), move |()| {
+                    std::thread::sleep(Duration::from_millis(150));
+                    order.lock().unwrap().push(turn);
+                    Ok(())
+                })
+                .await
+            }));
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+        // a long walk and two waiting commands leave both workers free for other requests
+        let other = tokio::time::timeout(Duration::from_millis(100), tokio::time::sleep(Duration::from_millis(10)));
+        assert!(other.await.is_ok());
+        for run in runs {
+            run.await.unwrap().unwrap();
+        }
+        assert_eq!(*order.lock().unwrap(), [0, 1, 2]);
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_commit_takes_its_place_in_the_queue_before_it_decodes_its_files() {
+        use std::sync::Arc;
+        use std::time::Duration;
+        let serial = Arc::new(tokio::sync::Mutex::new(()));
+        let order = Arc::new(Mutex::new(Vec::new()));
+        // a save is running; a second one arrives, then a history request
+        let running = {
+            let (serial, order) = (serial.clone(), order.clone());
+            tokio::spawn(async move {
+                in_turn(&serial, || (), move |()| {
+                    std::thread::sleep(Duration::from_millis(150));
+                    order.lock().unwrap().push("first save");
+                    Ok(())
+                })
+                .await
+            })
+        };
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        let saving = {
+            let (serial, order) = (serial.clone(), order.clone());
+            let read = order.clone();
+            tokio::spawn(async move {
+                in_turn(
+                    &serial,
+                    // the body is read only in its turn, after the save before it
+                    move || read.lock().unwrap().push("body read"),
+                    move |()| {
+                        order.lock().unwrap().push("second save");
+                        Ok(())
+                    },
+                )
+                .await
+            })
+        };
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        let log = {
+            let (serial, order) = (serial.clone(), order.clone());
+            tokio::spawn(async move {
+                in_turn(&serial, || (), move |()| {
+                    order.lock().unwrap().push("log");
+                    Ok(())
+                })
+                .await
+            })
+        };
+        for run in [running, saving, log] {
+            run.await.unwrap().unwrap();
+        }
+        assert_eq!(*order.lock().unwrap(), ["first save", "body read", "second save", "log"]);
+    }
 
     struct NoGit;
     impl GitStore for NoGit {
@@ -378,6 +529,62 @@ mod tests {
         assert_eq!(unframe(&body).unwrap(), vec![(String::new(), b"<svg/>".to_vec()), ("a/b".into(), b"x".to_vec())]);
         assert!(unframe(&body[..body.len() - 1]).is_err());
         assert!(unframe(&body[..2]).is_err());
+    }
+
+    #[test]
+    fn a_save_of_more_files_than_a_package_holds_is_refused_while_it_is_read() {
+        let mut body = Vec::new();
+        for _ in 0..=MAX_ENTRIES {
+            body.extend(0u32.to_le_bytes());
+            body.extend(0u32.to_le_bytes());
+        }
+        assert!(unframe(&body).is_err());
+        assert_eq!(unframe(&body[..8]).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn only_a_document_file_or_folder_keeps_history_and_never_one_holding_the_apps_own() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-git-documents-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let private = dir.join(".config/gladoffice");
+        std::fs::create_dir_all(&private).unwrap();
+        std::fs::create_dir_all(dir.join("plain")).unwrap();
+        std::fs::create_dir_all(dir.join("report.gladdoc")).unwrap();
+        std::fs::write(dir.join("report.gladdoc/mimetype"), "application/vnd.gladoffice.document+zip").unwrap();
+        std::fs::write(dir.join("notes.txt"), "x").unwrap();
+        // a document folder that holds one of the app's own folders
+        let held = dir.join("held.gladdoc");
+        std::fs::create_dir_all(held.join("own")).unwrap();
+        std::fs::write(held.join("mimetype"), "application/vnd.gladoffice.document+zip").unwrap();
+        let grants = Grants::default();
+        grants.protect(vec![private.clone(), held.join("own")]);
+        grants.grant_folder(&dir.to_string_lossy());
+        let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
+        assert!(document_granted(&grants, &path("report.gladdoc")).is_ok());
+        assert!(document_granted(&grants, &path("notes.txt")).is_ok());
+        assert!(document_granted(&grants, &path("plain")).is_err(), "an ordinary folder");
+        assert!(document_granted(&grants, &path(".config")).is_err(), "it holds the app's own folder");
+        assert!(document_granted(&grants, &path("held.gladdoc")).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_document_reached_through_a_folder_link_belongs_to_the_folder_it_is_in() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-git-linked-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("project")).unwrap();
+        std::fs::create_dir_all(dir.join("other")).unwrap();
+        std::os::unix::fs::symlink(dir.join("other"), dir.join("project/other")).unwrap();
+        let folders = GitFolders::new(None, Box::new(NoGit));
+        let project = dir.join("project").to_string_lossy().into_owned();
+        let own = dir.join("project/report.gladdoc").to_string_lossy().into_owned();
+        folders.enable(&project, &own).unwrap();
+        let through = dir.join("project/other/report.gladdoc").to_string_lossy().into_owned();
+        assert_eq!(folders.folder_of(&own).as_deref(), Some(project.as_str()));
+        assert_eq!(folders.folder_of(&through), None, "it is in `other`, which keeps no history");
+        assert!(folders.enable(&project, &through).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

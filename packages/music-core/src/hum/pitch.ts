@@ -112,7 +112,12 @@ function frameCandidates(
 }
 
 /** Pitch per 10 ms frame of mono PCM. */
-export function trackPitch(input: Float32Array, sampleRate: number): PitchTrack {
+export function trackPitch(
+  input: Float32Array,
+  sampleRate: number,
+  /** hears the share done, 0 to 1, about ten times */
+  progress?: (share: number) => void,
+): PitchTrack {
   const factor = Math.max(1, Math.floor(sampleRate / 8000))
   const x = decimate(input, factor)
   const rate = sampleRate / factor
@@ -138,6 +143,8 @@ export function trackPitch(input: Float32Array, sampleRate: number): PitchTrack 
   let loudest = -Infinity
   for (let n = 0; n < frames; n++) loudest = Math.max(loudest, db[n]!)
   for (let n = 0; n < frames; n++) {
+    // a share per tenth of the frames: the analysis' progress, for a caller that waits
+    if (progress && n % Math.max(1, Math.ceil(frames / 10)) === 0) progress(n / frames)
     if (db[n]! < loudest + SILENCE_DB || db[n]! < -60) {
       cands.push([])
       continue

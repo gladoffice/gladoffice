@@ -7,6 +7,7 @@
   import { lazyToastHost } from '@gladoffice/ui/svelte/lazy-part'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { menuAt } from '@gladoffice/ui/menu-position'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { t, locale } from '../i18n'
   import { closeContextMenu, finishDialog, overlays, pickInDialog } from './overlays.svelte'
   import IconBtn from './ui/IconBtn.svelte'
@@ -59,23 +60,14 @@
   $effect(() => {
     const menu = overlays.menu
     if (!menu || !menuNode) return
-    const onDown = (e: PointerEvent) => {
-      if (!menuNode?.contains(e.target as Node)) closeContextMenu()
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
-        closeContextMenu()
-      }
-    }
-    window.addEventListener('pointerdown', onDown, true)
-    window.addEventListener('keydown', onKey, true)
-    window.addEventListener('blur', closeContextMenu)
+    const offPress = onPressOutside(
+      () => menuNode,
+      () => closeContextMenu(),
+      { escape: true, blur: true },
+    )
     window.addEventListener('wheel', closeContextMenu, { passive: true })
     return () => {
-      window.removeEventListener('pointerdown', onDown, true)
-      window.removeEventListener('keydown', onKey, true)
-      window.removeEventListener('blur', closeContextMenu)
+      offPress()
       window.removeEventListener('wheel', closeContextMenu)
     }
   })

@@ -567,10 +567,8 @@ export const ar = {
   appFontEmbedScopeCharacters: 'الأحرف المستخدمة',
   appDocInfo: 'معلومات',
   appDocInfoTitle: 'العنوان',
-  appDocInfoAuthor: 'الكاتب',
   appDocInfoSubject: 'الموضوع',
   appDocInfoKeywords: 'الكلمات الأساسية',
   appDocInfoCategory: 'الفئة',
-  appDocInfoComments: 'التعليقات',
   appDocInfoCompany: 'الشركة',
 } satisfies Record<keyof typeof zh, string>

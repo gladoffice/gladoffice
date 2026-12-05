@@ -7,6 +7,8 @@ import type { EngineTaskContext } from '@gladoffice/xlsx-wasm'
 import type { ArchiveEntry, BytesEntry, CsvOpenResult, SheetRows } from '@gladoffice/xlsx-wasm'
 import type { WorkbookSaveRequest } from '../shared/desktop-api'
 import { partCaseTask } from './part-case-task'
+// the part-name pass over any entry reader (the tests and the browser save helper use it)
+export { partCaseFixed } from './part-case-task'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 
 /** How a text file opens: its kind, its sheet's name and the UI language's legacy charset. */
@@ -21,18 +23,19 @@ export interface TextOpenOptions {
 export type TextOpened<T = unknown> = CsvOpenResult<T> & { sha256: string }
 
 /** The archive commands over the engine in this worker: no copy crosses a thread. */
-function archiveClient(context: EngineTaskContext) {
+function archiveClient(context: EngineTaskContext, generated = false) {
   return {
     archiveManifest: async (bytes: Uint8Array) =>
-      context.call<ArchiveEntry[]>('archiveManifest', bytes),
+      context.call<ArchiveEntry[]>('archiveManifest', bytes, generated),
     readEntries: async (bytes: Uint8Array, names: readonly string[]) =>
-      context.call<BytesEntry[]>('readEntries', bytes, names),
+      context.call<BytesEntry[]>('readEntries', bytes, names, generated),
     readSheetRows: async (bytes: Uint8Array, name: string, rows: readonly number[]) =>
-      context.call<SheetRows>('readSheetRows', bytes, name, rows),
+      context.call<SheetRows>('readSheetRows', bytes, name, rows, generated),
     scanEntries: async (bytes: Uint8Array, names: readonly string[], needle: string) =>
-      context.call<string[]>('scanEntries', bytes, names, needle),
+      context.call<string[]>('scanEntries', bytes, names, needle, generated),
     saveArchive: async (bytes: Uint8Array, changes: unknown) =>
-      context.call<Uint8Array>('saveArchive', bytes, changes),
+      // The planner has already read and validated this session archive. Its output can grow.
+      context.call<Uint8Array>('saveArchive', bytes, changes, true),
   }
 }
 
@@ -66,15 +69,33 @@ export const sheetsTasks = {
     return { ...opened, sha256: await contentDigest(opened.bytes) }
   },
   digest: (_context: EngineTaskContext, bytes: Uint8Array) => contentDigest(bytes),
+  /** The root relationships and the Document Properties parts they name (document-info.md). */
+  async docInfoParts(
+    context: EngineTaskContext,
+    bytes: Uint8Array,
+    generated: boolean,
+  ): Promise<BytesEntry[]> {
+    const { propertyParts } = await import('@gladoffice/ooxml-repair/doc-info')
+    const client = archiveClient(context, generated)
+    const names = new Set((await client.archiveManifest(bytes)).map((entry) => entry.name))
+    const rels = '_rels/.rels'
+    if (!names.has(rels)) return []
+    const [root] = await client.readEntries(bytes, [rels])
+    const wanted = Object.values(propertyParts(new TextDecoder().decode(root!.bytes))).filter(
+      (name) => names.has(name),
+    )
+    return [root!, ...(wanted.length ? await client.readEntries(bytes, wanted) : [])]
+  },
   /** A save request planned and written against the session's archive. */
   async planSave(
     context: EngineTaskContext,
     bytes: Uint8Array,
     sheetNames: [string, string][],
     request: WorkbookSaveRequest,
+    generated: boolean,
   ): Promise<Uint8Array> {
     const { applyBrowserPlan, browserEntrySource } = await import('./archive-source')
-    const client = archiveClient(context)
+    const client = archiveClient(context, generated)
     const source = await browserEntrySource(client, bytes)
     context.progress()
     const { planWorkbookChanges } = await import('./save-plan')
@@ -85,9 +106,13 @@ export const sheetsTasks = {
     return written
   },
   /** The Office compatibility repair; null when the package needed none. */
-  async repair(_context: EngineTaskContext, bytes: Uint8Array): Promise<Uint8Array | null> {
+  async repair(
+    _context: EngineTaskContext,
+    bytes: Uint8Array,
+    input: Uint8Array | null,
+  ): Promise<Uint8Array | null> {
     const { repairPackage } = await import('@gladoffice/ooxml-repair')
-    const repaired = await repairPackage(bytes, 'xlsx')
+    const repaired = await repairPackage(bytes, 'xlsx', { input })
     return repaired === bytes ? null : repaired
   },
 }

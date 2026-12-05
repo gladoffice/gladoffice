@@ -36,7 +36,7 @@
   type="button"
   class="pe-text-button"
   disabled={!ready}
-  onclick={() => void ctx.track(tool.makeShape())}
+  onclick={() => void tool.makeShape()}
   data-pe-pen-shape>{ctx.t('makeShape')}</button
 >
 <span class="pe-hint">{ctx.t('penHint')}</span>

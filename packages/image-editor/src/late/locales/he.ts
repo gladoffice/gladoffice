@@ -61,4 +61,15 @@ export default {
   upscaleAsNewLayer:
     'במהלך ההגדלה והשיפור החכמים השכבה השתנתה, ננעלה או נמחקה, ולכן התוצאה מופיעה בשכבה חדשה.',
   upscaling: 'מגדיל…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
+  contentFillToolHint: 'Draw around the object to remove it',
+  contentAwareFillTip: 'Fill the selection from the area around it',
+  selectAreaFirst: 'Select an area first',
 } satisfies Record<keyof typeof en, string>

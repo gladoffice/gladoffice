@@ -106,7 +106,15 @@ Music kind's `onUseAfterOpen`, architecture.md › Chunk grouping rules). Music'
 holds only the button: its microphone check is inline and where the take goes is taken by
 the controller (`recordTarget`), so the toolbar imports no hum or microphone module.
 
-The dialog (a popover by the button) goes through these states:
+The dialog (a popover by the button) closes, dropping the take, on **Cancel**, Escape or a
+press elsewhere in the editor. The shell's own controls (Home, another tab) lie outside the
+editor: leaving the tab never closes it, the take goes on behind and the dialog is there on
+return, in whatever state it reached (shell.md, Background tabs rest). A press on Record
+melody itself is left to the button, whose click closes the dialog. Acceptance:
+`Record melody keeps recording when its tab goes behind`, `Record melody closes on Escape
+in the editor`, `Record melody leaves a press on its own button to that button`.
+
+The dialog goes through these states:
 
 1. **Count-in.** The metronome clicks at the tempo, time signature and click unit in force
    at the insertion bar's beat 1 as playback plays it (`barStartBpm`: a tempo change earlier
@@ -169,7 +177,11 @@ is longer than the score's bars from there hold, counted in ticks (a later meter
 a short last bar holds less; added bars take the last bar's meter, up to the bar limit).
 The rests after the last note are the take's padding: they are dropped, and rests fill
 only to the end of the score's bar the melody ends in, so no bar is added for them and the
-next bar is never touched. It is one batch, so one Undo removes it. The take's
+next bar is never touched. Silence before the first note is trimmed the same way (Codex
+review, 2026-12-03): every whole score bar of rests before it is left as it is, and the
+paste starts at beat 1 of the bar the first note falls in (a rest before it inside that
+bar stays, so the melody keeps its place in the bar). It is one batch, so one Undo
+removes it. The take's
 tempo is the bar's (the metronome's); the score's tempo, time signature and key do not
 change. Acceptance:
 `hum inserts the melody from the bar in one batch and adds the bars it needs`,
@@ -179,6 +191,7 @@ change. Acceptance:
 `hum setting counts in at the tempo in force at the bar`,
 `hum counts in at the tempo playback starts a ramp with`,
 `hum insert pads only to the end of the bar the melody ends in`,
+`hum insert leaves the bars before the first note as they are`,
 `Record melody keeps one beat of a long count-in, not a second`,
 `Record melody counts its limit from the downbeat the singer hears`,
 `Record melody never writes to another track when its track is deleted while it loads`,
@@ -230,9 +243,53 @@ bytes after the frames, a cut frame or a cut metadata block, are errors.
 The caller's one op stays the batch: the ops it stands for land together or not at all, in
 every mode, counted as one applied op with one record; every refusal (a missing file, a
 file outside the allowed roots, audio the analysis cannot hear) names the caller's op and
-keeps the refusal's own code and detail (`outside_allowed_roots` with `allowed_roots`). The
-editor's AI panel refuses it and points to Record melody; `applyMusicOps` refuses it
-without the host. Acceptance:
+keeps the refusal's own code and detail (`outside_allowed_roots` with `allowed_roots`).
+`applyMusicOps` refuses it without a host.
+
+**In the editor's AI panel** (owner rule, 2026-12-03: everything a user can do, the AI can
+do) the op takes a file attached to the message, `"file":"attachment:0"`, as `importScore`
+does (a path is refused: the panel reads no disk). It is sent alone: a batch holding it
+and other ops is refused for that, first, as the command line refuses it, whatever else
+in the batch is wrong. The checks run in the command line's order: the destination
+(`humTargetError`); the attachment, read as a `.wav` or `.flac` file; its first bytes (WAV
+or FLAC only, the same refusal as the command line's); its size (up to 16 MiB); and the
+length and samples (`MAX_HUM_SECONDS`, `MAX_HUM_SAMPLES`), from a WAV's header or each FLAC
+frame's before any samples are held. The file is read to mono PCM by the same reader as
+the command line's (`readHumAudio` in `@gladoffice/audio-core/hum-audio`, never the
+browser decoder; a WAV's channels are mixed into its first, with no second buffer) in
+Record melody's Worker (`hum-worker.ts`, `hearFile`), with the pitch analysis, so the page
+never blocks and Stop ends both at once. The call reports itself alive every 10 seconds
+from its start, the first download of its own module, the attachment's read and the
+analysis' last pass included, and the Worker's share done with it, so the dock's 30-second
+wait never runs out (agent-rpc.md, Long calls); at 9 minutes (the dock's hard cap is 10)
+the call ends, whatever it waits on (a read that never ends too), stops the Worker and
+writes nothing, so a call the dock gave up on never edits the score later. The Worker
+loads the file reader with itself, not on use, so the offline download holds it (a
+microphone take carries it unused). The notes heard
+are written with the op's options (`transcribeHeard`, the second half of
+`transcribeOps`). The melody lands as one step of the editor's history, so one Undo takes
+it away, bars it added included; a score edited while the take is read or heard is not
+overwritten (the op is refused: read the score again). No melody heard is a refusal, as
+on the command line.
+
+The dock asks before a transcription that may write over notes (Codex review, 2026-12-03):
+its length is known only once heard, so `destructive` counts the bars of the target track
+that hold notes from the op's bar to the section's end, and any such bar asks, "Delete or
+empty bars: N" (`delete-content`, unit `bars`); a take into empty bars is not asked about.
+The answer holds for the score as it was asked about: a transcription the dock asked about
+is refused, unread, when the score changed before it ran (an Undo while the question was
+open), and is sent again to be asked again.
+Acceptance (`apps/music/tests/surface.test.ts`): `the editor's agent transcribes an
+attached audio file as one undo step`, `the editor's agent refuses transcribeAudio
+without an attached WAV or FLAC`, `the editor's agent asks before a transcription writes
+over notes`, `the editor's agent transcribes a two-bar take at the last bar as one undo
+step`, `the editor's agent does not write a take over a score edited while it was read`,
+`the editor's agent reports a transcription's progress`, `the editor's agent does not write
+a take over a score changed after it was allowed`, `the editor's agent stops a
+transcription at its own deadline`; (`packages/audio-core/tests/hum-audio.test.ts`):
+`readHumAudio refuses a WAV longer than the limit from its header`.
+
+Acceptance:
 `transcribeAudio writes a hummed file into the score, in the score key`,
 `transcribeAudio is refused when no host read its file`, `music run transcribes an audio file`,
 `transcribeAudio checks the destination and the size before it hears anything`,

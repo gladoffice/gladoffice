@@ -580,10 +580,8 @@ export const zh = {
   appFontEmbedScopeCharacters: '仅嵌入所用字符',
   appDocInfo: '信息',
   appDocInfoTitle: '标题',
-  appDocInfoAuthor: '作者',
   appDocInfoSubject: '主题',
   appDocInfoKeywords: '关键字',
   appDocInfoCategory: '类别',
-  appDocInfoComments: '备注',
   appDocInfoCompany: '公司',
 }

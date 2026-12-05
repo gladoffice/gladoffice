@@ -115,6 +115,7 @@ describe('mcp music workflow', () => {
       file: song,
       ops: [
         { op: 'paste', section: 'a', bar: 1, track: 'melody', clip },
+        { op: 'addLyricVersion', lang: 'en' },
         {
           op: 'setLyrics',
           section: 'a',

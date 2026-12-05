@@ -11,6 +11,7 @@
   import { getEditorConfig } from '../config'
   import { showContextMenu, toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import CaptionStyle from './CaptionStyle.svelte'
   import LaneLabel from './LaneLabel.svelte'
   import { importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
@@ -250,23 +251,15 @@
   // the style popover closes on a press outside it or Esc
   $effect(() => {
     if (!styleOpen) return
-    const onDown = (e: PointerEvent) => {
-      const target = e.target as Element
-      // the font picker's own popover is inside it
-      if (styleBox?.contains(target) || target.closest?.('.artboard-pop')) return
-      styleOpen = false
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      styleOpen = false
-    }
-    window.addEventListener('pointerdown', onDown, true)
-    window.addEventListener('keydown', onKey, true)
-    return () => {
-      window.removeEventListener('pointerdown', onDown, true)
-      window.removeEventListener('keydown', onKey, true)
-    }
+    // the font picker's own popover is inside it
+    return onPressOutside(
+      () => styleBox,
+      () => (styleOpen = false),
+      {
+        escape: true,
+        selector: '.artboard-pop',
+      },
+    )
   })
 
   function onDrop(e: DragEvent) {

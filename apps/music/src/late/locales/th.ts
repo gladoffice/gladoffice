@@ -30,4 +30,11 @@ export default {
   humUnsupported: 'เบราว์เซอร์นี้บันทึกเสียงจากไมโครโฟนไม่ได้',
   humNothing: 'ไม่ได้ยินทำนอง ลองร้องหรือฮัมให้ดังขึ้นเล็กน้อยทีละโน้ต',
   humFailed: 'บันทึกทำนองไม่ได้: {reason}',
+  noteValues: 'Note values',
+  noteValuesDouble: 'Double',
+  noteValuesHalve: 'Halve',
+  noteValuesTooShort:
+    'Some notes are already as short as they can be written (64ths), so the note values cannot be halved.',
+  noteValuesTuplet: 'A tuplet would cross a bar line. Change the tuplet first.',
+  noteValuesRefused: 'The note values cannot be changed here.',
 } satisfies Record<keyof typeof en, string>

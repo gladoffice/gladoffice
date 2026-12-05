@@ -1,25 +1,25 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { untrack, type Snippet } from 'svelte'
+  import { untilAborted } from '@gladoffice/platform/worker-task'
+  import { onDestroy, untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
-  import type { Pixels } from './pixels'
   import type { OpenDialog, Pack, ToolContext } from './tools/context'
   import { FIT_UP_TO } from './view'
   import { onCopy, onDragOver, onDrop, onPaste } from './editor/actions'
   import { docChanged, draw, recomposite } from './editor/canvas'
   import {
     editing as editingNow,
-    finishPending as finishNow,
     canStep,
     layersModel,
     redo as redoNow,
     settle,
     undo as undoNow,
   } from './editor/commands'
-  import { makeContext, runCommand } from './editor/context'
+  import { closeDialog, makeContext, runCommand } from './editor/context'
   import { escape as escapeNow, keyHandlers } from './editor/keys'
   import LayersColumn from './editor/LayersColumn.svelte'
   import OptionsBar from './editor/OptionsBar.svelte'
@@ -29,8 +29,8 @@
     onPointerUp,
     onWheel,
     held as heldNow,
-    landed as landedNow,
-    quiesce as quiesceNow,
+    releaseHeld,
+    prepareCommand,
     refreshCursor,
   } from './editor/pointer'
   import HeadMenus from './editor/HeadMenus.svelte'
@@ -75,7 +75,7 @@
      */
     onHistory?: (can: { undo: boolean; redo: boolean }) => void
     /** asks for a picture file (Add picture as layer); null when the person cancels */
-    openPicture?: () => Promise<Pixels | null>
+    openPicture?: () => Promise<File | null>
     /** the tools, commands and panels besides the editor's own (tests pass their own) */
     packs?: readonly Pack[]
     /** the most the fit zooms a small picture in (800 %; tests that place points at 100 % pass 1) */
@@ -116,7 +116,6 @@
     untrack(() => Boolean(start) && !docProp.history.steps.length),
   )
   const { doc } = ed
-  $effect(() => () => ed.closed.abort())
 
   $effect(() => {
     const want = ed.code
@@ -133,6 +132,12 @@
   // an edit refused on a locked layer says so (Layer model › Lock)
   doc.onLocked = () => (ed.notice = ed.t('layerLocked'))
   $effect(() => untrack(() => recomposite(ed)))
+  // a small opened picture opens in Pixel art mode (docs/spec/image-editor.md, Pixel art)
+  // (the canvas waits for it, so a first press never paints with the soft Brush)
+  if (doc.openedAs !== undefined && doc.width <= 256 && doc.height <= 256) {
+    ed.loadingTool = true
+    void import('./pixel/mode').then((m) => m.opened(ed)).finally(() => (ed.loadingTool = false))
+  }
 
   // fit on open and when the viewport first gets a size; fit again when it changes size (the
   // frame strip opening under it) while the view is still the fitted one (not zoomed or panned)
@@ -184,10 +189,11 @@
   /** what the tools get, for the Image tab's AI (src/agent/): the colours and the selection's outline */
   export const context = (): ToolContext => ed.ctx
   /** opens a dialog beside the canvas from outside the editor (the Image tab's File menu) */
-  export const openDialog: OpenDialog = (component, props, options) => {
-    ed.ctx.dialog(component, props, options)
-    ed.dialogCentred = options?.centred ?? false
-  }
+  export const openDialog: OpenDialog = ed.ctx.dialog
+  onDestroy(() => {
+    ed.lifetime.abort()
+    closeDialog(ed, 'cancel')
+  })
 
   $effect(() => {
     void [ed.tool, ed.held, ed.busy, ed.handler, ed.altDown, ed.zoomOut]
@@ -208,23 +214,31 @@
   export function editing() {
     return editingNow(ed)
   }
-  /** applies what is under way (Save, Export, Apply in the modal) */
-  export function finishPending() {
-    finishNow(ed)
+  /** a Save's first step: an open dialog is cancelled, so its preview never reaches the file (Busy) */
+  export function cancelDialog() {
+    if (!ed.busy) closeDialog(ed, 'cancel')
+  }
+  /** a dialog is open (its preview may be on the picture) */
+  export function dialogOpen() {
+    return !!ed.dialog
   }
   /** a press on the canvas is held (a stroke, a drag): a recovery capture waits for its release */
   export function held() {
     return heldNow(ed)
   }
-  /** what is under way ends and lands (Apply, Save: before the picture is read; `landed`) */
-  export function landed(options?: { press?: boolean; holders?: boolean }) {
-    return landedNow(ed, options)
+  /** Apply, Save and agent edits reserve their place before any asynchronous preparation. */
+  export function enqueue<T>(command: () => T | Promise<T>, press = true, signal?: AbortSignal) {
+    if (signal?.aborted) return Promise.reject(signal.reason)
+    if (press) releaseHeld(ed)
+    return untilAborted(ed.enqueue(command, { press, finish: press, signal }), signal)
   }
-  /** what is under way ends and lands, then `owner` holds the editor (an agent's batch) */
-  export function quiesce(owner: string, signal?: AbortSignal, press = true) {
-    return quiesceNow(ed, owner, signal, press)
+  /** Settle inside the turn reserved for a validated agent Undo run. */
+  export function finishPending() {
+    return prepareCommand(ed, () => {}, { finish: true })
   }
-  doc.settle = () => settle(ed)
+  doc.settle = () => {
+    if (doc.mayWrite()) settle(ed)
+  }
   // while busy the whole editor takes no input but the job's notice and the Upscale dialog
   $effect(() => {
     if (ed.busy && ed.root) return inertExcept(ed.root, '[data-busy-exempt]')
@@ -280,7 +294,7 @@
 
   /** what the host's Escape should do first: true when the editor used it */
   export function escape(): boolean {
-    return escapeNow(ed)
+    return ed.queue.input(() => escapeNow(ed))
   }
 
   const layersId = $props.id()
@@ -295,13 +309,11 @@
   // menu button, such as another rail group's, closes it)
   $effect(() => {
     if (!ed.flyout && !ed.menu) return
-    const outside = (e: PointerEvent) => {
-      const target = e.target as HTMLElement | null
-      if (!target?.closest('.gladoffice-menu, [aria-haspopup][aria-expanded="true"]'))
-        closePopups(ed)
-    }
-    window.addEventListener('pointerdown', outside, true)
-    return () => window.removeEventListener('pointerdown', outside, true)
+    return onPressOutside(
+      () => null,
+      () => closePopups(ed),
+      { selector: '.gladoffice-menu, [aria-haspopup][aria-expanded="true"]' },
+    )
   })
 
   /** a rail group's flyout and the New adjustment layer menu: their module loads when one
@@ -363,10 +375,13 @@
           data-pe-canvas
           tabindex="-1"
           onpointerdown={(e) => {
+            if (ed.queue.running) return
             ed.anim?.edited()
-            onPointerDown(ed, e)
+            ed.queue.input(() => onPointerDown(ed, e))
           }}
-          onpointermove={(e) => onPointerMove(ed, e)}
+          onpointermove={(e) => {
+            if (!ed.queue.running) ed.queue.input(() => onPointerMove(ed, e))
+          }}
           onpointerup={(e) => onPointerUp(ed, e)}
           onpointercancel={(e) => onPointerUp(ed, e)}
           onpointerleave={() => {
@@ -412,7 +427,7 @@
               onLibrary={start.library ? () => start.library?.() : undefined}
               libraryHref={start.libraryHref}
               onDraw={(width, height, transparent) =>
-                card.startDrawing(ed, width, height, transparent)}
+                ed.enqueue(() => card.startDrawing(ed, width, height, transparent))}
             />
           {/await}
         {/if}
@@ -422,22 +437,23 @@
             <box.default {ed} />
           {/await}
         {/if}
-        {#if ed.dialog}
-          {@const Dialog = ed.dialog.component}
-          <!-- a modal one is its own <dialog> (the library browser): no box beside the canvas -->
-          <div
-            class={ed.dialogModal ? undefined : 'pe-dialog gladoffice-dialog'}
-            class:pe-dialog-centred={ed.dialogCentred}
-            data-pe-dialog={ed.dialogModal ? undefined : ''}
-          >
-            <Dialog
-              bind:this={ed.dialogApi}
-              {...ed.dialog.props}
-              ctx={ed.ctx}
-              close={() => (ed.dialog = null)}
-            />
-          </div>
-        {/if}
+        {#each ed.dialog ? [ed.dialog] : [] as request (request)}
+          {#if request.component}
+            <!-- a modal one is its own <dialog> (the library browser): no box beside the canvas -->
+            <div
+              class={ed.dialogModal ? undefined : 'pe-dialog gladoffice-dialog'}
+              class:pe-dialog-centred={ed.dialogCentred}
+              data-pe-dialog={ed.dialogModal ? undefined : ''}
+            >
+              <request.component
+                bind:this={() => request.api, (api) => (request.api = api)}
+                {...request.props}
+                ctx={ed.ctx}
+                close={() => ed.dismissDialog(request)}
+              />
+            </div>
+          {/if}
+        {/each}
         <!-- a standing live region, so a screen reader hears its first message too -->
         <div class="pe-notices" data-busy-exempt>
           <p class="pe-notice" role="status" hidden={!ed.notice}>{ed.notice}</p>
@@ -447,6 +463,13 @@
               class="pe-text-button pe-notice-cancel"
               onclick={() => ed.longJob?.abort()}
               data-pe-long-cancel>{ed.t('cancel')}</button
+            >
+          {:else if ed.notice && ed.notice === ed.noticeClose}
+            <button
+              type="button"
+              class="pe-text-button pe-notice-cancel"
+              onclick={() => (ed.notice = '')}
+              data-pe-notice-close>{ed.t('close')}</button
             >
           {/if}
         </div>

@@ -628,7 +628,6 @@ async function mergeXlsx(
       await writeWorkbook(source, r.edits, output, {
         plan: r.sheetPlan,
         structuralOps: r.structuralOps,
-        renames: r.renames,
         gateway: r.gateway,
       })
     },

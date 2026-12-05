@@ -10,6 +10,9 @@ export default {
   redo: 'Ponów',
   tools: 'Narzędzia',
   brush: 'Pędzel',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Gumka',
   smudge: 'Rozmazywanie',
   text: 'Tekst',
@@ -449,4 +452,5 @@ export default {
   rasterizeLayer: 'Rasteryzuj warstwę',
   editShape: 'Edytuj kształt',
   makeShape: 'Utwórz kształt',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

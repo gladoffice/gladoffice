@@ -118,8 +118,10 @@
     --app-toast-ok: #34c759;
     --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 18%);
     position: fixed;
-    /* the popover's own box (inset 0, margin auto, border, padding) gives way to the pill */
-    inset: 64px auto auto 50%;
+    /* the popover's own box (inset 0, margin auto, border, padding) gives way to the pill,
+       right under the top bar, whose height the bar's stylesheet sets on the root
+       (docs/spec/shell.md, Header › Height); a frame without the bar starts at its top */
+    inset: var(--shell-bar-height, 0px) auto auto 50%;
     margin: 0;
     border: 0;
     overflow: visible;

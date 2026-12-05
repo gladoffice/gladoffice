@@ -62,4 +62,15 @@ export default {
   upscaleAsNewLayer:
     'Il livello è stato modificato, bloccato o eliminato durante l’ingrandimento e il miglioramento intelligenti. Il risultato si trova in un nuovo livello.',
   upscaling: 'Ingrandimento…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
+  contentFillToolHint: 'Draw around the object to remove it',
+  contentAwareFillTip: 'Fill the selection from the area around it',
+  selectAreaFirst: 'Select an area first',
 } satisfies Record<keyof typeof en, string>

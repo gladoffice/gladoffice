@@ -21,9 +21,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 async function setup(decorated = false) {
-  await documentStore
-    .getState()
-    .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
+  await documentStore.getState().openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   if (decorated)
     await decorationActions.watermark({
       kind: 'text',
@@ -68,7 +66,7 @@ it('PDF metadata and decoration tools edit through the normal commands and undo 
   await setup(true);
   const group = readDecorationGroups(documentStore.getState().doc!)[0]!;
   for (const [name, input] of [
-    ['pdf_metadata_set', { values: { title: 'Agent title' } }],
+    ['pdf_metadata_set', { title: 'Agent title' }],
     ['pdf_decoration_remove', { groupId: group.id }],
     ['pdf_watermark_add', { pages: [1], text: 'AGENT MARK', opacity: 0.4, rotation: 0 }],
     [
@@ -96,6 +94,59 @@ it('PDF metadata and decoration tools edit through the normal commands and undo 
   expect(readDecorationGroups(documentStore.getState().doc!)).toHaveLength(1);
 });
 
+it("pdf_metadata_set writes the Info through Properties' path and pdf_metadata_read gives it", async () => {
+  await setup();
+  const before = documentStore.getState().file!.bytes;
+  // no saved times (docs/format/README.md, Common metadata): the dates stay as they were
+  const dates = await saved((doc) => {
+    const { creationDate, modDate } = readMetadata(doc);
+    return { creationDate, modDate };
+  });
+  // a field a PDF cannot hold is refused and changes nothing
+  const refused = await execute('pdf_metadata_set', { title: 'X', license: 'MIT' });
+  expect(refused).toMatchObject({ ok: false, code: 'invalid' });
+  expect(JSON.stringify(refused)).toContain("a PDF's Info cannot hold it");
+  expect(documentStore.getState().file!.bytes).toBe(before);
+  expect(historyStore.getState().past).toHaveLength(0);
+
+  const set = await execute('pdf_metadata_set', {
+    title: 'Harbour',
+    authors: [{ name: 'Ada Lovelace' }, { name: 'Grace Hopper' }],
+    description: 'Boats',
+    keywords: ['sea', 'port'],
+    language: ['fr-CA', 'en'],
+    creator: 'Writer',
+  });
+  expect(set).toMatchObject({ ok: true, value: { mutated: true } });
+  // one history entry, as Properties' OK makes
+  expect(historyStore.getState().past).toHaveLength(1);
+  expect(documentStore.getState().dirty).toBe(true);
+  const meta = await saved(readMetadata);
+  expect(meta).toMatchObject({
+    title: 'Harbour',
+    author: 'Ada Lovelace; Grace Hopper',
+    subject: 'Boats',
+    keywords: 'sea; port',
+    creator: 'Writer',
+  });
+  expect(meta).toMatchObject(dates);
+
+  // an emptied field is removed, the others stay
+  await execute('pdf_metadata_set', { keywords: [], description: '' });
+  const read = await execute('pdf_metadata_read', {});
+  expect(read.ok).toBe(true);
+  const info = JSON.parse((read as { value: { output: string } }).value.output);
+  expect(info).toMatchObject({
+    title: 'Harbour',
+    authors: [{ name: 'Ada Lovelace' }, { name: 'Grace Hopper' }],
+    language: ['fr-CA'],
+    creator: 'Writer',
+  });
+  expect(info).not.toHaveProperty('keywords');
+  expect(info).not.toHaveProperty('description');
+  expect(info.modDate ?? '').toBe(dates.modDate);
+});
+
 it('PDF additional tool gates cannot be widened by provider arguments', async () => {
   const source = await PdfDocument.open(await makeFixture('text'));
   encryptDocument(source, { userPassword: 'user', ownerPassword: 'owner', permissions: 0 });
@@ -106,7 +157,7 @@ it('PDF additional tool gates cannot be widened by provider arguments', async ()
   const context = await surface.inspect({});
   expect(context.ok && context.value.manifest.tools).toEqual([]);
   await surface.beginRun({ runId: 'run', attachmentIds: [] });
-  expect(await execute('pdf_metadata_set', { values: { title: 'Forbidden' } })).toMatchObject({
+  expect(await execute('pdf_metadata_set', { title: 'Forbidden' })).toMatchObject({
     ok: false,
   });
   expect(

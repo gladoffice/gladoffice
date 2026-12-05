@@ -12,12 +12,15 @@ import {
   type NoteEvent,
   type VoiceNo,
 } from '@gladoffice/music-core'
+import type { DrawnSyllable } from './lyric-text'
 
 export interface StaffEvent extends Omit<NoteEvent, 'pitch' | 'chord' | 'vel'> {
   /** MIDI pitches, ascending; null is a rest */
   pitches: number[] | null
   /** percussion: VexFlow keys of the strokes ("f/4", "g/5/x2") */
   perc?: string[]
+  /** each verse's syllable as drawn, settled over its voice's whole verse by the layout */
+  lyricShown?: Record<number, DrawnSyllable>
 }
 export type Clef = 'treble' | 'bass' | 'alto' | 'tenor' | 'percussion'
 
@@ -93,6 +96,9 @@ export function timeStaff(events: StaffEvent[], voice: VoiceNo = 1) {
     event: own[t.index]!,
   }))
 }
+
+/** A beat's key: tuplet starts are fractions, so one beat in two voices may differ in the last bits. */
+export const beatKey = (start: number) => Math.round(start * 1000) / 1000
 
 /** Every voice's events in time order (voice order at one start), graces included. */
 export const timeOrder = (events: StaffEvent[]) =>

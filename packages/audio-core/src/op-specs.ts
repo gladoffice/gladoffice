@@ -9,6 +9,7 @@ import { LABEL_OPS } from './ops-labels'
 import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
 import { COLOURS } from './project-fields'
 import { SOUND_OPS } from './ops-sound'
+import { META_OPS } from './ops-meta'
 
 const num = (description: string, minimum?: number, maximum?: number): JsonSchema => ({
   type: 'number',
@@ -283,6 +284,7 @@ export const OPS = {
   ...withRange(LAZY_EFFECTS),
   ...(LABEL_OPS satisfies Record<string, OpSpec>),
   ...(SOUND_OPS satisfies Record<string, OpSpec>),
+  ...(META_OPS satisfies Record<string, OpSpec>),
 }
 
 export type AudioOpName = keyof typeof OPS
@@ -312,6 +314,7 @@ export const GROUPS: { name: string; summary: string }[] = [
   { name: 'channels', summary: 'stereo to mono, swapping left and right, balance' },
   { name: 'labels', summary: 'labels naming points and ranges of the sound' },
   { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
+  { name: 'info', summary: "the project's tags: title, authors, license, album, date and more" },
 ]
 
 /** the op's schema; `parsing` leaves out what the editor may hold instead (`editorHolds`) */

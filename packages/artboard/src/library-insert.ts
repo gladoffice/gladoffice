@@ -21,7 +21,7 @@ import { importImageFile } from './export/images'
 import { mediaFromFile } from './media/import'
 import { isVideo } from './video/model'
 import { insertElements } from './components/actions'
-import { placePicture } from './components/canvas/placeholders'
+import { placePicture, placePixelPicture } from './components/canvas/placeholders'
 import { libraryAssetText } from './media/artwork'
 import { backgroundPictureStep } from './components/picture'
 
@@ -54,7 +54,10 @@ export async function insertLibraryItem(
       const where = item.library === 'svg-assets' && item.pack ? { pack: item.pack } : {}
       return done(() => placeAssetMarkup(text, where))
     }
-    const { src, aspect } = await importImageFile(file)
+    const { src, aspect, width, height } = await importImageFile(file)
+    // pixel art at a whole multiple of its size, its pixels sharp (design-styles.md)
+    if (item.library === 'pictures' && item.pixelated && width && height)
+      return done(() => placePixelPicture(src, width, height))
     return done(() => placePicture(src, aspect))
   } catch {
     return false

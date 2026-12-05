@@ -73,14 +73,16 @@ import {
   imageOpCatalogBody,
   needText,
   usageOf,
-  validateOp,
   type Need,
   type OpDef,
 } from './catalog'
+import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
+import { pixelOp } from './pixel'
 import { LAYER_EXTRA_OP_NAMES, layerExtraOp, shapeLabel } from './layer-extras'
 import { layerStyleOp } from './layer-style'
+import { INFO_OP, setPictureInfo } from './info'
 import type { Fill } from '../patch'
 
 /** what the ops that need more than pixels get from where they run */
@@ -309,6 +311,7 @@ async function run(
 ): Promise<string> {
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
+  if (def.op === INFO_OP) return setPictureInfo(doc, raw)
   if (LAYER_EXTRA_OP_NAMES.has(def.op))
     return layerExtraOp(doc, def, raw, {
       pick: () => pick(doc, def, raw),
@@ -318,6 +321,13 @@ async function run(
       name,
       late: (key) => env.late?.(key) ?? late[key],
       fail: (message) => fail(message, def),
+    })
+  if (def.group === 'pixel')
+    return pixelOp(doc, def, raw, {
+      pick: () => pick(doc, def, raw),
+      needPixels: () => needPixels(doc, def),
+      rgb: (color) => rgbOf(env, color),
+      fail: (message, reason) => fail(message, def, reason),
     })
   if (STROKE_OP_NAMES.has(def.op))
     return strokeOp(doc, def, raw, {
@@ -502,7 +512,7 @@ async function other(
         throw fail('give width, height or percent', def)
       if (w < 1 || h < 1 || w > MAX_SIDE || h > MAX_SIDE)
         throw fail(`${w} × ${h} is out of range (1 to ${MAX_SIDE} px a side)`, def, 'out_of_range')
-      imageSize(doc, w, h, ratio)
+      imageSize(doc, w, h, ratio, raw.resample as 'smooth' | 'nearest' | undefined)
       return `resized to ${size()}`
     }
     case 'canvasSize': {
@@ -674,9 +684,10 @@ async function other(
         // stays editable: a text keeps a transform)
         await import('../text/commit')
         const e = doc.begin(def.name, layer, true)
+        if (!e) return ''
         e.touchAll()
         transformPixels(layer.pixels, null, box, quad)
-        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad)) withShape(e, layer)
+        if (def.op !== 'move' && !shapeMoves.text?.(doc, e, box, quad, layer)) withShape(e, layer)
         doc.commit(e)
       } else
         doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)

@@ -44,9 +44,10 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   `.gladsheet` and `.gladaudio` folders (`GITATTRIBUTES`, `src-tauri/src/git_gix.rs`; for
   `.gladaudio` its sounds `binary`, `project.json` `text eol=lf`, `mimetype` `-text`:
   gladaudio.md, Keeping a project in git), committed alone as the first version ("Start
-  history"). A `.gitattributes` GladOffice wrote (it holds the first of those lines) that
-  lacks lines a later format added gets them at the next save, committed alone ("Update file
-  settings") before the save's commit; its other lines stay, and a `.gitattributes` of the
+  history"). The file is made only when nothing is there (`create_new`): never written
+  through a link, even one that leads nowhere. A `.gitattributes` GladOffice wrote (it holds
+  the first of those lines) that lacks lines a later format added gets them at the next save,
+  committed alone ("Update file settings") before the save's commit; its other lines stay, and a `.gitattributes` of the
   user's own, or one that is a link (to a shared file outside the repository, say, or a
   dangling one when history is turned on), is never changed, and its target never made.
 - **What a save commits of an audio project folder.** GladOffice owns only `mimetype`,
@@ -65,9 +66,32 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   entries. Other packages commit their serialized entries as the folder's whole
   subtree.
 - **Remembered.** The app keeps the folders turned on in `git-folders.json` in its config
-  folder. A document is in a git folder when its path is in one of them; its repository is
-  the one git finds from the document. A tab restored from the last session takes its file's
-  stored handle back (`files.recall`), so it finds its history before any save.
+  folder. A document is in a git folder when its path, resolved (symbolic links, `..`), is in
+  one of them, resolved too: a document reached through a folder link belongs to the folder it
+  is really in. Its repository is the one git finds from the document. A tab restored from
+  the last session, or opened again from Recent files, takes its file's stored handle back
+  (`files.recall`) before every git lookup, so it finds its history before any save.
+- **What is a document.** The native commands take a document file or a document folder (a
+  `.glad`, `.gladdoc` or `.gladsheet` folder with its `mimetype` file) that the user granted;
+  never another folder, and never a folder that holds one of the app's own folders, which a
+  commit would copy into git.
+- **A copied worktree.** A linked worktree counts only when its administrative folder
+  (`.git/worktrees/<name>/gitdir`) names this folder's own `.git` file: a copy of a worktree's
+  folder carries the same pointer, and its commits would move the original worktree's branch
+  and index. Such a folder is refused ("This folder is a copy of another git worktree"). A
+  backlink written relative to the administrative folder (`worktree.useRelativePaths`) is
+  read from there. A `.git` file that names a repository kept elsewhere and is no worktree
+  (`git init --separate-git-dir`) names no folder back, so a copy of the folder cannot be
+  told from it: such a folder is refused too ("This folder's git data is kept elsewhere"),
+  unless the repository names its folder (`core.worktree`, as a submodule's does). A `.git`
+  that is a symbolic link (to a folder or a file) is git data kept elsewhere as well, and
+  refused the same way: a copy that links the original's `.git` would move its branch. It
+  is the `.git` of the worktree git discovery opened that is checked, never only the first
+  one found walking up (an empty `drafts/.git` below a linked one is skipped by git).
+- **Names git cannot hold as they are.** The walk of the document on disk skips a name that
+  is not UTF-8, as the folder save keeps it as `other` and never reads it: it is never
+  committed under a lossy name, nor merged with a file of that spelling; its index entry is
+  left as it is, staged contents included (`a_staged_name_that_is_not_utf8_keeps_its_index_entry`).
 - **Then** the document on disk is committed **as it is**: turning on writes nothing to the
   document, so the first version is exactly what the disk holds and unsaved changes stay in
   the tab for the user's own next save.
@@ -121,23 +145,74 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   comment cannot be kept that way, whatever paths the line names: no pattern matching of our
   own, and gix's matcher needs the feature that runs filters. The files are scanned as bytes
   (at most 1 MiB each), so a line after one that is not UTF-8 counts, and an attribute file
-  that exists but cannot be read is an error. Turning on is refused, and so is a commit, with
+  that exists but cannot be read, or is not a file (a named pipe would keep the read
+  waiting), is an error. Turning on is refused, and so is a commit, with
   "This folder's git settings convert these files with a filter or an encoding, so
   GladOffice does not keep their history." **Modes:** a tracked file keeps its mode (the
   index's, else the last version's), whatever the disk says (Windows, `core.fileMode=false`);
   a new file committed from disk takes the executable bit from disk on Unix.
 - **The index and HEAD.** Git's index is locked and read; the document's visible entries in it
-  are made exactly the committed ones (an entry staged but never committed goes too) and its
-  cached trees dropped. The new index is written into the lock file, and the lock is **held
+  are made the committed ones, and its cached trees dropped. An entry the save does not own
+  is never changed (retro review round 5, 2026-12-03): the save owns the paths it wrote (the
+  files it hands over) and the ones the last version held that the disk no longer has; every
+  other path the disk still has, of any kind (a user's `notes.txt`, staged or not, a link put
+  in its place, a folder), is kept: its index entry stays, staged contents included, and its
+  last version stays in the tree (`a_file_the_save_keeps_keeps_its_staged_version`,
+  `a_link_the_save_keeps_keeps_its_staged_version`); only an entry the commit now holds, one in
+  the way of it, or one the last version held and the disk no longer has is changed. Whether a
+  save changed anything compares only the paths it owns, so a kept path is no change (and is
+  not listed as one): an unchanged save makes no commit and leaves the index alone, a staged
+  edit of the document's own files included
+  (`an_unchanged_save_beside_a_kept_file_keeps_the_staged_edits`). The new index is written into the lock file, and the lock is **held
   until HEAD has moved**: only then is it published. If HEAD cannot move (another git process
   holds the branch), the lock is dropped and the index is as it was, with nothing to put
   back; if publishing the index fails after HEAD moved, the error says so (the version is
   made; `git status` may show the document as changed until its next save). An index that
-  cannot be read is an error, never replaced, and nothing is committed.
+  cannot be read is an error, never replaced, and nothing is committed. Only the regular
+  files' entries are replaced: a tracked link (or a submodule) in a package, which the package
+  code never writes, stays in the index as it stays in the tree, unless a committed file now
+  has its name, its name is now a folder of them, or a folder above it is now a committed
+  file: one path never has two entries, and never a file and an entry below it, a tracked
+  dot-entry included (a folder above it now a file goes before the dot-entry rule keeps it).
+  Only the index entries under the document's path are looked at (a range found by prefix),
+  for the conflict check as for the update, each checked against the saved names by its own
+  name and its folders, never against every saved name.
+- **Git's own work under way.** While the repository is in the middle of a merge, rebase,
+  cherry-pick, revert or bisect, or the index holds the document's conflict entries, a save
+  makes no version and says so: a single-parent commit would mark the conflict resolved.
+  The save itself has written; the user finishes git's work in git. Both are checked with
+  the index lock held, so a merge that began while the save waited for it is seen.
 - **Limits.** A document over the package limits (20,000 entries, folders included, 2 GiB, 64
   folder levels) is refused for history, counted while the folder is walked, not after; a
   file is read from disk no further than the limit; a version's tree objects are checked by
-  size before they are decoded, and its entries and levels counted as they are read.
+  size before they are decoded, and its entries and levels counted as they are read. A save's
+  framed files are counted as they are read too (20,000 at most), and a version is named by
+  its id, `HEAD`, or one of them with a single `^`, nothing deeper.
+- **Off the main thread.** The commands that read or write history run as async commands, one
+  at a time in the order they came (a FIFO lock they wait on without holding a thread), and
+  their git work runs on the blocking pool: a long walk never freezes the window or holds up
+  the app's other requests. A command takes its place in the queue before it decodes its
+  request (a save's framed files), so a history request sent after a large save is answered
+  after it; the decoded files are moved to the blocking pool, never copied again.
+- **The version a save is making** is made before the window closes, however the close is
+  asked for (the shell's Close button, Alt+F4, the macOS window button, the taskbar): the
+  tab is clean once the save has written, before its version is committed. The page arms
+  the app's close guard (`close_guard_arm`, after it listens for `close-requested`); the
+  app holds every close request (Alt+F4 twice too) and tells the page once, which waits for
+  its versions (`versionsSettled`, 10 s at most) and closes the window (`close_window_now`).
+  The wait covers a save from its write until its version is queued (`holdVersions`), so a
+  close right after Saved, while the destination's folder is still looked up, waits too; so
+  does a close right after an outside agent's `live save`, which holds the close the same way
+  until its version is queued (from before the tab is marked saved, in the control host's
+  own path: `an outside agent's save marks the tab saved only inside the close hold`), and
+  cancels only the pending version of the edits its bytes cover, never a later edit's: each
+  pending version keeps the number of its last outside edit, the agent's bytes carry the
+  number read before they were captured (kept with the delivered revision), and the save
+  cancels the pending version only when that number covers it; without one it cancels
+  nothing (`an outside save leaves a later edit's pending
+version`; `an edit between the capture and the mark keeps its own version`). A
+  page that never answers is closed by the app after 12 s; a reloaded page arms the guard
+  again.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
   git configuration has them; otherwise `GladOffice` with an empty e-mail address, for the
   commit and for its reflog alike (a machine with no git identity at all can turn history on).
@@ -212,7 +287,9 @@ it called (`outsideAiMessage`). A save of the tab that completes in that time, t
 the agent's own, covers the pending edits: they make no version of their own afterwards
 (`savedOutsideEdits`), so an edit the user makes after that save is the user's. While a save
 of the tab is under way (its note or type being asked), the edits stay pending and fire
-again once it is over; only a save that completes covers them. An AI save
+again once it is over; only a save that completes covers them, and only the edits noted
+before it captured the document's bytes (`outsideEditsSeen`): one that arrives while it
+writes stays pending and is its own version. An AI save
 (`saveTab` with an AI message) outside a git folder writes nothing. An agent that writes the
 file itself and marks the tab saved (the CLI's `live save`, `document_mark_saved` with a
 path) has the bytes it handed over committed as its `AI: <agent> (save)` version when the
@@ -224,7 +301,12 @@ tab between an agent's calls, before any save, are saved with that version.
 
 The dialog of version-history.md, with its versions read from git:
 
-- **The list**: the commits that changed the document's path, newest first (at most 200),
+- **The list**: the commits that changed the document's path, newest first by commit time,
+  also across a merged branch (at most 200; in a shallow clone the walk ends at its boundary,
+  git's `shallow` list, whose commit counts as the one that made the document even when
+  another ref brought its parent along, in the list, its summary and its notes alike; a
+  commit outside that list whose parent is missing is a broken repository, reported as an
+  error, never shown as the start of history),
   each with its date and time and its message's first line (the note of Save with note, or
   the generated message) in place of the size. A version's **note** (below) shows under it:
   its first 500 characters (then `…`); a note over 64 KiB, which only another program can
@@ -243,7 +325,8 @@ The dialog of version-history.md, with its versions read from git:
   editor without one, such as SVG, is made `inert`, so it takes no input at all, the same
   for a file open in another window); a local version's Preview stays an editable copy, as
   today. A package version is
-  the folder's entries at that commit packed into the ZIP form (`packPackage`). A version over
+  the folder's entries at that commit packed into the ZIP form (`packPackage`, which drops a
+  final newline a checkout gave `mimetype`, as a folder's open does). A version over
   the package limits is refused before anything of it is loaded (sizes from the object
   headers); the native side frames one blob at a time into its answer.
 - **Compare with current**, where the editor compares (Docs, PDF), hands it those bytes.
@@ -256,7 +339,8 @@ The dialog of version-history.md, with its versions read from git:
   again. The mark goes only once a save of the tab has written. That save is an ordinary
   save of the document's own form (a folder document writes its folder, a ZIP one its file,
   whatever form the version was kept in), and its version's message is
-  `Restore to <date time> version`. Later saves are ordinary saves. So a restore is undone by
+  `Restore to <date time> version`. The question is asked also when the folder stopped
+  keeping history since the Restore. Later saves are ordinary saves. So a restore is undone by
   restoring the version before it, and no file is replaced, moved or rolled back for it. The
   mark is kept with the session's tabs (`SessionTab.restoredFrom`), so a tab recovered after a
   restart still asks.
@@ -264,6 +348,8 @@ The dialog of version-history.md, with its versions read from git:
   short note on the selected version, in the same dialog frame as Save with note. Notes are
   **git notes** (`refs/notes/commits`): they survive, travel with the repository and change
   no commit, which a trailer could not without rewriting history. An empty note removes it.
+  A note is set only on a version the list shows for the document: never another document's
+  commit, nor one on a branch the current history does not hold.
 - Nothing else: no branches, merges, authors or ids are shown.
 
 ## Opening
@@ -402,6 +488,36 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_failed_head_update_leaves_the_index_untouched_and_unlocked`
 - `a_document_past_the_folder_limits_is_refused_while_it_is_walked`
 - `saves_one_after_another_each_commit_their_own_bytes`
+- `a_copied_worktree_is_never_taken_for_the_one_it_was_copied_from`
+- `a_save_during_a_merge_or_with_conflicts_makes_no_version`
+- `turning_on_never_follows_a_dangling_gitattributes_link`
+- `an_attributes_file_that_is_not_a_file_is_refused_without_waiting`
+- `a_version_names_at_most_its_parent_and_never_recurses`
+- `a_tracked_link_in_a_package_stays_in_the_index_after_a_save`
+- `the_log_of_a_shallow_clone_ends_at_its_boundary`
+- `a_note_is_set_only_on_a_version_of_the_document`
+- `the_log_lists_a_merged_branchs_newer_version_before_an_older_one`
+- `a_save_of_more_files_than_a_package_holds_is_refused_while_it_is_read`
+- `only_a_document_file_or_folder_keeps_history_and_never_one_holding_the_apps_own`
+- `a_document_reached_through_a_folder_link_belongs_to_the_folder_it_is_in`
+- `every_close_request_waits_for_the_pages_pending_version` (`close_guard.rs`)
+- `a_worktree_with_a_relative_backlink_is_its_own`
+- `a_copied_folder_whose_git_data_is_kept_elsewhere_makes_no_version`
+- `a_shallow_boundary_is_where_history_starts_even_when_its_parent_was_fetched`
+- `history_commands_run_in_arrival_order_without_holding_up_other_requests`
+- `a_commit_takes_its_place_in_the_queue_before_it_decodes_its_files` (`git_folder.rs`)
+- `a_folder_whose_git_is_a_link_makes_no_version`
+- `a_file_where_a_tracked_folder_was_leaves_no_entry_below_it`
+- `a_missing_parent_is_an_error_not_the_start_of_history`
+- `a_merge_that_begins_while_the_save_waits_for_the_index_lock_is_seen`
+- `a_note_is_never_set_on_a_branch_the_history_does_not_hold`
+- `a_copy_whose_git_is_a_link_above_an_empty_git_folder_makes_no_version`
+- `a_tracked_dot_entry_below_a_new_file_leaves_the_index`
+- `a_name_that_is_not_utf8_is_never_committed`
+- `a_staged_name_that_is_not_utf8_keeps_its_index_entry`
+- `a_file_the_save_keeps_keeps_its_staged_version`
+- `a_link_the_save_keeps_keeps_its_staged_version`
+- `an_unchanged_save_beside_a_kept_file_keeps_the_staged_edits`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 
@@ -416,8 +532,17 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `Restore reopens the version unsaved and writes nothing; its Save asks first and is the next version`
 - `an outside agent's edits are a version only while the folder keeps history and no save covered them`
 - `an outside agent's own save is committed as the bytes it wrote`
+- `closing right after an outside agent's save waits for its version`
+- `an outside save leaves a later edit's pending version`
+- `an edit between the capture and the mark keeps its own version`
+- `an outside agent's save marks the tab saved only inside the close hold`
+  (`apps/web/tests/control-host-outside-save.test.ts`)
 - `an AI save outside a git folder writes nothing`
 - `Stop keeping history: later saves keep local versions and the history stays`
+- `a version Restore reopened still asks before its Save after history stopped`
+- `a tab opened from Recent files after a restart recalls its path before the git lookup`
+- `closing the window waits for the version a save is still making`
+- `closing right after Saved waits for the git lookup and the version it starts`
 
 Shell (`apps/web/tests/git-folder-messages.test.ts`):
 
@@ -433,6 +558,7 @@ Shell helpers (`apps/web/tests/git-folder-commit.test.ts`):
 - `a finished AI run that changed the document hands over its instruction`
 - `an outside agent's calls on a document fire once when they rest`
 - `a busy outside agent still fires within the longest wait, naming a few tools`
+- `a save covers only the outside edits noted before it captured the document's bytes`
 
 Dialogs (`apps/web/tests/components/dialog-frame.test.ts`):
 
@@ -461,6 +587,9 @@ Platform (`packages/platform/tests/platform-folders.test.ts`, `tauri-git.test.ts
 
 - `a folder save gives back the folder's entries as written, kept CRLF line ends included`
 - `a version comes back as its files, a single file under the empty name`
+- `a close from the system waits for the pending version, then closes the window`,
+  `closes after 10 s at most when the version is still not made`, `closes when the wait
+fails` (`tauri-close.test.ts`)
 
 Desktop config (`node --test apps/desktop/scripts/document-folders.test.mjs`):
 

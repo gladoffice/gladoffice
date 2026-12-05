@@ -41,7 +41,7 @@ import { tableStyleContext } from './table-styles'
 import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
 import { readCustomShows } from './custom-shows'
-import { readShowAnimation } from './show-props'
+import { readShowAnimation, readShowLoop } from './show-props'
 import { EMU_PER_PX } from './units'
 import { partPath } from '@gladoffice/platform/part-path'
 import { readComments } from './comments'
@@ -458,6 +458,8 @@ export async function importPptxWithPictures(
   if (customShows) doc.customShows = customShows
   // PowerPoint's Show without animation is the motion policy never (motion.md, 9.27)
   if (!readShowAnimation(opened)) doc.motion = { ...doc.motion, policy: 'never' }
+  // Loop continuously until 'Esc' (design-slide-tools.md, Present button and its menu)
+  if (readShowLoop(opened)) doc.show = { ...doc.show, loop: true }
   // the deck's font embedding is the document's setting (docs/spec/font-embedding.md, 1)
   const fontEmbedding = readFontEmbedding(archive)
   if (fontEmbedding) doc.fonts = fontEmbedding

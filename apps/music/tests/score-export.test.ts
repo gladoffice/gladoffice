@@ -77,7 +77,7 @@ afterEach(() => {
 const doc = () => {
   const score = parseMusicFile(sample)
   score.meta.title = 'Morning Light Étude'
-  score.meta.composer = 'Ada Composer'
+  score.meta.authors = [{ name: 'Ada Composer', role: 'composer' }]
   return score
 }
 const options = (locale = 'de-DE', accompaniment = true) => ({
@@ -120,6 +120,25 @@ it('music score PDF lays the systems out on pages with title and page numbers', 
   expect(fetched.every((url) => !/^https?:/.test(url) || url.startsWith(location.origin))).toBe(
     true,
   )
+})
+
+it('music score PDF has no saved times: two exports give the same bytes', async () => {
+  // docs/format/README.md, Common metadata: no created or modified time anywhere
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date('2026-01-02T03:04:05Z'))
+    const first = await exportScore(doc(), 'pdf', options())
+    vi.setSystemTime(new Date('2027-06-07T08:09:10Z'))
+    const second = await exportScore(doc(), 'pdf', options())
+    expect(Buffer.from(second).equals(Buffer.from(first))).toBe(true)
+    const pdf = await PDFDocument.load(first, { updateMetadata: false })
+    expect(pdf.getCreationDate()).toBeUndefined()
+    expect(pdf.getModificationDate()).toBeUndefined()
+    expect(pdf.getTitle()).toBe('Morning Light Étude')
+    expect(pdf.getAuthor()).toBe('Ada Composer')
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it('music score export reports the share of systems drawn and stops when cancelled', async () => {
@@ -217,6 +236,86 @@ it('music score PDF opens in pdf.js with its title in the text layer', async () 
   const text = await pdfToText(await exportScore(score, 'pdf', options(undefined, false)))
   // CJK falls back to the GladOffice CJK face, so the whole title is in the text layer
   expect(text).toContain('Canon 卡农')
+})
+
+it('music score PDF and image set right-to-left lyrics as the editor draws them, joined and as real text', async () => {
+  const score = doc()
+  score.tracks = score.tracks.filter((t) => t.id === 'melody')
+  const words: [string, 'begin' | 'end' | undefined][] = [
+    ['س', 'begin'],
+    ['نة', 'end'],
+    ['יום', undefined],
+    ['מח,', undefined],
+  ]
+  let i = 0
+  const melody = score.sections.flatMap((s) => s.bars.flatMap((b) => b.notes.melody ?? []))
+  for (const event of melody) {
+    const word = words[i]
+    if (!word || event.pitch === null || event.grace) continue
+    event.lyric = [{ text: word[0], version: 'und', ...(word[1] ? { syllabic: word[1] } : {}) }]
+    i++
+  }
+  score.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
+  expect(i).toBe(words.length)
+  const svg = new TextDecoder().decode(await exportScore(score, 'svg', options(undefined, false)))
+  for (const text of ['سـ', 'ـنة', 'יום', 'מח,'])
+    expect(svg).toMatch(new RegExp(`<text[^>]*direction="rtl"[^>]*>${text}</text>`))
+  expect(svg).not.toMatch(/>-<\/text>/)
+  const pdf = await pdfToText(await exportScore(score, 'pdf', options(undefined, false)))
+  // shaped right to left in the GladOffice faces, the words still read back as text
+  for (const text of ['יום', 'מח', 'نة']) expect(pdf).toContain(text)
+})
+
+/** The sample's melody with these syllables on its first sung notes. */
+const sung = (texts: string[]) => {
+  const score = doc()
+  score.tracks = score.tracks.filter((t) => t.id === 'melody')
+  let i = 0
+  for (const event of score.sections.flatMap((s) => s.bars.flatMap((b) => b.notes.melody ?? [])))
+    if (texts[i] !== undefined && event.pitch !== null && !event.grace)
+      event.lyric = [{ text: texts[i++]!, version: 'und' }]
+  score.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
+  return score
+}
+
+it('music score PDF keeps every character a GladOffice face draws, spaces and second faces too', async () => {
+  let missing = ''
+  const pdf = await pdfToText(
+    await exportScore(sung(['שלום עולם', 'שלוםAŁ', 'عام جديد', 'שלוםA!']), 'pdf', {
+      ...options(undefined, false),
+      missing: (chars) => (missing = chars),
+    }),
+  )
+  expect(missing).toBe('')
+  // every word with the space between (a phrase's extraction order is approximate: Beta)
+  expect(pdf).toMatch(/שלום\s+עולם|עולם\s+שלום/)
+  expect(pdf).toMatch(/عام\s+جديد|جديد\s+عام/)
+  expect(pdf).toContain('Ł')
+  expect(pdf).toMatch(/A.*!|!.*A/)
+})
+
+it('music score PDF keeps Arabic punctuation, digits and marks that only the script’s face draws', async () => {
+  let missing = ''
+  // U+061F, U+060C, U+061B: common script, drawn by the Arabic face, not the text face;
+  // U+061C after Hebrew: the Arabic face draws it
+  const pdf = await pdfToText(
+    await exportScore(sung(['سلام؟', 'نعم،', 'لا؛', 'שלום \u{61C}١٢']), 'pdf', {
+      ...options(undefined, false),
+      missing: (chars) => (missing = chars),
+    }),
+  )
+  expect(missing).toBe('')
+  for (const text of ['؟', '،', '؛']) expect(pdf).toContain(text)
+})
+
+it('music score PDF names the characters no font can draw instead of dropping them silently', async () => {
+  let missing = ''
+  // Syriac: no GladOffice face; U+0591: in Heebo's range, not in its font
+  await exportScore(sung(['ܫܠܡ', 'יום', 'א\u{591}']), 'pdf', {
+    ...options(undefined, false),
+    missing: (chars) => (missing = chars),
+  })
+  expect([...missing].sort()).toEqual([...'ܫܠܡ\u{591}'].sort())
 })
 
 it('music score image draws music glyphs as paths on white paper', async () => {

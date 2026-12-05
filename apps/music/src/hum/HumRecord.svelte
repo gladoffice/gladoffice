@@ -11,7 +11,7 @@
     type HumNote,
   } from '@gladoffice/music-core/hum'
   import { canOpenMicrophone, deniedMicrophone } from '@gladoffice/platform/microphone'
-  import { fitOverlay, showPopover } from '../overlay'
+  import { closeInEditor, fitOverlay, showPopover } from '../overlay'
   import { lateText } from '../late/strings.svelte'
   import type { MusicController } from '../controller.svelte'
   import type { MusicKey } from '../strings'
@@ -231,16 +231,18 @@
   void start()
 </script>
 
-<!-- an auto popover: Escape and a press outside close it, and closing drops the take -->
+<!-- a manual popover: Escape and a press elsewhere in the editor close it, and closing drops
+     the take; leaving the tab never does (docs/spec/music/hum.md, Record melody). Record
+     melody's own button closes it on its click (MusicToolbar). -->
 <div
   class="music-popover music-hum gladoffice-dialog"
-  popover="auto"
+  popover="manual"
   role="dialog"
   aria-labelledby={titleId}
   tabindex="-1"
   use:showPopover
   use:fitOverlay={at}
-  ontoggle={(event) => event.newState === 'closed' && close()}
+  use:closeInEditor={{ close, keep: '.music-record-melody' }}
 >
   <div class="gladoffice-dialog-header">
     <h2 class="gladoffice-dialog-title" id={titleId}>{l('humTitle')}</h2>

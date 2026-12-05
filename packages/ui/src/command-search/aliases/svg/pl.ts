@@ -36,7 +36,6 @@ export default {
   'svg.tool.rect': 'wstaw prostokąt, narysuj kwadrat, dodaj prostokąt',
   'svg.tool.ellipse': 'wstaw koło, narysuj okrąg, dodaj elipsę',
   'svg.tool.line': 'wstaw linię, narysuj odcinek, linia prosta',
-  'svg.tool.polygon': 'wielokąt, trójkąt, pięciokąt, sześciokąt, gwiazda',
   'svg.tool.pen': 'pióro, rysuj ścieżkę, krzywa Béziera, krzywa wektorowa',
   'svg.tool.text': 'wstaw tekst, pisz na rysunku, wstaw podpis, narzędzie tekst',
   'svg.tool.bone': 'narzędzie kości, szkielet, staw, rig',

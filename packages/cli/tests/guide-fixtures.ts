@@ -350,7 +350,13 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
         'apply',
         'song.gladmusic',
         '--ops',
-        ops(dir, [{ op: 'paste', section: 'a', bar: 1, clip }]),
+        // two lyric versions, English the shown one, for the lyric examples
+        ops(dir, [
+          { op: 'paste', section: 'a', bar: 1, clip },
+          { op: 'addLyricVersion', lang: 'en' },
+          { op: 'addLyricVersion', lang: 'de' },
+          { op: 'selectLyricVersion', version: 'en' },
+        ]),
       ],
       dir,
     )

@@ -277,22 +277,17 @@ export default {
   'Show notes': '노트 표시',
   'Hide notes': '노트 숨기기',
   'Presenter view': '발표자 보기',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    '발표자 보기: 노트와 다음 슬라이드는 여기에, 슬라이드는 두 번째 창에',
   'Slide {n} of {count}': '슬라이드 {n} / {count}',
   'Elapsed time': '경과 시간',
   'Restart timer': '타이머 다시 시작',
-  'Drag the audience window to the projector and press F there for full screen':
-    '청중 창을 프로젝터로 끌어다 놓고 그 창에서 F를 눌러 전체 화면으로 전환하세요',
-  'Press F for full screen': 'F를 눌러 전체 화면으로 보기',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': '슬라이드 쇼 끝내기',
   'Next slide': '다음 슬라이드',
   'End of slides': '슬라이드 끝',
   'Smaller text': '텍스트 작게',
   'Larger text': '텍스트 크게',
   'No notes for this slide': '이 슬라이드에는 노트가 없습니다',
-  'Allow pop-ups to show the slides to your audience':
-    '청중에게 슬라이드를 표시하려면 팝업을 허용하세요',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '편집 가능한 슬라이드 (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1186,6 +1181,8 @@ export default {
   Summary: '요약',
   'Return to zoom': '확대/축소로 돌아가기',
   'Slide show options': '슬라이드 쇼 옵션',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': '처음부터',
   'From current slide': '현재 슬라이드부터',
   'Next placeholder': '다음 자리 표시자',
@@ -2172,6 +2169,12 @@ export default {
   'An animated {format} has no sound.': '애니메이션 {format}에는 소리가 없습니다.',
   'An animated picture from another app is shown still in the video.':
     '다른 앱의 애니메이션 이미지는 비디오에서 정지 상태로 표시됩니다.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     '읽을 수 없는 소리는 제외되었습니다: {names}',
   'Some motion is simplified in video: {effects}': '비디오에서 일부 모션이 단순화됩니다: {effects}',
@@ -2973,11 +2976,9 @@ export default {
   'Used characters': '사용한 문자만',
   'Info|document properties': '정보',
   'Title|document properties': '제목',
-  'Author|document properties': '만든 이',
   'Subject|document properties': '주제',
   'Keywords|document properties': '키워드',
   'Category|document properties': '범주',
-  'Comments|document properties': '메모',
   'Company|document properties': '회사',
   // Forward-compatible design elements
   'Needs a newer GladOffice': '더 최신 버전의 GladOffice 필요',

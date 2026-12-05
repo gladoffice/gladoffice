@@ -297,6 +297,23 @@ fn a_csv_session_reads_like_its_own_package() {
 }
 
 #[test]
+fn a_csv_field_past_excels_cell_limit_is_kept_whole() {
+    // a CSV saved in place writes every cell back: an untouched cell must keep its text
+    let long = format!("{}Z", "a".repeat(32_767));
+    let csv = format!("{long}\n");
+    let mut sessions = WorkbookSessions::new();
+    let opened = sessions
+        .open_csv(csv.as_bytes(), skeleton(), "long.xlsx", None, "en", None)
+        .unwrap();
+    let sheet = &opened.metadata.sheets[0];
+    let direct = read_all(&mut sessions, &opened.metadata.session_id, sheet);
+    assert!(
+        direct.contains(&format!(r#""value":"{long}""#)),
+        "the whole text"
+    );
+}
+
+#[test]
 fn rows_and_columns_past_excels_limits_are_cut_and_counted() {
     let mut csv = String::with_capacity((MAX_CSV_ROWS + 3) * 4);
     for row in 0..MAX_CSV_ROWS + 3 {

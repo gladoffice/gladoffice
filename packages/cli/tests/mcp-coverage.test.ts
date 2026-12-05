@@ -122,6 +122,7 @@ const LIVE_COVERED: Record<string, string> = {
   live_document_mark_saved: 'mcp-coverage.test.ts',
   live_tab_inspect: 'live.test.ts',
   live_tab_execute: 'live.test.ts',
+  live_tab_playback: 'mcp-coverage.test.ts',
 }
 
 /** A call through the server in a test: `call('x'`, `ok('x'` or `callTool({ name: 'x'`. */
@@ -703,11 +704,11 @@ describe('live tools over MCP', () => {
       await ok('live_connect', {}, c)
       const home = app.env.GLADOFFICE_HOME!
       const src = join(home, 'In.docx')
-      writeFileSync(src, 'PK\u0003\u0004 in')
+      copyFileSync(DOCX, src)
       const opened = await ok('live_file_open', { path: src }, c)
       expect(opened).toMatchObject({ tabId: 't2', title: 'In.docx' })
       const sent = app.calls.find((x) => x.tool === 'file_open')!.input
-      expect(Buffer.from(sent.bytesBase64 as string, 'base64').toString()).toBe('PK\u0003\u0004 in')
+      expect(Buffer.from(sent.bytesBase64 as string, 'base64')).toEqual(readFileSync(DOCX))
       const both = await call('live_file_open', { path: src, recentId: 'r1' }, c)
       expect(both.isError).toBe(true)
       expect(both.text).toContain('either path or recentId')
@@ -745,6 +746,33 @@ describe('live tools over MCP', () => {
         exit_code: 1,
         message: 'Not the latest revision.',
         detail: { app_code: 'stale' },
+      })
+    } finally {
+      await close()
+      await app.close()
+    }
+  })
+
+  it("live_tab_playback forwards a seek in seconds to the app's tab_playback", async () => {
+    // docs/spec/shell.md, Playback control on the tab: the AI does what the tab's speaker does
+    const app = await startFakeApp()
+    const { client: c, close } = await liveClient(app.env)
+    try {
+      await ok('live_connect', {}, c)
+      const seek = { tabId: 'B', action: 'seek', position: 7.5 }
+      expect(await ok('live_tab_playback', seek, c)).toEqual({ tool: 'tab_playback', input: seek })
+      expect(app.calls.at(-1)).toEqual({ tool: 'tab_playback', input: seek })
+      // the app's refusal comes back in the error envelope
+      app.answer = () => ({
+        ok: false,
+        code: 'unsupported',
+        message: 'Nothing in this tab plays that can be controlled; see tabs_list playback.',
+      })
+      const refused = await call('live_tab_playback', { tabId: 'B', action: 'pause' }, c)
+      expect(refused.isError).toBe(true)
+      expect(refused.json()).toMatchObject({
+        tool: 'live_tab_playback',
+        detail: { app_code: 'unsupported' },
       })
     } finally {
       await close()

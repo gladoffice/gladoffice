@@ -97,6 +97,11 @@ async function read(
     const { readPdfFields } = await import('@gladoffice/pdf/headless')
     detail.fields = await readPdfFields(bytes, formPages, password)
   }
+  // the Info with the editor's engine (docs/spec/pdf-agent.md, Info), fields with a value only
+  await loadPdfium()
+  const { readPdfFileInfo } = await import('@gladoffice/pdf/headless')
+  const info = await readPdfFileInfo(bytes, password)
+  if (Object.keys(info).length) detail.info = info
   if (first !== undefined && last !== undefined) detail.range = `${first}-${last}`
   if (windowed && last !== undefined) {
     const next = `${last + 1}-${Math.min(last + PDF_DEFAULT_PAGES, doc.pages)}`

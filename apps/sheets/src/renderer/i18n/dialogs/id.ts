@@ -451,10 +451,8 @@ export const id = {
   dlgDocPropsTitle: 'Properti dokumen',
   dlgDocInfo: 'Info',
   dlgDocInfoTitle: 'Judul',
-  dlgDocInfoAuthor: 'Penulis',
   dlgDocInfoSubject: 'Subjek',
   dlgDocInfoKeywords: 'Kata Kunci',
   dlgDocInfoCategory: 'Kategori',
-  dlgDocInfoComments: 'Komentar',
   dlgDocInfoCompany: 'Perusahaan',
 } satisfies Record<keyof typeof zh, string>

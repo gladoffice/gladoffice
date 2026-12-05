@@ -57,6 +57,8 @@ export interface LibraryEntry extends PictureEntry {
   medium?: PictureMedium
   /** what it is, from the manifest's kind (a graphic has none) */
   form?: PictureForm
+  /** drawn nearest-neighbour at any size (a pixel picture, IMAGES.md §11c), absent otherwise */
+  pixelated?: true
 }
 
 const FORMS: readonly PictureForm[] = ['photo', 'illustration', 'texture']
@@ -84,6 +86,7 @@ export function decode(row: IndexRow, index: IndexHead): LibraryEntry {
   if (subject >= 0) entry.subject = index.subjects[subject]
   const form = FORMS.find((f) => flags & INDEX_FLAGS[f])
   if (form) entry.form = form
+  if (flags & INDEX_FLAGS.pixelated) entry.pixelated = true
   const made = medium !== undefined && medium >= 0 ? index.mediums?.[medium] : undefined
   if (made) entry.medium = made
   return entry
@@ -114,11 +117,19 @@ export function browseOrder<
   )
 }
 
-export const choice = ({ name, aspect, textSide, thumb }: PictureEntry): PictureChoice => ({
+/** The picture a hit hands out; a pixel picture says it is drawn nearest-neighbour. */
+export const choice = ({
   name,
   aspect,
   textSide,
   thumb,
+  pixelated,
+}: PictureEntry & { pixelated?: true }): PictureChoice => ({
+  name,
+  aspect,
+  textSide,
+  thumb,
+  ...(pixelated ? { pixelated } : {}),
 })
 
 /** a text folded as the lexicon folds it */

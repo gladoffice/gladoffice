@@ -42,14 +42,20 @@ export interface ShapeHandler extends ToolHandler {
 const isLine = (kind: ShapeKind) => kind === 'shapeLine' || kind === 'shapeArrow'
 
 /** `src` with the options' change applied */
-function changed(src: ShapeSource, c: Partial<ShapeState>, s: ShapeState, foreground: string): ShapeSource {
+function changed(
+  src: ShapeSource,
+  c: Partial<ShapeState>,
+  s: ShapeState,
+  foreground: string,
+): ShapeSource {
   const g = src.geometry
   let { fill, stroke } = src
   let geometry = g
   if (c.fillColor) fill = c.fillColor
   if (c.fill !== undefined) fill = c.fill ? (fill ?? s.fillColor ?? foreground) : null
   if (c.strokeColor) stroke = { width: stroke?.width ?? s.width, color: c.strokeColor }
-  if (c.stroke !== undefined) stroke = c.stroke ? (stroke ?? { color: s.strokeColor, width: s.width }) : null
+  if (c.stroke !== undefined)
+    stroke = c.stroke ? (stroke ?? { color: s.strokeColor, width: s.width }) : null
   if (c.width !== undefined) {
     if (g.kind === 'line' || g.kind === 'arrow') geometry = { ...g, width: c.width }
     else if (stroke) stroke = { ...stroke, width: c.width }
@@ -99,12 +105,25 @@ export function shape(kind: ShapeKind): ToolFactory {
         Object.assign(state, change)
         if (!current) return
         const { doc } = ctx
-        const now = performance.now()
-        const last = lastEdit.get(ctx)
-        const join = last && now - last.time < 1000 ? last.step : null
-        const step = setShape(doc, doc.layers[doc.active]!, changed(current, change, state, ctx.colors.foreground), 'editShape', join)
-        lastEdit.set(ctx, { time: performance.now(), step })
-        ctx.recomposite()
+        const target = doc.captureTarget()
+        const settings = { ...state }
+        const foreground = ctx.colors.foreground
+        void ctx.enqueue(() => {
+          const layer = target()
+          if (!layer?.shape) return
+          const now = performance.now()
+          const last = lastEdit.get(ctx)
+          const join = last && now - last.time < 1000 ? last.step : null
+          const step = setShape(
+            doc,
+            layer,
+            changed(layer.shape, change, settings, foreground),
+            'editShape',
+            join,
+          )
+          lastEdit.set(ctx, { time: performance.now(), step })
+          ctx.recomposite()
+        })
       },
       ...dragTool(ctx, {
         end: (a, b, shift) => (!shift ? b : isLine(kind) ? snap45(a, b) : square(a, b)),
@@ -123,7 +142,9 @@ export function shape(kind: ShapeKind): ToolFactory {
             fill: state.fill ? (state.fillColor ?? ctx.colors.foreground) : null,
             stroke: state.stroke && !line ? { color: state.strokeColor, width: state.width } : null,
           }
-          const name = numbered(doc, (n) => lateText(ctx.lang ?? 'en', 'shapeLayerName', { shape: ctx.t(kind), n }))
+          const name = numbered(doc, (n) =>
+            lateText(ctx.lang ?? 'en', 'shapeLayerName', { shape: ctx.t(kind), n }),
+          )
           addShapeLayer(doc, source, name, kind)
           ctx.recomposite()
         },

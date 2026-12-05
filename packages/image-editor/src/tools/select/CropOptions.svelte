@@ -23,18 +23,62 @@
 
 <label
   >{ctx.t('aspect')}
-  <select value={s.aspect} onchange={(e) => tool.setAspect(e.currentTarget.value as Aspect)} data-pe-crop-aspect>
+  <select
+    value={s.aspect}
+    onchange={(e) => tool.setAspect(e.currentTarget.value as Aspect)}
+    data-pe-crop-aspect
+  >
     {#each ASPECTS as a (a)}<option value={a}>{label(a)}</option>{/each}
   </select></label
 >
 {#if s.aspect === 'custom'}
-  <input type="number" class="pe-number" min="1" value={s.customWidth} aria-label={ctx.t('width')} oninput={(e) => tool.setCustom(value(e), s.customHeight)} />
+  <input
+    type="number"
+    class="pe-number"
+    min="1"
+    value={s.customWidth}
+    aria-label={ctx.t('width')}
+    oninput={(e) => tool.setCustom(value(e), s.customHeight)}
+  />
   <span>:</span>
-  <input type="number" class="pe-number" min="1" value={s.customHeight} aria-label={ctx.t('height')} oninput={(e) => tool.setCustom(s.customWidth, value(e))} />
+  <input
+    type="number"
+    class="pe-number"
+    min="1"
+    value={s.customHeight}
+    aria-label={ctx.t('height')}
+    oninput={(e) => tool.setCustom(s.customWidth, value(e))}
+  />
 {/if}
-<button type="button" title={ctx.t('swapSides')} aria-label={ctx.t('swapSides')} onclick={() => tool.swap()}><Icon icon={ArrowLeftRight} size={16} /></button>
-<SliderField label={ctx.t('straighten')} min={-45} max={45} step={0.1} unit="°" value={s.angle} oninput={(angle) => tool.setAngle(angle)} fieldClass="pe-number" fieldAttrs={{ 'data-pe-straighten': '' }} />
+<button
+  type="button"
+  title={ctx.t('swapSides')}
+  aria-label={ctx.t('swapSides')}
+  onclick={() => tool.swap()}><Icon icon={ArrowLeftRight} size={16} /></button
+>
+<SliderField
+  label={ctx.t('straighten')}
+  min={-45}
+  max={45}
+  step={0.1}
+  unit="°"
+  value={s.angle}
+  oninput={(angle) => tool.setAngle(angle)}
+  fieldClass="pe-number"
+  fieldAttrs={{ 'data-pe-straighten': '' }}
+/>
 <span class="pe-pending"
-  ><button type="button" class="pe-text-button" data-pe-cancel disabled={!s.changed && !s.touched} onclick={() => tool.cancel?.() && ctx.draw()}>{ctx.t('cancel')}</button
-  ><button type="button" class="pe-text-button pe-primary" disabled={!s.changed} onclick={() => tool.commit?.()} data-pe-crop-apply>{ctx.t('apply')}</button></span
+  ><button
+    type="button"
+    class="pe-text-button"
+    data-pe-cancel
+    disabled={!s.changed && !s.touched}
+    onclick={() => tool.cancel?.() && ctx.draw()}>{ctx.t('cancel')}</button
+  ><button
+    type="button"
+    class="pe-text-button pe-primary"
+    disabled={!s.changed}
+    onclick={() => ctx.enqueue(() => tool.commit?.(), { finish: false })}
+    data-pe-crop-apply>{ctx.t('apply')}</button
+  ></span
 >

@@ -209,8 +209,12 @@ RTL PDF export reuses these faces without changing the stored assets. Shaping us
 the existing MIT `@pdf-lib/fontkit` 1.1.1 and `bidi-js` 1.1.0; font subsetting keeps
 the existing `harfbuzzjs` 1.5.0. Their licenses are included by the browser notice
 generator (`tools/web-notices/`, including HarfBuzz's native COPYING). The RTL unit
-tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no font copies or
-new runtime downloads are added.
+tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no new runtime
+downloads are added. The CLI's npm package (`packages/cli/build.mjs`) copies the hosted
+WOFF2 slices of Heebo, Noto Sans Arabic, Noto Sans SC and Source Serif 4 unchanged into
+`pdf-fonts/<slug>/`, each with its OFL.txt; Source Serif 4's OFL.txt is replaced by the
+complete text with Adobe's copyright line and Reserved Font Name
+(`packages/cli/licenses/sourceserif4-OFL.txt`).
 
 ## STIX Two Math (the math font)
 
@@ -525,6 +529,24 @@ a copy of each delivery without that record was gated and imported. Removing the
 the only change to those 411 SVGs. The library includes 315 drawings from the G series and
 3,401 from the H series and preserves the accepted SVGs byte for byte, except for those two
 changes.
+
+The 394 pixel assets (style `pixel`, the PG1 series drawn as `.px` text grids by Dot,
+GPT-6.2 Astra xhigh, under CC0-1.0; sources in `apps/svg/pixel-sources/`) are also pictures
+of the template picture library (owner decision, 2026-12-04; `packages/templates/IMAGES.md`,
+Pixel pictures): `tools/svg-assets/pixel/raster.mjs` writes each `.px` as
+`packages/templates/assets/img/img2-pixel-<id>.png` at its native grid size, a PNG for a
+still and a looping APNG of its first moving clip for an animated asset. The pixels are those of the
+asset's SVG (checked for every asset by the tests); nothing is redrawn, and the pictures stay
+CC0-1.0, recorded per picture in `assets/manifest.json` (`origin: pixel`).
+
+The 16 map outlines of batch MAPS-NE1 (`symbols-map-*-mono-line`: the world, the seven
+continents and eight regions; owner decision, 2026-12-03) are generated, not drawn:
+`tools/svg-assets/natural-earth.mjs` fills the land polygons of Natural Earth 1:50m Land
+(version 4.1.0) into a raster, keeps a continent's land (by Natural Earth 1:110m Geography
+Regions, version 5.0.0) or the land inside a region's frame, traces it back to one filled
+shape and simplifies it. Natural Earth is in the public domain; the outlines carry no country
+border, name or flag, are authored "GladOffice (Natural Earth data)" and are dedicated CC0 1.0
+like the rest of the library (`docs/spec/assets-sources.md`, Map data).
 
 The set styles (`humaaans`, `open-peeps`, `kenney-toon`, `kenney-shape`; owner, 2026-11-21) are
 drawings from four CC0 1.0 illustration sets, re-cut and rigged for GladOffice by Dot (GPT-6.2
@@ -961,6 +983,20 @@ count and LAME-style delay/padding fields. Build with `node tools/mp3-wasm/build
 The dependency itself is not patched. Full Apache-2.0 and Rust runtime legal texts
 are included by the web notice generator from the locked Cargo graph.
 
+## AAC encoder
+
+`packages/audio-core/src/encoders/fdk_aac.wasm` (2026-12-02; 291,967 bytes, SHA-256
+`7a227498257481e92803dcbfb8142419fbe7797b514ce28d74151952296aab0e`) is compiled from Fedora's
+fdk-aac-free 2.0.3 release archive (`fdk-aac-free-2.0.3.tar.gz`, SHA-512
+`d5dcb11d95acd3671fe0d92f5a4954b3f25faf0937d7f94a02bec9d7e556b321f4e3205b91fe40b3475f04ee9f879609c6419a6c699f5d854658c9a6f8b524f1`,
+Fedora's lookaside cache; Fraunhofer FDK AAC licence, `tools/aac-wasm/LICENSE-FDK-AAC.txt`,
+which is the archive's `NOTICE` unchanged) with GladOffice's Apache-2.0 C interface
+`tools/aac-wasm/glad_aac.c`, by `node tools/aac-wasm/build.mjs` (wasi-sdk 34, `-Oz`, the
+encoder's sources only: libAACenc, libMpegTPEnc, libSYS, libPCMutils and part of libFDK).
+No file of the library is changed, so the "Third-Party Modified Version" name Fedora uses
+stays as it is and no change notice is due. Only the encoder is linked; the decoder, SBR
+and the rest are not in the binary. The archive is not in the repository: NOTICE offers it.
+
 ## MusicXML interoperability fixtures
 
 Two byte-for-byte OpenScore Lieder MXL downloads, fetched 2026-10-24, are stored in
@@ -977,6 +1013,23 @@ and [license statement](https://github.com/OpenScore/Lieder#license-and-acknowle
 
 The adjacent hand-written MusicXML files are Apache-2.0 format-feature unit fixtures,
 not classical library content.
+
+## Happy Birthday to You (music library)
+
+`packages/music-library/library/pieces/classical-hill-happy-birthday.gladmusic` (CC0, as every
+library score) was transcribed by hand on 2026-12-03 from **Good-Morning to All**, music by
+Mildred J. Hill (1859–1916), words by Patty Smith Hill (1868–1946), in _Song Stories for the
+Kindergarten_, new edition, revised (Chicago: Clayton F. Summy Co., 1896), p. 3, voice and piano:
+the public-domain page image `ss015.gif` of <https://archive.org/details/SongStoriesForTheKindergarten>
+(also on IMSLP as `PMLP98489-song-stories-for-the-kindergarten.pdf`; the 1893 first edition is
+`PMLP98386-Hill-GoodMorningtoAll1893.pdf`). No modern engraving or arrangement was used.
+Changes (owner decision, 2026-12-03): the four upbeats are two eighths instead of a quarter in
+the voice and in the right hand that doubles it; a fermata on the name (bar 6, beat 2); the
+traditional birthday words, with the name "friend"; 112 BPM for "Brightly". Every other note of
+the melody and the piano part is the print's. The repair record
+`packages/music-library/classical/classical-hill-happy-birthday.repairs.json` lists the print
+bar by bar. A few countries with terms longer than life plus 70 years (Mexico, life plus 100)
+may protect the melody until about 2046; the owner accepted this.
 
 ## Instrument models fitted to recordings
 

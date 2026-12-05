@@ -7,7 +7,7 @@ export default {
   'toolbar.top.Present':
     'apresentação de slides, iniciar apresentação, apresentar slides, modo de apresentação, tela cheia',
   'toolbar.top.Play full screen': 'reproduzir vídeo, assistir em tela cheia, prévia do vídeo',
-  'toolbar.top.Presenter view':
+  'shortcut.Presenter view':
     'modo do apresentador, tela do apresentador, segunda tela, notas do apresentador',
   'toolbar.top.Resize video':
     'redimensionar vídeo, mudar dimensões, proporção de tela, formato do vídeo',

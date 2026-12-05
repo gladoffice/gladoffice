@@ -5,19 +5,41 @@
 // How a video export encodes its frames (docs/spec/editors.md, Video and animated GIF
 // export): the browser's own WebCodecs encoders through Mediabunny (MPL-2.0, unmodified)
 // into MP4 or WebM, else the browser's MediaRecorder in real time, and GIFs with gifenc
-// (MIT). No encoder is bundled; Mediabunny is loaded only when a video is written.
+// (MIT). The one bundled encoder is AAC-LC (fdk-aac-free), for MP4 sound where the browser
+// has no AAC encoder; it and Mediabunny are loaded only when a video is written.
 import { GIFEncoder, applyPalette, quantize } from 'gifenc'
+import { aacWritable, nativeAac } from '@gladoffice/audio-core/encoders/aac-choice'
 
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { BT709_LIMITED, rgbaToI420 } from './i420'
+import { unstampMp4 } from './mp4-times'
+import type { VideoTags } from './tags'
+// a type alone: the desktop app's OpenH264 (openh264.ts, `@gladoffice/artboard/video-openh264`)
+// talks to the app, so it stays out of this environment-free module (architecture.md,
+// Environment-free core packages)
+import type { OpenH264Env } from './openh264'
+
+/**
+ * The content hint the export that chose OpenH264 asks Mediabunny with. Only a config
+ * carrying it is this encoder's: another export's capability probe (which Mediabunny
+ * caches) never sees it, so a probe made while an export runs is not answered by it.
+ */
+export const OPENH264_HINT = 'gladoffice-openh264'
 
 export type Container = 'mp4' | 'webm'
 export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'
 export type AudioCodecId = 'aac' | 'opus'
 
 export type EncoderChoice =
-  | { kind: 'webcodecs'; container: Container; codec: VideoCodecId; fallback: boolean }
+  | {
+      kind: 'webcodecs'
+      container: Container
+      codec: VideoCodecId
+      fallback: boolean
+      /** H.264 by the desktop app's OpenH264 from Cisco, through Mediabunny (openh264.ts) */
+      openh264?: true
+    }
   | { kind: 'recorder'; container: Container; mime: string; fallback: boolean }
   | { kind: 'gif' }
 
@@ -31,8 +53,13 @@ export interface EncoderEnv {
   canEncodeAt720?(codec: VideoCodecId): Promise<boolean>
   /** MediaRecorder.isTypeSupported; absent without MediaRecorder */
   recorder?: (mime: string) => boolean
-  /** AudioEncoder.isConfigSupported accepts the codec at 48 kHz stereo; absent without AudioEncoder */
+  /**
+   * AudioEncoder.isConfigSupported accepts the codec at 48 kHz stereo, or the codec is AAC and
+   * the bundled encoder runs; absent with neither AudioEncoder nor WebAssembly
+   */
   canEncodeAudio?(codec: AudioCodecId): Promise<boolean>
+  /** the Linux desktop app's OpenH264 from Cisco (openh264.ts); absent elsewhere */
+  openh264?: OpenH264Env
 }
 
 /** the codecs each container is written with, best first */
@@ -49,7 +76,9 @@ const RECORDER_TYPES: Record<Container, string[]> = {
 /**
  * The encoder for an export: the wanted container's codecs with WebCodecs, then the other
  * container's (`fallback`: the notice says so), then MediaRecorder in the same order;
- * null when the browser can do none of them. A GIF is always gifenc.
+ * null when the browser can do none of them. A GIF is always gifenc. An MP4 that WebCodecs
+ * cannot write in H.264 takes the desktop app's OpenH264 before falling back to WebM
+ * (docs/spec/desktop.md, OpenH264 from Cisco).
  */
 export async function chooseEncoder(
   want: Container | 'gif',
@@ -57,11 +86,16 @@ export async function chooseEncoder(
 ): Promise<EncoderChoice | null> {
   if (want === 'gif') return { kind: 'gif' }
   const order: Container[] = want === 'mp4' ? ['mp4', 'webm'] : ['webm', 'mp4']
-  if (env.webcodecs)
-    for (const container of order)
-      for (const codec of CODECS[container])
-        if (await env.canEncode(codec).catch(() => false))
-          return { kind: 'webcodecs', container, codec, fallback: container !== want }
+  // OpenH264 needs no VideoEncoder: the frames reach it as I420 bytes
+  if (env.webcodecs || env.openh264)
+    for (const container of order) {
+      if (env.webcodecs)
+        for (const codec of CODECS[container])
+          if (await env.canEncode(codec).catch(() => false))
+            return { kind: 'webcodecs', container, codec, fallback: container !== want }
+      if (want === 'mp4' && container === 'mp4' && (await env.openh264?.ready()))
+        return { kind: 'webcodecs', container, codec: 'avc', fallback: false, openh264: true }
+    }
   if (env.recorder)
     for (const container of order)
       for (const mime of RECORDER_TYPES[container])
@@ -111,6 +145,36 @@ export async function chooseAudioCodec(
 }
 
 /**
+ * Readies the chosen sound codec in the context that encodes (webCodecsSink's, often the
+ * export's Worker, whose Mediabunny is its own): AAC the browser's encoder refuses there is
+ * the bundled encoder's, loaded and registered only then (docs/spec/video.md, 4). Resolves the
+ * codec the sound is written in there: AAC that cannot be written there (its code not
+ * loadable offline) is Opus where that context encodes Opus, else there is no sound; Opus
+ * that context does not encode is no sound too, never a failed export.
+ */
+export async function readySoundCodec(codec: AudioCodecId): Promise<AudioCodecId | null> {
+  if (
+    codec === 'aac' &&
+    (await aacWritable(
+      () => nativeAac(RATE, 2),
+      () => import('@gladoffice/audio-core/encoders/aac-fallback'),
+    ))
+  )
+    return 'aac'
+  // Opus (chosen, or in AAC's place) only where this context encodes it
+  if (typeof AudioEncoder === 'undefined') return null
+  const opus = await AudioEncoder.isConfigSupported({
+    codec: 'opus',
+    sampleRate: RATE,
+    numberOfChannels: 2,
+  }).then(
+    (support) => support.supported === true,
+    () => false,
+  )
+  return opus ? 'opus' : null
+}
+
+/**
  * What the notice says of a document with sound written by `choice` with `audio`: an
  * animated GIF has none (`gif-no-sound`), and MediaRecorder or a browser without an audio
  * codec writes the video without it (`no-sound`); null when the sound is in the video.
@@ -145,6 +209,9 @@ export async function browserEncoders(
     'captureStream' in HTMLCanvasElement.prototype
       ? (mime: string) => MediaRecorder.isTypeSupported(mime)
       : undefined
+  const audioEncoder = typeof AudioEncoder !== 'undefined'
+  // the bundled AAC encoder needs only WebAssembly (docs/spec/video.md, 4)
+  const bundledAac = typeof WebAssembly !== 'undefined'
   return {
     webcodecs,
     canEncode: async (codec) => {
@@ -164,16 +231,23 @@ export async function browserEncoders(
       })
     },
     ...(recorder ? { recorder } : {}),
-    ...(typeof AudioEncoder !== 'undefined'
+    ...(audioEncoder || bundledAac
       ? {
           canEncodeAudio: async (codec: AudioCodecId) => {
-            wakeMediaStack()
-            const { canEncodeAudio, QUALITY_HIGH } = await import('./media')
-            return canEncodeAudio(codec, {
-              numberOfChannels: 2,
-              sampleRate: RATE,
-              quality: QUALITY_HIGH,
-            })
+            const native = async () => {
+              if (!audioEncoder) return false
+              wakeMediaStack()
+              const { canEncodeAudio, QUALITY_HIGH } = await import('./media')
+              return canEncodeAudio(codec, {
+                numberOfChannels: 2,
+                sampleRate: RATE,
+                quality: QUALITY_HIGH,
+              })
+            }
+            // AAC from the bundled encoder where the browser has none (webCodecsSink), once
+            // it loads: offline before it was ever fetched the sound is Opus
+            if (codec !== 'aac' || !bundledAac) return native()
+            return aacWritable(native, () => import('@gladoffice/audio-core/encoders/aac-fallback'))
           },
         }
       : {}),
@@ -189,9 +263,27 @@ export interface FrameSink {
 }
 
 /**
+ * The video track's encoding options; an export that chose OpenH264 carries its hint, so
+ * only that export's samples reach the app's encoder (openh264.ts, OPENH264_HINT).
+ */
+export function videoSourceOptions<Q>(
+  choice: Extract<EncoderChoice, { kind: 'webcodecs' }>,
+  bitrate: Q,
+) {
+  return {
+    codec: choice.codec,
+    bitrate,
+    // a key frame a second: players seek quickly, the file grows a little
+    keyFrameInterval: 1,
+    latencyMode: 'quality' as const,
+    ...(choice.openh264 ? { contentHint: OPENH264_HINT } : {}),
+  }
+}
+
+/**
  * WebCodecs through Mediabunny: frames from `canvas` at `fps` into MP4 or WebM, and with
  * `audio` its mix as the sound track, handed over a second ahead of the frames so the
- * two tracks interleave.
+ * two tracks interleave; an MP4 carries `tags`, the document's Info (tags.ts).
  */
 export async function webCodecsSink(
   canvas: HTMLCanvasElement | OffscreenCanvas,
@@ -199,6 +291,9 @@ export async function webCodecsSink(
   fps: number,
   audio?: AudioJob,
   quality: VideoQuality = 'high',
+  tags?: VideoTags,
+  /** hears a notice the sink adds (`opus-sound`, `no-sound`: AAC not writable here) */
+  onNote?: (note: string) => void,
 ): Promise<FrameSink> {
   const {
     AudioSample,
@@ -222,19 +317,18 @@ export async function webCodecsSink(
       : new WebMOutputFormat()
   const target = new BufferTarget()
   const output = new Output({ format, target })
+  if (tags && choice.container === 'mp4') output.setMetadataTags(tags)
   // the canvas's full-range sRGB pixels handed over as limited-range BT.709 I420, so the
   // file is yuv420p as every player expects, not the yuvj420p Chrome writes from a canvas
   // (docs/spec/video.md, 4, Colour of the MP4)
   const pixels = (canvas as OffscreenCanvas).getContext('2d') as OffscreenCanvasRenderingContext2D
-  const source = new VideoSampleSource({
-    codec: choice.codec,
-    bitrate,
-    // a key frame a second: players seek quickly, the file grows a little
-    keyFrameInterval: 1,
-    latencyMode: 'quality',
-  })
+  const source = new VideoSampleSource(videoSourceOptions(choice, bitrate))
   output.addVideoTrack(source, { frameRate: fps })
-  const sound = audio ? new AudioSampleSource({ codec: audio.codec, quality: QUALITY_HIGH }) : null
+  // the codec this context writes the sound in, which says so when it is not the page's choice
+  const codec = audio ? await readySoundCodec(audio.codec) : null
+  // (AAC, an MP4's, becomes Opus or no sound; Opus becomes no sound)
+  if (audio && codec !== audio.codec) onNote?.(codec ? 'opus-sound' : 'no-sound')
+  const sound = audio && codec ? new AudioSampleSource({ codec, quality: QUALITY_HIGH }) : null
   if (sound) output.addAudioTrack(sound)
   const sources = new Map(audio?.sources)
   /** frames of the mix handed over */
@@ -285,8 +379,11 @@ export async function webCodecsSink(
     finish: async () => {
       await feed(Infinity)
       await output.finalize()
+      // no export time in the file (docs/spec/video.md, 4, No export time in the MP4)
+      const bytes = new Uint8Array(target.buffer!)
+      if (choice.container === 'mp4') unstampMp4(bytes)
       return {
-        blob: new Blob([target.buffer!], { type: format.mimeType }),
+        blob: new Blob([bytes], { type: format.mimeType }),
         ext: format.fileExtension.replace(/^\./, ''),
       }
     },

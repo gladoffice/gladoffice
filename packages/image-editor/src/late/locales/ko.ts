@@ -61,4 +61,15 @@ export default {
   upscaleAsNewLayer:
     '스마트 확대 및 보정을 실행하는 동안 레이어가 변경되거나 잠기거나 삭제되어 결과를 새 레이어에 넣었습니다.',
   upscaling: '확대 중…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
+  contentFillToolHint: 'Draw around the object to remove it',
+  contentAwareFillTip: 'Fill the selection from the area around it',
+  selectAreaFirst: 'Select an area first',
 } satisfies Record<keyof typeof en, string>

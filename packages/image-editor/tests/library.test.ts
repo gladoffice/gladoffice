@@ -628,6 +628,28 @@ describe('the picture browser', () => {
     expect(onpick).toHaveBeenCalledOnce()
   })
 
+  it('a pixel-art picture draws its thumbnail crisp and its pick says pixelated', async () => {
+    const { default: PictureBrowser } = await import('../src/library/PictureBrowser.svelte')
+    const onpick = vi.fn()
+    hits[141]!.pixelated = true
+    try {
+      const view = render(PictureBrowser, { props: { lang: 'en', query: 'p14', onpick } })
+      const $ = (selector: string) => view.container.querySelector<HTMLElement>(selector)
+      await vi.waitFor(() => expect($('[data-pe-library-item="p141.webp"]')).not.toBeNull())
+      const thumb = (name: string) => $(`[data-pe-library-item="${name}"] img`)!
+      expect(thumb('p141.webp').classList.contains('pe-library-pixelated')).toBe(true)
+      expect(thumb('p140.webp').classList.contains('pe-library-pixelated')).toBe(false)
+      await fireEvent.click($('[data-pe-library-item="p141.webp"]')!)
+      expect(onpick).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'p141.webp', pixelated: true }),
+      )
+      await fireEvent.click($('[data-pe-library-item="p140.webp"]')!)
+      expect(onpick.mock.calls.at(-1)![0]).not.toHaveProperty('pixelated')
+    } finally {
+      delete hits[141]!.pixelated
+    }
+  })
+
   it("the picture browser's Type select filters the grid and reports the type", async () => {
     const onView = vi.fn()
     const view = render(PictureBrowser, {

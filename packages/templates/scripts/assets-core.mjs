@@ -140,6 +140,12 @@ export function checkAsset(name, assets) {
     errors.push(`asset "${name}": kind must be one of ${[...KINDS].join('|')}`)
   if (Object.hasOwn(meta, 'medium') && !PICTURE_MEDIUMS.includes(meta.medium))
     errors.push(`asset "${name}": medium must be one of ${PICTURE_MEDIUMS.join('|')}`)
+  // drawn nearest-neighbour: only a pixel picture, a PNG of medium pixel-art (IMAGES.md §11c)
+  if (
+    Object.hasOwn(meta, 'pixelated') &&
+    (meta.pixelated !== true || !name.endsWith('.png') || meta.medium !== 'pixel-art')
+  )
+    errors.push(`asset "${name}": pixelated is true only on a .png of medium pixel-art`)
   if (!METHODS.has(meta.method))
     errors.push(`asset "${name}": method must be native|api|code|cutout|extracted`)
   for (const k of ['generator', 'author', 'license']) {

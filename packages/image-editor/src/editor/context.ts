@@ -3,10 +3,18 @@
 // (docs/spec/image-editor.md, Code layout).
 import type { CommandDef, ToolContext } from '../tools/context'
 import { draw, recomposite } from './canvas'
-import { quiesce } from './pointer'
-import { choose, enterMode, exitMode, pendingOp, redo, settle, undo } from './commands'
+import {
+  captureSelection,
+  choose,
+  editing,
+  enterMode,
+  exitMode,
+  pendingOp,
+  redo,
+  undo,
+} from './commands'
 import { hexRgb, select, setSelection } from './select'
-import type { EditorState } from './state.svelte'
+import type { DialogComponent, EditorState } from './state.svelte'
 
 export function makeContext(ed: EditorState): ToolContext {
   const { doc, colors } = ed
@@ -24,8 +32,7 @@ export function makeContext(ed: EditorState): ToolContext {
       return ed.busy
     },
     hold: ed.hold,
-    quiesce: (owner) => quiesce(ed, owner),
-    track: ed.track,
+    enqueue: ed.enqueue,
     release: (owner) => {
       ed.release(owner)
       // the stoppable job ends with the last hold
@@ -33,7 +40,7 @@ export function makeContext(ed: EditorState): ToolContext {
     },
     cancellable: ed.cancellable,
     percent: ed.percent,
-    select: (mask, mode, label) => select(ed, mask, mode, label),
+    select: (mask, mode, label, previous) => select(ed, mask, mode, label, previous),
     setSelection: (mask, label) => setSelection(ed, mask, true, label),
     recomposite: (box) => recomposite(ed, box),
     draw: () => draw(ed),
@@ -51,13 +58,24 @@ export function makeContext(ed: EditorState): ToolContext {
     },
     dialog: (component, props, options) => {
       // the request this one replaces is answered (cancelled) now, mounted or not
-      ed.dialog?.replaced?.()
-      ed.dialog = {
-        component: component as unknown as NonNullable<EditorState['dialog']>['component'],
-        props,
-        replaced: options?.replaced,
+      if (ed.lifetime.signal.aborted || options?.signal?.aborted) return options?.replaced?.()
+      closeDialog(ed, 'cancel')
+      const signal = options?.signal
+      const cancel = () => {
+        if (ed.dialog === request) closeDialog(ed, 'cancel')
       }
-      ed.dialogCentred = false
+      const request = {
+        component: component as unknown as DialogComponent,
+        holdsTurn: ed.queue.running,
+        props: typeof props === 'function' ? props() : props,
+        replaced: () => {
+          signal?.removeEventListener('abort', cancel)
+          options?.replaced?.()
+        },
+      }
+      ed.dialog = request
+      signal?.addEventListener('abort', cancel, { once: true })
+      ed.dialogCentred = options?.centred ?? false
       ed.dialogModal = options?.modal ?? false
       // on a phone the Layers sheet would cover a dialog opened from it (Layer style, adjustment layers)
       ed.layersOpen = false
@@ -73,6 +91,7 @@ export function makeContext(ed: EditorState): ToolContext {
     get lang() {
       return ed.code
     },
+    pixel: ed.pixel,
     chooseTool: (id) => void choose(ed, id),
     enterMode: (next) => enterMode(ed, next),
     exitMode: () => exitMode(ed),
@@ -84,11 +103,37 @@ export function makeContext(ed: EditorState): ToolContext {
 
 /** Enter or Escape in a command's dialog: its `ok` or `cancel`, then it closes */
 export function closeDialog(ed: EditorState, how: 'ok' | 'cancel') {
-  ed.dialogApi?.[how]?.()
-  ed.dialog = null
+  const request = ed.dialog
+  if (!request) return
+  try {
+    request.api?.[how]?.()
+  } finally {
+    ed.dismissDialog(request)
+  }
+}
+/** Standalone modals use the same request slot. Replacing it aborts the modal's own UI. */
+export async function modalAnswer<T>(
+  ed: EditorState,
+  open: (signal: AbortSignal) => Promise<T | null>,
+) {
+  if (ed.lifetime.signal.aborted) return null
+  closeDialog(ed, 'cancel')
+  const stop = new AbortController()
+  const request = { props: {}, holdsTurn: ed.queue.running, replaced: () => stop.abort() }
+  ed.dialog = request
+  try {
+    return await open(stop.signal)
+  } finally {
+    ed.dismissDialog(request)
+  }
 }
 export function runCommand(ed: EditorState, command: CommandDef) {
   if (command.enabled && !command.enabled(ed.ctx)) return
-  settle(ed)
-  void command.run(ed.ctx)
+  // a dialog an earlier command waits on in its turn is replaced, not waited for (Busy)
+  if (ed.dialog?.holdsTurn && !ed.busy) closeDialog(ed, 'cancel')
+  captureSelection(ed)
+  // what is under way (a crop, a transform) is applied first in the command's own turn; the
+  // command then acts on its requested layer in the document that leaves (Busy)
+  const surface = ed.doc.requestSurface(editing(ed))
+  void ed.enqueue(() => command.run(ed.ctx, surface()))
 }

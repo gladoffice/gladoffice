@@ -95,6 +95,8 @@ export default {
   emptyTrack: 'יש לפתוח קובץ אודיו, לייבא אודיו לרצועה או להקליט.',
   totalLength: 'אורך {time}',
   selectionRange: 'בחירה {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'התאמה לרוחב',
   crossfade: 'מיזוג הדרגתי',
   crossfadeLength: 'אורך (שנ׳)',

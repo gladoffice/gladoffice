@@ -11,6 +11,7 @@
   non-empty text into the queue (it stays editable there) instead of discarding it.
 -->
 <script lang="ts">
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { onMount, tick } from 'svelte'
   import type { Editor } from '@tiptap/core'
   import { NodeSelection } from '@tiptap/pm/state'
@@ -215,12 +216,11 @@
   }
   $effect(() => {
     if (!open) return
-    const onPointerDown = (event: PointerEvent) => {
-      if (box?.contains(event.target as Node)) return
-      commitOrClose()
-    }
-    document.addEventListener('pointerdown', onPointerDown, true)
-    return () => document.removeEventListener('pointerdown', onPointerDown, true)
+    return onPressOutside(
+      () => box,
+      () => commitOrClose(),
+      { doc: document },
+    )
   })
 
   // the input takes the DOM selection with it: keep the targeted range visible while the popover is open

@@ -170,7 +170,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'apply_ops',
     description:
-      `Run a list of formatting/structure ops as one atomic transaction (read guide ops for their fields first): ${[...opNames(), 'importDesignMd'].join(', ')}. ` +
+      `Run a list of formatting/structure ops as one atomic transaction (read guide ops for their fields first): ${[...opNames(), 'importDesignMd', 'setDocumentInfo'].join(', ')}. ` +
       'Each op is a flat { op, target?, ...fields } object; fields are patches (present = set, null = clear, absent = untouched). Any invalid op rejects the whole batch with its usage line.',
     inputSchema: {
       type: 'object',

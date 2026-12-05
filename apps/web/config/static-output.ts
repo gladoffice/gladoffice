@@ -10,10 +10,16 @@ import type { OutputChunk } from 'rollup'
 import { findSourceChunk } from './chunk-graph'
 import { serviceWorkerSource } from './service-worker'
 import { converterFolders } from './convert-files'
-import { modelCode, writeOfflinePlan } from './offline-plan'
+import { aacCode, modelCode, writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
 import { compressedSizes, sizedFile } from './compressed-sizes'
-import { moduleProvenance, workerImportGraph, workerModuleGraph } from './capture-worker-graph'
+import {
+  moduleProvenance,
+  workerImportGraph,
+  workerDynamicImports,
+  workerModuleGraph,
+  workerStaticImports,
+} from './capture-worker-graph'
 import { editorPreload } from './editor-preload'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
@@ -43,11 +49,13 @@ export function staticOutput(): Plugin {
   let initialAssets: string[] = []
   let runtimeAssets: string[] = []
   let homeAssets: string[] = []
+  let playbackAssets: string[] = []
   let moduleGraph: Record<string, string[]> = {}
   let editorAssets: Record<string, string[]> = {}
   let firstOpenAssets: Record<string, string[]> = {}
   /** Remove Background's and Smart Upscale & Enhance's code, for the full offline download */
   let modelFiles: string[] = []
+  let aacFiles: string[] = []
   let bundleWritten = false
   return {
     name: 'gladoffice-static-output',
@@ -71,6 +79,11 @@ export function staticOutput(): Plugin {
         homeAssets = [...chunksFor(bundle, shelf.fileName)].filter((file) =>
           /\.(?:js|css)$/.test(file),
         )
+        const playback = findSourceChunk(chunks, '/apps/web/src/components/TabPlaybackPanel.svelte')
+        if (!playback) this.error("The tab's lazy playback popover is missing.")
+        playbackAssets = [...chunksFor(bundle, playback.fileName)].filter((file) =>
+          /\.(?:js|css)$/.test(file),
+        )
         moduleGraph = {
           ...byKey(workerModuleGraph),
           ...Object.fromEntries(
@@ -84,6 +97,11 @@ export function staticOutput(): Plugin {
         const preload = editorPreload(bundle, chunks, initialAssets, this.error.bind(this))
         editorAssets = preload.editorAssets
         modelFiles = modelCode(bundle)
+        aacFiles = aacCode(bundle, {
+          modules: workerModuleGraph,
+          imports: workerStaticImports,
+          lazy: workerDynamicImports,
+        })
         firstOpenAssets = preload.firstOpenAssets
         this.emitFile({
           type: 'asset',
@@ -143,6 +161,9 @@ export function staticOutput(): Plugin {
           ...runtimeAssets,
           // Home may load the shelf before the first worker controls the page.
           ...homeAssets,
+          // the tab's playback popover loads on first hover, online; precached, it opens
+          // offline too (docs/spec/shell.md, Playback control on the tab)
+          ...playbackAssets,
         ]),
       ]
       const allAssets = files
@@ -219,6 +240,7 @@ export function staticOutput(): Plugin {
         cutout: cutoutFiles.folder(),
         ort: ortFiles.folder(),
         code: modelFiles,
+        aac: aacFiles,
       })
       console.log(`Offline plan: light ${plan.light} bytes, full adds ${plan.files.length} files`)
     },

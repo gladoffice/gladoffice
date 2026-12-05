@@ -22,7 +22,7 @@ schemas, as the text catalog does) and tonal's sub-packages (`@tonaljs/chord`,
 interface MusicDoc {
   format: 'gladmusic'
   schema: 1 // the file format's version (format-ops.md, File format)
-  meta: { title: string; composer?: string; source?: ScoreSource } // source: schema 2
+  meta: MusicMeta // the common metadata (title required) and transcription?: format-ops.md, Song metadata
   global: { bpm: number; key: string; timeSig: [number, number] } // key: "D major", "B minor"
   seed: number // every random value of a render derives from it
   sections: Section[] // in the order the score shows them
@@ -463,11 +463,16 @@ both are optional and additive.
 ```ts
 interface NoteEvent {
   // … schemas 1 to 4 …
-  lyric?: Lyric[] // one syllable per verse, verses in increasing order, each once
+  lyric?: Lyric[] // one syllable per version and verse: versions in the song's order, verses increasing
   blend?: true // the event's pitches sound as one voice of the instrument
+}
+interface MusicDoc {
+  // … 2.1: the song's lyric versions (owner decision, 2026-12-03; format-ops.md, Lyric versions)
+  lyrics?: { default: string; versions: Record<string, { lang: string; name?: string }> }
 }
 interface Lyric {
   text: string // 1-40 characters
+  version: string // the lyric version it belongs to, one of the song's `lyrics.versions`
   verse?: number // 1-8; 1 when omitted
   syllabic?: 'begin' | 'middle' | 'end' // where the syllable sits in its word; omitted: a whole word
   extend?: true // the syllable holds over the following notes (a melisma line)
@@ -481,12 +486,68 @@ interface Lyric {
   (Op catalog); MusicXML keeps them both ways (Interchange › MusicXML). The notation
   layer is in `apps/music`; core keeps no layout data.
 - **Lyrics on the score** (2026-10-28, MCP test pass): the score (editor, PDF, images)
-  draws each verse as a line of serif words under its staff, below the staff's lowest
+  draws the default lyric version (the one the editor's Lyrics menu shows) and nothing of the
+  others; it draws each verse of it as a line of serif words under its staff, below the staff's lowest
   note, and below its dynamics and hairpins (and pedal marks) when the staff has them.
   Each syllable is centred on its notehead; a hyphen sits between a `begin` or `middle`
   syllable and the next one of its verse (after the syllable at the end of a line); an
   `extend` syllable draws its melisma line to the last note before the verse's next
   syllable. Verses stack in increasing order.
+- **Room for lyrics** (owner, 2026-12-03, Alpha): syllables never touch or overlap, in
+  any script. Before the bars are justified, each sung note's column is at least as wide
+  as its widest syllable over all verses (as drawn, tatweels included), plus a gap of
+  8 px, and a hyphen after it adds its own width and a little room (a beat that several
+  voices or staves sing needs its widest syllable's room once): the bar's natural
+  width counts this room beat by beat over all its staves and voices (each beat as wide
+  as its widest note or syllable there), and the drawing gives each note that room on both sides of its
+  notehead (VexFlow spaces notes by their modifiers' widths), so short notes under long
+  syllables spread out. Systems break on these widths. A single bar whose syllables need
+  more than a whole system gets the room scaled down to the bar, after a notehead's room
+  for every beat without words (of any voice, sung or not) and VexFlow's padding of every
+  column: its notes stay inside the barlines, and only then may its words touch. Tests:
+  `music notation spaces short notes so no two syllables of a verse touch, in any script`,
+  `music notation keeps each staff’s syllables apart when the staves sing different words on
+the same beats`, `music notation keeps every note inside its bar when a bar of long
+syllables cannot fit the system`.
+- **Right-to-left lyrics** (owner request, 2026-12-03, Alpha): Hebrew, Arabic, Persian and
+  other right-to-left lyrics follow the engraving of right-to-left vocal scores in Western
+  notation. Time still runs left to right, so syllables stay under their notes in score
+  order; only each syllable's own text runs right to left. A syllable whose first strong
+  letter is right-to-left is drawn with `direction="rtl"`, centred on its notehead
+  (`text-anchor="middle"`), so its punctuation lands on the correct side; the editor, the
+  SVG and PNG images and the PDF draw the same text. The PDF shapes these words in the
+  GladOffice fonts of their scripts: each character goes to the face slice that has it
+  (marks, tatweels and spaces with the character before them, else their own script's; a
+  character of no script, such as U+061F, its own family's, else the letter's before it),
+  each piece of one slice is
+  shaped, and the pieces are laid out in visual order, kept as real text. The CLI
+  (`music render`) does the same with the fonts read from disk (the checkout's or
+  `GLADOFFICE_FONTS_DIR`'s, else the Hebrew, Arabic and CJK faces its package carries);
+  its other words stay in the standard Times faces, and a word those cannot draw (CJK)
+  goes the shaped way too. Nothing is left out silently: a character no font draws is
+  listed (the editor's export report; the CLI refuses, code `unsupported` naming the
+  characters, unless
+  `--allow-missing-fonts`, then `detail.missing`), and the CLI's `detail.warnings` says
+  that the extraction order of mixed-direction text is approximate (Beta). No hyphen
+  follows a right-to-left syllable. An Arabic-script word split over notes keeps its
+  joined letters: when a
+  syllable continues (`begin` or `middle`) into the next and its last letter joins on to
+  the next letter (a dual-joining letter, such as س or ل, not ا, د, ر or و) and the next
+  syllable starts with an Arabic-script letter, the drawn syllable ends with a tatweel
+  (U+0640) and the next one starts with one (سـ ـنة), so the letters take their medial
+  and final forms. The tatweels are added at drawing time only: the stored text stays as
+  typed, a tatweel already typed at that edge is not doubled, and a Latin, Hebrew or
+  other syllable next to an Arabic one gets none. Joining is decided over each voice's
+  whole verse in score order (the layout settles it before drawing), so a word split across
+  a system break, or with another voice's syllable between, joins as it reads. Extender
+  lines run to the right, as in every score. Tests: `music lyrics join a split Arabic word
+with tatweels after a dual-joining letter`, `music lyrics: a word split across a system
+break joins as its whole verse reads`, `music notation joins a voice’s syllables among
+themselves and across a system break`, `music score PDF keeps every character a
+GladOffice face draws, spaces and second faces too`, `music score PDF keeps Arabic
+punctuation, digits and marks that only the script’s face draws`, `music score PDF names the
+characters no font can draw instead of dropping them silently`, `music render PDF
+refuses to leave out characters no font draws, unless told to`.
 - **Blended chords** (`blend`): a note with a `chord` whose pitches the arranger plays as
   one event of all its pitches (`pitch` first, then `chord`) at the event's velocity, as
   an auto pad's chord is: the synthesizer renders it as one voice, dividing the chord by

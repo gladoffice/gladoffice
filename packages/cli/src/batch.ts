@@ -111,7 +111,7 @@ export function failedBatch(err: CliError, total: number): CliError {
 }
 
 /** One run of a domain's executor over some ops: its outcome, or the op (an index into those ops) that stopped it. */
-export type OpAttempt<R> =
+type OpAttempt<R> =
   { ok: R; failure?: undefined } | { ok?: undefined; failure: OpFailure | EngineFailure }
 
 interface OpBatchRun<R> {
@@ -164,7 +164,7 @@ async function runOpBatch<R>(
 }
 
 /** the failure with the caller's index, also where its message names the op by place */
-export function reindex(f: OpFailure, from: number, to: number): OpFailure {
+function reindex(f: OpFailure, from: number, to: number): OpFailure {
   if (from === to) return f
   const message = f.message.replace(new RegExp(`^(ops?\\[?\\s?)${from}\\b`), `$1${to}`)
   return { ...f, index: to, message }

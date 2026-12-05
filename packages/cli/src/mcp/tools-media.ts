@@ -11,7 +11,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      "A .gladmusic score: a summary and the score as text (the music editor AI's view): tracks, then each section bar by bar, its chords and each track's notes exactly as the file writes them (events such as C5/4;mf D5/8~@0.8 r/8, v2: before voice 2), the text setBarNotes takes back. music_apply targets its section ids and 1-based bars and notes.",
+      "A .gladmusic score: a summary and the score as text (the music editor AI's view): the lyric versions (id, language, name, default) and whether the instrument sounds are kept, tracks, then each section bar by bar, its chords and each track's notes exactly as the file writes them (events such as C5/4;mf D5/8~@0.8 r/8, v2: before voice 2), the text setBarNotes takes back. music_apply targets its section ids and 1-based bars and notes.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       { key: 'section', description: 'only this section id' },
@@ -157,17 +157,17 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'music',
     verb: 'render',
     description:
-      "Render a .gladmusic score to WAV, MP3 or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
+      "Render a .gladmusic score to WAV, MP3, M4A (AAC-LC, 192 kbit/s) or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
         key: 'out',
-        description: 'output .wav, .mp3, .flac, .pdf, .svg or .png path',
+        description: 'output .wav, .mp3, .m4a, .flac, .pdf, .svg or .png path',
         required: true,
       },
       {
         key: 'format',
-        choices: ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png'],
+        choices: ['wav', 'mp3', 'm4a', 'flac', 'pdf', 'svg', 'png'],
         description: 'default: the out extension',
       },
       {
@@ -175,6 +175,12 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         option: 'no-accompaniment',
         kind: 'boolean',
         description: 'pdf, svg, png: the notes tracks only',
+      },
+      {
+        key: 'allow_missing_fonts',
+        option: 'allow-missing-fonts',
+        kind: 'boolean',
+        description: 'pdf: write it even when no font here draws some characters (detail.missing)',
       },
       { key: 'bits', kind: 'integer', description: 'WAV 16 or 24 (default 16); FLAC (default 24)' },
       { key: 'start', kind: 'number', description: 'seconds' },
@@ -243,7 +249,14 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'open',
     description: 'Copy a music library piece into a new .gladmusic file.',
     positionals: [{ key: 'id', description: 'a piece id from music_library_search' }],
-    options: [{ key: 'out', description: 'output .gladmusic path', required: true }, 'force'],
+    options: [
+      { key: 'out', description: 'output .gladmusic path', required: true },
+      'force',
+      {
+        key: 'lang',
+        description: "the piece's lyric version in this language becomes the default",
+      },
+    ],
   },
   {
     name: 'model3d_read',
@@ -462,11 +475,15 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'audio',
     verb: 'render',
     description:
-      'Write the mix of a sound file or .gladaudio project as WAV, FLAC or MP3 (project meta as tags).',
+      'Write the mix of a sound file or .gladaudio project as WAV, FLAC, MP3 (project meta as tags) or M4A (AAC-LC, 192 kbit/s).',
     positionals: [{ key: 'file', description: 'path' }],
     options: [
-      { key: 'out', description: 'output .wav, .flac or .mp3 path', required: true },
-      { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
+      { key: 'out', description: 'output .wav, .flac, .mp3 or .m4a path', required: true },
+      {
+        key: 'format',
+        choices: ['wav', 'flac', 'mp3', 'm4a'],
+        description: 'default: the out extension',
+      },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       {
         key: 'bitrate',

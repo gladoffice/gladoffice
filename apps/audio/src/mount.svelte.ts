@@ -27,6 +27,7 @@ import {
 } from './formats'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
+import { playbackReporter } from '@gladoffice/platform/playback'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
 
 function pickFile(): Promise<File | null> {
@@ -215,11 +216,30 @@ export async function mountEditor(
       props.unsaved ||= doc.dirty || converted
       context.onDirty(props.unsaved)
     },
-    (playing) => context.onPlaying?.(playing),
+    () => sound.update(),
     pickFile,
   )
+  // the tab's speaker and its playback control (docs/spec/shell.md, Playback control on the tab)
+  const sound = playbackReporter(context.onPlaying, () => ({
+    playing: controller.playing,
+    // an effect's preview is a plain sound for the tab
+    controls: !controller.previewing,
+    paused: controller.paused,
+    position: controller.playhead / controller.rate,
+    length: controller.doc.length / controller.rate,
+    seekable: true,
+  }))
+  const stopSound = $effect.root(() => {
+    $effect(() => {
+      void [controller.playing, controller.paused, controller.playhead]
+      sound.update()
+    })
+  })
   controller.strings = strings
   controller.lang = context.lang
+  // behind another tab the editor rests (docs/spec/shell.md, Background tabs rest)
+  controller.setFront(context.front?.front ?? true)
+  const unwatchFront = context.front?.watch((front) => controller.setFront(front))
   // Export label ranges: a ZIP of one WAV per range label (docs/spec/audio.md, Labels)
   controller.exportLabels = async () => {
     const zip = await controller.runTask(
@@ -310,7 +330,13 @@ export async function mountEditor(
       // written stays unsaved (docs/spec/audio.md, Long actions)
       const write = async () => {
         const state = doc.state
-        const frozen = new AudioDoc(doc.sampleRate, doc.channelCount, state.tracks, state.labels)
+        const frozen = new AudioDoc(
+          doc.sampleRate,
+          doc.channelCount,
+          state.tracks,
+          state.labels,
+          state.meta,
+        )
         const bytes = await (await import('./project')).saveProject(frozen, info ?? { bits })
         return { bytes, state }
       }
@@ -332,8 +358,8 @@ export async function mountEditor(
       (id === 'wav' || id === 'wav24') && state.labels.length
         ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, state.labels)
         : sound
-    const bytes = info?.meta
-      ? (await import('@gladoffice/audio-core/tags')).withTags(labelled, info.meta)
+    const bytes = Object.keys(state.meta).length
+      ? (await import('@gladoffice/audio-core/tags')).withTags(labelled, state.meta)
       : labelled
     return { bytes, state }
   }
@@ -527,6 +553,13 @@ export async function mountEditor(
       controller.strings = await stringsFor(uiLang(code))
       controller.lang = code
     },
+    // the tab's playback control (docs/spec/shell.md, Playback control on the tab)
+    playback(command) {
+      if (command.action === 'pause') controller.pause()
+      else if (command.action === 'stop') controller.stop()
+      else if (command.action === 'seek') controller.seekTo(command.position * controller.rate)
+      else if (!controller.playing) void controller.play()
+    },
     // a sound the shell's library chose for this tab: in at the cursor, as the Sound
     // effects popover puts it (docs/spec/libraries.md, 3 and 5); the shell runs the step
     // while the file is writable, and opens it as a new file when it cannot go in
@@ -535,7 +568,10 @@ export async function mountEditor(
     },
     dispose() {
       agent?.dispose()
+      stopSound()
+      unwatchFront?.()
       controller.dispose()
+      sound.dispose()
       void unmount(app)
     },
   }

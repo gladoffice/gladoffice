@@ -13,23 +13,27 @@ newest entry of each format is the version GladOffice reads and writes.
 ### 6.0
 
 The first released version (Alpha): the package, the folder form, pages, elements,
-animation and time, media and the `extensions` object, as [glad.md](glad.md) describes
-them. Earlier schemas were never released, and no reader converts them.
+animation and time, media, the document's `info` (the common metadata and Office's
+`subject`, `category` and `company`) and the `extensions` object, as [glad.md](glad.md)
+describes them. Earlier schemas were never released, and no reader converts them.
+An image's optional `pixelated` (2026-12-04, compatible): `true` draws the picture with
+nearest-neighbour pixels at any size; a reader without it draws it smooth.
 
 ## .gladdoc
 
 ### 1.0
 
-The first released version (Alpha): `document.json`, the `.gdt` text, ids and symbols,
-namespaces and the declared normalisations, as [gladdoc.md](gladdoc.md) describes them.
+The first released version (Alpha): `document.json` with its `info` (the common metadata),
+the `.gdt` text, ids and symbols, namespaces and the declared normalisations, as
+[gladdoc.md](gladdoc.md) describes them.
 
 ## .gladsheet
 
 ### 1.0
 
-The first released version (Alpha): `workbook.json`, the `.gst` sheet files, styles, names,
-the layout marks and the declared normalisations, as [gladsheet.md](gladsheet.md) describes
-them.
+The first released version (Alpha): `workbook.json` with its `info` (the common metadata),
+the `.gst` sheet files, styles, names, the layout marks and the declared normalisations, as
+[gladsheet.md](gladsheet.md) describes them.
 
 ## .gladaudio
 
@@ -37,13 +41,32 @@ them.
 
 The first released version (Alpha): the package and its folder form, `project.json` with
 sources, tracks (gain, pan, colour, ducking), clips (gain, fades with curves), labels and the
-project's tags, sounds kept as their bytes under `media/`, as [gladaudio.md](gladaudio.md)
+project's tags (`meta`: the common metadata of [README.md](README.md), with `album` and
+`date`), sounds kept as their bytes under `media/`, as [gladaudio.md](gladaudio.md)
 describes them. The 2026-11-19 JSON draft was never released, and no reader converts it.
 
 ## .gladmusic
+
+### 2.1
+
+A track's kept instrument sound (`instrument.engine` and `instrument.voice`), the song's
+lyric versions (`lyrics` and the `lyric[id]` marks), and in `meta` the common metadata ([README.md](README.md), Common metadata:
+`description`, `keywords`, `authors`, `license`, `licenseText`, `source`, `language`) with
+music's own `transcription` (the record of a transcribed piece), as
+[gladmusic.md](gladmusic.md) describes them; `meta.composer` and the `meta.source` object
+are gone. A song without kept sounds or lyrics is written without `minor`.
 
 ### 2.0
 
 The first released version (Alpha): the envelope, tracks, sections and bars, and the bar,
 event and pattern strings, as [gladmusic.md](gladmusic.md) describes them. Schema 1, the
 preview before 2.0, was never released, and GladOffice does not read it.
+
+## glad-svg (the SVG editor's model)
+
+### 1.0
+
+The first released version (Alpha): the project model in `<metadata><gladoffice:svg>`, laid
+out for git, with its `info`, the common metadata ([README.md](README.md), Common metadata),
+also carried in the markup as Dublin Core RDF, as
+[docs/spec/svg-editor.md](../spec/svg-editor.md), File format, describes it.

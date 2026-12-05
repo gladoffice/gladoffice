@@ -466,7 +466,34 @@ const fileLockModules = [
     name: 'The same-file lock',
     pattern: /apps\/web\/src\/(?:lib\/workspace\/file-lock|components\/OpenElsewhereStrip\.svelte)/,
   },
+  // the tab's playback popover, a chunk of its own loaded on the first hover or focus of a
+  // speaker: also in neither the shell nor a first open (shell.md, Playback control on the tab)
+  {
+    name: "The tab's playback popover",
+    pattern: /apps\/web\/src\/components\/TabPlaybackPanel\.svelte/,
+  },
 ]
+
+/**
+ * The tab's playback popover loads on first hover, but opens offline too: its chunk is in the
+ * service worker's shell precache (docs/spec/shell.md, Playback control on the tab).
+ */
+export function playbackPrecacheErrors(report, shellFiles) {
+  // a Windows build names modules and files with backslashes
+  const slashes = (path) => path.replaceAll('\\', '/')
+  const precached = new Set(shellFiles.map(slashes))
+  const chunks = Object.entries(report.modules)
+    .filter(([, modules]) =>
+      modules.some((id) =>
+        /apps\/web\/src\/components\/TabPlaybackPanel\.svelte/.test(slashes(id)),
+      ),
+    )
+    .map(([chunk]) => slashes(chunk.replace(/^worker:/, '')))
+  if (!chunks.length) return ["The tab's playback popover is in no chunk"]
+  return chunks
+    .filter((file) => !precached.has(file))
+    .map((file) => `The tab's playback popover (${file}) is not in the shell precache`)
+}
 
 /** The same-file lock loads after a file opens: none of it is in the initial shell or a first open. */
 export function fileLockErrors(report, preload = {}) {

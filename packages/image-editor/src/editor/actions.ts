@@ -9,43 +9,98 @@ import {
   selectedPixels,
   writePicture,
 } from '../clipboard'
-import { blank, fitInto } from '../pixels'
+import { blank } from '../pixels'
+import { fillMode } from '../fill-mode'
+import { releaseHeld } from './pointer'
+import { commitText } from './text.svelte'
+import { captureSelection } from './commands'
+import { capturePaintTarget } from './lock'
 import { bounds, clearSelected } from '../selection'
 import type { EditorState } from './state.svelte'
 
-/** Patch, at the drag's release: the drag is taken at once, the work loads on first use (long-actions.ts) */
-export function finishPatch(ed: EditorState) {
-  const drag = ed.patchDrag
-  ed.patchDrag = null
-  return ed.track(import('./long-actions').then((m) => m.finishPatch(ed, drag)))
+/**
+ * Content-aware fill of the selection, or of the Content-aware fill tool's `outline` (null: an
+ * outline round no pixel), loaded on first use (long-actions.ts). Nothing to fill says what to
+ * do instead: select an area first, or (the tool) draw around the object.
+ */
+export function contentAwareFill(
+  ed: EditorState,
+  outline?: Uint8Array | null,
+  target = capturePaintTarget(ed.ctx),
+) {
+  if (ed.busy) return
+  const tool = outline !== undefined
+  if (!tool) releaseHeld(ed)
+  const mask = tool ? outline : captureSelection(ed)
+  if (!mask || !bounds(mask, ed.doc.width, ed.doc.height))
+    return void import('./long-actions').then((m) => m.contentAwareFillHint(ed, tool))
+  const smart = fillMode.ai
+  return ed.enqueue(async () => {
+    ed.hold('content-aware-fill')
+    try {
+      await (await import('./long-actions')).contentAwareFill(ed, target, mask, smart)
+    } finally {
+      ed.release('content-aware-fill')
+    }
+  })
 }
-/** Content-aware fill of the selection (or `mask`), loaded on first use (long-actions.ts) */
-export const contentAwareFill = (ed: EditorState, mask = ed.doc.selection) =>
-  import('./long-actions').then((m) => m.contentAwareFill(ed, mask))
 
-/** Add picture as layer; under way until placed (`pending`), as every edit that awaits */
-export const addPicture = (ed: EditorState) =>
-  ed.track(
-    (async () => {
-      const picture = await ed.host.openPicture?.()
-      if (!picture) return
-      ed.doc.addLayer(
-        fitInto(picture, ed.doc.width, ed.doc.height),
-        ed.t('layerName', { n: ed.doc.layers.length + 1 }),
-        'addPicture',
-      )
-    })(),
-  )
+/** Only a chosen file takes a turn. A native picker opens during the click. */
+export async function addPicture(ed: EditorState) {
+  const file = await ed.host.openPicture?.()
+  if (file && !ed.lifetime.signal.aborted) return placeFile(ed, file)
+}
+
+function placeFile(ed: EditorState, file: File) {
+  if (ed.text) void commitText(ed)
+  const signal = ed.nextPageRequest()
+  return ed.enqueue(() => import('./long-actions').then((m) => m.dropPicture(ed, file, signal)))
+}
+
+export async function smartUpscale(ed: EditorState) {
+  if (ed.showUpscale) return ed.showUpscale()
+  const layer = ed.doc.layers[ed.doc.active]
+  if (!layer || layer.kind) return
+  // Repeated clicks while the first request waits or opens join that request.
+  const opening = () => {}
+  ed.showUpscale = opening
+  try {
+    await ed.enqueue(
+      () => import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer)),
+      { finish: true },
+    )
+  } finally {
+    if (ed.showUpscale === opening) ed.showUpscale = null
+  }
+}
 export const newLayer = (ed: EditorState) =>
-  ed.doc.addLayer(
-    blank(ed.doc.width, ed.doc.height),
-    ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+  ed.enqueue(() =>
+    ed.doc.addLayer(
+      blank(ed.doc.width, ed.doc.height),
+      ed.t('layerName', { n: ed.doc.layers.length + 1 }),
+    ),
   )
 
 // ---- Cut, copy and paste (docs/spec/image-editor.md) ----
-/** the picture as a new layer where it lands, the view then showing it (long-actions.ts, loaded on first use) */
-const pastePicture = (ed: EditorState, blob: Blob, inPlace = false) =>
-  import('./long-actions').then((m) => m.pastePicture(ed, blob, inPlace))
+function queuePaste(
+  ed: EditorState,
+  read: Blob | ReturnType<typeof readClipboardPicture>,
+  inPlace: boolean,
+) {
+  const geometry = ed.doc.geometry
+  const selection = captureSelection(ed)
+  // Reserve the order now. File/clipboard I/O precedes the turn that decodes and places it.
+  const input = Promise.resolve(read)
+    .then(async (blob) =>
+      typeof blob === 'string' ? blob : { blob, bytes: new Uint8Array(await blob.arrayBuffer()) },
+    )
+    .catch(() => 'unreadable' as const)
+  return ed.enqueue(
+    async () =>
+      (await import('./long-actions')).pasteFound(ed, await input, inPlace, geometry, selection),
+    { ready: input },
+  )
+}
 // ---- a picture dropped on the canvas (docs/spec/image-editor.md, Menus beside File) ----
 /** the one picture file of a drop; null when it holds anything else, which the shell opens */
 function droppedPicture(ed: EditorState, e: DragEvent): File | null {
@@ -67,20 +122,28 @@ export function onDrop(ed: EditorState, e: DragEvent) {
   const file = droppedPicture(ed, e)
   if (!file) return
   e.preventDefault()
-  return ed.track(import('./long-actions').then((m) => m.dropPicture(ed, file)))
+  return placeFile(ed, file)
 }
 /**
  * Edit › Paste: the async Clipboard API, its read started inside the user's gesture; what it
  * found is placed, or the notice says why not, with the long actions (long-actions.ts)
  */
 export function pasteFromMenu(ed: EditorState, inPlace = false) {
-  const found = readClipboardPicture()
-  return ed.track(import('./long-actions').then((m) => m.pasteFound(ed, found, inPlace)))
+  return queuePaste(ed, readClipboardPicture(), inPlace)
 }
+const clipboardDuring = new Set(['content-aware-fill', 'spot-heal', 'patch', 'filter'])
+
 /** whether a clipboard event is the editor's: visible, no dialog, not in a text field */
 function ours(ed: EditorState, e: ClipboardEvent) {
-  // a long action under way (an agent's run, Smart Upscale & Enhance's dialog): no cut or paste
-  if (!ed.root || ed.root.closest('[hidden]') || ed.dialog || ed.mode || ed.busy) return false
+  if (!ed.root || ed.root.closest('[hidden]') || ed.dialog || ed.mode) return false
+  // The system can deliver Cut or Copy during a foreground pixel worker. Capture the
+  // intent for its next turn. Agent batches and the upscale dialog retain exclusive input.
+  if (ed.busy) {
+    if (e.type === 'paste') return false
+    for (const owner of ed.holders) {
+      if (!clipboardDuring.has(owner)) return false
+    }
+  }
   return !isEditableTarget(e.target)
 }
 /**
@@ -88,20 +151,34 @@ function ours(ed: EditorState, e: ClipboardEvent) {
  * step named Cut); nothing is cleared when the write fails. `refused` is what the status
  * bar says then.
  */
-export async function copyPixels(ed: EditorState, cut: boolean, refused: string) {
+export function copyPixels(ed: EditorState, cut: boolean, refused: string) {
+  releaseHeld(ed)
   const { doc } = ed
-  if (doc.layer.kind) {
+  const target = doc.captureTarget()
+  const mask = captureSelection(ed)
+  // a Move drag held: its live pixels are not in the layer yet; applied where they show first
+  if (ed.grab) doc.settle()
+  const layer = target()
+  if (!layer) return
+  if (layer.kind) {
     ed.notice = ed.t('noPixels')
     return
   }
-  const picture = selectedPixels(doc.layer.pixels, doc.selection)
+  const picture = selectedPixels(layer.pixels, mask)
   if (!picture) return
-  const layer = doc.layer
-  const mask = doc.selection
   const box = (mask && bounds(mask, doc.width, doc.height)) || [0, 0, doc.width, doc.height]
-  if (!(await writePicture(picture))) return void (ed.notice = refused)
-  noteCopy(doc, box)
-  if (cut) doc.edit('cut', (p) => clearSelected(p, mask), layer)
+  const written = writePicture(picture)
+  return ed.enqueue(
+    async () => {
+      if (!(await written)) return void (ed.notice = refused)
+      noteCopy(doc, box)
+      if (!cut) return
+      await releaseHeld(ed)
+      const current = target()
+      if (current) doc.edit('cut', (p) => clearSelected(p, mask), current)
+    },
+    { ready: written, finish: cut, press: cut },
+  )
 }
 /** Ctrl/⌘+C, Ctrl/⌘+X: text selected on the page stays the browser's */
 export function onCopy(ed: EditorState, e: ClipboardEvent) {
@@ -109,7 +186,7 @@ export function onCopy(ed: EditorState, e: ClipboardEvent) {
   if (!ours(ed, e) || (text && !text.isCollapsed)) return
   e.preventDefault()
   e.stopImmediatePropagation()
-  void ed.track(copyPixels(ed, e.type === 'cut', ed.t('copyFailed')))
+  void copyPixels(ed, e.type === 'cut', ed.t('copyFailed'))
 }
 /** Ctrl/⌘+V: a picture on the clipboard; anything else, or a paste into a field, is left alone */
 export function onPaste(ed: EditorState, e: ClipboardEvent) {
@@ -121,5 +198,5 @@ export function onPaste(ed: EditorState, e: ClipboardEvent) {
   // Ctrl/⌘+Shift+V (its key press noted by editor/keys.ts): Paste in place
   const inPlace = ed.pasteInPlace
   ed.pasteInPlace = false
-  void ed.track(pastePicture(ed, file, inPlace))
+  void queuePaste(ed, file, inPlace)
 }

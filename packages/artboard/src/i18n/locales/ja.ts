@@ -277,22 +277,17 @@ export default {
   'Show notes': 'ノートを表示',
   'Hide notes': 'ノートを隠す',
   'Presenter view': '発表者ツール',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    '発表者ツール: ここにノートと次のスライドを表示し、スライドは別ウィンドウに表示します',
   'Slide {n} of {count}': 'スライド{n} / {count}',
   'Elapsed time': '経過時間',
   'Restart timer': 'タイマーをリセット',
-  'Drag the audience window to the projector and press F there for full screen':
-    '聴衆用ウィンドウをプロジェクターにドラッグし、そこでFキーを押すと全画面表示になります',
-  'Press F for full screen': 'Fキーで全画面表示',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'スライドショーを終了',
   'Next slide': '次のスライド',
   'End of slides': 'スライドショーの最後です',
   'Smaller text': '文字を小さく',
   'Larger text': '文字を大きく',
   'No notes for this slide': 'このスライドにノートはありません',
-  'Allow pop-ups to show the slides to your audience':
-    '聴衆にスライドを表示するには、ポップアップを許可してください',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '編集できるスライド(.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1186,6 +1181,8 @@ export default {
   Summary: 'サマリー',
   'Return to zoom': 'ズームに戻る',
   'Slide show options': 'スライドショーのオプション',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': '最初から',
   'From current slide': '現在のスライドから',
   'Next placeholder': '次のプレースホルダー',
@@ -2168,6 +2165,12 @@ export default {
   'An animated {format} has no sound.': 'アニメーション{format}には音声がありません。',
   'An animated picture from another app is shown still in the video.':
     '他のアプリのアニメーション画像は、ビデオ内では静止画として表示されます。',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     '読み取れなかったサウンドは省略されました：{names}',
   'Some motion is simplified in video: {effects}':
@@ -2974,11 +2977,9 @@ export default {
   'Used characters': '使用する文字のみ',
   'Info|document properties': '情報',
   'Title|document properties': 'タイトル',
-  'Author|document properties': '作成者',
   'Subject|document properties': 'サブタイトル',
   'Keywords|document properties': 'キーワード',
   'Category|document properties': '分類',
-  'Comments|document properties': 'コメント',
   'Company|document properties': '会社名',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'より新しいバージョンのGladOfficeが必要',

@@ -10,6 +10,9 @@ export default {
   redo: '重做',
   tools: '工具',
   brush: '画笔',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: '橡皮擦',
   smudge: '涂抹',
   text: '文字',
@@ -446,4 +449,5 @@ export default {
   rasterizeLayer: '栅格化图层',
   editShape: '编辑形状',
   makeShape: '创建形状',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

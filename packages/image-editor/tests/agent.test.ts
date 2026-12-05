@@ -130,9 +130,11 @@ describe('picture agent ops', () => {
       'select',
       'layer',
       'paint',
+      'pixel',
       'retouch',
       'picture',
       'frames',
+      'document',
     ])
     // the ops that need a browser or a model say so
     for (const op of ['selectSubject', 'selectDescription', 'removeBackground', 'upscale', 'text'])

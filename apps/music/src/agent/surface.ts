@@ -6,7 +6,9 @@
  */
 import {
   applyMusicOps,
+  audioTranscribeOp,
   checkScore,
+  loadStretchRhythm,
   musicOpCatalogBody,
   scoreImportFile,
   scoreText,
@@ -29,9 +31,17 @@ import {
   type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import { SCORE_IMPORT_EXTENSIONS } from '../formats'
-import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
-import type { MusicDoc } from '@gladoffice/music-core'
+import {
+  guideTool,
+  normalizeOps,
+  opAliasIndex,
+  opGroupTopics,
+  opNamesArray,
+  readGuide,
+} from '@gladoffice/platform/op-catalog'
+import type { MusicDoc, MusicOp } from '@gladoffice/music-core'
 import type { Address, MusicController } from '../controller.svelte'
 import { trackName } from '../names'
 import { en, translate, type MusicKey, type MusicStrings } from '../strings'
@@ -94,6 +104,8 @@ export function deletedBars(
 ): DestructiveNotice | null {
   if (!Array.isArray(input.ops)) return null
   if (scoreImportFile(input.ops)) return { kind: 'replace-document' }
+  const take = audioTranscribeOp(input.ops)
+  if (take) return takeOverNotes(doc, take)
   const result = applyMusicOps(doc, input.ops)
   // a batch the score refuses anyway (the only section, a bad op) is not asked about
   if ('failure' in result) return null
@@ -109,12 +121,89 @@ export function deletedBars(
     : null
 }
 
+/**
+ * A transcription's notice (music/hum.md, In the editor's AI panel): its length is known
+ * only once heard, so every bar of its track from its bar to the section's end that holds
+ * notes counts; any such bar asks.
+ */
+function takeOverNotes(
+  doc: MusicDoc,
+  take: Extract<MusicOp, { op: 'transcribeAudio' }>,
+): DestructiveNotice | null {
+  const section = doc.sections.find((s) => s.id === take.section)
+  const track = take.track ?? doc.tracks.find((t) => t.kind === 'notes')?.id
+  if (!section || !track) return null
+  const count = section.bars
+    .slice(take.bar - 1)
+    .filter((bar) => (bar.notes[track] ?? []).some((e) => e.pitch !== null)).length
+  return count ? { kind: 'delete-content', count, unit: 'bars' } : null
+}
+
+/** Before the dock's hard cap of 10 minutes: a call it gave up on never writes. */
+const LONG_CALL_MAX_MS = 9 * 60_000
+/** Well inside the dock's 30-second wait. */
+const ALIVE_MS = 10_000
+
+/** A long call's life (music/hum.md, In the editor's AI panel). */
+export interface LongCall {
+  /** aborted by Stop and at the call's own deadline */
+  readonly signal: AbortSignal
+  /** the share done, 0 to 10 */
+  progress(done: number): void
+  end(): void
+}
+
+/**
+ * Reports the call alive every 10 seconds, whatever it waits on, and stops it at 9
+ * minutes, before the dock gives up on it (agent-rpc.md, Long calls).
+ */
+function longCall<S>(run: AgentSurfaceRun<S>): LongCall {
+  const stop = new AbortController()
+  const onStop = () => stop.abort(run.signal.reason)
+  if (run.signal.aborted) onStop()
+  else run.signal.addEventListener('abort', onStop, { once: true })
+  let done = 0
+  const alive = setInterval(() => run.progress({ done, total: 10 }), ALIVE_MS)
+  const deadline = setTimeout(
+    () => stop.abort(new Error('Hearing the take took too long; nothing was written.')),
+    LONG_CALL_MAX_MS,
+  )
+  return {
+    signal: stop.signal,
+    progress(share) {
+      run.progress({ done: (done = share), total: 10 })
+    },
+    end() {
+      clearInterval(alive)
+      clearTimeout(deadline)
+      run.signal.removeEventListener('abort', onStop)
+    },
+  }
+}
+
+/** Where a batch holds a transcribeAudio op, by any of its names; -1 when it holds none. */
+function transcribeIndex(ops: unknown[]): number {
+  return normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops).findIndex(
+    (op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio',
+  )
+}
+
+/** Whether a batch holds stretchRhythm, by any casing or its snake_case alias. */
+const stretches = (ops: unknown): boolean =>
+  Array.isArray(ops) &&
+  ops.some(
+    (op) =>
+      String((op as { op?: unknown } | null)?.op ?? '')
+        .replaceAll('_', '')
+        .toLowerCase() === 'stretchrhythm',
+  )
+
 export const MUSIC_SYSTEM_PROMPT = [
   'You edit one music score open in the GladOffice music editor: sections of bars, a melody (notes tracks) and accompaniment generated from chord symbols (auto tracks), with synthesized instruments.',
   'Read with music_read before editing, then edit with music_apply. Before the first op of a group, read its fields with guide {topic}.',
   'Sections are addressed by id (Section id "a" in music_read), never its name; bars and notes are 1-based. Notes count within voice 1 (default) to 8. Each voice of a bar is exactly full: changing a duration consumes or leaves rests. Pitches are MIDI numbers or names such as "F#5"; durations are "1" (whole) "2" "4" "8" "16" "32" "64", with "." for one dot or ".." for two (one dot through 32nds, two through 16ths). Tuplets, grace notes, chords, expression and bar changes use the notes, expression and structure op groups; read guide for their fields.',
   'Use addTuplet/removeTuplet to group notes, insertGrace for a note before the beat, deleteVoice to remove an extra voice, setExpression for marks (dynamics pppp to ffff and accents such as sf or fp, hairpins and text crescendos, slurs, tremolo, ornaments, pizz./arco, 8va, expression words, rehearsal marks) and setBar for meter, key, tempo (also mid-bar tempoAt) and repeats. Op fields and defaults come from guide.',
-  'Tracks are added, copied, moved, deleted and frozen (an auto track into editable notes) with the tracks group; moveNotes moves selected notes by steps, semitones or in time; setLyrics writes a phrase of lyrics; paste, deleteNotes and clearBars are the clipboard; the sound group sets instruments, the mix (level, pan, reverb, mute, solo; per section with setSectionMix), accompaniment patterns per track, section or bar, and the master.',
+  'Tracks are added, copied, moved, deleted and frozen (an auto track into editable notes) with the tracks group; moveNotes moves selected notes by steps, semitones or in time; setLyrics writes a phrase of lyrics into a lyric version (the default unless version or lang is given; lang adds the version of that language when there is none; the words in another language are another version: addLyricVersion, renameLyricVersion, deleteLyricVersion, and selectLyricVersion for the one the score shows); paste, deleteNotes and clearBars are the clipboard; the sound group sets instruments, the mix (level, pan, reverb, mute, solo; per section with setSectionMix), accompaniment patterns per track, section or bar, and the master.',
   'music_check lists what is still wrong (overfull bars, notes out of range, unknown chords); music_harmonize suggests chords from the melody with alternatives without changing anything, and the harmonize or setChord ops apply them.',
   'To replace the score with one attached MusicXML, MXL, MIDI or ABC file, send importScore alone with file "attachment:0" (the first attachment) or "attachment:<id>".',
   'To find ready-made music, use music_library_search, and music_library_open to open a copy in a new tab.',
@@ -155,7 +244,7 @@ export function musicTools(): AgentToolCapability[] {
       tool: {
         name: 'music_read',
         description:
-          "The open score as text: settings, tracks with instruments, mix and patterns, then each section bar by bar in the .gladmusic file's own notation: the bar's marks and chord symbols (C G@3 = G at beat 3), then each track's events (pitch/duration[~][@velocity] then ;marks: C4+E4+G4/4 a chord, r a rest, ~ a tie, 3:2/8 a tuplet, D5/16;acciaccatura a grace note, ;mf ;staccato ;(1 ;lyric=Twin-, v2: before voice 2), the text setBarNotes takes back; and the check issues.",
+          "The open score as text: settings, the lyric versions (id, language, name, the default) and whether the instrument sounds are kept in the file, tracks with instruments, mix and patterns, then each section bar by bar in the .gladmusic file's own notation: the bar's marks and chord symbols (C G@3 = G at beat 3), then each track's events (pitch/duration[~][@velocity] then ;marks: C4+E4+G4/4 a chord, r a rest, ~ a tie, 3:2/8 a tuplet, D5/16;acciaccatura a grace note, ;mf ;staccato ;(1 ;lyric[en]=Twin- a syllable of lyric version en, v2: before voice 2), the text setBarNotes takes back; and the check issues.",
         inputSchema: {
           type: 'object',
           properties: { section: { type: 'string', description: 'only this section id' } },
@@ -263,6 +352,8 @@ export function createMusicAgentSurface(
 ): HostedAgentSurface<Address[]> {
   /** the history steps of each run */
   const runs = new Map<string, number[]>()
+  /** transcriptions the dock asked about, by their ops, and the score's revision then */
+  const assessed = new Map<string, number>()
   const topics = opGroupTopics(musicOpCatalogBody())
 
   async function apply(ops: unknown, run: AgentSurfaceRun<Address[]>): Promise<ToolExecution> {
@@ -273,15 +364,57 @@ export function createMusicAgentSurface(
         isError: true,
         summary: rejected,
       }
-    // hum to score from a file is the command line's and MCP server's (music/hum.md)
-    if (ops.some((op) => (op as { op?: unknown } | null)?.op === 'transcribeAudio'))
+    if (stretches(ops)) await loadStretchRhythm()
+    const before = controller.doc
+    // hum to score: an attached take, heard in Record melody's Worker (music/hum.md); with
+    // other ops it is refused for that first, as the command line refuses it
+    const take = audioTranscribeOp(ops)
+    const sungAt = transcribeIndex(ops)
+    if (!take && sungAt >= 0 && ops.length > 1)
       return {
-        output:
-          'transcribeAudio runs in the gladoffice command line and MCP server; in the editor the user records with Record melody.',
+        output: JSON.stringify({
+          applied: false,
+          failure: {
+            index: sungAt,
+            op: 'transcribeAudio',
+            reason: 'op_rejected',
+            error: 'Send transcribeAudio alone with an audio file.',
+          },
+        }),
         isError: true,
         summary: rejected,
       }
-    const before = controller.doc
+    let sung: object[] | undefined
+    if (take && !controller.readOnly && !controller.lockedElsewhere) {
+      const revision = controller.revision
+      // the dock asked about the bars at risk in the score as it was then
+      const asked = assessed.get(JSON.stringify(ops))
+      assessed.delete(JSON.stringify(ops))
+      try {
+        if (asked !== undefined && asked !== revision)
+          throw new Error(
+            'The score changed after this transcription was allowed; nothing was written. Send it again.',
+          )
+        // alive from the start, the module's first download included (music/hum.md)
+        const call = longCall(run)
+        try {
+          const { transcribeAttached } = await untilAborted(import('./transcribe'), call.signal)
+          sung = await transcribeAttached(before, readAttachment, run, take, call)
+        } finally {
+          call.end()
+        }
+        if (controller.revision !== revision)
+          throw new Error(
+            'The score changed while the take was read or heard; nothing was written. Read it again first.',
+          )
+      } catch (error) {
+        return {
+          isError: true,
+          output: error instanceof Error ? error.message : String(error),
+          summary: rejected,
+        }
+      }
+    }
     const file = scoreImportFile(ops)
     let imported: ImportResult | undefined
     if (file && !controller.readOnly && !controller.lockedElsewhere) {
@@ -303,7 +436,8 @@ export function createMusicAgentSurface(
         }
       }
     }
-    const result = controller.apply(ops, undefined, imported)
+    // the ops a take stands for land as one step, as the caller's one op
+    const result = controller.apply(sung ?? ops, undefined, imported)
     if ('failure' in result)
       return {
         output: JSON.stringify({ applied: false, failure: result.failure }),
@@ -360,7 +494,14 @@ export function createMusicAgentSurface(
         entry.tool.name === 'music_apply'
           ? {
               ...entry,
-              destructive: (input: Record<string, unknown>) => deletedBars(controller.doc, input),
+              destructive: async (input: Record<string, unknown>) => {
+                // a stretch is assessed by running it: its engine loads first
+                if (stretches(input.ops)) await loadStretchRhythm()
+                // a transcription is allowed for the score as it is now (music/hum.md)
+                if (Array.isArray(input.ops) && audioTranscribeOp(input.ops))
+                  assessed.set(JSON.stringify(input.ops), controller.revision)
+                return deletedBars(controller.doc, input)
+              },
             }
           : entry,
       ),

@@ -62,9 +62,10 @@ summary {
 }
 .docs-nav {
   position: sticky;
-  top: 72px;
+  /* under the sticky top bar (apps/web/src/topbar.css sets its height) */
+  top: calc(var(--shell-bar-height) + 8px);
   align-self: start;
-  max-height: calc(100vh - 96px);
+  max-height: calc(100vh - var(--shell-bar-height) - 32px);
   overflow-y: auto;
   font-size: 14px;
 }
@@ -139,7 +140,7 @@ summary {
 .docs-main h2,
 .docs-main h3,
 .docs-main h4 {
-  scroll-margin-top: 80px;
+  scroll-margin-top: calc(var(--shell-bar-height) + 16px);
   overflow-wrap: break-word;
 }
 .docs-main p,

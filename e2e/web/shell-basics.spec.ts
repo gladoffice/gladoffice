@@ -283,6 +283,67 @@ test('the active tab scrolls into view in a full strip without moving the page',
   expect(await pageStill()).toBe(true)
 })
 
+test('the "+" menu shows which item has the keyboard focus in forced colours and makes a new document', async ({
+  page,
+}) => {
+  // docs/spec/shell.md, Header › New tab
+  await page.emulateMedia({ forcedColors: 'active' })
+  const plus = page.locator('#bar-open-button')
+  await plus.focus()
+  await page.keyboard.press('Enter')
+  const menu = page.locator('#new-tab-menu')
+  await expect(menu).toBeVisible()
+  const items = menu.locator('[role="menuitem"]')
+  const ring = () =>
+    page.evaluate(() => {
+      const style = getComputedStyle(document.activeElement!)
+      return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2
+    })
+  await expect(items.first()).toBeFocused()
+  expect(await ring()).toBe(true)
+  await page.keyboard.press('ArrowRight')
+  await expect(items.nth(1)).toBeFocused()
+  expect(await ring()).toBe(true)
+  await page.keyboard.press('End')
+  await expect(items.last()).toBeFocused()
+  expect(await ring()).toBe(true)
+  // a press outside closes it
+  await page.mouse.click(5, 400)
+  await expect(menu).toBeHidden()
+  // a kind from the menu opens a new document of that kind in a tab
+  await page.emulateMedia({ forcedColors: 'none' })
+  await plus.click()
+  await menu.locator('[data-kind="sheets"]').click()
+  await expect(menu).toBeHidden()
+  await expect(page.locator('.tab[aria-selected="true"].sheets')).toBeVisible()
+  await editor(page, 'sheets')
+  // the focus moving into the editor (Ctrl+F6) closes it
+  await plus.click()
+  await expect(menu).toBeVisible()
+  await expect(items.first()).toBeFocused()
+  await page.keyboard.press('Control+F6')
+  await expect(menu).toBeHidden()
+})
+
+test("a tab's name field in the dark theme keeps the active tab's colour and the bar its shade", async ({
+  page,
+}) => {
+  // docs/spec/shell.md, Header › Tabs › Look; no transition, so each colour is the final one
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.evaluate(() => localStorage.setItem('gladoffice.ui.theme', 'dark'))
+  await page.reload()
+  await dropFile(page, 'Rename me.txt', Buffer.from('text'), 'text/plain')
+  await editor(page, 'code')
+  const background = (selector: string) =>
+    page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundColor)
+  const tab = await background('.tab[aria-selected="true"]')
+  const bar = await background('header.shell-bar')
+  await page.locator('.tab[aria-selected="true"] .tab-title').dblclick()
+  await expect(page.locator('.tab-rename')).toBeFocused()
+  expect(await background('.tab-rename')).toBe(tab)
+  await expect.poll(() => background('header.shell-bar')).toBe(bar)
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test(`the failure panel's links use the accent colour in ${theme}`, async ({ page }) => {
     // docs/spec/quality.md, Bug reports › The addresses look like the app's links

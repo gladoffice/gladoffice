@@ -17,7 +17,6 @@ export const GROUPS = [
       ['shortcuts.keys.rectangle', 'shortcuts.rectangleTool'],
       ['shortcuts.keys.ellipse', 'shortcuts.ellipseTool'],
       ['shortcuts.keys.line', 'shortcuts.lineTool'],
-      ['shortcuts.keys.polygon', 'shortcuts.polygonTool'],
       ['shortcuts.keys.pen', 'shortcuts.penTool'],
       ['shortcuts.keys.text', 'shortcuts.textTool'],
       ['bones.toolKey', 'bones.toolShortcut'],

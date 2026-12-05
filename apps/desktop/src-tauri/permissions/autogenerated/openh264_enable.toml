@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-openh264-enable"
+description = "Enables the openh264_enable command without any pre-configured scope."
+commands.allow = ["openh264_enable"]
+
+[[permission]]
+identifier = "deny-openh264-enable"
+description = "Denies the openh264_enable command without any pre-configured scope."
+commands.deny = ["openh264_enable"]

@@ -62,7 +62,10 @@
       (picture) => {
         if (!open) return
         type = picture.type
-        doc = docFrom(picture, en.background)
+        const opened = docFrom(picture, en.background)
+        // a small picture opens in Pixel art mode, remembered by its address (Pixel art)
+        opened.openedAs = typeof from === 'string' ? from : ''
+        doc = opened
       },
       (error) => {
         if (open) failed = error?.name === 'HeicUnsupported' ? 'heicUnsupported' : 'cannotOpen'
@@ -80,8 +83,7 @@
   async function apply(newTab = false) {
     if (!doc) return
     // what is under way lands before the picture is read (a text waiting for its font)
-    await editor?.landed()
-    const flat = doc.flatten()
+    const flat = editor ? await editor.enqueue(() => doc!.flatten()) : doc.flatten()
     const jpeg = type === 'image/jpeg' && !hasTransparency(flat)
     const blob = await encode(flat, jpeg ? 'image/jpeg' : 'image/png')
     finish({

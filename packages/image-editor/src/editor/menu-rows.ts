@@ -12,8 +12,8 @@ import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import { copyPixels, pasteFromMenu } from './actions'
-import { contentAwareFill, fitCanvas, removeBackground, turnImage } from './long-actions'
+import { contentAwareFill, copyPixels, pasteFromMenu, smartUpscale } from './actions'
+import { fitCanvas, removeBackground, turnImage } from './long-actions'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
@@ -24,9 +24,7 @@ export { default as FeatherRow } from './FeatherRow.svelte'
 
 /** Edit › Cut and Copy: the write starts inside the click; refused, the status bar names the keys */
 const copyFromMenu = (ed: EditorState, cut: boolean) =>
-  void ed.track(
-    copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') })),
-  )
+  void copyPixels(ed, cut, ed.t('copyPressKeys', { keys: ed.keyHint(cut ? 'cut' : 'copy') }))
 
 /**
  * Layer › Rasterize layer (docs/spec/image-editor.md, Layer model › Shape layers): the active
@@ -41,11 +39,9 @@ function rasterizeRow(ed: EditorState): Row {
     // the layer active at the click, after what is still landing (a restyle waiting for its
     // font), so it rasterizes that
     run: () => {
-      const target = ed.doc.layers[ed.doc.active]
-      void ed.track(
-        Promise.allSettled([...ed.pending])
-          .then(() => import('../shape/rasterize'))
-          .then((m) => m.rasterizeLayer(ed.doc, target)),
+      const target = ed.doc.captureTarget(ed.doc.layers[ed.doc.active])
+      void ed.enqueue(async () =>
+        (await import('../shape/rasterize')).rasterizeLayer(ed.doc, target),
       )
     },
     disabled: ed.busy || !(layer?.shape || layer?.text),
@@ -55,7 +51,14 @@ function rasterizeRow(ed: EditorState): Row {
 
 /** Recognize text's dialog beside the canvas (src/ocr/), loaded when the row is chosen */
 async function recogniseText(ed: EditorState) {
-  settle(ed)
+  // the pending transform or crop is applied in a turn of its own, as a step (Busy); during a
+  // long action the row does nothing, and an editor closing meanwhile opens no dialog
+  if (ed.busy) return
+  try {
+    await ed.enqueue(() => settle(ed))
+  } catch {
+    return
+  }
   const { default: dialog } = await import('../ocr/OcrDialog.svelte')
   ed.ctx.dialog(dialog, { style: { font: ed.font, bold: ed.bold, color: ed.colors.foreground } })
 }
@@ -69,6 +72,10 @@ type Row = {
   run?: () => void
   disabled?: boolean
   mark?: string
+  /** a checkbox row's state (Image › Pixel art) */
+  checked?: boolean
+  /** the row's tooltip: what it does, or what it needs first */
+  title?: string
   /** a submenu row's groups (Image › Adjustments, Image rotation) */
   sub?: Section[]
 }
@@ -93,6 +100,20 @@ const ADJUSTMENTS: readonly (readonly string[])[] = [
   ['desaturate'],
 ]
 const SIZES = ['imageSize', 'canvasSize']
+
+/**
+ * Content-aware fill of the selection, at once (Select and Edit menus; docs/spec/image-editor.md,
+ * Tools › Content-aware fill): disabled without a selection, its tooltip then says to make one
+ */
+const fillRow = (ed: EditorState, mark: string): Row => ({
+  id: 'content-aware-fill',
+  label: ed.t('contentAwareFill'),
+  keys: ed.keyHint('contentAwareFill'),
+  run: () => void contentAwareFill(ed),
+  disabled: ed.busy || !ed.hasSelection,
+  title: lateText(ed.code, ed.hasSelection ? 'contentAwareFillTip' : 'selectAreaFirst'),
+  mark,
+})
 
 const commandRow = (ed: EditorState, command: CommandDef): Row => ({
   id: command.id,
@@ -121,7 +142,7 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
   const fit: Row = {
     id: 'fit-canvas',
     label: ed.t('fitCanvas'),
-    run: () => void fitCanvas(ed),
+    run: () => void ed.enqueue(() => fitCanvas(ed), { finish: true }),
     disabled: ed.busy,
     mark: 'data-pe-fit-canvas',
   }
@@ -129,11 +150,7 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
   const upscale: Row = {
     id: 'upscale',
     label: `${lateText(ed.code, 'upscaleEnhance')}…`,
-    run: () => {
-      // the layer active at the click, whatever is chosen while the command's code loads
-      const layer = ed.doc.layers[ed.doc.active]
-      void import('../size/upscale-command').then((m) => m.upscalePicture(ed, layer))
-    },
+    run: () => void smartUpscale(ed),
     disabled: ed.busy || !!ed.doc.layers[ed.doc.active]?.kind,
     mark: 'data-pe-command-upscale',
   }
@@ -145,6 +162,17 @@ function imageSections(ed: EditorState, rotation: Section[], tools: Section): Se
     [...sizes.slice(0, 1), upscale, ...sizes.slice(1), fit],
     sub('image-rotation', 'imageRotation', rotation),
     tools,
+    // Image › Pixel art, the picture's mode (docs/spec/image-editor.md, Pixel art)
+    [
+      {
+        id: 'pixel-art',
+        label: ed.t('pixelArt'),
+        checked: ed.pixel.on,
+        run: () => void import('../pixel/mode').then((m) => m.toggle(ed)),
+        disabled: ed.busy,
+        mark: 'data-pe-pixel-art',
+      },
+    ],
     ...packs.map((section) => section.filter((row) => !taken.has(row.id))),
   ]
 }
@@ -158,7 +186,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
   ): Row => ({
     id,
     label: ed.t(label),
-    run: () => void turnImage(ed, way),
+    run: () => void ed.enqueue(() => turnImage(ed, way), { finish: true }),
     disabled: ed.busy,
     mark,
   })
@@ -213,6 +241,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
               mark: 'data-pe-paste-in-place',
             },
           ],
+          [fillRow(ed, 'data-pe-edit-fill')],
         ]
       : id === 'select'
         ? [
@@ -235,7 +264,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 label: ed.t('reselect'),
                 keys: ed.keyHint('reselect'),
                 run: () => reselect(ed),
-                disabled: !ed.dropped,
+                disabled: ed.dropped?.geometry !== ed.doc.geometry,
               },
               {
                 id: 'invert',
@@ -245,16 +274,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 mark: 'data-pe-invert',
               },
             ],
-            [
-              {
-                id: 'content-aware-fill',
-                label: ed.t('contentAwareFill'),
-                run: () => void contentAwareFill(ed),
-                disabled: ed.busy || !ed.hasSelection,
-                mark: 'data-pe-menu-fill',
-              },
-              ...packSections(ed, 'select').flat(),
-            ],
+            [fillRow(ed, 'data-pe-menu-fill'), ...packSections(ed, 'select').flat()],
           ]
         : id === 'image'
           ? imageSections(
@@ -303,11 +323,22 @@ function toEntries(groups: Section[], id: BarMenu): MenuBarEntry[] {
         label: row.label,
         disabled: row.disabled,
         command: `image.${id}.${row.id}`,
-        attrs: row.mark ? { [row.mark]: '' } : undefined,
+        attrs:
+          row.mark || row.title
+            ? {
+                ...(row.mark ? { [row.mark]: '' } : {}),
+                ...(row.title ? { title: row.title } : {}),
+              }
+            : undefined,
       }
       return row.sub
         ? { ...common, entries: toEntries(row.sub, id) as MenuBarRow[], view: MenuBarSubmenu }
-        : { ...common, shortcut: row.keys || undefined, run: row.run! }
+        : {
+            ...common,
+            shortcut: row.keys || undefined,
+            run: row.run!,
+            ...(row.checked === undefined ? {} : { checked: row.checked, checkbox: true }),
+          }
     }),
   ])
 }

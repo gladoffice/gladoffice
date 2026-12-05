@@ -458,10 +458,8 @@ export const fr = {
   dlgDocPropsTitle: 'Propriétés du document',
   dlgDocInfo: 'Infos',
   dlgDocInfoTitle: 'Titre',
-  dlgDocInfoAuthor: 'Auteur',
   dlgDocInfoSubject: 'Objet',
   dlgDocInfoKeywords: 'Mots clés',
   dlgDocInfoCategory: 'Catégorie',
-  dlgDocInfoComments: 'Commentaires',
   dlgDocInfoCompany: 'Société',
 } satisfies Record<keyof typeof zh, string>

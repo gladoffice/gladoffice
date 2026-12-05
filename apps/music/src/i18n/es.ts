@@ -617,4 +617,6 @@ export default {
   issueUnknownPreset:
     'Esta versión no incluye el instrumento «{preset}». En su lugar, la pista se reproduce con {fallback}.',
   issueUnusedParam: 'Ya no se usa el ajuste «{parameter}» de {preset}.',
+  scoreNotSaved:
+    'The score was not saved: it would not open again. Undo the last change, then save again.',
 } satisfies MusicStrings

@@ -56,6 +56,15 @@ export function clock(seconds: number): string {
   return `${hms(h, m, s)}.${String(ms).padStart(3, '0')}`
 }
 
+/** a range's length in seconds, "0.250" ("0,250" in German): the end less the start as
+ *  `clock` shows them, both rounded to the millisecond, in the UI language's number format */
+export function seconds(from: number, to: number, lang: string): string {
+  const ms = Math.round(to * 1000) - Math.round(from * 1000)
+  return new Intl.NumberFormat(lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(
+    ms / 1000,
+  )
+}
+
 /** a ruler tick: "0:00.5", "0:02", "1:00:00" */
 export function rulerLabel(seconds: number): string {
   const { h, m, s, ms } = parts(seconds)

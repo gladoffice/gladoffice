@@ -480,7 +480,9 @@ fn build_sheet(text: &str, delimiter: char) -> Result<CsvSheet, SidecarError> {
                 column,
                 value: Some(match numeric_value(field) {
                     Some(number) => CellValue::Number(number),
-                    None => CellValue::String(field.to_owned()),
+                    // kept whole: a CSV saved in place must not lose text from cells the
+                    // user never edited (no cut to Excel's cell limit here)
+                    None => CellValue::String(field.into()),
                 }),
                 formula: None,
                 array_ref: None,

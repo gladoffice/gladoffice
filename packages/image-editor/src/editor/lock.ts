@@ -5,20 +5,20 @@
 // new layer), the eyedropper, hand and zoom work on a locked layer. On a shape or text layer
 // the same press asks to rasterize it first (Layer model › Shape layers; Tools › Text stays
 // editable).
+import type { PictureDoc } from '../doc'
+import type { ToolContext } from '../tools/context'
 import type { ToolId } from '../tools/registry'
 import type { EditorState } from './state.svelte'
 
 const CHANGES_LAYER: ReadonlySet<ToolId> = new Set<ToolId>([
   'move',
-  'spotHeal',
   'heal',
   'patch',
-  'contentAwareFill',
   'brush',
+  'pencil',
   'stamp',
   'eraser',
   'gradient',
-  'bucket',
   'blur',
   'sharpen',
   'smudge',
@@ -26,8 +26,36 @@ const CHANGES_LAYER: ReadonlySet<ToolId> = new Set<ToolId>([
   'burn',
 ])
 
+type Target = ReturnType<PictureDoc['captureTarget']>
+
+function askRasterize(ctx: ToolContext, target: Target) {
+  void import('../shape/rasterize').then((m) => m.askRasterize(ctx, target))
+}
+
+/** Check the requested paint surface when the deferred edit is ready to write. */
+export function capturePaintTarget(ctx: ToolContext) {
+  const target = ctx.doc.captureTarget()
+  return () => {
+    ctx.doc.settle()
+    const layer = target()
+    if (!layer || ctx.doc.lockedLayer(layer)) return
+    if (layer.kind) {
+      ctx.notice(ctx.t('noPixels'))
+      return
+    }
+    if (!layer.shape && !layer.text) return layer
+    askRasterize(ctx, target)
+  }
+}
+
 /** the tools whose Alt-press only samples (a colour, a clone source): it never changes the layer */
-const SAMPLES_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>(['brush', 'eraser', 'stamp', 'heal'])
+const SAMPLES_WITH_ALT: ReadonlySet<ToolId> = new Set<ToolId>([
+  'brush',
+  'pencil',
+  'eraser',
+  'stamp',
+  'heal',
+])
 
 /**
  * true when the press of the active tool must not start: its layer is locked (with the
@@ -39,6 +67,6 @@ export function refusesLocked(ed: EditorState, alt = false): boolean {
   if (ed.mode || !CHANGES_LAYER.has(tool) || (alt && SAMPLES_WITH_ALT.has(tool))) return false
   if (doc.lockedLayer()) return true
   if (!(doc.layer.shape || doc.layer.text) || (tool === 'move' && !doc.selection)) return false
-  void import('../shape/rasterize').then((m) => m.askRasterize(ed))
+  askRasterize(ed.ctx, doc.captureTarget())
   return true
 }

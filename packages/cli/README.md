@@ -88,7 +88,7 @@ gladoffice create --type docx --from report.md --out report.docx   # or --from f
 gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [--revisions] [--header-footer] --json
 gladoffice docs apply report.docx --ops ops.json [--dry-run]   # target: {"id":"1A2B3C4D"} (docs read's id), blockIndexes, nodeType…
 gladoffice docs check report.docx --json                    # also fake_heading (bold or large body lines), with a setHeadingLevel fix
-echo '[{"op":"setDocumentInfo","title":"Q3 report","author":""}]' | gladoffice docs apply report.docx --ops -   # the file's Info (also sheet, slides, design); read gives detail.info
+echo '[{"op":"setDocumentInfo","title":"Q3 report","authors":[]}]' | gladoffice docs apply report.docx --ops -   # the file's Info (also sheet, slides, design; audio: a project's meta and a sound's tags, with album and date); read gives detail.info
 gladoffice convert report.docx --to gladdoc --out report.gladdoc [--folder]   # a document kept in git (also: convert report.docx report.gladdoc/)
 gladoffice gladdoc check report.gladdoc   # after a git merge: conflict markers, unknown fields, ids, with file and line
 gladoffice convert book.xlsx --to gladsheet --out book.gladsheet [--folder]   # a workbook kept in git (also: convert book.xlsx book.gladsheet/)
@@ -119,10 +119,10 @@ gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--quiet] [--ou
 gladoffice music check song.gladmusic --json
 gladoffice music conform song.gladmusic --anchors anchors.json [--pulse 0.25] [--apply] --json   # a bar plan that puts the film's hits on downbeats
 gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30] [--tail]
-gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment]   # the notation; png needs a local Chrome
+gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment] [--allow-missing-fonts]   # the notation; png needs a local Chrome; a PDF refuses lyrics no font draws unless allowed
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--tag wedding] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
-gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (with the music library: GLADOFFICE_MUSIC_LIBRARY)
+gladoffice music open celtic-03 --out jig.gladmusic [--lang fr]   # a copy of a library piece, a song with its words in --lang when the library has them (with the music library: GLADOFFICE_MUSIC_LIBRARY)
 gladoffice image read photo.webp [--part layers|selection|history|pixels|preview] [--preview seen.png]   # as the image editor's AI reads it, with a preview PNG to open
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
 gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
@@ -584,7 +584,7 @@ the user's settings, and an npm `.cmd` wrapper on Windows as node and its script
 Over MCP, `live_status` lists the apps and tabs without asking the user and
 `live_connect [app] [page_id]` connects, then adds one `live_<tool>` per control tool
 (the live catalog, announced with `tools/list_changed`): `live_tabs_list`,
-`live_tab_activate`, `live_tab_close`, `live_recent_list`, `live_templates_search`,
+`live_tab_activate`, `live_tab_close`, `live_tab_playback`, `live_recent_list`, `live_templates_search`,
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,
 `live_file_open`, `live_document_version_history`, `live_document_save`, `live_document_save_as`,
 `live_document_export`, `live_document_mark_saved`, `live_undo`, `live_redo`,

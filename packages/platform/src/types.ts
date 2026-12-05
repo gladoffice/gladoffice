@@ -13,6 +13,7 @@ import type { RangeReader } from './write-guard'
 import type { FontEmbedSetting, FontEmbedState } from './font-embed'
 import type { DirectoryHandleLike } from './directory-handle'
 import type { NewerFormat } from './newer-format'
+import type { FrontSignal } from './front'
 export type EditorKind =
   | 'docs'
   | 'sheets'
@@ -96,9 +97,17 @@ export interface EditorContext {
   onDocKind?(kind: NonNullable<DesignBlank['kind']>): void
   /**
    * Whether the document makes sound in the page now, reported when it changes: the
-   * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing).
+   * shell's tab shows a speaker (docs/spec/shell.md, Tabs › Playing). With `detail`, the
+   * editor takes the tab's commands (`EditorHandle.playback`; shell.md, Playback control
+   * on the tab); report through `playbackReporter` (`@gladoffice/platform/playback`).
    */
-  onPlaying?(playing: boolean): void
+  onPlaying?(playing: boolean, detail?: PlaybackDetail): void
+  /**
+   * Whether the editor's tab is in front. Behind, the editor stops its rendering loops,
+   * observer-driven re-layout, previews and idle prefetch, and keeps autosave, running
+   * exports and playing sound (docs/spec/shell.md, Background tabs rest).
+   */
+  front?: FrontSignal
   /**
    * A long action runs that closing the tab would stop (an export): what closing stops,
    * as a sentence in the user's language; null when it ends. Closing the tab then asks
@@ -290,6 +299,11 @@ export interface EditorSaveOptions {
    */
   fonts?: FontEmbedSetting
   /**
+   * Bytes for somewhere other than the document's own file (an AI's delivery, Duplicate,
+   * Hidden data): an editor leaves the user's open dialog alone.
+   */
+  copy?: boolean
+  /**
    * A slow step (a format conversion downloading, starting or running) is still moving;
    * each call restarts the shell's capture timeout, so only a stalled save times out.
    */
@@ -358,9 +372,16 @@ export interface LibraryOpenOptions {
 export type LibraryInsertItem =
   /**
    * a picture's bytes and its title in the interface language (the Image editor's layer
-   * name); `into: 'background'` for the page's background
+   * name); `into: 'background'` for the page's background; `pixelated` for pixel art, placed
+   * at a whole multiple of its size and drawn with nearest-neighbour pixels
    */
-  | { library: 'pictures'; file: OfficeFile; name?: string; into?: 'background' }
+  | {
+      library: 'pictures'
+      file: OfficeFile
+      name?: string
+      into?: 'background'
+      pixelated?: true
+    }
   /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
   | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
@@ -372,6 +393,24 @@ export type LibraryInsertItem =
   | { library: 'templates'; id: string; lang: string }
 
 /**
+ * What an editor that controls its playback reports with `onPlaying` (docs/spec/shell.md,
+ * Playback control on the tab). Times are in seconds.
+ */
+export interface PlaybackDetail {
+  /** stopped part-way: Play goes on from `position` */
+  paused?: boolean
+  position?: number
+  /** the whole length; absent when unknown */
+  length?: number
+  /** whether the `seek` command works */
+  seekable?: boolean
+}
+
+/** A command from the tab's playback control (`EditorHandle.playback`). */
+export type PlaybackCommand =
+  { action: 'play' | 'pause' | 'stop' } | { action: 'seek'; /** seconds */ position: number }
+
+/**
  * The synchronous last step of a library insert (libraries.md, 3): true when it went in.
  * `cancel`, when the preparation changed editor state of its own (a PDF's edit session), puts
  * it back when the step does not run or does not take the item.
@@ -379,6 +418,11 @@ export type LibraryInsertItem =
 export type LibraryApply = (() => boolean) & { cancel?: () => void }
 
 export interface EditorHandle {
+  /**
+   * The tab's playback control (docs/spec/shell.md, Playback control on the tab): only
+   * editors that report `onPlaying` with a detail get commands.
+   */
+  playback?(command: PlaybackCommand): void
   /** Optional, guarded editor operations for the shared explicit-action agent. */
   agent?: AgentSurface
   /** The editor's batch edit queue for the shared agent panel (Docs). */
@@ -496,6 +540,12 @@ export interface SaveOptions {
   onPick?(): void
   /** The target is known and the bytes are about to be written (or downloaded). */
   onWrite?(): void
+  /**
+   * The id of the file a copy is made from (Save As another format): the desktop dialog
+   * starts in that file's folder, the copy having an id of its own (docs/spec/desktop.md,
+   * Dialog start folder).
+   */
+  startFrom?: string
 }
 export type RenameOutcome = 'moved' | 'save-as' | 'none'
 export interface SaveResult {
@@ -755,6 +805,8 @@ export interface BrowserPickers {
   showSaveFilePicker?(options: {
     suggestedName: string
     types?: PickerType[]
+    /** The desktop app: the path of the file a Save As started from, where the dialog starts */
+    currentPath?: string
   }): Promise<BrowserFileHandle>
   /** Chromium and the desktop app: a folder for a package's folder form (gladdoc.md) */
   showDirectoryPicker?(options: { mode: 'readwrite' }): Promise<DirectoryHandleLike>

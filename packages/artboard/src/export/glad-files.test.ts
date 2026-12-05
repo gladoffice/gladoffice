@@ -197,6 +197,20 @@ describe('.glad schema 6 files', () => {
     ).rejects.toThrow(`pages/${first}.json is not JSON`)
   })
 
+  // docs/spec/editors/design-slide-tools.md, Present button and its menu
+  it('show loop survives a save, and a malformed one is dropped', async () => {
+    const doc = deck(2)
+    doc.show = { loop: true }
+    expect((await readGlad(await writeGlad(doc))).show).toEqual({ loop: true })
+    const files = new Map(gladJsonEntries(deck(2)))
+    const document = JSON.parse(files.get('document.json')!)
+    for (const show of [{ loop: 'false' }, { loop: 1 }, 'loop', null, { loop: false }]) {
+      files.set('document.json', JSON.stringify({ ...document, show }))
+      const back = await readGlad(packageOfFiles(Object.fromEntries(files)))
+      expect(back.show, JSON.stringify(show)).toBeUndefined()
+    }
+  })
+
   it('a .glad with the new roles keeps alt, post and the standard pages', async () => {
     const doc = { ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const }
     doc.site = { standardPages: { article: true } }

@@ -43,7 +43,6 @@ export default {
   'tool.rectangle': 'Rectangle',
   'tool.ellipse': 'Ellipse',
   'tool.line': 'Ligne',
-  'tool.polygon': 'Polygone',
   'tool.pen': 'Plume',
   'tool.text': 'Texte',
   'tool.pan': 'Main',
@@ -64,12 +63,8 @@ export default {
   'canvas.zoomSlider': 'Zoom',
   'canvas.fitWidth': 'Ajuster à la largeur',
   'canvas.fitPage': 'Ajuster à la page',
-  'canvas.emptyTitle': 'Canevas vide',
-  'canvas.emptyHint': 'Choisissez un outil de forme pour dessiner votre premier calque.',
   'canvas.hint.shape': 'Faites glisser pour dessiner. Maj conserve les proportions.',
   'canvas.hint.line': 'Faites glisser pour tracer une ligne. Maj aligne l’angle sur 45°.',
-  'canvas.hint.polygon':
-    'Cliquez pour ajouter des points. Cliquez sur le premier point, double-cliquez ou appuyez sur Entrée pour terminer. Retour arrière supprime le dernier point, Échap annule.',
   'canvas.hint.pen':
     'Cliquez pour un angle, faites glisser pour une courbe. Cliquez sur le premier point pour fermer, appuyez sur Entrée ou Échap pour terminer. Retour arrière supprime le dernier point.',
   'canvas.hint.text':
@@ -366,6 +361,7 @@ export default {
     'Ce navigateur ne peut pas écrire de MP4 ; la vidéo a donc été enregistrée au format WebM.',
   'export.video.fallbackMp4':
     'Ce navigateur ne peut pas écrire de WebM ; la vidéo a donc été enregistrée au format MP4.',
+  'export.video.openh264': 'Encoded with {credit}',
   'export.text': 'Texte',
   'export.text.embed': 'Intégrer les polices',
   'export.text.embedHint': 'Le texte reste du texte et s’affiche correctement partout.',
@@ -443,7 +439,6 @@ export default {
   'shortcuts.rectangleTool': 'Outil Rectangle',
   'shortcuts.ellipseTool': 'Outil Ellipse',
   'shortcuts.lineTool': 'Outil Ligne',
-  'shortcuts.polygonTool': 'Outil Polygone',
   'shortcuts.penTool': 'Outil Plume',
   'shortcuts.textTool': 'Outil Texte',
   'shortcuts.handTool': 'Outil Main',
@@ -497,7 +492,6 @@ export default {
   'shortcuts.keys.rectangle': 'R',
   'shortcuts.keys.ellipse': 'E',
   'shortcuts.keys.line': 'L',
-  'shortcuts.keys.polygon': 'G',
   'shortcuts.keys.pen': 'P',
   'shortcuts.keys.text': 'T',
   'shortcuts.keys.hand': 'H',

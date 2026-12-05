@@ -779,12 +779,20 @@ export const kindBuild = {
     ],
     onUseAfterOpen: [
       {
-        module: /\/apps\/music\/src\/hum\/HumRecord\.svelte$/,
-        why: 'Record melody: its dialog, capture and analysis, with the Worker its code names (music/hum.md), so a first offline use finds them',
+        module: /\/apps\/music\/src\/(hum\/HumRecord|Transpose)\.svelte$/,
+        why: 'Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md) and the Transpose dialog with Note values (music/editor.md), so a first offline use finds them',
       },
       {
         module: /\/apps\/music\/src\/import-score\.ts$/,
         why: 'Open and Import of MusicXML, MXL, MIDI and ABC: the import Worker its code names (music/interchange.md), so a first offline import finds it',
+      },
+      {
+        module: /\/packages\/music-core\/src\/synth\/voice-check\.ts$/,
+        why: 'the check of kept instrument sounds, which opening a song that keeps them loads (music.md, Instrument sounds as data), so a first offline open finds it',
+      },
+      {
+        module: /\/packages\/music-core\/src\/file-package\.ts$/,
+        why: 'the reader of a .gladmusic package with samples (format-ops.md, Kept instrument sounds), so a first offline open finds it',
       },
     ],
     workerPartsOnUse: [
@@ -801,7 +809,7 @@ export const kindBuild = {
     likelyAfterOpen: [
       {
         module: /\/packages\/image-editor\/src\/(?:codec|editor\/long-actions)\.ts$/,
-        why: 'the decoders and encoders (an opened file, every Save and export) and the long actions with what Apply, Save and a batch wait for (landed, quiesce; image-editor.md, Busy and Budgets)',
+        why: 'the decoders and encoders (an opened file, every Save and export) and the long actions the document queue runs (Patch, fills, paste and drop, turns; image-editor.md, Busy and Budgets)',
       },
     ],
   },

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The ABC reader's lyric lines (abc-read.ts), w: fields under a voice's notes.
 import type { NoteEvent } from '../model'
+import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import type { ReportFn, Voice } from './abc-read-types'
 
 // ── lyrics (ABC 2.1 §5.1) ──
@@ -74,8 +75,10 @@ export function lyrics(v: Voice, text: string, report: ReportFn) {
     if (!textOut.trim()) continue
     const syllabic = inWord ? (token.hyphen ? 'middle' : 'end') : token.hyphen ? 'begin' : undefined
     inWord = token.hyphen
+    // ABC does not say the language: one version `und` (finishImportedLyrics)
     lastLyric = {
       text: textOut,
+      version: UNKNOWN_LYRIC_LANG,
       ...(verse > 1 ? { verse } : {}),
       ...(syllabic ? { syllabic } : {}),
     }

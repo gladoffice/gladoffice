@@ -3,7 +3,7 @@
 // Icon data copied verbatim from lucide 1.53.0: the icons of parts that load on use (the Text
 // tool's options, the shape layers' badge, the Move tool's Align, flip and turn buttons, the Layers
 // panel's groups, the Edit picture modal's Undo and Redo, the frame strip's and Batch convert's
-// X), apart from icons.ts, whose icons are in the image
+// X, the Pixel grid button), apart from icons.ts, whose icons are in the image
 // editor's first open (docs/spec/image-editor.md, Budgets).
 import type { IconNode } from './icons'
 
@@ -26,6 +26,15 @@ export const Shapes: IconNode = [
 export const Underline: IconNode = [
   ['path', { d: 'M6 4v6a6 6 0 0 0 12 0V4' }],
   ['line', { x1: '4', x2: '20', y1: '20', y2: '20' }],
+]
+
+// the status bar's Pixel grid button (Pixel art)
+export const Grid3x3: IconNode = [
+  ['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }],
+  ['path', { d: 'M3 9h18' }],
+  ['path', { d: 'M3 15h18' }],
+  ['path', { d: 'M9 3v18' }],
+  ['path', { d: 'M15 3v18' }],
 ]
 
 // the Move tool's Align buttons (Tools › Move, Align)

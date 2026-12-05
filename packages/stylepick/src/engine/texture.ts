@@ -8,20 +8,21 @@ import type { WriteCtx } from './text'
 /**
  * Removes the page's top-level textures and inserts the style's one above the leading grounds,
  * with a fixed id; a page whose texture the user set is left as it is, and masters get none.
+ * Whether the page now has the style's texture (none included).
  */
 export function writeTexture(
   page: Page,
   doc: ArtboardDocument,
   ctx: WriteCtx,
   master = false,
-): void {
-  if (master) return
+): boolean {
+  if (master) return false
   const textures = page.elements.filter((el) => el.deco === 'texture')
-  if (textures.some((el) => el.custom?.length)) return
+  if (textures.some((el) => el.custom?.length)) return false
   page.elements = page.elements.filter((el) => el.deco !== 'texture')
   const values = ctx.style.values.texture
   const tile = textureTile(values, ctx.roles[values.role], fnv1a(ctx.style.items.texture))
-  if (!tile) return
+  if (!tile) return true
   let at = 0
   while (page.elements[at]?.deco === 'ground') at++
   const texture = {
@@ -41,4 +42,5 @@ export function writeTexture(
     fillImage: { src: tile.src, mode: 'tile', tile: tile.tile },
   } as CanvasElement
   page.elements.splice(at, 0, texture)
+  return true
 }

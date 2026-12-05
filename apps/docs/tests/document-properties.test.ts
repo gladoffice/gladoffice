@@ -7,6 +7,7 @@ import { createDocumentCommands, documentFileItems } from '../src/renderer/docum
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import type { FontEmbedState } from '@gladoffice/platform/font-embed'
 import DocumentProperties from '../src/web-svelte/DocumentProperties.svelte'
+import { setGitFileInfo } from '../src/web/git-file-info'
 import { act, render } from './helpers/native-test-ui'
 import { strToU8, zipSync } from 'fflate'
 
@@ -138,6 +139,8 @@ it('Document properties changes the setting and marks the document unsaved', asy
 // Info (docs/spec/document-info.md)
 const field = (dialog: Element, id: string) =>
   dialog.querySelector<HTMLInputElement>(`[data-section="info"] [data-field="${id}"]`)!
+const authorNames = (dialog: Element) =>
+  [...dialog.querySelectorAll<HTMLInputElement>('[data-author-name]')].map((input) => input.value)
 const type = (input: HTMLInputElement, value: string) =>
   act(() => {
     input.value = value
@@ -153,9 +156,9 @@ it("Info is the first section and shows the document's values", async () => {
   expect(sections).toEqual(['info', 'fonts'])
   expect(dialog.querySelector('[data-section="info"] h3')!.textContent).toBe('Info')
   expect(field(dialog, 'title').value).toBe('Plan')
-  expect(field(dialog, 'author').value).toBe('Ann')
+  expect(authorNames(dialog)).toEqual(['Ann'])
   expect(field(dialog, 'company').value).toBe('')
-  expect(field(dialog, 'comments').tagName).toBe('TEXTAREA')
+  expect(field(dialog, 'description').tagName).toBe('TEXTAREA')
   expect(
     dialog.querySelector('label[for="' + field(dialog, 'subject').id + '"]')!.textContent,
   ).toBe('Subject')
@@ -165,17 +168,42 @@ it("Info is the first section and shows the document's values", async () => {
   f.chosen.mockReturnValue({ title: 'Chosen' })
   const again = await open()
   expect(field(again.dialog, 'title').value).toBe('Chosen')
-  expect(field(again.dialog, 'author').value).toBe('')
+  expect(authorNames(again.dialog)).toEqual([])
   await again.view.unmount()
+})
+
+it(".gladdoc's own Info shows what the Word package cannot hold", async () => {
+  f.chosen.mockReturnValue(null)
+  setGitFileInfo({
+    title: 'Plan',
+    authors: [{ name: 'Ann', role: 'editor' }],
+    license: 'CC-BY-4.0',
+    language: ['de', 'en'],
+  })
+  try {
+    const { view, dialog } = await open()
+    expect(authorNames(dialog)).toEqual(['Ann'])
+    expect(dialog.querySelector<HTMLSelectElement>('[data-author-role]')!.value).toBe('editor')
+    expect(field(dialog, 'license').value).toBe('CC-BY-4.0')
+    expect(field(dialog, 'language').value).toContain('de')
+    await view.unmount()
+  } finally {
+    setGitFileInfo(null)
+  }
 })
 
 it('OK stores a changed Info and marks the document unsaved; Cancel stores nothing', async () => {
   f.chosen.mockReturnValue(null)
   const first = await open()
   type(field(first.dialog, 'company'), 'Acme')
-  type(field(first.dialog, 'author'), '')
+  act(() => first.dialog.querySelector<HTMLButtonElement>('[data-author-remove]')!.click())
+  type(field(first.dialog, 'keywords'), 'plan; 2027')
   act(() => first.dialog.querySelector<HTMLButtonElement>('[data-document-properties-ok]')!.click())
-  expect(f.choose).toHaveBeenCalledExactlyOnceWith({ title: 'Plan', company: 'Acme' })
+  expect(f.choose).toHaveBeenCalledExactlyOnceWith({
+    title: 'Plan',
+    keywords: ['plan', '2027'],
+    company: 'Acme',
+  })
   await first.view.unmount()
 
   const second = await open()

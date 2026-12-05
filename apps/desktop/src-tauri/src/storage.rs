@@ -136,11 +136,18 @@ mod run {
             updates.forget();
         }
         app.state::<crate::Grants>().forget();
+        // OpenH264 from Cisco: off, its file and the user's consent deleted (desktop.md)
+        if let Some(codec) = app.try_state::<crate::openh264::OpenH264>() {
+            codec.forget(app)?;
+        }
+        // a last folder that cannot be deleted is reported once the rest is cleared
+        let last_folder = crate::start_folder::forget(app);
         // the folders with history are forgotten; their repositories stay (git-folder.md)
         if let Some(git) = app.try_state::<crate::git_folder::GitFolders>() {
             git.forget();
         }
-        webview.clear_all_browsing_data().map_err(|error| error.to_string())
+        webview.clear_all_browsing_data().map_err(|error| error.to_string())?;
+        last_folder
     }
 }
 

@@ -10,6 +10,9 @@ export default {
   redo: 'Znovu',
   tools: 'Nástroje',
   brush: 'Štětec',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Guma',
   smudge: 'Prst',
   text: 'Text',
@@ -447,4 +450,5 @@ export default {
   rasterizeLayer: 'Rastrovat vrstvu',
   editShape: 'Upravit tvar',
   makeShape: 'Vytvořit tvar',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

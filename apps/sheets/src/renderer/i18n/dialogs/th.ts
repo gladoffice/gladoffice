@@ -447,10 +447,8 @@ export const th = {
   dlgDocPropsTitle: 'คุณสมบัติของเอกสาร',
   dlgDocInfo: 'ข้อมูล',
   dlgDocInfoTitle: 'ชื่อเรื่อง',
-  dlgDocInfoAuthor: 'ผู้เขียน',
   dlgDocInfoSubject: 'หัวข้อ',
   dlgDocInfoKeywords: 'คำสำคัญ',
   dlgDocInfoCategory: 'ประเภท',
-  dlgDocInfoComments: 'ข้อคิดเห็น',
   dlgDocInfoCompany: 'บริษัท',
 } satisfies Record<keyof typeof zh, string>

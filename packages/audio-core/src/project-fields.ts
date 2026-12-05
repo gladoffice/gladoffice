@@ -24,7 +24,23 @@ export const PROJECT_FIELDS = [
   'labels',
   'extensions',
 ] as const
-export const META_FIELDS = ['title', 'artist', 'album', 'date', 'comment'] as const
+/**
+ * `meta`'s fields in the order GladOffice writes them: the common metadata's
+ * (`METADATA_FIELDS`, @gladoffice/gladformat/metadata; a test keeps them equal), then a sound's
+ * own `album` and `date`
+ */
+export const META_FIELDS = [
+  'title',
+  'description',
+  'keywords',
+  'authors',
+  'license',
+  'licenseText',
+  'source',
+  'language',
+  'album',
+  'date',
+] as const
 export const SOURCE_FIELDS = [
   'file',
   'rate',

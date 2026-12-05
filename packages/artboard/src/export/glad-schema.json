@@ -3401,27 +3401,70 @@
           "minLength": 1,
           "maxLength": 4096
         },
-        "author": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "keywords": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "authors": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              "role": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "an SPDX license expression"
+        },
+        "licenseText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "source": {
           "type": "string",
           "minLength": 1,
           "maxLength": 4096
+        },
+        "language": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$"
+          }
         },
         "subject": {
           "type": "string",
           "minLength": 1,
           "maxLength": 4096
         },
-        "keywords": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4096
-        },
         "category": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4096
-        },
-        "comments": {
           "type": "string",
           "minLength": 1,
           "maxLength": 4096
@@ -3433,6 +3476,7 @@
         }
       },
       "additionalProperties": false,
+      "description": "Common metadata (docs/format/README.md, Common metadata)",
       "minProperties": 1
     },
     "kind": {
@@ -3569,6 +3613,14 @@
         }
       },
       "minItems": 1
+    },
+    "show": {
+      "type": "object",
+      "properties": {
+        "loop": {
+          "const": true
+        }
+      }
     },
     "site": {
       "type": "object",
@@ -7190,6 +7242,9 @@
         },
         "opacity": {
           "$ref": "#/$defs/element-opacity"
+        },
+        "pixelated": {
+          "type": "boolean"
         },
         "poster": {
           "$ref": "#/$defs/element-poster"
@@ -14458,6 +14513,15 @@
               "minItems": 1,
               "maxItems": 64,
               "uniqueItems": true
+            },
+            "decor": {
+              "type": "object",
+              "propertyNames": {
+                "enum": ["texture", "ornaments"]
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
             },
             "role": {
               "type": "string",

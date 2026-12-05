@@ -460,6 +460,16 @@
       "note": "the CASES row renameDocument of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
     },
     {
+      "id": "op.setShowSettings",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setShowSettings of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
       "id": "op.renameSection",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/slide-ops.ts",

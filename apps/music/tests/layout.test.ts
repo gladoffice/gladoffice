@@ -79,7 +79,11 @@ describe('music spacing', () => {
     const sung = (verses: number) =>
       plain.map((n, i) => ({
         ...n,
-        lyric: Array.from({ length: verses }, (_, v) => ({ text: `la${i}`, verse: v + 1 })),
+        lyric: Array.from({ length: verses }, (_, v) => ({
+          text: `la${i}`,
+          version: 'en',
+          verse: v + 1,
+        })),
       }))
     const one = distance([sung(1), plain])
     const two = distance([sung(2), plain])
@@ -108,9 +112,9 @@ describe('music spacing', () => {
       q(pitch, {
         ...(i === 0 ? { dyn: 'ff' as const } : {}),
         lyric: [
-          { text: `one${i}`, verse: 1 },
-          { text: `two${i}`, verse: 2 },
-          { text: `three${i}`, verse: 3 },
+          { text: `one${i}`, version: 'en', verse: 1 },
+          { text: `two${i}`, version: 'en', verse: 2 },
+          { text: `three${i}`, version: 'en', verse: 3 },
         ],
       }),
     )
@@ -208,5 +212,31 @@ describe('music clefs (owner decision #5)', () => {
     const drawn = drawSystem(host, spec)
     expect(drawn[0]!.staves[0]!.events.length).toBe(4)
     host.remove()
+  })
+
+  it('music layout: changing the first syllable of a system changes the previous system’s key when its joining changes', () => {
+    const split = (next: string) => {
+      const doc = newScore()
+      doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
+      doc.lyrics = { default: 'ar', versions: { ar: { lang: 'ar' } } }
+      const sing = (text: string, syllabic: 'begin' | 'end') => [{ text, version: 'ar', syllabic }]
+      doc.sections[0]!.bars = [
+        { notes: { melody: [q(67, { dur: { base: 1 }, lyric: sing('حب', 'begin') })] } },
+        { notes: { melody: [q(69, { dur: { base: 1 }, lyric: sing(next, 'end') })] } },
+      ]
+      return layoutScore(doc, 200, false)
+    }
+    const joined = split('لو')
+    const apart = split('ءا')
+    expect(joined.length).toBe(2)
+    // ل joins back, so حب draws with a tatweel; ء does not, so it draws without one
+    expect(joined[0]!.key).not.toBe(apart[0]!.key)
+    const host = document.createElement('div')
+    const words = (spec: (typeof joined)[number]['spec']) => {
+      drawSystem(host, spec)
+      return [...host.querySelectorAll('.vf-music-lyrics text')].map((t) => t.textContent)
+    }
+    expect(words(joined[0]!.spec)).toEqual(['حب\u{640}'])
+    expect(words(apart[0]!.spec)).toEqual(['حب'])
   })
 })

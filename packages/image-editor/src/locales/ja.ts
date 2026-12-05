@@ -10,6 +10,9 @@ export default {
   redo: 'やり直し',
   tools: 'ツール',
   brush: 'ブラシ',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: '消しゴム',
   smudge: '指先',
   text: 'テキスト',
@@ -447,4 +450,5 @@ export default {
   rasterizeLayer: 'レイヤーをラスタライズ',
   editShape: 'シェイプを編集',
   makeShape: 'シェイプを作成',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

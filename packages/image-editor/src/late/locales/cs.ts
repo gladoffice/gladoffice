@@ -63,4 +63,15 @@ export default {
   upscaleAsNewLayer:
     'Během chytrého zvětšení a vylepšení byla vrstva změněna, zamčena nebo odstraněna. Výsledek je proto v nové vrstvě.',
   upscaling: 'Zvětšování…',
+  pixelArtOn: 'Pixel art mode on',
+  pixelGrid: 'Pixel grid',
+  pixelEraser: 'Pixel',
+  antiAlias: 'Anti-alias',
+  snapPixels: 'Snap to pixels',
+  resampling: 'Resampling',
+  resampleSmooth: 'Smooth',
+  resampleNearest: 'Nearest neighbor',
+  contentFillToolHint: 'Draw around the object to remove it',
+  contentAwareFillTip: 'Fill the selection from the area around it',
+  selectAreaFirst: 'Select an area first',
 } satisfies Record<keyof typeof en, string>

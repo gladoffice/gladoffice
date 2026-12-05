@@ -100,10 +100,11 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   whose full-score OMR is too error-prone may use a public-domain piano version instead:
   the composer's own arrangement, or one published in the composer's time (1930 or
   earlier, arranger dead at least 70 years). It is named "piano version (<arranger,
-  edition, year>)" in its title and `meta.source`, passes the same checks, and its
+  edition, year>)" in its title and `meta.transcription.edition`, passes the same checks, and its
   notes still come only from programmatic conversion or OMR.
-- **Every imported piece** carries its source in `meta.source`: `url`, `edition`,
-  `license` (`'CC0'` or `'public-domain'`) and `deviations`, the importer's report
+- **Every imported piece** carries its source in `meta`: `source` (the URL), the licence
+  (`license` `"CC0-1.0"` or `licenseText` `"Public domain"`) and `transcription` with
+  `edition` and `deviations`, the importer's report
   (`{kind, part?, measure?, what, explained?}`); `explained` is filled in by a
   person who has checked that deviation, or by the harmless-deviation rule below.
 - **A piece restored from several sources** (2026-10-24, Pachelbel's Canon) names the
@@ -135,7 +136,7 @@ Owner policy (2026-10-24), binding on every agent and contributor:
   print: notes written with the wrong instrument play on the print's instrument, and a
   note the print does not have is dropped. An agent never makes such a change on its
   own; it reports the spot, with the print's page, as a "Decide:" item in `TODO.md`.
-  Each override is a deviation of kind `corrected` (schema 3) in `meta.source.deviations`,
+  Each override is a deviation of kind `corrected` (schema 3) in `meta.transcription.deviations`,
   and so in a ready encoding's recorded list too, whose `what` names the bars, what
   the encoding writes, what now plays and the print (edition and page), and whose
   `explained` begins `owner override, owner decision <date>:` followed by the decision.
@@ -311,9 +312,43 @@ the same mix.
 - **Reverb send** 0.3 on every track (the master's reverb as it is).
 - **Report.** The mix is information, not a deviation: `ImportResult.mix` lists
   `{track, pan, gainDb, reverbSend, seat}` per track (`seat` says which rule placed it,
-  in English), apart from `report`, so it never enters `meta.source.deviations`. The
+  in English), apart from `report`, so it never enters `meta.transcription.deviations`. The
   editor shows it after the report's deviations under "Default mix"; the batch
   converter's `--report` prints it as JSON lines with `"mix"`.
+
+### Song metadata
+
+The song's metadata (`meta`: format-ops.md, Song metadata) goes into each target's own
+fields by the mapping of docs/format/README.md (Common metadata, In other formats), and
+import reads them back (owner decision, 2026-12-03). A field a target cannot hold is not
+written; `transcription` goes into none.
+
+- **MusicXML**: `<work-title>` the title; in `<identification>`, one `<creator type="ROLE">`
+  an author, in order (`author` written as `type="author"`), `<rights>` the license, else the
+  licence text, and `<source>` the source. Import reads a creator without `type` as `author`
+  and `poet` as `lyricist` (another type is the role, a name from a growing list), `<rights>`
+  as `license` when it is an SPDX expression and as `licenseText` otherwise, and `<source>`.
+- **ABC**: `T:` the title as before, and one `C:` line a `composer` author; import reads
+  every `C:` name (a line split at `;`) as a composer.
+- **MIDI**: the title only, as before; every other field is reported as lost.
+- **Audio** (WAV, MP3, FLAC, Ogg Opus; the editor's export and `music render`): the tags of
+  the README's ID3v2.4, Vorbis comment and WAV `LIST INFO` rows, written by `withTags`
+  (`@gladoffice/audio-core/tags`, the writer the Audio editor uses); M4A gets none, as in
+  the Audio editor.
+- **Score PDF and image**: the byline at the top right is the `composer` authors' names,
+  else every author's, joined with `"; "`; the PDF's Author is every author's name. The PDF
+  has no CreationDate or ModDate (`pdf-lib`'s `updateMetadata: false`; docs/format/README.md,
+  Common metadata, no saved times): the same score exports to the same bytes.
+- **Imported text**: a title (MusicXML's work or movement title, ABC's `T:`, a MIDI track
+  name or the caller's title) and an ABC composer's name lose the characters XML cannot hold
+  and are cut at a whole character to their limit, so the saved song reopens; a title with
+  nothing left takes the importer's fallback (`Score`, MIDI `Untitled`). Acceptance:
+  `an imported title or name XML cannot hold is cleaned, so the saved song reopens`.
+
+Acceptance: `musicxml writes the song metadata and reads it back`, `musicxml reads a
+creator without type as author and poet as lyricist`, `abc writes a C: line a composer and
+reads them back` (`packages/music-core/tests/interchange-meta.test.ts`), `music render tags
+the audio with the song metadata` (`packages/cli/tests/music-meta.test.ts`).
 
 ### MusicXML
 
@@ -441,9 +476,15 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   characters, longer text is cut and reported) and `<extend/>` (a start, or one without
   a type) as `extend`. A lyric on a rest or a grace note, an extend stop and a verse
   above 8 are reported and dropped. Lyrics of chord members go to the chord's event
-  when it has none for that verse. Export writes each syllable back as
-  `<lyric number="…">` with `<syllabic>`, `<text>` and `<extend/>` on the chord's first
-  note, after its notations.
+  when it has none for that verse. Lyric versions (owner decision, 2026-12-03; format-ops.md,
+  File format › Lyric versions): the lyrics of one `xml:lang` (on the `<lyric>` or its first
+  `<text>`) are one version of that language, its lines its verses 1, 2 … in the order of
+  their numbers (a file with `zh` as line 1 and `en` as line 2 gives two versions, each
+  with a verse 1); lyrics without a
+  language are a version `und`; the versions come in the order their languages first appear,
+  and the first is the default. Export writes the default version alone, each syllable back
+  as `<lyric number="…">` with `<syllabic>`, `<text xml:lang="…">` (the version's language,
+  none for `und`) and `<extend/>` on the chord's first note, after its notations.
 - Dropped fingering, glissando and other ornaments
   produce one report per source part, measure and feature kind. Reports retain
   numeric source measure labels including zero; nonnumeric labels appear in text.
@@ -472,7 +513,7 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   `gladoffice:ramp:<bpm>:<bars>` beside a visible tempo-change word; MusicXML has no
   standard field for an exact linear ramp over a number of bars.
 - `--manifest sources.json` (`{"<file name>": {url, edition?, license}}`) writes
-  `meta.source` with the report as `deviations`; a file missing from it, or a licence
+  `meta.source`, the licence and `meta.transcription` with the report as `deviations`; a file missing from it, or a licence
   other than CC0 or public domain, is an error.
   `--explain-harmless` applies the harmless-deviation rule to the report (and so to
   `deviations`) before it is written.
@@ -561,7 +602,7 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   Drum tracks use channel 10 and keys 36/38/42. Offs precede ons at equal times.
   Velocity is rounded and clamped to 1–127. Fractional MIDI ticks and tempo-field
   rounding/clamping are reported. Chord symbols, auto-pattern provenance, synthesis
-  parameters, mix/master settings, composer metadata and lyrics (per track) are reported as lost; notation is represented by its
+  parameters, mix/master settings, the song metadata other than the title and lyrics (per track) are reported as lost; notation is represented by its
   arranged performance. Unrepresentable keys report a drop. An incomplete final
   measure is padded on import unless a meter event establishes its boundary. Export
   emits a redundant meter event after each partial bar, including at the end, so
@@ -712,7 +753,8 @@ track name, measure the voice's 1-based bar in written order).
   separate `-` or `*` skips a note, `_` holds the previous syllable (`extend`), `~` is
   a space inside a syllable, `\-` a hyphen, and `|` moves to the next bar. Syllables
   with no note are reported, longer than 40 characters cut and reported. `+:` continues
-  a `w:` line.
+  a `w:` line. ABC does not say the words' language: they are one lyric version `und`
+  (format-ops.md, Lyric versions), and the export writes the song's default version.
 - Unknown characters, `s:` symbol lines and `m:` macros are reported. The result is
   validated by `parseMusicFile`, which chooses the schema version.
 
@@ -870,18 +912,22 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
 
 - File › Export › M4A writes AAC-LC (stereo, 192 kbit/s, the rendered rate when it is
   44.1 or 48 kHz, else resampled to 48 kHz) in an MP4 container. Encoding is the
-  browser's WebCodecs `AudioEncoder` (`mp4a.40.2`); the container is written by
-  Mediabunny (MPL-2.0, unmodified), the library the video export already uses
-  (`AudioSampleSource` into `Mp4OutputFormat`), loaded only on M4A export inside the same
-  short-lived Worker as MP3, Ogg and FLAC (`apps/music/src/aac-encode.ts`).
-- The option is shown only where `AudioEncoder.isConfigSupported` accepts that AAC
-  configuration; elsewhere (Firefox has no AAC encoder) it is hidden, not disabled, as
-  no reason helps the user: the other formats stay.
-- The CLI has no M4A: Node has no WebCodecs and GladOffice ships no AAC encoder of its
-  own (a WASM AAC encoder would be large and patent-encumbered for little gain over the
-  CLI's MP3, FLAC and WAV).
-- Acceptance: `music m4a is offered only where the browser encodes AAC`,
-  `music m4a writes AAC in an MP4 container through Mediabunny`.
+  browser's WebCodecs `AudioEncoder` (`mp4a.40.2`) where `AudioEncoder.isConfigSupported`
+  accepts that configuration, else the bundled AAC-LC encoder (fdk-aac-free in
+  WebAssembly, registered with Mediabunny: [video.md](../video.md), 4 › The bundled AAC
+  encoder; owner decision, 2026-12-02); the container is written by Mediabunny (MPL-2.0,
+  unmodified), the library the video export already uses (`AudioSampleSource` into
+  `Mp4OutputFormat`), loaded only on M4A export inside the same short-lived Worker as MP3,
+  Ogg and FLAC (`apps/music/src/aac-encode.ts`), where the bundled encoder runs in place.
+- The option is shown wherever WebAssembly runs (as MP3's); without it and without the
+  browser's AAC encoder it is hidden, not disabled, as no reason helps the user: the other
+  formats stay. Offline before the bundled encoder was ever loaded, the export says the
+  browser cannot encode M4A and names MP3 and WAV.
+- The CLI has no M4A yet: it could register the same encoder with Mediabunny in Node, but
+  its MP3, FLAC and WAV cover the need (an open item, not a refusal).
+- Acceptance: `music m4a is offered where the browser or the bundled encoder writes AAC`,
+  `music m4a writes AAC in an MP4 container through Mediabunny`, `music m4a uses the
+bundled AAC encoder where the browser has none` (`apps/music/tests/audio-m4a-fallback.test.ts`).
 
 ### FLAC
 

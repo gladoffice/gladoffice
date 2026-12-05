@@ -95,6 +95,8 @@ export default {
   emptyTrack: 'कोई ध्वनि फ़ाइल खोलें, ट्रैक में ऑडियो आयात करें या रिकॉर्ड करें।',
   totalLength: 'अवधि {time}',
   selectionRange: 'चयन {from} – {to} ({length})',
+  selectionTip: 'Selection start {from}, end {to}, length {length}',
+  seconds: '{n} s',
   zoomFit: 'चौड़ाई में फ़िट करें',
   crossfade: 'क्रॉसफ़ेड',
   crossfadeLength: 'अवधि (s)',

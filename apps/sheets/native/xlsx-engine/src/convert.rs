@@ -27,6 +27,12 @@ pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
             "Legacy workbook exceeds the browser input limit".into(),
         ));
     }
+    // anything but an OLE2 .xls is a ZIP to calamine (XLSB, XLSX, ODS), and a ZIP reader
+    // accepts bytes before the archive, so the gate does not depend on the first bytes: every
+    // such input passes a fresh open's directory checks before calamine reads any part of it
+    if !source.starts_with(&OLE2) {
+        crate::browser::check_office_zip(source)?;
+    }
     let mut workbook = open_by_content(source)
         .map_err(|error| SidecarError::Workbook(format!("Unable to read workbook: {error}")))?;
     Ok(convert_workbook(&mut workbook, Cursor::new(Vec::new()))?.into_inner())
@@ -34,11 +40,12 @@ pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
 
 type Source<'a> = Cursor<Cow<'a, [u8]>>;
 
+const OLE2: [u8; 8] = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+
 /// Opens `source` with the reader for the format its content shows, so a damaged file
 /// reports that reader's error; calamine's auto-detection tries each reader in turn and
 /// reports only "Cannot detect file format".
 fn open_by_content(source: &[u8]) -> Result<Sheets<Source<'_>>, calamine::Error> {
-    const OLE2: [u8; 8] = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
     let borrowed = || Cursor::new(Cow::Borrowed(source));
     if source.starts_with(&OLE2) {
         return Ok(Sheets::Xls(Xls::new(borrowed())?));

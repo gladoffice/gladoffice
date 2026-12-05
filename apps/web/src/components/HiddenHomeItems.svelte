@@ -3,6 +3,7 @@
   import { onDestroy } from 'svelte'
   import { htmlLang } from '@gladoffice/i18n'
   import { plainClick } from '@gladoffice/ui/plain-click'
+  import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import type { HomeItem } from '../home-layout'
 
@@ -33,9 +34,14 @@
   )
   onDestroy(() => clearTimeout(closeTimer))
 
-  function outside(event: PointerEvent): void {
-    if (!root?.contains(event.target as Node)) open = false
-  }
+  $effect(() => {
+    if (!open) return
+    return onPressOutside(
+      () => root,
+      () => (open = false),
+      { capture: false },
+    )
+  })
   function escape(event: KeyboardEvent): void {
     if (event.key !== 'Escape' || !open) return
     event.preventDefault()
@@ -44,7 +50,7 @@
   }
 </script>
 
-<svelte:window onpointerdown={outside} onkeydown={escape} />
+<svelte:window onkeydown={escape} />
 
 <div
   class="hidden-home-items"

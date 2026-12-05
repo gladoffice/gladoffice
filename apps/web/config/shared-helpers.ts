@@ -57,10 +57,12 @@ export const formatVersion =
  * editor's rail and the view tools use it, so the other editors' first opens do not carry it.
  * The AI mark's loader and the decorative-part loader under it (`@gladoffice/ui/ai-mark-load`,
  * `@gladoffice/ui/optional-load`, about 0.2 KB; ai.md, The AI mark) join it too: they must stay
- * out of the mark's own chunk, whose failed load they survive.
+ * out of the mark's own chunk, whose failed load they survive. The playback report the tab's
+ * control reads (`@gladoffice/platform/playback`, about 0.4 KB; shell.md, Playback control on
+ * the tab), which Music, Audio, the video viewer and the artboard open with, joins it too.
  */
 export const editorHelpers =
-  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|user-name|ai-mark-load|optional-load|svelte\/(?:lazy-part|reactive-strings)\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface|playback)|i18n\/src\/lazy-strings))\.ts$/
 
 /** Controls opened on demand share their existing editor chunks (ai.md, The AI mark). */
 export function editorControlChunk(path: string): string | undefined {
@@ -233,6 +235,15 @@ export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
 
 /**
+ * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
+ * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
+ * is at its budget). Without this the engine, which music-core loads on use and the AI panel
+ * loads too, would be a chunk of its own beside the dialog's. Only these two modules.
+ */
+export const musicNoteValues =
+  /\/(?:apps\/music\/src\/Transpose\.svelte|packages\/music-core\/src\/ops\/stretch\.ts)(?:\?|$)/
+
+/**
  * Inspect document (docs/spec/office-hidden-data.md, Editors): the shell's dialog and the
  * hidden-data core as ONE lazy chunk, `hidden-data`, loaded by the first File › Inspect
  * document…; in no first open and not in the shell's initial JavaScript. Without this the core
@@ -316,8 +327,8 @@ export const upscaleParts =
 
 /**
  * The image editor's long actions with the small parts several on-use parts share and its
- * first open never runs (docs/spec/image-editor.md, Budgets): `editor/long-actions.ts` (Busy's
- * landed and quiesce among them), the Ellipse and Feather masks (`selection-shapes.ts`: the
+ * first open never runs (docs/spec/image-editor.md, Budgets): `editor/long-actions.ts` (the work the
+ * document queue runs: Patch, fills, paste and drop, turns), the Ellipse and Feather masks (`selection-shapes.ts`: the
  * Ellipse tool, the Feather row, the AI's ops), a frame handle's reach (`frame-reach.ts`: the
  * Move frame's handles, the Crop tool) and the shortcuts list's sections and shown keys
  * (`key-sections.ts`: the list, the command search): ONE chunk, `long-actions`, which the

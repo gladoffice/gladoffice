@@ -10,6 +10,9 @@ export default {
   redo: 'Rehacer',
   tools: 'Herramientas',
   brush: 'Pincel',
+  pencil: 'Pencil',
+  setPixels: 'Set pixels',
+  pixelArt: 'Pixel art',
   eraser: 'Borrador',
   smudge: 'Dedo',
   text: 'Texto',
@@ -448,4 +451,5 @@ export default {
   rasterizeLayer: 'Rasterizar capa',
   editShape: 'Editar forma',
   makeShape: 'Crear forma',
+  documentInfo: 'Document info',
 } satisfies Record<keyof typeof en, string>

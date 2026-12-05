@@ -131,6 +131,10 @@ html {
   --surface: #ffffff;
   --surface-subtle: #f6f7f9;
   --chrome-bg: #ffffff;
+  /* the top bar while a file's tab is active, a faint shade off --chrome-bg, which the active
+     tab keeps; a hovered tab on it (docs/spec/shell.md, Header › Tabs › Look) */
+  --tab-strip-bg: #f6f7f8;
+  --tab-strip-hover: #eceef1;
   --canvas: #e6e6e6;
   --border: #e3e6ea;
   --border-subtle: #efefef;
@@ -183,6 +187,8 @@ html {
   --pdf-page-shadow: 0 1px 4px rgb(0 0 0 / 25%);
   --checker-a: #dddddd;
   --checker-b: #ffffff;
+  /* the image editor's pixel grid over the picture from 800 % (image-editor.md, Pixel art) */
+  --pixel-grid: rgb(60 60 70 / 35%);
   --color-bg-overlay: rgb(0 0 0 / 50%);
   /* command search's spotlight (docs/spec/command-search.md, The spotlight): the scrim around
      the shown control, the same in both themes, and its ring, the brand blue (never the error
@@ -391,6 +397,8 @@ html {
   --surface: #1e1e1e;
   --surface-subtle: #2a2a2a;
   --chrome-bg: #252525;
+  --tab-strip-bg: #202020;
+  --tab-strip-hover: #2e2e2e;
   --canvas: #2b2b2b;
   --border: #3a3a3a;
   --border-subtle: #3a3a3a;
@@ -434,6 +442,7 @@ html {
   --pdf-page-shadow: 0 1px 4px rgb(0 0 0 / 50%);
   --checker-a: #555555;
   --checker-b: #2a2a2a;
+  --pixel-grid: rgb(200 200 210 / 35%);
   --color-bg-overlay: rgb(0 0 0 / 60%);
   --shadow-modal-strong: 0 20px 25px rgb(0 0 0 / 30%);
   --shadow-btn-hover: 0 2px 8px rgb(0 0 0 / 50%);
@@ -543,6 +552,8 @@ html {
     --surface: #1e1e1e;
     --surface-subtle: #2a2a2a;
     --chrome-bg: #252525;
+    --tab-strip-bg: #202020;
+    --tab-strip-hover: #2e2e2e;
     --canvas: #2b2b2b;
     --border: #3a3a3a;
     --border-subtle: #3a3a3a;
@@ -586,6 +597,7 @@ html {
     --pdf-page-shadow: 0 1px 4px rgb(0 0 0 / 50%);
     --checker-a: #555555;
     --checker-b: #2a2a2a;
+    --pixel-grid: rgb(200 200 210 / 35%);
     --color-bg-overlay: rgb(0 0 0 / 60%);
     --shadow-modal-strong: 0 20px 25px rgb(0 0 0 / 30%);
     --shadow-btn-hover: 0 2px 8px rgb(0 0 0 / 50%);

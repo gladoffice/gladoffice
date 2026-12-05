@@ -3,11 +3,12 @@
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import { MAX_BARS, MAX_FORM, MAX_SECTIONS, MAX_TRACKS } from '../file'
 import {
+  BPM_RANGE,
   DEFAULT_COMPRESSION,
   barSteps,
   clone,
   defaultParams,
-  paramSpecs,
+  sectionContexts,
   DRUM_PRESETS,
   type AutoPattern,
   type InstrumentPreset,
@@ -16,6 +17,9 @@ import {
   type Track,
 } from '../model'
 import { knownPreset } from '../preset-compat'
+import { instrumentSpecs, keepSounds } from '../played-track'
+import { cleanMetadata, readMetadata } from '@gladoffice/gladformat/metadata'
+import { isMusicTitle } from '../file-meta'
 import { FreezeError, dropOverrides, freezeTrack, newTrack } from '../tracks'
 import { keyName, parseKey } from '../theory'
 import type { MusicOp } from './schemas'
@@ -83,7 +87,19 @@ export function applyStructureOp(
       const block = section.bars.slice(op.bar - 1, last)
       if (section.bars.length + block.length > MAX_BARS)
         throw rejected(`a section keeps at most ${MAX_BARS} bars; delete a bar first`, op.op)
-      section.bars.splice(last, 0, ...block.map((bar) => clone(bar)))
+      // a copy keeps its bars' time signature and key: a copy after a change of either
+      // would otherwise read its notes, chords and tempos in the new one (format-ops.md)
+      const source = sectionContexts(doc, section).slice(op.bar - 1, last)
+      const copies = block.map((bar) => clone(bar))
+      let { key, timeSig } = source.at(-1)!
+      copies.forEach((bar, i) => {
+        const wanted = source[i]!
+        if (!bar.timeSig && (timeSig[0] !== wanted.timeSig[0] || timeSig[1] !== wanted.timeSig[1]))
+          bar.timeSig = [wanted.timeSig[0], wanted.timeSig[1]]
+        if (!bar.key && key !== wanted.key) bar.key = wanted.key
+        ;({ key, timeSig } = wanted)
+      })
+      section.bars.splice(last, 0, ...copies)
       return last === op.bar
         ? `${section.name}: bar ${op.bar} duplicated`
         : `${section.name}: bars ${op.bar}-${last} duplicated`
@@ -156,8 +172,9 @@ export function applyStructureOp(
     case 'setGlobal': {
       const parts: string[] = []
       if (op.bpm !== undefined) {
+        const scaled = op.keepTempos ? 0 : scaleTempos(doc, op.bpm)
         doc.global.bpm = op.bpm
-        parts.push(`${op.bpm} BPM`)
+        parts.push(`${op.bpm} BPM${scaled ? ` (${scaled} written tempos scaled)` : ''}`)
       }
       if (op.key !== undefined) {
         const key = parseKey(op.key)
@@ -181,13 +198,14 @@ export function applyStructureOp(
           params: defaultParams(op.preset as InstrumentPreset),
         }
       }
-      // an old file's unknown preset keeps its own parameters (format-ops.md, File format)
-      if (op.params && !knownPreset(track.instrument.preset))
+      // a kept voice takes its own parameters; an old file's unknown preset keeps its own
+      // (format-ops.md, File format)
+      const specs = instrumentSpecs(track)
+      if (op.params && !Object.keys(specs).length && !knownPreset(track.instrument.preset))
         throw rejected(
           `${track.name} plays "${track.instrument.preset}", which this version does not have: choose a preset first`,
           op.op,
         )
-      const specs = paramSpecs(track.instrument.preset)
       for (const [name, value] of Object.entries(op.params ?? {})) {
         const spec = specs[name]
         if (!spec) {
@@ -279,20 +297,35 @@ export function applyStructureOp(
       return `${track.name} in ${where}: ${op.pattern === null ? 'silent' : op.pattern === 'inherit' ? 'inherits' : 'pattern'}`
     }
     case 'setMaster': {
-      const { op: _op, reverb, ...rest } = op
+      const { op: _op, reverb, keepSounds: keep, ...rest } = op
+      // the song's instrument sounds kept in it, or not (music.md, Instrument sounds as data)
+      if (keep !== undefined) keepSounds(doc, keep)
       Object.assign(doc.master, rest)
       // the default is not stored, so the file stays as it was (schema 4 only when needed)
       if (doc.master.compression === DEFAULT_COMPRESSION) delete doc.master.compression
       if (reverb) Object.assign(doc.master.reverb, reverb)
-      return `master: ${[...Object.keys(rest), ...(reverb ? Object.keys(reverb).map((k) => `reverb ${k}`) : [])].join(', ')}`
+      return `master: ${[...Object.keys(rest), ...(keep === undefined ? [] : [keep ? 'sounds kept' : 'sounds not kept']), ...(reverb ? Object.keys(reverb).map((k) => `reverb ${k}`) : [])].join(', ')}`
     }
     case 'setMeta': {
-      if (op.title !== undefined) doc.meta.title = op.title
-      if (op.composer !== undefined) {
-        if (op.composer) doc.meta.composer = op.composer
-        else delete doc.meta.composer
+      const { op: _op, title, ...fields } = op
+      // the common metadata, checked as setDocumentInfo checks it, and the title as the
+      // reader checks it (format-ops.md, Song metadata)
+      const bad: string[] = []
+      if (title !== undefined && !isMusicTitle(title)) bad.push('title')
+      readMetadata(fields, (path) => bad.push(path))
+      if (bad.length)
+        throw rejected(
+          `setMeta: ${bad.join(', ')} ${bad.length > 1 ? 'are' : 'is'} not valid (strings, lists of strings; authors [{name, role?}]; license an SPDX expression; language a list of BCP 47 tags)`,
+          op.op,
+        )
+      if (title !== undefined) doc.meta.title = title
+      const { title: kept, transcription } = doc.meta
+      doc.meta = {
+        title: kept,
+        ...cleanMetadata({ ...doc.meta, ...fields }),
+        ...(transcription ? { transcription } : {}),
       }
-      return 'title and composer'
+      return 'song metadata'
     }
     case 'addTrack': {
       if (doc.tracks.length >= MAX_TRACKS)
@@ -399,6 +432,29 @@ export function applyStructureOp(
       }
     }
   }
+}
+
+/**
+ * Every written tempo (bar tempos, ramp targets, mid-bar tempos) times new ÷ old, rounded and
+ * kept in 20–300 (format-ops.md, Song ops › setGlobal); returns how many changed.
+ */
+function scaleTempos(doc: MusicDoc, to: number): number {
+  const from = doc.global.bpm
+  // an old tempo outside the range (an imported 0) gives no ratio: the written tempos stay
+  if (from === to || !(from >= BPM_RANGE.min && from <= BPM_RANGE.max)) return 0
+  let changed = 0
+  const scale = (bpm: number) => {
+    const next = Math.min(BPM_RANGE.max, Math.max(BPM_RANGE.min, Math.round((bpm * to) / from)))
+    if (next !== bpm) changed++
+    return next
+  }
+  for (const section of doc.sections)
+    for (const bar of section.bars) {
+      if (bar.tempo !== undefined) bar.tempo = scale(bar.tempo)
+      if (bar.ramp) bar.ramp.bpm = scale(bar.ramp.bpm)
+      for (const change of bar.tempoAt ?? []) change.bpm = scale(change.bpm)
+    }
+  return changed
 }
 
 /** `setSectionMix {section, cutTails}` without a track: the section's own cut (format-ops.md). */

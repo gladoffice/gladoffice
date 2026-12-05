@@ -33,6 +33,9 @@ export function fit(
   return { zoom, x: (vw - width * zoom) / 2, y }
 }
 
+/** whether the canvas smooths the picture at `zoom`: above 100 % every pixel is a crisp square (Zoom and pan) */
+export const smooth = (zoom: number): boolean => zoom <= 1
+
 /** the most a fit zooms a small picture in: 800 % */
 export const FIT_UP_TO = 8
 

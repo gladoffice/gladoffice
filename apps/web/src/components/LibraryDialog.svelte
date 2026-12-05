@@ -8,6 +8,7 @@
   import '@gladoffice/artboard/styles.css'
   import '@gladoffice/ui/gallery-dialog.css'
   import type { Component } from 'svelte'
+  import { showModalWhen } from '@gladoffice/ui/show-modal'
   import type { OfficeFile } from '@gladoffice/platform'
   import type { SvgAsset } from '@gladoffice/svg/samples'
   import type { pictureFile } from '@gladoffice/image-editor/library-file'
@@ -16,7 +17,7 @@
   import { FEATURE_SVG } from '@gladoffice/platform/features'
   import { libraryAddress, SWITCH_LIBRARIES, switchedView, type OverlayLibrary } from '../libraries'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { chooseLibraryItem, type LibraryChoice } from '../lib/library-choose'
+  import { chooseLibraryItem, pictureInsert, type LibraryChoice } from '../lib/library-choose'
   import {
     libraries,
     libraryChosen,
@@ -72,7 +73,7 @@
       })
   })
   $effect(() => {
-    if (view && dialog && !dialog.open) dialog.showModal()
+    showModalWhen(dialog, view)
   })
 
   /** A chosen item as a new document: its tab, named after it, whose first save asks where. */
@@ -94,12 +95,8 @@
           const picture = await file()
           return (show?: boolean) => newDocument('image', picture, show)
         },
-        insert: async () => ({
-          library: 'pictures',
-          file: await file(),
-          ...(pick.title ? { name: pick.title } : {}),
-          ...(into ? { into } : {}),
-        }),
+        // a pixel-art pick is placed sharp at a whole multiple of its size (libraries.md, 5)
+        insert: async () => pictureInsert(await file(), pick, into),
       }
     },
     'svg-assets': (asset: SvgAsset): LibraryChoice => ({
@@ -290,6 +287,8 @@
                 'mono-line': t('svgAssetsStyleMonoLine'),
                 'rounded-cartoon': t('svgAssetsStyleRoundedCartoon'),
                 'shaded-game': t('svgAssetsStyleShadedGame'),
+                isometric: t('svgAssetsStyleIsometric'),
+                'hand-drawn': t('svgAssetsStyleHandDrawn'),
                 humaaans: t('svgAssetsStyleHumaaans'),
                 'open-peeps': t('svgAssetsStyleOpenPeeps'),
                 'kenney-toon': t('svgAssetsStyleKenneyToon'),

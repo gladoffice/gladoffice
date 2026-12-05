@@ -4,6 +4,7 @@
  * note. Spaces end words, hyphens split a word into syllables, and an underscore holds
  * the syllable before it over one more note (a melisma).
  */
+import { sortedLyrics } from './lyric-versions'
 import type { Lyric, Syllabic } from './model'
 
 /** One note's share of a phrase: a syllable, or `hold` (the note continues a melisma). */
@@ -48,10 +49,18 @@ export function splitLyrics(text: string): LyricStep[] {
   return out
 }
 
-/** The lyric list with `verse` set to `next` (undefined removes it), verses in order. */
-export function withLyric(lyric: Lyric[] | undefined, verse: number, next: Lyric | undefined) {
-  const others = (lyric ?? []).filter((l) => (l.verse ?? 1) !== verse)
-  const list = next ? [...others, next] : others
-  list.sort((a, b) => (a.verse ?? 1) - (b.verse ?? 1))
+/**
+ * The lyric list with `version`'s `verse` set to `next` (undefined removes it), in the file's
+ * order: versions as `order` (the song's `lyrics.versions`) lists them, then verses.
+ */
+export function withLyric(
+  lyric: Lyric[] | undefined,
+  version: string,
+  verse: number,
+  next: Lyric | undefined,
+  order: readonly string[],
+) {
+  const others = (lyric ?? []).filter((l) => l.version !== version || (l.verse ?? 1) !== verse)
+  const list = sortedLyrics(next ? [...others, next] : others, order)
   return list.length ? list : undefined
 }

@@ -6,9 +6,11 @@ import {
   GladsheetError,
   gladsheetToXlsx,
   packGladsheet,
+  readGladsheetInfo,
   unpackGladsheet,
   xlsxToGladsheet,
 } from '@gladoffice/gladsheet'
+import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import { t } from '../renderer/i18n/locale'
 
 /** A codec error in the words the workbook's opening shows (`appGladsheetInvalid`). */
@@ -52,20 +54,36 @@ export function openGladsheet(bytes: Uint8Array): OpenedGladsheet {
 /**
  * The current Excel package as a `.gladsheet`. `previous` is the `.gladsheet` the file held
  * (opened or last saved): sheets and rows that survive keep their ids. A save by the person
- * marks the check's review issues as reviewed; a recovery copy does not (`reviewed`).
+ * marks the check's review issues as reviewed; a recovery copy does not (`reviewed`). `info`
+ * is the Info chosen in the session, kept with what Excel cannot hold; without it the previous
+ * file's is kept (docs/spec/gladsheet.md, Info).
  */
 export function encodeGladsheet(
   xlsx: Uint8Array,
   previous: Uint8Array | undefined,
   reviewed: boolean,
+  info?: DocInfo | null,
 ): Uint8Array {
   try {
     return packGladsheet(
       xlsxToGladsheet(xlsx, {
         ...(previous ? { previous: unpackGladsheet(previous) } : {}),
         reviewed,
+        ...(info ? { info } : {}),
       }),
     )
+  } catch (error) {
+    throw worded(error)
+  }
+}
+
+/**
+ * The Info a `.gladsheet` (its ZIP form) holds, with the roles, license, source and every
+ * language Excel cannot hold (docs/spec/gladsheet.md, Info).
+ */
+export function gladsheetInfo(bytes: Uint8Array): DocInfo {
+  try {
+    return readGladsheetInfo(unpackGladsheet(bytes))
   } catch (error) {
     throw worded(error)
   }

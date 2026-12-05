@@ -40,10 +40,18 @@ const WORKSHEET =
 
 const RELATIONSHIPS_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 
-async function buildXlsx(sheetElement: string, relationshipPrefix = 'r'): Promise<Buffer> {
+const MAIN_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+// the main namespace of Excel 2007's beta, which its files still carry
+const BETA_NS = 'http://schemas.microsoft.com/office/excel/2006/2'
+
+async function buildXlsx(
+  sheetElement: string,
+  relationshipPrefix = 'r',
+  mainNamespace = MAIN_NS,
+): Promise<Buffer> {
   const workbookXml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"' +
+    `<workbook xmlns="${mainNamespace}"` +
     ` xmlns:${relationshipPrefix}="${RELATIONSHIPS_NS}">` +
     `<sheets>${sheetElement}</sheets></workbook>`
   const zip = new JSZip()
@@ -51,7 +59,38 @@ async function buildXlsx(sheetElement: string, relationshipPrefix = 'r'): Promis
   zip.file('_rels/.rels', ROOT_RELS)
   zip.file('xl/workbook.xml', workbookXml)
   zip.file('xl/_rels/workbook.xml.rels', WORKBOOK_RELS)
-  zip.file('xl/worksheets/sheet1.xml', WORKSHEET)
+  zip.file('xl/worksheets/sheet1.xml', WORKSHEET.replace(MAIN_NS, mainNamespace))
+  return zip.generateAsync({ type: 'nodebuffer' })
+}
+
+/** a dialog sheet (Excel 5 dialog, kept as a raw part) first, then Sheet1 */
+async function buildDialogXlsx(): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(
+    await buildXlsx(
+      '<sheet name="Dialog1" sheetId="2" r:id="rId2"/><sheet name="Sheet1" sheetId="1" r:id="rId1"/>',
+    ),
+  )
+  zip.file(
+    'xl/_rels/workbook.xml.rels',
+    WORKBOOK_RELS.replace(
+      '</Relationships>',
+      `<Relationship Id="rId2" Type="${RELATIONSHIPS_NS}/dialogsheet" Target="dialogsheets/sheet1.xml"/></Relationships>`,
+    ),
+  )
+  zip.file(
+    '[Content_Types].xml',
+    CONTENT_TYPES.replace(
+      '</Types>',
+      '<Override PartName="/xl/dialogsheets/sheet1.xml" ' +
+        'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.dialogsheet+xml"/></Types>',
+    ),
+  )
+  zip.file(
+    'xl/dialogsheets/sheet1.xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><dialogsheet xmlns="${MAIN_NS}">` +
+      '<sheetFormatPr defaultRowHeight="5.25"/><pageMargins left="0.7" right="0.7" top="0.75" ' +
+      'bottom="0.75" header="0.3" footer="0.3"/></dialogsheet>',
+  )
   return zip.generateAsync({ type: 'nodebuffer' })
 }
 
@@ -90,6 +129,35 @@ describe('workbook.xml producer compatibility (issue #10)', () => {
     await expect(editedWorksheet(buffer, 'Missing')).rejects.toThrow(
       'Sheet "Missing" was not found in workbook.xml.',
     )
+  })
+
+  it('saves a workbook in the main namespace of the Excel 2007 beta', async () => {
+    const buffer = await buildXlsx('<sheet name="Sheet1" sheetId="1" r:id="rId1"/>', 'r', BETA_NS)
+    const worksheet = await editedWorksheet(buffer, 'Sheet1')
+    expect(worksheet).toContain('World')
+    expect(worksheet).toContain(BETA_NS)
+  })
+
+  it('saves a cell edit next to a dialog sheet and keeps the dialog sheet as it was', async () => {
+    const buffer = await buildDialogXlsx()
+    const mutation = await applyCellEditsToXlsx(buffer, [
+      { sheetName: 'Sheet1', row: 0, column: 0, writeValue: true, cell: { value: 'World' } },
+    ])
+    const before = await JSZip.loadAsync(buffer)
+    const after = await JSZip.loadAsync(mutation.buffer)
+    expect(await after.file('xl/worksheets/sheet1.xml')!.async('text')).toContain('World')
+    expect(await after.file('xl/dialogsheets/sheet1.xml')!.async('text')).toBe(
+      await before.file('xl/dialogsheets/sheet1.xml')!.async('text'),
+    )
+  })
+
+  it('refuses a cell edit on a dialog sheet by name', async () => {
+    const buffer = await buildDialogXlsx()
+    await expect(
+      applyCellEditsToXlsx(buffer, [
+        { sheetName: 'Dialog1', row: 0, column: 0, writeValue: true, cell: { value: 'World' } },
+      ]),
+    ).rejects.toThrow(/dialog sheet/)
   })
 
   it('decodes numeric character references in sheet names on read', async () => {

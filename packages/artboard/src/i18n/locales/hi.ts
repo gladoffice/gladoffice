@@ -277,22 +277,17 @@ export default {
   'Show notes': 'नोट्स दिखाएँ',
   'Hide notes': 'नोट्स छिपाएँ',
   'Presenter view': 'प्रस्तुतकर्ता दृश्य',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'प्रस्तुतकर्ता दृश्य: नोट्स और अगली स्लाइड यहाँ, स्लाइड दूसरी विंडो में',
   'Slide {n} of {count}': '{count} में से स्लाइड {n}',
   'Elapsed time': 'बीता हुआ समय',
   'Restart timer': 'टाइमर फिर से शुरू करें',
-  'Drag the audience window to the projector and press F there for full screen':
-    'दर्शकों की विंडो को प्रोजेक्टर पर खींचें और वहाँ F दबाकर फ़ुल स्क्रीन में दिखाएँ',
-  'Press F for full screen': 'फ़ुल स्क्रीन के लिए F दबाएँ',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'स्लाइड शो समाप्त करें',
   'Next slide': 'अगली स्लाइड',
   'End of slides': 'स्लाइड समाप्त',
   'Smaller text': 'छोटा टेक्स्ट',
   'Larger text': 'बड़ा टेक्स्ट',
   'No notes for this slide': 'इस स्लाइड के लिए कोई नोट्स नहीं हैं',
-  'Allow pop-ups to show the slides to your audience':
-    'दर्शकों को स्लाइड दिखाने के लिए पॉप-अप की अनुमति दें',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'संपादन योग्य स्लाइड (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1190,6 +1185,8 @@ export default {
   Summary: 'सारांश',
   'Return to zoom': 'ज़ूम पर लौटें',
   'Slide show options': 'स्लाइड शो विकल्प',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'शुरुआत से',
   'From current slide': 'वर्तमान स्लाइड से',
   'Next placeholder': 'अगला प्लेसहोल्डर',
@@ -2179,6 +2176,12 @@ export default {
   'An animated {format} has no sound.': 'एनिमेटेड {format} में ध्वनि नहीं होती।',
   'An animated picture from another app is shown still in the video.':
     'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'कुछ ध्वनियाँ पढ़ी नहीं जा सकीं और छोड़ दी गईं: {names}',
   'Some motion is simplified in video: {effects}': 'वीडियो में कुछ गति सरल कर दी गई है: {effects}',
@@ -2984,11 +2987,9 @@ export default {
   'Used characters': 'इस्तेमाल किए गए वर्ण',
   'Info|document properties': 'जानकारी',
   'Title|document properties': 'शीर्षक',
-  'Author|document properties': 'लेखक',
   'Subject|document properties': 'विषय',
   'Keywords|document properties': 'कीवर्ड',
   'Category|document properties': 'श्रेणी',
-  'Comments|document properties': 'टिप्पणियाँ',
   'Company|document properties': 'कंपनी',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'GladOffice का नया वर्शन चाहिए',

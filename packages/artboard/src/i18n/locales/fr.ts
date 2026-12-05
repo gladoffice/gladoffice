@@ -280,22 +280,17 @@ export default {
   'Show notes': 'Afficher les notes',
   'Hide notes': 'Masquer les notes',
   'Presenter view': 'Mode Présentateur',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Mode Présentateur : notes et diapositive suivante ici, diapositives dans une seconde fenêtre',
   'Slide {n} of {count}': 'Diapositive {n} sur {count}',
   'Elapsed time': 'Temps écoulé',
   'Restart timer': 'Réinitialiser le chronomètre',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Faites glisser la fenêtre du public vers le projecteur, puis appuyez sur F dans cette fenêtre pour passer en plein écran',
-  'Press F for full screen': 'Appuyez sur F pour le plein écran',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Terminer le diaporama',
   'Next slide': 'Diapositive suivante',
   'End of slides': 'Fin des diapositives',
   'Smaller text': 'Texte plus petit',
   'Larger text': 'Texte plus grand',
   'No notes for this slide': 'Aucune note pour cette diapositive',
-  'Allow pop-ups to show the slides to your audience':
-    'Autorisez les fenêtres contextuelles pour montrer les diapositives à votre public',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Diapositives modifiables (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1194,6 +1189,8 @@ export default {
   Summary: 'Récapitulatif',
   'Return to zoom': 'Retour au zoom',
   'Slide show options': 'Options du diaporama',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Depuis le début',
   'From current slide': 'À partir de la diapositive actuelle',
   'Next placeholder': 'Espace réservé suivant',
@@ -2218,6 +2215,12 @@ export default {
   'An animated {format} has no sound.': 'Un {format} animé n’a pas de son.',
   'An animated picture from another app is shown still in the video.':
     'Une image animée provenant d’une autre application s’affiche en image fixe dans la vidéo.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Certains sons n’ont pas pu être lus et sont ignorés : {names}',
   'Some motion is simplified in video: {effects}':
@@ -3040,11 +3043,9 @@ export default {
   'Used characters': 'Caractères utilisés',
   'Info|document properties': 'Infos',
   'Title|document properties': 'Titre',
-  'Author|document properties': 'Auteur',
   'Subject|document properties': 'Objet',
   'Keywords|document properties': 'Mots clés',
   'Category|document properties': 'Catégorie',
-  'Comments|document properties': 'Commentaires',
   'Company|document properties': 'Société',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Version plus récente de GladOffice requise',

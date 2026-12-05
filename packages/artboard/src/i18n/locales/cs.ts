@@ -278,22 +278,17 @@ export default {
   'Show notes': 'Zobrazit poznámky',
   'Hide notes': 'Skrýt poznámky',
   'Presenter view': 'Zobrazení předvádějícího',
-  'Presenter view: notes and the next slide here, slides in a second window':
-    'Zobrazení předvádějícího: poznámky a další snímek zde, snímky ve druhém okně',
   'Slide {n} of {count}': 'Snímek {n} z {count}',
   'Elapsed time': 'Uplynulý čas',
   'Restart timer': 'Restartovat časovač',
-  'Drag the audience window to the projector and press F there for full screen':
-    'Přetáhněte okno pro publikum na projektor a stisknutím F tam přepněte na celou obrazovku',
-  'Press F for full screen': 'Stiskněte F pro celou obrazovku',
+  'Open presenter view': 'Open presenter view',
+  'Click or press F for full screen': 'Click or press F for full screen',
   'End show': 'Ukončit prezentaci',
   'Next slide': 'Další snímek',
   'End of slides': 'Konec snímků',
   'Smaller text': 'Menší text',
   'Larger text': 'Větší text',
   'No notes for this slide': 'K tomuto snímku nejsou žádné poznámky',
-  'Allow pop-ups to show the slides to your audience':
-    'Povolte vyskakovací okna, aby se snímky zobrazily publiku',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Upravitelné snímky (.pptx)',
   '{count} elements could not be exported to PowerPoint':
@@ -1188,6 +1183,8 @@ export default {
   Summary: 'Souhrn',
   'Return to zoom': 'Zpět na přiblížení',
   'Slide show options': 'Možnosti prezentace',
+  'Normal|slide show': 'Normal',
+  'Loop until Esc': 'Loop until Esc',
   'From beginning': 'Od začátku',
   'From current slide': 'Od aktuálního snímku',
   'Next placeholder': 'Další zástupný symbol',
@@ -2185,6 +2182,12 @@ export default {
   'An animated {format} has no sound.': 'Animovaný {format} nemá zvuk.',
   'An animated picture from another app is shown still in the video.':
     'Animovaný obrázek z jiné aplikace se ve videu zobrazí jako nehybný.',
+  // OpenH264 from Cisco (English until translated; {credit} is never translated)
+  'Encoded with {credit}': 'Encoded with {credit}',
+  'Or turn on “{credit}” in Settings › Video export to write MP4.':
+    'Or turn on “{credit}” in Settings › Video export to write MP4.',
+  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
+    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Some sounds could not be read and are left out: {names}':
     'Některé zvuky nešlo načíst a byly vynechány: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2988,11 +2991,9 @@ export default {
   'Used characters': 'Použité znaky',
   'Info|document properties': 'Informace',
   'Title|document properties': 'Název',
-  'Author|document properties': 'Autor',
   'Subject|document properties': 'Předmět',
   'Keywords|document properties': 'Klíčová slova',
   'Category|document properties': 'Kategorie',
-  'Comments|document properties': 'Komentáře',
   'Company|document properties': 'Společnost',
   // Forward-compatible design elements
   'Needs a newer GladOffice': 'Vyžaduje novější verzi GladOffice',

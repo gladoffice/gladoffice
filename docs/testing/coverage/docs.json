@@ -191,7 +191,7 @@
       ],
       "pattern": "@render action\\(\\s*'ribbon(\\w+)'",
       "prefix": "insert.",
-      "min": 8
+      "min": 7
     },
     {
       "id": "b-insert-menus",
@@ -2834,7 +2834,7 @@
       "id": "insert.Picture",
       "label": "Image",
       "surface": "ribbon",
-      "defined": "apps/docs/src/web-svelte/Insert.svelte:514",
+      "defined": "apps/docs/src/web-svelte/Insert.svelte:489",
       "tests": [
         "apps/docs/tests/coverage-b-insert.test.ts › Insert › Image inserts the picked picture into the document, one undo step",
         "apps/docs/tests/svelte-ribbon.test.ts › uses injected Insert image and View window capabilities"
