@@ -277,7 +277,7 @@ function collectAttrs(
     const paint = preservedPaint(element, declarations, name, context)
     if (paint !== null) keep(name, paint)
   }
-  const parts = attrs.stroke === undefined ? null : ownStrokeParts(element)
+  const parts = attrs.stroke === undefined ? null : ownStrokeParts(element, context.cssRules)
   parts?.attributes.forEach(([name, value]) => keep(name, value))
   style.push(...(parts?.style ?? []))
   const radius = preservedCornerRadius(element)

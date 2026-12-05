@@ -10,9 +10,9 @@ import {
   multiplyMatrices,
   type Matrix,
 } from '../model/geometry'
-import { keptStyleParts, STROKE_PARTS } from '../model/kept-paint'
+import { keptStyleParts, STROKE_PART_NAMES, strokeStyleDeclarations } from '../model/kept-paint'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
-import { resolveMatchedStyle, type CssRule } from './svg-css'
+import { matchesSelector, resolveMatchedStyle, type CssRule } from './svg-css'
 import type { PreservationContext } from './svg-preserve'
 
 export const SUPPORTED_ELEMENTS = new Set([
@@ -696,28 +696,37 @@ export function gradientPaint(
 }
 
 /**
- * The element's own stroke parts, kept beside its kept stroke paint where and as they were
- * written: attributes, and inline declarations (`!important` included) for the kept `style`
- * (docs/spec/svg-editor.md, Kept paints).
+ * The element's own stroke parts, kept beside its kept stroke paint exactly as written: its
+ * attributes, and its inline declarations (duplicates and `!important` included) for the kept
+ * `style`. The stylesheet is consumed on import, so a matched `!important` rule that beats the
+ * inline declarations joins them (docs/spec/svg-editor.md, Kept paints).
  */
-export function ownStrokeParts(element: Element): {
-  attributes: Array<readonly [string, string]>
-  style: string[]
-} {
-  const inline = inlineDeclarations(element, createWarningList())
-  const names = Object.keys(STROKE_PARTS)
+export function ownStrokeParts(
+  element: Element,
+  rules: CssRule[],
+): { attributes: Array<readonly [string, string]>; style: string[] } {
+  const inline = strokeStyleDeclarations(element.getAttribute('style'))
+  const matched = resolveMatchedStyle(element, rules)
+  const sheetWins = (name: string) =>
+    inline.some(({ property }) => property === name) &&
+    !inline.some(({ property, important }) => property === name && important) &&
+    rules.some((rule) => rule.important.has(name) && matchesSelector(element, rule.selector))
   return {
-    attributes: names.flatMap((name) => {
+    attributes: STROKE_PART_NAMES.flatMap((name) => {
       const value = element.getAttribute(name)
       return value === null ? [] : [[name, value] as const]
     }),
-    style: names.flatMap((name) => (inline.has(name) ? [`${name}:${inline.get(name)}`] : [])),
+    style: [
+      ...inline.map(({ text }) => text),
+      ...STROKE_PART_NAMES.filter(sheetWins).map((name) => `${name}:${matched[name]} !important`),
+    ],
   }
 }
 
 /**
  * A layer whose own stroke paint is kept still has a stroke in the model (paint none), so
- * Properties shows and edits its parts; its own percentage width is resolved against the
+ * Properties shows and edits its parts: those its kept `style` draws with (an `!important`
+ * one wins), else the cascade's; its own percentage width is resolved against the
  * viewport's normalised diagonal, as SVG draws it.
  */
 export function withKeptStroke<T extends SceneNode>(
@@ -726,11 +735,22 @@ export function withKeptStroke<T extends SceneNode>(
   viewport: Viewport,
 ): T {
   if (node.attrs?.stroke === undefined || node.stroke) return node
-  const own = keptStyleParts(node)['stroke-width'] ?? node.attrs['stroke-width'] ?? ''
+  const inline = keptStyleParts(node)
+  const quiet = createWarningList()
+  const label = `<${node.type}>`
+  const own = inline['stroke-width'] ?? node.attrs['stroke-width'] ?? ''
   const width = own.trim().endsWith('%')
     ? (Number.parseFloat(own) / 100) * (Math.hypot(viewport.width, viewport.height) / Math.SQRT2)
-    : style.strokeWidth
-  const { cap, join, dash, dashOffset } = style
-  const paint = { kind: 'none' } as const
-  return { ...node, stroke: { paint, width: Math.max(0, width || 0), cap, join, dash, dashOffset } }
+    : numeric(inline['stroke-width'] ?? null, style.strokeWidth, quiet, label)
+  const cap = inline['stroke-linecap'] ?? style.cap
+  const join = inline['stroke-linejoin'] ?? style.join
+  const stroke: Stroke = {
+    paint: { kind: 'none' },
+    width: Math.max(0, width || 0),
+    cap: ['butt', 'round', 'square'].includes(cap) ? (cap as Stroke['cap']) : style.cap,
+    join: ['miter', 'round', 'bevel'].includes(join) ? (join as Stroke['join']) : style.join,
+    dash: parseDash(inline['stroke-dasharray'] ?? null, style.dash, quiet, label),
+    dashOffset: numeric(inline['stroke-dashoffset'] ?? null, style.dashOffset, quiet, label),
+  }
+  return { ...node, stroke }
 }

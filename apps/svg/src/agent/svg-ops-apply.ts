@@ -34,6 +34,7 @@ import { clipRefusal } from '../model/clip'
 import { takesMarkers } from '../model/markers'
 import { clampBlur, DEFAULT_SHADOW, normalizeShadow } from '../model/effects'
 import { findParentId } from '../model/geometry'
+import { STROKE_PART_KEYS } from '../model/kept-paint'
 import type {
   AnimatableProperty,
   BlendMode,
@@ -691,6 +692,9 @@ export const APPLY: Record<SvgOpName, Apply> = {
         opacity: n(op, 'opacity'),
         ...(op.fill !== undefined ? { fill: paintOf(op.fill) } : {}),
         ...(op.stroke !== undefined ? { stroke: strokeOf(op.stroke, node.stroke) } : {}),
+        ...(op.stroke !== null && typeof op.stroke === 'object'
+          ? { strokeParts: STROKE_PART_KEYS.filter((part) => part in (op.stroke as object)) }
+          : {}),
       })
       for (const key of ['markerStart', 'markerEnd'] as const) {
         if (op[key] === undefined) continue

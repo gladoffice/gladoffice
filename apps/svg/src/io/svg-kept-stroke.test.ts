@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { applySvgOpsWith } from '../agent/svg-ops'
 import { shapeAttributes } from '../components/CanvasStage/scene'
-import { strokeWithPaint } from '../model/kept-paint'
+import { strokeWithPaint, type StrokePart } from '../model/kept-paint'
 import type { Project, Stroke } from '../model/types'
 import { SetNodePropsCommand } from '../store/commands'
 import { exportStaticSvg } from './svg-export'
@@ -42,9 +42,11 @@ function exportedStroke(project: Project, id: string): Record<string, string> {
   )
 }
 
+/** A stroke edit as Properties sends it: the stroke, and the parts the user set. */
 function editStroke(project: Project, id: string, change: Partial<Stroke>): Project {
   const stroke = project.nodes[id]!.stroke!
-  return SetNodePropsCommand([id], { stroke: { ...stroke, ...change } }).apply(project)
+  const strokeParts = Object.keys(change).filter((key) => key !== 'paint') as StrokePart[]
+  return SetNodePropsCommand([id], { stroke: { ...stroke, ...change }, strokeParts }).apply(project)
 }
 
 function setStyle(project: Project, stroke: unknown): Project {
@@ -179,5 +181,94 @@ describe('a kept stroke paint keeps its own stroke parts', () => {
     expect(removed.nodes.p!.attrs).toEqual({ id: 'p' })
     expect(exportedStroke(removed, 'p')).toEqual({})
     expect(exportedStroke(setStyle(project, 'none'), 'p')).toEqual({})
+  })
+
+  it('duplicate and !important declarations are kept as written and draw as they did', () => {
+    const { project } = importSvg(
+      svg(
+        `<path id="p" d="M0 5h9" stroke="currentColor" style="stroke-width:1 !important;stroke-width:18;stroke-linecap:round !important"/>`,
+      ),
+    )
+    expect(exportedStroke(project, 'p')).toEqual({
+      stroke: 'currentColor',
+      style: 'stroke-width:1 !important;stroke-width:18;stroke-linecap:round !important',
+    })
+    expect(project.nodes.p!.stroke).toMatchObject({ width: 1, cap: 'round' })
+    expect(shapeAttributes(project.nodes.p!)).toMatchObject({
+      'stroke-width': '1',
+      'stroke-linecap': 'round',
+    })
+    // a stylesheet's !important beats the inline declaration; the sheet is consumed on import
+    const { project: sheeted } = importSvg(
+      svg(
+        `<style>#p { stroke-width: 1 !important }</style><path id="p" d="M0 5h9" stroke="currentColor" style="stroke-width:18"/>`,
+      ),
+    )
+    expect(exportedStroke(sheeted, 'p')).toEqual({
+      stroke: 'currentColor',
+      style: 'stroke-width:18;stroke-width:1 !important',
+    })
+    expect(sheeted.nodes.p!.stroke!.width).toBe(1)
+  })
+
+  it('a part the edit sets is always written, even at the value Properties showed', () => {
+    const square = '0 0 100 100'
+    const cases: Array<[string, string, Record<string, unknown>, Record<string, string>]> = [
+      [square, 'style="stroke-linecap:round !important"', { cap: 'butt' }, { style: 'butt' }],
+      [square, 'style="stroke-linejoin:round !important"', { join: 'miter' }, { style: 'miter' }],
+      [square, 'stroke-width="2mm"', { width: 2 }, { 'stroke-width': '2' }],
+      [square, 'stroke-dasharray="10% 5%"', { dash: [10, 5] }, { 'stroke-dasharray': '10 5' }],
+      // 5% of 200 × 200 is the 10 Properties shows; a resized artboard changes what it draws
+      ['0 0 200 200', 'stroke-width="5%"', { width: 10 }, { 'stroke-width': '10' }],
+      [square, 'stroke-width="4e-7" transform="scale(1e7)"', { width: 0 }, { 'stroke-width': '0' }],
+    ]
+    for (const [viewBox, parts, stroke, written] of cases) {
+      // a style part is written back in the style, with its !important
+      if (written.style) {
+        const [part] = Object.keys(stroke)
+        written.style = `stroke-line${part}:${written.style} !important`
+      }
+      const { project } = importSvg(
+        svg(`<path id="p" d="M0 5h9" stroke="currentColor" ${parts}/>`, viewBox),
+      )
+      expect(exportedStroke(setStyle(project, stroke), 'p'), parts).toEqual({
+        stroke: 'currentColor',
+        ...written,
+      })
+      const key = Object.keys(stroke)[0] as keyof Stroke
+      expect(exportedStroke(editStroke(project, 'p', { [key]: stroke[key] }), 'p'), parts).toEqual({
+        stroke: 'currentColor',
+        ...written,
+      })
+    }
+  })
+
+  it('an edit of a part replaces every own declaration of it with one', () => {
+    const { project } = importSvg(
+      svg(
+        `<path id="p" d="M0 5h9" stroke="currentColor" stroke-width="24" style="stroke-width:1;stroke-dasharray:2;stroke-width:2 !important"/>`,
+      ),
+    )
+    expect(exportedStroke(setStyle(project, { width: 4 }), 'p')).toEqual({
+      stroke: 'currentColor',
+      style: 'stroke-dasharray:2;stroke-width:4 !important',
+    })
+  })
+
+  it('a dropped kept paint takes its own parts from the attribute and the style', () => {
+    const { project } = importSvg(
+      svg(
+        `<path id="p" d="M0 5h9" stroke="currentColor" stroke-width="24" style="stroke-width:1"/>`,
+      ),
+    )
+    for (const edited of [
+      setStyle(project, { paint: '#ff0000' }),
+      editStroke(project, 'p', { paint: { kind: 'solid', color: '#ff0000' } }),
+    ]) {
+      expect(edited.nodes.p!.attrs).toEqual({ id: 'p' })
+      const written = exportedStroke(edited, 'p')
+      expect(written.style).toBeUndefined()
+      expect(written['stroke-width'] ?? '1').toBe('1')
+    }
   })
 })

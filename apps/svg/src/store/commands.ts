@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { BoneLocal, PosePatch } from '../bones/types'
-import { attrsAfterStrokeEdit } from '../model/kept-paint'
+import { attrsAfterStrokeEdit, type StrokePart } from '../model/kept-paint'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
   BlendMode,
@@ -43,6 +43,8 @@ export interface NodePropsPatch {
   transform?: Partial<Transform>
   fill?: Paint
   stroke?: Stroke | null
+  /** The stroke parts this edit sets; beside a kept stroke paint only they are written. */
+  strokeParts?: readonly StrokePart[]
   width?: number
   height?: number
   rx?: number
@@ -82,6 +84,7 @@ const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
   'transform',
   'fill',
   'stroke',
+  'strokeParts',
   'width',
   'height',
   'rx',
@@ -125,7 +128,9 @@ function attrsAfterPaintEdit(
   const attrs = patch.attrs ?? node.attrs
   if (!attrs) return null
   const stroked =
-    patch.stroke === undefined ? null : attrsAfterStrokeEdit(node, attrs, patch.stroke)
+    patch.stroke === undefined
+      ? null
+      : attrsAfterStrokeEdit(node, attrs, patch.stroke, patch.strokeParts)
   const stale: string[] = (['fill'] as const).filter(
     (name) => patch[name] !== undefined && attrs[name] !== undefined,
   )
@@ -139,7 +144,7 @@ function attrsAfterPaintEdit(
 }
 
 function patchNode(node: SceneNode, patch: NodePropsPatch): SceneNode {
-  const { transform, ...properties } = patch
+  const { transform, strokeParts: _set, ...properties } = patch
   const attrs = attrsAfterPaintEdit(node, patch)
   const propertyChanged =
     attrs !== null ||
