@@ -802,10 +802,11 @@ function unaccounted(given: Uint8Array): string | undefined {
     const bytes = plainBytes(given)
     try {
       if (ascii(bytes, 0) === 'RIFF') {
-        // chunk-level (review r12): the chunk list is whole (parseWav), with a fmt and a data
-        // chunk; the sample layout is never parsed, so a WAV of any coding is accounted for
-        // (parseWav refuses a WAVE without its one data chunk)
-        if (!parseWav(bytes).chunks.some((c) => c.id === 'fmt ')) why = 'it has no fmt chunk'
+        // chunk-level (review r12): the chunk list is whole (parseWav), with exactly one fmt
+        // and one data chunk (review r14); the sample layout is never parsed, so a WAV of any
+        // coding is accounted for (parseWav refuses a WAVE without its one data chunk)
+        const fmts = parseWav(bytes).chunks.filter((c) => c.id === 'fmt ').length
+        if (fmts !== 1) why = fmts ? 'it has more than one fmt chunk' : 'it has no fmt chunk'
       } else {
         const { end, frames } = flacFrames(bytes)
         if (!frames) why = 'it holds no complete audio frame'

@@ -398,7 +398,13 @@ export async function mountEditor(
     kbps: number | undefined,
     quiet: boolean,
     { inPlace = false, chosen = false }: { inPlace?: boolean; chosen?: boolean } = {},
-  ): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; dropped: string[] }> {
+  ): Promise<{
+    bytes: Uint8Array
+    state: AudioDoc['state']
+    dropped: string[]
+    /** an encode the opened file's own Save refuses: never over it through Save As */
+    notOver?: true
+  }> {
     if (isProjectFormat(id)) {
       // the project is written from the state at its start, frozen: an edit made while it is
       // written stays unsaved (docs/spec/audio.md, Long actions)
@@ -442,7 +448,14 @@ export async function mountEditor(
       const out = tagged(source, state.meta, { keep: true, toSource: inPlace })
       return { bytes: out.bytes, state, dropped: out.dropped }
     }
-    // an encode with the destination encoding's exact writer (a float WAV as float)
+    // an encode with the destination encoding's exact writer (a float WAV as float); a chosen
+    // format the opened file's own Save would not write in place is never written over it
+    // (the shell refuses the tab's own file picked again: SaveOptions.notOver; review r14)
+    const notOver =
+      chosen &&
+      onDisk &&
+      plan.route === 'encode' &&
+      (!inPlaceWriterOf(sourceEncoding) || plan.encoding !== sourceEncoding)
     const float = plan.route === 'encode' ? plan.writer.float : undefined
     let sound: Uint8Array
     try {
@@ -462,7 +475,12 @@ export async function mountEditor(
     // the Info the format holds is in the file as asked, or the save is refused; what it
     // cannot hold is left out and named; into the file itself nothing may be left out (Tags)
     const out = tagged(labelled, state.meta, { keep: false, toSource: inPlace })
-    return { bytes: out.bytes, state, dropped: out.dropped }
+    return {
+      bytes: out.bytes,
+      state,
+      dropped: out.dropped,
+      ...(notOver ? { notOver: true as const } : {}),
+    }
   }
 
   /** the encoding each format's encoder writes (sound-write.ts, ENCODINGS) */
@@ -628,6 +646,7 @@ export async function mountEditor(
         bytes,
         state: mixed,
         dropped,
+        notOver,
       } = await bytesFor(savingFormat, kbps, !!options?.background, {
         // into the opened file itself; a new tab, a recovery copy or a renamed file is another
         inPlace: !chosen && !options?.background && onDisk && !converted && !!original,
@@ -645,6 +664,7 @@ export async function mountEditor(
         mimeType,
         lastModified: Date.now(),
         ...(dropped.length ? { infoDropped: [...new Set(dropped)] } : {}),
+        ...(notOver ? { notOverOwn: controller.t('notOverOwn', { name }) } : {}),
       }
       // a project keeps every track and label: nothing is left out (Project file)
       const notices = options?.background || project ? [] : leftOut()

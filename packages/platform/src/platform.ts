@@ -451,6 +451,19 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     // the user or after the file)
     if (handle && !isDirectoryHandle(handle))
       checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
+    // an encode the tab's own Save would refuse never goes over its file through Save As
+    // (docs/format/gladaudio.md, One save rule; review r14)
+    const notOver = saveOptions.notOver
+    if (notOver && handle && !own && !isDirectoryHandle(handle) && handle.isSameEntry) {
+      const mine =
+        handles.get(notOver.id) ??
+        (await storage.get<StoredHandle>('handles', notOver.id))?.handle ??
+        undefined
+      if (mine && (await handle.isSameEntry(mine)))
+        throw new PlatformError(notOver.message, 'over-own-file', 'Save file', {
+          params: { detail: notOver.message },
+        })
+    }
     // a file written into a folder is marked so; a file written as a file is not
     const { form: _form, ...plain } = input
     const file: OfficeFile = {

@@ -172,9 +172,13 @@ export function unheld(meta: ProjectMeta, held: ProjectMeta): string[] {
   for (const [field, value] of Object.entries(meta)) {
     if (value === undefined) continue
     if (field === 'authors') {
-      const lacking = (value as Author[]).filter(
-        (a) => !held.authors?.some((h) => h.name === a.name && roleOf(h) === roleOf(a)),
-      )
+      // each held credit answers one asked for: a credit asked twice and held once is named
+      const left = [...(held.authors ?? [])]
+      const lacking = (value as Author[]).filter((a) => {
+        const at = left.findIndex((h) => h.name === a.name && roleOf(h) === roleOf(a))
+        if (at >= 0) left.splice(at, 1)
+        return at < 0
+      })
       if (lacking.length) out.push(`authors: ${lacking.map(named).join(', ')}`)
     } else if (JSON.stringify(value) !== JSON.stringify(held[field as keyof ProjectMeta]))
       out.push(field)

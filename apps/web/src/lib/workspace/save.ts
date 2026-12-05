@@ -413,6 +413,7 @@ export async function saveTab(
       saveAsFormat,
       firstTitle,
       infoDropped,
+      notOverOwn,
       ...file
     } = (await serialize(tab, false, format?.id, options.agent, fonts)) as EditorCapture
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
@@ -463,6 +464,8 @@ export async function saveTab(
         ...(target ? { extensions: target.extensions } : {}),
         // a package written as a folder (docs/spec/gladdoc.md, Folder form)
         ...(target?.folder ? { folder: true } : {}),
+        // an encode the tab's own Save refuses is never written over its file (review r14)
+        ...(notOverOwn && tab.file ? { notOver: { id: tab.file.id, message: notOverOwn } } : {}),
         ...(git && !copy ? { onEntries: (written) => (entries = written) } : {}),
         onPick: () => choosing(true),
         onWrite: () => choosing(false),

@@ -64,7 +64,7 @@ function headOf(fd: number, length: number): Buffer {
 }
 
 /** The first `length` bytes of `path` (none unless it is a regular file), opened without waiting. */
-const head = (path: string, length: number): Buffer =>
+export const head = (path: string, length: number): Buffer =>
   withOpen(path, (fd) => headOf(fd, length)) ?? Buffer.alloc(0)
 
 /** The most a package folder's `mimetype` file may hold: a media type and a line end. */

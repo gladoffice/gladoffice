@@ -676,6 +676,87 @@ describe('audio meta in the CLI', () => {
       codes.push(r.json().code)
     }
     expect(codes).toEqual(['outside_allowed_roots', 'outside_allowed_roots'])
+    // review r14: a link outside the roots into them is outside too: its last name is not
+    // followed by the first check
+    const inward = join(outside, 'in.wav')
+    symlinkSync(path, inward)
+    const before = readFileSync(path)
+    const r = await run(
+      ['audio', 'apply', path, '--ops', titled, '--out', inward, '--force', '--json'],
+      { cwd: root, env: rooted },
+    )
+    expect(r.json().code).toBe('outside_allowed_roots')
+    expect(Buffer.compare(readFileSync(path), before)).toBe(0)
+  })
+
+  it('review r14: an existing destination must be of the kind written: never a sound over a project, through any name or link', async () => {
+    const dir = tempDir()
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'Kind' }])
+    const path = tone(dir)
+    // a folder project named .wav: an Info-only apply of a WAV over it is refused, its media kept
+    const archive = join(dir, 'archive')
+    mkdirSync(archive)
+    const take = join(archive, 'take.wav')
+    const made = await cli(
+      ['audio', 'apply', tone(archive), '--ops', ops(dir, [META]), '--out', take, '--folder'],
+      dir,
+    )
+    expect(made.code, made.stdout).toBe(0)
+    const media = readdirSync(join(take, 'media'))
+    expect(media.length).toBeGreaterThan(0)
+    const over = await cli(['audio', 'apply', path, '--ops', titled, '--out', take, '--force'], dir)
+    expect(over.code).not.toBe(0)
+    expect(readdirSync(join(take, 'media'))).toEqual(media)
+    const toFolder = join(dir, 'folder-link.wav')
+    symlinkSync(take, toFolder)
+    const linked = await cli(
+      ['audio', 'apply', path, '--ops', titled, '--out', toFolder, '--force'],
+      dir,
+    )
+    expect(linked.code).not.toBe(0)
+    expect(readdirSync(join(take, 'media'))).toEqual(media)
+    // a render through a .wav link to a ZIP project: refused, the project as it was
+    const zip = await project(dir)
+    const zipBytes = readFileSync(zip)
+    const mix = join(dir, 'mix.wav')
+    symlinkSync(zip, mix)
+    const render = await cli(['audio', 'render', path, '--out', mix, '--force'], dir)
+    expect(render.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(zip), zipBytes)).toBe(0)
+    // a FLAC over an existing WAV: refused; a WAV over a WAV: written
+    const wavOut = join(dir, 'out.wav')
+    writeFileSync(wavOut, readFileSync(path))
+    const asFlac = join(dir, 'out-link.flac')
+    symlinkSync(wavOut, asFlac)
+    const flac = await cli(['audio', 'render', path, '--out', asFlac, '--force'], dir)
+    expect(flac.code).not.toBe(0)
+    const wav = await cli(['audio', 'render', path, '--out', wavOut, '--force'], dir)
+    expect(wav.code, wav.stdout).toBe(0)
+    // a project's in-place apply with --bits: refused, the project as it was
+    const bits = await cli(['audio', 'apply', zip, '--ops', titled, '--bits', '24'], dir)
+    expect(bits.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(zip), zipBytes)).toBe(0)
+  })
+
+  it('review r14: an Info-only FLAC apply checks its frames only when its tags are rewritten', async () => {
+    const dir = tempDir()
+    // a FLAC with room for its tags, as every render writes one
+    const path = join(dir, 'take.flac')
+    expect((await cli(['audio', 'render', tone(dir), '--out', path], dir)).code).toBe(0)
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'Same' }])
+    expect((await cli(['audio', 'apply', path, '--ops', titled], dir)).code).toBe(0)
+    // a damaged last frame (its CRC no longer matches): the same title asked again keeps the
+    // file as it was without decoding a frame; a new title rewrites it, so it is checked
+    const damaged = readFileSync(path)
+    damaged[damaged.length - 1] = damaged[damaged.length - 1]! ^ 0xff
+    writeFileSync(path, damaged)
+    const same = await cli(['audio', 'apply', path, '--ops', titled], dir)
+    expect(same.code, same.stdout).toBe(0)
+    expect(Buffer.compare(readFileSync(path), damaged)).toBe(0)
+    const other = ops(dir, [{ op: 'setDocumentInfo', title: 'Other' }])
+    const changed = await cli(['audio', 'apply', path, '--ops', other], dir)
+    expect(changed.code).not.toBe(0)
+    expect(Buffer.compare(readFileSync(path), damaged)).toBe(0)
   })
 
   it('review r13: an Info-only apply to a WAV never decodes its sound: a coding no reader here knows', async () => {

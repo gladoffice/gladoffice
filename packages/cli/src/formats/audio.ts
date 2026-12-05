@@ -77,7 +77,9 @@ export interface OpenedAudio {
 export function openTags(bytes: Uint8Array): OpenedAudio | undefined {
   const kind = soundKind(bytes)
   if (kind !== 'wav' && kind !== 'flac') return undefined
-  const info = soundInfo(bytes)
+  // a FLAC's frames are checked only when its tags are rewritten (retagSound), as the editor
+  // checks them on its first Info edit: an unchanged Info decodes nothing (review r14)
+  const info = soundInfo(bytes, { deep: false })
   const doc = new AudioDoc(sniffRate(bytes) || 48000, 1, [], [], info.meta)
   if (info.locked) doc.infoLocked = info.locked
   return { doc, format: kind, bits: sniffBits(bytes) ?? 16, bytes, tagsOnly: true }

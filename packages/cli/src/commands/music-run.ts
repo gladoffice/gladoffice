@@ -35,14 +35,8 @@ import {
   type VoiceNo,
   type ImportResult,
 } from '@gladoffice/music-core'
-import {
-  readInput,
-  renderOverSource,
-  resolveInput,
-  resolveOutput,
-  resolveSoundOutput,
-  writeChecked,
-} from '../fs'
+import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { renderOverSource, resolveSoundOutput } from '../sound-output'
 import { opSuggestion, type OpFailure } from '../op-errors'
 import { rejectedBatch, runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
@@ -522,10 +516,16 @@ async function render(
         suggestion: 'use --format mp3, flac or wav',
       },
     )
-  // the one destination of every render: canonical once, checked there, written there, and
-  // never the score itself (resolveSoundOutput)
+  // the one destination of every render: canonical once, checked there, of the kind
+  // rendered, written there, and never the score itself (resolveSoundOutput)
   const destination = () => {
-    const dest = resolveSoundOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true }, path)
+    const dest = resolveSoundOutput(
+      out,
+      ctx,
+      { force: flagBool(args, 'force'), fresh: true },
+      path,
+      format as RenderFormat,
+    )
     if (dest.toSource) throw renderOverSource(path)
     return dest.path
   }

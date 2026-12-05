@@ -308,9 +308,11 @@ read is shown as read and never taken as certain (below).
 **Which files take Info.** A document opened from a sound file edits its Info only when the
 file is a WAV or a FLAC whose tags read with certainty (one shared reader, `soundInfo`, in the
 editor, the CLI and MCP). Certainty is whole-file accounting: the tags read strictly, the
-chunk list of a WAV is whole, with one `fmt ` and one `data` chunk, whatever their coding or
+chunk list of a WAV is whole, with exactly one `fmt ` and one `data` chunk, whatever their coding or
 length (an Info-only write is chunk-level: the samples are never decoded, so the CLI needs no
-browser for it); every FLAC frame decodes with its CRCs, at least one complete frame,
+browser for it); every FLAC frame decodes with its CRCs (checked when its tags are rewritten:
+the CLI's Info-only apply, like the editor's open, reads a FLAC shallow, so an unchanged Info
+decodes nothing), at least one complete frame,
 whatever STREAMINFO counts) and nothing trails the last chunk or frame (a WAV's RIFF
 size is its length; zero padding or an ID3v1 tag after a FLAC's frames locks it, as a
 rewrite would keep a title there the Info no longer shows). The editor checks a FLAC's frames
@@ -360,15 +362,23 @@ float with its `fact` chunk (every sample as it is, past ±1 too), a FLAC at its
 render): the output made canonical once (a symlinked folder or file is followed, so a
 symlink's target is written and the link stays; a link to nothing is refused), the
 allowed-roots check and the source check run on that path, and the write goes to exactly that
-path. The allowed-roots check runs first on the path as given (its existing folders resolved,
-its last name not followed), so an output outside the roots is refused the same whether
-anything is there or not; it runs again on the canonical path. **Into the source only its own
-kind** (the source by file identity, or any path inside a folder project): a project saved as
-a project, or the sound file's Info-only retag or its sound in its own encoding; any other
-write into it is refused, never encoded: `--bits`, another format (a hard link's other
-name), a project's mix over the project or one of its members, any render or label part. The
-output's kind is the one its name gives as given (`--out`, `--folder`); a link to a file of
-another kind is refused. The source is the same file by
+path. The allowed-roots check runs first on the path as given, its folder made real and its
+last name not followed (a link outside the roots into them is outside), so an output outside
+the roots is refused the same whether anything is there or not; it runs again on the
+canonical path. **An existing destination is of the kind written**: sniffed from what it is
+(a folder project, a ZIP project, a sound file by its format family, Opus and Vorbis one Ogg
+family; never its name), it must be the kind the write makes, else the write is refused
+before anything is written, for every caller (apply, render, each label part, music render);
+an empty file or folder takes any. The kind written is the output's name as given (`--out`,
+`--folder`, `--format`); the document's kind is its input's, sniffed. **Into the source
+only its own kind** (the source by file identity, or any path inside a folder project): a
+project saved as a project at its own depth (no `--bits`), or the sound file's Info-only
+retag or its sound in its own encoding; any other write into it is refused, never encoded:
+`--bits`, another format (a hard link's other name), a project's mix over the project or one
+of its members, any render or label part. In the editor a Save As whose bytes its own Save
+would refuse (another encoding, any MP4 encode) is refused when the file picked is the tab's
+own (`EditorCapture.notOverOwn`, the platform's `SaveOptions.notOver`, compared by
+`isSameEntry`). The source is the same file by
 its real path (the editor: a plain Save of an opened sound file; a new tab, a recovery copy or
 a file renamed to WAV has no source to protect). A write into the source takes every field
 asked, **checked before anything is written**, whatever the options: a field its format cannot

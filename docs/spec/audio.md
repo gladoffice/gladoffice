@@ -197,9 +197,10 @@ label and sound of the document, the sounds kept as the bytes they were imported
   live save or export as `infoDropped`, never refusing it; the writers only get what fits.
   After a save the document's saved Info is what the file holds, read back from it, so a
   field it left out is named again by the next save or export, field by field and author by
-  author (`unheld`: a licence the file holds is not named for its licence text). A WAV or
+  author, each held credit answering one asked (`unheld`: a licence the file holds is not
+  named for its licence text; a credit asked twice and held once is named). A WAV or
   FLAC is certain only when its whole file is accounted for (a WAV's chunk list is whole with
-  one `fmt ` and one `data` chunk, whatever their coding or length; a FLAC's frames decode,
+  exactly one `fmt ` and one `data` chunk, whatever their coding or length; a FLAC's frames decode,
   at least one complete; nothing trails it: a FLAC with an ID3v1 tag is locked); tags read but not certain stay the Info, carried into every save and export,
   locked for editing only. An Info edit in the editor is also refused at once when the opened file could
   not take all of it in place (`infoFault`).
@@ -249,9 +250,11 @@ r12: a real 8-bit FLAC retags in place, its frames byte for byte`, `review r12: 
 WAV retag is chunk-level, for a µ-law WAV too`, `review r12: an MP4 is AAC only by its esds
 object type: MP3 in MP4 has no writer`, `review r13: a write into the source keeps its
 encoding: no MP4 encoded in place, no --bits into it`, `review r13: what a file does not hold
-is named field by field and author by author`;
+is named field by field and author by author`, `review r14: a credit asked twice is held once,
+so the second is named again; a WAV has exactly one fmt chunk`;
   `apps/audio/tests/editor.test.ts`: `review r13: an M4A after a sound edit is Save As in any
-browser, never encoded in place`;
+browser, never encoded in place`; `packages/platform/tests/platform.test.ts`: `Save As of bytes
+marked not-over-own refuses the tab's own file picked again; another file is written`;
   `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and names the
 Info a WAV cannot hold`, `a project with a source saves as a WAV without it, and the save names
 it`;
@@ -283,14 +286,17 @@ source is known by file identity: a hard link, a folder project inside, a projec
 symlink`, `review r13: a write into the source is of its own kind only: a project save or the
 sound in its own encoding`, `review r13: an output outside the allowed roots is refused before
 anything there is looked at`, `review r13: an Info-only apply to a WAV never decodes its sound:
-a coding no reader here knows`;
+a coding no reader here knows`, `review r14: an existing destination must be of the kind
+written: never a sound over a project, through any name or link`, `review r14: an Info-only FLAC
+apply checks its frames only when its tags are rewritten`;
   `packages/cli/tests/music.test.ts`: `review r11: music render never writes over its own score,
 however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): every audio and
   music write (apply, render, each `render --labels` part, music render) checks the allowed
-  roots on the path as given first, makes it canonical once (a link to nothing is refused),
-  runs the allowed-roots check again and the source check on that path and writes exactly
-  there. Into the source (or inside a folder project) only its own kind is written: a project
-  saved as a project, a sound file's Info-only retag or its sound in its own encoding; `--bits`,
+  roots on the path as given first (its folder made real, its last name not followed), makes
+  it canonical once (a link to nothing is refused), runs the allowed-roots check again and the
+  source check on that path, refuses an existing destination of another kind than the one
+  written (sniffed: a folder or ZIP project, a sound format family) and writes exactly there. Into the source (or inside a folder project) only its own kind is written: a project
+  saved as a project (without `--bits`), a sound file's Info-only retag or its sound in its own encoding; `--bits`,
   another format, a mix over a project or its members, and every render or label part are
   refused (gladaudio.md, One save rule). An Info-only apply to a WAV or FLAC written as its own
   kind reads only its tags (`openTags`), never decoding the sound.

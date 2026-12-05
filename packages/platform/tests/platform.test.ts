@@ -828,6 +828,31 @@ describe('browser platform', () => {
     expect(await platform.dialogs.confirm('Discard?')).toBe(false)
     await platform.dialogs.alert('Information')
   })
+
+  it("Save As of bytes marked not-over-own refuses the tab's own file picked again; another file is written", async () => {
+    const { storage } = fixture()
+    const own = mockHandle('take.m4a')
+    const other = mockHandle('copy.m4a')
+    let picked = own.handle
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => picked }),
+    })
+    const input = file({ id: 'tab', name: 'take.m4a', mimeType: 'audio/mp4' })
+    await platform.files.save(input, { saveAs: true })
+    expect(own.writer.write).toHaveBeenCalledOnce()
+    // a copy (its own id) of an encode the tab's own Save would refuse
+    const copy = { ...input, id: 'copy' }
+    const notOver = { id: 'tab', message: 'not over its own file' }
+    await expect(platform.files.save(copy, { saveAs: true, notOver })).rejects.toMatchObject({
+      code: 'over-own-file',
+      message: 'not over its own file',
+    })
+    expect(own.writer.write).toHaveBeenCalledOnce()
+    picked = other.handle
+    await platform.files.save(copy, { saveAs: true, notOver })
+    expect(other.writer.write).toHaveBeenCalledOnce()
+  })
 })
 
 describe('boundary helpers', () => {

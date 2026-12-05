@@ -20,14 +20,13 @@ import {
   type OpenedAudio,
 } from '../formats/audio'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
+import { absolutePath, readInput, resolveInput, writeChecked } from '../fs'
 import {
-  absolutePath,
-  readInput,
   renderOverSource,
-  resolveInput,
   resolveSoundOutput,
-  writeChecked,
-} from '../fs'
+  soundFamily,
+  type WrittenKind,
+} from '../sound-output'
 import { isPackagePath, outputForm, readOnlyPackage } from '../package-folder'
 import { packageForm } from '../sniff'
 import { opSuggestion, type OpFailure } from '../op-errors'
@@ -314,49 +313,61 @@ async function apply(
       detail,
       ...(warnings.length ? { warnings } : {}),
     })
+  // a project stays a project in its own form; --out x.gladaudio (or --folder) makes one
+  // (docs/format/gladaudio.md, Interop); a sound file's format is its --out name's as given
+  const folder = flagBool(args, 'folder')
+  const given = out === undefined ? undefined : absolutePath(out, ctx)
+  const asProject =
+    out === undefined ? project !== undefined : folder || isPackagePath(given!, '.gladaudio')
+  const ext = given === undefined ? '' : extname(given).slice(1).toLowerCase()
+  const sw = await import('@gladoffice/audio-core/sound-write')
+  // the kind this write makes: an existing destination must be of it (resolveSoundOutput)
+  const sourceFamily = bytes ? soundFamily(sw.soundKind(bytes) ?? format) : undefined
+  const writes: WrittenKind | undefined = asProject
+    ? (out === undefined ? project!.form : outputForm(out, given!, folder)) === 'folder'
+      ? 'project-folder'
+      : 'project-zip'
+    : out === undefined
+      ? (sourceFamily ?? 'other')
+      : soundFamily(ext)
+  if (!writes)
+    throw new CliError(
+      EXIT.usage,
+      `cannot write audio as "${ext || format}": the CLI writes WAV, FLAC and MP3`,
+      { supported: APPLY_FORMATS },
+      {
+        reason: 'unsupported',
+        suggestion: 'use an --out ending in .wav, .flac, .mp3 or .gladaudio',
+      },
+    )
   // the one destination of a project and a sound file alike: canonical once (a file symlink's
-  // target is written), checked there, written there (resolveSoundOutput)
+  // target is written), checked there, of the kind written, written there (resolveSoundOutput)
   const dest = resolveSoundOutput(
     out,
     ctx,
     { fallback: path, force: flagBool(args, 'force'), fresh: out !== undefined },
     path,
+    writes,
   )
   const output = dest.path
-  // the output's kind is the one its name gives, as given (a project, or a sound format by
-  // its extension); a link to a file of another kind is refused (review r13)
-  const given = out === undefined ? output : absolutePath(out, ctx)
-  const folder = flagBool(args, 'folder')
-  const kindOf = (p: string) =>
-    isPackagePath(p, '.gladaudio') || packageForm(p, 'gladaudio') === 'folder'
-      ? 'gladaudio'
-      : extname(p).slice(1).toLowerCase()
   const notWritten = (why: string) =>
     new CliError(EXIT.file, `${basename(path)}: ${why}, so nothing was written`, undefined, {
       reason: 'invalid_argument',
       suggestion: 'give --out another file',
     })
-  if (given !== output && kindOf(given) !== kindOf(output))
-    throw notWritten(
-      `--out names a ${kindOf(given) || 'file'} but is a ${kindOf(output) || 'file'}`,
-    )
   const summaryTail = `${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}${peakSummary ? `. ${peakSummary} The separate loudness check compares the mix with its default ${db(DEFAULT_LOUDNESS_TARGET, 0)} LUFS target.` : ''}`
-  // a project stays a project in its own form; --out x.gladaudio (or --folder) makes one
-  // (docs/format/gladaudio.md, Interop)
-  const asProject =
-    out === undefined ? project !== undefined : folder || kindOf(given) === 'gladaudio'
-  const sw = await import('@gladoffice/audio-core/sound-write')
   // into the source (the file itself, or inside a folder project) only its own kind: a
-  // project saved as a project, a sound file in its own format (review r13)
+  // project saved as a project at its depth, a sound file in its own format family (review
+  // r13, r14)
   const toSource = out === undefined || dest.toSource
   if (toSource && project && !asProject)
     throw notWritten('the output is the project itself or inside it; it is saved only as a project')
+  if (toSource && project && bitsFlag(args) !== undefined)
+    throw notWritten('--bits changes how a project renders; it is given with --out another file')
   if (toSource && !project && asProject)
     throw notWritten('the output is the sound file itself; a project is written to another file')
-  if (toSource && !project && out !== undefined && bytes && kindOf(given) !== sw.soundKind(bytes))
-    throw notWritten(
-      `the output is the sound file itself, a ${sw.soundKind(bytes)}; it is not written as ${kindOf(given)}`,
-    )
+  if (toSource && !project && writes !== sourceFamily)
+    throw notWritten(`the output is the sound file itself; it is not written as ${ext}`)
   if (asProject) {
     if (out === undefined && project?.info.newer) throw readOnlyPackage(output)
     const form = out === undefined ? project!.form : outputForm(out, output, folder)
@@ -372,7 +383,6 @@ async function apply(
       ...(warnings.length ? { warnings } : {}),
     })
   }
-  const ext = kindOf(given)
   // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
   const asked = out === undefined ? format : ext
   // One save rule (docs/format/gladaudio.md; docs/spec/audio.md, CLI and MCP; planSave):
@@ -529,7 +539,13 @@ async function render(
     return renderLabels(path, out, args, ctx, { doc, format, depth, kbps, tags })
   // the one destination: canonical once, checked there, written there; a render is an
   // encode, so never over its own file or inside its project (renderOverSource; review r13)
-  const dest = resolveSoundOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true }, path)
+  const dest = resolveSoundOutput(
+    out,
+    ctx,
+    { force: flagBool(args, 'force'), fresh: true },
+    path,
+    format as AudioRenderFormat,
+  )
   const output = dest.path
   if (dest.toSource) throw renderOverSource(path)
   const rendered = await encodeMix(
@@ -592,6 +608,7 @@ async function renderLabels(
       ctx,
       { force: flagBool(args, 'force'), fresh: true },
       path,
+      format as AudioRenderFormat,
     ),
   )
   // a part over the source itself (or inside its project): an encode into it, refused

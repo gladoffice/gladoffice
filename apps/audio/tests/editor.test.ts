@@ -17,6 +17,11 @@ vi.mock('@gladoffice/audio-core/encoders/opus', () => ({ encodeOpus }))
 // the MP3 encoder is a WASM fetched on use: a stand-in that records its bitrate
 const encodeMp3 = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0xff, 0xfb, 0x90, 0)))
 vi.mock('@gladoffice/audio-core/encoders/mp3', () => ({ encodeMp3 }))
+// the WebCodecs AAC encoder is the browser's: a stand-in MP4
+const encodeM4a = vi.hoisted(() =>
+  vi.fn(async () => Uint8Array.of(0, 0, 0, 8, 0x66, 0x74, 0x79, 0x70)),
+)
+vi.mock('../src/encode/m4a', () => ({ encodeM4a }))
 
 const RATE = 8000
 
@@ -568,6 +573,11 @@ describe('audio editor', () => {
     await expect(handle!.save()).rejects.toMatchObject({ name: 'AbortError' })
     await new Promise((resolve) => setTimeout(resolve))
     expect(ctx.request).toHaveBeenCalledWith('save-as')
+    // review r14: the Save As it asks for is an encode its own Save refuses: the capture says
+    // so, and the shell refuses it when the file picked is the tab's own (platform: notOver)
+    const copy = await handle!.save({ format: 'm4a' })
+    expect(copy.notOverOwn).toBeTruthy()
+    expect((await handle!.save({ format: 'wav' })).notOverOwn).toBeTruthy()
   })
 
   it("Save As in another format leaves the editor's name and format for the next Save", async () => {

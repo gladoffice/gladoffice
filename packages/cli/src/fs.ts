@@ -5,7 +5,6 @@ import { homedir } from 'node:os'
 import {
   chmodSync,
   existsSync,
-  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -33,7 +32,7 @@ import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 import { assertWritable } from './write-guard'
 
-const MISSING: ErrorHints = { reason: 'missing_argument' }
+export const MISSING: ErrorHints = { reason: 'missing_argument' }
 
 /** What path resolution needs from the command context. */
 export interface PathContext {
@@ -78,29 +77,33 @@ function isInside(root: string, path: string): boolean {
 
 /** Whether a path is inside the allowed roots (always, with none set); nothing is probed. */
 export function isAllowed(abs: string, env: NodeJS.ProcessEnv): boolean {
-  const roots = allowedRoots(env)
-  if (!roots) return true
-  const real = realizedPath(abs)
-  return roots.some((root) => isInside(root, real))
+  return insideRoots(realizedPath(abs), env)
 }
+
+/** whether a path already made real is inside the allowed roots (always, with none set) */
+export function insideRoots(real: string, env: NodeJS.ProcessEnv): boolean {
+  const roots = allowedRoots(env)
+  return !roots || roots.some((root) => isInside(root, real))
+}
+
+/** the refusal of a path outside the allowed roots */
+export const outsideRoots = (abs: string, env: NodeJS.ProcessEnv, purpose: 'read' | 'write') =>
+  new CliError(
+    EXIT.file,
+    `refusing to ${purpose} outside GLADOFFICE_ALLOWED_ROOTS: ${abs}`,
+    { allowed_roots: allowedRoots(env) },
+    {
+      reason: 'outside_allowed_roots',
+      suggestion: 'use a path under one of detail.allowed_roots',
+    },
+  )
 
 export function assertAllowed(
   abs: string,
   env: NodeJS.ProcessEnv,
   purpose: 'read' | 'write',
 ): string {
-  if (!isAllowed(abs, env)) {
-    const roots = allowedRoots(env)
-    throw new CliError(
-      EXIT.file,
-      `refusing to ${purpose} outside GLADOFFICE_ALLOWED_ROOTS: ${abs}`,
-      { allowed_roots: roots },
-      {
-        reason: 'outside_allowed_roots',
-        suggestion: 'use a path under one of detail.allowed_roots',
-      },
-    )
-  }
+  if (!isAllowed(abs, env)) throw outsideRoots(abs, env, purpose)
   return abs
 }
 
@@ -232,7 +235,7 @@ export function writeOutput(abs: string, bytes: Uint8Array | string): void {
   }
 }
 
-interface OutputOptions {
+export interface OutputOptions {
   /** used when `spec` is absent (edit in place, derived name) */
   fallback?: string
   /** the user passed --force: overwrite an existing output, write a GUI-open file */
@@ -270,75 +273,6 @@ export function resolveOutput(
   mkdirSync(dirname(abs), { recursive: true })
   return abs
 }
-
-/**
- * A sound or music file's destination (docs/format/gladaudio.md, One save rule): the path as
- * given checked against the allowed roots first, so nothing outside them is looked at (review
- * r13); then made canonical once (a symlink's target, through linked folders too; a link to
- * nothing is refused, never replaced by a file), the allowed-roots and existing-output checks
- * run again on that path, and `toSource` when it is the source by file identity
- * (isSourceFile). The caller writes exactly `path` (writeOutput replaces it by rename, never
- * through a link made since).
- */
-export function resolveSoundOutput(
-  spec: string | undefined,
-  ctx: PathContext,
-  opts: OutputOptions,
-  source: string,
-): { path: string; toSource: boolean } {
-  if (spec === '') throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
-  const abs = spec ? absolutePath(spec, ctx) : opts.fallback
-  if (!abs) throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
-  assertAllowed(abs, ctx.env, 'write')
-  let link = false
-  try {
-    link = lstatSync(abs).isSymbolicLink()
-  } catch {
-    // nothing there yet
-  }
-  if (link && !existsSync(abs))
-    throw new CliError(EXIT.file, `${abs} is a symlink to nothing: it is not written`, undefined, {
-      reason: 'invalid_argument',
-      suggestion: 'give --out the path of a file, or fix the link',
-    })
-  const path = resolveOutput(realizedPath(abs), ctx, { ...opts, fallback: undefined })
-  return { path, toSource: isSourceFile(path, source) }
-}
-
-/** a file's identity: its device and inode (undefined when nothing is there) */
-const fileId = (path: string): string | undefined => {
-  try {
-    const s = statSync(path, { bigint: true })
-    return `${s.dev}:${s.ino}`
-  } catch {
-    return undefined
-  }
-}
-
-/**
- * Whether `path` is the source by file identity (device and inode), never by spelling, so a
- * case-insensitive volume or another link to it is the source too; for a folder (a project's
- * folder form) any path inside it is (review r12)
- */
-function isSourceFile(path: string, source: string): boolean {
-  const id = fileId(source)
-  if (!id) return false
-  if (fileId(path) === id) return true
-  if (!statSync(source).isDirectory()) return false
-  for (let dir = dirname(path); ; dir = dirname(dir)) {
-    if (fileId(dir) === id) return true
-    if (dirname(dir) === dir) return false
-  }
-}
-
-/** a render whose destination is its own file (or inside it): refused, nothing is written */
-export const renderOverSource = (source: string): CliError =>
-  new CliError(
-    EXIT.file,
-    `the output is ${basename(source)} itself: a render never replaces the file it renders`,
-    undefined,
-    { reason: 'invalid_argument', suggestion: 'give --out another file' },
-  )
 
 export function readInput(abs: string): Uint8Array {
   const buf = readFileSync(abs)

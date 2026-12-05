@@ -1086,4 +1086,31 @@ describe("a sound file's own tags", () => {
     expect(unheld(asked, out.held)).toEqual(['licenseText', 'authors: Bo (composer)'])
     expect(unheld(asked, asked)).toEqual([])
   })
+
+  it('review r14: a credit asked twice is held once, so the second is named again; a WAV has exactly one fmt chunk', () => {
+    const twice: ProjectMeta = {
+      authors: [
+        { name: 'Al', role: 'artist' },
+        { name: 'Al', role: 'artist' },
+      ],
+    }
+    const wav = writeWav([Float32Array.of(0.5, -0.5)], 8000)
+    const out = writeSoundInfo(wav, twice, { keep: true, toSource: false })
+    expect(out.dropped).toEqual(['authors: Al (artist)'])
+    expect(unheld(twice, soundInfo(out.bytes).meta)).toEqual(out.dropped)
+    // a second fmt chunk: not accounted for, its Info locked
+    const fmt = new Uint8Array(16)
+    const v = new DataView(fmt.buffer)
+    v.setUint16(0, 1, true)
+    v.setUint16(2, 1, true)
+    v.setUint32(4, 8000, true)
+    v.setUint32(8, 16000, true)
+    v.setUint16(12, 2, true)
+    v.setUint16(14, 16, true)
+    const two = riff(chunk('fmt ', fmt), chunk('fmt ', fmt), chunk('data', new Uint8Array(4)))
+    expect(soundInfo(two).locked).toMatch(/fmt/)
+    expect(soundInfo(riff(chunk('fmt ', fmt), chunk('data', new Uint8Array(4)))).locked).toBe(
+      undefined,
+    )
+  })
 })
