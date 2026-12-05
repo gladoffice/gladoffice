@@ -282,6 +282,8 @@ export const id = {
   appReadyInitial: 'Siap untuk perintah AI lokal yang deterministik.',
   appPivotCellNoEdit: 'Sel ini bagian dari PivotTable — pengeditannya belum didukung.',
   appChartSheetNoEdit: 'Ini adalah lembar bagan — selnya tidak dapat diedit.',
+  appMacroSheetNoEdit:
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Lembar bagan tidak dapat diduplikasi. Duplikasi lembar kerja sumber sebagai gantinya.',
   appAreaStreaming: 'Area itu masih dimuat secara streaming — coba lagi sebentar lagi.',

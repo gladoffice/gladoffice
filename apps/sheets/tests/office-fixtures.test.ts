@@ -3,9 +3,10 @@
 // through the browser's own path: the real WebAssembly engine opens each workbook (in a
 // Node worker thread, through XlsxWorkerClient) and the bridge builds its metadata; an
 // unedited save keeps every part (only a recalculation on load may be asked for); a save
-// after one cell changes, with its formula results and the Office compatibility repair as
-// its last steps, passes the ISO/IEC 29500 Transitional schema check (tools/ooxml-validate;
-// skips without xmllint); the local engine's formula results match Excel's cached values.
+// after one cell changes, with its formula values removed and the Office compatibility
+// repair as its last steps, passes the ISO/IEC 29500 Transitional schema check
+// (tools/ooxml-validate; skips without xmllint) and holds no formula value; a style-only
+// save keeps every formula value as the file stores it.
 // The large workbook (28) is generated into a temporary folder once per run.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -15,7 +16,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { workbookMetadata } from '../src/web/bridge'
-import { cacheFormulaResults, computeFormulaResults } from '../src/web/formula-cache'
+import { changesValues, withoutFormulaValues } from '../src/web/formula-results'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
 import { LARGE_SHEET_NAME, buildLargeSheet } from './helpers/large-sheet'
@@ -34,14 +35,11 @@ const files = [FIXTURES, generated]
   .sort(([a], [b]) => a!.localeCompare(b!))
 
 const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_000 })
-/** Formula cells whose result from the local engine (IronCalc) differs from Excel's own
- * cached value in the unedited workbook (editors.md, Formula results in the saved file). */
-const ENGINE_DIFFERENCES: Record<string, string[]> = {
-  // a 3-D reference, SUM(January:March!B8): #VALUE! in the engine
-  '07-multi-sheets-hidden-tabs.xlsx': ['Q1 Summary!R8C5'],
-  // TEXTJOIN keeps an empty item although ignore_empty is TRUE; TODAY() is volatile
-  '10-text-date-functions.xlsx': ['Text!R12C3', 'Dates!R14C3'],
-}
+const text = (bytes: Uint8Array, part: string) => new TextDecoder().decode(parts(bytes)[part])
+const worksheetParts = (bytes: Uint8Array) =>
+  Object.keys(parts(bytes)).filter((name) => /^xl\/worksheets\/[^/]+\.xml$/i.test(name))
+const formulaCells = (xml: string) =>
+  (xml.match(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g) ?? []).filter((c) => /<f[\s/>]/.test(c))
 afterAll(() => {
   client.dispose()
   fs.rmSync(generated, { recursive: true, force: true })
@@ -70,19 +68,31 @@ describe.each(files)('%s', (name, file) => {
     }
   }, 60_000)
 
-  it("computed formula results match Excel's cached values", async () => {
+  it('a saved workbook with one value changed holds no formula value, and a style-only save keeps them all', async () => {
     const meta = await open(name, bytes)
-    await client.close(meta.sessionId)
-    const differing = async (original?: Uint8Array) =>
-      (
-        await computeFormulaResults(client, bytes, { name, date1904: meta.date1904, original })
-      ).flatMap((sheet) =>
-        sheet.cells.map((cell) => `${sheet.sheetName}!R${cell.row + 1}C${cell.column + 1}`),
+    try {
+      const sheet = meta.sheets.find((s) => !s.chartSheet) ?? meta.sheets[0]!
+      const at = { sheetId: sheet.id, row: sheet.rowCount, column: 0, value: null }
+      const changed = saveRequest(meta.sessionId, [{ ...at, writeValue: true, value: 'Edited' }])
+      const styled = saveRequest(meta.sessionId, [
+        { ...at, writeValue: false, style: { bold: true } },
+      ])
+      expect([changesValues(changed), changesValues(styled)]).toEqual([true, false])
+      const stripped = await withoutFormulaValues(
+        client,
+        (await save(client, bytes, meta, changed)).saved,
       )
-    expect(await differing()).toEqual(ENGINE_DIFFERENCES[name] ?? [])
-    // saved unchanged, no stored value is replaced
-    expect(await differing(bytes)).toEqual([])
-  }, 60_000)
+      const kept = (await save(client, bytes, meta, styled)).saved
+      for (const part of worksheetParts(bytes)) {
+        for (const c of formulaCells(text(stripped, part))) expect(c, part).not.toMatch(/<v[\s/>]/)
+        expect(formulaCells(text(kept, part)), part).toEqual(formulaCells(text(bytes, part)))
+      }
+    } finally {
+      await client.close(meta.sessionId)
+    }
+    // two saves and three full reads of the 50,000-row workbook: about 36 s alone, past
+    // 60 s beside the other suites
+  }, 120_000)
 
   it.skipIf(!xmllintAvailable())(
     'a saved workbook with one cell changed passes the Office schema check',
@@ -95,12 +105,9 @@ describe.each(files)('%s', (name, file) => {
           { sheetId: sheet.id, row: sheet.rowCount, column: 0, writeValue: true, value: 'Edited' },
         ])
         const { saved } = await save(client, bytes, meta, request)
-        // with the formula results the save writes as its last step before the repair
-        const cached = await cacheFormulaResults(client, saved, {
-          name,
-          date1904: meta.date1904,
-        })
-        expect(await validateOoxml(await repairPackage(cached, 'xlsx'))).toEqual([])
+        // with the formula values removed as the save's last step before the repair
+        const stripped = await withoutFormulaValues(client, saved)
+        expect(await validateOoxml(await repairPackage(stripped, 'xlsx'))).toEqual([])
       } finally {
         await client.close(meta.sessionId)
       }

@@ -5,6 +5,7 @@ import { sha256 as digest } from '@noble/hashes/sha2.js'
 import { bytesToHex } from '@noble/hashes/utils.js'
 
 import JSZip from 'jszip'
+import { crc32 } from '@gladoffice/platform/png'
 
 import type {
   CellState,
@@ -42,7 +43,6 @@ import {
 } from './xlsx-pivot-add'
 import type { SheetFilterState } from './xlsx-filter'
 import { applyFilterState } from './xlsx-filter'
-import { normalizeOoxmlPartPrefix } from './xlsx-namespace'
 import {
   addOverride,
   addRelationship,
@@ -51,6 +51,7 @@ import {
   readOverrides,
   setAttribute,
   spliceSpans,
+  SPREADSHEETML_NAMESPACES,
   withoutSpans,
 } from '@gladoffice/ooxml-repair/opc'
 import { PartNames } from './xlsx-part-names'
@@ -61,6 +62,17 @@ import type {
   SheetEditPlan,
   SheetElement,
 } from './xlsx-sheets'
+import { normalizeOoxmlPartPrefix } from './xlsx-namespace'
+import { worksheetCells } from './xlsx-worksheet-cells'
+import { canonicalPart, isCanonicalKind, NonCanonicalPart } from './canonical-xml'
+import { workbookParts, type WorkbookParts } from './workbook-parts'
+import { dynamicArrayMetadata } from './dynamic-array-metadata'
+import {
+  attributeValue,
+  readXmlTags,
+  startTagText,
+  type XmlTag,
+} from '@gladoffice/platform/xml-tag'
 import {
   addWorksheetOverride,
   addWorksheetRelationship,
@@ -311,14 +323,28 @@ class PackageEditor {
     return this.source.has(path)
   }
 
+  /// GladOffice: the parts a save touches (relationships, the workbook, every worksheet)
+  /// are read through the canonical reader, so every text pattern below sees one spelling
+  /// and a part it cannot rewrite safely stops the save (canonical-xml.ts); other parts
+  /// keep the upstream prefix normalization.
   async readText(path: string): Promise<string> {
     if (!this.removed.has(path)) {
       const pending = this.overlay.get(path)
       if (pending !== undefined) return pending
-      if (await this.source.has(path)) return this.source.readText(path)
+      const prepared = this.prepared.get(path)
+      if (prepared !== undefined) return prepared
+      if (await this.source.has(path)) {
+        const raw = await this.source.readText(path)
+        const text = isCanonicalKind(raw, path)
+          ? canonicalPart(raw, path)
+          : normalizeOoxmlPartPrefix(raw)
+        this.prepared.set(path, text)
+        return text
+      }
     }
     throw new Error(`Workbook is missing ${path}.`)
   }
+  private readonly prepared = new Map<string, string>()
 
   write(path: string, content: string): void {
     if (this.removed.has(path)) throw new Error(`Cannot write removed entry ${path}.`)
@@ -355,6 +381,7 @@ class PackageEditor {
   }
 
   releaseSourceText(path: string): void {
+    this.prepared.delete(path)
     this.source.releaseText?.(path)
   }
 
@@ -458,32 +485,16 @@ const DYNAMIC_ARRAY_METADATA_XML =
   '<futureMetadata name="XLDAPR" count="1"><bk><extLst><ext uri="{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}"><xda:dynamicArrayProperties fDynamic="1" fCollapsed="0"/></ext></extLst></bk></futureMetadata>' +
   '<cellMetadata count="1"><bk><rc t="1" v="0"/></bk></cellMetadata></metadata>'
 
-/**
- * The 1-based `cm` index of a cell-metadata record that means "dynamic
- * array" in this metadata part, or null when there is none. `rc t=` counts
- * metadataTypes from 1 in document order; rich values or in-cell images may
- * come first, so XLDAPR is looked up by name rather than assumed to be type 1.
- */
-export function dynamicArrayCellMetaIndex(metadataXml: string): number | null {
-  const types = [...metadataXml.matchAll(/<metadataType\b[^>]*\bname="([^"]*)"/g)].map((m) => m[1])
-  const typeIndex = types.indexOf('XLDAPR') + 1
-  if (typeIndex === 0) return null
-  const cellMeta = /<cellMetadata\b[^>]*>([\s\S]*?)<\/cellMetadata>/.exec(metadataXml)?.[1]
-  if (!cellMeta) return null
-  const records = [...cellMeta.matchAll(/<bk\b[^>]*>([\s\S]*?)<\/bk>/g)]
-  const at = records.findIndex((bk) => new RegExp(`<rc\\b[^>]*\\bt="${typeIndex}"`).test(bk[1]!))
-  return at === -1 ? null : at + 1
-}
-
 /// The `cm` index to put on spill anchors: 1 for the part written here, the
-/// file's own XLDAPR record when it has one, null when `cm` cannot be trusted.
+/// file's own first record marked fDynamic when it has one (dynamicArrayMetadata; a fixed
+/// array's record is never taken, Codex review 14), null when it has none.
 async function ensureDynamicArrayMetadata(
   pkg: PackageEditor,
   touchedEntries: Set<string>,
 ): Promise<number | null> {
   const metadataPath = 'xl/metadata.xml'
   if (await pkg.has(metadataPath)) {
-    return dynamicArrayCellMetaIndex(await pkg.readText(metadataPath))
+    return dynamicArrayMetadata(await pkg.readText(metadataPath), metadataPath).first
   }
   pkg.add(metadataPath, DYNAMIC_ARRAY_METADATA_XML)
   touchedEntries.add(metadataPath)
@@ -498,16 +509,39 @@ function markDynamicArrayAnchor(worksheetXml: string, address: string, cm: numbe
   )
 }
 
-export async function createBufferEntrySource(buffer: Buffer): Promise<EntrySource> {
-  const zip = await loadSafeZip(buffer)
+export async function createBufferEntrySource(
+  buffer: Buffer,
+  /** GladOffice: false for a reader that opens only a few entries: no CRC pass over all,
+   * each entry's CRC checked when it is read (Codex reviews 15 and 16) */
+  options: { checkCRC32?: boolean } = {},
+): Promise<EntrySource> {
+  const lazy = options.checkCRC32 === false
+  const zip = await loadSafeZip(buffer, options.checkCRC32)
   return {
     paths: async () =>
       Object.entries(zip.files)
         .filter(([, file]) => !file.dir)
         .map(([path]) => path),
     has: async (path) => zip.file(path) !== null,
-    readText: async (path) => normalizeOoxmlPartPrefix(await readTextEntry(zip, path)),
+    // GladOffice: the text as stored; the planner (PackageEditor) and the formula-results
+    // pass read the parts a save touches through the canonical reader
+    readText: async (path) =>
+      lazy ? UTF8.decode(await checkedEntryBytes(zip.file(path), path)) : readTextEntry(zip, path),
   }
+}
+
+// GladOffice: as JSZip's text reader decodes (a byte order mark kept)
+const UTF8 = new TextDecoder('utf-8', { ignoreBOM: true })
+
+/** GladOffice: an entry's bytes, refused when they do not match the CRC the archive
+ * stores for them (an entry renamed on load was checked then) */
+async function checkedEntryBytes(entry: JSZip.JSZipObject | null, path: string) {
+  if (!entry) throw new Error(`Workbook is missing ${path}.`)
+  const bytes = await entry.async('uint8array')
+  const stored = (entry as unknown as { _data?: { crc32?: unknown } })._data?.crc32
+  if (typeof stored === 'number' && stored >>> 0 !== crc32(bytes))
+    throw new Error(`Workbook entry ${path} is damaged: its checksum does not match.`)
+  return bytes
 }
 
 /// In-memory assembler: applies a plan onto the source buffer with JSZip.
@@ -536,16 +570,30 @@ export async function assembleWithJsZip(source: Buffer, plan: MutationPlan): Pro
   }
 }
 
-export async function readBasicWorkbook(buffer: Buffer): Promise<ImportedXlsx> {
-  const zip = await createBufferEntrySource(buffer)
-  const workbookXml = await zip.readText('xl/workbook.xml')
+export async function readBasicWorkbook(
+  buffer: Buffer,
+  /** GladOffice: the source of `buffer` when the caller has opened it already */
+  opened?: EntrySource,
+): Promise<ImportedXlsx> {
+  const stored = opened ?? (await createBufferEntrySource(buffer))
+  // a read, not a save: prefixed parts are normalized as upstream does
+  const zip: EntrySource = {
+    ...stored,
+    readText: async (path) => normalizeOoxmlPartPrefix(await stored.readText(path)),
+  }
   const sharedStrings = await readSharedStrings(zip)
   const sheets: WorksheetState[] = []
   const sheetNamesById: Record<string, string> = {}
-  for (const { name: decodedName, sheetId: sheetNumber } of parseSheetElements(workbookXml)) {
+  // a read, not a save: the parts as they are, resolved once, and the resolver's sheet
+  // list, never a pattern of its own (Codex reviews 13 and 14)
+  const parts = await workbookParts(zip, { read: true })
+  for (const decodedName of parts.names) {
+    const sheetNumber = parts.sheetIds.get(decodedName)
     if (!decodedName || !sheetNumber) continue
     const id = `sheet-${sheetNumber}`
-    const worksheetPath = await resolveWorksheetPath(zip, decodedName)
+    const worksheetPath = parts.sheets.get(decodedName)
+    if (worksheetPath === undefined)
+      throw new Error(`Sheet "${decodedName}" was not found in workbook.xml.`)
     const worksheetXml = await zip.readText(worksheetPath)
     sheets.push({
       id,
@@ -800,6 +848,11 @@ export async function planCellEditsToXlsx(
   }
   const pkg = new PackageEditor(source)
   const touchedEntries = new Set<string>()
+  // GladOffice: the planner edits the workbook at its usual path; a package whose
+  // officeDocument relationship names another part refuses (Codex review 12)
+  const { workbook: workbookEntry } = await savedParts(pkg)
+  if (workbookEntry !== 'xl/workbook.xml')
+    throw new NonCanonicalPart(workbookEntry, 'a workbook stored away from xl/workbook.xml')
 
   // Phase 1: the renames alone, on the file as it was opened. Everything below (phase 2)
   // reads final names, names sheets by final names, and never renames again.
@@ -834,11 +887,6 @@ export async function planCellEditsToXlsx(
     }
     assertCloneableSheetScopedDefinedNames(await pkg.readText('xl/workbook.xml'), sourceSheetName)
     const sourceXml = await pkg.readText(sourcePath)
-    if (/<(?:\w+:)?chartsheet[\s>/]/.test(sourceXml)) {
-      throw new SheetEditError(
-        `"${sourceSheetName}" is a chart sheet; duplicating chart sheets is not supported.`,
-      )
-    }
     let cloneXml = sanitizeClonedWorksheetXml(sourceXml)
     // the source part's own relationships part (folder/_rels/name.rels, stored in any
     // capitals), wherever the part is stored
@@ -869,6 +917,8 @@ export async function planCellEditsToXlsx(
     const worksheetPath =
       additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
     worksheetPaths.set(sheetName, worksheetPath)
+    // GladOffice: read in the canonical spelling (PackageEditor.readText); a part the save
+    // cannot rewrite safely has stopped it there.
     const worksheetXml = await pkg.readText(worksheetPath)
     // A chart sheet holds one chart and no cells; the renderer refuses edits there.
     if (/<(?:\w+:)?chartsheet[\s>/]/.test(worksheetXml)) {
@@ -1065,7 +1115,10 @@ export async function planCellEditsToXlsx(
       fillsBySheet.get(sheetName) ?? [],
       editsBySheet.get(sheetName) ?? [],
     )
-    const materialized = materializeEditedSharedFormulaGroups(worksheetXml, cellMutations)
+    const materialized = clearRewrittenArrayRanges(
+      materializeEditedSharedFormulaGroups(worksheetXml, cellMutations),
+      cellMutations,
+    )
     const dimensionPatch = worksheetDimensionPatcher(cellMutations, materialized)
     const edited = transformWorksheetCells(
       materialized,
@@ -1188,7 +1241,10 @@ export async function planCellEditsToXlsx(
     const relsExisted = await pkg.has(relsPath)
     const relsXml = relsExisted ? await pkg.readText(relsPath) : null
     const patch = applyHyperlinkEdits(worksheetXml, relsXml, sheet.edits)
-    worksheetXmls.set(sheet.sheetName, ensureRelationshipNamespace(patch.worksheetXml))
+    worksheetXmls.set(
+      sheet.sheetName,
+      ensureRelationshipNamespace(patch.worksheetXml, worksheetPath),
+    )
     if (patch.relsChanged && patch.relsXml !== null) {
       if (relsExisted) {
         pkg.write(relsPath, patch.relsXml)
@@ -1466,11 +1522,16 @@ async function allocateAddedSheets(
 ): Promise<SheetAllocation[]> {
   if (names.length === 0) return []
   const workbookXml = await pkg.readText('xl/workbook.xml')
-  let nextPartNumber = 1
-  for (const path of await pkg.paths()) {
-    // any letter case: `Sheet2.xml` takes the name `sheet2.xml` too (OPC)
-    const match = /^xl\/worksheets\/sheet([0-9]+)\.xml$/i.exec(path)
-    if (match) nextPartNumber = Math.max(nextPartNumber, Number(match[1]) + 1)
+  // GladOffice: each new part is sheet{k}.xml with the smallest k whose name, letter case
+  // ignored, no entry of the package has, neither the part nor its relationships part (the
+  // parts this save removes are still there); no number in another part's name is read
+  // (Codex reviews 14 to 16)
+  const taken = new Set((await pkg.paths()).map((path) => path.replace(/^\//, '').toLowerCase()))
+  const partPaths: string[] = []
+  for (let k = 1; partPaths.length < names.length; k++) {
+    const path = `xl/worksheets/sheet${k}.xml`
+    if (!taken.has(path) && !taken.has(`xl/worksheets/_rels/sheet${k}.xml.rels`))
+      partPaths.push(path)
   }
   const nextSheetId = maxSheetIdInWorkbook(workbookXml) + 1
   // reserved now, written at the end of the save: later relationships never take them
@@ -1480,7 +1541,7 @@ async function allocateAddedSheets(
   )
   return names.map((name, index) => ({
     name,
-    path: `xl/worksheets/sheet${nextPartNumber + index}.xml`,
+    path: partPaths[index]!,
     sheetId: nextSheetId + index,
     relationshipId: relationshipIds[index]!,
   }))
@@ -1635,7 +1696,7 @@ async function applySheetPlanToPackage(
 
   const removalPaths = new Map<string, string>()
   for (const removal of plan.removals) {
-    removalPaths.set(removal, await resolveWorksheetPath(pkg, removal))
+    removalPaths.set(removal, await resolveWorksheetPath(pkg, removal, 'any'))
   }
   const removedPathSet = new Set(removalPaths.values())
   const packagePaths = await pkg.paths()
@@ -1664,7 +1725,10 @@ async function applySheetPlanToPackage(
   const removedOwnedParts = new Set<string>()
   for (const removal of plan.removals) {
     const removalPath = removalPaths.get(removal) ?? ''
-    const relsPath = relsPathFor(removalPath)
+    // its relationships part in whatever letter case the package spells it (Codex review 16)
+    const relsFolded = relsPathFor(removalPath).toLowerCase()
+    const relsPath =
+      packagePaths.find((path) => path.toLowerCase() === relsFolded) ?? relsPathFor(removalPath)
     removalRelsPaths.set(removal, relsPath)
     const owned = new Set<string>()
     if (await pkg.has(relsPath)) {
@@ -1940,8 +2004,8 @@ function canonicalEntryName(raw: string): string | null {
   return name && /[/\\]$/.test(raw) ? `${name}/` : name
 }
 
-async function loadSafeZip(buffer: Buffer): Promise<JSZip> {
-  const zip = await JSZip.loadAsync(buffer, { checkCRC32: true })
+async function loadSafeZip(buffer: Buffer, checkCRC32 = true): Promise<JSZip> {
+  const zip = await JSZip.loadAsync(buffer, { checkCRC32 })
   const paths = Object.keys(zip.files)
   if (paths.length > MAX_ENTRY_COUNT) throw new Error('Workbook contains too many ZIP entries.')
   // Snapshot first: removing a folder entry such as "/" drops its children too.
@@ -1952,7 +2016,11 @@ async function loadSafeZip(buffer: Buffer): Promise<JSZip> {
     if (canonical === path) continue
     zip.remove(path)
     if (file && !file.dir && canonical && !zip.files[canonical]) {
-      zip.file(canonical, await file.async('uint8array'), { createFolders: false, date: file.date })
+      // GladOffice: checked here, as the lazy reader cannot check it once renamed
+      const bytes = checkCRC32
+        ? await file.async('uint8array')
+        : await checkedEntryBytes(file, path)
+      zip.file(canonical, bytes, { createFolders: false, date: file.date })
     }
   }
   return zip
@@ -2195,20 +2263,47 @@ async function dropCalcChain(pkg: PackageEditor, touched: Set<string>) {
   }
 }
 
-/// The part that holds sheet `sheetName`, as the package stores it.
-async function resolveWorksheetPath(reader: WorkbookReader, sheetName: string): Promise<string> {
-  const index = await workbookIndex(reader)
-  const relationshipId = index.sheets.get(sheetName)?.relationshipId
-  if (relationshipId === undefined)
-    throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
-  // the target resolved once by the OPC rule (relative to xl/, a leading `/` from the
-  // package root, never with `xl/` stripped) to the entry every lookup and deletion uses
-  const path = index.targets.find((rel) => rel.id === relationshipId)?.path
-  if (path !== undefined) return path
-  const target = index.byId.get(relationshipId)?.target
-  if (target === undefined) throw new Error(`Relationship ${relationshipId} was not found.`)
-  // an unusable target (malformed, escaping the package) refuses with its own reason
-  return resolveRelTarget('xl/workbook.xml', target)
+// GladOffice: the one lookup every save path uses (workbook-parts.ts): the <sheet>'s id in
+// the Office relationships namespace, a relationship of exactly a sheet type, through the
+// canonical reader (Codex reviews 11 and 12). Built once per state of the workbook and its
+// relationships, not once per sheet (Codex review 13).
+const resolvedParts = new WeakMap<
+  object,
+  { workbook: string; relationships: string; parts: Promise<WorkbookParts> }
+>()
+async function savedParts(reader: Pick<EntrySource, 'readText' | 'paths'>): Promise<WorkbookParts> {
+  // the memo's key; workbookParts itself finds both by the package's relationships
+  const workbook = await reader.readText('xl/workbook.xml').catch(() => '')
+  const relationships = await reader.readText('xl/_rels/workbook.xml.rels').catch(() => '')
+  const known = resolvedParts.get(reader)
+  if (known && known.workbook === workbook && known.relationships === relationships)
+    return known.parts
+  const parts = workbookParts(reader)
+  resolvedParts.set(reader, { workbook, relationships, parts })
+  return parts
+}
+
+/**
+ * A sheet's part for an edit: a worksheet, or a refusal naming the sheet; a chart, dialog
+ * or macro sheet is edited by no write path (Codex review 14). `any` is for the removal of
+ * a sheet, which takes every kind.
+ */
+async function resolveWorksheetPath(
+  reader: Pick<EntrySource, 'readText' | 'paths'>,
+  sheetName: string,
+  kind: 'worksheet' | 'any' = 'worksheet',
+): Promise<string> {
+  const parts = await savedParts(reader)
+  const part = parts.sheets.get(sheetName)
+  if (part === undefined) throw new Error(`Sheet "${sheetName}" was not found in workbook.xml.`)
+  const tab = parts.kinds.get(sheetName)
+  if (kind === 'worksheet' && tab !== 'worksheet')
+    throw new SheetEditError(
+      tab === 'chartsheet'
+        ? `"${sheetName}" is a chart sheet; its cells cannot be edited.`
+        : `"${sheetName}" is a dialog or macro sheet; its cells cannot be edited or duplicated.`,
+    )
+  return part
 }
 
 function replaceSheetName(workbookXml: string, before: string, after: string): string {
@@ -2412,7 +2507,7 @@ function patchCellKeepingStyle(
     cell,
     styleIndex,
     rich,
-    existingArrayRef(existing?.[0] ?? ''),
+    existingArrayRef(existing?.[0] ?? '', cell.formula),
   )
   // Function replacements throughout: user text can contain `$1`/`$&`, which
   // string replacements would expand as backreferences and corrupt the XML.
@@ -2446,42 +2541,63 @@ function findCell(xml: string, address: string): RegExpExecArray | null {
  * left alone — the recalc overlay only ever names formula cells, and a cell the user
  * turned into a literal must keep the literal.
  */
-function patchFormulaCachedValue(
-  worksheetXml: string,
-  address: string,
+export function patchFormulaCachedValue(
+  cellXml: string,
+  _address: string,
   value: FormulaCachedValue,
 ): string {
-  // A self-closing <c/> has no formula to keep; it must match itself rather
-  // than run on into the next cell.
-  const cellPattern = new RegExp(`<c\\b([^>]*?)\\br="${address}"([^>]*?)(?:/>|>([\\s\\S]*?)</c>)`)
-  const existing = cellPattern.exec(worksheetXml)
-  if (!existing || existing[3] === undefined) return worksheetXml
-  const body = existing[3] ?? ''
-  if (!/<f[\s/>]/.test(body)) return worksheetXml
-  const attrs = `${existing[1] ?? ''}${existing[2] ?? ''}`
+  // GladOffice: one cell read with the tag reader (@gladoffice/platform/xml-tag), so a
+  // single-quoted type is replaced, never written twice (`t='str' t="str"`), and an array
+  // or data-table formula is recognised however its type is spelled (`t="arr&#97;y"`).
+  // Markup it cannot read is left as it is.
+  const tags = readXmlTags(cellXml)
+  const cell = tags?.[0]
+  // A self-closing <c/> has no formula to keep.
+  if (!tags || cell?.local !== 'c' || cell.selfClosing || tags.at(-1)?.end !== cellXml.length)
+    return cellXml
+  const children = tags.filter((tag) => tag.depth === 1 && tag.kind === 'start')
+  const formula = children.find((tag) => tag.local === 'f')
+  if (!formula) return cellXml
+  // array and data-table formulas keep what the file stores
+  const kind = attributeValue(formula, 't')
+  if (kind === 'array' || kind === 'dataTable') return cellXml
   // Formula results carry t="str" for text, t="e" for an engine-typed error,
   // no t (numeric default) otherwise; booleans use t="b" with 1/0. A null
   // result drops the cached value entirely.
-  const numeric = typeof value === 'number' && Number.isFinite(value)
-  const stripped = attrs.replace(/\st="[^"]*"/g, '')
-  let typeAttr = ''
+  let type: string | null = null
   let valueXml = ''
-  if (numeric) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
     valueXml = `<v>${value}</v>`
   } else if (typeof value === 'boolean') {
-    typeAttr = ' t="b"'
+    type = 'b'
     valueXml = `<v>${value ? 1 : 0}</v>`
   } else if (typeof value === 'object' && value !== null) {
-    typeAttr = ' t="e"'
+    type = 'e'
     valueXml = `<v>${escapeCellText(value.error)}</v>`
   } else if (value !== null && value !== undefined && value !== '') {
-    typeAttr = ' t="str"'
+    type = 'str'
     valueXml = `<v>${escapeCellText(String(value))}</v>`
   }
-  // Keep <f> (and any other children apart from the cached value) verbatim.
-  const kept = body.replace(/<v\b[^>]*\/>|<v\b[^>]*>[\s\S]*?<\/v>/g, '')
-  const replacement = `<c r="${address}"${stripped}${typeAttr}>${kept}${valueXml}</c>`
-  return worksheetXml.replace(cellPattern, () => replacement)
+  // Keep <f> (and any other children apart from the cached value) verbatim; the new value
+  // goes right after </f>, in CT_Cell order (f, v, is, extLst).
+  const close = tags.at(-1)!
+  const endOf = (child: XmlTag) =>
+    child.selfClosing
+      ? child.end
+      : tags.find((tag) => tag.kind === 'end' && tag.depth === 1 && tag.start > child.start)!.end
+  const formulaEnd = endOf(formula)
+  let body = ''
+  let at = cell.end
+  // where </f> ends inside the body, less any <v> cut before it
+  let split = formulaEnd - cell.end
+  for (const child of children.filter((tag) => tag.local === 'v')) {
+    body += cellXml.slice(at, child.start)
+    at = endOf(child)
+    if (at <= formulaEnd) split -= at - child.start
+  }
+  body += cellXml.slice(at, close.start)
+  const start = startTagText(cellXml, cell, { t: type })
+  return `${start}${body.slice(0, split)}${valueXml}${body.slice(split)}${cellXml.slice(close.start)}`
 }
 
 /// Row number (1-based, as in <row r=…>) → column (0-based) → the pending
@@ -2548,20 +2664,7 @@ function materializeEditedSharedFormulaGroups(
   cellMutations: SheetCellItems<CellMutation>,
 ): string {
   if (!worksheetXml.includes('t="shared"')) return worksheetXml
-  const rewritten = new Set<string>()
-  for (const [rowNumber, columns] of cellMutations) {
-    for (const [column, mutation] of columns) {
-      const edits =
-        mutation.edits === undefined
-          ? []
-          : Array.isArray(mutation.edits)
-            ? mutation.edits
-            : [mutation.edits]
-      if (mutation.fill !== undefined || edits.some((edit) => edit.writeValue)) {
-        rewritten.add(toA1Address(rowNumber - 1, column))
-      }
-    }
-  }
+  const rewritten = rewrittenAddresses(cellMutations)
   if (rewritten.size === 0) return worksheetXml
 
   interface SharedFragment {
@@ -2575,37 +2678,22 @@ function materializeEditedSharedFormulaGroups(
     body: string
   }
   const fragments: SharedFragment[] = []
-  // Open tag matched alone: a greedy [^>]* would swallow the `/` of a
-  // self-closing follower and backtrack into pairing it with a later </f>.
-  const sharedOpen = /<f\b[^>]*?\bt="shared"[^>]*?(\/?)>/g
-  let match: RegExpExecArray | null
-  while ((match = sharedOpen.exec(worksheetXml)) !== null) {
-    const openTag = match[0]
-    const si = /\bsi="([^"]+)"/.exec(openTag)?.[1]
-    if (si === undefined) continue
-    const openEnd = match.index + openTag.length
-    let end = openEnd
-    let body = ''
-    if (match[1] !== '/') {
-      const close = worksheetXml.indexOf('</f>', openEnd)
-      if (close === -1) continue
-      body = worksheetXml.slice(openEnd, close)
-      end = close + '</f>'.length
-    }
-    const cellOpen = worksheetXml.lastIndexOf('<c', match.index)
-    const address = /\br="([A-Z]{1,3}[0-9]+)"/.exec(worksheetXml.slice(cellOpen, match.index))?.[1]
-    if (address === undefined) continue
-    const parsed = /^([A-Z]{1,3})([0-9]+)$/.exec(address)
-    if (!parsed) continue
+  // GladOffice: the formula elements are read with the tag reader (worksheetCells), so a
+  // master is found whatever its attribute order, quotes or prefix, never in a comment.
+  for (const cell of worksheetCells(worksheetXml)) {
+    const formula = cell.formula
+    const address = cell.address
+    if (formula?.type !== 'shared' || formula.si === undefined) continue
+    if (address === undefined || !isGridCellAddress(address)) continue
     fragments.push({
-      start: match.index,
-      end,
+      start: formula.start,
+      end: formula.end,
       address,
-      row: Number(parsed[2]) - 1,
+      row: Number(/[0-9]+$/.exec(address)![0]) - 1,
       column: parseA1Column(address),
-      si,
-      isMaster: /\bref="/.test(openTag),
-      body,
+      si: formula.si,
+      isMaster: formula.ref !== undefined,
+      body: formula.text,
     })
   }
 
@@ -2640,6 +2728,90 @@ function materializeEditedSharedFormulaGroups(
     // shared tag): degrade to its cached static value instead.
     if (translated !== null) parts.push(`<f>${escapeXmlText(translated)}</f>`)
     cursor = fragment.end
+  }
+  if (parts.length === 0) return worksheetXml
+  parts.push(worksheetXml.slice(cursor))
+  return parts.join('')
+}
+
+/// The addresses (A1) whose stored content the mutations rewrite.
+function rewrittenAddresses(cellMutations: SheetCellItems<CellMutation>): Set<string> {
+  const rewritten = new Set<string>()
+  for (const [rowNumber, columns] of cellMutations) {
+    for (const [column, mutation] of columns) {
+      const edits =
+        mutation.edits === undefined
+          ? []
+          : Array.isArray(mutation.edits)
+            ? mutation.edits
+            : [mutation.edits]
+      if (mutation.fill !== undefined || edits.some((edit) => edit.writeValue)) {
+        rewritten.add(toA1Address(rowNumber - 1, column))
+      }
+    }
+  }
+  return rewritten
+}
+
+/// GladOffice: a value or formula written over an array or data-table formula's anchor
+/// removes the other cells of its former range (read from the part before the edit), as
+/// Excel clears a spill when its anchor changes; they would otherwise stay as literals no
+/// formula owns. This runs before the batch's own edits, so a value the batch writes into
+/// the former range stays. The cells are read with the tag reader (worksheetCells); the part
+/// has the canonical spelling here (canonical-xml.ts), so the quick check
+/// for a type can be a text search.
+function clearRewrittenArrayRanges(
+  worksheetXml: string,
+  cellMutations: SheetCellItems<CellMutation>,
+): string {
+  if (!/\bt="(?:array|dataTable)"/.test(worksheetXml)) return worksheetXml
+  const rewritten = rewrittenAddresses(cellMutations)
+  if (rewritten.size === 0) return worksheetXml
+  const cells = [...worksheetCells(worksheetXml)]
+  const ranges: { anchor: string; area: { r1: number; c1: number; r2: number; c2: number } }[] = []
+  for (const { address, formula } of cells) {
+    if (formula?.type !== 'array' && formula?.type !== 'dataTable') continue
+    if (address === undefined || !rewritten.has(address) || formula.ref === undefined) continue
+    const [start, end = start] = formula.ref.split(':')
+    if (!start || !isGridCellAddress(start) || !end || !isGridCellAddress(end)) continue
+    const cell = (reference: string) => ({
+      row: Number(/[0-9]+$/.exec(reference)![0]) - 1,
+      column: parseA1Column(reference),
+    })
+    const a = cell(start)
+    const b = cell(end)
+    ranges.push({
+      anchor: address,
+      area: {
+        r1: Math.min(a.row, b.row),
+        c1: Math.min(a.column, b.column),
+        r2: Math.max(a.row, b.row),
+        c2: Math.max(a.column, b.column),
+      },
+    })
+  }
+  if (ranges.length === 0) return worksheetXml
+  const parts: string[] = []
+  let cursor = 0
+  for (const { start, end, address, style } of cells) {
+    if (address === undefined || !isGridCellAddress(address)) continue
+    const row = Number(/[0-9]+$/.exec(address)![0]) - 1
+    const column = parseA1Column(address)
+    const owned = ranges.some(
+      ({ anchor, area }) =>
+        anchor !== address &&
+        row >= area.r1 &&
+        row <= area.r2 &&
+        column >= area.c1 &&
+        column <= area.c2,
+    )
+    if (!owned) continue
+    // the former result goes; a cell's own formatting stays
+    parts.push(
+      worksheetXml.slice(cursor, start),
+      style === undefined ? '' : `<c r="${address}" s="${escapeXmlAttribute(style)}"/>`,
+    )
+    cursor = end
   }
   if (parts.length === 0) return worksheetXml
   parts.push(worksheetXml.slice(cursor))
@@ -3120,11 +3292,14 @@ function serializeRunProperties(run: WorkbookRichRun): string {
   return parts.length === 0 ? '' : `<rPr>${parts.join('')}</rPr>`
 }
 
-function ensureFullCalcOnLoad(workbookXml: string): string {
-  // workbook/calcPr found by path (any prefix, either quote; a comment names nothing)
+/** `xl/workbook.xml` asking Excel to recalculate every formula on open. */
+export function ensureFullCalcOnLoad(workbookXml: string): string {
+  // workbook/calcPr found by path (any prefix, either quote; a comment names nothing). A
+  // calcMode (manual included) is kept: ECMA-376 calcPr's fullCalcOnLoad has no exception.
   const calcPr = workbookElements(workbookXml, ['calcPr'])[0]
   if (calcPr) {
-    if (calcPr.attributes.get('fullCalcOnLoad') === '1') return workbookXml
+    const flag = calcPr.attributes.get('fullCalcOnLoad')?.trim()
+    if (flag === '1' || flag === 'true') return workbookXml
     return editOpenTag(workbookXml, calcPr, (tag) => setAttribute(tag, 'fullCalcOnLoad', '1'))
   }
   // A new calcPr goes in schema order (after definedNames or sheets), written with the
@@ -3135,6 +3310,29 @@ function ensureFullCalcOnLoad(workbookXml: string): string {
       elementMarkup(prefix, 'calcPr', [['fullCalcOnLoad', '1']]),
     ) ?? workbookXml
   )
+}
+
+/** The SpreadsheetML namespaces of a workbook part: Transitional, Strict and the 2007 beta. */
+const WORKBOOK_NAMESPACES = new Set<string>(SPREADSHEETML_NAMESPACES)
+/** Whether `xl/workbook.xml` asks Excel to recalculate every formula on open. */
+export function hasFullCalcOnLoad(workbookXml: string): boolean {
+  const tags = readXmlTags(workbookXml)
+  const root = tags?.[0]
+  if (!tags || root?.local !== 'workbook' || !WORKBOOK_NAMESPACES.has(root.namespace ?? ''))
+    return false
+  const calcPr = tags.find(
+    (tag) =>
+      tag.kind === 'start' &&
+      tag.depth === 1 &&
+      tag.local === 'calcPr' &&
+      tag.namespace === root.namespace,
+  )
+  return calcPr !== undefined && calcFlagSet(calcPr)
+}
+
+const calcFlagSet = (calcPr: XmlTag) => {
+  const flag = attributeValue(calcPr, 'fullCalcOnLoad')?.trim()
+  return flag === '1' || flag === 'true'
 }
 
 function parseA1Column(address: string): number {
@@ -3157,10 +3355,22 @@ function lettersToColumn(letters: string): number {
 /// no marker of its own: without carrying its extent, re-serializing the master
 /// drops t="array" and turns it into an ordinary formula while its followers
 /// keep stale cached values.
-function existingArrayRef(cellXml: string): string | undefined {
+///
+/// GladOffice: read with the tag reader (attribute order and quotes free). A dynamic-array
+/// anchor (a cell with `cm`) keeps its extent only for a formula that still spills: a
+/// scalar formula written over a spill is a plain formula, never an array over the former
+/// range (Codex review 10). A legacy CSE master keeps its extent.
+function existingArrayRef(cellXml: string, formula: string | undefined): string | undefined {
   if (cellXml === '') return undefined
-  const ref = /<f\b[^>]*\bt="array"[^>]*\bref="([^"]+)"/.exec(cellXml)?.[1]
+  const tags = readXmlTags(cellXml)
+  const cell = tags?.[0]
+  if (!tags || cell?.local !== 'c') return undefined
+  const master = tags.find((tag) => tag.kind === 'start' && tag.depth === 1 && tag.local === 'f')
+  if (master === undefined || attributeValue(master, 't') !== 'array') return undefined
+  const ref = attributeValue(master, 'ref')
   if (ref === undefined) return undefined
+  if (attributeValue(cell, 'cm') !== undefined && !(formula && spillsDynamicArray(formula)))
+    return undefined
   // The extent must name a real range; anything else is left to the default
   // spelling rather than written out as a broken array master.
   const [start, end] = ref.split(':')

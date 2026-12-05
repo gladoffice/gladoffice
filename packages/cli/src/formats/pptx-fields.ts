@@ -100,7 +100,15 @@ export function slidesOpFields(docs: Record<string, OpDoc>): Map<string, string[
   const patch = /patch:\{([^}]*)\}/.exec(docs.setChart?.sig ?? '')?.[1] ?? ''
   fields.set(
     CHART_PATCH,
-    patch.split(',').map((f) => f.trim().replace(/\?$/, '').replace(/[?:].*$/, '')).filter(Boolean),
+    patch
+      .split(',')
+      .map((f) =>
+        f
+          .trim()
+          .replace(/\?$/, '')
+          .replace(/[?:].*$/, ''),
+      )
+      .filter(Boolean),
   )
   return fields
 }
@@ -116,8 +124,7 @@ export function slidesFieldError(
   const name = typeof op.op === 'string' ? op.op : ''
   const own = unknownFieldError(name, op, fields.get(name), (key) => {
     // a chart's gridlines and axis titles are set once it exists
-    const patch =
-      name === 'addChart' ? closestField(key, fields.get(CHART_PATCH) ?? []) : undefined
+    const patch = name === 'addChart' ? closestField(key, fields.get(CHART_PATCH) ?? []) : undefined
     return patch ? `set it after adding with setChart patch.${patch}` : undefined
   })
   if (own) return own

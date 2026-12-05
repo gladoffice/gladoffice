@@ -43,7 +43,6 @@ const removeData = { renames: [], additions: [], removals: ['Data'], order: ['Ot
 const deleteRows = [
   { sheetName: SHEET, ops: [{ kind: 'remove-rows' as const, index: 4, count: 2 }] },
 ]
-const withoutComments = (xml: string) => xml.replace(/<!--[\s\S]*?-->/g, '')
 
 /** a reader that records the parts it reads */
 async function watched(source: Buffer) {
@@ -114,7 +113,8 @@ describe('the calculation chain', () => {
     expect(saved.removedEntries).toEqual(['xl/calcChain.xml'])
   })
 
-  it('only the calcChain relationship type names the chain, and never a commented one', async () => {
+  // a comment in the workbook relationships: the save's canonical reader refuses it (spreadsheet.md, Canonical parts; feat/sheets-functions-2)
+  it('a commented relationship refuses the save; a vendor calcChain type is never the chain', async () => {
     const source = await reshaped((parts) => {
       parts.set('xl/extras/ledger.xml', '<ledger/>')
       parts.set('xl/extras/notes.xml', '<notes/>')
@@ -128,14 +128,13 @@ describe('the calculation chain', () => {
           '</Relationships>',
       )
     })
-    const saved = await applyCellEditsToXlsx(source, [editA1])
-    expect(saved.removedEntries).toEqual(['xl/calcChain.xml'])
-    const zip = await JSZip.loadAsync(saved.buffer)
-    expect(zip.file('xl/extras/ledger.xml')).not.toBeNull()
-    expect(zip.file('xl/extras/notes.xml')).not.toBeNull()
+    await expect(applyCellEditsToXlsx(source, [editA1])).rejects.toThrow(
+      /a comment in xl\/_rels\/workbook.xml.rels/,
+    )
   })
 
-  it('a processing instruction names no relationship', async () => {
+  // the save's canonical reader refuses it (spreadsheet.md, Canonical parts; feat/sheets-functions-2)
+  it('a processing instruction in the workbook relationships refuses the save', async () => {
     const source = await reshaped((parts) => {
       dropChain(parts)
       parts.set('customXml/item1.xml', '<item/>')
@@ -146,10 +145,7 @@ describe('the calculation chain', () => {
         '<?history <Relationship Id="rZ" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/calcChain" Target="../customXml/item1.xml"/> ?></Relationships>',
       )
     })
-    const saved = await applyCellEditsToXlsx(source, [editA1])
-    expect(saved.removedEntries).toEqual([])
-    const zip = await JSZip.loadAsync(saved.buffer)
-    expect(zip.file('customXml/item1.xml')).not.toBeNull()
+    await expect(applyCellEditsToXlsx(source, [editA1])).rejects.toThrow(/a processing instruction/)
   })
 
   it('a chain relationship and override written with end tags go with the chain', async () => {
@@ -168,7 +164,8 @@ describe('the calculation chain', () => {
     expect(await zip.file(TYPES)!.async('text')).not.toContain('calcChain')
   })
 
-  it('the live chain relationship and override go, not commented copies before them', async () => {
+  // the save's canonical reader refuses it (spreadsheet.md, Canonical parts; feat/sheets-functions-2)
+  it('a commented copy of the chain relationship refuses the save', async () => {
     const source = await reshaped((parts) => {
       const rel = relationship(parts, 'rId4')
       replaceIn(parts, RELS, rel, `<!-- ${rel} -->${rel}`)
@@ -177,11 +174,9 @@ describe('the calculation chain', () => {
       )![0]
       replaceIn(parts, TYPES, override, `<!-- ${override} -->${override}`)
     })
-    const saved = await applyCellEditsToXlsx(source, [editA1])
-    expect(saved.removedEntries).toEqual(['xl/calcChain.xml'])
-    const zip = await JSZip.loadAsync(saved.buffer)
-    expect(withoutComments(await zip.file(RELS)!.async('text'))).not.toContain('calcChain')
-    expect(withoutComments(await zip.file(TYPES)!.async('text'))).not.toContain('calcChain')
+    await expect(applyCellEditsToXlsx(source, [editA1])).rejects.toThrow(
+      /a comment in xl\/_rels\/workbook.xml.rels/,
+    )
   })
 
   it('a part named xl/calcChain.xml that is not the chain survives', async () => {
@@ -320,7 +315,8 @@ const text = async (buffer: Buffer, name: string) =>
   (await JSZip.loadAsync(buffer)).file(name)!.async('text')
 
 describe('package XML is written by span and matched by namespace and path', () => {
-  it('deleting a sheet from a prefixed workbook with a comment removes its sheet element', async () => {
+  // the save's canonical reader refuses it (spreadsheet.md, Canonical parts; feat/sheets-functions-2)
+  it('deleting a sheet from a prefixed workbook with a comment is refused', async () => {
     const source = await reshaped((parts) =>
       parts.set(
         'xl/workbook.xml',
@@ -330,10 +326,9 @@ describe('package XML is written by span and matched by namespace and path', () 
           '</x:sheets></x:workbook>',
       ),
     )
-    const saved = await applyCellEditsToXlsx(source, [], [], [], removeData)
-    const workbook = await text(saved.buffer, 'xl/workbook.xml')
-    expect(workbook).not.toContain('name="Data"')
-    expect(workbook).toContain('<x:sheet name="Other"')
+    await expect(applyCellEditsToXlsx(source, [], [], [], removeData)).rejects.toThrow(
+      /a comment in xl\/workbook.xml/,
+    )
   })
 
   it('deleting the last chart keeps a prefixed relationships part that still holds a hyperlink', async () => {
@@ -437,13 +432,14 @@ describe('package XML is written by span and matched by namespace and path', () 
     expect(saved.removedEntries).not.toContain('xl/media/image1.png')
   })
 
-  it('an exact part name wins over a case variant stored after it', async () => {
+  // OPC part names ignore case: two entries for one part are ambiguous and the save stops (workbook-parts.ts, Codex review 13)
+  it('a part stored twice in different letter case refuses the save', async () => {
     const source = await reshaped((parts) => {
       parts.set('xl/worksheets/Sheet1.xml', parts.get('xl/worksheets/sheet2.xml')!)
     })
-    const saved = await applyCellEditsToXlsx(source, [editA1])
-    expect(await text(saved.buffer, 'xl/worksheets/sheet1.xml')).toContain('<v>9</v>')
-    expect(await text(saved.buffer, 'xl/worksheets/Sheet1.xml')).not.toContain('<v>9</v>')
+    await expect(applyCellEditsToXlsx(source, [editA1])).rejects.toThrow(
+      /stored twice, in different letter case/,
+    )
   })
 
   it('a chart stored with a literal percent escape follows a sheet rename', async () => {
@@ -579,7 +575,8 @@ describe('single quotes', () => {
     expect(read.snapshot.sheets.map((sheet) => sheet.name)).toEqual(['Data', 'Other'])
   })
 
-  it('an edit saves when the prefixed workbook relationships declare their prefix in single quotes', async () => {
+  // the save's canonical reader refuses it (spreadsheet.md, Canonical parts; feat/sheets-functions-2)
+  it('prefixed workbook relationships refuse the save, whatever their quotes', async () => {
     const source = await reshaped((parts) =>
       parts.set(
         RELS,
@@ -593,8 +590,8 @@ describe('single quotes', () => {
           .replace('</Relationships>', '</pr:Relationships>'),
       ),
     )
-    const saved = await applyCellEditsToXlsx(source, [editA1])
-    const zip = await JSZip.loadAsync(saved.buffer)
-    expect(await zip.file('xl/worksheets/sheet1.xml')!.async('text')).toContain('<v>9</v>')
+    await expect(applyCellEditsToXlsx(source, [editA1])).rejects.toThrow(
+      /a prefixed element <pr:Relationships>/,
+    )
   })
 })

@@ -332,6 +332,7 @@ export const he = {
   dlgFnDescSum: 'מחבר את כל המספרים בטווח.',
   dlgFnDescSumif: 'מחבר את התאים העומדים בתנאי.',
   dlgFnDescSumifs: 'מחבר תאים העומדים בכמה תנאים.',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'מחזיר את סכום מכפלות רכיבי המערכים המתאימים.',
   dlgFnDescSubtotal: 'מסכם רשימה תוך התעלמות מסכומי ביניים אחרים (9 = SUM).',
   dlgFnDescRound: 'מעגל מספר למספר ספרות נתון.',

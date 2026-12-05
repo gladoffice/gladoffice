@@ -3,16 +3,13 @@
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import {
-  parseRelationships,
-  parseSheetElements,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { workbookParts } from '@gladoffice/xlsx-gateway/gateway/workbook-parts'
+import { createBufferEntrySource } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
 import { isNumericCell } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import JSZip from 'jszip'
 import { excerpt, PLACEHOLDER, textWidthPx, type IssueDraft } from '../check'
 
 export const SHEET_CHECKS = [
@@ -69,23 +66,38 @@ interface SheetXml {
   xml: string
 }
 
+/**
+ * The engine's results for formula cells the file stores no result for, keyed `row|column`
+ * (0-based); `undefined` where the engine cannot compute it (a function it lacks, a formula
+ * it cannot parse, a workbook with array formulas).
+ */
+type ComputeCells = (
+  cellsBySheet: ReadonlyMap<string, readonly { row: number; column: number }[]>,
+) => Promise<Map<string, Map<string, { isError: boolean; formatted: string } | undefined>>>
+
 interface WorkbookCheck {
   issues: IssueDraft[]
   sheets: string[]
 }
 
-export async function checkWorkbook(bytes: Uint8Array): Promise<WorkbookCheck> {
-  const zip = await JSZip.loadAsync(bytes)
-  const text = async (path: string) => (await zip.file(path)?.async('string')) ?? ''
-  const workbook = await text('xl/workbook.xml')
-  const rels = parseRelationships(await text('xl/_rels/workbook.xml.rels'))
-  const targets = new Map(
-    rels.filter((r) => r.id !== undefined && !r.external).map((r) => [r.id!, partPath(r.target)]),
-  )
+export async function checkWorkbook(
+  bytes: Uint8Array,
+  compute?: ComputeCells,
+): Promise<WorkbookCheck> {
+  // the gateway's own entries and its one resolver, as its reader and writer use them
+  // (Codex reviews 13 and 14)
+  // the entries it reads, without a CRC pass over every picture (Codex review 15)
+  const entries = await createBufferEntrySource(Buffer.from(bytes), { checkCRC32: false })
+  const parts = await workbookParts(entries, { read: true })
+  const text = async (path: string) => {
+    const entry = parts.entry(path)
+    return entry === undefined ? '' : entries.readText(entry)
+  }
+  const workbook = await text(parts.workbook)
   const sheets: SheetXml[] = []
-  for (const el of parseSheetElements(workbook)) {
-    const path = el.relationshipId ? targets.get(el.relationshipId) : undefined
-    if (path) sheets.push({ name: el.name, path, xml: await text(path) })
+  for (const name of parts.names) {
+    const path = parts.sheets.get(name)
+    if (path) sheets.push({ name, path, xml: await text(path) })
   }
   const names = sheets.map((s) => s.name)
   const styles = parseStyles(await text('xl/styles.xml'))
@@ -93,26 +105,34 @@ export async function checkWorkbook(bytes: Uint8Array): Promise<WorkbookCheck> {
   const date1904 = /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/.test(workbook)
   const issues: IssueDraft[] = []
 
+  // a written workbook stores no formula results (spreadsheet.md, Formula results in the
+  // saved file): the engine computes them for the check, every sheet in one opening
+  const uncached = new Map<string, { row: number; column: number }[]>()
+  if (compute)
+    for (const sheet of sheets) {
+      const cells = parseCells(sheet.xml)
+        .filter((c) => c.hasFormula && c.value === undefined)
+        .map(({ row, column }) => ({ row, column }))
+      if (cells.length) uncached.set(sheet.name, cells)
+    }
+  const computedBySheet = compute && uncached.size ? await compute(uncached) : undefined
   for (const sheet of sheets) {
     const cells = parseCells(sheet.xml)
-    checkFormulas(sheet.name, cells, names, issues)
+    const computed = computedBySheet?.get(sheet.name)
+    checkFormulas(sheet.name, cells, names, issues, computed)
     checkOverflow(sheet, cells, styles, shared, date1904, issues)
     checkPlaceholders(sheet.name, cells, shared, issues)
     checkDataTypes(sheet.name, cells, shared, styles, issues)
     checkRulesFormulas(sheet, names, issues)
   }
   checkDefinedNames(workbook, names, issues)
-  for (const path of Object.keys(zip.files).filter((f) => /^xl\/charts\/chart\d*\.xml$/.test(f))) {
+  for (const path of (await entries.paths()).filter((f) => /^xl\/charts\/chart\d*\.xml$/.test(f))) {
     checkChart(path, await text(path), sheets, issues)
   }
   return { issues, sheets: names }
 }
 
 // ── parsing ────────────────────────────────────────────────────────────
-
-function partPath(target: string): string {
-  return target.startsWith('/') ? target.slice(1) : `xl/${target}`
-}
 
 function unescapeXml(text: string): string {
   return text
@@ -224,27 +244,44 @@ function sameSheet(qualifier: string, name: string): boolean {
   return qualifierMatches(qualifier.toLowerCase(), name.toLowerCase())
 }
 
+/** Whether a formula is arithmetic on number and text literals alone (no cell, name or function). */
+function literalArithmetic(formula: string): boolean {
+  const bare = formula.replace(/"(?:[^"]|"")*"/g, '0').replace(/\d*\.?\d+E[+-]?\d+/gi, '0')
+  return bare.trim() !== '' && !/[A-Za-z_$!:#[\]{}\\@']/.test(bare)
+}
+
 function checkFormulas(
   sheet: string,
   cells: Cell[],
   names: readonly string[],
   issues: IssueDraft[],
+  computed?: ReadonlyMap<string, { isError: boolean; formatted: string } | undefined>,
 ): void {
   const unevaluated: string[] = []
   for (const c of cells) {
     if (!c.hasFormula) continue
     const at = `${sheet}!${c.ref}`
-    if (c.type === 'e' && c.value) {
+    const result = c.value === undefined ? computed?.get(`${c.row}|${c.column}`) : undefined
+    const stored = c.type === 'e' && c.value ? c.value : undefined
+    const error = stored ?? (result?.isError ? result.formatted : undefined)
+    if (error) {
+      // a stored error is Excel's, and so is one of arithmetic on literals alone (=1/0); an
+      // error the local engine computes from cells, names or functions is a warning, as
+      // the engine is not Excel (a 3D reference gives #VALUE! there, and
+      // =1/IFERROR(SUM(Jan:Mar!B8),0) #DIV/0!) (docs/spec/ai.md)
+      const certain = stored !== undefined || literalArithmetic(c.formula ?? '')
       issues.push({
         code: 'formula_error',
-        level: 'error',
+        level: certain ? 'error' : 'warning',
         path: at,
         sheet,
         cell: c.ref,
-        message: `formula evaluates to ${c.value}`,
+        message: certain
+          ? `formula evaluates to ${error}`
+          : `the local engine computes ${error} for this formula; Excel may compute a result`,
         ...(c.formula ? { context: `=${excerpt(c.formula)}` } : {}),
       })
-    } else if (c.value === undefined) {
+    } else if (c.value === undefined && !result) {
       unevaluated.push(c.ref)
     }
     if (c.formula) {

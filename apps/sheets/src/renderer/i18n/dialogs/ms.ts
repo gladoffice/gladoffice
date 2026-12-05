@@ -338,6 +338,7 @@ export const ms = {
   dlgFnDescSum: 'Menjumlahkan semua nombor dalam julat.',
   dlgFnDescSumif: 'Menjumlahkan sel yang memenuhi syarat.',
   dlgFnDescSumifs: 'Menjumlahkan sel yang memenuhi beberapa syarat.',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'Menjumlahkan hasil darab komponen tatasusunan yang sepadan.',
   dlgFnDescSubtotal: 'Mengagregat senarai sambil mengabaikan subjumlah lain (9 = SUM).',
   dlgFnDescRound: 'Membundarkan nombor kepada bilangan digit tertentu.',

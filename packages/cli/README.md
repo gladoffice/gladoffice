@@ -77,8 +77,10 @@ gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or
 gladoffice create --type xlsx --from data.csv --out data.xlsx --header --decimal ,
 gladoffice sheet read book.xlsx [--sheet Data] [--range A1:D20] [--cols A,C:E] [--formats] --json
 gladoffice sheet read data.csv --json                       # a CSV or TSV opens as the app opens it: one sheet named after the file
-#   a formula without a cached value is evaluated by the local engine; a workbook that engine cannot load
-#   (array formulas, parts named by absolute paths) still reads, with those cells empty and detail.not_evaluated saying why
+#   a formula without a cached value is evaluated by the local engine; a workbook with an array formula is not:
+#   its formulas show what the file stores (none: empty), with one array_formulas_not_recomputed warning, and
+#   sheet apply keeps those values, caches nothing and leaves the workbook to recalculate on open; a workbook the
+#   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty and detail.not_evaluated saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
 gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers
@@ -241,35 +243,38 @@ GladOffice Sheets editor use their own engines, and the editor computes most of 
 below, so the same file shows the right result there (the file is marked to recalculate on
 open).
 
-| Case                                                                                                            | What the engine answers                                                                                                                         |
-| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)`                                                         | `#VALUE!`                                                                                                                                       |
-| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))`                                           | `#VALUE!`                                                                                                                                       |
-| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works)        | `#REF!`                                                                                                                                         |
-| `TEXT` and the date functions in a workbook that uses the 1904 date system                                      | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`)                                                        |
-| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1`                            | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
-| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD` | not implemented: `#NAME?`                                                                                                                       |
+| Case                                                                                                                         | What the engine answers                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| A 3D reference as an argument, `=SUM(Sheet1:Sheet3!B2)`                                                                      | `#VALUE!`                                                                                                                                       |
+| `OFFSET` with a negative height or width, `=SUM(OFFSET(B5,0,0,-2,1))`                                                        | `#VALUE!`                                                                                                                                       |
+| `INDIRECT` of a defined name, `=SUM(INDIRECT("Sales"))` (an address text such as `"Sheet1!A1:A9"` works)                     | `#REF!`                                                                                                                                         |
+| `TEXT` and the date functions in a workbook that uses the 1904 date system                                                   | dates in the 1900 system (`TEXT(17816.6,"d-m-y")` is `10-10-48`, Excel shows `11-10-52`)                                                        |
+| A reference to another workbook whose sheet name needs quotes, `='[1]Price list'!A1`                                         | `#REF!`; the values the file keeps for that workbook are not used, so `IFERROR(…,0)` and `IF(ISERROR(…),0,…)` over it answer their error branch |
+| `AGGREGATE`, `GETPIVOTDATA`, `GROUPBY`, the `FORECAST.ETS` functions, the `CUBE` functions, `WEBSERVICE`, `RTD`              | not implemented: `#NAME?`                                                                                                                       |
+| `SUMPRODUCT` over a function's array result (`=SUMPRODUCT(ROW(A1:A3))`), a whole row or over 200,000 cells                   | not computed: `#NAME?` (the engine evaluates no function as an array)                                                                           |
+| A range compared or signed inside a function that takes arrays, `=MAX(-B1:B3)`, `=SUM(B1:B3>1)`                              | not computed: `#NAME?`                                                                                                                          |
+| `REGEXTEST` with a pattern outside the subset both GladOffice engines share (look-around, back-references, `\b`, `(a+)+`, …) | not computed: `#NAME?` (`docs/spec/editors/spreadsheet.md`, Formula functions the headless engine adds)                                         |
 
-`sheet apply` replaces a result the file stores only with one the engine computes. A
-formula the batch did not write keeps the result Excel stored when the engine answers an
-error for it (`#VALUE!`, `#REF!`, `#NAME?`, …) or when it is one of the cases above that
-answer without an error (a 3D reference, another workbook, any formula of a 1904
-workbook, and the locale-bound `DOLLAR` and `NUMBERSTRING`); the
-`stored_value_kept` warning lists those cells with the reason. `OFFSET` and `INDIRECT`
-are caught only through their error, so `IFERROR(OFFSET(…),0)` still stores 0. When the batch changed
-cells such a formula reads, the kept result may be out of date: it is still kept, and the
-`stale_kept_value` warning lists it; Excel and GladOffice recalculate it on open. A
-formula the engine cannot calculate that has no stored result (or stores an error) is
-written without one when the batch changed cells it reads, and listed in the
-`formulas_not_cached` warning; a formula the batch
-writes is never stored as `#NAME?`. `sheet read` shows the engine's answer only for a
-formula with no stored result.
+`sheet apply` never writes the engine's results into the file. A batch that changes
+values, formulas, rows, columns, sheets, names, tables, pivots, filters or links leaves
+every formula of the workbook without its stored result and marks the workbook to
+recalculate on open (`fullCalcOnLoad`), so Excel and GladOffice compute every result
+themselves; a batch of styles or metadata only keeps every stored result byte for byte
+(`docs/spec/editors/spreadsheet.md`, Formula results in the saved file). A program that
+reads values without a formula engine (openpyxl, pandas) sees no result for those formulas
+until a spreadsheet application saves the file again. The formulas a batch writes are
+checked with the engine: those it cannot calculate are listed in the `formulas_not_cached`
+warning. A workbook that calculates manually (`calcMode="manual"`) keeps its mode and gets
+the `manual_calculation` warning. `sheet read` shows the engine's answer only for a formula
+with no stored result.
 
 The Sheets editor computes these itself, except the `FORECAST.ETS` functions, the `CUBE`
 functions, `WEBSERVICE`, `RTD` and references to another workbook, which depend on an
 outside source or an undocumented fit: for them it shows the result stored in the file. The
-gaps are in IronCalc itself; this table shrinks when the CLI moves to an IronCalc release
-that has the fixes.
+gaps are in IronCalc's formula engine, which GladOffice vendors with its own additions (LET,
+HYPERLINK, FORECAST, FORECAST.LINEAR, REGEXTEST, SUMPRODUCT, element-wise comparisons, XIRR
+over array constants; `packages/xlsx-wasm/vendor/README.md`); this table shrinks as fixes
+land there or in an IronCalc release.
 
 ### Music (`.gladmusic`)
 

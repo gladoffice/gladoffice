@@ -253,6 +253,14 @@ impl XlsxEngine {
                 .map_err(error)?,
         )
     }
+    pub fn array_ranges(
+        &self,
+        bytes: &[u8],
+        name: &str,
+        generated: Option<bool>,
+    ) -> Result<JsValue, JsValue> {
+        to_js(&browser::array_ranges(bytes, name, generated.unwrap_or(false)).map_err(error)?)
+    }
     pub fn save_archive(
         &self,
         bytes: &[u8],

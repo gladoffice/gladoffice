@@ -604,7 +604,7 @@ function maxCacheId(workbookXml: string): number {
 /// Adds a <pivotCache> entry; workbook.xml schema order puts pivotCaches
 /// after calcPr, before extLst.
 export function addWorkbookPivotCache(workbookXml: string, cacheId: number, relId: string): string {
-  workbookXml = ensureRelationshipNamespace(workbookXml)
+  workbookXml = ensureRelationshipNamespace(workbookXml, 'xl/workbook.xml')
   // inside workbook/pivotCaches with its prefix, the list made in schema order if missing
   const added = appendToWorkbookChild(workbookXml, 'pivotCaches', (prefix) =>
     elementMarkup(prefix, 'pivotCache', [

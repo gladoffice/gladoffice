@@ -213,7 +213,9 @@ describe('attributes and namespaces read as XML', () => {
     expect(saved.removedEntries).not.toContain('xl/worksheets/sheet2.xml')
   })
 
-  it("a new sheet's relationships prefix is declared on the workbook root, never in a comment", async () => {
+  // the save's canonical reader refuses a comment in the workbook part (spreadsheet.md,
+  // Canonical parts; feat/sheets-functions-2): such a workbook is not rewritten at all
+  it('a workbook with a comment is refused by the save, never rewritten around it', async () => {
     const comment = '<!-- sample <x:sheet/> -->'
     const source = await reshaped((parts) => {
       dropChain(parts)
@@ -224,15 +226,14 @@ describe('attributes and namespaces read as XML', () => {
           `<x:sheet xmlns:r="${OFFICE}" name="Other" sheetId="2" r:id="rId2"/></x:sheets></x:workbook>`,
       )
     })
-    const saved = await applyCellEditsToXlsx(source, [], [], [], {
-      renames: [],
-      additions: [{ name: 'New' }],
-      removals: [],
-      order: ['Data', 'Other', 'New'],
-    })
-    const workbook = (await text(saved.buffer, 'xl/workbook.xml'))!
-    expect(workbook).toContain(comment)
-    expect(workbook).toMatch(new RegExp(`<x:workbook [^>]*xmlns:r="${OFFICE}"`))
+    await expect(
+      applyCellEditsToXlsx(source, [], [], [], {
+        renames: [],
+        additions: [{ name: 'New' }],
+        removals: [],
+        order: ['Data', 'Other', 'New'],
+      }),
+    ).rejects.toThrow(/a comment in xl\/workbook.xml/)
   })
 
   it('a prefixed pivot cache with a comment still guards and follows its source sheet', async () => {
@@ -261,8 +262,9 @@ describe('attributes and namespaces read as XML', () => {
       removals: [],
       order: ['Sales', 'Other'],
     })
-    expect(await text(renamed.buffer, 'xl/custom/cache.xml')).toContain(
-      '<x:worksheetSource ref="A1:B4" sheet="Sales"/>',
+    // the cache part may come back without its prefix (the read normalizes it)
+    expect(await text(renamed.buffer, 'xl/custom/cache.xml')).toMatch(
+      /<(?:x:)?worksheetSource ref="A1:B4" sheet="Sales"\/>/,
     )
   })
 
@@ -280,7 +282,8 @@ describe('attributes and namespaces read as XML', () => {
     })
     const saved = await applyCellEditsToXlsx(source, [], [], [], removeData)
     const workbook = (await text(saved.buffer, 'xl/workbook.xml'))!
-    expect(workbook).toContain(`comment='original localSheetId="9"'`)
+    // the attribute as the canonical reader spells it, its text untouched
+    expect(workbook).toContain(`comment="original localSheetId=&quot;9&quot;"`)
     expect(workbook).toMatch(/localSheetId="0">Other!\$A\$1</)
   })
 
@@ -306,7 +309,9 @@ describe('attributes and namespaces read as XML', () => {
     expect(workbook).toContain('<definedName name="N">Sales!$A$1</definedName>')
   })
 
-  it('a tab reorder keeps defined names held in alternate content', async () => {
+  // a SpreadsheetML element inside mc:AlternateContent refuses the save (spreadsheet.md,
+  // Canonical parts; feat/sheets-functions-2, Codex review 12)
+  it('a tab reorder refuses defined names held in alternate content', async () => {
     const name = '<definedName name="Total">Data!$A$1</definedName>'
     const source = await reshaped((parts) => {
       dropChain(parts)
@@ -320,13 +325,14 @@ describe('attributes and namespaces read as XML', () => {
         ),
       )
     })
-    const saved = await applyCellEditsToXlsx(source, [], [], [], {
-      renames: [],
-      additions: [],
-      removals: [],
-      order: ['Other', 'Data'],
-    })
-    expect((await text(saved.buffer, 'xl/workbook.xml'))!.match(/name="Total"/g)).toHaveLength(2)
+    await expect(
+      applyCellEditsToXlsx(source, [], [], [], {
+        renames: [],
+        additions: [],
+        removals: [],
+        order: ['Other', 'Data'],
+      }),
+    ).rejects.toThrow(/<definedName> inside mc:AlternateContent/)
   })
 })
 
@@ -506,7 +512,6 @@ describe('a rename rewrites only the formulas that were there before it', () => 
       pivotRefreshUpdates: [],
       sheetProtections: [],
       definedNamesState: null,
-      formulaValues: [],
     })
     const session = {
       sheetNames: new Map([
@@ -674,7 +679,8 @@ describe('relationships of parts in any place', () => {
       removals: [],
       order: ['Data', 'Other', 'Copy'],
     })
-    expect(await text(saved.buffer, 'xl/worksheets/_rels/sheet3.xml.rels')).toContain(
+    // the new part takes the smallest free name: sheet1.xml, as the worksheet lives at data.xml
+    expect(await text(saved.buffer, 'xl/worksheets/_rels/sheet1.xml.rels')).toContain(
       'https://example.com/',
     )
   })

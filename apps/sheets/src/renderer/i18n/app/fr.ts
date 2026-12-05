@@ -310,6 +310,8 @@ export const fr = {
     "Cette cellule fait partie d'un tableau croisé dynamique — sa modification n'est pas encore prise en charge.",
   appChartSheetNoEdit:
     'Ceci est une feuille de graphique — ses cellules ne peuvent pas être modifiées.',
+  appMacroSheetNoEdit:
+    'Sheet "{sheet}" is a dialog or macro sheet — its cells cannot be edited or duplicated.',
   appChartSheetNoDuplicate:
     'Les feuilles de graphique ne peuvent pas être dupliquées. Dupliquez plutôt la feuille de calcul source.',
   appAreaStreaming:

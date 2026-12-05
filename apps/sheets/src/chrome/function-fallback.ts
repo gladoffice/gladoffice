@@ -193,6 +193,12 @@ export const FALLBACK_CATALOG: readonly FallbackSpec[] = [
     descKey: 'dlgFnDescConcatenate',
   },
   { name: 'TEXT', category: 'Text', syntax: 'TEXT(value, format_text)', descKey: 'dlgFnDescText' },
+  {
+    name: 'REGEXTEST',
+    category: 'Text',
+    syntax: 'REGEXTEST(text, pattern, [case_sensitivity])',
+    descKey: 'dlgFnDescRegextest',
+  },
   { name: 'LEFT', category: 'Text', syntax: 'LEFT(text, [num_chars])', descKey: 'dlgFnDescLeft' },
   {
     name: 'RIGHT',

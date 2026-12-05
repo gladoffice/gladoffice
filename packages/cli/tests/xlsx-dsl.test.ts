@@ -453,7 +453,7 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     expect(b1).not.toMatch(/ s="[1-9]/)
   })
 
-  it('caches formula results when the same batch renames the sheet', async () => {
+  it('writes a formula without a value when the same batch renames the sheet', async () => {
     const dir = tempDir()
     const out = await book(dir, [[2, 3]])
     const ops = join(dir, 'ops.json')
@@ -466,8 +466,10 @@ describe('gladoffice sheet apply --ops (workbook DSL)', () => {
     )
     const r = await run(['sheet', 'apply', out, '--ops', ops, '--json'])
     expect(r.code).toBe(0)
-    expect(r.json().detail.cached_values).toBe(true)
-    expect(await part(out, 'xl/worksheets/sheet1.xml')).toContain('<v>5</v>')
+    expect(r.json().detail.cached_values).toBe(false)
+    const sheet = await part(out, 'xl/worksheets/sheet1.xml')
+    expect(sheet).toContain('<f>A1+B1</f>')
+    expect(sheet).not.toContain('<v>5</v>')
     expect(await part(out, 'xl/workbook.xml')).toContain('name="Data"')
   })
 

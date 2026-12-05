@@ -29237,6 +29237,7 @@
   "warning_codes": [
     "already_up_to_date",
     "animation_not_opened",
+    "array_formulas_not_recomputed",
     "audio_opus",
     "audit_failed",
     "command_not_on_path",
@@ -29252,6 +29253,7 @@
     "fonts_kept",
     "fonts_not_embedded",
     "formula_error",
+    "formula_values_kept",
     "formulas_not_cached",
     "html_folder",
     "images_missing",
@@ -29259,6 +29261,7 @@
     "lengthened",
     "lottie_export",
     "macros_removed",
+    "manual_calculation",
     "music_deviations",
     "music_missing",
     "native_host_failed",

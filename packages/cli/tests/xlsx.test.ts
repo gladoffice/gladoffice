@@ -29,11 +29,13 @@ describe('gladoffice create --type xlsx / sheet', () => {
     const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
     expect(r.code).toBe(0)
     expect(r.json().detail).toMatchObject({ sheets: 1, cells: 8, formulas: 1 })
-    expect(r.json().detail.cached_values).toBe(true)
+    // no engine result is written (spreadsheet.md, Formula results in the saved file)
+    expect(r.json().detail.cached_values).toBe(false)
     const sheet = await part(out, 'xl/worksheets/sheet1.xml')
     expect(sheet).toContain('<f>SUM(B2:B3)</f>')
     expect(sheet).toContain('Apple')
-    expect(sheet).toContain('<v>5</v>')
+    expect(sheet).not.toContain('<v>5</v>')
+    expect(await part(out, 'xl/workbook.xml')).toMatch(/<calcPr\b[^>]*\bfullCalcOnLoad="1"/)
     expect(await part(out, 'xl/styles.xml')).toContain('<cellXfs')
   })
 
@@ -103,15 +105,6 @@ describe('gladoffice create --type xlsx / sheet', () => {
 
   it.each([
     [
-      'an array formula',
-      (sheet: string) =>
-        sheet.replace(
-          '</sheetData>',
-          '<row r="9"><c r="C9"><f t="array" ref="C9">SUM(A1:A2)</f></c></row></sheetData>',
-        ),
-      (rels: string) => rels,
-    ],
-    [
       'a comments part named by an absolute path (openpyxl)',
       (sheet: string) =>
         sheet.replace('</sheetData>', '<row r="9"><c r="C9"><f>1+1</f></c></row></sheetData>'),
@@ -163,6 +156,47 @@ describe('gladoffice create --type xlsx / sheet', () => {
       expect(converted.json().detail.not_evaluated).toMatchObject({ cells: 1 })
     },
   )
+
+  // a workbook with an array formula gets no recomputed result (spreadsheet.md): it reads and
+  // converts with the values it stores, a formula without one left empty
+  it('a workbook with a legacy array formula reads and converts, the array cell keeping its stored value', async () => {
+    const dir = tempDir()
+    const table = join(dir, 't.json')
+    writeFileSync(
+      table,
+      JSON.stringify([
+        ['n', 'label'],
+        [1, 'one'],
+        [2, 'two'],
+      ]),
+    )
+    const out = join(dir, 'book.xlsx')
+    expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+    zip.file(
+      'xl/worksheets/sheet1.xml',
+      sheet.replace(
+        '</sheetData>',
+        '<row r="9"><c r="C9"><f t="array" ref="C9">SUM(A2:A3)</f><v>3</v></c><c r="D9"><f>C9*10</f></c></row></sheetData>',
+      ),
+    )
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.code, read.stdout).toBe(0)
+    expect(read.json().detail.rows[1]).toEqual([1, 'one', null, null])
+    expect(read.json().detail.formulas.C9).toMatch(/^=/)
+    expect(read.json().detail.rows[8]).toEqual([null, null, 3, null])
+    expect(read.json().detail.not_evaluated).toBeUndefined()
+    expect(read.json().warnings.map((w: { code: string }) => w.code)).toEqual([
+      'array_formulas_not_recomputed',
+    ])
+    const csv = join(dir, 'book.csv')
+    const converted = await run(['convert', out, '--to', 'csv', '--out', csv, '--json'])
+    expect(converted.code, converted.stdout).toBe(0)
+    expect(readFileSync(csv, 'utf8')).toContain('2,two')
+  })
 
   it('derives a valid sheet name from a file stem Excel would reject', async () => {
     const dir = tempDir()
@@ -808,29 +842,27 @@ describe('sheet guard rails', () => {
 })
 
 describe('formula cache policy', () => {
-  it('marks spill formulas as dynamic arrays, types errors, and never caches #NAME?', async () => {
+  it('marks spill formulas as dynamic arrays and never caches #NAME?', async () => {
     const dir = tempDir()
     const table = join(dir, 't.json')
     writeFileSync(
       table,
       JSON.stringify([
         [1, 2, 3],
-        ['=FILTER(A1:C1,A1:C1>1)', '=1/0', '=SUM(A1:C1)', '="#N/A"'],
+        ['=FILTER(A1:C1,A1:C1>1)', '=SUM(A1:C1)'],
       ]),
     )
     const out = join(dir, 't.xlsx')
     const r = await run(['create', '--type', 'xlsx', '--from', table, '--out', out, '--json'])
     expect(r.code).toBe(0)
-    expect(r.json().warnings[0].message).toContain('A2')
+    // FILTER is not in the local engine: named, and written without a value
+    expect(r.json().warnings.map((w: { code: string }) => w.code)).toEqual(['formulas_not_cached'])
     const sheet = await part(out, 'xl/worksheets/sheet1.xml')
     expect(sheet).toMatch(
       /<c r="A2"[^>]*\bcm="1"[^>]*><f t="array" ref="A2">_xlfn\._xlws\.FILTER\(/,
     )
     expect(sheet).not.toContain('#NAME?')
-    expect(sheet).toMatch(/<c r="B2"[^>]*\bt="e"[^>]*>.*?<v>#DIV\/0!<\/v>/)
-    // text that spells an error is still text
-    expect(sheet).toMatch(/<c r="D2"[^>]*\bt="str"[^>]*>.*?<v>#N\/A<\/v>/)
-    expect(sheet).toContain('<v>6</v>')
+    expect(sheet).not.toContain('<v>6</v>')
     expect(await part(out, 'xl/metadata.xml')).toContain('name="XLDAPR"')
     expect(await part(out, '[Content_Types].xml')).toContain('/xl/metadata.xml')
     expect(await part(out, 'xl/_rels/workbook.xml.rels')).toContain('Target="metadata.xml"')

@@ -342,6 +342,7 @@ export const pl = {
   dlgFnDescSum: 'Dodaje wszystkie liczby w zakresie.',
   dlgFnDescSumif: 'Sumuje komórki spełniające warunek.',
   dlgFnDescSumifs: 'Sumuje komórki spełniające wiele warunków.',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'Sumuje iloczyny odpowiadających sobie składników tablic.',
   dlgFnDescSubtotal: 'Agreguje listę, pomijając inne sumy częściowe (9 = SUM).',
   dlgFnDescRound: 'Zaokrągla liczbę do określonej liczby cyfr.',

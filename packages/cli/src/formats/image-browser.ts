@@ -39,7 +39,8 @@ const keepBytes = async (blob) => { globalThis.gladofficeOut = new Uint8Array(aw
 export function pictureBrowser(
   env: NodeJS.ProcessEnv,
   find: () => string | null = () => findBrowser(env),
-  launch: (executable: string) => Promise<Page> = (executable) => DiagramBrowser.launch(executable, async () => ''),
+  launch: (executable: string) => Promise<Page> = (executable) =>
+    DiagramBrowser.launch(executable, async () => ''),
 ): PictureBrowser {
   let page: Promise<Page> | undefined
   const open = (what: string): Promise<Page> => {
@@ -55,21 +56,36 @@ export function pictureBrowser(
       page.catch(() => undefined)
     }
     return page.catch((error: unknown) => {
-      throw new CliError(EXIT.conversion, `${what}: the local browser did not start (${message(error)})`, undefined, {
-        reason: 'conversion_failed',
-        suggestion: NO_BROWSER_NEXT,
-      })
+      throw new CliError(
+        EXIT.conversion,
+        `${what}: the local browser did not start (${message(error)})`,
+        undefined,
+        {
+          reason: 'conversion_failed',
+          suggestion: NO_BROWSER_NEXT,
+        },
+      )
     })
   }
   /** `bytes` into the page, then `script` (an async expression that ends with keepBytes), and its bytes back */
-  const run = async (what: string, bytes: Uint8Array, script: string, reason: 'invalid_file' | 'conversion_failed'): Promise<Uint8Array> => {
+  const run = async (
+    what: string,
+    bytes: Uint8Array,
+    script: string,
+    reason: 'invalid_file' | 'conversion_failed',
+  ): Promise<Uint8Array> => {
     const browser = await open(what)
     try {
       const text = Buffer.from(bytes).toString('base64')
       await browser.evaluate('globalThis.gladofficeIn = []')
       for (let at = 0; at < text.length; at += CHUNK)
-        await browser.evaluate(`globalThis.gladofficeIn.push(${JSON.stringify(text.slice(at, at + CHUNK))})`)
-      const size = (await browser.limit(browser.evaluate(`(async () => { ${PAGE}\n${script} })()`), 120_000)) as number
+        await browser.evaluate(
+          `globalThis.gladofficeIn.push(${JSON.stringify(text.slice(at, at + CHUNK))})`,
+        )
+      const size = (await browser.limit(
+        browser.evaluate(`(async () => { ${PAGE}\n${script} })()`),
+        120_000,
+      )) as number
       const parts: Buffer[] = []
       for (let at = 0; at < size; at += (CHUNK / 4) * 3)
         parts.push(
@@ -83,7 +99,12 @@ export function pictureBrowser(
       return new Uint8Array(Buffer.concat(parts))
     } catch (error) {
       if (error instanceof CliError) throw error
-      throw new CliError(reason === 'invalid_file' ? EXIT.file : EXIT.conversion, `${what}: ${message(error)}`, undefined, { reason })
+      throw new CliError(
+        reason === 'invalid_file' ? EXIT.file : EXIT.conversion,
+        `${what}: ${message(error)}`,
+        undefined,
+        { reason },
+      )
     }
   }
   return {
@@ -98,7 +119,11 @@ return keepBytes(await canvasEncode(p, 'image/png'))`,
         'invalid_file',
       )
       const read = PNG.sync.read(Buffer.from(png))
-      return { width: read.width, height: read.height, data: new Uint8ClampedArray(read.data.buffer, read.data.byteOffset, read.data.length) }
+      return {
+        width: read.width,
+        height: read.height,
+        data: new Uint8ClampedArray(read.data.buffer, read.data.byteOffset, read.data.length),
+      }
     },
     async encode(p, type, quality) {
       const png = new PNG({ width: p.width, height: p.height })
@@ -106,7 +131,11 @@ return keepBytes(await canvasEncode(p, 'image/png'))`,
       return run(
         `writing ${type === 'image/jpeg' ? 'JPEG' : 'WebP'}`,
         // a fast deflate: the PNG only crosses to the browser (pngjs takes the option; its types do not say so)
-        new Uint8Array((PNG.sync.write as (png: PNG, options: { deflateLevel: number }) => Buffer)(png, { deflateLevel: 1 })),
+        new Uint8Array(
+          (PNG.sync.write as (png: PNG, options: { deflateLevel: number }) => Buffer)(png, {
+            deflateLevel: 1,
+          }),
+        ),
         `const bitmap = await createImageBitmap(new Blob([takeBytes()], { type: 'image/png' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 const p = drawnPixels(bitmap, bitmap.width, bitmap.height);
 bitmap.close();

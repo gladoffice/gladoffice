@@ -342,6 +342,7 @@ export const de = {
   dlgFnDescSum: 'Addiert alle Zahlen in einem Bereich.',
   dlgFnDescSumif: 'Addiert die Zellen, die eine Bedingung erfüllen.',
   dlgFnDescSumifs: 'Addiert Zellen, die mehrere Bedingungen erfüllen.',
+  dlgFnDescRegextest: 'Checks whether any part of the text matches a regular expression.',
   dlgFnDescSumproduct: 'Summiert die Produkte einander entsprechender Arrayelemente.',
   dlgFnDescSubtotal: 'Aggregiert eine Liste und ignoriert andere Teilergebnisse (9 = SUM).',
   dlgFnDescRound: 'Rundet eine Zahl auf eine angegebene Anzahl von Stellen.',

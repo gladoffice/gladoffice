@@ -169,6 +169,10 @@ export class XlsxWorkerClient {
   scanEntries(bytes: Uint8Array, names: readonly string[], needle: string): Promise<string[]> {
     return this.request('scanEntries', [this.hold(bytes), names, needle])
   }
+  /** The `ref` of every array formula in one worksheet entry, read as a stream. */
+  arrayRanges(bytes: Uint8Array, name: string): Promise<string[]> {
+    return this.request('arrayRanges', [this.hold(bytes), name])
+  }
   saveArchive(bytes: Uint8Array, changes: ArchiveChanges): Promise<Uint8Array> {
     return this.request('saveArchive', [this.hold(bytes), changes], { keep: true })
   }

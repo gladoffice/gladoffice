@@ -44,6 +44,7 @@
     "./escape": "./src/escape.ts",
     "./expression": "./src/expression.ts",
     "./text": "./src/text.ts",
+    "./xml-tag": "./src/xml-tag.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",
     "./zip-names": "./src/zip-names.ts",

@@ -10,6 +10,7 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
+import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
 import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import {
   ensureRelationshipNamespace,
@@ -124,48 +125,36 @@ describe('non-numeric relationship ids', () => {
 })
 
 describe('saving a workbook with prefixed parts', () => {
-  it('an unedited save preserves the original workbook bytes', async () => {
+  // GladOffice: the planner reads the workbook on every save, so even an unedited save of a
+  // prefixed workbook refuses, before anything is written (canonical-xml.ts)
+  it('an unedited save of a prefixed workbook refuses before writing anything', async () => {
     const source = await JSZip.loadAsync(await buildPrefixedFixture())
-    const workbook = 'xl/workbook.xml'
-    const original = Buffer.from('\uFEFF' + prefixedWorkbook)
-    source.file(workbook, original)
-    const saved = await applyCellEditsToXlsx(await source.generateAsync({ type: 'nodebuffer' }), [])
-    const zip = await JSZip.loadAsync(saved.buffer)
-    expect(await zip.file(workbook)!.async('nodebuffer')).toEqual(original)
-    expect(saved.touchedEntries).toEqual([])
+    source.file('xl/workbook.xml', Buffer.from('\uFEFF' + prefixedWorkbook))
+    const bytes = await source.generateAsync({ type: 'nodebuffer' })
+    await expect(applyCellEditsToXlsx(bytes, [])).rejects.toThrow(NonCanonicalPart)
   })
 
-  it('writes a cell edit through the prefixed workbook and worksheet', async () => {
-    const mutation = await applyCellEditsToXlsx(await buildPrefixedFixture(), [
-      { sheetName: 'Sheet1', row: 0, column: 1, writeValue: true, cell: { value: 42 } },
-    ])
-    const zip = await JSZip.loadAsync(mutation.buffer)
-    const sheet = (await zip.file('xl/worksheets/sheet1.xml')?.async('text')) ?? ''
-    expect(sheet).toContain(`<worksheet xmlns="${MAIN_NS}"`)
-    expect(sheet).toContain('<v>one</v>')
-    expect(/<c r="B1"[^>]*><v>42<\/v><\/c>/.test(sheet)).toBe(true)
-    const workbook = (await zip.file('xl/workbook.xml')?.async('text')) ?? ''
-    expect(workbook).toContain('fullCalcOnLoad="1"')
-    // Untouched siblings keep their original bytes.
-    const sibling = (await zip.file('xl/worksheets/sheet2.xml')?.async('text')) ?? ''
-    expect(sibling).toBe(prefixedWorksheet('two'))
+  // GladOffice (Codex review 11): a part the save touches must be in the canonical spelling
+  // (canonical-xml.ts); a prefixed SpreadsheetML part refuses with a message to re-save it
+  // from Excel, rather than being re-spelled by a second, partial normalizer.
+  it('refuses a cell edit through the prefixed workbook and worksheet', async () => {
+    const save = async () =>
+      applyCellEditsToXlsx(await buildPrefixedFixture(), [
+        { sheetName: 'Sheet1', row: 0, column: 1, writeValue: true, cell: { value: 42 } },
+      ])
+    await expect(save()).rejects.toThrow(NonCanonicalPart)
+    await expect(save()).rejects.toThrow('a prefixed element <x:workbook> in xl/workbook.xml')
   })
 
-  it('adds a sheet with a fresh rId and a root-level r binding', async () => {
-    const mutation = await applyCellEditsToXlsx(await buildPrefixedFixture(), [], [], [], {
-      renames: [],
-      additions: [{ name: 'Added' }],
-      removals: [],
-      order: ['Sheet1', 'Résumé', 'Added'],
-    })
-    const zip = await JSZip.loadAsync(mutation.buffer)
-    const workbook = (await zip.file('xl/workbook.xml')?.async('text')) ?? ''
-    expect(workbook).toContain(`<workbook xmlns="${MAIN_NS}" xmlns:r="${REL_NS}">`)
-    expect(workbook).toContain('<sheet name="Added" sheetId="3" r:id="rId1"/>')
-    const rels = (await zip.file('xl/_rels/workbook.xml.rels')?.async('text')) ?? ''
-    expect(rels.match(/Id="rId1"/g)).toHaveLength(1)
-    expect(rels).toContain('Target="worksheets/sheet3.xml"')
-    expect(await zip.file('xl/worksheets/sheet3.xml')?.async('text')).toContain('<sheetData/>')
+  it('refuses to add a sheet to the prefixed workbook', async () => {
+    const save = async () =>
+      applyCellEditsToXlsx(await buildPrefixedFixture(), [], [], [], {
+        renames: [],
+        additions: [{ name: 'Added' }],
+        removals: [],
+        order: ['Sheet1', 'Résumé', 'Added'],
+      })
+    await expect(save()).rejects.toThrow(NonCanonicalPart)
   })
 })
 
@@ -225,6 +214,11 @@ describe('ensureRelationshipNamespace', () => {
     const xml = `<workbook xmlns="${MAIN_NS}" title="a > b"><sheets/></workbook>`
     expect(ensureRelationshipNamespace(xml)).toContain(`title="a > b"><sheets/>`)
     expect(ensureRelationshipNamespace(xml)).toContain('xmlns:r=')
+  })
+
+  it('refuses a part that binds r to another namespace', () => {
+    const xml = `<worksheet xmlns="${MAIN_NS}" xmlns:r="urn:foreign"><sheetData/></worksheet>`
+    expect(() => ensureRelationshipNamespace(xml)).toThrow(NonCanonicalPart)
   })
 })
 
