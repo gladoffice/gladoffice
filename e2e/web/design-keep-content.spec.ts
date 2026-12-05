@@ -1,14 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // Keeping content in Design and Website & App (docs/spec/template-semantics.md, Keeping
 // content): a design's or website's text and pictures survive a template of their kind
-// from the Templates panel, whose tiles draw the page's own content once switched to it
-// (Preview); text with no slot goes to a new page when it is three texts or more (less
-// stays in the notes), and one undo brings the document back.
+// from the template library, whose preview draws the page's own content once switched to it
+// (Preview: Template | My content); text with no slot goes to a new page when it is three
+// texts or more (less stays in the notes), and one undo brings the document back.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { createDocument, createImage, createText } from '../../packages/artboard/src/utils/factory'
-import { dropFile, fallbackFileApis, repoRoot, saveDownload } from './helpers'
+import {
+  chooseEditorTemplate,
+  dropFile,
+  fallbackFileApis,
+  openEditorTemplateLibrary,
+  previewEditorTemplate,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
 const FLYER = 'Aangan Diya Color Notebook'
@@ -33,23 +41,16 @@ async function openDesign(page: Page, name: string, doc: object): Promise<FrameL
   return frame
 }
 
-/** the Templates panel, searched for one template; its tile */
-async function templateTile(frame: FrameLocator, name: string) {
-  const search = frame.getByPlaceholder('Search templates')
-  await expect(async () => {
-    if (!(await search.isVisible()))
-      await frame.getByRole('button', { name: 'Templates', exact: true }).click()
-    await expect(search).toBeVisible({ timeout: 2000 })
-  }).toPass()
-  await search.fill(name)
-  const tile = frame.locator('button').filter({ hasText: name }).first()
-  await expect(tile).toBeVisible({ timeout: 60_000 })
-  return tile
+/** the template library, searched for one template, on its preview page; the preview's stage */
+async function templateStage(frame: FrameLocator, name: string) {
+  const library = await openEditorTemplateLibrary(frame)
+  const preview = await previewEditorTemplate(library, name)
+  return { library, stage: preview.locator('.template-preview-stage') }
 }
 
-/** the panel's preview switch: tiles drawn with the page's own content */
-async function showMyContent(frame: FrameLocator) {
-  const preview = frame.locator('[data-template-preview]')
+/** the preview's switch: the template drawn with the page's own content */
+async function showMyContent(library: Locator) {
+  const preview = library.locator('[data-template-preview]')
   await expect(preview).toBeVisible()
   await preview.getByRole('button', { name: 'My content' }).click()
   await expect(preview.getByRole('button', { name: 'My content' })).toHaveAttribute(
@@ -100,16 +101,17 @@ test("applying a design template keeps a design's content", async ({ page }, tes
   const pages = frame.locator('[data-page-thumb]')
   await expect(pages).toHaveCount(1)
 
-  // the tile shows the template as it is, then, switched, with the page's own content
-  const tile = await templateTile(frame, FLYER)
-  await expect(tile.locator('[data-el-type="text"]').first()).toBeVisible({ timeout: 15_000 })
-  await expect(tile).not.toContainText('Jazz night')
-  await showMyContent(frame)
-  await expect(tile).toContainText('Jazz night', { timeout: 15_000 })
-  await expect(tile).toContainText('Harbour Hall')
+  // the preview shows the template as it is, then, switched, with the page's own content
+  const { library, stage } = await templateStage(frame, FLYER)
+  await expect(stage.locator('[data-el-type="text"]').first()).toBeVisible({ timeout: 15_000 })
+  await expect(stage).not.toContainText('Jazz night')
+  await showMyContent(library)
+  await expect(stage).toContainText('Jazz night', { timeout: 15_000 })
+  await expect(stage).toContainText('Harbour Hall')
 
-  await tile.click()
-  await frame.getByRole('button', { name: /Apply to this page/ }).click()
+  // one page: Apply to this page is the way to keep it
+  await expect(library.locator('[data-template-choice="keep"]')).toHaveCount(0)
+  await chooseEditorTemplate(library, 'keep-page')
   await expect(frame.getByText(/^Template applied\. Text with no place/)).toBeVisible({
     timeout: 15_000,
   })
@@ -182,11 +184,10 @@ test("applying a website template keeps a site's content", async ({ page }, test
   const pages = frame.locator('[data-page-thumb]')
   await expect(pages).toHaveCount(2)
 
-  const tile = await templateTile(frame, SITE)
-  await showMyContent(frame)
-  await expect(tile).toContainText('Bright Bakery', { timeout: 15_000 })
-  await tile.click()
-  await frame.getByRole('button', { name: /Apply to every page/ }).click()
+  const { library, stage } = await templateStage(frame, SITE)
+  await showMyContent(library)
+  await expect(stage).toContainText('Bright Bakery', { timeout: 15_000 })
+  await chooseEditorTemplate(library, 'keep')
   await expect(frame.getByText(/^Template applied/)).toBeVisible({ timeout: 15_000 })
 
   await expect(pages).toHaveCount(2)
