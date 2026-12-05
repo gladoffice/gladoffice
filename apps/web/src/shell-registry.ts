@@ -848,6 +848,13 @@ export const kindBuild = {
         why: 'an effect, its dialog with the runner of its Preview and Apply (`effect-run`)',
       },
     ],
+    workersOnUse: [
+      {
+        // apps/audio/src/encode/worker.ts; the effect Worker is effect.worker-*.js
+        worker: /(?:^|\/)worker-[^/]+\.js$/,
+        why: 'the encode Worker (audio.md, Formats), started by the first Save, Export or WebCodecs resample',
+      },
+    ],
     ownCode: /apps\/audio\/src\/|packages\/audio-core\/src\//,
     firstOpenBrotli: 150 * 1024,
   },
