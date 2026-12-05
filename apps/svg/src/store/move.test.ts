@@ -48,4 +48,22 @@ describe('moving layers', () => {
       editor.document.project.nodes.upper.transform,
     )
   })
+
+  it('a layer named __proto__ moves with the others', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(
+      makeProject({
+        bones: [],
+        nodes: [rect('__proto__', { x: 0, y: 0 }), rect('b', { x: 50, y: 0 })],
+      }),
+      true,
+    )
+    editor.selection.select(['__proto__', 'b'])
+    nudgeSelection(editor, { x: 10, y: 0 })
+    const nodes = editor.document.project.nodes
+    expect([nodes['__proto__']!.transform.x, nodes.b!.transform.x]).toEqual([10, 60])
+    // the patches a drag collects name both layers
+    const snapshots = transformSnapshots(editor.displayProject, ['__proto__', 'b'])
+    expect(Object.keys(movePatches(snapshots, { x: 1, y: 0 }))).toEqual(['__proto__', 'b'])
+  })
 })

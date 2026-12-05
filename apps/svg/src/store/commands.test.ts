@@ -70,7 +70,8 @@ describe('SetNodePropsCommand', () => {
     expect(patched.nodes.transform).toMatchObject({ width: 40, transform: { x: 7 } })
     // a shared patch still reaches every layer
     const shared = SetNodePropsCommand(['width', 'transform'], forAll({ rx: 3 })).apply(project)
-    expect([shared.nodes.width!.type === 'rect' && shared.nodes.width.rx]).toEqual([3])
+    expect(shared.nodes.width).toMatchObject({ width: 40, rx: 3 })
+    expect(shared.nodes.transform).toMatchObject({ width: 40, rx: 3 })
     expect(patchFor(forAll({ rx: 3 }), 'width')).toEqual({ rx: 3 })
     // only forAll and byNode make the argument: a plain patch or map is a type error
     const neverRun = () => {
