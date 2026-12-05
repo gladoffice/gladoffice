@@ -22,7 +22,6 @@ import {
   type Paint,
   type Project,
   type SceneNode,
-  type Stroke,
   type Transform,
   type Vec2,
 } from '../model/types'
@@ -88,6 +87,8 @@ import {
   parseOffset,
   hasOnlyAttributes,
   gradientPaint,
+  strokeFromStyle,
+  withKeptStroke,
 } from './svg-import-style'
 
 /**
@@ -203,17 +204,7 @@ function paintFromValue(
 function paintAndStroke(style: StyleState, bounds: Bounds, context: ImportContext, label: string) {
   const fill = paintFromValue(style.fill, bounds, context, `${label} fill`)
   const strokePaint = paintFromValue(style.stroke, bounds, context, `${label} stroke`)
-  const stroke: Stroke | null =
-    strokePaint.kind === 'none'
-      ? null
-      : {
-          paint: strokePaint,
-          width: Math.max(0, style.strokeWidth),
-          cap: style.cap,
-          join: style.join,
-          dash: style.dash,
-          dashOffset: style.dashOffset,
-        }
+  const stroke = strokePaint.kind === 'none' ? null : strokeFromStyle(strokePaint, style)
   return { fill, stroke }
 }
 
@@ -569,15 +560,13 @@ function importElement(
       context,
       '<g>',
     )
-    return register(
-      createGroup({
-        ...common,
-        children,
-        transform: transformFor(element, { x: 0, y: 0 }, context),
-        ...paint,
-      }),
-      context,
-    )
+    const group = createGroup({
+      ...common,
+      children,
+      transform: transformFor(element, { x: 0, y: 0 }, context),
+      ...paint,
+    })
+    return register(withKeptStroke(group, style), context)
   }
 
   reportUnsupportedChildren(element, context)
@@ -737,7 +726,7 @@ function importElement(
       ...paintAndStroke(style, { x: 0, y: 0, width, height }, context, '<image>'),
     })
   }
-  return register(shapeFromPath(node), context)
+  return register(shapeFromPath(withKeptStroke(node, style)), context)
 }
 
 /** CSS px per physical unit, 96 to the inch, as a browser draws them */

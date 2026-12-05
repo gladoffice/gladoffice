@@ -61,6 +61,24 @@ describe('end markers', () => {
     expect(plain.preserved?.defs ?? '').not.toContain('<marker')
   })
 
+  it('a new marker takes no id a kept definition has', () => {
+    const second = { ...arrowLine({ markerEnd: 'triangle' }), id: 'second' } as SceneNode
+    const project: Project = {
+      ...drawing(arrowLine({ markerEnd: 'triangle' }), second),
+      preserved: {
+        rootAttributes: {},
+        head: [],
+        defs: '<marker id="marker-end-2"><circle r="3" fill="red"/></marker>',
+      },
+    }
+    const document = parse(exportStaticSvg(project))
+    for (const line of document.querySelectorAll('line')) {
+      const id = /url\(#([^)]+)\)/.exec(line.getAttribute('marker-end')!)![1]
+      expect(document.querySelectorAll(`[id="${id}"]`)).toHaveLength(1)
+      expect(document.getElementById(id)!.getAttribute('data-gladoffice-marker')).toBe('triangle')
+    }
+  })
+
   it('a marker from another tool stays verbatim', () => {
     const { project } = importSvg(
       '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><defs><marker id="m"><path d="M0 0 L5 5"/></marker></defs><path id="p" d="M0 0 L5 0" stroke="#000" marker-end="url(#m)"/></svg>',

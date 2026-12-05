@@ -108,7 +108,9 @@ export function shapeAttributes(node: SceneNode, prefix = ''): Attributes {
       ? {}
       : { fill: paintValue(node.fill, node.id, 'fill', prefix) }),
     opacity: node.opacity,
-    ...(keepsPreservedPaint(node, 'stroke') ? {} : strokeAttributes(node.stroke, node.id, prefix)),
+    ...strokeAttributes(node.stroke, node.id, prefix),
+    // a kept stroke paint draws as written, with the model's width, cap, join and dash
+    ...(keepsPreservedPaint(node, 'stroke') ? { stroke: node.attrs?.stroke } : {}),
     ...effectAttributes(node, prefix),
   }
 }

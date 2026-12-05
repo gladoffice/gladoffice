@@ -270,7 +270,8 @@
   function changeStroke(update: (stroke: Stroke) => Stroke, label: string, mergeKey?: string) {
     executePatches(
       eachNode(nodes, (node) =>
-        node.stroke && !keptStrokePaint(node) ? { stroke: update(node.stroke) } : undefined,
+        // a kept paint's stroke is a modelled stroke with paint none: the edit keeps the paint
+        node.stroke ? { stroke: update(node.stroke) } : undefined,
       ),
       label,
       mergeKey,
@@ -278,24 +279,28 @@
   }
 
   /**
-   * A stroke the importer kept as written (a `url()` pattern, `context-stroke`): its paint
-   * stays in `attrs` and the model holds no stroke of its own, so the panel only replaces it.
+   * A stroke paint the importer kept as written (a `url()` pattern, `context-stroke`): the
+   * paint stays in `attrs` (the model's stroke, if any, has paint none and holds the width,
+   * cap, join and dash), so the panel only replaces the paint.
    */
   function keptStrokePaint(node: SceneNode): boolean {
     return keepsPreservedPaint(node, 'stroke')
   }
 
-  /** A kept stroke replaced whole: its paint and every `stroke-*` part kept with it go. */
+  /** A kept stroke paint replaced: the paint and every `stroke-*` attribute kept with it go. */
   function replaceKeptStroke(node: SceneNode, stroke: Stroke | null): NodePropsPatch {
     return { stroke, attrs: withoutKeptStroke(node.attrs ?? {}) }
   }
 
-  /** A new stroke paint: a modelled stroke keeps its width; a kept one is replaced whole. */
+  /** A new stroke paint: a stroke keeps its width, cap, join and dash; a kept paint goes. */
   function changeStrokePaint(paint: Paint, mergeKey: string) {
     executePatches(
       eachNode(nodes, (node) =>
         keptStrokePaint(node)
-          ? replaceKeptStroke(node, paint.kind === 'none' ? null : { ...DEFAULT_STROKE, paint })
+          ? replaceKeptStroke(
+              node,
+              paint.kind === 'none' ? null : { ...(node.stroke ?? DEFAULT_STROKE), paint },
+            )
           : node.stroke
             ? { stroke: { ...node.stroke, paint } }
             : undefined,
@@ -664,8 +669,8 @@
             />
           </div>
         {/if}
-        <!-- a kept stroke's width, cap and join are not the model's: none to edit -->
-        {#if stroke && !strokeKept}
+        <!-- a kept stroke paint's width, cap, join and dash are the model's (Kept paints) -->
+        {#if stroke}
           <div class="property-grid property-grid-wide-labels stroke-grid">
             <NumericProperty
               fieldKey="stroke-width"

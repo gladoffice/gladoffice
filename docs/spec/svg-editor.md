@@ -733,10 +733,11 @@ for a batch or a guide that needs it`.
   dash, cap or join changes only the layers with a stroke, and Add shadow or Add stroke
   leaves a layer that has one. A stroke paint the importer keeps as written (`url(…)`,
   `context-stroke`) stays in the layer's kept attributes, as a kept fill does, and exports
-  as it came; the panel shows it read-only: Mixed, with only None and Solid, which replace
-  the stroke whole (Remove stroke too: the paint and every `stroke-*` attribute kept with
-  it go, so a kept `stroke-opacity="0"` never hides the new stroke), and no width, cap,
-  join or dash controls. The fill or stroke picker of
+  as it came; the panel shows the paint read-only: Mixed, with only None and Solid, which
+  replace it (Remove stroke too: the paint and every `stroke-*` attribute kept with it go,
+  so a kept `stroke-opacity="0"` never hides the new stroke; Solid keeps the stroke's
+  width, cap, join and dash). Its width, cap, join and dash are the model's stroke and are
+  edited as any stroke's (Kept paints). The fill or stroke picker of
   several layers offers only None and Solid, and the colour and alpha of a solid paint they
   share; Solid starts from the paint's own colour and alpha (a gradient's first stop). A
   shared gradient is shown, not edited (its angle and centre are one layer's box):
@@ -773,8 +774,9 @@ that field on each layer`, `adding a shadow leaves a layer that has one alone`,
   `different paints offer no gradient edit, and a solid colour replaces them all`, `a
 gradient shared by several layers is shown, not edited`, `two gradients differing only in
 stops are Mixed, with nothing but None and Solid`, `a kept pattern stroke is read-only:
-only None or Solid, which replace it whole`, `a kept url() stroke exports from attrs as
-before: the model does not take it over`, `Solid from a shared gradient starts from its
+only None or Solid, which replace it whole`, `a kept url() stroke exports its paint as
+written and its parts from the model`, `a kept stroke paint's width is edited in Properties
+and keeps the paint`, `Solid from a shared gradient starts from its
 first stop's colour and alpha`, `a solid paint shared by several layers keeps its colour
 controls`, `a stop's rgba() alpha is the picker's alpha, and a new colour keeps it`, `a
 gradient without stops reads and turns Solid without failing`, `Enter ends a gradient
@@ -849,6 +851,28 @@ opening`).
   take `{"type":"radial","center":{x,y},"radius":n,"focal"?,"stops":[...]}`; a linear
   gradient may say `"type":"linear"` (the old form without `type` stays valid); `svg_read`
   shows a radial paint as `{type:"radial", center, radius, focal?, stops}`.
+- **Kept paints:** a fill or stroke the model cannot hold (a pattern, an unmapped gradient,
+  `context-stroke`, `currentColor`) on the element itself stays verbatim in the layer's kept
+  attributes, and the model's paint is none. A layer's own kept stroke paint is a normal
+  stroke whose paint string is kept: the model has a stroke with paint none, and its width,
+  cap, join, dash and dash offset are read, shown in Properties, edited (Properties,
+  `setStyle`) and written exactly as any stroke's; the export and the canvas use the kept
+  paint string as the stroke value. Such a layer draws no editor marker (its colour is
+  unknown); its markers stay as they were. A new marker, gradient, filter or clip id never
+  takes an id a kept definition has.
+  - **Edits:** an edit of other things, or of the width, cap, join or dash, keeps the kept
+    paint. Another paint (None in the stroke picker too) drops it, as does Remove stroke or
+    `setStyle` `stroke: "none"`; the model's stroke is then written as for any stroke.
+  - Where that differs from the source file, it is the editor's limit for every stroke
+    (TODO.md, SVG stroke width units, SVG stroke cascade, SVG Dash field blur). An inherited
+    kept paint, and stroke parts set by a group, follow the editor's model as before
+    (TODO.md, SVG kept paint inheritance).
+  - Acceptance (`io/svg-kept-stroke.test.ts`): `an unedited save writes the stroke parts as
+for a black stroke`, `an edit of other things keeps the kept paint and the parts`, `an edit
+of one part keeps the kept paint and the other parts`, `a new paint, None or no stroke
+drops the kept paint as for any stroke`, `a kept stroke paint draws no editor marker, as
+before`, `copy, paste, a keyed width, undo and redo keep the paint and the width`;
+    `io/svg-markers.test.ts`: `a new marker takes no id a kept definition has`.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.

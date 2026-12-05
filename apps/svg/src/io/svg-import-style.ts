@@ -197,6 +197,22 @@ export interface ImportContext {
   boneGroups: boolean
 }
 
+/** A stroke with `paint` and the width, cap, join and dash the cascade resolved. */
+export function strokeFromStyle(paint: Paint, style: StyleState): Stroke {
+  const { cap, join, dash, dashOffset } = style
+  return { paint, width: Math.max(0, style.strokeWidth), cap, join, dash, dashOffset }
+}
+
+/**
+ * A layer whose own stroke paint is kept (in `attrs`) has a normal stroke with paint none,
+ * resolved as any stroke is, so its parts are edited and written as a normal stroke's
+ * (docs/spec/svg-editor.md, Kept paints).
+ */
+export function withKeptStroke<T extends SceneNode>(node: T, style: StyleState): T {
+  if (node.attrs?.stroke === undefined || node.stroke) return node
+  return { ...node, stroke: strokeFromStyle({ kind: 'none' }, style) }
+}
+
 export const DEFAULT_STYLE: StyleState = {
   fill: '#000000',
   stroke: 'none',

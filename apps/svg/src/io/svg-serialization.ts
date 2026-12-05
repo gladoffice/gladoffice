@@ -241,6 +241,8 @@ export function createSvgSerializationContext(
     usedIds.add(candidate)
     elementIds.set(node.id, candidate)
   }
+  // a new definition never takes an id a kept definition has
+  for (const [, id] of (project.preserved?.defs ?? '').matchAll(/\sid="([^"]*)"/g)) usedIds.add(id)
 
   const gradientIds = new Map<string, string>()
   let gradientIndex = 0
