@@ -22,12 +22,12 @@
 import { appendFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { inlineAssetsForRender, viewportOf, withRenderPage } from './lib/browser.mjs'
-import { FILMS } from './lib/ink-collisions.mjs'
+import { FILMS, acceptedPairs, readAccepted } from './lib/ink-collisions.mjs'
 import { CORE, autoHeightIds, findInPage } from './lib/text-breaks-page.mjs'
 import {
   bandOf,
-  composeWebp,
-  contactWebp,
+  composeSheet,
+  contactSheet,
   outline,
   readTemplate,
   seeded,
@@ -67,6 +67,8 @@ async function scan() {
   writeFileSync(errors, '')
   const ids = (only ?? templateIds()).filter((_, i) => i % total === index - 1)
   const stats = { templates: 0, pages: 0, texts: 0, errors: 0, ms: 0 }
+  // overlaps the design layers on purpose (tools/accepted-overlaps.json)
+  const accepted = readAccepted()
   const started = Date.now()
   await withRenderPage(
     async (page) => {
@@ -91,6 +93,7 @@ async function scan() {
               // a film's pages play: texts of one spot appear one after the other, so their
               // paused page puts them on top of each other by design
               overlaps: !FILMS.includes(t.category),
+              accepted: acceptedPairs(accepted, id),
             })
             stats.pages++
             stats.texts += got.texts
@@ -261,7 +264,7 @@ async function render() {
         const band = bandOf(width, height, y, y + h)
         const png = await shootPage(page, width, height, band)
         const title = `${r.kind}   ${r.template} p${r.page}   ${r.detail}`.slice(0, 100)
-        const webp = await composeWebp(sheet, [png], [title])
+        const webp = await composeSheet(sheet, [png], [title])
         const file = `${String(i + 1).padStart(2, '0')}-${r.kind}-${r.template}-p${r.page}.webp`
         writeFileSync(join(out, file), Buffer.from(webp, 'base64'))
         shots.push({ file, ...r })
@@ -269,7 +272,7 @@ async function render() {
       }
       const imgs = shots.map((s) => readFileSync(join(out, s.file)).toString('base64'))
       if (imgs.length) {
-        const webp = await contactWebp(sheet, imgs, 2, 1000)
+        const webp = await contactSheet(sheet, imgs, 2, 1000)
         writeFileSync(join(out, 'contact-overflow.webp'), Buffer.from(webp, 'base64'))
         console.log(`  ${join(out, 'contact-overflow.webp')}`)
       }

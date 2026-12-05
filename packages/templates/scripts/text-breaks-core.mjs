@@ -100,17 +100,21 @@ const TURNED = 5
  * (a shadow, an echo), faint texts and turned ones are left out. Each pair is listed once, on
  * both texts. `gap` (px) asks for clearance instead: two lines that share a stretch of width
  * and are less than `gap` apart (or overlap by any amount) count (tools/text-fix.mjs asks it of a
- * repair, so that ink the scan accepts at 30 % overlap is not left touching).
+ * repair, so that ink the scan accepts at 30 % overlap is not left touching). `accepted` =
+ * `[[idA, idB], …]`: pairs the design layers on purpose (tools/accepted-overlaps.json), left out
+ * whichever way they are listed.
  */
-export function overlapProblems(texts, gap = null) {
+export function overlapProblems(texts, gap = null, accepted = []) {
   const live = texts.filter((t) => t.opacity >= FAINT && Math.abs(t.turn ?? 0) <= TURNED)
   const same = (a, b) => a.text.trim().toLowerCase() === b.text.trim().toLowerCase()
+  const listed = (a, b) =>
+    accepted.some(([x, y]) => (x === a.id && y === b.id) || (x === b.id && y === a.id))
   const out = []
   for (let i = 0; i < live.length; i++)
     for (let j = i + 1; j < live.length; j++) {
       const a = live[i]
       const b = live[j]
-      if (same(a, b)) continue
+      if (same(a, b) || listed(a, b)) continue
       const hit = a.lines.some((la) =>
         b.lines.some((lb) => {
           const across = Math.min(la[3], lb[3]) - Math.max(la[2], lb[2])

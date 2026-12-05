@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 /**
  * Sample renders for the report tools (label-sizes.mjs, text-breaks.mjs): a seeded random
- * pick, a screenshot of the rendered page (or a band of a tall one) and WebP sheets composed
- * in a second browser page: shots side by side with titles, and a contact sheet of those.
+ * pick, a screenshot of the rendered page (or a band of a tall one) and sheets (WebP, or PNG
+ * for a viewer that shows no WebP) composed in a second browser page: shots side by side with
+ * titles, and a contact sheet of those.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -69,12 +70,16 @@ export async function shootPage(page, width, height, clip) {
 }
 
 /**
- * One or two PNG shots (base64) side by side on a white sheet, each titled, as WebP (base64).
- * `sheet` is a spare page of the same browser.
+ * One or two PNG shots (base64) side by side on a white sheet, each titled, as WebP or PNG
+ * (base64). `sheet` is a spare page of the same browser.
+ * @param {import('playwright').Page} sheet
+ * @param {string[]} shots
+ * @param {string[]} titles
+ * @param {'webp' | 'png'} [format]
  */
-export async function composeWebp(sheet, shots, titles) {
+export async function composeSheet(sheet, shots, titles, format = 'webp') {
   return await sheet.evaluate(
-    async ({ shots, titles }) => {
+    async ({ shots, titles, format }) => {
       const load = (b64) =>
         new Promise((res) => {
           const img = new Image()
@@ -101,21 +106,21 @@ export async function composeWebp(sheet, shots, titles) {
         x.strokeStyle = '#999999'
         x.strokeRect(left + 0.5, bar + 0.5, w - 1, Math.round(im.height * k) - 1)
       })
-      return c.toDataURL('image/webp', 0.88).split(',')[1]
+      return c.toDataURL(`image/${format}`, 0.88).split(',')[1]
     },
-    { shots, titles },
+    { shots, titles, format },
   )
 }
 
-/** WebP images (base64) in a grid of `cols` columns, each `cell` px wide, as one WebP (base64) */
-export async function contactWebp(sheet, webps, cols, cell) {
+/** Sheets (base64, WebP or PNG as `format`) in a grid of `cols` columns, each `cell` px wide, as one image */
+export async function contactSheet(sheet, webps, cols, cell, format = 'webp') {
   return await sheet.evaluate(
-    async ({ webps, cols, cell }) => {
+    async ({ webps, cols, cell, format }) => {
       const load = (b64) =>
         new Promise((res) => {
           const img = new Image()
           img.onload = () => res(img)
-          img.src = `data:image/webp;base64,${b64}`
+          img.src = `data:image/${format};base64,${b64}`
         })
       const all = await Promise.all(webps.map(load))
       const high = (im) => Math.round((im.height * cell) / im.width)
@@ -138,9 +143,9 @@ export async function contactWebp(sheet, webps, cols, cell) {
         }
         y += rowsH[r] + 10
       }
-      return c.toDataURL('image/webp', 0.85).split(',')[1]
+      return c.toDataURL(`image/${format}`, 0.85).split(',')[1]
     },
-    { webps, cols, cell },
+    { webps, cols, cell, format },
   )
 }
 

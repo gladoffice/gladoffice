@@ -11,9 +11,9 @@ export const CORE = join(TEMPLATES_ROOT, 'scripts', 'text-breaks-core.mjs')
 /**
  * Run in the page after a page is drawn: each text's facts, judged by the core module
  * (imported into the page), and only the findings come back.
- * @param {{ core: string, autoIds: string[], overlaps: boolean, gap?: number }} arg
+ * @param {{ core: string, autoIds: string[], overlaps: boolean, gap?: number, accepted?: string[][] }} arg
  */
-export async function findInPage({ core, autoIds, overlaps, gap }) {
+export async function findInPage({ core, autoIds, overlaps, gap, accepted }) {
   const { boxProblems, overlapProblems } = await import(core)
   const root = /** @type {HTMLElement} */ (document.getElementById('artboard-page'))
   const pageBox = root.getBoundingClientRect()
@@ -100,7 +100,7 @@ export async function findInPage({ core, autoIds, overlaps, gap }) {
       found.push({ id, ...p })
     texts.push({ id, text, opacity, turn, lines })
   }
-  if (overlaps) found.push(...overlapProblems(texts, gap ?? null))
+  if (overlaps) found.push(...overlapProblems(texts, gap ?? null, accepted ?? []))
   return {
     texts: texts.length,
     found: found.map((p) => ({

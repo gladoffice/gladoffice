@@ -20,11 +20,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { TEMPLATES_ROOT, viewportOf, withRenderPage } from './lib/browser.mjs'
-import { FILMS } from './lib/ink-collisions.mjs'
+import { FILMS, acceptedPairs, readAccepted } from './lib/ink-collisions.mjs'
 import { setAt, setScalarsAt } from './lib/json-text-edit.mjs'
 import { readTemplate } from './lib/sample-renders.mjs'
 import { CORE, autoHeightIds, findInPage } from './lib/text-breaks-page.mjs'
 
+// overlaps the design layers on purpose (tools/accepted-overlaps.json)
+const ACCEPTED = readAccepted()
 const rest = process.argv.slice(2)
 const opt = (k) => {
   const i = rest.indexOf(k)
@@ -297,6 +299,7 @@ await withRenderPage(
             autoIds: autoHeightIds(t.pages[pageIndex].elements),
             overlaps: !FILMS.includes(t.category),
             gap,
+            accepted: acceptedPairs(ACCEPTED, t.id),
           })
           return got.found.filter((f) => VISIBLE.has(f.kind))
         }

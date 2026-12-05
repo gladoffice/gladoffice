@@ -7,20 +7,25 @@
  * grows to one size, or none does.
  *
  *   node tools/label-sizes.mjs scan   --out DIR [--ids a,b] [--category c,d] [--limit N] [--seed N]
- *   node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N]
- *   node tools/label-sizes.mjs apply  --out DIR [--ids a,b] [--category c,d] [--approved report.json] [--dry]
+ *   node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N] [--all-a] [--format webp|png]
+ *   node tools/label-sizes.mjs apply  --out DIR [--ids a,b] [--category c,d] [--approved report.json] [--dry] [--web]
  *
  * scan:   report.json and report.csv (one row per label of every class A and B set),
  *         counts.json and counts.md (per category: templates, sets and labels; websites and
  *         mobile apps apart, leaving the totals), c-sample.json (why small texts were left
  *         alone, 20 random ones, 20 with no value beside them). Text widths are measured in the
  *         artboard harness with the hosted faces (the editor's own measurer), headless.
- * apply:  writes every class A set (never website or mobile-app) into the template files:
+ * apply:  writes every class A set (never website or mobile-app, unless `--web`: then only those) into the template files:
  *         the font size, height and y of each label, every other byte as it was (the same
  *         rules as the scan; the list goes to applied.json). `--approved` takes the report.json
  *         of an earlier scan and applies only the sets it lists as A.
  * render: before/after pairs of random class A and B pages with the set sizes applied in
- *         memory (never saved), as side-by-side WebP, and a contact sheet per class.
+ *         memory (never saved), as side-by-side WebP (`--format png`: PNG), and a contact sheet
+ *         per class. `--all-a` draws every page with a class A set instead (no class B).
+ *
+ * Websites and mobile apps use the web text scale (`smallThreshold`: 14 px and 13 px, not the
+ * print scale): scan them with `--category website,mobile-app` (counted apart). A website is
+ * laid out by its auto layout: after `apply --web` run tools/settle-geometry.mjs on it.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
@@ -34,8 +39,8 @@ import {
 } from './lib/browser.mjs'
 import {
   bandOf,
-  composeWebp,
-  contactWebp,
+  composeSheet,
+  contactSheet,
   readTemplate,
   seeded,
   shootPage,
@@ -59,15 +64,16 @@ const out = opt('--out')
 if (!['scan', 'render', 'apply'].includes(command) || !out) {
   console.error(
     'usage: node tools/label-sizes.mjs scan --out DIR [--ids a,b] [--category c,d] [--limit N] [--seed N]\n' +
-      '       node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N]\n' +
-      '       node tools/label-sizes.mjs apply  --out DIR [--ids a,b] [--category c,d] [--approved report.json] [--dry]',
+      '       node tools/label-sizes.mjs render --out DIR [--a 30] [--b 10] [--seed N] [--all-a] [--format webp|png]\n' +
+      '       node tools/label-sizes.mjs apply  --out DIR [--ids a,b] [--category c,d] [--approved report.json] [--dry] [--web]',
   )
   process.exit(2)
 }
 mkdirSync(out, { recursive: true })
 
-/** web text scale: counted apart and never rendered (a separate decision) */
+/** web text scale: counted apart, drawn and applied only on request (`--web`) */
 const APART = new Set(['website', 'mobile-app'])
+const FORMAT = opt('--format', 'webp') === 'png' ? 'png' : 'webp'
 
 const { pick } = seeded(opt('--seed', '1'))
 
@@ -157,7 +163,8 @@ async function scan() {
   const rows = done.flatMap((s) =>
     s.members.map((m) => ({
       class: s.class,
-      setId: `${s.template}#p${s.page + 1}#${s.family}-${s.size}-${s.weight}-${s.color}`,
+      // the set's own style, so two sets that grow to one size (the web floor) stay two
+      setId: `${s.template}#p${s.page + 1}#${s.family}-${s.members[0].size}-${s.weight}-${s.color}`,
       template: s.template,
       category: s.category,
       apart: APART.has(s.category),
@@ -296,14 +303,19 @@ async function render() {
   const nB = Number(opt('--b', 10))
   // class B pages are shown on templates with no A set
   const bOnly = [...bTemplates.keys()].filter((id) => !aTemplates.has(id))
-  const plan = [
-    ...pick([...aTemplates.keys()], nA).map((id) => ['A', id, aTemplates.get(id)]),
-    ...pick(bOnly.length >= nB ? bOnly : [...bTemplates.keys()], nB).map((id) => [
-      'B',
-      id,
-      bTemplates.get(id),
-    ]),
-  ]
+  // `--all-a`: every page with a class A set, a pair each, and no class B
+  const plan = rest.includes('--all-a')
+    ? [...aTemplates].flatMap(([id, pagesMap]) =>
+        [...pagesMap].map(([pageNo, list]) => ['A', id, new Map([[pageNo, list]])]),
+      )
+    : [
+        ...pick([...aTemplates.keys()], nA).map((id) => ['A', id, aTemplates.get(id)]),
+        ...pick(bOnly.length >= nB ? bOnly : [...bTemplates.keys()], nB).map((id) => [
+          'B',
+          id,
+          bTemplates.get(id),
+        ]),
+      ]
   const pairs = { A: [], B: [] }
   await withRenderPage(
     async (page) => {
@@ -338,10 +350,10 @@ async function render() {
           )
           shots.push(await shootPage(page, width, height, band))
         }
-        const file = `${cls}-${id}-p${pageNo}.webp`
+        const file = `${cls}-${id}-p${pageNo}.${FORMAT}`
         const title = `${id} p${pageNo} (${mine.length} set${mine.length === 1 ? '' : 's'}, ${labels.length} labels)`
-        const webp = await composeWebp(sheet, shots, [`before   ${title}`, 'after'])
-        writeFileSync(join(out, file), Buffer.from(webp, 'base64'))
+        const image = await composeSheet(sheet, shots, [`before   ${title}`, 'after'], FORMAT)
+        writeFileSync(join(out, file), Buffer.from(image, 'base64'))
         pairs[cls].push({ file, id, page: pageNo, sets: mine.length, labels: labels.length })
         console.log(`  ${join(out, file)}`)
       }
@@ -349,9 +361,9 @@ async function render() {
       for (const cls of ['A', 'B']) {
         const imgs = pairs[cls].map((p) => readFileSync(join(out, p.file)).toString('base64'))
         if (!imgs.length) continue
-        const webp = await contactWebp(sheet, imgs, 2, 1300)
-        const file = `contact-${cls}.webp`
-        writeFileSync(join(out, file), Buffer.from(webp, 'base64'))
+        const image = await contactSheet(sheet, imgs, 2, 1300, FORMAT)
+        const file = `contact-${cls}.${FORMAT}`
+        writeFileSync(join(out, file), Buffer.from(image, 'base64'))
         console.log(`  ${join(out, file)}`)
       }
       await sheet.close()
@@ -369,7 +381,9 @@ async function render() {
  */
 async function apply() {
   const { done } = await decide()
-  let chosen = done.filter((s) => s.class === 'A' && !APART.has(s.category))
+  // `--web`: the websites and mobile apps (web text scale) instead of the rest
+  const web = rest.includes('--web')
+  let chosen = done.filter((s) => s.class === 'A' && APART.has(s.category) === web)
   // only the sets an earlier report listed as A (a set is its template, page and labels)
   const approved = opt('--approved')
   if (approved) {

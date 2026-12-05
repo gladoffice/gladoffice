@@ -28,6 +28,8 @@
 
 /** the smallest comfortable label at a 1080 px short side; scaled by min(width, height) / 1080 */
 const MIN_LABEL = 28
+/** websites and mobile apps: the least label size in CSS px (AUTHORING.md, Web type scale), never scaled */
+const WEB_MIN_LABEL = { website: 14, 'mobile-app': 13 }
 /** a value's size over the label's, to count as its value */
 const VALUE_RATIO = 1.8
 /** the longest value text, characters */
@@ -56,11 +58,19 @@ const NOTE_START =
 const KICKER = /[·•|]/
 
 /** the smallest size a text may keep on this template, px */
-export const smallThreshold = (t) => (MIN_LABEL * Math.min(t.width, t.height)) / 1080
-/** the size proposed for a label of `size` px on this template, whole px */
-export const proposedSize = (t, size) => Math.round(Math.max(smallThreshold(t), GROW * size))
-/** the smallest size worth taking for a label of `size` px, whole px */
-const minimumSize = (size) => Math.ceil(MIN_GROW * size - 1e-9)
+export const smallThreshold = (t) =>
+  WEB_MIN_LABEL[t.category] ?? (MIN_LABEL * Math.min(t.width, t.height)) / 1080
+/**
+ * the size proposed for a label of `size` px on this template, whole px: a page grows it by a
+ * third at least (to the threshold when that is more), a website or app to the threshold itself
+ */
+export const proposedSize = (t, size) =>
+  t.category in WEB_MIN_LABEL
+    ? WEB_MIN_LABEL[t.category]
+    : Math.round(Math.max(smallThreshold(t), GROW * size))
+/** the smallest size worth taking for a label of `size` px, whole px (on the web: the threshold) */
+const minimumSize = (t, size) =>
+  t.category in WEB_MIN_LABEL ? WEB_MIN_LABEL[t.category] : Math.ceil(MIN_GROW * size - 1e-9)
 
 const count = (s, re) => (s.match(re) ?? []).length
 
@@ -354,7 +364,7 @@ export function scanTemplate(t) {
         weight: el0.fontWeight,
         color: el0.color,
         proposed: proposedSize(t, size),
-        minSize: minimumSize(size),
+        minSize: minimumSize(t, size),
         members: group.map(({ l, partner }) => ({
           path: l.path,
           id: l.el.id,

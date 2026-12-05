@@ -350,6 +350,23 @@ describe('validator: visual style fields', () => {
     )
   })
 
+  it('a dash is an object with a preset and lengths, never a bare word', () => {
+    const dash = { preset: 'dash', values: [4, 3] }
+    expect(
+      poster(
+        line('l', { strokeStyle: 'dashed', strokeDash: dash }),
+        shape('s', { strokeWidth: 3, stroke: '#000000', strokeDash: dash }),
+      ),
+    ).toBe('')
+    for (const bad of ['dash', [4, 3], { preset: 'dash' }, { preset: 'dash', values: [] }])
+      expect(poster(line('l', { strokeDash: bad })), JSON.stringify(bad)).toMatch(
+        /l: strokeDash must be \{ preset, values \}/,
+      )
+    expect(poster(shape('s', { strokeDash: { preset: 'dash', values: [4, -1] } }))).toMatch(
+      /s: strokeDash must be \{ preset, values \}/,
+    )
+  })
+
   it('realistic drawn kinds are accepted; a dash or compound with them only warns', () => {
     const notes: string[] = []
     const doc = template('poster', {}, [

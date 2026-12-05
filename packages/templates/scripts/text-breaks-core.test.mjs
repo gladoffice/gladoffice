@@ -140,6 +140,30 @@ describe('overlapProblems: where the ink of two texts meets', () => {
     // side by side never counts
     assert.deepEqual(overlapProblems([above, text('d', 'Side', [[100, 140, 320, 500]])], 4), [])
   })
+  test('a pair the design accepts is left out, whichever way it is listed; other pairs stay', () => {
+    const texts = [
+      text('amp', '&', [[100, 300, 0, 300]]),
+      text('title', 'Atelier', [[150, 200, 20, 280]]),
+      text('body', 'Notes', [[220, 260, 20, 280]]),
+    ]
+    assert.equal(overlapProblems(texts).length, 4)
+    const left = overlapProblems(texts, null, [['title', 'amp']])
+    assert.deepEqual(
+      left.map((p) => [p.id, p.with]),
+      [
+        ['amp', 'body'],
+        ['body', 'amp'],
+      ],
+    )
+    // a clearance check of a repair leaves the accepted pair out too
+    assert.equal(
+      overlapProblems(texts, 4, [
+        ['amp', 'title'],
+        ['amp', 'body'],
+      ]).length,
+      0,
+    )
+  })
   test('a near miss does not count: side by side, touching, or a sliver of height', () => {
     assert.deepEqual(
       overlapProblems([

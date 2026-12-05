@@ -243,6 +243,15 @@ const ACCEPTED_FILE = fileURLToPath(new URL('../accepted-overlaps.json', import.
 export const readAccepted = () => JSON.parse(readFileSync(ACCEPTED_FILE, 'utf8')).overlaps
 
 /**
+ * The pairs `[text, other]` that `accepted` lists for template `id` in the template's own text
+ * (language `source`): what the text-breaks scan (tools/text-breaks.mjs) does not report.
+ */
+export const acceptedPairs = (accepted, id) =>
+  accepted
+    .filter((a) => a.template === id && a.langs.includes('source'))
+    .flatMap((a) => a.with.map((other) => [a.element, other]))
+
+/**
  * `collisions` (newCollisions) without the overlaps `accepted` lists for template `id` in
  * `lang`: a listed text keeps its collisions with every element its entry does not name.
  */

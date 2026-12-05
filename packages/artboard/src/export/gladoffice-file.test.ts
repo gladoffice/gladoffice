@@ -270,6 +270,28 @@ describe('.glad refusal reasons', () => {
   })
 })
 
+describe('.glad dash lines', () => {
+  const read = (strokeDash: unknown) => {
+    const doc = createDocument({ name: 'x', width: 100, height: 100 })
+    const line = { ...createLine({ strokeWidth: 4 }), strokeDash }
+    doc.pages[0].elements.push(line as unknown as LineElement)
+    return (parseGladOfficeFile(JSON.stringify(doc)).pages[0].elements[0] as LineElement).strokeDash
+  }
+
+  it('a dash named by a string reads as the object form, a user file never crashes the canvas', () => {
+    expect(read('dash')).toEqual({ preset: 'dash', values: [4, 3] })
+    expect(read('sysDot')).toEqual({ preset: 'sysDot', values: [1, 1] })
+    // a name the editor does not know is the plain dash
+    expect(read('wavy')).toEqual({ preset: 'dash', values: [4, 3] })
+  })
+
+  it('a well-formed dash stays as written; anything else is dropped', () => {
+    expect(read({ preset: 'lgDash', values: [8, 3] })).toEqual({ preset: 'lgDash', values: [8, 3] })
+    for (const bad of [7, [4, 3], { preset: 'dash' }, { preset: 'dash', values: [4, -1] }, null])
+      expect(read(bad), JSON.stringify(bad)).toBeUndefined()
+  })
+})
+
 describe('safeFileName', () => {
   it('strips hostile characters and never returns empty', () => {
     expect(safeFileName('a/b\\c:d*e?f"g<h>i|j')).toBe('abcdefghij')

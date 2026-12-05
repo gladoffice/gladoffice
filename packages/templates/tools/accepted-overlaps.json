@@ -1,5 +1,5 @@
 {
-  "about": "Overlaps accepted as the design: translations.mjs check drops them (docs/spec/template-semantics.md, Accepted overlaps).",
+  "about": "Overlaps accepted as the design: translations.mjs check drops them in the languages listed, and text-breaks.mjs scan drops them in the template's own text (language \"source\") (docs/spec/template-semantics.md, Accepted overlaps).",
   "overlaps": [
     {
       "template": "video-how-noise-cancelling-works-g35237",
@@ -35,6 +35,55 @@
       "with": ["mg2t"],
       "langs": ["ja", "zh", "zh-TW"],
       "reason": "The red 11 overlay is meant to cover the sender address (coordinator, 2026-11-21)."
+    },
+    {
+      "template": "business-card-local1000-specialty-coffee-roaster-g20763",
+      "element": "wordmark",
+      "with": ["wordmark-accent"],
+      "langs": ["source"],
+      "reason": "The accent copy of the wordmark is layered over it: the two are one mark (coordinator, 2026-12-05)."
+    },
+    {
+      "template": "presentation-year-in-pictures-slideshow-g34328",
+      "element": "month3",
+      "with": ["month5", "month6"],
+      "langs": ["source"],
+      "reason": "The month labels sit on stacked photo cards that overlap by design (coordinator, 2026-12-05)."
+    },
+    {
+      "template": "presentation-year-in-pictures-slideshow-g34328",
+      "element": "month5",
+      "with": ["month6"],
+      "langs": ["source"],
+      "reason": "The month labels sit on stacked photo cards that overlap by design (coordinator, 2026-12-05)."
+    },
+    {
+      "template": "quote-local1000-typographic-editorial-g20989",
+      "element": "quote",
+      "with": ["emphasis"],
+      "langs": ["source"],
+      "reason": "The emphasis is an overlay set over the quote on purpose (coordinator, 2026-12-05)."
+    },
+    {
+      "template": "website-kloeppel-kragen-atelier-g31941",
+      "element": "a-amp",
+      "with": ["a-eyebrow", "a-title", "a-body"],
+      "langs": ["source"],
+      "reason": "The large ampersand is a ghost glyph behind the text by design (coordinator, 2026-12-05)."
+    },
+    {
+      "template": "website-ledgerline-cli-g39824",
+      "element": "hero-journal-ink",
+      "with": ["hero-journal-frame"],
+      "langs": ["source"],
+      "reason": "The ASCII frame and the lines inside it are two layers of one drawing (coordinator, 2026-12-05)."
+    },
+    {
+      "template": "website-zigzag-night-train-g30786",
+      "element": "th-glyph",
+      "with": ["th-eyebrow", "th-title"],
+      "langs": ["source"],
+      "reason": "The big numeral is a ghost glyph behind the text by design (coordinator, 2026-12-05)."
     }
   ]
 }

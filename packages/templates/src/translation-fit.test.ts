@@ -7,6 +7,7 @@ import { describe, expect, it, afterAll } from 'vitest'
 import { check, checkTemplate } from '../tools/translations.mjs'
 import {
   acceptedCollisions,
+  acceptedPairs,
   filmCollisions,
   newCollisions,
   readAccepted,
@@ -351,6 +352,20 @@ describe('translation fit in real exports', () => {
     // another language or another template keeps the collision
     expect(acceptedCollisions(found, accepted, 'film', 'es')).toEqual(found)
     expect(acceptedCollisions(found, accepted, 'other', 'fr')).toEqual(found)
+  })
+
+  it('the text-breaks scan skips the overlaps accepted for the source text', () => {
+    const accepted = [
+      { template: 'a', element: 'amp', with: ['title', 'body'], langs: ['source'], reason: 'x' },
+      { template: 'a', element: 'big', with: ['eyebrow'], langs: ['fr'], reason: 'y' },
+      { template: 'b', element: 'amp', with: ['lead'], langs: ['source', 'fr'], reason: 'z' },
+    ]
+    expect(acceptedPairs(accepted, 'a')).toEqual([
+      ['amp', 'title'],
+      ['amp', 'body'],
+    ])
+    expect(acceptedPairs(accepted, 'b')).toEqual([['amp', 'lead']])
+    expect(acceptedPairs(accepted, 'c')).toEqual([])
   })
 
   it('accepted overlaps name existing templates and elements', () => {

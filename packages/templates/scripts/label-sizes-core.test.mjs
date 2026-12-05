@@ -398,6 +398,55 @@ test('the threshold and the proposal scale with the short side', () => {
   assert.equal(proposedSize({ width: 816, height: 1056 }, 11), 21)
 })
 
+test('websites and mobile apps use the web scale: 14 and 13 px, whatever the page size', () => {
+  const site = { category: 'website', width: 1440, height: 900 }
+  const app = { category: 'mobile-app', width: 390, height: 844 }
+  assert.equal(smallThreshold(site), 14)
+  assert.equal(smallThreshold(app), 13)
+  // a page that is taller than wide changes nothing: CSS px, not a share of the page
+  assert.equal(smallThreshold({ ...site, height: 9000 }), 14)
+  // the proposal is the least that meets the rule, never a share of the current size
+  assert.equal(proposedSize(site, 10), 14)
+  assert.equal(proposedSize(site, 13), 14)
+  assert.equal(proposedSize(app, 11), 13)
+})
+
+test('a website label under 14 px beside a big value is a set that takes 14 px, the value 1.4 times', () => {
+  const site = (labelSize, valueSize) => ({
+    id: 'website-fixture-g1',
+    category: 'website',
+    width: 1440,
+    height: 900,
+    pages: [
+      {
+        id: 'home',
+        elements: [0, 1, 2].flatMap((i) => [
+          text(`v${i}`, 100 + i * 400, 300, 300, 80, valueSize, ['12k', '3.4%', '280'][i]),
+          text(
+            `l${i}`,
+            100 + i * 400,
+            390,
+            300,
+            20,
+            labelSize,
+            ['Visitors', 'Conversion', 'Days'][i],
+          ),
+        ]),
+      },
+    ],
+  })
+  const [set] = classifyTemplate(site(12, 48), widthOf).sets
+  assert.equal(set.class, 'A', set.reasons.join('; '))
+  assert.equal(set.size, 14)
+  assert.equal(set.members.length, 3)
+  // a label already at 14 px is not small; a value under 1.4 times 14 px (19.6) holds the set back
+  assert.equal(classifyTemplate(site(14, 48), widthOf).sets.length, 0)
+  // a 10 px label beside a 19 px value: 14 px would leave the value under 1.4 times it
+  const [close] = classifyTemplate(site(10, 19), widthOf).sets
+  assert.equal(close.class, 'B')
+  assert.deepEqual(close.reasons, ['value too close in size'])
+})
+
 test('what counts as a short value', () => {
   for (const v of [
     '280 mm',
