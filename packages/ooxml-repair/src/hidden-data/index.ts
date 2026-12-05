@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Inspect and remove hidden data (docs/spec/office-hidden-data.md): the entry the editors
 // load on use and the CLI calls. DOM-free.
-import { assertOfficeZip } from '../zip'
+import { assertOfficeZip } from '../office-zip'
 import {
   customXml,
   externalLinks,

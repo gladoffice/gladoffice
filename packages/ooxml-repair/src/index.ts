@@ -14,7 +14,8 @@ import {
 } from './rules'
 import { fileFormulas } from './formulas'
 import { repairPackageParts, type Kind } from './package'
-import { assertOfficeZip, entryTimes, zipDirectory, type Entry } from './zip'
+import { assertOfficeZip } from './office-zip'
+import { entryTimes, zipDirectory, type Entry } from './zip'
 import { parse, serialize, type El } from './xml'
 import { decompressionStream, streamBytes } from '@gladoffice/zip-gate'
 import {

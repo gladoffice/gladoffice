@@ -2,15 +2,7 @@
 // A zip's central directory read without inflating it: entry names, times and the stored data
 // of the DEFLATE entries (repairPackage inflates the large ones itself; dropMacros keeps times).
 
-import { assertZipInflatesWithinLimits, DEFAULT_ZIP_LIMITS } from '@gladoffice/zip-gate'
-import type { Kind } from './package'
-
-/** Check original Office input before a reader unpacks it. */
-export function assertOfficeZip(bytes: Uint8Array, kind: Kind): Promise<void> {
-  const limits =
-    kind === 'xlsx' ? { ...DEFAULT_ZIP_LIMITS, maxTotalBytes: 256 * 1024 ** 2 } : DEFAULT_ZIP_LIMITS
-  return assertZipInflatesWithinLimits(bytes, limits)
-}
+// The Office package limits are office-zip.ts: has-macros reads this file without them.
 
 /**
  * Each entry's modification time from the zip's central directory, so a rebuilt package

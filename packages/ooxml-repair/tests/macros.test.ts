@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // dropMacros and hasMacros (docs/spec/gladsheet.md, Macros): an .xlsx or .docx never holds a
 // VBA project.
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { dropMacros, hasMacros } from '../src/index'
@@ -134,5 +135,16 @@ describe('dropMacros', () => {
       'ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"',
     )
     expect(ct).not.toMatch(/macroEnabled/)
+  })
+})
+
+describe('has-macros', () => {
+  // Sheets asks it when a workbook opens: the zip gate (the package limits, office-zip.ts)
+  // loads with the repair and Info code instead, out of Sheets' first open
+  it('reads the directory without the zip gate', () => {
+    for (const file of ['has-macros.ts', 'zip.ts'])
+      expect(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8')).not.toMatch(
+        /from '@gladoffice\/zip-gate'|from '\.\/office-zip'/,
+      )
   })
 })

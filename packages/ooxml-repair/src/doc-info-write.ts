@@ -2,7 +2,7 @@
 // Document properties: Info written into a package (docs/spec/document-info.md, Core): only
 // `docProps/core.xml` and `app.xml` change, every other part keeps its bytes (the hidden-data
 // package's minimal save, then the Office repair). Loaded on use by the saves and the CLI.
-import { assertOfficeZip } from './zip'
+import { assertOfficeZip } from './office-zip'
 import {
   DOC_INFO_PLACES,
   OFFICE_FIELDS,
