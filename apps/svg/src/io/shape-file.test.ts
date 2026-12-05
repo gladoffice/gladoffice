@@ -1,27 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // A gallery shape in the saved file: the model, and a plain path with its parameters in the
 // markup (docs/spec/svg-editor.md, Basic shapes).
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { createBlankProject } from '../model/factories'
 import type { Project, ShapeNode } from '../model/types'
 import { newShapeNode, redrawShape } from '../shapes/shape-path'
-import { Editor } from '../store/editor.svelte'
-import { openSvgText } from '../utils/file-operations'
-import { freshOutlines } from '../shapes/fresh-outlines'
 import { shapeMarkupAttributes } from './shape-file'
 import { importSvg } from './svg-import'
 import { readSvgFile, serializeSvgFile } from './svg-file'
-
-// the editor's gallery loader, made to fail on demand (an offline open)
-const gallery = vi.hoisted(() => ({ fail: false }))
-vi.mock('../shapes/lazy.svelte', async (original) => {
-  const actual = await original<typeof import('../shapes/lazy.svelte')>()
-  return {
-    ...actual,
-    loadShapeKit: () =>
-      gallery.fail ? Promise.reject(new Error('offline')) : actual.loadShapeKit(),
-  }
-})
 
 function withShape(shape: ShapeNode): Project {
   return { ...createBlankProject(), nodes: { [shape.id]: shape }, rootIds: [shape.id] }
@@ -122,72 +108,8 @@ describe('shape layers in the file', () => {
     expect(opened.markupDiffers).toBe(false)
   })
 
-  it("a path morph track on a shape is dropped on open: the outline follows the shape's parameters", async () => {
-    const { shape, text } = staleFile()
-    const opened = readSvgFile(text, 'arrow.svg')
-    expect(opened.fromMetadata).toBe(true)
-    expect(opened.project.tracks).toEqual([])
-    expect(opened.staleShapes).toEqual([shape.id])
-    // drawn again from its parameters once the gallery is there
-    const fresh = await freshOutlines(opened.project, opened.staleShapes!)
-    expect((fresh.nodes[shape.id] as ShapeNode).d).toBe(shape.d)
-  })
-
-  it('the open waits for the redraw: nothing is edited or saved before it', async () => {
-    const { shape, text } = staleFile()
-    const editor = new Editor()
-    const blank = editor.document.project
-    const opening = openSvgText(editor, text, 'arrow.svg', {})
-    // until the gallery has drawn the outline, the stale drawing is not in the document
-    expect(editor.document.project).toBe(blank)
-    await opening
-    const opened = editor.document.project.nodes[shape.id] as ShapeNode
-    expect(opened.d).toBe(shape.d)
-    // it opened clean, with no undo or redo of its own
-    expect(editor.document.isDirty()).toBe(false)
-    expect(editor.document.canUndo()).toBe(false)
-    expect(editor.document.canRedo()).toBe(false)
-  })
-
-  it('a stale outline whose gallery cannot load fails the open', async () => {
-    const { text } = staleFile()
-    const editor = new Editor()
-    const blank = editor.document.project
-    gallery.fail = true
-    try {
-      await expect(openSvgText(editor, text, 'arrow.svg', {})).rejects.toThrow()
-    } finally {
-      gallery.fail = false
-    }
-    expect(editor.document.project).toBe(blank)
-  })
-
   it('a tiny size is written as a size the markup reader takes', () => {
     const attributes = shapeMarkupAttributes({ ...arrow(), width: 0.0004 })
     expect(attributes['data-gladoffice-shape-size']).toBe('0.001 80')
   })
 })
-
-/** A file an early build saved: an arrow keyed as a path morph, its base d stale. */
-function staleFile(): { shape: ShapeNode; text: string } {
-  const shape = arrow()
-  const stale = 'M0 0H10V10H0Z'
-  const morph = (d: string, index: number) => ({
-    id: `k${index}`,
-    time: index * 500,
-    value: d,
-    easing: { kind: 'linear' as const },
-  })
-  const project: Project = {
-    ...withShape({ ...shape, d: stale }),
-    tracks: [
-      {
-        id: 'legacy-d',
-        nodeId: shape.id,
-        property: 'pathD',
-        keyframes: [stale, shape.d].map(morph),
-      },
-    ],
-  }
-  return { shape, text: serializeSvgFile(project) }
-}

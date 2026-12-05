@@ -9,7 +9,6 @@ import { basename } from 'node:path'
 import { SHAPE_ID_NOTE } from '@gladoffice/artboard/data/shape-id-note'
 import {
   applySvgOps,
-  freshOutlines,
   newChecks,
   SVG_GUIDE_INTRO,
   svgChanges,
@@ -109,10 +108,7 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
   // a newer major's model is not read: the drawing alone would drop its bones and keyframes
   if (opened.newerFormat) throw newerFormatError(new NewerFormatError(opened.newerFormat))!
   return {
-    // a shape outline an early build left stale is drawn again from its parameters
-    project: opened.staleShapes
-      ? await freshOutlines(opened.project, opened.staleShapes)
-      : opened.project,
+    project: opened.project,
     fromMetadata: opened.fromMetadata,
     ...(opened.newer ? { newer: opened.newer } : {}),
     warnings: [

@@ -13,7 +13,6 @@ import type {
   IkConstraint,
   GradientStop,
   Keyframe,
-  NodeId,
   Paint,
   PreservedSvg,
   Project,
@@ -728,8 +727,7 @@ function readAsset(value: unknown): AssetInfo | undefined {
  * Bone references that cannot be followed are dropped: unknown parents become roots, a
  * parent link closing a cycle becomes a root, unknown bones on nodes are detached, bone
  * tracks of unknown bones (or of properties a bone does not have) go, and so do IK
- * constraints that name an unknown bone or reuse a bone of another constraint. A path morph
- * track of a gallery shape goes too.
+ * constraints that name an unknown bone or reuse a bone of another constraint.
  */
 function validateBones(project: Project): Project {
   const bones = project.bones ?? {}
@@ -767,10 +765,8 @@ function validateBones(project: Project): Project {
     ...project,
     tracks: project.tracks.filter(
       (track) =>
-        // a gallery shape's outline follows its parameters, never a path morph (an early build wrote one)
-        !(track.property === 'pathD' && project.nodes[track.nodeId]?.type === 'shape') &&
-        (track.boneId === undefined ||
-          (bones[track.boneId] !== undefined && BONE_PROPERTIES.has(track.property))),
+        track.boneId === undefined ||
+        (bones[track.boneId] !== undefined && BONE_PROPERTIES.has(track.property)),
     ),
     ...(project.bones === undefined ? {} : { bones }),
     ...(project.boneOrder === undefined ? {} : { boneOrder: [...new Set(order)] }),
@@ -798,8 +794,6 @@ export function deserializeProject(
   warnings: string[]
   warningMessages: TranslationMessage[]
   newer?: FormatVersion
-  /** shape layers whose path morph track was dropped: their `d` is to be drawn again */
-  staleShapes?: NodeId[]
 } {
   let value: unknown
   try {
@@ -880,19 +874,6 @@ export function deserializeProject(
     ...(object.swatches === undefined ? {} : { swatches: readSwatches(object.swatches) }),
     ...(readAsset(object.asset) ? { asset: readAsset(object.asset) } : {}),
   }
-  // an early build keyed a shape's outline; the track goes and the outline is drawn again
-  const staleShapes = [
-    ...new Set(
-      parsed.tracks
-        .filter(
-          (track) =>
-            track.property === 'pathD' &&
-            Object.hasOwn(parsed.nodes, track.nodeId) &&
-            parsed.nodes[track.nodeId]!.type === 'shape',
-        )
-        .map((track) => track.nodeId),
-    ),
-  ]
   const project = validateBones(parsed)
   if (project.width <= 0 || project.height <= 0) fail('width and height must be greater than zero')
   if (project.fps <= 0 || project.duration < 0)
@@ -903,6 +884,5 @@ export function deserializeProject(
     warnings: warnings.legacy,
     warningMessages: warnings.messages,
     ...(newer ? { newer: { schema: SVG_VERSION.schema, minor: object.minor as number } } : {}),
-    ...(staleShapes.length ? { staleShapes } : {}),
   }
 }

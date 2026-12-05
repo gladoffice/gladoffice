@@ -4,8 +4,6 @@ import { openContentPreview } from '@gladoffice/ui/content-preview'
 import { msg } from '../i18n'
 import { readSvgFile, serializeSvgFile } from '../io/svg-file'
 import type { Project } from '../model/types'
-import { freshOutlines } from '../shapes/fresh-outlines'
-import { loadShapeKit } from '../shapes/lazy.svelte'
 import type { Command } from '../store/commands'
 import type { Editor, EditorMode } from '../store/editor.svelte'
 import { defaultModeForProject, enterMode } from '../store/mode'
@@ -23,26 +21,16 @@ function resetView(editor: Editor, mode: EditorMode): void {
  * Loads the tab's file: saved by this editor, it opens as it was; any other SVG is imported.
  * When its markup differs from the editor's model, the model opens and a notice offers the
  * markup instead, as one undoable step (docs/spec/svg-editor.md, When the markup and the
- * model disagree). A shape outline an early build left stale is drawn again before the
- * drawing joins the document, so it is never edited or saved stale; without the gallery
- * (offline) the open fails (svg-editor.md, Basic shapes).
+ * model disagree).
  */
-export async function openSvgText(
+export function openSvgText(
   editor: Editor,
   text: string,
   fileName: string,
   context: Pick<EditorContext, 'onSaveAsFirst' | 'onImportReport' | 'onNewerFormat'>,
-): Promise<void> {
+): void {
   const opened = readSvgFile(text, fileName)
-  let project = opened.project
-  if (opened.staleShapes) {
-    try {
-      project = await freshOutlines(project, opened.staleShapes, loadShapeKit)
-    } catch {
-      throw new Error(editor.t('toast.openFailed'))
-    }
-  }
-  editor.document.replaceProject(project, true)
+  editor.document.replaceProject(opened.project, true)
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
   // a newer GladOffice's drawing is never saved over (svg-editor.md, Model version)
   if (opened.newer) {

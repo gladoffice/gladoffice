@@ -28,7 +28,6 @@ export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
 
 export { describeSvg, type DescribeOptions } from './describe'
 export { newChecks } from './animation-check'
-export { freshOutlines } from '../shapes/fresh-outlines'
 export { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics }
 
 // ── running a batch ────────────────────────────────────────────────────

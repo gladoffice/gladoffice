@@ -152,8 +152,6 @@ interface OpenedSvg {
   markupDiffers: boolean
   /** The file's markup imported as any SVG, the model left out (the notice's action). */
   importMarkup: () => OpenedSvg
-  /** shape layers whose outline is to be drawn again from their parameters (`freshOutlines`) */
-  staleShapes?: string[]
 }
 
 function parse(text: string): Document | null {
@@ -272,6 +270,5 @@ export function readSvgFile(text: string, fileName: string): OpenedSvg {
     markupDiffers: !artworkMatches(text, element, result.project),
     importMarkup: () => (markup ??= markupOnly(text, fileName)),
     ...(result.newer ? { newer: result.newer } : {}),
-    ...(result.staleShapes ? { staleShapes: result.staleShapes } : {}),
   }
 }
