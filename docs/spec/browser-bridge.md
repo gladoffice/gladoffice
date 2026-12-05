@@ -277,7 +277,9 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
 ## CLI (W2b)
 
 - **MCP tools** mirror the control tools 1:1 as `live_<tool>` (`live_tabs_list`,
-  `live_tab_execute`, …), plus `live_status` and `live_connect`. The mirrored ones are
+  `live_tab_execute`, `live_find_control` and `live_show_control` for "where is X?",
+  [command-search.md](command-search.md), The assistant asks where, …), plus `live_status`
+  and `live_connect`. The mirrored ones are
   listed only from the live catalog (`list_tools`), never copied into the CLI, with the
   control's own short descriptions; the editors' catalogs come from `live_tab_inspect`.
   Their MCP annotations: `readOnlyHint` for a read tool, `destructiveHint` for a tool

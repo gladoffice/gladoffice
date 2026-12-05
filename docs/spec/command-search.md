@@ -417,8 +417,58 @@ English as the source, loaded with the popover. The button's name in English shi
 quick-access group; in another language the button loads its dictionary the first time it is
 pointed at or focused, and its name and tooltip follow. Keys: `search`, `placeholder`,
 `noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `runCommand`,
-`saveAsType` ("Save as {format}").
+`saveAsType` ("Save as {format}"), `topBar` ("Top bar", the path of the shell's header
+controls the assistant finds).
 The aliases are translated with them (the TR12 package).
+
+## The assistant asks where (owner design, 2026-12-05)
+
+The in-app assistant (the shell's agent dock) and outside agents answer "where is X?" and
+"how do I …?" from this index, and point at the control as acting on a row does. No second
+index and no hand-written list: the same adapter (`commands()`, `reveal`), the shared File
+menu and quick-access rows, the alias files and the ranking of `buildIndex` and `search`.
+
+- **Two workspace tools** (agent-rpc.md, Workspace control): `find_control { query, tabId?,
+limit? }` answers the ranked matches of the tab's index (id, name in the interface
+  language, English name, path, shortcut, place, disabled and its reason), and `show_control
+{ id, tabId? }` shows one: what holds it opens (a ribbon tab, a menu, a panel) and it is
+  spotlit, exactly as Enter on its row does, with the same notes ("Shortcut: X", "In the
+  right-click menu", "Not available here right now"). Neither ever runs a command: Run is not
+  offered to an agent; the assistant explains the steps by the names shown, or does the work
+  with the editor's own tools.
+- **Reaching the editor's index.** `QuickAccess` registers its `search` provider, the group it
+  draws and its interface language in a small registry of its document
+  (`command-search/registry.ts`, `registerCommandSearch`, part of the quick-access code). The
+  shell asks the tab's editor over the editor control RPC (`findControls`, `showControl`,
+  agent-rpc.md); the editor endpoint loads the agent's entry (`command-search/assistant.ts`,
+  in the lazy `command-search` chunk, nothing in a first open) and runs it over the quick
+  access registered in the editor's root (the frame's document, or an in-page editor's
+  container). An editor with no quick access (a viewer) answers `unsupported`: "There is no
+  controls index in this tab."
+- **The shell's own controls.** Without a tab (a conversation on Home), and beside a tab's
+  matches, the shell's controls are searched by the generic adapter (`domSource`) over the
+  shell: the header's controls and Home. A header control's stable `id` (`ai-button`,
+  `settings-button`, `theme-button`, `language-button`, `bar-open-button` (New tab "+"),
+  `download-button`, …) is its command id, as the index rule allows (The index and the
+  adapters); Home's create cards carry `data-command="home.new.<kind>"`. Their ids answer with
+  the prefix `shell:` (`shell:ai-button`), which `show_control` takes back to the shell. The
+  header's controls have the path **Top bar** (`topBar`, the search's dictionary), and the
+  names' English forms come by key from the shell's dictionaries. The generic adapter reads
+  them through its `byId` option (a selector of controls whose `id` is their command id).
+- **The assistant's guide.** A short trusted paragraph (`ASSISTANT_GUIDE`,
+  `apps/web/src/assistant-guide.ts`) passed as the session's system suffix: for "where" and
+  "how do I" questions, call `find_control`, then `show_control` to point at it, and explain
+  the steps by the names shown; or, when the user asks for the result, do it with the editor's
+  tools.
+- A shown control in a tab that is not in front brings that tab to the front first.
+
+Tests: `the assistant finds a control by the command search's ranking, with its names, path
+and place`, `the assistant shows a control as a row does: it is revealed and spotlit, and
+nothing runs`, `the assistant hears the note of a shortcut-only, a context-only and an
+unavailable command`, `an editor without quick access has no controls index`
+(`packages/ui/tests/command-search-assistant.test.ts`); `find_control and show_control reach
+the tab's editor and the shell's controls` (`apps/web/tests/control.test.ts`); E2E `the
+assistant shows where a control is and spotlights it` (`e2e/web/ai-assistant-where.spec.ts`).
 
 ## Acceptance (test names)
 
