@@ -339,6 +339,8 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
     // the Info chosen in the session goes to the encoder with the save
     const chosen = { ...info, title: 'Budget 2027' }
     bridge.docInfo.choose(chosen)
+    // the planner's bytes are a real workbook: the chosen Info is written into them
+    worker.planned = xlsx
     await bridge.save()
     expect(codec.encoded.at(-1)).toMatchObject({ info: chosen })
     bridge.dispose()
