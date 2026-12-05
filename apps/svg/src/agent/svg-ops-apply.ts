@@ -71,6 +71,7 @@ import {
   SetKeyframeEasingCommand,
   type TrackTarget,
 } from '../store/track-commands'
+import { roundedCorners } from '../model/shape-handles'
 import { arcOf } from './arc-op'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
 import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
@@ -551,6 +552,11 @@ export const APPLY: Record<SvgOpName, Apply> = {
       closed: op.closed as boolean | undefined,
     })
     if (node.type === 'ellipse') Object.assign(patch, arcOf(op, node))
+    // an ry equal to rx is left out, as the file leaves it out; an absent ry follows rx
+    if (node.type === 'rect' && (patch.rx !== undefined || patch.ry !== undefined)) {
+      const rx = patch.rx ?? node.rx
+      Object.assign(patch, roundedCorners(rx, patch.ry ?? node.ry ?? rx))
+    }
     if (node.type === 'line') {
       const x = n(op, 'x1') ?? node.transform.x
       const y = n(op, 'y1') ?? node.transform.y

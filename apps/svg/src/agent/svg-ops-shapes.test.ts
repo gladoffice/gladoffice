@@ -56,6 +56,12 @@ describe('shape ops', () => {
     // equal angles: whole again
     project = ok(run(project, [{ op: 'update', id: 'pie', startAngle: 180 }]))
     expect((project.nodes.pie as EllipseNode).arcType).toBeUndefined()
+    // an update to equal radii leaves ry out, so a later rx moves both, as after a reload
+    project = ok(run(project, [{ op: 'update', id: 'r', ry: 10 }]))
+    expect((project.nodes.r as RectNode).ry).toBeUndefined()
+    project = ok(run(project, [{ op: 'update', id: 'r', rx: 30 }]))
+    expect(project.nodes.r).toMatchObject({ rx: 30 })
+    expect((project.nodes.r as RectNode).ry).toBeUndefined()
 
     // refused clearly: one angle on a new ellipse, an arc type with no arc
     const one = run(createBlankProject(), [
