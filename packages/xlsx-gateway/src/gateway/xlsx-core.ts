@@ -1160,7 +1160,10 @@ export async function planCellEditsToXlsx(
     const relsExisted = await pkg.has(relsPath)
     const relsXml = relsExisted ? await pkg.readText(relsPath) : null
     const patch = applyHyperlinkEdits(worksheetXml, relsXml, sheet.edits)
-    worksheetXmls.set(sheet.sheetName, ensureRelationshipNamespace(patch.worksheetXml))
+    worksheetXmls.set(
+      sheet.sheetName,
+      ensureRelationshipNamespace(patch.worksheetXml, worksheetPath),
+    )
     if (patch.relsChanged && patch.relsXml !== null) {
       if (relsExisted) {
         pkg.write(relsPath, patch.relsXml)

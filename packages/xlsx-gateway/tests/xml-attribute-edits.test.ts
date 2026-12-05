@@ -293,6 +293,8 @@ describe('namespace prefixes', () => {
     const sheet = `<worksheet xmlns="${MAIN}" xmlns:r="urn:foreign"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData></worksheet>`
     await expect(linkSave(sheet)).rejects.toThrow(NonCanonicalPart)
     await expect(linkSave(sheet)).rejects.toThrow('the prefix r bound to urn:foreign')
+    // Codex review 12: the refusal names the part
+    await expect(linkSave(sheet)).rejects.toThrow('xl/worksheets/sheet1.xml')
   })
 })
 
