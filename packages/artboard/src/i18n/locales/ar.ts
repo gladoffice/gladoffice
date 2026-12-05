@@ -543,9 +543,9 @@ export default {
   'Landscape Video': 'فيديو أفقي',
   'Mobile Video': 'فيديو للجوال',
   'Photo Collage': 'كولاج صور',
-  Doc: 'مستند',
+  'Printable page': 'مستند',
   Whiteboard: 'سبورة بيضاء',
-  'Worksheet & Sheet': 'ورقة عمل وجدول',
+  Worksheet: 'ورقة عمل وجدول',
   'Mobile App': 'تطبيق جوال',
   'Quote|template category': 'اقتباس',
   // ── toolbar

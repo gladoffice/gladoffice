@@ -96,7 +96,7 @@ export const TEMPLATE_CATEGORIES = [
     width: 1080,
     height: 1080,
   },
-  { id: 'doc', label: 'Doc', width: 816, height: 1056 },
+  { id: 'doc', label: 'Printable page', width: 816, height: 1056 },
   {
     id: 'whiteboard',
     label: 'Whiteboard',
@@ -106,7 +106,7 @@ export const TEMPLATE_CATEGORIES = [
   { id: 'website', label: 'Website', width: 1440, height: 1024 },
   {
     id: 'worksheet',
-    label: 'Worksheet & Sheet',
+    label: 'Worksheet',
     width: 816,
     height: 1056,
   },

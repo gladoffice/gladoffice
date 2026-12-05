@@ -546,9 +546,9 @@ export default {
   'Landscape Video': 'Video orizzontale',
   'Mobile Video': 'Video per smartphone',
   'Photo Collage': 'Collage di foto',
-  Doc: 'Documento',
+  'Printable page': 'Documento',
   Whiteboard: 'Lavagna',
-  'Worksheet & Sheet': 'Schede e fogli di lavoro',
+  Worksheet: 'Schede e fogli di lavoro',
   'Mobile App': 'App mobile',
   'Quote|template category': 'Citazione',
   // ── toolbar

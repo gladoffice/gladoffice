@@ -10,6 +10,14 @@ describe('template categories', () => {
     expect(TEMPLATE_CATEGORIES.map((c) => c.label).filter((l) => !(l in en))).toEqual([])
   })
 
+  // owner decision, 2026-12-05 (docs/spec/editors/design.md, Templates panel)
+  it('the doc category is called Printable page and the worksheet category Worksheet', () => {
+    expect(categoryLabel('doc')).toBe('Printable page')
+    expect(categoryLabel('worksheet')).toBe('Worksheet')
+    expect(en['Printable page']).toBe('Printable page')
+    expect(en.Worksheet).toBe('Worksheet')
+  })
+
   it('the template library orders categories by catalogue counts, keeping canonical ties', () => {
     const counts = new Map<string, number>()
     for (const meta of templateLibrary.index)

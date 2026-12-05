@@ -545,9 +545,9 @@ export default {
   'Landscape Video': 'Video Lanskap',
   'Mobile Video': 'Video Seluler',
   'Photo Collage': 'Kolase Foto',
-  Doc: 'Dokumen',
+  'Printable page': 'Dokumen',
   Whiteboard: 'Papan Tulis',
-  'Worksheet & Sheet': 'Lembar Kerja & Lembar',
+  Worksheet: 'Lembar Kerja & Lembar',
   'Mobile App': 'Aplikasi Seluler',
   'Quote|template category': 'Kutipan',
   // ── toolbar

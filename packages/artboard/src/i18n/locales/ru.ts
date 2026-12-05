@@ -545,9 +545,9 @@ export default {
   'Landscape Video': 'Горизонтальное видео',
   'Mobile Video': 'Вертикальное видео',
   'Photo Collage': 'Фотоколлаж',
-  Doc: 'Документ',
+  'Printable page': 'Документ',
   Whiteboard: 'Доска',
-  'Worksheet & Sheet': 'Рабочий лист и таблица',
+  Worksheet: 'Рабочий лист и таблица',
   'Mobile App': 'Мобильное приложение',
   'Quote|template category': 'Цитата',
   // ── toolbar

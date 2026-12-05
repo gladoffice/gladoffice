@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest'
 import type { TemplateMeta } from '../../types'
-import { panelTemplates, templateSizes } from './panelTemplates'
+import { interleaveCategories, panelTemplates, templateSizes } from './panelTemplates'
 
 const meta = (id: string, category: string, width = 1920, height = 1080): TemplateMeta =>
   ({ id, name: id, category, tags: [], width, height, palette: [] }) as TemplateMeta
@@ -37,4 +37,27 @@ it('lists the template sizes, most common first', () => {
     { size: '1920×1080', count: 2 },
     { size: '1024×768', count: 1 },
   ])
+})
+
+// owner decision, 2026-12-05 (docs/spec/editors/design.md, Templates panel)
+it("the Design panel's All view takes the categories in turn, each in its ranked order", () => {
+  const ranked = [
+    meta('p1', 'poster'),
+    meta('p2', 'poster'),
+    meta('p3', 'poster'),
+    meta('s1', 'social-post'),
+    meta('f1', 'flyer'),
+    meta('s2', 'social-post'),
+  ]
+  expect(ids(interleaveCategories(ranked, ['social-post', 'poster', 'flyer']))).toEqual([
+    's1',
+    'p1',
+    'f1',
+    's2',
+    'p2',
+    'p3',
+  ])
+  // a category the order does not name follows the named ones, in the list's order
+  expect(ids(interleaveCategories(ranked, ['flyer']))).toEqual(['f1', 'p1', 's1', 'p2', 's2', 'p3'])
+  expect(interleaveCategories([], ['poster'])).toEqual([])
 })

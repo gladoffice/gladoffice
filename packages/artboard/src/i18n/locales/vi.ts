@@ -543,9 +543,9 @@ export default {
   'Landscape Video': 'Video ngang',
   'Mobile Video': 'Video di động',
   'Photo Collage': 'Ảnh ghép',
-  Doc: 'Tài liệu',
+  'Printable page': 'Tài liệu',
   Whiteboard: 'Bảng trắng',
-  'Worksheet & Sheet': 'Phiếu bài tập & trang tính',
+  Worksheet: 'Phiếu bài tập & trang tính',
   'Mobile App': 'Ứng dụng di động',
   'Quote|template category': 'Trích dẫn',
   // ── toolbar

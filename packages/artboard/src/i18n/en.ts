@@ -1001,9 +1001,9 @@ export const en = {
   'Landscape Video': 'Landscape Video',
   'Mobile Video': 'Mobile Video',
   'Photo Collage': 'Photo Collage',
-  Doc: 'Doc',
+  'Printable page': 'Printable page',
   Whiteboard: 'Whiteboard',
-  'Worksheet & Sheet': 'Worksheet & Sheet',
+  Worksheet: 'Worksheet',
   'Mobile App': 'Mobile App',
   'Quote|template category': 'Quote|template category',
   // ── toolbar
