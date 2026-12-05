@@ -4,6 +4,7 @@
 // refused, and the target stays as it was.
 import { readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { packPackage } from '@gladoffice/platform/package-folder'
 import { afterEach, expect, it, vi } from 'vitest'
 import { writeChecked } from '../src/fs'
 import { startFakeApp, type FakeApp } from './live-helpers'
@@ -49,6 +50,26 @@ it('a file a tab opens while the repair runs is refused, and nothing is written'
   repair.during = () => {}
   await writeChecked(path, new TextEncoder().encode('written'), { env: app.env })
   expect(readFileSync(path, 'utf8')).toBe('written')
+})
+
+it('an audio project of a newer version saved there while the repair runs is never written over', async () => {
+  // Codex r18 P3: the newer-version check runs again right before the write too
+  app = await startFakeApp()
+  const path = join(app.env.GLADOFFICE_HOME!, 'D.docx')
+  writeFileSync(path, 'older')
+  app.openTabs = () => []
+  const newer = packPackage(
+    new Map([
+      ['mimetype', new TextEncoder().encode('application/vnd.gladoffice.audio+zip')],
+      ['project.json', new TextEncoder().encode('{"format":"gladaudio","schema":1,"minor":3}')],
+    ]),
+  )
+  repair.during = () => writeFileSync(path, newer)
+  await expect(
+    writeChecked(path, new TextEncoder().encode('repaired'), { env: app.env }),
+  ).rejects.toThrow(/newer GladOffice/)
+  expect(new Uint8Array(readFileSync(path))).toEqual(newer)
+  expect(staged()).toEqual([])
 })
 
 it('a file a tab has open before the repair is refused, even if the tab closes meanwhile', async () => {
