@@ -4,7 +4,7 @@
 // of the editor in a given root. Part of the quick-access code: a few lines, no search code.
 import type { CommandSearchProvider } from './types'
 
-export interface RegisteredSearch {
+interface RegisteredSearch {
   /** the quick-access group that draws the Search commands button */
   group: Element
   provider: CommandSearchProvider

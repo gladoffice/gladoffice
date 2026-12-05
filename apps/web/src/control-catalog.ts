@@ -432,7 +432,7 @@ export const TOOLS: ToolSpec[] = [
     effect: 'read',
     home: true,
     description:
-      "Find where a control (a button, menu row, ribbon command, panel or shortcut) is in the app, as the editor's Search commands box does. When the user asks where something is or how to do something, call find_control, then show_control to point at it, and explain the steps by the names shown. Returns the best matches of the tab's editor (id, name in the interface language and in English, path from the outermost menu or tab, shortcut, place, disabled and why) and of the app's own controls (shell, ids starting with shell:: the top bar's AI, Settings, language, theme, New tab and Download, and Home's create cards). Without a tab (Home), only the app's own. Query in English or the interface language, by the control's name or what it does.",
+      "Find where a control (a button, menu row, ribbon command, panel or shortcut) is in the app, as the editor's Search commands box does. When the user asks where something is or how to do something, call find_control, then show_control to point at it, and explain the steps by the names shown. Returns the best matches of the tab's editor (id, name in the interface language and in English, path from the outermost menu or tab, shortcut, place, disabled and why) and of the app's own controls (shell, ids starting with shell: — the top bar's AI, Settings, language, theme, New tab and Download, and Home's create cards). Without a tab (Home), only the app's own. Query in English or the interface language, by the control's name or what it does.",
     properties: {
       query: {
         type: 'string',

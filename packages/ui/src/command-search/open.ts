@@ -189,7 +189,7 @@ export function locateIn(
 }
 
 /** What showing a command did: spotlit it, or said one of the notes. */
-export type ShowOutcome = 'shown' | 'shortcut' | 'context' | 'unavailable'
+type ShowOutcome = 'shown' | 'shortcut' | 'context' | 'unavailable'
 
 /**
  * Shows a command as acting on its row does (Acting on a result): the place of a shortcut-only
