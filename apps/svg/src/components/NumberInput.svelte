@@ -35,7 +35,7 @@
   const editor = getEditor()
   /**
    * The layers or bone selected when the typing started: the number goes to them, not to a
-   * selection made since with no blur (a shortcut, the agent), and nowhere if they are gone.
+   * selection made since with no blur (a shortcut, the agent), and nowhere if they are gone or another document is open.
    */
   let target: SelectionSnapshot | null = null
 
@@ -46,7 +46,7 @@
     target = null
     const number = Number(text)
     if (aim === null || text === null || text.trim() === '' || !Number.isFinite(number)) return
-    editor.selection.withSnapshot(editor.document.project, aim, () => {
+    editor.selection.withSnapshot(editor.document, aim, () => {
       // one undo step per commit, also in a field still focused after Enter
       const key = nextMergeKey(fieldKey)
       onChange(number, key)
@@ -69,7 +69,7 @@
     if (event.key === 'Enter') commit()
   }}
   oninput={(event) => {
-    if (typed === null) target = editor.selection.snapshot()
+    if (typed === null) target = editor.selection.snapshot(editor.document)
     typed = event.currentTarget.value
   }}
 />

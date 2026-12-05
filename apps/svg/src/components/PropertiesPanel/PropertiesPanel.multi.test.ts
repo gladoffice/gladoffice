@@ -68,6 +68,22 @@ describe('editing several layers at once', () => {
     expect(editor.selection.selectedIds).toEqual(['b'])
   })
 
+  it('typed text for another document that has opened since is dropped', () => {
+    const { editor, view, node } = setup([createRect({ id: 'a', width: 10 })])
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    fireEvent.focus(width)
+    width.value = '77'
+    fireEvent.input(width)
+    // a document with a layer of the same id
+    editor.document.replaceProject(
+      makeProject({ bones: [], nodes: [createRect({ id: 'a', width: 30 })] }),
+      true,
+    )
+    flushSync()
+    view.unmount()
+    expect(node('a').width).toBe(30)
+  })
+
   it('typed text for a layer that is gone is dropped', () => {
     const { editor, view, node } = setup([createRect({ id: 'a', width: 10 })])
     const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement

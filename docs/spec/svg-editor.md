@@ -545,7 +545,8 @@ type`, degrees) and `data-gladoffice-cx`, `data-gladoffice-cy`, `data-gladoffice
   of Properties and the colour picker is one component (`NumberInput`): typing changes
   nothing in the document; leaving the field, Enter, or the field going away (a popover closed by a click
   outside, where Firefox sends no blur) sends the number as one undo step to the layers or bone selected when the typing
-  started (dropped if one of them is gone, never sent to a selection made since)
+  started (dropped if one of them is gone or another document has opened since, never sent to a
+  selection made since)
   (with a tidy-up such as leaving out an `ry` equal to `rx` in the same step), and empty
   or invalid text sends nothing and shows the value again. A path's outline is measured
   once per path data and kept by that data (its convex hull; least recently used first
@@ -573,7 +574,7 @@ measured twice in turn are measured once`, `moving a path does not measure it ag
   `opening a document empties the outlines`, `Solid or None on a kept stroke drops the
 stroke parts kept with it`, `a number typed and not left is sent when a click outside
 closes the popover`, `typed text goes to the layers selected when the typing started`, `typed text for a
-layer that is gone is dropped`.
+layer that is gone is dropped`, `typed text for another document that has opened since is dropped`.
 - **Colour picker:** the popover stays inside the window and the panel: it opens below its
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the
