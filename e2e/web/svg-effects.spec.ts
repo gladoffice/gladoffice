@@ -48,9 +48,13 @@ test('blur and drop shadow from the Effects section show on the canvas and in th
   await selectLayers(svg, 'dot')
 
   const blur = svg.getByRole('spinbutton', { name: 'Blur', exact: true })
+  // a number field sends its value on Enter or when it is left
   await blur.fill('3')
+  await blur.press('Enter')
   await svg.getByRole('button', { name: 'Add drop shadow' }).click()
-  await svg.getByRole('spinbutton', { name: 'Offset X' }).fill('6')
+  const offsetX = svg.getByRole('spinbutton', { name: 'Offset X' })
+  await offsetX.fill('6')
+  await offsetX.press('Enter')
 
   // the canvas draws the layer through its filter
   const shape = svg.locator('.artboard [data-node-id="dot"] [filter]')
