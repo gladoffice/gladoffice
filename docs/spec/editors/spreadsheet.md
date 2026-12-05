@@ -1243,35 +1243,61 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     (`saveOperations` of a save request) and the CLI (`cliSaveOperations` of a batch) map
     their requests onto it; a save is value-changing when any of its operations is.
     Value-changing: a cell value or formula, a constant fill, inserting, removing or moving
-    rows or columns, merging or unmerging cells, adding, duplicating, removing, renaming
-    or reordering sheets, defined names, tables, pivots (added, refreshed or relaid out),
-    filters and hyperlinks. Format-only: a cell's formatting, row height, column width,
-    hiding rows, columns or sheets, outline levels, whole-column formats, charts,
-    pictures and shapes, sparklines, conditional formats, data validation, notes, page
-    setup, protection, protected ranges, the theme and document properties.
-  - **Every part, or no save (Codex review 10).** The workbook and its worksheets are
-    found through their relationships, each target resolved with the platform's part
-    path (`@gladoffice/platform/part-path`) and matched to a ZIP entry as Open Packaging
-    Conventions match part names, without regard to letter case (the engine opens
-    `xl/worksheets/Sheet4.xml` for a relationship to `sheet4.xml`). A worksheet too
-    large to read whole (past the engine's 64 MiB entry limit) is processed in bands of
-    rows through the engine's row reader, the same streaming path as the save planner's,
-    and written back as patches. A worksheet target with no entry, two entries that
-    differ only in case, or markup the tag reader cannot read fails the save with a
-    message naming the part; no part keeps its values silently. The pass keeps only the
-    array ranges that can still hold a later cell, so a sheet of many single-cell arrays
-    costs one look per cell.
-  - **Read through the tag reader:** a cell is an element `c` in the SpreadsheetML
-    namespace, Transitional or Strict, by binding, whatever its prefix; comments, CDATA,
-    processing instructions and elements of other namespaces are never cells. A cell's
-    place comes from its `r` attribute, in either quote style, or from its position in
-    its row.
-  - **Conversions (Codex review 10).** An xlsx the CLI writes from another format (an ODS,
-    a legacy `.xls`, a `.gladsheet`, whose cache sidecar may be older than its cells) and
-    a workbook the editor opened by converting another format follow the same rule: the
-    converted values are not Excel's, so every formula is saved without one. The CLI
-    builds the whole output, removal included, in memory and writes the destination
-    once, so an interrupted apply leaves the old file or the new one, never a mix.
+    rows or columns, merging or unmerging cells, hiding or showing rows or columns,
+    grouping (outline levels and collapsing), filters, adding, duplicating, removing,
+    renaming or reordering sheets, defined names, tables, pivots (added, refreshed or
+    relaid out) and hyperlinks. Hidden rows count because `SUBTOTAL(10x, …)` and
+    `AGGREGATE` skip them (Codex review 11). Format-only: a cell's formatting, row height,
+    column width, whole-column formats, hiding a sheet, charts, pictures and shapes,
+    sparklines, conditional formats, data validation, notes, page setup, protection,
+    protected ranges, the theme and document properties.
+  - **Canonical parts, or no save (round 12, coordinator decision after Codex review
+    11).** Every part a save touches (the workbook, its relationships, the package's
+    relationships and every worksheet) is read through one strict tokenizer,
+    `canonicalPart` (`packages/xlsx-gateway/src/gateway/canonical-xml.ts`, on the tag
+    reader `@gladoffice/platform/xml-tag`). It either gives the part's canonical spelling or
+    refuses. Canonical: an XML declaration at the start and nothing else of the kind (no
+    comment, processing instruction or DOCTYPE in the part); no `mc:AlternateContent`
+    inside `sheetData` or around `calcPr`; SpreadsheetML (Transitional or Strict) only as
+    the default namespace, never on a prefix; end tags without whitespace; every
+    attribute written `name="value"`, character references decoded and written again
+    the one way; CDATA as escaped text. The planner and the removal pass read only that
+    spelling, so no later step meets a variant it could misread. A save of a part that
+    cannot be made canonical refuses with a message naming the part and the reason:
+    "This workbook uses XML features GladOffice can't safely rewrite (…); save it as a
+    new copy from Excel, or remove them, and try again." It is never saved best-effort.
+    The handlers for single variants (prefix restoration, quote variants, a `calcPr`
+    inside `mc:AlternateContent`) are deleted. Excel, LibreOffice and Google Sheets write
+    canonical parts; a workbook written with SpreadsheetML on a prefix (some generators
+    built on the Open XML SDK) opens and reads as before, and a save refuses until it is
+    saved again from Excel.
+  - **Relationships:** every relationship, the package's `officeDocument` one included,
+    is resolved through the same tokenizer and one resolver (`relationshipTargets`), the
+    planner's sheet lookup too; each target becomes a part path through
+    `@gladoffice/platform/part-path` and is matched to a ZIP entry as Open Packaging
+    Conventions match part names, without regard to letter case. Two `officeDocument`
+    relationships, two relationships with one `Id`, a target that does not decode or
+    climbs out of the package, a missing entry or two entries that differ only in case
+    refuse the save, naming the part; no part keeps its values silently.
+  - **Large worksheets:** a worksheet too large to read whole (past the engine's 64 MiB
+    entry limit) is read in bands of rows through the engine's row reader, each band
+    (the part's start, its rows, its end) through the same tokenizer, and written back as
+    patches; a band that is not canonical refuses. The pass keeps only the array ranges
+    that can still hold a later cell, so a sheet of many single-cell arrays costs one
+    look per cell. The pass reads exactly the band's rows (`readSheetRows(…, exact)`):
+    the save planner's reads add every shared-formula row, which on a sheet whose shared
+    formulas pass the limit together would make every band too large (Codex review 11).
+  - **Conversions (Codex reviews 10 and 11).** Whether a workbook's values are Excel's is
+    a property of its source, not of the operations: a workbook opened from another
+    format (ODS, xls, xlsb, Numbers, a `.gladsheet` with or without a cache sidecar; CSV,
+    TSV and JSON open as values without formula results, so there is nothing to remove)
+    saves to xlsx without any formula value on every save, a Save As with
+    no edits and a formatting-only edit included, in the editor and in the CLI
+    (`sheet apply book.gladsheet --out book.xlsx`, `convert`). The CLI builds the whole
+    output, removal included, in memory and writes the destination once, so an
+    interrupted command leaves the old file or the new one, never a mix; this holds for
+    every command that writes a workbook (`sheet apply` with document properties,
+    `create --header`), not only for `writeWorkbook`.
   - **Manual calculation:** a workbook with `calcMode="manual"` keeps its mode and gets
     `fullCalcOnLoad` like any other. The CLI's `manual_calculation` warning states the
     facts only: the formulas are saved without values, the workbook calculates manually,
@@ -1281,57 +1307,50 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
   - **Readers without a formula engine** (previews, openpyxl or pandas reading values)
     see no value for the formulas of a changed workbook until a spreadsheet application
     saves it again. This is the accepted cost.
-  - **Cell edits over arrays and shared formulas (Codex review 9):** a value or formula
-    written over an array formula's anchor removes the cells of its former range (read
-    from the part before the edit; a cell with its own formatting keeps only that), as
-    Excel clears a spill when its anchor changes, so no former result stays behind as a
-    literal. A data-table master is treated the same. The former range is cleared before
-    the batch's own cell edits are applied, so a value the same batch writes inside it
-    stays (Codex review 10); a scalar formula written over an anchor keeps no `t` or
-    `ref`. Masters are found by the tag reader: real elements only (never inside a
-    comment), attributes in any order, a SpreadsheetML prefix such as `<s:f>` included. A value or formula written over a shared
-    formula's master gives each follower its own formula, translated from the master's,
-    so no follower is left pointing at a master that is gone.
+  - **Former spills come from the original sheet (round 12):** the array and data-table
+    ranges are read from each worksheet as it was before the save, mapped through the
+    batch's row and column inserts, removals and moves, and applied by the one removal
+    function on every path (the ordinary save, the large-worksheet bands, saves with
+    structural edits; `formulaResultsRemoved` with the batch's written cells). Every cell
+    inside such a range that is not its anchor and that the batch did not write loses
+    its value (a cell with its own formatting keeps only that); every cell the batch
+    wrote keeps exactly what was written, inside a range or not. So a spill whose anchor
+    is overwritten, shrunk (`=SEQUENCE(2)` over a five-row spill) or moved by a row
+    removal leaves no former result behind as a literal, and a value written beside it
+    in the same batch stays. A scalar formula written over an anchor keeps no `t` or
+    `ref`. A value or formula written over a shared formula's master gives each follower
+    its own formula, translated from the master's, so no follower is left pointing at a
+    master that is gone.
   - **XML edits (Codex reviews 8 and 9):** every attribute edit in worksheet and workbook
     XML (a cell's `r` and `t`, `calcPr`, namespace prefixes) goes through one tag reader,
     `@gladoffice/platform/xml-tag`: attributes in either quote style, character references
     decoded (`t="arr&#97;y"` is an array formula; `&#0;` and names XML does not define,
-    such as `&constructor;`, are unreadable markup), comments, CDATA and processing
-    instructions skipped, every prefix resolved through the bindings in scope. A start tag
-    is rewritten with its other attributes kept as written, and a cell's children are
-    written in CT_Cell order (`f`, `v`, `is`, `extLst`). Namespace normalisation strips a
-    root prefix only when every element in that namespace uses it, nothing rebinds it and
-    no unprefixed element sits outside it (an unprefixed element of an extension would
-    otherwise move into the SpreadsheetML namespace); it rewrites tags by their positions
-    from the reader, never inside a comment, CDATA section or processing instruction.
-    Markup the reader cannot read is left unchanged, and the edit is not made. Every tag
-    the cell-edit planner matches (`row`, `c`, `f`, `v`, `is`, the workbook root and
-    `calcPr`) is read by the tag reader, whitespace around `=` included (`<c r = "M2">`);
-    a cell the reader cannot classify refuses the save with a message (Codex review 10).
-    Namespace normalisation never writes inside a processing instruction and never drops
-    a prefix that is still named (`mc:Ignorable`, `mc:Choice Requires="x"`); a part it
-    cannot rewrite safely stays as it is and is edited by prefix-aware tags; a `calcPr`
-    inside `mc:AlternateContent` is the workbook's `calcPr`, and no second one is added.
+    such as `&constructor;`, are unreadable markup). Since round 12 the parts a save
+    touches reach the planner only in canonical spelling (above), and a cell's children
+    are written in CT_Cell order (`f`, `v`, `is`, `extLst`). The relationships prefix
+    `r:` is bound on the root when a hyperlink is added; a part where `r` is bound to
+    another namespace refuses rather than guess.
   - Acceptance (`packages/xlsx-gateway/tests/formula-results.test.ts`) `a changed save
 strips every formula's value and type, shared followers included`, `the cells of an
-array or data-table range lose their values too`, `values in comments, CDATA and other
-namespaces are not cells`, `a strict-namespace worksheet loses its formula values the
+array or data-table range lose their values too`, `values in CDATA and other namespaces are not cells; a comment refuses the save`, `a worksheet written with a SpreadsheetML prefix refuses the save`, `a strict-namespace worksheet loses its formula values the
 same way`, `a cell without an r attribute is placed by its position in the row`, `markup
 the reader cannot read fails the save, naming the part`, `every save operation kind is
 classified, and only formatting and metadata keep values`, `a worksheet whose entry
-differs from its relationship only in case loses its values too`, `a target with no entry
-fails the save`, `many single-cell arrays cost one look per cell`;
+differs from its relationship only in case loses its values too`, `a target with no entry fails the save`, `many single-cell arrays cost one look per cell`, and from round 12 `arrayRanges reads array and data-table ranges from a whole part or a band`, `shiftedRanges moves, grows and shrinks ranges with the row and column operations`, `the stripper keeps the cells this save wrote and clears the rest of a former range`, `a cell inside a range the batch filled whole counts as written`, `sheetStripOptions plans every worksheet, unnamed ones with empty options`, `a smaller array over a spill keeps a value the batch wrote inside the old range`, `removing the anchor row clears the surviving spill cells`;
+    (`packages/xlsx-gateway/tests/canonical-xml.test.ts`) `returns a canonical part as the same string`, `re-spells quotes, spaces, references, end tags and CDATA`, `refuses %s` (comments, processing instructions, DOCTYPE, prefixed elements, AlternateContent in sheetData, unreadable markup), `refuses a calcPr inside mc:AlternateContent`, `refuses a prefixed workbook and prefixed relationships`, `resolves targets from the part the relationships describe`, `refuses a comment, a duplicate Id, an undecodable target and two workbooks`;
+    (`apps/sheets/tests/former-spills-save.test.ts`) `a cell written inside a former spill keeps it; the rest lose theirs (%s)` (whole and in bands), `a removed anchor row leaves the spill it had without values`;
+    (`apps/sheets/tests/streaming-save.test.ts`) `a streamed worksheet with SpreadsheetML on a prefix refuses the save, naming it`;
+    (`apps/sheets/native/xlsx-engine/src/browser_tests.rs`) `browser_exact_row_reads_leave_shared_formula_rows_out`;
     (`apps/sheets/tests/formula-results-save.test.ts`) `an edited save leaves every
 formula in every sheet without a value`, `a style-only save keeps every stored value
 byte for byte`, `an unrelated edit never turns Excel's total into an engine value`,
-    `every request field maps to a classified operation`, `a column resize, a hidden row
-and a whole-column format keep every value`, `a worksheet past the entry limit loses its
+    `every request field maps to a classified operation`, `a column resize, a row height and a whole-column format keep every value`, `hiding a row, grouping or a filter changes values`, `a worksheet past the entry limit loses its
 values in bands of rows`, `a workbook opened from another format saves without its
 converted values`;
     (`apps/sheets/tests/bridge-engine.test.ts`, through the bridge) `a save and a recovery
 capture through the bridge leave a typed formula without a value`, `a split save that
 changed values in its first phase strips them after its last; a style-only save keeps
-them`, `an interrupted split save, then a style-only retry, still strips the values`;
+them` (an interrupted split save, then a style-only retry, included);
     (`apps/sheets/tests/office-fixtures.test.ts`) `a saved workbook with one value changed
 holds no formula value, and a style-only save keeps them all` (every corpus file, no
     allow-list);
@@ -1345,29 +1364,25 @@ externalReferences and definedNames`, `a strict-namespace workbook gets fullCalc
     `a manual calculation mode is kept with fullCalcOnLoad set`, `a processing instruction before the root is
 left alone`, `an unprefixed element of another namespace keeps the part unnormalized`,
     `sets the real calcPr, never one in a comment`, `sets a calcPr in a locally bound prefix,
-never adding a second one`, `adds a calcPr in the root element prefix when the workbook
-has none`, `leaves markup it cannot read unchanged, and says the flag is not set`,
+never adding a second one`, `leaves markup it cannot read unchanged, and says the flag is not set`,
     `normalizes a root prefix bound in single quotes`, `leaves a part alone where the prefix
 is bound to another namespace inside`, `binds r: once on the root, whatever quotes the
 input used`, and from Codex review 10 `keeps a prefix binding that mc:Choice Requires or
-mc:Ignorable still names`, `never inserts the r: binding into a processing instruction
-before the root`, `a cell written with whitespace around = keeps one r`, `a commented-out
-array cell is no anchor`, `an anchor written with ref before t clears its former spill`,
-    `an anchor with a comment before its formula clears its former spill`, `a scalar formula
-over a spill anchor drops the extent and keeps the batch values`, `overwriting a shared
-master written with a SpreadsheetML prefix expands its followers`, `overwriting a
+mc:Ignorable still names`, `a cell written with whitespace around = keeps one r`, `an anchor written with ref before t clears its former spill`,
+    `an anchor with a comment before its formula refuses the save`, `a scalar formula
+over a spill anchor drops the extent and keeps the batch values`, `overwriting a
 data-table master clears its former range`, `a worksheet the reader cannot read fails the
-save with a clear error`, `sets a calcPr inside mc:Choice and mc:Fallback, adding none`;
+save with a clear error`, `a calcPr inside mc:AlternateContent refuses the save`, and from round 12 `an end tag with a space is re-spelled and the next cell survives`, `a comment in the workbook relationships refuses the save`, `a cell formula inside mc:AlternateContent refuses the save`, `a worksheet that binds r to another namespace refuses a new hyperlink`, `a worksheet with a comment refuses the save`, `a worksheet with a SpreadsheetML prefix inside refuses the save`, `a processing instruction before the root refuses the save`, `a workbook written with a SpreadsheetML prefix is refused, not marked`, `shifts a canonical sheet's reference to the edited sheet`, `refuses a prefixed formula on another sheet instead of leaving it unshifted`;
+    (`apps/sheets/tests/xlsx-prefixed-namespace.test.ts`) `an unedited save of a prefixed workbook refuses before writing anything`, `refuses a part that binds r to another namespace`;
     (`apps/sheets/tests/array-formula-master-save.test.ts`) `writes a plain formula over a
 dynamic-array anchor when the formula does not spill`;
     (`packages/cli/tests/xlsx-recalculation.test.ts`) `sheet apply leaves every formula
 without a value and sets fullCalcOnLoad`, `a style-only apply keeps every stored value`,
-    `a manual-calculation workbook gets the manual_calculation note`, `a column width or a
-hidden row keeps every stored value`, `a mis-cased worksheet entry never keeps a stale
+    `a manual-calculation workbook gets the manual_calculation note`, `a column width or a row height keeps every stored value`, `hiding a row leaves every formula without a stored value`, `an apply to a workbook with SpreadsheetML on a prefix refuses, naming the part`, `a mis-cased worksheet entry never keeps a stale
 value on apply` (the CLI's writer finds parts by their exact names and refuses such a
     file unchanged), `an ODS converted to xlsx keeps no converted value`, `a gladsheet with a
 stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-once.test.ts`)
-    `an apply writes the destination once`;
+    `an apply writes the destination once`, `sheet apply with a cell and document properties writes the destination once`, `create --header writes the destination once`; a style-only `sheet apply book.gladsheet --out book.xlsx` is checked in `a gladsheet with a stale cache sidecar converts without values`; (`apps/sheets/tests/bridge-engine.test.ts`) a Save As with nothing edited, in `a workbook opened from another format saves without its converted values`;
     (`packages/platform/tests/xml-tag.test.ts`) the tag reader's own tests.
   - **Excel still recalculates:** every edited save already sets
     `<calcPr fullCalcOnLoad="1">` and drops `xl/calcChain.xml` (with its content type
@@ -1395,8 +1410,7 @@ stale cache sidecar converts without values`; (`packages/cli/tests/xlsx-write-on
     and `the corpus file with mis-cased parts opens, saves an edit and reopens` (run
     when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gateway tests
     `a cell edit drops the calculation chain with an absolute relationship target`,
-    `a cell edit drops a mis-cased calculation chain`,
-    `an unedited save preserves the original workbook bytes` and
+    `a cell edit drops a mis-cased calculation chain` and
     `an edited save of a byte-order-marked workbook sets fullCalcOnLoad`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
