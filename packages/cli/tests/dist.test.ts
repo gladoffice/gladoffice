@@ -173,6 +173,13 @@ describe('the built package', () => {
     expect(memphis.json.summary).toContain('page ground (about 45 %)')
   })
 
+  it('the launcher rebuilds when the bundled sample names or the office page script change', () => {
+    // bin/gladoffice compares these with dist/; a translation-only change must rebuild too
+    const launcher = readFileSync(bin, 'utf8')
+    for (const source of ['apps/svg/samples/translations', 'packages/cli/office-page.mjs'])
+      expect(launcher).toContain(`'${source}'`)
+  })
+
   it("names a built-in SVG sample in the reader's language from the built dist", () => {
     // the samples' translations are bundled data, not a Vite glob the bundle empties
     const env = {

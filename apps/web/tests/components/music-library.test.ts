@@ -182,6 +182,10 @@ it('an address naming a tab that is not open loses it at once, its own parameter
   expect(followMusicLibraryRoute(location.hash)).toBe(true)
   expect(musicLibrary.from).toBe('')
   expect(location.hash).toBe('#/music-lib?mood=calm')
+  // the parameter read as the address reads it, an encoded name too
+  history.replaceState(null, '', '#/music-lib?mood=calm&%6Eew=closed-tab')
+  expect(followMusicLibraryRoute(location.hash)).toBe(true)
+  expect(location.hash).toBe('#/music-lib?mood=calm')
   musicLibraryClosed()
 })
 

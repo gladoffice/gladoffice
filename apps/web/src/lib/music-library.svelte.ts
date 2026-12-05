@@ -77,8 +77,8 @@ export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean
     musicLibrary.params = own.params
     musicLibrary.from = own.origin.new ?? ''
     // the former `from=` is rewritten to `new=`, and a dropped tab leaves, at once (libraries.md, 1)
-    const named = /[?&]new=/.test(hash) && !musicLibrary.from
-    if (/[?&]from=/.test(hash) || named) historyReplace(libraryAddress())
+    const raw = new URLSearchParams(params)
+    if (raw.has('from') || (raw.has('new') && !musicLibrary.from)) historyReplace(libraryAddress())
     if (!musicLibrary.open) {
       address.followed(under)
       musicLibrary.session += 1
