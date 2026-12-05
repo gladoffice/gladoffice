@@ -759,11 +759,18 @@ impl Model<'_> {
         // mantissas and binary exponents so no partial product underflows or overflows on
         // its way (`FORECAST(1E200,{-1E-200,1E-200},{-1E200,1E200})` is 1E-200 although its
         // slope, 1E-400, is no f64; a steep `FORECAST(0,{0,1E300},{0,1E-10})` too)
+        // a distance past the largest number is taken in quarters, which are exact and finite
+        // (`FORECAST(1E308,{1,2},{-1E308,-9E307})`: 1E308 + 9.5E307 overflows, the result is 21)
         let distance = x - mean_x;
+        let (distance, times) = if distance.is_finite() {
+            (distance, 1.0)
+        } else {
+            (x / 4.0 - mean_x / 4.0, 4.0)
+        };
         if !distance.is_finite() {
             return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());
         }
-        let value = mean_y + scaled_product(&[sxy / sxx, scale_y, distance], scale_x);
+        let value = mean_y + scaled_product(&[sxy / sxx, scale_y, distance, times], scale_x);
         if !value.is_finite() {
             return CalcResult::new_error(Error::NUM, cell, "The forecast overflows".to_string());
         }

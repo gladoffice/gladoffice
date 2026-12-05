@@ -745,16 +745,40 @@ impl<'a> Model<'a> {
     }
 
     /// GladOffice: the reference a defined name stands for, the sheet's own name before the
-    /// workbook's; None for an unknown name or one that is not a reference.
-    fn name_reference(&self, name: &str, sheet: u32) -> Option<CalcResult> {
-        let upper = name.trim().to_uppercase();
+    /// workbook's; a sheet-qualified name (`Sheet1!Rate`, `'My Sheet'!Rate`) is that sheet's
+    /// own name only, from any sheet. None for an unknown name or sheet, or a name that is not
+    /// a reference.
+    fn name_reference(&self, text: &str, sheet: u32) -> Option<CalcResult> {
+        let text = text.trim();
+        let (scope, name) = match text.rfind('!') {
+            Some(at) => {
+                let qualifier = &text[..at];
+                let unquoted = match qualifier
+                    .strip_prefix('\'')
+                    .and_then(|q| q.strip_suffix('\''))
+                {
+                    Some(quoted) => quoted.replace("''", "'"),
+                    None => qualifier.to_string(),
+                };
+                (
+                    Some(self.get_sheet_index_by_name(&unquoted)?),
+                    &text[at + 1..],
+                )
+            }
+            None => (None, text),
+        };
+        let upper = name.to_uppercase();
         let found = |scope: Option<u32>| {
             self.parsed_defined_names
                 .iter()
                 .find(|(key, _)| key.0 == scope && key.1.to_uppercase() == upper)
                 .map(|(_, parsed)| parsed.clone())
         };
-        match found(Some(sheet)).or_else(|| found(None))? {
+        let parsed = match scope {
+            Some(index) => found(Some(index))?,
+            None => found(Some(sheet)).or_else(|| found(None))?,
+        };
+        match parsed {
             ParsedDefinedName::CellReference(reference) => Some(CalcResult::Range {
                 left: reference,
                 right: reference,

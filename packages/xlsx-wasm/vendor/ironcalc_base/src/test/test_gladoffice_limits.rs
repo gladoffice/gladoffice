@@ -647,6 +647,49 @@ fn forecast_keeps_a_tiny_result_from_huge_known_xs() {
 }
 
 #[test]
+fn forecast_fits_a_line_whose_distance_passes_the_largest_number() {
+    let mut model = new_empty_model();
+    // x - mean(known x's) is 1.95E308, past the largest double; the fitted line gives 21
+    model._set("A1", "=FORECAST(1E308,{1,2},{-1E308,-9E307})");
+    model._set("A2", "=FORECAST(-1E308,{1,2},{1E308,9E307})");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"21");
+    assert_eq!(model._get_text("A2"), *"21");
+}
+
+#[test]
+fn indirect_resolves_a_sheet_qualified_name_from_another_sheet() {
+    let mut model = new_empty_model();
+    model.add_sheet("My Sheet").expect("sheet");
+    model._set("Sheet1!B1", "5");
+    model._set("My Sheet!B1", "7");
+    // LocalRate is scoped to Sheet1, Other to My Sheet
+    model
+        .new_defined_name("LocalRate", Some(0), "Sheet1!$B$1")
+        .expect("defined name");
+    model
+        .new_defined_name("Other", Some(1), "'My Sheet'!$B$1")
+        .expect("defined name");
+    model._set("My Sheet!A1", r#"=INDIRECT("Sheet1!LocalRate")"#);
+    model._set("My Sheet!A2", r#"=ISREF(INDIRECT("Sheet1!LocalRate"))"#);
+    model._set("Sheet1!A1", r#"=INDIRECT("'My Sheet'!Other")"#);
+    model._set("Sheet1!A2", r#"=INDIRECT("LocalRate")"#);
+    // a sheet-scoped name is not visible unqualified from another sheet
+    model._set("My Sheet!A3", r#"=ISREF(INDIRECT("LocalRate"))"#);
+    // a qualifier naming a sheet without that name
+    model._set("Sheet1!A3", r#"=ISREF(INDIRECT("'My Sheet'!LocalRate"))"#);
+    model._set("Sheet1!A4", r#"=ISREF(INDIRECT("Nowhere!LocalRate"))"#);
+    model.evaluate();
+    assert_eq!(model._get_text("My Sheet!A1"), *"5");
+    assert_eq!(model._get_text("My Sheet!A2"), *"TRUE");
+    assert_eq!(model._get_text("Sheet1!A1"), *"7");
+    assert_eq!(model._get_text("Sheet1!A2"), *"5");
+    assert_eq!(model._get_text("My Sheet!A3"), *"FALSE");
+    assert_eq!(model._get_text("Sheet1!A3"), *"FALSE");
+    assert_eq!(model._get_text("Sheet1!A4"), *"FALSE");
+}
+
+#[test]
 fn substitute_with_two_arguments_is_an_argument_error_not_a_panic() {
     let mut model = new_empty_model();
     model._set("A1", r#"=SUBSTITUTE("abc","a")"#);

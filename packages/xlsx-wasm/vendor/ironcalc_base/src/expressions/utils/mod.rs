@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 use super::types::*;
 use crate::constants::{LAST_COLUMN, LAST_ROW};
 
@@ -14,6 +16,12 @@ pub fn column_to_number(column: &str) -> Result<i32, String> {
         return Err("Column identifier must be ASCII.".to_string());
     }
 
+    // GladOffice: no column has more than three letters (XFD); a longer word such as a
+    // defined name (`INDIRECT("Sheet1!LocalRate")`) overflowed the number here, and in a
+    // release build wrapped round to a column
+    if column.len() > 3 {
+        return Err("Column is not valid.".to_string());
+    }
     let mut column_number = 0;
     for character in column.chars() {
         if !character.is_ascii_uppercase() {
