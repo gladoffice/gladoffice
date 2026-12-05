@@ -2,10 +2,11 @@
 <!--
   The one number field of Properties and the colour picker (docs/spec/svg-editor.md,
   Several layers selected): typing changes nothing in the document; leaving the field or
-  Enter sends the number as one undo step (`onChange`, then `onCommit` for a tidy-up in
+  Enter (or the field going away) sends the number as one undo step (`onChange`, then `onCommit` for a tidy-up in
   the same step). Text that is empty or not a number sends nothing and shows the value again.
 -->
 <script lang="ts">
+  import { onDestroy } from 'svelte'
   import type { HTMLInputAttributes } from 'svelte/elements'
   import { nextMergeKey } from './PropertiesPanel/fields'
 
@@ -41,6 +42,10 @@
       onCommit?.(key)
     }
   }
+
+  // a field removed while focused (a popover closed by a click outside) gets no blur in
+  // Firefox: what was typed is sent all the same
+  onDestroy(commit)
 </script>
 
 <input

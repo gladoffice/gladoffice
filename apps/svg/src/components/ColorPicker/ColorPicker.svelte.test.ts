@@ -128,6 +128,30 @@ describe('the colour picker', () => {
     expect(changes.at(-1)).toMatchObject({ from: { x: 200, y: 50 }, to: { x: 0, y: 50 } })
   })
 
+  it('a number typed and not left is sent when a click outside closes the popover', () => {
+    const changes: Paint[] = []
+    const view = render(ColorPicker, {
+      context: editorContext(new Editor()),
+      props: {
+        label: 'Fill',
+        paint: defaultGradient('#4f8cff'),
+        box: { x: 0, y: 0, width: 200, height: 100 },
+        onChange: (paint: Paint) => changes.push(paint),
+      },
+    })
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    const angle = view.getByRole('spinbutton', { name: 'Angle' }) as HTMLInputElement
+    fireEvent.focus(angle)
+    angle.value = '180'
+    fireEvent.input(angle)
+    // as in Firefox, the field is removed with no blur
+    fireEvent.pointerDown(document.body)
+    flushSync()
+    expect(view.queryByRole('spinbutton', { name: 'Angle' })).toBeNull()
+    expect(changes.at(-1)).toMatchObject({ from: { x: 200, y: 50 }, to: { x: 0, y: 50 } })
+  })
+
   it("Radial in the Fill picker centres a gradient in the shape's box", () => {
     const changes: Paint[] = []
     const view = render(ColorPicker, {
