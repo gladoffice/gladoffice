@@ -24,9 +24,10 @@
   import CanvasNode from './CanvasNode.svelte'
   import NodeEditOverlay from './NodeEditOverlay.svelte'
   import SceneDefs from './SceneDefs.svelte'
-  import { RENDER_ID_PREFIX } from './scene'
+  import { RENDER_ID_PREFIX, TEXT_DRAFT, type TextDraftView } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
   import SnapGuides from './SnapGuides.svelte'
+  import TextEditBox from './TextEditBox.svelte'
   // the canvas scrollbars load right after the canvas first shows, in no first open
   // (docs/spec/editors.md, Canvas scrollbars)
   const scrollbars = import('@gladoffice/ui/svelte/CanvasScrollbars.svelte')
@@ -81,6 +82,7 @@
     () => svg,
     () => displayProject,
   )
+  setContext<TextDraftView>(TEXT_DRAFT, () => interaction.textDraft)
 
   const cursorClass = $derived(
     interaction.isPanning
@@ -397,34 +399,11 @@
     </svg>
 
     {#if interaction.textDraft}
-      <input
-        class="canvas-text-editor"
-        aria-label={t('canvas.textContent')}
-        value={interaction.textDraft.value}
-        style:left="calc(50% + {panX +
-          (interaction.textDraft.point.x - project.width / 2) * zoom}px)"
-        style:top="calc(50% + {panY +
-          (interaction.textDraft.point.y - project.height / 2) * zoom}px)"
-        style:font-size="{Math.max(12, (interaction.textDraft.fontSize ?? 32) * zoom)}px"
-        onfocus={(event) => event.currentTarget.select()}
-        onpointerdown={(event) => event.stopPropagation()}
-        oninput={(event) => interaction.setTextValue(event.currentTarget.value)}
-        onkeydown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault()
-            event.currentTarget.blur()
-          }
-          if (event.key === 'Escape') {
-            event.preventDefault()
-            event.currentTarget.dataset.cancelled = 'true'
-            interaction.cancelText()
-          }
-        }}
-        onblur={(event) => {
-          if (event.currentTarget.dataset.cancelled !== 'true')
-            interaction.commitText(event.currentTarget.value)
-        }}
-        {@attach (input) => input.focus()}
+      <TextEditBox
+        draft={interaction.textDraft}
+        view={{ zoom, panX, panY, width: artboardWidth, height: artboardHeight }}
+        label={t('canvas.textContent')}
+        {interaction}
       />
     {/if}
 

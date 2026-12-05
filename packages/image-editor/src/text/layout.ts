@@ -4,6 +4,7 @@
 // leading plus its font's ascent above the baseline and the rest of its 1.25 em below; a
 // line's baseline is its top plus the largest "above" of its pieces, the next line starts at
 // that baseline plus the largest "below". Loaded with the commit.
+import { baselineInLine } from '@gladoffice/ui/css-baseline'
 import type { Run, RunStyle } from './runs'
 
 /** the line height of the text box (its spans' CSS `line-height`) */
@@ -37,11 +38,12 @@ interface Line {
 
 /** how far below its inline box's top CSS sets the baseline: half the leading plus the ascent */
 export const aboveBaseline = (size: number, ascent: number, descent: number): number =>
-  (size * LINE - (ascent + descent)) / 2 + ascent
+  baselineInLine(size * LINE, { ascent, descent })
 
 /** the CSS font of a run's style */
-export const cssFont = (s: Pick<RunStyle, 'font' | 'size' | 'bold'> & { italic?: boolean }): string =>
-  `${s.italic ? 'italic ' : ''}${s.bold ? 'bold ' : ''}${s.size}px "${s.font}"`
+export const cssFont = (
+  s: Pick<RunStyle, 'font' | 'size' | 'bold'> & { italic?: boolean },
+): string => `${s.italic ? 'italic ' : ''}${s.bold ? 'bold ' : ''}${s.size}px "${s.font}"`
 
 /** a canvas's measure: the style's font set, then measured (a missing font metric: 0.8 and 0.2 em) */
 export const canvasMeasure =
@@ -49,12 +51,21 @@ export const canvasMeasure =
   (text, style) => {
     c.font = cssFont(style)
     const m = (c.measureText(text) ?? {}) as Partial<TextMetrics>
-    return { width: m.width ?? 0, ascent: m.fontBoundingBoxAscent ?? style.size * 0.8, descent: m.fontBoundingBoxDescent ?? style.size * 0.2 }
+    return {
+      width: m.width ?? 0,
+      ascent: m.fontBoundingBoxAscent ?? style.size * 0.8,
+      descent: m.fontBoundingBoxDescent ?? style.size * 0.2,
+    }
   }
 
 /** the runs as lines of pieces; an empty line takes the style of the newline that ends it (or, last, the one before it) */
-export function splitLines(runs: readonly Run[], fallback: RunStyle): { pieces: { text: string; style: RunStyle }[]; style: RunStyle }[] {
-  const lines: { pieces: { text: string; style: RunStyle }[]; style: RunStyle | null }[] = [{ pieces: [], style: null }]
+export function splitLines(
+  runs: readonly Run[],
+  fallback: RunStyle,
+): { pieces: { text: string; style: RunStyle }[]; style: RunStyle }[] {
+  const lines: { pieces: { text: string; style: RunStyle }[]; style: RunStyle | null }[] = [
+    { pieces: [], style: null },
+  ]
   let lastBreak: RunStyle | null = null
   for (const run of runs) {
     run.text.split('\n').forEach((part, i) => {
@@ -68,14 +79,26 @@ export function splitLines(runs: readonly Run[], fallback: RunStyle): { pieces: 
       if (part) lines.at(-1)!.pieces.push({ text: part, style: run.style })
     })
   }
-  return lines.map((l) => ({ pieces: l.pieces, style: l.pieces[0]?.style ?? l.style ?? lastBreak ?? fallback }))
+  return lines.map((l) => ({
+    pieces: l.pieces,
+    style: l.pieces[0]?.style ?? l.style ?? lastBreak ?? fallback,
+  }))
 }
 
 /** the lines laid out from the box's top-left corner (x, y) */
-export function layoutLines(runs: readonly Run[], x: number, y: number, measure: Measure, fallback: RunStyle): Line[] {
+export function layoutLines(
+  runs: readonly Run[],
+  x: number,
+  y: number,
+  measure: Measure,
+  fallback: RunStyle,
+): Line[] {
   let top = y
   return splitLines(runs, fallback).map(({ pieces, style }) => {
-    const measured = (pieces.length ? pieces : [{ text: '', style }]).map((p) => ({ ...p, m: measure(p.text, p.style) }))
+    const measured = (pieces.length ? pieces : [{ text: '', style }]).map((p) => ({
+      ...p,
+      m: measure(p.text, p.style),
+    }))
     let above = 0
     let below = 0
     for (const { style: s, m } of measured) {

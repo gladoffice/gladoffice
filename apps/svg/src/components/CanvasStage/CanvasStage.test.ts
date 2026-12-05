@@ -53,6 +53,36 @@ describe('text in place', () => {
     expect(before.type === 'text' && before.text).toBe('Hello')
   })
 
+  it('a double-click on a small selected text edits it through its handles', () => {
+    const { view, editInPlace } = withText()
+    const text = view.container.querySelector('[data-node-id="label"]') as Element
+    // the selection's handle covers the text where the second click lands
+    const handle = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+    document.elementFromPoint = () => handle
+    document.elementsFromPoint = () => [handle, text]
+    try {
+      expect(editInPlace()?.value).toBe('Hello')
+    } finally {
+      delete (document as { elementsFromPoint?: unknown }).elementsFromPoint
+    }
+  })
+
+  it('the drawing shows what is typed while the box is open, and the old text after Escape', () => {
+    const { view, editInPlace } = withText()
+    const drawn = () => view.container.querySelector('[data-node-id="label"] > text')?.textContent
+    const input = editInPlace()!
+    // the box over a drawn text lets the drawing show the letters
+    expect(input.closest('.canvas-text-box')?.classList.contains('is-over-drawing')).toBe(true)
+    input.value = 'Hello there'
+    fireEvent.input(input)
+    flushSync()
+    expect(drawn()).toBe('Hello there')
+    fireEvent.keyDown(input, { key: 'Escape' })
+    fireEvent.blur(input)
+    flushSync()
+    expect(drawn()).toBe('Hello')
+  })
+
   it('Escape or an empty input keeps the old text', () => {
     const { editor, view, editInPlace } = withText()
     let input = editInPlace()!

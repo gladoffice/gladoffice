@@ -5,6 +5,7 @@ import { applyMatrix, normalizedBox, type BBox } from '../model/geometry'
 import { snapGuides, type SnapGuide, type SnapTargets } from '../model/snap'
 import type { BoneId, NodeId, Project, Transform, Vec2 } from '../model/types'
 import type { TransformSnapshot } from '../store/move'
+import type { TextEditBox } from './text-edit-box'
 
 export type ScaleHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 export type TransformHandle = ScaleHandle | 'rotate'
@@ -27,8 +28,8 @@ export interface TextDraft {
   value: string
   /** The text layer edited in place; a new text layer when absent. */
   nodeId?: NodeId
-  /** The text's size on the artboard, in artboard units. */
-  fontSize?: number
+  /** Where the editing box draws the text (text-edit-box.ts). */
+  box: TextEditBox
 }
 
 export type Gesture =

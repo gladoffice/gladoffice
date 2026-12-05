@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: Apache-2.0
+// The text editing box's place (docs/spec/svg-editor.md, Text: the editing box draws the text
+// where the drawing shows it).
+import { describe, expect, it } from 'vitest'
+import type { Matrix } from '../model/geometry'
+import {
+  measureTextEditBox,
+  textEditBoxFor,
+  textEditStyle,
+  type TextEditBox,
+} from './text-edit-box'
+
+const at = (e: number, f: number, a = 1, b = 0, c = 0, d = 1): Matrix => ({ a, b, c, d, e, f })
+const text = {
+  fontFamily: 'Arial, sans-serif',
+  fontSize: 20,
+  fontWeight: 400,
+  textAnchor: 'start' as const,
+}
+const view = { zoom: 2, panX: 10, panY: -5, width: 400, height: 300 }
+
+function box(patch: Partial<TextEditBox> = {}): TextEditBox {
+  return {
+    matrix: at(100, 200),
+    anchor: 'start',
+    fontSize: 20,
+    letterSpacing: 4,
+    wordSpacing: 1,
+    font: {},
+    lineTop: -18,
+    lineHeight: 23,
+    shiftX: 0,
+    ...patch,
+  }
+}
+
+describe('the text editing box', () => {
+  it("the box's baseline starts at the text's anchor at any zoom", () => {
+    const style = textEditStyle(box(), view)
+    // the artboard's centre is the canvas's centre, moved by the pan; units are zoomed
+    expect(style.left).toBe(10 + (100 - 200) * 2)
+    expect(style.top).toBe(-5 + (200 - 150) * 2)
+    expect(style.fontSize).toBe(40)
+    expect(style.lineHeight).toBe(46)
+    expect(style.letterSpacing).toBe(8)
+    expect(style.wordSpacing).toBe(2)
+    expect(style.transform).toBe('matrix(1, 0, 0, 1, 0, 0) translate(0px, -36px)')
+    const half = textEditStyle(box(), { ...view, zoom: 0.5 })
+    expect(half).toMatchObject({ left: 10 - 50, top: -5 + 25, fontSize: 10, lineHeight: 11.5 })
+    expect(half.transform).toBe('matrix(1, 0, 0, 1, 0, 0) translate(0px, -9px)')
+  })
+
+  it('a turned and scaled text keeps its turn in the transform and its scale in the type size', () => {
+    // turned a quarter, 1.5 times its size, at 200 %
+    const style = textEditStyle(box({ matrix: at(100, 200, 0, 1.5, -1.5, 0) }), view)
+    expect(style.fontSize).toBe(60)
+    expect(style.transform).toBe('matrix(0, 1, -1, 0, 0, 0) translate(0px, -54px)')
+    // a group's uneven scale: the type takes the mean scale, the transform the rest
+    const uneven = textEditStyle(box({ matrix: at(0, 0, 2, 0, 0, 0.5) }), { ...view, zoom: 1 })
+    expect(uneven.fontSize).toBe(20)
+    expect(uneven.transform).toBe('matrix(2, 0, 0, 0.5, 0, 0) translate(0px, -18px)')
+  })
+
+  it('a centred or end-anchored text is shifted by its share of the box, caret room aside', () => {
+    expect(textEditStyle(box({ anchor: 'middle' }), view).transform).toBe(
+      'matrix(1, 0, 0, 1, 0, 0) translate(calc(-50% + 1px), -36px)',
+    )
+    expect(textEditStyle(box({ anchor: 'end', shiftX: 3 }), view).transform).toBe(
+      'matrix(1, 0, 0, 1, 0, 0) translate(calc(-100% + 8px), -36px)',
+    )
+  })
+
+  it("a new text's baseline is where CSS puts it: half the leading plus the ascent", () => {
+    // no canvas here: the ascent and descent are 0.8 and 0.2 em
+    const made = textEditBoxFor(text, at(5, 6))
+    expect(made).toMatchObject({ fontSize: 20, lineHeight: 25, anchor: 'start', shiftX: 0 })
+    expect(made.lineTop).toBeCloseTo(-(2.5 + 16))
+    expect(made.font).toEqual({ 'font-family': 'Arial, sans-serif', 'font-weight': '400' })
+  })
+
+  it("a drawn text's box is measured from its first letter's cell and its resolved font", () => {
+    const style: Record<string, string> = {
+      'text-anchor': 'middle',
+      'font-family': 'serif',
+      'font-style': 'italic',
+      'font-weight': '700',
+    }
+    const element = {
+      ownerDocument: {
+        defaultView: {
+          getComputedStyle: () => ({
+            fontSize: '24px',
+            letterSpacing: '3px',
+            wordSpacing: 'normal',
+            getPropertyValue: (name: string) => style[name] ?? '',
+          }),
+        },
+      },
+      getNumberOfChars: () => 5,
+      // a dominant-baseline of middle: the cell sits lower; a dx of 5 moves its start
+      getExtentOfChar: () => ({ x: -25, y: -14, width: 12, height: 28 }),
+      getComputedTextLength: () => 60,
+    } as unknown as SVGTextElement
+    const measured = measureTextEditBox(element, text, at(1, 2))
+    expect(measured).toMatchObject({
+      anchor: 'middle',
+      fontSize: 24,
+      letterSpacing: 3,
+      wordSpacing: 0,
+      lineTop: -14,
+      lineHeight: 28,
+      shiftX: 5,
+    })
+    expect(measured.font).toMatchObject({ 'font-family': 'serif', 'font-style': 'italic' })
+    // a browser that cannot measure SVG text: the box from the text's own fields
+    const plain = measureTextEditBox(
+      { ownerDocument: document } as unknown as SVGTextElement,
+      text,
+      at(1, 2),
+    )
+    expect(plain).toEqual(textEditBoxFor(text, at(1, 2)))
+  })
+})

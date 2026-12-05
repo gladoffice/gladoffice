@@ -53,6 +53,7 @@ import {
   scaledEdgeGuides,
   penPath,
 } from './canvas-interaction-helpers'
+import { measureTextEditBox, textEditBoxFor } from './text-edit-box'
 export { penPath } from './canvas-interaction-helpers'
 export type { ScaleHandle } from './canvas-interaction-helpers'
 
@@ -256,25 +257,33 @@ export class CanvasInteraction {
   /**
    * A double-click on a text layer with the Select tool edits it in place
    * (docs/spec/svg-editor.md, Text). The click that starts the selection captures the
-   * pointer, so the text is looked up by position.
+   * pointer, so the text is looked up by position, through the selection's handles (a small
+   * text's handles cover it once the first click selects it).
    */
   #editTextAt(event: MouseEvent): boolean {
     if (this.#editor.tool.active !== 'select') return false
-    const hit = document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target
-    const nodeId =
-      hit instanceof Element ? hit.closest<SVGElement>('[data-node-id]')?.dataset.nodeId : undefined
+    const hits = document.elementsFromPoint?.(event.clientX, event.clientY) ?? [
+      document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target,
+    ]
+    const layer = hits
+      .map((hit) => (hit instanceof Element ? hit.closest<SVGElement>('[data-node-id]') : null))
+      .find(Boolean)
+    const nodeId = layer?.dataset.nodeId
     const project = this.#editor.document.project
     const node = nodeId ? project.nodes[nodeId] : undefined
     if (!nodeId || node?.type !== 'text' || !isEditableNode(project, nodeId)) return false
     event.preventDefault()
-    const box = getNodeWorldBBox(this.#displayProject(), nodeId)
+    const drawn = this.#displayProject().nodes[nodeId]
+    const shown = drawn?.type === 'text' ? drawn : node
     const matrix = getNodeWorldMatrix(this.#displayProject(), nodeId)
+    const element = layer?.querySelector('text')
     this.#editor.selection.select([nodeId])
     this.textDraft = {
-      point: { x: box.x, y: box.y + box.height * 0.8 },
+      point: { x: matrix.e, y: matrix.f },
       value: node.text,
       nodeId,
-      fontSize: node.fontSize * Math.hypot(matrix.a, matrix.b),
+      // the drawn text as the canvas shows it (docs/spec/svg-editor.md, Text)
+      box: element ? measureTextEditBox(element, shown, matrix) : textEditBoxFor(shown, matrix),
     }
     return true
   }
@@ -427,7 +436,12 @@ export class CanvasInteraction {
     }
     if (activeTool === 'text') {
       event.preventDefault()
-      this.textDraft = { point: start, value: 'Text' }
+      // the box draws the new text where it will be: its baseline starts at the click
+      this.textDraft = {
+        point: start,
+        value: 'Text',
+        box: textEditBoxFor(createText(), { a: 1, b: 0, c: 0, d: 1, e: start.x, f: start.y }),
+      }
       return
     }
     if (activeTool !== 'select') return

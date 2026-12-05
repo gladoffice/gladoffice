@@ -16,7 +16,9 @@
     preservedAttributes,
     RENDER_ID_PREFIX,
     shapeAttributes,
+    TEXT_DRAFT,
     transformToSvg,
+    type TextDraftView,
   } from './scene'
 
   let {
@@ -32,7 +34,13 @@
   const idPrefix = getContext<string | undefined>(RENDER_ID_PREFIX) ?? ''
   // an onion-skin ghost: no node ids, so nothing finds it as the node (scene.ts)
   const ghost = getContext<boolean | undefined>(GHOST_RENDER) === true
+  const textDraft = getContext<TextDraftView | undefined>(TEXT_DRAFT)
   const node = $derived(nodes[id])
+  // a text being edited in place is drawn with what is typed (scene.ts, TEXT_DRAFT)
+  const draft = $derived(ghost ? null : textDraft?.())
+  const shownText = $derived(
+    draft?.nodeId === id ? draft.value : node?.type === 'text' ? node.text : '',
+  )
   const transform = $derived(node && transformToSvg(node.transform))
   const shape = $derived(
     node && node.type !== 'group' && node.type !== 'foreign' ? shapeAttributes(node, idPrefix) : {},
@@ -93,7 +101,7 @@
           font-family={node.fontFamily}
           font-size={node.fontSize}
           font-weight={node.fontWeight}
-          text-anchor={node.textAnchor}>{node.text}</text
+          text-anchor={node.textAnchor}>{shownText}</text
         >
       {:else if node.type === 'image'}
         <image {...shape} href={node.href} width={node.width} height={node.height} />

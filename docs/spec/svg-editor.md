@@ -511,7 +511,8 @@ opening`).
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
 - **Text:** a double-click on a text layer with the Select tool edits it in place: an input
-  over the text on the canvas, its words selected. Enter or a click elsewhere keeps the
+  over the text on the canvas, its words selected. The text is found under the pointer
+  through the selection's handles, which cover a small text once the first click selects it. Enter or a click elsewhere keeps the
   change as one undo step; Escape, or an empty input, keeps the old text. Properties › Text
   holds Content, **Font** (a button with the family's name that opens the suite's shared
   font picker, fonts.md: On this device, GladOffice fonts, then the document's other
@@ -521,6 +522,31 @@ opening`).
   (Regular 400 or Bold 700; another weight, from an imported file, shows as its number
   until changed) and **Alignment** (Left, Center, Right, for `text-anchor` start, middle
   and end) as a labelled segmented control.
+  **The editing box draws the text where the drawing shows it** (owner report,
+  2026-12-05): every letter shown while a text is edited lies within 1 CSS px of where the
+  canvas drew it, at any zoom, so nothing moves when editing starts or ends. Over a drawn
+  text the canvas itself draws what is typed, live (the layer drawn with the box's value,
+  the model unchanged until the edit is kept), and the box is clear: it gives the caret,
+  the selection and its frame. Those follow the box's own letters, laid out to fall on the
+  drawn ones within 2 CSS px (the browser may hint HTML letters a pixel apart from SVG
+  ones). The box takes the drawn text's font as the canvas resolved it
+  (family, weight, style, stretch, kerning, features, letter and word spacing, an imported
+  file's attributes and its groups' included) at its size on the screen, and its turn,
+  skew and uneven scale (the text's own transform, its groups', the zoom) as a CSS
+  transform about the text's anchor. Its one line is the drawn text's first letter's cell
+  (the font's ascent and descent around the baseline as the drawing sets it, a
+  `dominant-baseline` or `baseline-shift` included), so CSS puts the baseline where the
+  drawing has it; its width is its text's plus 2 px for the caret, shifted by the anchor's
+  share (none, half, all) of the text, so a centred or end-anchored text grows about its
+  anchor while it is typed; a start moved by `dx` keeps its offset. Its frame is an
+  outline, so it moves no letter; its input reaches an em past its end and a quarter em
+  above and below (its line as much taller), so it never clips or scrolls a letter. A new
+  text (the Text tool) has no drawing yet: the box shows its letters itself, and its
+  line is 1.25 em with the baseline where CSS sets it, half the leading plus the font's
+  ascent (the Image editor's rule, image-editor.md, Tools › Text; the shared
+  `@gladoffice/ui/css-baseline`), starting at the click. One line only: a text with lines
+  of its own (`tspan`s with `x`, `y`, `dx` or `dy`) is kept as imported markup and is not
+  edited in place.
 - **Gradient direction:** the gradient editor has an **Angle** field (degrees, 0 runs left
   to right, 90 top to bottom) and presets every 45°, in place of From and To numbers. An
   angle sets the gradient's line (`from`, `to`, the model is unchanged) through the
@@ -1881,7 +1907,20 @@ converts text to outlines or keeps font names`
 - `Escape closes the Edit menu and hovering another menu opens it`
 - `renaming a layer selects its old name`
 - `a double-click on text edits it in place as one undo step`
+- `a double-click on a small selected text edits it through its handles`
+- `the drawing shows what is typed while the box is open, and the old text after Escape`
 - `Escape or an empty input keeps the old text`
+- (`src/hooks/text-edit-box.test.ts`) `the box's baseline starts at the text's anchor at any
+zoom`, `a turned and scaled text keeps its turn in the transform and its scale in the type
+size`, `a centred or end-anchored text is shifted by its share of the box, caret room
+aside`, `a new text's baseline is where CSS puts it: half the leading plus the ascent`,
+  `a drawn text's box is measured from its first letter's cell and its resolved font`; E2E
+  (`e2e/web/svg-text-edit-position.spec.ts`, the ink of each text before and while it is
+  edited, within 1 px, and of the box's own letters, within 2 px, in an
+  imported file with sans, serif and monospace, bold and italic, sizes 13 to 30, start,
+  middle and end anchors, `dominant-baseline`, `letter-spacing`, a turned and scaled text
+  and one in an unevenly scaled group): `the editing box draws the text where the drawing
+shows it at 100 %`, `… at 195 %`, `… at 51 %` (100 % and three zoom steps in and out)
 - `the font button opens the shared font picker and picks a family`
 - `the font picker opens above its button when there is more room there`
 - `weight is Regular or Bold and alignment is Left, Center or Right`
